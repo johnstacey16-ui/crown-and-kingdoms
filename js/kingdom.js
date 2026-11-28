@@ -669,6 +669,12 @@ const CIV_UNIVERSITY_RESEARCH=Object.freeze({
  'Armenians':'msgfcbh',
  'Georgians':'msgkfcbh'
 });
+// Update 188329, University tech 377. Indians use the Hindustani tree.
+const SIEGE_ENGINEERS_CIVS=new Set([
+ 'Franks','Britons','Mongols','Teutons','Celts','Vikings','Saracens','Japanese','Khmer',
+ 'Indians','Slavs','Aztecs','Incas','Ethiopians','Koreans','Magyars','Portuguese','Burmese',
+ 'Vietnamese','Bulgarians','Tatars','Sicilians','Poles','Bohemians','Bengalis','Romans','Georgians'
+]);
 const UNIVERSITY_RESEARCH_KEYS=Object.freeze({mas:'m',slit:'s',gtow:'g',keep:'k',fw:'f',chem:'c',ballistics:'b',murderHoles:'h'});
 /* DE build 185872, SiegeEngineers tech tree blob
  * c4f7da961e82a8231b1ba49459949c4d6e479bc8.
@@ -916,10 +922,11 @@ const rsOf=(b,civs=S?.civ)=>{
  const permitted=field==null?researched:researched.filter(k=>!FIELD_RESEARCH_KEYS[k]||field.includes(FIELD_RESEARCH_KEYS[k]));
  const monastery=c&&CIV_MONASTERY_RESEARCH[c.n];
  const monastic=monastery==null?permitted:permitted.filter(k=>!MONASTERY_RESEARCH_KEYS[k]||monastery.includes(MONASTERY_RESEARCH_KEYS[k]));
+ const siegeEligible=b.k==='univ'&&!SIEGE_ENGINEERS_CIVS.has(c?.n)?monastic.filter(k=>k!=='siegeEngineers'):monastic;
  const university=b.k==='univ'&&c&&CIV_UNIVERSITY_RESEARCH[c.n];
  // Architecture requires Masonry, so factions without Masonry must not
  // receive an unactionable upgrade in menus, tech trees or host validation.
- const academic=university==null?monastic:monastic.filter(k=>
+ const academic=university==null?siegeEligible:siegeEligible.filter(k=>
   (!UNIVERSITY_RESEARCH_KEYS[k]||university.includes(UNIVERSITY_RESEARCH_KEYS[k]))&&
   (k!=='arch'||university.includes(UNIVERSITY_RESEARCH_KEYS.mas)));
  const blacksmith=b.k==='smith'&&c&&CIV_BLACKSMITH_RESEARCH[c.n];

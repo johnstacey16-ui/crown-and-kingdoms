@@ -188,3 +188,76 @@ test('Ballista Elephant armour, Stable and Chemistry research change actual comb
  assert.equal(c.run('damage(enemy)'),10);
  assert.equal(c.run("addU(1,'ballistaEle',30,30).hp"),250,'enemy elephant remains at base HP');
 });
+
+test('Siege Engineers follows the pinned civilization roster in the host and projected tech tree',()=>{
+ const c=fixture();
+ const excluded=new Set(['Byzantines','Persians','Turks','Chinese','Spanish','Italians','Huns','Goths','Mayans','Malians','Cumans','Lithuanians','Burgundians','Dravidians','Gurjaras','Armenians']);
+ const availability=JSON.parse(c.run("JSON.stringify(CIV.map(({n},i)=>[n,rsOf({k:'univ',t:0},[i]).includes('siegeEngineers')]))"));
+ assert.equal(availability.length,43);
+ for(const [name,allowed] of availability)assert.equal(allowed,!excluded.has(name),name);
+ c.run("S.civ=[12,3];mode='play';S.age[0]=2;globalThis.univ=addB(0,'univ',6,6,true);globalThis.foreign=addB(1,'univ',40,6,true)");
+ const tech=JSON.parse(c.run("JSON.stringify(technologyTreeModel(0).buildings.find(b=>b.id==='univ').research.find(r=>r.id==='siegeEngineers'))"));
+ assert.equal(tech.state,'locked');
+ assert.deepEqual(tech.cost,{f:500,w:600});
+ assert.equal(tech.duration,45);
+ assert.equal(c.run("research(univ,'siegeEngineers')"),false);
+ assert.equal(c.run("research(foreign,'siegeEngineers')"),false);
+ c.run("S.age[0]=3;S.res[0]={f:500,w:599,g:0,s:0};globalThis.buy=()=>CK_GAME_COMMANDS.execute({type:'research',value:'siegeEngineers',entities:[univ.netId]},0,2)");
+ assert.equal(c.run('buy()'),false);
+ c.run('S.res[0].w++');
+ assert.equal(c.run('buy()'),true);
+ assert.equal(c.run('S.res[0].f+S.res[0].w'),0);
+ assert.equal(c.run("attackRange({k:'ballistaEle',t:0})"),5,'queued research does not change range');
+ c.run('upB(univ,44.5)');
+ assert.equal(c.run('S.tech[0].siegeEngineers'),undefined);
+ c.run('upB(univ,.5)');
+ assert.equal(c.run("attackRange({k:'ballistaEle',t:0})"),6);
+ assert.equal(c.run('buy()'),false);
+});
+
+test('Siege Engineers boosts eligible building counters and ranged fire without buffing troop damage',()=>{
+ const c=fixture();
+ c.run(`S.civ=[12,3];S.tech=[{},{}];S.el.fill(0);
+  globalThis.house=addB(1,'house',30,25,true);
+  globalThis.worker=addU(1,'vil',27.5,25);
+  globalThis.elephant=addU(0,'ballistaEle',22,25);
+  globalThis.damage=(kind,target)=>{target.hp=500;dmgT({k:kind,t:0},target);return 500-target.hp};
+  globalThis.tryShot=()=>{
+   worker.hp=100;S.pj=[];
+   Object.assign(elephant,{o:'a',tg:worker,st:2,cd:0,wind:0});
+   for(let i=0;i<45&&!S.pj.length;i++)upU(elephant,DT);
+   return S.pj.length;
+  }`);
+ const units=['ballistaEle','scor','ram','treb','cgal','demo','turtle','arc'];
+ const damage=(unit,target)=>c.run(`damage('${unit}',${target})`);
+ const before=Object.fromEntries(units.map(unit=>[unit,[damage(unit,'house'),damage(unit,'worker'),c.run(`attackRange({k:'${unit}',t:0})`)]]));
+ assert.equal(c.run('tryShot()'),0);
+ c.run('S.tech[0].siegeEngineers=1;S.tech[1].siegeEngineers=1');
+ const extra={ballistaEle:.6,scor:.6,ram:4,treb:8,cgal:10,demo:12,turtle:0,arc:0};
+ const moreRange=new Set(['ballistaEle','scor','treb','cgal','turtle']);
+ for(const unit of units){
+  assert.ok(Math.abs(damage(unit,'house')-before[unit][0]-extra[unit])<1e-8,unit);
+  assert.equal(damage(unit,'worker'),before[unit][1],unit);
+  assert.equal(c.run(`attackRange({k:'${unit}',t:0})`),before[unit][2]+Number(moreRange.has(unit)),unit);
+ }
+ assert.equal(c.run('tryShot()'),1,'live Ballista bolt fires beyond its old range');
+ assert.equal(c.run('elephant.x'),22,'the defender can be hit without moving');
+ assert.equal(c.run("attackRange({k:'ballistaEle',t:1})"),5,'foreign ledger flags grant no bonus');
+ assert.equal(c.run("saveG(false,'siege-engineers')"),true);
+ assert.equal(c.run("loadG(false,'siege-engineers')"),true);
+ assert.equal(c.run("attackRange({k:'ballistaEle',t:0})"),6);
+ assert.equal(c.run("attackRange({k:'scor',t:0})"),before.scor[2]+1,'Khmer team range and research stack');
+});
+
+test('AI pays for Siege Engineers when it fields eligible siege',()=>{
+ const c=fixture();
+ c.run(`S.civ[1]=12;
+  globalThis.univ=addB(1,'univ',36,20,true);
+  globalThis.centre=addB(1,'tc',36,10,true);
+  globalThis.arm=[addU(1,'scor',31,16),addU(1,'ballistaEle',32,16)];
+  aiPlanResearch(1,{my:arm,vil:[],arm,bl:[univ],tc:centre,R:S.res[1],humanShips:0,
+   composition:{humanCav:0,humanRanged:0,humanSiege:0,humanInf:0}})`);
+ assert.equal(c.run('univ.rs?.k'),'siegeEngineers');
+ assert.equal(c.run('S.res[1].f'),9500);
+ assert.equal(c.run('S.res[1].w'),9400);
+});
