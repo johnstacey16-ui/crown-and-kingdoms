@@ -204,7 +204,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  (S.civ?.[a.t]===25&&tk.ut25p&&a.k==='cavarch'?1:0)+
  (S.civ?.[a.t]===27&&tk.burmeseInfantry&&INFARM.has(a.k)?Math.max(0,Math.min(3,S.age?.[a.t]||0)):0)+
  (S.civ?.[a.t]===27&&tk.ut27&&!t.s&&ARCHARM.has(t.k)&&(CAVARM.has(a.k)||a.k==='arambai')?4:0)+
- (S.civ?.[a.t]===40&&a.k==='gal'?1+(tk.ut40?2:0):0)+(a.k==='caravel'&&!t.s&&U[t.k]?.sh?3:0)+lithuanianRelicAttack(a)+charge+urumiCharge+romanCharge+georgianMonaspaFormationBonus(a)+
+ (S.civ?.[a.t]===40&&a.k==='gal'?1+(tk.ut40?2:0):0)+(!t.s&&U[t.k]?.sh?(a.k==='caravel'?3:ak.shipBonus||0):0)+lithuanianRelicAttack(a)+charge+urumiCharge+romanCharge+georgianMonaspaFormationBonus(a)+
  (['scout','winged'].includes(a.k)&&!t.s&&
   (SKIRM_ARCHER_KINDS.has(t.k)||SKIRM_CAV_ARCHER_KINDS.has(t.k))&&
   typeof alliedCivilizationIds==='function'&&alliedCivilizationIds(a.t).includes(35)?1:0)+
@@ -327,7 +327,7 @@ function detonateFlamingCamel(u){
 function resetConversion(u){u.cv=0;u.cvNext=0;u.cvTargetId=null;u.cvTeam=null}
 function conversionRange(u,target){return target?.s||['ram','treb'].includes(target?.k)?1:9+(S.tech[u.t]?.blockPrinting?3:0)}
 function unitSight(u,world=S){
- const base=u.k==='vil'?4:u.k==='mon'?11+(world?.tech?.[u.t]?.blockPrinting?3:0):8+arrowSightBonus(u);
+ const base=u.k==='vil'?4:u.k==='mon'?11+(world?.tech?.[u.t]?.blockPrinting?3:0):(U[u.k]?.sight??8)+arrowSightBonus(u);
  // The Armenian +2 infantry sight is an allied TEAM bonus, not an individual
  // researched flag. Use supplied host world for authenticated team visibility.
  const team=INFARM.has(u.k)&&typeof civilizationTeamBonusAdd==='function'?
@@ -590,7 +590,8 @@ function pjs(dt){
     const cross=Math.abs(ex*vy-ey*vx)/length;
     if(along>0&&along<=length+1.5&&cross<.35){
      const fraction=p.a.doubleCrossbowSecondary===true?.25:.5;
-     const damage=Math.max(1,Math.floor(U.ballistaEle.dmg*fraction)-combatArmor(e,'p'));
+     const attack=U.ballistaEle.dmg+(S.tech[p.a.t]?.atkb?.ballistaEle||0);
+     const damage=Math.max(1,Math.floor(attack*fraction)-combatArmor(e,'p'));
      dmgT({k:p.a.k,t:p.a.t,[CK_TRAMPLE_DAMAGE]:damage},e);
     }
    }

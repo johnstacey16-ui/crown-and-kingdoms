@@ -130,7 +130,7 @@ test('Elite Ballista Elephant secondary bolts retain reduced line damage, identi
  assert.equal(run("loadG(false,'double-crossbow-flight')"),true);
  assert.equal(run('JSON.stringify(S.pj.map(({x,y,tx,ty,a})=>({x,y,tx,ty,a})))'),snapshot);
  run('target=S.pj[1].t;lineTarget=S.us[2];friend=S.us[3];offLine=S.us[4];S.pj.shift();pjs(1)');
- assert.equal(run('target.hp'),496,'the restored Elite second bolt has half attack, rounded down');
+ assert.equal(run('target.hp'),495,'the restored Elite second bolt has half attack, rounded down');
  assert.equal(run('lineTarget.hp'),498,'the restored line hit has half ordinary line damage');
  assert.equal(run('friend.hp'),500);
  assert.equal(run('offLine.hp'),500);

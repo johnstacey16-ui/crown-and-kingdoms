@@ -115,3 +115,76 @@ test('paid Khmer Ballistics leads with both Ballista Elephant bolts and preserve
  c.run('launch();target.p=[[25.75,5]];resolve()');
  assert.equal(c.run('target.hp'),100,'the target can still dodge by changing direction');
 });
+
+test('Khmer Castles train and promote Ballista Elephants at the corrected price and time',()=>{
+ const c=fixture();
+ c.run(`S.civ=[12,0];S.age[0]=2;mode='play';
+  addB(0,'tc',4,4,true);
+  globalThis.castle=addB(0,'castle',12,12,true);
+  globalThis.rivalCastle=addB(1,'castle',36,12,true);
+  globalThis.queue=(type,value)=>CK_GAME_COMMANDS.execute({type,value,entities:[castle.netId]},0,2);
+  S.res[0]={f:99,w:1000,g:80,s:0}`);
+ assert.equal(c.run("queue('train','ballistaEle')"),false);
+ c.run('S.res[0].f=100;S.res[0].w=0');
+ assert.equal(c.run("queue('train','ballistaEle')"),true);
+ assert.equal(c.run('S.res[0].f+S.res[0].w+S.res[0].g'),0);
+ assert.equal(c.run("train(rivalCastle,'ballistaEle')"),false);
+ c.run('upB(castle,24.5)');
+ assert.equal(c.run('S.us.length'),0);
+ c.run("upB(castle,.5);globalThis.elephant=S.us[0]");
+ assert.equal(c.run('elephant.hp'),250);
+ c.run('S.res[0]={f:1000,w:0,g:500,s:0}');
+ assert.equal(c.run("queue('research','eliteBallistaElephant')"),false,'requires the Imperial Age');
+ c.run('S.age[0]=3');
+ assert.equal(c.run("queue('research','eliteBallistaElephant')"),true);
+ assert.equal(c.run('S.res[0].f+S.res[0].g'),0);
+ c.run('upB(castle,69.5)');
+ assert.equal(c.run('elephant.hp'),250);
+ c.run('upB(castle,.5)');
+ assert.equal(c.run('elephant.hp'),280);
+ assert.equal(c.run("unitName('ballistaEle',0)"),'Elite Ballista Elephant');
+ assert.equal(c.run("addU(0,'ballistaEle',25,25).hp"),280);
+ assert.equal(c.run("saveG(false,'khmer-elite-stats')"),true);
+ assert.equal(c.run("loadG(false,'khmer-elite-stats')"),true);
+ c.run(`elephant=S.us.find(u=>u.k==='ballistaEle'&&u.t===0);
+  rivalCastle=S.bs.find(b=>b.k==='castle'&&b.t===1);rivalCastle.hp=1000;
+  dmgT(elephant,rivalCastle)`);
+ assert.equal(c.run('elephant.hp'),280);
+ assert.equal(c.run("1000-rivalCastle.hp+combatArmor(rivalCastle,'p')"),14,
+  'the Elite base attack and Elite building bonus survive the save');
+});
+
+test('Ballista Elephant armour, Stable and Chemistry research change actual combat stats',()=>{
+ const c=fixture();
+ c.run(`S.civ=[12,0];S.tech=[{},{}];S.el.fill(0);
+  globalThis.stable=addB(0,'stable',8,8,true);
+  globalThis.smith=addB(0,'smith',14,8,true);
+  globalThis.university=addB(0,'univ',20,8,true);
+  globalThis.elephant=addU(0,'ballistaEle',22,25);
+  globalThis.enemy=addU(1,'vil',26,25);
+  globalThis.ship=addU(1,'gal',27,28);
+  globalThis.house=addB(1,'house',29,24,true);
+  globalThis.damage=target=>{target.hp=500;dmgT(elephant,target);return 500-target.hp};
+  globalThis.shotAt=dt=>{upU(elephant,dt);return S.pj.length}`);
+ assert.equal(c.run('unitSpeed(elephant)'),.8);
+ assert.equal(c.run('unitSight(elephant)'),7);
+ assert.equal(c.run("combatArmor(elephant,'p')"),3);
+ assert.equal(c.run("combatArmor(elephant,'m')"),0);
+ assert.equal(c.run('damage(enemy)'),9);
+ assert.equal(c.run("damage(ship)+combatArmor(ship,'p')"),17);
+ assert.equal(c.run("damage(house)+combatArmor(house,'p')"),12);
+ c.run("elephant.o='a';elephant.tg=enemy;elephant.cd=0");
+ assert.equal(c.run('shotAt(DT)'),0);
+ assert.equal(c.run('shotAt(.39)'),0);
+ assert.equal(c.run('shotAt(.01)'),1);
+ for(const [building,key] of [['stable','blood'],['stable','husb'],['smith','armC'],['smith','armC2'],['smith','armC3'],['university','chem']]){
+  assert.equal(c.run(`research(${building},'${key}')`),true,key);
+  c.run(`upB(${building},TE.${key}.t)`);
+ }
+ assert.equal(c.run('elephant.hp'),270);
+ assert.ok(Math.abs(c.run('unitSpeed(elephant)')-.88)<1e-9);
+ assert.equal(c.run("combatArmor(elephant,'p')"),7);
+ assert.equal(c.run("combatArmor(elephant,'m')"),3);
+ assert.equal(c.run('damage(enemy)'),10);
+ assert.equal(c.run("addU(1,'ballistaEle',30,30).hp"),250,'enemy elephant remains at base HP');
+});
