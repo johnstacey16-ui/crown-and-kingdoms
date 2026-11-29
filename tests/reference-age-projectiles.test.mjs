@@ -420,8 +420,9 @@ test('ground attacks reposition at minimum range and save the order and in-fligh
 test('Trebuchets unpack before firing and pack before moving while a released shot still lands',()=>{
  const c=fixture();
  c.run(`globalThis.treb=addU(0,'treb',20.5,25.5);globalThis.house=addB(1,'house',26,25,true);
-  S.sel=[treb];fog();tapA(26.5,25.5,false);upU(treb,.5);`);
+  addU(1,'mil',22.5,25.5);S.sel=[treb];fog();tapA(26.5,25.5,false);upU(treb,.5);`);
  assert.equal(c.run('trebuchetModeLabel(treb)'),'Unpacking');
+ assert.equal(c.run('treb.tg===house'),true,'nearby infantry must not interrupt the siege target');
  assert.equal(c.run('S.pj.length'),0);
  c.run('upU(treb,10.49)');assert.equal(c.run('S.pj.length'),0);
  c.run('upU(treb,.02)');assert.equal(c.run("S.pj.length===1&&!trebuchetPacked(treb)"),true);
