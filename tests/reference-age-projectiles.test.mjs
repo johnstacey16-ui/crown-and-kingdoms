@@ -361,7 +361,7 @@ test('Trebuchet contextual tree orders honor the minimum range and clear only th
   S.sel=[treb];fog();tapA(25.5,25.5,false);treb.cd=0;upU(treb,DT);`);
  assert.equal(c.run("treb.o==='a'&&treb.tg===tree&&treb.p.length>0"),true);
  assert.equal(c.run('S.pj.length'),0,'must move out of its minimum range before firing');
- c.run('for(let i=0;i<300&&!S.pj.length;i++)upU(treb,DT);');
+ c.run('for(let i=0;i<720&&!S.pj.length;i++)upU(treb,DT);');
  assert.equal(c.run('S.pj.length'),1);
  assert.equal(c.run("saveG(false,'treb-tree')&&loadG(false,'treb-tree')"),true);
  c.run('pjs(1)');
@@ -398,7 +398,7 @@ test('ground attacks reposition at minimum range and save the order and in-fligh
  assert.equal(c.run('orderGroundAttack([siege],{x:25.5,y:25.5},0)'),true);
  c.run('siege.cd=0;upU(siege,DT)');assert.equal(c.run('S.pj.length'),0);
  assert.ok(c.run('siege.p.length>0'));
- c.run('for(let frame=0;frame<300&&!S.pj.length;frame++)upU(siege,DT)');
+ c.run('for(let frame=0;frame<720&&!S.pj.length;frame++)upU(siege,DT)');
  assert.equal(c.run('S.pj[0].ground'),true);
  assert.equal(c.run("saveG(false,'ground-flight')"),true);
  const hash=c.run('CK_SIM_SYNC.worldCheckpoint(S,1).hash');
@@ -415,4 +415,46 @@ test('ground attacks reposition at minimum range and save the order and in-fligh
  assert.equal(c.run("S.us[0].o==='ag'&&S.us[0].ag.x===25.5"),true);
  c.run('applyUnitStance(S.us[0],4);upU(S.us[0],20)');
  assert.equal(c.run("S.us[0].o==='i'&&S.pj.length===0"),true);
+});
+
+test('Trebuchets unpack before firing and pack before moving while a released shot still lands',()=>{
+ const c=fixture();
+ c.run(`globalThis.treb=addU(0,'treb',20.5,25.5);globalThis.house=addB(1,'house',26,25,true);
+  S.sel=[treb];fog();tapA(26.5,25.5,false);upU(treb,.5);`);
+ assert.equal(c.run('trebuchetModeLabel(treb)'),'Unpacking');
+ assert.equal(c.run('S.pj.length'),0);
+ c.run('upU(treb,10.49)');assert.equal(c.run('S.pj.length'),0);
+ c.run('upU(treb,.02)');assert.equal(c.run("S.pj.length===1&&!trebuchetPacked(treb)"),true);
+ const startingHealth=c.run('house.hp');
+ c.run(`orderSel(null,19.5,25.5);upU(treb,1);pjs(1)`);
+ assert.equal(c.run('treb.x'),20.5);
+ assert.equal(c.run('trebuchetModeLabel(treb)'),'Packing');
+ assert.ok(c.run('house.hp')<startingHealth);
+ c.run('mv(treb,.1,0);upU(treb,9.98)');
+ assert.equal(c.run('treb.x'),20.5,'both movement and collision displacement wait for packing');
+ c.run('upU(treb,.04)');assert.equal(c.run('trebuchetPacked(treb)'),true);
+ assert.ok(c.run('treb.x')<20.5);
+});
+
+test('manual Trebuchet setup survives saving and completed Kataparuto advances it four times faster',()=>{
+ const c=fixture();
+ c.run(`S.civ[0]=11;globalThis.treb=addU(0,'treb',20.5,25.5);
+  globalThis.castle=addB(0,'castle',12,12,true);S.sel=[treb];openMenu();
+  menu.items.find(item=>item.l==='Unpack Trebuchet').fn();upU(treb,2);`);
+ assert.equal(c.run('treb.trebSwitch.left'),9);
+ assert.equal(c.run("research(castle,'ut11p')"),true);
+ c.run('upU(treb,1)');assert.equal(c.run('treb.trebSwitch.left'),8);
+ assert.equal(c.run("saveG(false,'treb-setup')"),true);
+ const hash=c.run('CK_SIM_SYNC.worldCheckpoint(S,1).hash');
+ c.run(`const raw=JSON.parse(localStorage.getItem('treb-setup'));
+  raw.us[0].trebSwitch.left=12;localStorage.setItem('bad-treb-setup',JSON.stringify(raw));`);
+ assert.equal(c.run("loadG(false,'bad-treb-setup')"),false);
+ assert.equal(c.run("loadG(false,'treb-setup')"),true);
+ assert.equal(c.run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),hash);
+ c.run('upB(S.bs[0],TE.ut11p.t);upU(S.us[0],1.99)');
+ assert.equal(c.run('trebuchetPacked(S.us[0])'),true);
+ c.run('upU(S.us[0],.02)');assert.equal(c.run("!trebuchetPacked(S.us[0])&&S.us[0].o==='i'"),true);
+ c.run("S.sel=[S.us[0]];orderTrebuchetMode(S.sel,'pack',0);upU(S.us[0],1);stopSel();upU(S.us[0],3)");
+ assert.equal(c.run('S.us[0].trebSwitch'),null);
+ assert.equal(c.run('trebuchetPacked(S.us[0])'),false,'stopping retains the last completed form');
 });

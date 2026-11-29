@@ -29,7 +29,7 @@ function closeCombat(kind,gap){
 }
 for(const [kind,gap]of [['treb',1],['skirm',.5]])test(kind+' retreats from a target inside minimum range and resumes firing',()=>{
  const run=closeCombat(kind,gap);const before=run('d2(attacker.x,attacker.y,target)');
- run('for(let i=0;i<300;i++)upU(attacker,1/30)');
+ run(`for(let i=0;i<${kind==='treb'?720:300};i++)upU(attacker,1/30)`);
  assert.ok(run('d2(attacker.x,attacker.y,target)')>before+.3,'the unit must leave its too-close starting tile');
  assert.ok(run('d2(attacker.x,attacker.y,target)>=U[attacker.k].minR'),'retreat reaches a legal firing distance');
  assert.equal(run("attacker.o==='a'&&attacker.tg===target"),true,'the attack target remains assigned');
@@ -39,12 +39,12 @@ for(const [kind,gap]of [['treb',1],['skirm',.5]])test(kind+' retreats from a tar
 test('Stand ground holds position inside minimum range and fires once the target backs away',()=>{
  const run=closeCombat('treb',1);run('attacker.st=2;for(let i=0;i<300;i++)upU(attacker,1/30)');
  assert.equal(run('attacker.x'),20.5);assert.equal(run('attacker.y'),20.5);assert.equal(run('S.pj.length'),0);
- run('target.x=25.5;for(let i=0;i<300;i++)upU(attacker,1/30)');
+ run('target.x=25.5;for(let i=0;i<720;i++)upU(attacker,1/30)');
  assert.equal(run('attacker.x'),20.5);assert.equal(run('attacker.y'),20.5);assert.ok(run('S.pj.length')>0);
 });
 test('minimum range uses the building footprint and respects an impassable enclosure',()=>{
  const run=closeCombat('treb',1);
- run("S.us=[attacker];target=addB(1,'house',21,20,true);attacker.tg=target;for(let i=0;i<300;i++)upU(attacker,1/30)");
+ run("S.us=[attacker];target=addB(1,'house',21,20,true);attacker.tg=target;for(let i=0;i<720;i++)upU(attacker,1/30)");
  assert.ok(run('d2(attacker.x,attacker.y,target)>=U.treb.minR'));assert.ok(run('S.pj.length')>0);
  const blocked=closeCombat('treb',1);blocked('S.g.fill(1);S.g[20*W+20]=0;for(let i=0;i<60;i++)upU(attacker,1/30)');
  assert.equal(blocked('attacker.x'),20.5);assert.equal(blocked('attacker.y'),20.5);assert.equal(blocked('S.pj.length'),0);

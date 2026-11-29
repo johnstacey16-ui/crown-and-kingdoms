@@ -345,6 +345,30 @@ test('multiplayer Attack Ground validates the full selection and uses the siege 
  assert.equal(c.run('siege.o'),'i');
 });
 
+test('the multiplayer Trebuchet wheel submits owned unit setup and projects the two forms',()=>{
+ const c=fixture();
+ const id=c.run("globalThis.treb=addU(0,'treb',20.5,25.5);treb.netId");
+ const order={type:'trebuchet-mode',entities:[id],value:'unpack'};
+ const f=mapFixture(c),before=c.worldHash();
+ assert.equal(c.act(order,1),false);
+ assert.equal(c.act({...order,entities:[id,c.ids.soldier]}),false);
+ assert.equal(c.act({...order,value:'instant'}),false);
+ assert.equal(c.worldHash(),before);
+ f.map.choose({x:20.5,y:25.5});
+ const projected=c.view(0).units.find(u=>u.id===id);
+ assert.equal(projected.pose.packed,true);
+ const index=projected.commands.findIndex(o=>o.type==='trebuchet-mode'&&o.value==='unpack');
+ const angle=index/projected.commands.length*Math.PI*2-Math.PI/2;
+ f.map.control({7:true},{7:true});
+ f.map.control({0:true},{7:true,0:true},[Math.cos(angle),Math.sin(angle)]);
+ assert.deepEqual(JSON.parse(JSON.stringify(f.orders[0])),order);
+ assert.equal(c.worldHash(),before);
+ assert.equal(c.act(f.orders[0]),true);
+ c.run('upU(treb,TREBUCHET_SETUP_TIME)');f.refresh();
+ assert.equal(c.view(0).units.find(u=>u.id===id).pose.packed,undefined);
+ assert.equal(c.run("treb.o==='i'&&treb.trebPacked===false"),true);
+});
+
 test('garrison orders board living owned units, hide passengers and unload through the normal safe placement routine',()=>{
  for(const team of [0,1]){
   const c=fixture();
