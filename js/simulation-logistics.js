@@ -188,7 +188,7 @@ function townBell(t){
 
 /* Player unit-order helpers, relocated unchanged from the main simulation.
  * Classic globals stay callable from input, controller menus and network orders. */
-function stopSel(){for(const u of S.sel)if(!u.q){u.o='i';u.p=[];u.tg=null;u.pt=null;u.autoWorker=0;u.guardTarget=null;if(u.k==='cart'||u.k==='cog'){u.tradePaused=true;u.manualTradeMove=false;}}note('Stopped')}
+function stopSel(){for(const u of S.sel)if(!u.q){u.o='i';u.p=[];u.tg=null;u.pt=null;u.autoWorker=0;u.guardTarget=null;if(u.k==='treb')u.trebSwitch=null;if(u.k==='cart'||u.k==='cog'){u.tradePaused=true;u.manualTradeMove=false;}}note('Stopped')}
 function regroup(){const us=S.sel.filter(u=>!u.q);if(!us.length)return;orderSel(null,us.reduce((a,u)=>a+u.x,0)/us.length,us.reduce((a,u)=>a+u.y,0)/us.length);note('Regrouping')}
 // Buildings do not have a unit movement type. Land troops keep their existing
 // building targets; ships may protect completed naval buildings such as Docks.
@@ -254,6 +254,7 @@ function updateGroundAttack(unit,dt){
  const distance=Math.hypot(unit.x-point.x,unit.y-point.y);
  if(distance>=attackMinimumRange(unit)&&distance<=attackRange(unit)){
   unit.p=[];
+  if(unit.k==='treb'&&!trebuchetReady(unit,false,dt))return;
   if(unit.cd<=0){
    sfx('launch',unit.x,unit.y);
    S.pj.push({x:unit.x,y:unit.y,tx:point.x,ty:point.y,t:null,ground:true,a:{k:unit.k,t:unit.t,x:unit.x,y:unit.y}});

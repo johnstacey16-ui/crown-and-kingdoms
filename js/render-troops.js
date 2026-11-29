@@ -30,14 +30,15 @@ function unitVisualPose(u,time){
  const target=u.o==='ag'?u.ag:['a','g','b','rep','v'].includes(u.o)&&u.tg&&Number.isFinite(u.tg.x)&&Number.isFinite(u.tg.y)?u.tg:null;
  const work=!!(target&&((((u.o==='g'&&!u.ret)||u.o==='b')&&d2(u.x,u.y,target)<=1.1)||(u.o==='rep'&&d2(u.x,u.y,target)<=1.5)));
  const casting=u.k==='mon'&&u.o==='v'&&Number.isFinite(u.cv)&&u.cv>0;
- const attacking=(u.o==='a'||u.o==='ag'&&!routed)&&u.cd>0;
- const walking=routed&&!work&&!attacking&&now-moveTime<=.25;
+ const packed=u.k==='treb'&&u.trebPacked!==false,settingUp=u.k==='treb'&&!!u.trebSwitch;
+ const attacking=!packed&&!settingUp&&(u.o==='a'||u.o==='ag'&&!routed)&&u.cd>0;
+ const walking=routed&&!work&&!attacking&&!settingUp&&now-moveTime<=.25;
  const tx=walking?point[0]:target?target.x+(target.s||0)/2:null,ty=walking?point[1]:target?target.y+(target.s||0)/2:null;
  const heading=tx!==null?Math.atan2(ty-u.y,tx-u.x):PAINT.facing.get(u)??(Number.isFinite(u.dr)?u.dr*Math.PI/4:0);
  if(tx!==null)PAINT.facing.set(u,heading);
  const state=walking?1:casting?3:attacking?2:work?3:0;
  const duration=typeof U!=='undefined'&&U[u.k]?.cd>0?U[u.k].cd:1;
- return {state,heading,time:now+phaseHash/997,
+ return {state,heading,time:now+phaseHash/997,...(packed?{packed:true}:{}),
   phase:state===2?Math.max(0,Math.min(1,1-u.cd/duration)):undefined};
 }
 // Base portraits retain light fallback movement/recoil when motion is missing.
@@ -277,8 +278,10 @@ function drawUnit(u,selectedUnits,screenPosition){const k=u.k,d=U[k],T=S.tech[u.
 const st=pose.state,fr=st===1?((gt*8+u.x*3+u.y*2)|0)&3:st===2?(u.cd<.2?1:0):st===3?((gt*5)|0)&1:0,sz=USZ(k),z=zm;
 let af=null,c=null;const tintScope=typeof beginUnitTintScope==='function'&&beginUnitTintScope();
 try{
-af=ASSET.n?unitAssetFrame(k,u.t,pose,!!(typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance(k,u.t):eliteUniqueUnitUpgrade(k,u.t)),true,true):null;
-c=af?null:spr(k+'|'+u.t+'|'+st+'|'+fr,sz[0],sz[1],g=>paintUnit(g,k,teamColor(u.t),st,fr));
+af=ASSET.n&&!pose.packed?unitAssetFrame(k,u.t,pose,!!(typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance(k,u.t):eliteUniqueUnitUpgrade(k,u.t)),true,true):null;
+c=af?null:spr((pose.packed?'treb-packed':k)+'|'+u.t+'|'+st+'|'+fr,sz[0],sz[1],g=>{
+ if(pose.packed)sgp(g,k,teamColor(u.t),st,fr,true);else paintUnit(g,k,teamColor(u.t),st,fr);
+});
 if(st===1&&gq>0&&Math.random()<.04)emit('dust',u.x,u.y,1,{s:.5,vz:.4,l:.55,c:'#c9b080',r:2});
 if(perfUnitPass!==1)drawUnitGround(u,selectedUnits,sx,sy,z,d.r);
 /* Validated motion frames take priority; generate procedural art only if every atlas misses. */if(af?.painted){drawPaintedTroop(X,af,sx,sy,af.sc*z,st,pose.time,mirror,k,pose.phase)}else if(af){const f=af.f,sc=af.sc,yb=sy-(d.sh?Math.sin(gt*2+u.x)*1.5*z:0);X.drawImage(af.img,f.x,f.y,f.w,f.h,sx-f.ax*sc*z,yb-f.ay*sc*z,f.w*sc*z,f.h*sc*z)}else blit(c,sx,sy-(d.sh?Math.sin(gt*2+u.x)*1.5*z:0),sz[0],sz[1],mirror);

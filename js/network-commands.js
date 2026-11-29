@@ -98,6 +98,9 @@
       {type:'follow',label:'Follow',targeted:true,cost:{},locked:''},
       {type:'guard',label:'Guard',targeted:true,cost:{},locked:''},
       ...Object.entries(STANCES).map(([value,stance])=>({type:'stance',value,label:'Stance: '+unitStanceName(stance),active:stance===(unit.st|0),cost:{},locked:''})));
+    if(unit.k==='treb')options.push(
+      {type:'trebuchet-mode',value:'pack',label:'Pack Trebuchet',cost:{},locked:''},
+      {type:'trebuchet-mode',value:'unpack',label:'Unpack Trebuchet',cost:{},locked:''});
     if(GROUND_ATTACK_UNITS.has(unit.k))options.push({type:'attack-ground',label:'Attack Ground',targeted:true,cost:{},locked:unit.st===4?'No Attack stance':''});
     return options;
   }
@@ -390,6 +393,7 @@
         u.retreating = false; u.retreatTarget = null;
         u.retreatRestUntil = 0; u.retreatRouteRetryAt = 0;
         u.ut = null; u.unloadBeach = null; u.unloadRouteRetryAt = 0;
+        if(u.k==='treb')u.trebSwitch=null;
         if (u.k === 'cart' || u.k === 'cog') {
           u.tradePaused = true; u.manualTradeMove = false;
         }
@@ -402,6 +406,7 @@
         orderMuleCart(entities[0],Math.floor(order.point.x),Math.floor(order.point.y));
       return moveUnits(entities, order.point);
      }
+    if(order.type==='trebuchet-mode')return orderTrebuchetMode(entities,order.value,team);
     if(order.type==='attack-ground')return orderGroundAttack(entities,order.point,team);
     if (order.type === 'attack-move' || order.type === 'patrol') {
       if (entities.some(u => !militaryUnit(u) || !Number.isFinite(u.x) || !Number.isFinite(u.y) ||
@@ -460,7 +465,7 @@
     lookup, visibility, inSight, buildingOptions, unitOptions, buildOptions, militaryUnit,
     execute,
     implementedTypes: Object.freeze([
-      'garrison', 'repair', 'unload', 'disembark', 'gather', 'build', 'move', 'stop', 'patrol', 'follow', 'guard', 'convert', 'attack-move', 'attack-ground', 'attack', 'train', 'research', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'livestock', 'mule-auto'
+      'garrison', 'repair', 'unload', 'disembark', 'gather', 'build', 'move', 'stop', 'patrol', 'follow', 'guard', 'convert', 'attack-move', 'attack-ground', 'attack', 'train', 'research', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'trebuchet-mode', 'livestock', 'mule-auto'
     ])
   });
 })(typeof window !== 'undefined' ? window : globalThis);

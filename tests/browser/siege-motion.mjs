@@ -8,7 +8,7 @@ export async function checkSiegeMotion(page,output){
   const g=canvas.getContext('2d');g.fillStyle='#263d32';g.fillRect(0,0,canvas.width,canvas.height);
   const poses=[],raster=[];
   for(const [row,kind] of kinds.entries()){
-   const actor={k:kind,netId:'siege-'+kind,x:20,y:20,p:[],o:'a',cd:U[kind].cd,tg:{x:24,y:20}};
+   const actor={k:kind,netId:'siege-'+kind,x:20,y:20,p:[],o:'a',cd:U[kind].cd,tg:{x:24,y:20},...(kind==='treb'?{trebPacked:false}:{})};
    const saved=JSON.stringify(actor),pose=unitVisualPose(actor,5),a=assetFrame(kind,0,2,0,999,0,pose.phase),atlas=ASSET.atl['painted-motion-'+kind];
    const cell=Math.floor(a.sourceFrame.x/(atlas.meta.width/4))+4*Math.floor(a.sourceFrame.y/(atlas.meta.height/4));
    poses.push({kind,paused:JSON.stringify(pose)===JSON.stringify(unitVisualPose(actor,5)),unchanged:saved===JSON.stringify(actor),phase:pose.phase,sourceCell:cell,expectedCell:atlas.meta.sourceActionFrame});
@@ -28,9 +28,11 @@ export async function checkSiegeMotion(page,output){
     raster.push({kind,team,state,distinct:hashes.size,minimum});
    }
   }
-  return {poses,raster,cartSize:USZ('cart'),wagonSize:USZ('wagon'),before,after:CK_SIM_SYNC.worldCheckpoint(S,1).hash,data:canvas.toDataURL()};
+  const packed=unitVisualPose({k:'treb',netId:'packed-treb',x:20,y:20,p:[],o:'a',cd:U.treb.cd},5);
+  return {poses,raster,packed,cartSize:USZ('cart'),wagonSize:USZ('wagon'),before,after:CK_SIM_SYNC.worldCheckpoint(S,1).hash,data:canvas.toDataURL()};
  });
  assert.equal(result.before,result.after);assert.equal(result.raster.length,112);
+ assert.equal(result.packed.packed,true);assert.equal(result.packed.state,0);
  for(const r of result.raster){assert.equal(r.distinct,8,r.kind+'/'+r.team+'/'+r.state);assert.ok(r.minimum>400)}
  for(const p of result.poses){assert.ok(p.paused&&p.unchanged);assert.equal(p.phase,0);assert.equal(p.sourceCell,p.expectedCell)}
  assert.deepEqual(result.cartSize,[100,90]);assert.deepEqual(result.wagonSize,[100,90]);

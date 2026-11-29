@@ -2,7 +2,40 @@
  * Preserved source-identical from simulation.js. Loaded before gameplay ticks;
  * Xbox controls, authenticated multiplayer, AI and replay keep global upU.
  */
+const TREBUCHET_SETUP_TIME=11;
+function trebuchetPacked(unit){return unit.trebPacked!==false}
+function trebuchetReady(unit,packed,dt){
+ if(trebuchetPacked(unit)===packed){unit.trebSwitch=null;return true;}
+ if(unit.trebSwitch?.packed!==packed)unit.trebSwitch={packed,left:TREBUCHET_SETUP_TIME};
+ const speed=S.civ?.[unit.t]===11&&S.tech?.[unit.t]?.ut11p?4:1;
+ unit.trebSwitch.left-=dt*speed;
+ if(unit.trebSwitch.left>1e-9)return false;
+ unit.trebPacked=packed;
+ unit.trebSwitch=null;
+ return true;
+}
+function orderTrebuchetMode(units,mode,team){
+ if(!['pack','unpack'].includes(mode)||!units.length||units.some(u=>
+  !u||u.k!=='treb'||u.t!==team||u.hp<=0||u.ld||!S.us.includes(u)))return false;
+ for(const unit of units){
+  unit.o=trebuchetReady(unit,mode==='pack',0)?'i':'tm';
+  unit.p=[];unit.rp=0;unit.tg=null;unit.pt=null;unit.ag=null;unit.guardTarget=null;
+  unit.wind=0;unit.windTarget=null;unit.retreating=false;unit.retreatTarget=null;
+  unit.retreatRestUntil=0;unit.retreatRouteRetryAt=0;
+ }
+ return true;
+}
+function trebuchetModeLabel(unit){
+ return unit.trebSwitch?(unit.trebSwitch.packed?'Packing':'Unpacking'):trebuchetPacked(unit)?'Packed':'Deployed';
+}
 function upU(u,dt){const d=U[u.k];u.cd-=dt;u.rp-=dt;if(u.o!=='a'&&u.wind>0){u.wind=0;u.windTarget=null}let tg=u.tg;if(u.k==='mon'){u.faith=Math.min(100,(u.faith??100)+dt*1.6*(S.tech[u.t].illumination?2:1));if(u.o!=='v')resetConversion(u);}if(u.ld)return;
+if(u.k==='treb'){
+ if(u.o==='tm'){
+  if(!u.trebSwitch||trebuchetReady(u,u.trebSwitch.packed,dt))u.o='i';
+  return;
+ }
+ if(u.o==='i'&&!u.retreating)u.trebSwitch=null;
+}
 if(u.k==='shrivamsha'&&S.civ?.[u.t]===39){
  if(!Number.isInteger(u.dodgeCharges))u.dodgeCharges=5;
  if(u.dodgeCharges<5&&Number.isFinite(S.t)&&S.t>=(u.dodgeRechargeAt||0)){
@@ -34,7 +67,7 @@ if(u.o==='a'&&u.guardTarget){
 }
 if(u.o==='F'||u.o==='G'){const target=u.tg;if(!target||target.hp<=0||(!U[target.k]&&!target.q)||(target.q&&!target.done)||(target.t!==u.t&&diplomacyRelation(u.t,target.t)!=='ally')||!guardTargetCompatible(u,target)){u.o='i';u.tg=null;u.guardTarget=null;u.p=[];return}if(u.o==='G'&&u.st!==3&&u.st!==4){const e=foe(u,6);if(e&&e!==target&&guardThreatensTarget(u,e,target)){u.guardTarget=target;u.o='a';u.tg=e;u.p=[];return}}const spacing=u.o==='F'?1.25:2,dist=d2(u.x,u.y,target);if(dist<=spacing){u.p=[];return}if(!u.p.length||u.rp<=0){u.p=path(u,goalNear(target,spacing))||[];u.rp=.6}if(u.p.length)walk(u,dt);return}if(u.o==='i'){if(u.as&&(u.sa=(u.sa||0)-dt)<=0){u.sa=1;const x=2+S.r()*(W-4),y=2+S.r()*(H-4),p=path(u,gp(x,y,2.5));if(p){u.o='m';u.p=p}}if(u.k==='mon'&&u.t>0&&(u.sc=(u.sc||0)-dt)<=0){u.sc=1;const e=u.st===3||u.st===4?null:S.us.find(e=>canConvert(u,e)&&d2(u.x,u.y,e)<=conversionRange(u,e));if(e){beginConversion([u],e)}else{const rl=S.rel.find(x=>!x.c&&!x.m);if(rl){u.o='r';u.tg=rl;u.p=[]}}}if(u.k!=='vil'&&u.k!=='mon'&&u.k!=='fish'&&u.k!=='trn'&&u.k!=='king'&&u.k!=='cart'&&u.k!=='cog'&&(u.sc=(u.sc||0)-dt)<=0){u.sc=.5;const sr=[Math.max(7,attackRange(u)),4,attackRange(u),0,0][u.st|0],e=sr>0?foe(u,sr):null;if(e){u.o='a';u.tg=e;u.p=[]}}return}
 if(u.o==='m'){if(walk(u,dt))u.o='i';return}
-if(u.o==='B'){if(!tg||tg.hp<=0||tg.t!==u.t&&diplomacyRelation(u.t,tg.t)!=='ally'||tg.q&&!tg.done||(tg.q?!buildingGarrisonCanBoard(tg,u):!U[tg.k]?.cap)||!!u.sh||(U[tg.k]?.cap&&u.t!==tg.t)||(tg.cg||[]).length>=(tg.q?civilizationGarrisonCapacity(tg):U[tg.k].cap)||u===tg||u.ld){u.o='i';u.tg=null;u.p=[];u.rp=0;return}if(tg.q?d2(u.x,u.y,tg)<=1.4:Math.hypot(tg.x-u.x,tg.y-u.y)<=2){u.ld=tg;(tg.cg=tg.cg||[]).push(u);u.ut=null;u.tradeFromKey=null;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.tradePaused=false;u.manualTradeMove=false;u.x=tg.x+(tg.s||0)/2;u.y=tg.y+(tg.s||0)/2;u.o='i';u.p=[];u.rp=0;return}
+if(u.o==='B'){if(!tg||tg.hp<=0||tg.t!==u.t&&diplomacyRelation(u.t,tg.t)!=='ally'||tg.q&&!tg.done||(tg.q?!buildingGarrisonCanBoard(tg,u):!U[tg.k]?.cap)||!!u.sh||(U[tg.k]?.cap&&u.t!==tg.t)||(tg.cg||[]).length>=(tg.q?civilizationGarrisonCapacity(tg):U[tg.k].cap)||u===tg||u.ld){u.o='i';u.tg=null;u.p=[];u.rp=0;return}if(tg.q?d2(u.x,u.y,tg)<=1.4:Math.hypot(tg.x-u.x,tg.y-u.y)<=2){if(u.k==='treb'&&!trebuchetReady(u,true,dt))return;u.ld=tg;(tg.cg=tg.cg||[]).push(u);u.ut=null;u.tradeFromKey=null;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.tradePaused=false;u.manualTradeMove=false;u.x=tg.x+(tg.s||0)/2;u.y=tg.y+(tg.s||0)/2;u.o='i';u.p=[];u.rp=0;return}
 if(!u.p.length||u.rp<=0){const p=path(u,goalNear(tg,tg.q?1.3:1.7));u.rp=.8;if(!p){u.o='i';u.tg=null;u.p=[];u.rp=0;if(u.t===0)note('No route to board that transport');return}u.p=p}walk(u,dt);return}
 if(u.o==='U'){
  // Keep manifests consistent with living passengers actually aboard this ship.
@@ -103,6 +136,7 @@ const dist=d2(u.x,u.y,tg),minR=attackMinimumRange(u),range=attackRange(u);
 if(u.wind>0&&(u.windTarget!==tg.netId||dist>range||minR&&dist<minR)){u.wind=0;u.windTarget=null}
 if(minR&&dist<minR){if(u.st===2){u.p=[];return}if(!u.p.length||u.rp<=0){const p=path(u,goalNear(tg,Math.max(minR+.5,range-.4),minR));u.rp=.7;if(!p){u.o='i';return}u.p=p}walk(u,dt);return}
 if(dist<=range){u.p=[];
+ if(u.k==='treb'&&!trebuchetReady(u,false,dt))return;
  if(u.k==='demo'){if(u.cd<=0)detonateShip(u);return}
  if(u.k==='flamecamel'){if(u.cd<=0)detonateFlamingCamel(u);return}
  if(u.wind>0){

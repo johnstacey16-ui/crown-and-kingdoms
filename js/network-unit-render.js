@@ -100,7 +100,17 @@
       const view=getView();
       const x=e.x*sx,y=e.y*sy,size=e.size||0,unitRadius=Math.max(2.5,Math.min(5,sx*.45));
       context.fillStyle='rgba(0,0,0,.35)';
-      const atlas=drawAtlas(e,x,y,sx,sy);
+      let atlas;
+      if(e.pose?.packed&&typeof sgp==='function'){
+        const scale=Math.max(20,Math.min(34,sx*3.4))/49;
+        context.save();
+        try{
+          context.translate(x,y+2);
+          context.scale(Math.cos(e.pose.heading)<0?-scale:scale,scale);
+          sgp(context,'treb',typeof teamColor==='function'?teamColor(e.team):color,e.pose.state,Math.floor(e.pose.time*8)&3,true);
+          atlas=true;
+        }catch(_){atlas=false;}finally{context.restore()}
+      }else atlas=drawAtlas(e,x,y,sx,sy);
       if(size&&!atlas){
         const w=size*sx,h=size*sy;context.fillRect(x+2,y+3,w,h);
         context.fillStyle='#b39a70';context.fillRect(x,y,w,h);
