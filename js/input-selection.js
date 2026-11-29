@@ -9,6 +9,7 @@ function orderSel(tg,wx,wy){if(!S||!Number.isFinite(wx)||!Number.isFinite(wy)||w
  if(mule){const moved=orderMuleCart(mule,Math.floor(wx),Math.floor(wy));if(moved)note('Mule Cart moving');return moved}
  const buildings=[...new Set(S.sel.filter(b=>b&&S.bs.includes(b)&&b.hp>0&&b.t===0&&b.done&&Array.isArray(b.q)&&B[b.k]?.tr?.length))];if(!buildings.length)return false;const rallyTarget=tg&&(tg.amt>0||validTradePartner(0,tg))?tg:null;for(const b of buildings)b.rally={x:wx,y:wy,t:rallyTarget};fx.push({x:wx,y:wy,l:.5,k:'p'});note(buildings.length>1?'Rally point set for '+buildings.length+' buildings':'Rally point set');return true}
 const tradeTarget=validTradePartner(0,tg);
+const treeTarget=isStandingTree(tg)&&vis(tg);
 /* A foreign trade order is only valid for a selection of matching merchants. */
 const tradeOnly=tradeTarget&&us.every(u=>u.k===(tg.k==='market'?'cart':'cog'));
 if(tg&&tg.t>0&&(tg.q||U[tg.k])&&!isHostile(0,tg.t)&&!tradeOnly){
@@ -41,6 +42,11 @@ if(tg&&tg.t>0&&diplomacyRelation(u.t,tg.t)==='ally'){
  u.o='i';u.tg=null;u.p=[];continue
 }
 if(tg&&tg.t>0){if(u.st===4){u.o='i';u.tg=null;u.p=[];noAttackBlocked++;continue}if(u.st===2)u.st=0;if(u.k==='mon'){if(!beginConversion([u],tg)){u.o='i';u.tg=null;resetConversion(u);note('Cannot convert that target; check research and faith');}continue}u.o='a';u.tg=tg}
+else if(treeTarget&&u.k==='ballistaEle'){
+ if(!canCutTree(u)){u.o='i';u.tg=null;noAttackBlocked++;continue}
+ if(u.st===2)u.st=0;
+ u.o='a';u.tg=tg;u.rp=0;
+}
 else if(u.k==='mon'&&u.rel&&tg&&['monastery','fchurch'].includes(tg.k)&&tg.t===u.t&&tg.hp>0&&tg.done){u.o='r';u.tg=tg}
 else if(tg&&tg.rl&&u.k==='mon'&&!tg.c&&!tg.m){u.o='r';u.tg=tg}
 else if(tg&&tg.amt>0&&((u.k==='vil'&&!tg.fi)||(u.k==='fish'&&tg.fi))){

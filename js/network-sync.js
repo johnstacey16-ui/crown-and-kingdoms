@@ -29,7 +29,8 @@
     if (!Array.isArray(order.entities) || !order.entities.length || order.entities.length > MAX_UNITS_PER_ORDER ||
         !order.entities.every(validId) || new Set(order.entities).size !== order.entities.length) return false;
     if (['move', 'attack-move', 'patrol', 'build', 'rally', 'disembark'].includes(order.type) && !validPoint(order.point, mapSize)) return false;
-    if (['attack', 'convert', 'garrison', 'repair', 'follow', 'guard'].includes(order.type) && !validId(order.target)) return false;
+    if (order.type === 'attack' && !validId(order.target) && !validResourceId(order.target)) return false;
+    if (['convert', 'garrison', 'repair', 'follow', 'guard'].includes(order.type) && !validId(order.target)) return false;
     if (order.type === 'gather' && !validResourceId(order.target)) return false;
     if (order.type === 'formation' && (order.entities.length < 2 || !['line','split'].includes(order.value))) return false;
     if (['build', 'train', 'research', 'stance','ratha-mode'].includes(order.type) &&

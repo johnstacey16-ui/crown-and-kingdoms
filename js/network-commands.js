@@ -422,11 +422,15 @@
     if(order.type==='convert'){const target=lookup(order.target);return !!target&&inSight(target,visibility(S,team,W,H),W,H)&&beginConversion(entities,target);}
     if (order.type === 'attack') {
       const target = lookup(order.target);
-      if (!target || target.hp <= 0 || target.ld || !isHostile(team, target.t) ||
-          !inSight(target,visibility(S,team,W,H),W,H) ||
-          entities.some(u => u.k==='mon' || u.st === 4 || !U[u.k] || !(U[u.k].dmg > 0)))
+      const sight=visibility(S,team,W,H);
+      const treeOrder=root.CK_SIM_SYNC.validResourceId(order.target);
+      if(treeOrder){
+        if(!isStandingTree(target)||!sight[target.y*W+target.x]||!entities.every(canCutTree))return false;
+      }else if(!target||target.hp<=0||target.ld||!isHostile(team,target.t)||!inSight(target,sight,W,H)||
+          entities.some(u=>u.k==='mon'||u.st===4||!(U[u.k].dmg>0)))
         return false;
       for (const u of entities) {
+        if(treeOrder&&u.st===2)u.st=0;
         u.o = 'a'; u.tg = target; u.p = []; u.pt = null; u.rp = 0;
         u.as = 0; u.autoWorker = 0; u.guardTarget = null;
       }

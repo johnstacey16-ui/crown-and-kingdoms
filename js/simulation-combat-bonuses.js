@@ -479,6 +479,7 @@ function attackRange(a){return (U[a.k]?.rng||0)+(a.k==='tca'?0:arrowBonus(a))+(a
 // A shot records a fixed impact point at launch. Ballistics predicts constant
 // movement along the current path segment; later turns can still dodge it.
 function projectileSpeed(a){return U[a.k]?.ps||14}
+function canCutTree(unit){return unit.k==='ballistaEle'&&unit.st!==4}
 function projectileAim(a,t){
  let x=t.x+(t.s||0)/2,y=t.y+(t.s||0)/2;
  const next=t.p?.[0],predict=(S.tech[a.t]?.ballistics&&(ARROW_WEAPONS.has(a.k)||a.k==='scor'||a.k==='ballistaEle'))||
@@ -507,6 +508,7 @@ function launchProjectile(a,t){
   aim.ty=Math.max(0,Math.min(H-.001,aim.ty+dx/distance*deviation));
  }
  S.pj.push({x:a.x,y:a.y,t,a:{k:a.k,t:a.t,x:a.x,y:a.y},...aim});
+ if(t.k==='w')return;
  // Hulche's second javelin is a real, weaker shot. A fixed parallel offset
  // makes both visible without consuming extra RNG or homing after release.
  if(a.k==='skirm'&&S.civ?.[a.t]===20&&S.tech?.[a.t]?.ut20&&S.us?.includes(a)&&a.hp>0&&!a.ld){
@@ -584,15 +586,22 @@ const hit=(a,t)=>{
 function pjs(dt){
  if(!Number.isFinite(dt)||dt<=0)return;
  for(const p of S.pj){
-  if(!p||!p.t||!p.a||!U[p.a.k]||!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.t.x)||!Number.isFinite(p.t.y)||!Number.isFinite(p.t.hp)){if(p)p.dead=1;continue;}
+  if(!p||!p.t||!p.a||!U[p.a.k]||!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.t.x)||!Number.isFinite(p.t.y)){if(p)p.dead=1;continue;}
+  const treeShot=p.t.k==='w';
+  const liveTarget=treeShot?p.a.k==='ballistaEle'&&isStandingTree(p.t):Number.isFinite(p.t.hp)&&p.t.hp>0&&!p.t.ld&&isHostile(p.a.t,p.t.t);
   // Old saves lack an aim: migrate once, then retain the same fixed trajectory.
   if(p.tx===undefined&&p.ty===undefined){p.tx=p.t.x+(p.t.s||0)/2;p.ty=p.t.y+(p.t.s||0)/2;}
-  if(!Number.isFinite(p.tx)||!Number.isFinite(p.ty)||p.tx<0||p.ty<0||p.tx>=W||p.ty>=H||p.t.hp<=0||p.t.ld||!isHostile(p.a.t,p.t.t)){p.dead=1;continue;}
+  if(!liveTarget||!Number.isFinite(p.tx)||!Number.isFinite(p.ty)||p.tx<0||p.ty<0||p.tx>=W||p.ty>=H){p.dead=1;continue;}
   const dx=p.tx-p.x,dy=p.ty-p.y,dist=Math.hypot(dx,dy),travel=(U[p.a.k].ps||14)*dt;
   if(dist>travel){p.x+=dx/dist*travel;p.y+=dy/dist*travel;continue;}
   p.x=p.tx;p.y=p.ty;
   const size=p.t.s||0,gapX=Math.max(p.t.x-p.tx,0,p.tx-p.t.x-size),gapY=Math.max(p.t.y-p.ty,0,p.ty-p.t.y-size);
   const direct=gapX*gapX+gapY*gapY<=.35*.35;
+  if(treeShot){
+   if(direct&&killNode(p.t))sfx('chop',p.tx,p.ty);
+   p.dead=1;
+   continue;
+  }
   if(direct)dmgT(p.a,p.t);
   // Ballista Elephant bolts deal secondary damage along their firing line.
   // Use the saved shooter coordinates and a bounded extension beyond impact.

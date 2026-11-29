@@ -284,6 +284,20 @@ test('contextual A submits resource gathering and keeps hidden deposits out of t
  assert.equal(f.orders[0].target,c.run('tree.netId'));assert.equal(c.worldHash(),before);
 });
 
+test('contextual A submits a tree attack from the battlefield view without changing the map before host execution',()=>{
+ const c=fixture();c.run("globalThis.elephant=addU(0,'ballistaEle',20.5,25.5)");
+ const f=mapFixture(c),before=c.worldHash();
+ f.map.choose({x:20.5,y:25.5});f.map.choose({x:22.5,y:25.5});
+ assert.equal(f.orders.length,1);
+ assert.equal(f.orders[0].type,'attack');
+ assert.equal(f.orders[0].target,c.run('tree.netId'));
+ assert.match(f.description.textContent,/Tree cutting submitted/);
+ assert.equal(c.worldHash(),before);
+ assert.equal(c.act(f.orders[0]),true);
+ c.run('for(let i=0;i<20&&!S.pj.length;i++)upU(elephant,DT);pjs(1)');f.refresh();
+ assert.equal(c.view(0).battlefield.tiles.find(t=>t.index===25*72+22).node,null);
+});
+
 test('garrison orders board living owned units, hide passengers and unload through the normal safe placement routine',()=>{
  for(const team of [0,1]){
   const c=fixture();

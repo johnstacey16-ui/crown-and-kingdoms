@@ -268,10 +268,12 @@
           selection.every(id=>view.buildings.find(b=>b.id===id)?.commands?.some(o=>o.type==='train'&&o.value===(deposit.fish?'fish':'vil')));
         const conversion=enemy&&!rally&&selection.every(id=>view.units.find(u=>u.id===id)?.kind==='mon');
         const attack=enemy&&!rally&&selection.every(id=>view.battlefield.attackers.includes(id));
+        const cutTree=!enemy&&!rally&&deposit?.kind==='w'&&deposit.id&&selection.every(id=>
+          view.battlefield.attackers.includes(id)&&view.units.some(u=>u.id===id&&u.kind==='ballistaEle'));
         if(enemy&&!rally&&!attack&&!conversion){description.textContent='Selected units cannot attack this target.';draw();return;}
         if(isBuilding(selected)&&!rally){description.textContent='This building has no rally point. Hold RT for its available commands.';draw();return;}
-        const result=submit(conversion?{type:'convert',entities:selection.slice(),target:enemy.id}:gathering?{type:'gather',entities:selection.slice(),target:deposit.id}:attack?{type:'attack',entities:selection.slice(),target:enemy.id}:{type:rally?'rally':'move',entities:selection.slice(),point:{...point},...(resourceRally?{target:deposit.id}:{})});
-        description.textContent=result.ok?(conversion?'Conversion submitted.':gathering?'Gathering submitted.':attack?'Attack submitted.':rally?'Rally point submitted.':'Move submitted.')+' Changes apply only after host execution.':'Order not submitted. Select fewer units if the group is too large, or wait for the previous order.';
+        const result=submit(conversion?{type:'convert',entities:selection.slice(),target:enemy.id}:gathering?{type:'gather',entities:selection.slice(),target:deposit.id}:attack||cutTree?{type:'attack',entities:selection.slice(),target:cutTree?deposit.id:enemy.id}:{type:rally?'rally':'move',entities:selection.slice(),point:{...point},...(resourceRally?{target:deposit.id}:{})});
+        description.textContent=result.ok?(conversion?'Conversion submitted.':gathering?'Gathering submitted.':cutTree?'Tree cutting submitted.':attack?'Attack submitted.':rally?'Rally point submitted.':'Move submitted.')+' Changes apply only after host execution.':'Order not submitted. Select fewer units if the group is too large, or wait for the previous order.';
         if(result.ok)enabled=false;
       }else if(selected)description.textContent='Wait for the previous order to execute.';
       else description.textContent='Select one of your blue units or completed town centres first.';

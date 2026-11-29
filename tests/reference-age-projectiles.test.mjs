@@ -261,3 +261,54 @@ test('AI pays for Siege Engineers when it fields eligible siege',()=>{
  assert.equal(c.run('S.res[1].f'),9500);
  assert.equal(c.run('S.res[1].w'),9400);
 });
+
+test('Ballista Elephant context orders cut a single tree on bolt impact and survive saves in windup and flight',()=>{
+ const c=fixture();
+ c.run(`S.civ[0]=12;S.tech[0].eliteBallistaEle=1;S.tech[0].ut12p=1;
+  globalThis.elephant=addU(0,'ballistaEle',20.5,24.5);
+  globalThis.tree=addN('w',25,24,100);
+  globalThis.neighbour=addN('w',26,24,100);
+  globalThis.enemy=addU(1,'vil',23.5,24.5);
+  S.sel=[elephant];fog();tapA(25.5,24.5,false);upU(elephant,DT);`);
+ assert.equal(c.run("elephant.o==='a'&&elephant.tg===tree&&elephant.windTarget===tree.netId"),true);
+ assert.equal(c.run("saveG(false,'tree-windup')&&loadG(false,'tree-windup')"),true);
+ assert.equal(c.run("S.us[0].tg===S.nodes[0]&&S.us[0].windTarget===S.nodes[0].netId"),true);
+ c.run('for(let i=0;i<20&&!S.pj.length;i++)upU(S.us[0],DT);pjs(DT)');
+ assert.equal(c.run("S.pj.length===1&&S.pj[0].t===S.nodes[0]&&S.g[24*W+25]===1"),true);
+ assert.equal(c.run("projectileVisualStyle('ballistaEle')"),'heavy-bolt');
+ assert.equal(c.run("saveG(false,'tree-flight')&&loadG(false,'tree-flight')"),true);
+ assert.equal(c.run('S.pj[0].t===S.nd[24*W+25]'),true);
+ c.run('pjs(1);upU(S.us[0],DT)');
+ assert.equal(c.run('S.nd[24*W+25]'),null);
+ assert.equal(c.run('S.g[24*W+25]'),0);
+ assert.equal(c.run('S.nd[24*W+26].amt'),100);
+ assert.equal(c.run('S.us[1].hp'),c.run('enemy.hp'));
+ assert.equal(c.run('S.us[0].o'),'i');
+ assert.ok(c.run('path(S.us[0],gp(25.5,24.5,.2))?.length>0'));
+});
+
+test('the multiplayer host clears trees with Ballista Elephants and rejects unrelated resource attacks',()=>{
+ const c=fixture();
+ c.run(`mode='play';S.civ[1]=12;
+  globalThis.elephant=addU(1,'ballistaEle',20.5,24.5);
+  globalThis.scorpion=addU(1,'scor',21.5,23.5);
+  globalThis.foreign=addU(0,'ballistaEle',19.5,24.5);
+  globalThis.tree=addN('w',25,24,100);
+  globalThis.gold=addN('g',24,25,100);
+  globalThis.hidden=addN('w',40,24,100);
+  globalThis.attack=(target,...units)=>CK_GAME_COMMANDS.execute({type:'attack',entities:units.map(u=>u.netId),target:target.netId},1,2);`);
+ for(const order of ['attack(hidden,elephant)','attack(gold,elephant)','attack(tree,foreign)','attack(tree,elephant,scorpion)','attack(tree,scorpion)'])
+  assert.equal(c.run(order),false,order);
+ assert.equal(c.run('elephant.tg'),null);
+ c.run('elephant.st=4');
+ assert.equal(c.run('attack(tree,elephant)'),false);
+ c.run('elephant.st=2');
+ assert.equal(c.run('attack(tree,elephant)'),true);
+ assert.equal(c.run('elephant.st'),0);
+ c.run('for(let i=0;i<20&&!S.pj.length;i++)upU(elephant,DT);killNode(tree);globalThis.replacement=addN("w",25,24,80);pjs(1)');
+ assert.equal(c.run('attack(tree,elephant)'),false);
+ assert.equal(c.run('replacement.amt'),80,'a stale bolt cannot clear the new tree');
+ assert.equal(c.run('attack(replacement,elephant)'),true);
+ c.run('elephant.cd=0;for(let i=0;i<20&&!S.pj.length;i++)upU(elephant,DT);pjs(1)');
+ assert.equal(c.run('S.nd[24*W+25]'),null);
+});
