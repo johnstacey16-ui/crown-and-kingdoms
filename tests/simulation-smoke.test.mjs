@@ -459,7 +459,21 @@ globalThis.__CK_TEST__ = {
              if(unit.o!=='a'||unit.tg!==enemyTC){unit.o='a';unit.tg=enemyTC;unit.p=[];unit.rp=0}
              continue;
            }
-           if(index===14&&unit.o==='G'&&unit.tg?.k==='treb'&&unit.tg.hp>0)continue;
+           if(index===14&&!tidewatchHomeGuards.has(unit.netId)&&!U[unit.k].sh&&!['ram','treb','bomb'].includes(unit.k)){
+             // Infantry screens the emerging artillery while it is stationary
+             // during setup. Keep the siege focused on the enemy Castle.
+             const gun=aliveUnits(0,'treb').sort((a,b)=>d2(unit.x,unit.y,a)-d2(unit.x,unit.y,b))[0];
+             if(gun){
+               const threat=S.us.filter(e=>e.t===1&&e.hp>0&&!e.ld&&!U[e.k]?.sh&&U[e.k]?.dmg>0&&
+                 e.k!=='vil'&&d2(gun.x,gun.y,e)<11).sort((a,b)=>d2(unit.x,unit.y,a)-d2(unit.x,unit.y,b))[0];
+               if(threat){
+                 if(unit.o!=='a'||unit.tg!==threat){unit.o='a';unit.tg=threat;unit.p=[];unit.rp=0}
+               }else if(unit.o!=='G'||unit.tg!==gun){
+                 unit.o='G';unit.tg=gun;unit.guardTarget=null;unit.p=[];unit.rp=0;
+               }
+               continue;
+             }
+           }
            if(index===12&&goldenCoastHomeGuardIds.has(unit.netId))continue; // Defend the home settlement against the land raids.
            if(index===17&&crownHomeGuardIds.has(unit.netId))continue; // Protect the real home Town Centre.
            if(index===16&&causewayHomeGuardIds.has(unit.netId))continue; // Guard the player Town Centre throughout the assault.
