@@ -132,12 +132,13 @@ if(u.o==='a'){
 const liveTarget=tg?.k==='w'?canCutTree(u,S.tech)&&isStandingTree(tg):tg?.hp>0&&tg.t!==u.t;
 if(!liveTarget){const guard=u.guardTarget&&u.guardTarget.hp>0?u.guardTarget:null;u.o=guard?'G':u.pt?'p':'i';u.tg=guard;u.guardTarget=null;u.p=[];u.wind=0;u.windTarget=null;return}
 // A Trebuchet's explicit siege target survives nearby infantry pressure.
-if(u.k!=='vil'&&u.k!=='treb'&&tg.q&&(u.ac=(u.ac||0)-dt)<=0){u.ac=.6;const e=foe(u,4);if(e&&!e.q)u.tg=tg=e}
+if(u.k!=='vil'&&u.k!=='treb'&&u.k!=='petard'&&tg.q&&(u.ac=(u.ac||0)-dt)<=0){u.ac=.6;const e=foe(u,4);if(e&&!e.q)u.tg=tg=e}
 const dist=d2(u.x,u.y,tg),minR=attackMinimumRange(u),range=attackRange(u);
 if(u.wind>0&&(u.windTarget!==tg.netId||dist>range||minR&&dist<minR)){u.wind=0;u.windTarget=null}
 if(minR&&dist<minR){if(u.st===2){u.p=[];return}if(!u.p.length||u.rp<=0){const p=path(u,goalNear(tg,Math.max(minR+.5,range-.4),minR));u.rp=.7;if(!p){u.o='i';return}u.p=p}walk(u,dt);return}
 if(dist<=range){u.p=[];
  if(u.k==='treb'&&!trebuchetReady(u,false,dt))return;
+ if(u.k==='petard'){detonatePetard(u);return}
  if(u.k==='demo'){if(u.cd<=0)detonateShip(u);return}
  if(u.k==='flamecamel'){if(u.cd<=0)detonateFlamingCamel(u);return}
  if(u.wind>0){

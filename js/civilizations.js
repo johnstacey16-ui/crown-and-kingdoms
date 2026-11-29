@@ -193,10 +193,10 @@ function eliteUniqueUnitAppearance(k,t,world=S){
  return !!eliteUniqueUnitUpgrade(k==='footkonnik'?'konnik':k,t,world);
 }
 // Modeled land units whose pinned armour data includes Siege Weapon (20).
-const MANGUDAI_SIEGE_TARGETS=new Set(['ram','mang','scor','treb','bomb','houfnice','ballistaEle','orgun','husswagon']);
+const LAND_SIEGE_WEAPONS=new Set(['ram','mang','scor','treb','bomb','houfnice','ballistaEle','orgun','husswagon']);
 function civilizationUniqueUnitTargetBonus(a,target){
  if(a?.k==='mgd'&&!target.s){
-  if(!MANGUDAI_SIEGE_TARGETS.has(target.k))return 0;
+  if(!LAND_SIEGE_WEAPONS.has(target.k))return 0;
   return CIV[2].baseBonus.siege+(eliteUniqueUnitUpgrade(a.k,a.t)?.bonus?.siege||0);
  }
  const civ=Number.isInteger(a?.t)?CIV[S?.civ?.[a.t]]:null;

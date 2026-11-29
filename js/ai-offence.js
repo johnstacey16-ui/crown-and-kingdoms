@@ -1,6 +1,14 @@
 /* Crown & Kingdoms — offensive formation, raid and assault policies.
  * Loaded after ai-policy.js and before ai.js; shares existing global helpers.
  */
+function aiPetardWall(team,building){
+ return building?.hp>0&&PETARD_FORTIFICATION_BONUS[building.k]===900&&isHostile(team,building.t);
+}
+function aiPetardTarget(unit,known,fallback){
+ const walls=[...(known||[])].filter(b=>aiPetardWall(unit.t,b))
+  .sort((a,b)=>d2(unit.x,unit.y,a)-d2(unit.x,unit.y,b));
+ return walls.slice(0,8).find(b=>path(unit,goalNear(b,U.petard.rng)))||fallback;
+}
 // Siege should neutralise reachable fortifications before ordinary town centres.
 function aiSiegeTarget(leader,buildings,fallback){
  if(!leader)return fallback;
@@ -26,9 +34,10 @@ function aiResumeIdleWave(t,A){
  let retasked=0;
  for(const u of A.wu){
   if(!u||u.hp<=0||u.ld||u.retreating||u.o!=='i'||!U[u.k]||U[u.k].dmg<=0)continue;
-  for(const target of candidates.slice(0,3)){
+  const breaching=u.k==='petard'?aiPetardTarget(u,A.kn,null):null;
+  for(const target of breaching?[breaching,...candidates.slice(0,3)]:candidates.slice(0,3)){
    const route=path(u,goalNear(target,1));
-   if(!route||!route.length)continue;
+   if(!route||!route.length&&u.k!=='petard')continue;
    u.o='a';u.tg=target;u.p=route;u.rp=1;retasked++;break;
   }
  }
@@ -38,7 +47,7 @@ function aiResumeIdleWave(t,A){
 /* Finish the existing staged-wave march after formation travel, retarget lost
  * structures when reachable, or cancel safely with the original retry delay. */
 function aiAdvanceStagedWave(t,A,tc){
-if(A.stg){const wu=(A.wu||[]).filter(u=>u.hp>0&&!u.ld&&u.k!=='mon'&&!u.retreating&&Number.isFinite(u.x)&&Number.isFinite(u.y)&&u.x>=0&&u.y>=0&&u.x<W&&u.y<H);if((!A.stg.tg||A.stg.tg.hp<=0)&&wu.length){const next=S.bs.filter(b=>b.hp>0&&isHostile(t,b.t)).sort((a,b)=>d2(tc.x,tc.y,a)-d2(tc.x,tc.y,b)).slice(0,16).find(b=>wu.slice(0,3).some(u=>path(u,goalNear(b,2))));if(next){A.stg.tg=next;A.stg.siegeT=next}else{for(const u of wu)if(u.o==='m'||u.o==='i'){u.o='i';u.tg=null;u.p=[];u.rp=0}A.on=0;A.nx=S.t+90}}if(!A.on||!A.stg.tg||A.stg.tg.hp<=0||!wu.length){A.stg=null}else if(wu.every(u=>u.o!=='m')||S.t-A.stg.t>50){for(const u of wu)if(u.o==='m'||u.o==='i'){u.o='a';u.tg=['ram','mang','scor','treb','bomb'].includes(u.k)&&A.stg.siegeT&&A.stg.siegeT.hp>0?A.stg.siegeT:A.stg.tg;u.p=[]}A.stg=null}}
+if(A.stg){const wu=(A.wu||[]).filter(u=>u.hp>0&&!u.ld&&u.k!=='mon'&&!u.retreating&&Number.isFinite(u.x)&&Number.isFinite(u.y)&&u.x>=0&&u.y>=0&&u.x<W&&u.y<H);if((!A.stg.tg||A.stg.tg.hp<=0)&&wu.length){const next=S.bs.filter(b=>b.hp>0&&isHostile(t,b.t)).sort((a,b)=>d2(tc.x,tc.y,a)-d2(tc.x,tc.y,b)).slice(0,16).find(b=>wu.slice(0,3).some(u=>path(u,goalNear(b,2))));if(next){A.stg.tg=next;A.stg.siegeT=next}else{for(const u of wu)if(u.o==='m'||u.o==='i'){u.o='i';u.tg=null;u.p=[];u.rp=0}A.on=0;A.nx=S.t+90}}if(!A.on||!A.stg.tg||A.stg.tg.hp<=0||!wu.length){A.stg=null}else if(wu.every(u=>u.o!=='m')||S.t-A.stg.t>50){for(const u of wu)if(u.o==='m'||u.o==='i'){u.o='a';u.tg=u.k==='petard'?aiPetardTarget(u,A.kn,A.stg.tg):['ram','mang','scor','treb','bomb'].includes(u.k)&&A.stg.siegeT&&A.stg.siegeT.hp>0?A.stg.siegeT:A.stg.tg;u.p=[]}A.stg=null}}
 }
 
 /* Preserve bounded worker-site raid launches and disengagement, reusing only
