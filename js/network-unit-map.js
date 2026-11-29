@@ -17,6 +17,10 @@
       if(view?.battlefield&&selection.length){
         const units=selection.map(id=>view.units.find(u=>u.id===id));
         const commands=(units[0]?.commands||[]).filter(option=>units.every(u=>u?.commands?.some(o=>o.type===option.type&&o.value===option.value))).map(option=>{
+          if(option.type==='attack-ground'){
+            const blocked=units.some(u=>u.commands.some(o=>o.type==='attack-ground'&&o.locked));
+            return blocked?{...option,locked:'A selected unit is in No Attack stance'}:option;
+          }
           if(option.type!=='stance')return option;
           const active=units.every(u=>u.commands.some(o=>o.type==='stance'&&o.value===option.value&&o.active));
           return {...option,active,label:option.label+(active?' (current)':'')};
@@ -219,7 +223,7 @@
         const radius=Math.max(.8/viewport().zoom,viewport().width*8/680);
         const candidates=targetAction.type==='convert'?(view.battlefield?.enemies||[]).filter(e=>e.hostile!==false):[...view.units,...view.buildings,...(view.battlefield?.allies||[])];
         const target=candidates.find(e=>e.size?point.x>=e.x&&point.x<e.x+e.size&&point.y>=e.y&&point.y<e.y+e.size:Math.hypot(e.x-point.x,e.y-point.y)<=radius);
-        const ground=['disembark','patrol','attack-move'].includes(targetAction.type);
+        const ground=['disembark','patrol','attack-move','attack-ground'].includes(targetAction.type);
         if(!ground&&!target){description.textContent=targetAction.type==='convert'?'Choose a visible hostile target; B cancels.':'Choose a visible friendly target; B cancels.';draw();return;}
         if(['follow','guard'].includes(targetAction.type)&&selection.includes(target?.id)){description.textContent='Choose a friendly target outside the selected group; B cancels.';draw();return;}
         const result=submit({type:targetAction.type,entities:selection.slice(),...(ground?{point:{...point}}:{target:target.id})});
@@ -405,7 +409,7 @@
           if(view.battlefield&&entry){
             if(entry.locked){description.textContent=entry.locked;draw();return;}
             if(entry.type==='build'){placement={...entry};wheel=false;blockedA=true;description.textContent=entry.label+' preview. A places; LT repeats; B cancels.';draw();return;}
-            if(entry.targeted){if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}targetAction={type:entry.type,label:entry.label};placement=null;wheel=false;blockedA=true;description.textContent=entry.label+': release A, then choose '+(entry.type==='disembark'?'a visible shore':['patrol','attack-move'].includes(entry.type)?'a ground destination':entry.type==='convert'?'a visible hostile target':'a friendly target')+' with A. B cancels.';draw();return;}
+            if(entry.targeted){if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}targetAction={type:entry.type,label:entry.label};placement=null;wheel=false;blockedA=true;description.textContent=entry.label+': release A, then choose '+(entry.type==='disembark'?'a visible shore':entry.type==='attack-ground'?'an impact point':['patrol','attack-move'].includes(entry.type)?'a ground destination':entry.type==='convert'?'a visible hostile target':'a friendly target')+' with A. B cancels.';draw();return;}
             if(entry.type==='stop'){if(!held[6])stop();}
             else if(enabled){
               const result=submit({type:entry.type,entities:['research','unload'].includes(entry.type)?[selected]:selection.slice(),...(entry.value===undefined?{}:{value:entry.value}),...(entry.type==='train'&&held[6]?{count:5}:{})});

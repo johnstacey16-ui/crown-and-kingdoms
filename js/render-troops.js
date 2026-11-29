@@ -27,10 +27,10 @@ function unitVisualPose(u,time){
   prev.x=u.x;prev.y=u.y;prev.time=now;prev.routed=routed;prev.moveTime=moveTime;
   prev.phaseKey=phaseKey;prev.phaseHash=phaseHash;
  }else PAINT.motion.set(u,{x:u.x,y:u.y,time:now,routed,moveTime,phaseKey,phaseHash});
- const target=['a','g','b','rep','v'].includes(u.o)&&u.tg&&Number.isFinite(u.tg.x)&&Number.isFinite(u.tg.y)?u.tg:null;
+ const target=u.o==='ag'?u.ag:['a','g','b','rep','v'].includes(u.o)&&u.tg&&Number.isFinite(u.tg.x)&&Number.isFinite(u.tg.y)?u.tg:null;
  const work=!!(target&&((((u.o==='g'&&!u.ret)||u.o==='b')&&d2(u.x,u.y,target)<=1.1)||(u.o==='rep'&&d2(u.x,u.y,target)<=1.5)));
  const casting=u.k==='mon'&&u.o==='v'&&Number.isFinite(u.cv)&&u.cv>0;
- const attacking=u.o==='a'&&u.cd>0;
+ const attacking=(u.o==='a'||u.o==='ag'&&!routed)&&u.cd>0;
  const walking=routed&&!work&&!attacking&&now-moveTime<=.25;
  const tx=walking?point[0]:target?target.x+(target.s||0)/2:null,ty=walking?point[1]:target?target.y+(target.s||0)/2:null;
  const heading=tx!==null?Math.atan2(ty-u.y,tx-u.x):PAINT.facing.get(u)??(Number.isFinite(u.dr)?u.dr*Math.PI/4:0);

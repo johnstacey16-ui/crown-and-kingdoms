@@ -589,18 +589,27 @@ const hit=(a,t)=>{
 function pjs(dt){
  if(!Number.isFinite(dt)||dt<=0)return;
  for(const p of S.pj){
-  if(!p||!p.t||!p.a||!U[p.a.k]||!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.t.x)||!Number.isFinite(p.t.y)){if(p)p.dead=1;continue;}
+  if(!p||!p.a||!U[p.a.k]||!Number.isFinite(p.x)||!Number.isFinite(p.y)){if(p)p.dead=1;continue;}
+  const ground=p.ground===true;
+  if(ground?!!p.t||!GROUND_ATTACK_UNITS.has(p.a.k):!Number.isFinite(p.t?.x)||!Number.isFinite(p.t.y)){p.dead=1;continue;}
   const st=S.tech?.[p.a.t]||{};
-  const treeShot=p.t.k==='w';
-  const liveTarget=treeShot?treeCuttingAttack(p.a.k,st)&&isStandingTree(p.t):Number.isFinite(p.t.hp)&&p.t.hp>0&&!p.t.ld&&isHostile(p.a.t,p.t.t);
+  const treeShot=p.t?.k==='w';
+  const liveTarget=ground||(treeShot?treeCuttingAttack(p.a.k,st)&&isStandingTree(p.t):Number.isFinite(p.t.hp)&&p.t.hp>0&&!p.t.ld&&isHostile(p.a.t,p.t.t));
   // Old saves lack an aim: migrate once, then retain the same fixed trajectory.
-  if(p.tx===undefined&&p.ty===undefined){p.tx=p.t.x+(p.t.s||0)/2;p.ty=p.t.y+(p.t.s||0)/2;}
+  if(!ground&&p.tx===undefined&&p.ty===undefined){p.tx=p.t.x+(p.t.s||0)/2;p.ty=p.t.y+(p.t.s||0)/2;}
   if(!liveTarget||!Number.isFinite(p.tx)||!Number.isFinite(p.ty)||p.tx<0||p.ty<0||p.tx>=W||p.ty>=H){p.dead=1;continue;}
   const dx=p.tx-p.x,dy=p.ty-p.y,dist=Math.hypot(dx,dy),travel=(U[p.a.k].ps||14)*dt;
   if(dist>travel){p.x+=dx/dist*travel;p.y+=dy/dist*travel;continue;}
   p.x=p.tx;p.y=p.ty;
-  const size=p.t.s||0,gapX=Math.max(p.t.x-p.tx,0,p.tx-p.t.x-size),gapY=Math.max(p.t.y-p.ty,0,p.ty-p.t.y-size);
-  const direct=gapX*gapX+gapY*gapY<=.35*.35;
+  if(ground&&S.vs?.[Math.floor(p.ty)*W+Math.floor(p.tx)]){
+   fx.push({x:p.tx,y:p.ty,l:.4,k:'h'});
+   sfx(p.a.k==='mang'||p.a.k==='treb'?'blunt':'boom',p.tx,p.ty);
+  }
+  let direct=false;
+  if(!ground){
+   const size=p.t.s||0,gapX=Math.max(p.t.x-p.tx,0,p.tx-p.t.x-size),gapY=Math.max(p.t.y-p.ty,0,p.ty-p.t.y-size);
+   direct=gapX*gapX+gapY*gapY<=.35*.35;
+  }
   const onager=p.a.k==='mang'&&treeCuttingAttack(p.a.k,st);
   if(treeShot&&!onager){
    if(direct&&killNode(p.t))sfx('chop',p.tx,p.ty);
@@ -643,6 +652,10 @@ function pjs(dt){
    (S.civ?.[p.a.t]===22&&st.ut22p&&['mang','treb','bomb','scor'].includes(p.a.k)?.65:0);
   if(sp){const splash2=sp*sp,ix=p.tx,iy=p.ty;
    if(onager&&cutTreesAtImpact(ix,iy,sp))sfx('chop',ix,iy);
+   if(ground&&p.a.k==='treb'){
+    const tree=S.nd[Math.floor(iy)*W+Math.floor(ix)];
+    if(isStandingTree(tree)&&killNode(tree))sfx('chop',ix,iy);
+   }
    for(const e of S.us)if((e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&!e.ld&&(e.x-ix)*(e.x-ix)+(e.y-iy)*(e.y-iy)<splash2)dmgT(p.a,e);
    for(const e of S.bs)if((e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&(e.x+(e.s||0)/2-ix)**2+(e.y+(e.s||0)/2-iy)**2<splash2)dmgT(p.a,e);
   }

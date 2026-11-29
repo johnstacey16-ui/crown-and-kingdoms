@@ -222,6 +222,52 @@ function patrol(wx,wy,once){
  else note('Select living, ungarrisoned military units or warships to patrol');
  return n>0;
 }
+const GROUND_ATTACK_UNITS=new Set(['mang','treb','bomb','houfnice']);
+function groundAttackUnit(unit){return GROUND_ATTACK_UNITS.has(unit.k)&&unit.st!==4}
+function validGroundAttackPoint(point,width,height){
+ return Number.isFinite(point?.x)&&Number.isFinite(point.y)&&point.x>=0&&point.x<width&&point.y>=0&&point.y<height;
+}
+function groundAttackRoute(unit,point){
+ const distance=Math.hypot(unit.x-point.x,unit.y-point.y);
+ const min=attackMinimumRange(unit),max=attackRange(unit);
+ if(distance>=min&&distance<=max)return [];
+ return unit.st===2?null:path(unit,goalNear(point,max-.4,min));
+}
+function orderGroundAttack(units,point,team){
+ if(!validGroundAttackPoint(point,W,H)||!units.length||units.some(u=>
+  !u||u.t!==team||u.hp<=0||u.ld||!S.us.includes(u)||!groundAttackUnit(u)||!validGroundAttackPoint(u,W,H)))return false;
+ const routes=units.map(u=>groundAttackRoute(u,point));
+ if(routes.some(route=>!route))return false;
+ for(let i=0;i<units.length;i++){
+  const u=units[i];
+  u.o='ag';u.ag={x:point.x,y:point.y};u.p=routes[i];u.rp=.7;
+  u.tg=null;u.pt=null;u.guardTarget=null;u.as=0;u.autoWorker=0;
+  u.wind=0;u.windTarget=null;u.retreating=false;u.retreatTarget=null;u.retreatRestUntil=0;u.retreatRouteRetryAt=0;
+ }
+ return true;
+}
+function updateGroundAttack(unit,dt){
+ const point=unit.ag;
+ if(!groundAttackUnit(unit)||!validGroundAttackPoint(point,W,H)){
+  unit.o='i';unit.ag=null;unit.p=[];return;
+ }
+ const distance=Math.hypot(unit.x-point.x,unit.y-point.y);
+ if(distance>=attackMinimumRange(unit)&&distance<=attackRange(unit)){
+  unit.p=[];
+  if(unit.cd<=0){
+   sfx('launch',unit.x,unit.y);
+   S.pj.push({x:unit.x,y:unit.y,tx:point.x,ty:point.y,t:null,ground:true,a:{k:unit.k,t:unit.t,x:unit.x,y:unit.y}});
+   unit.cd=attackReload(unit);
+  }
+  return;
+ }
+ if(!unit.p.length||unit.rp<=0||unit.st===2){
+  const route=groundAttackRoute(unit,point);
+  if(!route){unit.o='i';unit.ag=null;unit.p=[];return;}
+  unit.p=route;unit.rp=.7;
+ }
+ walk(unit,dt);
+}
 function subg(d){const fresh=!(S.all&&S.sel.length&&S.sel.every(u=>S.all.includes(u))),base=fresh?S.sel.filter(u=>!u.q):S.all.filter(u=>u.hp>0),ks=[...new Set(base.map(u=>u.k))];if(ks.length<2)return false;if(fresh)S.si=0;S.all=base;S.si=((S.si||0)+d+ks.length+1)%(ks.length+1);S.sel=S.si?base.filter(u=>u.k===ks[S.si-1]):base;note('Group: '+(S.si?U[ks[S.si-1]].n+' x'+S.sel.length:'all '+base.length));return true}
 function unitStanceName(v){return ['Aggressive','Defensive','Stand ground','Passive','No Attack'][v]}
 function applyUnitStance(u,v){
@@ -229,10 +275,10 @@ function applyUnitStance(u,v){
  u.st=v;
  // Passive ends automatic patrol/Guard interceptions but leaves deliberate
  // player-directed attacks alone. No Attack cancels all attack/conversion orders.
- if((v===4||v===3&&u.o==='a'&&(u.pt||u.guardTarget))&&(u.o==='a'||u.o==='v')){
+ if((v===4||v===3&&u.o==='a'&&(u.pt||u.guardTarget))&&(u.o==='a'||u.o==='v'||u.o==='ag')){
   const target=u.guardTarget,guard=u.o==='a'&&target&&(S.us.includes(target)||S.bs.includes(target))&&target.hp>0&&!target.ld&&(!target.q||target.done)&&(target.t===u.t||diplomacyRelation(u.t,target.t)==='ally')&&guardTargetCompatible(u,target);
   u.o=guard?'G':u.o==='a'&&u.pt?'p':'i';u.tg=guard?target:null;
-  u.guardTarget=null;u.p=[];u.rp=0;u.wind=0;u.windTarget=null;
+  u.guardTarget=null;u.p=[];u.rp=0;u.wind=0;u.windTarget=null;u.ag=null;
  }
  return true;
 }

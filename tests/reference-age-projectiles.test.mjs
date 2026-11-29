@@ -368,3 +368,51 @@ test('Trebuchet contextual tree orders honor the minimum range and clear only th
  assert.equal(c.run('S.nd[25*W+25]'),null);
  assert.equal(c.run('S.nd[25*W+26].amt'),100);
 });
+
+test('solo siege wheel targets a fixed ground point, fires on reload and stops on command',()=>{
+ const c=fixture();
+ c.run(`globalThis.siege=addU(0,'mang',20.5,25.5);
+  S.tech[0].onager=1;S.sel=[siege];fog();ctr(25.5,25.5);cur={x:CW/2,y:CH/2};
+  openRadial(25.5,25.5);menu.items.find(item=>item.l==='Attack Ground').fn();
+  E=[];E[1]=true;playCtl(0);`);
+ assert.equal(c.run("pat===0&&siege.o==='i'"),true,'B cancels target selection');
+ c.run(`openRadial(25.5,25.5);menu.items.find(item=>item.l==='Attack Ground').fn();
+  E=[];E[0]=true;playCtl(0);siege.cd=0;upU(siege,DT);`);
+ assert.equal(c.run("siege.o==='ag'&&pat===0&&S.pj[0].ground&&S.pj[0].t===null"),true);
+ assert.equal(c.run('S.pj[0].tx'),25.5);
+ assert.equal(c.run('S.pj[0].ty'),25.5);
+ c.run(`globalThis.enemy=addU(1,'vil',25.75,25.5);globalThis.friendly=addU(0,'vil',25.75,25.5);
+  globalThis.tree=addN('w',26,25,100);pjs(1);`);
+ assert.equal(c.run('S.nd[25*W+26]'),null,'Onager clears trees around an empty aim point');
+ assert.ok(c.run('enemy.hp<friendly.hp'),'only the hostile unit entering the area takes damage');
+ c.run('upU(siege,DT)');assert.equal(c.run('S.pj.length'),0);
+ c.run('upU(siege,attackReload(siege));');assert.equal(c.run('S.pj[0].tx'),25.5);
+ c.run('stopSel();pjs(1);upU(siege,attackReload(siege));');
+ assert.equal(c.run("siege.o==='i'&&S.pj.length===0"),true);
+});
+
+test('ground attacks reposition at minimum range and save the order and in-flight projectile independently of a target',()=>{
+ const c=fixture();
+ c.run(`globalThis.siege=addU(0,'treb',23.5,25.5);
+  globalThis.tree=addN('w',25,25,100);addN('w',26,25,100);`);
+ assert.equal(c.run('orderGroundAttack([siege],{x:25.5,y:25.5},0)'),true);
+ c.run('siege.cd=0;upU(siege,DT)');assert.equal(c.run('S.pj.length'),0);
+ assert.ok(c.run('siege.p.length>0'));
+ c.run('for(let frame=0;frame<300&&!S.pj.length;frame++)upU(siege,DT)');
+ assert.equal(c.run('S.pj[0].ground'),true);
+ assert.equal(c.run("saveG(false,'ground-flight')"),true);
+ const hash=c.run('CK_SIM_SYNC.worldCheckpoint(S,1).hash');
+ c.run(`const raw=JSON.parse(localStorage.getItem('ground-flight'));
+  raw.pj[0].a.k='arc';localStorage.setItem('forged-ground-flight',JSON.stringify(raw));
+  raw.pj[0].a.k='treb';raw.us[0].ag.y=W;localStorage.setItem('forged-ground-order',JSON.stringify(raw));`);
+ assert.equal(c.run("loadG(false,'forged-ground-flight')"),false);
+ assert.equal(c.run("loadG(false,'forged-ground-order')"),false);
+ assert.equal(c.run("loadG(false,'ground-flight')"),true);
+ assert.equal(c.run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),hash);
+ c.run('pjs(1);');
+ assert.equal(c.run('S.nd[25*W+25]'),null);
+ assert.equal(c.run('S.nd[25*W+26].amt'),100);
+ assert.equal(c.run("S.us[0].o==='ag'&&S.us[0].ag.x===25.5"),true);
+ c.run('applyUnitStance(S.us[0],4);upU(S.us[0],20)');
+ assert.equal(c.run("S.us[0].o==='i'&&S.pj.length===0"),true);
+});

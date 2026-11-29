@@ -92,6 +92,7 @@ const requestedHome=tg&&['monastery','fchurch'].includes(tg.k)&&tg.t===u.t&&tg.d
 let mb=null,bd=1e9;for(const q of S.bs)if(q.t===u.t&&q.done&&q.hp>0&&['monastery','fchurch'].includes(q.k)&&(!requestedHome||q===requestedHome)){const d=d2(u.x,u.y,q);if(d<bd){bd=d;mb=q}}
 if(!mb){u.o='i';return}if(bd<=1.3){u.rel.c=null;u.rel.m=mb;u.rel=null;u.o='i';if(u.t===0)note('Relic garrisoned: +0.5 gold/s');return}
 if(!u.p.length||u.rp<=0){const p=path(u,goalNear(mb,1));u.rp=1;if(!p){u.o='i';return}u.p=p}walk(u,dt);return}
+if(u.o==='ag'){updateGroundAttack(u,dt);return}
 if(u.o==='p'){const radius=u.st===3||u.st===4?0:u.st===2?attackRange(u):u.st===1?4:6,e=radius>0?foe(u,radius):null;if(e){u.o='a';u.tg=e;u.p=[];return}const pt=u.pt;if(!pt){u.o='i';return}
 if(!u.p.length||u.rp<=0){const g=pt.to?pt.b:pt.a,p=path(u,gp(g[0],g[1],1.2));u.rp=2;if(!p){u.o='i';return}u.p=p}if(walk(u,dt)){if(pt.once){u.o='i';u.pt=null}else{pt.to^=1;u.p=[]}}return}
 if(u.o==='a'){

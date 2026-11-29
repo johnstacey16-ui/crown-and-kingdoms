@@ -313,6 +313,38 @@ test('multiplayer tree targeting uses completed Onager research by team',()=>{
  assert.equal(c.act({...f.orders[1],entities:[ids[1]]},1),false);
 });
 
+test('multiplayer Attack Ground validates the full selection and uses the siege wheel target mode',()=>{
+ const c=fixture();
+ const id=c.run("globalThis.siege=addU(0,'mang',20.5,25.5);siege.netId");
+ const order={type:'attack-ground',entities:[id],point:{x:24.5,y:25.5}};
+ const before=c.worldHash();
+ for(const invalid of [{...order,entities:[id,c.ids.soldier]}, {...order,point:{x:72,y:25}},
+  {...order,point:{x:NaN,y:25}}, {...order,target:c.ids.target}])assert.equal(c.act(invalid),false);
+ assert.equal(c.act(order,1),false);
+ assert.equal(c.worldHash(),before);
+ c.run('siege.st=2');
+ assert.equal(c.act({...order,point:{x:50,y:25}}),false,'Stand ground cannot seek a firing position');
+ c.run('siege.st=0');
+ const f=mapFixture(c);
+ f.map.choose({x:20.5,y:25.5});
+ const commands=c.view(0).units.find(u=>u.id===id).commands;
+ const index=commands.findIndex(item=>item.type==='attack-ground');
+ assert.ok(index>=0);
+ const angle=index/commands.length*Math.PI*2-Math.PI/2;
+ f.map.control({7:true},{7:true});
+ f.map.control({0:true},{7:true,0:true},[Math.cos(angle),Math.sin(angle)]);
+ assert.match(f.description.textContent,/impact point/);
+ f.map.control({},{});
+ f.map.choose(order.point);
+ assert.deepEqual(JSON.parse(JSON.stringify(f.orders[0])),order);
+ assert.equal(c.worldHash(),before);
+ assert.equal(c.act(f.orders[0]),true);
+ assert.equal(c.run("siege.o==='ag'&&siege.ag.x===24.5"),true);
+ const ordered=c.worldHash();c.run('siege.ag.x+=.5');assert.notEqual(c.worldHash(),ordered);
+ assert.equal(c.act({type:'stop',entities:[id]}),true);
+ assert.equal(c.run('siege.o'),'i');
+});
+
 test('garrison orders board living owned units, hide passengers and unload through the normal safe placement routine',()=>{
  for(const team of [0,1]){
   const c=fixture();
