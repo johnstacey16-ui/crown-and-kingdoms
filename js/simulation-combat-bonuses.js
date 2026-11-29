@@ -199,6 +199,8 @@ const SIEGE_ENGINEER_RANGED=new Set([
 function siegeEngineersActive(team){
  return !!S.tech?.[team]?.siegeEngineers&&SIEGE_ENGINEERS_CIVS.has(CIV[S.civ?.[team]]?.n);
 }
+// Petard counters stack with the ordinary building class where applicable.
+const PETARD_FORTIFICATION_BONUS=Object.freeze({palisade:900,wall:900,gate:900,castle:100,krepost:100});
 function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||t.hp<=0||t.ld||!S.tech[a.t]||!isHostile(a.t,t.t))return;const ak=U[a.k],tk=S.tech[a.t];
  if(t.k==='shrivamsha'&&S.civ?.[t.t]===39&&S.us.includes(t)&&ak.rng>2&&
    !a[CK_TRAMPLE_DAMAGE]&&(Number.isInteger(t.dodgeCharges)?t.dodgeCharges:5)>0){
@@ -206,9 +208,10 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
   t.dodgeRechargeAt=Math.max(S.t+4,Number.isFinite(t.dodgeRechargeAt)?t.dodgeRechargeAt:0);
   return;
  }
- const buildingCounter=(t.s&&ak.bb||0)+(t.s&&a.k==='ram'?(tk.siegeRam?65:tk.cappedRam?25:0):0)+(t.s&&a.k==='scor'&&tk.heavyScorp?3:0)+(t.s&&ak.rng<2&&INFARM.has(a.k)&&tk.arson?2:0);
+ const buildingCounter=(t.s&&ak.bb||0)+(t.s&&a.k==='ram'?(tk.siegeRam?65:tk.cappedRam?25:0):0)+(t.s&&a.k==='scor'&&tk.heavyScorp?3:0)+(t.s&&ak.rng<2&&INFARM.has(a.k)&&tk.arson?2:0)
+  +(t.s&&a.k==='petard'?(PETARD_FORTIFICATION_BONUS[t.k]||0):0);
  const uniqueBonus=typeof civilizationUniqueUnitTargetBonus==='function'?civilizationUniqueUnitTargetBonus(a,t):0;
- const siegeClassBonus=a.k==='mgd'&&!t.s?uniqueBonus:0;
+ const siegeClassBonus=t.s?0:a.k==='mgd'?uniqueBonus:a.k==='petard'&&LAND_SIEGE_WEAPONS.has(t.k)?60:0;
  let siegeBonus=0;
  if(t.s&&tk.siegeEngineers&&siegeEngineersActive(a.t)){
   if(a.k==='demo')siegeBonus=Math.floor((ak.dmg+buildingCounter)*.4);
@@ -217,7 +220,8 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  }
  // Citadels reduces modeled anti-building counters, not ordinary attack or armour.
  const buildingCounterFactor=t.s&&t.k==='castle'&&S.civ?.[t.t]===4&&S.tech?.[t.t]?.ut4p?0.75:1;
- const charge=burgundianChargeDamage(a),urumiCharge=urumiChargeDamage(a),romanCharge=romanChargeDamage(a),bd=(ak.rng<2?meleeResearchAttackBonus(tk):arrowBonus(a))+((a.k==='scout'||a.k==='winged')&&(S.age?.[a.t]||0)>=1?2:0)+(!t.s&&(typeof factionCounterBonus==='function'?factionCounterBonus(a,t,(a.k==='spear'?spearLineBonus(a,t):a.k==='skirm'?skirmisherBonus(a,t):(a.k==='scout'||a.k==='winged')?scoutLineBonus(a,t):a.k==='camel'?camelLineBonus(a,t):(ak.bn&&(ak.bn[t.k]||ak.bn[U[t.k].lk])||0))):(a.k==='spear'?spearLineBonus(a,t):a.k==='skirm'?skirmisherBonus(a,t):(a.k==='scout'||a.k==='winged')?scoutLineBonus(a,t):a.k==='camel'?camelLineBonus(a,t):(ak.bn&&(ak.bn[t.k]||ak.bn[U[t.k].lk])||0))))+(buildingCounter+siegeBonus)*buildingCounterFactor+(uniqueBonus-siegeClassBonus)+(tk.atkb&&tk.atkb[a.k]||0)+(S.civ?.[a.t]===19&&tk.ut19&&INFARM.has(a.k)?4:0)+(S.civ?.[a.t]===19&&tk.ut19p&&a.k==='skirm'?1:0)+(S.civ?.[a.t]===10&&tk.ut10p?(a.k==='chuko'?2:a.k==='scor'?4:0):0)+(S.civ?.[a.t]===7&&tk.ut7p&&(a.k==='arc'||a.k==='xbow')?1:0)+
+ const uniqueOrdinaryBonus=a.k==='mgd'&&!t.s?0:uniqueBonus;
+ const charge=burgundianChargeDamage(a),urumiCharge=urumiChargeDamage(a),romanCharge=romanChargeDamage(a),bd=(a.k==='petard'?0:ak.rng<2?meleeResearchAttackBonus(tk):arrowBonus(a))+((a.k==='scout'||a.k==='winged')&&(S.age?.[a.t]||0)>=1?2:0)+(!t.s&&(typeof factionCounterBonus==='function'?factionCounterBonus(a,t,(a.k==='spear'?spearLineBonus(a,t):a.k==='skirm'?skirmisherBonus(a,t):(a.k==='scout'||a.k==='winged')?scoutLineBonus(a,t):a.k==='camel'?camelLineBonus(a,t):(ak.bn&&(ak.bn[t.k]||ak.bn[U[t.k].lk])||0))):(a.k==='spear'?spearLineBonus(a,t):a.k==='skirm'?skirmisherBonus(a,t):(a.k==='scout'||a.k==='winged')?scoutLineBonus(a,t):a.k==='camel'?camelLineBonus(a,t):(ak.bn&&(ak.bn[t.k]||ak.bn[U[t.k].lk])||0))))+(buildingCounter+siegeBonus)*buildingCounterFactor+uniqueOrdinaryBonus+(tk.atkb&&tk.atkb[a.k]||0)+(S.civ?.[a.t]===19&&tk.ut19&&INFARM.has(a.k)?4:0)+(S.civ?.[a.t]===19&&tk.ut19p&&a.k==='skirm'?1:0)+(S.civ?.[a.t]===10&&tk.ut10p?(a.k==='chuko'?2:a.k==='scor'?4:0):0)+(S.civ?.[a.t]===7&&tk.ut7p&&(a.k==='arc'||a.k==='xbow')?1:0)+
  (S.civ?.[a.t]===25&&tk.ut25p&&a.k==='cavarch'?1:0)+
  (S.civ?.[a.t]===27&&tk.burmeseInfantry&&INFARM.has(a.k)?Math.max(0,Math.min(3,S.age?.[a.t]||0)):0)+
  (S.civ?.[a.t]===27&&tk.ut27&&!t.s&&ARCHARM.has(t.k)&&(CAVARM.has(a.k)||a.k==='arambai')?4:0)+
@@ -336,6 +340,24 @@ function detonateFlamingCamel(u){
  corp.push({x:u.x,y:u.y,k:u.k,tm:u.t,fd:u.fd||1,sh:false,t:gt});
  if(corp.length>60)corp.shift();
  emit('spark',u.x,u.y,20,{s:2,vz:4,l:.7,c:'#f5a64d',r:3});
+ return true;
+}
+
+function detonatePetard(unit){
+ const target=unit?.tg;
+ if(unit?.k!=='petard'||unit.hp<=0||unit.dead||unit.ld||unit.st===4||unit.o!=='a'||!S.us.includes(unit)||
+    !target||target.hp<=0||target.ld||!isHostile(unit.t,target.t)||
+    !(target.s?S.bs.includes(target):S.us.includes(target))||d2(unit.x,unit.y,target)>U.petard.rng)return false;
+ const size=target.s||0,x=cl(unit.x,target.x,target.x+size),y=cl(unit.y,target.y,target.y+size);
+ const attack={k:'petard',t:unit.t,x,y};
+ unit.hp=0;unit.dead=1;unit.o='i';unit.tg=null;unit.p=[];
+ dmgT(attack,target);
+ for(const enemy of S.us)if(enemy!==target&&enemy.hp>0&&!enemy.ld&&isHostile(unit.t,enemy.t)&&
+    Math.hypot(enemy.x-x,enemy.y-y)<=.5)dmgT(attack,enemy);
+ for(const building of S.bs)if(building!==target&&building.hp>0&&isHostile(unit.t,building.t)&&
+    d2(x,y,building)<=.5)dmgT(attack,building);
+ emit('spark',x,y,18,{s:2,vz:4,l:.6,c:'#f5a64d',r:3});
+ sfx('boom',x,y);
  return true;
 }
 

@@ -504,3 +504,72 @@ test('Mangudai and Elite Mangudai apply siege damage outside ordinary pierce arm
  c.run('S.civ[0]=0');
  assert.equal(c.run('damage(treb)'),3,'a foreign research flag cannot grant the Elite bonus');
 });
+
+test('every live civilization can buy Castle Age Petards through the authoritative Castle queue',()=>{
+ const c=fixture();
+ const roster=Array.from(c.run("CIV.map((_,i)=>trOf({k:'castle',t:0},[i],[{}],[2]).includes('petard'))"));
+ assert.equal(roster.length,43);assert.ok(roster.every(Boolean));
+ c.run(`mode='play';S.civ=[0,0];S.tech=[{},{}];S.age[0]=1;
+  globalThis.castle=addB(0,'castle',12,12,true);
+  globalThis.buy=team=>CK_GAME_COMMANDS.execute({type:'train',entities:[castle.netId],value:'petard'},team,2);`);
+ assert.equal(c.run('buy(0)'),false);
+ c.run('S.age[0]=2;S.res[0].f=64');
+ assert.equal(c.run('buy(0)'),false);
+ c.run('S.res[0].f=65;S.res[0].g=20');
+ assert.equal(c.run('buy(1)'),false);
+ assert.equal(c.run('buy(0)'),true);
+ assert.equal(c.run('S.res[0].f+S.res[0].g'),0);
+ c.run('upB(castle,24.5)');assert.equal(c.run('S.us.length'),0);
+ c.run('upB(castle,.5)');assert.equal(c.run('S.us[0].k'),'petard');
+ assert.equal(c.run('S.us[0].hp'),50);
+ assert.equal(c.run('unitSight(S.us[0])'),4);
+ assert.equal(c.run("combatArmor(S.us[0],'p')"),2);
+});
+
+test('Petard attack orders survive reload and spend one unit on an ordered hostile target',()=>{
+ const c=fixture();
+ c.run(`mode='play';S.civ=[0,0];S.tech=[{},{}];
+  globalThis.breacher=addU(0,'petard',20.5,26.5);
+  globalThis.wall=addB(1,'wall',24,26,true);
+  globalThis.friendly=addU(0,'vil',23.9,26.5);
+  globalThis.guard=addU(1,'mil',24,26.9);
+  globalThis.untouched=addU(1,'mil',24,28);
+  globalThis.attack=target=>CK_GAME_COMMANDS.execute({type:'attack',entities:[breacher.netId],target:target.netId},0,2);`);
+ assert.equal(c.run('attack(friendly)'),false);
+ assert.equal(c.run('attack(wall)'),true);
+ c.run('upU(breacher,DT)');
+ assert.equal(c.run("breacher.tg===wall&&breacher.hp===50&&wall.hp>0"),true);
+ assert.equal(c.run("saveG(false,'petard-approach')&&loadG(false,'petard-approach')"),true);
+ c.run('breacher=S.us[0];wall=S.bs[0];for(let i=0;i<360&&breacher.hp>0;i++)upU(breacher,DT)');
+ assert.equal(c.run('wall.hp<=0&&breacher.dead&&breacher.hp===0'),true);
+ assert.equal(c.run('S.g[26*W+24]'),0);
+ assert.equal(c.run('S.us[1].hp'),c.run('friendly.hp'));
+ assert.ok(c.run('S.us[2].hp<guard.hp'));
+ assert.equal(c.run('S.us[3].hp'),c.run('untouched.hp'));
+ assert.equal(c.run('detonatePetard(breacher)'),false);
+});
+
+test('Petard class bonuses distinguish walls, castles and siege without Blacksmith melee upgrades',()=>{
+ const c=fixture();
+ c.run(`S.civ=[0,0];S.tech=[{forging:1,ironCasting:1,blastFurnace:1},{}];
+  globalThis.breacher=addU(0,'petard',20.5,26.5);
+  globalThis.damage=target=>{target.hp=3000;dmgT(breacher,target);return 3000-target.hp};`);
+ for(const [kind,raw] of [['wall',1425],['gate',1425],['palisade',1425],['castle',625],['house',525]])
+  assert.equal(c.run(`const target=addB(1,'${kind}',32,24,true);damage(target)+combatArmor(target,'m')`),raw,kind);
+ for(const [kind,raw] of [['treb',85],['vil',25]])
+  assert.equal(c.run(`const target=addU(1,'${kind}',32,24);damage(target)+combatArmor(target,'m')`),raw,kind);
+});
+
+test('AI queues Petards for known hostile walls and targets their reachable breach',()=>{
+ const c=fixture();
+ c.run(`S.civ=[0,0];S.tech=[{},{}];S.age[1]=2;
+  globalThis.castle=addB(1,'castle',18,18,true);globalThis.tc=addB(1,'tc',10,30,true);
+  globalThis.arm=Array.from({length:8},(_,i)=>addU(1,'mil',24+i*.4,25));
+  globalThis.gate=addB(0,'gate',30,25,true);globalThis.fort=addB(0,'castle',42,30,true);
+  S.ai[1].kn=new Set([fort]);
+  globalThis.trainArmy=()=>aiPlanMilitaryTraining(1,{my:arm,arm,vil:[],bl:[castle],tc,R:S.res[1],humanArmy:[],humanShips:[],navalThreatCount:0,composition:{humanCav:0,humanRanged:0,humanSiege:0,humanInf:0}});`);
+ c.run('trainArmy()');assert.notEqual(c.run('castle.q[0].k'),'petard');
+ c.run('cancelQ(castle);S.ai[1].kn.add(gate);trainArmy();trainArmy()');
+ assert.equal(c.run("castle.q.length===2&&castle.q.every(q=>q.k==='petard')"),true);
+ assert.equal(c.run("aiPetardTarget(addU(1,'petard',27.5,25.5),S.ai[1].kn,fort)===gate"),true);
+});

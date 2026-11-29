@@ -101,13 +101,17 @@
       const x=e.x*sx,y=e.y*sy,size=e.size||0,unitRadius=Math.max(2.5,Math.min(5,sx*.45));
       context.fillStyle='rgba(0,0,0,.35)';
       let atlas;
-      if(e.pose?.packed&&typeof sgp==='function'){
-        const scale=Math.max(20,Math.min(34,sx*3.4))/49;
+      const packed=e.pose?.packed&&typeof sgp==='function';
+      const petard=e.kind==='petard'&&typeof paintUnit==='function';
+      if(packed||petard){
+        const scale=Math.max(20,Math.min(34,sx*3.4))/(packed?49:36);
         context.save();
         try{
           context.translate(x,y+2);
-          context.scale(Math.cos(e.pose.heading)<0?-scale:scale,scale);
-          sgp(context,'treb',typeof teamColor==='function'?teamColor(e.team):color,e.pose.state,Math.floor(e.pose.time*8)&3,true);
+          context.scale(Math.cos(e.pose?.heading||0)<0?-scale:scale,scale);
+          const tint=typeof teamColor==='function'?teamColor(e.team):color;
+          const state=e.pose?.state||0,frame=Math.floor((e.pose?.time||0)*8)&3;
+          if(packed)sgp(context,'treb',tint,state,frame,true);else paintUnit(context,'petard',tint,state,frame);
           atlas=true;
         }catch(_){atlas=false;}finally{context.restore()}
       }else atlas=drawAtlas(e,x,y,sx,sy);
