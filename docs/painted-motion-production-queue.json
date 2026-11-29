@@ -19,5 +19,16 @@
       "Validate four team tints, all eight walk/attack frames, cold/warm/offline fallback, actual Chromium render and game simulation invariance; physical Xbox acceptance separately"
     ]
   },
-  "items": []
+  "items": [
+    {
+      "kind": "petard",
+      "batch": 1,
+      "state": "pending-generation",
+      "artStatus": "Painted movement and attack sheet missing; original procedural carrier is playable.",
+      "identity": "A medieval siege carrier with a low kettle helmet, chest-facing load and visible kingdom tabard. Keep the profile distinct from a Villager or Militia.",
+      "equipment": "A compact wrapped siege load, leather straps, sturdy plain boots and a blue team-tint tabard over ochre cloth.",
+      "motion": "A slow, weighted walk with both hands steadying the load. The attack poses lean into the target and preserve a common foot anchor. Keep the hit effect out of the frames.",
+      "reference": "assets/painted-motion-vil.webp"
+    }
+  ]
 }
