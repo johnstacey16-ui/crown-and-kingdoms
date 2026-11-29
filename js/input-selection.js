@@ -15,8 +15,9 @@ const tradeOnly=tradeTarget&&us.every(u=>u.k===(tg.k==='market'?'cart':'cog'));
 if(tg&&tg.t>0&&(tg.q||U[tg.k])&&!isHostile(0,tg.t)&&!tradeOnly){
  const allied=diplomacyRelation(us[0].t,tg.t)==='ally',
   canRepairBuilding=allied&&!!tg.q&&(!tg.done||tg.hp<tg.mh)&&us.some(u=>u.k==='vil'),
-  canRepairShip=allied&&!!tg.sh&&tg.hp<mhp(tg)&&us.some(u=>u.k==='vil'||(u.sh&&u!==tg));
- if(!canRepairBuilding&&!canRepairShip){note('That kingdom is not hostile; villagers can help repair allied buildings or ships');return false}
+  canRepairShip=allied&&!!tg.sh&&tg.hp<mhp(tg)&&us.some(u=>u.k==='vil'||(u.sh&&u!==tg)),
+  canRepairEngine=us.some(u=>canRepairSiege(u,tg));
+ if(!canRepairBuilding&&!canRepairShip&&!canRepairEngine){note('That kingdom is not hostile; villagers can repair allied buildings, ships or siege weapons');return false}
 }
 /* Reuse identical same-tile, same-goal A* results within one formation order. */
 const formationRoutes=new Map();
@@ -38,6 +39,7 @@ if(tradeTarget&&u.k===(tg.k==='market'?'cart':'cog')){
 }
 if(tg&&tg.t>0&&diplomacyRelation(u.t,tg.t)==='ally'){
  if((u.k==='vil'||u.k==='serjeant'&&tg.k==='donjon'&&tg.t===u.t&&S.civ?.[u.t]===34)&&tg.q&&(!tg.done||tg.hp<tg.mh)){u.o='b';u.tg=tg;continue}
+ if(canRepairSiege(u,tg)){u.o='rep';u.tg=tg;u.rp=0;continue}
  if(tg.sh&&tg.hp<mhp(tg)&&(u.k==='vil'||(u.sh&&u!==tg))){u.o='rep';u.tg=tg;continue}
  u.o='i';u.tg=null;u.p=[];continue
 }
@@ -60,6 +62,7 @@ else if(tg&&tg.amt>0&&((u.k==='vil'&&!tg.fi)||(u.k==='fish'&&tg.fi))){
   if(u.ct!==tg.k)u.car=0;u.o='g';u.tg=tg;u.ct=tg.k;u.ret=0
  }
 else if(tg&&tg.t===0&&tg.sh&&tg.hp<mhp(tg)&&(u.k==='vil'||(u.sh&&u!==tg))){u.o='rep';u.tg=tg}
+else if(canRepairSiege(u,tg)){u.o='rep';u.tg=tg;u.rp=0}
 else if(tg&&tg.q&&tg.t===0&&(!tg.done||tg.hp<tg.mh)&&(u.k==='vil'||u.k==='serjeant'&&tg.k==='donjon'&&S.civ?.[u.t]===34)){u.o='b';u.tg=tg}
 else if(tg&&tg.t===0&&((U[tg.k]?.cap&&tg.t===u.t)||(tg.q&&buildingGarrisonCanBoard(tg,u)&&tg.done))&&!u.sh&&u!==tg&&!U[u.k].cap){u.o='B';u.tg=tg}
 else if(u.k==='trn'&&Array.isArray(u.cg)&&u.cg.some(c=>c&&c.hp>0&&c.ld===u&&c.t===u.t&&U[c.k]&&!U[c.k].sh)&&Number.isFinite(wx)&&Number.isFinite(wy)&&wx>=0&&wy>=0&&wx<W&&wy<H&&S.wt[(wy|0)*W+(wx|0)]!==1){const landing=transportLandingRoute(u,wx,wy);if(landing?.route?.length){u.o='U';u.ut=[wx,wy];u.unloadBeach=landing.beach;u.p=landing.route;u.rp=1;u.unloadRouteRetryAt=0}else note('No water route to that landing area')}

@@ -427,6 +427,54 @@ test('authenticated repairs restore damaged buildings and ships and can finish a
  assert.equal(c.act({type:'repair',entities:[c.ids.soldier],target:c.run('damaged.netId')}),false);
 });
 
+test('villagers repair siege in solo and multiplayer, paying for the HP they restore',()=>{
+ const c=fixture();
+ c.run("globalThis.ram=addU(0,'ram',23.5,21.5);ram.hp=30;globalThis.helper=addU(0,'vil',23.5,23.5);S.sel=[worker]");
+ assert.equal(c.run('orderSel(ram,ram.x,ram.y)&&worker.o===\'rep\''),true);
+ assert.equal(c.run('unitVisualPose(worker,0).state'),3,'the two-tile repair range plays the work pose');
+ assert.equal(c.act({type:'repair',entities:[c.run('helper.netId')],target:c.run('ram.netId')}),true);
+ c.run('upU(worker,1);upU(helper,1)');
+ assert.equal(c.run('ram.hp'),34.6875,'the first worker restores 3.125 HP and the second half as much');
+ assert.equal(c.run('2000-S.res[0].w'),2.5);
+ assert.equal(c.run('2000-S.res[0].g'),1.171875);
+ c.run("globalThis.id=ram.netId;globalThis.villagerId=worker.netId;globalThis.hp=ram.hp");
+ assert.equal(c.run("saveG(false,'siege-repair')&&loadG(false,'siege-repair')"),true);
+ assert.equal(c.run("globalThis.loadedRam=S.us.find(u=>u.netId===id);globalThis.loadedWorker=S.us.find(u=>u.netId===villagerId);loadedWorker.o==='rep'&&loadedWorker.tg===loadedRam&&loadedRam.hp===hp"),true);
+ c.run('S.res[0].g=.125;upU(loadedWorker,1)');
+ assert.equal(c.run('loadedRam.hp-hp'),.5,'limited gold funds a proportional repair');
+ assert.equal(c.run('S.res[0].g'),0);
+ c.run('upU(loadedWorker,1)');
+ assert.equal(c.run("loadedWorker.o==='i'&&loadedRam.hp===hp+.5"),true);
+});
+
+test('siege repairs respect ownership, civ prices, unit types and a clear route',()=>{
+ const c=fixture();
+ c.run("S.civ[0]=40;globalThis.engine=addU(0,'scor',28.5,21.5);engine.hp=10;S.dip[0][1]=S.dip[1][0]='ally'");
+ const order={type:'repair',entities:[c.ids.guest],target:c.run('engine.netId')};
+ assert.equal(c.act(order,1),true);
+ const spent=c.run("upU(guest,1);(2000-S.res[1].g)-3.125*unitTrainingCost(0,'scor').g/(2*mhp(engine))");
+ assert.ok(Math.abs(spent)<1e-9,'the repairing team pays the owner’s discounted price');
+ assert.equal(c.run('S.res[0].g'),2000);
+ const denied=[
+  "engine.k='ballistaEle'", "engine.k='petard'", "engine.k='knight'", 'engine.hp=mhp(engine)',
+  'engine.ld=worker', 'engine.hp=0', "S.dip[0][1]=S.dip[1][0]='neutral'",
+  "S.dip[0][1]=S.dip[1][0]='enemy'", 'guest.sh=1;guest.k=\'gal\'', 'guest.k=\'serjeant\'',
+  'for(let y=18;y<25;y++)for(let x=25;x<32;x++)S.g[y*W+x]=1',
+ ];
+ for(const scenario of denied){
+  c.run("engine.k='scor';engine.hp=10;engine.ld=null;guest.k='vil';guest.sh=0;S.dip[0][1]=S.dip[1][0]='ally';"+scenario);
+  const before=c.worldHash();assert.equal(c.act(order,1),false,scenario);assert.equal(c.worldHash(),before,scenario);
+ }
+});
+
+test('AI gives safe wounded siege one available villager near home',()=>{
+ const c=fixture();
+ c.run("globalThis.ram=addU(1,'ram',30.5,23.5);ram.hp=40;globalThis.home=addB(1,'tc',34,21,true);globalThis.runRepair=threats=>aiRepairSiege([guest],[ram],[],home,threats)");
+ assert.equal(c.run("runRepair([worker,target]);guest.o==='i'"),true);
+ assert.equal(c.run("runRepair([]);guest.o==='rep'&&guest.tg===ram"),true);
+ assert.equal(c.run('upU(guest,1);ram.hp'),43.125);
+});
+
 test('transport boarding and visible-shore landings preserve manifests, ownership and distinct safe passenger positions',()=>{
  const c=fixture();
  c.run("for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;worker.x=24.5;worker.y=29.5;soldier.x=25.5;soldier.y=29.5;soldier.st=4;globalThis.ship=addU(0,'trn',24.5,30.5)");

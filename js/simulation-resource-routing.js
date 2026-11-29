@@ -233,6 +233,39 @@ function resumeMuleCart(b){
  b.mulePath=[];b.muleProgress=0;b.muleAuto=true;b.muleCheck=0;return true;
 }
 
+const SIEGE_REPAIR_RANGE=2;
+function mechanicalSiege(kind){
+ // The Ballista Elephant has siege armour but uses ordinary unit healing.
+ return kind!=='ballistaEle'&&LAND_SIEGE_WEAPONS.has(kind);
+}
+
+function canRepairSiege(worker,target){
+ return worker?.k==='vil'&&worker.hp>0&&!worker.ld&&target?.hp>0&&!target.ld&&
+  mechanicalSiege(target.k)&&S.us.includes(target)&&S.tech[target.t]&&
+  (worker.t===target.t||diplomacyRelation(worker.t,target.t)==='ally')&&target.hp<mhp(target);
+}
+
+function repairSiegeWithResources(worker,target,dt){
+ if(!canRepairSiege(worker,target)||!Number.isFinite(dt)||dt<=0||
+  d2(worker.x,worker.y,target)>SIEGE_REPAIR_RANGE)return 0;
+ const stock=S.res[worker.t];
+ if(!stock)return 0;
+ const maximum=mhp(target);
+ const pricePerHP=Object.entries(unitTrainingCost(target.t,target.k))
+  .filter(([,amount])=>amount>0).map(([k,amount])=>[k,amount/(2*maximum)]);
+ const lead=S.us.find(unit=>unit.o==='rep'&&unit.tg===target&&unit.hp>0&&!unit.ld&&unit.k==='vil'&&
+  (unit.t===target.t||diplomacyRelation(unit.t,target.t)==='ally')&&
+  d2(unit.x,unit.y,target)<=SIEGE_REPAIR_RANGE&&pricePerHP.every(([k])=>S.res[unit.t]?.[k]>0));
+ // A Villager restores 187.5 HP per minute. Additional workers contribute half.
+ let gain=Math.min(maximum-target.hp,(lead===worker?3.125:1.5625)*dt);
+ for(const [k,value] of pricePerHP)gain=Math.min(gain,stock[k]/value);
+ if(!Number.isFinite(gain)||gain<=0||target.hp+gain===target.hp)return 0;
+ for(const [k,value] of pricePerHP)stock[k]=Math.max(0,stock[k]-gain*value);
+ target.hp=Math.min(maximum,target.hp+gain);
+ if(maximum-target.hp<1e-8)target.hp=maximum;
+ return gain;
+}
+
 /* Spend 50% of a building's base cost over its entire missing HP. The
  * diplomacy-sensitive Georgian team bonus reduces repair resource prices 25%.
  * The worker pays; never heal a structure beyond what is affordable. */

@@ -82,7 +82,7 @@
     if(unit.k==='mon')options.push({type:'convert',label:'Convert',targeted:true,cost:{},locked:unit.rel?'Carrying a relic':(unit.faith??100)<100?'Faith recharging':''});
     if (!U[unit.k].sh) options.push({type:'garrison',label:'Garrison / board transport',targeted:true,cost:{},locked:''});
     if (unit.k==='vil' || U[unit.k].sh || unit.k==='serjeant'&&world.civ?.[team]===34)
-      options.push({type:'repair',label:unit.k==='serjeant'?'Repair owned Donjon':unit.k==='vil'?'Repair / finish building or ship':'Repair ship',targeted:true,cost:{},locked:''});
+      options.push({type:'repair',label:unit.k==='serjeant'?'Repair owned Donjon':unit.k==='vil'?'Repair building, ship or siege':'Repair ship',targeted:true,cost:{},locked:''});
     if (unit.k==='serjeant' && world.civ?.[team]===34) {
       const donjon=buildOptions(world,team).flat().find(entry=>entry.value==='donjon');
       if(donjon)options.push({...donjon,targeted:true});
@@ -334,9 +334,10 @@
         // and passenger restoration are modeled across different owners.
       } else {
         if (building ? entities.some(u=>u.k!=='vil'&&!(u.k==='serjeant'&&target.k==='donjon'&&S.civ?.[team]===34&&target.t===team)) || target.done&&target.hp>=target.mh :
-            !U[target.k]?.sh || target.hp>=mhp(target) || entities.some(u=>u.k!=='vil'&&!U[u.k].sh)) return false;
+            U[target.k]?.sh ? target.hp>=mhp(target)||entities.some(u=>u.k!=='vil'&&!U[u.k].sh) :
+            entities.some(u=>!canRepairSiege(u,target))) return false;
       }
-      const reach=order.type==='garrison'?(building?1.3:1.7):building?1:1.2;
+      const reach=order.type==='garrison'?(building?1.3:1.7):building?1:target.sh?1.2:SIEGE_REPAIR_RANGE;
       const routes=entities.map(u=>path(u,goalNear(target,reach)));
       if (routes.some(route=>!route)) return false;
       entities.forEach((u,i)=>{

@@ -80,9 +80,10 @@ const composition=aiHostileComposition(humanArmy);
 aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,navalThreatCount,composition});
 aiPlanResearch(t,{my,vil,arm,bl,tc,R,humanShips,composition});
 aiRepairImportantBuildings(t,A,bl,vil);
-aiAssignIdleVillagers(t,vil,bl,arm,tc,R,cnt);
 /* Reuse a single live hostile threat roster for villager evacuation, base defence and allied relief. */
 const nearbyRaiders=S.us.filter(e=>e&&e.hp>0&&!e.ld&&Number.isInteger(e.t)&&isHostile(t,e.t)&&U[e.k]?.dmg>3&&Number.isFinite(e.x)&&Number.isFinite(e.y)&&e.x>=0&&e.y>=0&&e.x<W&&e.y<H);
+aiRepairSiege(vil,arm,bl,tc,nearbyRaiders);
+aiAssignIdleVillagers(t,vil,bl,arm,tc,R,cnt);
 aiEvacuateVillagers(vil,bl,nearbyRaiders);
 aiRebal(vil,R,t);
 aiDefendTownCentre(A,tc,arm,vil,my,nearbyRaiders);

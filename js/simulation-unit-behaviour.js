@@ -115,7 +115,28 @@ if(u.o==='U'){
  if(u.t===0)note(unloaded?(u.cg.length?'Passengers unloaded: '+unloaded+'; '+u.cg.length+' still aboard':'Passengers unloaded: '+unloaded):'No safe shore to unload; move closer to land');
  return;
 }
-if(u.o==='rep'){if(!tg||tg.hp<=0||(tg.t!==u.t&&diplomacyRelation(u.t,tg.t)!=='ally')||!tg.sh||tg.hp>=mhp(tg)){u.o='i';u.tg=null;return}if(d2(u.x,u.y,tg)<=1.5){u.p=[];tg.hp=Math.min(mhp(tg),tg.hp+mhp(tg)*dt/40);if(tg.hp>=mhp(tg)){u.o='i';u.tg=null;if(u.t===0)note('Ship repaired')}}else{if(!u.p.length||u.rp<=0){const p=path(u,goalNear(tg,1.2));u.rp=1;if(!p){u.o='i';u.tg=null;return}u.p=p}walk(u,dt)}return}
+if(u.o==='rep'){
+ const siege=mechanicalSiege(tg?.k);
+ const stop=message=>{u.o='i';u.tg=null;u.p=[];u.rp=0;if(u.t===0&&message)note(message)};
+ if(siege?!canRepairSiege(u,tg):!tg?.sh||tg.hp<=0||
+    (tg.t!==u.t&&diplomacyRelation(u.t,tg.t)!=='ally')||tg.hp>=mhp(tg)){stop();return}
+ if(d2(u.x,u.y,tg)<=(siege?SIEGE_REPAIR_RANGE:1.5)){
+  u.p=[];
+  if(siege){
+   if(!repairSiegeWithResources(u,tg,dt)){stop('Not enough resources to repair siege');return}
+   if(gt>(u.sn||0)){u.sn=gt+1;sfx('hammer',u.x,u.y)}
+  }else tg.hp=Math.min(mhp(tg),tg.hp+mhp(tg)*dt/40);
+  if(tg.hp>=mhp(tg))stop(siege?'Siege weapon repaired':'Ship repaired');
+ }else{
+  if(!u.p.length||u.rp<=0){
+   const route=path(u,goalNear(tg,siege?SIEGE_REPAIR_RANGE:1.2));
+   if(!route){stop(siege?'No route to repair that siege weapon':null);return}
+   u.p=route;u.rp=1;
+  }
+  walk(u,dt);
+ }
+ return;
+}
 if(u.o==='v'){tickConversion(u,dt);return}
 if(u.o==='r'){if(!u.rel){if(!tg||!tg.rl||tg.c||tg.m){u.o='i';u.tg=null;return}if(Math.hypot(tg.x-u.x,tg.y-u.y)<=1){tg.c=u;u.rel=tg;return}
 if(!u.p.length||u.rp<=0){const p=path(u,goalNear(tg,.8));u.rp=1;if(!p){u.o='i';return}u.p=p}walk(u,dt);return}
