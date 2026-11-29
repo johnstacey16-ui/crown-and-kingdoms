@@ -420,8 +420,9 @@ test('ground attacks reposition at minimum range and save the order and in-fligh
 test('Trebuchets unpack before firing and pack before moving while a released shot still lands',()=>{
  const c=fixture();
  c.run(`globalThis.treb=addU(0,'treb',20.5,25.5);globalThis.house=addB(1,'house',26,25,true);
-  S.sel=[treb];fog();tapA(26.5,25.5,false);upU(treb,.5);`);
+  addU(1,'mil',22.5,25.5);S.sel=[treb];fog();tapA(26.5,25.5,false);upU(treb,.5);`);
  assert.equal(c.run('trebuchetModeLabel(treb)'),'Unpacking');
+ assert.equal(c.run('treb.tg===house'),true,'nearby infantry must not interrupt the siege target');
  assert.equal(c.run('S.pj.length'),0);
  c.run('upU(treb,10.49)');assert.equal(c.run('S.pj.length'),0);
  c.run('upU(treb,.02)');assert.equal(c.run("S.pj.length===1&&!trebuchetPacked(treb)"),true);
@@ -457,4 +458,49 @@ test('manual Trebuchet setup survives saving and completed Kataparuto advances i
  c.run("S.sel=[S.us[0]];orderTrebuchetMode(S.sel,'pack',0);upU(S.us[0],1);stopSel();upU(S.us[0],3)");
  assert.equal(c.run('S.us[0].trebSwitch'),null);
  assert.equal(c.run('trebuchetPacked(S.us[0])'),false,'stopping retains the last completed form');
+});
+
+test('Trebuchet form armour follows the completed setup and survives save and reload',()=>{
+ const c=fixture();
+ const ui=readFileSync(new URL('../js/ui-commands.js',import.meta.url),'utf8');
+ vm.runInContext(ui.slice(ui.indexOf('function stt(a){'),ui.indexOf('// The radial renderer')),c);
+ c.run(`S.civ=[5,0];S.tech[0].ut5p=1;
+  globalThis.treb=addU(0,'treb',24.5,24.5);globalThis.archer=addU(1,'arc',18.5,24.5);
+  globalThis.armour=()=>[combatArmor(treb,'m'),combatArmor(treb,'p'),combatArmor(treb,'s')];`);
+ assert.deepEqual(Array.from(c.run('armour()')),[6,8,6]);
+ assert.match(c.run('stt(treb)'),/Armor 6\/8/);
+ c.run("orderTrebuchetMode([treb],'unpack',0);upU(treb,5)");
+ assert.deepEqual(Array.from(c.run('armour()')),[6,8,6]);
+ assert.equal(c.run("saveG(false,'treb-armour')&&loadG(false,'treb-armour')"),true);
+ c.run('treb=S.us[0];archer=S.us[1];upU(treb,6)');
+ assert.deepEqual(Array.from(c.run('armour()')),[5,150,5]);
+ assert.match(c.run('stt(treb)'),/Armor 5\/150/);
+ const hp=c.run('treb.hp');
+ c.run('launchProjectile(archer,treb);pjs(1)');
+ assert.equal(c.run('treb.hp'),hp-1,'ordinary arrows still deal the global minimum hit damage');
+ c.run("orderTrebuchetMode([treb],'pack',0);upU(treb,10)");
+ assert.deepEqual(Array.from(c.run('armour()')),[5,150,5]);
+ c.run('upU(treb,1)');
+ assert.deepEqual(Array.from(c.run('armour()')),[6,8,6]);
+});
+
+test('Mangudai and Elite Mangudai apply siege damage outside ordinary pierce armour',()=>{
+ const c=fixture();
+ c.run(`S.civ=[2,0];S.tech=[{},{}];S.el.fill(0);
+  globalThis.castle=addB(0,'castle',12,12,true);
+  globalThis.mangudai=addU(0,'mgd',21.5,24.5);
+  globalThis.treb=addU(1,'treb',25.5,24.5);
+  globalThis.scorpion=addU(1,'scor',25.5,29.5);
+  globalThis.worker=addU(1,'vil',25.5,33.5);
+  orderTrebuchetMode([treb],'unpack',1);upU(treb,11);
+  globalThis.damage=target=>{target.hp=300;dmgT(mangudai,target);return 300-target.hp};`);
+ assert.equal(c.run('damage(treb)'),3);
+ assert.equal(c.run("damage(scorpion)-Math.max(0,U.mgd.dmg-combatArmor(scorpion,'p'))"),3);
+ assert.equal(c.run("damage(worker)"),c.run("U.mgd.dmg-combatArmor(worker,'p')"));
+ assert.equal(c.run("research(castle,'eliteMangudai')"),true);
+ assert.equal(c.run('damage(treb)'),3);
+ c.run('upB(castle,TE.eliteMangudai.t);treb.hp=300;launchProjectile(mangudai,treb);pjs(1)');
+ assert.equal(c.run('treb.hp'),295);
+ c.run('S.civ[0]=0');
+ assert.equal(c.run('damage(treb)'),3,'a foreign research flag cannot grant the Elite bonus');
 });
