@@ -81,6 +81,26 @@ if(!bl.some(b=>!b.done&&b.hp>0)&&S.t-(A.lastBuildingRepair??-99)>=4){
 }
 }
 
+function aiRepairSiege(villagers,army,buildings,home,threats){
+ if(buildings.some(b=>!b.done&&b.hp>0)||villagers.some(v=>v.o==='rep'))return;
+ const workers=villagers.filter(v=>v.o==='i'&&!v.aiEvac&&!v.retreating);
+ if(!workers.length)return;
+ const target=army.find(unit=>unit.o==='i'&&mechanicalSiege(unit.k)&&unit.hp<mhp(unit)*.6&&
+  d2(unit.x,unit.y,home)<=12&&!threats.some(enemy=>d2(enemy.x,enemy.y,unit)<8));
+ if(!target)return;
+ const price=unitTrainingCost(target.t,target.k),stock=S.res[target.t];
+ if(!Object.entries(price).every(([k,amount])=>stock[k]>=50+amount/8))return;
+ workers.sort((a,b)=>d2(a.x,a.y,target)-d2(b.x,b.y,target));
+ for(const worker of workers){
+  if(d2(worker.x,worker.y,target)>12)break;
+  if(!canRepairSiege(worker,target))continue;
+  const route=path(worker,goalNear(target,SIEGE_REPAIR_RANGE));
+  if(!route)continue;
+  worker.o='rep';worker.tg=target;worker.p=route;worker.rp=1;
+  return;
+ }
+}
+
 /* Assign idle villagers to outstanding construction, economy nodes and farm
  * placement without changing existing resource ratios, safe-path fallback,
  * bounded node searches or the farm payment/order sequence. */

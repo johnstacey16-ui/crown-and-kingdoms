@@ -40,7 +40,7 @@ assert.doesNotThrow(()=>dmgT(attacker,target),'combat must reject allied/neutral
 assert.equal(target.hp,100,'allied or neutral targets take no damage');
 assert.match(html, /if\(tg&&tg\.t>0&&\(tg\.q\|\|U\[tg\.k\]\)&&!isHostile\(0,tg\.t\)&&!tradeOnly\)\{/,
   'Manual hostile-target checks must distinguish valid foreign trade orders from attacks');
-assert.match(html, /if\(!canRepairBuilding&&!canRepairShip\)\{note\('That kingdom is not hostile;/,
+assert.match(html, /if\(!canRepairBuilding&&!canRepairShip&&!canRepairEngine\)\{note\('That kingdom is not hostile;/,
   'The game must reject attacks on friendly targets except explicitly permitted repairs and trade');
 assert.match(html, /function foe\(u,r,building\)\{[\s\S]{0,500}isHostile\(u\.t,q\.t\)[\s\S]{0,280}b=nearestFoeUnit\(u,r\);if\(b\)return b/,
   'Siege building priority must remain intact before indexed unit targeting');

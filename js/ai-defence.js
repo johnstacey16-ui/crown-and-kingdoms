@@ -53,8 +53,9 @@ for(const v of vil){
    continue;
   }
   if(!near&&(safe||S.t>=ev.until||ev.shelter&&ev.shelter.hp<=0)){
-   const target=ev.tg,valid=target&&(target.s?target.hp>0:target.amt>0);
-   v.o=valid?ev.o:'i';v.tg=valid?target:null;v.ct=ev.ct||v.ct;v.p=[];v.rp=0;v.aiEvac=null;if(valid&&(v.o==='g'||v.o==='b'||v.o==='rep')){const route=path(v,goalNear(target,1));if(route){v.p=route;v.rp=1}else{v.o='i';v.tg=null}}
+   const target=ev.tg,siegeRepair=ev.o==='rep'&&canRepairSiege(v,target);
+   const valid=target&&(target.s?target.hp>0:target.amt>0||siegeRepair);
+   v.o=valid?ev.o:'i';v.tg=valid?target:null;v.ct=ev.ct||v.ct;v.p=[];v.rp=0;v.aiEvac=null;if(valid&&(v.o==='g'||v.o==='b'||v.o==='rep')){const route=path(v,goalNear(target,siegeRepair?SIEGE_REPAIR_RANGE:1));if(route){v.p=route;v.rp=1}else{v.o='i';v.tg=null}}
   }else if(near&&ev.shelter&&ev.shelter.hp>0&&Math.hypot(v.x-(ev.shelter.x+ev.shelter.s/2),v.y-(ev.shelter.y+ev.shelter.s/2))>3&&(!v.p||!v.p.length)){
    const route=path(v,goalNear(ev.shelter,1));if(route){v.o='m';v.tg=ev.shelter;v.p=route;v.rp=1}
   }
