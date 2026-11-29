@@ -425,7 +425,7 @@
       const sight=visibility(S,team,W,H);
       const treeOrder=root.CK_SIM_SYNC.validResourceId(order.target);
       if(treeOrder){
-        if(!isStandingTree(target)||!sight[target.y*W+target.x]||!entities.every(canCutTree))return false;
+        if(!isStandingTree(target)||!sight[target.y*W+target.x]||!entities.every(u=>canCutTree(u,S.tech)))return false;
       }else if(!target||target.hp<=0||target.ld||!isHostile(team,target.t)||!inSight(target,sight,W,H)||
           entities.some(u=>u.k==='mon'||u.st===4||!(U[u.k].dmg>0)))
         return false;

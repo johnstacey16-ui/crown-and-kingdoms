@@ -95,7 +95,7 @@ if(!u.p.length||u.rp<=0){const p=path(u,goalNear(mb,1));u.rp=1;if(!p){u.o='i';re
 if(u.o==='p'){const radius=u.st===3||u.st===4?0:u.st===2?attackRange(u):u.st===1?4:6,e=radius>0?foe(u,radius):null;if(e){u.o='a';u.tg=e;u.p=[];return}const pt=u.pt;if(!pt){u.o='i';return}
 if(!u.p.length||u.rp<=0){const g=pt.to?pt.b:pt.a,p=path(u,gp(g[0],g[1],1.2));u.rp=2;if(!p){u.o='i';return}u.p=p}if(walk(u,dt)){if(pt.once){u.o='i';u.pt=null}else{pt.to^=1;u.p=[]}}return}
 if(u.o==='a'){
-const liveTarget=tg?.k==='w'?canCutTree(u)&&isStandingTree(tg):tg?.hp>0&&tg.t!==u.t;
+const liveTarget=tg?.k==='w'?canCutTree(u,S.tech)&&isStandingTree(tg):tg?.hp>0&&tg.t!==u.t;
 if(!liveTarget){const guard=u.guardTarget&&u.guardTarget.hp>0?u.guardTarget:null;u.o=guard?'G':u.pt?'p':'i';u.tg=guard;u.guardTarget=null;u.p=[];u.wind=0;u.windTarget=null;return}
 if(u.k!=='vil'&&tg.q&&(u.ac=(u.ac||0)-dt)<=0){u.ac=.6;const e=foe(u,4);if(e&&!e.q)u.tg=tg=e}
 const dist=d2(u.x,u.y,tg),minR=attackMinimumRange(u),range=attackRange(u);

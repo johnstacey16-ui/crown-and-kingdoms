@@ -479,7 +479,10 @@ function attackRange(a){return (U[a.k]?.rng||0)+(a.k==='tca'?0:arrowBonus(a))+(a
 // A shot records a fixed impact point at launch. Ballistics predicts constant
 // movement along the current path segment; later turns can still dodge it.
 function projectileSpeed(a){return U[a.k]?.ps||14}
-function canCutTree(unit){return unit.k==='ballistaEle'&&unit.st!==4}
+function treeCuttingAttack(kind,tech){
+ return kind==='ballistaEle'||kind==='treb'||kind==='mang'&&!!(tech?.onager||tech?.siegeOnager);
+}
+function canCutTree(unit,techs){return unit.st!==4&&treeCuttingAttack(unit.k,techs?.[unit.t])}
 function projectileAim(a,t){
  let x=t.x+(t.s||0)/2,y=t.y+(t.s||0)/2;
  const next=t.p?.[0],predict=(S.tech[a.t]?.ballistics&&(ARROW_WEAPONS.has(a.k)||a.k==='scor'||a.k==='ballistaEle'))||
@@ -587,8 +590,9 @@ function pjs(dt){
  if(!Number.isFinite(dt)||dt<=0)return;
  for(const p of S.pj){
   if(!p||!p.t||!p.a||!U[p.a.k]||!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.t.x)||!Number.isFinite(p.t.y)){if(p)p.dead=1;continue;}
+  const st=S.tech?.[p.a.t]||{};
   const treeShot=p.t.k==='w';
-  const liveTarget=treeShot?p.a.k==='ballistaEle'&&isStandingTree(p.t):Number.isFinite(p.t.hp)&&p.t.hp>0&&!p.t.ld&&isHostile(p.a.t,p.t.t);
+  const liveTarget=treeShot?treeCuttingAttack(p.a.k,st)&&isStandingTree(p.t):Number.isFinite(p.t.hp)&&p.t.hp>0&&!p.t.ld&&isHostile(p.a.t,p.t.t);
   // Old saves lack an aim: migrate once, then retain the same fixed trajectory.
   if(p.tx===undefined&&p.ty===undefined){p.tx=p.t.x+(p.t.s||0)/2;p.ty=p.t.y+(p.t.s||0)/2;}
   if(!liveTarget||!Number.isFinite(p.tx)||!Number.isFinite(p.ty)||p.tx<0||p.ty<0||p.tx>=W||p.ty>=H){p.dead=1;continue;}
@@ -597,12 +601,13 @@ function pjs(dt){
   p.x=p.tx;p.y=p.ty;
   const size=p.t.s||0,gapX=Math.max(p.t.x-p.tx,0,p.tx-p.t.x-size),gapY=Math.max(p.t.y-p.ty,0,p.ty-p.t.y-size);
   const direct=gapX*gapX+gapY*gapY<=.35*.35;
-  if(treeShot){
+  const onager=p.a.k==='mang'&&treeCuttingAttack(p.a.k,st);
+  if(treeShot&&!onager){
    if(direct&&killNode(p.t))sfx('chop',p.tx,p.ty);
    p.dead=1;
    continue;
   }
-  if(direct)dmgT(p.a,p.t);
+  if(direct&&!treeShot)dmgT(p.a,p.t);
   // Ballista Elephant bolts deal secondary damage along their firing line.
   // Use the saved shooter coordinates and a bounded extension beyond impact.
   if(p.a.k==='ballistaEle'&&Number.isFinite(p.a.x)&&Number.isFinite(p.a.y)){
@@ -633,10 +638,11 @@ function pjs(dt){
   }
   // Siege Onager upgrades extend the existing deterministic impact radius;
   // the ordinary Mangonel radius remains unchanged.
-  const st=S.tech?.[p.a.t]||{},sp=(U[p.a.k].spl||0)+(p.a.k==='mang'?(st.siegeOnager?.4:st.onager?.2:0):p.a.k==='cgal'&&st.eliteCgal?.35:0)+
+  const sp=(U[p.a.k].spl||0)+(p.a.k==='mang'?(st.siegeOnager?.4:st.onager?.2:0):p.a.k==='cgal'&&st.eliteCgal?.35:0)+
    (S.civ?.[p.a.t]===1&&st.ut1p&&p.a.k==='treb'?.8:0)+
    (S.civ?.[p.a.t]===22&&st.ut22p&&['mang','treb','bomb','scor'].includes(p.a.k)?.65:0);
   if(sp){const splash2=sp*sp,ix=p.tx,iy=p.ty;
+   if(onager&&cutTreesAtImpact(ix,iy,sp))sfx('chop',ix,iy);
    for(const e of S.us)if((e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&!e.ld&&(e.x-ix)*(e.x-ix)+(e.y-iy)*(e.y-iy)<splash2)dmgT(p.a,e);
    for(const e of S.bs)if((e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&(e.x+(e.s||0)/2-ix)**2+(e.y+(e.s||0)/2-iy)**2<splash2)dmgT(p.a,e);
   }

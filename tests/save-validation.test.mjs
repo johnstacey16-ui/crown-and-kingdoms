@@ -22,7 +22,7 @@ for(const required of [
   'j.res.length<2','j.res.length>4',
   '!j.age.every','!j.tech.every',
   'j.wt.length!==j.sz*j.sz','j.ex.length!==j.sz*j.sz',
-  '!j.res.every','!j.us.every(u=>validSavedUnitOrders(u,j.sz)',
+  '!j.res.every','!j.us.every(u=>validSavedUnitOrders(u,j.sz,j.tech)',
   'validSavedProduction(b,j.civ||[0,1],j.tech,j.age)','j.rngState!==undefined'
 ])assert.ok(validation.includes(required),'Save guard must validate '+required);
 assert.match(save,/try\{j=JSON\.parse\(localStorage\.getItem\(auto\?'ck_autosave':skey\(slot\)\)\)\}catch\(e\)\{\}/,

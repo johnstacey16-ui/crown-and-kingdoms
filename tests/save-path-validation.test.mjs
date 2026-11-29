@@ -15,9 +15,9 @@ for (const p of [null, '1,2', [null], [[NaN,2]], [[-1,2]], [[10,2]], [[2]], [[2,
 }
 assert.equal(Boolean(valid({ p: Array.from({ length: 101 }, () => [1,1]) }, 10)), false,
   'unbounded saved path rejected');
-assert.match(src.slice(b), /j\.us\.every\(u=>validSavedUnitOrders\(u,j\.sz\)/,
+assert.match(src.slice(b), /j\.us\.every\(u=>validSavedUnitOrders\(u,j\.sz,j\.tech\)/,
   'save loader must use the comprehensive unit-order validator, including movement paths');
-const unitOrderStart=src.indexOf('function validSavedUnitOrders(u,sz){');
+const unitOrderStart=src.indexOf('function validSavedUnitOrders(u,sz,techs){');
 const unitOrderEnd=src.indexOf('\nfunction loadG(',unitOrderStart);
 assert.ok(unitOrderStart>=0&&unitOrderEnd>unitOrderStart,'saved order validator is present');
 const validOrders=vm.runInNewContext(src.slice(a,unitOrderEnd)+'\nvalidSavedUnitOrders');

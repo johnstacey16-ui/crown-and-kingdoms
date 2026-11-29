@@ -42,8 +42,8 @@ if(tg&&tg.t>0&&diplomacyRelation(u.t,tg.t)==='ally'){
  u.o='i';u.tg=null;u.p=[];continue
 }
 if(tg&&tg.t>0){if(u.st===4){u.o='i';u.tg=null;u.p=[];noAttackBlocked++;continue}if(u.st===2)u.st=0;if(u.k==='mon'){if(!beginConversion([u],tg)){u.o='i';u.tg=null;resetConversion(u);note('Cannot convert that target; check research and faith');}continue}u.o='a';u.tg=tg}
-else if(treeTarget&&u.k==='ballistaEle'){
- if(!canCutTree(u)){u.o='i';u.tg=null;noAttackBlocked++;continue}
+else if(treeTarget&&treeCuttingAttack(u.k,S.tech[u.t])){
+ if(!canCutTree(u,S.tech)){u.o='i';u.tg=null;noAttackBlocked++;continue}
  if(u.st===2)u.st=0;
  u.o='a';u.tg=tg;u.rp=0;
 }

@@ -79,7 +79,24 @@ function deployFishTrap(ships){let made=0;for(const u of ships){if(!u||u.k!=='fi
 function isStandingTree(node){
  return node?.k==='w'&&node.amt>0&&S.nd[node.y*W+node.x]===node;
 }
-function killNode(n){if(!n||!S.nodes.includes(n))return false;const i=n.y*W+n.x;if(S.nd[i]===n){S.nd[i]=null;S.g[i]=0}S.nodes=S.nodes.filter(m=>m!==n);return true}
+function cutTreesAtImpact(x,y,radius){
+ const radiusSquared=radius*radius;
+ let cut=null;
+ for(let row=Math.max(0,Math.floor(y-radius));row<=Math.min(H-1,Math.floor(y+radius));row++){
+  for(let col=Math.max(0,Math.floor(x-radius));col<=Math.min(W-1,Math.floor(x+radius));col++){
+   const index=row*W+col,node=S.nd[index];
+   if(isStandingTree(node)&&(col+.5-x)**2+(row+.5-y)**2<radiusSquared){
+    (cut??=new Set()).add(node);
+    clearResourceTile(index);
+   }
+  }
+ }
+ if(!cut)return false;
+ S.nodes=S.nodes.filter(node=>!cut.has(node));
+ return true;
+}
+function clearResourceTile(index){S.nd[index]=null;S.g[index]=0}
+function killNode(n){if(!n||!S.nodes.includes(n))return false;const i=n.y*W+n.x;if(S.nd[i]===n)clearResourceTile(i);S.nodes=S.nodes.filter(m=>m!==n);return true}
 
 /* Wildlife position and resource-node occupancy tick, source-identical. */
 function WL(dt){for(const n of S.nodes)if(n.an&&(n.w=(n.w||0)-dt)<=0){n.w=3+S.r()*4;const[dx,dy]=D8[(S.r()*4)|0],x=n.x+dx,y=n.y+dy;if(x>0&&y>0&&x<W-1&&y<H-1&&!S.g[y*W+x]){S.g[n.y*W+n.x]=0;S.nd[n.y*W+n.x]=null;n.x=x;n.y=y;S.g[y*W+x]=1;S.nd[y*W+x]=n}}}

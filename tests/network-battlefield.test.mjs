@@ -298,6 +298,21 @@ test('contextual A submits a tree attack from the battlefield view without chang
  assert.equal(c.view(0).battlefield.tiles.find(t=>t.index===25*72+22).node,null);
 });
 
+test('multiplayer tree targeting uses completed Onager research by team',()=>{
+ const c=fixture();
+ const ids=Array.from(c.run("[addU(0,'mang',18.5,25.5).netId,addU(1,'mang',30.5,25.5).netId]"));
+ const f=mapFixture(c);
+ f.map.choose({x:18.5,y:25.5});f.map.choose({x:22.5,y:25.5});
+ assert.equal(f.orders[0].type,'move');
+ c.run('S.tech[0].onager=1');f.refresh();
+ assert.deepEqual(Array.from(c.view(0).battlefield.treeCutters),[ids[0]]);
+ assert.equal(c.view(1).battlefield.treeCutters.includes(ids[1]),false);
+ f.map.choose({x:22.5,y:25.5});
+ assert.equal(f.orders[1].type,'attack');
+ assert.equal(c.act(f.orders[1]),true);
+ assert.equal(c.act({...f.orders[1],entities:[ids[1]]},1),false);
+});
+
 test('garrison orders board living owned units, hide passengers and unload through the normal safe placement routine',()=>{
  for(const team of [0,1]){
   const c=fixture();

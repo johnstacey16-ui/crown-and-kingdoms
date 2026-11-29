@@ -269,7 +269,7 @@
         const conversion=enemy&&!rally&&selection.every(id=>view.units.find(u=>u.id===id)?.kind==='mon');
         const attack=enemy&&!rally&&selection.every(id=>view.battlefield.attackers.includes(id));
         const cutTree=!enemy&&!rally&&deposit?.kind==='w'&&deposit.id&&selection.every(id=>
-          view.battlefield.attackers.includes(id)&&view.units.some(u=>u.id===id&&u.kind==='ballistaEle'));
+          view.battlefield.treeCutters.includes(id));
         if(enemy&&!rally&&!attack&&!conversion){description.textContent='Selected units cannot attack this target.';draw();return;}
         if(isBuilding(selected)&&!rally){description.textContent='This building has no rally point. Hold RT for its available commands.';draw();return;}
         const result=submit(conversion?{type:'convert',entities:selection.slice(),target:enemy.id}:gathering?{type:'gather',entities:selection.slice(),target:deposit.id}:attack||cutTree?{type:'attack',entities:selection.slice(),target:cutTree?deposit.id:enemy.id}:{type:rally?'rally':'move',entities:selection.slice(),point:{...point},...(resourceRally?{target:deposit.id}:{})});

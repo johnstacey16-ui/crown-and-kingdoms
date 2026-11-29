@@ -312,3 +312,59 @@ test('the multiplayer host clears trees with Ballista Elephants and rejects unre
  c.run('elephant.cd=0;for(let i=0;i<20&&!S.pj.length;i++)upU(elephant,DT);pjs(1)');
  assert.equal(c.run('S.nd[24*W+25]'),null);
 });
+
+test('researched Onagers clear nearby trees on impact and reject a forged unupgraded projectile save',()=>{
+ const c=fixture();
+ c.run(`mode='play';S.civ[0]=6;
+  globalThis.shop=addB(0,'siege',12,12,true);
+  globalThis.mangonel=addU(0,'mang',20.5,25.5);
+  globalThis.tree=addN('w',25,25,100);
+  globalThis.nearby=addN('w',26,26,75);
+  globalThis.far=addN('w',27,25,50);
+  globalThis.mine=addN('g',25,26,100);
+  globalThis.attackTree=()=>CK_GAME_COMMANDS.execute({type:'attack',entities:[mangonel.netId],target:tree.netId},0,2);`);
+ assert.equal(c.run('attackTree()'),false);
+ assert.equal(c.run("research(shop,'onager')"),true);
+ assert.equal(c.run('attackTree()'),false,'queued research grants no cutting capability');
+ c.run('upB(shop,TE.onager.t)');
+ assert.equal(c.run('attackTree()'),true);
+ c.run('mangonel.cd=0;upU(mangonel,DT);pjs(DT)');
+ assert.equal(c.run('S.pj[0].t===tree&&S.g[25*W+25]===1'),true);
+ assert.equal(c.run("saveG(false,'onager-tree')"),true);
+ c.run(`const raw=JSON.parse(localStorage.getItem('onager-tree'));
+  delete raw.tech[0].onager;
+  localStorage.setItem('forged-onager-tree',JSON.stringify(raw));`);
+ assert.equal(c.run("loadG(false,'forged-onager-tree')"),false);
+ assert.equal(c.run("loadG(false,'onager-tree')"),true);
+ c.run('pjs(1)');
+ assert.equal(c.run('S.nd[25*W+25]===null&&S.nd[26*W+26]===null'),true);
+ assert.equal(c.run('S.g[25*W+25]+S.g[26*W+26]'),0);
+ assert.equal(c.run('S.nd[25*W+27].amt'),50);
+ assert.equal(c.run('S.nd[26*W+25].amt'),100);
+});
+
+test('only upgraded Onagers cut trees around enemy impacts and Siege Onagers have a wider clearing radius',()=>{
+ for(const [key,expected] of [[null,[true,true]],['onager',[false,true]],['siegeOnager',[false,false]]]){
+  const c=fixture();
+  c.run(`S.tech[0]=${JSON.stringify(key?{onager:1,[key]:1}:{})};
+   const shooter=addU(0,'mang',20.5,25.5),victim=addU(1,'vil',25.6,25.5);
+   addN('w',26,25,80);addN('w',27,25,80);
+   launchProjectile(shooter,victim);pjs(1);`);
+  assert.deepEqual(Array.from(c.run('[!!S.nd[25*W+26],!!S.nd[25*W+27]]')),expected,key);
+ }
+});
+
+test('Trebuchet contextual tree orders honor the minimum range and clear only the targeted tree',()=>{
+ const c=fixture();
+ c.run(`globalThis.treb=addU(0,'treb',23.5,25.5);
+  globalThis.tree=addN('w',25,25,100);addN('w',26,25,100);
+  S.sel=[treb];fog();tapA(25.5,25.5,false);treb.cd=0;upU(treb,DT);`);
+ assert.equal(c.run("treb.o==='a'&&treb.tg===tree&&treb.p.length>0"),true);
+ assert.equal(c.run('S.pj.length'),0,'must move out of its minimum range before firing');
+ c.run('for(let i=0;i<300&&!S.pj.length;i++)upU(treb,DT);');
+ assert.equal(c.run('S.pj.length'),1);
+ assert.equal(c.run("saveG(false,'treb-tree')&&loadG(false,'treb-tree')"),true);
+ c.run('pjs(1)');
+ assert.equal(c.run('S.nd[25*W+25]'),null);
+ assert.equal(c.run('S.nd[25*W+26].amt'),100);
+});

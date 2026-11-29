@@ -33,7 +33,7 @@
       const details=e=>({id:e.netId,kind:e.k,team:e.t,x:e.x,y:e.y,size:e.s||0,...(e.s?construction(e):{pose:pose(e)}),
         hp:e.hp,maxHp:e.mh||Math.max(e.hp,(U[e.k]?.hp||e.hp)+(world.tech?.[e.t]?.hpb?.[e.k]||0)),
         label:e.s?(B[e.k]?.n||e.k):(U[e.k]?.n||e.k),hostile:world.dip?.[team]?.[e.t]!=='neutral'&&world.dip?.[team]?.[e.t]!=='ally'});
-      view.battlefield={time:Number.isFinite(world.t)?world.t:0,visible:[],tiles:[],enemies:[],allies:[],health:{},attackers:[],builders:[],gatherers:{},construction:root.CK_GAME_COMMANDS.buildOptions(world,team),paths:{},projectiles:[],relics:[]};
+      view.battlefield={time:Number.isFinite(world.t)?world.t:0,visible:[],tiles:[],enemies:[],allies:[],health:{},attackers:[],treeCutters:[],builders:[],gatherers:{},construction:root.CK_GAME_COMMANDS.buildOptions(world,team),paths:{},projectiles:[],relics:[]};
       const field=view.battlefield;
       for(let i=0;i<sight.length;i++)if(sight[i]){
         field.visible.push(i);
@@ -47,6 +47,7 @@
           if(!e.s&&e.k==='vil')field.builders.push(e.netId);
           if(!e.s&&(e.k==='vil'||e.k==='fish'))field.gatherers[e.netId]=e.k;
           if(!e.s&&U[e.k]?.dmg>0&&e.st!==4)field.attackers.push(e.netId);
+          if(!e.s&&canCutTree(e,world.tech))field.treeCutters.push(e.netId);
         }else if(visible(e)){
           (world.dip?.[team]?.[e.t]==='ally'?field.allies:field.enemies).push(details(e));
         }
