@@ -52,9 +52,25 @@ function aiBoardRamEscorts(A){
  const ram=A.wu.find(u=>u.k==='ram'&&u.hp>0&&!u.ld&&!u.retreating&&
   (u.o==='i'||u.o==='m')&&!(u.cg?.length)&&!A.wu.some(escort=>escort.o==='B'&&escort.tg===u));
  if(!ram)return;
- const crew=A.wu.filter(u=>INFARM.has(u.k)&&ramCanBoard(ram,u)&&!u.retreating&&
+ const crew=A.wu.filter(u=>INFARM.has(u.k)&&siegeCanBoard(ram,u)&&!u.retreating&&
   (u.o==='i'||u.o==='m')&&d2(u.x,u.y,ram)<=1.5).slice(0,2);
- if(crew.length)orderRamBoarding(ram,crew);
+ if(crew.length)orderSiegeBoarding(ram,crew);
+}
+
+function aiSiegeTowerOrders(team,known,army){
+ const tower=army.find(unit=>unit.k==='siegeTower'&&unit.o==='i');
+ if(!tower)return;
+ const walls=[...(known||[])].filter(wall=>siegeTowerEligibleWall(team,wall));
+ if(!walls.length)return;
+ if(tower.cg?.length){
+  walls.sort((a,b)=>d2(tower.x,tower.y,a)-d2(tower.x,tower.y,b));
+  walls.slice(0,4).some(wall=>orderSiegeTowerCrossing(tower,wall));
+  return;
+ }
+ if(army.some(unit=>unit.o==='B'&&unit.tg===tower))return;
+ const crew=army.filter(unit=>unit.o==='i'&&INFARM.has(unit.k)&&siegeCanBoard(tower,unit)&&
+  d2(unit.x,unit.y,tower)<=5).slice(0,3);
+ if(crew.length>=2)orderSiegeBoarding(tower,crew);
 }
 
 /* Finish the existing staged-wave march after formation travel, retarget lost

@@ -102,16 +102,16 @@
       context.fillStyle='rgba(0,0,0,.35)';
       let atlas;
       const packed=e.pose?.packed&&typeof sgp==='function';
-      const petard=e.kind==='petard'&&typeof paintUnit==='function';
-      if(packed||petard){
-        const scale=Math.max(20,Math.min(34,sx*3.4))/(packed?49:36);
+      const procedural=['petard','siegeTower'].includes(e.kind)&&typeof paintUnit==='function';
+      if(packed||procedural){
+        const scale=Math.max(20,Math.min(34,sx*3.4))/(packed?49:e.kind==='siegeTower'?53:36);
         context.save();
         try{
           context.translate(x,y+2);
           context.scale(Math.cos(e.pose?.heading||0)<0?-scale:scale,scale);
           const tint=typeof teamColor==='function'?teamColor(e.team):color;
           const state=e.pose?.state||0,frame=Math.floor((e.pose?.time||0)*8)&3;
-          if(packed)sgp(context,'treb',tint,state,frame,true);else paintUnit(context,'petard',tint,state,frame);
+          if(packed)sgp(context,'treb',tint,state,frame,true);else paintUnit(context,e.kind,tint,state,frame);
           atlas=true;
         }catch(_){atlas=false;}finally{context.restore()}
       }else atlas=drawAtlas(e,x,y,sx,sy);
