@@ -38,7 +38,12 @@ function step(dt){
   for(const n of S.nodes)if(n&&n.fm&&n.amt<=0&&Number.isInteger(n.t)&&S.res[n.t]&&S.res[n.t].w>=60){
     S.res[n.t].w-=60;
     n.amt=farmFood(n.t);
-    if(n.t===0)note('Farm reseeded (-60 wood)')
+    let collected=0;
+    if(S.civ?.[n.t]===35){
+      delete n.folwarkClaimed;
+      collected=grantFolwarkFarmFood(n,n.t);
+    }
+    if(n.t===0)note('Farm reseeded (-60 wood)'+(collected?' · Folwark collected '+collected+' food':''));
   }
   for(const u of S.us)upU(u,dt);
   sep();

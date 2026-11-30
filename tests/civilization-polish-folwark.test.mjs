@@ -1,12 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
 import {headlessGame} from './helpers/headless-game.mjs';
+
+const networkSource=['network-sync','network-commands']
+ .map(name=>readFileSync(new URL('../js/'+name+'.js',import.meta.url),'utf8')).join('\n');
 
 function game(){
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
- vm.runInContext(source+'\nglobalThis.polishEval=code=>eval(code);',sandbox);
+ vm.runInContext(source+'\n'+networkSource+'\nglobalThis.polishEval=code=>eval(code);',sandbox);
  const run=sandbox.polishEval;
  run("seedOv=351126;kingdoms=2;startAge=3;startRes=3;startArmy=0;start();S.civ=[35,0];S.age=[3,3];S.tech=[{},{}];S.us=[];S.bs=[];S.nodes=[];S.rel=[];S.pj=[];S.nd.fill(null);S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.ex.fill(1);S.vs.fill(1);S.res=S.res.map(()=>({f:10000,w:10000,g:10000,s:10000}));globalThis.tc=addB(0,'tc',10,12,true);globalThis.bar=addB(0,'bar',18,12,true);globalThis.stable=addB(0,'stable',27,12,true);globalThis.castle=addB(0,'castle',35,12,true)");
  return run;
@@ -52,11 +56,47 @@ test('Folwark food awards exactly once on nearby new owned farms, never on dista
  assert.equal(run('grantFolwarkFarmFood(farm,0)'),18);
  assert.equal(run('grantFolwarkFarmFood(farm,0)'),0);
  assert.equal(run('S.res[0].f'),before+18);
+ assert.equal(run('farm.amt'),157,'instant food comes out of the harvest');
  run("globalThis.far=addN('f',62,40,175,1);far.t=0");
  assert.equal(run('grantFolwarkFarmFood(far,0)'),0);
  run('fol.done=false');
  run("globalThis.unbuilt=addN('f',45,28,175,1);unbuilt.t=0");
  assert.equal(run('grantFolwarkFarmFood(unbuilt,0)'),0);
+});
+
+test('the fixed tick charges one reseed and collects from the new harvest only with a living Folwark',()=>{
+ const run=game();
+ run("S.humanTeams=[0,1];globalThis.fol=addB(0,'folwark',42,24,true);globalThis.farm=addN('f',45,25,175,1);farm.t=0;grantFolwarkFarmFood(farm,0);farm.amt=0;S.tech[0].coll=1;S.res[0].w=59");
+ const food=run('S.res[0].f');
+ run('step(1/30)');
+ assert.equal(run('farm.amt'),0);
+ assert.equal(run('S.res[0].w'),59);
+ assert.equal(run('S.res[0].f'),food);
+ run('S.res[0].w=60;step(1/30);step(1/30)');
+ assert.equal(run('farm.amt'),225,'Horse Collar gives 250 food, split between the farm and stockpile');
+ assert.equal(run('S.res[0].w'),0);
+ assert.equal(run('S.res[0].f'),food+25);
+ run('fol.hp=0;farm.amt=0;S.res[0].w=60;step(1/30)');
+ assert.equal(run('farm.amt'),250);
+ assert.equal(run('S.res[0].f'),food+25);
+ assert.equal(run('farm.folwarkClaimed'),undefined);
+});
+
+test('an authenticated guest farm pays once and the checkpoint tracks its harvest claim',()=>{
+ const run=game();
+ run("S.civ=[0,35];globalThis.fol=addB(1,'folwark',42,24,true);globalThis.worker=addU(1,'vil',46.5,25.5);globalThis.host=CK_SIM_SYNC.createCommandHost({roster:CK_SIM_SYNC.lockRoster('host','guest',2),mapSize:W,lookupEntity:CK_GAME_COMMANDS.lookup,execute:CK_GAME_COMMANDS.execute})");
+ const send=(seq,frame)=>run(`host.receive({v:CK_SIM_SYNC.VERSION,sid:'guest',team:1,seq:${seq},frame:${frame},order:{type:'build',entities:[worker.netId],value:'farm',point:{x:45,y:25}}},'guest',${frame-4}).ok`);
+ assert.equal(send(1,6),true);
+ assert.deepEqual(copy(run,'S.res[1]'),{f:10000,w:10000,g:10000,s:10000});
+ assert.equal(run('host.applyFrame(6)[0].ok'),true);
+ assert.equal(run('S.nodes[0].amt'),157);
+ assert.deepEqual(copy(run,'S.res[1]'),{f:10018,w:9940,g:10000,s:10000});
+ assert.equal(send(2,7),true);
+ assert.equal(run('host.applyFrame(7)[0].ok'),false);
+ assert.deepEqual(copy(run,'S.res[1]'),{f:10018,w:9940,g:10000,s:10000});
+ const checkpoint=run('CK_SIM_SYNC.worldCheckpoint(S,7).hash');
+ run('delete S.nodes[0].folwarkClaimed');
+ assert.notEqual(run('CK_SIM_SYNC.worldCheckpoint(S,7).hash'),checkpoint);
 });
 
 test('Szlachta Knight discount uses the correct live price and refunds pre-research payment',()=>{
@@ -194,6 +234,8 @@ test('current-build saves retain Polish Folwark, farm food claim, Obuch armour l
  assert.equal(run('S.civ[0]'),35);
  assert.equal(run("S.bs.some(b=>b.k==='folwark'&&b.t===0)"),true);
  assert.equal(run("S.nodes.some(n=>n.fm&&n.folwarkClaimed===1)"),true);
+ assert.equal(run("S.nodes.find(n=>n.fm).amt"),157);
+ assert.equal(run("grantFolwarkFarmFood(S.nodes.find(n=>n.fm),0)"),0);
  assert.equal(run("S.us.some(u=>u.k==='obuch'&&u.obuchArmorShred===2)"),true);
  assert.equal(run('S.tech[0].ut35'),1);
 });

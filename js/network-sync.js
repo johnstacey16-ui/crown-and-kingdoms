@@ -367,7 +367,8 @@
        elevationGrid:world.el ? world.el.join('') : null,
       nodes:world.nodes.map(n => ({
         id:n.netId || null, kind:n.k, x:n.x, y:n.y, amount:n.amt, owner:n.t,
-        farm:n.fm, animal:n.an, fish:n.fi, trap:n.trap
+        farm:n.fm, animal:n.an, fish:n.fi, trap:n.trap,
+        ...(n.folwarkClaimed===1?{folwarkClaimed:true}:{})
       })),
       units, buildings,
       projectiles:(world.pj || []).map(p => ({
