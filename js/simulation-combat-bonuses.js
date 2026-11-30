@@ -76,7 +76,7 @@ function combatArmor(t,cls){
  const lithShields=S.civ?.[t.t]===32&&ta.ut32p&&(t.k==='spear'||t.k==='skirm')&&cls==='p'?2:0;
  const sicilianHauberk=S.civ?.[t.t]===34&&ta.ut34p&&t.k==='knight'?(cls==='p'?2:1):0;
  const ironclad=cls!=='p'&&S.civ?.[t.t]===5&&ta.ut5p&&
-  (t.k==='ram'||t.k==='mang'||t.k==='scor'||t.k==='bomb'||t.k==='treb')?4:0;
+  (t.k==='siegeTower'||t.k==='ram'||t.k==='mang'||t.k==='scor'||t.k==='bomb'||t.k==='treb')?4:0;
  // The former Pavise effect is now an Italian passive, excluding Skirmishers.
  const italianArcherArmor=S.civ?.[t.t]===15&&SKIRM_ARCHER_KINDS.has(t.k)&&t.k!=='skirm'?1:0;
  const romanInfantryArmor=S.civ?.[t.t]===40&&INFARM.has(t.k)?ib:0;
@@ -203,6 +203,7 @@ function siegeEngineersActive(team){
 // Petard counters stack with the ordinary building class where applicable.
 const PETARD_FORTIFICATION_BONUS=Object.freeze({palisade:900,wall:900,gate:900,castle:100,krepost:100});
 function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||t.hp<=0||t.ld||!S.tech[a.t]||!isHostile(a.t,t.t))return;const ak=U[a.k],tk=S.tech[a.t];
+ if(a.k==='siegeTower')return;
  if(t.k==='shrivamsha'&&S.civ?.[t.t]===39&&S.us.includes(t)&&ak.rng>2&&
    !a[CK_TRAMPLE_DAMAGE]&&(Number.isInteger(t.dodgeCharges)?t.dodgeCharges:5)>0){
   t.dodgeCharges=Math.max(0,(Number.isInteger(t.dodgeCharges)?t.dodgeCharges:5)-1);
@@ -295,7 +296,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
 hitSnd(a,t);
 if(t.t===0){S.ping={x:t.x+(t.s||0)/2,y:t.y+(t.s||0)/2,t:S.t};if(S.t-S.al>12){S.al=S.t;note('Under attack! L3 with nothing selected jumps there');sfx('horn');rumble(260,.6,.3)}}
 if(t.hp<=0&&!t.dead){t.dead=1;
- if(t.k==='ram'&&t.cg?.length)unload(t,true,true);
+ if(t.cg?.length&&siegeCarrierCapacity(t.k))unload(t,true,true);
  if(typeof retainNomadHousing==='function')retainNomadHousing(t);
  // A killed mounted Konnik becomes a new infantry entity rather than an
  // immortal health reset; this retains kill accounting and deterministic IDs.
@@ -366,7 +367,7 @@ function detonatePetard(unit){
 // Conversion helpers shared by solo input, AI and authenticated orders.
 // Unchanged source relocated from simulation.js; retain classic global names.
 function resetConversion(u){u.cv=0;u.cvNext=0;u.cvTargetId=null;u.cvTeam=null}
-function conversionRange(u,target){return target?.s||['ram','treb'].includes(target?.k)?1:9+(S.tech[u.t]?.blockPrinting?3:0)}
+function conversionRange(u,target){return target?.s||['ram','treb','siegeTower'].includes(target?.k)?1:9+(S.tech[u.t]?.blockPrinting?3:0)}
 function unitSight(u,world=S){
  const base=u.k==='vil'?4:u.k==='mon'?11+(world?.tech?.[u.t]?.blockPrinting?3:0):(U[u.k]?.sight??8)+arrowSightBonus(u);
  // The Armenian +2 infantry sight is an allied TEAM bonus, not an individual

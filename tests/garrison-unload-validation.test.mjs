@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const sim=readFileSync(new URL('../js/simulation-logistics.js',import.meta.url),'utf8');
-const begin=sim.indexOf('function unload(');
+const begin=sim.indexOf('function siegeCarrierCapacity(');
 const finish=sim.indexOf('\nfunction townBell(',begin);
 assert.ok(begin>=0&&finish>begin,'unload routine must remain independently executable');
 const kingdom=readFileSync(new URL('../js/kingdom.js',import.meta.url),'utf8');
@@ -65,4 +65,14 @@ test('destroyed ram passengers can use the vacated tile when all neighbours are 
  ram.hp=0;
  assert.equal(h.unload(ram,true,true),true);
  assert.deepEqual([soldier.x,soldier.y,soldier.ld,soldier.hp],[15.5,15.5,null,30]);
+});
+
+test('ordinary siege unloading keeps passengers on the carrier side of blocked ground',()=>{
+ const h=setup(),tower={k:'siegeTower',t:0,hp:50,x:15.5,y:15.5};
+ const crew=Array.from({length:10},()=>({k:'mil',hp:30,t:0,ld:tower,x:tower.x,y:tower.y,o:'i',p:[]}));
+ tower.cg=crew;h.S.us.push(tower,...crew);h.S.g.fill(1);
+ for(let y=12;y<19;y++)for(let x=14;x<20;x++)if(x!==16)h.S.g[y*40+x]=0;
+ assert.equal(h.unload(tower),true);
+ assert.ok(crew.every(unit=>unit.x<16));
+ assert.equal(tower.cg.length,0);
 });

@@ -513,7 +513,7 @@ test('ram orders enforce six reservations, passenger eligibility, and single-own
 
 test('ram crew saves preserve passengers and lethal hits release them on free land',()=>{
  const c=fixture();
- c.run("globalThis.ram=addU(0,'ram',24.5,22.5);globalThis.ramID=ram.netId;orderRamBoarding(ram,[soldier]);upU(soldier,1/30)");
+ c.run("globalThis.ram=addU(0,'ram',24.5,22.5);globalThis.ramID=ram.netId;orderSiegeBoarding(ram,[soldier]);upU(soldier,1/30)");
  assert.equal(c.run("saveG(false,'ram-crew')&&loadG(false,'ram-crew')"),true);
  assert.equal(c.run("globalThis.loadedRam=S.us.find(u=>u.netId===ramID);globalThis.loadedCrew=loadedRam.cg[0];loadedCrew.netId===soldier.netId&&loadedCrew.ld===loadedRam"),true);
  c.run(`for(const corrupt of [j=>j.us.find(u=>u.netId===ramID).cg.push(j.us.find(u=>u.netId===ramID).cg[0]),
@@ -531,6 +531,66 @@ test('a staged AI assault loads nearby infantry for a push against a fortificati
  c.run("globalThis.ram=addU(1,'ram',31.5,24.5);globalThis.wall=addB(0,'wall',20,23,true);globalThis.crew=Array.from({length:7},()=>addU(1,'spear',30.5,24.5));aiBoardRamEscorts({stg:{siegeT:wall},wu:[ram,...crew]});crew.forEach(u=>upU(u,1/30))");
  assert.equal(c.run('ramInfantryCount(ram)'),2);
  assert.equal(c.run("crew.slice(2).every(u=>!u.ld&&u.o!=='B')"),true);
+});
+
+test('Castle Age Siege Towers train and deliver their crew past a living wall after reload',()=>{
+ const c=fixture();
+ c.run("globalThis.shop=addB(0,'siege',20,28,true);globalThis.wall=addB(1,'wall',26,23,true);globalThis.tower=addU(0,'siegeTower',23.5,23.5);soldier.x=22.5;soldier.y=23.5;worker.x=23.5;worker.y=22.5");
+ const train={type:'train',entities:[c.run('shop.netId')],value:'siegeTower'};
+ assert.equal(c.act(train),false);
+ c.run('S.age[0]=2;globalThis.wood=S.res[0].w;globalThis.gold=S.res[0].g');
+ assert.equal(c.act(train),true);
+ assert.equal(c.run('wood-S.res[0].w'),100);assert.equal(c.run('gold-S.res[0].g'),120);
+ assert.equal(c.run("CIV.every((_,i)=>trOf(shop,[i],[{}],[2]).includes('siegeTower'))"),true);
+ const id=c.run('tower.netId'),wall=c.run('wall.netId');
+ assert.equal(c.act({type:'garrison',entities:[c.ids.soldier,c.ids.worker],target:id}),true);
+ assert.equal(c.run('upU(soldier,1/30);upU(worker,1/30);tower.cg.length'),2);
+ assert.equal(c.run('unitSpeed(tower)'),.96);
+ assert.equal(c.run("combatArmor(tower,'p')===100&&combatArmor(tower,'m')===-2"),true);
+ assert.equal(c.act({type:'wall-cross',entities:[id],target:wall}),true);
+ assert.equal(c.run("saveG(false,'tower-crossing')&&loadG(false,'tower-crossing')"),true);
+ assert.equal(c.run(`globalThis.restoredTower=S.us.find(u=>u.netId==='${id}');globalThis.restoredWall=S.bs.find(b=>b.netId==='${wall}');globalThis.crew=restoredTower.cg.slice();restoredTower.o==='sw'&&restoredTower.tg===restoredWall`),true);
+ assert.equal(c.run("for(let i=0;i<250&&restoredTower.o==='sw';i++)upU(restoredTower,1/30);crew.every(u=>u.x>restoredWall.x+1&&!u.ld)&&new Set(crew.map(u=>[u.x,u.y].join())).size===2"),true);
+ assert.equal(c.run('restoredWall.hp'),300);
+ assert.equal(c.run('restoredTower.cg.length'),0);
+});
+
+test('Siege Tower landing rejects gates, terrain gaps, additional walls, and invalid crews',()=>{
+ const c=fixture();
+ c.run("globalThis.tower=addU(0,'siegeTower',24.5,22.5);globalThis.wall=addB(1,'wall',26,22,true);soldier.x=24.5;soldier.y=22.5;orderSiegeBoarding(tower,[soldier]);upU(soldier,1/30)");
+ const id=c.run('tower.netId'),wall=c.run('wall.netId');
+ const order={type:'wall-cross',entities:[id],target:wall};
+ for(const source of ["wall.k='gate'",'wall.done=false','wall.hp=0','wall.x=60',
+  'S.wt[22*W+27]=1','S.g[22*W+27]=1','S.nd[22*W+27]={k:\'w\'}',"S.dip[0][1]=S.dip[1][0]='ally'"]){
+  c.run("wall.k='wall';wall.done=true;wall.hp=300;wall.x=26;S.wt[22*W+27]=0;S.g[22*W+27]=0;S.nd[22*W+27]=null;S.dip[0][1]=S.dip[1][0]='enemy';"+source);
+  const before=c.worldHash();assert.equal(c.act(order),false,source);assert.equal(c.worldHash(),before,source);
+ }
+ c.run("S.dip[0][1]=S.dip[1][0]='enemy';globalThis.knight=addU(0,'knight',24.5,22.5)");
+ assert.equal(c.act({type:'garrison',entities:[c.run('knight.netId')],target:id}),false);
+ assert.equal(c.act(order,1),false);
+ assert.equal(c.act(order),true);
+ c.run('S.g[22*W+27]=1;for(let i=0;i<150;i++)upU(tower,1/30)');
+ assert.equal(c.run("soldier.ld===tower&&tower.o==='i'&&tower.cg.length===1"),true);
+});
+
+test('the Siege Tower wheel targets hostile walls, and AI can send aboard troops',()=>{
+ const c=fixture();
+ c.run("globalThis.tower=addU(0,'siegeTower',24.5,22.5);globalThis.wall=addB(1,'palisade',26,22,true);soldier.x=24.5;soldier.y=22.5;orderSiegeBoarding(tower,[soldier]);upU(soldier,1/30)");
+ const id=c.run('tower.netId'),wall=c.run('wall.netId'),f=mapFixture(c),before=c.worldHash();
+ f.map.choose({x:24.5,y:22.5});
+ const options=c.view(0).units.find(u=>u.id===id).commands;
+ const index=options.findIndex(o=>o.type==='wall-cross');
+ assert.ok(index>=0);
+ const angle=index/options.length*Math.PI*2-Math.PI/2;
+ f.map.control({7:true},{7:true});
+ f.map.control({0:true},{7:true,0:true},[Math.cos(angle),Math.sin(angle)]);
+ f.map.control({},{});
+ f.map.choose({x:26.5,y:22.5});
+ assert.deepEqual(JSON.parse(JSON.stringify(f.orders[0])),{type:'wall-cross',entities:[id],target:wall});
+ assert.equal(c.worldHash(),before);
+ assert.equal(c.act(f.orders[0]),true);
+ c.run("globalThis.aiTower=addU(1,'siegeTower',30.5,26.5);globalThis.aiWall=addB(0,'wall',33,26,true);globalThis.aiCrew=[addU(1,'mil',30.5,25.5),addU(1,'spear',30.5,27.5)];aiSiegeTowerOrders(1,new Set([aiWall]),[aiTower,...aiCrew]);aiCrew.forEach(u=>upU(u,1/30));aiSiegeTowerOrders(1,new Set([aiWall]),[aiTower,...aiCrew])");
+ assert.equal(c.run("aiTower.cg.length===2&&aiTower.o==='sw'"),true);
 });
 
 test('transport boarding and visible-shore landings preserve manifests, ownership and distinct safe passenger positions',()=>{

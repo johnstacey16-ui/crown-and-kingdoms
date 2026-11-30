@@ -69,9 +69,9 @@ function step(dt){
   }
   
 for(const s of S.us)if(s.cg&&s.cg.length){
-    if(s.hp<=0){if(s.k==='ram')unload(s,true,true);else s.cg.forEach(c=>c.hp=0)}
+    if(s.hp<=0){if(siegeCarrierCapacity(s.k))unload(s,true,true);else s.cg.forEach(c=>c.hp=0)}
     else{
-      if(s.k==='ram'&&s.cg.some(c=>c.hp<=0||c.ld!==s))s.cg=s.cg.filter(c=>c.hp>0&&c.ld===s);
+      if(s.k&&siegeCarrierCapacity(s.k)&&s.cg.some(c=>c.hp<=0||c.ld!==s))s.cg=s.cg.filter(c=>c.hp>0&&c.ld===s);
       s.cg.forEach(c=>{c.x=s.x;c.y=s.y});
     }
   }

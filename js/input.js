@@ -61,8 +61,8 @@ if(pat){if(E[1])pat=0;else if(E[0]){if(pat===5)queueMarchWaypoint(wx,wy);else{if
  if(accepted)fx.push({x:wx,y:wy,l:.5,k:'p'});
  note(accepted?'Attack Ground ordered':'Selected siege cannot fire there');
 }else if(pat===8){
- const ram=pick(wx,wy),units=controlGroupMembers(S.sel);
- note(orderRamBoarding(ram,units)?'Boarding ram ordered':'Choose a reachable owned ram with enough room');
+ const carrier=pick(wx,wy),units=controlGroupMembers(S.sel);
+ note(orderSiegeBoarding(carrier,units)?'Boarding ordered':'Choose a reachable owned siege carrier with enough room');
 }else patrol(wx,wy,pat===2);pat=0}}return}
 if(place){if(E[1]){place=null;return}
 const d=place&&typeof place.k==='string'&&Object.prototype.hasOwnProperty.call(B,place.k)?B[place.k]:null;

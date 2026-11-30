@@ -10,10 +10,15 @@ function orderSel(tg,wx,wy){if(!S||!Number.isFinite(wx)||!Number.isFinite(wy)||w
  const buildings=[...new Set(S.sel.filter(b=>b&&S.bs.includes(b)&&b.hp>0&&b.t===0&&b.done&&Array.isArray(b.q)&&B[b.k]?.tr?.length))];if(!buildings.length)return false;const rallyTarget=tg&&(tg.amt>0||validTradePartner(0,tg))?tg:null;for(const b of buildings)b.rally={x:wx,y:wy,t:rallyTarget};fx.push({x:wx,y:wy,l:.5,k:'p'});note(buildings.length>1?'Rally point set for '+buildings.length+' buildings':'Rally point set');return true}
 const tradeTarget=validTradePartner(0,tg);
 const treeTarget=isStandingTree(tg)&&vis(tg);
-if(tg?.k==='ram'&&tg.t===0&&!us.includes(tg)&&us.every(u=>ramPassengerKind(u.k))&&
+if(tg&&us.length===1&&us[0].k==='siegeTower'&&tg.t>0&&['wall','palisade'].includes(tg.k)){
+ const accepted=orderSiegeTowerCrossing(us[0],tg);
+ note(accepted?'Crossing ordered':'Choose a reachable hostile wall with room beyond it');
+ return accepted;
+}
+if(siegeCarrierCapacity(tg?.k)&&tg.t===0&&!us.includes(tg)&&us.every(u=>siegePassengerKind(u.k))&&
  !us.some(u=>canRepairSiege(u,tg))){
- const accepted=orderRamBoarding(tg,us);
- note(accepted?'Boarding ram ordered':'Ram is full or cannot be reached');
+ const accepted=orderSiegeBoarding(tg,us);
+ note(accepted?'Boarding ordered':'Siege carrier is full or cannot be reached');
  return accepted;
 }
 /* A foreign trade order is only valid for a selection of matching merchants. */
@@ -70,7 +75,7 @@ else if(tg&&tg.amt>0&&((u.k==='vil'&&!tg.fi)||(u.k==='fish'&&tg.fi))){
 else if(tg&&tg.t===0&&tg.sh&&tg.hp<mhp(tg)&&(u.k==='vil'||(u.sh&&u!==tg))){u.o='rep';u.tg=tg}
 else if(canRepairSiege(u,tg)){u.o='rep';u.tg=tg;u.rp=0}
 else if(tg&&tg.q&&tg.t===0&&(!tg.done||tg.hp<tg.mh)&&(u.k==='vil'||u.k==='serjeant'&&tg.k==='donjon'&&S.civ?.[u.t]===34)){u.o='b';u.tg=tg}
-else if(tg&&tg.t===0&&((U[tg.k]?.cap&&tg.t===u.t)||(tg.q&&buildingGarrisonCanBoard(tg,u)&&tg.done))&&!u.sh&&u!==tg&&!U[u.k].cap&&!(u.k==='ram'&&u.cg?.length)){u.o='B';u.tg=tg}
+else if(tg&&tg.t===0&&((U[tg.k]?.cap&&tg.t===u.t)||(tg.q&&buildingGarrisonCanBoard(tg,u)&&tg.done))&&!u.sh&&u!==tg&&!U[u.k].cap&&!(siegeCarrierCapacity(u.k)&&u.cg?.length)){u.o='B';u.tg=tg}
 else if(u.k==='trn'&&Array.isArray(u.cg)&&u.cg.some(c=>c&&c.hp>0&&c.ld===u&&c.t===u.t&&U[c.k]&&!U[c.k].sh)&&Number.isFinite(wx)&&Number.isFinite(wy)&&wx>=0&&wy>=0&&wx<W&&wy<H&&S.wt[(wy|0)*W+(wx|0)]!==1){const landing=transportLandingRoute(u,wx,wy);if(landing?.route?.length){u.o='U';u.ut=[wx,wy];u.unloadBeach=landing.beach;u.p=landing.route;u.rp=1;u.unloadRouteRetryAt=0}else note('No water route to that landing area')}
 else{const i=unitIndex,fo=(u.sh?navalSlots:landSlots)(i),gx=wx+fo[0],gy=wy+fo[1],gl=r=>cachedGoal(formationGoals,gx,gy,r);
 const routeKey=[u.t,u.sh?1:0,u.x|0,u.y|0,gx,gy].join(':');
@@ -178,9 +183,9 @@ return{l:d.n,c:civilizationBuildingCost(k,0),get lk(){return bLock(k)},fn:()=>{c
 else menu={title:'Soldiers',i:0,items:[{l:'Stop',c:{},lk:'',fn:()=>{stopSel();menu=null}},{l:'Regroup here',c:{},lk:'',fn:()=>{regroup();menu=null}},{l:'Queue march waypoints',c:{},lk:'',fn:()=>{menu=null;pat=5;note('Move camera to each waypoint and press A to add; B finishes. Idle or moving military only.')}},{l:'Patrol to cursor point',c:{},lk:'',fn:()=>{menu=null;pat=1;note('Move the cursor to the patrol point, then A (B cancels)')}},{l:'Follow friendly target',c:{},lk:'',fn:()=>{menu=null;pat=3;note('Move the cursor to a friendly unit/building, then A (B cancels)')}},{l:'Guard friendly target',c:{},lk:'',fn:()=>{menu=null;pat=4;note('Move the cursor to a friendly unit/building, then A (B cancels)')}},{l:'Stance: Aggressive',c:{},lk:'',fn:()=>setStance(0)},{l:'Stance: Defensive',c:{},lk:'',fn:()=>setStance(1)},{l:'Stance: Stand ground',c:{},lk:'',fn:()=>setStance(2)},{l:'Stance: Passive',c:{},lk:'',fn:()=>setStance(3)},{l:'Stance: No Attack',c:{},lk:'',fn:()=>setStance(4)},{l:'Formation: '+FMN[fm]+' (change)',c:{},lk:'',fn:()=>{fm=(fm+1)%FMN.length;menu=null;note('Formation: '+FMN[fm])}},{l:'Attack Move',c:{},lk:'',fn:()=>{menu=null;pat=2;note('Move the cursor to the target point, then A (B cancels)')}},{l:'Auto-scout (scouts)',c:{},lk:'',fn:()=>{for(const u of S.sel)if(u.k==='scout'||u.k==='mgd')u.as=1;menu=null;note('Auto-scouting on; any order turns it off')}}]}
 if(menu?.title==='Soldiers'&&S.sel.every(groundAttackUnit))menu.items.push({l:'Attack Ground',c:{},lk:'',
  fn:()=>{menu=null;pat=7;note('Aim at the ground and press A to fire (B cancels)')}});
-if(menu&&(menu.title==='Soldiers'||s.k==='vil')&&S.sel.every(u=>ramPassengerKind(u.k)))menu.items.push({l:'Garrison in ram',c:{},lk:'',
- fn:()=>{menu=null;pat=8;note('Aim at your ram and press A to board (B cancels)')}});
-if(menu?.title==='Soldiers'&&S.sel.length===1&&s.k==='ram'&&s.cg?.length)menu.items.unshift({l:'Unload ram ('+s.cg.length+')',c:{},lk:'',
+if(menu&&(menu.title==='Soldiers'||s.k==='vil')&&S.sel.every(u=>siegePassengerKind(u.k)))menu.items.push({l:'Garrison in siege carrier',c:{},lk:'',
+ fn:()=>{menu=null;pat=8;note('Aim at your ram or Siege Tower and press A to board (B cancels)')}});
+if(menu?.title==='Soldiers'&&S.sel.length===1&&siegeCarrierCapacity(s.k)&&s.cg?.length)menu.items.unshift({l:(s.k==='ram'?'Unload ram (':'Unload Siege Tower (')+s.cg.length+')',c:{},lk:'',
  fn:()=>{unload(s);menu=null}});
 if(menu?.title==='Soldiers'&&S.sel.every(u=>u.k==='treb'))for(const [label,mode] of [['Pack Trebuchet','pack'],['Unpack Trebuchet','unpack']])
  menu.items.push({l:label,c:{},lk:'',fn:()=>{if(orderTrebuchetMode(S.sel,mode,0))note(label+' ordered');menu=null}});
@@ -201,7 +206,7 @@ let aDown=null,lastTap=0,lastTapK=null,boxR=null,cgo=null,vpWheel=null,yc=0,yDow
 function cancelSelectionGesture(){aDown=boxR=null;lastTap=0;lastTapK=null}
 function cancelShortcutGesture(){yDown=false;yc=0}
 function cancelGameplayGestures(){cancelSelectionGesture();cancelShortcutGesture();vpWheel=null;window.CK_AUTH_LOBBY?.suspend?.()}
-const SIEGE=['ram','mang','scor','treb','bomb','petard'],ECO=['house','farm','lumber','mine','mill','market','dock','palisade','wall','gate','outpost','feitoria','donjon','folwark','mule'];
+const SIEGE=['siegeTower','ram','mang','scor','treb','bomb','petard'],ECO=['house','farm','lumber','mine','mill','market','dock','palisade','wall','gate','outpost','feitoria','donjon','folwark','mule'];
 const isMil=u=>u&&u.t===0&&u.hp>0&&!u.ld&&U[u.k]&&!['vil','fish','trn','king','mon','cart','cog'].includes(u.k);
 const onScr=(x,y)=>{const p=w2s(x,y);return p[0]>-20&&p[0]<CW+20&&p[1]>-20&&p[1]<CH+20};
 const focus=a=>ctr(a.x+(a.s||0)/2,a.y+(a.s||0)/2);

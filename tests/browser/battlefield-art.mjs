@@ -355,8 +355,8 @@ try{
  });
  assert.ok(contact.icons>=69,'the expanded roster includes the original painted units/buildings');
  assert.equal(contact.sprites,contact.icons*2,'every roster member renders for both teams');
- assert.deepEqual(contact.fallbackKeys,['petard/0','petard/1'],'only the Petard uses procedural base art for both teams');
- assert.equal(contact.fallbacks,2);
+ assert.deepEqual(contact.fallbackKeys,['siegeTower/0','siegeTower/1','petard/0','petard/1'],'only the Siege Tower and Petard use procedural base art');
+ assert.equal(contact.fallbacks,4);
  assert.equal(contact.unchanged,true);
  await page.setViewportSize({width:1320,height:1450});
  await page.locator('#extended-art').screenshot({path:output+'/extended-art.png'});
