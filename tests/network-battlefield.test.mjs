@@ -606,6 +606,45 @@ test('authenticated training and projection agree on the Inca Slinger price and 
  assert.equal(c.run('2000-S.res[0].w'),25);
 });
 
+test('Imperial Barracks share Condottiero recruitment only with current Italian allies',()=>{
+ const c=fixture();
+ c.run("S.civ=[15,0];S.age=[3,2];globalThis.italian=addB(0,'bar',20,27,true);globalThis.ally=addB(1,'bar',30,27,true);S.dip[0][1]=S.dip[1][0]='ally'");
+ const own=c.run('italian.netId'),ally=c.run('ally.netId');
+ const order=(id)=>({type:'train',value:'condottiero',entities:[id]});
+ const deck=()=>c.view(1).buildings.find(b=>b.id===ally).commands.find(o=>o.value==='condottiero');
+ assert.match(deck().locked,/Imperial/);
+ assert.equal(c.act(order(ally),1),false);
+ c.run('S.age[1]=3');
+ assert.deepEqual(JSON.parse(JSON.stringify(deck().cost)),{f:50,g:35});
+ assert.equal(c.run("unitTrainingUnlock(ally,'condottiero',{...S,dip:createDiplomacy(2)}).state"),'locked','projection cannot borrow an alliance from the running world');
+ assert.equal(c.act(order(ally),0),false);
+ assert.equal(c.act(order(ally),1),true);
+ assert.equal(c.act(order(own),0),true);
+ assert.equal(c.run('1950===S.res[1].f&&1965===S.res[1].g&&ally.q[0].t===18'),true);
+ c.run("S.dip[0][1]=S.dip[1][0]='neutral'");
+ assert.equal(deck(),undefined);
+ assert.equal(c.act(order(ally),1),false);
+ assert.equal(c.run("saveG(false,'condo-queue')&&loadG(false,'condo-queue')"),true);
+ assert.equal(c.run("globalThis.loadedBarracks=S.bs.find(b=>b.t===1&&b.k==='bar'&&b.q[0]?.k==='condottiero');upB(loadedBarracks,18.1);S.us.some(u=>u.t===1&&u.k==='condottiero')"),true);
+});
+
+test('Condottieri gain Italian armour and their attack bonus applies to actual gunpowder targets',()=>{
+ const c=fixture();
+ c.run("S.civ=[15,0];S.tech=[{},{}];S.el.fill(0);globalThis.condo=addU(0,'condottiero',24,24);globalThis.foreign=addU(1,'condottiero',26,24);globalThis.cannon=addU(1,'hcan',25,24);globalThis.archer=addU(1,'arc',25,25);globalThis.damage=(a,b)=>{const hp=b.hp;dmgT(a,b);const loss=hp-b.hp;b.hp=hp;return loss}");
+ assert.equal(c.run("combatArmor(condo,'m')===2&&combatArmor(condo,'p')===1&&combatArmor(foreign,'m')===1&&combatArmor(foreign,'p')===0"),true);
+ assert.equal(c.run('damage(condo,cannon)-damage(condo,archer)'),10);
+ assert.equal(c.run("GUNPOWDER_UNITS.has('turtle')&&!GUNPOWDER_UNITS.has('ram')"),true);
+ assert.equal(c.run("S.tech[0].armI=1;combatArmor(condo,'m')"),3);
+ assert.equal(c.run('unitSpeed(condo)'),1.2);
+ assert.equal(c.run('slingerCounter(condo)'),4);
+});
+
+test('an Italian AI queues Condottieri when gunpowder units threaten its army',()=>{
+ const c=fixture();
+ c.run("S.civ=[0,15];S.age=[3,3];globalThis.bar=addB(1,'bar',28,27,true);globalThis.powder=[addU(0,'hcan',25,22),addU(0,'jan',25,23)];aiPlanMilitaryTraining(1,{my:[guest],vil:[guest],arm:[],bl:[bar],tc:bar,R:S.res[1],humanArmy:powder,humanShips:[],navalThreatCount:0,composition:{humanCav:0,humanRanged:0,humanSiege:0,humanInf:0}})");
+ assert.equal(c.run('bar.q[0]?.k'),'condottiero');
+});
+
 test('transport boarding and visible-shore landings preserve manifests, ownership and distinct safe passenger positions',()=>{
  const c=fixture();
  c.run("for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;worker.x=24.5;worker.y=29.5;soldier.x=25.5;soldier.y=29.5;soldier.st=4;globalThis.ship=addU(0,'trn',24.5,30.5)");

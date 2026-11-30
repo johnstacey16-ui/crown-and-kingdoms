@@ -51,7 +51,7 @@
     if (!building || building.t !== team || building.hp <= 0 || !building.done ||
         !world.bs.includes(building) || !B[building.k]) return [];
     const options = [], tech = world.tech?.[team] || {};
-    const training = trOf(building,world.civ,world.tech,world.age);
+    const training = trOf(building,world.civ,world.tech,world.age,world.dip??null);
     for (const kind of training) if (U[kind]) {
       const unlock=unitTrainingUnlock(building,kind,world);
       options.push({type:'train',value:kind,label:unitName(kind,team),

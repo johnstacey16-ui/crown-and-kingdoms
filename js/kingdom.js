@@ -411,9 +411,10 @@ function mercenaryKipchakAvailable(team,civs=S?.civ,techs=S?.tech){
  const used=techs[team].mercKipchakClaims||0;
  return Number.isInteger(used)&&used>=0&&used<5;
 }
-const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age)=>{
+const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  if((b.k==='krepost'&&civs?.[b.t]!==29)||(b.k==='donjon'&&civs?.[b.t]!==34))return [];
- const l=regionalTrainables(b.k,civs?.[b.t]),c=b.k==='castle'&&Number.isInteger(civs?.[b.t])&&CIV[civs[b.t]];
+ const l=regionalTrainables(b.k,civs?.[b.t]).filter(kind=>kind!=='condottiero'||
+  alliedCivilizationIds(b.t,{civ:civs,dip}).includes(15)),c=b.k==='castle'&&Number.isInteger(civs?.[b.t])&&CIV[civs[b.t]];
  const civ=Number.isInteger(civs?.[b.t])?CIV[civs[b.t]]:null,core=civ&&CIV_CORE_MILITARY[civ.n];
  const eligible=core==null?l:l.filter(k=>!CORE_MILITARY_UNIT_KEYS[k]||core.includes(CORE_MILITARY_UNIT_KEYS[k]));
  // AoE2 Archery Range recruits Archer until the Crossbowman tech replaces it.
@@ -963,7 +964,7 @@ function technologyTreeModel(team=0,world=S){
  for(const kind of Object.keys(B)){
   if(!civilizationBuildingAllowed(kind,team,world.civ))continue;
   const building=B[kind],ref={k:kind,t:team},unlock=buildingUnlock(kind,team,world);
-  const units=trOf(ref,world.civ,world.tech,world.age).filter(key=>!!U[key]).map(key=>{
+  const units=trOf(ref,world.civ,world.tech,world.age,world.dip??null).filter(key=>!!U[key]).map(key=>{
    const d=U[key],unlock=unitTrainingUnlock(ref,key,world);
    return {id:key,name:d.n,age:unlock.age,pre:unlock.pre,
     cost:{...(typeof unitTrainingCost==='function'?unitTrainingCost(team,key,world.civ,world.tech,world.age):d.cost||{})},
