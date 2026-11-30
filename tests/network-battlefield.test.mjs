@@ -645,6 +645,21 @@ test('an Italian AI queues Condottieri when gunpowder units threaten its army',(
  assert.equal(c.run('bar.q[0]?.k'),'condottiero');
 });
 
+test('the multiplayer Dock and Attack Ground wheel expose the Dromon to eligible owners',()=>{
+ const c=fixture();
+ c.run("S.civ=[3,0];S.age=[3,3];S.wt.fill(1);globalThis.harbour=addB(0,'dock',20,27,true);globalThis.foreign=addB(1,'dock',30,27,true);globalThis.dromon=addU(0,'dromon',24.5,25.5)");
+ const dock=c.run('harbour.netId');
+ const option=c.view(0).buildings.find(b=>b.id===dock).commands.find(o=>o.value==='dromon');
+ assert.deepEqual(JSON.parse(JSON.stringify(option.cost)),{w:175,g:150});
+ assert.equal(c.act({type:'train',entities:[c.run('foreign.netId')],value:'dromon'},1),false);
+ assert.equal(c.act({type:'train',entities:[dock],value:'dromon'}),true);
+ const ship=c.run('dromon.netId');
+ assert.ok(c.view(0).units.find(u=>u.id===ship).commands.some(o=>o.type==='attack-ground'));
+ assert.equal(c.act({type:'attack-ground',entities:[ship],point:{x:30.5,y:25.5}}),true);
+ c.run('upU(dromon,1/30)');
+ assert.equal(c.run('S.pj.length===5&&S.pj.every(p=>p.ground)'),true);
+});
+
 test('transport boarding and visible-shore landings preserve manifests, ownership and distinct safe passenger positions',()=>{
  const c=fixture();
  c.run("for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;worker.x=24.5;worker.y=29.5;soldier.x=25.5;soldier.y=29.5;soldier.st=4;globalThis.ship=addU(0,'trn',24.5,30.5)");

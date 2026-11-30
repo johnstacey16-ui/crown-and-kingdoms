@@ -59,6 +59,16 @@
       "equipment": "A short sword, ochre cloak, leather boots, and a contrast-rich shield with kingdom colour.",
       "motion": "A quick, purposeful stride with the shield leading, followed by a compact cut from the shoulder.",
       "reference": "assets/painted-motion-mil.webp"
+    },
+    {
+      "kind": "dromon",
+      "batch": 1,
+      "state": "pending-generation",
+      "artStatus": "Painted travel and volley sheets missing; the original procedural warship is playable.",
+      "identity": "A low medieval coastal siege galley with a raised timber artillery mount and shield-lined sides.",
+      "equipment": "A timber throwing arm, paired oars, bronze hull detail, and team-colour shield panels.",
+      "motion": "Oars and wake move together, then a springing deck arm releases a volley from a fixed hull anchor.",
+      "reference": "assets/painted-motion-gal.webp"
     }
   ]
 }

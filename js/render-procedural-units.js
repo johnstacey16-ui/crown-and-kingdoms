@@ -150,6 +150,17 @@ if(k==='turtle'){
  g.fillStyle='#2b3032';g.fillRect(13,-20,11,4);
  if(st===2&&fr){g.fillStyle='#ffcc69';g.beginPath();g.arc(27,-18,4,0,7);g.fill()}
 }
+else if(k==='dromon'){
+ pg(g,[[-20,-11],[-16,-18],[16,-18],[21,-10]],'#65452e',E,1);
+ for(const x of [-16,-8,0,8,16]){
+  g.fillStyle='#3b3025';g.fillRect(x-3,-13,6,9);
+  g.fillStyle=tc;g.fillRect(x-2,-12,4,6);
+  g.fillStyle='#c6a16b';g.fillRect(x-1,-10,2,2);
+ }
+ g.strokeStyle='#ba8d54';g.lineWidth=2;g.beginPath();g.moveTo(-10,-18);g.lineTo(-2,-37);
+ g.lineTo(5,-18);g.moveTo(-10,-18);g.lineTo(17,-29+(st===2&&fr?3:0));g.stroke();
+ g.fillStyle='#7d7367';g.beginPath();g.arc(16,-30+(st===2&&fr?3:0),3,0,Math.PI*2);g.fill();
+}
 else if(k==='thirisadai'){
  // Wide original South Indian-inspired ocean vessel with triple decks.
  pg(g,[[-23,-12],[-18,-30],[0,-35],[18,-30],[23,-12],[15,-7],[-15,-7]],

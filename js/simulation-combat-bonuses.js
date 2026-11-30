@@ -87,7 +87,7 @@ function combatArmor(t,cls){
  // The former Pavise effect is now an Italian passive, excluding Skirmishers.
  const italianArmor=S.civ?.[t.t]===15&&(t.k==='condottiero'||SKIRM_ARCHER_KINDS.has(t.k)&&t.k!=='skirm')?1:0;
  const romanInfantryArmor=S.civ?.[t.t]===40&&INFARM.has(t.k)?ib:0;
- const romanGalleyArmor=S.civ?.[t.t]===40&&t.k==='gal'?1+(ta.galleon?1:0):0;
+ const romanGalleyArmor=S.civ?.[t.t]===40?(t.k==='gal'?1+(ta.galleon?1:0):t.k==='dromon'?1:0):0;
   const armenianFereters=S.civ?.[t.t]===41&&ta.ut41p&&INFARM.has(t.k)&&t.k!=='spear'?2:0;
  const teutonArmor=!t.s&&cls!=='p'&&S.civ?.[t.t]===5&&(INFARM.has(t.k)||CAVARM.has(t.k))?Math.max(0,Math.min(2,(S.age?.[t.t]||0)-1)):0;
  // Packing retains the last completed form until the transition finishes.
@@ -202,13 +202,14 @@ function georgianElevationDamageFactor(a,t){
  return S?.civ?.[t?.t]===42&&terrainElevation(t)>terrainElevation(a)?.85:1;
 }
 const SIEGE_ENGINEER_RANGED=new Set([
- 'mang','scor','treb','bomb','houfnice','ballistaEle','orgun','husswagon','cgal','turtle'
+ 'mang','scor','treb','bomb','houfnice','ballistaEle','orgun','husswagon','cgal','turtle','dromon'
 ]);
 function siegeEngineersActive(team){
  return !!S.tech?.[team]?.siegeEngineers&&SIEGE_ENGINEERS_CIVS.has(CIV[S.civ?.[team]]?.n);
 }
 // Petard counters stack with the ordinary building class where applicable.
 const PETARD_FORTIFICATION_BONUS=Object.freeze({palisade:900,wall:900,gate:900,castle:100,krepost:100});
+const DROMON_FORTIFICATION_BONUS=Object.freeze({palisade:15,wall:15,gate:15,castle:9,krepost:9});
 function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||t.hp<=0||t.ld||!S.tech[a.t]||!isHostile(a.t,t.t))return;const ak=U[a.k],tk=S.tech[a.t];
  if(a.k==='siegeTower')return;
  if(t.k==='shrivamsha'&&S.civ?.[t.t]===39&&S.us.includes(t)&&ak.rng>2&&
@@ -218,9 +219,14 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
   return;
  }
  const buildingCounter=(t.s&&ak.bb||0)+(t.s&&a.k==='ram'?((tk.siegeRam?65:tk.cappedRam?25:0)+(a.cg?.length?ramInfantryCount(a)*10:0)):0)+(t.s&&a.k==='scor'&&tk.heavyScorp?3:0)+(t.s&&ak.rng<2&&INFARM.has(a.k)&&tk.arson?2:0)
-  +(t.s&&a.k==='petard'?(PETARD_FORTIFICATION_BONUS[t.k]||0):0);
+  +(t.s&&a.k==='petard'?(PETARD_FORTIFICATION_BONUS[t.k]||0):0)
+  +(t.s&&a.k==='dromon'?(DROMON_FORTIFICATION_BONUS[t.k]||0):0);
  const uniqueBonus=typeof civilizationUniqueUnitTargetBonus==='function'?civilizationUniqueUnitTargetBonus(a,t):0;
- const siegeClassBonus=t.s?0:a.k==='mgd'?uniqueBonus:a.k==='petard'&&LAND_SIEGE_WEAPONS.has(t.k)?60:0;
+ let siegeClassBonus=0;
+ if(!t.s){
+  if(a.k==='mgd')siegeClassBonus=uniqueBonus;
+  else if((a.k==='petard'||a.k==='dromon')&&LAND_SIEGE_WEAPONS.has(t.k))siegeClassBonus=a.k==='petard'?60:2;
+ }
  let siegeBonus=0;
  if(t.s&&tk.siegeEngineers&&siegeEngineersActive(a.t)){
   if(a.k==='demo')siegeBonus=Math.floor((ak.dmg+buildingCounter)*.4);
@@ -321,7 +327,7 @@ function detonateShip(ship){
  if(!ship||ship.k!=='demo'||ship.hp<=0||ship.dead||ship.ld||ship.o!=='a'||ship.cd>0||!S.us.includes(ship))return false;
  const target=ship.tg;
  if(!target||target.hp<=0||target.ld||!isHostile(ship.t,target.t)||!Number.isFinite(target.x)||!Number.isFinite(target.y)||d2(ship.x,ship.y,target)>U.demo.rng)return false;
- const blast=2.75,attack={k:'demo',t:ship.t,x:ship.x,y:ship.y};
+ const blast=2.75*(S.civ?.[ship.t]===41&&S.tech?.[ship.t]?.ut41?1.2:1),attack={k:'demo',t:ship.t,x:ship.x,y:ship.y};
  // Stable world-list ordering keeps replays and two-human simulation in step.
  for(const enemy of S.us)if(enemy!==ship&&enemy.hp>0&&!enemy.ld&&isHostile(ship.t,enemy.t)&&Number.isFinite(enemy.x)&&Number.isFinite(enemy.y)&&Math.hypot(enemy.x-ship.x,enemy.y-ship.y)<=blast)dmgT(attack,enemy);
  for(const b of S.bs)if(b.hp>0&&isHostile(ship.t,b.t)&&Number.isFinite(b.x)&&Number.isFinite(b.y)&&d2(ship.x,ship.y,b)<=blast)dmgT(attack,b);
@@ -494,7 +500,7 @@ function attackReload(u){
  if(S.civ?.[u.t]===29&&S.tech?.[u.t]?.ut29&&['scout','knight','konnik'].includes(u.k))return base/1.25;
  // Byzantines fire their Fire Ships 25% more often even before Greek Fire.
  // 25% faster attack rate means a cooldown of 1 / 1.25 (not -25%).
- if(u.k==='fire'&&S.civ?.[u.t]===3)return base/1.25;
+ if((u.k==='fire'||u.k==='dromon')&&S.civ?.[u.t]===3)return base/1.25;
  if(!S.tech[u.t]?.thumb)return base;
  if(u.k==='chuko')return base*.8;
  if(THUMB_MOUNTED_ARCHERS.has(u.k))return base*.9;
@@ -511,7 +517,7 @@ function attackRange(a){return (U[a.k]?.rng||0)+(a.k==='tca'?0:arrowBonus(a))+(a
  +(a.k==='tca'&&S.civ?.[a.t]===32&&S.tech[a.t]?.ut32?3:0)
  +(a.k==='tw'&&S.civ?.[a.t]===24&&S.tech[a.t]?.ut24p?2:0)
  +(a.k==='turtle'&&S.civ?.[a.t]===24&&S.tech[a.t]?.ut24?1:0)
- +(a.k==='cavarch'&&S.civ?.[a.t]===25&&S.tech[a.t]?.ut25p?1:0)+(a.k==='treb'&&S.civ?.[a.t]===30&&S.tech[a.t]?.ut30p?2:0)+(S.civ?.[a.t]===41&&S.tech[a.t]?.ut41&&a.k==='gal'?1:0)+(a.k==='axe'&&S.tech[a.t]?.beardedAxes?1:0)+(typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade(a.k,a.t)?.range||0:0)}
+ +(a.k==='cavarch'&&S.civ?.[a.t]===25&&S.tech[a.t]?.ut25p?1:0)+(a.k==='treb'&&S.civ?.[a.t]===30&&S.tech[a.t]?.ut30p?2:0)+(S.civ?.[a.t]===41&&S.tech[a.t]?.ut41&&(a.k==='gal'||a.k==='dromon')?1:0)+(a.k==='axe'&&S.tech[a.t]?.beardedAxes?1:0)+(typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade(a.k,a.t)?.range||0:0)}
 // A shot records a fixed impact point at launch. Ballistics predicts constant
 // movement along the current path segment; later turns can still dodge it.
 function projectileSpeed(a){return U[a.k]?.ps||14}
@@ -534,6 +540,16 @@ function projectileAim(a,t){
  }
  return {tx:Math.max(0,Math.min(W-.001,x)),ty:Math.max(0,Math.min(H-.001,y))};
 }
+function launchDromonVolley(shot){
+ const count=S.civ?.[shot.a.t]===41?6:5;
+ const dx=shot.tx-shot.x,dy=shot.ty-shot.y,length=Math.hypot(dx,dy)||1;
+ S.pj.push(shot);
+ for(let i=1;i<count;i++){
+  const spread=Math.ceil(i/2)*.075*(i%2?1:-1);
+  S.pj.push({...shot,tx:cl(shot.tx-dy/length*spread,0,W-.001),
+   ty:cl(shot.ty+dx/length*spread,0,H-.001)});
+ }
+}
 function launchProjectile(a,t){
  const aim=projectileAim(a,t);
  // Fixed inaccurate aim is sampled at launch from the saved/replicated RNG.
@@ -546,7 +562,9 @@ function launchProjectile(a,t){
   aim.tx=Math.max(0,Math.min(W-.001,aim.tx-dy/distance*deviation));
   aim.ty=Math.max(0,Math.min(H-.001,aim.ty+dx/distance*deviation));
  }
- S.pj.push({x:a.x,y:a.y,t,a:{k:a.k,t:a.t,x:a.x,y:a.y},...aim});
+ const shot={x:a.x,y:a.y,t,a:{k:a.k,t:a.t,x:a.x,y:a.y},...aim};
+ if(a.k==='dromon'){launchDromonVolley(shot);return}
+ S.pj.push(shot);
  if(t.k==='w')return;
  // Hulche's second javelin is a real, weaker shot. A fixed parallel offset
  // makes both visible without consuming extra RNG or homing after release.
@@ -683,7 +701,7 @@ function pjs(dt){
   }
   // Siege Onager upgrades extend the existing deterministic impact radius;
   // the ordinary Mangonel radius remains unchanged.
-  const sp=(U[p.a.k].spl||0)+(p.a.k==='mang'?(st.siegeOnager?.4:st.onager?.2:0):p.a.k==='cgal'&&st.eliteCgal?.35:0)+
+  const sp=(U[p.a.k].spl||0)+(p.a.k==='dromon'&&S.civ?.[p.a.t]===3&&st.gf?.2:0)+(p.a.k==='mang'?(st.siegeOnager?.4:st.onager?.2:0):p.a.k==='cgal'&&st.eliteCgal?.35:0)+
    (S.civ?.[p.a.t]===1&&st.ut1p&&p.a.k==='treb'?.8:0)+
    (S.civ?.[p.a.t]===22&&st.ut22p&&['mang','treb','bomb','scor'].includes(p.a.k)?.65:0);
   if(sp){const splash2=sp*sp,ix=p.tx,iy=p.ty;
