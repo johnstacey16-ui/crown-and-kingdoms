@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const sim=readFileSync(new URL('../js/simulation-logistics.js',import.meta.url),'utf8');
-const begin=sim.indexOf('function unload(b,quiet=false){');
+const begin=sim.indexOf('function unload(');
 const finish=sim.indexOf('\nfunction townBell(',begin);
 assert.ok(begin>=0&&finish>begin,'unload routine must remain independently executable');
 const kingdom=readFileSync(new URL('../js/kingdom.js',import.meta.url),'utf8');
@@ -12,7 +12,7 @@ const capacity=kingdom.slice(kingdom.indexOf('function civilizationGarrisonCapac
 const unloadSource=capacity+'\n'+sim.slice(begin,finish);
 
 function setup(){
- const S={tech:[{}],us:[],g:new Uint8Array(40*40),wt:new Uint8Array(40*40),nd:new Array(40*40)};
+ const S={tech:[{}],us:[],g:new Uint8Array(40*40),gt:new Uint8Array(40*40),wt:new Uint8Array(40*40),nd:new Array(40*40)};
  const messages=[],context={S,W:40,H:40,U:{mil:{sh:false}},B:{tc:{}},GAR:{tc:15},note:m=>messages.push(m)};
  const unload=vm.runInNewContext(unloadSource+'\n;unload;',context);
  const building={k:'tc',t:0,hp:500,done:true,x:15,y:15,s:3,cg:[]};
@@ -54,4 +54,15 @@ test('occupied or blocked surrounding tiles retain living passengers safely',()=
  assert.equal(soldier.ld,b,'no passenger is lost during failed unload');
  assert.equal(b.cg.length,1);
  assert.match(h.messages.at(-1),/No clear space/);
+});
+
+test('destroyed ram passengers can use the vacated tile when all neighbours are blocked',()=>{
+ const h=setup(),ram={k:'ram',t:0,hp:50,x:15.4,y:15.8};
+ const soldier={k:'mil',hp:30,t:0,ld:ram,x:ram.x,y:ram.y, o:'i',p:[]};
+ ram.cg=[soldier];h.S.us.push(ram,soldier);h.S.g.fill(1);h.S.g[15*40+15]=0;
+ assert.equal(h.unload(ram),false);
+ assert.equal(soldier.ld,ram);
+ ram.hp=0;
+ assert.equal(h.unload(ram,true,true),true);
+ assert.deepEqual([soldier.x,soldier.y,soldier.ld,soldier.hp],[15.5,15.5,null,30]);
 });
