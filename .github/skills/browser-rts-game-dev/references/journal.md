@@ -258,3 +258,7 @@ The follow-up to `27531ae` gives the Polish and Lithuanian Stables their own [Im
 ### 2026-11-30 — Folwark harvest accounting
 
 The follow-up to `e1f3a0b` treats the [Folwark’s instant harvest](https://aoe2civs.com/building/folwark) as a transfer from farm stock to the player’s food. Each successful reseed begins a new planting with the current farming upgrades and checks for a living, completed Folwark after charging the normal wood cost. The claim is saved and contributes to peer checkpoints. The controller shows the food collected on placement or reseed.
+
+### 2026-11-30 — Lithuanian Leitis and Elite research
+
+The follow-up to `f3ad67b` uses [Update 188329 unit data](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json) for units 1234 and 1236 and upgrade 684. Bloodlines and Elite research preserve missing health and stack for both existing and newly trained riders. Elite grants melee armour and speeds up orders placed after the upgrade, while paid queues retain their remaining work. The controller’s attack readout includes the live relic bonus, and the battlefield projection names the Elite rider. Both appearances continue using the existing original art.
