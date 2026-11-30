@@ -322,6 +322,7 @@ const FOCUSED=[
  "tests/villager-site-assignment.test.mjs",
  "tests/ai-siege-target-runtime.test.mjs",
  "tests/ai-queued-unit-limits.test.mjs",
+ "tests/ai-relic-collection.test.mjs",
  "tests/ai-economy-difficulty.test.mjs",
  "tests/ai-rebuild-destroyed-buildings.test.mjs"
 ];
