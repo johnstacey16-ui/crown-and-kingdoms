@@ -32,7 +32,7 @@ assert.match(ai, /counterPlans=isDock\?\(enemyShips\?\[\{threat:enemyShips,units
 assert.match(ai, /\{threat:humanCav,minimum:2,units:\['spear','camel'\],own:\['spear','camel'\]/);
 assert.match(ai, /\{threat:humanRanged,minimum:3,units:\['skirm','knight','cata'\]/);
 assert.match(ai, /\{threat:humanSiege,minimum:1,units:\['knight','mil','scout'\]/);
-assert.match(ai, /\{threat:humanInf,minimum:4,units:\['mang','scor','arc'\]/);
+assert.match(ai, /\{threat:humanInf,minimum:4,units:\['slinger','mang','scor','arc'\]/);
 assert.match(ai, /score:p\.threat-my\.filter\(u=>p\.own\.includes\(u\.k\)\)\.length\*2/,
   'counter production must account for existing counters so mixed threats do not permanently starve other responses');
 
