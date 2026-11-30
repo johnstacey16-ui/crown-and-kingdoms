@@ -30,6 +30,17 @@ function transportLandingRoute(u,x,y){
  const end=route[route.length-1],tile=staging.get((end[1]|0)*W+(end[0]|0));
  return tile?{route,beach:[tile.bx,tile.by]}:null;
 }
+/* Check current position and diplomacy on the host, including after loading a save. */
+function caravanseraiAuraActive(u){
+ if(u.k!=='cart'||u.ld||u.hp<=0)return false;
+ const radius=B.caravanserai.tradeAura.radius;
+ return S.bs.some(b=>{
+  if(b?.k!=='caravanserai'||!b.done||b.hp<=0||
+     (b.t!==u.t&&diplomacyRelation(u.t,b.t)!=='ally'))return false;
+  const dx=u.x-b.x-b.s/2,dy=u.y-b.y-b.s/2;
+  return dx*dx+dy*dy<=radius*radius;
+ });
+}
 /* Direct orders and production rallies share route admission and initialization. */
 function validTradePartner(team,target,endpoint=null){
  return !!(target&&S.bs.includes(target)&&Array.isArray(target.q)&&target.done&&target.hp>0&&

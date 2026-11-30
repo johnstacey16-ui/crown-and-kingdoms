@@ -100,7 +100,7 @@ function commandArtKind(label){
  if(/\b(?:farm|mill|berry|berries|food|forage|fish trap|folwark)\b/.test(text))return 'food';
  if(/\b(?:lumber|wood|tree|forest|chop)\b/.test(text))return 'wood';
  if(/\b(?:stone|wall|palisade|gate|masonry)\b/.test(text))return 'stone';
- if(/\b(?:gold|coin|market|trade|feitoria)\b/.test(text))return 'trade';
+ if(/\b(?:gold|coin|market|trade|feitoria|caravanserai)\b/.test(text))return 'trade';
  if(/\b(?:house|housing|population)\b/.test(text))return 'house';
  if(/\b(?:archer|archery|crossbow|bowman|longbow|skirmish|rattan|genoa|chu ko nu)\b/.test(text))return 'bow';
  if(/\b(?:knight|cavalry|stable|horse|scout|camel|rider|hussar|cataphract|konnik|keshik|leitis|monaspa)\b/.test(text))return 'horse';

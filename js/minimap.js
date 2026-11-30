@@ -18,7 +18,7 @@ function minimapContains(r,x,y){
  return Math.abs(x-(r.x+r.w/2))/(r.w/2)+Math.abs(y-(r.y+r.h/2))/(r.h/2)<=1;
 }
 const m2w=(r,px,py)=>{const a=(px-r.x-r.w/2)/(r.w/2),b=(py-r.y)/(r.h/2);return[cl((a+b)/2,0,1)*W,cl((b-a)/2,0,1)*H]};
-const ECOB=['tc','house','lumber','mine','mill','market','dock','farm'],mmOk=(k,isB)=>mmM===0||(mmM===1?(isB?ECOB.includes(k):(k==='vil'||k==='fish')):(isB?!ECOB.includes(k):(k!=='vil'&&k!=='fish')));
+const ECOB=['tc','house','lumber','mine','mill','market','dock','farm','caravanserai'],mmOk=(k,isB)=>mmM===0||(mmM===1?(isB?ECOB.includes(k):(k==='vil'||k==='fish')):(isB?!ECOB.includes(k):(k!=='vil'&&k!=='fish')));
 function minimapDraw(r,big){X.save();X.fillStyle='#000';dia(r.x+r.w/2,r.y+r.h/2,r.w/2+4,r.h/2+4);X.fill();X.imageSmoothingEnabled=false;X.setTransform(DPR*r.w/2/W,DPR*r.h/2/W,-DPR*r.w/2/H,DPR*r.h/2/H,DPR*(r.x+r.w/2),DPR*r.y);if(mmF<2){X.globalAlpha=mmF?.5:1;X.drawImage(mmc,0,0);X.globalAlpha=1}X.setTransform(DPR,0,0,DPR,0,0);
 for(const b of S.bs)if((b.t===0||S.ex[b.y*W+b.x])&&mmOk(b.k,1)){const P=w2m(r,b.x+b.s/2,b.y+b.s/2);X.fillStyle=teamColor(b.t);X.fillRect(P[0]-2-big,P[1]-2-big,4+big*2,4+big*2)}
 for(const u of S.us)if(vis(u)&&!u.ld&&mmOk(u.k,0)){const P=w2m(r,u.x,u.y);X.fillStyle=teamColor(u.t);X.fillRect(P[0]-1-big,P[1]-1-big,2+big*2,2+big*2)}

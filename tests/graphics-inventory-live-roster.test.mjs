@@ -24,7 +24,7 @@ test('previously painted base sheets remain integrated alongside the Petard fall
  }
  for(const kind of ['feitoria','krepost','donjon','folwark','fchurch','mule'])
   assert.equal(graphics.buildings.find(b=>b.kind===kind)?.paintedBase,true);
- assert.ok(graphics.buildings.every(b=>b.paintedBase),'every current building base is painted');
+ assert.deepEqual(graphics.buildings.filter(b=>!b.paintedBase).map(b=>b.kind),['caravanserai']);
  assert.equal(graphics.complete,false,'base sheet coverage does not establish complete graphics acceptance');
 });
 

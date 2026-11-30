@@ -846,3 +846,32 @@ test('Market orders validate ownership and use current authoritative prices',()=
  assert.equal(c.run('S.res[0].w'),2000);
  assert.equal(c.run('S.px[0].w'),103);
 });
+
+test('Caravanserai construction is paid and checked on the host for both eligible factions',()=>{
+ for(const [team,civ] of [[0,4],[1,13]]){
+  const c=fixture(),builder=team?c.ids.guest:c.ids.worker,point={x:team?30:23,y:25};
+  c.run((team?'guest':'worker')+'.y=24.5;S.civ['+team+']=0;S.age['+team+']=3;addB('+team+',"house",'+point.x+',21,true)');
+  const order={type:'build',entities:[builder],value:'caravanserai',point};
+  assert.match(c.view(team).battlefield.construction[1].at(-1).locked,/Only Persians and Indians/);
+  assert.equal(c.act(order,team),false);
+  c.run('S.civ['+team+']='+civ+';S.age['+team+']=2');
+  assert.equal(c.act(order,team),false);
+  c.run('S.age['+team+']=3;S.res['+team+'].s=49');
+  assert.equal(c.act(order,team),false);
+  assert.equal(c.run('S.res['+team+'].w'),2000);
+  c.run('S.res['+team+'].s=2000');
+  const option=c.view(team).battlefield.construction[1].at(-1);
+  assert.equal(option.value,'caravanserai');assert.equal(option.locked,'');assert.equal(option.size,4);
+  assert.equal(c.act(order,1-team),false,'another team cannot use the builder');
+  assert.equal(c.act(order,team),true);
+  assert.equal(c.act(order,team),false,'an occupied site cannot charge twice');
+  assert.equal(c.run('S.res['+team+'].w'),1825);
+  assert.equal(c.run('S.res['+team+'].s'),1950);
+  c.run('globalThis.inn=S.bs.find(b=>b.k==="caravanserai");globalThis.builder=adapter.lookup('+JSON.stringify(builder)+');for(let i=0;i<2100;i++)upU(builder,1/30)');
+  assert.equal(c.run('inn.done'),true);
+  assert.equal(c.run('inn.hp'),2700);
+  assert.equal(c.run('combatArmor(inn,"m")'),3);
+  assert.equal(c.run('combatArmor(inn,"p")'),10);
+  assert.equal(c.view(team).buildings.find(b=>b.id===c.run('inn.netId')).complete,true);
+ }
+});

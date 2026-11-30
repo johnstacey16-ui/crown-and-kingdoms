@@ -114,7 +114,21 @@
           if(packed)sgp(context,'treb',tint,state,frame,true);else paintUnit(context,e.kind,tint,state,frame,e.pose?.elite===true);
           atlas=true;
         }catch(_){atlas=false;}finally{context.restore()}
+      }else if(size&&e.kind==='caravanserai'&&typeof paintBld==='function'){
+        context.save();
+        try{
+          context.translate(x+size*sx/2,y+size*sy);
+          context.scale(sx/64,sy/32);
+          const progress=e.complete===false?Math.max(.3,e.progress||0):1;
+          paintBld(context,e.kind,size,typeof teamColor==='function'?teamColor(e.team):color,progress,0);
+          atlas=true;
+        }finally{context.restore()}
       }else atlas=drawAtlas(e,x,y,sx,sy);
+      if(chosen&&e.kind==='caravanserai'&&e.complete!==false){
+        const radius=B.caravanserai.tradeAura.radius;
+        context.save();context.strokeStyle='rgba(111,235,197,.82)';context.setLineDash([6,5]);
+        context.beginPath();context.ellipse(x+size*sx/2,y+size*sy/2,radius*sx,radius*sy,0,0,Math.PI*2);context.stroke();context.restore();
+      }
       if(size&&!atlas){
         const w=size*sx,h=size*sy;context.fillRect(x+2,y+3,w,h);
         context.fillStyle='#b39a70';context.fillRect(x,y,w,h);

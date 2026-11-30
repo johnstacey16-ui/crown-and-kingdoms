@@ -161,9 +161,13 @@ try{
     if(opaque<8)invalidProcedural.push(k+': empty');
    }catch(error){invalidProcedural.push(k+': '+String(error))}
   }
-  // Every current building base requires native art; failure-mode coverage
-  // below still checks procedural rendering when every image request fails.
-  for(const k of Object.keys(B))
+  // The Caravanserai uses original courtyard art in the procedural renderer.
+  const court=document.createElement('canvas');court.width=320;court.height=240;
+  const courtContext=court.getContext('2d');courtContext.translate(160,215);
+  paintBld(courtContext,'caravanserai',B.caravanserai.s,teamColor(0),1,0);
+  if(courtContext.getImageData(0,0,320,240).data.filter((a,i)=>i%4===3&&a>16).length<5000)
+   invalidProcedural.push('caravanserai: empty');
+  for(const k of Object.keys(B).filter(kind=>kind!=='caravanserai'))
    for(let t=0;t<4;t++)if(!assetFrame('bld_'+k,t,0,0,.1))missingBuildings.push(k+'/'+t);
   const a=assetFrame('mil',0,0,0,0),b=assetFrame('mil',1,0,0,0);
   const pixels=a.img.getContext('2d').getImageData(0,0,a.img.width,a.img.height).data;
@@ -342,7 +346,7 @@ try{
      // The contact sheet exercises the same procedural fallback used by
      // drawUnit/drawBld for every newly added regional troop or building.
      const kind=names[i].startsWith('bld_')?names[i].slice(4):null;
-     ctx.save();ctx.translate(x+80,y+65+team*60);ctx.scale(.65,.65);
+     ctx.save();ctx.translate(x+80,y+65+team*60);const scale=kind==='caravanserai'?.31:.65;ctx.scale(scale,scale);
      if(kind)paintBld(ctx,kind,B[kind].s,teamColor(team),1,0);
      else paintUnit(ctx,names[i],teamColor(team),0,0);
      ctx.restore();fallbacks++;fallbackKeys.push(names[i]+'/'+team);
@@ -355,8 +359,8 @@ try{
  });
  assert.ok(contact.icons>=69,'the expanded roster includes the original painted units/buildings');
  assert.equal(contact.sprites,contact.icons*2,'every roster member renders for both teams');
- assert.deepEqual(contact.fallbackKeys,['longship/0','longship/1','dromon/0','dromon/1','siegeTower/0','siegeTower/1','ghulam/0','ghulam/1','condottiero/0','condottiero/1','slinger/0','slinger/1','petard/0','petard/1'],'only these seven troop kinds use procedural base art');
- assert.equal(contact.fallbacks,14);
+ assert.deepEqual(contact.fallbackKeys,['longship/0','longship/1','dromon/0','dromon/1','siegeTower/0','siegeTower/1','ghulam/0','ghulam/1','condottiero/0','condottiero/1','slinger/0','slinger/1','petard/0','petard/1','bld_caravanserai/0','bld_caravanserai/1'],'only the listed kinds use procedural base art');
+ assert.equal(contact.fallbacks,16);
  assert.equal(contact.unchanged,true);
  await page.setViewportSize({width:1320,height:1450});
  await page.locator('#extended-art').screenshot({path:output+'/extended-art.png'});

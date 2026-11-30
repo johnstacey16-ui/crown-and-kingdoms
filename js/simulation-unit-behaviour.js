@@ -29,6 +29,8 @@ function trebuchetModeLabel(unit){
  return unit.trebSwitch?(unit.trebSwitch.packed?'Packing':'Unpacking'):trebuchetPacked(unit)?'Packed':'Deployed';
 }
 function upU(u,dt){const d=U[u.k];u.cd-=dt;u.rp-=dt;if(u.o!=='a'&&u.wind>0){u.wind=0;u.windTarget=null}let tg=u.tg;if(u.k==='mon'){u.faith=Math.min(100,(u.faith??100)+dt*1.6*(S.tech[u.t].illumination?2:1));if(u.o!=='v')resetConversion(u);}if(u.ld)return;
+if(u.k==='cart'&&u.hp<mhp(u)&&Number.isFinite(dt)&&dt>0&&caravanseraiAuraActive(u))
+ u.hp=Math.min(mhp(u),u.hp+dt*B.caravanserai.tradeAura.healPerSecond);
 if(u.k==='treb'){
  if(u.o==='tm'){
   if(!u.trebSwitch||trebuchetReady(u,u.trebSwitch.packed,dt))u.o='i';
