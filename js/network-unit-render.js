@@ -102,7 +102,7 @@
       context.fillStyle='rgba(0,0,0,.35)';
       let atlas;
       const packed=e.pose?.packed&&typeof sgp==='function';
-      const procedural=['petard','siegeTower'].includes(e.kind)&&typeof paintUnit==='function';
+      const procedural=['petard','siegeTower','slinger'].includes(e.kind)&&typeof paintUnit==='function';
       if(packed||procedural){
         const scale=Math.max(20,Math.min(34,sx*3.4))/(packed?49:e.kind==='siegeTower'?53:36);
         context.save();

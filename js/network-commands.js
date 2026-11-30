@@ -55,7 +55,7 @@
     for (const kind of training) if (U[kind]) {
       const unlock=unitTrainingUnlock(building,kind,world);
       options.push({type:'train',value:kind,label:unitName(kind,team),
-        cost:{...unitTrainingCost(team,kind,world.civ,world.tech)},locked:unlock.reason});
+        cost:{...unitTrainingCost(team,kind,world.civ,world.tech,world.age)},locked:unlock.reason});
     }
     const research = rsOf(building,world.civ);
     if (building.k === 'tc' && AG[world.age[team]+1]) {
