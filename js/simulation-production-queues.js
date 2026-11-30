@@ -67,7 +67,8 @@ if(popOf(t)>=capOf(t)){
   typeof mercenaryKipchakAvailable==='function'&&mercenaryKipchakAvailable(t);
  pay(t,cost);
  if(merc)S.tech[t].mercKipchakClaims=(S.tech[t].mercKipchakClaims||0)+1;
- b.q.push({k,t:k==='skirm'&&S.tech[t]?.elsk?22:d.t,paidCost:{...cost},...(merc?{mercKipchak:true}:{})});
+ const duration=k==='camel'&&imperialCamelActive(t)?20:k==='skirm'&&S.tech[t]?.elsk?22:d.t;
+ b.q.push({k,t:duration,paidCost:{...cost},...(merc?{mercKipchak:true}:{})});
  return true}
 function cancelQ(b){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech[b.t]||!Array.isArray(b.q)||!b.q.length)return false;const q=b.q[b.q.length-1];if(!q||!U[q.k]){b.q.pop();return false}b.q.pop();
  if(q.mercKipchak===true&&q.k==='kipchak')S.tech[b.t].mercKipchakClaims=

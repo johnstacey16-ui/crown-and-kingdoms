@@ -209,9 +209,9 @@ function drawNavalClassMark(ctx,kind,x,y,scale,time=0){
 /* Original interim Elite equipment accents for painted/fallback units.
  * Dedicated illustrated Elite sprites remain a separate unfinished art gate.
  * Only the owning team's completed technology enables these visual details. */
-function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale){
+function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite){
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
- if(!researched||!researched(kind,team))return false;
+ if(!(projectedElite??researched?.(kind,team)))return false;
  const z=Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
@@ -242,6 +242,11 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale){
   ctx.strokeStyle='#dfb45e';ctx.lineWidth=2.5;ctx.beginPath();
   ctx.moveTo(-14,-22);ctx.lineTo(14,-22);ctx.stroke();
   ctx.fillStyle='#a93635';ctx.fillRect(-3,-25,6,6);
+ }else if(kind==='camel'){
+  ctx.fillStyle='#caa95d';ctx.strokeStyle='#49301f';ctx.lineWidth=1.3;
+  ctx.beginPath();ctx.moveTo(-15,-21);ctx.lineTo(9,-21);ctx.lineTo(7,-11);
+  ctx.lineTo(-9,-9);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#f8dfa0';ctx.beginPath();ctx.moveTo(-12,-17);ctx.lineTo(6,-17);ctx.stroke();
  }else if(kind==='axe'){
   // Temporary original Frankish Elite equipment, not a dedicated painted atlas.
   ctx.fillStyle='#d4d9df';ctx.strokeStyle='#4b5059';ctx.lineWidth=1.35;

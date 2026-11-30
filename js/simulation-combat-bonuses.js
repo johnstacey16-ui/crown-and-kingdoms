@@ -33,6 +33,10 @@ const CAMEL_CAVALRY=new Set(['scout','knight','cata','boyar','tarkan','huszar','
 const CAMEL_CLASS=new Set(['camel','mamel']);
 function camelLineBonus(a,t){
  const key=t.k,alias=U[key]?.lk,heavy=!!S.tech[a.t]?.hcamel;
+ if(a.k==='camel'&&imperialCamelActive(a.t)){
+  if(U[key]?.sh)return 9;
+  if(key==='mamel')return 16;
+ }
  if(CAMEL_CLASS.has(key)||CAMEL_CLASS.has(alias))return heavy?9:5;
  if(CAMEL_CAVALRY.has(key)||CAMEL_CAVALRY.has(alias))return heavy?18:9;
  return U.camel.bn?.[key]||U.camel.bn?.[alias]||0;
@@ -500,6 +504,7 @@ function romanCenturionAura(u){
  return 1;
 }
 function attackReload(u){
+ if(u.k==='camel'&&S.civ?.[u.t]===13)return U.camel.cd/1.2;
  const base=(u.k==='knight'&&S.tech[u.t]?.pala)||(u.k==='scout'&&S.tech[u.t]?.huss)?1.9:u.k==='fire'&&S.tech[u.t]?.fastFire?.25:U[u.k]?.cd||2;
  if(S.civ?.[u.t]===40&&S.tech?.[u.t]?.ut40&&['scor','gal'].includes(u.k))return base/1.33;
  if(romanCenturionAura(u)>1)return base/romanCenturionAura(u);

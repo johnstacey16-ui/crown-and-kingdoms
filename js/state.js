@@ -20,6 +20,7 @@ function unitName(k,t,world=S){
  if(k==='knight'&&world?.civ?.[t]===4&&tech.savar)return 'Savar';
  if(k==='knight'&&tech.pala)return 'Paladin';
  if(k==='knight'&&tech.cavl)return 'Cavalier';
+ if(k==='camel'&&imperialCamelActive(t,world))return TE.imperialCamel.n;
  if(k==='camel'&&tech.hcamel)return 'Heavy Camel Rider';
  if(k==='eagle'&&tech.eliteEagle)return 'Elite Eagle Warrior';
  if(k==='cavarch'&&tech.heavyCavArch)return 'Heavy Cavalry Archer';

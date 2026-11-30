@@ -134,6 +134,8 @@
           context.beginPath();context.arc(x,y-unitRadius*.7,unitRadius*.43,0,Math.PI*2);context.fill();
         }
       }
+      if(e.kind==='camel'&&e.pose?.elite===true&&typeof drawEliteUniqueUnitMark==='function')
+        drawEliteUniqueUnitMark(context,e.kind,e.team,x,y+2,Math.max(.45,Math.min(1,sx/8)),true);
       // Relation markers remain legible at strategic scale and for absent art.
       context.fillStyle=color;context.strokeStyle='#15212b';context.lineWidth=1;
       context.beginPath();context.ellipse(x+size*sx/2,y+(size?size*sy:3),Math.max(2,size?size*sx*.24:unitRadius*.7),2,0,0,Math.PI*2);context.fill();context.stroke();
