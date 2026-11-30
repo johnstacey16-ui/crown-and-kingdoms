@@ -49,7 +49,8 @@ function slingerCounter(target){
   (kind==='mon'||kind==='warpriest'?4:0)+(LAND_SIEGE_WEAPONS.has(kind)?3:0);
 }
 function scoutLineBonus(a,t){
- return t.k==='mon'?(a.k==='winged'||S.tech[a.t]?.huss?12:S.tech[a.t]?.lcav?10:6):0;
+ if(a.k==='winged')return t.k==='mon'||t.k==='warpriest'?14:GUNPOWDER_UNITS.has(t.k)?4:0;
+ return t.k==='mon'?(S.tech[a.t]?.huss?12:S.tech[a.t]?.lcav?10:6):0;
 }
 function skirmisherBonus(a,t){
  const tech=S.tech[a.t]||{},elite=!!tech.elsk,k=t.k;
@@ -275,7 +276,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  // Citadels reduces modeled anti-building counters, not ordinary attack or armour.
  const buildingCounterFactor=t.s&&t.k==='castle'&&S.civ?.[t.t]===4&&S.tech?.[t.t]?.ut4p?0.75:1;
  const uniqueOrdinaryBonus=a.k==='mgd'&&!t.s?0:uniqueBonus;
- const charge=burgundianChargeDamage(a),urumiCharge=urumiChargeDamage(a),romanCharge=romanChargeDamage(a),bd=(ak.rng<2?meleeResearchAttackBonus(tk,a.k):arrowBonus(a))+((a.k==='scout'||a.k==='winged')&&(S.age?.[a.t]||0)>=1?2:0)+(!t.s&&(typeof factionCounterBonus==='function'?factionCounterBonus(a,t,(a.k==='spear'?spearLineBonus(a,t):a.k==='skirm'?skirmisherBonus(a,t):(a.k==='scout'||a.k==='winged')?scoutLineBonus(a,t):a.k==='camel'?camelLineBonus(a,t):(ak.bn&&(ak.bn[t.k]||ak.bn[U[t.k].lk])||0))):(a.k==='spear'?spearLineBonus(a,t):a.k==='skirm'?skirmisherBonus(a,t):(a.k==='scout'||a.k==='winged')?scoutLineBonus(a,t):a.k==='camel'?camelLineBonus(a,t):(ak.bn&&(ak.bn[t.k]||ak.bn[U[t.k].lk])||0))))+(a.k==='slinger'&&!t.s?slingerCounter(t):0)+(a.k==='condottiero'&&!t.s&&GUNPOWDER_UNITS.has(t.k)?10:0)+(buildingCounter+siegeBonus)*buildingCounterFactor+uniqueOrdinaryBonus+(tk.atkb&&tk.atkb[a.k]||0)+(S.civ?.[a.t]===19&&tk.ut19&&INFARM.has(a.k)?4:0)+(S.civ?.[a.t]===19&&tk.ut19p&&a.k==='skirm'?1:0)+(S.civ?.[a.t]===10&&tk.ut10p?(a.k==='chuko'?2:a.k==='scor'?4:0):0)+(S.civ?.[a.t]===7&&tk.ut7p&&(a.k==='arc'||a.k==='xbow'||a.k==='longship')?1:0)+
+ const charge=burgundianChargeDamage(a),urumiCharge=urumiChargeDamage(a),romanCharge=romanChargeDamage(a),bd=(ak.rng<2?meleeResearchAttackBonus(tk,a.k):arrowBonus(a))+(a.k==='scout'&&(S.age?.[a.t]||0)>=1?2:0)+(!t.s&&(typeof factionCounterBonus==='function'?factionCounterBonus(a,t,(a.k==='spear'?spearLineBonus(a,t):a.k==='skirm'?skirmisherBonus(a,t):(a.k==='scout'||a.k==='winged')?scoutLineBonus(a,t):a.k==='camel'?camelLineBonus(a,t):(ak.bn&&(ak.bn[t.k]||ak.bn[U[t.k].lk])||0))):(a.k==='spear'?spearLineBonus(a,t):a.k==='skirm'?skirmisherBonus(a,t):(a.k==='scout'||a.k==='winged')?scoutLineBonus(a,t):a.k==='camel'?camelLineBonus(a,t):(ak.bn&&(ak.bn[t.k]||ak.bn[U[t.k].lk])||0))))+(a.k==='slinger'&&!t.s?slingerCounter(t):0)+(a.k==='condottiero'&&!t.s&&GUNPOWDER_UNITS.has(t.k)?10:0)+(buildingCounter+siegeBonus)*buildingCounterFactor+uniqueOrdinaryBonus+(tk.atkb&&tk.atkb[a.k]||0)+(S.civ?.[a.t]===19&&tk.ut19&&INFARM.has(a.k)?4:0)+(S.civ?.[a.t]===19&&tk.ut19p&&a.k==='skirm'?1:0)+(S.civ?.[a.t]===10&&tk.ut10p?(a.k==='chuko'?2:a.k==='scor'?4:0):0)+(S.civ?.[a.t]===7&&tk.ut7p&&(a.k==='arc'||a.k==='xbow'||a.k==='longship')?1:0)+
  (S.civ?.[a.t]===25&&tk.ut25p&&a.k==='cavarch'?1:0)+
  (S.civ?.[a.t]===27&&tk.burmeseInfantry&&INFARM.has(a.k)?Math.max(0,Math.min(3,S.age?.[a.t]||0)):0)+
  (S.civ?.[a.t]===27&&tk.ut27&&!t.s&&ARCHARM.has(t.k)&&(CAVARM.has(a.k)||a.k==='arambai')?4:0)+
@@ -461,7 +462,7 @@ function beginConversion(units,target){
 }
 function conversionWindow(target){
  const tech=S.tech[target.t]||{},resistance=(tech.devotion?1:0)+(tech.faith?4:0)+(target.k==='slinger'?2:0);
- const scout=target.k==='scout',ship=!!U[target.k]?.sh,
+ const scout=target.k==='scout'||target.k==='winged',ship=!!U[target.k]?.sh,
   bengaliResist=S.civ?.[target.t]===38&&
    (target.k==='mon'||['eled','batele','ele'].includes(target.k))?3:0;
  const teutonResist=S.civ?.[target.t]===5||(typeof alliedCivilizationIds==='function'&&alliedCivilizationIds(target.t).includes(5));
@@ -499,7 +500,7 @@ function tickConversion(u,dt){
  const window=conversionWindow(target),interval=Math.floor(u.cv+1e-8);
  if(interval<window.min||interval<Math.max(window.min,u.cvNext||0))return;
  u.cvNext=interval+1;
- if(interval>=window.max||S.r()<.4)completeConversion(u,target);
+ if(interval>=window.max||S.r()<(target.k==='winged'?.19:.4))completeConversion(u,target);
 }
 
 /* Classic combat projectiles, ranged upgrades and deterministic hit resolution.

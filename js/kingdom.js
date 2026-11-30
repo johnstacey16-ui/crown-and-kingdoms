@@ -421,8 +421,6 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  // AoE2 Archery Range recruits Archer until the Crossbowman tech replaces it.
  // Do not expose the legacy standalone Crossbowman before it is researched.
  if(b.k==='rng')return eligible.filter(k=>k!=='arc'&&k!=='xbow').concat(techs?.[b.t]?.xbow?'xbow':'arc');
- // Regional Winged Hussar replaces the Scout production line after Hussar
- // research, but only for the Polish and Lithuanian civilizations.
  if(b.k==='siege')return civs?.[b.t]===36&&techs?.[b.t]?.houfniceUpgrade?
   [...eligible.filter(k=>k!=='bomb'),'houfnice']:eligible.filter(k=>k!=='houfnice');
  if(b.k==='stable'&&civs?.[b.t]===39){
@@ -433,9 +431,10 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  // Marauders uses the completed research ledger, including projected worlds.
  if(b.k==='stable'&&civ?.n==='Huns'&&techs?.[b.t]?.ut17)
   return [...new Set([...eligible.filter(k=>k!=='winged'),civ.uu])];
- if(b.k==='stable')return civs?.[b.t]===35||civs?.[b.t]===32?
-  techs?.[b.t]?.huss?[...eligible.filter(k=>k!=='scout'),'winged']:eligible.filter(k=>k!=='winged'):
-  eligible.filter(k=>k!=='winged');
+ if(b.k==='stable'){
+  const wingedUnlocked=eligible.includes('winged')&&techs?.[b.t]?.wingedHussar;
+  return eligible.filter(k=>wingedUnlocked?k!=='scout':k!=='winged');
+ }
  // Anarchy unlocks the real Huskarl production option in Gothic Barracks.
  // This same trainability policy is shared by AI, solo and network validation.
  if(b.k==='bar'){
@@ -946,10 +945,11 @@ const rsOf=(b,civs=S?.civ)=>{
  const regional=finalList.filter(k=>k!=='savar'||index===4).filter(k=>(k!=='imperialCamel'||index===13)&&(k!=='houfniceUpgrade'||index===36)&&(k!=='eliteThirisadai'||index===37)&&(k!=='legionaryUpgrade'||index===40)&&(index!==40||!['twohand','champ'].includes(k))).filter(k=>{
   // Regional upgrade research and production share the same legal roster for
   // solo commands, host-validated multiplayer, AI and the Xbox technology tree.
-  const upgradeUnit={hcamel:'camel',eliteEagle:'eagle',heavyCavArch:'cavarch',eliteTurtle:'turtle',eliteCaravel:'caravel',eliteLongship:'longship',heavyBatele:'batele'}[k];
+  const upgradeUnit={wingedHussar:'winged',hcamel:'camel',eliteEagle:'eagle',heavyCavArch:'cavarch',eliteTurtle:'turtle',eliteCaravel:'caravel',eliteLongship:'longship',heavyBatele:'batele'}[k];
   return !upgradeUnit||REGIONAL_UNIT_ACCESS.some(rule=>rule.unit===upgradeUnit&&
    rule.buildings.includes(b.k)&&rule.civilizations.includes(index));
  });
+ if(regional.includes('wingedHussar'))return regional.filter(k=>k!=='huss');
  return b.k==='castle'&&c?[...new Set([...regional,c.ut.k,...(c.ut2?[c.ut2.k]:[]),...(c.elite?[c.elite.k]:[])])]:regional;
 };
 

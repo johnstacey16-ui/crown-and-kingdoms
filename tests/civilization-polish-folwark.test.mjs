@@ -79,26 +79,73 @@ test('Szlachta Knight discount uses the correct live price and refunds pre-resea
 
 test('Polish Bloodlines and Scout-line research halve food while ordinary teams retain full prices',()=>{
  const run=game();
- for(const key of ['blood','lcav','huss']){
+ for(const key of ['blood','lcav','wingedHussar']){
   const normal=run('TE.'+key+'.cost.f');
   assert.equal(copy(run,"researchCost({k:'stable',t:0},'"+key+"')").f,Math.ceil(normal/2));
   assert.equal(copy(run,"researchCost({k:'stable',t:1},'"+key+"')").f,normal);
  }
 });
 
-test('Winged Hussar is legal for Poles and Lithuanians only after Hussar, with normal paid queues',()=>{
+test('Polish Winged Hussar research upgrades fielded and queued Light Cavalry without repurchasing them',()=>{
  const run=game();
- assert.equal(run("trOf(stable).includes('winged')"),false);
+ assert.ok(run("rsOf(stable).includes('wingedHussar')&&!rsOf(stable).includes('huss')"));
+ assert.equal(run("research(stable,'wingedHussar')"),false,'Light Cavalry is required');
+ run("research(stable,'lcav');upB(stable,45);research(stable,'blood');upB(stable,40)");
+ run("globalThis.other=addB(0,'stable',45,12,true);globalThis.rider=addU(0,'scout',21,28);globalThis.enemyScout=addU(1,'scout',23,28);globalThis.riderId=rider.netId;rider.hp-=12");
+ assert.equal(run("train(other,'scout')"),true);
+ run('upB(other,10)');
+ const before=copy(run,'S.res[0]');
  assert.equal(run("train(stable,'winged')"),false);
- run('S.tech[0].huss=1');
- assert.equal(run("trOf(stable).includes('winged')"),true);
+ assert.equal(run("research(stable,'wingedHussar')"),true);
+ assert.equal(run('S.res[0].f'),before.f-300);
+ assert.equal(run('S.res[0].g'),before.g-800);
+ run('upB(stable,59)');
+ assert.equal(run('rider.k'),'scout');
+ run('upB(stable,1)');
+ assert.equal(run('rider.k'),'winged');
+ assert.equal(run('rider.netId'),run('riderId'));
+ assert.equal(run('rider.hp'),88);
+ assert.equal(run('mhp(rider)'),100);
+ assert.equal(run('enemyScout.k'),'scout');
  assert.equal(run("trOf(stable).includes('scout')"),false);
- assert.equal(run("train(stable,'winged')"),true);
- assert.equal(run('stable.q[0].k'),'winged');
- run('S.civ[1]=32;S.tech[1].huss=1');
- assert.equal(run("trOf({k:'stable',t:1}).includes('winged')"),true);
- run('S.civ[1]=0');
- assert.equal(run("trOf({k:'stable',t:1}).includes('winged')"),false);
+ assert.deepEqual(copy(run,'other.q[0]'),{k:'winged',t:20,paidCost:{f:80}});
+ assert.equal(run("saveG(false,'winged_hussars')"),true);
+ assert.equal(run("loadG(false,'winged_hussars')"),true);
+ assert.equal(run("S.us.find(u=>u.netId===riderId).hp"),88);
+ run("globalThis.loadedStable=S.bs.find(b=>b.k==='stable'&&b.q.length);upB(loadedStable,20)");
+ assert.equal(run("S.us.filter(u=>u.k==='winged'&&u.hp===100).length"),1);
+ assert.equal(run("train(loadedStable,'winged')"),true);
+ assert.equal(run('loadedStable.q[0].t'),30);
+ assert.equal(run('cancelQ(loadedStable)'),true);
+ assert.equal(run('S.res[0].f'),before.f-300);
+});
+
+test('Lithuanians receive the full-price Winged Hussar while an unrelated civilization keeps Hussar',()=>{
+ const run=game();
+ run("S.civ=[32,2];S.tech=[{lcav:1},{lcav:1}];globalThis.foreignStable=addB(1,'stable',45,12,true);S.age[0]=2");
+ assert.equal(run("research(stable,'wingedHussar')"),false,'Imperial Age is required');
+ assert.equal(run("research(foreignStable,'wingedHussar')"),false);
+ assert.equal(run("rsOf(foreignStable).includes('huss')"),true);
+ run('S.age[0]=3');
+ assert.deepEqual(copy(run,"researchCost(stable,'wingedHussar')"),{f:600,g:800});
+ assert.equal(run("research(stable,'wingedHussar')"),true);
+ run('upB(stable,60)');
+ assert.equal(run("trOf(stable).includes('winged')"),true);
+ assert.equal(run("trOf(foreignStable).includes('winged')"),false);
+});
+
+test('Winged Hussars deal the regional counters and resist conversion',()=>{
+ const run=game();
+ run("globalThis.rider=addU(0,'winged',21,28);globalThis.monk=addU(1,'mon',22,28);globalThis.warrior=addU(1,'warpriest',22,28);globalThis.hand=addU(1,'hcan',22,28);globalThis.infantry=addU(1,'mil',22,28)");
+ const rawHit=target=>run(`(()=>{${target}.hp=500;dmgT(rider,${target});return 500-${target}.hp+combatArmor(${target},'m')})()`);
+ assert.equal(rawHit('monk'),23);
+ assert.equal(rawHit('warrior'),23);
+ assert.equal(rawHit('hand'),13);
+ assert.equal(rawHit('infantry'),9);
+ assert.equal(run("combatArmor(rider,'m')"),1);
+ assert.equal(run("combatArmor(rider,'p')"),2);
+ assert.deepEqual(copy(run,'conversionWindow(rider)'),{min:8,max:10});
+ assert.ok(run("spearLineBonus({t:1,k:'spear'},rider)>0&&camelLineBonus({t:1,k:'camel'},rider)>0"));
 });
 
 test('real Obuch attacks strip persistent defence without foreign or off-roster effects',()=>{
