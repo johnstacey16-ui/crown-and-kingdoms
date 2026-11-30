@@ -638,3 +638,61 @@ test('Teutonic Knight base and elite melee armour stack with age and blacksmith 
  assert.equal(run("combatArmor(tk,'m')"),11);
  assert.equal(run("combatArmor(tk,'p')"),3);
 });
+
+test('the Indians Castle trains Ghulams and applies paid Elite research to current and future units',()=>{
+ const {run}=fixture();
+ run("S.civ=[13,0];S.age[0]=1");
+ assert.equal(run("train(castles[0],'ghulam')"),false);
+ run('S.age[0]=2');
+ const home=run('castles[0].netId'),foreign=run('castles[1].netId');
+ const execute=(type,id,value,team)=>run("CK_GAME_COMMANDS.execute("+JSON.stringify({type,entities:[id],value})+","+team+",1)");
+ assert.equal(execute('train',foreign,'ghulam',1),false);
+ assert.equal(execute('train',home,'ghulam',0),true);
+ run('cancelQ(castles[0]);S.sel=[castles[0]]');
+ assert.equal(run("trainSelection(castles[0],'ghulam')"),1,'solo selection shares the Castle roster');
+ assert.equal(run('S.res[0].f'),9970);
+ assert.equal(run('S.res[0].g'),9955);
+ assert.equal(run('castles[0].q[0].t'),12);
+ run("upB(castles[0],12);globalThis.spearman=S.us[0];spearman.hp-=7");
+ assert.equal(run('spearman.k'),'ghulam');
+ assert.equal(run("trOf(castles[0]).includes('eled')"),false);
+ assert.equal(run("combatArmor(spearman,'p')"),3);
+ assert.equal(run('unitSpeed(spearman)'),1.15);
+ assert.equal(execute('research',home,'eliteGhulam',0),false);
+ run('S.age[0]=3');
+ assert.equal(execute('research',foreign,'eliteGhulam',1),false);
+ assert.equal(execute('research',home,'eliteGhulam',0),true);
+ assert.equal(run('S.res[0].f'),9020);
+ assert.equal(run('S.res[0].g'),9380);
+ assert.equal(run('castles[0].rs.t'),45);
+ run('upB(castles[0],45)');
+ assert.equal(run("unitName('ghulam',0)"),'Elite Ghulam');
+ assert.equal(run('spearman.hp'),63);
+ assert.equal(run('mhp(spearman)'),70);
+ assert.equal(run('unitSpeed(spearman)'),1.2);
+ assert.equal(run("combatArmor(spearman,'p')"),6);
+ run("train(castles[0],'ghulam');upB(castles[0],12);saveG(false,'elite-ghulam');loadG(false,'elite-ghulam')");
+ assert.equal(run("S.us.some(u=>u.k==='ghulam'&&u.hp===70)"),true);
+ assert.equal(run("unitName('ghulam',0)"),'Elite Ghulam');
+});
+
+test('Ghulam thrust damages one hostile unit in line behind its target',()=>{
+ const {run}=fixture();
+ run("S.civ=[13,0];S.el.fill(0);globalThis.spearman=addU(0,'ghulam',25,27);globalThis.front=addU(1,'arc',25.8,27);globalThis.behind=addU(1,'arc',26.5,27);globalThis.farther=addU(1,'arc',26.7,27);globalThis.side=addU(1,'arc',26.2,27.7);globalThis.friendly=addU(0,'arc',26.1,27)");
+ run("dmgT(spearman,front)");
+ assert.equal(run('U.arc.hp-front.hp'),14);
+ assert.equal(run('U.arc.hp-behind.hp'),7);
+ for(const other of ['farther','side','friendly'])assert.equal(run(other+'.hp'),run('U.arc.hp'),other);
+ assert.equal(run("civilizationUniqueUnitTargetBonus(spearman,{k:'eagle'})"),2);
+ assert.equal(run("civilizationUniqueUnitTargetBonus(spearman,{k:'skirm'})"),0);
+ run("S.tech[0]={eliteGhulam:1,atkb:{ghulam:2}};front.hp=behind.hp=U.arc.hp;dmgT(spearman,front)");
+ assert.equal(run('U.arc.hp-front.hp'),17);
+ assert.equal(run('U.arc.hp-behind.hp'),8);
+ assert.equal(run('farther.hp'),run('U.arc.hp'),'secondary thrust cannot chain');
+});
+
+test('the Indians AI selects the Ghulam from an eligible Castle against ranged units',()=>{
+ const {run}=fixture();
+ run("S.civ[0]=13;S.age[0]=2;aiPlanMilitaryTraining(0,{my:[],arm:[],vil:[],bl:[castles[0]],tc:castles[0],R:S.res[0],humanArmy:[],humanShips:[],navalThreatCount:0,composition:{humanCav:0,humanRanged:4,humanSiege:0,humanInf:0}})");
+ assert.equal(run('castles[0].q[0]?.k'),'ghulam');
+});

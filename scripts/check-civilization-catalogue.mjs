@@ -92,6 +92,8 @@ export function inspectCivilizationCatalogue(catalogue,runtime){
   if(actual?.elite){
    const elite=actual.elite;
    if(elite.age!==3)errors.push('Elite upgrade must require Imperial Age for '+entry.name);
+   if(elite.speedBonus!==undefined&&(!Number.isFinite(elite.speedBonus)||elite.speedBonus<0||elite.speedBonus>1))
+    errors.push('Invalid Elite speed bonus for '+entry.name);
    if(elite.range!==undefined&&(!Number.isFinite(elite.range)||elite.range<0||elite.range>5))
     errors.push('Invalid Elite range modifier for '+entry.name);
    if(elite.cavalryArmor!==undefined&&(!Number.isFinite(elite.cavalryArmor)||elite.cavalryArmor<0||elite.cavalryArmor>32))
