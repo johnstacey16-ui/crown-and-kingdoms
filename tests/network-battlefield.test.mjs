@@ -660,6 +660,32 @@ test('the multiplayer Dock and Attack Ground wheel expose the Dromon to eligible
  assert.equal(c.run('S.pj.length===5&&S.pj.every(p=>p.ground)'),true);
 });
 
+test('the host validates Longship costs and the Elite Dock upgrade for Vikings',()=>{
+ const c=fixture();
+ c.run("S.civ=[7,0];S.age=[2,3];S.wt.fill(1);globalThis.harbour=addB(0,'dock',20,27,true);globalThis.foreign=addB(1,'dock',30,27,true)");
+ const dock=c.run('harbour.netId'),foreign=c.run('foreign.netId');
+ const option=c.view(0).buildings.find(b=>b.id===dock).commands.find(o=>o.value==='longship');
+ assert.deepEqual(JSON.parse(JSON.stringify(option.cost)),{w:85,g:43});
+ assert.equal(c.act({type:'train',entities:[foreign],value:'longship'},1),false);
+ assert.equal(c.act({type:'research',entities:[dock],value:'eliteLongship'}),false);
+ assert.equal(c.act({type:'train',entities:[dock],value:'longship'}),true);
+ c.run('upB(harbour,25);S.age[0]=3');
+ assert.equal(c.act({type:'research',entities:[foreign],value:'eliteLongship'},1),false);
+ assert.equal(c.act({type:'research',entities:[dock],value:'eliteLongship'}),true);
+ c.run('upB(harbour,60)');
+ const view=c.view(0),ship=view.units.find(u=>u.kind==='longship');
+ assert.equal(view.battlefield.health[ship.id].maxHp,130);
+ assert.equal(ship.pose.elite,true);
+ assert.equal(view.buildings.find(b=>b.id===dock).commands.find(o=>o.value==='longship').label,'Elite Longship');
+ c.run("globalThis.longship=S.us.find(u=>u.k==='longship');globalThis.enemyShip=addU(1,'gal',longship.x+2,longship.y)");
+ assert.equal(c.act({type:'attack',entities:[ship.id],target:c.run('enemyShip.netId')}),true);
+ c.run('upU(longship,1/30)');
+ assert.equal(c.run('S.pj.filter(p=>p.a.longshipSecondary===true).length'),3);
+ const volleyHash=c.worldHash();
+ c.run('delete S.pj[1].a.longshipSecondary');
+ assert.notEqual(c.worldHash(),volleyHash,'the checkpoint includes the secondary arrow marker');
+});
+
 test('transport boarding and visible-shore landings preserve manifests, ownership and distinct safe passenger positions',()=>{
  const c=fixture();
  c.run("for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;worker.x=24.5;worker.y=29.5;soldier.x=25.5;soldier.y=29.5;soldier.st=4;globalThis.ship=addU(0,'trn',24.5,30.5)");

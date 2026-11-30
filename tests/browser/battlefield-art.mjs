@@ -355,8 +355,8 @@ try{
  });
  assert.ok(contact.icons>=69,'the expanded roster includes the original painted units/buildings');
  assert.equal(contact.sprites,contact.icons*2,'every roster member renders for both teams');
- assert.deepEqual(contact.fallbackKeys,['dromon/0','dromon/1','siegeTower/0','siegeTower/1','condottiero/0','condottiero/1','slinger/0','slinger/1','petard/0','petard/1'],'only these five troop kinds use procedural base art');
- assert.equal(contact.fallbacks,10);
+ assert.deepEqual(contact.fallbackKeys,['longship/0','longship/1','dromon/0','dromon/1','siegeTower/0','siegeTower/1','condottiero/0','condottiero/1','slinger/0','slinger/1','petard/0','petard/1'],'only these six troop kinds use procedural base art');
+ assert.equal(contact.fallbacks,12);
  assert.equal(contact.unchanged,true);
  await page.setViewportSize({width:1320,height:1450});
  await page.locator('#extended-art').screenshot({path:output+'/extended-art.png'});
