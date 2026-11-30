@@ -262,3 +262,7 @@ The follow-up to `e1f3a0b` treats the [Folwark’s instant harvest](https://aoe2
 ### 2026-11-30 — Lithuanian Leitis and Elite research
 
 The follow-up to `f3ad67b` uses [Update 188329 unit data](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json) for units 1234 and 1236 and upgrade 684. Bloodlines and Elite research preserve missing health and stack for both existing and newly trained riders. Elite grants melee armour and speeds up orders placed after the upgrade, while paid queues retain their remaining work. The controller’s attack readout includes the live relic bonus, and the battlefield projection names the Elite rider. Both appearances continue using the existing original art.
+
+### 2026-11-30 — Skirmish AI relic collection
+
+The follow-up to `7d5de6f` sends Monks after neutral relics within their kingdom’s current sight. The AI buys a Monk through ordinary production only when it has a land route from a completed Monastery or Fortified Church. Current orders reserve targets, protecting collectors from combat reassignment and preserving routes through reload. Carriers can reroute to another deposit building when their home is destroyed. Campaign AI keeps its existing policy.

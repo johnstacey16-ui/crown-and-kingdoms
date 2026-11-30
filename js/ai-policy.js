@@ -9,6 +9,56 @@ function aiQueuedUnits(buildings,k){
  return buildings.reduce((count,b)=>count+(b&&b.hp>0&&Array.isArray(b.q)?
    b.q.filter(q=>q&&q.k===k).length:0),0);
 }
+/* Relic orders use only the kingdom's current sight and ordinary Monk paths.
+ * The existing order target doubles as a reservation and survives saving. */
+function aiCollectRelics(team,my,buildings,wave=[]){
+ const homes=buildings.filter(b=>b.done&&b.hp>0&&(b.k==='monastery'||b.k==='fchurch'));
+ if(!homes.length)return;
+ const monks=my.filter(u=>u.k==='mon');
+ const active=monks.filter(u=>!u.ld);
+ const assign=(monk,target,route)=>{
+  monk.o='r';monk.tg=target;monk.p=route;monk.rp=1;
+ };
+ for(const monk of active){
+  if(!monk.rel||(monk.o!=='i'&&monk.o!=='r')||monk.o==='r'&&homes.includes(monk.tg))continue;
+  const nearest=homes.slice().sort((a,b)=>d2(monk.x,monk.y,a)-d2(monk.x,monk.y,b));
+  for(const home of nearest.slice(0,3)){
+   const route=path(monk,goalNear(home,1));
+   if(route){assign(monk,home,route);break;}
+  }
+ }
+ const reserved=new Set(active.filter(u=>u.o==='r'&&!u.rel).map(u=>u.tg));
+ const visible=(relic,observer,radius)=>{
+  const half=(observer.s||0)/2;
+  const dx=Math.floor(relic.x)-Math.floor(observer.x+half);
+  const dy=Math.floor(relic.y)-Math.floor(observer.y+half);
+  return dx*dx+dy*dy<=radius*radius;
+ };
+ const targets=S.rel.filter(r=>r.rl&&!r.c&&!r.m&&!reserved.has(r)&&(
+  my.some(u=>!u.ld&&visible(r,u,unitSight(u)))||
+  buildings.some(b=>b.hp>0&&visible(r,b,(b.k==='tc'?11:b.k==='outpost'?14:8)+arrowSightBonus(b)))
+ ));
+ if(!targets.length)return;
+ const nearestRelics=origin=>targets.filter(r=>!reserved.has(r))
+  .sort((a,b)=>d2(origin.x,origin.y,a)-d2(origin.x,origin.y,b)).slice(0,3);
+ let idle=0;
+ for(const monk of active){
+  if(monk.o!=='i'||monk.rel||wave.includes(monk))continue;
+  for(const relic of nearestRelics(monk)){
+   const route=path(monk,goalNear(relic,.8));
+   if(route){assign(monk,relic,route);reserved.add(relic);break;}
+  }
+  if(monk.o==='i')idle++;
+ }
+ if(idle||monks.length>=2||aiQueuedUnits(homes,'mon')||!can(team,unitTrainingCost(team,'mon')))return;
+ for(const home of homes){
+  if(home.rs||home.q.length||unitTrainingUnlock(home,'mon',S).state!=='available')continue;
+  const spawn=spawnPos(home);
+  if(!spawn)continue;
+  const origin={x:spawn[0],y:spawn[1],t:team};
+  if(nearestRelics(origin).some(relic=>path(origin,goalNear(relic,.8)))&&train(home,'mon'))return;
+ }
+}
 function aiAvailableBuilder(u){return u&&u.k==='vil'&&u.hp>0&&!u.ld&&!u.aiEvac&&!u.retreating&&!['b','B','a','m','rep'].includes(u.o)}
 function aiBuilderCandidates(vs){return vs.filter(u=>aiAvailableBuilder(u)&&Number.isFinite(u.x)&&Number.isFinite(u.y)&&u.x>=0&&u.y>=0&&u.x<W&&u.y<H).sort((a,b)=>(a.o==='i'?0:a.o==='g'?1:2)-(b.o==='i'?0:b.o==='g'?1:2))}
 function aiReachableBuilder(vs,target){
