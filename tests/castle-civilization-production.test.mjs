@@ -648,6 +648,8 @@ test('the Indians Castle trains Ghulams and applies paid Elite research to curre
  const execute=(type,id,value,team)=>run("CK_GAME_COMMANDS.execute("+JSON.stringify({type,entities:[id],value})+","+team+",1)");
  assert.equal(execute('train',foreign,'ghulam',1),false);
  assert.equal(execute('train',home,'ghulam',0),true);
+ run('cancelQ(castles[0]);S.sel=[castles[0]]');
+ assert.equal(run("trainSelection(castles[0],'ghulam')"),1,'solo selection shares the Castle roster');
  assert.equal(run('S.res[0].f'),9970);
  assert.equal(run('S.res[0].g'),9955);
  assert.equal(run('castles[0].q[0].t'),12);
