@@ -362,3 +362,36 @@ test('Tusk Swords charges wood and gold, waits for completion and adds three Bat
  run("target=S.us.find(u=>u.k==='mil'&&u.t===1)");
  assert.equal(run("damage(addU(0,'batele',24,28))"),baseline+3);
 });
+
+test('Grand Trunk Road applies its paid Castle effect to mining, relics and Market quotes after completion and reload',()=>{
+ const run=game(13);
+ run("S.age[0]=2;castle.netId='b501';S.px[0].w=100;globalThis.abbey=addB(0,'monastery',31,22,true);S.rel=[{x:31,y:22,m:abbey}]");
+ const quote=(direction)=>run("marketQuote(0,'w','"+direction+"').gold");
+ const gather=(team,kind)=>run("gm({k:'vil',t:"+team+"},{k:'"+kind+"'})");
+ assert.equal(quote('buy'),130);
+ assert.equal(quote('sell'),70);
+ assert.equal(gather(0,'g'),1);
+ assert.equal(run("research(castle,'ut13p')"),true);
+ assert.equal(run('S.res[0].f'),9750);
+ assert.equal(run('S.res[0].w'),9800);
+ assert.equal(run('S.res[0].g'),10000);
+ assert.equal(run('castle.rs.t'),40);
+ run('upB(castle,39)');
+ assert.equal(quote('buy'),130);
+ assert.equal(gather(0,'g'),1);
+ run('upB(castle,1)');
+ assert.equal(quote('buy'),110);
+ assert.equal(quote('sell'),90);
+ assert.equal(gather(0,'g'),1.1);
+ assert.equal(gather(0,'s'),1);
+ assert.equal(gather(1,'g'),1);
+ run("S.tech[0].gmine=1;S.res[0].g=0;upB(abbey,1)");
+ assert.ok(Math.abs(gather(0,'g')-1.265)<1e-9);
+ assert.equal(run('S.res[0].g'),.55);
+ assert.ok(run("mkTrades().find(row=>row.l.startsWith('Buy 100 Wood')).l.includes('110 Gold (next 113)')"));
+ assert.equal(run("marketQuote(0,'w','buy',{civ:[0],tech:[{ut13p:1}],px:[{w:100}]}).gold"),130);
+ assert.equal(run("saveG(false,'grand-trunk-road')"),true);
+ assert.equal(run("loadG(false,'grand-trunk-road')"),true);
+ assert.equal(quote('buy'),110);
+ assert.ok(Math.abs(gather(0,'g')-1.265)<1e-9);
+});

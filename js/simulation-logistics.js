@@ -55,7 +55,7 @@ function assignTradeRoute(u,target,producer=null){
 function tradeTripGold(u,distance){
  if(!Number.isFinite(distance)||distance<0)return 0;
  const base=Math.max(2,Math.round(distance*.35));
- const own=S.civ?.[u.t]===13&&S.tech?.[u.t]?.ut13p?Math.round(base*1.1):base;
+ const own=grandTrunkRoadActive(u.t)?Math.round(base*1.1):base;
  return Math.round(own*(typeof civilizationTeamBonusFactor==='function'?civilizationTeamBonusFactor(u.t,'tradeGold'):1));
 }
 function tickTrader(u,dt){

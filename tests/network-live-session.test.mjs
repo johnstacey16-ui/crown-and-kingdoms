@@ -525,3 +525,20 @@ test('both HTTP humans train carts that finish ground rallies with matching worl
   assert.ok(Math.hypot(units[0].x-point.x,units[0].y-point.y)<2.2);assert.equal(vm.runInContext('S.res['+team+'].g',p.hostGame),1000);
  }
 });
+
+test('both peers apply a guest Market purchase over the authenticated live session',async t=>{
+ const p=await livePair(t,true,'merchant-rally');
+ await p.hostLive.begin();await p.cycle();await p.cycle();
+ const id=vm.runInContext('merchantMarket(1)',p.guestGame);
+ const before=p.guestGame.testHash();
+ assert.equal(p.guestLive.submit({type:'market',entities:[id],value:'buy-w'}).ok,true);
+ assert.equal(p.guestGame.testHash(),before);
+ for(let i=0;i<12;i++)await p.cycle();
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+ for(const game of [p.hostGame,p.guestGame]){
+  assert.equal(vm.runInContext('S.res[1].g',game),870);
+  assert.equal(vm.runInContext('S.res[1].w',game),1100);
+  assert.equal(vm.runInContext('S.px[1].w',game),103);
+  assert.equal(vm.runInContext('S.res[0].g',game),1000);
+ }
+});
