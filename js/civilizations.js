@@ -58,7 +58,7 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{w:1000,g:750},t:45,ag
 {n:'Lithuanians',teamWork:{monastery:1.2},uu:'leitis',d:'Mobile spears/skirmishers and relic-backed Leitis cavalry; Hill Forts and Tower Shields',fx:t=>{S.tech[t].lithMobility=1},
  ut:{k:'ut32',n:'Hill Forts',cost:{f:250,g:250},t:40,age:2,fx:t=>{S.tech[t].hillForts=1}},
  ut2:{k:'ut32p',n:'Tower Shields',cost:{f:500,g:200},t:40,age:3,fx:t=>{S.tech[t].towerShields=1}},
- elite:{k:'eliteLeitis',n:'Elite Leitis',cost:{f:750,g:750},t:50,age:3,hpb:{leitis:20},atkb:{leitis:2},armor:{p:1}}},
+ elite:{k:'eliteLeitis',n:'Elite Leitis',cost:{f:750,g:750},t:45,age:3,trainingTime:18,hpb:{leitis:30},atkb:{leitis:3},armor:{m:1}}},
 {n:'Burgundians',earlyResearch:{economic:true,techs:['cavl']},uu:'coust',d:'Charged Coustillier cavalry and Flemish Militia, cheaper early economy; Vineyards and Flemish Revolution',fx:t=>{S.tech[t].burgundianEconomy=1},
  ut:{k:'ut33',n:'Burgundian Vineyards',cost:{f:400,g:300},t:50,age:2,fx:t=>{S.tech[t].vineyards=1}},
  ut2:{k:'ut33p',n:'Flemish Revolution',cost:{f:200,g:150},t:10,age:3,fx:t=>{

@@ -1,12 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
 import {headlessGame} from './helpers/headless-game.mjs';
+
+const browserSource=['ui-commands','network-sync','network-commands','network-unit-projection']
+ .map(name=>readFileSync(new URL('../js/'+name+'.js',import.meta.url),'utf8')).join('\n');
 
 function game(civ=32){
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
- vm.runInContext(source+'\nglobalThis.evalWest=code=>eval(code)',sandbox);
+ vm.runInContext(source+'\n'+browserSource+'\nglobalThis.evalWest=code=>eval(code)',sandbox);
  const run=sandbox.evalWest;
  run("seedOv=321126;kingdoms=2;startAge=3;startRes=3;start();S.civ=["+civ+",0];S.age=[3,3];S.tech=[{},{}];S.us=[];S.bs=[];S.pj=[];S.rel=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.ex.fill(1);S.nd.fill(null);S.res[0]={f:10000,w:10000,g:10000,s:10000};S.res[1]={f:10000,w:10000,g:10000,s:10000};globalThis.tc=addB(0,'tc',10,12,true);globalThis.castle=addB(0,'castle',19,12,true);globalThis.bar=addB(0,'bar',28,12,true);globalThis.stable=addB(0,'stable',37,12,true);globalThis.mill=addB(0,'mill',46,12,true);globalThis.mon=addB(0,'monastery',55,12,true)");
  return run;
@@ -46,6 +50,64 @@ test('Leitis ignores armour on living enemy troops but other civilizations canno
  assert.ok(hit()<normal,'foreign Leitis attacker never gains Lithuanian armour bypass');
 });
 
+test('paid Elite Leitis keeps wounds and queued work, then trains new riders at the upgraded rate',()=>{
+ const run=game();
+ run('S.age[0]=2');
+ assert.equal(run("research(castle,'eliteLeitis')"),false);
+ assert.equal(run("train(castle,'leitis')"),true);
+ assert.deepEqual(obj(run,'castle.q[0]'),{k:'leitis',t:20,paidCost:{f:70,g:50}});
+ run("upB(castle,20);globalThis.rider=S.us.find(u=>u.k==='leitis');globalThis.riderId=rider.netId;rider.hp-=20");
+ assert.equal(run('mhp(rider)'),100);
+ assert.equal(run("combatArmor(rider,'m')"),1);
+ assert.equal(run("combatArmor(rider,'p')"),1);
+ assert.equal(run('unitSpeed(rider)'),1.4);
+ assert.equal(run('unitSight(rider)'),5);
+ assert.equal(run('attackReload(rider)'),1.9);
+ assert.equal(run("research(stable,'blood')"),true);
+ run("upB(stable,40);S.age[0]=3;globalThis.other=addB(0,'castle',19,34,true)");
+ assert.equal(run('rider.hp'),100);
+ assert.equal(run("train(other,'leitis')"),true);
+ run('upB(other,3)');
+ const before=obj(run,'S.res[0]');
+ assert.equal(run("research(castle,'eliteLeitis')"),true);
+ assert.equal(run('S.res[0].f'),before.f-750);
+ assert.equal(run('S.res[0].g'),before.g-750);
+ run('upB(castle,44)');
+ assert.equal(run("unitName(rider.k,0)"),'Leitis');
+ run('upB(castle,1)');
+ assert.equal(run("unitName(rider.k,0)"),'Elite Leitis');
+ assert.equal(run('rider.hp'),130);
+ assert.equal(run('mhp(rider)'),150);
+ assert.equal(run('rider.netId'),run('riderId'));
+ assert.equal(run("combatArmor(rider,'m')"),2);
+ assert.equal(run("combatArmor(rider,'p')"),1);
+ assert.equal(run("stt(rider)"),'Atk 13+3  Armor 2/1');
+ assert.deepEqual(obj(run,'other.q[0]'),{k:'leitis',t:17,paidCost:{f:70,g:50}});
+ assert.equal(run("train(castle,'leitis')"),true);
+ assert.equal(run('castle.q[0].t'),18);
+ assert.equal(run("saveG(false,'elite_leitis')&&loadG(false,'elite_leitis')"),true);
+ assert.equal(run("S.us.find(u=>u.netId===riderId).hp"),130);
+ run("globalThis.loaded=S.bs.find(b=>b.k==='castle'&&b.q[0]?.t===18);upB(loaded,18)");
+ assert.equal(run("S.us.filter(u=>u.k==='leitis'&&u.hp===150).length"),1);
+});
+
+test('authenticated Lithuanian orders and visible Elite Leitis use the researched tier',()=>{
+ const run=game();
+ run("S.civ=[0,32];globalThis.guestCastle=addB(1,'castle',45,30,true);globalThis.host=CK_SIM_SYNC.createCommandHost({roster:CK_SIM_SYNC.lockRoster('host','guest',2),mapSize:W,lookupEntity:CK_GAME_COMMANDS.lookup,execute:CK_GAME_COMMANDS.execute})");
+ const send=(seq,frame,type,value)=>run(`host.receive({v:CK_SIM_SYNC.VERSION,sid:'guest',team:1,seq:${seq},frame:${frame},order:{type:'${type}',entities:[guestCastle.netId],value:'${value}'}},'guest',${frame-4}).ok`);
+ assert.equal(send(1,6,'research','eliteLeitis'),true);
+ assert.equal(run('host.applyFrame(6)[0].ok'),true);
+ assert.equal(run('guestCastle.rs.t'),45);
+ run('upB(guestCastle,45)');
+ assert.equal(send(2,7,'train','leitis'),true);
+ assert.equal(run('host.applyFrame(7)[0].ok'),true);
+ assert.equal(run("CK_GAME_COMMANDS.buildingOptions(S,1,guestCastle).find(o=>o.value==='leitis').label"),'Elite Leitis');
+ assert.equal(run('guestCastle.q[0].t'),18);
+ run("upB(guestCastle,18);globalThis.guest=S.us.find(u=>u.k==='leitis');addU(0,'knight',guest.x-2,guest.y)");
+ assert.equal(run("CK_UNIT_PROJECTION.project(S,0,W,H).battlefield.enemies.find(u=>u.id===guest.netId).label"),'Elite Leitis');
+ assert.equal(run('guest.hp'),130);
+});
+
 test('Relic attack applies live monastery deposits to Lithuanian Knights and Leitis only',()=>{
  const run=game(32);
  run("globalThis.leitis={k:'leitis',t:0,x:20,y:25};globalThis.enemy={k:'knight',t:1,x:22,y:25,hp:600,p:[]}");
@@ -53,6 +115,7 @@ test('Relic attack applies live monastery deposits to Lithuanian Knights and Lei
  const base=hit('leitis');
  run("S.rel=[{m:mon},{m:mon}]");
  assert.equal(hit('leitis'),base+2);
+ assert.match(run('stt(leitis)'),/^Atk 13\+2 /);
  assert.equal(hit("{k:'knight',t:0,x:20,y:25}"),run("U.knight.dmg")+2-run("MA.knight"));
  run('S.rel=[{m:mon},{m:mon},{m:mon},{m:mon},{m:mon}]');
  assert.equal(hit('leitis'),base+4,'maximum relic bonus is bounded');

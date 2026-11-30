@@ -32,6 +32,8 @@ const DS={'Dromon':'Imperial siege warship that fires volleys of stones at coast
 'Fereters':'Armenian infantry gains 30 hit points and Warrior Priests heal faster.',
 'Svan Towers':'Georgian defensive buildings gain +2 attack.',
 'Aznauri Cavalry':'Georgian mounted troops consume 20% less population capacity.',
+'Leitis':'Lithuanian heavy cavalry. Bypasses melee armour on units and gains attack from stored relics.',
+'Elite Leitis':'Adds 30 hit points, 3 attack and 1 melee armour. New riders train in 18 seconds.',
 'Elite Composite Bowman':'Strengthens Armenian Composite Bowman combat.',
 'Elite Monaspa':'Strengthens Georgian Monaspa cavalry.',
 'Fortified Church':'Armenian and Georgian Monastery replacement. Stores relics, garrisons villagers and defends itself when occupied.',
@@ -45,7 +47,8 @@ function stt(a){
  if(!d||!t)return 'Stats unavailable';
  if(a.k==='mon')return 'Conversion '+conversionRange(a,null)+'  Faith '+Math.floor(a.faith??100)+'%';
  const b=(d.rng<2?meleeResearchAttackBonus(t,a.k):arrowBonus(a))+
-  (a.k==='scout'&&(S.age?.[a.t]||0)>=1?2:0)+(t.atkb&&t.atkb[a.k]||0);
+  (a.k==='scout'&&(S.age?.[a.t]||0)>=1?2:0)+(t.atkb&&t.atkb[a.k]||0)+
+  (typeof lithuanianRelicAttack==='function'?lithuanianRelicAttack(a):0);
  return 'Atk '+d.dmg+(b?'+'+b:'')+'  Armor '+combatArmor(a,'m')+'/'+combatArmor(a,'p')+
   (d.rng>2?'  Rng '+attackRange(a):'');
 }
