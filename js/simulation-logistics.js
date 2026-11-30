@@ -341,7 +341,7 @@ function patrol(wx,wy,once){
  else note('Select living, ungarrisoned military units or warships to patrol');
  return n>0;
 }
-const GROUND_ATTACK_UNITS=new Set(['mang','treb','bomb','houfnice']);
+const GROUND_ATTACK_UNITS=new Set(['mang','treb','bomb','houfnice','dromon']);
 function groundAttackUnit(unit){return GROUND_ATTACK_UNITS.has(unit.k)&&unit.st!==4}
 function validGroundAttackPoint(point,width,height){
  return Number.isFinite(point?.x)&&Number.isFinite(point.y)&&point.x>=0&&point.x<width&&point.y>=0&&point.y<height;
@@ -376,7 +376,8 @@ function updateGroundAttack(unit,dt){
   if(unit.k==='treb'&&!trebuchetReady(unit,false,dt))return;
   if(unit.cd<=0){
    sfx('launch',unit.x,unit.y);
-   S.pj.push({x:unit.x,y:unit.y,tx:point.x,ty:point.y,t:null,ground:true,a:{k:unit.k,t:unit.t,x:unit.x,y:unit.y}});
+   const shot={x:unit.x,y:unit.y,tx:point.x,ty:point.y,t:null,ground:true,a:{k:unit.k,t:unit.t,x:unit.x,y:unit.y}};
+   if(unit.k==='dromon')launchDromonVolley(shot);else S.pj.push(shot);
    unit.cd=attackReload(unit);
   }
   return;

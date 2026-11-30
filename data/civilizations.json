@@ -20,6 +20,13 @@
     "implementation": "partial",
     "entries": [
       {
+        "unit": "dromon",
+        "civilizations": [3, 17, 18, 40, 41],
+        "buildings": ["dock"],
+        "source": "https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json",
+        "note": "Unit 1795 replaces the Cannon Galleon for the five eligible civilizations in Update 188329."
+      },
+      {
         "unit": "slinger",
         "civilizations": [21],
         "buildings": ["rng"],

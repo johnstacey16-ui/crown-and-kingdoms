@@ -448,7 +448,7 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
   ...(civs?.[b.t]===30&&techs?.[b.t]?.ut30p?['flamecamel']:[]),
   ...(mercenaryKipchakAvailable(b.t,civs,techs)?['kipchak']:[])])]:eligible.filter(k=>k!=='xbow');
  // Chemistry is a real training prerequisite, also for authenticated peers.
- if(b.k==='dock')return eligible.filter(k=>k!=='cgal'||!!techs?.[b.t]?.chem);
+ if(b.k==='dock')return eligible.filter(k=>k!=='cgal'||!DROMON_CIVILIZATIONS.includes(civs?.[b.t])&&!!techs?.[b.t]?.chem);
  return eligible;
 };
 
@@ -912,7 +912,8 @@ const CORE_MILITARY_RESEARCH_KEYS=Object.freeze({man:'m',longs:'l',twohand:'t',c
 const CORE_MILITARY_UNIT_KEYS=Object.freeze({scout:'s',knight:'k'});
 const ARCHERY_RESEARCH_KEYS=new Set(['xbow','arb','thumb']);
 const rsOf=(b,civs=S?.civ)=>{
- const l=B[b.k]?.rs||[],index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
+ const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
+ const l=(B[b.k]?.rs||[]).filter(k=>k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index));
  const allowed=c&&CIV_ARCHERY_RESEARCH[c.n];
  const available=b.k==='rng'&&allowed!==undefined
   ?l.filter(k=>!ARCHERY_RESEARCH_KEYS.has(k)||allowed.includes(k==='xbow'?'x':k==='arb'?'a':'t'))
