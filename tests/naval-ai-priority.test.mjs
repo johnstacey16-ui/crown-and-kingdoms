@@ -26,7 +26,7 @@ assert.match(maritime, /hostileShips\.filter\(e=>Math\.hypot\(e\.x-ship\.x,e\.y-
   'ship engagement candidates must stay within the local 28-tile combat radius');
 assert.match(maritime, /if\(enemy\)\{ship\.o='a';ship\.tg=enemy;ship\.p=\[\];focusCounts\.set\(enemy/,
   'a reachable nearby hostile ship must be assigned as the galley attack target');
-assert.match(production, /counterPlans=isDock\?\(enemyShips\?\[\{threat:enemyShips,units:\['gal'\]\}\]:\[\]\)/,
-  'AI docks must train a war galley in response to even one confirmed enemy combat ship');
+assert.match(production, /counterPlans=isDock\?\(enemyShips\?\[\{threat:enemyShips,units:humanShips\.some\(u=>u\.k==='fire'\)\?\['longship','gal'\]:\['gal'\]\}\]:\[\]\)/,
+  'one confirmed combat ship triggers a Dock response, including the available Longship counter');
 console.log('naval-ai-priority: consolidated threat scan preserves targeting and counter-priorities');
 

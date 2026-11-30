@@ -189,7 +189,11 @@ function eliteUniqueUnitUpgrade(k,t,world=S){
  return (civ?.uu===k||civ?.uu==='ratha'&&k==='rathaM')&&civ.elite&&world?.tech?.[t]?.[civ.elite.k]?civ.elite:null;
 }
 // Appearance aliases do not extend combat/stat eligibility to alternate forms.
+function eliteLongshipActive(team,world=S){
+ return world?.civ?.[team]===7&&!!world?.tech?.[team]?.eliteLongship;
+}
 function eliteUniqueUnitAppearance(k,t,world=S){
+ if(k==='longship')return eliteLongshipActive(t,world);
  return !!eliteUniqueUnitUpgrade(k==='footkonnik'?'konnik':k,t,world);
 }
 // Modeled land units whose pinned armour data includes Siege Weapon (20).

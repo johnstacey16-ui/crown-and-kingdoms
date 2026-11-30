@@ -24,6 +24,11 @@ function unitTrainingUnlock(b,kind,world=S){
 }
 function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age){
  const cost=U[kind]?.cost||{};
+ const unit=U[kind],age=ages?.[team];
+ if(civs?.[team]===7&&unit?.sh&&kind!=='fish'&&kind!=='trn'&&kind!=='cog'&&age>=1){
+  const rate=age>=3?0.8:age===2?0.85:0.9;
+  return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,Math.ceil(amount*rate)]));
+ }
  if(kind==='slinger'&&civs?.[team]===21)
   return {...cost,f:Math.round(cost.f*(ages?.[team]>=3?.7:.75))};
  if(civs?.[team]===4&&techs?.[team]?.ut4&&(kind==='arc'||kind==='xbow'))return {w:50};

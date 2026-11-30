@@ -137,7 +137,7 @@ else if(k==='husswagon'){
 }
 else if(k==='bomb'||k==='houfnice'){pg(g,[[-18,-8],[18,-8],[16,-3],[-16,-3]],wood,E,.9);g.save();g.translate(0,-14);g.rotate(-.25);g.fillStyle=lin(g,0,-6,0,6,'#9a8a5a','#4a3a1a');g.fillRect(-14,-5,32,10);g.strokeStyle=E;g.lineWidth=.9;g.strokeRect(-14,-5,32,10);g.fillStyle='#222';g.beginPath();g.ellipse(18,0,2,4.4,0,0,7);g.fill();g.restore();if(at){g.fillStyle='#ffd24a';g.beginPath();g.arc(24,-18,6,0,7);g.fill()}g.fillStyle=tc;g.fillRect(-14,-18,5,5);if(k==='houfnice'){g.fillStyle='#d1c29c';g.fillRect(2,-23,9,2);g.fillRect(-13,-19,4,3)}wheel(-11,-3,5);wheel(11,-3,5)}
 else{pg(g,[[-14,-9],[14,-9],[12,-4],[-12,-4]],wood,E,.9);g.strokeStyle='#6a4a22';g.lineWidth=3;g.beginPath();g.moveTo(-6,-12);g.quadraticCurveTo(10,-20+(at?6:0),-6,-30);g.stroke();g.strokeStyle='#ddd';g.lineWidth=.8;g.beginPath();g.moveTo(-6,-12);g.lineTo(-8+(at?-4:0),-21);g.lineTo(-6,-30);g.stroke();g.strokeStyle='#8a6a3a';g.lineWidth=2;g.beginPath();g.moveTo(-10,-21);g.lineTo(20,-21);g.stroke();pg(g,[[20,-21],[26,-21],[20,-24]],'#c9ccd2',E,.5);g.fillStyle=tc;g.fillRect(-4,-17,6,5);wheel(-9,-3,4.6);wheel(9,-3,4.6)}}
-function shp(g,k,tc,st,fr){const E='#1a1410',r=k==='trn'?20:['gal','fire','cgal'].includes(k)?19:k==='demo'?17:15,ph=fr/4*6.2832;g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.ellipse(0,0,r+10,(r+10)/2.4,0,0,7);g.fill();
+function shp(g,k,tc,st,fr,elite=false){const E='#1a1410',r=k==='trn'?20:['gal','fire','cgal'].includes(k)?19:k==='demo'?17:15,ph=fr/4*6.2832;g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.ellipse(0,0,r+10,(r+10)/2.4,0,0,7);g.fill();
 pg(g,[[-r*1.5,-10],[r*1.5,-10],[r*1.2,-2],[r*.9,2],[-r*.9,2],[-r*1.2,-2]],lin(g,0,-14,0,0,'#9a6a3a','#4a2a14'),E,1);g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=.7;for(let y=-8;y<0;y+=3){g.beginPath();g.moveTo(-r*1.3,y);g.lineTo(r*1.3,y);g.stroke()}g.fillStyle='#c9a24a';g.fillRect(-r*1.5,-11,r*3,2.2);
 if(k==='turtle'){
  // Original procedural armoured turtle roof and cannon, kept distinct from
@@ -149,6 +149,21 @@ if(k==='turtle'){
  g.fillStyle=tc;g.fillRect(-13,-27,26,3);
  g.fillStyle='#2b3032';g.fillRect(13,-20,11,4);
  if(st===2&&fr){g.fillStyle='#ffcc69';g.beginPath();g.arc(27,-18,4,0,7);g.fill()}
+}
+else if(k==='longship'){
+ const sailWave=st===1?Math.sin(ph)*2:0;
+ pg(g,[[-25,-11],[-30,-24],[-25,-27],[-18,-14],[22,-14],[28,-24],[32,-26],[28,-12],[18,-3],[-20,-3]],
+  lin(g,0,-26,0,1,'#b77f42','#513324'),E,1.2);
+ g.strokeStyle='#5c3a25';g.lineWidth=2;g.beginPath();g.moveTo(-4,-13);g.lineTo(-4,-41);g.stroke();
+ pg(g,[[-15,-39],[11,-38+sailWave],[13,-21],[-14,-19]],'#e2cc9f',E,1);
+ pg(g,[[-11,-39],[-2,-39],[0,-20],[-10,-19]],tc,E,.45);
+ pg(g,[[5,-39],[11,-38+sailWave],[13,-21],[7,-21]],tc,E,.45);
+ for(const x of [-18,-10,-2,6,14,22]){
+  g.fillStyle=tc;g.strokeStyle=elite?'#ecc26b':E;g.lineWidth=elite?1.5:1;
+  g.beginPath();g.arc(x,-10,3.3,0,Math.PI*2);g.fill();g.stroke();
+  g.fillStyle=elite?'#fff0b1':'#aa9269';g.fillRect(x-1,-11,2,2);
+ }
+ if(elite)pg(g,[[-4,-43],[11,-45],[7,-41],[11,-38],[-4,-39]],'#e5b453',E,.8);
 }
 else if(k==='dromon'){
  pg(g,[[-20,-11],[-16,-18],[16,-18],[21,-10]],'#65452e',E,1);
@@ -216,10 +231,10 @@ function paintSiegeTower(g,team,walking,frame){
  }
  g.restore();
 }
-function paintUnit(g,k,tc,st,fr){
+function paintUnit(g,k,tc,st,fr,elite=false){
  if(k==='siegeTower'){paintSiegeTower(g,tc,st===1,fr);return}
  if(k==='ratha'||k==='rathaM'){paintRatha(g,k,tc,st,fr);return}
- if(U[k].sh)shp(g,k,tc,st,fr);else if(k==='ram'||k==='mang'||k==='scor'||k==='treb'||k==='bomb'||k==='cart'||k==='wagon'||k==='orgun'||k==='husswagon'||k==='houfnice')sgp(g,k,tc,st,fr);else if(U[k].mt||k==='scout'||k==='knight'||k==='camel'||k==='mgd'||k==='cata'||k==='ele'||k==='mamel'||k==='eled')mnt(g,k,tc,st,fr);else man(g,k,tc,st,fr)}
+ if(U[k].sh)shp(g,k,tc,st,fr,elite);else if(k==='ram'||k==='mang'||k==='scor'||k==='treb'||k==='bomb'||k==='cart'||k==='wagon'||k==='orgun'||k==='husswagon'||k==='houfnice')sgp(g,k,tc,st,fr);else if(U[k].mt||k==='scout'||k==='knight'||k==='camel'||k==='mgd'||k==='cata'||k==='ele'||k==='mamel'||k==='eled')mnt(g,k,tc,st,fr);else man(g,k,tc,st,fr)}
 Object.assign(MP,{
  condottiero:{cloth:'#975b46',pant:'#554540',helm:'kettle',wpn:'sword',shield:'kite',mail:1,tab:1,cape:'#a07944'},
  slinger:{cloth:'#b18957',pant:'#65543a',helm:'band',wpn:'sling',tab:1},

@@ -26,8 +26,8 @@ assert.match(maritime, /focusCounts\.set\(enemy,\(focusCounts\.get\(enemy\)\|\|0
   'each ship assignment must update focus-fire counts for following ships');
 assert.match(policy, /if\(k==='navalAtk'&&humanShips\.length\)score\+=105/,
   'AI must value naval attack research against any confirmed enemy combat-ship class');
-assert.match(ai, /counterPlans=isDock\?\(enemyShips\?\[\{threat:enemyShips,units:\['gal'\]\}\]:\[\]\)/,
-  'AI docks must train a war galley in response to even one confirmed enemy combat ship');
+assert.match(ai, /counterPlans=isDock\?\(enemyShips\?\[\{threat:enemyShips,units:humanShips\.some\(u=>u\.k==='fire'\)\?\['longship','gal'\]:\['gal'\]\}\]:\[\]\)/,
+  'one confirmed combat ship triggers a warship response, with Longships preferred when available against Fire Ships');
 // Pikeman/Halberdier are researched Spearman upgrades (TE keys), not trainable U keys.
 assert.match(ai, /\{threat:humanCav,minimum:2,units:\['spear','camel'\],own:\['spear','camel'\]/);
 assert.match(ai, /\{threat:humanRanged,minimum:3,units:\['skirm','knight','cata'\]/);

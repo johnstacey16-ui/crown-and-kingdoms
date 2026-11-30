@@ -20,6 +20,13 @@
     "implementation": "partial",
     "entries": [
       {
+        "unit": "longship",
+        "civilizations": [7],
+        "buildings": ["dock"],
+        "source": "https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json",
+        "note": "Units 250 and 533 in Update 188329. Vikings are the only eligible civilization currently playable in Crown & Kingdoms."
+      },
+      {
         "unit": "dromon",
         "civilizations": [3, 17, 18, 40, 41],
         "buildings": ["dock"],

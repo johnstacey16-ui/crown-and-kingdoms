@@ -61,6 +61,16 @@
       "reference": "assets/painted-motion-mil.webp"
     },
     {
+      "kind": "longship",
+      "batch": 1,
+      "state": "pending-generation",
+      "artStatus": "Painted travel and attack sheets missing; original procedural base and Elite ships are playable.",
+      "identity": "Long low clinker-built hull, high curling end posts, square striped sail and round side shields.",
+      "equipment": "One mast, team-colour sail stripes and shields, with warm metal shield rims and a pennant at Elite.",
+      "motion": "The sail shifts in travel and the deck archers release a staggered arrow volley.",
+      "reference": "assets/painted-motion-gal.webp"
+    },
+    {
       "kind": "dromon",
       "batch": 1,
       "state": "pending-generation",

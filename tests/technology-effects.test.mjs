@@ -84,7 +84,7 @@ assert.match(html, /tk\.gtow\?3:0/,
 assert.match(html, /tk\.keep\?3:0/,
   'Keep must feed the defensive building damage calculation');
 
-assert.match(html, /function unitName\(k,t\)\{\s*const tech=S&&S\.tech&&S\.tech\[t\]\|\|\{\};/,
+assert.match(html, /function unitName\(k,t,world=S\)\{\s*const tech=world\?\.tech\?\.\[t\]\|\|\{\};/,
   'Unit rank display must read the actual researching kingdom technology ledger');
 assert.match(html, /if\(k==='mil'\)return tech\.champ\?'Champion':tech\.twohand\?'Two-Handed Swordsman':tech\.longs\?'Long Swordsman':tech\.man\?'Man-at-Arms':U\[k\]\.n/,
   'Existing and newly trained Militia must display the highest researched infantry rank');

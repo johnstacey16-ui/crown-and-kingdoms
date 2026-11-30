@@ -112,6 +112,15 @@
       "deathArt": "base-art fall transform"
     },
     {
+      "kind": "longship",
+      "name": "Longship",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
       "kind": "dromon",
       "name": "Dromon",
       "paintedBase": false,
@@ -1480,14 +1489,14 @@
     {
       "category": "Unit base artwork",
       "state": "present",
-      "evidence": "90 playable kinds; see catalogue",
+      "evidence": "91 playable kinds; see catalogue",
       "remaining": "play-scale faction/direction review"
     },
     {
       "category": "Unit animation",
       "state": "partial",
-      "evidence": "85 of 90 kinds have painted multi-frame movement/activity art",
-      "remaining": "5 kinds, independent directions, work variants and dedicated death sheets"
+      "evidence": "85 of 91 kinds have painted multi-frame movement/activity art",
+      "remaining": "6 kinds, independent directions, work variants and dedicated death sheets"
     },
     {
       "category": "Elite unit visuals",
