@@ -123,7 +123,7 @@ test('all browser/offline/headless scripts load bonus rules once before damage',
 });
 
 test('independent combat helper execution keeps source-pinned class counters',()=>{
- const ctx={U:{spear:{bn:{}},camel:{bn:{}}},S:{tech:[{}]}};
+ const ctx={U:{spear:{bn:{}},camel:{bn:{}}},S:{tech:[{}]},imperialCamelActive:()=>false};
  vm.createContext(ctx);
  vm.runInContext(bonuses+'\n;globalThis.bonuses={spearLineBonus,camelLineBonus,meleeResearchAttackBonus};',ctx);
  const spear={k:'spear',t:0},camel={k:'camel',t:0},knight={k:'knight',t:0};
