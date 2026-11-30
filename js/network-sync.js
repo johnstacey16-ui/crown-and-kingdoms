@@ -186,7 +186,13 @@
     }
     function allowed(order, team) {
       if (!validOrder(order, mapSize)) return false;
-      const buildingAction = ['train', 'research', 'rally', 'cancel', 'unload'].includes(order.type);
+      if(order.type==='unload'){
+        if(order.entities.length!==1)return false;
+        const id=order.entities[0],carrier=lookupEntity(id);
+        return !!carrier&&carrier.netId===id&&carrier.t===team&&Number.isFinite(carrier.hp)&&carrier.hp>0&&
+          (id[0]==='b'?!!carrier.done:id[0]==='u'&&carrier.k==='ram'&&!carrier.ld);
+      }
+      const buildingAction = ['train', 'research', 'rally', 'cancel'].includes(order.type);
       const unitAction = ['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'follow', 'guard', 'attack', 'convert', 'gather', 'build', 'stance', 'garrison', 'repair', 'disembark', 'formation','trebuchet-mode'].includes(order.type);
       if (buildingAction && !['train','rally'].includes(order.type) && order.entities.length !== 1) return false;
       if (!buildingAction && !unitAction) return false;

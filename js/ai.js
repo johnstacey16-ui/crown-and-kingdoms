@@ -93,6 +93,7 @@ aiGeorgianRidgeDefence(t,A,arm,tc,nearbyRaiders);
 aiManageMarketTrade(t,A,bl,R);
 if(S.civ?.[t]===39&&typeof garrisonLivestockMill==='function')
  for(const b of bl)if(b.k==='mill'&&garrisonLivestockMill(b))break;
+aiBoardRamEscorts(A);
 aiAdvanceStagedWave(t,A,tc);
 aiRememberEnemySites(t,A,my);
 aiResumeIdleWave(t,A);

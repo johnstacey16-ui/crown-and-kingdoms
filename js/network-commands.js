@@ -92,6 +92,8 @@
        label:unit.k==='ratha'?'Switch to melee':'Switch to ranged',cost:{},locked:''});
     if (unit.k==='trn' && (unit.cg||[]).some(u=>u.hp>0&&u.ld===unit&&u.t===team))
       options.push({type:'disembark',label:'Unload at shore',targeted:true,cost:{},locked:''});
+    if (unit.k==='ram' && (unit.cg||[]).some(u=>u.hp>0&&u.ld===unit&&u.t===team))
+      options.push({type:'unload',label:'Unload ram',cost:{},locked:''});
     if (militaryUnit(unit)) options.push(
       {type:'patrol',label:'Patrol',targeted:true,cost:{},locked:''},
       {type:'attack-move',label:'Attack Move',targeted:true,cost:{},locked:''},
@@ -233,12 +235,15 @@
         S.civ?.[team]===39&&typeof garrisonLivestockMill==='function'&&
         garrisonLivestockMill(entities[0])===true;
     if (order.type === 'unload') {
-      // One garrison per order: no partial multi-building mutation on failure.
-      if (entities.length!==1 || !activeBuildings(entities) || !civilizationGarrisonCapacity(entities[0],S)) return false;
+      // One carrier per order, whether it is a building or a ram.
+      if (entities.length!==1) return false;
       const b=entities[0];
+      const ram=b.k==='ram'&&activeUnits(entities);
+      if(!ram&&(!activeBuildings(entities)||!civilizationGarrisonCapacity(b,S)))return false;
       // Reject corrupt/foreign manifests rather than silently discarding passengers.
       if (!Array.isArray(b.cg) || !b.cg.length || new Set(b.cg).size!==b.cg.length ||
-          b.cg.some(u=>!S.us.includes(u)||u.hp<=0||u.ld!==b||u.t!==team||!U[u.k]||U[u.k].sh)) return false;
+          b.cg.some(u=>!S.us.includes(u)||u.hp<=0||u.ld!==b||u.t!==team||!U[u.k]||U[u.k].sh||
+            ram&&!ramPassengerKind(u.k))||ram&&b.cg.length>RAM_CAPACITY) return false;
       return unload(b) === true;
     }
 
@@ -324,11 +329,12 @@
           !inSight(target,visibility(S,team,W,H),W,H) ||
           (target.t!==team && S.dip?.[team]?.[target.t]!=='ally')) return false;
       if (order.type==='garrison') {
+        if(target.k==='ram')return orderRamBoarding(target,entities);
         const capacity=building ? (target.done&&civilizationGarrisonCapacity(target,S)) : (target.t===team&&U[target.k]?.cap);
         const cargo=target.cg||[];
         if (!capacity || !Array.isArray(cargo) || new Set(cargo).size!==cargo.length ||
             cargo.some(u=>!S.us.includes(u)||u.hp<=0||u.ld!==target||u.t!==target.t||!U[u.k]||U[u.k].sh) ||
-            cargo.length+entities.length>capacity || entities.some(u=>U[u.k].sh) ||
+            cargo.length+entities.length>capacity || entities.some(u=>U[u.k].sh||u.k==='ram'&&u.cg?.length) ||
             (building && (target.t!==team||entities.some(u=>!buildingGarrisonCanBoard(target,u,S))))) return false;
         // Allied garrison sharing is deliberately unavailable until unload ownership
         // and passenger restoration are modeled across different owners.

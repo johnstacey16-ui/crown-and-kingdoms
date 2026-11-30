@@ -44,6 +44,19 @@ function aiResumeIdleWave(t,A){
  return retasked;
 }
 
+/* Load nearby escorts while a wave stages for an attack on a fortification. */
+function aiBoardRamEscorts(A){
+ const target=A.stg?.siegeT;
+ if(!target||target.hp<=0||!['palisade','wall','gate','tower','castle','krepost'].includes(target.k)||
+  (A.wu?.length||0)<8)return;
+ const ram=A.wu.find(u=>u.k==='ram'&&u.hp>0&&!u.ld&&!u.retreating&&
+  (u.o==='i'||u.o==='m')&&!(u.cg?.length)&&!A.wu.some(escort=>escort.o==='B'&&escort.tg===u));
+ if(!ram)return;
+ const crew=A.wu.filter(u=>INFARM.has(u.k)&&ramCanBoard(ram,u)&&!u.retreating&&
+  (u.o==='i'||u.o==='m')&&d2(u.x,u.y,ram)<=1.5).slice(0,2);
+ if(crew.length)orderRamBoarding(ram,crew);
+}
+
 /* Finish the existing staged-wave march after formation travel, retarget lost
  * structures when reachable, or cancel safely with the original retry delay. */
 function aiAdvanceStagedWave(t,A,tc){

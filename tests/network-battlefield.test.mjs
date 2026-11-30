@@ -475,6 +475,64 @@ test('AI gives safe wounded siege one available villager near home',()=>{
  assert.equal(c.run('upU(guest,1);ram.hp'),43.125);
 });
 
+test('ram crews board, travel and add infantry-only speed and building damage until unloading',()=>{
+ const c=fixture();
+ c.run("globalThis.ram=addU(0,'ram',24.5,22.5);globalThis.bow=addU(0,'arc',23.5,23.5);globalThis.wall=addB(1,'wall',28,22,true);globalThis.baseSpeed=unitSpeed(ram);globalThis.wallHP=wall.hp;dmgT(ram,wall);globalThis.damage=wallHP-wall.hp;wall.hp=wallHP;S.sel=[worker,soldier,bow]");
+ assert.equal(c.run('orderSel(ram,ram.x,ram.y)'),true);
+ c.run('for(let i=0;i<130;i++)for(const u of [worker,soldier,bow])upU(u,1/30)');
+ assert.equal(c.run('ram.cg.length===3&&ram.cg.every(u=>u.ld===ram)'),true);
+ assert.equal(c.run('ramInfantryCount(ram)'),1);
+ assert.ok(c.run('Math.abs(unitSpeed(ram)-baseSpeed-.05)<1e-9'));
+ assert.equal(c.run('dmgT(ram,wall);wallHP-wall.hp-damage'),10);
+ assert.ok(c.view(0).units.find(u=>u.id===c.run('ram.netId')).commands.some(o=>o.type==='unload'));
+ assert.equal(c.view(0).units.some(u=>u.id===c.ids.soldier),false);
+ assert.equal(c.run("S.sel=[ram];orderSel(null,28.5,26.5);for(let i=0;i<200;i++)step(1/30);ram.cg.every(u=>u.x===ram.x&&u.y===ram.y)"),true);
+ assert.equal(c.run("S.sel=[ram];openMenu();menu.items.find(o=>o.l.startsWith('Unload ram')).fn();ram.cg.length"),0);
+ assert.equal(c.run('[worker,soldier,bow].every(u=>!u.ld)&&new Set([worker,soldier,bow].map(u=>(u.y|0)*W+(u.x|0))).size===3'),true);
+ assert.equal(c.run('unitSpeed(ram)'),c.run('baseSpeed'));
+});
+
+test('ram orders enforce six reservations, passenger eligibility, and single-owner carriers',()=>{
+ const c=fixture();
+ c.run("globalThis.ram=addU(1,'ram',31.5,24.5);globalThis.crew=Array.from({length:7},()=>addU(1,'spear',30.5,23.5));globalThis.knight=addU(1,'knight',30.5,23.5)");
+ const target=c.run('ram.netId'),crew=Array.from(c.run('crew.map(u=>u.netId)'));
+ const board=entities=>c.act({type:'garrison',entities,target},1);
+ for(const denied of [crew,[c.run('knight.netId')],[c.ids.worker]]){
+  const before=c.worldHash();assert.equal(board(denied),false);assert.equal(c.worldHash(),before);
+ }
+ assert.equal(board(crew.slice(0,6)),true);
+ const before=c.worldHash();assert.equal(board(crew.slice(6)),false);assert.equal(c.worldHash(),before);
+ c.run('crew.slice(0,6).forEach(u=>upU(u,1/30))');
+ assert.equal(c.run('ram.cg.length'),6);
+ c.run("globalThis.boat=addU(1,'trn',32.5,24.5);S.wt[24*W+32]=1");
+ assert.equal(c.act({type:'garrison',entities:[target],target:c.run('boat.netId')},1),false);
+ assert.equal(c.act({type:'unload',entities:[target]},0),false);
+ assert.equal(c.act({type:'unload',entities:[target]},1),true);
+ assert.equal(c.run('ram.cg.length'),0);
+});
+
+test('ram crew saves preserve passengers and lethal hits release them on free land',()=>{
+ const c=fixture();
+ c.run("globalThis.ram=addU(0,'ram',24.5,22.5);globalThis.ramID=ram.netId;orderRamBoarding(ram,[soldier]);upU(soldier,1/30)");
+ assert.equal(c.run("saveG(false,'ram-crew')&&loadG(false,'ram-crew')"),true);
+ assert.equal(c.run("globalThis.loadedRam=S.us.find(u=>u.netId===ramID);globalThis.loadedCrew=loadedRam.cg[0];loadedCrew.netId===soldier.netId&&loadedCrew.ld===loadedRam"),true);
+ c.run(`for(const corrupt of [j=>j.us.find(u=>u.netId===ramID).cg.push(j.us.find(u=>u.netId===ramID).cg[0]),
+  j=>j.us.find(u=>u.netId===ramID).cg=[],j=>j.us.find(u=>u.netId===soldier.netId).k='knight']){
+  const j=JSON.parse(localStorage.getItem('ram-crew'));corrupt(j);localStorage.setItem('bad-crew',JSON.stringify(j));
+  if(loadG(false,'bad-crew'))throw Error('Invalid ram crew save loaded');
+ }`);
+ c.run("loadedRam.hp=1;dmgT({k:'mil',t:1,x:25,y:22},loadedRam)");
+ assert.equal(c.run('loadedRam.hp<=0&&loadedRam.cg.length===0&&loadedCrew.hp>0&&!loadedCrew.ld'),true);
+ assert.equal(c.run('S.wt[(loadedCrew.y|0)*W+(loadedCrew.x|0)]!==1&&!S.g[(loadedCrew.y|0)*W+(loadedCrew.x|0)]'),true);
+});
+
+test('a staged AI assault loads nearby infantry for a push against a fortification',()=>{
+ const c=fixture();
+ c.run("globalThis.ram=addU(1,'ram',31.5,24.5);globalThis.wall=addB(0,'wall',20,23,true);globalThis.crew=Array.from({length:7},()=>addU(1,'spear',30.5,24.5));aiBoardRamEscorts({stg:{siegeT:wall},wu:[ram,...crew]});crew.forEach(u=>upU(u,1/30))");
+ assert.equal(c.run('ramInfantryCount(ram)'),2);
+ assert.equal(c.run("crew.slice(2).every(u=>!u.ld&&u.o!=='B')"),true);
+});
+
 test('transport boarding and visible-shore landings preserve manifests, ownership and distinct safe passenger positions',()=>{
  const c=fixture();
  c.run("for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;worker.x=24.5;worker.y=29.5;soldier.x=25.5;soldier.y=29.5;soldier.st=4;globalThis.ship=addU(0,'trn',24.5,30.5)");
