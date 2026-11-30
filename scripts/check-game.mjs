@@ -70,7 +70,7 @@ const checks = [
    return farm.includes('n.fm&&n.amt<=0&&Number.isInteger(n.t)&&S.res[n.t]&&S.res[n.t].w>=60') &&
     farm.includes('S.res[n.t].w-=60') &&
     farm.includes('n.amt=farmFood(n.t)') &&
-    farm.includes("if(n.t===0)note('Farm reseeded (-60 wood)')") &&
+    farm.includes("if(n.t===0)note('Farm reseeded (-60 wood)'") &&
     !/tg\\.fm&&S\\.res\\[u\\.t\\]\\.w>=60/.test(source);
   })()],
 ];

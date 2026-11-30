@@ -101,8 +101,6 @@ function killNode(n){if(!n||!S.nodes.includes(n))return false;const i=n.y*W+n.x;
 /* Wildlife position and resource-node occupancy tick, source-identical. */
 function WL(dt){for(const n of S.nodes)if(n.an&&(n.w=(n.w||0)-dt)<=0){n.w=3+S.r()*4;const[dx,dy]=D8[(S.r()*4)|0],x=n.x+dx,y=n.y+dy;if(x>0&&y>0&&x<W-1&&y<H-1&&!S.g[y*W+x]){S.g[n.y*W+n.x]=0;S.nd[n.y*W+n.x]=null;n.x=x;n.y=y;S.g[y*W+x]=1;S.nd[y*W+x]=n}}}
 
-/* Folwark grants food when a newly purchased, owned farm is placed nearby.
- * The one-off claim is part of the farm state, so save/load cannot mint twice. */
 /* Gurjara Mills hold a finite number of actual sheep resource nodes.
  * The transfer removes a node from the map and persists in the building;
  * no resource is earned simply by issuing a command. */
@@ -125,14 +123,17 @@ function garrisonLivestockMill(b){
  S.nodes.splice(i,1);b.livestockCount=held+1;
  return true;
 }
+/* Transfer part of the current harvest to the owner once per planting. */
 function grantFolwarkFarmFood(farm,team){
  if(!farm||farm.k!=='f'||!farm.fm||farm.t!==team||farm.folwarkClaimed||
-   S?.civ?.[team]!==35||!S.res?.[team]||S.nd?.[farm.y*W+farm.x]!==farm)return 0;
+   S?.civ?.[team]!==35||!S.res?.[team]||S.nd?.[farm.y*W+farm.x]!==farm||
+   !Number.isFinite(farm.amt)||farm.amt<=0)return 0;
  const eligible=S.bs?.some(b=>b&&b.t===team&&b.k==='folwark'&&b.done&&b.hp>0&&
   Math.hypot(farm.x+.5-(b.x+b.s/2),farm.y+.5-(b.y+b.s/2))<=6);
  if(!eligible)return 0;
- const food=Math.max(0,Math.round((farm.amt||0)*.10));
+ const food=Math.round(farm.amt*.10);
  farm.folwarkClaimed=1;
+ farm.amt-=food;
  S.res[team].f+=food;
  return food;
 }

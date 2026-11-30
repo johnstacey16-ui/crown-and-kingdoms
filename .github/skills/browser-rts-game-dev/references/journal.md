@@ -254,3 +254,7 @@ The follow-up to `50f5404` adds the [Imperial Caravanserai](https://aoe2civs.com
 ### 2026-11-30 — Winged Hussar research
 
 The follow-up to `27531ae` gives the Polish and Lithuanian Stables their own [Imperial Light Cavalry upgrade](https://ageofempires.fandom.com/wiki/Winged_Hussar_(Age_of_Empires_II)). Polish food discounts apply through the shared research quote. Completion keeps each rider's ID and missing health, and changes paid training orders without restarting them or changing their refunds. The same regional unit now uses the correct base armour and counters against monastic and gunpowder units. Solo and authenticated multiplayer use the existing original winged cavalry artwork. Dedicated painted artwork and physical Xbox testing remain open.
+
+### 2026-11-30 — Folwark harvest accounting
+
+The follow-up to `e1f3a0b` treats the [Folwark’s instant harvest](https://aoe2civs.com/building/folwark) as a transfer from farm stock to the player’s food. Each successful reseed begins a new planting with the current farming upgrades and checks for a living, completed Folwark after charging the normal wood cost. The claim is saved and contributes to peer checkpoints. The controller shows the food collected on placement or reseed.
