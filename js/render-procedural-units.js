@@ -210,6 +210,7 @@ function paintUnit(g,k,tc,st,fr){
  if(k==='ratha'||k==='rathaM'){paintRatha(g,k,tc,st,fr);return}
  if(U[k].sh)shp(g,k,tc,st,fr);else if(k==='ram'||k==='mang'||k==='scor'||k==='treb'||k==='bomb'||k==='cart'||k==='wagon'||k==='orgun'||k==='husswagon'||k==='houfnice')sgp(g,k,tc,st,fr);else if(U[k].mt||k==='scout'||k==='knight'||k==='camel'||k==='mgd'||k==='cata'||k==='ele'||k==='mamel'||k==='eled')mnt(g,k,tc,st,fr);else man(g,k,tc,st,fr)}
 Object.assign(MP,{
+ condottiero:{cloth:'#975b46',pant:'#554540',helm:'kettle',wpn:'sword',shield:'kite',mail:1,tab:1,cape:'#a07944'},
  slinger:{cloth:'#b18957',pant:'#65543a',helm:'band',wpn:'sling',tab:1},
  petard:{cloth:'#9a7750',pant:'#513d2e',helm:'kettle',wpn:'kit',tab:1},
  composite:{cloth:'#b28f69',pant:'#594a3e',helm:'hood',wpn:'bow',quiv:1,tab:1},

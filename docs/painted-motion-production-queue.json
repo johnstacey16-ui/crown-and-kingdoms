@@ -49,6 +49,16 @@
       "equipment": "Looped fibre sling with a stone pouch, a short patterned tunic, and a contrasting team-colour sash.",
       "motion": "Walk lightly with the sling held low, then circle the hand overhead and extend into the throw.",
       "reference": "assets/painted-motion-vil.webp"
+    },
+    {
+      "kind": "condottiero",
+      "batch": 1,
+      "state": "pending-generation",
+      "artStatus": "Painted movement and attack sheets missing; the original procedural Condottiero is playable.",
+      "identity": "Italian mercenary foot soldier with a broad kettle hat, mail and a decorated small shield.",
+      "equipment": "A short sword, ochre cloak, leather boots, and a contrast-rich shield with kingdom colour.",
+      "motion": "A quick, purposeful stride with the shield leading, followed by a compact cut from the shoulder.",
+      "reference": "assets/painted-motion-mil.webp"
     }
   ]
 }
