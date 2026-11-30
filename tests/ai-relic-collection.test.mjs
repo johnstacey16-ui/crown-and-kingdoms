@@ -64,3 +64,41 @@ test('Monks reserve separate relics and use a reachable Fortified Church after a
  run("for(let i=0;i<1200&&S.rel.some(r=>!r.m);i++){upU(one,1/30);upU(two,1/30)}");
  assert.equal(run('S.rel.every(r=>r.m===backup)'),true);
 });
+
+test('skirmish Monks prioritize nearby attackers and complete a conversion through the normal order',()=>{
+ const run=game();
+ run("globalThis.monk=addU(1,'mon',31.5,21.5);globalThis.near=addU(0,'spear',34.5,21.5);globalThis.raider=addU(0,'knight',36.5,21.5);raider.o='a';raider.tg=monk;turn()");
+ assert.equal(run("monk.o==='v'&&monk.tg===raider"),true);
+ run('for(let i=0;i<100;i++)upU(monk,1/30)');
+ assert.equal(run('raider.t'),0);
+ assert.equal(run("saveG(false,'ai_conversion')&&loadG(false,'ai_conversion')"),true);
+ assert.equal(run("S.us.find(u=>u.k==='mon').tg===S.us.find(u=>u.k==='knight')"),true);
+ run("for(let i=0;i<300&&S.us.find(u=>u.k==='knight').t===0;i++)upU(S.us.find(u=>u.k==='mon'),1/30)");
+ assert.equal(run("S.us.find(u=>u.k==='knight').t"),1);
+ assert.equal(run("S.us.find(u=>u.k==='mon').faith"),0);
+ assert.equal(run("S.us.find(u=>u.k==='spear').t"),0);
+});
+
+test('Monks reserve different conversion targets and respect faith, range and research',()=>{
+ const run=game();
+ run("globalThis.one=addU(1,'mon',31.5,20.5);globalThis.two=addU(1,'mon',31.5,22.5);globalThis.ram=addU(0,'ram',32.5,21.5);globalThis.raider=addU(0,'knight',45.5,22.5);delete S.tech[1].redemption;delete S.tech[1].blockPrinting;one.faith=40;turn()");
+ assert.equal(run("one.o!=='v'&&two.o!=='v'"),true);
+ run("raider.x=37.5;globalThis.spear=addU(0,'spear',38.5,20.5);turn()");
+ assert.equal(run("one.o!=='v'&&two.o==='v'&&two.tg===raider"),true);
+ run("one.faith=100;turn()");
+ assert.equal(run("one.o==='v'&&one.tg===spear&&two.tg===raider"),true);
+});
+
+test('a visible relic gets priority over a nearby enemy in the skirmish Monk policy',()=>{
+ const run=game();
+ run("globalThis.monk=addU(1,'mon',31.5,21.5);globalThis.relic=addRelic(34.5,21.5);addU(0,'knight',35.5,22.5);turn()");
+ assert.equal(run("monk.o==='r'&&monk.tg===relic"),true);
+});
+
+test('a truce interrupts an AI conversion and prevents a new order against the same unit',()=>{
+ const run=game();
+ run("globalThis.monk=addU(1,'mon',31.5,21.5);globalThis.raider=addU(0,'knight',36.5,21.5);turn()");
+ assert.equal(run("monk.o==='v'&&monk.tg===raider"),true);
+ run("setDiplomacy(1,0,'neutral');upU(monk,1/30);turn()");
+ assert.equal(run("monk.o==='i'&&monk.tg===null&&raider.t===0"),true);
+});
