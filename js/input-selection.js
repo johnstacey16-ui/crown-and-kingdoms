@@ -9,13 +9,26 @@ function orderSel(tg,wx,wy){if(!S||!Number.isFinite(wx)||!Number.isFinite(wy)||w
  if(mule){const moved=orderMuleCart(mule,Math.floor(wx),Math.floor(wy));if(moved)note('Mule Cart moving');return moved}
  const buildings=[...new Set(S.sel.filter(b=>b&&S.bs.includes(b)&&b.hp>0&&b.t===0&&b.done&&Array.isArray(b.q)&&B[b.k]?.tr?.length))];if(!buildings.length)return false;const rallyTarget=tg&&(tg.amt>0||validTradePartner(0,tg))?tg:null;for(const b of buildings)b.rally={x:wx,y:wy,t:rallyTarget};fx.push({x:wx,y:wy,l:.5,k:'p'});note(buildings.length>1?'Rally point set for '+buildings.length+' buildings':'Rally point set');return true}
 const tradeTarget=validTradePartner(0,tg);
+const treeTarget=isStandingTree(tg)&&vis(tg);
+if(tg&&us.length===1&&us[0].k==='siegeTower'&&tg.t>0&&['wall','palisade'].includes(tg.k)){
+ const accepted=orderSiegeTowerCrossing(us[0],tg);
+ note(accepted?'Crossing ordered':'Choose a reachable hostile wall with room beyond it');
+ return accepted;
+}
+if(siegeCarrierCapacity(tg?.k)&&tg.t===0&&!us.includes(tg)&&us.every(u=>siegePassengerKind(u.k))&&
+ !us.some(u=>canRepairSiege(u,tg))){
+ const accepted=orderSiegeBoarding(tg,us);
+ note(accepted?'Boarding ordered':'Siege carrier is full or cannot be reached');
+ return accepted;
+}
 /* A foreign trade order is only valid for a selection of matching merchants. */
 const tradeOnly=tradeTarget&&us.every(u=>u.k===(tg.k==='market'?'cart':'cog'));
 if(tg&&tg.t>0&&(tg.q||U[tg.k])&&!isHostile(0,tg.t)&&!tradeOnly){
  const allied=diplomacyRelation(us[0].t,tg.t)==='ally',
   canRepairBuilding=allied&&!!tg.q&&(!tg.done||tg.hp<tg.mh)&&us.some(u=>u.k==='vil'),
-  canRepairShip=allied&&!!tg.sh&&tg.hp<mhp(tg)&&us.some(u=>u.k==='vil'||(u.sh&&u!==tg));
- if(!canRepairBuilding&&!canRepairShip){note('That kingdom is not hostile; villagers can help repair allied buildings or ships');return false}
+  canRepairShip=allied&&!!tg.sh&&tg.hp<mhp(tg)&&us.some(u=>u.k==='vil'||(u.sh&&u!==tg)),
+  canRepairEngine=us.some(u=>canRepairSiege(u,tg));
+ if(!canRepairBuilding&&!canRepairShip&&!canRepairEngine){note('That kingdom is not hostile; villagers can repair allied buildings, ships or siege weapons');return false}
 }
 /* Reuse identical same-tile, same-goal A* results within one formation order. */
 const formationRoutes=new Map();
@@ -37,10 +50,16 @@ if(tradeTarget&&u.k===(tg.k==='market'?'cart':'cog')){
 }
 if(tg&&tg.t>0&&diplomacyRelation(u.t,tg.t)==='ally'){
  if((u.k==='vil'||u.k==='serjeant'&&tg.k==='donjon'&&tg.t===u.t&&S.civ?.[u.t]===34)&&tg.q&&(!tg.done||tg.hp<tg.mh)){u.o='b';u.tg=tg;continue}
+ if(canRepairSiege(u,tg)){u.o='rep';u.tg=tg;u.rp=0;continue}
  if(tg.sh&&tg.hp<mhp(tg)&&(u.k==='vil'||(u.sh&&u!==tg))){u.o='rep';u.tg=tg;continue}
  u.o='i';u.tg=null;u.p=[];continue
 }
 if(tg&&tg.t>0){if(u.st===4){u.o='i';u.tg=null;u.p=[];noAttackBlocked++;continue}if(u.st===2)u.st=0;if(u.k==='mon'){if(!beginConversion([u],tg)){u.o='i';u.tg=null;resetConversion(u);note('Cannot convert that target; check research and faith');}continue}u.o='a';u.tg=tg}
+else if(treeTarget&&treeCuttingAttack(u.k,S.tech[u.t])){
+ if(!canCutTree(u,S.tech)){u.o='i';u.tg=null;noAttackBlocked++;continue}
+ if(u.st===2)u.st=0;
+ u.o='a';u.tg=tg;u.rp=0;
+}
 else if(u.k==='mon'&&u.rel&&tg&&['monastery','fchurch'].includes(tg.k)&&tg.t===u.t&&tg.hp>0&&tg.done){u.o='r';u.tg=tg}
 else if(tg&&tg.rl&&u.k==='mon'&&!tg.c&&!tg.m){u.o='r';u.tg=tg}
 else if(tg&&tg.amt>0&&((u.k==='vil'&&!tg.fi)||(u.k==='fish'&&tg.fi))){
@@ -54,8 +73,9 @@ else if(tg&&tg.amt>0&&((u.k==='vil'&&!tg.fi)||(u.k==='fish'&&tg.fi))){
   if(u.ct!==tg.k)u.car=0;u.o='g';u.tg=tg;u.ct=tg.k;u.ret=0
  }
 else if(tg&&tg.t===0&&tg.sh&&tg.hp<mhp(tg)&&(u.k==='vil'||(u.sh&&u!==tg))){u.o='rep';u.tg=tg}
+else if(canRepairSiege(u,tg)){u.o='rep';u.tg=tg;u.rp=0}
 else if(tg&&tg.q&&tg.t===0&&(!tg.done||tg.hp<tg.mh)&&(u.k==='vil'||u.k==='serjeant'&&tg.k==='donjon'&&S.civ?.[u.t]===34)){u.o='b';u.tg=tg}
-else if(tg&&tg.t===0&&((U[tg.k]?.cap&&tg.t===u.t)||(tg.q&&GAR[tg.k]&&tg.done))&&!u.sh&&u!==tg&&!U[u.k].cap){u.o='B';u.tg=tg}
+else if(tg&&tg.t===0&&((U[tg.k]?.cap&&tg.t===u.t)||(tg.q&&buildingGarrisonCanBoard(tg,u)&&tg.done))&&!u.sh&&u!==tg&&!U[u.k].cap&&!(siegeCarrierCapacity(u.k)&&u.cg?.length)){u.o='B';u.tg=tg}
 else if(u.k==='trn'&&Array.isArray(u.cg)&&u.cg.some(c=>c&&c.hp>0&&c.ld===u&&c.t===u.t&&U[c.k]&&!U[c.k].sh)&&Number.isFinite(wx)&&Number.isFinite(wy)&&wx>=0&&wy>=0&&wx<W&&wy<H&&S.wt[(wy|0)*W+(wx|0)]!==1){const landing=transportLandingRoute(u,wx,wy);if(landing?.route?.length){u.o='U';u.ut=[wx,wy];u.unloadBeach=landing.beach;u.p=landing.route;u.rp=1;u.unloadRouteRetryAt=0}else note('No water route to that landing area')}
 else{const i=unitIndex,fo=(u.sh?navalSlots:landSlots)(i),gx=wx+fo[0],gy=wy+fo[1],gl=r=>cachedGoal(formationGoals,gx,gy,r);
 const routeKey=[u.t,u.sh?1:0,u.x|0,u.y|0,gx,gy].join(':');
@@ -143,7 +163,7 @@ function reformMilitarySelection(units){
  note('Formation: '+FMN[fm]);return true;
 }
 function openMenu(){const s=S.sel[0];if(!s)return note('Select a villager or building first (A)');
-if(s.q){const d=B[s.k];if(!s.done||!(d.tr||d.rs||d.tx||GAR[s.k]))return note('Nothing to do here');
+if(s.q){const d=B[s.k];if(!s.done||!(d.tr||d.rs||d.tx||civilizationGarrisonCapacity(s)))return note('Nothing to do here');
 const it=trOf(s).map(k=>{const unlock=unitTrainingUnlock(s,k,S),lk=unlock.reason.replace(/^Requires /,'Needs ');return{l:unitName(k,s.t),c:unitTrainingCost(s.t,k),lk,fn:()=>{if(lk)return note(lk);const ok=trainSelection(s,k,P[6]?5:1);if(ok)note(unitName(k,s.t)+(ok>1?' x'+ok:'')+' queued')}}});
 if(s.k==='mule')it.push(
   {l:'Move Mule Cart',c:{},lk:'',fn:()=>{menu=null;pat=6;note('Choose a land tile and press A to move (B cancels)')}},
@@ -155,12 +175,20 @@ if(d.tx)for(const r of mkTrades())it.push(r);
 if(s.k==='mill'&&S.civ?.[s.t]===39)it.push({l:'Garrison nearby sheep',c:{},lk:'',
  fn:()=>{const ok=typeof garrisonLivestockMill==='function'&&garrisonLivestockMill(s);
   note(ok?'Sheep sheltered in Mill — passive food enabled':'No nearby herdable sheep or Mill is full')} });
-if(s.cg&&s.cg.length&&GAR[s.k])it.push({l:'Unload garrison ('+s.cg.length+')',c:{},lk:'',fn:()=>{unload(s);menu=null}});
+if(s.cg&&s.cg.length&&civilizationGarrisonCapacity(s))it.push({l:'Unload garrison ('+s.cg.length+')',c:{},lk:'',fn:()=>{unload(s);menu=null}});
 menu={title:d.n,b:s,i:0,items:it}}
 else if(S.sel.length&&S.sel.every(u=>u.k==='fish'))menu={title:'Fishing Ship',i:0,items:[{l:'Deploy Fish Trap (-100 Wood)',c:{w:100},lk:'',fn:()=>{deployFishTrap(S.sel);menu=null}},{l:'Stop fishing',c:{},lk:'',fn:()=>{stopSel();menu=null}}]}
 else if(selectedBuilders('donjon').length)menu={title:'Build',i:0,items:(selectedBuilders().length?[...ECO,'bar','rng','stable','siege','smith','univ','castle','tower','monastery','wonder','tc','fchurch','mule']:['donjon']).filter(k=>civilizationBuildingAllowed(k,0)).map(k=>{const d=B[k];
 return{l:d.n,c:civilizationBuildingCost(k,0),get lk(){return bLock(k)},fn:()=>{const currentLock=bLock(k);if(currentLock)return note(currentLock);if(!selectedBuilders(k).length)return note(k==='donjon'?'Select a Sicilian Serjeant or villager':'Select an available villager');if(!can(0,civilizationBuildingCost(k,0)))return note('Not enough resources');menu=null;place={k}}}})}
 else menu={title:'Soldiers',i:0,items:[{l:'Stop',c:{},lk:'',fn:()=>{stopSel();menu=null}},{l:'Regroup here',c:{},lk:'',fn:()=>{regroup();menu=null}},{l:'Queue march waypoints',c:{},lk:'',fn:()=>{menu=null;pat=5;note('Move camera to each waypoint and press A to add; B finishes. Idle or moving military only.')}},{l:'Patrol to cursor point',c:{},lk:'',fn:()=>{menu=null;pat=1;note('Move the cursor to the patrol point, then A (B cancels)')}},{l:'Follow friendly target',c:{},lk:'',fn:()=>{menu=null;pat=3;note('Move the cursor to a friendly unit/building, then A (B cancels)')}},{l:'Guard friendly target',c:{},lk:'',fn:()=>{menu=null;pat=4;note('Move the cursor to a friendly unit/building, then A (B cancels)')}},{l:'Stance: Aggressive',c:{},lk:'',fn:()=>setStance(0)},{l:'Stance: Defensive',c:{},lk:'',fn:()=>setStance(1)},{l:'Stance: Stand ground',c:{},lk:'',fn:()=>setStance(2)},{l:'Stance: Passive',c:{},lk:'',fn:()=>setStance(3)},{l:'Stance: No Attack',c:{},lk:'',fn:()=>setStance(4)},{l:'Formation: '+FMN[fm]+' (change)',c:{},lk:'',fn:()=>{fm=(fm+1)%FMN.length;menu=null;note('Formation: '+FMN[fm])}},{l:'Attack Move',c:{},lk:'',fn:()=>{menu=null;pat=2;note('Move the cursor to the target point, then A (B cancels)')}},{l:'Auto-scout (scouts)',c:{},lk:'',fn:()=>{for(const u of S.sel)if(u.k==='scout'||u.k==='mgd')u.as=1;menu=null;note('Auto-scouting on; any order turns it off')}}]}
+if(menu?.title==='Soldiers'&&S.sel.every(groundAttackUnit))menu.items.push({l:'Attack Ground',c:{},lk:'',
+ fn:()=>{menu=null;pat=7;note('Aim at the ground and press A to fire (B cancels)')}});
+if(menu&&(menu.title==='Soldiers'||s.k==='vil')&&S.sel.every(u=>siegePassengerKind(u.k)))menu.items.push({l:'Garrison in siege carrier',c:{},lk:'',
+ fn:()=>{menu=null;pat=8;note('Aim at your ram or Siege Tower and press A to board (B cancels)')}});
+if(menu?.title==='Soldiers'&&S.sel.length===1&&siegeCarrierCapacity(s.k)&&s.cg?.length)menu.items.unshift({l:(s.k==='ram'?'Unload ram (':'Unload Siege Tower (')+s.cg.length+')',c:{},lk:'',
+ fn:()=>{unload(s);menu=null}});
+if(menu?.title==='Soldiers'&&S.sel.every(u=>u.k==='treb'))for(const [label,mode] of [['Pack Trebuchet','pack'],['Unpack Trebuchet','unpack']])
+ menu.items.push({l:label,c:{},lk:'',fn:()=>{if(orderTrebuchetMode(S.sel,mode,0))note(label+' ordered');menu=null}});
 if(menu&&menu.title==='Soldiers'&&S.civ?.[0]===38&&
  S.sel.some(u=>u&&u.t===0&&u.hp>0&&!u.ld&&['ratha','rathaM'].includes(u.k))){
  const first=S.sel.find(u=>u&&u.t===0&&u.hp>0&&!u.ld&&['ratha','rathaM'].includes(u.k)),
@@ -178,7 +206,7 @@ let aDown=null,lastTap=0,lastTapK=null,boxR=null,cgo=null,vpWheel=null,yc=0,yDow
 function cancelSelectionGesture(){aDown=boxR=null;lastTap=0;lastTapK=null}
 function cancelShortcutGesture(){yDown=false;yc=0}
 function cancelGameplayGestures(){cancelSelectionGesture();cancelShortcutGesture();vpWheel=null;window.CK_AUTH_LOBBY?.suspend?.()}
-const SIEGE=['ram','mang','scor','treb','bomb'],ECO=['house','farm','lumber','mine','mill','market','dock','palisade','wall','gate','outpost','feitoria','donjon','folwark','mule'];
+const SIEGE=['siegeTower','ram','mang','scor','treb','bomb','petard'],ECO=['house','farm','lumber','mine','mill','market','dock','palisade','wall','gate','outpost','feitoria','donjon','folwark','mule'];
 const isMil=u=>u&&u.t===0&&u.hp>0&&!u.ld&&U[u.k]&&!['vil','fish','trn','king','mon','cart','cog'].includes(u.k);
 const onScr=(x,y)=>{const p=w2s(x,y);return p[0]>-20&&p[0]<CW+20&&p[1]>-20&&p[1]<CH+20};
 const focus=a=>ctr(a.x+(a.s||0)/2,a.y+(a.s||0)/2);

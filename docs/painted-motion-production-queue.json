@@ -19,5 +19,46 @@
       "Validate four team tints, all eight walk/attack frames, cold/warm/offline fallback, actual Chromium render and game simulation invariance; physical Xbox acceptance separately"
     ]
   },
-  "items": []
+  "items": [
+    {
+      "kind": "petard",
+      "batch": 1,
+      "state": "pending-generation",
+      "artStatus": "Painted movement and attack sheet missing; original procedural carrier is playable.",
+      "identity": "A medieval siege carrier with a low kettle helmet, chest-facing load and visible kingdom tabard. Keep the profile distinct from a Villager or Militia.",
+      "equipment": "A compact wrapped siege load, leather straps, sturdy plain boots and a blue team-tint tabard over ochre cloth.",
+      "motion": "A slow, weighted walk with both hands steadying the load. The attack poses lean into the target and preserve a common foot anchor. Keep the hit effect out of the frames.",
+      "reference": "assets/painted-motion-vil.webp"
+    },
+    {
+      "kind": "siegeTower",
+      "batch": 1,
+      "state": "pending-generation",
+      "artStatus": "Painted movement and wall deployment sheet missing; the procedural tower is playable.",
+      "identity": "Tall square timber siege frame with a narrow bridge at its summit and distinct six-spoke wheels.",
+      "equipment": "Wooden bracing, iron pins, contrasting slatted platforms, and a central team-colour banner.",
+      "motion": "Wheels roll under the narrow timber frame. Maintain a consistent footprint and clear ramp silhouette.",
+      "reference": "assets/painted-motion-ram.webp"
+    },
+    {
+      "kind": "slinger",
+      "batch": 1,
+      "state": "pending-generation",
+      "artStatus": "Painted movement and sling release sheets missing; the original procedural Slinger is playable.",
+      "identity": "An agile foot soldier with a flat woven headband and a visible hand sling, distinct from the Skirmisher.",
+      "equipment": "Looped fibre sling with a stone pouch, a short patterned tunic, and a contrasting team-colour sash.",
+      "motion": "Walk lightly with the sling held low, then circle the hand overhead and extend into the throw.",
+      "reference": "assets/painted-motion-vil.webp"
+    },
+    {
+      "kind": "condottiero",
+      "batch": 1,
+      "state": "pending-generation",
+      "artStatus": "Painted movement and attack sheets missing; the original procedural Condottiero is playable.",
+      "identity": "Italian mercenary foot soldier with a broad kettle hat, mail and a decorated small shield.",
+      "equipment": "A short sword, ochre cloak, leather boots, and a contrast-rich shield with kingdom colour.",
+      "motion": "A quick, purposeful stride with the shield leading, followed by a compact cut from the shoulder.",
+      "reference": "assets/painted-motion-mil.webp"
+    }
+  ]
 }

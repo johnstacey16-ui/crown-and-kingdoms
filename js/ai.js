@@ -27,7 +27,7 @@ function aiHostileComposition(humanArmy){
   humanCav:humanArmy.filter(u=>CAVARM.has(u.k)).length,
   humanRanged:humanArmy.filter(u=>['arc','xbow','lbow','skirm','mgd','genoa','jan','hcan','conq'].includes(u.k)).length,
   humanSiege:humanArmy.filter(u=>['ram','mang','scor','treb','bomb','cata'].includes(u.k)).length,
-  humanInf:humanArmy.filter(u=>['mil','spear','woad','bers','huskarl','jaguar','saml','tk','axe','gbeto'].includes(u.k)).length
+  humanInf:humanArmy.filter(u=>['mil','spear','woad','bers','huskarl','jaguar','saml','tk','axe','gbeto','condottiero'].includes(u.k)).length
  }
 }
 
@@ -80,9 +80,10 @@ const composition=aiHostileComposition(humanArmy);
 aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,navalThreatCount,composition});
 aiPlanResearch(t,{my,vil,arm,bl,tc,R,humanShips,composition});
 aiRepairImportantBuildings(t,A,bl,vil);
-aiAssignIdleVillagers(t,vil,bl,arm,tc,R,cnt);
 /* Reuse a single live hostile threat roster for villager evacuation, base defence and allied relief. */
 const nearbyRaiders=S.us.filter(e=>e&&e.hp>0&&!e.ld&&Number.isInteger(e.t)&&isHostile(t,e.t)&&U[e.k]?.dmg>3&&Number.isFinite(e.x)&&Number.isFinite(e.y)&&e.x>=0&&e.y>=0&&e.x<W&&e.y<H);
+aiRepairSiege(vil,arm,bl,tc,nearbyRaiders);
+aiAssignIdleVillagers(t,vil,bl,arm,tc,R,cnt);
 aiEvacuateVillagers(vil,bl,nearbyRaiders);
 aiRebal(vil,R,t);
 aiDefendTownCentre(A,tc,arm,vil,my,nearbyRaiders);
@@ -92,6 +93,8 @@ aiGeorgianRidgeDefence(t,A,arm,tc,nearbyRaiders);
 aiManageMarketTrade(t,A,bl,R);
 if(S.civ?.[t]===39&&typeof garrisonLivestockMill==='function')
  for(const b of bl)if(b.k==='mill'&&garrisonLivestockMill(b))break;
+aiBoardRamEscorts(A);
+aiSiegeTowerOrders(t,A.kn,arm);
 aiAdvanceStagedWave(t,A,tc);
 aiRememberEnemySites(t,A,my);
 aiResumeIdleWave(t,A);

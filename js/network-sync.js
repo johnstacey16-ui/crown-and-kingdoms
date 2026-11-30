@@ -7,7 +7,7 @@
   const VERSION = 2;
   const MAX_UNITS_PER_ORDER = 96;
   const MAX_ORDER_BYTES = 1024;
-  const VALID_TYPES = new Set(['stop', 'move', 'attack-move', 'patrol', 'follow', 'guard', 'attack', 'convert', 'gather', 'build', 'train', 'research', 'stance', 'rally', 'cancel', 'garrison', 'repair', 'unload', 'disembark', 'formation','ratha-mode','livestock','mule-auto']);
+  const VALID_TYPES = new Set(['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'follow', 'guard', 'attack', 'convert', 'gather', 'build', 'train', 'research', 'stance', 'rally', 'cancel', 'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'formation','ratha-mode','trebuchet-mode','livestock','mule-auto']);
   const HEX = n => (n >>> 0).toString(16).padStart(8, '0');
 
   function isRecord(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
@@ -28,12 +28,14 @@
     if (!isRecord(order) || !VALID_TYPES.has(order.type) || !Number.isInteger(mapSize) || mapSize < 1 || mapSize > 1024) return false;
     if (!Array.isArray(order.entities) || !order.entities.length || order.entities.length > MAX_UNITS_PER_ORDER ||
         !order.entities.every(validId) || new Set(order.entities).size !== order.entities.length) return false;
-    if (['move', 'attack-move', 'patrol', 'build', 'rally', 'disembark'].includes(order.type) && !validPoint(order.point, mapSize)) return false;
-    if (['attack', 'convert', 'garrison', 'repair', 'follow', 'guard'].includes(order.type) && !validId(order.target)) return false;
+    if (['move', 'attack-move', 'attack-ground', 'patrol', 'build', 'rally', 'disembark'].includes(order.type) && !validPoint(order.point, mapSize)) return false;
+    if (order.type === 'attack' && !validId(order.target) && !validResourceId(order.target)) return false;
+    if (['convert', 'garrison', 'repair', 'follow', 'guard', 'wall-cross'].includes(order.type) && !validId(order.target)) return false;
     if (order.type === 'gather' && !validResourceId(order.target)) return false;
     if (order.type === 'formation' && (order.entities.length < 2 || !['line','split'].includes(order.value))) return false;
     if (['build', 'train', 'research', 'stance','ratha-mode'].includes(order.type) &&
         (typeof order.value !== 'string' || !/^[a-z][a-zA-Z0-9_-]{0,39}$/.test(order.value))) return false;
+    if(order.type==='trebuchet-mode'&&!['pack','unpack'].includes(order.value))return false;
     if(order.type==='ratha-mode'&&!['melee','ranged'].includes(order.value))return false;
     if (order.type === 'rally' && order.target != null && !validId(order.target) && !validResourceId(order.target)) return false;
     // Training admits only the ordinary request and the Xbox five-unit batch.
@@ -41,9 +43,9 @@
         (order.type !== 'train' || ![1, 5].includes(order.count))) return false;
     // No extra or executable data is admitted on a network order.
     const fields = ['type', 'entities'];
-    if (['move', 'attack-move', 'patrol', 'build', 'rally', 'disembark'].includes(order.type)) fields.push('point');
-    if (['attack', 'convert', 'gather', 'garrison', 'repair', 'follow', 'guard'].includes(order.type) || order.type === 'rally' && order.target != null) fields.push('target');
-    if (['build', 'train', 'research', 'stance', 'formation','ratha-mode'].includes(order.type)) fields.push('value');
+    if (['move', 'attack-move', 'attack-ground', 'patrol', 'build', 'rally', 'disembark'].includes(order.type)) fields.push('point');
+    if (['attack', 'convert', 'gather', 'garrison', 'repair', 'follow', 'guard', 'wall-cross'].includes(order.type) || order.type === 'rally' && order.target != null) fields.push('target');
+    if (['build', 'train', 'research', 'stance', 'formation','ratha-mode','trebuchet-mode'].includes(order.type)) fields.push('value');
     if (order.type === 'train') fields.push('count');
     return Object.keys(order).every(k => fields.includes(k));
   }
@@ -184,8 +186,14 @@
     }
     function allowed(order, team) {
       if (!validOrder(order, mapSize)) return false;
-      const buildingAction = ['train', 'research', 'rally', 'cancel', 'unload'].includes(order.type);
-      const unitAction = ['stop', 'move', 'attack-move', 'patrol', 'follow', 'guard', 'attack', 'convert', 'gather', 'build', 'stance', 'garrison', 'repair', 'disembark', 'formation'].includes(order.type);
+      if(order.type==='unload'){
+        if(order.entities.length!==1)return false;
+        const id=order.entities[0],carrier=lookupEntity(id);
+        return !!carrier&&carrier.netId===id&&carrier.t===team&&Number.isFinite(carrier.hp)&&carrier.hp>0&&
+          (id[0]==='b'?!!carrier.done:id[0]==='u'&&['ram','siegeTower'].includes(carrier.k)&&!carrier.ld);
+      }
+      const buildingAction = ['train', 'research', 'rally', 'cancel'].includes(order.type);
+      const unitAction = ['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'follow', 'guard', 'attack', 'convert', 'gather', 'build', 'stance', 'garrison', 'repair', 'disembark', 'wall-cross', 'formation','trebuchet-mode'].includes(order.type);
       if (buildingAction && !['train','rally'].includes(order.type) && order.entities.length !== 1) return false;
       if (!buildingAction && !unitAction) return false;
       return order.entities.every(id => {
@@ -330,6 +338,8 @@
     const units = sorted(world.us.filter(u => u && u.hp > 0).map(u => ({
       id: u.netId, team:u.t, kind:u.k, x:u.x, y:u.y, hp:u.hp,
       order:u.o, path:u.p || [], target:ref(u.tg), load:ref(u.ld),
+      ...(u.o==='ag'?{groundAim:u.ag}:{}),
+      ...(u.k==='treb'?{packed:u.trebPacked!==false,setup:u.trebSwitch||null}:{}),
       formation:u.netFormation === 'split' ? 'split' : 'line',
       cargo:u.car || 0, cargoType:u.ct, tradeCargo:u.tradeCargo || 0,
       tradeFromKey:u.tradeFromKey, cd:u.cd, wind:u.wind||0, windTarget:u.windTarget||null, retry:u.rp, ret:u.ret,
@@ -360,7 +370,7 @@
       })),
       units, buildings,
       projectiles:(world.pj || []).map(p => ({
-        x:p.x,y:p.y,aimX:p.tx,aimY:p.ty,target:ref(p.t),attacker:p.a ? {kind:p.a.k,team:p.a.t,secondaryGalleyArrow:p.a.galleySecondary===true,secondarySkirmisherJavelin:p.a.skirmisherSecondary===true,sourceX:p.a.x,sourceY:p.a.y} : null
+        x:p.x,y:p.y,aimX:p.tx,aimY:p.ty,target:ref(p.t),...(p.ground===true?{ground:true}:{}),attacker:p.a ? {kind:p.a.k,team:p.a.t,secondaryGalleyArrow:p.a.galleySecondary===true,secondarySkirmisherJavelin:p.a.skirmisherSecondary===true,...(p.a.doubleCrossbowSecondary===true?{secondaryDoubleCrossbowBolt:true}:{}),sourceX:p.a.x,sourceY:p.a.y} : null
       })),
       relics:(world.rel || []).map(r => ({x:r.x,y:r.y,carrier:ref(r.c),monastery:ref(r.m)})),
       ai:(world.ai || []).map(a => ({

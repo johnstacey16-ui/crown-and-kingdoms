@@ -100,7 +100,21 @@
       const view=getView();
       const x=e.x*sx,y=e.y*sy,size=e.size||0,unitRadius=Math.max(2.5,Math.min(5,sx*.45));
       context.fillStyle='rgba(0,0,0,.35)';
-      const atlas=drawAtlas(e,x,y,sx,sy);
+      let atlas;
+      const packed=e.pose?.packed&&typeof sgp==='function';
+      const procedural=['petard','siegeTower','slinger','condottiero'].includes(e.kind)&&typeof paintUnit==='function';
+      if(packed||procedural){
+        const scale=Math.max(20,Math.min(34,sx*3.4))/(packed?49:e.kind==='siegeTower'?53:36);
+        context.save();
+        try{
+          context.translate(x,y+2);
+          context.scale(Math.cos(e.pose?.heading||0)<0?-scale:scale,scale);
+          const tint=typeof teamColor==='function'?teamColor(e.team):color;
+          const state=e.pose?.state||0,frame=Math.floor((e.pose?.time||0)*8)&3;
+          if(packed)sgp(context,'treb',tint,state,frame,true);else paintUnit(context,e.kind,tint,state,frame);
+          atlas=true;
+        }catch(_){atlas=false;}finally{context.restore()}
+      }else atlas=drawAtlas(e,x,y,sx,sy);
       if(size&&!atlas){
         const w=size*sx,h=size*sy;context.fillRect(x+2,y+3,w,h);
         context.fillStyle='#b39a70';context.fillRect(x,y,w,h);

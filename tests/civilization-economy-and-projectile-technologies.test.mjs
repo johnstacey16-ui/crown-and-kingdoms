@@ -129,7 +129,7 @@ test('paid completed Andean Sling removes the Skirmisher dead zone without buffi
  run('S.age[0]=1');assert.equal(run("research(castle,'ut21')"),false);
  run('S.age[0]=2;S.res[0].g=0');assert.equal(run("research(castle,'ut21')"),false);
  run('S.res[0].g=10000');assert.equal(run("research(castle,'ut21')"),true);
- assert.equal(run('S.res[0].f'),9750);assert.equal(run('S.res[0].g'),9800);
+ assert.equal(run('S.res[0].f'),9800);assert.equal(run('S.res[0].g'),9700);
  assert.equal(closeShot(run),0,'queued technology has no premature effect');
  run('upB(castle,TE.ut21.t+.1)');assert.equal(closeShot(run),1);
  assert.equal(run('skirm.x'),30);assert.equal(run('skirm.y'),30);
@@ -153,6 +153,37 @@ test('Andean Sling is owner-bound and preserves other siege minimum ranges and m
  run('S.civ[0]=40');assert.equal(run("attackMinimumRange({k:'scor',t:0})"),1,'Roman Scorpion minimum-range rule is retained');
  assert.equal(run("uniqueTechnologyUnitBonus('minimumRangeReduction','skirm',0,{civ:[21],tech:[{ut21:1}]})"),1);
  assert.equal(run("uniqueTechnologyUnitBonus('minimumRangeReduction','skirm',0,{civ:[0],tech:[{ut21:1}]})"),0);
+});
+
+test('Inca Slingers use their regional queue, retain paid prices, and gain their two technology effects',()=>{
+ const run=andeanGame();
+ run("globalThis.range=addB(0,'rng',24,24,true);globalThis.enemyRange=addB(1,'rng',35,35,true)");
+ assert.equal(run("trOf(range).includes('slinger')&&!trOf(enemyRange).includes('slinger')"),true);
+ run('S.age[0]=1');assert.equal(run("train(range,'slinger')"),false);
+ run('S.age[0]=2');assert.equal(run("train(range,'slinger')"),true);
+ assert.equal(run('range.q[0].t'),25);
+ assert.equal(run('range.q[0].paidCost.f'),38);assert.equal(run('range.q[0].paidCost.w'),25);
+ run('S.age[0]=3;cancelQ(range)');assert.equal(run('S.res[0].f'),10000);
+ assert.equal(run("train(range,'slinger')&&range.q[0].paidCost.f===35"),true);
+ run('upB(range,25.1);globalThis.sling=S.us.find(u=>u.k===\'slinger\');sling.x=30;sling.y=30;sling.st=2');
+ assert.equal(run('sling.hp'),35);
+ assert.equal(run('attackMinimumRange(sling)'),1);
+ assert.equal(run('slingerCounter({k:"spear"})'),5);
+ assert.equal(run('slingerCounter({k:"mon"})'),4);
+ assert.equal(run('slingerCounter({k:"ram"})'),3);
+ assert.equal(run('slingerCounter({k:"knight"})'),0);
+ run("globalThis.fireSlinger=()=>{S.pj=[];sling.cd=0;sling.wind=0;sling.o='a';sling.tg=victim;for(let i=0;i<80&&!S.pj.length;i++)upU(sling,DT);return S.pj.length}");
+ assert.equal(run('fireSlinger()'),0);
+ assert.equal(run("research(castle,'ut21')"),true);
+ run('upB(castle,TE.ut21.t+.1)');
+ assert.equal(run('S.tech[0].atkb.slinger'),1);
+ assert.equal(run('fireSlinger()'),1);
+ const hp=run('victim.hp');run('pjs(.2)');assert.ok(run('victim.hp')<hp);
+ assert.equal(run("research(castle,'ut21p')"),true);
+ run('upB(castle,TE.ut21p.t+.1)');
+ assert.equal(run("combatArmor(sling,'p')===1&&combatArmor(sling,'m')===1"),true);
+ assert.equal(run("saveG(false,'ck-slinger')&&loadG(false,'ck-slinger')"),true);
+ assert.equal(run("S.us.some(u=>u.k==='slinger'&&attackMinimumRange(u)===0&&combatArmor(u,'p')===1)"),true);
 });
 test('existing and future Incan Skirmishers retain close-range firing after current-build reload',()=>{
  const run=andeanGame();run('S.tech[0].ut21=1');
@@ -222,4 +253,112 @@ test('Italian foot-archer armour is passive, stacks with research and affects re
  run('S.civ[0]=15;S.tech[0].ut15=1');assert.equal(hit(),protectedHit,'Silk Road cannot add or stack the passive armour');
  assert.equal(run("saveG(false,'italian-armour')"),true);assert.equal(run("loadG(false,'italian-armour')"),true);
  assert.equal(run("combatArmor(addU(0,'arc',25,25),'p')"),run('PRA.arc||0')+2);
+});
+
+test('Khmer farmers bank their own farm food immediately and keep the bonus after reload',()=>{
+ const run=game(12);
+ run(`S.g.fill(0);S.wt.fill(0);S.nd.fill(null);S.nodes=[];S.civ[1]=12;
+  S.res[0].f=S.res[1].f=S.pl.gath=0;
+  globalThis.setFarm=(team,x,amount)=>{
+   const farm=addN('f',x,25,amount,1);farm.t=team;
+   const unit=addU(team,'vil',x+.5,25.5);
+   Object.assign(unit,{o:'g',tg:farm,ct:'f'});
+   return unit;
+  };
+  globalThis.farmer=setFarm(0,25,10);globalThis.otherFarmer=setFarm(1,30,10);
+  upU(farmer,1);upU(otherFarmer,1)`);
+ const food=.32*.95;
+ assert.equal(run('S.res[0].f'),food);
+ assert.equal(run('S.res[1].f'),food);
+ assert.equal(run('S.pl.gath'),food,'match statistics count only the player’s farming');
+ assert.equal(run('farmer.car+otherFarmer.car+farmer.ret+otherFarmer.ret'),0);
+ assert.equal(run('farmer.tg.amt'),10-food);
+ assert.equal(run('S.bs.some(b=>b.t===0&&(b.k==="mill"||b.k==="tc"))'),false);
+ assert.equal(run("saveG(false,'khmer-current-build')"),true);
+ assert.equal(run("loadG(false,'khmer-current-build')"),true);
+ run(`globalThis.loadedFarmer=S.us.find(u=>u.k==='vil'&&u.t===0);
+  upU(loadedFarmer,1)`);
+ assert.ok(Math.abs(run('S.res[0].f')-2*food)<1e-10);
+ run('loadedFarmer.tg.amt=.05;upU(loadedFarmer,1)');
+ assert.ok(Math.abs(run('S.res[0].f')-(2*food+.05))<1e-10);
+ assert.equal(run('loadedFarmer.tg.amt'),0);
+});
+
+test('Khmer direct deposits leave regular cargo, rival farms and neutral food rules intact',()=>{
+ const run=game(12);
+ run(`S.g.fill(0);S.wt.fill(0);S.nd.fill(null);S.nodes=[];S.res[0].f=S.res[1].f=0;
+  globalThis.farm=addN('f',25,25,10,1);farm.t=0;
+  globalThis.worker=addU(0,'vil',25.5,25.5);
+  globalThis.rival=addU(1,'vil',25.5,25.5);
+  Object.assign(worker,{o:'g',tg:farm,ct:'w',car:2});
+  Object.assign(rival,{o:'g',tg:farm,ct:'f'});
+  upU(worker,1);upU(rival,1)`);
+ assert.equal(run('worker.ct'),'w');
+ assert.equal(run('worker.car'),2);
+ assert.equal(run('rival.car'),0,'a rival cannot farm another kingdom’s plot');
+ assert.equal(run('S.res[1].f'),0);
+ run(`worker.car=0;globalThis.forage=addN('f',26,25,10,0);
+  Object.assign(worker,{o:'g',tg:forage,ct:'f'});
+  upU(worker,1)`);
+ assert.equal(run('worker.car'),.31,'non-farm food still goes into cargo');
+ assert.equal(run('S.res[0].f'),.32*.95);
+ run("S.civ[0]=0;Object.assign(worker,{o:'g',tg:farm,ct:'f',car:0});upU(worker,1)");
+ assert.equal(run('worker.car'),.32,'other civilizations still carry farm food');
+ assert.equal(run('S.res[0].f'),.32*.95);
+});
+
+test('Khmer Battle Elephants move 10% faster through normal orders and after reload',()=>{
+ const run=game(12);
+ run(`S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.nodes=[];
+  globalThis.khmerElephant=addU(0,'batele',23,27);
+  globalThis.rivalElephant=addU(1,'batele',23,30);
+  for(const elephant of [khmerElephant,rivalElephant]){
+   elephant.o='m';elephant.p=[[35,elephant.y]];
+   upU(elephant,1);
+  }`);
+ const approx=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-9,`${actual} != ${expected}`);
+ const base=run('U.batele.sp');
+ approx(run('khmerElephant.x-23'),base*1.1);
+ approx(run('rivalElephant.x-23'),base);
+ for(const kind of ['ballistaEle','ele','eled','knight'])
+  assert.equal(run(`unitSpeed({k:'${kind}',t:0})`),run(`unitSpeed({k:'${kind}',t:1})`),kind);
+ run('S.tech[0].husb=1;S.tech[0].heavyBatele=1');
+ approx(run('unitSpeed(khmerElephant)'),base*1.1*1.1);
+ assert.equal(run("saveG(false,'khmer-elephant-speed')"),true);
+ assert.equal(run("loadG(false,'khmer-elephant-speed')"),true);
+ run(`globalThis.reloadedElephant=S.us.find(u=>u.k==='batele'&&u.t===0);
+  globalThis.beforeX=reloadedElephant.x;upU(reloadedElephant,1)`);
+ approx(run('reloadedElephant.x-beforeX'),base*1.1*1.1);
+});
+
+test('Tusk Swords charges wood and gold, waits for completion and adds three Battle Elephant damage',()=>{
+ const run=game(12);
+ run(`globalThis.elephant=addU(0,'batele',24,25);
+  globalThis.target=addU(1,'mil',25,25);
+  globalThis.damage=unit=>{target.hp=1000;dmgT(unit,target);return 1000-target.hp}`);
+ const baseline=run('damage(elephant)');
+ assert.equal(run('TE.ut12.t'),40);
+ assert.equal(run("rsOf({k:'castle',t:1}).includes('ut12')"),false);
+ run('S.age[0]=1');
+ assert.equal(run("research(castle,'ut12')"),false);
+ run('S.age[0]=2;S.res[0]={f:0,w:299,g:450,s:0}');
+ assert.equal(run("research(castle,'ut12')"),false);
+ run('S.res[0].w=300;S.res[0].g=449');
+ assert.equal(run("research(castle,'ut12')"),false);
+ run('S.res[0].g=450');
+ assert.equal(run("research(castle,'ut12')"),true);
+ assert.equal(run('S.res[0].f+S.res[0].w+S.res[0].g'),0);
+ run('upB(castle,39.5)');
+ assert.equal(run('damage(elephant)'),baseline);
+ run('upB(castle,.5)');
+ assert.equal(run('damage(elephant)'),baseline+3);
+ assert.equal(run("damage(addU(0,'batele',24,28))"),baseline+3);
+ assert.equal(run("S.tech[0].atkb?.ballistaEle||0"),0);
+ assert.equal(run("S.tech[1].atkb?.batele||0"),0);
+ assert.equal(run("research(castle,'ut12')"),false);
+ assert.equal(run("saveG(false,'khmer-tusk-swords')"),true);
+ assert.equal(run("loadG(false,'khmer-tusk-swords')"),true);
+ assert.equal(run("S.tech[0].atkb.batele"),3);
+ run("target=S.us.find(u=>u.k==='mil'&&u.t===1)");
+ assert.equal(run("damage(addU(0,'batele',24,28))"),baseline+3);
 });

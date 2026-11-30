@@ -14,5 +14,5 @@ for (const state of [
   { rp: NaN }, { cd: Infinity },
   { car: -3 }, { car: '4' }, { p: [[-1, 3]] }, { p: [null] },
 ]) assert.equal(Boolean(valid(state, 24)), false, 'malformed unit state rejected: ' + JSON.stringify(state));
-assert.ok(src.includes('validSavedUnitOrders(u,j.sz)'), 'loader invokes unit order validation');
+assert.ok(src.includes('validSavedUnitOrders(u,j.sz,j.tech)'), 'loader invokes unit order validation');
 console.log('save-unit-orders-validation: passed');

@@ -51,11 +51,11 @@
     if (!building || building.t !== team || building.hp <= 0 || !building.done ||
         !world.bs.includes(building) || !B[building.k]) return [];
     const options = [], tech = world.tech?.[team] || {};
-    const training = trOf(building,world.civ,world.tech,world.age);
+    const training = trOf(building,world.civ,world.tech,world.age,world.dip??null);
     for (const kind of training) if (U[kind]) {
       const unlock=unitTrainingUnlock(building,kind,world);
       options.push({type:'train',value:kind,label:unitName(kind,team),
-        cost:{...unitTrainingCost(team,kind,world.civ,world.tech)},locked:unlock.reason});
+        cost:{...unitTrainingCost(team,kind,world.civ,world.tech,world.age)},locked:unlock.reason});
     }
     const research = rsOf(building,world.civ);
     if (building.k === 'tc' && AG[world.age[team]+1]) {
@@ -72,7 +72,7 @@
     if(building.k==='mule')options.push({type:'move',label:'Move Mule Cart',targeted:true,cost:{},locked:''},{type:'mule-auto',label:'Follow nearby resources',cost:{},locked:''},{type:'stop',label:'Stop Mule Cart',cost:{},locked:''});
      if(building.k==='mill'&&world.civ?.[team]===39)
       options.push({type:'livestock',label:'Garrison nearby sheep',cost:{},locked:''});
-    if (GAR[building.k] && (building.cg || []).some(u=>u.hp>0&&u.ld===building&&u.t===team))
+    if (civilizationGarrisonCapacity(building,world) && (building.cg || []).some(u=>u.hp>0&&u.ld===building&&u.t===team))
       options.push({type:'unload',label:'Unload garrison',cost:{},locked:''});
     return options;
   }
@@ -82,7 +82,7 @@
     if(unit.k==='mon')options.push({type:'convert',label:'Convert',targeted:true,cost:{},locked:unit.rel?'Carrying a relic':(unit.faith??100)<100?'Faith recharging':''});
     if (!U[unit.k].sh) options.push({type:'garrison',label:'Garrison / board transport',targeted:true,cost:{},locked:''});
     if (unit.k==='vil' || U[unit.k].sh || unit.k==='serjeant'&&world.civ?.[team]===34)
-      options.push({type:'repair',label:unit.k==='serjeant'?'Repair owned Donjon':unit.k==='vil'?'Repair / finish building or ship':'Repair ship',targeted:true,cost:{},locked:''});
+      options.push({type:'repair',label:unit.k==='serjeant'?'Repair owned Donjon':unit.k==='vil'?'Repair building, ship or siege':'Repair ship',targeted:true,cost:{},locked:''});
     if (unit.k==='serjeant' && world.civ?.[team]===34) {
       const donjon=buildOptions(world,team).flat().find(entry=>entry.value==='donjon');
       if(donjon)options.push({...donjon,targeted:true});
@@ -92,12 +92,20 @@
        label:unit.k==='ratha'?'Switch to melee':'Switch to ranged',cost:{},locked:''});
     if (unit.k==='trn' && (unit.cg||[]).some(u=>u.hp>0&&u.ld===unit&&u.t===team))
       options.push({type:'disembark',label:'Unload at shore',targeted:true,cost:{},locked:''});
+    if (siegeCarrierCapacity(unit.k) && (unit.cg||[]).some(u=>u.hp>0&&u.ld===unit&&u.t===team)) {
+      options.push({type:'unload',label:unit.k==='ram'?'Unload ram':'Unload Siege Tower',cost:{},locked:''});
+      if(unit.k==='siegeTower')options.push({type:'wall-cross',label:'Cross wall',targeted:true,cost:{},locked:''});
+    }
     if (militaryUnit(unit)) options.push(
       {type:'patrol',label:'Patrol',targeted:true,cost:{},locked:''},
       {type:'attack-move',label:'Attack Move',targeted:true,cost:{},locked:''},
       {type:'follow',label:'Follow',targeted:true,cost:{},locked:''},
       {type:'guard',label:'Guard',targeted:true,cost:{},locked:''},
       ...Object.entries(STANCES).map(([value,stance])=>({type:'stance',value,label:'Stance: '+unitStanceName(stance),active:stance===(unit.st|0),cost:{},locked:''})));
+    if(unit.k==='treb')options.push(
+      {type:'trebuchet-mode',value:'pack',label:'Pack Trebuchet',cost:{},locked:''},
+      {type:'trebuchet-mode',value:'unpack',label:'Unpack Trebuchet',cost:{},locked:''});
+    if(GROUND_ATTACK_UNITS.has(unit.k))options.push({type:'attack-ground',label:'Attack Ground',targeted:true,cost:{},locked:unit.st===4?'No Attack stance':''});
     return options;
   }
 
@@ -229,13 +237,21 @@
         S.civ?.[team]===39&&typeof garrisonLivestockMill==='function'&&
         garrisonLivestockMill(entities[0])===true;
     if (order.type === 'unload') {
-      // One garrison per order: no partial multi-building mutation on failure.
-      if (entities.length!==1 || !activeBuildings(entities) || !GAR[entities[0].k]) return false;
+      // One carrier per order, whether it is a building or a ram.
+      if (entities.length!==1) return false;
       const b=entities[0];
+      const siege=activeUnits(entities)?siegeCarrierCapacity(b.k):0;
+      if(!siege&&(!activeBuildings(entities)||!civilizationGarrisonCapacity(b,S)))return false;
       // Reject corrupt/foreign manifests rather than silently discarding passengers.
       if (!Array.isArray(b.cg) || !b.cg.length || new Set(b.cg).size!==b.cg.length ||
-          b.cg.some(u=>!S.us.includes(u)||u.hp<=0||u.ld!==b||u.t!==team||!U[u.k]||U[u.k].sh)) return false;
+          b.cg.some(u=>!S.us.includes(u)||u.hp<=0||u.ld!==b||u.t!==team||!U[u.k]||U[u.k].sh||
+            siege&&!siegePassengerKind(u.k))||siege&&b.cg.length>siege) return false;
       return unload(b) === true;
+    }
+    if(order.type==='wall-cross'){
+      if(entities.length!==1||!activeUnits(entities))return false;
+      const wall=lookup(order.target);
+      return !!wall&&inSight(wall,visibility(S,team,W,H),W,H)&&orderSiegeTowerCrossing(entities[0],wall);
     }
 
     if (order.type === 'rally') {
@@ -320,19 +336,21 @@
           !inSight(target,visibility(S,team,W,H),W,H) ||
           (target.t!==team && S.dip?.[team]?.[target.t]!=='ally')) return false;
       if (order.type==='garrison') {
+        if(siegeCarrierCapacity(target.k))return orderSiegeBoarding(target,entities);
         const capacity=building ? (target.done&&civilizationGarrisonCapacity(target,S)) : (target.t===team&&U[target.k]?.cap);
         const cargo=target.cg||[];
         if (!capacity || !Array.isArray(cargo) || new Set(cargo).size!==cargo.length ||
             cargo.some(u=>!S.us.includes(u)||u.hp<=0||u.ld!==target||u.t!==target.t||!U[u.k]||U[u.k].sh) ||
-            cargo.length+entities.length>capacity || entities.some(u=>U[u.k].sh) ||
-            (building && target.t!==team)) return false;
+            cargo.length+entities.length>capacity || entities.some(u=>U[u.k].sh||siegeCarrierCapacity(u.k)&&u.cg?.length) ||
+            (building && (target.t!==team||entities.some(u=>!buildingGarrisonCanBoard(target,u,S))))) return false;
         // Allied garrison sharing is deliberately unavailable until unload ownership
         // and passenger restoration are modeled across different owners.
       } else {
         if (building ? entities.some(u=>u.k!=='vil'&&!(u.k==='serjeant'&&target.k==='donjon'&&S.civ?.[team]===34&&target.t===team)) || target.done&&target.hp>=target.mh :
-            !U[target.k]?.sh || target.hp>=mhp(target) || entities.some(u=>u.k!=='vil'&&!U[u.k].sh)) return false;
+            U[target.k]?.sh ? target.hp>=mhp(target)||entities.some(u=>u.k!=='vil'&&!U[u.k].sh) :
+            entities.some(u=>!canRepairSiege(u,target))) return false;
       }
-      const reach=order.type==='garrison'?(building?1.3:1.7):building?1:1.2;
+      const reach=order.type==='garrison'?(building?1.3:1.7):building?1:target.sh?1.2:SIEGE_REPAIR_RANGE;
       const routes=entities.map(u=>path(u,goalNear(target,reach)));
       if (routes.some(route=>!route)) return false;
       entities.forEach((u,i)=>{
@@ -389,6 +407,7 @@
         u.retreating = false; u.retreatTarget = null;
         u.retreatRestUntil = 0; u.retreatRouteRetryAt = 0;
         u.ut = null; u.unloadBeach = null; u.unloadRouteRetryAt = 0;
+        if(u.k==='treb')u.trebSwitch=null;
         if (u.k === 'cart' || u.k === 'cog') {
           u.tradePaused = true; u.manualTradeMove = false;
         }
@@ -401,6 +420,8 @@
         orderMuleCart(entities[0],Math.floor(order.point.x),Math.floor(order.point.y));
       return moveUnits(entities, order.point);
      }
+    if(order.type==='trebuchet-mode')return orderTrebuchetMode(entities,order.value,team);
+    if(order.type==='attack-ground')return orderGroundAttack(entities,order.point,team);
     if (order.type === 'attack-move' || order.type === 'patrol') {
       if (entities.some(u => !militaryUnit(u) || !Number.isFinite(u.x) || !Number.isFinite(u.y) ||
           u.x<0 || u.y<0 || u.x>=W || u.y>=H)) return false;
@@ -421,12 +442,17 @@
     }
     if(order.type==='convert'){const target=lookup(order.target);return !!target&&inSight(target,visibility(S,team,W,H),W,H)&&beginConversion(entities,target);}
     if (order.type === 'attack') {
+      if(entities.some(u=>u.k==='siegeTower'))return false;
       const target = lookup(order.target);
-      if (!target || target.hp <= 0 || target.ld || !isHostile(team, target.t) ||
-          !inSight(target,visibility(S,team,W,H),W,H) ||
-          entities.some(u => u.k==='mon' || u.st === 4 || !U[u.k] || !(U[u.k].dmg > 0)))
+      const sight=visibility(S,team,W,H);
+      const treeOrder=root.CK_SIM_SYNC.validResourceId(order.target);
+      if(treeOrder){
+        if(!isStandingTree(target)||!sight[target.y*W+target.x]||!entities.every(u=>canCutTree(u,S.tech)))return false;
+      }else if(!target||target.hp<=0||target.ld||!isHostile(team,target.t)||!inSight(target,sight,W,H)||
+          entities.some(u=>u.k==='mon'||u.st===4||!(U[u.k].dmg>0)))
         return false;
       for (const u of entities) {
+        if(treeOrder&&u.st===2)u.st=0;
         u.o = 'a'; u.tg = target; u.p = []; u.pt = null; u.rp = 0;
         u.as = 0; u.autoWorker = 0; u.guardTarget = null;
       }
@@ -454,7 +480,7 @@
     lookup, visibility, inSight, buildingOptions, unitOptions, buildOptions, militaryUnit,
     execute,
     implementedTypes: Object.freeze([
-      'garrison', 'repair', 'unload', 'disembark', 'gather', 'build', 'move', 'stop', 'patrol', 'follow', 'guard', 'convert', 'attack-move', 'attack', 'train', 'research', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'livestock', 'mule-auto'
+      'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'gather', 'build', 'move', 'stop', 'patrol', 'follow', 'guard', 'convert', 'attack-move', 'attack-ground', 'attack', 'train', 'research', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'trebuchet-mode', 'livestock', 'mule-auto'
     ])
   });
 })(typeof window !== 'undefined' ? window : globalThis);

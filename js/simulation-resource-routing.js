@@ -76,7 +76,27 @@ function findDropoffRoute(u){
  return null;
 }
 function deployFishTrap(ships){let made=0;for(const u of ships){if(!u||u.k!=='fish'||u.hp<=0||u.ld||!S.res[u.t]||S.res[u.t].w<100)continue;let spot=null;for(let r=1;r<=4&&!spot;r++)for(let y=Math.max(1,(u.y|0)-r);y<=Math.min(H-2,(u.y|0)+r)&&!spot;y++)for(let x=Math.max(1,(u.x|0)-r);x<=Math.min(W-2,(u.x|0)+r);x++){const i=y*W+x;if(S.wt[i]===1&&!S.nd[i]&&(x+.5-u.x)**2+(y+.5-u.y)**2<=16){spot={x,y,i};break}}if(!spot)continue;S.res[u.t].w-=100;const n={k:'f',x:spot.x,y:spot.y,s:1,amt:900,fi:1,trap:1,t:u.t};S.nodes.push(n);S.nd[spot.i]=n;made++;}if(made)note('Fish trap deployed ('+made+'; -'+made*100+' wood)');else note('Need 100 wood per trap and an empty nearby water tile');return made}
-function killNode(n){if(!n||!S.nodes.includes(n))return false;const i=n.y*W+n.x;if(S.nd[i]===n){S.nd[i]=null;S.g[i]=0}S.nodes=S.nodes.filter(m=>m!==n);return true}
+function isStandingTree(node){
+ return node?.k==='w'&&node.amt>0&&S.nd[node.y*W+node.x]===node;
+}
+function cutTreesAtImpact(x,y,radius){
+ const radiusSquared=radius*radius;
+ let cut=null;
+ for(let row=Math.max(0,Math.floor(y-radius));row<=Math.min(H-1,Math.floor(y+radius));row++){
+  for(let col=Math.max(0,Math.floor(x-radius));col<=Math.min(W-1,Math.floor(x+radius));col++){
+   const index=row*W+col,node=S.nd[index];
+   if(isStandingTree(node)&&(col+.5-x)**2+(row+.5-y)**2<radiusSquared){
+    (cut??=new Set()).add(node);
+    clearResourceTile(index);
+   }
+  }
+ }
+ if(!cut)return false;
+ S.nodes=S.nodes.filter(node=>!cut.has(node));
+ return true;
+}
+function clearResourceTile(index){S.nd[index]=null;S.g[index]=0}
+function killNode(n){if(!n||!S.nodes.includes(n))return false;const i=n.y*W+n.x;if(S.nd[i]===n)clearResourceTile(i);S.nodes=S.nodes.filter(m=>m!==n);return true}
 
 /* Wildlife position and resource-node occupancy tick, source-identical. */
 function WL(dt){for(const n of S.nodes)if(n.an&&(n.w=(n.w||0)-dt)<=0){n.w=3+S.r()*4;const[dx,dy]=D8[(S.r()*4)|0],x=n.x+dx,y=n.y+dy;if(x>0&&y>0&&x<W-1&&y<H-1&&!S.g[y*W+x]){S.g[n.y*W+n.x]=0;S.nd[n.y*W+n.x]=null;n.x=x;n.y=y;S.g[y*W+x]=1;S.nd[y*W+x]=n}}}
@@ -211,6 +231,39 @@ function stopMuleCart(b){
 function resumeMuleCart(b){
  if(!S?.bs?.includes(b)||b.k!=='mule'||!b.done||b.hp<=0)return false;
  b.mulePath=[];b.muleProgress=0;b.muleAuto=true;b.muleCheck=0;return true;
+}
+
+const SIEGE_REPAIR_RANGE=2;
+function mechanicalSiege(kind){
+ // The Ballista Elephant has siege armour but uses ordinary unit healing.
+ return kind!=='ballistaEle'&&LAND_SIEGE_WEAPONS.has(kind);
+}
+
+function canRepairSiege(worker,target){
+ return worker?.k==='vil'&&worker.hp>0&&!worker.ld&&target?.hp>0&&!target.ld&&
+  mechanicalSiege(target.k)&&S.us.includes(target)&&S.tech[target.t]&&
+  (worker.t===target.t||diplomacyRelation(worker.t,target.t)==='ally')&&target.hp<mhp(target);
+}
+
+function repairSiegeWithResources(worker,target,dt){
+ if(!canRepairSiege(worker,target)||!Number.isFinite(dt)||dt<=0||
+  d2(worker.x,worker.y,target)>SIEGE_REPAIR_RANGE)return 0;
+ const stock=S.res[worker.t];
+ if(!stock)return 0;
+ const maximum=mhp(target);
+ const pricePerHP=Object.entries(unitTrainingCost(target.t,target.k))
+  .filter(([,amount])=>amount>0).map(([k,amount])=>[k,amount/(2*maximum)]);
+ const lead=S.us.find(unit=>unit.o==='rep'&&unit.tg===target&&unit.hp>0&&!unit.ld&&unit.k==='vil'&&
+  (unit.t===target.t||diplomacyRelation(unit.t,target.t)==='ally')&&
+  d2(unit.x,unit.y,target)<=SIEGE_REPAIR_RANGE&&pricePerHP.every(([k])=>S.res[unit.t]?.[k]>0));
+ // A Villager restores 187.5 HP per minute. Additional workers contribute half.
+ let gain=Math.min(maximum-target.hp,(lead===worker?3.125:1.5625)*dt);
+ for(const [k,value] of pricePerHP)gain=Math.min(gain,stock[k]/value);
+ if(!Number.isFinite(gain)||gain<=0||target.hp+gain===target.hp)return 0;
+ for(const [k,value] of pricePerHP)stock[k]=Math.max(0,stock[k]-gain*value);
+ target.hp=Math.min(maximum,target.hp+gain);
+ if(maximum-target.hp<1e-8)target.hp=maximum;
+ return gain;
 }
 
 /* Spend 50% of a building's base cost over its entire missing HP. The

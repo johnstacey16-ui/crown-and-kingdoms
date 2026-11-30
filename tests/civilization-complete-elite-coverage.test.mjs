@@ -51,9 +51,9 @@ test('fourteen missing Elite upgrades are paid, completed and applied to existin
 });
 test('Persian and Khmer Elite elephant upgrades affect distinct units and owners',()=>{
  const run=game();
- run('S.civ=[4,12];S.tech=[{eliteWarElephant:1,hpb:{ele:150}},{eliteBallistaElephant:1,hpb:{ballistaEle:20}}]');
+ run('S.civ=[4,12];S.tech=[{eliteWarElephant:1,hpb:{ele:150}},{eliteBallistaElephant:1,hpb:{ballistaEle:30}}]');
  assert.equal(run("mhp({k:'ele',t:0})"),600);
- assert.equal(run("mhp({k:'ballistaEle',t:1})"),270);
+ assert.equal(run("mhp({k:'ballistaEle',t:1})"),280);
  assert.equal(run("eliteUniqueUnitUpgrade('ele',0).k"),'eliteWarElephant');
  assert.equal(run("eliteUniqueUnitUpgrade('ballistaEle',1).k"),'eliteBallistaElephant');
  assert.equal(run("eliteUniqueUnitUpgrade('ele',1)"),null);

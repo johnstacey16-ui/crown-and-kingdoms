@@ -17,7 +17,7 @@
     let failure = '', lastResult = null, terminal = null;
     const hashes = new Map(), receipts = new Map(), submitted = new Map();
     const appliedAcks = new Map();
-    const supported = order => order && ['train','cancel','move','rally','stop','attack','convert','attack-move','patrol','follow','guard','research','stance','build','gather','garrison','repair','unload','disembark','formation'].includes(order.type);
+    const supported = order => order && ['train','cancel','move','rally','stop','attack','convert','attack-move','patrol','follow','guard','research','stance','build','gather','garrison','repair','unload','disembark','wall-cross','formation'].includes(order.type);
     const apply = (order,team,at) => supported(order) && execute(order,team,at) === true;
     const host = sync.createCommandHost({roster,mapSize,lookupEntity,execute:apply,delayFrames:2});
     // The uplink match binding is mandatory, including for host-local commands.

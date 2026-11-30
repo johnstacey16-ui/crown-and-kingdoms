@@ -17,6 +17,10 @@
       if(view?.battlefield&&selection.length){
         const units=selection.map(id=>view.units.find(u=>u.id===id));
         const commands=(units[0]?.commands||[]).filter(option=>units.every(u=>u?.commands?.some(o=>o.type===option.type&&o.value===option.value))).map(option=>{
+          if(option.type==='attack-ground'){
+            const blocked=units.some(u=>u.commands.some(o=>o.type==='attack-ground'&&o.locked));
+            return blocked?{...option,locked:'A selected unit is in No Attack stance'}:option;
+          }
           if(option.type!=='stance')return option;
           const active=units.every(u=>u.commands.some(o=>o.type==='stance'&&o.value===option.value&&o.active));
           return {...option,active,label:option.label+(active?' (current)':'')};
@@ -217,10 +221,12 @@
       if(targetAction){
         if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
         const radius=Math.max(.8/viewport().zoom,viewport().width*8/680);
-        const candidates=targetAction.type==='convert'?(view.battlefield?.enemies||[]).filter(e=>e.hostile!==false):[...view.units,...view.buildings,...(view.battlefield?.allies||[])];
+        const hostile=targetAction.type==='convert'||targetAction.type==='wall-cross';
+        const candidates=hostile?(view.battlefield?.enemies||[]).filter(e=>e.hostile!==false&&
+          (targetAction.type!=='wall-cross'||['wall','palisade'].includes(e.kind))):[...view.units,...view.buildings,...(view.battlefield?.allies||[])];
         const target=candidates.find(e=>e.size?point.x>=e.x&&point.x<e.x+e.size&&point.y>=e.y&&point.y<e.y+e.size:Math.hypot(e.x-point.x,e.y-point.y)<=radius);
-        const ground=['disembark','patrol','attack-move'].includes(targetAction.type);
-        if(!ground&&!target){description.textContent=targetAction.type==='convert'?'Choose a visible hostile target; B cancels.':'Choose a visible friendly target; B cancels.';draw();return;}
+        const ground=['disembark','patrol','attack-move','attack-ground'].includes(targetAction.type);
+        if(!ground&&!target){description.textContent=hostile?'Choose a visible hostile target; B cancels.':'Choose a visible friendly target; B cancels.';draw();return;}
         if(['follow','guard'].includes(targetAction.type)&&selection.includes(target?.id)){description.textContent='Choose a friendly target outside the selected group; B cancels.';draw();return;}
         const result=submit({type:targetAction.type,entities:selection.slice(),...(ground?{point:{...point}}:{target:target.id})});
         description.textContent=result.ok?targetAction.label+' submitted. The host rechecks the target, capacity and route.':'Order not submitted. Wait for the previous order.';
@@ -268,10 +274,12 @@
           selection.every(id=>view.buildings.find(b=>b.id===id)?.commands?.some(o=>o.type==='train'&&o.value===(deposit.fish?'fish':'vil')));
         const conversion=enemy&&!rally&&selection.every(id=>view.units.find(u=>u.id===id)?.kind==='mon');
         const attack=enemy&&!rally&&selection.every(id=>view.battlefield.attackers.includes(id));
+        const cutTree=!enemy&&!rally&&deposit?.kind==='w'&&deposit.id&&selection.every(id=>
+          view.battlefield.treeCutters.includes(id));
         if(enemy&&!rally&&!attack&&!conversion){description.textContent='Selected units cannot attack this target.';draw();return;}
         if(isBuilding(selected)&&!rally){description.textContent='This building has no rally point. Hold RT for its available commands.';draw();return;}
-        const result=submit(conversion?{type:'convert',entities:selection.slice(),target:enemy.id}:gathering?{type:'gather',entities:selection.slice(),target:deposit.id}:attack?{type:'attack',entities:selection.slice(),target:enemy.id}:{type:rally?'rally':'move',entities:selection.slice(),point:{...point},...(resourceRally?{target:deposit.id}:{})});
-        description.textContent=result.ok?(conversion?'Conversion submitted.':gathering?'Gathering submitted.':attack?'Attack submitted.':rally?'Rally point submitted.':'Move submitted.')+' Changes apply only after host execution.':'Order not submitted. Select fewer units if the group is too large, or wait for the previous order.';
+        const result=submit(conversion?{type:'convert',entities:selection.slice(),target:enemy.id}:gathering?{type:'gather',entities:selection.slice(),target:deposit.id}:attack||cutTree?{type:'attack',entities:selection.slice(),target:cutTree?deposit.id:enemy.id}:{type:rally?'rally':'move',entities:selection.slice(),point:{...point},...(resourceRally?{target:deposit.id}:{})});
+        description.textContent=result.ok?(conversion?'Conversion submitted.':gathering?'Gathering submitted.':cutTree?'Tree cutting submitted.':attack?'Attack submitted.':rally?'Rally point submitted.':'Move submitted.')+' Changes apply only after host execution.':'Order not submitted. Select fewer units if the group is too large, or wait for the previous order.';
         if(result.ok)enabled=false;
       }else if(selected)description.textContent='Wait for the previous order to execute.';
       else description.textContent='Select one of your blue units or completed town centres first.';
@@ -403,7 +411,7 @@
           if(view.battlefield&&entry){
             if(entry.locked){description.textContent=entry.locked;draw();return;}
             if(entry.type==='build'){placement={...entry};wheel=false;blockedA=true;description.textContent=entry.label+' preview. A places; LT repeats; B cancels.';draw();return;}
-            if(entry.targeted){if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}targetAction={type:entry.type,label:entry.label};placement=null;wheel=false;blockedA=true;description.textContent=entry.label+': release A, then choose '+(entry.type==='disembark'?'a visible shore':['patrol','attack-move'].includes(entry.type)?'a ground destination':entry.type==='convert'?'a visible hostile target':'a friendly target')+' with A. B cancels.';draw();return;}
+            if(entry.targeted){if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}targetAction={type:entry.type,label:entry.label};placement=null;wheel=false;blockedA=true;description.textContent=entry.label+': release A, then choose '+(entry.type==='disembark'?'a visible shore':entry.type==='attack-ground'?'an impact point':['patrol','attack-move'].includes(entry.type)?'a ground destination':entry.type==='convert'?'a visible hostile target':'a friendly target')+' with A. B cancels.';draw();return;}
             if(entry.type==='stop'){if(!held[6])stop();}
             else if(enabled){
               const result=submit({type:entry.type,entities:['research','unload'].includes(entry.type)?[selected]:selection.slice(),...(entry.value===undefined?{}:{value:entry.value}),...(entry.type==='train'&&held[6]?{count:5}:{})});

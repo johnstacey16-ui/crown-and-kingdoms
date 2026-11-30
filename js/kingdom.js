@@ -326,7 +326,7 @@ function civilizationBuildingAllowed(kind,team,civs=S?.civ){
 function buildingUnlock(kind,team,world=S){
  const d=B[kind],civs=world?.civ,id=civs?.[team];
  const age=Number.isInteger(d?.age)?d.age:0;
- const pre=kind==='farm'?(id===35?'folwark':'mill'):d?.req||null;
+ const pre=id===12?null:kind==='farm'?(id===35?'folwark':'mill'):d?.req||null;
  const reason=!d?'Building unavailable':
   !civilizationBuildingAllowed(kind,team,civs)?
    (kind==='donjon'?'Only Sicilians can construct a Donjon':
@@ -362,8 +362,21 @@ function grantArmenianFirstChurchRelic(b){
 }
 /* Shared building capacity for boarding, shelter reservations and host orders. */
 function civilizationGarrisonCapacity(b,world=S){
+ if(b.k==='house')return world?.civ?.[b.t]===12?5:0;
  const base=GAR[b.k]||0;
  return base&&world?.civ?.[b.t]===5?base+(b.k==='tc'?10:b.k==='tower'?5:0):base;
+}
+function buildingGarrisonAccepts(b,u,world=S){
+ return civilizationGarrisonCapacity(b,world)>0&&
+  (b.k!=='house'||(u.t===b.t&&(u.k==='vil'||u.k==='king')));
+}
+/* This is separate from passenger eligibility so a blocked House can still
+ * restore valid occupants from a save until the evacuation finds space. */
+function khmerHouseNeedsEvacuation(b,world=S){
+ return b.k==='house'&&world?.civ?.[b.t]===12&&b.mh>0&&b.hp<=b.mh*.2;
+}
+function buildingGarrisonCanBoard(b,u,world=S){
+ return buildingGarrisonAccepts(b,u,world)&&!khmerHouseNeedsEvacuation(b,world);
 }
 /* Shared faction-adjusted construction prices for UI, AI and host commands. */
 function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech){
@@ -398,9 +411,10 @@ function mercenaryKipchakAvailable(team,civs=S?.civ,techs=S?.tech){
  const used=techs[team].mercKipchakClaims||0;
  return Number.isInteger(used)&&used>=0&&used<5;
 }
-const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age)=>{
+const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  if((b.k==='krepost'&&civs?.[b.t]!==29)||(b.k==='donjon'&&civs?.[b.t]!==34))return [];
- const l=regionalTrainables(b.k,civs?.[b.t]),c=b.k==='castle'&&Number.isInteger(civs?.[b.t])&&CIV[civs[b.t]];
+ const l=regionalTrainables(b.k,civs?.[b.t]).filter(kind=>kind!=='condottiero'||
+  alliedCivilizationIds(b.t,{civ:civs,dip}).includes(15)),c=b.k==='castle'&&Number.isInteger(civs?.[b.t])&&CIV[civs[b.t]];
  const civ=Number.isInteger(civs?.[b.t])?CIV[civs[b.t]]:null,core=civ&&CIV_CORE_MILITARY[civ.n];
  const eligible=core==null?l:l.filter(k=>!CORE_MILITARY_UNIT_KEYS[k]||core.includes(CORE_MILITARY_UNIT_KEYS[k]));
  // AoE2 Archery Range recruits Archer until the Crossbowman tech replaces it.
@@ -656,6 +670,12 @@ const CIV_UNIVERSITY_RESEARCH=Object.freeze({
  'Armenians':'msgfcbh',
  'Georgians':'msgkfcbh'
 });
+// Update 188329, University tech 377. Indians use the Hindustani tree.
+const SIEGE_ENGINEERS_CIVS=new Set([
+ 'Franks','Britons','Mongols','Teutons','Celts','Vikings','Saracens','Japanese','Khmer',
+ 'Indians','Slavs','Aztecs','Incas','Ethiopians','Koreans','Magyars','Portuguese','Burmese',
+ 'Vietnamese','Bulgarians','Tatars','Sicilians','Poles','Bohemians','Bengalis','Romans','Georgians'
+]);
 const UNIVERSITY_RESEARCH_KEYS=Object.freeze({mas:'m',slit:'s',gtow:'g',keep:'k',fw:'f',chem:'c',ballistics:'b',murderHoles:'h'});
 /* DE build 185872, SiegeEngineers tech tree blob
  * c4f7da961e82a8231b1ba49459949c4d6e479bc8.
@@ -903,10 +923,11 @@ const rsOf=(b,civs=S?.civ)=>{
  const permitted=field==null?researched:researched.filter(k=>!FIELD_RESEARCH_KEYS[k]||field.includes(FIELD_RESEARCH_KEYS[k]));
  const monastery=c&&CIV_MONASTERY_RESEARCH[c.n];
  const monastic=monastery==null?permitted:permitted.filter(k=>!MONASTERY_RESEARCH_KEYS[k]||monastery.includes(MONASTERY_RESEARCH_KEYS[k]));
+ const siegeEligible=b.k==='univ'&&!SIEGE_ENGINEERS_CIVS.has(c?.n)?monastic.filter(k=>k!=='siegeEngineers'):monastic;
  const university=b.k==='univ'&&c&&CIV_UNIVERSITY_RESEARCH[c.n];
  // Architecture requires Masonry, so factions without Masonry must not
  // receive an unactionable upgrade in menus, tech trees or host validation.
- const academic=university==null?monastic:monastic.filter(k=>
+ const academic=university==null?siegeEligible:siegeEligible.filter(k=>
   (!UNIVERSITY_RESEARCH_KEYS[k]||university.includes(UNIVERSITY_RESEARCH_KEYS[k]))&&
   (k!=='arch'||university.includes(UNIVERSITY_RESEARCH_KEYS.mas)));
  const blacksmith=b.k==='smith'&&c&&CIV_BLACKSMITH_RESEARCH[c.n];
@@ -943,10 +964,10 @@ function technologyTreeModel(team=0,world=S){
  for(const kind of Object.keys(B)){
   if(!civilizationBuildingAllowed(kind,team,world.civ))continue;
   const building=B[kind],ref={k:kind,t:team},unlock=buildingUnlock(kind,team,world);
-  const units=trOf(ref,world.civ,world.tech,world.age).filter(key=>!!U[key]).map(key=>{
+  const units=trOf(ref,world.civ,world.tech,world.age,world.dip??null).filter(key=>!!U[key]).map(key=>{
    const d=U[key],unlock=unitTrainingUnlock(ref,key,world);
    return {id:key,name:d.n,age:unlock.age,pre:unlock.pre,
-    cost:{...(typeof unitTrainingCost==='function'?unitTrainingCost(team,key,world.civ,world.tech):d.cost||{})},
+    cost:{...(typeof unitTrainingCost==='function'?unitTrainingCost(team,key,world.civ,world.tech,world.age):d.cost||{})},
     state:unlock.state,reason:unlock.reason.replace(/^Requires /,'Needs ')};
   });
   const research=rsOf(ref,world.civ).filter(key=>!!TE[key]).map(key=>{

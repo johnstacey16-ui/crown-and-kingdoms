@@ -20,6 +20,13 @@
     "implementation": "partial",
     "entries": [
       {
+        "unit": "slinger",
+        "civilizations": [21],
+        "buildings": ["rng"],
+        "source": "https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json",
+        "note": "Unit 185 is available to the Incas in the current C&K roster. Mapuche, Muisca and Tupi remain absent from this roster."
+      },
+      {
         "unit": "camel",
         "civilizations": [
           2,

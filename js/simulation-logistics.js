@@ -121,24 +121,68 @@ function tickTrader(u,dt){
  u.o='m';walk(u,dt,true)
 }
 
-/* Garrison healing, safe unloading and Town Bell shelter reservations:
- * original function bodies relocated unchanged from simulation.js. */
-function healGarrison(b,dt){if(!b.cg?.length)return;const rate=S.tech[b.t]?.herbalMedicine ? .6 : .1;
+function siegeCarrierCapacity(kind){return kind==='ram'?6:kind==='siegeTower'?10:0}
+function siegePassengerKind(kind){
+ return kind==='vil'||INFARM.has(kind)&&kind!=='warpriest'||
+  ARCHARM.has(kind)&&!U[kind]?.mt&&!CAVARM.has(kind);
+}
+function siegeCanBoard(ram,unit){
+ return siegeCarrierCapacity(ram?.k)>0&&ram.hp>0&&!ram.ld&&unit?.hp>0&&!unit.ld&&
+  unit.t===ram.t&&siegePassengerKind(unit.k);
+}
+function ramInfantryCount(ram){
+ return (ram.cg||[]).filter(unit=>unit.hp>0&&unit.ld===ram&&unit.t===ram.t&&
+  INFARM.has(unit.k)&&unit.k!=='warpriest').length;
+}
+function siegeBoardingRoutes(ram,units){
+ if(!S.us.includes(ram)||!units.length||new Set(units).size!==units.length||
+  units.some(unit=>!S.us.includes(unit)||!siegeCanBoard(ram,unit)))return null;
+ const cargo=ram.cg||[];
+ if(!Array.isArray(cargo)||new Set(cargo).size!==cargo.length||cargo.some(unit=>
+  !S.us.includes(unit)||unit.hp<=0||unit.ld!==ram||unit.t!==ram.t||!siegePassengerKind(unit.k)))return null;
+ const reserved=S.us.filter(unit=>unit.o==='B'&&unit.tg===ram&&siegeCanBoard(ram,unit)&&!units.includes(unit)).length;
+ if(cargo.length+reserved+units.length>siegeCarrierCapacity(ram.k))return null;
+ const routes=units.map(unit=>path(unit,goalNear(ram,1.7)));
+ return routes.every(Boolean)?routes:null;
+}
+function orderSiegeBoarding(ram,units){
+ const routes=siegeBoardingRoutes(ram,units);
+ if(!routes)return false;
+ units.forEach((unit,i)=>{
+  unit.o='B';unit.tg=ram;unit.p=routes[i];unit.rp=1;
+  unit.pt=null;unit.as=0;unit.autoWorker=0;unit.guardTarget=null;unit.ret=0;
+  unit.retreating=false;unit.retreatTarget=null;unit.retreatRestUntil=0;unit.retreatRouteRetryAt=0;
+  unit.ut=null;unit.unloadBeach=null;unit.unloadRouteRetryAt=0;
+ });
+ return true;
+}
+
+/* Garrison healing, safe unloading and Town Bell shelter reservations. */
+function healGarrison(b,dt){if(b.k==='house'||!b.cg?.length)return;const rate=S.tech[b.t]?.herbalMedicine ? .6 : .1;
  for(const u of b.cg)if(u&&S.us.includes(u)&&u.hp>0&&u.ld===b&&u.t===b.t)u.hp=Math.min(mhp(u),u.hp+rate*dt);
 }
-function unload(b){
- if(!S||!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S.tech[b.t]||!B[b.k]||!Array.isArray(b.cg)||!GAR[b.k]){note('Select a living, completed garrison with units inside');return false}
+function unload(b,quiet=false,carrierDestroyed=false){
+ const siege=siegeCarrierCapacity(b?.k)>0;
+ if(!S||!b||!Number.isInteger(b.t)||!S.tech[b.t]||!Array.isArray(b.cg)||
+  (siege?(!carrierDestroyed&&(b.hp<=0||b.ld||!S.us.includes(b))):b.hp<=0||!b.done||!B[b.k]||!civilizationGarrisonCapacity(b))){
+  if(!quiet)note('Select a living garrison with units inside');return false;
+ }
  const cg=b.cg.filter(c=>c&&c.hp>0&&c.ld===b&&c.t===b.t&&U[c.k]&&!U[c.k].sh);
- if(!cg.length){b.cg=[];note('No living passengers in this garrison');return false}
- const size=Number.isInteger(b.s)&&b.s>0?b.s:1,spots=[];
+ if(!cg.length){b.cg=[];if(!quiet)note('No living passengers in this garrison');return false}
+ const size=Number.isInteger(b.s)&&b.s>0?b.s:1,baseX=Math.floor(b.x),baseY=Math.floor(b.y),spots=[];
  /* Only units near the garrison can occupy one of its possible unload tiles. */
- const occupied=new Set(),left=b.x-6,right=b.x+size+6,top=b.y-6,bottom=b.y+size+6;
+ const occupied=new Set(),left=baseX-6,right=baseX+size+6,top=baseY-6,bottom=baseY+size+6;
  for(const u of S.us)if(u&&u.hp>0&&!u.ld&&Number.isFinite(u.x)&&Number.isFinite(u.y)&&u.x>=left&&u.x<right&&u.y>=top&&u.y<bottom)occupied.add((u.y|0)*W+(u.x|0));
- for(let r=1;r<=6;r++){
+ if(siege){
+  // Regular release cannot place crew across a barrier. Only the dedicated
+  // crossing order can move them to an isolated far side.
+  for(const [x,y] of connectedLandingTiles(baseX,baseY,6).slice(1))
+   if(!occupied.has(y*W+x))spots.push({x,y,score:(x-baseX)**2+(y-baseY)**2});
+ }else for(let r=1;r<=6;r++){
   for(let dy=-r;dy<size+r;dy++)for(let dx=-r;dx<size+r;dx++){
    if(dx>=0&&dy>=0&&dx<size&&dy<size)continue;
    if(dx!==-r&&dy!==-r&&dx!==size+r-1&&dy!==size+r-1)continue;
-   const x=b.x+dx,y=b.y+dy;
+   const x=baseX+dx,y=baseY+dy;
    if(x<=0||y<=0||x>=W-1||y>=H-1)continue;
    const idx=y*W+x;
    if(S.g[idx]||S.wt[idx]===1||S.nd[idx]||occupied.has(idx))continue;
@@ -148,18 +192,93 @@ function unload(b){
   if(spots.length>=cg.length)break;
  }
  spots.sort((a,b)=>a.score-b.score);
+ // A destroyed ram vacates its own tile. Survivors can use it if entirely surrounded.
+ const center=baseY*W+baseX;
+ const emergency=siege&&carrierDestroyed&&baseX>=0&&baseX<W&&baseY>=0&&baseY<H&&
+  (!S.g[center]||S.gt[center]===b.t+1)&&S.wt[center]!==1&&!S.nd[center]?{x:baseX,y:baseY}:null;
  let released=0;
  for(const c of cg){
-  const sp=spots[released];if(!sp)break;
-  c.x=sp.x+.5;c.y=sp.y+.5;c.ld=null;c.o='i';c.tg=null;c.ut=null;c.pt=null;c.as=0;c.p=[];c.rp=0;released++;
+  const sp=spots[released]||emergency;
+  if(!sp){if(!carrierDestroyed)break;c.hp=0;c.ld=null;continue}
+  releasePassenger(c,sp.x,sp.y);released++;
  }
  b.cg=cg.filter(c=>c.ld===b);
- note(released?(b.cg.length?'Garrison partially unloaded: '+released+' units':'Garrison unloaded: '+released+' units'):'No clear space to unload this garrison');
+ if(!quiet)note(released?(b.cg.length?'Garrison partially unloaded: '+released+' units':'Garrison unloaded: '+released+' units'):'No clear space to unload this garrison');
  return released>0;
+}
+function releasePassenger(unit,x,y){
+ unit.x=x+.5;unit.y=y+.5;unit.ld=null;unit.o='i';unit.tg=null;unit.ut=null;unit.pt=null;
+ unit.as=0;unit.p=[];unit.rp=0;
+}
+
+function openLandingTile(x,y){
+ const i=y*W+x;
+ return x>=0&&x<W&&y>=0&&y<H&&!S.g[i]&&S.wt[i]!==1&&!S.nd[i];
+}
+function connectedLandingTiles(sx,sy,radius,allowed=()=>true){
+ if(!openLandingTile(sx,sy))return [];
+ const queue=[[sx,sy]],seen=new Set([sy*W+sx]);
+ for(let i=0;i<queue.length;i++){
+  const [x,y]=queue[i];
+  for(const [dx,dy] of [[0,-1],[-1,0],[1,0],[0,1]]){
+   const nx=x+dx,ny=y+dy,key=ny*W+nx;
+   if(Math.abs(nx-sx)+Math.abs(ny-sy)>radius||seen.has(key)||
+     !allowed(nx,ny)||!openLandingTile(nx,ny))continue;
+   seen.add(key);queue.push([nx,ny]);
+  }
+ }
+ return queue;
+}
+function siegeTowerEligibleWall(team,wall){
+ return wall?.hp>0&&wall.done&&wall.s===1&&['wall','palisade'].includes(wall.k)&&isHostile(team,wall.t);
+}
+function siegeTowerWallTarget(tower,wall){
+ return tower?.k==='siegeTower'&&tower.hp>0&&!tower.ld&&tower.cg?.length>0&&
+  siegeTowerEligibleWall(tower.t,wall)&&S.bs.includes(wall);
+}
+function wallLandingSpots(wall,approach){
+ if(!Array.isArray(approach)||approach.length!==2||!approach.every(Number.isInteger))return [];
+ const dx=wall.x-approach[0],dy=wall.y-approach[1];
+ if(Math.abs(dx)+Math.abs(dy)!==1||!openLandingTile(...approach))return [];
+ const sx=wall.x+dx,sy=wall.y+dy;
+ const queue=connectedLandingTiles(sx,sy,3,(x,y)=>(x-wall.x)*dx+(y-wall.y)*dy>=1);
+ const occupied=new Set(S.us.filter(u=>u.hp>0&&!u.ld).map(u=>(u.y|0)*W+(u.x|0)));
+ return queue.filter(([x,y])=>!occupied.has(y*W+x));
+}
+function orderSiegeTowerCrossing(tower,wall){
+ if(!siegeTowerWallTarget(tower,wall)||!S.us.includes(tower))return false;
+ const dx=tower.x-wall.x-.5,dy=tower.y-wall.y-.5;
+ const approach=Math.abs(dx)>=Math.abs(dy)?[wall.x+Math.sign(dx),wall.y]:[wall.x,wall.y+Math.sign(dy)];
+ const crew=tower.cg.filter(unit=>unit.hp>0&&unit.ld===tower&&unit.t===tower.t);
+ if(!crew.length||wallLandingSpots(wall,approach).length<crew.length)return false;
+ const route=path(tower,gp(approach[0]+.5,approach[1]+.5,.4));
+ if(!route)return false;
+ tower.o='sw';tower.tg=wall;tower.ut=approach;tower.p=route;tower.rp=1;
+ tower.pt=null;tower.guardTarget=null;tower.retreating=false;tower.retreatTarget=null;
+ return true;
+}
+function tickSiegeTowerCrossing(tower,dt){
+ const wall=tower.tg;
+ const stop=message=>{tower.o='i';tower.tg=null;tower.ut=null;tower.p=[];tower.rp=0;if(message&&tower.t===0)note(message)};
+ if(!siegeTowerWallTarget(tower,wall)){stop('Wall crossing cancelled');return}
+ if(!Array.isArray(tower.ut)||!openLandingTile(...tower.ut)){stop('The approach to the wall is blocked');return}
+ const x=tower.ut[0]+.5,y=tower.ut[1]+.5;
+ if(Math.hypot(tower.x-x,tower.y-y)>.18){
+  if(!tower.p.length||tower.rp<=0){
+   const route=path(tower,gp(x,y,.4));
+   if(!route){stop('No route to that wall');return}
+   tower.p=route;tower.rp=.8;
+  }
+  walk(tower,dt,true);return;
+ }
+ const spots=wallLandingSpots(wall,tower.ut),crew=tower.cg.filter(unit=>unit.hp>0&&unit.ld===tower&&unit.t===tower.t);
+ if(!crew.length||spots.length<crew.length){stop('The far side of the wall is blocked');return}
+ crew.forEach((unit,i)=>releasePassenger(unit,...spots[i]));
+ tower.cg=[];stop('Crew crossed the wall');
 }
 function townBell(t){
  const workers=S.us.filter(u=>u.t===t&&u.k==='vil'&&u.hp>0&&!u.ld);
- const shelters=S.bs.filter(b=>b.t===t&&b.done&&b.hp>0&&GAR[b.k]);
+ const shelters=S.bs.filter(b=>b.t===t&&b.done&&b.hp>0&&civilizationGarrisonCapacity(b)&&!khmerHouseNeedsEvacuation(b));
  const occupancy=new Map(),living=new Set(S.us);
  for(const b of shelters){
   const residents=new Set();
@@ -188,7 +307,7 @@ function townBell(t){
 
 /* Player unit-order helpers, relocated unchanged from the main simulation.
  * Classic globals stay callable from input, controller menus and network orders. */
-function stopSel(){for(const u of S.sel)if(!u.q){u.o='i';u.p=[];u.tg=null;u.pt=null;u.autoWorker=0;u.guardTarget=null;if(u.k==='cart'||u.k==='cog'){u.tradePaused=true;u.manualTradeMove=false;}}note('Stopped')}
+function stopSel(){for(const u of S.sel)if(!u.q){u.o='i';u.p=[];u.tg=null;u.pt=null;u.autoWorker=0;u.guardTarget=null;if(u.k==='treb')u.trebSwitch=null;if(u.k==='cart'||u.k==='cog'){u.tradePaused=true;u.manualTradeMove=false;}}note('Stopped')}
 function regroup(){const us=S.sel.filter(u=>!u.q);if(!us.length)return;orderSel(null,us.reduce((a,u)=>a+u.x,0)/us.length,us.reduce((a,u)=>a+u.y,0)/us.length);note('Regrouping')}
 // Buildings do not have a unit movement type. Land troops keep their existing
 // building targets; ships may protect completed naval buildings such as Docks.
@@ -222,6 +341,53 @@ function patrol(wx,wy,once){
  else note('Select living, ungarrisoned military units or warships to patrol');
  return n>0;
 }
+const GROUND_ATTACK_UNITS=new Set(['mang','treb','bomb','houfnice']);
+function groundAttackUnit(unit){return GROUND_ATTACK_UNITS.has(unit.k)&&unit.st!==4}
+function validGroundAttackPoint(point,width,height){
+ return Number.isFinite(point?.x)&&Number.isFinite(point.y)&&point.x>=0&&point.x<width&&point.y>=0&&point.y<height;
+}
+function groundAttackRoute(unit,point){
+ const distance=Math.hypot(unit.x-point.x,unit.y-point.y);
+ const min=attackMinimumRange(unit),max=attackRange(unit);
+ if(distance>=min&&distance<=max)return [];
+ return unit.st===2?null:path(unit,goalNear(point,max-.4,min));
+}
+function orderGroundAttack(units,point,team){
+ if(!validGroundAttackPoint(point,W,H)||!units.length||units.some(u=>
+  !u||u.t!==team||u.hp<=0||u.ld||!S.us.includes(u)||!groundAttackUnit(u)||!validGroundAttackPoint(u,W,H)))return false;
+ const routes=units.map(u=>groundAttackRoute(u,point));
+ if(routes.some(route=>!route))return false;
+ for(let i=0;i<units.length;i++){
+  const u=units[i];
+  u.o='ag';u.ag={x:point.x,y:point.y};u.p=routes[i];u.rp=.7;
+  u.tg=null;u.pt=null;u.guardTarget=null;u.as=0;u.autoWorker=0;
+  u.wind=0;u.windTarget=null;u.retreating=false;u.retreatTarget=null;u.retreatRestUntil=0;u.retreatRouteRetryAt=0;
+ }
+ return true;
+}
+function updateGroundAttack(unit,dt){
+ const point=unit.ag;
+ if(!groundAttackUnit(unit)||!validGroundAttackPoint(point,W,H)){
+  unit.o='i';unit.ag=null;unit.p=[];return;
+ }
+ const distance=Math.hypot(unit.x-point.x,unit.y-point.y);
+ if(distance>=attackMinimumRange(unit)&&distance<=attackRange(unit)){
+  unit.p=[];
+  if(unit.k==='treb'&&!trebuchetReady(unit,false,dt))return;
+  if(unit.cd<=0){
+   sfx('launch',unit.x,unit.y);
+   S.pj.push({x:unit.x,y:unit.y,tx:point.x,ty:point.y,t:null,ground:true,a:{k:unit.k,t:unit.t,x:unit.x,y:unit.y}});
+   unit.cd=attackReload(unit);
+  }
+  return;
+ }
+ if(!unit.p.length||unit.rp<=0||unit.st===2){
+  const route=groundAttackRoute(unit,point);
+  if(!route){unit.o='i';unit.ag=null;unit.p=[];return;}
+  unit.p=route;unit.rp=.7;
+ }
+ walk(unit,dt);
+}
 function subg(d){const fresh=!(S.all&&S.sel.length&&S.sel.every(u=>S.all.includes(u))),base=fresh?S.sel.filter(u=>!u.q):S.all.filter(u=>u.hp>0),ks=[...new Set(base.map(u=>u.k))];if(ks.length<2)return false;if(fresh)S.si=0;S.all=base;S.si=((S.si||0)+d+ks.length+1)%(ks.length+1);S.sel=S.si?base.filter(u=>u.k===ks[S.si-1]):base;note('Group: '+(S.si?U[ks[S.si-1]].n+' x'+S.sel.length:'all '+base.length));return true}
 function unitStanceName(v){return ['Aggressive','Defensive','Stand ground','Passive','No Attack'][v]}
 function applyUnitStance(u,v){
@@ -229,10 +395,10 @@ function applyUnitStance(u,v){
  u.st=v;
  // Passive ends automatic patrol/Guard interceptions but leaves deliberate
  // player-directed attacks alone. No Attack cancels all attack/conversion orders.
- if((v===4||v===3&&u.o==='a'&&(u.pt||u.guardTarget))&&(u.o==='a'||u.o==='v')){
+ if((v===4||v===3&&u.o==='a'&&(u.pt||u.guardTarget))&&(u.o==='a'||u.o==='v'||u.o==='ag')){
   const target=u.guardTarget,guard=u.o==='a'&&target&&(S.us.includes(target)||S.bs.includes(target))&&target.hp>0&&!target.ld&&(!target.q||target.done)&&(target.t===u.t||diplomacyRelation(u.t,target.t)==='ally')&&guardTargetCompatible(u,target);
   u.o=guard?'G':u.o==='a'&&u.pt?'p':'i';u.tg=guard?target:null;
-  u.guardTarget=null;u.p=[];u.rp=0;u.wind=0;u.windTarget=null;
+  u.guardTarget=null;u.p=[];u.rp=0;u.wind=0;u.windTarget=null;u.ag=null;
  }
  return true;
 }

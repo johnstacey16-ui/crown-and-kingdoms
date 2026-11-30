@@ -56,7 +56,14 @@ if(RE[4]){if(!cgo.done&&sl>=0&&live().length){S.sel=live();note('Group '+(sl+1)+
 if(menu){const m=menu,{items,pr,pg,a0,n}=radialMenuPage(m);if(!n){if(E[0]||E[1]||(RE[7]&&m.rad))menu=null;return}const sx=ax(0),sy=ax(1);
 if(Math.hypot(sx,sy)>.4){const a=(Math.atan2(sy,sx)+Math.PI/2+6.2832)%6.2832;m.i=a0+Math.floor(a/6.2832*n+.5)%n}else if(!Number.isInteger(m.i)||m.i<a0||m.i>=a0+n)m.i=a0;
 if(E[3])yc=1;if(RE[7]&&m.rad){menu=null;return}if(E[0]){const choice=items[m.i];if(choice&&typeof choice.fn==='function')choice.fn();return}if(E[2]&&m.b)cancelQ(m.b);if(E[3]&&pr.length>1){m.pg=(pg+1)%pr.length;m.i=pr[m.pg][0]}if(E[1])menu=null;return}
-if(pat){if(E[1])pat=0;else if(E[0]){if(pat===5)queueMarchWaypoint(wx,wy);else{if(pat===6){const b=S.sel.find(x=>x?.k==='mule'&&x.t===0&&x.done&&x.hp>0);if(!b||!orderMuleCart(b,Math.floor(wx),Math.floor(wy)))note('Mule Cart cannot move there');else note('Mule Cart moving')}else if(pat===3||pat===4)orderGuardFollow(wx,wy,pat===3?'F':'G');else patrol(wx,wy,pat===2);pat=0}}return}
+if(pat){if(E[1])pat=0;else if(E[0]){if(pat===5)queueMarchWaypoint(wx,wy);else{if(pat===6){const b=S.sel.find(x=>x?.k==='mule'&&x.t===0&&x.done&&x.hp>0);if(!b||!orderMuleCart(b,Math.floor(wx),Math.floor(wy)))note('Mule Cart cannot move there');else note('Mule Cart moving')}else if(pat===3||pat===4)orderGuardFollow(wx,wy,pat===3?'F':'G');else if(pat===7){
+ const accepted=orderGroundAttack(S.sel,{x:wx,y:wy},0);
+ if(accepted)fx.push({x:wx,y:wy,l:.5,k:'p'});
+ note(accepted?'Attack Ground ordered':'Selected siege cannot fire there');
+}else if(pat===8){
+ const carrier=pick(wx,wy),units=controlGroupMembers(S.sel);
+ note(orderSiegeBoarding(carrier,units)?'Boarding ordered':'Choose a reachable owned siege carrier with enough room');
+}else patrol(wx,wy,pat===2);pat=0}}return}
 if(place){if(E[1]){place=null;return}
 const d=place&&typeof place.k==='string'&&Object.prototype.hasOwnProperty.call(B,place.k)?B[place.k]:null;
 if(!d||!Number.isInteger(d.s)||d.s<1||d.s>W||d.s>H){place=null;note('Building placement cancelled: unavailable building');return}
@@ -72,7 +79,7 @@ n.t=0;pay(0,d.cost);if(typeof grantFolwarkFarmFood==='function')grantFolwarkFarm
 if(k!=='wall'&&!lt)place=null;note(d.n+' placed')}return}
 if(E[5]){cancelGameplayGestures();ov=1;return}if(E[7]){openRadial(wx,wy);return}if(E[4]){cancelGameplayGestures();cgo={sel:-1,done:0};yc=1;return}
 if(E[1]&&!lt){cancelGameplayGestures();S.sel=[];return}
-if(E[8]){cancelGameplayGestures();omr='play';mode='obj';return}
+if(E[8]){cancelGameplayGestures();openObjectives('play');return}
 if(E[3]){yc=0;yDown=true}if(yDown&&P[py]&&E[14]){yShort(true);yc=1}if(RE[py]){const executeShortcut=yDown&&!yc;yDown=false;if(executeShortcut)yShort(false);yc=0}
 // LT is the Xbox selection/build/train modifier, not an economy/zoom layer.
 // The dedicated R3 villager priorities wheel handles those bindings above.
@@ -87,7 +94,7 @@ if(E[10]){const pg=S.ping&&S.t-S.ping.t<30&&!S.sel.length;if(pg)ctr(S.ping.x,S.p
 function ctl(dt){if(mode!=='play')cancelShortcutGesture();if(E.some(Boolean)&&aInit()&&AC.state==='suspended')AC.resume().catch(()=>{});if(mode!=='play'){if(E[12]||E[13]||E[14]||E[15])uis('move');else if(E[0])uis('ok');else if((E[1]||E[9])&&mode!=='title')uis('back')}
 if(mode==='remap'){if(rw){const b=ER.findIndex((v,i)=>v&&i!==9);if(b>=0){BM[RA[ri][0]]=b;rw=0;sv()}return}
 if(ER[12])ri=(ri+RA.length-1)%RA.length;if(ER[13])ri=(ri+1)%RA.length;if(ER[0])rw=1;if(ER[2]){BM={};sv()}if(ER[9]||ER[1])mode=rbk;return}
-if(mode==='obj'){if(E[0]||E[1]||E[8]||E[9]||E[5])mode=omr;return}
+if(mode==='obj'){objectiveCtl();return}
 if(mode==='tree'){const TL=treeLines();if(E[13])tsc=Math.min(Math.max(0,TL.length-1),tsc+1);if(E[12])tsc=Math.max(0,tsc-1);if(E[1]||E[0]||E[9])mode='pause';return}
 if(mode==='info'){infoCtl();return}
 if(mode==='title'){titleCtl();return}

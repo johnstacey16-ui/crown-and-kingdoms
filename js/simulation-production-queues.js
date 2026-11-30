@@ -16,14 +16,16 @@ function unitTrainingUnlock(b,kind,world=S){
  const requiredAge=unitEffectiveAge(team,kind,civs);
  const pre=kind==='bomb'||kind==='hcan'&&civs?.[team]!==36?'chem':null;
  const offered=!!U[kind]&&!!B[b?.k]&&
-  typeof trOf==='function'&&trOf(b,civs,techs,world?.age).includes(kind);
+  typeof trOf==='function'&&trOf(b,civs,techs,world?.age,world?.dip??null).includes(kind);
  const reason=!offered?'Unit unavailable at this building':
   requiredAge>age?'Requires '+(AG[requiredAge]?.n||'later age'):
   pre&&!techs?.[team]?.[pre]?'Requires '+TE[pre].n:'';
  return {age:requiredAge,pre,state:reason?'locked':'available',reason};
 }
-function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech){
+function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age){
  const cost=U[kind]?.cost||{};
+ if(kind==='slinger'&&civs?.[team]===21)
+  return {...cost,f:Math.round(cost.f*(ages?.[team]>=3?.7:.75))};
  if(civs?.[team]===4&&techs?.[team]?.ut4&&(kind==='arc'||kind==='xbow'))return {w:50};
  if(civs?.[team]===15&&techs?.[team]?.ut15&&(kind==='cart'||kind==='cog'))
   return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,Math.ceil(amount/2)]));

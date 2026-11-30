@@ -66,7 +66,7 @@ assert.match(html, /tk\.atkb&&tk\.atkb\[a\.k\]\|\|0/,
   'Existing and newly trained attackers must use the researched damage bonus');
 assert.match(html, /S\.tech\[u\.t\]\.crane\?1\.2:1/,
   'Treadmill Crane must affect construction rate for existing workers');
-assert.match(html, /bd=\(ak\.rng<2\?meleeResearchAttackBonus\(tk\):arrowBonus\(a\)\)/,
+assert.match(html, /bd=\(ak\.rng<2\?meleeResearchAttackBonus\(tk,a\.k\):arrowBonus\(a\)\)/,
   'Blacksmith attack upgrades must be included in combat damage');
 assert.match(html, /tk\.slit\?2:0/,
   'Arrowslits must affect defensive building attack damage');
