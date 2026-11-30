@@ -192,3 +192,42 @@ test('Imperial Camel combat and queued production survive a current-build reload
  assert.ok(c("aiTechnologyPriority('imperialCamel',"+policy+")")>
   c("aiTechnologyPriority('imperialCamel',"+policy.replace('S.us.filter(u=>u.t===0)','[]')+")"));
 });
+
+test('Indian Villagers use age-specific prices in the menu, host queue, AI and refunds',()=>{
+ const c=game();
+ c("S.civ=[13,0];globalThis.tc=addB(0,'tc',18,23,true);S.tech[0]={};S.age[0]=0");
+ const id=c('tc.netId');
+ for(const [age,cost] of [46,44,41,39].entries()){
+  c('S.age[0]='+age+';S.res[0].f='+cost);
+  assert.equal(c("technologyTreeModel(0).buildings.find(b=>b.id==='tc').units.find(u=>u.id==='vil').cost.f"),cost);
+  assert.equal(c("CK_GAME_COMMANDS.buildingOptions(S,0,tc).find(o=>o.value==='vil').cost.f"),cost);
+  assert.equal(c("CK_GAME_COMMANDS.execute({type:'train',entities:['"+id+"'],value:'vil'},0,1)"),true);
+  assert.equal(c('S.res[0].f'),0);
+  assert.equal(c('tc.q[0].paidCost.f'),cost);
+  c('S.age[0]=3');
+  assert.equal(c('cancelQ(tc)'),true);
+  assert.equal(c('S.res[0].f'),cost,'refund follows the original queue price');
+ }
+ c('S.age[0]=0;S.res[0].f=46');
+ assert.equal(c('aiTrainTownVillagers(0,[],[tc],null)'),1);
+ assert.equal(c('S.res[0].f'),0);
+ assert.equal(c("unitTrainingCost(1,'vil').f"),50);
+ assert.equal(c("unitTrainingCost(0,'vil',[0],[{}],[0]).f"),50);
+ assert.ok(c('saveG(false,"indian-villager-discount")&&loadG(false,"indian-villager-discount")'));
+ assert.equal(c("S.bs.find(b=>b.netId==='"+
+  id+"').q[0].paidCost.f"),46);
+});
+
+test('the Indian faction starts with standard Villagers and grants armour only to its gunpowder units',()=>{
+ const c=game();
+ c("S.civ=[13,0];S.res[0].f=300;CIV[13].fx(0);globalThis.worker=addU(0,'vil',19,20)");
+ assert.equal(c('worker.hp'),25);
+ assert.equal(c('S.res[0].f'),300);
+ for(const kind of ['hcan','bomb','cgal','arc','dromon','camel']){
+  c("globalThis.own=addU(0,'"+kind+"',24,24);globalThis.foreign=addU(1,'"+kind+"',28,24)");
+  const eligible=['hcan','bomb','cgal'].includes(kind);
+  for(const armour of ['m','p'])
+   assert.equal(c("combatArmor(own,'"+armour+"')-combatArmor(foreign,'"+armour+"')"),eligible?1:0,kind);
+ }
+ assert.equal(c('TE.ut13.t'),40);
+});

@@ -58,8 +58,9 @@ function aiTrainTownVillagers(t,vil,bl,tc){
   (centres.length>=2?12:0)+(centres.length>=3?12:0));
  let total=vil.length+centres.reduce((n,b)=>n+b.q.filter(q=>q&&q.k==='vil').length,0);
  let trained=0;
+ const cost=unitTrainingCost(t,'vil');
  for(const centre of centres){
-  if(total>=goal||!can(t,U.vil.cost))break;
+  if(total>=goal||!can(t,cost))break;
   if(centre.rs||centre.q.length>=2)continue;
   if(centre===tc&&aiTownTechReady(t,tc,vil.length))continue;
   if(train(centre,'vil')){total++;trained++}
