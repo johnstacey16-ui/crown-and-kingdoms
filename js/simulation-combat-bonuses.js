@@ -222,7 +222,11 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
   +(t.s&&a.k==='petard'?(PETARD_FORTIFICATION_BONUS[t.k]||0):0)
   +(t.s&&a.k==='dromon'?(DROMON_FORTIFICATION_BONUS[t.k]||0):0);
  const uniqueBonus=typeof civilizationUniqueUnitTargetBonus==='function'?civilizationUniqueUnitTargetBonus(a,t):0;
- const siegeClassBonus=t.s?0:a.k==='mgd'?uniqueBonus:LAND_SIEGE_WEAPONS.has(t.k)?(a.k==='petard'?60:a.k==='dromon'?2:0):0;
+ let siegeClassBonus=0;
+ if(!t.s){
+  if(a.k==='mgd')siegeClassBonus=uniqueBonus;
+  else if((a.k==='petard'||a.k==='dromon')&&LAND_SIEGE_WEAPONS.has(t.k))siegeClassBonus=a.k==='petard'?60:2;
+ }
  let siegeBonus=0;
  if(t.s&&tk.siegeEngineers&&siegeEngineersActive(a.t)){
   if(a.k==='demo')siegeBonus=Math.floor((ak.dmg+buildingCounter)*.4);
