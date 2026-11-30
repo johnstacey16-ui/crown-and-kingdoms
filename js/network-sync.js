@@ -7,7 +7,7 @@
   const VERSION = 2;
   const MAX_UNITS_PER_ORDER = 96;
   const MAX_ORDER_BYTES = 1024;
-  const VALID_TYPES = new Set(['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'follow', 'guard', 'attack', 'convert', 'gather', 'build', 'train', 'research', 'stance', 'rally', 'cancel', 'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'formation','ratha-mode','trebuchet-mode','livestock','mule-auto']);
+  const VALID_TYPES = new Set(['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'follow', 'guard', 'attack', 'convert', 'gather', 'build', 'train', 'research', 'stance', 'rally', 'cancel', 'market', 'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'formation','ratha-mode','trebuchet-mode','livestock','mule-auto']);
   const HEX = n => (n >>> 0).toString(16).padStart(8, '0');
 
   function isRecord(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
@@ -35,6 +35,7 @@
     if (order.type === 'formation' && (order.entities.length < 2 || !['line','split'].includes(order.value))) return false;
     if (['build', 'train', 'research', 'stance','ratha-mode'].includes(order.type) &&
         (typeof order.value !== 'string' || !/^[a-z][a-zA-Z0-9_-]{0,39}$/.test(order.value))) return false;
+    if(order.type==='market'&&(order.entities.length!==1||typeof order.value!=='string'||!/^(buy|sell)-[fws]$/.test(order.value)))return false;
     if(order.type==='trebuchet-mode'&&!['pack','unpack'].includes(order.value))return false;
     if(order.type==='ratha-mode'&&!['melee','ranged'].includes(order.value))return false;
     if (order.type === 'rally' && order.target != null && !validId(order.target) && !validResourceId(order.target)) return false;
@@ -45,7 +46,7 @@
     const fields = ['type', 'entities'];
     if (['move', 'attack-move', 'attack-ground', 'patrol', 'build', 'rally', 'disembark'].includes(order.type)) fields.push('point');
     if (['attack', 'convert', 'gather', 'garrison', 'repair', 'follow', 'guard', 'wall-cross'].includes(order.type) || order.type === 'rally' && order.target != null) fields.push('target');
-    if (['build', 'train', 'research', 'stance', 'formation','ratha-mode','trebuchet-mode'].includes(order.type)) fields.push('value');
+    if (['build', 'train', 'research', 'stance', 'formation','ratha-mode','trebuchet-mode','market'].includes(order.type)) fields.push('value');
     if (order.type === 'train') fields.push('count');
     return Object.keys(order).every(k => fields.includes(k));
   }
@@ -192,7 +193,7 @@
         return !!carrier&&carrier.netId===id&&carrier.t===team&&Number.isFinite(carrier.hp)&&carrier.hp>0&&
           (id[0]==='b'?!!carrier.done:id[0]==='u'&&['ram','siegeTower'].includes(carrier.k)&&!carrier.ld);
       }
-      const buildingAction = ['train', 'research', 'rally', 'cancel'].includes(order.type);
+      const buildingAction = ['train', 'research', 'rally', 'cancel', 'market'].includes(order.type);
       const unitAction = ['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'follow', 'guard', 'attack', 'convert', 'gather', 'build', 'stance', 'garrison', 'repair', 'disembark', 'wall-cross', 'formation','trebuchet-mode'].includes(order.type);
       if (buildingAction && !['train','rally'].includes(order.type) && order.entities.length !== 1) return false;
       if (!buildingAction && !unitAction) return false;
@@ -200,7 +201,7 @@
         const entity = lookupEntity(id);
         return entity && entity.netId === id && entity.t === team &&
           Number.isFinite(entity.hp) && entity.hp > 0 &&
-          (buildingAction ? id[0] === 'b' && !!entity.done : id[0] === 'u' && !entity.ld);
+          (buildingAction ? id[0] === 'b' && !!entity.done && (order.type!=='market'||entity.k==='market') : id[0] === 'u' && !entity.ld);
       });
     }
     const inbox = createInbox({
@@ -357,7 +358,7 @@
     })));
     const projection = {
       v:VERSION, t:world.t, rng:world.r.state(), netNext:world.netNext,
-      resources:world.res, age:world.age, tech:world.tech,
+      resources:world.res, marketPrices:world.px, age:world.age, tech:world.tech,
       civ:world.civ, diplomacy:world.dip, priorities:world.vp,
       victory:world.vc || [0,0], hill:world.kh, victoryTimer:world.vt,
       result:world.over || null, resultReason:world.why || null,

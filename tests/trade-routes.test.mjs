@@ -14,7 +14,8 @@ const {U,B}=vm.runInNewContext(config+'\n;({U,B})');
 const start=logistics.indexOf('function tradeTripGold(u,distance){');
 const end=logistics.length;
 assert.ok(start>=0&&end>start,'Trade carts and cogs must retain their route simulator');
-const traderSource=logistics.slice(start,end);
+const economy=readFileSync(new URL('../js/economy.js',import.meta.url),'utf8');
+const traderSource=economy+'\n'+logistics.slice(start,end);
 
 function setup(kind='cart'){
  const origin={t:0,k:kind==='cart'?'market':'dock',x:0,y:0,s:2,hp:100,done:true};

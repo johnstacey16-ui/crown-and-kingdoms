@@ -69,6 +69,16 @@
         locked:tech[key] ? 'Researched' : age > world.age[team] ? 'Requires '+AG[age].n :
           entry.pre && !tech[entry.pre] ? 'Requires '+TE[entry.pre].n : ''});
     }
+    if(building.k==='market'){
+      for(const resource of ['f','w','s'])for(const direction of ['sell','buy']){
+        const quote=marketQuote(team,resource,direction,world);
+        if(!quote)continue;
+        const selling=direction==='sell';
+        options.push({type:'market',value:direction+'-'+resource,
+          label:(selling?'Sell 100 ':'Buy 100 ')+RN[resource]+' for '+quote.gold+' Gold',
+          cost:selling?{[resource]:100}:{g:quote.gold},locked:''});
+      }
+    }
     if(building.k==='mule')options.push({type:'move',label:'Move Mule Cart',targeted:true,cost:{},locked:''},{type:'mule-auto',label:'Follow nearby resources',cost:{},locked:''},{type:'stop',label:'Stop Mule Cart',cost:{},locked:''});
      if(building.k==='mill'&&world.civ?.[team]===39)
       options.push({type:'livestock',label:'Garrison nearby sheep',cost:{},locked:''});
@@ -272,6 +282,12 @@
       }
       for (const b of entities) b.rally={x:order.point.x,y:order.point.y,t:target};
       return true;
+    }
+
+    if(order.type==='market'){
+      if(entities.length!==1||!activeBuildings(entities)||entities[0].k!=='market')return false;
+      const [direction,resource]=order.value.split('-');
+      return trade(team,resource,direction);
     }
 
     if (order.type === 'train' || order.type === 'research' || order.type === 'cancel') {
@@ -480,7 +496,7 @@
     lookup, visibility, inSight, buildingOptions, unitOptions, buildOptions, militaryUnit,
     execute,
     implementedTypes: Object.freeze([
-      'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'gather', 'build', 'move', 'stop', 'patrol', 'follow', 'guard', 'convert', 'attack-move', 'attack-ground', 'attack', 'train', 'research', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'trebuchet-mode', 'livestock', 'mule-auto'
+      'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'gather', 'build', 'move', 'stop', 'patrol', 'follow', 'guard', 'convert', 'attack-move', 'attack-ground', 'attack', 'train', 'research', 'market', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'trebuchet-mode', 'livestock', 'mule-auto'
     ])
   });
 })(typeof window !== 'undefined' ? window : globalThis);

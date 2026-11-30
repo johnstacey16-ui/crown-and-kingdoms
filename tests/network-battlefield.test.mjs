@@ -819,3 +819,30 @@ test('Sudden Death forbids extra Town Centres without spending or changing the s
  assert.equal(c.act(order),false);
  assert.equal(c.run('JSON.stringify([S.res[0],S.bs.length])'),before);
 });
+
+test('Market orders validate ownership and use current authoritative prices',()=>{
+ const c=fixture();
+ c.run("S.civ=[13,0];S.tech[0].ut13p=1;S.px[0].w=100;globalThis.ownMarket=addB(0,'market',20,30,true);globalThis.enemyMarket=addB(1,'market',30,30,true)");
+ const id=c.run('ownMarket.netId'),enemy=c.run('enemyMarket.netId');
+ const order={type:'market',entities:[id],value:'buy-w'};
+ const command=c.view(0).buildings.find(b=>b.id===id).commands.find(o=>o.value==='buy-w');
+ assert.equal(command.cost.g,110);
+ assert.equal(command.label,'Buy 100 Wood for 110 Gold');
+ const before=c.worldHash();
+ assert.equal(c.act({...order,entities:[enemy]}),false);
+ assert.equal(c.act({...order,entities:[c.ids.worker]}),false);
+ assert.equal(c.act({...order,value:'sell-g'}),false);
+ assert.equal(c.act({...order,cost:1}),false);
+ assert.equal(c.worldHash(),before);
+ c.run('S.px[0].w=103');
+ assert.notEqual(c.worldHash(),before,'the current Market rates are part of the synchronized world');
+ assert.equal(c.act(order),true);
+ assert.equal(c.run('S.res[0].g'),1887);
+ assert.equal(c.run('S.res[0].w'),2100);
+ assert.equal(c.run('S.px[0].w'),106);
+ assert.equal(c.view(0).buildings.find(b=>b.id===id).commands.find(o=>o.value==='sell-w').cost.w,100);
+ assert.equal(c.act({...order,value:'sell-w'}),true);
+ assert.equal(c.run('S.res[0].g'),1982);
+ assert.equal(c.run('S.res[0].w'),2000);
+ assert.equal(c.run('S.px[0].w'),103);
+});
