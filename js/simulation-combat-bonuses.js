@@ -109,6 +109,7 @@ function combatArmor(t,cls){
 // A non-serializable private marker prevents saved/network-provided attacker
 // properties from pretending their ordinary hits are armour-piercing trample.
 const CK_TRAMPLE_DAMAGE=Symbol('ck.trample');
+const CK_GHULAM_SECONDARY=Symbol('ck.ghulamSecondary');
 function romanChargeDamage(a){
  if(!a||S.civ?.[a.t]!==40||!S.tech?.[a.t]?.ut40p||
   !['mil','legionary','knight','centurion'].includes(a.k)||!S.us.includes(a)||a.hp<=0||a.ld||
@@ -227,6 +228,21 @@ function cavalryTeamBuildingAttack(attacker,target){
     CAVALRY_BUILDING_ATTACK_RESISTANCE.has(target.k))return 0;
  return civilizationTeamBonusAdd(attacker.t,'lightCavalryBuildingAttack');
 }
+// Select at most one living hostile soldier directly behind the primary target.
+function ghulamThrustTarget(attacker,primary){
+ if(primary.s||!S.us.includes(attacker))return null;
+ const dx=primary.x-attacker.x,dy=primary.y-attacker.y,length=Math.hypot(dx,dy);
+ if(!Number.isFinite(length)||length<.1)return null;
+ let nearest=null,nearestDistance=Infinity;
+ for(const unit of S.us){
+  if(!unit||unit===primary||unit.hp<=0||unit.ld||!isHostile(attacker.t,unit.t))continue;
+  const x=unit.x-primary.x,y=unit.y-primary.y,along=(x*dx+y*dy)/length;
+  if(along<=0||along>1||Math.abs(x*dy-y*dx)/length>.45)continue;
+  const distance=Math.hypot(x,y);
+  if(distance<=1&&distance<nearestDistance){nearest=unit;nearestDistance=distance}
+ }
+ return nearest;
+}
 function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||t.hp<=0||t.ld||!S.tech[a.t]||!isHostile(a.t,t.t))return;const ak=U[a.k],tk=S.tech[a.t];
  if(a.k==='siegeTower')return;
  if(t.k==='shrivamsha'&&S.civ?.[t.t]===39&&S.us.includes(t)&&ak.rng>2&&
@@ -284,7 +300,13 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
   ?uniqueTechnologyUnitBonus('mountedDamageReduction',t.k,t.t):0;
  const defended=reduction>0?Math.max(1,raw-reduction):raw;
  const strike=!secondaryDamage&&typeof hussiteWagonCover==='function'&&hussiteWagonCover(a,t)?Math.max(1,Math.ceil(defended/2)):defended;
-  t.hp-=minorLongshipArrow?1:strike*georgianElevationDamageFactor(a,t);
+ const ghulamSecondary=a.k==='ghulam'&&a[CK_GHULAM_SECONDARY]===true;
+ const impact=ghulamSecondary?Math.max(1,Math.floor(strike/2)):strike;
+ t.hp-=minorLongshipArrow?1:impact*georgianElevationDamageFactor(a,t);
+ if(a.k==='ghulam'&&!ghulamSecondary){
+  const secondary=ghulamThrustTarget(a,t);
+  if(secondary)dmgT({k:a.k,t:a.t,x:a.x,y:a.y,[CK_GHULAM_SECONDARY]:true},secondary);
+ }
  if(a.k==='chakram'&&!a[CK_TRAMPLE_DAMAGE]&&
    typeof chakramPierceTargets==='function'&&S.civ?.[a.t]===39){
   const nearby=chakramPierceTargets(a,t),

@@ -537,7 +537,7 @@
     {
       "id": 13,
       "name": "Indians",
-      "uniqueUnit": "eled",
+      "uniqueUnit": "ghulam",
       "uniqueTechnology": "ut13",
       "rulepack": "medieval",
       "status": "partial",
@@ -553,7 +553,7 @@
         "cavalryArmor": "cp",
         "melee": "fib"
       },
-      "eliteUpgrade": "eliteElephantArcher",
+      "eliteUpgrade": "eliteGhulam",
       "secondUniqueTechnology": "ut13p"
     },
     {

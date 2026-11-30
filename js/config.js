@@ -39,6 +39,7 @@ cata:{n:'Cataphract',hp:130,sp:1.9,dmg:12,rng:.9,cd:1.8,arm:0,cavalryArmor:12,co
 ele:{n:'War Elephant',hp:450,sp:.8,dmg:15,rng:.9,cd:2,arm:1,cost:{f:170,g:85},t:25,c:'#8a8a90',r:14,age:2},
 ballistaEle:{n:'Ballista Elephant',hp:250,sp:.8,dmg:9,rng:5,cd:2.5,delay:.394,sight:7,arm:0,bb:3,shipBonus:8,cost:{f:100,g:80},t:25,c:'#8a8a90',r:14,age:2,mt:1},
 tk:{n:'Teutonic Knight',hp:90,sp:.8,dmg:14,rng:.9,cd:2,arm:7,cost:{f:85,g:30},t:12,c:'#d0d0d8',r:10,age:2},
+ghulam:{n:'Ghulam',hp:60,sp:1.15,dmg:9,rng:.9,cd:2,delay:.4,sight:6,arm:0,cost:{f:30,g:45},t:12,c:'#995940',r:9,age:2},
 condottiero:{n:'Condottiero',hp:80,sp:1.2,dmg:10,bb:2,rng:.9,cd:1.9,sight:6,arm:1,cost:{f:50,g:35},t:18,c:'#9a7359',r:9,age:3},
 slinger:{n:'Slinger',hp:35,sp:.96,dmg:4,rng:5,minR:1,cd:2,delay:.795872,sight:7,acc:.9,arm:0,cost:{f:50,w:25},t:25,c:'#ae8350',r:8,age:2},
 petard:{n:'Petard',hp:50,sp:.8,dmg:25,bb:500,rng:.9,cd:0,sight:4,arm:0,cost:{f:65,g:20},t:25,c:'#9b7955',r:8,age:2},

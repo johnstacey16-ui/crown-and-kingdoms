@@ -242,6 +242,11 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite){
   ctx.strokeStyle='#dfb45e';ctx.lineWidth=2.5;ctx.beginPath();
   ctx.moveTo(-14,-22);ctx.lineTo(14,-22);ctx.stroke();
   ctx.fillStyle='#a93635';ctx.fillRect(-3,-25,6,6);
+ }else if(kind==='ghulam'){
+  ctx.fillStyle='#d0a653';ctx.strokeStyle='#482d27';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(-6,-29);ctx.lineTo(0,-39);ctx.lineTo(6,-29);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#efd384';ctx.lineWidth=2;ctx.beginPath();
+  ctx.moveTo(-6,-25);ctx.lineTo(0,-22);ctx.lineTo(6,-25);ctx.stroke();
  }else if(kind==='camel'){
   ctx.fillStyle='#caa95d';ctx.strokeStyle='#49301f';ctx.lineWidth=1.3;
   ctx.beginPath();ctx.moveTo(-15,-21);ctx.lineTo(9,-21);ctx.lineTo(7,-11);

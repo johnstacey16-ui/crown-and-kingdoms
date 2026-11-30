@@ -51,6 +51,16 @@
       "reference": "assets/painted-motion-vil.webp"
     },
     {
+      "kind": "ghulam",
+      "batch": 1,
+      "state": "pending-generation",
+      "artStatus": "Painted base and Elite sheets missing; original procedural spearman and Elite equipment are playable.",
+      "identity": "South Asian foot soldier with a long spear, conical helmet, layered mail and round shield.",
+      "equipment": "A fitted tunic, purple cape and team-coloured shield, with a brass brow plate for Elite.",
+      "motion": "A forward spear thrust aimed at the enemy line, with distinct recovery frames and a shield-led walk.",
+      "reference": "assets/painted-motion-spear.webp"
+    },
+    {
       "kind": "condottiero",
       "batch": 1,
       "state": "pending-generation",
