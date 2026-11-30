@@ -282,3 +282,30 @@ test('Persian Savar replaces Paladin and upgrades living and future cavalry',()=
  c("upB(structures.stable,U.knight.t)");
  assert.equal(c("S.us.filter(u=>u.k==='knight'&&u.t===0).at(-1).hp"),145);
 });
+
+
+test('authenticated Stable orders use the regional upgrade and current projected research menu',()=>{
+ const c=fixture();
+ c("S.civ=[0,32];S.tech[1]={lcav:1};globalThis.host=CK_SIM_SYNC.createCommandHost({roster:CK_SIM_SYNC.lockRoster('host','guest',2),mapSize:W,lookupEntity:CK_GAME_COMMANDS.lookup,execute:CK_GAME_COMMANDS.execute})");
+ const entity=c('structures.enemyStable.netId');
+ const order=(seq,frame,type,value)=>c(`host.receive({v:CK_SIM_SYNC.VERSION,sid:'guest',team:1,seq:${seq},frame:${frame},order:{type:'${type}',entities:['${entity}'],value:'${value}'}},'guest',${frame-4})`);
+ assert.equal(c("CK_GAME_COMMANDS.buildingOptions(S,1,structures.enemyStable).find(o=>o.value==='wingedHussar').cost.g"),800);
+ order(1,6,'research','huss');
+ assert.equal(c('host.applyFrame(6)[0].ok'),false);
+ order(2,7,'research','wingedHussar');
+ assert.equal(c('host.applyFrame(7)[0].ok'),true);
+ c('upB(structures.enemyStable,60)');
+ order(3,8,'train','winged');
+ assert.equal(c('host.applyFrame(8)[0].ok'),true);
+ assert.equal(c('structures.enemyStable.q[0].k'),'winged');
+});
+
+test('AI researches Winged Hussar with a pair of fielded Light Cavalry',()=>{
+ const c=fixture();
+ c("S.civ[1]=35;S.tech[1]={cavl:1,hcamel:1,blood:1,husb:1,lcav:1};globalThis.first=addU(1,'scout',60.5,30.5);globalThis.plan=()=>aiPlanResearch(1,{...aiTeamRoster(1),tc:structures.enemyStable,R:S.res[1],humanShips:[],composition:{humanCav:0,humanInf:0,humanRanged:0,humanSiege:0}});plan()");
+ assert.equal(c('structures.enemyStable.rs==null'),true);
+ c("globalThis.second=addU(1,'scout',61.5,30.5);plan()");
+ assert.equal(c('structures.enemyStable.rs.k'),'wingedHussar');
+ c('upB(structures.enemyStable,60)');
+ assert.equal(c("first.k==='winged'&&second.k==='winged'"),true);
+});
