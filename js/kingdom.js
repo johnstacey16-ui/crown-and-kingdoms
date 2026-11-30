@@ -336,6 +336,7 @@ function buildingUnlock(kind,team,world=S){
     kind==='fchurch'?'Only Armenians and Georgians build Fortified Churches':
     kind==='mule'?'Only Armenians and Georgians build Mule Carts':
     (kind==='lumber'||kind==='mine')?'Build a Mule Cart instead':
+    kind==='caravanserai'?'Only Persians and Indians can construct a Caravanserai':
     'Only Portuguese can construct a Feitoria'):
   age>(world?.age?.[team]??0)?'Requires '+(AG[age]?.n||'later age'):
   pre&&!world?.bs?.some(b=>b&&b.t===team&&b.k===pre&&b.done&&b.hp>0)?

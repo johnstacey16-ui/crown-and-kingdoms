@@ -14,9 +14,14 @@ function wdw(g,A,B,t,y,w,hh,lit){const p=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t-
 function rl(g,P,Q,C,n){g.strokeStyle='rgba(0,0,0,.24)';g.lineWidth=.7;for(let i=1;i<n;i++){const t=i/n;g.beginPath();g.moveTo(P[0]+(C[0]-P[0])*t,P[1]+(C[1]-P[1])*t);g.lineTo(Q[0]+(C[0]-Q[0])*t,Q[1]+(C[1]-Q[1])*t);g.stroke()}}
 function trt(g,px,py,hh,w,wc,rc,cone){g.fillStyle=lin(g,px-w,0,px+w,0,shd(wc,1.1),shd(wc,.6));g.beginPath();g.moveTo(px-w,py);g.lineTo(px-w,py-hh);g.lineTo(px+w,py-hh);g.lineTo(px+w,py);g.ellipse(px,py,w,w/2,0,0,Math.PI);g.fill();g.strokeStyle='#1a1410';g.lineWidth=.8;g.stroke();g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=.6;for(let y=py-6;y>py-hh;y-=6){g.beginPath();g.moveTo(px-w,y);g.lineTo(px+w,y);g.stroke()}
 if(cone){pg(g,[[px-w-2,py-hh],[px+w+2,py-hh],[px,py-hh-w*1.8]],lin(g,px-w,0,px+w,0,shd(rc,1.15),shd(rc,.65)),'#1a1410',.8)}else{g.fillStyle=shd(wc,1.15);g.beginPath();g.ellipse(px,py-hh,w+1,(w+1)/2,0,0,7);g.fill();g.stroke();g.fillStyle=shd(wc,.9);for(let i=0;i<5;i++){const a=i/5*6.28;g.fillRect(px+Math.cos(a)*w-1.5,py-hh+Math.sin(a)*w/2-4,3,4)}}}
-const BP={tc:{h:42,w:'#b0a58c',tex:'stone',roof:'hip',p:28,tur:1,win:1,door:2,fl:1},house:{h:18,w:'#e0d2ae',tex:'plaster',roof:'hip',p:16,win:1,door:1,chim:1},lumber:{h:12,w:'#8b6b3d',tex:'wood',roof:'shed',p:10,logs:1},mine:{h:12,w:'#7d7d85',tex:'stone',roof:'shed',p:8,rocks:1},mill:{h:34,w:'#d8cba8',tex:'plaster',roof:'cone',p:14,blades:1,win:1,door:1},bar:{h:28,w:'#948f86',tex:'stone',roof:'gable',p:16,win:1,door:2,fl:1},rng:{h:24,w:'#a88050',tex:'wood',roof:'gable',p:16,door:1,fl:1,targets:1},stable:{h:24,w:'#94704a',tex:'wood',roof:'gable',p:18,door:2,hay:1},smith:{h:24,w:'#78726c',tex:'stone',roof:'gable',p:14,door:1,chim:2,glow:1},market:{h:14,w:'#d2ae66',tex:'wood',roof:'awn',p:10,crates:1},tower:{h:50,w:'#aaa59c',tex:'stone',roof:'flat',cren:1,win:1,fl:1},castle:{h:52,w:'#9c9890',tex:'stone',roof:'flat',cren:1,tur:2,win:1,door:2,fl:1,keep:1},palisade:{h:22,w:'#956539',tex:'wood',roof:'none',palisade:1},wall:{h:22,w:'#a8a39a',tex:'stone',roof:'flat',cren:1},gate:{h:24,w:'#a8a39a',tex:'stone',roof:'flat',cren:1,gate:1},monastery:{h:30,w:'#e2dac2',tex:'plaster',roof:'gable',p:24,win:1,door:1,cross:1},dock:{h:5,w:'#8b6a3a',tex:'wood',roof:'none',dock:1,crates:1},siege:{h:26,w:'#8e6e46',tex:'wood',roof:'gable',p:18,door:2,gear:1},univ:{h:32,w:'#cfc8d8',tex:'stone',roof:'dome',p:20,win:1,door:1},outpost:{h:30,w:'#8b6b3d',tex:'wood',roof:'hip',p:12,fl:1},wonder:{h:60,w:'#efe4c4',tex:'plaster',roof:'tier',p:46,win:1,door:2,fl:1},krepost:{h:55,w:'#a99c8f',tex:'stone',roof:'flat',cren:1,tur:1,win:1,door:2,fl:1,keep:1},donjon:{h:50,w:'#9ba8aa',tex:'stone',roof:'flat',cren:1,win:1,door:1,fl:1},feitoria:{h:39,w:'#d3b591',tex:'plaster',roof:'hip',p:28,win:1,door:2,fl:1,chim:2},folwark:{h:24,w:'#b99e72',tex:'plaster',roof:'gable',p:18,door:2,hay:1,crates:1,fl:1},fchurch:{h:46,w:'#b1b0a4',tex:'stone',roof:'gable',p:26,win:1,door:2,cross:1,fl:1},mule:{h:12,w:'#b58d56',tex:'wood',roof:'awn',p:7,crates:1}};
+const BP={tc:{h:42,w:'#b0a58c',tex:'stone',roof:'hip',p:28,tur:1,win:1,door:2,fl:1},house:{h:18,w:'#e0d2ae',tex:'plaster',roof:'hip',p:16,win:1,door:1,chim:1},lumber:{h:12,w:'#8b6b3d',tex:'wood',roof:'shed',p:10,logs:1},mine:{h:12,w:'#7d7d85',tex:'stone',roof:'shed',p:8,rocks:1},mill:{h:34,w:'#d8cba8',tex:'plaster',roof:'cone',p:14,blades:1,win:1,door:1},bar:{h:28,w:'#948f86',tex:'stone',roof:'gable',p:16,win:1,door:2,fl:1},rng:{h:24,w:'#a88050',tex:'wood',roof:'gable',p:16,door:1,fl:1,targets:1},stable:{h:24,w:'#94704a',tex:'wood',roof:'gable',p:18,door:2,hay:1},smith:{h:24,w:'#78726c',tex:'stone',roof:'gable',p:14,door:1,chim:2,glow:1},market:{h:14,w:'#d2ae66',tex:'wood',roof:'awn',p:10,crates:1},tower:{h:50,w:'#aaa59c',tex:'stone',roof:'flat',cren:1,win:1,fl:1},castle:{h:52,w:'#9c9890',tex:'stone',roof:'flat',cren:1,tur:2,win:1,door:2,fl:1,keep:1},palisade:{h:22,w:'#956539',tex:'wood',roof:'none',palisade:1},wall:{h:22,w:'#a8a39a',tex:'stone',roof:'flat',cren:1},gate:{h:24,w:'#a8a39a',tex:'stone',roof:'flat',cren:1,gate:1},monastery:{h:30,w:'#e2dac2',tex:'plaster',roof:'gable',p:24,win:1,door:1,cross:1},dock:{h:5,w:'#8b6a3a',tex:'wood',roof:'none',dock:1,crates:1},siege:{h:26,w:'#8e6e46',tex:'wood',roof:'gable',p:18,door:2,gear:1},univ:{h:32,w:'#cfc8d8',tex:'stone',roof:'dome',p:20,win:1,door:1},outpost:{h:30,w:'#8b6b3d',tex:'wood',roof:'hip',p:12,fl:1},wonder:{h:60,w:'#efe4c4',tex:'plaster',roof:'tier',p:46,win:1,door:2,fl:1},krepost:{h:55,w:'#a99c8f',tex:'stone',roof:'flat',cren:1,tur:1,win:1,door:2,fl:1,keep:1},donjon:{h:50,w:'#9ba8aa',tex:'stone',roof:'flat',cren:1,win:1,door:1,fl:1},feitoria:{h:39,w:'#d3b591',tex:'plaster',roof:'hip',p:28,win:1,door:2,fl:1,chim:2},folwark:{h:24,w:'#b99e72',tex:'plaster',roof:'gable',p:18,door:2,hay:1,crates:1,fl:1},fchurch:{h:46,w:'#b1b0a4',tex:'stone',roof:'gable',p:26,win:1,door:2,cross:1,fl:1},mule:{h:12,w:'#b58d56',tex:'wood',roof:'awn',p:7,crates:1},caravanserai:{h:36,w:'#bf9d72',p:22}};
 function paintBld(g,k,s,tc,f,dm){const o=BP[k]||BP.house,u=32*s,v=16*s,Z=[0,0],E=[u,-v],N=[0,-2*v],W2=[-u,-v],h=o.h*f,L='#1a1410',up=(p,d)=>[p[0],p[1]-d],mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],wc=o.w,rc=tc,ap=o.p||0;
 pg(g,[[0,4],[u+6,-v+1],[0,-2*v-4],[-u-6,-v+1]],lin(g,0,-2*v,0,4,'#8a8274','#5e5648'),'#2a241c',1);
+if(k==='caravanserai'){
+ paintCaravanserai(g,u,v,h,wc,tc);
+ if(dm)dmgFx(g,u,v,h,12,dm);
+ return;
+}
 if(o.palisade){
  // Draw pointed timber stakes from the far faces to the near faces; no stone
  // battlements or house fallback. The same drawing supports building stages.
@@ -87,6 +92,48 @@ if(o.targets){for(let i=0;i<2;i++){const cx0=-u*.8+i*12,cy0=-v*.3;g.strokeStyle=
 if(o.cross){g.strokeStyle='#f2c14e';g.lineWidth=2;g.beginPath();g.moveTo(0,-v-h-ap-2);g.lineTo(0,-v-h-ap-14);g.moveTo(-4,-v-h-ap-9);g.lineTo(4,-v-h-ap-9);g.stroke()}
 if(o.gear){g.strokeStyle='#4a3a2a';g.lineWidth=2;g.beginPath();g.arc(-u*.55,-v*.45,6,0,7);g.stroke();for(let i=0;i<8;i++){const a=i*.785;g.beginPath();g.moveTo(-u*.55+Math.cos(a)*6,-v*.45+Math.sin(a)*6);g.lineTo(-u*.55+Math.cos(a)*9,-v*.45+Math.sin(a)*9);g.stroke()}}
 if(dm)dmgFx(g,u,v,h,ap,dm)}
+// Original courtyard inn. Draw the rear arcades, open court, then the road gate.
+function paintCaravanserai(g,u,v,h,stone,tint){
+ const point=(x,y,z=0)=>[(x-y)*u,(x+y-2)*v-z];
+ const face=(a,b,c,d,fill)=>pg(g,[point(...a),point(...b),point(...c),point(...d)],fill,'#58402b',1);
+ const roof=(x,y,w,d,z,fill)=>face([x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z],fill);
+ function block(x,y,w,d,z,top){
+  face([x,y+d],[x+w,y+d],[x+w,y+d,z],[x,y+d,z],'#a98259');
+  face([x+w,y],[x+w,y+d],[x+w,y+d,z],[x+w,y,z],'#876548');
+  roof(x,y,w,d,z,top);
+ }
+ function arch(x,y,width,height,alongX){
+  const [px,py]=point(x,y),sign=alongX?1:-1;
+  g.save();
+  g.translate(px,py);
+  g.transform(1,sign*.5,0,1,0,0);
+  function opening(w,h,color){
+   g.fillStyle=color;
+   g.beginPath();g.moveTo(-w/2,0);g.lineTo(-w/2,-h*.6);
+   g.quadraticCurveTo(0,-h*1.4,w/2,-h*.6);
+   g.lineTo(w/2,0);g.closePath();g.fill();
+  }
+  opening(width,height,'#dac39a');
+  opening(width*.72,height*.82,'#3c2e25');
+  g.restore();
+ }
+ roof(.06,.06,.88,.88,0,'#cfb68e');
+ block(.07,.07,.86,.21,h,stone);
+ block(.07,.28,.20,.44,h*.8,stone);
+ for(const x of [.37,.55,.73,.89])arch(x,.28,u*.12,h*.65,true);
+ for(const y of [.37,.57])arch(.27,y,u*.13,h*.55,false);
+ roof(.31,.30,.58,.03,h*.76,tint);
+ roof(.28,.36,.03,.28,h*.62,tint);
+ // A stone well and a strip of paving leave the middle of the court open.
+ roof(.39,.48,.34,.13,0,'#e3ca9a');
+ block(.42,.34,.12,.12,h*.23,'#9b9782');
+ roof(.44,.36,.08,.08,h*.25,'#4e6660');
+ block(.07,.72,.29,.21,h*.8,stone);
+ block(.70,.72,.23,.21,h*.8,stone);
+ block(.36,.71,.34,.22,h*1.28,stone);
+ arch(.53,.93,u*.27,h*1.13,true);
+ roof(.38,.73,.30,.18,h*1.30,tint);
+}
 function dmgFx(g,u,v,h,ap,dm){const r=(a,b)=>{const x=Math.sin(a*12.9898+b*78.233)*43758.5453;return x-Math.floor(x)};g.save();g.fillStyle='rgba(20,14,10,'+(dm>1?.5:.28)+')';
 for(let i=0;i<(dm>1?7:3);i++){const x=-u+r(i,1)*u*2,y=-v*.5+r(i,2)*v*.6,w=5+r(i,3)*10,hh=6+r(i,4)*h*.5;g.beginPath();g.ellipse(x,y-hh/2,w,hh,0,0,7);g.fill()}
 g.strokeStyle='rgba(15,10,6,.7)';g.lineWidth=1.2;for(let i=0;i<(dm>1?6:3);i++){let x=-u*.8+r(i,5)*u*1.6,y=-v*.4-r(i,6)*h*.7;g.beginPath();g.moveTo(x,y);for(let j=0;j<4;j++){x+=(r(i,7+j)-.5)*8;y+=3+r(i,11+j)*6;g.lineTo(x,y)}g.stroke()}
@@ -353,5 +400,10 @@ if(o.blades&&!baf?.painted){const hx=cx+2*z,hy=Z[1]-(s*16+o.h*.85)*z;X.strokeSty
 if(o.glow){X.fillStyle='rgba(255,140,40,'+(.22+.12*Math.sin(gt*7))+')';X.beginPath();X.arc((Z[0]+E[0])/2,(Z[1]+E[1])/2-10*z,14*z,0,7);X.fill()}
 if(!baf?.painted&&b.hp<b.mh*.35&&b.mh>1){for(let k=0;k<4;k++){const fx0=cx-14*z+k*9*z,fy=Z[1]-s*16*z-o.h*.5*z;X.fillStyle=k%2?'#ff9d1c':'#ff5a1c';X.beginPath();X.moveTo(fx0-5*z,fy);X.quadraticCurveTo(fx0,fy-16*z-Math.sin(gt*9+k)*6*z,fx0+5*z,fy);X.fill();X.fillStyle='rgba(60,50,45,.35)';X.beginPath();X.arc(fx0,fy-26*z-((gt*20+k*9)%24)*z,5*z,0,7);X.fill()}}}
 if(!baf?.painted&&dm>=1&&Math.random()<.02*dm)emit('smk',b.x+s/2,b.y+s/2,1,{s:.4,vz:.8,l:1.6,c:'#666',r:3});
+if(b.done&&b.k==='caravanserai'&&S.sel.includes(b)){
+ const {radius}=B.caravanserai.tradeAura,[cx,cy]=w2s(b.x+s/2,b.y+s/2);
+ X.save();X.strokeStyle='rgba(111,235,197,.82)';X.lineWidth=2;X.setLineDash([6,5]);
+ X.beginPath();X.ellipse(cx,cy,Math.SQRT2*32*radius*z,Math.SQRT2*16*radius*z,0,0,Math.PI*2);X.stroke();X.restore();
+}
 if(S.sel.includes(b)){X.strokeStyle='#fff';X.lineWidth=3;poly([N,E,Z,Wv]);X.stroke();X.lineWidth=1}
 const by2=topY-26*z-(o.fl?16*z:0);if(!b.done)bar(cx-20,by2,40,b.pr/B[b.k].bt,'#6cf');else if(b.hp<b.mh)bar(cx-20,by2,40,b.hp/b.mh,'#6e6');if(b.q&&b.q.length)bar(cx-20,by2-8,40,1-b.q[0].t/U[b.q[0].k].t,'#fc4')}

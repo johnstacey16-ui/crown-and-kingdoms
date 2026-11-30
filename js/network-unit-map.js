@@ -260,7 +260,7 @@
         const double=controller&&!add&&previousTap&&previousTap.id===town.id&&previousTap.kind===town.kind&&at>=previousTap.at&&at-previousTap.at<=350;
         setSelection(double?view.buildings.filter(b=>selectable(b)&&b.kind===town.kind&&onScreen(b)).map(b=>b.id):[town.id]);
         if(controller&&!add&&!double)lastTap={id:town.id,kind:town.kind,at};
-        description.textContent=view.battlefield?((selection.length>1?selection.length+' production buildings':town.label)+' selected. Hold RT and choose training or research with the left stick. A sets a rally point for production buildings. B deselects.'):selection.length>1?selection.length+' town centres selected. Hold RT for balanced training (A: one; LT+A: five). A sets a rally point for the group. B deselects.':
+        description.textContent=town.kind==='caravanserai'?'Caravanserai selected. Speeds up and heals allied Trade Carts within '+B.caravanserai.tradeAura.radius+' tiles.':view.battlefield?((selection.length>1?selection.length+' production buildings':town.label)+' selected. Hold RT and choose training or research with the left stick. A sets a rally point for production buildings. B deselects.'):selection.length>1?selection.length+' town centres selected. Hold RT for balanced training (A: one; LT+A: five). A sets a rally point for the group. B deselects.':
           'Town centre selected. Double A selects visible completed town centres. A sets a rally point. Hold RT for training (A: one; LT+A: five). B deselects.';
       }
       else if(add){description.textContent='LT+A adds an owned unit at the cursor; it does not issue a move order.';}
