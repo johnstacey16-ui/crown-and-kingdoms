@@ -23,6 +23,8 @@ function newPeer(startFrame = 5) {
     globalThis.PEER={
       tc(t){return S.bs.find(b=>b.t===t&&b.k==='tc').netId;},
       soldier(t){const v=S.us.find(u=>u.t===t);return addU(t,'mil',v.x+.1,v.y+.1).netId;},
+      ram(t){const v=S.us.find(u=>u.t===t);return addU(t,'ram',v.x+.1,v.y+.1).netId;},
+      crew(id){return adapter.lookup(id).cg?.length||0;},
       packet,
       accept(packet,sid){return host.receive(packet,sid,2);},
       hostFrame(frame){return host.applyFrameWithJournal(frame);},
@@ -64,6 +66,27 @@ test('host emits an applied-command journal that an independent seeded guest can
   for(let i=0;i<20;i++){host.step();guest.step();}
   assert.equal(host.hash(26),guest.hash(26), 'real production simulation stays deterministic after replay');
   assert.equal(guest.guestState().lastFrame,6);
+});
+
+test('ram embark and unload replay through independent host and guest worlds',()=>{
+ const host=newPeer(),guest=newPeer();
+ const ram=host.ram(1),crew=host.soldier(1);
+ assert.equal(guest.ram(1),ram);assert.equal(guest.soldier(1),crew);
+ const board={type:'garrison',entities:[crew],target:ram};
+ assert.equal(host.accept(host.packet('guest-session',1,1,6,board),'guest-session').ok,true);
+ let frame=host.hostFrame(6);
+ assert.equal(frame.results[0].ok,true);
+ assert.equal(guest.guestFrame(frame.journal,'host-session').ok,true);
+ host.step();guest.step();
+ assert.equal(host.crew(ram),1);assert.equal(guest.crew(ram),1);
+ const unload={type:'unload',entities:[ram]};
+ assert.equal(host.accept(host.packet('host-session',0,1,7,unload),'host-session').ok,false);
+ assert.equal(host.accept(host.packet('guest-session',1,2,7,unload),'guest-session').ok,true);
+ frame=host.hostFrame(7);
+ assert.equal(frame.results[0].ok,true);
+ assert.equal(guest.guestFrame(frame.journal,'host-session').ok,true);
+ assert.equal(host.crew(ram),0);assert.equal(guest.crew(ram),0);
+ assert.equal(host.hash(7),guest.hash(7));
 });
 
 test('rejected host command generates a receipt but cannot be replayed on the guest', () => {

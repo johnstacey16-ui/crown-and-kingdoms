@@ -121,24 +121,63 @@ function tickTrader(u,dt){
  u.o='m';walk(u,dt,true)
 }
 
-/* Garrison healing, safe unloading and Town Bell shelter reservations:
- * original function bodies relocated unchanged from simulation.js. */
+const RAM_CAPACITY=6;
+function ramPassengerKind(kind){
+ return kind==='vil'||INFARM.has(kind)&&kind!=='warpriest'||
+  ARCHARM.has(kind)&&!U[kind]?.mt&&!CAVARM.has(kind);
+}
+function ramCanBoard(ram,unit){
+ return ram?.k==='ram'&&ram.hp>0&&!ram.ld&&unit?.hp>0&&!unit.ld&&
+  unit.t===ram.t&&ramPassengerKind(unit.k);
+}
+function ramInfantryCount(ram){
+ return (ram.cg||[]).filter(unit=>unit.hp>0&&unit.ld===ram&&unit.t===ram.t&&
+  INFARM.has(unit.k)&&unit.k!=='warpriest').length;
+}
+function ramBoardingRoutes(ram,units){
+ if(!S.us.includes(ram)||!units.length||new Set(units).size!==units.length||
+  units.some(unit=>!S.us.includes(unit)||!ramCanBoard(ram,unit)))return null;
+ const cargo=ram.cg||[];
+ if(!Array.isArray(cargo)||new Set(cargo).size!==cargo.length||cargo.some(unit=>
+  !S.us.includes(unit)||unit.hp<=0||unit.ld!==ram||unit.t!==ram.t||!ramPassengerKind(unit.k)))return null;
+ const reserved=S.us.filter(unit=>unit.o==='B'&&unit.tg===ram&&ramCanBoard(ram,unit)&&!units.includes(unit)).length;
+ if(cargo.length+reserved+units.length>RAM_CAPACITY)return null;
+ const routes=units.map(unit=>path(unit,goalNear(ram,1.7)));
+ return routes.every(Boolean)?routes:null;
+}
+function orderRamBoarding(ram,units){
+ const routes=ramBoardingRoutes(ram,units);
+ if(!routes)return false;
+ units.forEach((unit,i)=>{
+  unit.o='B';unit.tg=ram;unit.p=routes[i];unit.rp=1;
+  unit.pt=null;unit.as=0;unit.autoWorker=0;unit.guardTarget=null;unit.ret=0;
+  unit.retreating=false;unit.retreatTarget=null;unit.retreatRestUntil=0;unit.retreatRouteRetryAt=0;
+  unit.ut=null;unit.unloadBeach=null;unit.unloadRouteRetryAt=0;
+ });
+ return true;
+}
+
+/* Garrison healing, safe unloading and Town Bell shelter reservations. */
 function healGarrison(b,dt){if(b.k==='house'||!b.cg?.length)return;const rate=S.tech[b.t]?.herbalMedicine ? .6 : .1;
  for(const u of b.cg)if(u&&S.us.includes(u)&&u.hp>0&&u.ld===b&&u.t===b.t)u.hp=Math.min(mhp(u),u.hp+rate*dt);
 }
-function unload(b,quiet=false){
- if(!S||!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S.tech[b.t]||!B[b.k]||!Array.isArray(b.cg)||!civilizationGarrisonCapacity(b)){if(!quiet)note('Select a living, completed garrison with units inside');return false}
+function unload(b,quiet=false,ramDestroyed=false){
+ const ram=b?.k==='ram';
+ if(!S||!b||!Number.isInteger(b.t)||!S.tech[b.t]||!Array.isArray(b.cg)||
+  (ram?(!ramDestroyed&&(b.hp<=0||b.ld||!S.us.includes(b))):b.hp<=0||!b.done||!B[b.k]||!civilizationGarrisonCapacity(b))){
+  if(!quiet)note('Select a living garrison with units inside');return false;
+ }
  const cg=b.cg.filter(c=>c&&c.hp>0&&c.ld===b&&c.t===b.t&&U[c.k]&&!U[c.k].sh);
  if(!cg.length){b.cg=[];if(!quiet)note('No living passengers in this garrison');return false}
- const size=Number.isInteger(b.s)&&b.s>0?b.s:1,spots=[];
+ const size=Number.isInteger(b.s)&&b.s>0?b.s:1,baseX=Math.floor(b.x),baseY=Math.floor(b.y),spots=[];
  /* Only units near the garrison can occupy one of its possible unload tiles. */
- const occupied=new Set(),left=b.x-6,right=b.x+size+6,top=b.y-6,bottom=b.y+size+6;
+ const occupied=new Set(),left=baseX-6,right=baseX+size+6,top=baseY-6,bottom=baseY+size+6;
  for(const u of S.us)if(u&&u.hp>0&&!u.ld&&Number.isFinite(u.x)&&Number.isFinite(u.y)&&u.x>=left&&u.x<right&&u.y>=top&&u.y<bottom)occupied.add((u.y|0)*W+(u.x|0));
  for(let r=1;r<=6;r++){
   for(let dy=-r;dy<size+r;dy++)for(let dx=-r;dx<size+r;dx++){
    if(dx>=0&&dy>=0&&dx<size&&dy<size)continue;
    if(dx!==-r&&dy!==-r&&dx!==size+r-1&&dy!==size+r-1)continue;
-   const x=b.x+dx,y=b.y+dy;
+   const x=baseX+dx,y=baseY+dy;
    if(x<=0||y<=0||x>=W-1||y>=H-1)continue;
    const idx=y*W+x;
    if(S.g[idx]||S.wt[idx]===1||S.nd[idx]||occupied.has(idx))continue;
@@ -148,9 +187,14 @@ function unload(b,quiet=false){
   if(spots.length>=cg.length)break;
  }
  spots.sort((a,b)=>a.score-b.score);
+ // A destroyed ram vacates its own tile. Survivors can use it if entirely surrounded.
+ const center=baseY*W+baseX;
+ const emergency=ram&&ramDestroyed&&baseX>=0&&baseX<W&&baseY>=0&&baseY<H&&
+  (!S.g[center]||S.gt[center]===b.t+1)&&S.wt[center]!==1&&!S.nd[center]?{x:baseX,y:baseY}:null;
  let released=0;
  for(const c of cg){
-  const sp=spots[released];if(!sp)break;
+  const sp=spots[released]||emergency;
+  if(!sp){if(!ramDestroyed)break;c.hp=0;c.ld=null;continue}
   c.x=sp.x+.5;c.y=sp.y+.5;c.ld=null;c.o='i';c.tg=null;c.ut=null;c.pt=null;c.as=0;c.p=[];c.rp=0;released++;
  }
  b.cg=cg.filter(c=>c.ld===b);
