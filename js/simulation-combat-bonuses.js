@@ -100,7 +100,8 @@ function combatArmor(t,cls){
  const armor=t.s?((cls==='p'?8:2)+(ta.arch?(cls==='s'?3:1):0)):cls==='p'?baseArmor+ib+(t.k==='knight'&&S.civ?.[t.t]===4&&ta.savar?2:t.k==='knight'&&ta.pala?1:0)+(t.k==='skirm'&&ta.elsk?1:0)+(elite?.armor?.p||0)+incaShield+regionalArmor+lastKhansArmor+lithShields+sicilianHauberk+(t.k==='turtle'&&ta.eliteTurtle?5:0):baseArmor+ib+teutonArmor+(t.k==='knight'&&S.civ?.[t.t]===4&&ta.savar?1:0)+(t.k==='mil'&&ta.longs?1:0)+(elite?.armor?.m||0)+ironclad+incaShield+regionalArmor+lastKhansArmor+lithShields+sicilianHauberk+bengaliMonk+gurjaraGuard+(t.k==='turtle'&&ta.eliteTurtle?1:0);
  const longshipArmor=!t.s&&t.k==='longship'&&eliteLongshipActive(t.t)?(cls==='p'?3:1):0;
  const strip=!t.s&&Number.isInteger(t.obuchArmorShred)?Math.max(0,Math.min(10,t.obuchArmorShred)):0;
- const total=armor+romanInfantryArmor+romanGalleyArmor+armenianFereters+italianArmor+longshipArmor;
+ const gunpowderArmor=!t.s&&S.civ?.[t.t]===13&&GUNPOWDER_UNITS.has(t.k)?1:0;
+ const total=armor+romanInfantryArmor+romanGalleyArmor+armenianFereters+italianArmor+longshipArmor+gunpowderArmor;
  return t.s?armor:total-Math.min(Math.max(0,total),strip);
 }
 
@@ -219,6 +220,13 @@ const PETARD_FORTIFICATION_BONUS=Object.freeze({palisade:900,wall:900,gate:900,c
 const LONG_RANGE_WARSHIPS=new Set(['gal','longship','cgal','turtle','caravel','thirisadai','dromon']);
 const HIGH_PIERCE_SIEGE=new Set(['ram','treb','siegeTower','batele']);
 const DROMON_FORTIFICATION_BONUS=Object.freeze({palisade:15,wall:15,gate:15,castle:9,krepost:9});
+const CAVALRY_BUILDING_ATTACK_KINDS=new Set(['scout','winged','camel','camelscout','mamel','flamecamel']);
+const CAVALRY_BUILDING_ATTACK_RESISTANCE=new Set(['castle','krepost','wall','gate']);
+function cavalryTeamBuildingAttack(attacker,target){
+ if(!CAVALRY_BUILDING_ATTACK_KINDS.has(attacker.k)||
+    CAVALRY_BUILDING_ATTACK_RESISTANCE.has(target.k))return 0;
+ return civilizationTeamBonusAdd(attacker.t,'lightCavalryBuildingAttack');
+}
 function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||t.hp<=0||t.ld||!S.tech[a.t]||!isHostile(a.t,t.t))return;const ak=U[a.k],tk=S.tech[a.t];
  if(a.k==='siegeTower')return;
  if(t.k==='shrivamsha'&&S.civ?.[t.t]===39&&S.us.includes(t)&&ak.rng>2&&
@@ -229,7 +237,8 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  }
  const buildingCounter=(t.s&&ak.bb||0)+(t.s&&a.k==='ram'?((tk.siegeRam?65:tk.cappedRam?25:0)+(a.cg?.length?ramInfantryCount(a)*10:0)):0)+(t.s&&a.k==='scor'&&tk.heavyScorp?3:0)+(t.s&&ak.rng<2&&INFARM.has(a.k)&&tk.arson?2:0)
   +(t.s&&a.k==='petard'?(PETARD_FORTIFICATION_BONUS[t.k]||0):0)
-  +(t.s&&a.k==='dromon'?(DROMON_FORTIFICATION_BONUS[t.k]||0):0);
+  +(t.s&&a.k==='dromon'?(DROMON_FORTIFICATION_BONUS[t.k]||0):0)
+  +(t.s?cavalryTeamBuildingAttack(a,t):0);
  const uniqueBonus=typeof civilizationUniqueUnitTargetBonus==='function'?civilizationUniqueUnitTargetBonus(a,t):0;
  let siegeClassBonus=0;
  if(!t.s){

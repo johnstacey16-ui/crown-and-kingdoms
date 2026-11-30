@@ -167,3 +167,25 @@ test('Scorpions and researched Heavy Scorpions can fire at the Khmer team range'
  run("setDiplomacy(0,2,'neutral')");
  assert.equal(run('tryShot()'),0);
 });
+
+test('Indian allies give eligible mounted units one building bonus and withdraw it with the alliance',()=>{
+ const run=fixture();
+ run("S.civ=[0,13,13];S.el.fill(0);globalThis.target=addB(2,'house',30,30,true);globalThis.castle=addB(2,'castle',36,30,true);globalThis.wall=addB(2,'wall',36,37,true);globalThis.palisade=addB(2,'palisade',38,37,true);globalThis.indianCamel=addU(0,'camel',29,29)");
+ const damage=()=>run('(()=>{target.hp=500;dmgT(indianCamel,target);return 500-target.hp})()');
+ const baseline=damage();
+ assert.equal(run("setDiplomacy(0,1,'ally')"),true);
+ assert.equal(damage(),baseline+2);
+ assert.equal(run("setDiplomacy(0,2,'ally')"),true);
+ assert.equal(run('cavalryTeamBuildingAttack(indianCamel,target)'),2);
+ assert.equal(run("setDiplomacy(0,2,'enemy')"),true);
+ assert.equal(damage(),baseline+2);
+ for(const kind of ['scout','winged','camel','camelscout','mamel','flamecamel','knight','arc'])
+  assert.equal(run("cavalryTeamBuildingAttack({k:'"+kind+"',t:0},target)"),['knight','arc'].includes(kind)?0:2,kind);
+ assert.equal(run('cavalryTeamBuildingAttack(indianCamel,castle)'),0);
+ assert.equal(run('cavalryTeamBuildingAttack(indianCamel,wall)'),0);
+ assert.equal(run('cavalryTeamBuildingAttack(indianCamel,palisade)'),2);
+ assert.equal(run("setDiplomacy(0,1,'neutral')"),true);
+ assert.equal(damage(),baseline);
+ run('S.civ[0]=13');
+ assert.equal(damage(),baseline+2);
+});
