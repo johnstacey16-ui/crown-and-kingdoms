@@ -3,7 +3,7 @@
  * The world draw dispatcher and viewport caches remain in js/render.js. */
 // Copied visual descriptions only: no entity/target references, RNG or combat
 // state are needed to distinguish the current catalogue's projectile families.
-const PROJECTILE_STYLES=Object.freeze({xbow:'bolt',genoa:'bolt',chuko:'bolt',scor:'heavy-bolt',ballistaEle:'heavy-bolt',skirm:'javelin',jan:'bullet',hcan:'bullet',conq:'bullet',bomb:'cannon',houfnice:'cannon',cgal:'cannon',mang:'stone',treb:'stone',axe:'axe',gbeto:'blade'});
+const PROJECTILE_STYLES=Object.freeze({slinger:'sling-stone',xbow:'bolt',genoa:'bolt',chuko:'bolt',scor:'heavy-bolt',ballistaEle:'heavy-bolt',skirm:'javelin',jan:'bullet',hcan:'bullet',conq:'bullet',bomb:'cannon',houfnice:'cannon',cgal:'cannon',mang:'stone',treb:'stone',axe:'axe',gbeto:'blade'});
 function projectileVisualStyle(kind){const style=typeof kind==='string'?PROJECTILE_STYLES[kind]:null;return typeof style==='string'?style:'arrow'}
 function projectileVisualHeading(p){
  if(!p||![p.x,p.y,p.tx,p.ty].every(Number.isFinite))return null;
@@ -20,6 +20,9 @@ function drawProjectileArtwork(g,x,y,heading,style,time,scale=1){
    line(-11,0,-4,0,'rgba(174,165,146,.45)',1.5);g.fillStyle='#25282a';g.strokeStyle='#aaa28e';g.lineWidth=.6;g.beginPath();g.arc(0,0,3,0,Math.PI*2);g.fill();g.stroke();g.fillStyle='#8d969a';g.beginPath();g.arc(.6,-.8,.9,0,Math.PI*2);g.fill();
   }else if(style==='stone'){
    g.rotate(t*2);g.fillStyle='#777570';g.strokeStyle='#302d27';g.lineWidth=.8;g.beginPath();g.moveTo(-3,-2);g.lineTo(0,-3.7);g.lineTo(3,-2);g.lineTo(3.5,1);g.lineTo(1,3);g.lineTo(-3,2);g.closePath();g.fill();g.stroke();line(-1.8,-1.6,.7,-2.2,'#c0b8a5',1.2);
+  }else if(style==='sling-stone'){
+   line(-5,0,-2,0,'rgba(209,185,143,.55)',1);
+   g.fillStyle='#b8ac93';g.strokeStyle='#514a3f';g.lineWidth=.6;g.beginPath();g.arc(0,0,1.8,0,Math.PI*2);g.fill();g.stroke();
   }else if(style==='bullet'){
    line(-7,0,0,0,'rgba(230,215,171,.7)',1);line(-1,0,1.5,0,'#fff0cb',1.5);
   }else if(style==='axe'){

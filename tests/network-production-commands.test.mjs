@@ -573,7 +573,7 @@ test('both authenticated Incan players pay for Andean Sling and fire at close ra
  assert.deepEqual(Array.from(out.after),[0,0]);assert.deepEqual(Array.from(out.orders),[true,true]);
  assert.deepEqual(Array.from(out.attacks),[true,true]);assert.deepEqual(Array.from(out.shots),[1,1]);
  assert.deepEqual(Array.from(out.positions),[30,30.5]);assert.ok(out.damage.every(n=>n>0));
- assert.deepEqual(JSON.parse(JSON.stringify(out.paid)),[{f:250,g:200},{f:250,g:200}]);
+ assert.deepEqual(JSON.parse(JSON.stringify(out.paid)),[{f:200,g:300},{f:200,g:300}]);
 });
 
 test('both authenticated Italian players research Silk Road and receive exact discounted train/cancel prices',()=>{

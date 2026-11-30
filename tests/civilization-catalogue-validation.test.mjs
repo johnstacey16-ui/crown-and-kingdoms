@@ -48,15 +48,17 @@ test('catalogue validation reads roster data directly and catches an altered ord
 
 test('Camel Rider regional availability and indexed source/running rules match',()=>{
  assert.equal(catalogue.regionalUnitAccess.implementation,'partial');
- assert.equal(catalogue.regionalUnitAccess.entries.length,14);
- assert.deepEqual(catalogue.regionalUnitAccess.entries[0].civilizations,[2,3,4,8,9,13,22,23,39]);
- assert.ok(altered(c=>{c.regionalUnitAccess.entries[0].civilizations=[0,1]})
+ const camelIndex=catalogue.regionalUnitAccess.entries.findIndex(entry=>entry.unit==='camel');
+ assert.equal(catalogue.regionalUnitAccess.entries.length,15);
+ assert.deepEqual(catalogue.regionalUnitAccess.entries[camelIndex].civilizations,[2,3,4,8,9,13,22,23,39]);
+ assert.deepEqual(catalogue.regionalUnitAccess.entries.find(entry=>entry.unit==='slinger').civilizations,[21]);
+ assert.ok(altered(c=>{c.regionalUnitAccess.entries[camelIndex].civilizations=[0,1]})
   .some(e=>/Regional production runtime differs/.test(e)));
  assert.ok(altered(c=>{c.regionalUnitAccess.entries.push({unit:'spear',civilizations:[0,1],buildings:['bar']})})
   .some(e=>/Regional production runtime differs/.test(e)));
- assert.ok(altered(c=>{c.regionalUnitAccess.entries[0].unit='not-a-unit'})
+ assert.ok(altered(c=>{c.regionalUnitAccess.entries[camelIndex].unit='not-a-unit'})
   .some(e=>/Invalid\/duplicate regional unit/.test(e)));
- assert.ok(altered(c=>{c.regionalUnitAccess.entries[0].civilizations=[2,2]})
+ assert.ok(altered(c=>{c.regionalUnitAccess.entries[camelIndex].civilizations=[2,2]})
   .some(e=>/Invalid regional civilization eligibility/.test(e)));
 });
 

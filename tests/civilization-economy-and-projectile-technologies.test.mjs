@@ -129,7 +129,7 @@ test('paid completed Andean Sling removes the Skirmisher dead zone without buffi
  run('S.age[0]=1');assert.equal(run("research(castle,'ut21')"),false);
  run('S.age[0]=2;S.res[0].g=0');assert.equal(run("research(castle,'ut21')"),false);
  run('S.res[0].g=10000');assert.equal(run("research(castle,'ut21')"),true);
- assert.equal(run('S.res[0].f'),9750);assert.equal(run('S.res[0].g'),9800);
+ assert.equal(run('S.res[0].f'),9800);assert.equal(run('S.res[0].g'),9700);
  assert.equal(closeShot(run),0,'queued technology has no premature effect');
  run('upB(castle,TE.ut21.t+.1)');assert.equal(closeShot(run),1);
  assert.equal(run('skirm.x'),30);assert.equal(run('skirm.y'),30);
@@ -153,6 +153,37 @@ test('Andean Sling is owner-bound and preserves other siege minimum ranges and m
  run('S.civ[0]=40');assert.equal(run("attackMinimumRange({k:'scor',t:0})"),1,'Roman Scorpion minimum-range rule is retained');
  assert.equal(run("uniqueTechnologyUnitBonus('minimumRangeReduction','skirm',0,{civ:[21],tech:[{ut21:1}]})"),1);
  assert.equal(run("uniqueTechnologyUnitBonus('minimumRangeReduction','skirm',0,{civ:[0],tech:[{ut21:1}]})"),0);
+});
+
+test('Inca Slingers use their regional queue, retain paid prices, and gain their two technology effects',()=>{
+ const run=andeanGame();
+ run("globalThis.range=addB(0,'rng',24,24,true);globalThis.enemyRange=addB(1,'rng',35,35,true)");
+ assert.equal(run("trOf(range).includes('slinger')&&!trOf(enemyRange).includes('slinger')"),true);
+ run('S.age[0]=1');assert.equal(run("train(range,'slinger')"),false);
+ run('S.age[0]=2');assert.equal(run("train(range,'slinger')"),true);
+ assert.equal(run('range.q[0].t'),25);
+ assert.equal(run('range.q[0].paidCost.f'),38);assert.equal(run('range.q[0].paidCost.w'),25);
+ run('S.age[0]=3;cancelQ(range)');assert.equal(run('S.res[0].f'),10000);
+ assert.equal(run("train(range,'slinger')&&range.q[0].paidCost.f===35"),true);
+ run('upB(range,25.1);globalThis.sling=S.us.find(u=>u.k===\'slinger\');sling.x=30;sling.y=30;sling.st=2');
+ assert.equal(run('sling.hp'),35);
+ assert.equal(run('attackMinimumRange(sling)'),1);
+ assert.equal(run('slingerCounter({k:"spear"})'),5);
+ assert.equal(run('slingerCounter({k:"mon"})'),4);
+ assert.equal(run('slingerCounter({k:"ram"})'),3);
+ assert.equal(run('slingerCounter({k:"knight"})'),0);
+ run("globalThis.fireSlinger=()=>{S.pj=[];sling.cd=0;sling.wind=0;sling.o='a';sling.tg=victim;for(let i=0;i<80&&!S.pj.length;i++)upU(sling,DT);return S.pj.length}");
+ assert.equal(run('fireSlinger()'),0);
+ assert.equal(run("research(castle,'ut21')"),true);
+ run('upB(castle,TE.ut21.t+.1)');
+ assert.equal(run('S.tech[0].atkb.slinger'),1);
+ assert.equal(run('fireSlinger()'),1);
+ const hp=run('victim.hp');run('pjs(.2)');assert.ok(run('victim.hp')<hp);
+ assert.equal(run("research(castle,'ut21p')"),true);
+ run('upB(castle,TE.ut21p.t+.1)');
+ assert.equal(run("combatArmor(sling,'p')===1&&combatArmor(sling,'m')===1"),true);
+ assert.equal(run("saveG(false,'ck-slinger')&&loadG(false,'ck-slinger')"),true);
+ assert.equal(run("S.us.some(u=>u.k==='slinger'&&attackMinimumRange(u)===0&&combatArmor(u,'p')===1)"),true);
 });
 test('existing and future Incan Skirmishers retain close-range firing after current-build reload',()=>{
  const run=andeanGame();run('S.tech[0].ut21=1');

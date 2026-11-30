@@ -39,6 +39,16 @@
       "equipment": "Wooden bracing, iron pins, contrasting slatted platforms, and a central team-colour banner.",
       "motion": "Wheels roll under the narrow timber frame. Maintain a consistent footprint and clear ramp silhouette.",
       "reference": "assets/painted-motion-ram.webp"
+    },
+    {
+      "kind": "slinger",
+      "batch": 1,
+      "state": "pending-generation",
+      "artStatus": "Painted movement and sling release sheets missing; the original procedural Slinger is playable.",
+      "identity": "An agile foot soldier with a flat woven headband and a visible hand sling, distinct from the Skirmisher.",
+      "equipment": "Looped fibre sling with a stone pouch, a short patterned tunic, and a contrasting team-colour sash.",
+      "motion": "Walk lightly with the sling held low, then circle the hand overhead and extend into the throw.",
+      "reference": "assets/painted-motion-vil.webp"
     }
   ]
 }

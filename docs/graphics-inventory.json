@@ -310,6 +310,15 @@
       "deathArt": "base-art fall transform"
     },
     {
+      "kind": "slinger",
+      "name": "Slinger",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
       "kind": "petard",
       "name": "Petard",
       "paintedBase": false,
@@ -1453,14 +1462,14 @@
     {
       "category": "Unit base artwork",
       "state": "present",
-      "evidence": "87 playable kinds; see catalogue",
+      "evidence": "88 playable kinds; see catalogue",
       "remaining": "play-scale faction/direction review"
     },
     {
       "category": "Unit animation",
       "state": "partial",
-      "evidence": "85 of 87 kinds have painted multi-frame movement/activity art",
-      "remaining": "2 kinds, independent directions, work variants and dedicated death sheets"
+      "evidence": "85 of 88 kinds have painted multi-frame movement/activity art",
+      "remaining": "3 kinds, independent directions, work variants and dedicated death sheets"
     },
     {
       "category": "Elite unit visuals",

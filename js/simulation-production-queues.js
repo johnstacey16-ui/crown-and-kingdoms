@@ -22,8 +22,10 @@ function unitTrainingUnlock(b,kind,world=S){
   pre&&!techs?.[team]?.[pre]?'Requires '+TE[pre].n:'';
  return {age:requiredAge,pre,state:reason?'locked':'available',reason};
 }
-function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech){
+function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age){
  const cost=U[kind]?.cost||{};
+ if(kind==='slinger'&&civs?.[team]===21)
+  return {...cost,f:Math.round(cost.f*(ages?.[team]>=3?.7:.75))};
  if(civs?.[team]===4&&techs?.[team]?.ut4&&(kind==='arc'||kind==='xbow'))return {w:50};
  if(civs?.[team]===15&&techs?.[team]?.ut15&&(kind==='cart'||kind==='cog'))
   return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,Math.ceil(amount/2)]));

@@ -966,7 +966,7 @@ function technologyTreeModel(team=0,world=S){
   const units=trOf(ref,world.civ,world.tech,world.age).filter(key=>!!U[key]).map(key=>{
    const d=U[key],unlock=unitTrainingUnlock(ref,key,world);
    return {id:key,name:d.n,age:unlock.age,pre:unlock.pre,
-    cost:{...(typeof unitTrainingCost==='function'?unitTrainingCost(team,key,world.civ,world.tech):d.cost||{})},
+    cost:{...(typeof unitTrainingCost==='function'?unitTrainingCost(team,key,world.civ,world.tech,world.age):d.cost||{})},
     state:unlock.state,reason:unlock.reason.replace(/^Requires /,'Needs ')};
   });
   const research=rsOf(ref,world.civ).filter(key=>!!TE[key]).map(key=>{

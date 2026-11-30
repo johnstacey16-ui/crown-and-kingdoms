@@ -593,6 +593,19 @@ test('the Siege Tower wheel targets hostile walls, and AI can send aboard troops
  assert.equal(c.run("aiTower.cg.length===2&&aiTower.o==='sw'"),true);
 });
 
+test('authenticated training and projection agree on the Inca Slinger price and eligibility',()=>{
+ const c=fixture();
+ c.run("S.civ=[21,0];S.age=[2,2];globalThis.range=addB(0,'rng',22,27,true);globalThis.enemyRange=addB(1,'rng',30,27,true)");
+ const order={type:'train',entities:[c.run('range.netId')],value:'slinger'};
+ assert.equal(c.act({...order,entities:[c.run('enemyRange.netId')]},1),false);
+ assert.equal(c.act(order,1),false);
+ const entry=c.view(0).buildings.find(b=>b.id===order.entities[0]).commands.find(o=>o.value==='slinger');
+ assert.deepEqual(JSON.parse(JSON.stringify(entry.cost)),{f:38,w:25});
+ assert.equal(c.act(order),true);
+ assert.equal(c.run('2000-S.res[0].f'),38);
+ assert.equal(c.run('2000-S.res[0].w'),25);
+});
+
 test('transport boarding and visible-shore landings preserve manifests, ownership and distinct safe passenger positions',()=>{
  const c=fixture();
  c.run("for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;worker.x=24.5;worker.y=29.5;soldier.x=25.5;soldier.y=29.5;soldier.st=4;globalThis.ship=addU(0,'trn',24.5,30.5)");

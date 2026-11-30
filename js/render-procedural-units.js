@@ -22,7 +22,13 @@ case'feather':g.fillStyle='#3a5a2a';g.beginPath();g.arc(0,hy-7,4.6,Math.PI,0);g.
 if(o.shield){g.save();g.translate(-6.5,-19-bob);if(o.shield==='round'){g.fillStyle=lin(g,-6,0,6,0,shd(tc,.8),shd(tc,1.2));g.beginPath();g.arc(0,0,6,0,7);g.fill();g.strokeStyle=E;g.lineWidth=.9;g.stroke();g.fillStyle='#d8d8de';g.beginPath();g.arc(0,0,1.8,0,7);g.fill()}else{pg(g,[[-4.5,-8],[4.5,-8],[4.5,2],[0,9],[-4.5,2]],lin(g,-4,0,4,0,shd(tc,.8),shd(tc,1.2)),E,.9);g.strokeStyle='rgba(255,255,255,.62)';g.lineWidth=.9;g.beginPath();g.moveTo(0,-7);g.lineTo(0,7);g.stroke();g.strokeStyle='rgba(30,20,12,.38)';g.lineWidth=.7;g.beginPath();g.moveTo(-3.5,-2);g.lineTo(3.5,-2);g.stroke();g.fillStyle='#d8c28a';g.beginPath();g.arc(0,-2,1.15,0,6.2832);g.fill()}/* Tiny heraldic marks make team shields read as crafted equipment at game scale. */if(o.shield==='round'){g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=.8;g.beginPath();g.moveTo(-4.2,0);g.lineTo(4.2,0);g.moveTo(0,-4.2);g.lineTo(0,4.2);g.stroke()}g.restore()}
 let hx=7,hyv=-18-bob;if(st===2){hx=sw?11:4;hyv=sw?-20:-26}if(st===3){hx=8+wk*2;hyv=-20+wk*4}
 g.strokeStyle=E;g.lineWidth=3.6;g.beginPath();g.moveTo(5,hy+7);g.lineTo(hx,hyv);g.stroke();g.strokeStyle=shd(o.cloth,1);g.lineWidth=2.4;g.beginPath();g.moveTo(5,hy+7);g.lineTo(hx,hyv);g.stroke();g.fillStyle='#e0b08c';g.beginPath();g.arc(hx,hyv,1.8,0,7);g.fill();
-switch(o.wpn){case'kit':{
+switch(o.wpn){case'sling':{
+ const release=st===2&&sw,tipX=hx+(release?17:4),tipY=hyv-(st===2?(release?6:20):2);
+ g.strokeStyle='#d2ad77';g.lineWidth=1.5;g.beginPath();g.moveTo(hx,hyv);
+ g.quadraticCurveTo(hx+10,hyv+(release?-6:8),tipX,tipY);g.stroke();
+ g.fillStyle='#746650';g.beginPath();g.arc(tipX,tipY,2,0,Math.PI*2);g.fill();break;
+}
+case'kit':{
  const x=hx+2,y=hyv-1;
  pg(g,[[x-7,y-6],[x+4,y-7],[x+8,y-3],[x+7,y+5],[x-6,y+6]],'#825f3b',E,.9);
  g.fillStyle='#c1a071';g.fillRect(x-5,y-5,10,2);
@@ -204,6 +210,7 @@ function paintUnit(g,k,tc,st,fr){
  if(k==='ratha'||k==='rathaM'){paintRatha(g,k,tc,st,fr);return}
  if(U[k].sh)shp(g,k,tc,st,fr);else if(k==='ram'||k==='mang'||k==='scor'||k==='treb'||k==='bomb'||k==='cart'||k==='wagon'||k==='orgun'||k==='husswagon'||k==='houfnice')sgp(g,k,tc,st,fr);else if(U[k].mt||k==='scout'||k==='knight'||k==='camel'||k==='mgd'||k==='cata'||k==='ele'||k==='mamel'||k==='eled')mnt(g,k,tc,st,fr);else man(g,k,tc,st,fr)}
 Object.assign(MP,{
+ slinger:{cloth:'#b18957',pant:'#65543a',helm:'band',wpn:'sling',tab:1},
  petard:{cloth:'#9a7750',pant:'#513d2e',helm:'kettle',wpn:'kit',tab:1},
  composite:{cloth:'#b28f69',pant:'#594a3e',helm:'hood',wpn:'bow',quiv:1,tab:1},
  warpriest:{cloth:'#ba9b8f',pant:'#5a4752',helm:'hood',wpn:'mace',shield:'round',tab:1},
