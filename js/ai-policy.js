@@ -59,6 +59,22 @@ function aiCollectRelics(team,my,buildings,wave=[]){
   if(nearestRelics(origin).some(relic=>path(origin,goalNear(relic,.8)))&&train(home,'mon'))return;
  }
 }
+/* Give idle Monks one nearby combat target each, using normal conversion orders. */
+function aiAssignMonkConversions(units,enemies,wave=[]){
+ if(!enemies.length)return;
+ const assigned=new Set(units.filter(u=>u.k==='mon'&&u.o==='v').map(u=>u.tg));
+ for(const monk of units){
+  if(monk.k!=='mon'||monk.o!=='i'||monk.ld||monk.rel||monk.st===4||
+     (monk.faith??100)<100||monk.cd>0||wave.includes(monk))continue;
+  const targets=enemies
+   .filter(target=>!assigned.has(target)&&target.k!=='vil'&&U[target.k]?.dmg>0&&
+    d2(monk.x,monk.y,target)<=conversionRange(monk,target)&&canConvert(monk,target))
+   .sort((a,b)=>Number(b.tg===monk)-Number(a.tg===monk)||d2(monk.x,monk.y,a)-d2(monk.x,monk.y,b));
+  for(const target of targets.slice(0,3)){
+   if(beginConversion([monk],target)){assigned.add(target);break;}
+  }
+ }
+}
 function aiAvailableBuilder(u){return u&&u.k==='vil'&&u.hp>0&&!u.ld&&!u.aiEvac&&!u.retreating&&!['b','B','a','m','rep'].includes(u.o)}
 function aiBuilderCandidates(vs){return vs.filter(u=>aiAvailableBuilder(u)&&Number.isFinite(u.x)&&Number.isFinite(u.y)&&u.x>=0&&u.y>=0&&u.x<W&&u.y<H).sort((a,b)=>(a.o==='i'?0:a.o==='g'?1:2)-(b.o==='i'?0:b.o==='g'?1:2))}
 function aiReachableBuilder(vs,target){

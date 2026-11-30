@@ -266,3 +266,7 @@ The follow-up to `f3ad67b` uses [Update 188329 unit data](https://github.com/Sie
 ### 2026-11-30 — Skirmish AI relic collection
 
 The follow-up to `7d5de6f` sends Monks after neutral relics within their kingdom’s current sight. The AI buys a Monk through ordinary production only when it has a land route from a completed Monastery or Fortified Church. Current orders reserve targets, protecting collectors from combat reassignment and preserving routes through reload. Carriers can reroute to another deposit building when their home is destroyed. Campaign AI keeps its existing policy.
+
+### 2026-11-30 — Skirmish Monk conversions
+
+The follow-up to `6dcb6f9` lets idle skirmish Monks start standard conversions against nearby, eligible military units. Relic collection runs first. A Monk prefers a unit attacking it and reserves its target through the existing conversion order, leaving other Monks free to take distinct targets. The existing conversion timing, research, faith, diplomacy and save rules apply.

@@ -32,10 +32,13 @@ function aiHostileComposition(humanArmy){
 }
 
 function aiTeam(t,dt){if(!S||!Number.isInteger(t)||t<=0||t>=S.teamN||!Number.isFinite(dt)||dt<=0||!S.res?.[t])return;const A=S.ai[t]||(S.ai[t]={cd:1,wave:0,nx:0,kn:new Set()});A.cd-=dt;if(A.cd>0)return;A.cd=([4.5,3.2,2.4,1.8,1.35,1.05][diff])*(1+(t-1)*.05);const R=S.res[t],{my,vil,arm:fieldArmy,fish,scouts,galleys,bl,tc}=aiTeamRoster(t);if(!tc)return;
-const relicHunt=!!(S.rel?.length&&!cmp);
-if(relicHunt)aiCollectRelics(t,my,bl,A.on||A.stg?A.wu:undefined);
-const arm=relicHunt?fieldArmy.filter(u=>u.k!=='mon'||u.o!=='r'&&!u.rel):fieldArmy;
+const skirmish=!cmp;
+const relicHunt=!!(skirmish&&S.rel?.length);
+const activeWave=A.on||A.stg?A.wu:undefined;
+if(relicHunt)aiCollectRelics(t,my,bl,activeWave);
 const {hostileFleet,hostileShips,humanArmy,humanShips,navalThreatCount}=aiClassifyHostileForces(t);
+if(skirmish)aiAssignMonkConversions(my,humanArmy,activeWave);
+const arm=skirmish?fieldArmy.filter(u=>u.k!=='mon'||u.o!=='r'&&u.o!=='v'&&!u.rel):fieldArmy;
 aiShareResources(t,A,R);
 aiRetreat(t,my,tc,bl);
 aiTradeEscorts(A,my,arm,galleys,hostileFleet,humanArmy);
