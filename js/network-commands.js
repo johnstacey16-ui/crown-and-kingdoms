@@ -457,6 +457,23 @@
       return true;
     }
     if(order.type==='convert'){const target=lookup(order.target);return !!target&&inSight(target,visibility(S,team,W,H),W,H)&&beginConversion(entities,target);}
+    if(order.type==='relic'){
+      const [monk]=entities;
+      if(monk.k!=='mon'||!activeUnits(entities))return false;
+      const pickup=order.target[0]==='r';
+      const target=pickup?S.rel[Number(order.target.slice(1))]:lookup(order.target);
+      if(pickup){
+        if(monk.rel||!target?.rl||target.c||target.m||
+           !inSight({x:target.x,y:target.y,hp:1},visibility(S,team,W,H),W,H))return false;
+      }else if(!monk.rel||monk.rel.c!==monk||!S.rel.includes(monk.rel)||
+        !target?.done||!(target.hp>0)||target.t!==team||!['monastery','fchurch'].includes(target.k))return false;
+      const route=path(monk,goalNear(target,pickup?.8:1));
+      if(!route)return false;
+      monk.o='r';monk.tg=target;monk.p=route;monk.rp=1;
+      monk.pt=null;monk.as=0;monk.guardTarget=null;
+      resetConversion(monk);
+      return true;
+    }
     if (order.type === 'attack') {
       if(entities.some(u=>u.k==='siegeTower'))return false;
       const target = lookup(order.target);
@@ -496,7 +513,7 @@
     lookup, visibility, inSight, buildingOptions, unitOptions, buildOptions, militaryUnit,
     execute,
     implementedTypes: Object.freeze([
-      'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'gather', 'build', 'move', 'stop', 'patrol', 'follow', 'guard', 'convert', 'attack-move', 'attack-ground', 'attack', 'train', 'research', 'market', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'trebuchet-mode', 'livestock', 'mule-auto'
+      'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'gather', 'build', 'move', 'stop', 'patrol', 'follow', 'guard', 'convert', 'relic', 'attack-move', 'attack-ground', 'attack', 'train', 'research', 'market', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'trebuchet-mode', 'livestock', 'mule-auto'
     ])
   });
 })(typeof window !== 'undefined' ? window : globalThis);

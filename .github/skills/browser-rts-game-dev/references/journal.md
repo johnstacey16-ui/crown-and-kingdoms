@@ -270,3 +270,7 @@ The follow-up to `7d5de6f` sends Monks after neutral relics within their kingdom
 ### 2026-11-30 — Skirmish Monk conversions
 
 The follow-up to `6dcb6f9` lets idle skirmish Monks start standard conversions against nearby, eligible military units. Relic collection runs first. A Monk prefers a unit attacking it and reserves its target through the existing conversion order, leaving other Monks free to take distinct targets. The existing conversion timing, research, faith, diplomacy and save rules apply.
+
+### 2026-12-01 — Relic orders in the two-player preview
+
+The follow-up to `6e8ebd7` lets either player use A with a single selected Monk to collect a visible relic or deposit it in a completed owned Monastery or Fortified Church. The host checks current sight, ownership, carrier state and path before replacing the order. Collection, return and income use the same simulation as solo play.

@@ -25,6 +25,7 @@ async function battlefieldPair(t,terminal=false,shelter=false,formation=false,ba
    globalThis.fixtureMonk=addU(1,'mon',27.5,24.5);fixtureMonk.st=2;
    globalThis.fixtureConvertTarget=addU(0,'mon',24.5,24.5);fixtureConvertTarget.st=4;
    globalThis.fixtureMonastery=addB(1,'monastery',33,25,true);TE.atonement.t=.1;S.age[1]=2;
+   S.rel=[{rl:1,x:28.5,y:24.5,c:null,m:null}];
   }
   if(${ballistics}){
    globalThis.fixtureBow=addU(1,'arc',25.5,24.5);fixtureBow.st=2;
@@ -322,5 +323,25 @@ test('both human RT menus apply all five stances only through matching authorita
   }
   for(let i=0;i<12;i++)await p.cycle();
   for(const game of [p.hostGame,p.guestGame])for(const team of [0,1])assert.equal(p.eval(game,`fixtureRanks[${team}].every(u=>u.st===${stance})`),true);
+ }
+});
+
+test('a guest collects and deposits a relic through the HTTP battlefield with matching replay',async t=>{
+ const p=await battlefieldPair(t,false,false,false,false,true),game=p.guestGame;
+ const canvas={style:{},setAttribute(){},addEventListener(){},focus(){},getContext:()=>new Proxy({},{get:()=>()=>{}})};
+ const map=game.CK_UNIT_MAP.create({canvas,description:{textContent:''},submit:o=>p.guestLive.submit(o),leave(){}});
+ game.testRefreshMap(map,1);
+ map.choose({x:27.5,y:24.5});
+ map.choose({x:28.5,y:24.5});
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ for(let i=0;i<40&&!p.eval(game,'fixtureMonk.rel');i++)await p.cycle();
+ assert.equal(p.eval(game,'fixtureMonk.rel===S.rel[0]'),true);
+ game.testRefreshMap(map,1);
+ map.choose({x:34.5,y:26.5});
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ for(let i=0;i<200&&!p.eval(game,'S.rel[0].m');i++)await p.cycle();
+ for(const peer of [game,p.hostGame]){
+  assert.equal(p.eval(peer,'S.rel[0].m===fixtureMonastery&&!fixtureMonk.rel'),true);
+  assert.ok(p.eval(peer,'S.res[1].g')>2000);
  }
 });
