@@ -195,15 +195,15 @@
         return !!carrier&&carrier.netId===id&&carrier.t===team&&Number.isFinite(carrier.hp)&&carrier.hp>0&&
           (id[0]==='b'?!!carrier.done:id[0]==='u'&&['ram','siegeTower'].includes(carrier.k)&&!carrier.ld);
       }
-      const buildingAction = ['train', 'research', 'rally', 'cancel', 'market'].includes(order.type);
-      const unitAction = ['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'follow', 'guard', 'attack', 'convert', 'relic', 'gather', 'build', 'stance', 'garrison', 'repair', 'disembark', 'wall-cross', 'formation','trebuchet-mode'].includes(order.type);
+      const buildingAction = ['train', 'research', 'rally', 'cancel', 'market', 'livestock'].includes(order.type);
+      const unitAction = ['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'follow', 'guard', 'attack', 'convert', 'relic', 'gather', 'build', 'stance', 'garrison', 'repair', 'disembark', 'wall-cross', 'formation','trebuchet-mode','ratha-mode'].includes(order.type);
       if (buildingAction && !['train','rally'].includes(order.type) && order.entities.length !== 1) return false;
       if (!buildingAction && !unitAction) return false;
       return order.entities.every(id => {
         const entity = lookupEntity(id);
         return entity && entity.netId === id && entity.t === team &&
           Number.isFinite(entity.hp) && entity.hp > 0 &&
-          (buildingAction ? id[0] === 'b' && !!entity.done && (order.type!=='market'||entity.k==='market') : id[0] === 'u' && !entity.ld);
+          (buildingAction ? id[0] === 'b' && !!entity.done && (order.type!=='market'||entity.k==='market') && (order.type!=='livestock'||entity.k==='mill') : id[0] === 'u' && !entity.ld);
       });
     }
     const inbox = createInbox({
@@ -355,6 +355,7 @@
       id:b.netId, team:b.t, kind:b.k, x:b.x, y:b.y,
       hp:b.hp, maxHealth:b.mh, complete:b.done, progress:b.pr,
       queue:b.q, researching:b.rs, cooldown:b.cd,
+      ...(b.livestockCount?{livestock:b.livestockCount}:{}),
       rally:b.rally ? {x:b.rally.x,y:b.rally.y,target:ref(b.rally.t)} : null,
       garrisoned:(b.cg || []).map(ref)
     })));
@@ -370,6 +371,7 @@
       nodes:world.nodes.map(n => ({
         id:n.netId || null, kind:n.k, x:n.x, y:n.y, amount:n.amt, owner:n.t,
         farm:n.fm, animal:n.an, fish:n.fi, trap:n.trap,
+        ...(n.herdable===1?{herdable:true}:{}),
         ...(n.folwarkClaimed===1?{folwarkClaimed:true}:{})
       })),
       units, buildings,

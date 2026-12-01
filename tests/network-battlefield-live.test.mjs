@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {pair} from './helpers/authenticated-game.mjs';
 
-async function battlefieldPair(t,terminal=false,shelter=false,formation=false,ballistics=false,conversion=false,siege=false){
+async function battlefieldPair(t,terminal=false,shelter=false,formation=false,ballistics=false,conversion=false,siege=false,regional=false){
  const p=await pair(t);p.hostGame.testPreviewDefaults();
  const hp=p.hostGame.CK_AUTH_LOBBY.preparation(),gp=p.guestGame.CK_AUTH_LOBBY.preparation();
  const stage=`
@@ -26,6 +26,12 @@ async function battlefieldPair(t,terminal=false,shelter=false,formation=false,ba
    globalThis.fixtureConvertTarget=addU(0,'mon',24.5,24.5);fixtureConvertTarget.st=4;
    globalThis.fixtureMonastery=addB(1,'monastery',33,25,true);TE.atonement.t=.1;S.age[1]=2;
    S.rel=[{rl:1,x:28.5,y:24.5,c:null,m:null}];
+  }
+  if(${regional}){
+   S.civ=[38,39];S.age=[2,2];
+   globalThis.fixtureRatha=addU(0,'ratha',23.5,29.5);fixtureRatha.st=4;fixtureRatha.hp-=7;
+   globalThis.fixtureMill=addB(1,'mill',31,31,true);
+   globalThis.fixtureSheep=addN('f',35,33,100,0);fixtureSheep.herdable=1;
   }
   if(${siege}){
    S.civ[1]=11;S.age[1]=3;S.tech[1].ut11p=1;
@@ -392,4 +398,49 @@ test('guest siege wheel unpacks, fires at the chosen ground and repacks with mat
  assert.equal(p.guestLive.snapshot().commandPending,true);
  await advanceUntil("fixtureTrebuchet.trebPacked===true&&fixtureTrebuchet.o==='i'");
  assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+});
+
+test('host Ratha switching and guest sheep garrisoning agree across authenticated HTTP replay',async t=>{
+ const p=await battlefieldPair(t,false,false,false,false,false,false,true);
+ const maps=[p.hostGame,p.guestGame].map((game,team)=>{
+  const canvas={style:{},setAttribute(){},addEventListener(){},focus(){},getContext:()=>new Proxy({},{get:()=>()=>{}})};
+  const map=game.CK_UNIT_MAP.create({canvas,description:{textContent:''},submit:o=>(team?p.guestLive:p.hostLive).submit(o),leave(){}});
+  game.testRefreshMap(map,team);
+  return map;
+ });
+ maps[0].choose({x:23.5,y:29.5});
+ maps[1].choose({x:31.5,y:31.5});
+ const command=(team,kind)=>{
+  const game=team?p.guestGame:p.hostGame,map=maps[team];
+  game.testRefreshMap(map,team);
+  const options=p.eval(game,team?'CK_GAME_COMMANDS.buildingOptions(S,1,fixtureMill)':'CK_GAME_COMMANDS.unitOptions(S,0,fixtureRatha)');
+  const index=options.findIndex(o=>o.type===kind);
+  assert.ok(index>=0);
+  const angle=index/options.length*Math.PI*2-Math.PI/2;
+  map.control({7:true},{7:true});
+  map.control({0:true},{7:true,0:true},[Math.cos(angle),Math.sin(angle)]);
+  map.control({},{});
+ };
+ const health=p.eval(p.hostGame,'fixtureRatha.hp'),id=p.eval(p.hostGame,'fixtureRatha.netId');
+ command(0,'ratha-mode');command(1,'livestock');
+ assert.equal(p.hostLive.snapshot().commandPending,true);
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ assert.equal(p.eval(p.hostGame,'fixtureRatha.k'),'ratha');
+ assert.equal(p.eval(p.guestGame,'S.nodes.includes(fixtureSheep)'),true);
+ for(let i=0;i<14;i++)await p.cycle();
+ assert.equal(p.hostLive.snapshot().lastResult.ok,true);
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+ for(const game of [p.hostGame,p.guestGame]){
+  assert.equal(p.eval(game,'fixtureRatha.k'),'rathaM');
+  assert.equal(p.eval(game,'fixtureRatha.hp'),health);
+  assert.equal(p.eval(game,'fixtureRatha.netId'),id);
+  assert.equal(p.eval(game,'fixtureMill.livestockCount'),1);
+  assert.equal(p.eval(game,'S.nodes.includes(fixtureSheep)'),false);
+  assert.equal(p.eval(game,'S.g[33*W+35]'),0);
+  assert.ok(p.eval(game,'S.res[1].f')>2000);
+ }
+ command(0,'ratha-mode');
+ for(let i=0;i<8;i++)await p.cycle();
+ assert.equal(p.hostLive.snapshot().lastResult.ok,true);
+ assert.equal(p.eval(p.guestGame,'fixtureRatha.k'),'ratha');
 });

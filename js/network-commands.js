@@ -245,7 +245,7 @@
     if(order.type==='livestock')
       return entities.length===1&&activeBuildings(entities)&&entities[0].k==='mill'&&
         S.civ?.[team]===39&&typeof garrisonLivestockMill==='function'&&
-        garrisonLivestockMill(entities[0])===true;
+        garrisonLivestockMill(entities[0],visibility(S,team,W,H))===true;
     if (order.type === 'unload') {
       // One carrier per order, whether it is a building or a ram.
       if (entities.length!==1) return false;
