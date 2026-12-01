@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {pair} from './helpers/authenticated-game.mjs';
 
-async function battlefieldPair(t,terminal=false,shelter=false,formation=false,ballistics=false,conversion=false){
+async function battlefieldPair(t,terminal=false,shelter=false,formation=false,ballistics=false,conversion=false,siege=false){
  const p=await pair(t);p.hostGame.testPreviewDefaults();
  const hp=p.hostGame.CK_AUTH_LOBBY.preparation(),gp=p.guestGame.CK_AUTH_LOBBY.preparation();
  const stage=`
@@ -26,6 +26,11 @@ async function battlefieldPair(t,terminal=false,shelter=false,formation=false,ba
    globalThis.fixtureConvertTarget=addU(0,'mon',24.5,24.5);fixtureConvertTarget.st=4;
    globalThis.fixtureMonastery=addB(1,'monastery',33,25,true);TE.atonement.t=.1;S.age[1]=2;
    S.rel=[{rl:1,x:28.5,y:24.5,c:null,m:null}];
+  }
+  if(${siege}){
+   S.civ[1]=11;S.age[1]=3;S.tech[1].ut11p=1;
+   globalThis.fixtureTrebuchet=addU(1,'treb',29.5,29.5);fixtureTrebuchet.st=2;
+   globalThis.fixtureWall=addB(0,'wall',36,29,true);
   }
   if(${ballistics}){
    globalThis.fixtureBow=addU(1,'arc',25.5,24.5);fixtureBow.st=2;
@@ -344,4 +349,47 @@ test('a guest collects and deposits a relic through the HTTP battlefield with ma
   assert.equal(p.eval(peer,'S.rel[0].m===fixtureMonastery&&!fixtureMonk.rel'),true);
   assert.ok(p.eval(peer,'S.res[1].g')>2000);
  }
+});
+
+test('guest siege wheel unpacks, fires at the chosen ground and repacks with matching HTTP replay',async t=>{
+ const p=await battlefieldPair(t,false,false,false,false,false,true),game=p.guestGame;
+ const canvas={style:{},setAttribute(){},addEventListener(){},focus(){},getContext:()=>new Proxy({},{get:()=>()=>{}})};
+ const description={textContent:''};
+ const map=game.CK_UNIT_MAP.create({canvas,description,submit:order=>p.guestLive.submit(order),leave(){}});
+ game.testRefreshMap(map,1);
+ map.choose({x:29.5,y:29.5});
+ const chooseCommand=(kind,value)=>{
+  game.testRefreshMap(map,1);
+  const options=p.eval(game,'CK_GAME_COMMANDS.unitOptions(S,1,fixtureTrebuchet)');
+  const index=options.findIndex(o=>o.type===kind&&o.value===value);
+  assert.ok(index>=0);
+  const angle=index/options.length*Math.PI*2-Math.PI/2;
+  map.control({7:true},{7:true});
+  map.control({0:true},{7:true,0:true},[Math.cos(angle),Math.sin(angle)]);
+  map.control({},{});
+ };
+ const advanceUntil=async condition=>{
+  for(let i=0;i<160&&!p.eval(game,condition);i++)await p.cycle();
+  assert.equal(p.eval(game,condition),true);
+ };
+ const before=game.testHash();
+ chooseCommand('trebuchet-mode','unpack');
+ assert.equal(game.testHash(),before,'submission does not alter the guest simulation');
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ await advanceUntil('fixtureTrebuchet.trebPacked===false');
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+
+ const wallHealth=p.eval(game,'fixtureWall.hp');
+ chooseCommand('attack-ground');
+ assert.match(description.textContent,/impact point/);
+ assert.equal(p.guestLive.snapshot().commandPending,false,'opening target mode does not send an order');
+ map.choose({x:36.5,y:29.5});
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ await advanceUntil('fixtureWall.hp<'+wallHealth);
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+
+ chooseCommand('trebuchet-mode','pack');
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ await advanceUntil("fixtureTrebuchet.trebPacked===true&&fixtureTrebuchet.o==='i'");
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
 });
