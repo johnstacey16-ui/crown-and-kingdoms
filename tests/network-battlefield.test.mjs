@@ -875,3 +875,45 @@ test('Caravanserai construction is paid and checked on the host for both eligibl
   assert.equal(c.view(team).buildings.find(b=>b.id===c.run('inn.netId')).complete,true);
  }
 });
+
+test('authenticated relic orders walk a guest Monk to a visible relic and an owned deposit building',()=>{
+ const c=fixture();
+ c.run(`globalThis.monk=addU(1,'mon',31.5,29.5);globalThis.home=addB(1,'monastery',32,34,true);
+  globalThis.foreignHome=addB(0,'monastery',23,34,true);
+  S.rel=[{rl:1,x:35.5,y:29.5,c:null,m:null},{rl:1,x:68.5,y:68.5,c:null,m:null}];
+  globalThis.host=CK_SIM_SYNC.createCommandHost({roster:CK_SIM_SYNC.lockRoster('host','guest',2),mapSize:W,lookupEntity:CK_GAME_COMMANDS.lookup,execute:CK_GAME_COMMANDS.execute})`);
+ const send=(seq,frame,target)=>c.run(`host.receive({v:CK_SIM_SYNC.VERSION,sid:'guest',team:1,seq:${seq},frame:${frame},order:{type:'relic',entities:[monk.netId],target:${JSON.stringify(target)}}},'guest',${frame-4}).ok`);
+ assert.equal(c.view(1).battlefield.relics.length,1);
+ assert.equal(c.view(1).battlefield.relics[0].id,'r0');
+ assert.equal(send(1,6,'r1'),true);
+ assert.equal(c.run('host.applyFrame(6)[0].ok'),false);
+ assert.equal(send(2,7,'r0'),true);
+ assert.equal(c.run('host.applyFrame(7)[0].ok'),true);
+ assert.equal(c.run('monk.x'),31.5,'accepted orders do not teleport');
+ c.run('for(let i=0;i<240&&!monk.rel;i++)upU(monk,1/30)');
+ assert.equal(c.run('monk.rel===S.rel[0]&&S.rel[0].c===monk'),true);
+ assert.equal(c.view(1).battlefield.relics[0].id,undefined,'carried relics cannot be collected again');
+ assert.equal(send(3,8,c.run('foreignHome.netId')),true);
+ assert.equal(c.run('host.applyFrame(8)[0].ok'),false);
+ const gold=c.run('S.res[1].g');
+ assert.equal(send(4,9,c.run('home.netId')),true);
+ assert.equal(c.run('host.applyFrame(9)[0].ok'),true);
+ c.run('for(let i=0;i<420&&!S.rel[0].m;i++)upU(monk,1/30);upB(home,2)');
+ assert.equal(c.run('S.rel[0].m===home&&!monk.rel'),true);
+ assert.equal(c.run('S.res[1].g'),gold+1);
+});
+
+test('a selected Monk submits the contextual relic and deposit orders through the map',()=>{
+ const c=fixture();
+ c.run("globalThis.monk=addU(0,'mon',24.5,28.5);globalThis.home=addB(0,'monastery',28,33,true);S.rel=[{rl:1,x:28.5,y:28.5,c:null,m:null}]");
+ const f=mapFixture(c),monk=c.run('monk.netId');
+ f.map.choose({x:24.5,y:28.5});
+ f.map.choose({x:28.5,y:28.5});
+ assert.match(f.description.textContent,/Relic collection submitted/);
+ assert.deepEqual(JSON.parse(JSON.stringify(f.orders[0])),{type:'relic',entities:[monk],target:'r0'});
+ assert.equal(c.run('S.rel[0].c'),null,'map order has no optimistic effect');
+ c.run('monk.rel=S.rel[0];S.rel[0].c=monk');f.refresh();
+ f.map.choose({x:29.5,y:34.5});
+ assert.match(f.description.textContent,/Relic deposit submitted/);
+ assert.deepEqual(JSON.parse(JSON.stringify(f.orders[1])),{type:'relic',entities:[monk],target:c.run('home.netId')});
+});
