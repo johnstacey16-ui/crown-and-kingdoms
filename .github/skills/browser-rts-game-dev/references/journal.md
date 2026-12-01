@@ -278,3 +278,7 @@ The follow-up to `6e8ebd7` lets either player use A with a single selected Monk 
 ### 2026-12-01 — Siege orders in the two-player preview
 
 The follow-up to `a710311` admits the existing Attack Ground and Trebuchet Pack/Unpack wheel orders through the authenticated session. They use the established ownership, stance, path, setup and projectile rules. The local HTTP replay test confirms that both peers agree on unpacking, damage at the chosen ground point and packing again.
+
+### 2026-12-01 — Regional commands in the two-player preview
+
+The follow-up to `f68ecee` enables Bengali Ratha mode changes and Gurjara Mill sheep garrisoning from both live command wheels. The host checks unit and building ownership and the sheep must be visible to the issuing kingdom. Garrisoning clears the sheep tile, and checkpoints account for live sheep and enclosed livestock. The HTTP replay test checks both peers through mode changes, garrisoning and passive food income.
