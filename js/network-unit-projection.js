@@ -4,6 +4,15 @@
  */
 (function(root){
   'use strict';
+  const economicUnits=new Set(['vil','fish','cart','cog']);
+  function overviewRole(entity,isBuilding){
+    if(!isBuilding)return economicUnits.has(entity.k)?'economy':
+      root.CK_GAME_COMMANDS.militaryUnit?.(entity)?'military':null;
+    if(ECOB.includes(entity.k)||['folwark','mule','feitoria'].includes(entity.k))return 'economy';
+    const building=B[entity.k];
+    return building?.atk||building?.tr?.some(kind=>kind!=='mon'&&kind!=='vil'&&U[kind]?.dmg>0)||
+      ['palisade','wall','gate'].includes(entity.k)?'military':null;
+  }
   function project(world,team,width,height) {
     if(!world||!Number.isInteger(team)||team<0||team>=world.teamN||
       !Number.isInteger(width)||width<1||!Number.isInteger(height)||height<1)throw Error('Invalid unit map');
@@ -34,7 +43,7 @@
       const basic={id:u.netId,kind:u.k,x:u.x,y:u.y,idle:u.o==='i'};
       if(!sight)return basic;
       const military=!!root.CK_GAME_COMMANDS.militaryUnit?.(u);
-      return {...basic,team:u.t,military,category:military?militaryCategory(u):null,
+      return {...basic,team:u.t,military,category:military?militaryCategory(u):null,overviewRole:overviewRole(u,false),
         formation:u.netFormation==='split'?'split':'line',pose:pose(u),
         ...(u.k==='mon'?{faith:Math.max(0,Math.min(100,u.faith??100)),carryingRelic:!!u.rel}:{}),
         commands:root.CK_GAME_COMMANDS.unitOptions(world,team,u),
@@ -44,12 +53,12 @@
       units:world.us.filter(u=>u&&u.t===team&&u.hp>0&&!u.ld&&position(u)).map(projectUnit),
       buildings:world.bs.filter(b=>b&&b.t===team&&b.hp>0&&position(b)).map(b=>({id:b.netId,kind:b.k,x:b.x,y:b.y,size:b.s||1,
         rallyable:!!b.done&&(sight?root.CK_GAME_COMMANDS.buildingOptions(world,team,b).some(o=>o.type==='train'):b.k==='tc'),
-        ...(sight?{team:b.t,...construction(b),passengers:(b.cg||[]).filter(c=>c.hp>0&&c.ld===b&&c.t===team).length,selectable:!!b.done,label:B[b.k]?.n||b.k,commands:root.CK_GAME_COMMANDS.buildingOptions(world,team,b)}:{}),
+        ...(sight?{team:b.t,overviewRole:overviewRole(b,true),...construction(b),passengers:(b.cg||[]).filter(c=>c.hp>0&&c.ld===b&&c.t===team).length,selectable:!!b.done,label:B[b.k]?.n||b.k,commands:root.CK_GAME_COMMANDS.buildingOptions(world,team,b)}:{}),
         rally:b.rally&&position(b.rally)?{x:b.rally.x,y:b.rally.y}:null}))};
     if(sight){
       const visible=e=>root.CK_GAME_COMMANDS.inSight(e,sight,width,height);
       const details=e=>({id:e.netId,kind:e.k,team:e.t,x:e.x,y:e.y,size:e.s||0,...(e.s?construction(e):{pose:pose(e)}),
-        hp:e.hp,maxHp:e.mh||Math.max(e.hp,(U[e.k]?.hp||e.hp)+(world.tech?.[e.t]?.hpb?.[e.k]||0)),
+        overviewRole:overviewRole(e,!!e.s),hp:e.hp,maxHp:e.mh||Math.max(e.hp,(U[e.k]?.hp||e.hp)+(world.tech?.[e.t]?.hpb?.[e.k]||0)),
         label:e.s?(B[e.k]?.n||e.k):((e.k==='longship'||e.k==='camel'||e.k==='ghulam'||e.k==='leitis')&&typeof unitName==='function'?unitName(e.k,e.t,world):U[e.k]?.n||e.k),hostile:world.dip?.[team]?.[e.t]!=='neutral'&&world.dip?.[team]?.[e.t]!=='ally'});
       view.battlefield={time:Number.isFinite(world.t)?world.t:0,visible:[],tiles:[],enemies:[],allies:[],health:{},attackers:[],treeCutters:[],builders:[],gatherers:{},construction:root.CK_GAME_COMMANDS.buildOptions(world,team),paths:{},projectiles:[],relics:[]};
       const field=view.battlefield;

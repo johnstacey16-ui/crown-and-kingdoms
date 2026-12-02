@@ -977,3 +977,39 @@ test('military category selection stays within the host order limit',()=>{
  assert.equal(c.CK_SIM_SYNC.validOrder(order,c.run('W')),true);
  assert.equal(f.orders.length,0);
 });
+
+test('expanded minimap cycles detail and display without altering fog, selection or the battlefield',()=>{
+ const c=fixture(),f=mapFixture(c);
+ c.run("globalThis.economyBuilding=addB(0,'mule',19,20,true);globalThis.militaryBuilding=addB(0,'bar',24,25,true)");
+ c.run('globalThis.terrainPaints=0;paintTerrain=()=>{terrainPaints++;return false}');
+ const before=c.worldHash(),map=f.map,sx=680/c.run('W');
+ f.refresh();map.choose({x:23.5,y:22.5});
+ const camera=map.viewport(),selection=Array.from(map.selection());
+ const render=(button)=>{
+  f.draws.length=0;c.run('terrainPaints=0');
+  map.control({[button]:true});
+ };
+ const worldTileDrawn=()=>f.draws.some(d=>d[0]==='fillRect'&&Math.abs(d[3]-sx-.3)<1e-7);
+ const resourceMarkDrawn=()=>f.draws.some(d=>d[0]==='fillRect'&&Math.abs(d[1]+d[3]/2-22.5*sx)<1e-7&&Math.abs(d[2]+d[4]/2-25.5*sx)<1e-7&&d[3]===5);
+ const unitDrawn=(x,y)=>f.draws.some(d=>d[0]==='ellipse'&&Math.abs(d[1]-x*sx)<1e-7&&Math.abs(d[2]-(y*sx+3))<1e-7);
+ render(5);assert.ok(c.run('terrainPaints')>0);assert.match(f.draws.find(d=>d[0]==='fillText'&&String(d[1]).includes('Right:'))[1],/Full detail.*All display/);
+ assert.ok(unitDrawn(21.5,21.5)&&unitDrawn(23.5,22.5)&&unitDrawn(27.5,22.5));
+ assert.equal(unitDrawn(60.5,60.5),false,'unseen enemy stays hidden');
+ render(15);assert.match(f.description.textContent,/Simple/);assert.equal(c.run('terrainPaints'),0);assert.ok(worldTileDrawn()&&resourceMarkDrawn());
+ render(15);assert.match(f.description.textContent,/No Terrain/);assert.equal(worldTileDrawn(),false);assert.ok(resourceMarkDrawn());
+ render(14);assert.match(f.description.textContent,/Economy/);
+ assert.ok(unitDrawn(21.5,21.5)&&resourceMarkDrawn());assert.equal(unitDrawn(23.5,22.5),false);
+ render(14);assert.match(f.description.textContent,/Military/);
+ assert.ok(unitDrawn(23.5,22.5)&&unitDrawn(27.5,22.5));assert.equal(unitDrawn(21.5,21.5),false);
+ assert.equal(resourceMarkDrawn(),false);assert.equal(unitDrawn(60.5,60.5),false);
+ render(5);assert.deepEqual(map.viewport(),camera);assert.ok(c.run('terrainPaints')>0);
+ assert.ok(unitDrawn(21.5,21.5)&&unitDrawn(23.5,22.5));
+ assert.deepEqual(Array.from(map.selection()),selection);
+ render(5);assert.ok(f.draws.some(d=>d[0]==='fillText'&&/No Terrain detail.*Military display/.test(d[1])));
+ render(15);assert.match(f.description.textContent,/Full/);assert.ok(c.run('terrainPaints')>0);
+ render(14);assert.match(f.description.textContent,/All/);assert.ok(unitDrawn(21.5,21.5)&&unitDrawn(23.5,22.5));
+ assert.equal(f.orders.length,0);assert.equal(c.worldHash(),before);
+ const projected=c.view(0);
+ assert.equal(projected.buildings.find(b=>b.id===c.run('economyBuilding.netId')).overviewRole,'economy');
+ assert.equal(projected.buildings.find(b=>b.id===c.run('militaryBuilding.netId')).overviewRole,'military');
+});

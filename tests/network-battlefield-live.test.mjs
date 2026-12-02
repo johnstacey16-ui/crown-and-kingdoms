@@ -87,9 +87,10 @@ async function battlefieldPair(t,terminal=false,shelter=false,formation=false,ba
 
 test('both humans recall local LB groups and reform Line/Split through HTTP without optimistic movement or desync',async t=>{
  const p=await battlefieldPair(t,false,false,true);
+ const descriptions=[{textContent:''},{textContent:''}];
  const maps=[p.hostGame,p.guestGame].map((game,team)=>{
   const canvas={style:{},setAttribute(){},addEventListener(){},focus(){},getContext:()=>new Proxy({},{get:()=>()=>{}})};
-  const map=game.CK_UNIT_MAP.create({canvas,description:{textContent:''},submit:o=>(team?p.guestLive:p.hostLive).submit(o),leave(){}});
+  const map=game.CK_UNIT_MAP.create({canvas,description:descriptions[team],submit:o=>(team?p.guestLive:p.hostLive).submit(o),leave(){}});
   game.testRefreshMap(map,team);
   const units=p.eval(game,'fixtureRanks['+team+'].map(u=>({x:u.x,y:u.y,id:u.netId}))');
   map.choose(units[0]);map.choose(units[1],true);
@@ -133,6 +134,12 @@ test('both humans recall local LB groups and reform Line/Split through HTTP with
  }
  assert.notDeepEqual(hostMap.viewport(),hostCamera,'host cleared its navigation marker');
  assert.deepEqual(guestMap.viewport(),guestCamera,'guest retains its own marker');
+ hostMap.control({5:true});guestMap.control({5:true});
+ hostMap.control({15:true});hostMap.control({15:true});
+ guestMap.control({14:true});
+ assert.match(descriptions[0].textContent,/No Terrain detail, All display/);
+ assert.match(descriptions[1].textContent,/Full detail, Economy display/);
+ hostMap.control({5:true});guestMap.control({5:true});
  assert.equal(p.hostGame.testHash(),beforeReset);assert.equal(p.guestGame.testHash(),beforeReset);
  assert.equal(p.hostLive.snapshot().commandPending,false);assert.equal(p.guestLive.snapshot().commandPending,false);
  for(const value of ['split','line']){

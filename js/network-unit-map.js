@@ -4,6 +4,8 @@
   const project=root.CK_UNIT_PROJECTION?.project;
   const MAX_NAVIGATION_WAYPOINTS=16;
   const WAYPOINT_RESET_SECONDS=.75;
+  const overviewDetails=['full','simple','none'],overviewDetailLabels=['Full','Simple','No Terrain'];
+  const overviewModes=['all','economy','military'],overviewModeLabels=['All','Economy','Military'];
   const militaryCategories={12:'melee',13:'cavalry',14:'siege',15:'ranged'};
   const groundTargetOrders=new Set(['move','disembark','patrol','attack-move','attack-ground','march-waypoint']);
   if(typeof project!=='function')throw Error('Unit map projection unavailable');
@@ -13,6 +15,7 @@
     let view=null,selected=null,selection=[],cursor=null,enabled=false,wheel=false,wheelIndex=0,buildPage=0,placement=null,targetAction=null,lastTap=null,aGesture=null,blockedA=false,yGesture=null;
     const terrainMemory=new Map(),navigationWaypoints=[];
     let navigationIndex=-1,navigationStickArmed=false,waypointResetTime=null;
+    let overviewDetail=0,overviewMode=0;
     let groups=Array.from({length:8},()=>[]),groupWheel=null,availableIds=new Set(),camera=null,overview=false,overviewOrigin=null;
     const selectable=b=>b.rallyable||b.selectable;
     const isBuilding=id=>view?.buildings.some(b=>b.id===id&&selectable(b));
@@ -133,11 +136,14 @@
       context.font='14px system-ui';context.fillText('Left stick: choose slot',340,345);context.fillText('X: assign selection',340,366);
       context.fillText('Y: focus group',340,387);context.fillText('Release LB: recall · B: cancel',340,408);
     }
+    function showsInOverview(entity){
+      return !overview||overviewModes[overviewMode]==='all'||entity.overviewRole===overviewModes[overviewMode];
+    }
     function militarySelection(){return selection.length>=2&&selection.every(id=>view?.units.some(u=>u.id===id&&u.military));}
     function cancelShortcut(){yGesture=null;}
     function setSelection(ids){const next=[...new Set(ids)],changed=next.length!==selection.length||next.some((id,i)=>id!==selection[i]);selection=next;selected=selection[0]||null;if(changed){closeGroup();cancelShortcut();wheelIndex=0;buildPage=0;placement=null;targetAction=null;}}
     canvas.width=canvas.height=680;canvas.tabIndex=0;
-    canvas.setAttribute('aria-label','Your kingdom unit map. Left stick pans the camera; right stick up/down zooms. Press L3 to snap to your selection or Town Centre. Hold LT and click the right stick to add or remove a navigation waypoint. While holding LT, flick the right stick left or right to snap between waypoints. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. Hold LT and press X to set a rally point for selected production buildings at the reticle. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. With LT held, D-pad Up selects melee, Right ranged, Down cavalry and Left siege. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. Hold D-pad Down there to clear your navigation waypoints. Hold RT for the command menu and press A to confirm; at a town centre, LT+A requests five villagers. In Queue march waypoints, press A to add each point and B to finish. Y switches a selected military group between Line and Split. B cancels a box, clears selection or closes the command menu.');
+    canvas.setAttribute('aria-label','Your kingdom unit map. Left stick pans the camera; right stick up/down zooms. Press L3 to snap to your selection or Town Centre. Hold LT and click the right stick to add or remove a navigation waypoint. While holding LT, flick the right stick left or right to snap between waypoints. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. Hold LT and press X to set a rally point for selected production buildings at the reticle. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. With LT held, D-pad Up selects melee, Right ranged, Down cavalry and Left siege. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. D-pad Right changes detail and Left changes display mode. Hold D-pad Down there to clear your navigation waypoints. Hold RT for the command menu and press A to confirm; at a town centre, LT+A requests five villagers. In Queue march waypoints, press A to add each point and B to finish. Y switches a selected military group between Line and Split. B cancels a box, clears selection or closes the command menu.');
     canvas.style.cssText='display:block;width:min(100%,680px);height:auto;aspect-ratio:1;border:2px solid #c9a24a;background:#090d16;touch-action:manipulation';
     const {drawTerrain,drawEntity}=root.CK_NETWORK_MAP_RENDER.create({
       context,terrainMemory,getView:()=>view,getSelection:()=>selection,viewport
@@ -153,10 +159,14 @@
       const chosen=new Set(selection);
       const sx=680/view.width,sy=680/view.height,v=viewport();
       context.save();context.setTransform(v.zoom,0,0,v.zoom,-v.x*sx*v.zoom,-v.y*sy*v.zoom);
-      if(view.battlefield)drawTerrain(sx,sy);
+      const detail=overview?overviewDetails[overviewDetail]:'full';
+      const mode=overview?overviewModes[overviewMode]:'all';
+      if(view.battlefield)drawTerrain(sx,sy,{detail,resources:mode!=='military',tactical:mode==='all'});
       context.strokeStyle=view.battlefield?'rgba(190,210,170,.08)':'#1b2a3f';context.lineWidth=1;
-      for(let cell=0;cell<=view.width;cell+=8){context.beginPath();context.moveTo(cell*sx,0);context.lineTo(cell*sx,680);context.stroke();}
-      for(let cell=0;cell<=view.height;cell+=8){context.beginPath();context.moveTo(0,cell*sy);context.lineTo(680,cell*sy);context.stroke();}
+      if(detail!=='none'){
+        for(let cell=0;cell<=view.width;cell+=8){context.beginPath();context.moveTo(cell*sx,0);context.lineTo(cell*sx,680);context.stroke();}
+        for(let cell=0;cell<=view.height;cell+=8){context.beginPath();context.moveTo(0,cell*sy);context.lineTo(680,cell*sy);context.stroke();}
+      }
       if(view.battlefield){
         const entities=[
           ...view.battlefield.allies.map(e=>({...e,color:'#84d9bd'})),
@@ -168,8 +178,8 @@
         // both kingdoms. Team membership never determines foreground order.
         entities.sort((a,b)=>(a.y+(a.size||0))-(b.y+(b.size||0))||a.x-b.x||
           (a.id<b.id?-1:a.id>b.id?1:0));
-        for(const e of entities)drawEntity(e,sx,sy,e.color,chosen.has(e.id));
-        for(const relic of view.battlefield.relics||[]){
+        for(const e of entities)if(showsInOverview(e))drawEntity(e,sx,sy,e.color,chosen.has(e.id));
+        if(mode==='all')for(const relic of view.battlefield.relics||[]){
           const x=relic.x*sx,y=relic.y*sy-(relic.carried?Math.max(12,sy*1.3):0),width=Math.max(9,Math.min(24,sx*1.2));
           if(typeof drawPaintedRelic==='function'&&drawPaintedRelic(context,x,y,width))continue;
           context.fillStyle='#f2d47a';context.beginPath();context.moveTo(x,y-5);context.lineTo(x+4,y);context.lineTo(x,y+5);context.lineTo(x-4,y);context.closePath();context.fill();
@@ -178,7 +188,7 @@
         for(const b of view.buildings){context.fillStyle=chosen.has(b.id)?'#ffe78a':'#c9a24a';context.fillRect(b.x*sx,b.y*sy,b.size*sx,b.size*sy);}
         for(const u of view.units){context.fillStyle=chosen.has(u.id)?'#ffe78a':'#73c9ff';context.beginPath();context.arc(u.x*sx,u.y*sy,chosen.has(u.id)?6:4,0,Math.PI*2);context.fill();}
       }
-      for(const b of view.buildings)if(chosen.has(b.id)&&b.rally){
+      for(const b of view.buildings)if(showsInOverview(b)&&chosen.has(b.id)&&b.rally){
         context.strokeStyle='#ffe78a';context.beginPath();context.moveTo((b.x+b.size/2)*sx,(b.y+b.size/2)*sy);
         context.lineTo(b.rally.x*sx,b.rally.y*sy);context.stroke();context.fillStyle='#ffe78a';context.fillRect(b.rally.x*sx-3,b.rally.y*sy-3,6,6);
       }
@@ -212,13 +222,14 @@
         const w=view.width/camera.zoom,h=view.height/camera.zoom;
         context.strokeStyle='#ffe5a1';context.lineWidth=2;context.strokeRect((camera.x-w/2)*sx,(camera.y-h/2)*sy,w*sx,h*sy);
         const resetAvailable=navigationWaypoints.length>0||waypointResetTime!==null;
-        context.fillStyle='rgba(8,16,20,.95)';context.fillRect(12,12,656,resetAvailable?72:48);
+        context.fillStyle='rgba(8,16,20,.95)';context.fillRect(12,12,656,resetAvailable?92:69);
         context.fillStyle='#ffe9b7';context.font='16px system-ui';context.textAlign='center';
         context.fillText('Expanded minimap · left stick: cursor · Y: focus · B / RB: close',340,41);
+        context.fillText('Right: '+overviewDetailLabels[overviewDetail]+' detail · Left: '+overviewModeLabels[overviewMode]+' display',340,62);
         if(resetAvailable){
           const progress=Math.min(1,(waypointResetTime??0)/WAYPOINT_RESET_SECONDS);
-          context.fillText(progress===1?'Navigation waypoints cleared':'Hold D-pad Down to clear navigation waypoints',340,62);
-          if(progress>0){context.fillStyle='#ffd582';context.fillRect(86,72,508*progress,3);}
+          context.fillText(progress===1?'Navigation waypoints cleared':'Hold D-pad Down to clear navigation waypoints',340,82);
+          if(progress>0){context.fillStyle='#ffd582';context.fillRect(86,92,508*progress,3);}
         }
       }
       if(targetAction){
@@ -254,7 +265,7 @@
     }
     function refresh(world,team,width,height,canCommand) {
       if(!canCommand)cancelShortcut();
-      if(view&&(view.team!==team||view.width!==width||view.height!==height)){closeOverview();camera=null;cursor=null;clearNavigationWaypoints();navigationStickArmed=false;closeGroup();groups=Array.from({length:8},()=>[]);setSelection([]);cancelGesture();cancelShortcut();terrainMemory.clear();}
+      if(view&&(view.team!==team||view.width!==width||view.height!==height)){closeOverview();camera=null;cursor=null;clearNavigationWaypoints();navigationStickArmed=false;overviewDetail=overviewMode=0;closeGroup();groups=Array.from({length:8},()=>[]);setSelection([]);cancelGesture();cancelShortcut();terrainMemory.clear();}
       view=project(world,team,width,height);enabled=canCommand;
       if(!camera)camera={x:width/2,y:height/2,zoom:1};
       availableIds=new Set(view.units.map(u=>u.id).concat(view.buildings.filter(selectable).map(b=>b.id)));
@@ -301,7 +312,7 @@
       if(wheel||!view||!Number.isFinite(point.x)||!Number.isFinite(point.y)||
         point.x<0||point.y<0||point.x>=view.width||point.y>=view.height)return;
       cursor={x:point.x,y:point.y};
-      if(overview){description.textContent='Minimap cursor moved. Y focuses the battlefield; B or RB closes.';draw();return;}
+      if(overview){description.textContent='Minimap cursor moved. Y focuses the battlefield; Right changes detail; Left changes display; B or RB closes.';draw();return;}
       if(targetAction){
         if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
         const radius=Math.max(.8/viewport().zoom,viewport().width*8/680);
@@ -479,7 +490,12 @@
         cursor.x=Math.max(0,Math.min(view.width-.01,cursor.x+axis(0)*view.width*.6*delta));
         cursor.y=Math.max(0,Math.min(view.height-.01,cursor.y+axis(1)*view.height*.6*delta));
         if(buttons[3]){focusView(cursor);description.textContent='Battlefield focused at minimap cursor.';}
-        else updateWaypointReset(buttons[13],held[13],delta);
+        else{
+          if(buttons[15])overviewDetail=(overviewDetail+1)%overviewDetails.length;
+          if(buttons[14])overviewMode=(overviewMode+1)%overviewModes.length;
+          if(buttons[15]||buttons[14])description.textContent='Minimap: '+overviewDetailLabels[overviewDetail]+' detail, '+overviewModeLabels[overviewMode]+' display.';
+          updateWaypointReset(buttons[13],held[13],delta);
+        }
         draw();return;
       }
       if(buttons[4]&&held[4]&&!held[5]&&!held[7]&&!placement&&!targetAction){
