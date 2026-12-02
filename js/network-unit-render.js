@@ -4,11 +4,13 @@
  */
 (function(root){
   'use strict';
+  const resourceColors={w:'#759455',f:'#df8276',g:'#e9c570',s:'#b0b9b5'};
   function create({context,terrainMemory,getView,getSelection,viewport}){
-    function drawTerrain(sx,sy){
+    function drawTerrain(sx,sy,{detail='full',resources=true,tactical=true}={}){
+      const full=detail==='full',terrain=detail!=='none';
       const view=getView(),selection=getSelection();
       const field=view.battlefield,visible=new Set(field.visible),v=viewport();
-      const resolution=terrainBlendResolution(Math.max(sx,sy)*v.zoom);
+      const resolution=full?terrainBlendResolution(Math.max(sx,sy)*v.zoom):0;
       const left=Math.floor(v.x)-4,right=Math.ceil(v.x+v.width)+4,top=Math.floor(v.y)-4,bottom=Math.ceil(v.y+v.height)+4;
       // Only tiles previously seen by this player enter this local art cache.
       // It contains terrain/resources, never remembered enemy positions.
@@ -18,14 +20,14 @@
         const coastal=(x>0&&terrainMemory.get(tile.index-1)?.water===1)||(x<view.width-1&&terrainMemory.get(tile.index+1)?.water===1)||(y>0&&terrainMemory.get(tile.index-view.width)?.water===1)||(y<view.height-1&&terrainMemory.get(tile.index+view.width)?.water===1);
         return coastal?3:hsh(x>>2,y>>2)<.1?1:0;
       };
-      for(const tile of terrainMemory.values()){
+      if(terrain||resources)for(const tile of terrainMemory.values()){
         const x=tile.index%view.width,y=Math.floor(tile.index/view.width),px=x*sx,py=y*sy;
         if(x<left||x>right||y<top||y>bottom)continue;
         const grain=((tile.index*2654435761)>>>28)%3;
         context.fillStyle=tile.water===1?['#234f65','#28596b','#2b5c70'][grain]:
           tile.water===2?'#719b91':['#526b3d','#586f42','#5d7446'][grain];
-        if(!paintTerrain(context,rememberedKind(x,y),x,y,px,py,sx+.3,sy+.3,false,terrainNeighborKinds(x,y,rememberedKind,view.width,view.height),resolution))context.fillRect(px,py,sx+.3,sy+.3);
-        if(tile.elevation){
+        if(terrain&&(!full||!paintTerrain(context,rememberedKind(x,y),x,y,px,py,sx+.3,sy+.3,false,terrainNeighborKinds(x,y,rememberedKind,view.width,view.height),resolution)))context.fillRect(px,py,sx+.3,sy+.3);
+        if(full&&tile.elevation){
           context.fillStyle='rgba(239,208,134,.10)';context.fillRect(px,py,sx+.3,sy+.3);
           context.strokeStyle='rgba(243,208,132,.6)';context.lineWidth=Math.max(.65,Math.min(1.6,sx*.08));
           context.beginPath();
@@ -35,14 +37,18 @@
           if(!terrainMemory.get(tile.index+view.width)?.elevation){context.moveTo(px,py+sy);context.lineTo(px+sx,py+sy)}
           context.stroke();
         }
-        if(tile.water&&sx>=5){
+        if(full&&tile.water&&sx>=5){
           context.strokeStyle=tile.water===2?'rgba(230,226,177,.3)':'rgba(163,221,227,.22)';
           const ripple=tile.water===1?Math.sin(field.time*.8+x*.7+y)*sy*.08:0;
           context.lineWidth=.7;context.beginPath();context.moveTo(px+sx*.2,py+sy*.55+ripple);
           context.lineTo(px+sx*.7,py+sy*.55+ripple);context.stroke();
         }
-        const n=tile.node;
-        if(n&&sx>=3){
+        const n=resources?tile.node:null;
+        if(n&&!full){
+          context.fillStyle=resourceColors[n.kind];
+          const size=Math.max(1,Math.min(5,sx*.65));
+          context.fillRect(px+(sx-size)/2,py+(sy-size)/2,size,size);
+        }else if(n&&sx>=3){
           const environmentArt=typeof paintedEnvironmentFrame==='function'?paintedEnvironmentFrame({k:n.kind,x,y,an:n.animal,fi:n.fish,fm:n.farm,trap:n.trap},field.time):null;
           const resourceArt=environmentArt||(typeof paintedResourceFrame==='function'?paintedResourceFrame(n.kind,x,y,n.animal||n.fish||n.farm||n.trap,n.amount):null);
           if(resourceArt){const f=resourceArt.f,width=Math.min(Math.max(10,sx*(n.kind==='w'?1.9:1.25)),(n.kind==='w'?Math.max(20,sy*3):Infinity)*f.w/f.h),sc=width/(resourceArt.referenceWidth||f.w),cached=paintedNodeTexture(resourceArt,54);
@@ -66,8 +72,9 @@
             context.lineTo(px+sx*.7,py+sy*.3);context.lineTo(px+sx*.95,py+sy*.75);context.closePath();context.fill();
           }
         }
-        if(!visible.has(tile.index)){context.fillStyle='rgba(5,12,15,.65)';context.fillRect(px,py,sx+.4,sy+.4);}
+        if((terrain||n)&&!visible.has(tile.index)){context.fillStyle='rgba(5,12,15,.65)';context.fillRect(px,py,sx+.4,sy+.4);}
       }
+      if(!tactical)return;
       for(const p of field.projectiles||[]){
         if(typeof drawProjectileArtwork==='function'){const heading=p.heading??0;drawProjectileArtwork(context,p.x*sx,p.y*sy-5,Math.atan2(Math.sin(heading)*sy,Math.cos(heading)*sx),p.style,field.time,Math.max(.6,Math.min(1.25,sx/9)));}
         else{context.fillStyle='#ffe6a4';context.beginPath();context.arc(p.x*sx,p.y*sy,2,0,Math.PI*2);context.fill();}
