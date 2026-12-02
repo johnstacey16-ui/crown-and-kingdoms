@@ -198,12 +198,16 @@ function tickMuleCarts(dt){
   b.muleCheck=(b.muleCheck||0)-dt;
   if(b.muleCheck>0)continue;
   b.muleCheck=7;
+  // Live players use their own current sight. Solo retains explored terrain for
+  // the player and the existing resource policy for AI kingdoms.
+  const sight=S.humanTeams?.length>1?window.CK_GAME_COMMANDS.visibility(S,b.t,W,H):null;
+  const known=(x,y)=>sight?!!sight[y*W+x]:b.t!==0||!!S.ex?.[y*W+x];
   // Stay at a viable deposit; relocate only after its nearby resources run out.
   const usable=n=>n&&n.amt>0&&!n.fi&&!n.fm&&
    (n.k==='w'||n.k==='g'||n.k==='s'||n.k==='f'&&n.an)&&
    Number.isInteger(n.x)&&Number.isInteger(n.y)&&
    n.x>=0&&n.y>=0&&n.x<W&&n.y<H&&
-   (b.t!==0||!!S.ex?.[n.y*W+n.x]);
+   known(n.x,n.y);
   if(S.nodes.some(n=>usable(n)&&Math.hypot(n.x-b.x,n.y-b.y)<=2.5))continue;
   const nearby=S.nodes.filter(n=>usable(n)&&Math.hypot(n.x-b.x,n.y-b.y)<=9)
     .sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y)||a.y-c.y||a.x-c.x);
@@ -213,7 +217,7 @@ function tickMuleCarts(dt){
    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
     if(!dx&&!dy)continue;
     const x=n.x+dx,y=n.y+dy;
-    if((b.t!==0||!!S.ex?.[y*W+x])&&muleCartTileFree(b,x,y))sites.push([x,y]);
+    if(muleCartTileFree(b,x,y)&&known(x,y))sites.push([x,y]);
    }
    sites.sort((a,c)=>Math.hypot(a[0]-b.x,a[1]-b.y)-Math.hypot(c[0]-b.x,c[1]-b.y));
    for(const [x,y] of sites.slice(0,8))

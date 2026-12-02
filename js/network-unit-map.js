@@ -225,7 +225,7 @@
         const candidates=hostile?(view.battlefield?.enemies||[]).filter(e=>e.hostile!==false&&
           (targetAction.type!=='wall-cross'||['wall','palisade'].includes(e.kind))):[...view.units,...view.buildings,...(view.battlefield?.allies||[])];
         const target=candidates.find(e=>e.size?point.x>=e.x&&point.x<e.x+e.size&&point.y>=e.y&&point.y<e.y+e.size:Math.hypot(e.x-point.x,e.y-point.y)<=radius);
-        const ground=['disembark','patrol','attack-move','attack-ground'].includes(targetAction.type);
+        const ground=['move','disembark','patrol','attack-move','attack-ground'].includes(targetAction.type);
         if(!ground&&!target){description.textContent=hostile?'Choose a visible hostile target; B cancels.':'Choose a visible friendly target; B cancels.';draw();return;}
         if(['follow','guard'].includes(targetAction.type)&&selection.includes(target?.id)){description.textContent='Choose a friendly target outside the selected group; B cancels.';draw();return;}
         const result=submit({type:targetAction.type,entities:selection.slice(),...(ground?{point:{...point}}:{target:target.id})});
@@ -308,7 +308,11 @@
       description.textContent=selection.length?selection.length+' units selected. Tap A orders the group; hold RT for commands; B deselects.':'No owned units in the selection box.';
       draw();
     }
-    function canStop() { return !!(enabled&&!overview&&!groupWheel&&view&&selection.length&&selection.every(id=>view.units.some(u=>u.id===id))); }
+    function canStop() {
+      if(!enabled||overview||groupWheel||!view||!selection.length)return false;
+      return selection.every(id=>view.units.some(u=>u.id===id)) ||
+        (selection.length===1&&view.buildings.some(b=>b.id===selected&&b.kind==='mule'&&b.complete));
+    }
     function selectNext(direction,town=false,filter=()=>true) {
       cancelGesture();
       const choices=town?view?.buildings.filter(b=>b.kind==='tc'&&b.rallyable):view?.units.filter(filter);
@@ -329,7 +333,8 @@
       cancelGesture();
       if(!canStop())return;
       const result=submit({type:'stop',entities:selection.slice()});
-      description.textContent=result.ok?'Stop submitted. Selected units stop after host execution.':'Stop not submitted. Wait for the previous order.';
+      const subject=selected?.[0]==='b'?'The Mule Cart stops':'Selected units stop';
+      description.textContent=result.ok?'Stop submitted. '+subject+' after host execution.':'Stop not submitted. Wait for the previous order.';
       if(result.ok)enabled=false;
       draw();
     }
@@ -423,7 +428,7 @@
           if(view.battlefield&&entry){
             if(entry.locked){description.textContent=entry.locked;draw();return;}
             if(entry.type==='build'){placement={...entry};wheel=false;blockedA=true;description.textContent=entry.label+' preview. A places; LT repeats; B cancels.';draw();return;}
-            if(entry.targeted){if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}targetAction={type:entry.type,label:entry.label};placement=null;wheel=false;blockedA=true;description.textContent=entry.label+': release A, then choose '+(entry.type==='disembark'?'a visible shore':entry.type==='attack-ground'?'an impact point':['patrol','attack-move'].includes(entry.type)?'a ground destination':entry.type==='convert'?'a visible hostile target':'a friendly target')+' with A. B cancels.';draw();return;}
+            if(entry.targeted){if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}targetAction={type:entry.type,label:entry.label};placement=null;wheel=false;blockedA=true;description.textContent=entry.label+': release A, then choose '+(entry.type==='disembark'?'a visible shore':entry.type==='attack-ground'?'an impact point':['move','patrol','attack-move'].includes(entry.type)?'a ground destination':entry.type==='convert'?'a visible hostile target':'a friendly target')+' with A. B cancels.';draw();return;}
             if(entry.type==='stop'){if(!held[6])stop();}
             else if(enabled){
               const result=submit({type:entry.type,entities:['research','unload','market'].includes(entry.type)?[selected]:selection.slice(),...(entry.value===undefined?{}:{value:entry.value}),...(entry.type==='train'&&held[6]?{count:5}:{})});

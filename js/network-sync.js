@@ -195,6 +195,14 @@
         return !!carrier&&carrier.netId===id&&carrier.t===team&&Number.isFinite(carrier.hp)&&carrier.hp>0&&
           (id[0]==='b'?!!carrier.done:id[0]==='u'&&['ram','siegeTower'].includes(carrier.k)&&!carrier.ld);
       }
+      if (order.type === 'mule-auto' ||
+          (['move','stop'].includes(order.type) && order.entities.some(id => id[0] === 'b'))) {
+        if(order.entities.length !== 1 || order.entities[0][0] !== 'b')return false;
+        const [id] = order.entities, cart = lookupEntity(id);
+        return !!cart &&
+          cart.netId === id && cart.t === team && cart.k === 'mule' && !!cart.done &&
+          Number.isFinite(cart.hp) && cart.hp > 0;
+      }
       const buildingAction = ['train', 'research', 'rally', 'cancel', 'market', 'livestock'].includes(order.type);
       const unitAction = ['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'follow', 'guard', 'attack', 'convert', 'relic', 'gather', 'build', 'stance', 'garrison', 'repair', 'disembark', 'wall-cross', 'formation','trebuchet-mode','ratha-mode'].includes(order.type);
       if (buildingAction && !['train','rally'].includes(order.type) && order.entities.length !== 1) return false;
@@ -355,6 +363,8 @@
       id:b.netId, team:b.t, kind:b.k, x:b.x, y:b.y,
       hp:b.hp, maxHealth:b.mh, complete:b.done, progress:b.pr,
       queue:b.q, researching:b.rs, cooldown:b.cd,
+      ...(b.k==='mule'?{muleAuto:b.muleAuto!==false,mulePath:b.mulePath||[],
+        muleProgress:b.muleProgress||0,muleCheck:b.muleCheck||0}:{}),
       ...(b.livestockCount?{livestock:b.livestockCount}:{}),
       rally:b.rally ? {x:b.rally.x,y:b.rally.y,target:ref(b.rally.t)} : null,
       garrisoned:(b.cg || []).map(ref)

@@ -230,3 +230,27 @@ test('Newly blocked diagonal corner does not allow the Mule Cart to clip past wa
  assert.equal(run("S.g[20*W+20]"),1);
  assert.equal(run("mule.mulePath.length"),0);
 });
+
+test('the live host only admits single owned, completed Mule Carts for building movement',()=>{
+ const run=world();
+ run(`S.civ[1]=42;
+  globalThis.foreignCart=addB(1,'mule',26,20,true);
+  globalThis.foundation=addB(0,'mule',24,20,false);
+  globalThis.worker=addU(0,'vil',21.5,22.5);
+  globalThis.host=CK_SIM_SYNC.createCommandHost({roster:CK_SIM_SYNC.lockRoster('host','guest',2),
+   mapSize:W,lookupEntity:CK_GAME_COMMANDS.lookup,execute:CK_GAME_COMMANDS.execute});
+  globalThis.send=(type,entities)=>host.receive({v:CK_SIM_SYNC.VERSION,sid:'host',team:0,seq:1,frame:6,
+   order:{type,entities:entities.map(entity=>entity.netId),...(type==='move'?{point:{x:23,y:20}}:{})}},'host',0);`);
+ for(const [type,entities] of [['move','[tc]'],['stop','[mule,worker]'],['mule-auto','[foreignCart]'],['mule-auto','[foundation]'],['mule-auto','[worker]']])
+  assert.equal(run(`send('${type}',${entities}).reason`),'unauthorized-order');
+ assert.equal(run("send('move',[mule]).ok"),true);
+ assert.equal(run('host.applyFrameWithJournal(6).results[0].ok'),true);
+});
+
+test('live Mule Cart auto-routing uses the issuing kingdom’s current sight',()=>{
+ const run=world();
+ run("S.humanTeams=[0,1];S.civ[1]=42;S.dip[0][1]=S.dip[1][0]='enemy';globalThis.guestCart=addB(1,'mule',20,32,true);addN('w',29,32,100,0);addU(0,'scout',28.5,32.5);resumeMuleCart(guestCart);tickMuleCarts(.04)");
+ assert.equal(run('guestCart.mulePath.length'),0,'host sight does not guide the guest cart');
+ run("addU(1,'scout',28.5,31.5);guestCart.muleCheck=0;tickMuleCarts(.04)");
+ assert.ok(run('guestCart.mulePath.length')>0);
+});

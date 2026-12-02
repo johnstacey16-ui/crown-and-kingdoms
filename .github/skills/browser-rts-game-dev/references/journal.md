@@ -282,3 +282,7 @@ The follow-up to `a710311` admits the existing Attack Ground and Trebuchet Pack/
 ### 2026-12-01 — Regional commands in the two-player preview
 
 The follow-up to `f68ecee` enables Bengali Ratha mode changes and Gurjara Mill sheep garrisoning from both live command wheels. The host checks unit and building ownership and the sheep must be visible to the issuing kingdom. Garrisoning clears the sheep tile, and checkpoints account for live sheep and enclosed livestock. The HTTP replay test checks both peers through mode changes, garrisoning and passive food income.
+
+### 2026-12-02 — Mule Cart orders in the two-player preview
+
+The follow-up to `2140e80` lets either player use the building wheel to move, stop, or resume a completed Mule Cart. The host applies the existing solo movement rules and verifies ownership and completion. Automatic relocation checks current sight for the correct kingdom, and peer checkpoints include the cart’s mode, route and movement timers. The authenticated replay test follows a guest cart through manual movement, automatic routing, stop and resume.
