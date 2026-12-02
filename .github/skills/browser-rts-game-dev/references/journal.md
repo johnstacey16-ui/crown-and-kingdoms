@@ -306,3 +306,7 @@ The follow-up to `3700865` connects the Xbox rally shortcut to the same producti
 ### 2026-12-02 — Military categories in the two-player preview
 
 The follow-up to `f2ba18d2` maps LT and the D-pad to melee, ranged, cavalry and siege. The map projects roles from the game's unit definitions and excludes dead, loaded, foreign and naval units. Range distinguishes the Ratha's two forms. Each selection stays within the existing command limit, and the shortcut sends no match order.
+
+### 2026-12-02 — Clear navigation waypoints from the expanded minimap
+
+The follow-up to `4520aee` implements the Xbox minimap's hold-Down reset for the authenticated preview. The hold starts inside the overview, shows progress and clears only that player's camera markers. Releasing Down, closing the overview or losing focus cancels an incomplete hold. The simulation and unit order queues do not receive a command.

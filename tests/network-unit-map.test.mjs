@@ -718,3 +718,47 @@ test('LT+X does not rally units or leak into a map overview or the command wheel
  assert.equal(f.orders.length,0);
  assert.deepEqual(Array.from(map.selection()),['b2']);
 });
+
+test('holding Down on the expanded minimap clears navigation waypoints and preserves the battlefield view',()=>{
+ const f=fixture(),map=f.map;
+ map.refresh(world(),1,32,32,true);map.choose({x:20,y:22});zoomIn(map);
+ map.control({11:true},{6:true,11:true});
+ map.control({},{},[1,1],.1);
+ map.control({11:true},{6:true,11:true});
+ const viewport=map.viewport(),selection=Array.from(map.selection());
+ const open=()=>map.control({5:true});
+ const hold=(frames,edge=true)=>{
+  for(let i=0;i<frames;i++)map.control(i===0&&edge?{13:true}:{},{13:true},[],.1);
+ };
+ open();hold(1);map.control({},{});hold(7);
+ assert.doesNotMatch(f.description.textContent,/cleared/,'a quick tap cannot contribute to a later hold');
+ hold(1,false);assert.match(f.description.textContent,/cleared/);
+ assert.equal(map.viewport().overview,true);
+ map.control({1:true});assert.deepEqual(map.viewport(),viewport);
+ assert.deepEqual(Array.from(map.selection()),selection);
+ map.control({},{6:true});map.control({},{6:true},[0,0,1]);
+ assert.match(f.description.textContent,/add a navigation waypoint/);
+ assert.equal(f.orders.length,0);
+});
+
+test('closing the minimap or losing focus cancels Down and a held button cannot restart the reset',()=>{
+ for(const exit of ['B','RB','Y','blur','suspend']){
+  const f=fixture(),map=f.map;
+  map.refresh(world(),1,32,32,true);map.choose({x:20,y:22});zoomIn(map);
+  map.control({11:true},{6:true,11:true});
+  map.control({5:true});
+  map.control({13:true},{13:true},[],.1);
+  for(let i=0;i<5;i++)map.control({},{13:true},[],.1);
+  if(exit==='blur')f.handlers.get('blur')();else if(exit==='suspend')map.suspend();
+  else{
+   const button={B:1,RB:5,Y:3}[exit];
+   map.control({[button]:true},{[button]:true,13:true});
+  }
+  map.control({5:true},{5:true,13:true});
+  for(let i=0;i<9;i++)map.control({},{13:true},[],.1);
+  map.control({1:true});
+  map.control({},{6:true});map.control({},{6:true},[0,0,1]);
+  assert.match(f.description.textContent,/Navigation waypoint 1 of 1/,exit);
+  assert.equal(f.orders.length,0);
+ }
+});
