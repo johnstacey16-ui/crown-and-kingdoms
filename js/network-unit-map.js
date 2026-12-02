@@ -3,6 +3,7 @@
   'use strict';
   const project=root.CK_UNIT_PROJECTION?.project;
   const MAX_NAVIGATION_WAYPOINTS=16;
+  const militaryCategories={12:'melee',13:'cavalry',14:'siege',15:'ranged'};
   const groundTargetOrders=new Set(['move','disembark','patrol','attack-move','attack-ground','march-waypoint']);
   if(typeof project!=='function')throw Error('Unit map projection unavailable');
   function create({canvas,description,submit,leave,stopButton,previousButton,nextButton,townButton,nameOf=()=> 'unit',now=()=>Date.now()}) {
@@ -116,7 +117,7 @@
     function cancelShortcut(){yGesture=null;}
     function setSelection(ids){const next=[...new Set(ids)],changed=next.length!==selection.length||next.some((id,i)=>id!==selection[i]);selection=next;selected=selection[0]||null;if(changed){closeGroup();cancelShortcut();wheelIndex=0;buildPage=0;placement=null;targetAction=null;}}
     canvas.width=canvas.height=680;canvas.tabIndex=0;
-    canvas.setAttribute('aria-label','Your kingdom unit map. Left stick pans the camera; right stick up/down zooms. Press L3 to snap to your selection or Town Centre. Hold LT and click the right stick to add or remove a navigation waypoint. While holding LT, flick the right stick left or right to snap between waypoints. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. Hold LT and press X to set a rally point for selected production buildings at the reticle. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. Hold RT for the command menu and press A to confirm; at a town centre, LT+A requests five villagers. In Queue march waypoints, press A to add each point and B to finish. Y switches a selected military group between Line and Split. B cancels a box, clears selection or closes the command menu.');
+    canvas.setAttribute('aria-label','Your kingdom unit map. Left stick pans the camera; right stick up/down zooms. Press L3 to snap to your selection or Town Centre. Hold LT and click the right stick to add or remove a navigation waypoint. While holding LT, flick the right stick left or right to snap between waypoints. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. Hold LT and press X to set a rally point for selected production buildings at the reticle. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. With LT held, D-pad Up selects melee, Right ranged, Down cavalry and Left siege. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. Hold RT for the command menu and press A to confirm; at a town centre, LT+A requests five villagers. In Queue march waypoints, press A to add each point and B to finish. Y switches a selected military group between Line and Split. B cancels a box, clears selection or closes the command menu.');
     canvas.style.cssText='display:block;width:min(100%,680px);height:auto;aspect-ratio:1;border:2px solid #c9a24a;background:#090d16;touch-action:manipulation';
     const {drawTerrain,drawEntity}=root.CK_NETWORK_MAP_RENDER.create({
       context,terrainMemory,getView:()=>view,getSelection:()=>selection,viewport
@@ -366,6 +367,15 @@
       return selection.every(id=>view.units.some(u=>u.id===id)) ||
         (selection.length===1&&view.buildings.some(b=>b.id===selected&&b.kind==='mule'&&b.complete));
     }
+    function selectMilitaryCategory(category){
+      const matches=view.units.filter(u=>u.category===category);
+      if(!matches.length){description.textContent='No available '+category+' units.';draw();return;}
+      const units=matches.slice(0,root.CK_SIM_SYNC.MAX_UNITS_PER_ORDER);
+      setSelection(units.map(u=>u.id));
+      focusEntity(units[0]);
+      description.textContent=units.length+' '+category+' units selected'+(units.length<matches.length?' (order limit).':'.');
+      draw();
+    }
     function selectNext(direction,town=false,filter=()=>true) {
       cancelGesture();
       const choices=town?view?.buildings.filter(b=>b.kind==='tc'&&b.rallyable):view?.units.filter(filter);
@@ -525,6 +535,8 @@
       if(held[4]||held[5]||held[7]||held[3]){cancelGesture();draw();return;}
       if(held[6]&&!placement&&!targetAction){
         if(buttons[2]){submitRally(cursor);draw();return;}
+        const categoryButton=Object.keys(militaryCategories).find(button=>buttons[button]);
+        if(categoryButton){selectMilitaryCategory(militaryCategories[categoryButton]);return;}
         if(buttons[11]){toggleNavigationWaypoint();draw();return;}
         if(navigationFlick){snapToNavigationWaypoint(Math.sign(navigationAxis));draw();return;}
       }

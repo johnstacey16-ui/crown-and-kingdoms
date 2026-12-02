@@ -302,3 +302,7 @@ The follow-up to `8e6b71e` uses the publisher's LT-held Xbox layout for navigati
 ### 2026-12-02 — LT+X rally points in the two-player preview
 
 The follow-up to `3700865` connects the Xbox rally shortcut to the same production-building order used by A. LT+X can rally to an occupied location without selecting the unit underneath. It preserves the building group and uses the existing visible-resource eligibility and host validation.
+
+### 2026-12-02 — Military categories in the two-player preview
+
+The follow-up to `f2ba18d2` maps LT and the D-pad to melee, ranged, cavalry and siege. The map projects roles from the game's unit definitions and excludes dead, loaded, foreign and naval units. Range distinguishes the Ratha's two forms. Each selection stays within the existing command limit, and the shortcut sends no match order.

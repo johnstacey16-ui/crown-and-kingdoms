@@ -114,7 +114,11 @@ test('both humans recall local LB groups and reform Line/Split through HTTP with
   map.control({},{6:true});
   map.control({},{6:true},[0,0,1]);
   assert.deepEqual(map.viewport(),centered,'either seat can return to its local navigation marker');
-  assert.equal(game.testHash(),before,'L3 and navigation waypoints stay local');
+  map.control({12:true},{6:true,12:true});
+  assert.deepEqual(Array.from(map.selection()),Array.from(units,u=>u.id),'either seat can select its melee line');
+  map.control({15:true},{6:true,15:true});
+  assert.deepEqual(Array.from(map.selection()),Array.from(units,u=>u.id),'empty ranged category preserves the current group');
+  assert.equal(game.testHash(),before,'camera and category shortcuts stay local');
   assert.equal((team?p.guestLive:p.hostLive).snapshot().commandPending,false);
   return map;
  });
