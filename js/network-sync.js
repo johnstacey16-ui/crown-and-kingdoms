@@ -470,7 +470,7 @@
     return Object.freeze({ recordLocal, recordRemote, stats });
   }
 
-  root.CK_SIM_SYNC = Object.freeze({ VERSION, validId, validResourceId, validOrder, validPacket, createInbox, checksum, compareCheckpoint, lockRoster, validRoster, rosterTeam, createCommandHost, createFrameReplica, worldCheckpoint, createCheckpointTracker });
+  root.CK_SIM_SYNC = Object.freeze({ VERSION, MAX_UNITS_PER_ORDER, validId, validResourceId, validOrder, validPacket, createInbox, checksum, compareCheckpoint, lockRoster, validRoster, rosterTeam, createCommandHost, createFrameReplica, worldCheckpoint, createCheckpointTracker });
 })(typeof window !== 'undefined' ? window : globalThis);
 
 

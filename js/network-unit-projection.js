@@ -22,8 +22,26 @@
     const architecture=b=>Number.isInteger(world.age?.[b.t])&&world.age[b.t]>=0&&world.age[b.t]<4?{architectureAge:world.age[b.t]}:{};
     const construction=b=>({...architecture(b),...(b.k==='mule'&&typeof muleCartVisualPose==='function'?{pose:muleCartVisualPose(b,world.t)}:{}),complete:!!b.done,progress:b.done?1:
       Math.max(0,Math.min(1,Number.isFinite(b.pr)&&B[b.k]?.bt>0?b.pr/B[b.k].bt:0))});
+    function militaryCategory(u){
+      const definition=U[u.k];
+      if(definition.sh)return null;
+      if(LAND_SIEGE_WEAPONS.has(u.k)||u.k==='petard')return 'siege';
+      if(definition.rng>2)return 'ranged';
+      if(definition.mt||CAVARM.has(u.k))return 'cavalry';
+      return 'melee';
+    }
+    function projectUnit(u){
+      const basic={id:u.netId,kind:u.k,x:u.x,y:u.y,idle:u.o==='i'};
+      if(!sight)return basic;
+      const military=!!root.CK_GAME_COMMANDS.militaryUnit?.(u);
+      return {...basic,team:u.t,military,category:military?militaryCategory(u):null,
+        formation:u.netFormation==='split'?'split':'line',pose:pose(u),
+        ...(u.k==='mon'?{faith:Math.max(0,Math.min(100,u.faith??100)),carryingRelic:!!u.rel}:{}),
+        commands:root.CK_GAME_COMMANDS.unitOptions(world,team,u),
+        passengers:(u.cg||[]).filter(c=>c.hp>0&&c.ld===u&&c.t===team).length};
+    }
     const view={width,height,team,
-      units:world.us.filter(u=>u&&u.t===team&&u.hp>0&&!u.ld&&position(u)).map(u=>({id:u.netId,kind:u.k,x:u.x,y:u.y,idle:u.o==='i',...(sight?{team:u.t,military:!!root.CK_GAME_COMMANDS.militaryUnit?.(u),formation:u.netFormation==='split'?'split':'line',pose:pose(u),...(u.k==='mon'?{faith:Math.max(0,Math.min(100,u.faith??100)),carryingRelic:!!u.rel}:{}),commands:root.CK_GAME_COMMANDS.unitOptions(world,team,u),passengers:(u.cg||[]).filter(c=>c.hp>0&&c.ld===u&&c.t===team).length}:{})})),
+      units:world.us.filter(u=>u&&u.t===team&&u.hp>0&&!u.ld&&position(u)).map(projectUnit),
       buildings:world.bs.filter(b=>b&&b.t===team&&b.hp>0&&position(b)).map(b=>({id:b.netId,kind:b.k,x:b.x,y:b.y,size:b.s||1,
         rallyable:!!b.done&&(sight?root.CK_GAME_COMMANDS.buildingOptions(world,team,b).some(o=>o.type==='train'):b.k==='tc'),
         ...(sight?{team:b.t,...construction(b),passengers:(b.cg||[]).filter(c=>c.hp>0&&c.ld===b&&c.t===team).length,selectable:!!b.done,label:B[b.k]?.n||b.k,commands:root.CK_GAME_COMMANDS.buildingOptions(world,team,b)}:{}),

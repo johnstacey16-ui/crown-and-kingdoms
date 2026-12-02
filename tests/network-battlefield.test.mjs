@@ -931,3 +931,49 @@ test('LT+X and ordinary A submit the same visible resource rally',()=>{
  assert.deepEqual(f.orders[1],f.orders[0]);
  assert.equal(c.worldHash(),before);
 });
+
+test('LT+D-pad selects eligible owned troops by combat role and tracks Ratha mode',()=>{
+ const c=fixture(),f=mapFixture(c);
+ c.run(`S.civ[0]=38;
+  globalThis.cavalry=addU(0,'knight',27.5,29.5);
+  globalThis.bow=addU(0,'arc',28.5,29.5);
+  globalThis.siege=addU(0,'ballistaEle',29.5,29.5);
+  globalThis.ratha=addU(0,'ratha',30.5,29.5);
+  addU(0,'arc',28.5,28.5).hp=0;
+  addU(0,'arc',28.5,31.5).ld=siege;
+  addU(1,'arc',29.5,32.5);
+  addU(0,'gal',31.5,30.5);`);
+ f.refresh();
+ const press=button=>f.map.control({[button]:true},{6:true,[button]:true});
+ const ids=()=>Array.from(f.map.selection());
+ const before=c.worldHash();
+ for(const [button,expected] of [
+  [12,[c.ids.soldier]],[13,[c.run('cavalry.netId')]],[14,[c.run('siege.netId')]],
+  [15,[c.run('bow.netId'),c.run('ratha.netId')]]
+ ]){
+  press(button);assert.deepEqual(ids(),expected);
+ }
+ assert.equal(c.worldHash(),before);assert.equal(f.orders.length,0);
+ assert.equal(c.act({type:'ratha-mode',entities:[c.run('ratha.netId')],value:'melee'}),true);
+ f.refresh();press(13);
+ assert.deepEqual(ids(),[c.run('cavalry.netId'),c.run('ratha.netId')]);
+ f.map.control({5:true});press(14);
+ assert.equal(f.map.viewport().overview,true);assert.deepEqual(ids(),[c.run('cavalry.netId'),c.run('ratha.netId')]);
+ f.map.control({5:true});c.run('siege.hp=0');f.refresh();
+ press(14);assert.match(f.description.textContent,/No available siege units/);
+ assert.deepEqual(ids(),[c.run('cavalry.netId'),c.run('ratha.netId')]);
+ assert.equal(f.orders.length,0);
+});
+
+test('military category selection stays within the host order limit',()=>{
+ const c=fixture(),f=mapFixture(c);
+ const limit=c.CK_SIM_SYNC.MAX_UNITS_PER_ORDER;
+ c.run('for(let i=0;i<CK_SIM_SYNC.MAX_UNITS_PER_ORDER+3;i++)addU(0,"mil",24.5,23.5)');
+ f.refresh();
+ f.map.control({12:true},{6:true,12:true});
+ assert.equal(f.map.selection().length,limit);
+ assert.match(f.description.textContent,/order limit/);
+ const order={type:'stop',entities:Array.from(f.map.selection())};
+ assert.equal(c.CK_SIM_SYNC.validOrder(order,c.run('W')),true);
+ assert.equal(f.orders.length,0);
+});
