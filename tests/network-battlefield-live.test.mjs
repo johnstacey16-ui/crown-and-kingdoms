@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {pair} from './helpers/authenticated-game.mjs';
 
-async function battlefieldPair(t,terminal=false,shelter=false,formation=false,ballistics=false,conversion=false,siege=false,regional=false){
+async function battlefieldPair(t,terminal=false,shelter=false,formation=false,ballistics=false,conversion=false,siege=false,regional=false,mule=false){
  const p=await pair(t);p.hostGame.testPreviewDefaults();
  const hp=p.hostGame.CK_AUTH_LOBBY.preparation(),gp=p.guestGame.CK_AUTH_LOBBY.preparation();
  const stage=`
@@ -32,6 +32,11 @@ async function battlefieldPair(t,terminal=false,shelter=false,formation=false,ba
    globalThis.fixtureRatha=addU(0,'ratha',23.5,29.5);fixtureRatha.st=4;fixtureRatha.hp-=7;
    globalThis.fixtureMill=addB(1,'mill',31,31,true);
    globalThis.fixtureSheep=addN('f',35,33,100,0);fixtureSheep.herdable=1;
+  }
+  if(${mule}){
+   S.civ[1]=42;
+   globalThis.fixtureMule=addB(1,'mule',31,29,true);fixtureMule.muleAuto=false;
+   addN('w',38,29,100,0);
   }
   if(${siege}){
    S.civ[1]=11;S.age[1]=3;S.tech[1].ut11p=1;
@@ -443,4 +448,49 @@ test('host Ratha switching and guest sheep garrisoning agree across authenticate
  for(let i=0;i<8;i++)await p.cycle();
  assert.equal(p.hostLive.snapshot().lastResult.ok,true);
  assert.equal(p.eval(p.guestGame,'fixtureRatha.k'),'ratha');
+});
+
+test('guest moves, stops and resumes a Mule Cart through authenticated HTTP replay',async t=>{
+ const p=await battlefieldPair(t,false,false,false,false,false,false,false,true);
+ const game=p.guestGame,description={textContent:''};
+ const canvas={style:{},setAttribute(){},addEventListener(){},focus(){},getContext:()=>new Proxy({},{get:()=>()=>{}})};
+ const map=game.CK_UNIT_MAP.create({canvas,description,submit:o=>p.guestLive.submit(o),leave(){}});
+ const run=code=>p.eval(game,code);
+ game.testRefreshMap(map,1);
+ map.choose({x:31.5,y:29.5});
+ assert.deepEqual(Array.from(map.selection()),[run('fixtureMule.netId')]);
+ const command=type=>{
+  game.testRefreshMap(map,1);
+  const options=run('CK_GAME_COMMANDS.buildingOptions(S,1,fixtureMule)');
+  const index=options.findIndex(o=>o.type===type);
+  assert.ok(index>=0);
+  const angle=index/options.length*Math.PI*2-Math.PI/2;
+  map.control({7:true},{7:true});
+  map.control({0:true},{7:true,0:true},[Math.cos(angle),Math.sin(angle)]);
+  map.control({},{});
+ };
+ const advanceUntil=async condition=>{
+  for(let i=0;i<80&&!run(condition);i++)await p.cycle();
+  assert.equal(run(condition),true);
+  assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+ };
+ command('move');
+ assert.match(description.textContent,/ground destination/);
+ assert.equal(p.guestLive.snapshot().commandPending,false);
+ map.choose({x:32.5,y:29.5});
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ assert.equal(run('fixtureMule.mulePath?.length||0'),0);
+ await advanceUntil('fixtureMule.x===32&&fixtureMule.y===29');
+ assert.equal(run('S.g[29*W+31]'),0);
+ assert.equal(run('S.g[29*W+32]'),1);
+
+ command('mule-auto');
+ await advanceUntil('fixtureMule.muleAuto&&fixtureMule.mulePath.length>0');
+ command('stop');
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ await advanceUntil('!fixtureMule.muleAuto&&fixtureMule.mulePath.length===0');
+ for(let i=0;i<50;i++)await p.cycle();
+ assert.equal(run('fixtureMule.x===32&&fixtureMule.y===29'),true);
+ command('mule-auto');
+ await advanceUntil('fixtureMule.muleAuto&&fixtureMule.x>32');
 });
