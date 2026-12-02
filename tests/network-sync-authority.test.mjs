@@ -132,3 +132,24 @@ test('authoritative queue can execute the real game training operation for BOTH 
   assert.ok(out.foodSpent.every(x=>x>0), 'normal train() must deduct real resources');
   assert.notEqual(out.sameIds[0],out.sameIds[1]);
 });
+
+test('entity-free flares still require authenticated ownership of the issuing kingdom and replay in order',()=>{
+ const applied=[];
+ const execute=(order,team,frame)=>{applied.push({order,team,frame});return true;};
+ const host=sync.createCommandHost({roster,mapSize:128,lookupEntity:()=>{throw Error('flare has no unit')},execute});
+ const order={type:'flare',entities:[],point:{x:30,y:45}};
+ assert.equal(host.receive(packet('guest-session',0,1,7,order),'guest-session',2).reason,'ownership');
+ assert.equal(host.receive(packet('host-session',0,1,7,order),'guest-session',2).reason,'invalid');
+ for(const invalid of [
+  {...order,entities:['u21']},{...order,point:{x:128,y:45}},{...order,target:'u21'},
+  {type:'move',entities:[],point:order.point}
+ ])assert.equal(host.receive(packet('guest-session',1,1,7,invalid),'guest-session',2).ok,false);
+ const submitted=packet('guest-session',1,1,7,order);
+ assert.equal(host.receive(submitted,'guest-session',2).ok,true);
+ assert.equal(host.receive(submitted,'guest-session',2).reason,'duplicate');
+ const {journal}=host.applyFrameWithJournal(7);
+ const replica=sync.createFrameReplica({roster,mapSize:128,execute,startFrame:6});
+ assert.equal(replica.receive(journal,'host-session').ok,true);
+ assert.equal(applied.length,2);
+ for(const item of applied)assert.equal(item.team,1);
+});

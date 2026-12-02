@@ -1013,3 +1013,27 @@ test('expanded minimap cycles detail and display without altering fog, selection
  assert.equal(projected.buildings.find(b=>b.id===c.run('economyBuilding.netId')).overviewRole,'economy');
  assert.equal(projected.buildings.find(b=>b.id===c.run('militaryBuilding.netId')).overviewRole,'military');
 });
+
+test('minimap flares respect diplomacy, expire after three game seconds, and leave fog unchanged',()=>{
+ const c=fixture(),f=mapFixture(c),point={x:60.5,y:60.5};
+ const sight=JSON.stringify(c.view(0).battlefield.visible);
+ assert.equal(c.act({type:'flare',entities:[],point},1),true);
+ assert.equal(c.act({type:'flare',entities:[],point:{x:20,y:20}},1),false,'one active flare per sender');
+ assert.equal(c.view(0).battlefield.flares.length,0,'opponent projection excludes the flare');
+ assert.equal(c.view(1).battlefield.flares[0].x,point.x,'the sender sees its flare');
+ c.run("S.dip[0][1]=S.dip[1][0]='ally'");
+ const allied=c.view(0).battlefield;
+ assert.equal(allied.flares[0].team,1);
+ c.run("S.dip[0][1]=S.dip[1][0]='enemy'");
+ assert.equal(c.act({type:'flare',entities:[],point}),true);
+ assert.equal(JSON.stringify(c.view(0).battlefield.visible),sight);
+ assert.equal(c.view(0).battlefield.enemies.some(u=>u.id===c.ids.hidden),false);
+ const scale=680/c.run('W');
+ f.refresh();f.draws.length=0;f.map.control({5:true});
+ assert.ok(f.draws.some(row=>row[0]==='arc'&&row[1]===point.x*scale&&row[2]===point.y*scale&&row[3]===7));
+ f.map.control({12:true});assert.equal(f.orders.length,0,'cannot resubmit an active flare');
+ c.run('S.t+=3');f.refresh();
+ assert.equal(c.view(0).battlefield.flares.length,0);
+ f.map.choose(point);f.map.control({12:true});
+ assert.equal(f.orders[0].type,'flare');assert.equal(f.orders[0].entities.length,0);
+});

@@ -591,3 +591,26 @@ test('the guest RT march mode appends waypoints through authenticated HTTP witho
  await waitFor(()=>run(unit+".o==='i'"));
  assert.ok(run('Math.hypot('+unit+'.x-37.5,'+unit+'.y-34.5)')<1.2);
 });
+
+test('the guest can signal a minimap flare through authenticated HTTP without exposing it in the opponent map',async t=>{
+ const p=await battlefieldPair(t,false,false,true);
+ const game=p.guestGame,description={textContent:''};
+ const canvas={style:{},setAttribute(){},addEventListener(){},focus(){},getContext:()=>new Proxy({},{get:()=>()=>{}})};
+ const map=game.CK_UNIT_MAP.create({canvas,description,submit:order=>p.guestLive.submit(order),leave(){}});
+ game.testRefreshMap(map,1);
+ const before=game.testHash();
+ const point={x:52.5,y:49.5};
+ map.control({5:true});map.choose(point);map.control({12:true});
+ assert.match(description.textContent,/Flare submitted/);
+ assert.equal(game.testHash(),before,'the guest waits for authoritative execution');
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ for(let i=0;i<12&&!p.guestLive.snapshot().lastResult;i++)await p.cycle();
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+ const flaresFor=(seat,team)=>JSON.parse(p.eval(seat,'JSON.stringify(CK_UNIT_MAP.project(S,'+team+',W,H).battlefield.flares)'));
+ const seen=flaresFor(p.guestGame,1);
+ assert.equal(seen.length,1);
+ assert.deepEqual({...seen[0],expires:0},{...point,team:1,expires:0});
+ assert.deepEqual(flaresFor(p.hostGame,0),[]);
+ assert.deepEqual(flaresFor(p.hostGame,1),seen,'both worlds agree about the signal');
+ assert.deepEqual(Array.from(map.selection()),[]);
+});
