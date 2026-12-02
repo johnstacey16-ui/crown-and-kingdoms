@@ -116,7 +116,7 @@
     function cancelShortcut(){yGesture=null;}
     function setSelection(ids){const next=[...new Set(ids)],changed=next.length!==selection.length||next.some((id,i)=>id!==selection[i]);selection=next;selected=selection[0]||null;if(changed){closeGroup();cancelShortcut();wheelIndex=0;buildPage=0;placement=null;targetAction=null;}}
     canvas.width=canvas.height=680;canvas.tabIndex=0;
-    canvas.setAttribute('aria-label','Your kingdom unit map. Left stick pans the camera; right stick up/down zooms. Press L3 to snap to your selection or Town Centre. Hold LT and click the right stick to add or remove a navigation waypoint. While holding LT, flick the right stick left or right to snap between waypoints. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. Hold RT for the command menu and press A to confirm; at a town centre, LT+A requests five villagers. In Queue march waypoints, press A to add each point and B to finish. Y switches a selected military group between Line and Split. B cancels a box, clears selection or closes the command menu.');
+    canvas.setAttribute('aria-label','Your kingdom unit map. Left stick pans the camera; right stick up/down zooms. Press L3 to snap to your selection or Town Centre. Hold LT and click the right stick to add or remove a navigation waypoint. While holding LT, flick the right stick left or right to snap between waypoints. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. Hold LT and press X to set a rally point for selected production buildings at the reticle. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. Hold RT for the command menu and press A to confirm; at a town centre, LT+A requests five villagers. In Queue march waypoints, press A to add each point and B to finish. Y switches a selected military group between Line and Split. B cancels a box, clears selection or closes the command menu.');
     canvas.style.cssText='display:block;width:min(100%,680px);height:auto;aspect-ratio:1;border:2px solid #c9a24a;background:#090d16;touch-action:manipulation';
     const {drawTerrain,drawEntity}=root.CK_NETWORK_MAP_RENDER.create({
       context,terrainMemory,getView:()=>view,getSelection:()=>selection,viewport
@@ -247,6 +247,23 @@
       draw();
     }
     function buildPoint(point){return {x:Math.max(1,Math.min(view.width-placement.size-1,Math.round(point.x-placement.size/2))),y:Math.max(1,Math.min(view.height-placement.size-1,Math.round(point.y-placement.size/2)))}}
+    function resourceAt(point){
+      const index=Math.floor(point.y)*view.width+Math.floor(point.x);
+      return view.battlefield?.tiles.find(tile=>tile.index===index)?.node;
+    }
+    function submitRally(point){
+      if(!selection.length||!selection.every(id=>view.buildings.some(b=>b.id===id&&b.rallyable))){
+        description.textContent='Select completed production buildings to set a rally point.';
+        return;
+      }
+      if(!enabled){description.textContent='Wait for the previous order to execute.';return;}
+      const deposit=resourceAt(point);
+      const target=deposit?.id&&(!deposit.farm&&!deposit.trap||deposit.owner===view.team)&&
+        selection.every(id=>view.buildings.find(b=>b.id===id)?.commands?.some(o=>o.type==='train'&&o.value===(deposit.fish?'fish':'vil')));
+      const result=submit({type:'rally',entities:selection.slice(),point:{...point},...(target?{target:deposit.id}:{})});
+      description.textContent=result.ok?'Rally point submitted. Changes apply only after host execution.':'Rally point not submitted. Select fewer buildings or wait for the previous order.';
+      if(result.ok)enabled=false;
+    }
     function choose(point,add=false,controller=false) {
       if(groupWheel){closeGroup();cancelShortcut();cancelGesture();draw();return;}
       if(!controller)cancelShortcut();
@@ -312,26 +329,22 @@
         const double=controller&&!add&&previousTap&&previousTap.id===town.id&&previousTap.kind===town.kind&&at>=previousTap.at&&at-previousTap.at<=350;
         setSelection(double?view.buildings.filter(b=>selectable(b)&&b.kind===town.kind&&onScreen(b)).map(b=>b.id):[town.id]);
         if(controller&&!add&&!double)lastTap={id:town.id,kind:town.kind,at};
-        description.textContent=town.kind==='caravanserai'?'Caravanserai selected. Speeds up and heals allied Trade Carts within '+B.caravanserai.tradeAura.radius+' tiles.':view.battlefield?((selection.length>1?selection.length+' production buildings':town.label)+' selected. Hold RT and choose training or research with the left stick. A sets a rally point for production buildings. B deselects.'):selection.length>1?selection.length+' town centres selected. Hold RT for balanced training (A: one; LT+A: five). A sets a rally point for the group. B deselects.':
+        description.textContent=town.kind==='caravanserai'?'Caravanserai selected. Speeds up and heals allied Trade Carts within '+B.caravanserai.tradeAura.radius+' tiles.':view.battlefield?((selection.length>1?selection.length+' production buildings':town.label)+' selected. Hold RT and choose training or research with the left stick. A or LT+X sets a rally point for production buildings. B deselects.'):selection.length>1?selection.length+' town centres selected. Hold RT for balanced training (A: one; LT+A: five). A sets a rally point for the group. B deselects.':
           'Town centre selected. Double A selects visible completed town centres. A sets a rally point. Hold RT for training (A: one; LT+A: five). B deselects.';
       }
       else if(add){description.textContent='LT+A adds an owned unit at the cursor; it does not issue a move order.';}
       else if(selected&&enabled){
-        const rally=view.buildings.some(b=>b.id===selected&&b.rallyable);
-        if(rally&&!selection.every(id=>view.buildings.some(b=>b.id===id&&b.rallyable))){description.textContent='Select completed production buildings together to set a group rally point.';draw();return;}
+        if(view.buildings.some(b=>b.id===selected&&b.rallyable)){submitRally(point);draw();return;}
         const enemy=view.battlefield?.enemies.find(e=>e.hostile!==false&&(e.size?point.x>=e.x&&point.x<e.x+e.size&&point.y>=e.y&&point.y<e.y+e.size:Math.hypot(e.x-point.x,e.y-point.y)<=radius));
-        const deposit=view.battlefield?.tiles.find(t=>t.index===Math.floor(point.y)*view.width+Math.floor(point.x))?.node;
-        const gathering=!rally&&deposit?.id&&(!deposit.farm||deposit.owner===view.team)&&selection.every(id=>view.battlefield.gatherers[id]===(deposit.fish?'fish':'vil'));
-        const resourceRally=rally&&deposit?.id&&(!deposit.farm&&!deposit.trap||deposit.owner===view.team)&&
-          selection.every(id=>view.buildings.find(b=>b.id===id)?.commands?.some(o=>o.type==='train'&&o.value===(deposit.fish?'fish':'vil')));
-        const conversion=enemy&&!rally&&selection.every(id=>view.units.find(u=>u.id===id)?.kind==='mon');
-        const attack=enemy&&!rally&&selection.every(id=>view.battlefield.attackers.includes(id));
-        const cutTree=!enemy&&!rally&&deposit?.kind==='w'&&deposit.id&&selection.every(id=>
-          view.battlefield.treeCutters.includes(id));
-        if(enemy&&!rally&&!attack&&!conversion){description.textContent='Selected units cannot attack this target.';draw();return;}
-        if(isBuilding(selected)&&!rally){description.textContent='This building has no rally point. Hold RT for its available commands.';draw();return;}
-        const result=submit(conversion?{type:'convert',entities:selection.slice(),target:enemy.id}:gathering?{type:'gather',entities:selection.slice(),target:deposit.id}:attack||cutTree?{type:'attack',entities:selection.slice(),target:cutTree?deposit.id:enemy.id}:{type:rally?'rally':'move',entities:selection.slice(),point:{...point},...(resourceRally?{target:deposit.id}:{})});
-        description.textContent=result.ok?(conversion?'Conversion submitted.':gathering?'Gathering submitted.':cutTree?'Tree cutting submitted.':attack?'Attack submitted.':rally?'Rally point submitted.':'Move submitted.')+' Changes apply only after host execution.':'Order not submitted. Select fewer units if the group is too large, or wait for the previous order.';
+        const deposit=resourceAt(point);
+        const gathering=deposit?.id&&(!deposit.farm||deposit.owner===view.team)&&selection.every(id=>view.battlefield.gatherers[id]===(deposit.fish?'fish':'vil'));
+        const conversion=enemy&&selection.every(id=>view.units.find(u=>u.id===id)?.kind==='mon');
+        const attack=enemy&&selection.every(id=>view.battlefield.attackers.includes(id));
+        const cutTree=!enemy&&deposit?.kind==='w'&&deposit.id&&selection.every(id=>view.battlefield.treeCutters.includes(id));
+        if(enemy&&!attack&&!conversion){description.textContent='Selected units cannot attack this target.';draw();return;}
+        if(isBuilding(selected)){description.textContent='This building has no rally point. Hold RT for its available commands.';draw();return;}
+        const result=submit(conversion?{type:'convert',entities:selection.slice(),target:enemy.id}:gathering?{type:'gather',entities:selection.slice(),target:deposit.id}:attack||cutTree?{type:'attack',entities:selection.slice(),target:cutTree?deposit.id:enemy.id}:{type:'move',entities:selection.slice(),point:{...point}});
+        description.textContent=result.ok?(conversion?'Conversion submitted.':gathering?'Gathering submitted.':cutTree?'Tree cutting submitted.':attack?'Attack submitted.':'Move submitted.')+' Changes apply only after host execution.':'Order not submitted. Select fewer units if the group is too large, or wait for the previous order.';
         if(result.ok)enabled=false;
       }else if(selected)description.textContent='Wait for the previous order to execute.';
       else description.textContent='Select one of your blue units or completed town centres first.';
@@ -511,6 +524,7 @@
       // are left unavailable rather than assigned unrelated shortcuts.
       if(held[4]||held[5]||held[7]||held[3]){cancelGesture();draw();return;}
       if(held[6]&&!placement&&!targetAction){
+        if(buttons[2]){submitRally(cursor);draw();return;}
         if(buttons[11]){toggleNavigationWaypoint();draw();return;}
         if(navigationFlick){snapToNavigationWaypoint(Math.sign(navigationAxis));draw();return;}
       }

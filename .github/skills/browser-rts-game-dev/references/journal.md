@@ -298,3 +298,7 @@ The follow-up to `55a931d` maps L3 to the first current selection, with a comple
 ### 2026-12-02 — Local navigation waypoints in the two-player preview
 
 The follow-up to `8e6b71e` uses the publisher's LT-held Xbox layout for navigation waypoints. LT and right-stick click toggle a camera marker at the reticle. Horizontal flicks while holding LT cycle through the markers, with a neutral stick required between moves. Each player keeps their own markers during the match, and the camera reuses the zoom-preserving focus from L3.
+
+### 2026-12-02 — LT+X rally points in the two-player preview
+
+The follow-up to `3700865` connects the Xbox rally shortcut to the same production-building order used by A. LT+X can rally to an occupied location without selecting the unit underneath. It preserves the building group and uses the existing visible-resource eligibility and host validation.

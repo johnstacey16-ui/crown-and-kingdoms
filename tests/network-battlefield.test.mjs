@@ -917,3 +917,17 @@ test('a selected Monk submits the contextual relic and deposit orders through th
  assert.match(f.description.textContent,/Relic deposit submitted/);
  assert.deepEqual(JSON.parse(JSON.stringify(f.orders[1])),{type:'relic',entities:[monk],target:c.run('home.netId')});
 });
+
+test('LT+X and ordinary A submit the same visible resource rally',()=>{
+ const c=fixture(),f=mapFixture(c);
+ c.run("addB(0,'tc',19,25,true)");
+ f.refresh();f.map.choose({x:20,y:26});
+ const point={x:22.5,y:25.5},before=c.worldHash();
+ f.map.choose(point,true);
+ f.map.control({2:true},{2:true,6:true});
+ assert.equal(f.orders[0].target,c.run('tree.netId'));
+ assert.equal(f.orders[0].type,'rally');
+ f.refresh();f.map.choose(point);
+ assert.deepEqual(f.orders[1],f.orders[0]);
+ assert.equal(c.worldHash(),before);
+});

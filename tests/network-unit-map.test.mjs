@@ -686,3 +686,35 @@ test('navigation waypoint inputs stay out of overview, command wheels and unfini
  assert.match(f.description.textContent,/waypoint added/);
  assert.deepEqual(Array.from(map.selection()),['u2']);assert.equal(f.orders.length,0);
 });
+
+test('LT+X rallies selected buildings to an occupied point without changing selection',()=>{
+ const f=fixture(),source=world(),map=f.map;
+ source.bs[1].done=true;
+ source.us[1].x=25;source.us[1].y=24;
+ map.refresh(source,1,32,32,true);map.control({13:true});
+ map.choose({x:25,y:24},true);
+ assert.deepEqual(Array.from(map.selection()),['b2']);
+ const before=JSON.stringify(source);
+ map.control({2:true},{2:true});
+ assert.equal(f.orders.length,0,'bare X does not issue a rally order');
+ map.control({2:true},{6:true,2:true});
+ assert.equal(JSON.stringify(f.orders),JSON.stringify([{type:'rally',entities:['b2'],point:{x:25,y:24}}]));
+ map.control({2:true},{6:true,2:true});
+ assert.equal(f.orders.length,1,'pending commands block duplicate submissions');
+ assert.deepEqual(Array.from(map.selection()),['b2']);
+ assert.equal(JSON.stringify(source),before);
+});
+
+test('LT+X does not rally units or leak into a map overview or the command wheel',()=>{
+ const f=fixture(),source=world(),map=f.map;
+ source.bs[1].done=true;
+ map.refresh(source,1,32,32,true);map.choose({x:20,y:22});
+ const shortcut=held=>map.control({2:true},{2:true,6:true,...held});
+ shortcut();assert.match(f.description.textContent,/production buildings/);
+ map.control({13:true});
+ map.control({5:true});shortcut();assert.equal(map.viewport().overview,true);
+ map.control({5:true});
+ map.control({7:true},{7:true});shortcut({7:true});map.control({},{});
+ assert.equal(f.orders.length,0);
+ assert.deepEqual(Array.from(map.selection()),['b2']);
+});
