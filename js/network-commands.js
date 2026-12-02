@@ -116,6 +116,8 @@
       {type:'trebuchet-mode',value:'pack',label:'Pack Trebuchet',cost:{},locked:''},
       {type:'trebuchet-mode',value:'unpack',label:'Unpack Trebuchet',cost:{},locked:''});
     if(GROUND_ATTACK_UNITS.has(unit.k))options.push({type:'attack-ground',label:'Attack Ground',targeted:true,cost:{},locked:unit.st===4?'No Attack stance':''});
+    if(militaryUnit(unit))options.push({type:'march-waypoint',label:'Queue march waypoints',targeted:true,cost:{},
+      locked:canQueueMarchWaypoint(unit)?'':'Requires idle or moving military units'});
     return options;
   }
 
@@ -318,6 +320,8 @@
     const muleBuildingOrder=entities.length===1&&activeBuildings(entities)&&
       entities[0].k==='mule'&&['move','stop','mule-auto'].includes(order.type);
     if (!activeUnits(entities)&&!muleBuildingOrder) return false;
+    if(order.type==='march-waypoint')
+      return entities.every(canQueueMarchWaypoint)&&appendMarchWaypoint(entities,team,order.point.x,order.point.y).queued>0;
     if (order.type === 'formation') {
       if (entities.some(u=>!militaryUnit(u)||!Number.isFinite(u.x)||!Number.isFinite(u.y)||
           u.x<0||u.y<0||u.x>=W||u.y>=H)) return false;
@@ -513,7 +517,7 @@
     lookup, visibility, inSight, buildingOptions, unitOptions, buildOptions, militaryUnit,
     execute,
     implementedTypes: Object.freeze([
-      'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'gather', 'build', 'move', 'stop', 'patrol', 'follow', 'guard', 'convert', 'relic', 'attack-move', 'attack-ground', 'attack', 'train', 'research', 'market', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'trebuchet-mode', 'livestock', 'mule-auto'
+      'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'gather', 'build', 'move', 'stop', 'patrol', 'march-waypoint', 'follow', 'guard', 'convert', 'relic', 'attack-move', 'attack-ground', 'attack', 'train', 'research', 'market', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'trebuchet-mode', 'livestock', 'mule-auto'
     ])
   });
 })(typeof window !== 'undefined' ? window : globalThis);

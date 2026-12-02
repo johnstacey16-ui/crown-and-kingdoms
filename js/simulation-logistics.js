@@ -337,6 +337,31 @@ function orderGuardFollow(wx,wy,kind){
  note((kind==='F'?'Following ':'Guarding ')+(U[target.k]?.n||B[target.k]?.n||'target')+' with '+units.length+' unit'+(units.length===1?'':'s'));
  return true;
 }
+/* Appending a leg preserves the saved path and leaves it intact on failure. */
+function canQueueMarchWaypoint(unit){
+ return !!unit&&unit.hp>0&&!unit.ld&&!unit.retreating&&U[unit.k]&&
+  !['vil','fish','cart','cog','trn','mon','king'].includes(unit.k)&&(unit.o==='i'||unit.o==='m');
+}
+function appendMarchWaypoint(selection,team,wx,wy){
+ if(!S||!Number.isFinite(wx)||!Number.isFinite(wy)||wx<0||wy<0||wx>=W||wy>=H)return {eligible:0,queued:0,blocked:0};
+ const units=[...new Set(selection)].filter(u=>canQueueMarchWaypoint(u)&&u.t===team&&S.us.includes(u));
+ let queued=0,blocked=0;
+ for(const u of units){
+  const old=u.o==='m'&&Array.isArray(u.p)&&u.p.length?u.p:null;
+  const last=old?.[old.length-1];
+  const validLast=Array.isArray(last)&&last.length===2&&last.every(Number.isFinite);
+  const origin=validLast?{x:last[0],y:last[1],t:u.t,sh:u.sh}:u;
+  const route=path(origin,gp(wx,wy,.8))||path(origin,gp(wx,wy,2));
+  if(!route?.length){blocked++;continue}
+  const append=old&&validLast&&route[0][0]===last[0]&&route[0][1]===last[1]?route.slice(1):route;
+  if((old?.length||0)+append.length>Math.min(W*H,512)){blocked++;continue}
+  if(!append.length){queued++;continue}
+  u.p=old?old.concat(append):append;
+  u.o='m';u.tg=null;u.pt=null;u.as=0;u.autoWorker=0;u.guardTarget=null;u.rp=0;
+  queued++;
+ }
+ return {eligible:units.length,queued,blocked};
+}
 function patrol(wx,wy,once){
  if(!S||!Array.isArray(S.sel)||!Array.isArray(S.us)||!Number.isFinite(wx)||!Number.isFinite(wy)||wx<0||wy<0||wx>=W||wy>=H)return false;
  let n=0;
