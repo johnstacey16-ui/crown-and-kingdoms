@@ -590,3 +590,53 @@ test('building double-tap cancellation and expiry preserve ordinary single-build
 });
 
 
+
+test('L3 focuses the current owned selection or completed Town Centre while retaining zoom and selection',()=>{
+ const f=fixture(),source=world(),map=f.map;
+ source.bs[1].done=true;
+ source.us.push({netId:'u5',t:1,k:'mil',hp:40,x:24,y:22});
+ map.refresh(source,1,32,32,false);
+ map.choose({x:20,y:22});map.choose({x:24,y:22},true);
+ focusAt(map,{x:3,y:4});
+ source.us[1].x=17;source.us[1].y=16;
+ map.refresh(source,1,32,32,false);
+ const zoom=map.viewport().zoom,before=JSON.stringify(source);
+ map.control({10:true});
+ const focused=map.viewport();
+ assert.equal(focused.zoom,zoom);
+ assert.equal(focused.x+focused.width/2,17);
+ assert.equal(focused.y+focused.height/2,16);
+ assert.deepEqual(Array.from(map.selection()),['u2','u5']);
+ assert.match(f.description.textContent,/snapped to selection/);
+ map.control({1:true});
+ map.control({10:true});
+ assert.equal(map.viewport().x+map.viewport().width/2,19.5);
+ assert.equal(map.viewport().y+map.viewport().height/2,19.5);
+ assert.deepEqual(Array.from(map.selection()),[]);
+ assert.match(f.description.textContent,/snapped to your Town Centre/);
+ assert.equal(f.orders.length,0);
+ assert.equal(JSON.stringify(source),before);
+});
+
+test('L3 ignores modified contexts and unfocusable targets, and cancels an unfinished A gesture',()=>{
+ const f=fixture(),source=world(),map=f.map;
+ map.refresh(source,1,32,32,true);map.choose({x:20,y:22});focusAt(map,{x:13,y:13});
+ const original=JSON.stringify(map.viewport());
+ map.control({10:true},{6:true,10:true});
+ map.control({7:true},{7:true});map.control({10:true},{7:true,10:true});map.control({},{});
+ assert.equal(JSON.stringify(map.viewport()),original);
+ map.control({5:true});map.control({10:true});
+ assert.equal(map.viewport().overview,true);
+ map.control({5:true});assert.equal(JSON.stringify(map.viewport()),original);
+ map.control({0:true},{0:true});
+ map.control({10:true},{0:true,10:true});map.control({},{});
+ assert.equal(f.orders.length,0,'releasing the interrupted A gesture issues no order');
+ assert.deepEqual(Array.from(map.selection()),['u2']);
+ source.us[1].t=0;
+ map.refresh(source,1,32,32,true);
+ const withoutTarget=JSON.stringify(map.viewport());
+ map.control({10:true});
+ assert.equal(JSON.stringify(map.viewport()),withoutTarget);
+ assert.deepEqual(Array.from(map.selection()),[]);
+ assert.equal(f.orders.length,0);
+});
