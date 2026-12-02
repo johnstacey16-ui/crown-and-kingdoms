@@ -95,29 +95,12 @@ if(noRouteCount)note(noRouteCount===1?'No route to that location':noRouteCount+'
 if(fallbackCount)note(fallbackCount+' unit'+(fallbackCount===1?'':'s')+' moved toward the group destination instead of blocked formation slots');
 if(noAttackBlocked)note('No Attack stance blocked '+noAttackBlocked+' attack order'+(noAttackBlocked===1?'':'s'));ackCmd(S.sel[0]);fx.push({x:wx,y:wy,l:.5,k:'p'});return true}
 
-/* Solo march waypoints append real A* legs to the existing saved movement
- * path. Active jobs, battles, transports, trade and multiplayer retain their
- * original commands. A failed leg never destroys an in-progress march. */
+/* Solo controller wrapper for shared march orders. */
 function queueMarchWaypoint(wx,wy){
  if(!S||!Number.isFinite(wx)||!Number.isFinite(wy)||wx<0||wy<0||wx>=W||wy>=H)return false;
- if(window.CK_NET?.isRunning?.()){note('Queued march waypoints are solo-only for now');return false}
- const units=[...new Set(S.sel.filter(u=>isMil(u)&&S.us.includes(u)&&!u.retreating&&(u.o==='i'||u.o==='m')))];
- if(!units.length){note('Select living idle or moving soldiers or warships to queue a waypoint');return false}
- let queued=0,blocked=0;
- for(const u of units){
-  const old=u.o==='m'&&Array.isArray(u.p)&&u.p.length?u.p:null;
-  const last=old?.[old.length-1];
-  const validLast=Array.isArray(last)&&last.length===2&&last.every(Number.isFinite);
-  const origin=validLast?{x:last[0],y:last[1],t:u.t,sh:u.sh}:u;
-  const route=path(origin,gp(wx,wy,.8))||path(origin,gp(wx,wy,2));
-  if(!route?.length){blocked++;continue}
-  const append=old&&validLast&&route[0][0]===last[0]&&route[0][1]===last[1]?route.slice(1):route;
-  if((old?.length||0)+append.length>Math.min(W*H,512)){blocked++;continue}
-  if(!append.length){queued++;continue}
-  u.p=old?old.concat(append):append;
-  u.o='m';u.tg=null;u.pt=null;u.as=0;u.autoWorker=0;u.guardTarget=null;u.rp=0;
-  queued++;
- }
+ if(window.CK_NET?.isRunning?.())return false;
+ const {eligible,queued,blocked}=appendMarchWaypoint(S.sel,0,wx,wy);
+ if(!eligible){note('Select living idle or moving soldiers or warships to queue a waypoint');return false}
  if(queued){fx.push({x:wx,y:wy,l:.5,k:'p'});note('March waypoint queued for '+queued+' unit'+(queued===1?'':'s')+(blocked?' ('+blocked+' could not route)':''))}
  else note('No route to that waypoint, or the route is too long');
  return queued>0;

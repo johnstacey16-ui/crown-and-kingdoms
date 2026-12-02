@@ -95,6 +95,8 @@ const selectionBegin=selectionCode.indexOf('function queueMarchWaypoint(');
 const selectionEnd=selectionCode.indexOf('function controlGroupMembers(',selectionBegin);
 assert.ok(selectionBegin>=0&&selectionEnd>selectionBegin);
 const selectionWaypoint=selectionCode.slice(selectionBegin,selectionEnd);
+const logistics=readFileSync(new URL('../js/simulation-logistics.js',import.meta.url),'utf8');
+const march=logistics.slice(logistics.indexOf('function canQueueMarchWaypoint('),logistics.indexOf('function patrol('));
 test('solo army march queues real sequential A* destinations, saves and physically completes them',()=>{
  const {source:game,sandbox}=headlessGame();
  vm.createContext(sandbox);
@@ -121,10 +123,10 @@ test('march queue skips foreign/dead/busy members and preserves path on failed r
   {k:'mil',t:0,hp:0,x:2.5,y:2.5,o:'i',p:[]},
   {k:'mil',t:0,hp:30,x:2.5,y:2.5,o:'a',p:[]}];
  const fx=[],msgs=[],ctx=vm.createContext({S:{us:units,sel:[...units,units[0]]},U:{mil:{}},W:50,H:50,fx,window:{CK_NET:{isRunning:()=>false}},
-  note:s=>msgs.push(s),isMil:u=>u?.t===0&&u.hp>0&&u.k==='mil',
+  note:s=>msgs.push(s),
   path:(u,g)=>u.x===3.5&&g.hx>5?null:[[4.5,2.5]],
   gp:(x,y,r)=>({hx:x,hy:y,hr:r}),Number,Math,Set});
- vm.runInContext(selectionWaypoint,ctx);
+ vm.runInContext(march+'\n'+selectionWaypoint,ctx);
  assert.equal(ctx.queueMarchWaypoint(10.5,10.5),false);
  assert.deepEqual(units.map(u=>u.p),[[[3.5,2.5]],[],[],[]]);
  assert.equal(ctx.queueMarchWaypoint(-1,3),false);

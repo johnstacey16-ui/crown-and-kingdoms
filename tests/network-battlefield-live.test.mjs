@@ -494,3 +494,61 @@ test('guest moves, stops and resumes a Mule Cart through authenticated HTTP repl
  command('mule-auto');
  await advanceUntil('fixtureMule.muleAuto&&fixtureMule.x>32');
 });
+
+test('the guest RT march mode appends waypoints through authenticated HTTP without replacing the first leg',async t=>{
+ const p=await battlefieldPair(t,false,false,true);
+ const game=p.guestGame,description={textContent:''};
+ const canvas={style:{},setAttribute(){},addEventListener(){},focus(){},getContext:()=>new Proxy({},{get:()=>()=>{}})};
+ const sent=[];
+ const map=game.CK_UNIT_MAP.create({canvas,description,submit:order=>{sent.push(order);return p.guestLive.submit(order)},leave(){}});
+ const run=code=>p.eval(game,code);
+ const unit='fixtureRanks[1][0]';
+ const initialHash=game.testHash();
+ for(const entities of ["[fixtureWorker]", "[fixtureRanks[1][0].netId,fixtureRanks[0][0].netId]"])
+  assert.equal(run("CK_GAME_COMMANDS.execute({type:'march-waypoint',entities:"+entities+",point:{x:37,y:27}},1)"),false);
+ assert.equal(game.testHash(),initialHash,'invalid groups leave the world intact');
+ for(const peer of [p.hostGame,p.guestGame])p.eval(peer,'U.mil.sp=8');
+ const refresh=()=>game.testRefreshMap(map,1,!p.guestLive.snapshot().commandPending);
+ refresh();
+ map.choose({x:32.5,y:27.5});
+ const options=run('CK_GAME_COMMANDS.unitOptions(S,1,'+unit+')');
+ const index=options.findIndex(option=>option.type==='march-waypoint');
+ assert.ok(index>=0);
+ const angle=index/options.length*Math.PI*2-Math.PI/2;
+ const waitFor=async condition=>{
+  for(let i=0;i<75&&!condition();i++)await p.cycle();
+  assert.ok(condition());
+ };
+ const path=()=>JSON.parse(run('JSON.stringify('+unit+'.p)'));
+ const aim=(x,y)=>{
+  const v=map.viewport();
+  for(let i=0;i<2;i++)map.control({},{},[x/(v.width*.12),y/(v.height*.12)],.1);
+ };
+ map.control({7:true},{7:true});
+ map.control({0:true},{0:true,7:true},[Math.cos(angle),Math.sin(angle)]);
+ assert.match(description.textContent,/add each march waypoint/);
+ assert.equal(p.guestLive.snapshot().commandPending,false,'confirming the wheel does not submit a point');
+ aim(5,0);
+ map.control({0:true},{0:true});
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ assert.equal(path().length,0,'guest leaves the route unchanged until host execution');
+ await waitFor(()=>p.guestLive.snapshot().lastResult?.seq===1);
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+ const first=path().at(-1);
+ assert.ok(Math.hypot(first[0]-37.5,first[1]-27.5)<=1.2);
+ refresh();
+ aim(0,7);
+ map.control({0:true},{0:true});
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ await waitFor(()=>p.guestLive.snapshot().lastResult?.seq===2);
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+ const queued=path();
+ const last=queued.at(-1);
+ assert.ok(Math.hypot(last[0]-37.5,last[1]-34.5)<=1.2,JSON.stringify({sent,queued}));
+ assert.ok(queued.some(p=>p[0]===first[0]&&p[1]===first[1]),'first leg remains before the destination');
+ map.control({1:true});
+ assert.match(description.textContent,/Finished adding/);
+ assert.deepEqual(Array.from(map.selection()),[run(unit+'.netId')]);
+ await waitFor(()=>run(unit+".o==='i'"));
+ assert.ok(run('Math.hypot('+unit+'.x-37.5,'+unit+'.y-34.5)')<1.2);
+});

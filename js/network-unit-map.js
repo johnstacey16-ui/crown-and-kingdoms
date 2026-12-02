@@ -2,6 +2,7 @@
 (function(root){
   'use strict';
   const project=root.CK_UNIT_PROJECTION?.project;
+  const groundTargetOrders=new Set(['move','disembark','patrol','attack-move','attack-ground','march-waypoint']);
   if(typeof project!=='function')throw Error('Unit map projection unavailable');
   function create({canvas,description,submit,leave,stopButton,previousButton,nextButton,townButton,nameOf=()=> 'unit',now=()=>Date.now()}) {
     const context=canvas.getContext('2d');
@@ -17,6 +18,10 @@
       if(view?.battlefield&&selection.length){
         const units=selection.map(id=>view.units.find(u=>u.id===id));
         const commands=(units[0]?.commands||[]).filter(option=>units.every(u=>u?.commands?.some(o=>o.type===option.type&&o.value===option.value))).map(option=>{
+          if(option.type==='march-waypoint'){
+            const blocked=units.some(u=>u.commands.some(o=>o.type===option.type&&o.locked));
+            return blocked?{...option,locked:'Requires idle or moving military units'}:option;
+          }
           if(option.type==='attack-ground'){
             const blocked=units.some(u=>u.commands.some(o=>o.type==='attack-ground'&&o.locked));
             return blocked?{...option,locked:'A selected unit is in No Attack stance'}:option;
@@ -85,7 +90,7 @@
     function cancelShortcut(){yGesture=null;}
     function setSelection(ids){const next=[...new Set(ids)],changed=next.length!==selection.length||next.some((id,i)=>id!==selection[i]);selection=next;selected=selection[0]||null;if(changed){closeGroup();cancelShortcut();wheelIndex=0;buildPage=0;placement=null;targetAction=null;}}
     canvas.width=canvas.height=680;canvas.tabIndex=0;
-    canvas.setAttribute('aria-label','Your kingdom unit map. Left stick pans the camera; right stick up/down zooms. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. Hold RT for the command menu and press A to confirm; at a town centre, LT+A requests five villagers. Y switches a selected military group between Line and Split. B cancels a box, clears selection or closes the command menu.');
+    canvas.setAttribute('aria-label','Your kingdom unit map. Left stick pans the camera; right stick up/down zooms. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. Hold RT for the command menu and press A to confirm; at a town centre, LT+A requests five villagers. In Queue march waypoints, press A to add each point and B to finish. Y switches a selected military group between Line and Split. B cancels a box, clears selection or closes the command menu.');
     canvas.style.cssText='display:block;width:min(100%,680px);height:auto;aspect-ratio:1;border:2px solid #c9a24a;background:#090d16;touch-action:manipulation';
     const {drawTerrain,drawEntity}=root.CK_NETWORK_MAP_RENDER.create({
       context,terrainMemory,getView:()=>view,getSelection:()=>selection,viewport
@@ -157,7 +162,7 @@
       if(targetAction){
         context.fillStyle='rgba(9,13,22,.95)';context.fillRect(12,12,656,48);
         context.fillStyle='#fff';context.font='16px system-ui';context.textAlign='center';
-        context.fillText(targetAction.label+' · A: choose target · B: cancel',340,42);
+        context.fillText(targetAction.type==='march-waypoint'?'A: add a march waypoint · B: finish':targetAction.label+' · A: choose target · B: cancel',340,42);
       }
       if(wheel){
         context.fillStyle='rgba(9,13,22,.95)';context.beginPath();context.arc(340,340,150,0,Math.PI*2);context.fill();
@@ -225,12 +230,14 @@
         const candidates=hostile?(view.battlefield?.enemies||[]).filter(e=>e.hostile!==false&&
           (targetAction.type!=='wall-cross'||['wall','palisade'].includes(e.kind))):[...view.units,...view.buildings,...(view.battlefield?.allies||[])];
         const target=candidates.find(e=>e.size?point.x>=e.x&&point.x<e.x+e.size&&point.y>=e.y&&point.y<e.y+e.size:Math.hypot(e.x-point.x,e.y-point.y)<=radius);
-        const ground=['move','disembark','patrol','attack-move','attack-ground'].includes(targetAction.type);
+        const ground=groundTargetOrders.has(targetAction.type);
         if(!ground&&!target){description.textContent=hostile?'Choose a visible hostile target; B cancels.':'Choose a visible friendly target; B cancels.';draw();return;}
         if(['follow','guard'].includes(targetAction.type)&&selection.includes(target?.id)){description.textContent='Choose a friendly target outside the selected group; B cancels.';draw();return;}
         const result=submit({type:targetAction.type,entities:selection.slice(),...(ground?{point:{...point}}:{target:target.id})});
-        description.textContent=result.ok?targetAction.label+' submitted. The host rechecks the target, capacity and route.':'Order not submitted. Wait for the previous order.';
-        if(result.ok){enabled=false;targetAction=null;}draw();return;
+        const march=targetAction.type==='march-waypoint';
+        description.textContent=result.ok?(march?'March waypoint submitted. Add another after it executes, or press B to finish.':
+          targetAction.label+' submitted. The host rechecks the target, capacity and route.'):'Order not submitted. Wait for the previous order.';
+        if(result.ok){enabled=false;if(!march)targetAction=null;}draw();return;
       }
       if(placement){
         if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
@@ -359,7 +366,10 @@
         if(overview){closeOverview();cancelShortcut();cancelGesture();description.textContent='Expanded minimap closed.';draw();return;}
         if(groupWheel){closeGroup();cancelShortcut();cancelGesture();description.textContent='Control groups cancelled.';draw();return;}
         cancelShortcut();
-        if(targetAction){targetAction=null;cancelGesture();description.textContent='Target command cancelled.';draw();return;}
+        if(targetAction){
+          const march=targetAction.type==='march-waypoint';targetAction=null;cancelGesture();
+          description.textContent=march?'Finished adding march waypoints.':'Target command cancelled.';draw();return;
+        }
         if(placement){placement=null;cancelGesture();description.textContent='Construction preview cancelled.';draw();return;}
         if(aGesture){cancelGesture();description.textContent='Selection gesture cancelled.';draw();return;}
         cancelGesture();
@@ -428,7 +438,15 @@
           if(view.battlefield&&entry){
             if(entry.locked){description.textContent=entry.locked;draw();return;}
             if(entry.type==='build'){placement={...entry};wheel=false;blockedA=true;description.textContent=entry.label+' preview. A places; LT repeats; B cancels.';draw();return;}
-            if(entry.targeted){if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}targetAction={type:entry.type,label:entry.label};placement=null;wheel=false;blockedA=true;description.textContent=entry.label+': release A, then choose '+(entry.type==='disembark'?'a visible shore':entry.type==='attack-ground'?'an impact point':['move','patrol','attack-move'].includes(entry.type)?'a ground destination':entry.type==='convert'?'a visible hostile target':'a friendly target')+' with A. B cancels.';draw();return;}
+            if(entry.targeted){
+              if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
+              const target=entry.type==='disembark'?'a visible shore':entry.type==='attack-ground'?'an impact point':
+                groundTargetOrders.has(entry.type)?'a ground destination':entry.type==='convert'?'a visible hostile target':'a friendly target';
+              targetAction={type:entry.type,label:entry.label};placement=null;wheel=false;blockedA=true;
+              description.textContent=entry.type==='march-waypoint'?'Release A, then press A to add each march waypoint. Press B to finish.':
+                entry.label+': release A, then choose '+target+' with A. B cancels.';
+              draw();return;
+            }
             if(entry.type==='stop'){if(!held[6])stop();}
             else if(enabled){
               const result=submit({type:entry.type,entities:['research','unload','market'].includes(entry.type)?[selected]:selection.slice(),...(entry.value===undefined?{}:{value:entry.value}),...(entry.type==='train'&&held[6]?{count:5}:{})});
@@ -475,7 +493,7 @@
       cursor.x=Math.max(0,Math.min(view.width-.01,cursor.x+dx));
       cursor.y=Math.max(0,Math.min(view.height-.01,cursor.y+dy));
       followCursor();
-      if(placement&&buttons[0]&&!blockedA){choose(cursor,!!held[6],true);blockedA=true;return;}
+      if((placement||targetAction?.type==='march-waypoint')&&buttons[0]&&!blockedA){choose(cursor,!!held[6],true);blockedA=true;return;}
       if(buttons[0]&&held[0]&&!blockedA&&!aGesture)aGesture={start:{...cursor},box:false};
       if(aGesture){
         // Reuse the solo gesture's provisional 14-pixel drag threshold.

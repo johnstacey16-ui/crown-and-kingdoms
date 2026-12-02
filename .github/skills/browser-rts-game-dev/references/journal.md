@@ -286,3 +286,7 @@ The follow-up to `f68ecee` enables Bengali Ratha mode changes and Gurjara Mill s
 ### 2026-12-02 — Mule Cart orders in the two-player preview
 
 The follow-up to `2140e80` lets either player use the building wheel to move, stop, or resume a completed Mule Cart. The host applies the existing solo movement rules and verifies ownership and completion. Automatic relocation checks current sight for the correct kingdom, and peer checkpoints include the cart’s mode, route and movement timers. The authenticated replay test follows a guest cart through manual movement, automatic routing, stop and resume.
+
+### 2026-12-02 — March waypoints in the two-player preview
+
+The follow-up to `48f1148` lets both players add successive ground points through the military RT command wheel. Each point waits for host execution and appends a checked route to the existing movement path. The path remains in the ordinary save and peer checksum formats. B exits the waypoint mode with submitted routes intact.
