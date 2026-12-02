@@ -494,7 +494,18 @@ test('both humans rally and train from complete town-centre groups over HTTP wit
  const towns=[0,1].map(team=>Array.from(p.hostGame.testTowns(team),b=>b.id));
  const points=[p.hostGame.testRallyPoint(0),p.hostGame.testRallyPoint(1)],oldUnits=[p.hostGame.testUnit(0),p.hostGame.testUnit(1)],before=p.hostGame.testHash();
  const initialIds=[0,1].map(team=>Array.from(p.hostGame.testUnits(team),u=>u.id));
- for(const [team,session]of [[0,p.hostLive],[1,p.guestLive]])assert.equal(session.submit({type:'rally',entities:towns[team],point:points[team]}).ok,true);
+ for(const [team,game,session]of [[0,p.hostGame,p.hostLive],[1,p.guestGame,p.guestLive]]){
+  let inputTime=1000;
+  const canvas={style:{},getContext:()=>new Proxy({},{get:()=>()=>{}}),setAttribute(){},addEventListener(){},focus(){}};
+  const map=game.CK_UNIT_MAP.create({canvas,description:{textContent:''},now:()=>inputTime,leave(){},submit:order=>session.submit(order)});
+  game.testRefreshMap(map,team);map.control({13:true});
+  const tap=()=>{map.control({0:true},{0:true});map.control({},{});inputTime+=100;};
+  tap();tap();assert.deepEqual(Array.from(map.selection()),towns[team]);
+  map.choose(points[team],true);
+  map.control({2:true},{6:true,2:true});
+  assert.deepEqual(Array.from(map.selection()),towns[team]);
+  assert.equal(session.snapshot().commandPending,true);
+ }
  assert.equal(p.hostGame.testHash(),before,'submitted group requests do not optimistically change the host world');
  const rallies=(game,team)=>vm.runInContext(`JSON.stringify(S.bs.filter(b=>b.t===${team}&&b.k==='tc').map(b=>b.rally))`,game);
  for(let i=0;i<10;i++)await p.cycle();
