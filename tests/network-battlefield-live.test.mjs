@@ -101,6 +101,15 @@ test('both humans recall local LB groups and reform Line/Split through HTTP with
   assert.equal(game.testHash(),before,'assignment and recall never mutate the simulation');
   map.control({4:true},{4:true},[0,-1]);map.control({3:true},{4:true,3:true},[0,-1]);map.control({},{});
   assert.equal(map.viewport().zoom,cameraZoom);assert.equal(game.testHash(),before,'group camera focus preserves zoom and stays local');
+  map.control({}, {},[1,1],.1);
+  const displaced=map.viewport();
+  map.control({10:true});map.control({},{});
+  const centered=map.viewport();
+  assert.notDeepEqual(centered,displaced,'L3 restores the selection camera for either seat');
+  assert.equal(centered.zoom,cameraZoom);
+  assert.deepEqual(Array.from(map.selection()),Array.from(units,u=>u.id));
+  assert.equal(game.testHash(),before,'L3 stays local');
+  assert.equal((team?p.guestLive:p.hostLive).snapshot().commandPending,false);
   return map;
  });
  for(const value of ['split','line']){

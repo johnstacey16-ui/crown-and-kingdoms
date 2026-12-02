@@ -53,6 +53,9 @@
       overview=false;overviewOrigin=null;camera={x:point.x,y:point.y,zoom:camera?.zoom||1};clampCamera();cursor={x:point.x,y:point.y};
       cancelGesture();cancelShortcut();
     }
+    function focusEntity(entity){
+      focusView({x:entity.x+(entity.size||0)/2,y:entity.y+(entity.size||0)/2});
+    }
     function followCursor(){
       if(!camera||overview||!cursor||camera.zoom===1)return;
       const v=viewport(),mx=v.width*.12,my=v.height*.12;
@@ -90,7 +93,7 @@
     function cancelShortcut(){yGesture=null;}
     function setSelection(ids){const next=[...new Set(ids)],changed=next.length!==selection.length||next.some((id,i)=>id!==selection[i]);selection=next;selected=selection[0]||null;if(changed){closeGroup();cancelShortcut();wheelIndex=0;buildPage=0;placement=null;targetAction=null;}}
     canvas.width=canvas.height=680;canvas.tabIndex=0;
-    canvas.setAttribute('aria-label','Your kingdom unit map. Left stick pans the camera; right stick up/down zooms. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. Hold RT for the command menu and press A to confirm; at a town centre, LT+A requests five villagers. In Queue march waypoints, press A to add each point and B to finish. Y switches a selected military group between Line and Split. B cancels a box, clears selection or closes the command menu.');
+    canvas.setAttribute('aria-label','Your kingdom unit map. Left stick pans the camera; right stick up/down zooms. Press L3 to snap to your selection or Town Centre. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. Hold RT for the command menu and press A to confirm; at a town centre, LT+A requests five villagers. In Queue march waypoints, press A to add each point and B to finish. Y switches a selected military group between Line and Split. B cancels a box, clears selection or closes the command menu.');
     canvas.style.cssText='display:block;width:min(100%,680px);height:auto;aspect-ratio:1;border:2px solid #c9a24a;background:#090d16;touch-action:manipulation';
     const {drawTerrain,drawEntity}=root.CK_NETWORK_MAP_RENDER.create({
       context,terrainMemory,getView:()=>view,getSelection:()=>selection,viewport
@@ -409,7 +412,7 @@
             if(ids.length){
               setSelection(ids);groupWheel=active;
               const anchor=view.units.find(u=>u.id===ids[0])||view.buildings.find(b=>b.id===ids[0]);
-              focusView({x:anchor.x+(anchor.size||0)/2,y:anchor.y+(anchor.size||0)/2});
+              focusEntity(anchor);
               description.textContent='Focused group '+(active.slot+1)+'.';
             }else description.textContent='Group '+(active.slot+1)+' has no available members.';
           }
@@ -479,6 +482,15 @@
       if(buttons[15]){selectNext(1,false,u=>u.kind==='mon');return;}
       if(buttons[13]){selectNext(1,true);return;}
       if(buttons[14]){selectNext(1,false,u=>!['vil','fish','trn','king','mon','cart','cog'].includes(u.kind));return;}
+      if(buttons[10]&&!placement&&!targetAction){
+        const selectionAnchor=view.units.find(u=>u.id===selected)||view.buildings.find(b=>b.id===selected&&selectable(b));
+        const anchor=selectionAnchor||view.buildings.find(b=>b.kind==='tc'&&selectable(b));
+        if(anchor){
+          focusEntity(anchor);
+          description.textContent=selectionAnchor?'Camera snapped to selection.':'Camera snapped to your Town Centre.';
+        }
+        draw();return;
+      }
       }
       const delta=Number.isFinite(dt)?Math.min(.1,Math.max(0,dt)):0;
       const axis=i=>Number.isFinite(axes[i])?Math.max(-1,Math.min(1,axes[i])):0;

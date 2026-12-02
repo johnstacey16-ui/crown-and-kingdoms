@@ -290,3 +290,7 @@ The follow-up to `2140e80` lets either player use the building wheel to move, st
 ### 2026-12-02 — March waypoints in the two-player preview
 
 The follow-up to `48f1148` lets both players add successive ground points through the military RT command wheel. Each point waits for host execution and appends a checked route to the existing movement path. The path remains in the ordinary save and peer checksum formats. B exits the waypoint mode with submitted routes intact.
+
+### 2026-12-02 — Snap to selection in the two-player preview
+
+The follow-up to `55a931d` maps L3 to the first current selection, with a completed owned Town Centre as the empty-selection fallback. It reuses the clamped camera and reticle focus from the group wheel, preserves zoom and avoids submitting commands. Expanded minimap, command wheel and LT input retain their own controls.
