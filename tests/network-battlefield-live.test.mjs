@@ -108,7 +108,13 @@ test('both humans recall local LB groups and reform Line/Split through HTTP with
   assert.notDeepEqual(centered,displaced,'L3 restores the selection camera for either seat');
   assert.equal(centered.zoom,cameraZoom);
   assert.deepEqual(Array.from(map.selection()),Array.from(units,u=>u.id));
-  assert.equal(game.testHash(),before,'L3 stays local');
+  map.control({11:true},{6:true,11:true});
+  map.control({}, {},[1,1],.1);
+  assert.notDeepEqual(map.viewport(),centered);
+  map.control({},{6:true});
+  map.control({},{6:true},[0,0,1]);
+  assert.deepEqual(map.viewport(),centered,'either seat can return to its local navigation marker');
+  assert.equal(game.testHash(),before,'L3 and navigation waypoints stay local');
   assert.equal((team?p.guestLive:p.hostLive).snapshot().commandPending,false);
   return map;
  });

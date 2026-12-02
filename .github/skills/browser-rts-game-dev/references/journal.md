@@ -294,3 +294,7 @@ The follow-up to `48f1148` lets both players add successive ground points throug
 ### 2026-12-02 — Snap to selection in the two-player preview
 
 The follow-up to `55a931d` maps L3 to the first current selection, with a completed owned Town Centre as the empty-selection fallback. It reuses the clamped camera and reticle focus from the group wheel, preserves zoom and avoids submitting commands. Expanded minimap, command wheel and LT input retain their own controls.
+
+### 2026-12-02 — Local navigation waypoints in the two-player preview
+
+The follow-up to `8e6b71e` uses the publisher's LT-held Xbox layout for navigation waypoints. LT and right-stick click toggle a camera marker at the reticle. Horizontal flicks while holding LT cycle through the markers, with a neutral stick required between moves. Each player keeps their own markers during the match, and the camera reuses the zoom-preserving focus from L3.

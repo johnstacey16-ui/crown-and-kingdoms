@@ -640,3 +640,49 @@ test('L3 ignores modified contexts and unfocusable targets, and cancels an unfin
  assert.deepEqual(Array.from(map.selection()),[]);
  assert.equal(f.orders.length,0);
 });
+
+test('LT right-stick waypoints preserve zoom and selection, cycle once per flick and stay local',()=>{
+ const f=fixture(),source=world(),map=f.map;
+ map.refresh(source,1,32,32,true);map.choose({x:20,y:22});zoomIn(map);
+ const zoom=map.viewport().zoom,before=JSON.stringify(source);
+ const place=point=>{
+  map.control({5:true});map.choose(point);map.control({3:true});
+  map.control({11:true},{6:true,11:true});
+  return map.viewport();
+ };
+ const first=place({x:12,y:13}),second=place({x:22,y:24});
+ const neutral=()=>map.control({},{6:true});
+ const steer=x=>map.control({},{6:true},[0,0,x,-.8],.1);
+ neutral();steer(1);assert.deepEqual(map.viewport(),first);
+ steer(1);assert.deepEqual(map.viewport(),first,'held stick cannot cycle twice');
+ neutral();steer(-1);assert.deepEqual(map.viewport(),second);
+ map.control({11:true},{6:true,11:true});
+ assert.match(f.description.textContent,/removed/);
+ neutral();steer(-1);assert.deepEqual(map.viewport(),first);
+ assert.equal(map.viewport().zoom,zoom);
+ assert.deepEqual(Array.from(map.selection()),['u2']);
+ assert.equal(f.orders.length,0);assert.equal(JSON.stringify(source),before);
+ map.refresh(source,0,32,32,true);
+ const otherTeam=map.viewport();
+ neutral();steer(1);assert.deepEqual(map.viewport(),otherTeam);
+ assert.match(f.description.textContent,/add a navigation waypoint/);
+});
+
+test('navigation waypoint inputs stay out of overview, command wheels and unfinished A gestures',()=>{
+ const f=fixture(),map=f.map;
+ map.refresh(world(),1,32,32,true);map.choose({x:20,y:22});
+ focusAt(map,{x:14,y:14});
+ const original=map.viewport();
+ map.control({5:true});
+ map.control({11:true},{6:true,11:true});
+ assert.equal(map.viewport().overview,true);
+ map.control({5:true});assert.deepEqual(map.viewport(),original);
+ map.control({7:true},{7:true});
+ map.control({11:true},{6:true,7:true,11:true});map.control({},{});
+ map.control({},{6:true});map.control({},{6:true},[0,0,1]);
+ assert.match(f.description.textContent,/add a navigation waypoint/);
+ map.control({0:true},{0:true,6:true});
+ map.control({11:true},{0:true,6:true,11:true});map.control({},{});
+ assert.match(f.description.textContent,/waypoint added/);
+ assert.deepEqual(Array.from(map.selection()),['u2']);assert.equal(f.orders.length,0);
+});
