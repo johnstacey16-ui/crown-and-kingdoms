@@ -2,13 +2,14 @@
 (function(root){
   'use strict';
   const project=root.CK_UNIT_PROJECTION?.project;
+  const CAMERA_HISTORY_LIMIT=16;
   const groundTargetOrders=new Set(['move','disembark','patrol','attack-move','attack-ground','march-waypoint']);
   if(typeof project!=='function')throw Error('Unit map projection unavailable');
   function create({canvas,description,submit,leave,stopButton,previousButton,nextButton,townButton,nameOf=()=> 'unit',now=()=>Date.now()}) {
     const context=canvas.getContext('2d');
     if(!context)throw Error('Unit map canvas unavailable');
     let view=null,selected=null,selection=[],cursor=null,enabled=false,wheel=false,wheelIndex=0,buildPage=0,placement=null,targetAction=null,lastTap=null,aGesture=null,blockedA=false,yGesture=null;
-    const terrainMemory=new Map();
+    const terrainMemory=new Map(),cameraHistory=[];
     let groups=Array.from({length:8},()=>[]),groupWheel=null,availableIds=new Set(),camera=null,overview=false,overviewOrigin=null;
     const selectable=b=>b.rallyable||b.selectable;
     const isBuilding=id=>view?.buildings.some(b=>b.id===id&&selectable(b));
@@ -50,7 +51,25 @@
     function closeOverview(){overview=false;if(overviewOrigin)cursor=overviewOrigin;overviewOrigin=null;}
     function focusView(point){
       if(!view||!Number.isFinite(point?.x)||!Number.isFinite(point?.y))return;
-      overview=false;overviewOrigin=null;camera={x:point.x,y:point.y,zoom:camera?.zoom||1};clampCamera();cursor={x:point.x,y:point.y};
+      const previousCamera=camera,previousCursor=overviewOrigin||cursor;
+      closeOverview();
+      camera={x:point.x,y:point.y,zoom:previousCamera?.zoom||1};
+      clampCamera();
+      cursor={x:point.x,y:point.y};
+      if(previousCamera&&previousCursor&&(previousCamera.x!==camera.x||previousCamera.y!==camera.y||
+        previousCursor.x!==cursor.x||previousCursor.y!==cursor.y)){
+        if(cameraHistory.length===CAMERA_HISTORY_LIMIT)cameraHistory.shift();
+        cameraHistory.push({camera:previousCamera,cursor:previousCursor});
+      }
+      cancelGesture();cancelShortcut();
+    }
+    function previousView(){
+      const previous=cameraHistory.pop();
+      if(previous){
+        camera=previous.camera;
+        cursor=previous.cursor;
+      }
+      description.textContent=previous?'Returned to the previous camera view.':'No previous camera view.';
       cancelGesture();cancelShortcut();
     }
     function focusEntity(entity){
@@ -93,7 +112,7 @@
     function cancelShortcut(){yGesture=null;}
     function setSelection(ids){const next=[...new Set(ids)],changed=next.length!==selection.length||next.some((id,i)=>id!==selection[i]);selection=next;selected=selection[0]||null;if(changed){closeGroup();cancelShortcut();wheelIndex=0;buildPage=0;placement=null;targetAction=null;}}
     canvas.width=canvas.height=680;canvas.tabIndex=0;
-    canvas.setAttribute('aria-label','Your kingdom unit map. Left stick pans the camera; right stick up/down zooms. Press L3 to snap to your selection or Town Centre. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. Hold RT for the command menu and press A to confirm; at a town centre, LT+A requests five villagers. In Queue march waypoints, press A to add each point and B to finish. Y switches a selected military group between Line and Split. B cancels a box, clears selection or closes the command menu.');
+    canvas.setAttribute('aria-label','Your kingdom unit map. Left stick pans the camera; right stick up/down zooms. Press L3 to snap to your selection or Town Centre. Hold LT and press L3 to step back through recent camera views. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. Hold RT for the command menu and press A to confirm; at a town centre, LT+A requests five villagers. In Queue march waypoints, press A to add each point and B to finish. Y switches a selected military group between Line and Split. B cancels a box, clears selection or closes the command menu.');
     canvas.style.cssText='display:block;width:min(100%,680px);height:auto;aspect-ratio:1;border:2px solid #c9a24a;background:#090d16;touch-action:manipulation';
     const {drawTerrain,drawEntity}=root.CK_NETWORK_MAP_RENDER.create({
       context,terrainMemory,getView:()=>view,getSelection:()=>selection,viewport
@@ -195,7 +214,7 @@
     }
     function refresh(world,team,width,height,canCommand) {
       if(!canCommand)cancelShortcut();
-      if(view&&(view.team!==team||view.width!==width||view.height!==height)){overview=false;overviewOrigin=null;camera=null;cursor=null;closeGroup();groups=Array.from({length:8},()=>[]);setSelection([]);cancelGesture();cancelShortcut();terrainMemory.clear();}
+      if(view&&(view.team!==team||view.width!==width||view.height!==height)){overview=false;overviewOrigin=null;camera=null;cursor=null;cameraHistory.length=0;closeGroup();groups=Array.from({length:8},()=>[]);setSelection([]);cancelGesture();cancelShortcut();terrainMemory.clear();}
       view=project(world,team,width,height);enabled=canCommand;
       if(!camera)camera={x:width/2,y:height/2,zoom:1};
       availableIds=new Set(view.units.map(u=>u.id).concat(view.buildings.filter(selectable).map(b=>b.id)));
@@ -213,7 +232,7 @@
       if(!selected)wheel=false;
       if(!cursor){const first=view.units[0]||view.buildings[0];cursor=first?{x:first.x,y:first.y}:{x:width/2,y:height/2};}
       canvas.setAttribute('aria-disabled',String(!enabled));
-      if(!selected)description.textContent='D-pad: Up idle villager, Right support, Down town centre, Left military. Left stick pans; right stick up/down zooms. Tap A to select or order; hold A and drag to box-select units. LT adds units or boxes; hold RT for commands. '+(view.battlefield?'Explore to reveal terrain, resources and opponents. A on a visible enemy attacks with selected units.':'Enemy positions and terrain are not shown.')+'';
+      if(!selected)description.textContent='D-pad: Up idle villager, Right support, Down town centre, Left military. Left stick pans; right stick up/down zooms. L3 snaps to selection; LT+L3 returns to the previous view. Tap A to select or order; hold A and drag to box-select units. LT adds units or boxes; hold RT for commands. '+(view.battlefield?'Explore to reveal terrain, resources and opponents. A on a visible enemy attacks with selected units.':'Enemy positions and terrain are not shown.')+'';
       draw();
     }
     function buildPoint(point){return {x:Math.max(1,Math.min(view.width-placement.size-1,Math.round(point.x-placement.size/2))),y:Math.max(1,Math.min(view.height-placement.size-1,Math.round(point.y-placement.size/2)))}}
@@ -477,6 +496,7 @@
       // These buttons retain their Xbox roles. Unsupported preview functions
       // are left unavailable rather than assigned unrelated shortcuts.
       if(held[4]||held[5]||held[7]||held[3]){cancelGesture();draw();return;}
+      if(held[6]&&buttons[10]&&!placement&&!targetAction){previousView();draw();return;}
       if(!held[6]){
       if(buttons[12]){selectNext(1,false,u=>(u.kind==='vil'||u.kind==='fish')&&u.idle);return;}
       if(buttons[15]){selectNext(1,false,u=>u.kind==='mon');return;}

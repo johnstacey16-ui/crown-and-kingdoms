@@ -108,7 +108,9 @@ test('both humans recall local LB groups and reform Line/Split through HTTP with
   assert.notDeepEqual(centered,displaced,'L3 restores the selection camera for either seat');
   assert.equal(centered.zoom,cameraZoom);
   assert.deepEqual(Array.from(map.selection()),Array.from(units,u=>u.id));
-  assert.equal(game.testHash(),before,'L3 stays local');
+  map.control({10:true},{6:true,10:true});map.control({},{});
+  assert.deepEqual(map.viewport(),displaced,'either seat restores its previous view with LT+L3');
+  assert.equal(game.testHash(),before,'camera jumps and history stay local');
   assert.equal((team?p.guestLive:p.hostLive).snapshot().commandPending,false);
   return map;
  });

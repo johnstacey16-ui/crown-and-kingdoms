@@ -618,12 +618,11 @@ test('L3 focuses the current owned selection or completed Town Centre while reta
  assert.equal(JSON.stringify(source),before);
 });
 
-test('L3 ignores modified contexts and unfocusable targets, and cancels an unfinished A gesture',()=>{
+test('L3 respects active menus and unfocusable targets, and cancels an unfinished A gesture',()=>{
  const f=fixture(),source=world(),map=f.map;
  map.refresh(source,1,32,32,true);map.choose({x:20,y:22});focusAt(map,{x:13,y:13});
  const original=JSON.stringify(map.viewport());
- map.control({10:true},{6:true,10:true});
- map.control({7:true},{7:true});map.control({10:true},{7:true,10:true});map.control({},{});
+ map.control({7:true},{7:true});map.control({10:true},{7:true,6:true,10:true});map.control({},{});
  assert.equal(JSON.stringify(map.viewport()),original);
  map.control({5:true});map.control({10:true});
  assert.equal(map.viewport().overview,true);
@@ -638,5 +637,70 @@ test('L3 ignores modified contexts and unfocusable targets, and cancels an unfin
  map.control({10:true});
  assert.equal(JSON.stringify(map.viewport()),withoutTarget);
  assert.deepEqual(Array.from(map.selection()),[]);
+ assert.equal(f.orders.length,0);
+});
+
+test('LT+L3 restores prior camera and reticle views without changing selection or submitting an order',()=>{
+ const f=fixture(),source=world(),map=f.map;
+ map.refresh(source,1,32,32,true);
+ map.choose({x:20,y:22});
+ zoomIn(map);
+ map.control({}, {},[-1,-1],.1);
+ const origin=map.viewport();
+ map.control({10:true});
+ const focused=map.viewport();
+ map.control({}, {},[0,0,0,-1],.1);
+ const beforeMinimap=map.viewport();
+ map.control({5:true});
+ map.choose({x:4,y:5});
+ map.control({3:true});
+ assert.notDeepEqual(map.viewport(),beforeMinimap);
+ const back=()=>map.control({10:true},{6:true,10:true});
+ back();assert.deepEqual(map.viewport(),beforeMinimap,'restores zoom before minimap focus');
+ map.control({},{6:true,10:true});
+ assert.deepEqual(map.viewport(),beforeMinimap,'holding L3 does not go back again');
+ back();assert.deepEqual(map.viewport(),origin,'a second press restores the earlier view');
+ assert.notDeepEqual(map.viewport(),focused);
+ assert.deepEqual(Array.from(map.selection()),['u2']);
+ assert.equal(f.orders.length,0);
+ assert.equal(JSON.stringify(source),JSON.stringify(world()));
+ tap(map);
+ assert.equal(f.orders[0].type,'move','the restored reticle stays where it was before the snap');
+ assert.ok(f.orders[0].point.x<20&&f.orders[0].point.y<22);
+});
+
+test('camera history ignores duplicate focus and clears on a team change',()=>{
+ const f=fixture(),source=world(),map=f.map;
+ map.refresh(source,1,32,32,true);
+ map.choose({x:20,y:22});zoomIn(map);
+ const before=map.viewport();
+ map.control({10:true});map.control({10:true});
+ map.control({10:true},{6:true,10:true});
+ assert.deepEqual(map.viewport(),before);
+ map.control({10:true},{6:true,10:true});
+ assert.match(f.description.textContent,/No previous/);
+ map.control({10:true});
+ map.refresh(source,0,32,32,true);
+ const otherTeam=map.viewport();
+ map.control({10:true},{6:true,10:true});
+ assert.deepEqual(map.viewport(),otherTeam);
+ assert.match(f.description.textContent,/No previous/);
+ assert.equal(f.orders.length,0);
+});
+
+test('LT+L3 retains at most the last 16 camera views',()=>{
+ const f=fixture(),map=f.map;
+ map.refresh(world(),1,32,32,true);zoomIn(map);
+ const destinations=[];
+ for(let x=6;x<26;x++){
+  destinations.push(map.viewport());
+  map.control({5:true});map.choose({x,y:16});map.control({3:true});
+ }
+ for(const expected of destinations.slice(-16).reverse()){
+  map.control({10:true},{6:true,10:true});
+  assert.deepEqual(map.viewport(),expected);
+ }
+ map.control({10:true},{6:true,10:true});
+ assert.match(f.description.textContent,/No previous/);
  assert.equal(f.orders.length,0);
 });
