@@ -122,6 +122,19 @@ test('both humans recall local LB groups and reform Line/Split through HTTP with
   assert.equal((team?p.guestLive:p.hostLive).snapshot().commandPending,false);
   return map;
  });
+ const beforeReset=p.hostGame.testHash(),[hostMap,guestMap]=maps;
+ const hostCamera=hostMap.viewport(),guestCamera=guestMap.viewport();
+ hostMap.control({5:true});
+ for(let tick=0;tick<8;tick++)hostMap.control(tick===0?{13:true}:{},{13:true},[],.1);
+ hostMap.control({5:true});
+ for(const map of maps){
+  map.control({}, {},[1,1],.1);
+  map.control({},{6:true});map.control({},{6:true},[0,0,1]);
+ }
+ assert.notDeepEqual(hostMap.viewport(),hostCamera,'host cleared its navigation marker');
+ assert.deepEqual(guestMap.viewport(),guestCamera,'guest retains its own marker');
+ assert.equal(p.hostGame.testHash(),beforeReset);assert.equal(p.guestGame.testHash(),beforeReset);
+ assert.equal(p.hostLive.snapshot().commandPending,false);assert.equal(p.guestLive.snapshot().commandPending,false);
  for(const value of ['split','line']){
   const before=p.hostGame.testHash();
   maps.forEach((map,team)=>{
