@@ -96,6 +96,16 @@
       }else description.textContent='Remove a navigation waypoint before adding another.';
       cancelGesture();cancelShortcut();
     }
+    function signalFlare(){
+      if(!view.battlefield)return;
+      if(view.battlefield.flares?.some(flare=>flare.team===view.team)){
+        description.textContent='Wait for your active flare to fade.';return;
+      }
+      if(!enabled){description.textContent='Wait for the previous order to execute.';return;}
+      const result=submit({type:'flare',entities:[],point:{...cursor}});
+      description.textContent=result.ok?'Flare submitted.':'Flare not submitted. Wait for the previous order.';
+      if(result.ok)enabled=false;
+    }
     function snapToNavigationWaypoint(direction){
       const count=navigationWaypoints.length;
       if(!count){description.textContent='Press LT + right stick click to add a navigation waypoint.';return;}
@@ -143,7 +153,7 @@
     function cancelShortcut(){yGesture=null;}
     function setSelection(ids){const next=[...new Set(ids)],changed=next.length!==selection.length||next.some((id,i)=>id!==selection[i]);selection=next;selected=selection[0]||null;if(changed){closeGroup();cancelShortcut();wheelIndex=0;buildPage=0;placement=null;targetAction=null;}}
     canvas.width=canvas.height=680;canvas.tabIndex=0;
-    canvas.setAttribute('aria-label','Your kingdom unit map. Left stick pans the camera; right stick up/down zooms. Press L3 to snap to your selection or Town Centre. Hold LT and click the right stick to add or remove a navigation waypoint. While holding LT, flick the right stick left or right to snap between waypoints. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. Hold LT and press X to set a rally point for selected production buildings at the reticle. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. With LT held, D-pad Up selects melee, Right ranged, Down cavalry and Left siege. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. D-pad Right changes detail and Left changes display mode. Hold D-pad Down there to clear your navigation waypoints. Hold RT for the command menu and press A to confirm; at a town centre, LT+A requests five villagers. In Queue march waypoints, press A to add each point and B to finish. Y switches a selected military group between Line and Split. B cancels a box, clears selection or closes the command menu.');
+    canvas.setAttribute('aria-label','Your kingdom unit map. Left stick pans the camera; right stick up/down zooms. Press L3 to snap to your selection or Town Centre. Hold LT and click the right stick to add or remove a navigation waypoint. While holding LT, flick the right stick left or right to snap between waypoints. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. Hold LT and press X to set a rally point for selected production buildings at the reticle. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. With LT held, D-pad Up selects melee, Right ranged, Down cavalry and Left siege. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. D-pad Up signals a flare, Right changes detail and Left changes display mode. Hold D-pad Down there to clear your navigation waypoints. Hold RT for the command menu and press A to confirm; at a town centre, LT+A requests five villagers. In Queue march waypoints, press A to add each point and B to finish. Y switches a selected military group between Line and Split. B cancels a box, clears selection or closes the command menu.');
     canvas.style.cssText='display:block;width:min(100%,680px);height:auto;aspect-ratio:1;border:2px solid #c9a24a;background:#090d16;touch-action:manipulation';
     const {drawTerrain,drawEntity}=root.CK_NETWORK_MAP_RENDER.create({
       context,terrainMemory,getView:()=>view,getSelection:()=>selection,viewport
@@ -204,6 +214,11 @@
         context.strokeStyle='#f5d58a';context.lineWidth=2;context.strokeRect(p.x*sx,p.y*sy,s*sx,s*sy);
 
       }
+      if(overview)for(const flare of view.battlefield?.flares||[]){
+        const elapsed=3-(flare.expires-view.battlefield.time),radius=7+(elapsed*10)%10;
+        context.strokeStyle='#fff1a8';context.lineWidth=2;
+        context.beginPath();context.arc(flare.x*sx,flare.y*sy,radius,0,Math.PI*2);context.stroke();
+      }
       for(const point of navigationWaypoints){
         const x=point.x*sx,y=point.y*sy,r=6/v.zoom;
         context.beginPath();context.arc(x,y,r,0,Math.PI*2);
@@ -225,7 +240,7 @@
         context.fillStyle='rgba(8,16,20,.95)';context.fillRect(12,12,656,resetAvailable?92:69);
         context.fillStyle='#ffe9b7';context.font='16px system-ui';context.textAlign='center';
         context.fillText('Expanded minimap · left stick: cursor · Y: focus · B / RB: close',340,41);
-        context.fillText('Right: '+overviewDetailLabels[overviewDetail]+' detail · Left: '+overviewModeLabels[overviewMode]+' display',340,62);
+        context.fillText('Up: flare · Right: '+overviewDetailLabels[overviewDetail]+' detail · Left: '+overviewModeLabels[overviewMode]+' display',340,62);
         if(resetAvailable){
           const progress=Math.min(1,(waypointResetTime??0)/WAYPOINT_RESET_SECONDS);
           context.fillText(progress===1?'Navigation waypoints cleared':'Hold D-pad Down to clear navigation waypoints',340,82);
@@ -495,6 +510,7 @@
           if(buttons[14])overviewMode=(overviewMode+1)%overviewModes.length;
           if(buttons[15]||buttons[14])description.textContent='Minimap: '+overviewDetailLabels[overviewDetail]+' detail, '+overviewModeLabels[overviewMode]+' display.';
           updateWaypointReset(buttons[13],held[13],delta);
+          if(buttons[12])signalFlare();
         }
         draw();return;
       }

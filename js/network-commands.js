@@ -240,6 +240,11 @@
         !Number.isInteger(team) || team < 0 || team >= S.teamN ||
         !root.CK_SIM_SYNC.validOrder(order, W) ||
         !Number.isInteger(W) || H !== W) return false;
+    if(order.type==='flare'){
+      if(!S.humanTeams?.includes(team)||S.minimapFlares?.[team]?.expires>S.t)return false;
+      (S.minimapFlares??=[])[team]={...order.point,team,expires:S.t+3};
+      return true;
+    }
     const entities = owned(order, team);
     if (!entities) return false;
 
@@ -517,7 +522,7 @@
     lookup, visibility, inSight, buildingOptions, unitOptions, buildOptions, militaryUnit,
     execute,
     implementedTypes: Object.freeze([
-      'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'gather', 'build', 'move', 'stop', 'patrol', 'march-waypoint', 'follow', 'guard', 'convert', 'relic', 'attack-move', 'attack-ground', 'attack', 'train', 'research', 'market', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'trebuchet-mode', 'livestock', 'mule-auto'
+      'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'gather', 'build', 'move', 'stop', 'patrol', 'march-waypoint', 'follow', 'guard', 'convert', 'relic', 'attack-move', 'attack-ground', 'attack', 'train', 'research', 'market', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'trebuchet-mode', 'livestock', 'mule-auto', 'flare'
     ])
   });
 })(typeof window !== 'undefined' ? window : globalThis);

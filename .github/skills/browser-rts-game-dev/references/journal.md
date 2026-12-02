@@ -314,3 +314,7 @@ The follow-up to `4520aee` implements the Xbox minimap's hold-Down reset for the
 ### 2026-12-02 — Expanded minimap detail and display in the two-player preview
 
 The follow-up to `286139c` adds the Xbox Right and Left minimap controls. Right cycles painted, simplified and hidden terrain. Left cycles all entities, economic units and buildings with resources, and military units and buildings. Both settings belong to the local overview. Rendering uses the same team-relative projection and clears preferences when the map or team changes.
+
+### 2026-12-02 — Expanded minimap flares in the two-player preview
+
+The follow-up to `5a38732` uses D-pad Up in the expanded minimap to signal at the cursor. A flare goes through the authenticated frame queue, lasts three game seconds, and is drawn for its sender and current allies. Each kingdom has at most one active flare. The shared replay still carries the command, and projection never grants terrain or entity visibility around the signal.

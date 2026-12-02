@@ -80,6 +80,9 @@
         }
       }
     }
+    if(sight)view.battlefield.flares=(root.CK_SIM_SYNC?.activeFlares(world)||[])
+      .filter(flare=>flare.team===team||world.dip?.[team]?.[flare.team]==='ally')
+      .map(flare=>({...flare}));
     if(sight)for(const [index,q] of (world.rel||[]).entries()){
       const point=q.c||q;
       if(!q.m&&position(point)&&(!q.c||(point.hp>0&&!point.ld))&&sight[Math.floor(point.y)*width+Math.floor(point.x)])
