@@ -153,7 +153,7 @@
     function cancelShortcut(){yGesture=null;}
     function setSelection(ids){const next=[...new Set(ids)],changed=next.length!==selection.length||next.some((id,i)=>id!==selection[i]);selection=next;selected=selection[0]||null;if(changed){closeGroup();cancelShortcut();wheelIndex=0;buildPage=0;placement=null;targetAction=null;}}
     canvas.width=canvas.height=680;canvas.tabIndex=0;
-    canvas.setAttribute('aria-label','Your kingdom unit map. Left stick pans the camera; right stick up/down zooms. Press L3 to snap to your selection or Town Centre. Hold LT and click the right stick to add or remove a navigation waypoint. While holding LT, flick the right stick left or right to snap between waypoints. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. Hold LT and press X to set a rally point for selected production buildings at the reticle. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. With LT held, D-pad Up selects melee, Right ranged, Down cavalry and Left siege. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. D-pad Up signals a flare, Right changes detail and Left changes display mode. Hold D-pad Down there to clear your navigation waypoints. Hold RT for the command menu and press A to confirm; at a town centre, LT+A requests five villagers. In Queue march waypoints, press A to add each point and B to finish. Y switches a selected military group between Line and Split. B cancels a box, clears selection or closes the command menu.');
+    canvas.setAttribute('aria-label','Your kingdom unit map. Left stick pans the camera; right stick up/down zooms. Press L3 to snap to your selection or Town Centre. Hold LT and click the right stick to add or remove a navigation waypoint. While holding LT, flick the right stick left or right to snap between waypoints. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. Press LT+B to remove a selected unit or building at the reticle. Hold LT and press X to set a rally point for selected production buildings at the reticle. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. With LT held, D-pad Up selects melee, Right ranged, Down cavalry and Left siege. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. D-pad Up signals a flare, Right changes detail and Left changes display mode. Hold D-pad Down there to clear your navigation waypoints. Hold RT for the command menu and press A to confirm; at a town centre, LT+A requests five villagers. In Queue march waypoints, press A to add each point and B to finish. Y switches a selected military group between Line and Split. B cancels a box, clears selection or closes the command menu.');
     canvas.style.cssText='display:block;width:min(100%,680px);height:auto;aspect-ratio:1;border:2px solid #c9a24a;background:#090d16;touch-action:manipulation';
     const {drawTerrain,drawEntity}=root.CK_NETWORK_MAP_RENDER.create({
       context,terrainMemory,getView:()=>view,getSelection:()=>selection,viewport
@@ -319,6 +319,28 @@
       description.textContent=result.ok?'Rally point submitted. Changes apply only after host execution.':'Rally point not submitted. Select fewer buildings or wait for the previous order.';
       if(result.ok)enabled=false;
     }
+    function unitAt(point,eligible=()=>true){
+      let nearest=null,distance=Math.max(.8/viewport().zoom,viewport().width*8/680);
+      for(const unit of view.units){
+        if(!eligible(unit))continue;
+        const d=Math.hypot(unit.x-point.x,unit.y-point.y);
+        if(d<=distance&&(!nearest||d<distance)){nearest=unit;distance=d;}
+      }
+      return nearest;
+    }
+    function buildingAt(point,eligible=()=>true){
+      return view.buildings.find(b=>selectable(b)&&eligible(b)&&
+        point.x>=b.x&&point.x<b.x+b.size&&point.y>=b.y&&point.y<b.y+b.size);
+    }
+    function removeAtCursor(){
+      if(!view||!cursor)return;
+      const selectedAtPoint=entity=>selection.includes(entity.id);
+      const entity=unitAt(cursor,selectedAtPoint)||buildingAt(cursor,selectedAtPoint);
+      if(entity){
+        setSelection(selection.filter(id=>id!==entity.id));
+        description.textContent=selection.length?'Removed from selection. '+selection.length+' selected.':'Selection cleared.';
+      }else description.textContent='Aim at a selected unit or building to remove it.';
+    }
     function choose(point,add=false,controller=false) {
       if(groupWheel){closeGroup();cancelShortcut();cancelGesture();draw();return;}
       if(!controller)cancelShortcut();
@@ -351,9 +373,7 @@
         if(result.ok){enabled=false;if(!add)placement=null;}draw();return;
       }
       const radius=Math.max(.8/viewport().zoom,viewport().width*8/680);
-      let nearest=null,distance=Infinity;
-      for(const unit of view.units){const d=Math.hypot(unit.x-point.x,unit.y-point.y);if(d<=radius&&d<distance){nearest=unit;distance=d;}}
-      const town=view.buildings.find(b=>selectable(b)&&point.x>=b.x&&point.x<b.x+b.size&&point.y>=b.y&&point.y<b.y+b.size);
+      const nearest=unitAt(point),town=buildingAt(point);
       const monk=!add&&selection.length===1&&view.units.find(u=>u.id===selected&&u.kind==='mon');
       const relic=monk&&!monk.carryingRelic&&(!nearest||nearest.id===monk.id)&&view.battlefield?.relics?.find(r=>
         r.id&&!r.carried&&Math.hypot(r.x-point.x,r.y-point.y)<=.8);
@@ -487,6 +507,7 @@
         if(aGesture){cancelGesture();description.textContent='Selection gesture cancelled.';draw();return;}
         cancelGesture();
         if(wheel){wheel=false;description.textContent='Command menu closed.';draw();}
+        else if(held[6]){if(!held[4]&&!held[5]&&!held[7]&&!held[3])removeAtCursor();draw();}
         else if(selected){setSelection([]);description.textContent='Selection cleared.';draw();}
         else leave();
         return;
