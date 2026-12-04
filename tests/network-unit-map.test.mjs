@@ -762,3 +762,34 @@ test('closing the minimap or losing focus cancels Down and a held button cannot 
   assert.equal(f.orders.length,0);
  }
 });
+
+test('LT+B removes only the selected member under the reticle, even while an order is pending',()=>{
+ const f=fixture(),source=world(),map=f.map;
+ source.us.push({netId:'u5',t:1,k:'mil',hp:40,x:23,y:22});
+ map.refresh(source,1,32,32,false);
+ map.choose({x:20,y:22});map.choose({x:23,y:22},true);
+ map.control({1:true},{1:true,6:true});
+ assert.deepEqual(Array.from(map.selection()),['u2']);
+ map.choose({x:23,y:22},true);
+ map.control({}, {},[1,1],.1);
+ map.control({1:true},{1:true,6:true});
+ assert.deepEqual(Array.from(map.selection()),['u2','u5'],'empty reticle preserves selection');
+ map.choose({x:20,y:22},true);
+ map.control({1:true},{1:true,6:true});
+ assert.deepEqual(Array.from(map.selection()),['u5']);
+ map.control({1:true});assert.deepEqual(Array.from(map.selection()),[]);
+ map.control({1:true},{1:true,6:true});assert.equal(f.left(),false);
+ assert.equal(f.orders.length,0);
+});
+
+test('LT+B can remove a selected Town Centre and still closes the minimap first',()=>{
+ const f=fixture(),source=world(),map=f.map;
+ source.bs[1].done=true;
+ map.refresh(source,1,32,32,true);
+ map.control({13:true});
+ map.control({5:true});map.control({1:true},{1:true,6:true});
+ assert.equal(map.viewport().overview,false);assert.equal(map.selected(),'b2');
+ map.control({1:true},{1:true,6:true});
+ assert.deepEqual(Array.from(map.selection()),[]);
+ assert.equal(f.orders.length,0);
+});

@@ -318,3 +318,7 @@ The follow-up to `286139c` adds the Xbox Right and Left minimap controls. Right 
 ### 2026-12-02 — Expanded minimap flares in the two-player preview
 
 The follow-up to `5a38732` uses D-pad Up in the expanded minimap to signal at the cursor. A flare goes through the authenticated frame queue, lasts three game seconds, and is drawn for its sender and current allies. Each kingdom has at most one active flare. The shared replay still carries the command, and projection never grants terrain or entity visibility around the signal.
+
+### 2026-12-04 — Remove individual members from the two-player selection
+
+The follow-up to `047a043` implements the Xbox LT+B selection shortcut in the two-player preview. It removes the selected unit or building under the reticle and keeps the remaining selection in order. Reusing the ordinary selection hit tests keeps the two gestures consistent. Active menus and cancelled commands keep their existing B behaviour.
