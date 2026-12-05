@@ -76,7 +76,8 @@
     if (typeof createTransport !== 'function') throw Error('Invalid multiplayer provider');
     const preparationSession = preparation();
     let connection = null, startup = null, live = null, timer = null, progressTimer = null, busy = false, updating = false, closed = false, stopped = false;
-    let previewRunning=false,menuOpen=false,objectivesOpen=false,menuFocus=null;
+    let previewRunning=false,menuOpen=false,menuPage='main',menuFocus=null;
+    let treeIndex=0,treeSecond=-1;
     const overlay = document.createElement('section');
     overlay.className = 'ck-room-overlay';
     overlay.setAttribute('role','dialog'); overlay.setAttribute('aria-modal','true');
@@ -109,24 +110,29 @@
     const menuTitle=document.createElement('h1');menuTitle.textContent='Multiplayer menu';
     const menuNotice=document.createElement('p');menuNotice.textContent='The multiplayer match continues while this menu is open.';
     const cameraHelp=document.createElement('p');cameraHelp.textContent='Camera: left stick pans; right stick up/down zooms during play. Press L3 to snap to your selection or Town Centre. RB opens the full-map overview; move its cursor with the left stick, then press Y to focus. In the overview, D-pad Up signals a flare, Right changes detail and Left changes display mode. Hold D-pad Down to clear your navigation waypoints. Hold LB, choose a group, then Y to focus it. Focusing preserves your zoom. Hold LT and click the right stick to add or remove a navigation waypoint. While holding LT, flick the right stick left or right to snap between waypoints. Hold LT and press X to set a rally point for selected production buildings. Hold LT with the D-pad to select melee (Up), ranged (Right), cavalry (Down), or siege (Left). LT+B removes the selected member under the reticle. Hold LT before pressing RT to open Find.';
-    const resumeButton=makeButton('Resume match'),objectivesButton=makeButton('Objectives'),exitButton=makeButton('Leave match');
-    const menuControls=[resumeButton,objectivesButton,exitButton];
+    const resumeButton=makeButton('Resume match'),objectivesButton=makeButton('Objectives'),treeButton=makeButton('Technology Tree'),exitButton=makeButton('Leave match');
+    const menuControls=[resumeButton,objectivesButton,treeButton,exitButton];
     const objectiveBody=document.createElement('section');objectiveBody.setAttribute('aria-label','Match objectives');
     const objectiveText=document.createElement('p'),objectiveClock=document.createElement('p');
     objectiveText.setAttribute('id','ck-match-objective');
     objectiveClock.setAttribute('id','ck-match-objective-clock');
     const backButton=makeButton('Back to multiplayer menu');
-    objectiveBody.append(objectiveText,objectiveClock,backButton);
-    objectiveBody.hidden=true;objectiveBody.style.display='none';
-    const activeMenuControls=()=>objectivesOpen?[backButton]:menuControls;
-    matchMenu.append(menuTitle,menuNotice,cameraHelp,resumeButton,objectivesButton,exitButton,objectiveBody);
+    objectiveBody.append(objectiveText,objectiveClock);
+    const treeBody=document.createElement('section');treeBody.className='ck-room-tree';treeBody.setAttribute('aria-label','Kingdom technology tree');
+    const treeCivilization=document.createElement('p'),treeBuilding=document.createElement('h2'),treeUnlock=document.createElement('p');
+    const treeUnits=document.createElement('p'),treeResearch=document.createElement('p');
+    treeBuilding.setAttribute('aria-live','polite');
+    const treePrevious=makeButton('Previous building'),treeNext=makeButton('Next building');
+    treeBody.append(treeCivilization,treePrevious,treeNext,treeBuilding,treeUnlock,treeUnits,treeResearch);
+    const activeMenuControls=()=>menuPage==='tree'?[treePrevious,treeNext,backButton]:menuPage==='objectives'?[backButton]:menuControls;
+    matchMenu.append(menuTitle,menuNotice,cameraHelp,...menuControls,objectiveBody,treeBody,backButton);
     matchMenu.hidden=true;matchMenu.style.display='none';
     const unitCanvas = document.createElement('canvas'), mapDescription = document.createElement('p');
     mapDescription.setAttribute('role','status'); unitCanvas.hidden = mapDescription.hidden = stopButton.hidden = true;
     const unitMap = root.CK_UNIT_MAP.create({canvas:unitCanvas,description:mapDescription,stopButton,previousButton,nextButton,townButton,
       submit:order=>live&&!stopped&&!menuOpen?live.submit(order):{ok:false},leave:()=>mapButton.focus(),
       nameOf:unit=>unitName(unit.kind,connection.snapshot().team)});
-    for (const element of [host,input,join,verify,run,trainButton,cancelButton,mapButton,previousButton,nextButton,townButton,stopButton,leave,...menuControls,backButton]) {
+    for (const element of [host,input,join,verify,run,trainButton,cancelButton,mapButton,previousButton,nextButton,townButton,stopButton,leave,...menuControls,treePrevious,treeNext,backButton]) {
       element.className = 'ck-room-control';
     }
     function showMap(visible) {
@@ -156,29 +162,54 @@
     document.body.appendChild(matchMenu);
     const controls = [host,input,join,verify,run,trainButton,cancelButton,mapButton,previousButton,nextButton,townButton,unitCanvas,stopButton,leave];
     function refreshObjectives() {
-      if(!objectivesOpen||!S)return;
+      if(menuPage!=='objectives'||!S)return;
       const config=startup.snapshot().config;
       const seconds=Math.max(0,Math.floor(config.vm===4?config.scoreLimit-S.t:S.t));
       const clock=(config.vm===4?'Time remaining: ':'Game time: ')+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
       if(objectiveClock.textContent!==clock)objectiveClock.textContent=clock;
     }
-    function showObjectives(visible,focus=true) {
-      objectivesOpen=visible;
-      for(const button of menuControls){button.hidden=visible;button.style.display=visible?'none':'block';}
-      objectiveBody.hidden=!visible;objectiveBody.style.display=visible?'block':'none';
-      menuTitle.textContent=visible?'Objectives':'Multiplayer menu';
-      if(visible){objectiveText.textContent=objectives(startup.snapshot().config);refreshObjectives();}
-      if(focus)(visible?backButton:objectivesButton).focus();
+    function refreshTree(direction=0){
+      if(menuPage!=='tree'||!S)return;
+      const second=Math.floor(S.t);
+      if(!direction&&second===treeSecond)return;
+      treeSecond=second;
+      const team=connection.snapshot().team,tree=technologyTreeModel(team,S),count=tree.buildings.length;
+      if(!count)return;
+      treeIndex=(treeIndex+direction+count)%count;
+      const building=tree.buildings[treeIndex];
+      const resourceNames={f:'food',w:'wood',g:'gold',s:'stone'};
+      const line=(entry,name)=>{
+        const cost=Object.entries(entry.cost).filter(([,amount])=>amount>0).map(([key,amount])=>amount+' '+resourceNames[key]).join(', ');
+        return name+' · '+(entry.reason||'Available')+' · '+(cost||'Free');
+      };
+      const values=[
+        [treeCivilization,tree.civilization+' · '+AG[tree.age].n],
+        [treeBuilding,building.name+' ('+(treeIndex+1)+' of '+count+')'],
+        [treeUnlock,building.reason||'Available to build'],
+        [treeUnits,building.units.length?'Units\n'+building.units.map(u=>line(u,unitName(u.id,team))).join('\n'):''],
+        [treeResearch,building.research.length?'Research\n'+building.research.map(t=>line(t,t.name)).join('\n'):'']
+      ];
+      for(const [element,value] of values)if(element.textContent!==value)element.textContent=value;
+    }
+    function showMenuPage(page,focus=true){
+      const previous=menuPage;menuPage=page;
+      const visible=(element,show)=>{element.hidden=!show;element.style.display=show?'block':'none';};
+      for(const button of menuControls)visible(button,page==='main');
+      visible(cameraHelp,page==='main');visible(objectiveBody,page==='objectives');visible(treeBody,page==='tree');visible(backButton,page!=='main');
+      menuTitle.textContent=page==='tree'?'Technology Tree':page==='objectives'?'Objectives':'Multiplayer menu';
+      if(page==='objectives'){objectiveText.textContent=objectives(startup.snapshot().config);refreshObjectives();}
+      if(page==='tree'){treeSecond=-1;refreshTree();}
+      if(focus)(page==='tree'?treeNext:page==='objectives'?backButton:previous==='tree'?treeButton:objectivesButton).focus();
     }
     function openMenu() {
       if(closed||stopped||!previewRunning||menuOpen)return;
       unitMap.suspend();
-      menuFocus=document.activeElement;menuOpen=true;overlay.inert=true;showObjectives(false,false);
+      menuFocus=document.activeElement;menuOpen=true;overlay.inert=true;showMenuPage('main',false);
       matchMenu.hidden=false;matchMenu.style.display='block';resumeButton.focus();
     }
     function closeMenu(restore=true) {
       if(!menuOpen)return;
-      menuOpen=false;showObjectives(false,false);overlay.inert=false;matchMenu.hidden=true;matchMenu.style.display='none';
+      menuOpen=false;showMenuPage('main',false);overlay.inert=false;matchMenu.hidden=true;matchMenu.style.display='none';
       if(restore){
         const target=menuFocus&&!menuFocus.disabled&&!menuFocus.hidden?menuFocus:mapButton;
         target.focus();
@@ -240,7 +271,7 @@
               (state.commandPending ? 'Order awaiting acceptance' : state.lastResult ?
                 (state.lastResult.ok ? 'Last order executed' : 'Last order could not execute. Check sight, ownership, prerequisites, resources and queue space.') :
                 'Explore, build, train and command your kingdom');
-            refreshObjectives();
+            refreshObjectives();refreshTree();
             const team = room.team, town = S.bs.find(b=>b.t===team&&b.k==='tc'&&b.hp>0);
             mapButton.disabled = state.phase !== 'running';
             showMap(true);
@@ -307,11 +338,15 @@
     mapButton.addEventListener('click',()=>unitCanvas.focus());
     leave.addEventListener('click', close);
     resumeButton.addEventListener('click',()=>closeMenu());
-    objectivesButton.addEventListener('click',()=>{if(menuOpen&&!objectivesOpen)showObjectives(true);});
-    backButton.addEventListener('click',()=>showObjectives(false));
+    objectivesButton.addEventListener('click',()=>{if(menuOpen&&menuPage==='main')showMenuPage('objectives');});
+    treeButton.addEventListener('click',()=>{if(menuOpen&&menuPage==='main')showMenuPage('tree');});
+    treePrevious.addEventListener('click',()=>refreshTree(-1));
+    treeNext.addEventListener('click',()=>refreshTree(1));
+    backButton.addEventListener('click',()=>showMenuPage('main'));
+    const backOrClose=()=>{if(menuPage==='main')closeMenu();else showMenuPage('main');};
     exitButton.addEventListener('click',close);
     matchMenu.addEventListener('keydown',event=>{
-      if(event.key==='Escape'){event.preventDefault();if(objectivesOpen)showObjectives(false);else closeMenu();}
+      if(event.key==='Escape'){event.preventDefault();backOrClose();}
       if(event.key==='Tab'){
         const menuControls=activeMenuControls();
         const at=menuControls.indexOf(document.activeElement);
@@ -333,7 +368,7 @@
     panel = { close, suspend:()=>unitMap.suspend(), control(dt) {
       if(menuOpen){
         if(E[9]){closeMenu();return;}
-        if(E[1]){if(objectivesOpen)showObjectives(false);else closeMenu();return;}
+        if(E[1]){backOrClose();return;}
         const menuControls=activeMenuControls();
         if(E[12]||E[13]){
           const at=Math.max(0,menuControls.indexOf(document.activeElement));

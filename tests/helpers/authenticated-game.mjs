@@ -71,6 +71,7 @@ export function attachDOM(game) {
     dialog:()=>elements.find(e=>e.role==='dialog'&&e['aria-label']==='Authenticated multiplayer setup'),
     menu:()=>elements.find(e=>e.role==='dialog'&&e['aria-label']==='Multiplayer menu'),
     objectives:()=>elements.find(e=>e['aria-label']==='Match objectives'),
+    tree:()=>elements.find(e=>e['aria-label']==='Kingdom technology tree'),
     objectiveText:()=>elements.find(e=>e.id==='ck-match-objective'),
     objectiveClock:()=>elements.find(e=>e.id==='ck-match-objective-clock'),
     active:()=>document.activeElement};
