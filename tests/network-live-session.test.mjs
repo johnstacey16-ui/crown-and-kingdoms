@@ -394,6 +394,7 @@ test('live driver shares concurrent polls and closing prevents further simulatio
 test('DOM preview runs after verification and routes the guest training button to team one', async t=>{
   const {host,guest,hostGame,guestGame}=await pair(t);host.close();guest.close();
   hostGame.testPreviewDefaults();
+  vm.runInContext('aiCiv=35',hostGame);
   const hd=attachDOM(hostGame),gd=attachDOM(guestGame);
   hostGame.CK_AUTH_LOBBY.open(()=>{});guestGame.CK_AUTH_LOBBY.open(()=>{});
   assert.equal(gd.button('Stop selected unit').style.display,'none');
@@ -454,6 +455,22 @@ test('DOM preview runs after verification and routes the guest training button t
   gd.menu().dispatch('keydown',{key:'Escape',preventDefault(){}});
   assert.equal(gd.objectives().hidden,true);assert.equal(gd.menu().hidden,false);
   assert.equal(gd.active(),gd.button('Objectives'));
+  guestGame.testControl(13);guestGame.testControl(0);
+  assert.equal(gd.tree().hidden,false);assert.equal(gd.active(),gd.button('Next building'));
+  const treeText=()=>gd.tree().children.filter(e=>e.tag!=='button').map(e=>e.textContent).join('\n');
+  assert.match(treeText(),/Poles/);assert.match(treeText(),/Town Centre/);assert.match(treeText(),/Villager/);
+  hostGame.testControl(13);hostGame.testControl(13);hostGame.testControl(0);
+  assert.equal(hd.tree().hidden,false);
+  assert.doesNotMatch(hd.tree().children[0].textContent,/Poles/);
+  const treeBefore=guestGame.testWorld().time;
+  guestGame.testControl(0);
+  assert.doesNotMatch(treeText(),/Town Centre \(1 of/);
+  await eventually(()=>guestGame.testWorld().time>treeBefore&&hostGame.testWorld().time>treeBefore);
+  await eventually(()=>hostGame.testHash()===guestGame.testHash());
+  assert.equal(guestGame.testTeam(1).queue,2);
+  guestGame.testControl(1);
+  assert.equal(gd.tree().hidden,true);assert.equal(gd.active(),gd.button('Technology Tree'));
+  hd.menu().dispatch('keydown',{key:'Escape',preventDefault(){}});
   hd.menu().dispatch('keydown',{key:'Escape',preventDefault(){}});
   assert.equal(hd.menu().hidden,true);assert.equal(hd.dialog().inert,false);
   guestGame.testControl(1); // B resumes and restores map focus/selection.
@@ -479,7 +496,7 @@ test('DOM preview runs after verification and routes the guest training button t
   assert.equal(gd.button('Stop selected unit').disabled,true);
   await eventually(()=>guestGame.testUnit(1).order==='i'&&hostGame.testUnit(1).order==='i');
   hostGame.testControl(9);
-  guestGame.testControl(9);guestGame.testControl(13);guestGame.testControl(13);guestGame.testControl(0); // Explicit Leave match.
+  guestGame.testControl(9);guestGame.testControl(13);guestGame.testControl(13);guestGame.testControl(13);guestGame.testControl(0); // Explicit Leave match.
   assert.equal(gd.menu().removed,true);assert.equal(gd.dialog().removed,true);
   await eventually(()=>/Room setup stopped/.test(hd.status().textContent));
   assert.equal(hd.menu().hidden,true,'disconnect dismisses a stale menu');

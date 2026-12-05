@@ -326,3 +326,7 @@ The follow-up to `047a043` implements the Xbox LT+B selection shortcut in the tw
 ### 2026-12-05 — Two-player Find menu
 
 The follow-up to `9da6d1f` adds the Xbox Find chord to the multiplayer battlefield. Holding LT before opening RT takes the player to Find, where A selects a category and X focuses the next match. The other trigger order still allows five-unit training. Find uses owned and available entities from the battlefield projection and sends no match order.
+
+### 2026-12-05 — Technology Tree in the multiplayer menu
+
+The follow-up to `402cf2d` reads the shared technology model for the player's authenticated kingdom. The overview refreshes on the game clock to reflect age and research changes. Building navigation stays local and B returns to the same menu item without affecting either player's orders.
