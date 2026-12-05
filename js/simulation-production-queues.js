@@ -4,6 +4,7 @@
 /* Canonical discounted unit costs, shared by AI, UI and authoritative host.
  * Unit catalogue remains immutable and cancellation refunds the paid amount. */
 function unitEffectiveAge(team,kind,civs=S?.civ){
+ if(civs?.[team]===27&&Object.hasOwn(BURMESE_WARSHIPS,kind))return 1;
  const age=Number.isInteger(U[kind]?.age)?U[kind].age:0;
  return civs?.[team]===36&&kind==='hcan'?Math.max(0,age-1):([37,38,39].includes(civs?.[team]))&&kind==='eled'?Math.max(0,age-1):age;
 }
@@ -25,6 +26,7 @@ function unitTrainingUnlock(b,kind,world=S){
 function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age){
  const cost=U[kind]?.cost||{};
  const unit=U[kind],age=ages?.[team];
+ if(kind==='gal'&&civs?.[team]===27)return {...cost,g:30};
  if(kind==='vil'&&civs?.[team]===13){
   const discount=[8,13,18,23][age];
   if(discount!==undefined)return {f:Math.round(cost.f*(100-discount)/100)};
@@ -72,7 +74,7 @@ if(popOf(t)>=capOf(t)){
  pay(t,cost);
  if(merc)S.tech[t].mercKipchakClaims=(S.tech[t].mercKipchakClaims||0)+1;
  const elite=typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade(k,t):null;
- const duration=k==='hulk'?HULK_TIERS[hulkTier(t)].trainTime:elite?.trainingTime??(k==='camel'&&imperialCamelActive(t)?20:k==='skirm'&&S.tech[t]?.elsk?22:d.t);
+ const duration=k==='hulk'?HULK_TIERS[burmeseWarshipTier(t)].trainTime:(S.civ?.[t]===27?burmeseWarshipProfile(k,t)?.trainTime:undefined)??elite?.trainingTime??(k==='camel'&&imperialCamelActive(t)?20:k==='skirm'&&S.tech[t]?.elsk?22:d.t);
  b.q.push({k,t:duration,paidCost:{...cost},...(merc?{mercKipchak:true}:{})});
  return true}
 function cancelQ(b){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech[b.t]||!Array.isArray(b.q)||!b.q.length)return false;const q=b.q[b.q.length-1];if(!q||!U[q.k]){b.q.pop();return false}b.q.pop();

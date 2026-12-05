@@ -20,6 +20,15 @@ function grantBurmeseLumberResearch(team){
  for(const [key,age] of Object.entries(BURMESE_LUMBER_AGES))
   if(S.age[team]>=age)S.tech[team][key]=1;
 }
+// Shared upgrade completion adds only the new hull's HP delta.
+function upgradeBurmeseWarships(team){
+ const tier=burmeseWarshipTier(team);
+ if(!tier)return;
+ for(const unit of S.us){
+  const profiles=Object.hasOwn(BURMESE_WARSHIPS,unit.k)?BURMESE_WARSHIPS[unit.k]:null;
+  if(profiles&&unit.t===team&&unit.hp>0)unit.hp+=profiles[tier].hp-profiles[tier-1].hp;
+ }
+}
 function researchEffectiveAge(b,k,civs=S?.civ){
  const age=TE[k]?.age||0;
  if(civs?.[b?.t]===27&&b.k==='lumber'&&Object.hasOwn(BURMESE_LUMBER_AGES,k))return BURMESE_LUMBER_AGES[k];
