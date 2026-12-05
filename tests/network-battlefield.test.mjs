@@ -720,6 +720,41 @@ test('Burmese Hulk tiers use authenticated Dock orders and project the researche
  assert.equal(view.buildings.find(b=>b.id===dock).commands.find(o=>o.value==='hulk').label,'Carrack');
 });
 
+test('Burmese University naval armour is paid once per tier and persists through reload',()=>{
+ const c=fixture();
+ c.run(`S.civ=[27,0];S.age=[1,3];S.el.fill(0);
+  globalThis.univ=addB(0,'univ',20,27,true);globalThis.foreign=addB(1,'univ',30,27,true);
+  globalThis.dock=addB(0,'dock',24,27,true);
+  globalThis.hulk=addU(0,'hulk',22,30);globalThis.transport=addU(0,'trn',23,30);
+  globalThis.enemy=addU(1,'gal',25,30);
+  globalThis.damage=()=>{const hp=hulk.hp;dmgT(enemy,hulk);const lost=hp-hulk.hp;hulk.hp=hp;return lost};`);
+ const send=(key,b='univ',seat=0)=>c.act({type:'research',entities:[c.run(b+'.netId')],value:key},seat);
+ assert.equal(send('careening'),false,'Castle Age required');
+ assert.equal(send('careening','dock'),false,'University required');
+ assert.equal(send('careening','foreign',1),false,'rollout is Burmese only');
+ c.run('S.age[0]=2');
+ const base=c.run('damage()'),melee=c.run("combatArmor(hulk,'m')"),transportArmor=c.run("combatArmor(transport,'p')");
+ const funds=JSON.parse(c.run('JSON.stringify(S.res[0])'));
+ assert.equal(send('careening'),true);
+ assert.equal(funds.f-c.run('S.res[0].f'),100);
+ assert.equal(funds.g-c.run('S.res[0].g'),200);
+ c.run('upB(univ,49)');
+ assert.equal(c.run('damage()'),base);
+ c.run('upB(univ,1)');
+ assert.equal(c.run('damage()'),base-1);
+ assert.equal(send('careening'),false);
+ assert.equal(send('dryDock'),false,'Imperial Age required');
+ c.run('S.age[0]=3');
+ assert.equal(send('dryDock'),true);
+ c.run('upB(univ,60)');
+ assert.equal(c.run('damage()'),base-2);
+ assert.equal(c.run("combatArmor(hulk,'m')"),melee);
+ assert.equal(c.run("combatArmor(transport,'p')"),transportArmor+2);
+ assert.equal(c.run("combatArmor(enemy,'p')"),3);
+ assert.equal(c.run("saveG(false,'ck-naval-armour')&&loadG(false,'ck-naval-armour')"),true);
+ assert.equal(c.run("combatArmor(addU(0,'hulk',27,30),'p')"),3);
+});
+
 test('transport boarding and visible-shore landings preserve manifests, ownership and distinct safe passenger positions',()=>{
  const c=fixture();
  c.run("for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;worker.x=24.5;worker.y=29.5;soldier.x=25.5;soldier.y=29.5;soldier.st=4;globalThis.ship=addU(0,'trn',24.5,30.5)");
