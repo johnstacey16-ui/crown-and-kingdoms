@@ -187,6 +187,47 @@ test('Portuguese Arquebus predicts moving gunpowder targets',()=>{
  assert.equal(json(run,'projectileAim(shooter,target)').tx,baseline.tx,'foreign factions cannot keep Arquebus');
 });
 
+test('Burmese lumber upgrades appear automatically by age without a camp, cost or queue',()=>{
+ const run=game(27);
+ run("S.age[0]=0;CIV[27].fx(0);globalThis.ageCentre=addB(0,'tc',20,26,true)");
+ const woodTechs=()=>json(run,"technologyTreeModel(0).buildings.find(b=>b.id==='lumber').research");
+ assert.deepEqual(woodTechs().map(o=>[o.id,o.age,o.cost,o.state]),[
+  ['axe',1,{},'locked'],['saw',2,{},'locked'],['twoManSaw',3,{},'locked']
+ ]);
+ const initial=json(run,'S.res[0]');
+ for(let age=1;age<=3;age++){
+  run("ageCentre.rs={k:'age',t:.1};upB(ageCentre,.1)");
+  assert.equal(run('S.age[0]'),age);
+  assert.equal(woodTechs().filter(o=>o.state==='researched').length,age);
+ }
+ const rate=run("gm({t:0,k:'vil'},{k:'w'})");
+ assert.ok(Math.abs(rate-1.54)<1e-12,'third tier multiplies the actual wood gathering rate');
+ assert.deepEqual(json(run,'S.res[0]'),initial);
+ assert.equal(run('S.bs.some(b=>b.k==="lumber")'),false);
+ assert.equal(run('S.tech[1].axe'),undefined);
+ assert.equal(run("saveG(false,'ck_burmese_forest')"),true);
+ run('S.tech[0]={}');
+ assert.equal(run("loadG(false,'ck_burmese_forest')"),true);
+ assert.equal(run("gm({t:0,k:'vil'},{k:'w'})"),rate);
+ assert.equal(run("technologyTreeModel(1).buildings.find(b=>b.id==='lumber').research.some(o=>o.id==='twoManSaw')"),false);
+});
+
+test('Burmese Monastery discount flows through the tree and host payment but excludes other factions',()=>{
+ const run=game(27);
+ run("globalThis.abbey=addB(0,'monastery',22,27,true);globalThis.enemyAbbey=addB(1,'monastery',32,27,true)");
+ const cost=json(run,'TE.sanctity.cost');
+ const reduced=Object.fromEntries(Object.entries(cost).map(([kind,amount])=>[kind,amount/2]));
+ assert.deepEqual(json(run,"CK_GAME_COMMANDS.buildingOptions(S,0,abbey).find(o=>o.value==='sanctity').cost"),reduced);
+ assert.deepEqual(json(run,"technologyTreeModel(0).buildings.find(o=>o.id==='monastery').research.find(o=>o.id==='sanctity').cost"),reduced);
+ assert.deepEqual(json(run,"researchCost(enemyAbbey,'sanctity')"),cost);
+ run('S.res[0]={f:0,w:0,s:0,g:'+reduced.g+'}');
+ assert.equal(run("CK_GAME_COMMANDS.execute({type:'research',entities:[abbey.netId],value:'sanctity'},0,0)"),true);
+ assert.equal(run('S.res[0].g'),0);
+ assert.deepEqual(json(run,'TE.sanctity.cost'),cost);
+ run('upB(abbey,TE.sanctity.t)');
+ assert.equal(run('S.tech[0].sanctity'),1);
+});
+
 test('Burmese military upgrades modify real cavalry-vs-ranged and Battle Elephant armor',()=>{
  const run=game(27);
  run('CIV[27].fx(0)');
@@ -201,9 +242,13 @@ test('Burmese military upgrades modify real cavalry-vs-ranged and Battle Elephan
  run("globalThis.cavalry={k:'knight',t:0,x:20,y:25};globalThis.ranged={k:'rattan',t:1,x:22,y:25,hp:500,p:[]}");
  const anti=()=>run("(()=>{ranged.hp=500;dmgT(cavalry,ranged);return 500-ranged.hp})()");
  const raw=anti();
+ const mountedArcher="(()=>{const archer={...ranged,k:'arc',hp:500};dmgT({k:'cavarch',t:0,x:20,y:25},archer);return 500-archer.hp})()";
+ const archerBefore=run(mountedArcher);
  assert.equal(run("research(castle,'ut27')"),true);
  run('upB(castle,40.1)');
  assert.equal(anti(),raw+4,'Manipur Cavalry bonus only versus ranged');
+ assert.equal(run(mountedArcher),archerBefore+4,'Manipur also applies to mounted archers');
+ assert.deepEqual(json(run,"researchCost(castle,'ut27p')"),{f:400,w:300});
  assert.equal(run("research(castle,'ut27p')"),true);
  run('upB(castle,40.1)');
  assert.equal(run("combatArmor({k:'batele',t:0},'p')"),p0+1);

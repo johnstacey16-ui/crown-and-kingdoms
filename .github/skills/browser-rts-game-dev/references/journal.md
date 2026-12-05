@@ -339,3 +339,7 @@ The multiplayer Y shortcut reuses the same projected construction and training c
 ### 2026-12-05 — Chart terrain without granting sight
 
 Circumnavigation reuses the paid technology ledger for its ship queue bonus and derives charted terrain independently from visibility. The owner’s map seeds its terrain cache once, then continues receiving only current-sight updates. The regression verifies faction restrictions, paid host research, hidden enemy and resource data, and save/load. Age-up HP increases use additive deltas so existing damage and other researched bonuses persist.
+
+### 2026-12-05 — Automatic faction research uses the existing ledger
+
+Free Burmese lumber upgrades write to the same technology ledger on initialization and age advancement. Tree entries and host research use the same gates and pricing as solo. Regression coverage includes gathering, host payment, mounted-archer bonus damage, and a current-build reload.
