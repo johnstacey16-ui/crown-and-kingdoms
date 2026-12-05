@@ -93,6 +93,13 @@ test('both humans recall local LB groups and reform Line/Split through HTTP with
   const map=game.CK_UNIT_MAP.create({canvas,description:descriptions[team],submit:o=>(team?p.guestLive:p.hostLive).submit(o),leave(){}});
   game.testRefreshMap(map,team);
   const units=p.eval(game,'fixtureRanks['+team+'].map(u=>({x:u.x,y:u.y,id:u.netId}))');
+  const beforeFind=game.testHash();
+  map.control({}, {6:true});map.control({7:true},{6:true,7:true});
+  map.control({0:true},{0:true,6:true,7:true},[-1,-1]);
+  assert.deepEqual(Array.from(map.selection()),Array.from(units,u=>u.id),'Find selects that player’s military');
+  map.control({},{});
+  assert.equal(game.testHash(),beforeFind);
+  assert.equal((team?p.guestLive:p.hostLive).snapshot().commandPending,false);
   map.choose(units[0]);map.choose(units[1],true);
   map.control({1:true},{1:true,6:true});
   assert.deepEqual(Array.from(map.selection()),[units[0].id],'LT+B removes only the aimed member');

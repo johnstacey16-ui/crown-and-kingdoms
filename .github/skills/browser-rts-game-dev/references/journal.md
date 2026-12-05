@@ -322,3 +322,7 @@ The follow-up to `5a38732` uses D-pad Up in the expanded minimap to signal at th
 ### 2026-12-04 — Remove individual members from the two-player selection
 
 The follow-up to `047a043` implements the Xbox LT+B selection shortcut in the two-player preview. It removes the selected unit or building under the reticle and keeps the remaining selection in order. Reusing the ordinary selection hit tests keeps the two gestures consistent. Active menus and cancelled commands keep their existing B behaviour.
+
+### 2026-12-05 — Two-player Find menu
+
+The follow-up to `9da6d1f` adds the Xbox Find chord to the multiplayer battlefield. Holding LT before opening RT takes the player to Find, where A selects a category and X focuses the next match. The other trigger order still allows five-unit training. Find uses owned and available entities from the battlefield projection and sends no match order.
