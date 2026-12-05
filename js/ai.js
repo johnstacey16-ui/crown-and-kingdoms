@@ -12,7 +12,7 @@ function aiTeamRoster(t){
   else if(!u.ld&&!U[u.k].sh&&u.k!=='scout'&&u.k!=='king'&&u.k!=='cart'&&!u.retreating)arm.push(u);
   if(u.k==='fish'&&!u.ld)fish.push(u);
   if(['scout','camelscout'].includes(u.k)&&!u.ld)scouts.push(u);
-  if(['gal','fire','demo','cgal','turtle','caravel','thirisadai'].includes(u.k)&&!u.ld)galleys.push(u)
+  if(['gal','fire','demo','cgal','turtle','caravel','thirisadai','dromon','longship'].includes(u.k)&&!u.ld)galleys.push(u)
  }
  for(const b of S.bs)if(b&&b.t===t&&b.hp>0){
   bl.push(b);
@@ -27,12 +27,18 @@ function aiHostileComposition(humanArmy){
   humanCav:humanArmy.filter(u=>CAVARM.has(u.k)).length,
   humanRanged:humanArmy.filter(u=>['arc','xbow','lbow','skirm','mgd','genoa','jan','hcan','conq'].includes(u.k)).length,
   humanSiege:humanArmy.filter(u=>['ram','mang','scor','treb','bomb','cata'].includes(u.k)).length,
-  humanInf:humanArmy.filter(u=>['mil','spear','woad','bers','huskarl','jaguar','saml','tk','axe','gbeto','condottiero'].includes(u.k)).length
+  humanInf:humanArmy.filter(u=>['mil','spear','woad','bers','huskarl','jaguar','saml','tk','axe','gbeto','condottiero','ghulam'].includes(u.k)).length
  }
 }
 
-function aiTeam(t,dt){if(!S||!Number.isInteger(t)||t<=0||t>=S.teamN||!Number.isFinite(dt)||dt<=0||!S.res?.[t])return;const A=S.ai[t]||(S.ai[t]={cd:1,wave:0,nx:0,kn:new Set()});A.cd-=dt;if(A.cd>0)return;A.cd=([4.5,3.2,2.4,1.8,1.35,1.05][diff])*(1+(t-1)*.05);const R=S.res[t],{my,vil,arm,fish,scouts,galleys,bl,tc}=aiTeamRoster(t);if(!tc)return;
+function aiTeam(t,dt){if(!S||!Number.isInteger(t)||t<=0||t>=S.teamN||!Number.isFinite(dt)||dt<=0||!S.res?.[t])return;const A=S.ai[t]||(S.ai[t]={cd:1,wave:0,nx:0,kn:new Set()});A.cd-=dt;if(A.cd>0)return;A.cd=([4.5,3.2,2.4,1.8,1.35,1.05][diff])*(1+(t-1)*.05);const R=S.res[t],{my,vil,arm:fieldArmy,fish,scouts,galleys,bl,tc}=aiTeamRoster(t);if(!tc)return;
+const skirmish=!cmp;
+const relicHunt=!!(skirmish&&S.rel?.length);
+const activeWave=A.on||A.stg?A.wu:undefined;
+if(relicHunt)aiCollectRelics(t,my,bl,activeWave);
 const {hostileFleet,hostileShips,humanArmy,humanShips,navalThreatCount}=aiClassifyHostileForces(t);
+if(skirmish)aiAssignMonkConversions(my,humanArmy,activeWave);
+const arm=skirmish?fieldArmy.filter(u=>u.k!=='mon'||u.o!=='r'&&u.o!=='v'&&!u.rel):fieldArmy;
 aiShareResources(t,A,R);
 aiRetreat(t,my,tc,bl);
 aiTradeEscorts(A,my,arm,galleys,hostileFleet,humanArmy);
@@ -62,7 +68,12 @@ if(vil.length>=7&&S.bs.filter(b=>b.t===t&&b.k==='bar'&&b.hp>0).length<1+(arm.len
  }
  if(vil.length>=8&&cnt(S.civ?.[t]===35?'folwark':'mill')<1+(S.t>900)+(S.t>1800))aiNear(vil,S.civ?.[t]===35?'folwark':'mill',['f'],t);
 else if(cnt('rng')&&S.age[t]>=1&&vil.length>=12&&!cnt('stable')&&(arm.length>=4))aiBuild(vil,'stable',t);else if(cnt('bar')&&S.age[t]>=1&&vil.length>=12&&!cnt('smith')&&(arm.length>=4))aiBuild(vil,'smith',t);else if(S.age[t]>=1&&cnt('tower')<PERS[aip].tw&&vil.length>=12)aiBuild(vil,'tower',t);else if(S.age[t]>=2&&!cnt('castle')&&vil.length>=14)aiBuild(vil,'castle',t);else if(S.age[t]>=2&&!cnt([41,42].includes(S.civ?.[t])?'fchurch':'monastery')&&vil.length>=14)aiBuild(vil,[41,42].includes(S.civ?.[t])?'fchurch':'monastery',t);else if(S.age[t]>=2&&!cnt('siege')&&vil.length>=16)aiBuild(vil,'siege',t);else if(S.age[t]>=2&&!cnt('univ')&&cnt('smith')&&vil.length>=18)aiBuild(vil,'univ',t);else if(vm===1&&S.age[t]>=3&&!cnt('wonder')&&vil.length>=20)aiBuild(vil,'wonder',t);
- else if(S.age[t]>=3&&S.civ?.[t]===26&&cnt('feitoria')<2&&vil.length>=18&&popOf(t)+20<=capOf(t)&&can(t,B.feitoria.cost))aiBuild(vil,'feitoria',t);else if(S.age[t]>=1&&!cnt('market')&&vil.length>=14)aiBuild(vil,'market',t);
+ else if(S.age[t]>=3&&S.civ?.[t]===26&&buildingUnlock('feitoria',t).state==='available'&&cnt('feitoria')<2&&vil.length>=18&&popOf(t)+20<=capOf(t)&&can(t,B.feitoria.cost))aiBuild(vil,'feitoria',t);else if(S.age[t]>=1&&!cnt('market')&&vil.length>=14)aiBuild(vil,'market',t);
+if(S.age[t]>=3&&civilizationBuildingAllowed('caravanserai',t)&&!cnt('caravanserai')&&can(t,B.caravanserai.cost)){
+ const trader=my.find(u=>u.k==='cart'&&!u.ld&&!u.tradePaused&&u.tradeFromKey&&u.tradeDestKey);
+ const market=trader&&bl.find(b=>b.k==='market'&&b.done&&b.hp>0&&trader.tradeFromKey===[t,b.k,b.x,b.y].join(':'));
+ if(market)aiBuild(vil,'caravanserai',t,market);
+}
 if(S.age[t]>=1&&S.t>420&&vil.length>=12&&cnt('tower')<PERS[aip].tw&&can(t,B.tower.cost))aiBuild(vil,'tower',t);
 if(PERS[aip].cv&&S.age[t]>=1&&cnt('bar')&&!cnt('stable')&&vil.length>=10&&(arm.length>=4||R.w>=B.stable.cost.w+100)&&can(t,B.stable.cost))aiBuild(vil,'stable',t);
 if(PERS[aip].rg&&cnt('bar')&&cnt('rng')<2&&vil.length>=10&&(arm.length>=4||R.w>=B.rng.cost.w+100)&&can(t,B.rng.cost))aiBuild(vil,'rng',t);
@@ -77,7 +88,7 @@ if(PERS[aip].rg&&cnt('bar')&&cnt('rng')<2&&vil.length>=10&&(arm.length>=4||R.w>=
  }
 }}
 const composition=aiHostileComposition(humanArmy);
-aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,navalThreatCount,composition});
+aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,navalThreatCount,composition,relicHunt});
 aiPlanResearch(t,{my,vil,arm,bl,tc,R,humanShips,composition});
 aiRepairImportantBuildings(t,A,bl,vil);
 /* Reuse a single live hostile threat roster for villager evacuation, base defence and allied relief. */

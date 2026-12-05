@@ -365,7 +365,7 @@ test('LT+A confirms one five-unit training request only while RT is held and pen
   const f=fixture(),source=world();source.bs[1].done=true;
   const before=JSON.stringify(source);f.map.refresh(source,1,32,32,true);f.map.control({13:true});
   tap(f.map,{6:true});assert.equal(f.orders.length,0,'LT+A on the map does not train');
-  f.map.control({7:true},{7:true,6:true});assert.equal(f.orders.length,0,'opening the menu does not train');
+  f.map.control({},{});f.map.control({7:true},{7:true});assert.equal(f.orders.length,0,'opening the command menu does not train');
   f.map.control({0:true},{0:true,6:true,7:true});
   assert.equal(JSON.stringify(f.orders),JSON.stringify([{type:'train',entities:['b2'],value:'vil',count:5}]));
   assert.match(f.description.textContent,/Five-villager/);assert.match(f.description.textContent,/host execution/);
@@ -590,3 +590,240 @@ test('building double-tap cancellation and expiry preserve ordinary single-build
 });
 
 
+
+test('L3 focuses the current owned selection or completed Town Centre while retaining zoom and selection',()=>{
+ const f=fixture(),source=world(),map=f.map;
+ source.bs[1].done=true;
+ source.us.push({netId:'u5',t:1,k:'mil',hp:40,x:24,y:22});
+ map.refresh(source,1,32,32,false);
+ map.choose({x:20,y:22});map.choose({x:24,y:22},true);
+ focusAt(map,{x:3,y:4});
+ source.us[1].x=17;source.us[1].y=16;
+ map.refresh(source,1,32,32,false);
+ const zoom=map.viewport().zoom,before=JSON.stringify(source);
+ map.control({10:true});
+ const focused=map.viewport();
+ assert.equal(focused.zoom,zoom);
+ assert.equal(focused.x+focused.width/2,17);
+ assert.equal(focused.y+focused.height/2,16);
+ assert.deepEqual(Array.from(map.selection()),['u2','u5']);
+ assert.match(f.description.textContent,/snapped to selection/);
+ map.control({1:true});
+ map.control({10:true});
+ assert.equal(map.viewport().x+map.viewport().width/2,19.5);
+ assert.equal(map.viewport().y+map.viewport().height/2,19.5);
+ assert.deepEqual(Array.from(map.selection()),[]);
+ assert.match(f.description.textContent,/snapped to your Town Centre/);
+ assert.equal(f.orders.length,0);
+ assert.equal(JSON.stringify(source),before);
+});
+
+test('L3 ignores modified contexts and unfocusable targets, and cancels an unfinished A gesture',()=>{
+ const f=fixture(),source=world(),map=f.map;
+ map.refresh(source,1,32,32,true);map.choose({x:20,y:22});focusAt(map,{x:13,y:13});
+ const original=JSON.stringify(map.viewport());
+ map.control({10:true},{6:true,10:true});
+ map.control({7:true},{7:true});map.control({10:true},{7:true,10:true});map.control({},{});
+ assert.equal(JSON.stringify(map.viewport()),original);
+ map.control({5:true});map.control({10:true});
+ assert.equal(map.viewport().overview,true);
+ map.control({5:true});assert.equal(JSON.stringify(map.viewport()),original);
+ map.control({0:true},{0:true});
+ map.control({10:true},{0:true,10:true});map.control({},{});
+ assert.equal(f.orders.length,0,'releasing the interrupted A gesture issues no order');
+ assert.deepEqual(Array.from(map.selection()),['u2']);
+ source.us[1].t=0;
+ map.refresh(source,1,32,32,true);
+ const withoutTarget=JSON.stringify(map.viewport());
+ map.control({10:true});
+ assert.equal(JSON.stringify(map.viewport()),withoutTarget);
+ assert.deepEqual(Array.from(map.selection()),[]);
+ assert.equal(f.orders.length,0);
+});
+
+test('LT right-stick waypoints preserve zoom and selection, cycle once per flick and stay local',()=>{
+ const f=fixture(),source=world(),map=f.map;
+ map.refresh(source,1,32,32,true);map.choose({x:20,y:22});zoomIn(map);
+ const zoom=map.viewport().zoom,before=JSON.stringify(source);
+ const place=point=>{
+  map.control({5:true});map.choose(point);map.control({3:true});
+  map.control({11:true},{6:true,11:true});
+  return map.viewport();
+ };
+ const first=place({x:12,y:13}),second=place({x:22,y:24});
+ const neutral=()=>map.control({},{6:true});
+ const steer=x=>map.control({},{6:true},[0,0,x,-.8],.1);
+ neutral();steer(1);assert.deepEqual(map.viewport(),first);
+ steer(1);assert.deepEqual(map.viewport(),first,'held stick cannot cycle twice');
+ neutral();steer(-1);assert.deepEqual(map.viewport(),second);
+ map.control({11:true},{6:true,11:true});
+ assert.match(f.description.textContent,/removed/);
+ neutral();steer(-1);assert.deepEqual(map.viewport(),first);
+ assert.equal(map.viewport().zoom,zoom);
+ assert.deepEqual(Array.from(map.selection()),['u2']);
+ assert.equal(f.orders.length,0);assert.equal(JSON.stringify(source),before);
+ map.refresh(source,0,32,32,true);
+ const otherTeam=map.viewport();
+ neutral();steer(1);assert.deepEqual(map.viewport(),otherTeam);
+ assert.match(f.description.textContent,/add a navigation waypoint/);
+});
+
+test('navigation waypoint inputs stay out of overview, command wheels and unfinished A gestures',()=>{
+ const f=fixture(),map=f.map;
+ map.refresh(world(),1,32,32,true);map.choose({x:20,y:22});
+ focusAt(map,{x:14,y:14});
+ const original=map.viewport();
+ map.control({5:true});
+ map.control({11:true},{6:true,11:true});
+ assert.equal(map.viewport().overview,true);
+ map.control({5:true});assert.deepEqual(map.viewport(),original);
+ map.control({7:true},{7:true});
+ map.control({11:true},{6:true,7:true,11:true});map.control({},{});
+ map.control({},{6:true});map.control({},{6:true},[0,0,1]);
+ assert.match(f.description.textContent,/add a navigation waypoint/);
+ map.control({0:true},{0:true,6:true});
+ map.control({11:true},{0:true,6:true,11:true});map.control({},{});
+ assert.match(f.description.textContent,/waypoint added/);
+ assert.deepEqual(Array.from(map.selection()),['u2']);assert.equal(f.orders.length,0);
+});
+
+test('LT+X rallies selected buildings to an occupied point without changing selection',()=>{
+ const f=fixture(),source=world(),map=f.map;
+ source.bs[1].done=true;
+ source.us[1].x=25;source.us[1].y=24;
+ map.refresh(source,1,32,32,true);map.control({13:true});
+ map.choose({x:25,y:24},true);
+ assert.deepEqual(Array.from(map.selection()),['b2']);
+ const before=JSON.stringify(source);
+ map.control({2:true},{2:true});
+ assert.equal(f.orders.length,0,'bare X does not issue a rally order');
+ map.control({2:true},{6:true,2:true});
+ assert.equal(JSON.stringify(f.orders),JSON.stringify([{type:'rally',entities:['b2'],point:{x:25,y:24}}]));
+ map.control({2:true},{6:true,2:true});
+ assert.equal(f.orders.length,1,'pending commands block duplicate submissions');
+ assert.deepEqual(Array.from(map.selection()),['b2']);
+ assert.equal(JSON.stringify(source),before);
+});
+
+test('LT+X does not rally units or leak into a map overview or the command wheel',()=>{
+ const f=fixture(),source=world(),map=f.map;
+ source.bs[1].done=true;
+ map.refresh(source,1,32,32,true);map.choose({x:20,y:22});
+ const shortcut=held=>map.control({2:true},{2:true,6:true,...held});
+ shortcut();assert.match(f.description.textContent,/production buildings/);
+ map.control({13:true});
+ map.control({5:true});shortcut();assert.equal(map.viewport().overview,true);
+ map.control({5:true});
+ map.control({7:true},{7:true});shortcut({7:true});map.control({},{});
+ assert.equal(f.orders.length,0);
+ assert.deepEqual(Array.from(map.selection()),['b2']);
+});
+
+test('holding Down on the expanded minimap clears navigation waypoints and preserves the battlefield view',()=>{
+ const f=fixture(),map=f.map;
+ map.refresh(world(),1,32,32,true);map.choose({x:20,y:22});zoomIn(map);
+ map.control({11:true},{6:true,11:true});
+ map.control({},{},[1,1],.1);
+ map.control({11:true},{6:true,11:true});
+ const viewport=map.viewport(),selection=Array.from(map.selection());
+ const open=()=>map.control({5:true});
+ const hold=(frames,edge=true)=>{
+  for(let i=0;i<frames;i++)map.control(i===0&&edge?{13:true}:{},{13:true},[],.1);
+ };
+ open();hold(1);map.control({},{});hold(7);
+ assert.doesNotMatch(f.description.textContent,/cleared/,'a quick tap cannot contribute to a later hold');
+ hold(1,false);assert.match(f.description.textContent,/cleared/);
+ assert.equal(map.viewport().overview,true);
+ map.control({1:true});assert.deepEqual(map.viewport(),viewport);
+ assert.deepEqual(Array.from(map.selection()),selection);
+ map.control({},{6:true});map.control({},{6:true},[0,0,1]);
+ assert.match(f.description.textContent,/add a navigation waypoint/);
+ assert.equal(f.orders.length,0);
+});
+
+test('closing the minimap or losing focus cancels Down and a held button cannot restart the reset',()=>{
+ for(const exit of ['B','RB','Y','blur','suspend']){
+  const f=fixture(),map=f.map;
+  map.refresh(world(),1,32,32,true);map.choose({x:20,y:22});zoomIn(map);
+  map.control({11:true},{6:true,11:true});
+  map.control({5:true});
+  map.control({13:true},{13:true},[],.1);
+  for(let i=0;i<5;i++)map.control({},{13:true},[],.1);
+  if(exit==='blur')f.handlers.get('blur')();else if(exit==='suspend')map.suspend();
+  else{
+   const button={B:1,RB:5,Y:3}[exit];
+   map.control({[button]:true},{[button]:true,13:true});
+  }
+  map.control({5:true},{5:true,13:true});
+  for(let i=0;i<9;i++)map.control({},{13:true},[],.1);
+  map.control({1:true});
+  map.control({},{6:true});map.control({},{6:true},[0,0,1]);
+  assert.match(f.description.textContent,/Navigation waypoint 1 of 1/,exit);
+  assert.equal(f.orders.length,0);
+ }
+});
+
+test('LT+B removes only the selected member under the reticle, even while an order is pending',()=>{
+ const f=fixture(),source=world(),map=f.map;
+ source.us.push({netId:'u5',t:1,k:'mil',hp:40,x:23,y:22});
+ map.refresh(source,1,32,32,false);
+ map.choose({x:20,y:22});map.choose({x:23,y:22},true);
+ map.control({1:true},{1:true,6:true});
+ assert.deepEqual(Array.from(map.selection()),['u2']);
+ map.choose({x:23,y:22},true);
+ map.control({}, {},[1,1],.1);
+ map.control({1:true},{1:true,6:true});
+ assert.deepEqual(Array.from(map.selection()),['u2','u5'],'empty reticle preserves selection');
+ map.choose({x:20,y:22},true);
+ map.control({1:true},{1:true,6:true});
+ assert.deepEqual(Array.from(map.selection()),['u5']);
+ map.control({1:true});assert.deepEqual(Array.from(map.selection()),[]);
+ map.control({1:true},{1:true,6:true});assert.equal(f.left(),false);
+ assert.equal(f.orders.length,0);
+});
+
+test('LT+B can remove a selected Town Centre and still closes the minimap first',()=>{
+ const f=fixture(),source=world(),map=f.map;
+ source.bs[1].done=true;
+ map.refresh(source,1,32,32,true);
+ map.control({13:true});
+ map.control({5:true});map.control({1:true},{1:true,6:true});
+ assert.equal(map.viewport().overview,false);assert.equal(map.selected(),'b2');
+ map.control({1:true},{1:true,6:true});
+ assert.deepEqual(Array.from(map.selection()),[]);
+ assert.equal(f.orders.length,0);
+});
+
+test('Find focuses owned matches in order, selects the category, and leaves orders untouched',()=>{
+ const f=fixture(),source=world(),map=f.map;
+ source.bs[1].done=true;
+ source.bs.push({netId:'b3',t:1,k:'tc',hp:100,x:24,y:23,s:3,done:true});
+ map.refresh(source,1,32,32,true);map.choose({x:20,y:22});zoomIn(map);
+ const zoom=map.viewport().zoom;
+ map.control({}, {6:true});map.control({7:true},{6:true,7:true});
+ assert.match(f.description.textContent,/Find/);
+ for(let i=1;i<=2;i++){
+  map.control({2:true},{2:true,6:true,7:true});
+  assert.match(f.description.textContent,new RegExp('town centres '+i+' of 2'));
+  assert.deepEqual(Array.from(map.selection()),['u2']);assert.equal(map.viewport().zoom,zoom);
+ }
+ map.control({0:true},{0:true,6:true,7:true});
+ assert.deepEqual(Array.from(map.selection()),['b2','b3']);
+ map.control({0:true},{0:true,6:true,7:true},[1,-1]);
+ assert.match(f.description.textContent,/No available castles/i);
+ assert.deepEqual(Array.from(map.selection()),['b2','b3']);
+ map.control({1:true},{1:true,6:true,7:true});
+ assert.match(f.description.textContent,/Find menu closed/);
+ assert.equal(f.orders.length,0);
+});
+
+test('releasing Find with A held cannot issue a battlefield order',()=>{
+ const f=fixture(),source=world(),map=f.map;
+ source.bs[1].done=true;
+ map.refresh(source,1,32,32,true);map.choose({x:20,y:22});
+ map.control({}, {6:true});map.control({7:true},{6:true,7:true});
+ map.control({0:true},{0:true});
+ map.control({},{});
+ assert.deepEqual(Array.from(map.selection()),['u2']);
+ assert.equal(f.orders.length,0);
+});

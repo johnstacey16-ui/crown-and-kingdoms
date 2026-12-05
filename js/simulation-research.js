@@ -14,8 +14,15 @@ function ageRequirements(t,world=S){
 // Source-current Burgundian discounts and earlier economic research apply
 // to actual payment AND the read-only tech tree. Keep TE costs immutable.
 const BURGUNDIAN_ECONOMIC_TECHS=new Set(['loom','wheel','handcart','gath','carry','axe','saw','gmine','smine','coll','plow','crop']);
+const BURMESE_LUMBER_AGES=Object.freeze({axe:1,saw:2,twoManSaw:3});
+function grantBurmeseLumberResearch(team){
+ if(S.civ?.[team]!==27)return;
+ for(const [key,age] of Object.entries(BURMESE_LUMBER_AGES))
+  if(S.age[team]>=age)S.tech[team][key]=1;
+}
 function researchEffectiveAge(b,k,civs=S?.civ){
  const age=TE[k]?.age||0;
+ if(civs?.[b?.t]===27&&b.k==='lumber'&&Object.hasOwn(BURMESE_LUMBER_AGES,k))return BURMESE_LUMBER_AGES[k];
  const rule=typeof CIV==='undefined'?null:CIV[civs?.[b?.t]]?.earlyResearch;
  // The live civilization roster owns early-unlock exceptions. Economic
  // groups reuse the same set that controls Burgundian research discounts.
@@ -27,8 +34,12 @@ function researchCost(b,k,civs=S?.civ,world=S){
  const cost=TE[k]?.cost||{},index=civs?.[b?.t];
  if(b?.k==='smith'&&Number.isInteger(index)&&CIV[index]?.n==='Spanish'&&cost.g)
   return {...cost,g:0};
+ if(index===27){
+  if(b.k==='lumber'&&Object.hasOwn(BURMESE_LUMBER_AGES,k))return {};
+  if(b.k==='monastery')return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,amount*.5]));
+ }
  if(index===37&&b?.k==='bar')return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,Math.ceil(amount/2)]));
- if(index===35&&['blood','lcav','huss'].includes(k)&&cost.f)return {...cost,f:Math.ceil(cost.f*.5)};
+ if(index===35&&['blood','lcav','wingedHussar'].includes(k)&&cost.f)return {...cost,f:Math.ceil(cost.f*.5)};
  if(index===36){
   if(b?.k==='mine'&&(k==='gmine'||k==='smine'))return {};
   if(b?.k==='monastery'&&world?.tech?.[b.t]?.ut36p&&cost.g){

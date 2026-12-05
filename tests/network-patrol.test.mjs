@@ -156,10 +156,10 @@ test('RT stances distinguish each value and mark current only for a unanimous gr
  const canvas={style:{},setAttribute(){},addEventListener(){},focus(){},getContext:()=>new Proxy({fillText:s=>labels.push(s)},{get:(o,k)=>o[k]||(()=>{})})};
  const map=c.CK_UNIT_MAP.create({canvas,description,submit:o=>{orders.push(o);return{ok:true}},leave(){}});c.map=map;
  c.run('ranks[0].st=0;ranks[1].st=4;map.refresh(S,0,W,H,true)');map.choose({x:23.5,y:24.5});map.choose({x:25.5,y:24.5},true);
- const optionCount=c.run('CK_GAME_COMMANDS.unitOptions(S,0,ranks[0]).length');map.control({7:true},{7:true});for(let i=0;i<optionCount;i++){const a=i*Math.PI*2/optionCount;map.control({},{7:true},[Math.sin(a),-Math.cos(a)])}assert.equal(labels.some(s=>/\(current\)/.test(s)),false,'mixed group has no misleading current label');map.control({},{});
- c.run('ranks[0].st=4;map.refresh(S,0,W,H,true)');labels.length=0;map.control({7:true},{7:true});const a=(optionCount-1)*Math.PI*2/optionCount;map.control({},{7:true},[Math.sin(a),-Math.cos(a)]);assert.ok(labels.includes('Stance: No Attack (current)'));map.control({},{});
+ const items=c.run('CK_GAME_COMMANDS.unitOptions(S,0,ranks[0])'),optionCount=items.length;map.control({7:true},{7:true});for(let i=0;i<optionCount;i++){const a=i*Math.PI*2/optionCount;map.control({},{7:true},[Math.sin(a),-Math.cos(a)])}assert.equal(labels.some(s=>/\(current\)/.test(s)),false,'mixed group has no misleading current label');map.control({},{});
+ c.run('ranks[0].st=4;map.refresh(S,0,W,H,true)');labels.length=0;map.control({7:true},{7:true});const a=items.findIndex(o=>o.type==='stance'&&o.value==='no-attack')*Math.PI*2/optionCount;map.control({},{7:true},[Math.sin(a),-Math.cos(a)]);assert.ok(labels.includes('Stance: No Attack (current)'));map.control({},{});
  for(const value of ['aggressive','defensive','stand-ground','passive','no-attack']){
-  c.run('map.refresh(S,0,W,H,true)');const items=c.run('CK_GAME_COMMANDS.unitOptions(S,0,ranks[0])'),angle=items.findIndex(o=>o.type==='stance'&&o.value===value)*Math.PI*2/items.length,before=c.hash();
+  c.run('map.refresh(S,0,W,H,true)');const angle=items.findIndex(o=>o.type==='stance'&&o.value===value)*Math.PI*2/items.length,before=c.hash();
   map.control({7:true},{7:true});map.control({},{7:true},[Math.sin(angle),-Math.cos(angle)]);map.control({0:true},{7:true,0:true});map.control({},{});
   assert.equal(orders.at(-1).value,value);assert.deepEqual(Array.from(orders.at(-1).entities),Array.from(c.ids));assert.equal(c.hash(),before);
   const count=orders.length;map.control({7:true},{7:true});map.control({0:true},{7:true,0:true});map.control({},{});assert.equal(orders.length,count,'pending authority blocks repeats');

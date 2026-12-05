@@ -229,3 +229,117 @@ The follow-up to `eaa66aa` uses [unit 185 in Update 188329](https://github.com/S
 
 ### 2026-11-30 — Condottiero team recruitment
 The follow-up to `dc731f4` implements [unit 882 in Update 188329](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json). The shared Barracks offer uses the command world's diplomacy and grants Italians and their allies access in the Imperial Age for 50 food and 35 gold. Paid orders complete if diplomacy changes. Future orders recheck the current alliance. Condottieri gain the pinned class bonus against gunpowder units, and only Italians receive their passive one melee and one pierce armour. Italian and allied AI can select the regular paid order when gunpowder units are present. Both views use an original procedural infantry sprite. Painted artwork and physical Xbox acceptance remain open.
+
+### 2026-11-30 — Dromon coastal artillery
+The follow-up to `ff8a812` implements [unit 1795 in Update 188329](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json) for Byzantines, Huns, Goths, Romans and Armenians. Dromons use paid Imperial Age Dock training without Chemistry. Their five fixed-aim stones share the existing projectile, splash, save and Attack Ground paths. Armenians fire a sixth stone, and Cilician Fleet adds Dromon range and Demolition Ship splash. Byzantines fire faster and Greek Fire increases splash. Romans gain passive armour. The AI uses the coastal artillery policy. Both views use an original procedural ship. Dedicated painted art, full damage falloff parity and physical Xbox acceptance remain open.
+
+### 2026-11-30 — Viking Longship and Elite Dock research
+The follow-up to `8c5db93` adds [units 250 and 533 in Update 188329](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json). Vikings train Longships in the Castle Age and research Elite Longship at the Imperial Dock. The existing cost selector applies age-scaled Viking warship discounts across the menu, AI and host. A volley uses a primary arrow that benefits from the normal upgrades and Bogsveigar, plus three fixed-aim one-damage arrows that survive saves and enter peer checkpoints. Tests cover paid research, wounded and newly trained units, projected Elite equipment and AI recruitment against Fire Ships. Original procedural hulls use team-colour shields, with gold details for Elite. Painted sheets and physical Xbox acceptance remain open.
+
+### 2026-11-30 — Imperial Camel Rider
+The follow-up to `ee3ab31` adds [unit 207 and upgrade 521 in Update 188329](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json). The legacy Indians slot researches Imperial Camel Rider at its Imperial Stable after Heavy Camel Rider. The tier retains the shared Camel Rider unit key and identity. Normal research applies the new HP and attack to current and future riders, and new orders train in 20 seconds. The faction's Camel Rider line reloads 20% faster. The Imperial tier receives its ship and Mameluke counters and uses a gold saddle cloth drawn over the existing original camel artwork in both views. Dedicated art, the wider faction rework and physical Xbox testing remain open.
+
+### 2026-11-30 — Grand Trunk Road and host-validated Market trades
+The follow-up to `97cd815` implements [Grand Trunk Road research 506 in Update 188329](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json). The legacy Indians slot pays 250 food and 200 wood for 40 seconds of Castle Age research. One owner check powers the gold mining, relic and trade bonuses and the 10% fee. Solo Market menus, AI trades and authenticated commands use the live team's quote and the same settlement path. The host accepts only ordinary 100-resource buy or sell orders on a single completed owned Market. Prices enter deterministic checkpoints and the live preview version changes together with WebRTC channel compatibility. Physical Xbox testing remains open.
+
+### 2026-11-30 — Indian faction economy, gunpowder and team bonuses
+The follow-up to `f6f467d` uses the [Hindustani bonus list](https://aoe2-counterforge.github.io/en/civ/hindustanis) and [Update 188329 data](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json). The legacy Indians slot uses the shared Villager training cost for its age discounts and refunds the original paid amount. Its gunpowder units gain one melee and one pierce armour, and the current alliance ledger adds two standard-building damage to eligible camel and scout-line units. Shatagni uses the pinned 40-second time. The game retains the existing faction ID and name. The Ghulam, Caravanserai and physical Xbox work remain open.
+
+### 2026-11-30 — Ghulam infantry and Elite upgrade
+The follow-up to `b78acda` adds [Ghulam units 1747 and 1749 in Update 188329](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json). The legacy Indians Castle trains Ghulams from Castle Age and completes paid Elite research in Imperial. Ghulams counter archers and can deal half damage to one additional hostile unit directly behind the primary target through the normal damage resolver. Both views use an original procedural soldier with a brass Elite helmet accent. Dedicated painted sheets, full reference combat parity and physical Xbox testing remain open.
+
+### 2026-11-30 — Caravanserai trade support
+The follow-up to `50f5404` adds the [Imperial Caravanserai](https://aoe2civs.com/building/caravanserai) for Persians and the legacy Indians slot. A completed, living inn gives allied Trade Carts within eight tiles 20% movement speed and one HP per second. Shared movement and unit ticks consult the current world and diplomacy, so overlapping inns grant the effect once and saves need no extra state. The AI sites inns near a Market already serving its carts. Solo and multiplayer use an original procedural courtyard and show the coverage on selection. Dedicated painted art and physical Xbox testing remain open.
+
+### 2026-11-30 — Winged Hussar research
+
+The follow-up to `27531ae` gives the Polish and Lithuanian Stables their own [Imperial Light Cavalry upgrade](https://ageofempires.fandom.com/wiki/Winged_Hussar_(Age_of_Empires_II)). Polish food discounts apply through the shared research quote. Completion keeps each rider's ID and missing health, and changes paid training orders without restarting them or changing their refunds. The same regional unit now uses the correct base armour and counters against monastic and gunpowder units. Solo and authenticated multiplayer use the existing original winged cavalry artwork. Dedicated painted artwork and physical Xbox testing remain open.
+
+### 2026-11-30 — Folwark harvest accounting
+
+The follow-up to `e1f3a0b` treats the [Folwark’s instant harvest](https://aoe2civs.com/building/folwark) as a transfer from farm stock to the player’s food. Each successful reseed begins a new planting with the current farming upgrades and checks for a living, completed Folwark after charging the normal wood cost. The claim is saved and contributes to peer checkpoints. The controller shows the food collected on placement or reseed.
+
+### 2026-11-30 — Lithuanian Leitis and Elite research
+
+The follow-up to `f3ad67b` uses [Update 188329 unit data](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json) for units 1234 and 1236 and upgrade 684. Bloodlines and Elite research preserve missing health and stack for both existing and newly trained riders. Elite grants melee armour and speeds up orders placed after the upgrade, while paid queues retain their remaining work. The controller’s attack readout includes the live relic bonus, and the battlefield projection names the Elite rider. Both appearances continue using the existing original art.
+
+### 2026-11-30 — Skirmish AI relic collection
+
+The follow-up to `7d5de6f` sends Monks after neutral relics within their kingdom’s current sight. The AI buys a Monk through ordinary production only when it has a land route from a completed Monastery or Fortified Church. Current orders reserve targets, protecting collectors from combat reassignment and preserving routes through reload. Carriers can reroute to another deposit building when their home is destroyed. Campaign AI keeps its existing policy.
+
+### 2026-11-30 — Skirmish Monk conversions
+
+The follow-up to `6dcb6f9` lets idle skirmish Monks start standard conversions against nearby, eligible military units. Relic collection runs first. A Monk prefers a unit attacking it and reserves its target through the existing conversion order, leaving other Monks free to take distinct targets. The existing conversion timing, research, faith, diplomacy and save rules apply.
+
+### 2026-12-01 — Relic orders in the two-player preview
+
+The follow-up to `6e8ebd7` lets either player use A with a single selected Monk to collect a visible relic or deposit it in a completed owned Monastery or Fortified Church. The host checks current sight, ownership, carrier state and path before replacing the order. Collection, return and income use the same simulation as solo play.
+
+### 2026-12-01 — Siege orders in the two-player preview
+
+The follow-up to `a710311` admits the existing Attack Ground and Trebuchet Pack/Unpack wheel orders through the authenticated session. They use the established ownership, stance, path, setup and projectile rules. The local HTTP replay test confirms that both peers agree on unpacking, damage at the chosen ground point and packing again.
+
+### 2026-12-01 — Regional commands in the two-player preview
+
+The follow-up to `f68ecee` enables Bengali Ratha mode changes and Gurjara Mill sheep garrisoning from both live command wheels. The host checks unit and building ownership and the sheep must be visible to the issuing kingdom. Garrisoning clears the sheep tile, and checkpoints account for live sheep and enclosed livestock. The HTTP replay test checks both peers through mode changes, garrisoning and passive food income.
+
+### 2026-12-02 — Mule Cart orders in the two-player preview
+
+The follow-up to `2140e80` lets either player use the building wheel to move, stop, or resume a completed Mule Cart. The host applies the existing solo movement rules and verifies ownership and completion. Automatic relocation checks current sight for the correct kingdom, and peer checkpoints include the cart’s mode, route and movement timers. The authenticated replay test follows a guest cart through manual movement, automatic routing, stop and resume.
+
+### 2026-12-02 — March waypoints in the two-player preview
+
+The follow-up to `48f1148` lets both players add successive ground points through the military RT command wheel. Each point waits for host execution and appends a checked route to the existing movement path. The path remains in the ordinary save and peer checksum formats. B exits the waypoint mode with submitted routes intact.
+
+### 2026-12-02 — Snap to selection in the two-player preview
+
+The follow-up to `55a931d` maps L3 to the first current selection, with a completed owned Town Centre as the empty-selection fallback. It reuses the clamped camera and reticle focus from the group wheel, preserves zoom and avoids submitting commands. Expanded minimap, command wheel and LT input retain their own controls.
+
+### 2026-12-02 — Local navigation waypoints in the two-player preview
+
+The follow-up to `8e6b71e` uses the publisher's LT-held Xbox layout for navigation waypoints. LT and right-stick click toggle a camera marker at the reticle. Horizontal flicks while holding LT cycle through the markers, with a neutral stick required between moves. Each player keeps their own markers during the match, and the camera reuses the zoom-preserving focus from L3.
+
+### 2026-12-02 — LT+X rally points in the two-player preview
+
+The follow-up to `3700865` connects the Xbox rally shortcut to the same production-building order used by A. LT+X can rally to an occupied location without selecting the unit underneath. It preserves the building group and uses the existing visible-resource eligibility and host validation.
+
+### 2026-12-02 — Military categories in the two-player preview
+
+The follow-up to `f2ba18d2` maps LT and the D-pad to melee, ranged, cavalry and siege. The map projects roles from the game's unit definitions and excludes dead, loaded, foreign and naval units. Range distinguishes the Ratha's two forms. Each selection stays within the existing command limit, and the shortcut sends no match order.
+
+### 2026-12-02 — Clear navigation waypoints from the expanded minimap
+
+The follow-up to `4520aee` implements the Xbox minimap's hold-Down reset for the authenticated preview. The hold starts inside the overview, shows progress and clears only that player's camera markers. Releasing Down, closing the overview or losing focus cancels an incomplete hold. The simulation and unit order queues do not receive a command.
+
+### 2026-12-02 — Expanded minimap detail and display in the two-player preview
+
+The follow-up to `286139c` adds the Xbox Right and Left minimap controls. Right cycles painted, simplified and hidden terrain. Left cycles all entities, economic units and buildings with resources, and military units and buildings. Both settings belong to the local overview. Rendering uses the same team-relative projection and clears preferences when the map or team changes.
+
+### 2026-12-02 — Expanded minimap flares in the two-player preview
+
+The follow-up to `5a38732` uses D-pad Up in the expanded minimap to signal at the cursor. A flare goes through the authenticated frame queue, lasts three game seconds, and is drawn for its sender and current allies. Each kingdom has at most one active flare. The shared replay still carries the command, and projection never grants terrain or entity visibility around the signal.
+
+### 2026-12-04 — Remove individual members from the two-player selection
+
+The follow-up to `047a043` implements the Xbox LT+B selection shortcut in the two-player preview. It removes the selected unit or building under the reticle and keeps the remaining selection in order. Reusing the ordinary selection hit tests keeps the two gestures consistent. Active menus and cancelled commands keep their existing B behaviour.
+
+### 2026-12-05 — Two-player Find menu
+
+The follow-up to `9da6d1f` adds the Xbox Find chord to the multiplayer battlefield. Holding LT before opening RT takes the player to Find, where A selects a category and X focuses the next match. The other trigger order still allows five-unit training. Find uses owned and available entities from the battlefield projection and sends no match order.
+
+### 2026-12-05 — Technology Tree in the multiplayer menu
+
+The follow-up to `402cf2d` reads the shared technology model for the player's authenticated kingdom. The overview refreshes on the game clock to reflect age and research changes. Building navigation stays local and B returns to the same menu item without affecting either player's orders.
+
+
+### 2026-12-05 — Contextual shortcuts in the authenticated battlefield
+
+The multiplayer Y shortcut reuses the same projected construction and training choices as the command wheel. Cycling consumes the release. The host still owns placement, payment, population and batch training. The authenticated battlefield regression checks Barracks shortcut cycling, a locked Farm, an abandoned gesture, House placement and five-villager training. Physical Xbox verification remains open.
+
+### 2026-12-05 — Chart terrain without granting sight
+
+Circumnavigation reuses the paid technology ledger for its ship queue bonus and derives charted terrain independently from visibility. The owner’s map seeds its terrain cache once, then continues receiving only current-sight updates. The regression verifies faction restrictions, paid host research, hidden enemy and resource data, and save/load. Age-up HP increases use additive deltas so existing damage and other researched bonuses persist.
+
+### 2026-12-05 — Automatic faction research uses the existing ledger
+
+Free Burmese lumber upgrades write to the same technology ledger on initialization and age advancement. Tree entries and host research use the same gates and pricing as solo. Regression coverage includes gathering, host payment, mounted-archer bonus damage, and a current-build reload.

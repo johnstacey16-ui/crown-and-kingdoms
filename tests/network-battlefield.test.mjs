@@ -645,6 +645,47 @@ test('an Italian AI queues Condottieri when gunpowder units threaten its army',(
  assert.equal(c.run('bar.q[0]?.k'),'condottiero');
 });
 
+test('the multiplayer Dock and Attack Ground wheel expose the Dromon to eligible owners',()=>{
+ const c=fixture();
+ c.run("S.civ=[3,0];S.age=[3,3];S.wt.fill(1);globalThis.harbour=addB(0,'dock',20,27,true);globalThis.foreign=addB(1,'dock',30,27,true);globalThis.dromon=addU(0,'dromon',24.5,25.5)");
+ const dock=c.run('harbour.netId');
+ const option=c.view(0).buildings.find(b=>b.id===dock).commands.find(o=>o.value==='dromon');
+ assert.deepEqual(JSON.parse(JSON.stringify(option.cost)),{w:175,g:150});
+ assert.equal(c.act({type:'train',entities:[c.run('foreign.netId')],value:'dromon'},1),false);
+ assert.equal(c.act({type:'train',entities:[dock],value:'dromon'}),true);
+ const ship=c.run('dromon.netId');
+ assert.ok(c.view(0).units.find(u=>u.id===ship).commands.some(o=>o.type==='attack-ground'));
+ assert.equal(c.act({type:'attack-ground',entities:[ship],point:{x:30.5,y:25.5}}),true);
+ c.run('upU(dromon,1/30)');
+ assert.equal(c.run('S.pj.length===5&&S.pj.every(p=>p.ground)'),true);
+});
+
+test('the host validates Longship costs and the Elite Dock upgrade for Vikings',()=>{
+ const c=fixture();
+ c.run("S.civ=[7,0];S.age=[2,3];S.wt.fill(1);globalThis.harbour=addB(0,'dock',20,27,true);globalThis.foreign=addB(1,'dock',30,27,true)");
+ const dock=c.run('harbour.netId'),foreign=c.run('foreign.netId');
+ const option=c.view(0).buildings.find(b=>b.id===dock).commands.find(o=>o.value==='longship');
+ assert.deepEqual(JSON.parse(JSON.stringify(option.cost)),{w:85,g:43});
+ assert.equal(c.act({type:'train',entities:[foreign],value:'longship'},1),false);
+ assert.equal(c.act({type:'research',entities:[dock],value:'eliteLongship'}),false);
+ assert.equal(c.act({type:'train',entities:[dock],value:'longship'}),true);
+ c.run('upB(harbour,25);S.age[0]=3');
+ assert.equal(c.act({type:'research',entities:[foreign],value:'eliteLongship'},1),false);
+ assert.equal(c.act({type:'research',entities:[dock],value:'eliteLongship'}),true);
+ c.run('upB(harbour,60)');
+ const view=c.view(0),ship=view.units.find(u=>u.kind==='longship');
+ assert.equal(view.battlefield.health[ship.id].maxHp,130);
+ assert.equal(ship.pose.elite,true);
+ assert.equal(view.buildings.find(b=>b.id===dock).commands.find(o=>o.value==='longship').label,'Elite Longship');
+ c.run("globalThis.longship=S.us.find(u=>u.k==='longship');globalThis.enemyShip=addU(1,'gal',longship.x+2,longship.y)");
+ assert.equal(c.act({type:'attack',entities:[ship.id],target:c.run('enemyShip.netId')}),true);
+ c.run('upU(longship,1/30)');
+ assert.equal(c.run('S.pj.filter(p=>p.a.longshipSecondary===true).length'),3);
+ const volleyHash=c.worldHash();
+ c.run('delete S.pj[1].a.longshipSecondary');
+ assert.notEqual(c.worldHash(),volleyHash,'the checkpoint includes the secondary arrow marker');
+});
+
 test('transport boarding and visible-shore landings preserve manifests, ownership and distinct safe passenger positions',()=>{
  const c=fixture();
  c.run("for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;worker.x=24.5;worker.y=29.5;soldier.x=25.5;soldier.y=29.5;soldier.st=4;globalThis.ship=addU(0,'trn',24.5,30.5)");
@@ -777,4 +818,222 @@ test('Sudden Death forbids extra Town Centres without spending or changing the s
  const before=c.run('JSON.stringify([S.res[0],S.bs.length])');
  assert.equal(c.act(order),false);
  assert.equal(c.run('JSON.stringify([S.res[0],S.bs.length])'),before);
+});
+
+test('Market orders validate ownership and use current authoritative prices',()=>{
+ const c=fixture();
+ c.run("S.civ=[13,0];S.tech[0].ut13p=1;S.px[0].w=100;globalThis.ownMarket=addB(0,'market',20,30,true);globalThis.enemyMarket=addB(1,'market',30,30,true)");
+ const id=c.run('ownMarket.netId'),enemy=c.run('enemyMarket.netId');
+ const order={type:'market',entities:[id],value:'buy-w'};
+ const command=c.view(0).buildings.find(b=>b.id===id).commands.find(o=>o.value==='buy-w');
+ assert.equal(command.cost.g,110);
+ assert.equal(command.label,'Buy 100 Wood for 110 Gold');
+ const before=c.worldHash();
+ assert.equal(c.act({...order,entities:[enemy]}),false);
+ assert.equal(c.act({...order,entities:[c.ids.worker]}),false);
+ assert.equal(c.act({...order,value:'sell-g'}),false);
+ assert.equal(c.act({...order,cost:1}),false);
+ assert.equal(c.worldHash(),before);
+ c.run('S.px[0].w=103');
+ assert.notEqual(c.worldHash(),before,'the current Market rates are part of the synchronized world');
+ assert.equal(c.act(order),true);
+ assert.equal(c.run('S.res[0].g'),1887);
+ assert.equal(c.run('S.res[0].w'),2100);
+ assert.equal(c.run('S.px[0].w'),106);
+ assert.equal(c.view(0).buildings.find(b=>b.id===id).commands.find(o=>o.value==='sell-w').cost.w,100);
+ assert.equal(c.act({...order,value:'sell-w'}),true);
+ assert.equal(c.run('S.res[0].g'),1982);
+ assert.equal(c.run('S.res[0].w'),2000);
+ assert.equal(c.run('S.px[0].w'),103);
+});
+
+test('Caravanserai construction is paid and checked on the host for both eligible factions',()=>{
+ for(const [team,civ] of [[0,4],[1,13]]){
+  const c=fixture(),builder=team?c.ids.guest:c.ids.worker,point={x:team?30:23,y:25};
+  c.run((team?'guest':'worker')+'.y=24.5;S.civ['+team+']=0;S.age['+team+']=3;addB('+team+',"house",'+point.x+',21,true)');
+  const order={type:'build',entities:[builder],value:'caravanserai',point};
+  assert.match(c.view(team).battlefield.construction[1].at(-1).locked,/Only Persians and Indians/);
+  assert.equal(c.act(order,team),false);
+  c.run('S.civ['+team+']='+civ+';S.age['+team+']=2');
+  assert.equal(c.act(order,team),false);
+  c.run('S.age['+team+']=3;S.res['+team+'].s=49');
+  assert.equal(c.act(order,team),false);
+  assert.equal(c.run('S.res['+team+'].w'),2000);
+  c.run('S.res['+team+'].s=2000');
+  const option=c.view(team).battlefield.construction[1].at(-1);
+  assert.equal(option.value,'caravanserai');assert.equal(option.locked,'');assert.equal(option.size,4);
+  assert.equal(c.act(order,1-team),false,'another team cannot use the builder');
+  assert.equal(c.act(order,team),true);
+  assert.equal(c.act(order,team),false,'an occupied site cannot charge twice');
+  assert.equal(c.run('S.res['+team+'].w'),1825);
+  assert.equal(c.run('S.res['+team+'].s'),1950);
+  c.run('globalThis.inn=S.bs.find(b=>b.k==="caravanserai");globalThis.builder=adapter.lookup('+JSON.stringify(builder)+');for(let i=0;i<2100;i++)upU(builder,1/30)');
+  assert.equal(c.run('inn.done'),true);
+  assert.equal(c.run('inn.hp'),2700);
+  assert.equal(c.run('combatArmor(inn,"m")'),3);
+  assert.equal(c.run('combatArmor(inn,"p")'),10);
+  assert.equal(c.view(team).buildings.find(b=>b.id===c.run('inn.netId')).complete,true);
+ }
+});
+
+test('authenticated relic orders walk a guest Monk to a visible relic and an owned deposit building',()=>{
+ const c=fixture();
+ c.run(`globalThis.monk=addU(1,'mon',31.5,29.5);globalThis.home=addB(1,'monastery',32,34,true);
+  globalThis.foreignHome=addB(0,'monastery',23,34,true);
+  S.rel=[{rl:1,x:35.5,y:29.5,c:null,m:null},{rl:1,x:68.5,y:68.5,c:null,m:null}];
+  globalThis.host=CK_SIM_SYNC.createCommandHost({roster:CK_SIM_SYNC.lockRoster('host','guest',2),mapSize:W,lookupEntity:CK_GAME_COMMANDS.lookup,execute:CK_GAME_COMMANDS.execute})`);
+ const send=(seq,frame,target)=>c.run(`host.receive({v:CK_SIM_SYNC.VERSION,sid:'guest',team:1,seq:${seq},frame:${frame},order:{type:'relic',entities:[monk.netId],target:${JSON.stringify(target)}}},'guest',${frame-4}).ok`);
+ assert.equal(c.view(1).battlefield.relics.length,1);
+ assert.equal(c.view(1).battlefield.relics[0].id,'r0');
+ assert.equal(send(1,6,'r1'),true);
+ assert.equal(c.run('host.applyFrame(6)[0].ok'),false);
+ assert.equal(send(2,7,'r0'),true);
+ assert.equal(c.run('host.applyFrame(7)[0].ok'),true);
+ assert.equal(c.run('monk.x'),31.5,'accepted orders do not teleport');
+ c.run('for(let i=0;i<240&&!monk.rel;i++)upU(monk,1/30)');
+ assert.equal(c.run('monk.rel===S.rel[0]&&S.rel[0].c===monk'),true);
+ assert.equal(c.view(1).battlefield.relics[0].id,undefined,'carried relics cannot be collected again');
+ assert.equal(send(3,8,c.run('foreignHome.netId')),true);
+ assert.equal(c.run('host.applyFrame(8)[0].ok'),false);
+ const gold=c.run('S.res[1].g');
+ assert.equal(send(4,9,c.run('home.netId')),true);
+ assert.equal(c.run('host.applyFrame(9)[0].ok'),true);
+ c.run('for(let i=0;i<420&&!S.rel[0].m;i++)upU(monk,1/30);upB(home,2)');
+ assert.equal(c.run('S.rel[0].m===home&&!monk.rel'),true);
+ assert.equal(c.run('S.res[1].g'),gold+1);
+});
+
+test('a selected Monk submits the contextual relic and deposit orders through the map',()=>{
+ const c=fixture();
+ c.run("globalThis.monk=addU(0,'mon',24.5,28.5);globalThis.home=addB(0,'monastery',28,33,true);S.rel=[{rl:1,x:28.5,y:28.5,c:null,m:null}]");
+ const f=mapFixture(c),monk=c.run('monk.netId');
+ f.map.choose({x:24.5,y:28.5});
+ f.map.choose({x:28.5,y:28.5});
+ assert.match(f.description.textContent,/Relic collection submitted/);
+ assert.deepEqual(JSON.parse(JSON.stringify(f.orders[0])),{type:'relic',entities:[monk],target:'r0'});
+ assert.equal(c.run('S.rel[0].c'),null,'map order has no optimistic effect');
+ c.run('monk.rel=S.rel[0];S.rel[0].c=monk');f.refresh();
+ f.map.choose({x:29.5,y:34.5});
+ assert.match(f.description.textContent,/Relic deposit submitted/);
+ assert.deepEqual(JSON.parse(JSON.stringify(f.orders[1])),{type:'relic',entities:[monk],target:c.run('home.netId')});
+});
+
+test('LT+X and ordinary A submit the same visible resource rally',()=>{
+ const c=fixture(),f=mapFixture(c);
+ c.run("addB(0,'tc',19,25,true)");
+ f.refresh();f.map.choose({x:20,y:26});
+ const point={x:22.5,y:25.5},before=c.worldHash();
+ f.map.choose(point,true);
+ f.map.control({2:true},{2:true,6:true});
+ assert.equal(f.orders[0].target,c.run('tree.netId'));
+ assert.equal(f.orders[0].type,'rally');
+ f.refresh();f.map.choose(point);
+ assert.deepEqual(f.orders[1],f.orders[0]);
+ assert.equal(c.worldHash(),before);
+});
+
+test('LT+D-pad selects eligible owned troops by combat role and tracks Ratha mode',()=>{
+ const c=fixture(),f=mapFixture(c);
+ c.run(`S.civ[0]=38;
+  globalThis.cavalry=addU(0,'knight',27.5,29.5);
+  globalThis.bow=addU(0,'arc',28.5,29.5);
+  globalThis.siege=addU(0,'ballistaEle',29.5,29.5);
+  globalThis.ratha=addU(0,'ratha',30.5,29.5);
+  addU(0,'arc',28.5,28.5).hp=0;
+  addU(0,'arc',28.5,31.5).ld=siege;
+  addU(1,'arc',29.5,32.5);
+  addU(0,'gal',31.5,30.5);`);
+ f.refresh();
+ const press=button=>f.map.control({[button]:true},{6:true,[button]:true});
+ const ids=()=>Array.from(f.map.selection());
+ const before=c.worldHash();
+ for(const [button,expected] of [
+  [12,[c.ids.soldier]],[13,[c.run('cavalry.netId')]],[14,[c.run('siege.netId')]],
+  [15,[c.run('bow.netId'),c.run('ratha.netId')]]
+ ]){
+  press(button);assert.deepEqual(ids(),expected);
+ }
+ assert.equal(c.worldHash(),before);assert.equal(f.orders.length,0);
+ assert.equal(c.act({type:'ratha-mode',entities:[c.run('ratha.netId')],value:'melee'}),true);
+ f.refresh();press(13);
+ assert.deepEqual(ids(),[c.run('cavalry.netId'),c.run('ratha.netId')]);
+ f.map.control({5:true});press(14);
+ assert.equal(f.map.viewport().overview,true);assert.deepEqual(ids(),[c.run('cavalry.netId'),c.run('ratha.netId')]);
+ f.map.control({5:true});c.run('siege.hp=0');f.refresh();
+ press(14);assert.match(f.description.textContent,/No available siege units/);
+ assert.deepEqual(ids(),[c.run('cavalry.netId'),c.run('ratha.netId')]);
+ assert.equal(f.orders.length,0);
+});
+
+test('military category selection stays within the host order limit',()=>{
+ const c=fixture(),f=mapFixture(c);
+ const limit=c.CK_SIM_SYNC.MAX_UNITS_PER_ORDER;
+ c.run('for(let i=0;i<CK_SIM_SYNC.MAX_UNITS_PER_ORDER+3;i++)addU(0,"mil",24.5,23.5)');
+ f.refresh();
+ f.map.control({12:true},{6:true,12:true});
+ assert.equal(f.map.selection().length,limit);
+ assert.match(f.description.textContent,/order limit/);
+ const order={type:'stop',entities:Array.from(f.map.selection())};
+ assert.equal(c.CK_SIM_SYNC.validOrder(order,c.run('W')),true);
+ assert.equal(f.orders.length,0);
+});
+
+test('expanded minimap cycles detail and display without altering fog, selection or the battlefield',()=>{
+ const c=fixture(),f=mapFixture(c);
+ c.run("globalThis.economyBuilding=addB(0,'mule',19,20,true);globalThis.militaryBuilding=addB(0,'bar',24,25,true)");
+ c.run('globalThis.terrainPaints=0;paintTerrain=()=>{terrainPaints++;return false}');
+ const before=c.worldHash(),map=f.map,sx=680/c.run('W');
+ f.refresh();map.choose({x:23.5,y:22.5});
+ const camera=map.viewport(),selection=Array.from(map.selection());
+ const render=(button)=>{
+  f.draws.length=0;c.run('terrainPaints=0');
+  map.control({[button]:true});
+ };
+ const worldTileDrawn=()=>f.draws.some(d=>d[0]==='fillRect'&&Math.abs(d[3]-sx-.3)<1e-7);
+ const resourceMarkDrawn=()=>f.draws.some(d=>d[0]==='fillRect'&&Math.abs(d[1]+d[3]/2-22.5*sx)<1e-7&&Math.abs(d[2]+d[4]/2-25.5*sx)<1e-7&&d[3]===5);
+ const unitDrawn=(x,y)=>f.draws.some(d=>d[0]==='ellipse'&&Math.abs(d[1]-x*sx)<1e-7&&Math.abs(d[2]-(y*sx+3))<1e-7);
+ render(5);assert.ok(c.run('terrainPaints')>0);assert.match(f.draws.find(d=>d[0]==='fillText'&&String(d[1]).includes('Right:'))[1],/Full detail.*All display/);
+ assert.ok(unitDrawn(21.5,21.5)&&unitDrawn(23.5,22.5)&&unitDrawn(27.5,22.5));
+ assert.equal(unitDrawn(60.5,60.5),false,'unseen enemy stays hidden');
+ render(15);assert.match(f.description.textContent,/Simple/);assert.equal(c.run('terrainPaints'),0);assert.ok(worldTileDrawn()&&resourceMarkDrawn());
+ render(15);assert.match(f.description.textContent,/No Terrain/);assert.equal(worldTileDrawn(),false);assert.ok(resourceMarkDrawn());
+ render(14);assert.match(f.description.textContent,/Economy/);
+ assert.ok(unitDrawn(21.5,21.5)&&resourceMarkDrawn());assert.equal(unitDrawn(23.5,22.5),false);
+ render(14);assert.match(f.description.textContent,/Military/);
+ assert.ok(unitDrawn(23.5,22.5)&&unitDrawn(27.5,22.5));assert.equal(unitDrawn(21.5,21.5),false);
+ assert.equal(resourceMarkDrawn(),false);assert.equal(unitDrawn(60.5,60.5),false);
+ render(5);assert.deepEqual(map.viewport(),camera);assert.ok(c.run('terrainPaints')>0);
+ assert.ok(unitDrawn(21.5,21.5)&&unitDrawn(23.5,22.5));
+ assert.deepEqual(Array.from(map.selection()),selection);
+ render(5);assert.ok(f.draws.some(d=>d[0]==='fillText'&&/No Terrain detail.*Military display/.test(d[1])));
+ render(15);assert.match(f.description.textContent,/Full/);assert.ok(c.run('terrainPaints')>0);
+ render(14);assert.match(f.description.textContent,/All/);assert.ok(unitDrawn(21.5,21.5)&&unitDrawn(23.5,22.5));
+ assert.equal(f.orders.length,0);assert.equal(c.worldHash(),before);
+ const projected=c.view(0);
+ assert.equal(projected.buildings.find(b=>b.id===c.run('economyBuilding.netId')).overviewRole,'economy');
+ assert.equal(projected.buildings.find(b=>b.id===c.run('militaryBuilding.netId')).overviewRole,'military');
+});
+
+test('minimap flares respect diplomacy, expire after three game seconds, and leave fog unchanged',()=>{
+ const c=fixture(),f=mapFixture(c),point={x:60.5,y:60.5};
+ const sight=JSON.stringify(c.view(0).battlefield.visible);
+ assert.equal(c.act({type:'flare',entities:[],point},1),true);
+ assert.equal(c.act({type:'flare',entities:[],point:{x:20,y:20}},1),false,'one active flare per sender');
+ assert.equal(c.view(0).battlefield.flares.length,0,'opponent projection excludes the flare');
+ assert.equal(c.view(1).battlefield.flares[0].x,point.x,'the sender sees its flare');
+ c.run("S.dip[0][1]=S.dip[1][0]='ally'");
+ const allied=c.view(0).battlefield;
+ assert.equal(allied.flares[0].team,1);
+ c.run("S.dip[0][1]=S.dip[1][0]='enemy'");
+ assert.equal(c.act({type:'flare',entities:[],point}),true);
+ assert.equal(JSON.stringify(c.view(0).battlefield.visible),sight);
+ assert.equal(c.view(0).battlefield.enemies.some(u=>u.id===c.ids.hidden),false);
+ const scale=680/c.run('W');
+ f.refresh();f.draws.length=0;f.map.control({5:true});
+ assert.ok(f.draws.some(row=>row[0]==='arc'&&row[1]===point.x*scale&&row[2]===point.y*scale&&row[3]===7));
+ f.map.control({12:true});assert.equal(f.orders.length,0,'cannot resubmit an active flare');
+ c.run('S.t+=3');f.refresh();
+ assert.equal(c.view(0).battlefield.flares.length,0);
+ f.map.choose(point);f.map.control({12:true});
+ assert.equal(f.orders[0].type,'flare');assert.equal(f.orders[0].entities.length,0);
 });

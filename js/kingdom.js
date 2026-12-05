@@ -336,6 +336,7 @@ function buildingUnlock(kind,team,world=S){
     kind==='fchurch'?'Only Armenians and Georgians build Fortified Churches':
     kind==='mule'?'Only Armenians and Georgians build Mule Carts':
     (kind==='lumber'||kind==='mine')?'Build a Mule Cart instead':
+    kind==='caravanserai'?'Only Persians and Indians can construct a Caravanserai':
     'Only Portuguese can construct a Feitoria'):
   age>(world?.age?.[team]??0)?'Requires '+(AG[age]?.n||'later age'):
   pre&&!world?.bs?.some(b=>b&&b.t===team&&b.k===pre&&b.done&&b.hp>0)?
@@ -411,6 +412,10 @@ function mercenaryKipchakAvailable(team,civs=S?.civ,techs=S?.tech){
  const used=techs[team].mercKipchakClaims||0;
  return Number.isInteger(used)&&used>=0&&used<5;
 }
+function hasCircumnavigation(team,world=S){
+ return world?.civ?.[team]===26&&!!world.tech?.[team]?.circumnavigation;
+}
+
 const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  if((b.k==='krepost'&&civs?.[b.t]!==29)||(b.k==='donjon'&&civs?.[b.t]!==34))return [];
  const l=regionalTrainables(b.k,civs?.[b.t]).filter(kind=>kind!=='condottiero'||
@@ -420,8 +425,6 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  // AoE2 Archery Range recruits Archer until the Crossbowman tech replaces it.
  // Do not expose the legacy standalone Crossbowman before it is researched.
  if(b.k==='rng')return eligible.filter(k=>k!=='arc'&&k!=='xbow').concat(techs?.[b.t]?.xbow?'xbow':'arc');
- // Regional Winged Hussar replaces the Scout production line after Hussar
- // research, but only for the Polish and Lithuanian civilizations.
  if(b.k==='siege')return civs?.[b.t]===36&&techs?.[b.t]?.houfniceUpgrade?
   [...eligible.filter(k=>k!=='bomb'),'houfnice']:eligible.filter(k=>k!=='houfnice');
  if(b.k==='stable'&&civs?.[b.t]===39){
@@ -432,9 +435,10 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  // Marauders uses the completed research ledger, including projected worlds.
  if(b.k==='stable'&&civ?.n==='Huns'&&techs?.[b.t]?.ut17)
   return [...new Set([...eligible.filter(k=>k!=='winged'),civ.uu])];
- if(b.k==='stable')return civs?.[b.t]===35||civs?.[b.t]===32?
-  techs?.[b.t]?.huss?[...eligible.filter(k=>k!=='scout'),'winged']:eligible.filter(k=>k!=='winged'):
-  eligible.filter(k=>k!=='winged');
+ if(b.k==='stable'){
+  const wingedUnlocked=eligible.includes('winged')&&techs?.[b.t]?.wingedHussar;
+  return eligible.filter(k=>wingedUnlocked?k!=='scout':k!=='winged');
+ }
  // Anarchy unlocks the real Huskarl production option in Gothic Barracks.
  // This same trainability policy is shared by AI, solo and network validation.
  if(b.k==='bar'){
@@ -448,7 +452,11 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
   ...(civs?.[b.t]===30&&techs?.[b.t]?.ut30p?['flamecamel']:[]),
   ...(mercenaryKipchakAvailable(b.t,civs,techs)?['kipchak']:[])])]:eligible.filter(k=>k!=='xbow');
  // Chemistry is a real training prerequisite, also for authenticated peers.
- if(b.k==='dock')return eligible.filter(k=>k!=='cgal'||!!techs?.[b.t]?.chem);
+ if(b.k==='dock'){
+  const id=civs?.[b.t];
+  return eligible.filter(k=>(id!==26||k!=='demo')&&
+   (k!=='cgal'||!DROMON_CIVILIZATIONS.includes(id)&&!!techs?.[b.t]?.chem));
+ }
  return eligible;
 };
 
@@ -912,7 +920,9 @@ const CORE_MILITARY_RESEARCH_KEYS=Object.freeze({man:'m',longs:'l',twohand:'t',c
 const CORE_MILITARY_UNIT_KEYS=Object.freeze({scout:'s',knight:'k'});
 const ARCHERY_RESEARCH_KEYS=new Set(['xbow','arb','thumb']);
 const rsOf=(b,civs=S?.civ)=>{
- const l=B[b.k]?.rs||[],index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
+ const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
+ const l=(B[b.k]?.rs||[]).filter(k=>(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index))&&
+  (k!=='twoManSaw'||index===27));
  const allowed=c&&CIV_ARCHERY_RESEARCH[c.n];
  const available=b.k==='rng'&&allowed!==undefined
   ?l.filter(k=>!ARCHERY_RESEARCH_KEYS.has(k)||allowed.includes(k==='xbow'?'x':k==='arb'?'a':'t'))
@@ -941,13 +951,14 @@ const rsOf=(b,civs=S?.civ)=>{
  const melee=b.k==='smith'&&c&&CIV_MELEE_RESEARCH[c.n];
  const finalList=melee==null?barded:barded.filter(k=>!MELEE_RESEARCH_KEYS[k]||melee.includes(MELEE_RESEARCH_KEYS[k]));
  // Use the same regional unit catalogue as Stable training and authenticated orders.
- const regional=finalList.filter(k=>k!=='savar'||index===4).filter(k=>(k!=='houfniceUpgrade'||index===36)&&(k!=='eliteThirisadai'||index===37)&&(k!=='legionaryUpgrade'||index===40)&&(index!==40||!['twohand','champ'].includes(k))).filter(k=>{
+ const regional=finalList.filter(k=>k!=='savar'||index===4).filter(k=>(k!=='imperialCamel'||index===13)&&(k!=='houfniceUpgrade'||index===36)&&(k!=='eliteThirisadai'||index===37)&&(k!=='legionaryUpgrade'||index===40)&&(index!==40||!['twohand','champ'].includes(k))).filter(k=>{
   // Regional upgrade research and production share the same legal roster for
   // solo commands, host-validated multiplayer, AI and the Xbox technology tree.
-  const upgradeUnit={hcamel:'camel',eliteEagle:'eagle',heavyCavArch:'cavarch',eliteTurtle:'turtle',eliteCaravel:'caravel',heavyBatele:'batele'}[k];
+  const upgradeUnit={wingedHussar:'winged',hcamel:'camel',eliteEagle:'eagle',heavyCavArch:'cavarch',eliteTurtle:'turtle',eliteCaravel:'caravel',eliteLongship:'longship',heavyBatele:'batele'}[k];
   return !upgradeUnit||REGIONAL_UNIT_ACCESS.some(rule=>rule.unit===upgradeUnit&&
    rule.buildings.includes(b.k)&&rule.civilizations.includes(index));
  });
+ if(regional.includes('wingedHussar'))return regional.filter(k=>k!=='huss');
  return b.k==='castle'&&c?[...new Set([...regional,c.ut.k,...(c.ut2?[c.ut2.k]:[]),...(c.elite?[c.elite.k]:[])])]:regional;
 };
 
@@ -966,7 +977,7 @@ function technologyTreeModel(team=0,world=S){
   const building=B[kind],ref={k:kind,t:team},unlock=buildingUnlock(kind,team,world);
   const units=trOf(ref,world.civ,world.tech,world.age,world.dip??null).filter(key=>!!U[key]).map(key=>{
    const d=U[key],unlock=unitTrainingUnlock(ref,key,world);
-   return {id:key,name:d.n,age:unlock.age,pre:unlock.pre,
+   return {id:key,name:key==='camel'&&imperialCamelActive(team,world)?TE.imperialCamel.n:d.n,age:unlock.age,pre:unlock.pre,
     cost:{...(typeof unitTrainingCost==='function'?unitTrainingCost(team,key,world.civ,world.tech,world.age):d.cost||{})},
     state:unlock.state,reason:unlock.reason.replace(/^Requires /,'Needs ')};
   });

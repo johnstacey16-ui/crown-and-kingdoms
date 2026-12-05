@@ -7,8 +7,9 @@ const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),note=s=>{uis('note');notes.push({s,t
 const mk=s=>{s|=0;const next=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};next.state=()=>s>>>0;return next};
 
 /* Resolve the visible name of a researched unit in one shared presentation helper. */
-function unitName(k,t){
- const tech=S&&S.tech&&S.tech[t]||{};
+function unitName(k,t,world=S){
+ const tech=world?.tech?.[t]||{};
+ if(k==='longship'&&eliteLongshipActive(t,world))return 'Elite Longship';
  if(k==='mil')return tech.champ?'Champion':tech.twohand?'Two-Handed Swordsman':tech.longs?'Long Swordsman':tech.man?'Man-at-Arms':U[k].n;
  if(k==='spear'&&tech.halb)return 'Halberdier';
  if(k==='spear'&&tech.pike)return 'Pikeman';
@@ -16,9 +17,10 @@ function unitName(k,t){
  if(k==='skirm'&&tech.elsk)return 'Elite Skirmisher';
  if(k==='scout'&&tech.huss)return 'Hussar';
  if(k==='scout'&&tech.lcav)return 'Light Cavalry';
- if(k==='knight'&&S.civ?.[t]===4&&tech.savar)return 'Savar';
+ if(k==='knight'&&world?.civ?.[t]===4&&tech.savar)return 'Savar';
  if(k==='knight'&&tech.pala)return 'Paladin';
  if(k==='knight'&&tech.cavl)return 'Cavalier';
+ if(k==='camel'&&imperialCamelActive(t,world))return TE.imperialCamel.n;
  if(k==='camel'&&tech.hcamel)return 'Heavy Camel Rider';
  if(k==='eagle'&&tech.eliteEagle)return 'Elite Eagle Warrior';
  if(k==='cavarch'&&tech.heavyCavArch)return 'Heavy Cavalry Archer';
@@ -28,8 +30,8 @@ function unitName(k,t){
  if(k==='ram'&&tech.siegeRam)return 'Siege Ram';
  if(k==='ram'&&tech.cappedRam)return 'Capped Ram';
  if(k==='cgal'&&tech.eliteCgal)return 'Elite Cannon Galleon';
- if(k==='footkonnik'&&typeof eliteUniqueUnitAppearance==='function'&&eliteUniqueUnitAppearance(k,t))return 'Elite Dismounted Konnik';
- const elite=eliteUniqueUnitUpgrade(k,t);
+ if(k==='footkonnik'&&typeof eliteUniqueUnitAppearance==='function'&&eliteUniqueUnitAppearance(k,t,world))return 'Elite Dismounted Konnik';
+ const elite=eliteUniqueUnitUpgrade(k,t,world);
  if(elite)return elite.n;
  return U[k]?U[k].n:k;
 }

@@ -54,7 +54,7 @@
     const training = trOf(building,world.civ,world.tech,world.age,world.dip??null);
     for (const kind of training) if (U[kind]) {
       const unlock=unitTrainingUnlock(building,kind,world);
-      options.push({type:'train',value:kind,label:unitName(kind,team),
+      options.push({type:'train',value:kind,label:unitName(kind,team,world),
         cost:{...unitTrainingCost(team,kind,world.civ,world.tech,world.age)},locked:unlock.reason});
     }
     const research = rsOf(building,world.civ);
@@ -68,6 +68,16 @@
       options.push({type:'research',value:key,label:entry.n,cost:{...researchCost(building,key,world.civ,world)},
         locked:tech[key] ? 'Researched' : age > world.age[team] ? 'Requires '+AG[age].n :
           entry.pre && !tech[entry.pre] ? 'Requires '+TE[entry.pre].n : ''});
+    }
+    if(building.k==='market'){
+      for(const resource of ['f','w','s'])for(const direction of ['sell','buy']){
+        const quote=marketQuote(team,resource,direction,world);
+        if(!quote)continue;
+        const selling=direction==='sell';
+        options.push({type:'market',value:direction+'-'+resource,
+          label:(selling?'Sell 100 ':'Buy 100 ')+RN[resource]+' for '+quote.gold+' Gold',
+          cost:selling?{[resource]:100}:{g:quote.gold},locked:''});
+      }
     }
     if(building.k==='mule')options.push({type:'move',label:'Move Mule Cart',targeted:true,cost:{},locked:''},{type:'mule-auto',label:'Follow nearby resources',cost:{},locked:''},{type:'stop',label:'Stop Mule Cart',cost:{},locked:''});
      if(building.k==='mill'&&world.civ?.[team]===39)
@@ -106,13 +116,15 @@
       {type:'trebuchet-mode',value:'pack',label:'Pack Trebuchet',cost:{},locked:''},
       {type:'trebuchet-mode',value:'unpack',label:'Unpack Trebuchet',cost:{},locked:''});
     if(GROUND_ATTACK_UNITS.has(unit.k))options.push({type:'attack-ground',label:'Attack Ground',targeted:true,cost:{},locked:unit.st===4?'No Attack stance':''});
+    if(militaryUnit(unit))options.push({type:'march-waypoint',label:'Queue march waypoints',targeted:true,cost:{},
+      locked:canQueueMarchWaypoint(unit)?'':'Requires idle or moving military units'});
     return options;
   }
 
   const BUILD_PAGES = Object.freeze([
     Object.freeze(['house','farm','lumber','mine','mill','market','dock','palisade','wall','gate','outpost','feitoria']),
     // Append new buildings; never shift existing Xbox RT wheel sectors.
-    Object.freeze(['bar','rng','stable','siege','smith','univ','castle','tower','monastery','wonder','tc','donjon','folwark','fchurch','mule'])
+    Object.freeze(['bar','rng','stable','siege','smith','univ','castle','tower','monastery','wonder','tc','donjon','folwark','fchurch','mule','caravanserai'])
   ]);
   function buildOptions(world,team) {
     return BUILD_PAGES.map(page=>page.map(kind=>{
@@ -228,6 +240,11 @@
         !Number.isInteger(team) || team < 0 || team >= S.teamN ||
         !root.CK_SIM_SYNC.validOrder(order, W) ||
         !Number.isInteger(W) || H !== W) return false;
+    if(order.type==='flare'){
+      if(!S.humanTeams?.includes(team)||S.minimapFlares?.[team]?.expires>S.t)return false;
+      (S.minimapFlares??=[])[team]={...order.point,team,expires:S.t+3};
+      return true;
+    }
     const entities = owned(order, team);
     if (!entities) return false;
 
@@ -235,7 +252,7 @@
     if(order.type==='livestock')
       return entities.length===1&&activeBuildings(entities)&&entities[0].k==='mill'&&
         S.civ?.[team]===39&&typeof garrisonLivestockMill==='function'&&
-        garrisonLivestockMill(entities[0])===true;
+        garrisonLivestockMill(entities[0],visibility(S,team,W,H))===true;
     if (order.type === 'unload') {
       // One carrier per order, whether it is a building or a ram.
       if (entities.length!==1) return false;
@@ -274,6 +291,12 @@
       return true;
     }
 
+    if(order.type==='market'){
+      if(entities.length!==1||!activeBuildings(entities)||entities[0].k!=='market')return false;
+      const [direction,resource]=order.value.split('-');
+      return trade(team,resource,direction);
+    }
+
     if (order.type === 'train' || order.type === 'research' || order.type === 'cancel') {
       if (!activeBuildings(entities) || order.type !== 'train' && entities.length !== 1) return false;
       const b = entities[0];
@@ -302,6 +325,8 @@
     const muleBuildingOrder=entities.length===1&&activeBuildings(entities)&&
       entities[0].k==='mule'&&['move','stop','mule-auto'].includes(order.type);
     if (!activeUnits(entities)&&!muleBuildingOrder) return false;
+    if(order.type==='march-waypoint')
+      return entities.every(canQueueMarchWaypoint)&&appendMarchWaypoint(entities,team,order.point.x,order.point.y).queued>0;
     if (order.type === 'formation') {
       if (entities.some(u=>!militaryUnit(u)||!Number.isFinite(u.x)||!Number.isFinite(u.y)||
           u.x<0||u.y<0||u.x>=W||u.y>=H)) return false;
@@ -441,6 +466,23 @@
       return true;
     }
     if(order.type==='convert'){const target=lookup(order.target);return !!target&&inSight(target,visibility(S,team,W,H),W,H)&&beginConversion(entities,target);}
+    if(order.type==='relic'){
+      const [monk]=entities;
+      if(monk.k!=='mon'||!activeUnits(entities))return false;
+      const pickup=order.target[0]==='r';
+      const target=pickup?S.rel[Number(order.target.slice(1))]:lookup(order.target);
+      if(pickup){
+        if(monk.rel||!target?.rl||target.c||target.m||
+           !inSight({x:target.x,y:target.y,hp:1},visibility(S,team,W,H),W,H))return false;
+      }else if(!monk.rel||monk.rel.c!==monk||!S.rel.includes(monk.rel)||
+        !target?.done||!(target.hp>0)||target.t!==team||!['monastery','fchurch'].includes(target.k))return false;
+      const route=path(monk,goalNear(target,pickup?.8:1));
+      if(!route)return false;
+      monk.o='r';monk.tg=target;monk.p=route;monk.rp=1;
+      monk.pt=null;monk.as=0;monk.guardTarget=null;
+      resetConversion(monk);
+      return true;
+    }
     if (order.type === 'attack') {
       if(entities.some(u=>u.k==='siegeTower'))return false;
       const target = lookup(order.target);
@@ -480,7 +522,7 @@
     lookup, visibility, inSight, buildingOptions, unitOptions, buildOptions, militaryUnit,
     execute,
     implementedTypes: Object.freeze([
-      'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'gather', 'build', 'move', 'stop', 'patrol', 'follow', 'guard', 'convert', 'attack-move', 'attack-ground', 'attack', 'train', 'research', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'trebuchet-mode', 'livestock', 'mule-auto'
+      'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'gather', 'build', 'move', 'stop', 'patrol', 'march-waypoint', 'follow', 'guard', 'convert', 'relic', 'attack-move', 'attack-ground', 'attack', 'train', 'research', 'market', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'trebuchet-mode', 'livestock', 'mule-auto', 'flare'
     ])
   });
 })(typeof window !== 'undefined' ? window : globalThis);

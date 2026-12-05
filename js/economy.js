@@ -1,5 +1,54 @@
-function mkTrades(){const rows=[],upd=()=>rows.forEach(r=>r.up());for(const k of['f','w','s'])for(const md of['sell','buy']){const it={lk:'',c:{},l:'',up:()=>{const p=S.px[0][k];it.l=md==='sell'?'Sell 100 '+RN[k]+' for '+Math.round(p*.7)+' Gold (next '+Math.round(Math.max(25,p-3)*.7)+')':'Buy 100 '+RN[k]+' for '+Math.round(p*1.3)+' Gold (next '+Math.round(Math.min(400,p+3)*1.3)+')';it.c=md==='sell'?{[k]:100}:{g:Math.round(p*1.3)}},fn:()=>{trade(0,k,md);upd()}};rows.push(it)}upd();return rows}
-function trade(t,k,md){if(!S||!Number.isInteger(t)||!S.px?.[t]||!S.res?.[t]||!['f','w','s'].includes(k)||!['buy','sell'].includes(md))return false;const q=S.px[t],p=q[k],R2=S.res[t];if(!Number.isFinite(p)||p<25||p>400||!Number.isFinite(R2.g)||!Number.isFinite(R2[k])||R2.g<0||R2[k]<0)return false;const gold=md==='sell'?Math.round(p*.7):Math.round(p*1.3);if(!Number.isSafeInteger(gold)||R2.g>Number.MAX_SAFE_INTEGER||R2[k]>Number.MAX_SAFE_INTEGER||md==='sell'&&R2.g>Number.MAX_SAFE_INTEGER-gold||md==='buy'&&R2[k]>Number.MAX_SAFE_INTEGER-100)return false;if(md==='sell'){if(R2[k]<100){if(!t)note('Not enough '+RN[k]);return false;}R2[k]-=100;R2.g+=gold;q[k]=Math.max(25,p-3)}else{const c=gold;if(R2.g<c){if(!t)note('Not enough Gold');return false;}R2.g-=c;R2[k]+=100;q[k]=Math.min(400,p+3)}if(!t)note('Traded');return true}
+function grandTrunkRoadActive(team,world=S){
+ return world?.civ?.[team]===13&&!!world?.tech?.[team]?.ut13p;
+}
+
+function marketQuote(team,resource,direction,world=S){
+ if(!['f','w','s'].includes(resource)||!['buy','sell'].includes(direction))return null;
+ const price=world?.px?.[team]?.[resource];
+ if(!Number.isFinite(price)||price<25||price>400)return null;
+ const selling=direction==='sell';
+ const rate=grandTrunkRoadActive(team,world)?(selling?.9:1.1):(selling?.7:1.3);
+ const nextPrice=selling?Math.max(25,price-3):Math.min(400,price+3);
+ return {gold:Math.round(price*rate),nextGold:Math.round(nextPrice*rate),nextPrice};
+}
+
+function mkTrades(){
+ const rows=[];
+ const update=()=>rows.forEach(row=>row.up());
+ for(const resource of ['f','w','s'])for(const direction of ['sell','buy']){
+  const selling=direction==='sell';
+  const row={lk:'',c:{},l:'',up:()=>{
+   const quote=marketQuote(0,resource,direction);
+   row.lk=quote?'':'Market unavailable';
+   row.l=(selling?'Sell 100 ':'Buy 100 ')+RN[resource]+
+    (quote?' for '+quote.gold+' Gold (next '+quote.nextGold+')':'');
+   row.c=selling?{[resource]:100}:quote?{g:quote.gold}:{};
+  },fn:()=>{trade(0,resource,direction);update()}};
+  rows.push(row);
+ }
+ update();
+ return rows;
+}
+
+function trade(t,k,md){
+ if(!Number.isInteger(t)||t<0)return false;
+ const quote=marketQuote(t,k,md),bank=S?.res?.[t];
+ if(!quote||!bank||!Number.isFinite(bank.g)||!Number.isFinite(bank[k])||bank.g<0||bank[k]<0)return false;
+ const {gold,nextPrice}=quote;
+ if(bank.g>Number.MAX_SAFE_INTEGER||bank[k]>Number.MAX_SAFE_INTEGER)return false;
+ if(md==='sell'){
+  if(bank[k]<100){if(!t)note('Not enough '+RN[k]);return false}
+  if(bank.g>Number.MAX_SAFE_INTEGER-gold)return false;
+  bank[k]-=100;bank.g+=gold;
+ }else{
+  if(bank.g<gold){if(!t)note('Not enough Gold');return false}
+  if(bank[k]>Number.MAX_SAFE_INTEGER-100)return false;
+  bank.g-=gold;bank[k]+=100;
+ }
+ S.px[t][k]=nextPrice;
+ if(!t)note('Traded');
+ return true;
+}
 
 /* Shared economy ledger and population capacity helpers. Keep the same
  * reserved-population, payment and cost-label semantics as the engine. */

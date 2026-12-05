@@ -167,3 +167,81 @@ test('Scorpions and researched Heavy Scorpions can fire at the Khmer team range'
  run("setDiplomacy(0,2,'neutral')");
  assert.equal(run('tryShot()'),0);
 });
+
+test('Indian allies give eligible mounted units one building bonus and withdraw it with the alliance',()=>{
+ const run=fixture();
+ run("S.civ=[0,13,13];S.el.fill(0);globalThis.target=addB(2,'house',30,30,true);globalThis.castle=addB(2,'castle',36,30,true);globalThis.wall=addB(2,'wall',36,37,true);globalThis.palisade=addB(2,'palisade',38,37,true);globalThis.indianCamel=addU(0,'camel',29,29)");
+ const damage=()=>run('(()=>{target.hp=500;dmgT(indianCamel,target);return 500-target.hp})()');
+ const baseline=damage();
+ assert.equal(run("setDiplomacy(0,1,'ally')"),true);
+ assert.equal(damage(),baseline+2);
+ assert.equal(run("setDiplomacy(0,2,'ally')"),true);
+ assert.equal(run('cavalryTeamBuildingAttack(indianCamel,target)'),2);
+ assert.equal(run("setDiplomacy(0,2,'enemy')"),true);
+ assert.equal(damage(),baseline+2);
+ for(const kind of ['scout','winged','camel','camelscout','mamel','flamecamel','knight','arc'])
+  assert.equal(run("cavalryTeamBuildingAttack({k:'"+kind+"',t:0},target)"),['knight','arc'].includes(kind)?0:2,kind);
+ assert.equal(run('cavalryTeamBuildingAttack(indianCamel,castle)'),0);
+ assert.equal(run('cavalryTeamBuildingAttack(indianCamel,wall)'),0);
+ assert.equal(run('cavalryTeamBuildingAttack(indianCamel,palisade)'),2);
+ assert.equal(run("setDiplomacy(0,1,'neutral')"),true);
+ assert.equal(damage(),baseline);
+ run('S.civ[0]=13');
+ assert.equal(damage(),baseline+2);
+});
+
+test('Caravanserai coverage heals and speeds allied Trade Carts without stacking or persisting outside the aura',()=>{
+ const run=fixture();
+ run(`S.civ=[4,13,0];setDiplomacy(0,2,'ally');setDiplomacy(1,2,'ally');
+  for(let y=16;y<44;y++)for(let x=16;x<44;x++){const i=y*W+x;S.g[i]=0;S.gt[i]=0;S.wt[i]=0;S.nd[i]=null;}
+  globalThis.inn=addB(0,'caravanserai',20,20,false);
+  globalThis.otherInn=addB(1,'caravanserai',26,20,false);
+  globalThis.cart=addU(2,'cart',25,22),ownCart=addU(0,'cart',25,22),cog=addU(2,'cog',25,22);
+  cart.tradePaused=true;cart.hp=10;cog.hp=10;cog.tradePaused=true;`);
+ assert.equal(run('caravanseraiAuraActive(cart)'),false,'foundations have no aura');
+ run('inn.done=true;otherInn.done=true');
+ assert.equal(run('caravanseraiAuraActive(ownCart)'),true,'owned carts receive the aura');
+ close(run('unitSpeed(cart)/U.cart.sp'),1.2,'two overlapping auras grant one speed bonus');
+ assert.equal(run('caravanseraiAuraActive(cog)'),false,'Trade Cogs are excluded');
+ run('upU(cart,2);upU(cog,2)');
+ assert.equal(run('cart.hp'),12);
+ assert.equal(run('cog.hp'),10);
+ run('cart.tradePaused=false;cart.manualTradeMove=true;cart.o="m";cart.p=[[25.5,25.5]];globalThis.x=cart.x;globalThis.y=cart.y;upU(cart,.1)');
+ close(run('Math.hypot(cart.x-x,cart.y-y)'),run('U.cart.sp')*.12,'cart movement uses the speed bonus');
+ run('otherInn.hp=0;cart.x=30;cart.y=22');
+ assert.equal(run('caravanseraiAuraActive(cart)'),true,'exact eight-tile boundary is covered');
+ run('cart.x=30.001');
+ close(run('unitSpeed(cart)/U.cart.sp'),1,'the bonus ends outside eight tiles');
+ run('cart.x=25;cart.tradePaused=true;cart.hp=mhp(cart)-.25;upU(cart,1)');
+ assert.equal(run('cart.hp'),run('mhp(cart)'),'healing caps at full health');
+ assert.equal(run("saveG(false,'caravanserai')&&loadG(false,'caravanserai')"),true);
+ run("cart=S.us.find(u=>u.k==='cart'&&u.t===2);inn=S.bs.find(b=>b.k==='caravanserai'&&b.t===0)");
+ close(run('unitSpeed(cart)/U.cart.sp'),1.2,'same-build reload restores coverage from the world');
+ run("setDiplomacy(0,2,'neutral');cart.hp=10;upU(cart,1)");
+ assert.equal(run('cart.hp'),10,'neutral carts gain neither effect');
+ close(run('unitSpeed(cart)/U.cart.sp'),1,'speed returns to normal when allied status ends');
+ run("setDiplomacy(0,2,'enemy')");
+ assert.equal(run('caravanseraiAuraActive(cart)'),false,'hostile carts are excluded');
+});
+
+test('the solo villager menu places a Caravanserai and AI places one beside an active Market',()=>{
+ const run=fixture();
+ run(`S.civ=[13,4,0];setDiplomacy(1,2,'ally');
+  for(let y=14;y<46;y++)for(let x=14;x<48;x++){const i=y*W+x;S.g[i]=0;S.gt[i]=0;S.wt[i]=0;S.nd[i]=null;S.ex[i]=1;}
+  S.sel=[addU(0,'vil',17.5,24.5)];S.age[0]=2;openMenu();`);
+ assert.match(run("menu.items.find(o=>o.l==='Caravanserai').lk"),/Imperial Age/);
+ run("S.age[0]=3;menu.items.find(o=>o.l==='Caravanserai').fn();[cur.x,cur.y]=w2s(20,29);E=[];E[0]=true;P=[];playCtl(0)");
+ assert.equal(run("S.bs.some(b=>b.k==='caravanserai'&&b.t===0&&b.x===18&&b.y===27&&!b.done)"),true);
+ assert.equal(run('S.res[0].w'),9825);
+ assert.equal(run('S.res[0].s'),9950);
+ run(`addB(1,'tc',21,17,true);
+  globalThis.home=addB(1,'market',28,26,true);globalThis.partner=addB(2,'market',41,31,true);
+  addU(1,'vil',26.5,24.5);globalThis.aiCart=addU(1,'cart',29.5,30.5);
+  S.ai[1].cd=0;aiTeam(1,1/30);`);
+ assert.equal(run("S.bs.some(b=>b.k==='caravanserai'&&b.t===1)"),false,'idle carts do not trigger AI construction');
+ assert.equal(run('assignTradeRoute(aiCart,partner,home)'),true);
+ run('S.ai[1].cd=0;aiTeam(1,1/30)');
+ const count=run("S.bs.filter(b=>b.k==='caravanserai'&&b.t===1).length");
+ assert.equal(count,1);
+ assert.equal(run("S.bs.some(b=>b.k==='caravanserai'&&b.t===1&&Math.hypot(b.x+b.s/2-home.x-home.s/2,b.y+b.s/2-home.y-home.s/2)<=8)"),true);
+});

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {pair} from './helpers/authenticated-game.mjs';
 
-async function battlefieldPair(t,terminal=false,shelter=false,formation=false,ballistics=false,conversion=false){
+async function battlefieldPair(t,terminal=false,shelter=false,formation=false,ballistics=false,conversion=false,siege=false,regional=false,mule=false){
  const p=await pair(t);p.hostGame.testPreviewDefaults();
  const hp=p.hostGame.CK_AUTH_LOBBY.preparation(),gp=p.guestGame.CK_AUTH_LOBBY.preparation();
  const stage=`
@@ -25,6 +25,23 @@ async function battlefieldPair(t,terminal=false,shelter=false,formation=false,ba
    globalThis.fixtureMonk=addU(1,'mon',27.5,24.5);fixtureMonk.st=2;
    globalThis.fixtureConvertTarget=addU(0,'mon',24.5,24.5);fixtureConvertTarget.st=4;
    globalThis.fixtureMonastery=addB(1,'monastery',33,25,true);TE.atonement.t=.1;S.age[1]=2;
+   S.rel=[{rl:1,x:28.5,y:24.5,c:null,m:null}];
+  }
+  if(${regional}){
+   S.civ=[38,39];S.age=[2,2];
+   globalThis.fixtureRatha=addU(0,'ratha',23.5,29.5);fixtureRatha.st=4;fixtureRatha.hp-=7;
+   globalThis.fixtureMill=addB(1,'mill',31,31,true);
+   globalThis.fixtureSheep=addN('f',35,33,100,0);fixtureSheep.herdable=1;
+  }
+  if(${mule}){
+   S.civ[1]=42;
+   globalThis.fixtureMule=addB(1,'mule',31,29,true);fixtureMule.muleAuto=false;
+   addN('w',38,29,100,0);
+  }
+  if(${siege}){
+   S.civ[1]=11;S.age[1]=3;S.tech[1].ut11p=1;
+   globalThis.fixtureTrebuchet=addU(1,'treb',29.5,29.5);fixtureTrebuchet.st=2;
+   globalThis.fixtureWall=addB(0,'wall',36,29,true);
   }
   if(${ballistics}){
    globalThis.fixtureBow=addU(1,'arc',25.5,24.5);fixtureBow.st=2;
@@ -70,12 +87,24 @@ async function battlefieldPair(t,terminal=false,shelter=false,formation=false,ba
 
 test('both humans recall local LB groups and reform Line/Split through HTTP without optimistic movement or desync',async t=>{
  const p=await battlefieldPair(t,false,false,true);
+ const descriptions=[{textContent:''},{textContent:''}];
  const maps=[p.hostGame,p.guestGame].map((game,team)=>{
   const canvas={style:{},setAttribute(){},addEventListener(){},focus(){},getContext:()=>new Proxy({},{get:()=>()=>{}})};
-  const map=game.CK_UNIT_MAP.create({canvas,description:{textContent:''},submit:o=>(team?p.guestLive:p.hostLive).submit(o),leave(){}});
+  const map=game.CK_UNIT_MAP.create({canvas,description:descriptions[team],submit:o=>(team?p.guestLive:p.hostLive).submit(o),leave(){}});
   game.testRefreshMap(map,team);
   const units=p.eval(game,'fixtureRanks['+team+'].map(u=>({x:u.x,y:u.y,id:u.netId}))');
+  const beforeFind=game.testHash();
+  map.control({}, {6:true});map.control({7:true},{6:true,7:true});
+  map.control({0:true},{0:true,6:true,7:true},[-1,-1]);
+  assert.deepEqual(Array.from(map.selection()),Array.from(units,u=>u.id),'Find selects that player’s military');
+  map.control({},{});
+  assert.equal(game.testHash(),beforeFind);
+  assert.equal((team?p.guestLive:p.hostLive).snapshot().commandPending,false);
   map.choose(units[0]);map.choose(units[1],true);
+  map.control({1:true},{1:true,6:true});
+  assert.deepEqual(Array.from(map.selection()),[units[0].id],'LT+B removes only the aimed member');
+  assert.equal((team?p.guestLive:p.hostLive).snapshot().commandPending,false);
+  map.choose(units[1],true);
   const before=game.testHash();map.control({}, {}, [0,0,0,-1],.1);const cameraZoom=map.viewport().zoom;
   map.control({4:true},{4:true},[0,-1]);map.control({2:true},{4:true,2:true},[0,-1]);map.control({},{});
   map.control({1:true});assert.equal(map.selection().length,0);
@@ -84,8 +113,46 @@ test('both humans recall local LB groups and reform Line/Split through HTTP with
   assert.equal(game.testHash(),before,'assignment and recall never mutate the simulation');
   map.control({4:true},{4:true},[0,-1]);map.control({3:true},{4:true,3:true},[0,-1]);map.control({},{});
   assert.equal(map.viewport().zoom,cameraZoom);assert.equal(game.testHash(),before,'group camera focus preserves zoom and stays local');
+  map.control({}, {},[1,1],.1);
+  const displaced=map.viewport();
+  map.control({10:true});map.control({},{});
+  const centered=map.viewport();
+  assert.notDeepEqual(centered,displaced,'L3 restores the selection camera for either seat');
+  assert.equal(centered.zoom,cameraZoom);
+  assert.deepEqual(Array.from(map.selection()),Array.from(units,u=>u.id));
+  map.control({11:true},{6:true,11:true});
+  map.control({}, {},[1,1],.1);
+  assert.notDeepEqual(map.viewport(),centered);
+  map.control({},{6:true});
+  map.control({},{6:true},[0,0,1]);
+  assert.deepEqual(map.viewport(),centered,'either seat can return to its local navigation marker');
+  map.control({12:true},{6:true,12:true});
+  assert.deepEqual(Array.from(map.selection()),Array.from(units,u=>u.id),'either seat can select its melee line');
+  map.control({15:true},{6:true,15:true});
+  assert.deepEqual(Array.from(map.selection()),Array.from(units,u=>u.id),'empty ranged category preserves the current group');
+  assert.equal(game.testHash(),before,'camera and category shortcuts stay local');
+  assert.equal((team?p.guestLive:p.hostLive).snapshot().commandPending,false);
   return map;
  });
+ const beforeReset=p.hostGame.testHash(),[hostMap,guestMap]=maps;
+ const hostCamera=hostMap.viewport(),guestCamera=guestMap.viewport();
+ hostMap.control({5:true});
+ for(let tick=0;tick<8;tick++)hostMap.control(tick===0?{13:true}:{},{13:true},[],.1);
+ hostMap.control({5:true});
+ for(const map of maps){
+  map.control({}, {},[1,1],.1);
+  map.control({},{6:true});map.control({},{6:true},[0,0,1]);
+ }
+ assert.notDeepEqual(hostMap.viewport(),hostCamera,'host cleared its navigation marker');
+ assert.deepEqual(guestMap.viewport(),guestCamera,'guest retains its own marker');
+ hostMap.control({5:true});guestMap.control({5:true});
+ hostMap.control({15:true});hostMap.control({15:true});
+ guestMap.control({14:true});
+ assert.match(descriptions[0].textContent,/No Terrain detail, All display/);
+ assert.match(descriptions[1].textContent,/Full detail, Economy display/);
+ hostMap.control({5:true});guestMap.control({5:true});
+ assert.equal(p.hostGame.testHash(),beforeReset);assert.equal(p.guestGame.testHash(),beforeReset);
+ assert.equal(p.hostLive.snapshot().commandPending,false);assert.equal(p.guestLive.snapshot().commandPending,false);
  for(const value of ['split','line']){
   const before=p.hostGame.testHash();
   maps.forEach((map,team)=>{
@@ -132,6 +199,57 @@ test('real HTTP battlefield UI gathers resources, builds a barracks, trains mili
  for(let i=0;i<8;i++)await p.cycle();
  assert.equal(p.guestLive.snapshot().lastResult.ok,true);assert.equal(p.eval(game,'S.tech[1].man'),1);
  assert.equal(p.eval(p.hostGame,'S.tech[1].man'),1);
+ game.testRefreshMap(map,1);map.control({},{});
+ map.control({3:true},{3:true});map.control({14:true},{3:true,14:true});map.control({},{});
+ assert.match(description.textContent,/Y: Train Spearman/);
+ assert.equal(p.guestLive.snapshot().commandPending,false,'cycling consumes the first Y release');
+ map.control({3:true},{3:true});map.control({},{});
+ for(let i=0;i<8;i++)await p.cycle();
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+ assert.equal(building.q[0]?.k,'spear');
+});
+
+test('Y builds and batch-trains through the host only after a fresh shortcut gesture',async t=>{
+ const p=await battlefieldPair(t),game=p.guestGame,description={textContent:''},orders=[];
+ const canvas={style:{},setAttribute(){},addEventListener(){},focus(){},getContext:()=>new Proxy({},{get:()=>()=>{}})};
+ const map=game.CK_UNIT_MAP.create({canvas,description,submit:order=>{orders.push(order);return p.guestLive.submit(order);},leave(){}});
+ game.testRefreshMap(map,1);
+ map.choose({x:30.5,y:21.5});
+ const initial=game.testHash(),left={14:true};
+ map.control({3:true},{3:true});
+ for(const label of [/Palisade/i,/Stone Wall/i,/Farm/i]){
+  map.control(left,{3:true,...left});assert.match(description.textContent,label);
+  map.control({},{3:true});
+ }
+ map.control({},{});
+ assert.equal(orders.length,0);
+ assert.equal(game.testHash(),initial);
+ map.control({3:true},{3:true});map.control({},{});
+ assert.match(description.textContent,/mill/i,'Farm respects the current building prerequisite');
+ map.control({3:true},{3:true});map.control(left,{3:true,...left});map.control({},{});
+ assert.match(description.textContent,/Build House/);
+ map.control({3:true},{3:true});map.suspend();map.control({},{});
+ assert.match(description.textContent,/Build House/,'the orphan release did not open a preview');
+ map.control({3:true},{3:true});map.control({},{});
+ assert.match(description.textContent,/House preview/);
+ assert.equal(game.testHash(),initial);
+ map.choose({x:30,y:24});
+ assert.equal(orders.length,1);assert.equal(orders[0].type,'build');assert.equal(orders[0].value,'house');
+ assert.equal(game.testHash(),initial,'placement waits for authenticated execution');
+ for(let i=0;i<12;i++)await p.cycle();
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+ assert.ok(p.eval(game,"S.bs.some(b=>b.t===1&&b.k==='house'&&b.x===29&&b.y===23)"));
+ const town=p.eval(game,"S.bs.find(b=>b.t===1&&b.k==='tc')");
+ game.testRefreshMap(map,1);map.choose({x:town.x+1.5,y:town.y+1.5});
+ assert.equal(map.selected(),town.netId);
+ const beforeTraining=game.testHash(),food=p.eval(game,'S.res[1].f');
+ map.control({3:true},{3:true,6:true});map.control({},{6:true});
+ assert.equal(orders.length,2);assert.equal(orders[1].type,'train');assert.equal(orders[1].value,'vil');assert.equal(orders[1].count,5);
+ assert.equal(game.testHash(),beforeTraining,'training waits for authenticated execution');
+ for(let i=0;i<12;i++)await p.cycle();
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+ assert.equal(town.q.length,5);
+ assert.equal(p.eval(game,'S.res[1].f'),food-250);
 });
 
 test('a production combat kill ends both HTTP simulations at the same acknowledged victory frame',async t=>{
@@ -323,4 +441,238 @@ test('both human RT menus apply all five stances only through matching authorita
   for(let i=0;i<12;i++)await p.cycle();
   for(const game of [p.hostGame,p.guestGame])for(const team of [0,1])assert.equal(p.eval(game,`fixtureRanks[${team}].every(u=>u.st===${stance})`),true);
  }
+});
+
+test('a guest collects and deposits a relic through the HTTP battlefield with matching replay',async t=>{
+ const p=await battlefieldPair(t,false,false,false,false,true),game=p.guestGame;
+ const canvas={style:{},setAttribute(){},addEventListener(){},focus(){},getContext:()=>new Proxy({},{get:()=>()=>{}})};
+ const map=game.CK_UNIT_MAP.create({canvas,description:{textContent:''},submit:o=>p.guestLive.submit(o),leave(){}});
+ game.testRefreshMap(map,1);
+ map.choose({x:27.5,y:24.5});
+ map.choose({x:28.5,y:24.5});
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ for(let i=0;i<40&&!p.eval(game,'fixtureMonk.rel');i++)await p.cycle();
+ assert.equal(p.eval(game,'fixtureMonk.rel===S.rel[0]'),true);
+ game.testRefreshMap(map,1);
+ map.choose({x:34.5,y:26.5});
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ for(let i=0;i<200&&!p.eval(game,'S.rel[0].m');i++)await p.cycle();
+ for(const peer of [game,p.hostGame]){
+  assert.equal(p.eval(peer,'S.rel[0].m===fixtureMonastery&&!fixtureMonk.rel'),true);
+  assert.ok(p.eval(peer,'S.res[1].g')>2000);
+ }
+});
+
+test('guest siege wheel unpacks, fires at the chosen ground and repacks with matching HTTP replay',async t=>{
+ const p=await battlefieldPair(t,false,false,false,false,false,true),game=p.guestGame;
+ const canvas={style:{},setAttribute(){},addEventListener(){},focus(){},getContext:()=>new Proxy({},{get:()=>()=>{}})};
+ const description={textContent:''};
+ const map=game.CK_UNIT_MAP.create({canvas,description,submit:order=>p.guestLive.submit(order),leave(){}});
+ game.testRefreshMap(map,1);
+ map.choose({x:29.5,y:29.5});
+ const chooseCommand=(kind,value)=>{
+  game.testRefreshMap(map,1);
+  const options=p.eval(game,'CK_GAME_COMMANDS.unitOptions(S,1,fixtureTrebuchet)');
+  const index=options.findIndex(o=>o.type===kind&&o.value===value);
+  assert.ok(index>=0);
+  const angle=index/options.length*Math.PI*2-Math.PI/2;
+  map.control({7:true},{7:true});
+  map.control({0:true},{7:true,0:true},[Math.cos(angle),Math.sin(angle)]);
+  map.control({},{});
+ };
+ const advanceUntil=async condition=>{
+  for(let i=0;i<160&&!p.eval(game,condition);i++)await p.cycle();
+  assert.equal(p.eval(game,condition),true);
+ };
+ const before=game.testHash();
+ chooseCommand('trebuchet-mode','unpack');
+ assert.equal(game.testHash(),before,'submission does not alter the guest simulation');
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ await advanceUntil('fixtureTrebuchet.trebPacked===false');
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+
+ const wallHealth=p.eval(game,'fixtureWall.hp');
+ chooseCommand('attack-ground');
+ assert.match(description.textContent,/impact point/);
+ assert.equal(p.guestLive.snapshot().commandPending,false,'opening target mode does not send an order');
+ map.choose({x:36.5,y:29.5});
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ await advanceUntil('fixtureWall.hp<'+wallHealth);
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+
+ chooseCommand('trebuchet-mode','pack');
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ await advanceUntil("fixtureTrebuchet.trebPacked===true&&fixtureTrebuchet.o==='i'");
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+});
+
+test('host Ratha switching and guest sheep garrisoning agree across authenticated HTTP replay',async t=>{
+ const p=await battlefieldPair(t,false,false,false,false,false,false,true);
+ const maps=[p.hostGame,p.guestGame].map((game,team)=>{
+  const canvas={style:{},setAttribute(){},addEventListener(){},focus(){},getContext:()=>new Proxy({},{get:()=>()=>{}})};
+  const map=game.CK_UNIT_MAP.create({canvas,description:{textContent:''},submit:o=>(team?p.guestLive:p.hostLive).submit(o),leave(){}});
+  game.testRefreshMap(map,team);
+  return map;
+ });
+ maps[0].choose({x:23.5,y:29.5});
+ maps[1].choose({x:31.5,y:31.5});
+ const command=(team,kind)=>{
+  const game=team?p.guestGame:p.hostGame,map=maps[team];
+  game.testRefreshMap(map,team);
+  const options=p.eval(game,team?'CK_GAME_COMMANDS.buildingOptions(S,1,fixtureMill)':'CK_GAME_COMMANDS.unitOptions(S,0,fixtureRatha)');
+  const index=options.findIndex(o=>o.type===kind);
+  assert.ok(index>=0);
+  const angle=index/options.length*Math.PI*2-Math.PI/2;
+  map.control({7:true},{7:true});
+  map.control({0:true},{7:true,0:true},[Math.cos(angle),Math.sin(angle)]);
+  map.control({},{});
+ };
+ const health=p.eval(p.hostGame,'fixtureRatha.hp'),id=p.eval(p.hostGame,'fixtureRatha.netId');
+ command(0,'ratha-mode');command(1,'livestock');
+ assert.equal(p.hostLive.snapshot().commandPending,true);
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ assert.equal(p.eval(p.hostGame,'fixtureRatha.k'),'ratha');
+ assert.equal(p.eval(p.guestGame,'S.nodes.includes(fixtureSheep)'),true);
+ for(let i=0;i<14;i++)await p.cycle();
+ assert.equal(p.hostLive.snapshot().lastResult.ok,true);
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+ for(const game of [p.hostGame,p.guestGame]){
+  assert.equal(p.eval(game,'fixtureRatha.k'),'rathaM');
+  assert.equal(p.eval(game,'fixtureRatha.hp'),health);
+  assert.equal(p.eval(game,'fixtureRatha.netId'),id);
+  assert.equal(p.eval(game,'fixtureMill.livestockCount'),1);
+  assert.equal(p.eval(game,'S.nodes.includes(fixtureSheep)'),false);
+  assert.equal(p.eval(game,'S.g[33*W+35]'),0);
+  assert.ok(p.eval(game,'S.res[1].f')>2000);
+ }
+ command(0,'ratha-mode');
+ for(let i=0;i<8;i++)await p.cycle();
+ assert.equal(p.hostLive.snapshot().lastResult.ok,true);
+ assert.equal(p.eval(p.guestGame,'fixtureRatha.k'),'ratha');
+});
+
+test('guest moves, stops and resumes a Mule Cart through authenticated HTTP replay',async t=>{
+ const p=await battlefieldPair(t,false,false,false,false,false,false,false,true);
+ const game=p.guestGame,description={textContent:''};
+ const canvas={style:{},setAttribute(){},addEventListener(){},focus(){},getContext:()=>new Proxy({},{get:()=>()=>{}})};
+ const map=game.CK_UNIT_MAP.create({canvas,description,submit:o=>p.guestLive.submit(o),leave(){}});
+ const run=code=>p.eval(game,code);
+ game.testRefreshMap(map,1);
+ map.choose({x:31.5,y:29.5});
+ assert.deepEqual(Array.from(map.selection()),[run('fixtureMule.netId')]);
+ const command=type=>{
+  game.testRefreshMap(map,1);
+  const options=run('CK_GAME_COMMANDS.buildingOptions(S,1,fixtureMule)');
+  const index=options.findIndex(o=>o.type===type);
+  assert.ok(index>=0);
+  const angle=index/options.length*Math.PI*2-Math.PI/2;
+  map.control({7:true},{7:true});
+  map.control({0:true},{7:true,0:true},[Math.cos(angle),Math.sin(angle)]);
+  map.control({},{});
+ };
+ const advanceUntil=async condition=>{
+  for(let i=0;i<80&&!run(condition);i++)await p.cycle();
+  assert.equal(run(condition),true);
+  assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+ };
+ command('move');
+ assert.match(description.textContent,/ground destination/);
+ assert.equal(p.guestLive.snapshot().commandPending,false);
+ map.choose({x:32.5,y:29.5});
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ assert.equal(run('fixtureMule.mulePath?.length||0'),0);
+ await advanceUntil('fixtureMule.x===32&&fixtureMule.y===29');
+ assert.equal(run('S.g[29*W+31]'),0);
+ assert.equal(run('S.g[29*W+32]'),1);
+
+ command('mule-auto');
+ await advanceUntil('fixtureMule.muleAuto&&fixtureMule.mulePath.length>0');
+ command('stop');
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ await advanceUntil('!fixtureMule.muleAuto&&fixtureMule.mulePath.length===0');
+ for(let i=0;i<50;i++)await p.cycle();
+ assert.equal(run('fixtureMule.x===32&&fixtureMule.y===29'),true);
+ command('mule-auto');
+ await advanceUntil('fixtureMule.muleAuto&&fixtureMule.x>32');
+});
+
+test('the guest RT march mode appends waypoints through authenticated HTTP without replacing the first leg',async t=>{
+ const p=await battlefieldPair(t,false,false,true);
+ const game=p.guestGame,description={textContent:''};
+ const canvas={style:{},setAttribute(){},addEventListener(){},focus(){},getContext:()=>new Proxy({},{get:()=>()=>{}})};
+ const sent=[];
+ const map=game.CK_UNIT_MAP.create({canvas,description,submit:order=>{sent.push(order);return p.guestLive.submit(order)},leave(){}});
+ const run=code=>p.eval(game,code);
+ const unit='fixtureRanks[1][0]';
+ const initialHash=game.testHash();
+ for(const entities of ["[fixtureWorker]", "[fixtureRanks[1][0].netId,fixtureRanks[0][0].netId]"])
+  assert.equal(run("CK_GAME_COMMANDS.execute({type:'march-waypoint',entities:"+entities+",point:{x:37,y:27}},1)"),false);
+ assert.equal(game.testHash(),initialHash,'invalid groups leave the world intact');
+ for(const peer of [p.hostGame,p.guestGame])p.eval(peer,'U.mil.sp=8');
+ const refresh=()=>game.testRefreshMap(map,1,!p.guestLive.snapshot().commandPending);
+ refresh();
+ map.choose({x:32.5,y:27.5});
+ const options=run('CK_GAME_COMMANDS.unitOptions(S,1,'+unit+')');
+ const index=options.findIndex(option=>option.type==='march-waypoint');
+ assert.ok(index>=0);
+ const angle=index/options.length*Math.PI*2-Math.PI/2;
+ const waitFor=async condition=>{
+  for(let i=0;i<75&&!condition();i++)await p.cycle();
+  assert.ok(condition());
+ };
+ const path=()=>JSON.parse(run('JSON.stringify('+unit+'.p)'));
+ const aim=(x,y)=>{
+  const v=map.viewport();
+  for(let i=0;i<2;i++)map.control({},{},[x/(v.width*.12),y/(v.height*.12)],.1);
+ };
+ map.control({7:true},{7:true});
+ map.control({0:true},{0:true,7:true},[Math.cos(angle),Math.sin(angle)]);
+ assert.match(description.textContent,/add each march waypoint/);
+ assert.equal(p.guestLive.snapshot().commandPending,false,'confirming the wheel does not submit a point');
+ aim(5,0);
+ map.control({0:true},{0:true});
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ assert.equal(path().length,0,'guest leaves the route unchanged until host execution');
+ await waitFor(()=>p.guestLive.snapshot().lastResult?.seq===1);
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+ const first=path().at(-1);
+ assert.ok(Math.hypot(first[0]-37.5,first[1]-27.5)<=1.2);
+ refresh();
+ aim(0,7);
+ map.control({0:true},{0:true});
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ await waitFor(()=>p.guestLive.snapshot().lastResult?.seq===2);
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+ const queued=path();
+ const last=queued.at(-1);
+ assert.ok(Math.hypot(last[0]-37.5,last[1]-34.5)<=1.2,JSON.stringify({sent,queued}));
+ assert.ok(queued.some(p=>p[0]===first[0]&&p[1]===first[1]),'first leg remains before the destination');
+ map.control({1:true});
+ assert.match(description.textContent,/Finished adding/);
+ assert.deepEqual(Array.from(map.selection()),[run(unit+'.netId')]);
+ await waitFor(()=>run(unit+".o==='i'"));
+ assert.ok(run('Math.hypot('+unit+'.x-37.5,'+unit+'.y-34.5)')<1.2);
+});
+
+test('the guest can signal a minimap flare through authenticated HTTP without exposing it in the opponent map',async t=>{
+ const p=await battlefieldPair(t,false,false,true);
+ const game=p.guestGame,description={textContent:''};
+ const canvas={style:{},setAttribute(){},addEventListener(){},focus(){},getContext:()=>new Proxy({},{get:()=>()=>{}})};
+ const map=game.CK_UNIT_MAP.create({canvas,description,submit:order=>p.guestLive.submit(order),leave(){}});
+ game.testRefreshMap(map,1);
+ const before=game.testHash();
+ const point={x:52.5,y:49.5};
+ map.control({5:true});map.choose(point);map.control({12:true});
+ assert.match(description.textContent,/Flare submitted/);
+ assert.equal(game.testHash(),before,'the guest waits for authoritative execution');
+ assert.equal(p.guestLive.snapshot().commandPending,true);
+ for(let i=0;i<12&&!p.guestLive.snapshot().lastResult;i++)await p.cycle();
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+ const flaresFor=(seat,team)=>JSON.parse(p.eval(seat,'JSON.stringify(CK_UNIT_MAP.project(S,'+team+',W,H).battlefield.flares)'));
+ const seen=flaresFor(p.guestGame,1);
+ assert.equal(seen.length,1);
+ assert.deepEqual({...seen[0],expires:0},{...point,team:1,expires:0});
+ assert.deepEqual(flaresFor(p.hostGame,0),[]);
+ assert.deepEqual(flaresFor(p.hostGame,1),seen,'both worlds agree about the signal');
+ assert.deepEqual(Array.from(map.selection()),[]);
 });

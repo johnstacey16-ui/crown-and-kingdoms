@@ -29,6 +29,8 @@ function trebuchetModeLabel(unit){
  return unit.trebSwitch?(unit.trebSwitch.packed?'Packing':'Unpacking'):trebuchetPacked(unit)?'Packed':'Deployed';
 }
 function upU(u,dt){const d=U[u.k];u.cd-=dt;u.rp-=dt;if(u.o!=='a'&&u.wind>0){u.wind=0;u.windTarget=null}let tg=u.tg;if(u.k==='mon'){u.faith=Math.min(100,(u.faith??100)+dt*1.6*(S.tech[u.t].illumination?2:1));if(u.o!=='v')resetConversion(u);}if(u.ld)return;
+if(u.k==='cart'&&u.hp<mhp(u)&&Number.isFinite(dt)&&dt>0&&caravanseraiAuraActive(u))
+ u.hp=Math.min(mhp(u),u.hp+dt*B.caravanserai.tradeAura.healPerSecond);
 if(u.k==='treb'){
  if(u.o==='tm'){
   if(!u.trebSwitch||trebuchetReady(u,u.trebSwitch.packed,dt))u.o='i';
@@ -167,8 +169,8 @@ if(u.k==='siegeTower'&&(u.o==='a'||u.o==='i')){u.o='i';u.tg=null;u.p=[];return}
 if(u.o==='a'){
 const liveTarget=tg?.k==='w'?canCutTree(u,S.tech)&&isStandingTree(tg):tg?.hp>0&&tg.t!==u.t;
 if(!liveTarget){const guard=u.guardTarget&&u.guardTarget.hp>0?u.guardTarget:null;u.o=guard?'G':u.pt?'p':'i';u.tg=guard;u.guardTarget=null;u.p=[];u.wind=0;u.windTarget=null;return}
-// A Trebuchet's explicit siege target survives nearby infantry pressure.
-if(u.k!=='vil'&&u.k!=='treb'&&u.k!=='petard'&&tg.q&&(u.ac=(u.ac||0)-dt)<=0){u.ac=.6;const e=foe(u,4);if(e&&!e.q)u.tg=tg=e}
+// Deliberate siege orders survive nearby pressure, including enemy warships.
+if(u.k!=='vil'&&u.k!=='treb'&&u.k!=='petard'&&u.k!=='dromon'&&tg.q&&(u.ac=(u.ac||0)-dt)<=0){u.ac=.6;const e=foe(u,4);if(e&&!e.q)u.tg=tg=e}
 const dist=d2(u.x,u.y,tg),minR=attackMinimumRange(u),range=attackRange(u);
 if(u.wind>0&&(u.windTarget!==tg.netId||dist>range||minR&&dist<minR)){u.wind=0;u.windTarget=null}
 if(minR&&dist<minR){if(u.st===2){u.p=[];return}if(!u.p.length||u.rp<=0){const p=path(u,goalNear(tg,Math.max(minR+.5,range-.4),minR));u.rp=.7;if(!p){u.o='i';return}u.p=p}walk(u,dt);return}
@@ -212,6 +214,8 @@ if(d2(u.x,u.y,tg)<=1.1){
  const rate=baseGatherRate(u,tg)*gm(u,tg)*(tg.an&&S.tech[u.t]?.hunt?1.4:1);
  const gathered=Math.min(tg.amt,rate*(directFarm?.95:1)*dt);
  tg.amt-=gathered;
+ if(S.civ?.[u.t]===26&&u.k==='vil'&&tg.k==='f'&&!tg.an&&!tg.fm&&!tg.fi)
+  S.res[u.t].w+=gathered*.33;
  if(directFarm){
   S.res[u.t].f+=gathered;
   if(u.t===0)S.pl.gath+=gathered;

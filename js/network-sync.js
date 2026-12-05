@@ -7,7 +7,7 @@
   const VERSION = 2;
   const MAX_UNITS_PER_ORDER = 96;
   const MAX_ORDER_BYTES = 1024;
-  const VALID_TYPES = new Set(['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'follow', 'guard', 'attack', 'convert', 'gather', 'build', 'train', 'research', 'stance', 'rally', 'cancel', 'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'formation','ratha-mode','trebuchet-mode','livestock','mule-auto']);
+  const VALID_TYPES = new Set(['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'follow', 'guard', 'attack', 'convert', 'relic', 'gather', 'build', 'train', 'research', 'stance', 'rally', 'cancel', 'market', 'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'formation','ratha-mode','trebuchet-mode','livestock','mule-auto','flare']);
   const HEX = n => (n >>> 0).toString(16).padStart(8, '0');
 
   function isRecord(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
@@ -26,15 +26,20 @@
   }
   function validOrder(order, mapSize) {
     if (!isRecord(order) || !VALID_TYPES.has(order.type) || !Number.isInteger(mapSize) || mapSize < 1 || mapSize > 1024) return false;
+    if(order.type==='flare')return Array.isArray(order.entities)&&order.entities.length===0&&validPoint(order.point,mapSize)&&
+      Object.keys(order).every(k=>['type','entities','point'].includes(k));
     if (!Array.isArray(order.entities) || !order.entities.length || order.entities.length > MAX_UNITS_PER_ORDER ||
         !order.entities.every(validId) || new Set(order.entities).size !== order.entities.length) return false;
-    if (['move', 'attack-move', 'attack-ground', 'patrol', 'build', 'rally', 'disembark'].includes(order.type) && !validPoint(order.point, mapSize)) return false;
+    if (['move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'build', 'rally', 'disembark'].includes(order.type) && !validPoint(order.point, mapSize)) return false;
     if (order.type === 'attack' && !validId(order.target) && !validResourceId(order.target)) return false;
     if (['convert', 'garrison', 'repair', 'follow', 'guard', 'wall-cross'].includes(order.type) && !validId(order.target)) return false;
     if (order.type === 'gather' && !validResourceId(order.target)) return false;
+    if (order.type === 'relic' && (order.entities.length!==1 || typeof order.target!=='string' ||
+        !(/^(?:r0|r[1-9][0-9]{0,3})$/.test(order.target) || (order.target[0]==='b'&&validId(order.target))))) return false;
     if (order.type === 'formation' && (order.entities.length < 2 || !['line','split'].includes(order.value))) return false;
     if (['build', 'train', 'research', 'stance','ratha-mode'].includes(order.type) &&
         (typeof order.value !== 'string' || !/^[a-z][a-zA-Z0-9_-]{0,39}$/.test(order.value))) return false;
+    if(order.type==='market'&&(order.entities.length!==1||typeof order.value!=='string'||!/^(buy|sell)-[fws]$/.test(order.value)))return false;
     if(order.type==='trebuchet-mode'&&!['pack','unpack'].includes(order.value))return false;
     if(order.type==='ratha-mode'&&!['melee','ranged'].includes(order.value))return false;
     if (order.type === 'rally' && order.target != null && !validId(order.target) && !validResourceId(order.target)) return false;
@@ -43,9 +48,9 @@
         (order.type !== 'train' || ![1, 5].includes(order.count))) return false;
     // No extra or executable data is admitted on a network order.
     const fields = ['type', 'entities'];
-    if (['move', 'attack-move', 'attack-ground', 'patrol', 'build', 'rally', 'disembark'].includes(order.type)) fields.push('point');
-    if (['attack', 'convert', 'gather', 'garrison', 'repair', 'follow', 'guard', 'wall-cross'].includes(order.type) || order.type === 'rally' && order.target != null) fields.push('target');
-    if (['build', 'train', 'research', 'stance', 'formation','ratha-mode','trebuchet-mode'].includes(order.type)) fields.push('value');
+    if (['move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'build', 'rally', 'disembark'].includes(order.type)) fields.push('point');
+    if (['attack', 'convert', 'relic', 'gather', 'garrison', 'repair', 'follow', 'guard', 'wall-cross'].includes(order.type) || order.type === 'rally' && order.target != null) fields.push('target');
+    if (['build', 'train', 'research', 'stance', 'formation','ratha-mode','trebuchet-mode','market'].includes(order.type)) fields.push('value');
     if (order.type === 'train') fields.push('count');
     return Object.keys(order).every(k => fields.includes(k));
   }
@@ -186,21 +191,30 @@
     }
     function allowed(order, team) {
       if (!validOrder(order, mapSize)) return false;
+      if(order.type==='flare')return true;
       if(order.type==='unload'){
         if(order.entities.length!==1)return false;
         const id=order.entities[0],carrier=lookupEntity(id);
         return !!carrier&&carrier.netId===id&&carrier.t===team&&Number.isFinite(carrier.hp)&&carrier.hp>0&&
           (id[0]==='b'?!!carrier.done:id[0]==='u'&&['ram','siegeTower'].includes(carrier.k)&&!carrier.ld);
       }
-      const buildingAction = ['train', 'research', 'rally', 'cancel'].includes(order.type);
-      const unitAction = ['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'follow', 'guard', 'attack', 'convert', 'gather', 'build', 'stance', 'garrison', 'repair', 'disembark', 'wall-cross', 'formation','trebuchet-mode'].includes(order.type);
+      if (order.type === 'mule-auto' ||
+          (['move','stop'].includes(order.type) && order.entities.some(id => id[0] === 'b'))) {
+        if(order.entities.length !== 1 || order.entities[0][0] !== 'b')return false;
+        const [id] = order.entities, cart = lookupEntity(id);
+        return !!cart &&
+          cart.netId === id && cart.t === team && cart.k === 'mule' && !!cart.done &&
+          Number.isFinite(cart.hp) && cart.hp > 0;
+      }
+      const buildingAction = ['train', 'research', 'rally', 'cancel', 'market', 'livestock'].includes(order.type);
+      const unitAction = ['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'follow', 'guard', 'attack', 'convert', 'relic', 'gather', 'build', 'stance', 'garrison', 'repair', 'disembark', 'wall-cross', 'formation','trebuchet-mode','ratha-mode'].includes(order.type);
       if (buildingAction && !['train','rally'].includes(order.type) && order.entities.length !== 1) return false;
       if (!buildingAction && !unitAction) return false;
       return order.entities.every(id => {
         const entity = lookupEntity(id);
         return entity && entity.netId === id && entity.t === team &&
           Number.isFinite(entity.hp) && entity.hp > 0 &&
-          (buildingAction ? id[0] === 'b' && !!entity.done : id[0] === 'u' && !entity.ld);
+          (buildingAction ? id[0] === 'b' && !!entity.done && (order.type!=='market'||entity.k==='market') && (order.type!=='livestock'||entity.k==='mill') : id[0] === 'u' && !entity.ld);
       });
     }
     const inbox = createInbox({
@@ -281,8 +295,7 @@
       let previous = null;
       for (const p of journal.commands) {
         if (!validPacket(p, mapSize) || p.frame !== journal.frame ||
-            rosterTeam(roster, p.sid) !== p.team ||
-            !p.order.entities.length) return { ok:false, reason:'invalid-order' };
+            rosterTeam(roster, p.sid) !== p.team) return { ok:false, reason:'invalid-order' };
         const key = p.sid + ':' + p.seq;
         if (seen.has(key)) return { ok:false, reason:'duplicate-order' };
         seen.add(key);
@@ -319,6 +332,10 @@
   // Produce a stable, gameplay-only state projection for MATCHED-frame
   // desync checks. The renderer, camera, local selection and audio cues are
   // intentionally excluded: they differ legitimately between controllers.
+  function activeFlares(world) {
+    return (world.minimapFlares||[]).filter(flare=>flare&&flare.expires>world.t);
+  }
+
   // This is diagnostic coverage, not an authoritative reconnect snapshot.
   function worldCheckpoint(world, frame) {
     if (!isRecord(world) || !Number.isSafeInteger(frame) || frame < 0 ||
@@ -352,12 +369,15 @@
       id:b.netId, team:b.t, kind:b.k, x:b.x, y:b.y,
       hp:b.hp, maxHealth:b.mh, complete:b.done, progress:b.pr,
       queue:b.q, researching:b.rs, cooldown:b.cd,
+      ...(b.k==='mule'?{muleAuto:b.muleAuto!==false,mulePath:b.mulePath||[],
+        muleProgress:b.muleProgress||0,muleCheck:b.muleCheck||0}:{}),
+      ...(b.livestockCount?{livestock:b.livestockCount}:{}),
       rally:b.rally ? {x:b.rally.x,y:b.rally.y,target:ref(b.rally.t)} : null,
       garrisoned:(b.cg || []).map(ref)
     })));
     const projection = {
       v:VERSION, t:world.t, rng:world.r.state(), netNext:world.netNext,
-      resources:world.res, age:world.age, tech:world.tech,
+      resources:world.res, marketPrices:world.px, age:world.age, tech:world.tech,
       civ:world.civ, diplomacy:world.dip, priorities:world.vp,
       victory:world.vc || [0,0], hill:world.kh, victoryTimer:world.vt,
       result:world.over || null, resultReason:world.why || null,
@@ -366,11 +386,13 @@
        elevationGrid:world.el ? world.el.join('') : null,
       nodes:world.nodes.map(n => ({
         id:n.netId || null, kind:n.k, x:n.x, y:n.y, amount:n.amt, owner:n.t,
-        farm:n.fm, animal:n.an, fish:n.fi, trap:n.trap
+        farm:n.fm, animal:n.an, fish:n.fi, trap:n.trap,
+        ...(n.herdable===1?{herdable:true}:{}),
+        ...(n.folwarkClaimed===1?{folwarkClaimed:true}:{})
       })),
-      units, buildings,
+      units, buildings, flares:activeFlares(world),
       projectiles:(world.pj || []).map(p => ({
-        x:p.x,y:p.y,aimX:p.tx,aimY:p.ty,target:ref(p.t),...(p.ground===true?{ground:true}:{}),attacker:p.a ? {kind:p.a.k,team:p.a.t,secondaryGalleyArrow:p.a.galleySecondary===true,secondarySkirmisherJavelin:p.a.skirmisherSecondary===true,...(p.a.doubleCrossbowSecondary===true?{secondaryDoubleCrossbowBolt:true}:{}),sourceX:p.a.x,sourceY:p.a.y} : null
+        x:p.x,y:p.y,aimX:p.tx,aimY:p.ty,target:ref(p.t),...(p.ground===true?{ground:true}:{}),attacker:p.a ? {kind:p.a.k,team:p.a.t,secondaryGalleyArrow:p.a.galleySecondary===true,secondarySkirmisherJavelin:p.a.skirmisherSecondary===true,...(p.a.doubleCrossbowSecondary===true?{secondaryDoubleCrossbowBolt:true}:{}),...(p.a.longshipSecondary===true?{secondaryLongshipArrow:true}:{}),sourceX:p.a.x,sourceY:p.a.y} : null
       })),
       relics:(world.rel || []).map(r => ({x:r.x,y:r.y,carrier:ref(r.c),monastery:ref(r.m)})),
       ai:(world.ai || []).map(a => ({
@@ -454,7 +476,7 @@
     return Object.freeze({ recordLocal, recordRemote, stats });
   }
 
-  root.CK_SIM_SYNC = Object.freeze({ VERSION, validId, validResourceId, validOrder, validPacket, createInbox, checksum, compareCheckpoint, lockRoster, validRoster, rosterTeam, createCommandHost, createFrameReplica, worldCheckpoint, createCheckpointTracker });
+  root.CK_SIM_SYNC = Object.freeze({ VERSION, MAX_UNITS_PER_ORDER, validId, validResourceId, validOrder, validPacket, createInbox, activeFlares, checksum, compareCheckpoint, lockRoster, validRoster, rosterTeam, createCommandHost, createFrameReplica, worldCheckpoint, createCheckpointTracker });
 })(typeof window !== 'undefined' ? window : globalThis);
 
 

@@ -51,6 +51,16 @@
       "reference": "assets/painted-motion-vil.webp"
     },
     {
+      "kind": "ghulam",
+      "batch": 1,
+      "state": "pending-generation",
+      "artStatus": "Painted base and Elite sheets missing; original procedural spearman and Elite equipment are playable.",
+      "identity": "South Asian foot soldier with a long spear, conical helmet, layered mail and round shield.",
+      "equipment": "A fitted tunic, purple cape and team-coloured shield, with a brass brow plate for Elite.",
+      "motion": "A forward spear thrust aimed at the enemy line, with distinct recovery frames and a shield-led walk.",
+      "reference": "assets/painted-motion-spear.webp"
+    },
+    {
       "kind": "condottiero",
       "batch": 1,
       "state": "pending-generation",
@@ -59,6 +69,26 @@
       "equipment": "A short sword, ochre cloak, leather boots, and a contrast-rich shield with kingdom colour.",
       "motion": "A quick, purposeful stride with the shield leading, followed by a compact cut from the shoulder.",
       "reference": "assets/painted-motion-mil.webp"
+    },
+    {
+      "kind": "longship",
+      "batch": 1,
+      "state": "pending-generation",
+      "artStatus": "Painted travel and attack sheets missing; original procedural base and Elite ships are playable.",
+      "identity": "Long low clinker-built hull, high curling end posts, square striped sail and round side shields.",
+      "equipment": "One mast, team-colour sail stripes and shields, with warm metal shield rims and a pennant at Elite.",
+      "motion": "The sail shifts in travel and the deck archers release a staggered arrow volley.",
+      "reference": "assets/painted-motion-gal.webp"
+    },
+    {
+      "kind": "dromon",
+      "batch": 1,
+      "state": "pending-generation",
+      "artStatus": "Painted travel and volley sheets missing; the original procedural warship is playable.",
+      "identity": "A low medieval coastal siege galley with a raised timber artillery mount and shield-lined sides.",
+      "equipment": "A timber throwing arm, paired oars, bronze hull detail, and team-colour shield panels.",
+      "motion": "Oars and wake move together, then a springing deck arm releases a volley from a fixed hull anchor.",
+      "reference": "assets/painted-motion-gal.webp"
     }
   ]
 }

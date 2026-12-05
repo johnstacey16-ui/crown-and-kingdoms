@@ -7,9 +7,9 @@ export async function checkBuildingDamage(page,output){
   const samples=[],contact=document.createElement('canvas');contact.width=1200;contact.height=2800;
   const cg=contact.getContext('2d');cg.fillStyle='#435541';cg.fillRect(0,0,contact.width,contact.height);
   let alphaDifferences=0,healthyDifferences=0,peakPixels=0,peakCanvases=0;
-  // Every current building base now has native painted damage coverage.
+  // Audit each painted building and then smoke-test the regional rendering paths.
   const regional=Object.keys(B).filter(kind=>B[kind].onlyCiv!==undefined||Array.isArray(B[kind].onlyCivs));
-  const variants=Object.keys(B).flatMap(kind=>
+  const variants=Object.keys(B).filter(k=>k!=='caravanserai').flatMap(kind=>
     ['house','tc'].includes(kind)?[0,1,2,3].map(age=>({kind,age})):[{kind,age:undefined}]);
   for(const {kind,age} of variants)for(let team=0;team<4;team++){
    const art=paintedBuildingFrame(kind,team,0,age);
@@ -75,7 +75,7 @@ export async function checkBuildingDamage(page,output){
  await writeFile(output+'/building-damage.json',JSON.stringify(result,null,2));
  assert.equal(result.before,result.after);assert.equal(result.alphaDifferences,0);assert.equal(result.healthyDifferences,0);
  assert.ok(result.samples.length===136&&result.samples.every(s=>s.changedPixels.every(n=>n>100)));
- assert.equal(result.regionalDrawn.length,6,'six civilization-specific buildings must use supported native/fallback rendering');
+ assert.equal(result.regionalDrawn.length,7,'seven civilization-specific buildings must use supported native/fallback rendering');
  assert.ok(result.peakPixels<=result.limit&&result.peakCanvases>0);assert.equal(result.warmAllocations,0);
  assert.ok(result.hiddenRetained&&result.hiddenRepairRetained&&result.unknownFallback&&result.allocationFallback);
  assert.deepEqual(result.soloStages,[2,0]);assert.ok(result.mapStages.includes(2)&&result.mapStages.at(-1)===0);

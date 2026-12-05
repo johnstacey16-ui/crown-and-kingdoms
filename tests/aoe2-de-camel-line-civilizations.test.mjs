@@ -138,3 +138,96 @@ test('current-build Heavy Camel upgrades and training survive the same-version s
  assert.equal(c("rsOf(S.bs.find(b=>b.k==='stable'&&b.t===0)).includes('hcamel')"),true,
   'research eligibility follows the restored faction');
 });
+
+test('Imperial Camel Rider is an exclusive paid Stable upgrade after Heavy Camel',()=>{
+ const c=game();
+ c("S.civ=[13,2];S.age[0]=2;S.el.fill(0);globalThis.rider=addU(0,'camel',15.5,19.5);globalThis.foreign=addU(1,'camel',20.5,19.5);rider.hp-=12");
+ const initial=c('JSON.stringify(S.res)');
+ assert.equal(c("CK_GAME_COMMANDS.execute({type:'research',entities:[our.netId],value:'imperialCamel'},0,1)"),false);
+ c('S.age[0]=3');
+ assert.equal(c("CK_GAME_COMMANDS.execute({type:'research',entities:[our.netId],value:'imperialCamel'},0,1)"),false);
+ assert.equal(c("CK_GAME_COMMANDS.execute({type:'research',entities:[enemyStable.netId],value:'imperialCamel'},1,1)"),false);
+ assert.equal(c('JSON.stringify(S.res)'),initial);
+ assert.equal(c("CK_GAME_COMMANDS.buildingOptions(S,1,enemyStable).some(x=>x.value==='imperialCamel')"),false);
+ assert.equal(c("research(our,'hcamel')"),true);
+ c('upB(our,105)');
+ const id=c('rider.netId'),food=c('S.res[0].f'),gold=c('S.res[0].g');
+ assert.equal(c("CK_GAME_COMMANDS.execute({type:'research',entities:[our.netId],value:'imperialCamel'},0,1)"),true);
+ assert.equal(c('S.res[0].f'),food-1000);
+ assert.equal(c('S.res[0].g'),gold-500);
+ assert.equal(c('our.rs.t'),125);
+ c('upB(our,124)');
+ assert.equal(c("unitName('camel',0)"),'Heavy Camel Rider');
+ c('upB(our,1)');
+ assert.equal(c("unitName('camel',0)"),'Imperial Camel Rider');
+ assert.equal(c('rider.netId'),id);
+ assert.equal(c('rider.hp'),128);
+ assert.equal(c('mhp(rider)'),140);
+ assert.equal(c('foreign.hp'),100);
+ assert.equal(c('attackReload(rider)'),2/1.2);
+ assert.equal(c('attackReload(foreign)'),2);
+ assert.equal(c("eliteUniqueUnitAppearance('camel',0)"),true);
+ assert.equal(c("eliteUniqueUnitAppearance('camel',1)"),false);
+ assert.equal(c("technologyTreeModel(0,S).buildings.find(b=>b.id==='stable').units.find(q=>q.id==='camel').name"),'Imperial Camel Rider');
+ assert.equal(c("train(our,'camel')"),true);
+ assert.equal(c('our.q[0].t'),20);
+});
+
+test('Imperial Camel combat and queued production survive a current-build reload',()=>{
+ const c=game();
+ c("S.civ[0]=13;S.el.fill(0);research(our,'hcamel');upB(our,105);globalThis.rider=addU(0,'camel',15.5,19.5);globalThis.riderId=rider.netId;research(our,'imperialCamel');upB(our,125);train(our,'camel');slot=0");
+ assert.equal(c('saveG()'),true);
+ assert.equal(c('loadG()'),true);
+ c("globalThis.rider=S.us.find(u=>u.netId===riderId);globalThis.our=S.bs.find(b=>b.t===0&&b.k==='stable')");
+ assert.equal(c('mhp(rider)'),140);
+ assert.equal(c('our.q[0].t'),20);
+ c('upB(our,20)');
+ assert.ok(c("S.us.some(u=>u.k==='camel'&&u.netId!==riderId&&u.hp===140)"));
+ c("globalThis.knight=addU(1,'knight',20.5,19.5);globalThis.ship=addU(1,'gal',21.5,19.5);globalThis.mameluke=addU(1,'mamel',22.5,19.5);globalThis.worker=addU(1,'vil',23.5,19.5)");
+ for(const [target,damage] of [['knight',24],['ship',16],['mameluke',24],['worker',8]]){
+  c(target+'.hp=1000;dmgT(rider,'+target+')');
+  assert.equal(1000-c(target+'.hp'),damage,target);
+ }
+ const policy="{arm:S.us.filter(u=>u.t===0),vil:[],bl:[our],my:[],humanCav:3,humanRanged:0,humanSiege:0,humanInf:0,humanShips:[]}";
+ assert.ok(c("aiTechnologyPriority('imperialCamel',"+policy+")")>
+  c("aiTechnologyPriority('imperialCamel',"+policy.replace('S.us.filter(u=>u.t===0)','[]')+")"));
+});
+
+test('Indian Villagers use age-specific prices in the menu, host queue, AI and refunds',()=>{
+ const c=game();
+ c("S.civ=[13,0];globalThis.tc=addB(0,'tc',18,23,true);S.tech[0]={};S.age[0]=0");
+ const id=c('tc.netId');
+ for(const [age,cost] of [46,44,41,39].entries()){
+  c('S.age[0]='+age+';S.res[0].f='+cost);
+  assert.equal(c("technologyTreeModel(0).buildings.find(b=>b.id==='tc').units.find(u=>u.id==='vil').cost.f"),cost);
+  assert.equal(c("CK_GAME_COMMANDS.buildingOptions(S,0,tc).find(o=>o.value==='vil').cost.f"),cost);
+  assert.equal(c("CK_GAME_COMMANDS.execute({type:'train',entities:['"+id+"'],value:'vil'},0,1)"),true);
+  assert.equal(c('S.res[0].f'),0);
+  assert.equal(c('tc.q[0].paidCost.f'),cost);
+  c('S.age[0]=3');
+  assert.equal(c('cancelQ(tc)'),true);
+  assert.equal(c('S.res[0].f'),cost,'refund follows the original queue price');
+ }
+ c('S.age[0]=0;S.res[0].f=46');
+ assert.equal(c('aiTrainTownVillagers(0,[],[tc],null)'),1);
+ assert.equal(c('S.res[0].f'),0);
+ assert.equal(c("unitTrainingCost(1,'vil').f"),50);
+ assert.equal(c("unitTrainingCost(0,'vil',[0],[{}],[0]).f"),50);
+ assert.ok(c('saveG(false,"indian-villager-discount")&&loadG(false,"indian-villager-discount")'));
+ assert.equal(c("S.bs.find(b=>b.netId==='"+
+  id+"').q[0].paidCost.f"),46);
+});
+
+test('the Indian faction starts with standard Villagers and grants armour only to its gunpowder units',()=>{
+ const c=game();
+ c("S.civ=[13,0];S.res[0].f=300;CIV[13].fx(0);globalThis.worker=addU(0,'vil',19,20)");
+ assert.equal(c('worker.hp'),25);
+ assert.equal(c('S.res[0].f'),300);
+ for(const kind of ['hcan','bomb','cgal','arc','dromon','camel']){
+  c("globalThis.own=addU(0,'"+kind+"',24,24);globalThis.foreign=addU(1,'"+kind+"',28,24)");
+  const eligible=['hcan','bomb','cgal'].includes(kind);
+  for(const armour of ['m','p'])
+   assert.equal(c("combatArmor(own,'"+armour+"')-combatArmor(foreign,'"+armour+"')"),eligible?1:0,kind);
+ }
+ assert.equal(c('TE.ut13.t'),40);
+});

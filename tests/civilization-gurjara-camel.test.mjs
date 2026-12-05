@@ -174,3 +174,16 @@ test('save/load retains Gurjara researched costs, Mill livestock and Shrivamsha 
  assert.equal(run("S.bs.some(b=>b.k==='mill'&&b.livestockCount===3)"),true);
  assert.equal(run('S.tech[0].ut39p'),1);
 });
+
+test('a live Mill cannot shelter sheep outside current team sight',()=>{
+ const run=game();
+ run("globalThis.sheep=addN('f',46,22,100);sheep.herdable=1");
+ const before=run('CK_SIM_SYNC.worldCheckpoint(S,1).hash');
+ const command="CK_GAME_COMMANDS.execute({type:'livestock',entities:[mill.netId]},0,1)";
+ assert.equal(run(command),false);
+ assert.equal(run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),before);
+ run("addU(0,'scout',46.5,21.5)");
+ assert.equal(run(command),true);
+ assert.equal(run('mill.livestockCount'),1);
+ assert.equal(run('S.g[22*W+46]'),0);
+});

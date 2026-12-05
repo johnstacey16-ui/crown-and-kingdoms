@@ -37,7 +37,7 @@ function townTraining({age=3,villagers=49,save=false,research=false,centres=3}={
  const buildings=Array.from({length:centres},(_,i)=>({t:1,k:'tc',id:i,hp:900,done:true,q:[],rs:null}));
  const trained=[];
  const ctx={
-  S:{age:[0,age]},U:{vil:{cost:{f:50}}},diff:2,aip:0,PERS:[{v:1}],
+  S:{age:[0,age]},unitTrainingCost:()=>({f:50}),diff:2,aip:0,PERS:[{v:1}],
   aiSavingAgeFood:()=>save,aiTownTechReady:()=>research,can:()=>true,
   train:(b,k)=>{b.q.push({k});trained.push(b.id);return true}
  };

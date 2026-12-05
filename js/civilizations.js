@@ -15,7 +15,7 @@ const CIV=[{n:'Franks',uu:'axe',d:'Knights +15 HP; Throwing Axemen',fx:t=>hpbF(t
 {n:'Chinese',uu:'chuko',d:'Start +200 food; Chu Ko Nu',fx:t=>{S.res[t].f+=200},ut:{k:'ut10',n:'Great Wall',cost:{f:300,w:300,s:200},t:60,age:2,fx:t=>{S.tech[t].fw=1;for(const x of S.bs)if(x.t===t&&(x.k==='wall'||x.k==='gate'||x.k==='tower')){x.mh=Math.round(x.mh*1.5);x.hp=Math.round(x.hp*1.5)}}},ut2:{k:'ut10p',n:'Rocketry',cost:{w:600,g:600},t:60,age:3,fx:t=>{S.tech[t].rocketry=1}},elite:{k:'eliteChuKoNu',n:'Elite Chu Ko Nu',cost:{f:760,g:760},t:50,age:3,hpb:{chuko:5},atkb:{chuko:2}}},
 {n:'Japanese',uu:'saml',d:'Infantry +1 attack; Samurai',fx:t=>{atkbF(t,'mil',1);atkbF(t,'spear',1);atkbF(t,'saml',1)},ut:{k:'ut11',n:'Yasama',cost:{f:300,w:200,g:150},t:50,age:2,fx:t=>{S.tech[t].ys=1}},ut2:{k:'ut11p',n:'Kataparuto',cost:{w:550,g:300},t:60,age:3,fx:t=>{S.tech[t].kataparuto=1}},elite:{k:'eliteSamurai',n:'Elite Samurai',cost:{f:950,g:875},t:60,age:3,hpb:{saml:20},atkb:{saml:3},armor:{m:1,p:1}}},
 {n:'Khmer',uu:'ballistaEle',d:'Buildings have no building prerequisites and ages need no prerequisite buildings. Farms stockpile directly at 95% work rate. Battle Elephants move 10% faster. Team Scorpions gain +1 range. Houses shelter Villagers and Kings.',fx:t=>{},ut:{k:'ut12',n:'Tusk Swords',cost:{w:300,g:450},t:40,age:2,fx:t=>atkbF(t,'batele',3)},ut2:{k:'ut12p',n:'Double Crossbow',cost:{f:700,g:400},t:40,age:3,fx:t=>{S.tech[t].doubleCrossbow=1}},elite:{k:'eliteBallistaElephant',n:'Elite Ballista Elephant',cost:{f:1000,g:500},t:70,age:3,hpb:{ballistaEle:30},atkb:{ballistaEle:1},bonus:{building:1},armor:{m:0,p:0}}},
-{n:'Indians',uu:'eled',d:'Villagers +10 HP, +100 food; Elephant Archers',fx:t=>{hpbF(t,'vil',10);S.res[t].f+=100},ut:{k:'ut13',n:'Shatagni',cost:{f:500,g:650},t:50,age:3,rangeBonus:{hcan:2}},ut2:{k:'ut13p',n:'Grand Trunk Road',cost:{f:400,g:400},t:60,age:2,fx:t=>{S.tech[t].grandTrunkRoad=1}},elite:{k:'eliteElephantArcher',n:'Elite Elephant Archer',cost:{f:1000,g:800},t:60,age:3,hpb:{eled:50},atkb:{eled:2},armor:{p:1}}},
+{n:'Indians',uu:'ghulam',teamEconomic:{lightCavalryBuildingAttack:2},d:'Cheaper Villagers; faster Camel attacks; armoured gunpowder',fx:t=>{},ut:{k:'ut13',n:'Shatagni',cost:{f:500,g:650},t:40,age:3,rangeBonus:{hcan:2}},ut2:{k:'ut13p',n:'Grand Trunk Road',cost:{f:250,w:200},t:40,age:2,fx:t=>{}},elite:{k:'eliteGhulam',n:'Elite Ghulam',cost:{f:950,g:575},t:45,age:3,hpb:{ghulam:10},atkb:{ghulam:2},armor:{p:3},speedBonus:.05,bonus:{archer:1}}},
 {n:'Spanish',teamEconomic:{tradeGold:1.25},uu:'conq',d:'Miners +15%, +100 gold; Conquistadors',fx:t=>{S.tech[t].mn=1;S.res[t].g+=100},ut:{k:'ut14',n:'Supremacy',cost:{f:300,g:250},t:50,age:2,hpb:{vil:40},atkb:{vil:6}},ut2:{k:'ut14p',n:'Inquisition',cost:{f:100,g:300},t:50,age:2,fx:t=>{S.tech[t].inquisition=1}},elite:{k:'eliteConquistador',n:'Elite Conquistador',cost:{f:1200,g:600},t:60,age:3,hpb:{conq:15},atkb:{conq:3},armor:{p:1}}},
 {n:'Italians',uu:'genoa',d:'Foot archers and Condottieri +1 melee/pierce armour; allied Barracks train Condottieri',fx:t=>{},ut:{k:'ut15',n:'Silk Road',cost:{f:250,g:250},t:50,age:2,fx:t=>{}},ut2:{k:'ut15p',n:'Pirotechnia',cost:{f:650,g:500},t:50,age:3,fx:t=>{S.tech[t].pirotechnia=1}},elite:{k:'eliteGenoeseCrossbowman',n:'Elite Genoese Crossbowman',cost:{f:900,g:750},t:45,age:3,hpb:{genoa:5},atkb:{genoa:2},armor:{p:1}}},
 {n:'Slavs',uu:'boyar',d:'Farms +15%, +100 wood; Boyars',fx:t=>{S.tech[t].fa=1;S.res[t].w+=100},ut:{k:'ut16',n:'Detinets',cost:{w:400,g:200},t:40,age:2,fx:t=>{}},ut2:{k:'ut16p',n:'Druzhina',cost:{f:1200,g:500},t:60,age:3,fx:t=>{S.tech[t].druzhina=1}},elite:{k:'eliteBoyar',n:'Elite Boyar',cost:{f:1000,g:600},t:50,age:3,hpb:{boyar:20},atkb:{boyar:3},armor:{m:2}}},
@@ -28,15 +28,13 @@ const CIV=[{n:'Franks',uu:'axe',d:'Knights +15 HP; Throwing Axemen',fx:t=>hpbF(t
 {n:'Malians',teamWork:{univ:1.8},uu:'gbeto',d:'Infantry +1 attack, farms +15%; Gbeto',fx:t=>{atkbF(t,'mil',1);atkbF(t,'spear',1);S.tech[t].fa=1},ut:{k:'ut23',n:'Tigui',cost:{f:250,g:200},t:50,age:2,fx:t=>{}},ut2:{k:'ut23p',n:'Farimba',cost:{f:650,g:400},t:60,age:3,fx:t=>{S.tech[t].farimba=1}},elite:{k:'eliteGbeto',n:'Elite Gbeto',cost:{f:900,g:600},t:40,age:3,hpb:{gbeto:10},atkb:{gbeto:3},armor:{p:1}}},
 {n:'Koreans',uu:'wagon',d:'Walls and gates +80% HP, siege +20 HP; War Wagons',fx:t=>{S.tech[t].fw=1;hpbF(t,'mang',20);hpbF(t,'ram',20)},ut:{k:'ut24',n:'Shinkichon',cost:{f:1100,g:800},t:60,age:3,fx:t=>{S.tech[t].shinkichon=1}},ut2:{k:'ut24p',n:'Eupseong',cost:{f:300,w:300},t:40,age:2,fx:t=>{S.tech[t].eupseong=1}},elite:{k:'eliteWarWagon',n:'Elite War Wagon',cost:{f:1000,g:600},t:75,age:3,hpb:{wagon:30},atkb:{wagon:4},armor:{p:1}}},
 {n:'Magyars',uu:'huszar',d:'Cavalry +1 attack, +100 wood; Magyar Huszars',fx:t=>{atkbF(t,'scout',1);atkbF(t,'knight',1);S.res[t].w+=100},ut:{k:'ut25',n:'Corvinian Army',cost:{f:200,g:300},t:40,age:2,fx:t=>{}},ut2:{k:'ut25p',n:'Recurve Bow',cost:{w:600,g:400},t:40,age:3,fx:t=>{S.tech[t].recurveBow=1}},elite:{k:'eliteMagyarHuszar',n:'Elite Magyar Huszar',cost:{f:800,g:600},t:40,age:3,hpb:{huszar:15},atkb:{huszar:3},armor:{m:1}}},
-{n:'Portuguese',teamResearch:1.25,uu:'orgun',d:'Naval/gunpowder, discounted gold units; Organ Guns and Caravels',fx:t=>{
- S.tech[t].portugueseGold=1;
- for(const k of Object.keys(U))if(U[k].sh)hpbF(t,k,Math.round(U[k].hp*.1));
-},ut:{k:'ut26',n:'Carrack',cost:{w:400,g:300},t:50,age:2,fx:t=>{S.tech[t].carrack=1}},
+{n:'Portuguese',teamResearch:1.25,uu:'orgun',d:'Foragers generate wood, ships gain HP by age, and units cost less gold; Organ Guns and Caravels',
+fx:t=>applyPortugueseShipHitPoints(t,0),ut:{k:'ut26',n:'Circumnavigation',cost:{f:250,w:150},t:40,age:2,fx:t=>{S.tech[t].circumnavigation=1}},
 ut2:{k:'ut26p',n:'Arquebus',cost:{w:600,g:400},t:60,age:3,fx:t=>{S.tech[t].arquebus=1}},
 elite:{k:'eliteOrganGun',n:'Elite Organ Gun',cost:{f:900,g:650},t:60,age:3,hpb:{orgun:10},atkb:{orgun:2},armor:{p:1}}},
-{n:'Burmese',uu:'arambai',d:'Infantry and elephants; Arambai',fx:t=>{S.tech[t].burmeseInfantry=1},
+{n:'Burmese',uu:'arambai',d:'Free lumber upgrades, cheaper Monastery research and stronger infantry by age; Arambai',fx:t=>{S.tech[t].burmeseInfantry=1;grantBurmeseLumberResearch(t)},
 ut:{k:'ut27',n:'Manipur Cavalry',cost:{f:300,g:300},t:40,age:2,fx:t=>{S.tech[t].manipurCavalry=1}},
-ut2:{k:'ut27p',n:'Howdah',cost:{f:400,s:300},t:40,age:3,fx:t=>{S.tech[t].howdah=1}},
+ut2:{k:'ut27p',n:'Howdah',cost:{f:400,w:300},t:40,age:3,fx:t=>{S.tech[t].howdah=1}},
 elite:{k:'eliteArambai',n:'Elite Arambai',cost:{f:1000,g:750},t:55,age:3,hpb:{arambai:5},atkb:{arambai:2},armor:{p:1}}},
 {n:'Vietnamese',uu:'rattan',d:'Durable ranged units; Rattan Archers',fx:t=>{
  for(const k of ['arc','xbow','skirm','cavarch'])hpbF(t,k,Math.round(U[k].hp*.2));
@@ -58,7 +56,7 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{w:1000,g:750},t:45,ag
 {n:'Lithuanians',teamWork:{monastery:1.2},uu:'leitis',d:'Mobile spears/skirmishers and relic-backed Leitis cavalry; Hill Forts and Tower Shields',fx:t=>{S.tech[t].lithMobility=1},
  ut:{k:'ut32',n:'Hill Forts',cost:{f:250,g:250},t:40,age:2,fx:t=>{S.tech[t].hillForts=1}},
  ut2:{k:'ut32p',n:'Tower Shields',cost:{f:500,g:200},t:40,age:3,fx:t=>{S.tech[t].towerShields=1}},
- elite:{k:'eliteLeitis',n:'Elite Leitis',cost:{f:750,g:750},t:50,age:3,hpb:{leitis:20},atkb:{leitis:2},armor:{p:1}}},
+ elite:{k:'eliteLeitis',n:'Elite Leitis',cost:{f:750,g:750},t:45,age:3,trainingTime:18,hpb:{leitis:30},atkb:{leitis:3},armor:{m:1}}},
 {n:'Burgundians',earlyResearch:{economic:true,techs:['cavl']},uu:'coust',d:'Charged Coustillier cavalry and Flemish Militia, cheaper early economy; Vineyards and Flemish Revolution',fx:t=>{S.tech[t].burgundianEconomy=1},
  ut:{k:'ut33',n:'Burgundian Vineyards',cost:{f:400,g:300},t:50,age:2,fx:t=>{S.tech[t].vineyards=1}},
  ut2:{k:'ut33p',n:'Flemish Revolution',cost:{f:200,g:150},t:10,age:3,fx:t=>{
@@ -189,7 +187,15 @@ function eliteUniqueUnitUpgrade(k,t,world=S){
  return (civ?.uu===k||civ?.uu==='ratha'&&k==='rathaM')&&civ.elite&&world?.tech?.[t]?.[civ.elite.k]?civ.elite:null;
 }
 // Appearance aliases do not extend combat/stat eligibility to alternate forms.
+function imperialCamelActive(team,world=S){
+ return world?.civ?.[team]===13&&!!world?.tech?.[team]?.imperialCamel;
+}
+function eliteLongshipActive(team,world=S){
+ return world?.civ?.[team]===7&&!!world?.tech?.[team]?.eliteLongship;
+}
 function eliteUniqueUnitAppearance(k,t,world=S){
+ if(k==='longship')return eliteLongshipActive(t,world);
+ if(k==='camel')return imperialCamelActive(t,world);
  return !!eliteUniqueUnitUpgrade(k==='footkonnik'?'konnik':k,t,world);
 }
 // Modeled land units whose pinned armour data includes Siege Weapon (20).
@@ -202,6 +208,12 @@ function civilizationUniqueUnitTargetBonus(a,target){
  const civ=Number.isInteger(a?.t)?CIV[S?.civ?.[a.t]]:null;
  if(!civ||civ.uu!==a.k)return 0;
  const elite=eliteUniqueUnitUpgrade(a.k,a.t);
+ if(a.k==='ghulam'){
+  if(target.s)return CAVALRY_BUILDING_ATTACK_RESISTANCE.has(target.k)?0:2;
+  if(target.k==='eagle')return 2;
+  const archer=target.k!=='skirm'&&(ARCHARM.has(target.k)||target.k==='mamel'||target.k==='rathaM');
+  return archer?5+(elite?.bonus?.archer||0):0;
+ }
  const base=civ.baseBonus||{},extra=elite?.bonus||{};
  if(target.s)return (base.building||0)+(extra.building||0);
  let n=0;

@@ -30,6 +30,17 @@ function transportLandingRoute(u,x,y){
  const end=route[route.length-1],tile=staging.get((end[1]|0)*W+(end[0]|0));
  return tile?{route,beach:[tile.bx,tile.by]}:null;
 }
+/* Check current position and diplomacy on the host, including after loading a save. */
+function caravanseraiAuraActive(u){
+ if(u.k!=='cart'||u.ld||u.hp<=0)return false;
+ const radius=B.caravanserai.tradeAura.radius;
+ return S.bs.some(b=>{
+  if(b?.k!=='caravanserai'||!b.done||b.hp<=0||
+     (b.t!==u.t&&diplomacyRelation(u.t,b.t)!=='ally'))return false;
+  const dx=u.x-b.x-b.s/2,dy=u.y-b.y-b.s/2;
+  return dx*dx+dy*dy<=radius*radius;
+ });
+}
 /* Direct orders and production rallies share route admission and initialization. */
 function validTradePartner(team,target,endpoint=null){
  return !!(target&&S.bs.includes(target)&&Array.isArray(target.q)&&target.done&&target.hp>0&&
@@ -55,7 +66,7 @@ function assignTradeRoute(u,target,producer=null){
 function tradeTripGold(u,distance){
  if(!Number.isFinite(distance)||distance<0)return 0;
  const base=Math.max(2,Math.round(distance*.35));
- const own=S.civ?.[u.t]===13&&S.tech?.[u.t]?.ut13p?Math.round(base*1.1):base;
+ const own=grandTrunkRoadActive(u.t)?Math.round(base*1.1):base;
  return Math.round(own*(typeof civilizationTeamBonusFactor==='function'?civilizationTeamBonusFactor(u.t,'tradeGold'):1));
 }
 function tickTrader(u,dt){
@@ -326,6 +337,31 @@ function orderGuardFollow(wx,wy,kind){
  note((kind==='F'?'Following ':'Guarding ')+(U[target.k]?.n||B[target.k]?.n||'target')+' with '+units.length+' unit'+(units.length===1?'':'s'));
  return true;
 }
+/* Appending a leg preserves the saved path and leaves it intact on failure. */
+function canQueueMarchWaypoint(unit){
+ return !!unit&&unit.hp>0&&!unit.ld&&!unit.retreating&&U[unit.k]&&
+  !['vil','fish','cart','cog','trn','mon','king'].includes(unit.k)&&(unit.o==='i'||unit.o==='m');
+}
+function appendMarchWaypoint(selection,team,wx,wy){
+ if(!S||!Number.isFinite(wx)||!Number.isFinite(wy)||wx<0||wy<0||wx>=W||wy>=H)return {eligible:0,queued:0,blocked:0};
+ const units=[...new Set(selection)].filter(u=>canQueueMarchWaypoint(u)&&u.t===team&&S.us.includes(u));
+ let queued=0,blocked=0;
+ for(const u of units){
+  const old=u.o==='m'&&Array.isArray(u.p)&&u.p.length?u.p:null;
+  const last=old?.[old.length-1];
+  const validLast=Array.isArray(last)&&last.length===2&&last.every(Number.isFinite);
+  const origin=validLast?{x:last[0],y:last[1],t:u.t,sh:u.sh}:u;
+  const route=path(origin,gp(wx,wy,.8))||path(origin,gp(wx,wy,2));
+  if(!route?.length){blocked++;continue}
+  const append=old&&validLast&&route[0][0]===last[0]&&route[0][1]===last[1]?route.slice(1):route;
+  if((old?.length||0)+append.length>Math.min(W*H,512)){blocked++;continue}
+  if(!append.length){queued++;continue}
+  u.p=old?old.concat(append):append;
+  u.o='m';u.tg=null;u.pt=null;u.as=0;u.autoWorker=0;u.guardTarget=null;u.rp=0;
+  queued++;
+ }
+ return {eligible:units.length,queued,blocked};
+}
 function patrol(wx,wy,once){
  if(!S||!Array.isArray(S.sel)||!Array.isArray(S.us)||!Number.isFinite(wx)||!Number.isFinite(wy)||wx<0||wy<0||wx>=W||wy>=H)return false;
  let n=0;
@@ -341,7 +377,7 @@ function patrol(wx,wy,once){
  else note('Select living, ungarrisoned military units or warships to patrol');
  return n>0;
 }
-const GROUND_ATTACK_UNITS=new Set(['mang','treb','bomb','houfnice']);
+const GROUND_ATTACK_UNITS=new Set(['mang','treb','bomb','houfnice','dromon']);
 function groundAttackUnit(unit){return GROUND_ATTACK_UNITS.has(unit.k)&&unit.st!==4}
 function validGroundAttackPoint(point,width,height){
  return Number.isFinite(point?.x)&&Number.isFinite(point.y)&&point.x>=0&&point.x<width&&point.y>=0&&point.y<height;
@@ -376,7 +412,8 @@ function updateGroundAttack(unit,dt){
   if(unit.k==='treb'&&!trebuchetReady(unit,false,dt))return;
   if(unit.cd<=0){
    sfx('launch',unit.x,unit.y);
-   S.pj.push({x:unit.x,y:unit.y,tx:point.x,ty:point.y,t:null,ground:true,a:{k:unit.k,t:unit.t,x:unit.x,y:unit.y}});
+   const shot={x:unit.x,y:unit.y,tx:point.x,ty:point.y,t:null,ground:true,a:{k:unit.k,t:unit.t,x:unit.x,y:unit.y}};
+   if(unit.k==='dromon')launchDromonVolley(shot);else S.pj.push(shot);
    unit.cd=attackReload(unit);
   }
   return;

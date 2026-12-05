@@ -394,6 +394,7 @@ test('live driver shares concurrent polls and closing prevents further simulatio
 test('DOM preview runs after verification and routes the guest training button to team one', async t=>{
   const {host,guest,hostGame,guestGame}=await pair(t);host.close();guest.close();
   hostGame.testPreviewDefaults();
+  vm.runInContext('aiCiv=35',hostGame);
   const hd=attachDOM(hostGame),gd=attachDOM(guestGame);
   hostGame.CK_AUTH_LOBBY.open(()=>{});guestGame.CK_AUTH_LOBBY.open(()=>{});
   assert.equal(gd.button('Stop selected unit').style.display,'none');
@@ -454,6 +455,22 @@ test('DOM preview runs after verification and routes the guest training button t
   gd.menu().dispatch('keydown',{key:'Escape',preventDefault(){}});
   assert.equal(gd.objectives().hidden,true);assert.equal(gd.menu().hidden,false);
   assert.equal(gd.active(),gd.button('Objectives'));
+  guestGame.testControl(13);guestGame.testControl(0);
+  assert.equal(gd.tree().hidden,false);assert.equal(gd.active(),gd.button('Next building'));
+  const treeText=()=>gd.tree().children.filter(e=>e.tag!=='button').map(e=>e.textContent).join('\n');
+  assert.match(treeText(),/Poles/);assert.match(treeText(),/Town Centre/);assert.match(treeText(),/Villager/);
+  hostGame.testControl(13);hostGame.testControl(13);hostGame.testControl(0);
+  assert.equal(hd.tree().hidden,false);
+  assert.doesNotMatch(hd.tree().children[0].textContent,/Poles/);
+  const treeBefore=guestGame.testWorld().time;
+  guestGame.testControl(0);
+  assert.doesNotMatch(treeText(),/Town Centre \(1 of/);
+  await eventually(()=>guestGame.testWorld().time>treeBefore&&hostGame.testWorld().time>treeBefore);
+  await eventually(()=>hostGame.testHash()===guestGame.testHash());
+  assert.equal(guestGame.testTeam(1).queue,2);
+  guestGame.testControl(1);
+  assert.equal(gd.tree().hidden,true);assert.equal(gd.active(),gd.button('Technology Tree'));
+  hd.menu().dispatch('keydown',{key:'Escape',preventDefault(){}});
   hd.menu().dispatch('keydown',{key:'Escape',preventDefault(){}});
   assert.equal(hd.menu().hidden,true);assert.equal(hd.dialog().inert,false);
   guestGame.testControl(1); // B resumes and restores map focus/selection.
@@ -479,7 +496,7 @@ test('DOM preview runs after verification and routes the guest training button t
   assert.equal(gd.button('Stop selected unit').disabled,true);
   await eventually(()=>guestGame.testUnit(1).order==='i'&&hostGame.testUnit(1).order==='i');
   hostGame.testControl(9);
-  guestGame.testControl(9);guestGame.testControl(13);guestGame.testControl(13);guestGame.testControl(0); // Explicit Leave match.
+  guestGame.testControl(9);guestGame.testControl(13);guestGame.testControl(13);guestGame.testControl(13);guestGame.testControl(0); // Explicit Leave match.
   assert.equal(gd.menu().removed,true);assert.equal(gd.dialog().removed,true);
   await eventually(()=>/Room setup stopped/.test(hd.status().textContent));
   assert.equal(hd.menu().hidden,true,'disconnect dismisses a stale menu');
@@ -494,7 +511,18 @@ test('both humans rally and train from complete town-centre groups over HTTP wit
  const towns=[0,1].map(team=>Array.from(p.hostGame.testTowns(team),b=>b.id));
  const points=[p.hostGame.testRallyPoint(0),p.hostGame.testRallyPoint(1)],oldUnits=[p.hostGame.testUnit(0),p.hostGame.testUnit(1)],before=p.hostGame.testHash();
  const initialIds=[0,1].map(team=>Array.from(p.hostGame.testUnits(team),u=>u.id));
- for(const [team,session]of [[0,p.hostLive],[1,p.guestLive]])assert.equal(session.submit({type:'rally',entities:towns[team],point:points[team]}).ok,true);
+ for(const [team,game,session]of [[0,p.hostGame,p.hostLive],[1,p.guestGame,p.guestLive]]){
+  let inputTime=1000;
+  const canvas={style:{},getContext:()=>new Proxy({},{get:()=>()=>{}}),setAttribute(){},addEventListener(){},focus(){}};
+  const map=game.CK_UNIT_MAP.create({canvas,description:{textContent:''},now:()=>inputTime,leave(){},submit:order=>session.submit(order)});
+  game.testRefreshMap(map,team);map.control({13:true});
+  const tap=()=>{map.control({0:true},{0:true});map.control({},{});inputTime+=100;};
+  tap();tap();assert.deepEqual(Array.from(map.selection()),towns[team]);
+  map.choose(points[team],true);
+  map.control({2:true},{6:true,2:true});
+  assert.deepEqual(Array.from(map.selection()),towns[team]);
+  assert.equal(session.snapshot().commandPending,true);
+ }
  assert.equal(p.hostGame.testHash(),before,'submitted group requests do not optimistically change the host world');
  const rallies=(game,team)=>vm.runInContext(`JSON.stringify(S.bs.filter(b=>b.t===${team}&&b.k==='tc').map(b=>b.rally))`,game);
  for(let i=0;i<10;i++)await p.cycle();
@@ -523,5 +551,22 @@ test('both HTTP humans train carts that finish ground rallies with matching worl
   const units=JSON.parse(p.hostGame.merchantState(team)),point=p.hostGame.merchantPoint(team);assert.equal(units.length,1);
   assert.equal(p.hostGame.merchantState(team),p.guestGame.merchantState(team));assert.equal(units[0].order,'i');assert.equal(units[0].paused,true);assert.equal(units[0].destination,null);
   assert.ok(Math.hypot(units[0].x-point.x,units[0].y-point.y)<2.2);assert.equal(vm.runInContext('S.res['+team+'].g',p.hostGame),1000);
+ }
+});
+
+test('both peers apply a guest Market purchase over the authenticated live session',async t=>{
+ const p=await livePair(t,true,'merchant-rally');
+ await p.hostLive.begin();await p.cycle();await p.cycle();
+ const id=vm.runInContext('merchantMarket(1)',p.guestGame);
+ const before=p.guestGame.testHash();
+ assert.equal(p.guestLive.submit({type:'market',entities:[id],value:'buy-w'}).ok,true);
+ assert.equal(p.guestGame.testHash(),before);
+ for(let i=0;i<12;i++)await p.cycle();
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+ for(const game of [p.hostGame,p.guestGame]){
+  assert.equal(vm.runInContext('S.res[1].g',game),870);
+  assert.equal(vm.runInContext('S.res[1].w',game),1100);
+  assert.equal(vm.runInContext('S.px[1].w',game),103);
+  assert.equal(vm.runInContext('S.res[0].g',game),1000);
  }
 });

@@ -80,6 +80,113 @@ test('Cannon Galleons fire actual long-range cannonballs for heavy anti-building
  assert.equal(c('ally.hp'),allyHP,'splash must not strike friendly vessels');
 });
 
+test('the five Imperial Dromon civilizations train only their own naval artillery line',()=>{
+ const c=fixture();
+ const owners=c("Array.from(CIV.keys()).filter(i=>trOf(dock,[i],[{}],[3]).includes('dromon')).map(i=>CIV[i].n)");
+ assert.deepEqual(Array.from(owners),['Byzantines','Huns','Goths','Romans','Armenians']);
+ c('S.civ[0]=3;S.age[0]=2');
+ assert.equal(c("train(dock,'dromon')"),false);
+ c('S.age[0]=3');
+ assert.equal(c("train(dock,'dromon')"),true,'the Imperial Dock needs no Chemistry');
+ assert.deepEqual(asJSON(c('dock.q[0].paidCost')),{w:175,g:150});
+ assert.equal(c('dock.q[0].t'),65);
+ assert.equal(c("trOf(dock,S.civ,[{chem:1},{}],S.age).includes('cgal')||rsOf(dock).includes('eliteCgal')"),false);
+ c('upB(dock,65.1)');
+ assert.equal(c("S.us.find(u=>u.k==='dromon').hp"),125);
+});
+
+test('Dromons respect minimum range and fire a five-stone volley against hostile fortifications',()=>{
+ const c=fixture();
+ c("S.civ[0]=3;S.el.fill(0);globalThis.ship=addU(0,'dromon',27.5,26.5);globalThis.wall=addB(1,'wall',36,26,true);globalThis.friendly=addU(0,'gal',36.5,26.5);globalThis.close=addU(1,'gal',29.5,26.5);ship.st=2;ship.o='a';ship.tg=close;upU(ship,1/30)");
+ assert.equal(c('S.pj.length'),0);
+ assert.equal(c('attackMinimumRange(ship)'),3);assert.equal(c('attackRange(ship)'),12);
+ assert.equal(c('attackReload(ship)'),6.4,'Byzantine naval cadence applies to Dromons');
+ c("ship.o='a';ship.tg=wall;upU(ship,1/30)");
+ assert.equal(c('S.pj.length'),5);
+ assert.equal(c('new Set(S.pj.map(p=>p.ty)).size'),5);
+ c("globalThis.wallId=wall.netId;globalThis.friendId=friendly.netId;globalThis.friendlyHP=friendly.hp;saveG(false,'ck-dromon-volley');loadG(false,'ck-dromon-volley')");
+ assert.equal(c('S.pj.length'),5,'all five fixed aims survive a reload');
+ c('pjs(2)');
+ assert.equal(c('S.bs.find(b=>b.netId===wallId).hp'),25,'every wall hit applies the building and wall counters');
+ assert.equal(c('S.us.find(u=>u.netId===friendId).hp'),c('friendlyHP'));
+});
+
+test('Dromon bonuses follow the Armenian, Byzantine, and Roman owners',()=>{
+ const c=fixture();
+ c("S.civ=[41,40];globalThis.ship=addU(0,'dromon',20.5,24.5);globalThis.roman=addU(1,'dromon',23.5,24.5);S.tech[0].ut41=1");
+ assert.equal(c('attackRange(ship)'),13);
+ assert.equal(c('attackRange(roman)'),12);
+ assert.equal(c("combatArmor(roman,'m')===2&&combatArmor(roman,'p')===7"),true);
+ assert.equal(c("orderGroundAttack([ship],{x:31.5,y:24.5},0)"),true);
+ c('upU(ship,1/30)');
+ assert.equal(c('S.pj.length===6&&S.pj.every(p=>p.ground)'),true);
+ c("S.civ[0]=3;S.tech[0]={gf:1};S.pj=[];globalThis.edge=addU(1,'gal',30.6,26.5);globalThis.edgeHP=edge.hp;orderGroundAttack([ship],{x:29.7,y:26.5},0);ship.cd=0;upU(ship,1/30);pjs(2)");
+ assert.ok(c('edge.hp<edgeHP'),'Greek Fire extends the actual splash radius');
+});
+
+test('Dromon AI can choose the siege ship and target a reachable shoreline',()=>{
+ const c=fixture();
+ c("S.civ[0]=3;globalThis.ship=addU(0,'dromon',20.5,18.5);globalThis.escort=addU(0,'gal',20.5,20.5);aiAssignCannonTargets(0,[ship])");
+ assert.equal(c('ship.tg===enemyDock'),true);
+ c("aiPlanMilitaryTraining(0,{my:[escort],vil:[],arm:[],bl:[dock],tc:dock,R:S.res[0],humanArmy:[],humanShips:[],navalThreatCount:0,composition:{humanCav:0,humanRanged:0,humanSiege:0,humanInf:0}})");
+ assert.equal(c('dock.q[0]?.k'),'dromon');
+});
+
+test('Vikings pay their age-adjusted Longship price and get a matched Elite upgrade',()=>{
+ const c=fixture();
+ c("S.civ[0]=7;S.age[0]=1");
+ assert.equal(c("train(dock,'longship')"),false);
+ assert.equal(c("research(dock,'eliteLongship')"),false);
+ assert.deepEqual(asJSON(c("unitTrainingCost(0,'gal')")),{w:81,g:45});
+ assert.deepEqual(asJSON(c("unitTrainingCost(0,'fish')")),asJSON(config.U.fish.cost));
+ c('S.age[0]=2');
+ assert.equal(c("train(enemyDock,'longship')"),false);
+ assert.equal(c("research(enemyDock,'eliteLongship')"),false);
+ assert.equal(c("train(dock,'longship')"),true);
+ assert.deepEqual(asJSON(c('dock.q[0].paidCost')),{w:85,g:43});
+ assert.equal(c('dock.q[0].t'),25);
+ c("upB(dock,25);globalThis.ship=S.us.find(u=>u.k==='longship');ship.hp-=10");
+ assert.deepEqual(asJSON(c("[ship.hp,mhp(ship),attackRange(ship),unitSight(ship),combatArmor(ship,'p')]")),[115,125,6,8,3]);
+ assert.equal(c("research(dock,'eliteLongship')"),false);
+ c('S.age[0]=3');
+ assert.deepEqual(asJSON(c("unitTrainingCost(0,'longship')")),{w:80,g:40});
+ const funds=asJSON(c('S.res[0]'));
+ assert.equal(c("research(dock,'eliteLongship')"),true);
+ assert.equal(c("research(otherDock,'eliteLongship')"),false);
+ assert.equal(c('S.res[0].f'),funds.f-750);
+ assert.equal(c('S.res[0].g'),funds.g-475);
+ c('upB(dock,59.9)');
+ assert.equal(c("unitName('longship',0)"),'Longship');
+ c('upB(dock,.2)');
+ assert.equal(c("unitName('longship',0)"),'Elite Longship');
+ assert.deepEqual(asJSON(c("[ship.hp,mhp(ship),attackRange(ship),unitSight(ship),combatArmor(ship,'m'),combatArmor(ship,'p')]")),[120,130,7,9,1,6]);
+ c("train(dock,'longship');upB(dock,25)");
+ assert.ok(c("S.us.some(u=>u!==ship&&u.k==='longship'&&u.hp===130)"));
+ assert.equal(c("unitName('longship',0,{civ:[0],tech:[{eliteLongship:1}]})"),'Longship');
+});
+
+test('a saved Longship volley preserves its primary attack and three one-damage arrows',()=>{
+ const c=fixture();
+ c("S.civ[0]=7;S.el.fill(0);globalThis.ship=addU(0,'longship',24.5,25.5);globalThis.foe=addU(1,'gal',28.5,25.5);globalThis.targetId=foe.netId;globalThis.foeHP=foe.hp;hit(ship,foe)");
+ assert.equal(c('S.pj.length'),4);
+ assert.equal(c('S.pj.filter(p=>p.a.longshipSecondary).length'),3);
+ c("saveG(false,'ck-longship-volley');loadG(false,'ck-longship-volley')");
+ assert.equal(c('S.pj.length'),4);
+ assert.equal(c('S.pj.filter(p=>p.a.longshipSecondary).length'),3);
+ assert.equal(c('new Set(S.pj.map(p=>p.ty)).size'),4);
+ c("pjs(2);globalThis.foe=S.us.find(u=>u.netId===targetId);globalThis.ship=S.us.find(u=>u.k==='longship')");
+ assert.equal(c('foeHP-foe.hp'),6,'5 pierce minus 3 armour, plus 1 class damage and three secondary hits');
+ c("S.tech[0].ut7p=1;S.tech[0].bodkin=1;foe.hp=foeHP;hit(ship,foe);pjs(2)");
+ assert.equal(c('foeHP-foe.hp'),9,'Bogsveigar and Bodkin improve only the primary arrow');
+ c("globalThis.ram=addU(1,'ram',28.5,25.5);globalThis.ramHP=ram.hp;dmgT(ship,ram)");
+ assert.equal(c('ramHP-ram.hp'),2,'the siege class counter is independent of pierce armour');
+});
+
+test('Viking AI recruits Longships against a Fire Ship fleet',()=>{
+ const c=fixture();
+ c("S.civ[0]=7;S.age[0]=2;globalThis.foe=addU(1,'fire',24.5,18.5);aiPlanMilitaryTraining(0,{my:[],vil:[],arm:[],bl:[dock],tc:dock,R:S.res[0],humanArmy:[],humanShips:[foe],navalThreatCount:1,composition:{humanCav:0,humanRanged:0,humanSiege:0,humanInf:0}})");
+ assert.equal(c('dock.q[0]?.k'),'longship');
+});
 test('Minimum range blocks close fire while Stand Ground preserves the ship position',()=>{
  const c=fixture();
  c("S.tech[0].chem=1;globalThis.gun=addU(0,'cgal',31.5,31.5);globalThis.enemy=addU(1,'gal',32.5,31.5);gun.o='a';gun.tg=enemy;gun.st=2;gun.cd=0");

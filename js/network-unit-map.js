@@ -2,12 +2,29 @@
 (function(root){
   'use strict';
   const project=root.CK_UNIT_PROJECTION?.project;
+  const MAX_NAVIGATION_WAYPOINTS=16;
+  const WAYPOINT_RESET_SECONDS=.75;
+  const overviewDetails=['full','simple','none'],overviewDetailLabels=['Full','Simple','No Terrain'];
+  const overviewModes=['all','economy','military'],overviewModeLabels=['All','Economy','Military'];
+  const findCategories=[
+    {label:'Town Centres',building:'tc'}, {label:'Castles',building:'castle'},
+    {label:'Barracks',building:'bar'}, {label:'Markets',building:'market'},
+    {label:'Docks',building:'dock'}, {label:'Idle Workers',unit:u=>(u.kind==='vil'||u.kind==='fish')&&u.idle},
+    {label:'Monks',unit:u=>u.kind==='mon'}, {label:'Military Units',unit:u=>u.military}
+  ];
+  const shortcutBuildings=['house','palisade','wall','farm'];
+  const militaryCategories={12:'melee',13:'cavalry',14:'siege',15:'ranged'};
+  const groundTargetOrders=new Set(['move','disembark','patrol','attack-move','attack-ground','march-waypoint']);
   if(typeof project!=='function')throw Error('Unit map projection unavailable');
   function create({canvas,description,submit,leave,stopButton,previousButton,nextButton,townButton,nameOf=()=> 'unit',now=()=>Date.now()}) {
     const context=canvas.getContext('2d');
     if(!context)throw Error('Unit map canvas unavailable');
     let view=null,selected=null,selection=[],cursor=null,enabled=false,wheel=false,wheelIndex=0,buildPage=0,placement=null,targetAction=null,lastTap=null,aGesture=null,blockedA=false,yGesture=null;
-    const terrainMemory=new Map();
+    let buildShortcut=shortcutBuildings[0];
+    const trainShortcuts=new Map();
+    const terrainMemory=new Map(),navigationWaypoints=[];
+    let navigationIndex=-1,navigationStickArmed=false,waypointResetTime=null;
+    let overviewDetail=0,overviewMode=0,findIndex=-1,findFocus=null,ltHeldLastFrame=false;
     let groups=Array.from({length:8},()=>[]),groupWheel=null,availableIds=new Set(),camera=null,overview=false,overviewOrigin=null;
     const selectable=b=>b.rallyable||b.selectable;
     const isBuilding=id=>view?.buildings.some(b=>b.id===id&&selectable(b));
@@ -17,6 +34,10 @@
       if(view?.battlefield&&selection.length){
         const units=selection.map(id=>view.units.find(u=>u.id===id));
         const commands=(units[0]?.commands||[]).filter(option=>units.every(u=>u?.commands?.some(o=>o.type===option.type&&o.value===option.value))).map(option=>{
+          if(option.type==='march-waypoint'){
+            const blocked=units.some(u=>u.commands.some(o=>o.type===option.type&&o.locked));
+            return blocked?{...option,locked:'Requires idle or moving military units'}:option;
+          }
           if(option.type==='attack-ground'){
             const blocked=units.some(u=>u.commands.some(o=>o.type==='attack-ground'&&o.locked));
             return blocked?{...option,locked:'A selected unit is in No Attack stance'}:option;
@@ -42,11 +63,64 @@
       camera.x=halfW*2>=view.width?view.width/2:Math.max(halfW,Math.min(view.width-halfW,camera.x));
       camera.y=halfH*2>=view.height?view.height/2:Math.max(halfH,Math.min(view.height-halfH,camera.y));
     }
-    function closeOverview(){overview=false;if(overviewOrigin)cursor=overviewOrigin;overviewOrigin=null;}
+    function closeOverview(){
+      overview=false;
+      waypointResetTime=null;
+      if(overviewOrigin)cursor=overviewOrigin;
+      overviewOrigin=null;
+    }
     function focusView(point){
       if(!view||!Number.isFinite(point?.x)||!Number.isFinite(point?.y))return;
-      overview=false;overviewOrigin=null;camera={x:point.x,y:point.y,zoom:camera?.zoom||1};clampCamera();cursor={x:point.x,y:point.y};
+      closeOverview();camera={x:point.x,y:point.y,zoom:camera?.zoom||1};clampCamera();cursor={x:point.x,y:point.y};
       cancelGesture();cancelShortcut();
+    }
+    function focusEntity(entity){
+      focusView({x:entity.x+(entity.size||0)/2,y:entity.y+(entity.size||0)/2});
+    }
+    function clearNavigationWaypoints(){
+      navigationWaypoints.length=0;
+      navigationIndex=-1;
+    }
+    function updateWaypointReset(pressed,held,delta){
+      if(!held){waypointResetTime=null;return;}
+      if(pressed&&navigationWaypoints.length)waypointResetTime=0;
+      if(waypointResetTime===null||waypointResetTime>=WAYPOINT_RESET_SECONDS)return;
+      waypointResetTime+=delta;
+      if(waypointResetTime>=WAYPOINT_RESET_SECONDS){
+        clearNavigationWaypoints();
+        description.textContent='Navigation waypoints cleared.';
+      }
+    }
+    function toggleNavigationWaypoint(){
+      const index=navigationWaypoints.findIndex(p=>Math.hypot(p.x-cursor.x,p.y-cursor.y)<=.75);
+      if(index>=0){
+        navigationWaypoints.splice(index,1);
+        if(index<navigationIndex)navigationIndex--;
+        else if(index===navigationIndex)navigationIndex=-1;
+        description.textContent='Navigation waypoint removed.';
+      }else if(navigationWaypoints.length<MAX_NAVIGATION_WAYPOINTS){
+        navigationWaypoints.push({...cursor});
+        navigationIndex=navigationWaypoints.length-1;
+        description.textContent='Navigation waypoint added.';
+      }else description.textContent='Remove a navigation waypoint before adding another.';
+      cancelGesture();cancelShortcut();
+    }
+    function signalFlare(){
+      if(!view.battlefield)return;
+      if(view.battlefield.flares?.some(flare=>flare.team===view.team)){
+        description.textContent='Wait for your active flare to fade.';return;
+      }
+      if(!enabled){description.textContent='Wait for the previous order to execute.';return;}
+      const result=submit({type:'flare',entities:[],point:{...cursor}});
+      description.textContent=result.ok?'Flare submitted.':'Flare not submitted. Wait for the previous order.';
+      if(result.ok)enabled=false;
+    }
+    function snapToNavigationWaypoint(direction){
+      const count=navigationWaypoints.length;
+      if(!count){description.textContent='Press LT + right stick click to add a navigation waypoint.';return;}
+      navigationIndex=navigationIndex<0?(direction>0?0:count-1):(navigationIndex+direction+count)%count;
+      focusView(navigationWaypoints[navigationIndex]);
+      description.textContent='Navigation waypoint '+(navigationIndex+1)+' of '+count+'.';
     }
     function followCursor(){
       if(!camera||overview||!cursor||camera.zoom===1)return;
@@ -65,6 +139,44 @@
       if(ids.length){setSelection(ids);description.textContent='Group '+(slot+1)+' selected ('+ids.length+').';}
       else description.textContent='Group '+(slot+1)+' has no available members.';
     }
+    function findMatches(category){
+      return category.building?view.buildings.filter(b=>b.kind===category.building&&selectable(b)):view.units.filter(category.unit);
+    }
+    function drawFindMenu(){
+      context.fillStyle='rgba(9,13,22,.96)';context.beginPath();context.arc(340,340,236,0,Math.PI*2);context.fill();
+      context.strokeStyle='#c9a24a';context.lineWidth=2;context.stroke();
+      context.textAlign='center';context.font='16px system-ui';
+      for(const [index,category] of findCategories.entries()){
+        const angle=index*Math.PI/4-Math.PI/2,x=340+Math.cos(angle)*157,y=340+Math.sin(angle)*157;
+        context.fillStyle=index===findIndex?'#ffe0a1':'#ddceb9';
+        context.fillText(category.label,x,y);
+        context.fillText(String(findMatches(category).length),x,y+20);
+      }
+      context.fillStyle='#fff1ce';context.font='21px system-ui';context.fillText('Find',340,325);
+      context.font='14px system-ui';context.fillText('A: select · X: focus next',340,348);
+      context.fillText('B or release a trigger: close',340,371);
+    }
+    function useFindMenu(buttons,axes){
+      cancelShortcut();cancelGesture();
+      const x=Number.isFinite(axes[0])?axes[0]:0,y=Number.isFinite(axes[1])?axes[1]:0;
+      if(Math.hypot(x,y)>.45){
+        const angle=(Math.atan2(y,x)+Math.PI/2+Math.PI*2)%(Math.PI*2);
+        findIndex=Math.floor(angle/(Math.PI*2)*findCategories.length+.5)%findCategories.length;
+      }
+      if(!buttons[0]&&!buttons[2])return;
+      const category=findCategories[findIndex],matches=findMatches(category);
+      if(!matches.length){description.textContent='No available '+category.label.toLowerCase()+'.';return;}
+      if(buttons[2]){
+        const next=matches[(matches.findIndex(e=>e.id===findFocus)+1)%matches.length];
+        findFocus=next.id;
+        focusEntity(next);
+        description.textContent='Focused '+category.label.toLowerCase()+' '+(matches.indexOf(next)+1)+' of '+matches.length+'.';
+      }else{
+        const group=matches.slice(0,root.CK_SIM_SYNC?.MAX_UNITS_PER_ORDER);
+        setSelection(group.map(e=>e.id));focusEntity(group[0]);
+        description.textContent=group.length+' '+category.label.toLowerCase()+' selected'+(group.length<matches.length?' (order limit).':'.');
+      }
+    }
     function drawGroups(){
       const active=groupWheel?.slot??-1;
       context.fillStyle='rgba(6,12,20,.96)';context.beginPath();context.arc(340,340,236,0,Math.PI*2);context.fill();
@@ -81,11 +193,61 @@
       context.font='14px system-ui';context.fillText('Left stick: choose slot',340,345);context.fillText('X: assign selection',340,366);
       context.fillText('Y: focus group',340,387);context.fillText('Release LB: recall · B: cancel',340,408);
     }
+    function showsInOverview(entity){
+      return !overview||overviewModes[overviewMode]==='all'||entity.overviewRole===overviewModes[overviewMode];
+    }
     function militarySelection(){return selection.length>=2&&selection.every(id=>view?.units.some(u=>u.id===id&&u.military));}
+    function shortcutContext(){
+      if(!view?.battlefield||!selection.length)return null;
+      if(selection.every(id=>view.battlefield.builders.includes(id))){
+        const construction=view.battlefield.construction[0];
+        const entries=shortcutBuildings.map(kind=>construction.find(o=>o.value===kind));
+        return {type:'build',entries,value:buildShortcut};
+      }
+      const building=view.buildings.find(b=>b.id===selected);
+      const training=building?.commands?.filter(o=>o.type==='train');
+      if(training?.length&&selection.every(isBuilding))return {type:'train',entries:training,key:building.kind,value:trainShortcuts.get(building.kind)};
+      return militarySelection()?{type:'formation'}:null;
+    }
+    function shortcutEntry(shortcut){
+      return shortcut.entries.find(o=>o.value===shortcut.value)||shortcut.entries[0];
+    }
+    function cycleShortcut(shortcut){
+      const entries=shortcut.entries,index=entries.indexOf(shortcutEntry(shortcut));
+      const next=entries[(index+1)%entries.length];
+      if(shortcut.type==='build')buildShortcut=next.value;
+      else trainShortcuts.set(shortcut.key,next.value);
+      description.textContent='Y: '+(shortcut.type==='build'?'Build ':'Train ')+next.label+'.';
+    }
+    function previewConstruction(entry){
+      placement={...entry};wheel=false;
+      description.textContent=entry.label+' preview. A places; LT repeats; B cancels.';
+    }
+    function executeShortcut(shortcut,batch){
+      if(shortcut.type!=='formation'){
+        const entry=shortcutEntry(shortcut);
+        if(entry.locked){description.textContent=entry.locked;return;}
+        if(shortcut.type==='build'){
+          if(Object.entries(entry.cost).some(([kind,amount])=>(view.battlefield.resources[kind]||0)<amount)){
+            description.textContent='Not enough resources.';return;
+          }
+          previewConstruction(entry);
+          return;
+        }
+        const result=submit({type:'train',entities:selection.slice(),value:entry.value,...(batch?{count:5}:{})});
+        description.textContent=result.ok?'Train '+entry.label+' submitted. Changes apply after host execution.':'Training not submitted. Wait for the previous order.';
+        if(result.ok)enabled=false;
+        return;
+      }
+      const value=selection.every(id=>view.units.find(u=>u.id===id).formation==='line')?'split':'line';
+      const result=submit({type:'formation',entities:selection.slice(),value});
+      description.textContent=result.ok?'Formation: '+value+' submitted. Changes apply after host execution.':'Wait for the previous order to execute.';
+      if(result.ok)enabled=false;
+    }
     function cancelShortcut(){yGesture=null;}
     function setSelection(ids){const next=[...new Set(ids)],changed=next.length!==selection.length||next.some((id,i)=>id!==selection[i]);selection=next;selected=selection[0]||null;if(changed){closeGroup();cancelShortcut();wheelIndex=0;buildPage=0;placement=null;targetAction=null;}}
     canvas.width=canvas.height=680;canvas.tabIndex=0;
-    canvas.setAttribute('aria-label','Your kingdom unit map. Left stick pans the camera; right stick up/down zooms. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. Hold RT for the command menu and press A to confirm; at a town centre, LT+A requests five villagers. Y switches a selected military group between Line and Split. B cancels a box, clears selection or closes the command menu.');
+    canvas.setAttribute('aria-label','Your kingdom unit map. Left stick pans the camera; right stick up/down zooms. Press L3 to snap to your selection or Town Centre. Hold LT and click the right stick to add or remove a navigation waypoint. While holding LT, flick the right stick left or right to snap between waypoints. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. Press LT+B to remove a selected unit or building at the reticle. Hold LT and press X to set a rally point for selected production buildings at the reticle. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. With LT held, D-pad Up selects melee, Right ranged, Down cavalry and Left siege. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. D-pad Up signals a flare, Right changes detail and Left changes display mode. Hold D-pad Down there to clear your navigation waypoints. Hold LT before pressing RT to open Find. Left stick chooses a category, A selects and X focuses the next match. Open commands with RT first, then LT+A to train five. In Queue march waypoints, press A to add each point and B to finish. Y opens a building preview for villagers, trains at a production building, or switches a military group between Line and Split. Hold Y and press D-pad Left to change a build or train shortcut. Hold LT when releasing Y to train five. B cancels a box, clears selection or closes the command menu.');
     canvas.style.cssText='display:block;width:min(100%,680px);height:auto;aspect-ratio:1;border:2px solid #c9a24a;background:#090d16;touch-action:manipulation';
     const {drawTerrain,drawEntity}=root.CK_NETWORK_MAP_RENDER.create({
       context,terrainMemory,getView:()=>view,getSelection:()=>selection,viewport
@@ -101,10 +263,14 @@
       const chosen=new Set(selection);
       const sx=680/view.width,sy=680/view.height,v=viewport();
       context.save();context.setTransform(v.zoom,0,0,v.zoom,-v.x*sx*v.zoom,-v.y*sy*v.zoom);
-      if(view.battlefield)drawTerrain(sx,sy);
+      const detail=overview?overviewDetails[overviewDetail]:'full';
+      const mode=overview?overviewModes[overviewMode]:'all';
+      if(view.battlefield)drawTerrain(sx,sy,{detail,resources:mode!=='military',tactical:mode==='all'});
       context.strokeStyle=view.battlefield?'rgba(190,210,170,.08)':'#1b2a3f';context.lineWidth=1;
-      for(let cell=0;cell<=view.width;cell+=8){context.beginPath();context.moveTo(cell*sx,0);context.lineTo(cell*sx,680);context.stroke();}
-      for(let cell=0;cell<=view.height;cell+=8){context.beginPath();context.moveTo(0,cell*sy);context.lineTo(680,cell*sy);context.stroke();}
+      if(detail!=='none'){
+        for(let cell=0;cell<=view.width;cell+=8){context.beginPath();context.moveTo(cell*sx,0);context.lineTo(cell*sx,680);context.stroke();}
+        for(let cell=0;cell<=view.height;cell+=8){context.beginPath();context.moveTo(0,cell*sy);context.lineTo(680,cell*sy);context.stroke();}
+      }
       if(view.battlefield){
         const entities=[
           ...view.battlefield.allies.map(e=>({...e,color:'#84d9bd'})),
@@ -116,8 +282,8 @@
         // both kingdoms. Team membership never determines foreground order.
         entities.sort((a,b)=>(a.y+(a.size||0))-(b.y+(b.size||0))||a.x-b.x||
           (a.id<b.id?-1:a.id>b.id?1:0));
-        for(const e of entities)drawEntity(e,sx,sy,e.color,chosen.has(e.id));
-        for(const relic of view.battlefield.relics||[]){
+        for(const e of entities)if(showsInOverview(e))drawEntity(e,sx,sy,e.color,chosen.has(e.id));
+        if(mode==='all')for(const relic of view.battlefield.relics||[]){
           const x=relic.x*sx,y=relic.y*sy-(relic.carried?Math.max(12,sy*1.3):0),width=Math.max(9,Math.min(24,sx*1.2));
           if(typeof drawPaintedRelic==='function'&&drawPaintedRelic(context,x,y,width))continue;
           context.fillStyle='#f2d47a';context.beginPath();context.moveTo(x,y-5);context.lineTo(x+4,y);context.lineTo(x,y+5);context.lineTo(x-4,y);context.closePath();context.fill();
@@ -126,7 +292,7 @@
         for(const b of view.buildings){context.fillStyle=chosen.has(b.id)?'#ffe78a':'#c9a24a';context.fillRect(b.x*sx,b.y*sy,b.size*sx,b.size*sy);}
         for(const u of view.units){context.fillStyle=chosen.has(u.id)?'#ffe78a':'#73c9ff';context.beginPath();context.arc(u.x*sx,u.y*sy,chosen.has(u.id)?6:4,0,Math.PI*2);context.fill();}
       }
-      for(const b of view.buildings)if(chosen.has(b.id)&&b.rally){
+      for(const b of view.buildings)if(showsInOverview(b)&&chosen.has(b.id)&&b.rally){
         context.strokeStyle='#ffe78a';context.beginPath();context.moveTo((b.x+b.size/2)*sx,(b.y+b.size/2)*sy);
         context.lineTo(b.rally.x*sx,b.rally.y*sy);context.stroke();context.fillStyle='#ffe78a';context.fillRect(b.rally.x*sx-3,b.rally.y*sy-3,6,6);
       }
@@ -142,6 +308,18 @@
         context.strokeStyle='#f5d58a';context.lineWidth=2;context.strokeRect(p.x*sx,p.y*sy,s*sx,s*sy);
 
       }
+      if(overview)for(const flare of view.battlefield?.flares||[]){
+        const elapsed=3-(flare.expires-view.battlefield.time),radius=7+(elapsed*10)%10;
+        context.strokeStyle='#fff1a8';context.lineWidth=2;
+        context.beginPath();context.arc(flare.x*sx,flare.y*sy,radius,0,Math.PI*2);context.stroke();
+      }
+      for(const point of navigationWaypoints){
+        const x=point.x*sx,y=point.y*sy,r=6/v.zoom;
+        context.beginPath();context.arc(x,y,r,0,Math.PI*2);
+        context.lineWidth=2/v.zoom;context.strokeStyle='#0c1521';context.stroke();
+        context.beginPath();context.arc(x,y,r*.77,0,Math.PI*2);
+        context.lineWidth=1.5/v.zoom;context.strokeStyle='#ffd582';context.stroke();
+      }
       if(cursor){
         const x=cursor.x*sx,y=cursor.y*sy;
         context.strokeStyle='#fff';context.lineWidth=2;context.beginPath();
@@ -152,12 +330,21 @@
       if(overview){
         const w=view.width/camera.zoom,h=view.height/camera.zoom;
         context.strokeStyle='#ffe5a1';context.lineWidth=2;context.strokeRect((camera.x-w/2)*sx,(camera.y-h/2)*sy,w*sx,h*sy);
-        context.fillStyle='rgba(8,16,20,.95)';context.fillRect(12,12,656,48);context.fillStyle='#ffe9b7';context.font='16px system-ui';context.textAlign='center';context.fillText('Expanded minimap · left stick: cursor · Y: focus · B / RB: close',340,41);
+        const resetAvailable=navigationWaypoints.length>0||waypointResetTime!==null;
+        context.fillStyle='rgba(8,16,20,.95)';context.fillRect(12,12,656,resetAvailable?92:69);
+        context.fillStyle='#ffe9b7';context.font='16px system-ui';context.textAlign='center';
+        context.fillText('Expanded minimap · left stick: cursor · Y: focus · B / RB: close',340,41);
+        context.fillText('Up: flare · Right: '+overviewDetailLabels[overviewDetail]+' detail · Left: '+overviewModeLabels[overviewMode]+' display',340,62);
+        if(resetAvailable){
+          const progress=Math.min(1,(waypointResetTime??0)/WAYPOINT_RESET_SECONDS);
+          context.fillText(progress===1?'Navigation waypoints cleared':'Hold D-pad Down to clear navigation waypoints',340,82);
+          if(progress>0){context.fillStyle='#ffd582';context.fillRect(86,92,508*progress,3);}
+        }
       }
       if(targetAction){
         context.fillStyle='rgba(9,13,22,.95)';context.fillRect(12,12,656,48);
         context.fillStyle='#fff';context.font='16px system-ui';context.textAlign='center';
-        context.fillText(targetAction.label+' · A: choose target · B: cancel',340,42);
+        context.fillText(targetAction.type==='march-waypoint'?'A: add a march waypoint · B: finish':targetAction.label+' · A: choose target · B: cancel',340,42);
       }
       if(wheel){
         context.fillStyle='rgba(9,13,22,.95)';context.beginPath();context.arc(340,340,150,0,Math.PI*2);context.fill();
@@ -181,17 +368,29 @@
         }else if(!view.battlefield)context.fillText('Hold RT + A: confirm',340,384);
       }
       if(!groupWheel&&!overview){context.fillStyle='#d7c49b';context.font='15px system-ui';context.textAlign='right';context.fillText('View '+v.zoom.toFixed(1)+'x · LB: Groups · RB: Map',662,664);}
+      if(findIndex>=0)drawFindMenu();
       if(groupWheel)drawGroups();
-      if(!groupWheel&&!overview&&militarySelection()){context.fillStyle='#ffe6a0';context.font='15px system-ui';context.textAlign='left';context.fillText('Y: Line / Split formation',18,664);}
+      const shortcut=!groupWheel&&!overview&&!wheel&&findIndex<0&&!placement&&!targetAction&&shortcutContext();
+      if(shortcut){
+        const label=shortcut.type==='formation'?'Line / Split formation':
+          (shortcut.type==='build'?'Build ':'Train ')+shortcutEntry(shortcut).label;
+        context.fillStyle='#ffe6a0';context.font='15px system-ui';context.textAlign='left';context.fillText('Y: '+label,18,664);
+      }
       }finally{if(typeof endGraphicsSurfaceUse==='function')endGraphicsSurfaceUse()}
     }
     function refresh(world,team,width,height,canCommand) {
       if(!canCommand)cancelShortcut();
-      if(view&&(view.team!==team||view.width!==width||view.height!==height)){overview=false;overviewOrigin=null;camera=null;cursor=null;closeGroup();groups=Array.from({length:8},()=>[]);setSelection([]);cancelGesture();cancelShortcut();terrainMemory.clear();}
-      view=project(world,team,width,height);enabled=canCommand;
+      if(view&&(view.team!==team||view.width!==width||view.height!==height)){closeOverview();camera=null;cursor=null;buildShortcut=shortcutBuildings[0];trainShortcuts.clear();clearNavigationWaypoints();navigationStickArmed=false;overviewDetail=overviewMode=0;findIndex=-1;findFocus=null;ltHeldLastFrame=false;closeGroup();groups=Array.from({length:8},()=>[]);setSelection([]);cancelGesture();cancelShortcut();terrainMemory.clear();}
+      const includeChart=!terrainMemory.size||!view?.battlefield?.terrainCharted;
+      view=project(world,team,width,height,includeChart);enabled=canCommand;
       if(!camera)camera={x:width/2,y:height/2,zoom:1};
       availableIds=new Set(view.units.map(u=>u.id).concat(view.buildings.filter(selectable).map(b=>b.id)));
-      if(view.battlefield)for(const tile of view.battlefield.tiles)terrainMemory.set(tile.index,tile);
+      if(view.battlefield){
+        const chart=includeChart&&view.battlefield.terrainCharted?new Set(view.battlefield.visible):null;
+        for(const tile of view.battlefield.tiles)
+          if(!chart||chart.has(tile.index)||!terrainMemory.has(tile.index))
+            terrainMemory.set(tile.index,tile);
+      }
       if(lastTap&&!view.units.some(u=>u.id===lastTap.id&&u.kind===lastTap.kind)&&
         !view.buildings.some(b=>b.id===lastTap.id&&b.kind===lastTap.kind&&b.rallyable))lastTap=null;
       const previousCount=selection.length;
@@ -209,7 +408,47 @@
       draw();
     }
     function buildPoint(point){return {x:Math.max(1,Math.min(view.width-placement.size-1,Math.round(point.x-placement.size/2))),y:Math.max(1,Math.min(view.height-placement.size-1,Math.round(point.y-placement.size/2)))}}
+    function resourceAt(point){
+      const index=Math.floor(point.y)*view.width+Math.floor(point.x);
+      return view.battlefield?.tiles.find(tile=>tile.index===index)?.node;
+    }
+    function submitRally(point){
+      if(!selection.length||!selection.every(id=>view.buildings.some(b=>b.id===id&&b.rallyable))){
+        description.textContent='Select completed production buildings to set a rally point.';
+        return;
+      }
+      if(!enabled){description.textContent='Wait for the previous order to execute.';return;}
+      const deposit=resourceAt(point);
+      const target=deposit?.id&&(!deposit.farm&&!deposit.trap||deposit.owner===view.team)&&
+        selection.every(id=>view.buildings.find(b=>b.id===id)?.commands?.some(o=>o.type==='train'&&o.value===(deposit.fish?'fish':'vil')));
+      const result=submit({type:'rally',entities:selection.slice(),point:{...point},...(target?{target:deposit.id}:{})});
+      description.textContent=result.ok?'Rally point submitted. Changes apply only after host execution.':'Rally point not submitted. Select fewer buildings or wait for the previous order.';
+      if(result.ok)enabled=false;
+    }
+    function unitAt(point,eligible=()=>true){
+      let nearest=null,distance=Math.max(.8/viewport().zoom,viewport().width*8/680);
+      for(const unit of view.units){
+        if(!eligible(unit))continue;
+        const d=Math.hypot(unit.x-point.x,unit.y-point.y);
+        if(d<=distance&&(!nearest||d<distance)){nearest=unit;distance=d;}
+      }
+      return nearest;
+    }
+    function buildingAt(point,eligible=()=>true){
+      return view.buildings.find(b=>selectable(b)&&eligible(b)&&
+        point.x>=b.x&&point.x<b.x+b.size&&point.y>=b.y&&point.y<b.y+b.size);
+    }
+    function removeAtCursor(){
+      if(!view||!cursor)return;
+      const selectedAtPoint=entity=>selection.includes(entity.id);
+      const entity=unitAt(cursor,selectedAtPoint)||buildingAt(cursor,selectedAtPoint);
+      if(entity){
+        setSelection(selection.filter(id=>id!==entity.id));
+        description.textContent=selection.length?'Removed from selection. '+selection.length+' selected.':'Selection cleared.';
+      }else description.textContent='Aim at a selected unit or building to remove it.';
+    }
     function choose(point,add=false,controller=false) {
+      if(findIndex>=0)return;
       if(groupWheel){closeGroup();cancelShortcut();cancelGesture();draw();return;}
       if(!controller)cancelShortcut();
       if(aGesture){aGesture=null;blockedA=true;}
@@ -217,7 +456,7 @@
       if(wheel||!view||!Number.isFinite(point.x)||!Number.isFinite(point.y)||
         point.x<0||point.y<0||point.x>=view.width||point.y>=view.height)return;
       cursor={x:point.x,y:point.y};
-      if(overview){description.textContent='Minimap cursor moved. Y focuses the battlefield; B or RB closes.';draw();return;}
+      if(overview){description.textContent='Minimap cursor moved. Y focuses the battlefield; Right changes detail; Left changes display; B or RB closes.';draw();return;}
       if(targetAction){
         if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
         const radius=Math.max(.8/viewport().zoom,viewport().width*8/680);
@@ -225,12 +464,14 @@
         const candidates=hostile?(view.battlefield?.enemies||[]).filter(e=>e.hostile!==false&&
           (targetAction.type!=='wall-cross'||['wall','palisade'].includes(e.kind))):[...view.units,...view.buildings,...(view.battlefield?.allies||[])];
         const target=candidates.find(e=>e.size?point.x>=e.x&&point.x<e.x+e.size&&point.y>=e.y&&point.y<e.y+e.size:Math.hypot(e.x-point.x,e.y-point.y)<=radius);
-        const ground=['disembark','patrol','attack-move','attack-ground'].includes(targetAction.type);
+        const ground=groundTargetOrders.has(targetAction.type);
         if(!ground&&!target){description.textContent=hostile?'Choose a visible hostile target; B cancels.':'Choose a visible friendly target; B cancels.';draw();return;}
         if(['follow','guard'].includes(targetAction.type)&&selection.includes(target?.id)){description.textContent='Choose a friendly target outside the selected group; B cancels.';draw();return;}
         const result=submit({type:targetAction.type,entities:selection.slice(),...(ground?{point:{...point}}:{target:target.id})});
-        description.textContent=result.ok?targetAction.label+' submitted. The host rechecks the target, capacity and route.':'Order not submitted. Wait for the previous order.';
-        if(result.ok){enabled=false;targetAction=null;}draw();return;
+        const march=targetAction.type==='march-waypoint';
+        description.textContent=result.ok?(march?'March waypoint submitted. Add another after it executes, or press B to finish.':
+          targetAction.label+' submitted. The host rechecks the target, capacity and route.'):'Order not submitted. Wait for the previous order.';
+        if(result.ok){enabled=false;if(!march)targetAction=null;}draw();return;
       }
       if(placement){
         if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
@@ -239,9 +480,19 @@
         if(result.ok){enabled=false;if(!add)placement=null;}draw();return;
       }
       const radius=Math.max(.8/viewport().zoom,viewport().width*8/680);
-      let nearest=null,distance=Infinity;
-      for(const unit of view.units){const d=Math.hypot(unit.x-point.x,unit.y-point.y);if(d<=radius&&d<distance){nearest=unit;distance=d;}}
-      const town=view.buildings.find(b=>selectable(b)&&point.x>=b.x&&point.x<b.x+b.size&&point.y>=b.y&&point.y<b.y+b.size);
+      const nearest=unitAt(point),town=buildingAt(point);
+      const monk=!add&&selection.length===1&&view.units.find(u=>u.id===selected&&u.kind==='mon');
+      const relic=monk&&!monk.carryingRelic&&(!nearest||nearest.id===monk.id)&&view.battlefield?.relics?.find(r=>
+        r.id&&!r.carried&&Math.hypot(r.x-point.x,r.y-point.y)<=.8);
+      const relicHome=monk?.carryingRelic&&!nearest&&town&&['monastery','fchurch'].includes(town.kind)?town:null;
+      const relicTarget=relic||relicHome;
+      if(relicTarget){
+        if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
+        const result=submit({type:'relic',entities:[monk.id],target:relicTarget.id});
+        description.textContent=result.ok?(relic?'Relic collection submitted.':'Relic deposit submitted.'):'Relic order not submitted.';
+        if(result.ok)enabled=false;
+        draw();return;
+      }
       if(nearest){
         if(add&&view.buildings.some(b=>selection.includes(b.id))){description.textContent='Mixed building/unit selection is not available in this preview.';draw();return;}
         const at=controller&&!add?now():0;
@@ -251,7 +502,7 @@
         const ids=double?view.units.filter(u=>u.kind===nearest.kind&&onScreen(u)).map(u=>u.id):[nearest.id];
         setSelection(add?selection.concat(ids):ids);
         if(controller&&!add&&!double)lastTap={id:nearest.id,kind:nearest.kind,at};
-        description.textContent=nearest.kind==='mon'&&selection.length===1?'Selected Monk · Faith '+Math.floor(nearest.faith??100)+'%. A on a hostile target requests conversion; hold RT for commands; B deselects.':selection.length>1?selection.length+' units selected. A orders the group at the cursor; hold RT for commands; B deselects.':
+        description.textContent=nearest.kind==='mon'&&selection.length===1?'Selected Monk · Faith '+Math.floor(nearest.faith??100)+'%. '+(nearest.carryingRelic?'A on an owned Monastery or Fortified Church deposits the relic.':'A on a relic collects it. A on a hostile target requests conversion.'):selection.length>1?selection.length+' units selected. A orders the group at the cursor; hold RT for commands; B deselects.':
           'Selected '+nameOf(nearest)+'. Double A selects visible units of this type; LT+A adds another unit. A orders at the cursor; hold RT for commands; B deselects.';
       }
       else if(town){
@@ -260,26 +511,22 @@
         const double=controller&&!add&&previousTap&&previousTap.id===town.id&&previousTap.kind===town.kind&&at>=previousTap.at&&at-previousTap.at<=350;
         setSelection(double?view.buildings.filter(b=>selectable(b)&&b.kind===town.kind&&onScreen(b)).map(b=>b.id):[town.id]);
         if(controller&&!add&&!double)lastTap={id:town.id,kind:town.kind,at};
-        description.textContent=view.battlefield?((selection.length>1?selection.length+' production buildings':town.label)+' selected. Hold RT and choose training or research with the left stick. A sets a rally point for production buildings. B deselects.'):selection.length>1?selection.length+' town centres selected. Hold RT for balanced training (A: one; LT+A: five). A sets a rally point for the group. B deselects.':
+        description.textContent=town.kind==='caravanserai'?'Caravanserai selected. Speeds up and heals allied Trade Carts within '+B.caravanserai.tradeAura.radius+' tiles.':view.battlefield?((selection.length>1?selection.length+' production buildings':town.label)+' selected. Hold RT and choose training or research with the left stick. A or LT+X sets a rally point for production buildings. B deselects.'):selection.length>1?selection.length+' town centres selected. Hold RT for balanced training (A: one; LT+A: five). A sets a rally point for the group. B deselects.':
           'Town centre selected. Double A selects visible completed town centres. A sets a rally point. Hold RT for training (A: one; LT+A: five). B deselects.';
       }
       else if(add){description.textContent='LT+A adds an owned unit at the cursor; it does not issue a move order.';}
       else if(selected&&enabled){
-        const rally=view.buildings.some(b=>b.id===selected&&b.rallyable);
-        if(rally&&!selection.every(id=>view.buildings.some(b=>b.id===id&&b.rallyable))){description.textContent='Select completed production buildings together to set a group rally point.';draw();return;}
+        if(view.buildings.some(b=>b.id===selected&&b.rallyable)){submitRally(point);draw();return;}
         const enemy=view.battlefield?.enemies.find(e=>e.hostile!==false&&(e.size?point.x>=e.x&&point.x<e.x+e.size&&point.y>=e.y&&point.y<e.y+e.size:Math.hypot(e.x-point.x,e.y-point.y)<=radius));
-        const deposit=view.battlefield?.tiles.find(t=>t.index===Math.floor(point.y)*view.width+Math.floor(point.x))?.node;
-        const gathering=!rally&&deposit?.id&&(!deposit.farm||deposit.owner===view.team)&&selection.every(id=>view.battlefield.gatherers[id]===(deposit.fish?'fish':'vil'));
-        const resourceRally=rally&&deposit?.id&&(!deposit.farm&&!deposit.trap||deposit.owner===view.team)&&
-          selection.every(id=>view.buildings.find(b=>b.id===id)?.commands?.some(o=>o.type==='train'&&o.value===(deposit.fish?'fish':'vil')));
-        const conversion=enemy&&!rally&&selection.every(id=>view.units.find(u=>u.id===id)?.kind==='mon');
-        const attack=enemy&&!rally&&selection.every(id=>view.battlefield.attackers.includes(id));
-        const cutTree=!enemy&&!rally&&deposit?.kind==='w'&&deposit.id&&selection.every(id=>
-          view.battlefield.treeCutters.includes(id));
-        if(enemy&&!rally&&!attack&&!conversion){description.textContent='Selected units cannot attack this target.';draw();return;}
-        if(isBuilding(selected)&&!rally){description.textContent='This building has no rally point. Hold RT for its available commands.';draw();return;}
-        const result=submit(conversion?{type:'convert',entities:selection.slice(),target:enemy.id}:gathering?{type:'gather',entities:selection.slice(),target:deposit.id}:attack||cutTree?{type:'attack',entities:selection.slice(),target:cutTree?deposit.id:enemy.id}:{type:rally?'rally':'move',entities:selection.slice(),point:{...point},...(resourceRally?{target:deposit.id}:{})});
-        description.textContent=result.ok?(conversion?'Conversion submitted.':gathering?'Gathering submitted.':cutTree?'Tree cutting submitted.':attack?'Attack submitted.':rally?'Rally point submitted.':'Move submitted.')+' Changes apply only after host execution.':'Order not submitted. Select fewer units if the group is too large, or wait for the previous order.';
+        const deposit=resourceAt(point);
+        const gathering=deposit?.id&&(!deposit.farm||deposit.owner===view.team)&&selection.every(id=>view.battlefield.gatherers[id]===(deposit.fish?'fish':'vil'));
+        const conversion=enemy&&selection.every(id=>view.units.find(u=>u.id===id)?.kind==='mon');
+        const attack=enemy&&selection.every(id=>view.battlefield.attackers.includes(id));
+        const cutTree=!enemy&&deposit?.kind==='w'&&deposit.id&&selection.every(id=>view.battlefield.treeCutters.includes(id));
+        if(enemy&&!attack&&!conversion){description.textContent='Selected units cannot attack this target.';draw();return;}
+        if(isBuilding(selected)){description.textContent='This building has no rally point. Hold RT for its available commands.';draw();return;}
+        const result=submit(conversion?{type:'convert',entities:selection.slice(),target:enemy.id}:gathering?{type:'gather',entities:selection.slice(),target:deposit.id}:attack||cutTree?{type:'attack',entities:selection.slice(),target:cutTree?deposit.id:enemy.id}:{type:'move',entities:selection.slice(),point:{...point}});
+        description.textContent=result.ok?(conversion?'Conversion submitted.':gathering?'Gathering submitted.':cutTree?'Tree cutting submitted.':attack?'Attack submitted.':'Move submitted.')+' Changes apply only after host execution.':'Order not submitted. Select fewer units if the group is too large, or wait for the previous order.';
         if(result.ok)enabled=false;
       }else if(selected)description.textContent='Wait for the previous order to execute.';
       else description.textContent='Select one of your blue units or completed town centres first.';
@@ -296,7 +543,20 @@
       description.textContent=selection.length?selection.length+' units selected. Tap A orders the group; hold RT for commands; B deselects.':'No owned units in the selection box.';
       draw();
     }
-    function canStop() { return !!(enabled&&!overview&&!groupWheel&&view&&selection.length&&selection.every(id=>view.units.some(u=>u.id===id))); }
+    function canStop() {
+      if(!enabled||overview||groupWheel||!view||!selection.length)return false;
+      return selection.every(id=>view.units.some(u=>u.id===id)) ||
+        (selection.length===1&&view.buildings.some(b=>b.id===selected&&b.kind==='mule'&&b.complete));
+    }
+    function selectMilitaryCategory(category){
+      const matches=view.units.filter(u=>u.category===category);
+      if(!matches.length){description.textContent='No available '+category+' units.';draw();return;}
+      const units=matches.slice(0,root.CK_SIM_SYNC.MAX_UNITS_PER_ORDER);
+      setSelection(units.map(u=>u.id));
+      focusEntity(units[0]);
+      description.textContent=units.length+' '+category+' units selected'+(units.length<matches.length?' (order limit).':'.');
+      draw();
+    }
     function selectNext(direction,town=false,filter=()=>true) {
       cancelGesture();
       const choices=town?view?.buildings.filter(b=>b.kind==='tc'&&b.rallyable):view?.units.filter(filter);
@@ -317,7 +577,8 @@
       cancelGesture();
       if(!canStop())return;
       const result=submit({type:'stop',entities:selection.slice()});
-      description.textContent=result.ok?'Stop submitted. Selected units stop after host execution.':'Stop not submitted. Wait for the previous order.';
+      const subject=selected?.[0]==='b'?'The Mule Cart stops':'Selected units stop';
+      description.textContent=result.ok?'Stop submitted. '+subject+' after host execution.':'Stop not submitted. Wait for the previous order.';
       if(result.ok)enabled=false;
       draw();
     }
@@ -330,7 +591,7 @@
       draw();
     }
     if(stopButton){stopButton.disabled=true;stopButton.addEventListener('click',stop);}
-    canvas.addEventListener('blur',()=>{closeOverview();closeGroup();cancelShortcut();cancelGesture();targetAction=null;wheel=false;draw();});
+    canvas.addEventListener('blur',()=>{findIndex=-1;ltHeldLastFrame=false;navigationStickArmed=false;closeOverview();closeGroup();cancelShortcut();cancelGesture();targetAction=null;wheel=false;draw();});
     canvas.addEventListener('click',event=>{
       const bounds=canvas.getBoundingClientRect();
       if(!view||bounds.width<=0||bounds.height<=0)return;
@@ -338,24 +599,39 @@
     });
     function control(buttons,held=buttons,axes=[0,0],dt=1/30) {
       if(!held[0])blockedA=false;
+      const findChord=ltHeldLastFrame&&held[6]&&buttons[7]&&held[7]&&!held[4]&&!held[5]&&!placement&&!targetAction;
+      ltHeldLastFrame=!!held[6];
+      const navigationAxis=Number.isFinite(axes[2])?axes[2]:0;
+      const navigationFlick=navigationStickArmed&&Math.abs(navigationAxis)>.55;
+      navigationStickArmed=!!held[6]&&Math.abs(navigationAxis)<.28;
       if(buttons[1]){
+        if(findIndex>=0){findIndex=-1;cancelGesture();description.textContent='Find menu closed.';draw();return;}
         if(overview){closeOverview();cancelShortcut();cancelGesture();description.textContent='Expanded minimap closed.';draw();return;}
         if(groupWheel){closeGroup();cancelShortcut();cancelGesture();description.textContent='Control groups cancelled.';draw();return;}
         cancelShortcut();
-        if(targetAction){targetAction=null;cancelGesture();description.textContent='Target command cancelled.';draw();return;}
+        if(targetAction){
+          const march=targetAction.type==='march-waypoint';targetAction=null;cancelGesture();
+          description.textContent=march?'Finished adding march waypoints.':'Target command cancelled.';draw();return;
+        }
         if(placement){placement=null;cancelGesture();description.textContent='Construction preview cancelled.';draw();return;}
         if(aGesture){cancelGesture();description.textContent='Selection gesture cancelled.';draw();return;}
         cancelGesture();
         if(wheel){wheel=false;description.textContent='Command menu closed.';draw();}
+        else if(held[6]){if(!held[4]&&!held[5]&&!held[7]&&!held[3])removeAtCursor();draw();}
         else if(selected){setSelection([]);description.textContent='Selection cleared.';draw();}
         else leave();
         return;
       }
       if(Object.keys(buttons).some(key=>buttons[key]&&key!=='0'&&key!=='6'))cancelGesture();
       if(!view||!cursor)return;
+      if(findIndex>=0){
+        if(!held[6]||!held[7])findIndex=-1;
+        else useFindMenu(buttons,axes);
+        draw();return;
+      }
       if(buttons[5]&&!held[4]&&!held[7]){
         if(overview)closeOverview();else{overviewOrigin={...cursor};overview=true;}closeGroup();wheel=false;placement=null;targetAction=null;cancelShortcut();cancelGesture();
-        description.textContent=overview?'Expanded minimap. Left stick moves its cursor; Y focuses the battlefield; B or RB closes.':'Expanded minimap closed.';
+        description.textContent=overview?'Expanded minimap. Left stick moves its cursor; Y focuses the battlefield; hold D-pad Down to clear waypoints; B or RB closes.':'Expanded minimap closed.';
         draw();return;
       }
       if(overview){
@@ -365,6 +641,13 @@
         cursor.x=Math.max(0,Math.min(view.width-.01,cursor.x+axis(0)*view.width*.6*delta));
         cursor.y=Math.max(0,Math.min(view.height-.01,cursor.y+axis(1)*view.height*.6*delta));
         if(buttons[3]){focusView(cursor);description.textContent='Battlefield focused at minimap cursor.';}
+        else{
+          if(buttons[15])overviewDetail=(overviewDetail+1)%overviewDetails.length;
+          if(buttons[14])overviewMode=(overviewMode+1)%overviewModes.length;
+          if(buttons[15]||buttons[14])description.textContent='Minimap: '+overviewDetailLabels[overviewDetail]+' detail, '+overviewModeLabels[overviewMode]+' display.';
+          updateWaypointReset(buttons[13],held[13],delta);
+          if(buttons[12])signalFlare();
+        }
         draw();return;
       }
       if(buttons[4]&&held[4]&&!held[5]&&!held[7]&&!placement&&!targetAction){
@@ -382,7 +665,7 @@
             if(ids.length){
               setSelection(ids);groupWheel=active;
               const anchor=view.units.find(u=>u.id===ids[0])||view.buildings.find(b=>b.id===ids[0]);
-              focusView({x:anchor.x+(anchor.size||0)/2,y:anchor.y+(anchor.size||0)/2});
+              focusEntity(anchor);
               description.textContent='Focused group '+(active.slot+1)+'.';
             }else description.textContent='Group '+(active.slot+1)+' has no available members.';
           }
@@ -397,6 +680,11 @@
         draw();return;
       }
       if(!held[7])wheel=false;
+      if(findChord){
+        wheel=false;findIndex=0;findFocus=null;cancelShortcut();cancelGesture();
+        description.textContent='Find. Choose a category with the left stick. A selects; X focuses the next match.';
+        useFindMenu({},axes);draw();return;
+      }
       if(buttons[7]&&selected){wheel=true;wheelIndex=0;}
       if(wheel){
         cancelShortcut();cancelGesture();
@@ -410,11 +698,19 @@
           const entry=items[wheelIndex];
           if(view.battlefield&&entry){
             if(entry.locked){description.textContent=entry.locked;draw();return;}
-            if(entry.type==='build'){placement={...entry};wheel=false;blockedA=true;description.textContent=entry.label+' preview. A places; LT repeats; B cancels.';draw();return;}
-            if(entry.targeted){if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}targetAction={type:entry.type,label:entry.label};placement=null;wheel=false;blockedA=true;description.textContent=entry.label+': release A, then choose '+(entry.type==='disembark'?'a visible shore':entry.type==='attack-ground'?'an impact point':['patrol','attack-move'].includes(entry.type)?'a ground destination':entry.type==='convert'?'a visible hostile target':'a friendly target')+' with A. B cancels.';draw();return;}
+            if(entry.type==='build'){previewConstruction(entry);blockedA=true;draw();return;}
+            if(entry.targeted){
+              if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
+              const target=entry.type==='disembark'?'a visible shore':entry.type==='attack-ground'?'an impact point':
+                groundTargetOrders.has(entry.type)?'a ground destination':entry.type==='convert'?'a visible hostile target':'a friendly target';
+              targetAction={type:entry.type,label:entry.label};placement=null;wheel=false;blockedA=true;
+              description.textContent=entry.type==='march-waypoint'?'Release A, then press A to add each march waypoint. Press B to finish.':
+                entry.label+': release A, then choose '+target+' with A. B cancels.';
+              draw();return;
+            }
             if(entry.type==='stop'){if(!held[6])stop();}
             else if(enabled){
-              const result=submit({type:entry.type,entities:['research','unload'].includes(entry.type)?[selected]:selection.slice(),...(entry.value===undefined?{}:{value:entry.value}),...(entry.type==='train'&&held[6]?{count:5}:{})});
+              const result=submit({type:entry.type,entities:['research','unload','market'].includes(entry.type)?[selected]:selection.slice(),...(entry.value===undefined?{}:{value:entry.value}),...(entry.type==='train'&&held[6]?{count:5}:{})});
               description.textContent=result.ok?entry.label+' submitted. Changes apply after host execution.':'Order not submitted. Wait for the previous order.';
               if(result.ok)enabled=false;
             }
@@ -422,28 +718,45 @@
         }
         draw();return;
       }
-      if(held[4]||held[5]||held[7]||placement||targetAction||
-          Object.keys(buttons).some(key=>buttons[key]&&key!=='3'&&key!=='6'))cancelShortcut();
-      if(buttons[3]&&held[3]&&!Object.keys(buttons).some(key=>buttons[key]&&key!=='3'&&key!=='6')&&!held[4]&&!held[5]&&!held[7]&&!held[0]&&!placement&&!targetAction&&enabled&&militarySelection())
-        yGesture=selection.join(',');
+      const shortcut=(yGesture||buttons[3])&&shortcutContext();
+      const cycling=shortcut&&shortcut.type!=='formation'&&held[3]&&buttons[14];
+      const shortcutConflict=held[0]||held[4]||held[5]||held[7]||placement||targetAction||
+        Object.keys(buttons).some(key=>buttons[key]&&key!=='3'&&key!=='6'&&!(cycling&&key==='14'));
+      if(shortcutConflict||!enabled||!shortcut)cancelShortcut();
+      else if(buttons[3]&&held[3])yGesture={type:shortcut.type,key:shortcut.key,cycled:false};
+      if(yGesture&&cycling){
+        cycleShortcut(shortcut);yGesture.cycled=true;draw();return;
+      }
       if(yGesture&&!held[3]){
-        const valid=yGesture===selection.join(',')&&enabled&&militarySelection();cancelShortcut();
-        if(valid){
-          const value=selection.every(id=>view.units.find(u=>u.id===id).formation==='line')?'split':'line';
-          const result=submit({type:'formation',entities:selection.slice(),value});
-          description.textContent=result.ok?'Formation: '+value+' submitted. Changes apply after host execution.':'Wait for the previous order to execute.';
-          if(result.ok)enabled=false;
-        }
+        const valid=!yGesture.cycled&&yGesture.type===shortcut.type&&yGesture.key===shortcut.key;
+        cancelShortcut();
+        if(valid)executeShortcut(shortcut,held[6]);
         draw();return;
       }
       // These buttons retain their Xbox roles. Unsupported preview functions
       // are left unavailable rather than assigned unrelated shortcuts.
       if(held[4]||held[5]||held[7]||held[3]){cancelGesture();draw();return;}
+      if(held[6]&&!placement&&!targetAction){
+        if(buttons[2]){submitRally(cursor);draw();return;}
+        const categoryButton=Object.keys(militaryCategories).find(button=>buttons[button]);
+        if(categoryButton){selectMilitaryCategory(militaryCategories[categoryButton]);return;}
+        if(buttons[11]){toggleNavigationWaypoint();draw();return;}
+        if(navigationFlick){snapToNavigationWaypoint(Math.sign(navigationAxis));draw();return;}
+      }
       if(!held[6]){
       if(buttons[12]){selectNext(1,false,u=>(u.kind==='vil'||u.kind==='fish')&&u.idle);return;}
       if(buttons[15]){selectNext(1,false,u=>u.kind==='mon');return;}
       if(buttons[13]){selectNext(1,true);return;}
       if(buttons[14]){selectNext(1,false,u=>!['vil','fish','trn','king','mon','cart','cog'].includes(u.kind));return;}
+      if(buttons[10]&&!placement&&!targetAction){
+        const selectionAnchor=view.units.find(u=>u.id===selected)||view.buildings.find(b=>b.id===selected&&selectable(b));
+        const anchor=selectionAnchor||view.buildings.find(b=>b.kind==='tc'&&selectable(b));
+        if(anchor){
+          focusEntity(anchor);
+          description.textContent=selectionAnchor?'Camera snapped to selection.':'Camera snapped to your Town Centre.';
+        }
+        draw();return;
+      }
       }
       const delta=Number.isFinite(dt)?Math.min(.1,Math.max(0,dt)):0;
       const axis=i=>Number.isFinite(axes[i])?Math.max(-1,Math.min(1,axes[i])):0;
@@ -458,7 +771,7 @@
       cursor.x=Math.max(0,Math.min(view.width-.01,cursor.x+dx));
       cursor.y=Math.max(0,Math.min(view.height-.01,cursor.y+dy));
       followCursor();
-      if(placement&&buttons[0]&&!blockedA){choose(cursor,!!held[6],true);blockedA=true;return;}
+      if((placement||targetAction?.type==='march-waypoint')&&buttons[0]&&!blockedA){choose(cursor,!!held[6],true);blockedA=true;return;}
       if(buttons[0]&&held[0]&&!blockedA&&!aGesture)aGesture={start:{...cursor},box:false};
       if(aGesture){
         // Reuse the solo gesture's provisional 14-pixel drag threshold.
@@ -471,7 +784,7 @@
       }
       draw();
     }
-    return Object.freeze({refresh,control,choose,suspend:()=>{closeOverview();closeGroup();cancelShortcut();wheel=false;placement=null;targetAction=null;cancelGesture();draw();},selected:()=>selected,selection:()=>selection.slice(),controlGroups:()=>groups.map(ids=>ids.slice()),viewport});
+    return Object.freeze({refresh,control,choose,suspend:()=>{findIndex=-1;ltHeldLastFrame=false;navigationStickArmed=false;closeOverview();closeGroup();cancelShortcut();wheel=false;placement=null;targetAction=null;cancelGesture();draw();},selected:()=>selected,selection:()=>selection.slice(),controlGroups:()=>groups.map(ids=>ids.slice()),viewport});
   }
   root.CK_UNIT_MAP=Object.freeze({project,create});
 })(typeof window!=='undefined'?window:globalThis);

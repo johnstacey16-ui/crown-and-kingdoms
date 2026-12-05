@@ -209,9 +209,9 @@ function drawNavalClassMark(ctx,kind,x,y,scale,time=0){
 /* Original interim Elite equipment accents for painted/fallback units.
  * Dedicated illustrated Elite sprites remain a separate unfinished art gate.
  * Only the owning team's completed technology enables these visual details. */
-function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale){
+function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite){
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
- if(!researched||!researched(kind,team))return false;
+ if(!(projectedElite??researched?.(kind,team)))return false;
  const z=Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
@@ -242,6 +242,16 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale){
   ctx.strokeStyle='#dfb45e';ctx.lineWidth=2.5;ctx.beginPath();
   ctx.moveTo(-14,-22);ctx.lineTo(14,-22);ctx.stroke();
   ctx.fillStyle='#a93635';ctx.fillRect(-3,-25,6,6);
+ }else if(kind==='ghulam'){
+  ctx.fillStyle='#d0a653';ctx.strokeStyle='#482d27';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(-6,-29);ctx.lineTo(0,-39);ctx.lineTo(6,-29);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#efd384';ctx.lineWidth=2;ctx.beginPath();
+  ctx.moveTo(-6,-25);ctx.lineTo(0,-22);ctx.lineTo(6,-25);ctx.stroke();
+ }else if(kind==='camel'){
+  ctx.fillStyle='#caa95d';ctx.strokeStyle='#49301f';ctx.lineWidth=1.3;
+  ctx.beginPath();ctx.moveTo(-15,-21);ctx.lineTo(9,-21);ctx.lineTo(7,-11);
+  ctx.lineTo(-9,-9);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#f8dfa0';ctx.beginPath();ctx.moveTo(-12,-17);ctx.lineTo(6,-17);ctx.stroke();
  }else if(kind==='axe'){
   // Temporary original Frankish Elite equipment, not a dedicated painted atlas.
   ctx.fillStyle='#d4d9df';ctx.strokeStyle='#4b5059';ctx.lineWidth=1.35;
@@ -277,11 +287,12 @@ function drawUnit(u,selectedUnits,screenPosition){const k=u.k,d=U[k],T=S.tech[u.
  if(perfUnitPass===2){drawUnitGround(u,selectedUnits,sx,sy,zm,d.r);return}
  const pose=unitVisualPose(u,S.t),heading=pose.heading,mirror=Math.cos(heading)-Math.sin(heading)<0;
 const st=pose.state,fr=st===1?((gt*8+u.x*3+u.y*2)|0)&3:st===2?(u.cd<.2?1:0):st===3?((gt*5)|0)&1:0,sz=USZ(k),z=zm;
+const eliteLongship=k==='longship'&&eliteLongshipActive(u.t);
 let af=null,c=null;const tintScope=typeof beginUnitTintScope==='function'&&beginUnitTintScope();
 try{
 af=ASSET.n&&!pose.packed?unitAssetFrame(k,u.t,pose,!!(typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance(k,u.t):eliteUniqueUnitUpgrade(k,u.t)),true,true):null;
-c=af?null:spr((pose.packed?'treb-packed':k)+'|'+u.t+'|'+st+'|'+fr,sz[0],sz[1],g=>{
- if(pose.packed)sgp(g,k,teamColor(u.t),st,fr,true);else paintUnit(g,k,teamColor(u.t),st,fr);
+c=af?null:spr((pose.packed?'treb-packed':k)+'|'+u.t+'|'+st+'|'+fr+(eliteLongship?'|elite':''),sz[0],sz[1],g=>{
+ if(pose.packed)sgp(g,k,teamColor(u.t),st,fr,true);else paintUnit(g,k,teamColor(u.t),st,fr,eliteLongship);
 });
 if(st===1&&gq>0&&Math.random()<.04)emit('dust',u.x,u.y,1,{s:.5,vz:.4,l:.55,c:'#c9b080',r:2});
 if(perfUnitPass!==1)drawUnitGround(u,selectedUnits,sx,sy,z,d.r);

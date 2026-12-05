@@ -120,3 +120,6 @@ canvas:focus-visible {
   pointer-events: none;
   outline: none;
 }
+
+.ck-room-tree { max-width: 680px; }
+.ck-room-tree p { white-space: pre-line; line-height: 1.6; }

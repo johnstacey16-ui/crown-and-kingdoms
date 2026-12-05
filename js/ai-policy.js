@@ -9,6 +9,72 @@ function aiQueuedUnits(buildings,k){
  return buildings.reduce((count,b)=>count+(b&&b.hp>0&&Array.isArray(b.q)?
    b.q.filter(q=>q&&q.k===k).length:0),0);
 }
+/* Relic orders use only the kingdom's current sight and ordinary Monk paths.
+ * The existing order target doubles as a reservation and survives saving. */
+function aiCollectRelics(team,my,buildings,wave=[]){
+ const homes=buildings.filter(b=>b.done&&b.hp>0&&(b.k==='monastery'||b.k==='fchurch'));
+ if(!homes.length)return;
+ const monks=my.filter(u=>u.k==='mon');
+ const active=monks.filter(u=>!u.ld);
+ const assign=(monk,target,route)=>{
+  monk.o='r';monk.tg=target;monk.p=route;monk.rp=1;
+ };
+ for(const monk of active){
+  if(!monk.rel||(monk.o!=='i'&&monk.o!=='r')||monk.o==='r'&&homes.includes(monk.tg))continue;
+  const nearest=homes.slice().sort((a,b)=>d2(monk.x,monk.y,a)-d2(monk.x,monk.y,b));
+  for(const home of nearest.slice(0,3)){
+   const route=path(monk,goalNear(home,1));
+   if(route){assign(monk,home,route);break;}
+  }
+ }
+ const reserved=new Set(active.filter(u=>u.o==='r'&&!u.rel).map(u=>u.tg));
+ const visible=(relic,observer,radius)=>{
+  const half=(observer.s||0)/2;
+  const dx=Math.floor(relic.x)-Math.floor(observer.x+half);
+  const dy=Math.floor(relic.y)-Math.floor(observer.y+half);
+  return dx*dx+dy*dy<=radius*radius;
+ };
+ const targets=S.rel.filter(r=>r.rl&&!r.c&&!r.m&&!reserved.has(r)&&(
+  my.some(u=>!u.ld&&visible(r,u,unitSight(u)))||
+  buildings.some(b=>b.hp>0&&visible(r,b,(b.k==='tc'?11:b.k==='outpost'?14:8)+arrowSightBonus(b)))
+ ));
+ if(!targets.length)return;
+ const nearestRelics=origin=>targets.filter(r=>!reserved.has(r))
+  .sort((a,b)=>d2(origin.x,origin.y,a)-d2(origin.x,origin.y,b)).slice(0,3);
+ let idle=0;
+ for(const monk of active){
+  if(monk.o!=='i'||monk.rel||wave.includes(monk))continue;
+  for(const relic of nearestRelics(monk)){
+   const route=path(monk,goalNear(relic,.8));
+   if(route){assign(monk,relic,route);reserved.add(relic);break;}
+  }
+  if(monk.o==='i')idle++;
+ }
+ if(idle||monks.length>=2||aiQueuedUnits(homes,'mon')||!can(team,unitTrainingCost(team,'mon')))return;
+ for(const home of homes){
+  if(home.rs||home.q.length||unitTrainingUnlock(home,'mon',S).state!=='available')continue;
+  const spawn=spawnPos(home);
+  if(!spawn)continue;
+  const origin={x:spawn[0],y:spawn[1],t:team};
+  if(nearestRelics(origin).some(relic=>path(origin,goalNear(relic,.8)))&&train(home,'mon'))return;
+ }
+}
+/* Give idle Monks one nearby combat target each, using normal conversion orders. */
+function aiAssignMonkConversions(units,enemies,wave=[]){
+ if(!enemies.length)return;
+ const assigned=new Set(units.filter(u=>u.k==='mon'&&u.o==='v').map(u=>u.tg));
+ for(const monk of units){
+  if(monk.k!=='mon'||monk.o!=='i'||monk.ld||monk.rel||monk.st===4||
+     (monk.faith??100)<100||monk.cd>0||wave.includes(monk))continue;
+  const targets=enemies
+   .filter(target=>!assigned.has(target)&&target.k!=='vil'&&U[target.k]?.dmg>0&&
+    d2(monk.x,monk.y,target)<=conversionRange(monk,target)&&canConvert(monk,target))
+   .sort((a,b)=>Number(b.tg===monk)-Number(a.tg===monk)||d2(monk.x,monk.y,a)-d2(monk.x,monk.y,b));
+  for(const target of targets.slice(0,3)){
+   if(beginConversion([monk],target)){assigned.add(target);break;}
+  }
+ }
+}
 function aiAvailableBuilder(u){return u&&u.k==='vil'&&u.hp>0&&!u.ld&&!u.aiEvac&&!u.retreating&&!['b','B','a','m','rep'].includes(u.o)}
 function aiBuilderCandidates(vs){return vs.filter(u=>aiAvailableBuilder(u)&&Number.isFinite(u.x)&&Number.isFinite(u.y)&&u.x>=0&&u.y>=0&&u.x<W&&u.y<H).sort((a,b)=>(a.o==='i'?0:a.o==='g'?1:2)-(b.o==='i'?0:b.o==='g'?1:2))}
 function aiReachableBuilder(vs,target){
@@ -92,7 +158,7 @@ return {hostileFleet,hostileShips,humanArmy,humanShips,navalThreatCount};
  * than closing over aiTeam so production and focused policy checks use one owner.
  * Existing research weights, prerequisites and sorting remain unchanged. */
 function aiTechnologyPriority(k,{arm,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips}){
- const base={loom:76,wheel:79,handcart:75,gath:86,axe:82,saw:78,gmine:74,smine:66,coll:75,plow:70,crop:60,carry:58,forging:62,ironCasting:69,blastFurnace:72,atkR:62,atkR2:72,bodkin:69,ballistics:73,thumb:67,armI:60,armI2:64,armI3:66,armR:60,armR2:64,armR3:66,armC:60,armC2:64,armC3:66,man:65,longs:66,twohand:65,champ:64,cons:62,pike:63,halb:66,husb:64,blood:68,squires:64,arson:56,xbow:70,arb:65,elsk:64,lcav:62,cavl:65,pala:68,savar:68,huss:65,siegeup:54,onager:60,siegeOnager:52,cappedRam:56,siegeRam:52,heavyScorp:56,galleon:59,fastFire:59,heavyBatele:62,eliteCaravel:60,eliteEagle:66,heavyCavArch:57,eliteTurtle:60,hoardings:48,arch:54,crane:50,mas:52,slit:45,fw:35,gtow:40,keep:36,navalAtk:55,navalHull:57,eliteCgal:54,chem:58,devotion:40,faith:30,heresy:25,redemption:45,atonement:40,sanctity:55,fervor:48,blockPrinting:60,illumination:50,theocracy:42,herbalMedicine:36,murderHoles:38};
+ const base={loom:76,wheel:79,handcart:75,gath:86,axe:82,saw:78,gmine:74,smine:66,coll:75,plow:70,crop:60,carry:58,forging:62,ironCasting:69,blastFurnace:72,atkR:62,atkR2:72,bodkin:69,ballistics:73,thumb:67,armI:60,armI2:64,armI3:66,armR:60,armR2:64,armR3:66,armC:60,armC2:64,armC3:66,man:65,longs:66,twohand:65,champ:64,cons:62,pike:63,halb:66,husb:64,blood:68,squires:64,arson:56,xbow:70,arb:65,elsk:64,lcav:62,cavl:65,pala:68,savar:68,imperialCamel:55,huss:65,siegeup:54,onager:60,siegeOnager:52,cappedRam:56,siegeRam:52,heavyScorp:56,galleon:59,fastFire:59,heavyBatele:62,eliteCaravel:60,eliteEagle:66,heavyCavArch:57,eliteTurtle:60,hoardings:48,arch:54,crane:50,mas:52,slit:45,fw:35,gtow:40,keep:36,navalAtk:55,navalHull:57,eliteCgal:54,eliteLongship:56,chem:58,devotion:40,faith:30,heresy:25,redemption:45,atonement:40,sanctity:55,fervor:48,blockPrinting:60,illumination:50,theocracy:42,herbalMedicine:36,murderHoles:38};
  // Unit policy can also be evaluated without a booted civilization roster.
  const eliteCiv=typeof CIV==='undefined'?null:CIV.find(c=>c.elite?.k===k);
  const secondCiv=typeof CIV==='undefined'?null:CIV.find(c=>c.ut2?.k===k);
@@ -139,7 +205,7 @@ function aiTechnologyPriority(k,{arm,vil,bl,my,humanCav,humanRanged,humanSiege,h
  if(['forging','ironCasting','blastFurnace'].includes(k)&&ownInf+ownCav>=4)score+=24;
  if(k==='atkR'&&ownRanged>=4)score+=24;
  if((k==='pala'||k==='savar')&&arm.filter(u=>u.k==='knight').length>=4)score+=32;
- if(k==='huss'&&arm.filter(u=>u.k==='scout').length>=4)score+=32;
+ if(k==='wingedHussar'||k==='huss'&&arm.filter(u=>u.k==='scout').length>=4)score+=32;
  if(k==='siegeup'&&humanSiege>=1)score+=42;
  if(k==='onager'||k==='siegeOnager'){
   const ownMangonels=my.filter(u=>u.k==='mang'&&!u.ld&&u.hp>0).length;
@@ -151,10 +217,26 @@ function aiTechnologyPriority(k,{arm,vil,bl,my,humanCav,humanRanged,humanSiege,h
   score+=ownRams>=3?40:ownRams>0?12:-45;
   if(humanSiege>=2)score+=15;
  }
+ if(k==='ut27'&&humanRanged>=3&&arm.some(u=>U[u.k]?.mt||CAVARM.has(u.k)||u.k==='arambai'))score+=65;
+ if(k==='ut27p'&&arm.some(u=>u.k==='batele'))score+=35;
+ if(k==='ut26'){
+  const ships=my.filter(u=>!u.ld&&u.hp>0&&U[u.k]?.sh).length;
+  score+=ships>=3?65:ships?28:0;
+ }
  if(k==='navalHull'&&humanShips.length)score+=95;
  if(k==='navalAtk'&&humanShips.length)score+=105;
- if(k==='eliteCgal'){const n=my.filter(u=>u.k==='cgal'&&!u.ld&&u.hp>0).length;score+=n>=2?60:n?12:-48;}
+ if(k==='eliteCgal'||k==='eliteLongship'){
+  const kind=k==='eliteCgal'?'cgal':'longship';
+  const n=my.filter(u=>u.k===kind&&!u.ld&&u.hp>0).length;
+  score+=n>=2?60:n?12:-48;
+ }
  if(eliteCiv){const n=my.filter(u=>u.k===eliteCiv.uu&&!u.ld&&u.hp>0).length;score+=n>=3?55:n?18:-35;}
+ if(k==='ut7p'&&my.some(u=>!u.ld&&u.hp>0&&u.k==='longship'))score+=26;
+ if(k==='imperialCamel'){
+  const camels=arm.filter(u=>u.k==='camel'&&u.hp>0&&!u.ld).length;
+  score+=camels>=3?45:camels?10:-50;
+  if(humanCav>=3)score+=20;
+ }
  if(k==='ut20'||k==='ut13'){
   const kind=k==='ut20'?'skirm':'hcan',n=my.filter(u=>u.k===kind&&!u.ld&&u.hp>0).length;
   score+=n>=3?55:n?18:-35;
@@ -202,5 +284,5 @@ function aiTechnologyPriority(k,{arm,vil,bl,my,humanCav,humanRanged,humanSiege,h
  * Keep all existing weights and weighted-selection random draws unchanged. */
 const PERS=[{v:1,g:1,n:1,r:1,tw:2,wl:56},{v:.85,g:.7,n:.8,r:.8,tw:2,wl:20,cv:1},{v:1,g:1.3,n:1.1,r:1.2,tw:4,wl:80,rg:1},{v:1.3,g:1.5,n:1.2,r:1.4,tw:2,wl:56},{v:.8,g:.45,n:.55,r:1,tw:1,wl:0},{v:1.1,g:1.8,n:1.4,r:1.6,tw:6,wl:110,rg:1},{v:1,g:1.1,n:.9,r:.35,tw:2,wl:12,cv:1}];
 const AIPN=['Balanced','Aggressive','Defensive','Economic','Rush','Turtle','Raider'],AIPD=['Even mix of economy and army.','Attacks earlier, favours melee and cavalry.','Builds towers and walls; strong defenders.','Big economy; attacks late with large armies.','Early small attack on a thin economy.','Heavy walls and towers; a very late, big attack.','Frequent cavalry and archer raids.'];
-const CATU={condottiero:'inf',leitis:'cav',coust:'cav',flemish:'inf',konnik:'cav',footkonnik:'inf',keshik:'cav',kipchak:'rng',steppe:'cav',flamecamel:'cav',petard:'sg',slinger:'rng',orgun:'sg',caravel:'sg',arambai:'rng',rattan:'rng',batele:'cav',eagle:'inf',cavarch:'rng',turtle:'sg',scout:'cav',knight:'cav',camel:'cav',mgd:'cav',cata:'cav',mamel:'cav',ele:'cav',eled:'cav',arc:'rng',xbow:'rng',lbow:'rng',skirm:'rng',hcan:'rng',jan:'rng',chuko:'rng',axe:'rng',boyar:'cav',tarkan:'cav',huszar:'cav',wagon:'cav',conq:'rng',genoa:'rng',plumed:'rng',gbeto:'rng',ram:'sg',mang:'sg',scor:'sg',treb:'sg',bomb:'sg'},PW=[{},{cav:1.6,inf:1.4,rng:.8},{rng:1.5,inf:1.2,cav:.6,sg:.7},{sg:1.2},{inf:1.8,cav:1,rng:.6,sg:.3},{rng:1.6,cav:.5,sg:.8},{cav:2.2,rng:1.2,inf:.5,sg:.6}];
+const CATU={winged:'cav',dromon:'sg',condottiero:'inf',ghulam:'inf',leitis:'cav',coust:'cav',flemish:'inf',konnik:'cav',footkonnik:'inf',keshik:'cav',kipchak:'rng',steppe:'cav',flamecamel:'cav',petard:'sg',slinger:'rng',orgun:'sg',caravel:'sg',arambai:'rng',rattan:'rng',batele:'cav',eagle:'inf',cavarch:'rng',turtle:'sg',scout:'cav',knight:'cav',camel:'cav',mgd:'cav',cata:'cav',mamel:'cav',ele:'cav',eled:'cav',arc:'rng',xbow:'rng',lbow:'rng',skirm:'rng',hcan:'rng',jan:'rng',chuko:'rng',axe:'rng',boyar:'cav',tarkan:'cav',huszar:'cav',wagon:'cav',conq:'rng',genoa:'rng',plumed:'rng',gbeto:'rng',ram:'sg',mang:'sg',scor:'sg',treb:'sg',bomb:'sg'},PW=[{},{cav:1.6,inf:1.4,rng:.8},{rng:1.5,inf:1.2,cav:.6,sg:.7},{sg:1.2},{inf:1.8,cav:1,rng:.6,sg:.3},{rng:1.6,cav:.5,sg:.8},{cav:2.2,rng:1.2,inf:.5,sg:.6}];
 function pickW(o){const w=o.map(k=>PW[aip][CATU[k]||'inf']||1),t=w.reduce((a,b)=>a+b,0);let r=S.r()*t;for(let i=0;i<o.length;i++){r-=w[i];if(r<=0)return o[i]}return o[o.length-1]}

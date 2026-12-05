@@ -15,12 +15,14 @@ function match(player,opponent,seed=123456){
  return expr=>vm.runInContext(expr,sandbox);
 }
 
-test('initial Indian villagers and Byzantine Town Centre receive civilization health from game start',()=>{
+test('initial Indian Villagers have standard health and a discounted price from game start',()=>{
  const run=match(13,3);
  assert.equal(run('S.civ[0]'),13);
  assert.equal(run('S.civ[1]'),3);
  assert.ok(run("S.us.filter(u=>u.t===0&&u.k==='vil').length")>=3);
- assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='vil').every(u=>u.hp===U.vil.hp+10)"),true);
+ assert.equal(run("unitTrainingCost(0,'vil').f"),46);
+ assert.equal(run("unitTrainingCost(1,'vil').f"),50);
+ assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='vil').every(u=>u.hp===U.vil.hp)"),true);
  assert.equal(run("S.bs.find(b=>b.t===1&&b.k==='tc').mh"),Math.round(run('B.tc.hp')*1.15));
  assert.equal(run("S.bs.find(b=>b.t===1&&b.k==='tc').hp"),Math.round(run('B.tc.hp')*1.15));
  assert.equal(run("S.bs.find(b=>b.t===0&&b.k==='tc').hp"),run('B.tc.hp'));
@@ -29,7 +31,7 @@ test('initial Indian villagers and Byzantine Town Centre receive civilization he
 test('new production inherits bonuses once; initial entities are not doubled',()=>{
  const run=match(13,3);
  const before=run("S.us.filter(u=>u.t===0&&u.k==='vil').map(u=>u.hp).join(',')");
- assert.equal(run("addU(0,'vil',12,12).hp"),run('U.vil.hp')+10);
+ assert.equal(run("addU(0,'vil',12,12).hp"),run('U.vil.hp'));
  assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='vil').slice(0,-1).map(u=>u.hp).join(',')"),before);
  assert.equal(run("addB(1,'house',40,40,true).hp"),Math.round(run('B.house.hp')*1.15));
  assert.equal(run("S.bs.find(b=>b.t===1&&b.k==='tc').mh"),Math.round(run('B.tc.hp')*1.15));
@@ -49,7 +51,7 @@ test('starting reconciliation is idempotent per team and does not alter subseque
  run('applyStartingCivilizationBonuses(0);applyStartingCivilizationBonuses(1);applyStartingCivilizationBonuses(0)');
  const after=run("JSON.stringify({units:S.us.map(u=>[u.netId,u.t,u.k,u.hp]),buildings:S.bs.map(b=>[b.netId,b.t,b.k,b.hp,b.mh]),rng:S.r.state(),next:S.netNext})");
  assert.equal(after,before,'retrying startup reconciliation must not double HP or change seeded creation');
- assert.equal(run("addU(0,'vil',14,14).hp"),run("U.vil.hp+10"));
+ assert.equal(run("addU(0,'vil',14,14).hp"),run("U.vil.hp"));
  assert.equal(run("addB(1,'house',30,30,true).hp"),Math.round(run('B.house.hp')*1.15));
  const afterSpawn=run("JSON.stringify({units:S.us.map(u=>u.hp),buildings:S.bs.map(b=>[b.hp,b.mh])})");
  run("applyStartingCivilizationBonuses(0);applyStartingCivilizationBonuses(1)");
@@ -63,7 +65,7 @@ test('starting reconciliation is independently tracked for successive new worlds
  run("start()");
  const after=run("JSON.stringify({hp:S.us.filter(u=>u.t===0&&u.k==='vil').map(u=>u.hp),tc:S.bs.find(b=>b.t===1&&b.k==='tc').hp})");
  assert.equal(after,before);
- assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='vil').every(u=>u.hp===U.vil.hp+10)"),true);
+ assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='vil').every(u=>u.hp===U.vil.hp)"),true);
  assert.equal(run("S.bs.find(b=>b.t===1&&b.k==='tc').hp"),Math.round(run("B.tc.hp")*1.15));
 });
 

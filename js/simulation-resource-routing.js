@@ -101,12 +101,10 @@ function killNode(n){if(!n||!S.nodes.includes(n))return false;const i=n.y*W+n.x;
 /* Wildlife position and resource-node occupancy tick, source-identical. */
 function WL(dt){for(const n of S.nodes)if(n.an&&(n.w=(n.w||0)-dt)<=0){n.w=3+S.r()*4;const[dx,dy]=D8[(S.r()*4)|0],x=n.x+dx,y=n.y+dy;if(x>0&&y>0&&x<W-1&&y<H-1&&!S.g[y*W+x]){S.g[n.y*W+n.x]=0;S.nd[n.y*W+n.x]=null;n.x=x;n.y=y;S.g[y*W+x]=1;S.nd[y*W+x]=n}}}
 
-/* Folwark grants food when a newly purchased, owned farm is placed nearby.
- * The one-off claim is part of the farm state, so save/load cannot mint twice. */
 /* Gurjara Mills hold a finite number of actual sheep resource nodes.
  * The transfer removes a node from the map and persists in the building;
  * no resource is earned simply by issuing a command. */
-function garrisonLivestockMill(b){
+function garrisonLivestockMill(b,sight){
  if(!b||!S?.bs?.includes(b)||b.k!=='mill'||!b.done||b.hp<=0||
    !Number.isInteger(b.t)||S.civ?.[b.t]!==39||
    !Number.isInteger(W)||!Array.isArray(S.nodes)||!Array.isArray(S.nd))return false;
@@ -114,30 +112,32 @@ function garrisonLivestockMill(b){
  if(held<0||held>=5)return false;
  const eligible=S.nodes.filter(n=>n&&n.herdable===1&&n.k==='f'&&n.amt>0&&
    Number.isInteger(n.x)&&Number.isInteger(n.y)&&n.x>=0&&n.y>=0&&n.x<W&&n.y<H&&
-   S.nd[n.y*W+n.x]===n&&
+   S.nd[n.y*W+n.x]===n&&(!sight||sight[n.y*W+n.x])&&
    Math.hypot(n.x+.5-(b.x+b.s/2),n.y+.5-(b.y+b.s/2))<=10)
   .sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y)||
     a.y-c.y||a.x-c.x);
  if(!eligible.length)return false;
- const sheep=eligible[0],i=S.nodes.indexOf(sheep);
- if(i<0)return false;
- S.nd[sheep.y*W+sheep.x]=null;
- S.nodes.splice(i,1);b.livestockCount=held+1;
+ if(!killNode(eligible[0]))return false;
+ b.livestockCount=held+1;
  return true;
 }
+/* Transfer part of the current harvest to the owner once per planting. */
 function grantFolwarkFarmFood(farm,team){
  if(!farm||farm.k!=='f'||!farm.fm||farm.t!==team||farm.folwarkClaimed||
-   S?.civ?.[team]!==35||!S.res?.[team]||S.nd?.[farm.y*W+farm.x]!==farm)return 0;
+   S?.civ?.[team]!==35||!S.res?.[team]||S.nd?.[farm.y*W+farm.x]!==farm||
+   !Number.isFinite(farm.amt)||farm.amt<=0)return 0;
  const eligible=S.bs?.some(b=>b&&b.t===team&&b.k==='folwark'&&b.done&&b.hp>0&&
   Math.hypot(farm.x+.5-(b.x+b.s/2),farm.y+.5-(b.y+b.s/2))<=6);
  if(!eligible)return 0;
- const food=Math.max(0,Math.round((farm.amt||0)*.10));
+ const food=Math.round(farm.amt*.10);
  farm.folwarkClaimed=1;
+ farm.amt-=food;
  S.res[team].f+=food;
  return food;
 }
 /* Gathering multipliers and upgraded farm capacity, preserved from simulation.js. */
-function gm(u,tg){const t=S.tech[u.t];let m=(t.gath?1.25:1)*(typeof georgianChurchWorkRate==='function'?georgianChurchWorkRate(u):1);const k=tg.k,armenian=S.civ?.[u.t]===41;if(k==='w'){m*=1+(armenian?.28:.2)*!!t.axe+(armenian?.28:.2)*!!t.saw;if(t.wd)m*=1.15}else if(k==='g')m*=1+(armenian?.21:.15)*!!t.gmine+.15*!!t.mn;else if(k==='s')m*=1+(armenian?.21:.15)*!!t.smine+.15*!!t.mn;else if(k==='f'&&tg.fm)m*=1+.15*!!t.fa;
+function gm(u,tg){const t=S.tech[u.t];let m=(t.gath?1.25:1)*(typeof georgianChurchWorkRate==='function'?georgianChurchWorkRate(u):1);const k=tg.k,armenian=S.civ?.[u.t]===41;if(k==='w'){m*=1+(armenian?.28:.2)*!!t.axe+(armenian?.28:.2)*!!t.saw;if(t.wd)m*=1.15;if(t.twoManSaw)m*=1.1}else if(k==='g')m*=1+(armenian?.21:.15)*!!t.gmine+.15*!!t.mn;else if(k==='s')m*=1+(armenian?.21:.15)*!!t.smine+.15*!!t.mn;else if(k==='f'&&tg.fm)m*=1+.15*!!t.fa;
+ if(u.k==='vil'&&k==='g'&&grandTrunkRoadActive(u.t))m*=1.1;
  if(u.k==='vil'&&S.civ?.[u.t]===40)m*=1.05;
  return m}
 /* AoE-style farm capacity upgrades add food, rather than incorrectly increasing the harvest rate. */
@@ -198,12 +198,16 @@ function tickMuleCarts(dt){
   b.muleCheck=(b.muleCheck||0)-dt;
   if(b.muleCheck>0)continue;
   b.muleCheck=7;
+  // Live players use their own current sight. Solo retains explored terrain for
+  // the player and the existing resource policy for AI kingdoms.
+  const sight=S.humanTeams?.length>1?window.CK_GAME_COMMANDS.visibility(S,b.t,W,H):null;
+  const known=(x,y)=>sight?!!sight[y*W+x]:b.t!==0||!!S.ex?.[y*W+x];
   // Stay at a viable deposit; relocate only after its nearby resources run out.
   const usable=n=>n&&n.amt>0&&!n.fi&&!n.fm&&
    (n.k==='w'||n.k==='g'||n.k==='s'||n.k==='f'&&n.an)&&
    Number.isInteger(n.x)&&Number.isInteger(n.y)&&
    n.x>=0&&n.y>=0&&n.x<W&&n.y<H&&
-   (b.t!==0||!!S.ex?.[n.y*W+n.x]);
+   known(n.x,n.y);
   if(S.nodes.some(n=>usable(n)&&Math.hypot(n.x-b.x,n.y-b.y)<=2.5))continue;
   const nearby=S.nodes.filter(n=>usable(n)&&Math.hypot(n.x-b.x,n.y-b.y)<=9)
     .sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y)||a.y-c.y||a.x-c.x);
@@ -213,7 +217,7 @@ function tickMuleCarts(dt){
    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
     if(!dx&&!dy)continue;
     const x=n.x+dx,y=n.y+dy;
-    if((b.t!==0||!!S.ex?.[y*W+x])&&muleCartTileFree(b,x,y))sites.push([x,y]);
+    if(muleCartTileFree(b,x,y)&&known(x,y))sites.push([x,y]);
    }
    sites.sort((a,c)=>Math.hypot(a[0]-b.x,a[1]-b.y)-Math.hypot(c[0]-b.x,c[1]-b.y));
    for(const [x,y] of sites.slice(0,8))

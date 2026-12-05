@@ -98,10 +98,10 @@ function aiCoastalSiegeTargets(t){
 function aiAssignCannonTargets(t,fleet){
  const targets=aiCoastalSiegeTargets(t);
  if(!targets.length)return;
- for(const ship of fleet)if(ship.k==='cgal'&&ship.hp>0&&!ship.ld&&(ship.o==='i'||ship.o==='m'&&!ship.tg||ship.o==='a'&&(!ship.tg||ship.tg.hp<=0||!isHostile(t,ship.tg.t)))){
+ for(const ship of fleet)if((ship.k==='cgal'||ship.k==='dromon')&&ship.hp>0&&!ship.ld&&(ship.o==='i'||ship.o==='m'&&!ship.tg||ship.o==='a'&&(!ship.tg||ship.tg.hp<=0||!isHostile(t,ship.tg.t)))){
   const radius=attackRange(ship),options=targets.filter(b=>Math.hypot(b.x+b.s/2-ship.x,b.y+b.s/2-ship.y)<radius+8)
    .sort((a,b)=>(a.k==='dock'? -5:0)+Math.hypot(a.x+a.s/2-ship.x,a.y+a.s/2-ship.y)-(b.k==='dock'?-5:0)-Math.hypot(b.x+b.s/2-ship.x,b.y+b.s/2-ship.y));
-  for(const b of options.slice(0,6))if(path(ship,goalNear(b,Math.max(U.cgal.minR+1,radius-.5)))){
+  for(const b of options.slice(0,6))if(path(ship,goalNear(b,Math.max(U[ship.k].minR+1,radius-.5)))){
    ship.o='a';ship.tg=b;ship.p=[];ship.rp=0;break;
   }
  }
