@@ -261,6 +261,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  let siegeClassBonus=0;
  if(!t.s){
   if(a.k==='mgd')siegeClassBonus=uniqueBonus;
+  else if(a.k==='arambai'&&['ram','treb','siegeTower'].includes(t.k))siegeClassBonus=2;
   else if(a.k==='longship'){
    if(LONG_RANGE_WARSHIPS.has(t.k))siegeClassBonus=1;
    else if(HIGH_PIERCE_SIEGE.has(t.k))siegeClassBonus=t.k==='ram'?(S.tech[t.t]?.siegeRam?0:S.tech[t.t]?.cappedRam?1:2):2;
@@ -505,7 +506,7 @@ function tickConversion(u,dt){
 
 /* Classic combat projectiles, ranged upgrades and deterministic hit resolution.
  * Function bodies are relocated unchanged from simulation.js. */
-const ARROW_WEAPONS=new Set(['longship','slinger','arc','xbow','skirm','lbow','chuko','mgd','eled','genoa','plumed','wagon','cavarch','rattan','arambai','composite','caravel','gal','tw','cs','tca','kipchak']);
+const ARROW_WEAPONS=new Set(['longship','slinger','arc','xbow','skirm','lbow','chuko','mgd','eled','genoa','plumed','wagon','cavarch','rattan','composite','caravel','gal','tw','cs','tca','kipchak']);
 // AoE2:DE Thumb Ring: +100% nominal accuracy against non-moving targets.
 // Skirmishers gain accuracy but no faster reload; mounted archers gain a
 // smaller firing-speed increase; Chu Ko Nu gains a larger one.
@@ -513,6 +514,7 @@ const THUMB_FOOT_ARCHERS=new Set(['arc','xbow','lbow','genoa','plumed','eled','r
 const THUMB_MOUNTED_ARCHERS=new Set(['mgd','wagon','cavarch','kipchak']);
 function rangedAccuracy(a){
  const d=U[a.k];if(!d)return 1;
+ if(a.k==='arambai')return eliteUniqueUnitUpgrade(a.k,a.t)?.accuracy??d.acc;
  if(S.tech[a.t]?.thumb&&(['arc','xbow','skirm','slinger','cavarch'].includes(a.k)))return 1;
  return a.k==='xbow'&&S.tech[a.t]?.arb?.9:(d.acc??1);
 }
@@ -575,7 +577,7 @@ function treeCuttingAttack(kind,tech){
 function canCutTree(unit,techs){return unit.st!==4&&treeCuttingAttack(unit.k,techs?.[unit.t])}
 function projectileAim(a,t){
  let x=t.x+(t.s||0)/2,y=t.y+(t.s||0)/2;
- const next=t.p?.[0],predict=(S.tech[a.t]?.ballistics&&(ARROW_WEAPONS.has(a.k)||a.k==='scor'||a.k==='ballistaEle'))||
+ const next=t.p?.[0],predict=(S.tech[a.t]?.ballistics&&(ARROW_WEAPONS.has(a.k)||a.k==='arambai'||a.k==='scor'||a.k==='ballistaEle'))||
  (S.civ?.[a.t]===26&&S.tech[a.t]?.ut26p&&['orgun','hcan','bomb','cgal'].includes(a.k));
  if(predict&&!t.s&&!t.ld&&next&&U[t.k]){
   const dx=next[0]-t.x,dy=next[1]-t.y,length=Math.hypot(dx,dy);
@@ -696,6 +698,22 @@ const hit=(a,t)=>{
    if(druzhina)trampleAdjacentEnemies(a,t,5,.75);
  }
 };
+function projectileImpactDistanceSquared(target,x,y){
+ const size=target.s||0;
+ const gapX=Math.max(target.x-x,0,x-target.x-size),gapY=Math.max(target.y-y,0,y-target.y-size);
+ return gapX*gapX+gapY*gapY;
+}
+const PROJECTILE_HIT_DISTANCE_SQUARED=.35*.35;
+function arambaiStrayTarget(shot){
+ let closest=null,distance=PROJECTILE_HIT_DISTANCE_SQUARED;
+ // Resolve one collision at the fixed landing point. Iteration order breaks ties.
+ for(const group of [S.us,S.bs])for(const target of group){
+  if(target===shot.t||!target||target.hp<=0||target.ld||!isHostile(shot.a.t,target.t))continue;
+  const gap=projectileImpactDistanceSquared(target,shot.tx,shot.ty);
+  if(gap<distance||(!closest&&gap===distance)){closest=target;distance=gap;}
+ }
+ return closest;
+}
 function pjs(dt){
  if(!Number.isFinite(dt)||dt<=0)return;
  for(const p of S.pj){
@@ -715,11 +733,7 @@ function pjs(dt){
    fx.push({x:p.tx,y:p.ty,l:.4,k:'h'});
    sfx(p.a.k==='mang'||p.a.k==='treb'?'blunt':'boom',p.tx,p.ty);
   }
-  let direct=false;
-  if(!ground){
-   const size=p.t.s||0,gapX=Math.max(p.t.x-p.tx,0,p.tx-p.t.x-size),gapY=Math.max(p.t.y-p.ty,0,p.ty-p.t.y-size);
-   direct=gapX*gapX+gapY*gapY<=.35*.35;
-  }
+  const direct=!ground&&projectileImpactDistanceSquared(p.t,p.tx,p.ty)<=PROJECTILE_HIT_DISTANCE_SQUARED;
   const onager=p.a.k==='mang'&&treeCuttingAttack(p.a.k,st);
   if(treeShot&&!onager){
    if(direct&&killNode(p.t))sfx('chop',p.tx,p.ty);
@@ -727,6 +741,10 @@ function pjs(dt){
    continue;
   }
   if(direct&&!treeShot)dmgT(p.a,p.t);
+  else if(p.a.k==='arambai'){
+   const target=arambaiStrayTarget(p);
+   if(target)dmgT(p.a,target);
+  }
   // Ballista Elephant bolts deal secondary damage along their firing line.
   // Use the saved shooter coordinates and a bounded extension beyond impact.
   if(p.a.k==='ballistaEle'&&Number.isFinite(p.a.x)&&Number.isFinite(p.a.y)){

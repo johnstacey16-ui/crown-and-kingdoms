@@ -270,6 +270,87 @@ test('Burmese Monastery discount flows through the tree and host payment but exc
  assert.equal(run('S.tech[0].sanctity'),1);
 });
 
+test('Arambai training, upgrades and stats share the authenticated Castle rules',()=>{
+ const run=game(27);
+ run(`S.age[0]=2;S.us=[];S.bs=[];
+  globalThis.castle=addB(0,'castle',10,12,true);
+  globalThis.otherCastle=addB(1,'castle',42,12,true);
+  addB(0,'house',18,12,true);
+  globalThis.send=(seat,b,type,value)=>CK_GAME_COMMANDS.execute({type,entities:[b.netId],value},seat,0);
+  globalThis.dart=()=>S.us.find(u=>u.k==='arambai');`);
+ const order=json(run,"CK_GAME_COMMANDS.buildingOptions(S,0,castle).find(o=>o.value==='arambai')");
+ assert.deepEqual(order.cost,{w:75,g:60});
+ assert.equal(run("send(1,otherCastle,'train','arambai')"),false);
+ assert.equal(run("send(0,castle,'research','eliteArambai')"),false);
+ assert.equal(run("send(0,castle,'train','arambai')"),true);
+ assert.equal(run("castle.q[0].t"),18);
+ assert.deepEqual(json(run,'S.res[0]'),{f:10000,w:9925,g:9940,s:10000});
+ run('upB(castle,18)');
+ assert.equal(run('dart().hp'),60);
+ assert.equal(run("combatArmor(dart(),'p')"),1);
+ assert.equal(run('unitSpeed(dart())'),1.3);
+ assert.equal(run('unitSight(dart())'),7);
+ assert.equal(run('attackReload(dart())'),2);
+ assert.equal(run('rangedAccuracy(dart())'),.2);
+
+ run(`S.age[0]=3;dart().hp-=10;
+  Object.assign(S.tech[0],{atkR:1,bodkin:1,atkR2:1,husb:1,thumb:1});
+  globalThis.university=addB(0,'univ',19,25,true);
+  globalThis.stable=addB(0,'stable',26,25,true);`);
+ assert.equal(run('attackRange(dart())'),5);
+ assert.equal(run('unitSight(dart())'),7);
+ assert.ok(Math.abs(run('unitSpeed(dart())')-1.43)<1e-9);
+ assert.equal(run('rangedAccuracy(dart())'),.2);
+ assert.equal(run('attackReload(dart())'),2);
+ assert.equal(run("send(0,stable,'research','blood')"),true);
+ assert.equal(run("send(0,university,'research','chem')"),true);
+ run('upB(stable,40);upB(university,100)');
+ assert.equal(run('dart().hp'),70);
+ assert.equal(run('S.tech[0].atkb.arambai'),1);
+ assert.equal(run("send(0,castle,'research','eliteArambai')"),true);
+ assert.equal(run('castle.rs.t'),65);
+ run('upB(castle,64)');
+ assert.equal(run('rangedAccuracy(dart())'),.2);
+ run('upB(castle,1)');
+ assert.equal(run('dart().hp'),75,'paid Elite research preserves missing HP');
+ assert.equal(run("mhp(dart())"),85);
+ assert.equal(run("combatArmor(dart(),'p')"),2);
+ assert.equal(run('rangedAccuracy(dart())'),.3);
+ assert.equal(run('rangedAccuracy({k:"arambai",t:1})'),.2);
+ assert.equal(run('S.tech[0].atkb.arambai'),3);
+ assert.equal(run('CK_UNIT_PROJECTION.project(S,0,W,H).units.find(u=>u.kind==="arambai").pose.elite'),true);
+});
+
+test('an Arambai dart misses at fixed aim and hits at most one hostile target for full damage after reload',()=>{
+ const run=game(27);
+ run(`globalThis.thrower=addU(0,'arambai',20,20);
+  globalThis.primary=addU(1,'arc',24,20);
+  globalThis.nearby=addU(1,'arc',24,21.25);
+  globalThis.second=addU(1,'arc',24,21.5);
+  globalThis.friend=addU(0,'arc',24,21.25);
+  const rng=S.r;S.r=()=>.75;launchProjectile(thrower,primary);S.r=rng;
+  globalThis.dartAim=()=>({x:S.pj[0].tx,y:S.pj[0].ty});`);
+ assert.deepEqual(json(run,'dartAim()'),{x:24,y:21.25});
+ assert.equal(run("saveG(false,'ck_arambai_dart')"),true);
+ assert.equal(run("loadG(false,'ck_arambai_dart')"),true);
+ assert.deepEqual(json(run,'dartAim()'),{x:24,y:21.25});
+ assert.equal(run("CK_UNIT_PROJECTION.project(S,0,W,H).battlefield.projectiles[0].style"),'dart');
+ const health=json(run,"S.us.map(u=>u.hp)");
+ run('pjs(1)');
+ assert.deepEqual(json(run,"S.us.map(u=>u.hp)"),health.map((hp,index)=>index===2?hp-12:hp));
+ assert.equal(run('S.pj.length'),0);
+
+ run(`const arambai=S.us[0],archer=S.us[1];
+  archer.p=[[24,25]];S.tech[0].ballistics=1;
+  globalThis.aimWithBallistics=projectileAim(arambai,archer);
+  S.tech[0].ballistics=0;
+  globalThis.aimWithoutBallistics=projectileAim(arambai,archer);
+  const ram=addU(1,'ram',23,20),before=ram.hp;
+  dmgT(arambai,ram);globalThis.ramDamage=before-ram.hp;`);
+ assert.ok(run('aimWithBallistics.ty>aimWithoutBallistics.ty'));
+ assert.equal(run('ramDamage'),2);
+});
+
 test('Burmese military upgrades modify real cavalry-vs-ranged and Battle Elephant armor',()=>{
  const run=game(27);
  run('CIV[27].fx(0)');

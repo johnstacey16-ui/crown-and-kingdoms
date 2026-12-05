@@ -35,7 +35,7 @@ elite:{k:'eliteOrganGun',n:'Elite Organ Gun',cost:{f:900,g:650},t:60,age:3,hpb:{
 {n:'Burmese',teamStartingRelics:true,uu:'arambai',d:'Free lumber upgrades, cheaper Monastery research and stronger infantry by age; Arambai',fx:t=>{S.tech[t].burmeseInfantry=1;grantBurmeseLumberResearch(t)},
 ut:{k:'ut27',n:'Manipur Cavalry',cost:{f:300,g:300},t:40,age:2,fx:t=>{S.tech[t].manipurCavalry=1}},
 ut2:{k:'ut27p',n:'Howdah',cost:{f:400,w:300},t:40,age:3,fx:t=>{S.tech[t].howdah=1}},
-elite:{k:'eliteArambai',n:'Elite Arambai',cost:{f:1000,g:750},t:55,age:3,hpb:{arambai:5},atkb:{arambai:2},armor:{p:1}}},
+elite:{k:'eliteArambai',n:'Elite Arambai',cost:{f:1000,g:750},t:65,age:3,hpb:{arambai:5},atkb:{arambai:2},armor:{p:1},accuracy:.3}},
 {n:'Vietnamese',uu:'rattan',d:'Durable ranged units; Rattan Archers',fx:t=>{
  for(const k of ['arc','xbow','skirm','cavarch'])hpbF(t,k,Math.round(U[k].hp*.2));
 },ut:{k:'ut28',n:'Chatras',cost:{f:400,g:300},t:50,age:2,hpb:{batele:100},fx:t=>{S.tech[t].chatras=1}},

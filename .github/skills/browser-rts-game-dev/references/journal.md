@@ -347,3 +347,7 @@ Free Burmese lumber upgrades write to the same technology ledger on initializati
 ### 2026-12-05 — Starting relic locations on Burmese team maps
 
 The follow-up to `ff73bab` records generated ground relic locations once. Burmese kingdoms and allies see them as outlined minimap diamonds through fog in solo and the two-player preview. The annotation survives a current-build reload. Sight, enemy units, relic movement and authenticated pickup still use their ordinary rules. See the [publisher's fog fix](https://www.forgottenempires.net/age-of-empires-ii-definitive-edition/balance-changelog) and [team bonus reference](https://aoe2civs.com/civ/burmese). Physical Xbox verification remains open.
+
+### 2026-12-05 — Arambai combat and production
+
+The follow-up to `de2b0591` pins the base and Elite Arambai to [units 1126/1128 in Update 188329](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json). Missed darts apply [full damage](https://www.ageofempires.com/news/aoeiide-update-44725/) to one enemy at the fixed impact point, using the same saved projectile and damage resolver as a direct hit. Ballistics leads moving targets independently of the Blacksmith bow line. The original short dart uses the shared solo and multiplayer artwork dispatcher. Physical Xbox testing remains open.

@@ -8,7 +8,7 @@ function artwork(){
  vm.runInContext(source.slice(source.indexOf('const PROJECTILE_STYLES='),source.indexOf('/* Particle emission, lifetime, rendering and queued procedural warm-up. */'))+';globalThis.api={style:projectileVisualStyle,heading:projectileVisualHeading,draw:drawProjectileArtwork}',c);return c.api;
 }
 test('weapon families are distinct and fixed aim never reads a moving or hidden target',()=>{
- const a=artwork();for(const [kind,style] of [['arc','arrow'],['tca','arrow'],['genoa','bolt'],['scor','heavy-bolt'],['skirm','javelin'],['hcan','bullet'],['bomb','cannon'],['cgal','cannon'],['treb','stone'],['axe','axe'],['gbeto','blade']])assert.equal(a.style(kind),style);
+ const a=artwork();for(const [kind,style] of [['arc','arrow'],['tca','arrow'],['genoa','bolt'],['scor','heavy-bolt'],['skirm','javelin'],['arambai','dart'],['hcan','bullet'],['bomb','cannon'],['cgal','cannon'],['treb','stone'],['axe','axe'],['gbeto','blade']])assert.equal(a.style(kind),style);
  const shot={x:10,y:10,tx:20,ty:10,get t(){throw Error('target must not be read')}};
  assert.equal(a.style('__proto__'),'arrow');assert.equal(a.style('constructor'),'arrow');assert.equal(a.style(null),'arrow');
  assert.equal(a.heading(shot),0);assert.equal(a.heading({x:10,y:10,tx:20,ty:10,t:undefined}),0);
@@ -16,7 +16,7 @@ test('weapon families are distinct and fixed aim never reads a moving or hidden 
 });
 test('projectile drawings restore transforms and reject invalid positions without allocating textures',()=>{
  const a=artwork(),calls=[],g=new Proxy({},{get:(_,k)=>(...args)=>calls.push([k,...args])});
- for(const style of ['arrow','bolt','heavy-bolt','javelin','bullet','cannon','stone','axe','blade']){calls.length=0;assert.equal(a.draw(g,10,20,.5,style,1,2),true);assert.equal(calls[0][0],'save');assert.equal(calls.at(-1)[0],'restore')}
+ for(const style of ['arrow','bolt','heavy-bolt','javelin','dart','bullet','cannon','stone','axe','blade']){calls.length=0;assert.equal(a.draw(g,10,20,.5,style,1,2),true);assert.equal(calls[0][0],'save');assert.equal(calls.at(-1)[0],'restore')}
  calls.length=0;assert.equal(a.draw(g,NaN,20,0,'arrow',0),false);assert.deepEqual(calls,[]);
  const failure=new Proxy({save(){},restore(){calls.push(['restored'])},translate(){throw Error('draw failed')}},{get:(o,k)=>o[k]||(()=>{})});assert.throws(()=>a.draw(failure,0,0,0,'arrow',0));assert.equal(calls.at(-1)[0],'restored');
 });
