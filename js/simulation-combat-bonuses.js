@@ -247,6 +247,12 @@ function ghulamThrustTarget(attacker,primary){
  }
  return nearest;
 }
+function heatedShotBonus(weapon,tech){
+ // Update 188329 tower ship-class attack starts at 5/7/8. Heated Shot
+ // adds 125% of that value, rounded to a whole attack point.
+ if(weapon==='tw')return tech.keep?10:tech.gtow?9:6;
+ return weapon==='cs'?4:0;
+}
 function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||t.hp<=0||t.ld||!S.tech[a.t]||!isHostile(a.t,t.t))return;const ak=U[a.k],tk=S.tech[a.t],warship=S.civ?.[a.t]===27?burmeseWarshipProfile(a.k,a.t):null;
  if(a.k==='siegeTower')return;
  if(t.k==='shrivamsha'&&S.civ?.[t.t]===39&&S.us.includes(t)&&ak.rng>2&&
@@ -274,6 +280,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
    else if(HIGH_PIERCE_SIEGE.has(t.k))siegeClassBonus=t.k==='ram'?(S.tech[t.t]?.siegeRam?0:S.tech[t.t]?.cappedRam?1:2):2;
   }
   else if((a.k==='petard'||a.k==='dromon')&&LAND_SIEGE_WEAPONS.has(t.k))siegeClassBonus=a.k==='petard'?60:2;
+  if(U[t.k].sh&&S.civ?.[a.t]===27&&tk.heatedShot)siegeClassBonus+=heatedShotBonus(a.k,tk);
  }
  let siegeBonus=0;
  if(t.s&&tk.siegeEngineers&&siegeEngineersActive(a.t)){

@@ -375,3 +375,7 @@ After `410c664`, paid Dock research changes Fishing Ship gathering and carry cap
 ### 2026-12-05 — Burmese Demolition Raft line
 
 After `fc10ccd`, a separate Dock technology upgrades the existing demolition unit in place. The same rank drives queue timing, live blast radius, damage and projected labels. [Update 188329 data](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json) provides units 1104 and 527 and upgrade 905.
+
+### 2026-12-05 — Burmese Heated Shot
+
+After `3bfea92`, paid Castle Age University research adds ship-class damage to Burmese Tower and Castle arrows. The amount uses current Tower research. [Update 188329 data](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json) provides technology 380 and the three Tower ship-attack values. Defensive Dock garrisons remain open.
