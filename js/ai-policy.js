@@ -223,6 +223,7 @@ function aiTechnologyPriority(k,{arm,vil,bl,my,humanCav,humanRanged,humanSiege,h
   const ships=my.filter(u=>!u.ld&&u.hp>0&&U[u.k]?.sh).length;
   score+=ships>=3?65:ships?28:0;
  }
+ if(k==='fishingLines'||k==='gillnets')score+=15*my.filter(u=>u.k==='fish'&&u.hp>0&&!u.ld).length;
  if(k==='navalHull'&&humanShips.length)score+=95;
  if(['careening','dryDock','clinkerConstruction','carvelHull'].includes(k)&&humanShips.length)score+=55;
  if(k==='navalAtk'&&humanShips.length)score+=105;

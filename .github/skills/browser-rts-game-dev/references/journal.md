@@ -367,3 +367,7 @@ After `5efb342`, Careening and Dry Dock use the shared University ledger and add
 ### 2026-12-05 — Burmese ship speed
 
 After `b3eb7f1`, Clinker Construction and Carvel Hull multiply current hull speed in the shared movement path. Rank-specific bases and the normal research ledger apply to solo, peers and reloaded games.
+
+### 2026-12-05 — Burmese fishing upgrades
+
+After `410c664`, paid Dock research changes Fishing Ship gathering and carry capacity through the existing research ledger and return-to-Dock path.
