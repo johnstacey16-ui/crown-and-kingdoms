@@ -225,8 +225,8 @@ function aiTechnologyPriority(k,{arm,vil,bl,my,humanCav,humanRanged,humanSiege,h
  }
  if(k==='navalHull'&&humanShips.length)score+=95;
  if(k==='navalAtk'&&humanShips.length)score+=105;
- if(k==='eliteCgal'||k==='eliteLongship'){
-  const kind=k==='eliteCgal'?'cgal':'longship';
+ if(['eliteCgal','eliteLongship','warHulk','carrack'].includes(k)){
+  const kind=k==='eliteCgal'?'cgal':k==='eliteLongship'?'longship':'hulk';
   const n=my.filter(u=>u.k===kind&&!u.ld&&u.hp>0).length;
   score+=n>=2?60:n?12:-48;
  }

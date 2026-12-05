@@ -9,6 +9,7 @@ const mk=s=>{s|=0;const next=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s)
 /* Resolve the visible name of a researched unit in one shared presentation helper. */
 function unitName(k,t,world=S){
  const tech=world?.tech?.[t]||{};
+ if(k==='hulk')return HULK_TIERS[hulkTier(t,world)].name;
  if(k==='longship'&&eliteLongshipActive(t,world))return 'Elite Longship';
  if(k==='mil')return tech.champ?'Champion':tech.twohand?'Two-Handed Swordsman':tech.longs?'Long Swordsman':tech.man?'Man-at-Arms':U[k].n;
  if(k==='spear'&&tech.halb)return 'Halberdier';

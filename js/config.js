@@ -15,6 +15,7 @@ fish:{n:'Fishing Ship',hp:40,sp:2,dmg:1,rng:.9,cd:2,arm:0,cost:{w:75},t:12,c:'#7
 gal:{n:'War Galley',hp:90,sp:2.2,dmg:8,rng:6,cd:1.8,arm:1,cost:{w:90,g:50},t:16,c:'#4aa3c8',r:11,age:2,sh:1,bn:{fish:8,trn:6}},
 fire:{n:'Fire Ship',hp:110,sp:2.25,dmg:4,rng:1.75,cd:.42,arm:1,cost:{w:75,g:45},t:24,c:'#e67d36',r:11,age:2,sh:1,bn:{gal:6,fire:2,trn:2,cog:2,fish:2}},
 demo:{n:'Demolition Ship',hp:70,sp:2.4,dmg:55,bb:-25,rng:1.6,cd:1,arm:0,cost:{w:70,g:50},t:25,c:'#d76c4a',r:10,age:2,sh:1,bn:{gal:35,fire:20,trn:20,cog:20,fish:20,demo:20}},
+hulk:{n:'Hulk',hp:85,sp:1.42,dmg:4,rng:1,cd:1.75,sight:5,sh:1,cost:{w:75,g:35},t:42,c:'#9b6c43',r:12,age:1},
 longship:{n:'Longship',hp:125,sp:1.46,dmg:5,rng:6,cd:3,sight:8,acc:1,arm:0,sh:1,cost:{w:100,g:50},t:25,c:'#a97b4c',r:12,age:2},
 dromon:{n:'Dromon',hp:125,sp:1.15,dmg:8,bb:34,rng:12,minR:3,cd:8,sight:14,spl:.8,arm:1,sg:1,sh:1,cost:{w:175,g:150},t:65,c:'#916a40',r:13,age:3},
 cgal:{n:'Cannon Galleon',hp:120,sp:1.5,dmg:28,bb:50,rng:10,minR:3,cd:5.5,delay:.55,ps:9,acc:1,sg:1,spl:1,arm:1,cost:{w:200,g:150},t:40,c:'#9b7870',r:12,age:3,sh:1},
@@ -144,8 +145,19 @@ Object.assign(U,{
  monaspa:{n:'Monaspa',hp:70,sp:1.4,dmg:12,rng:.9,cd:1.8,arm:3,mt:1,lk:'knight',
   cost:{f:60,g:45},t:14,c:'#6e8b68',r:11,age:2}
 });
+// Burmese share a stable Hulk unit identity across the three researched hulls.
+const HULK_TIERS=Object.freeze([
+ Object.freeze({name:U.hulk.n,meleeArmor:3,sight:U.hulk.sight,speed:U.hulk.sp,reload:U.hulk.cd,trainTime:U.hulk.t}),
+ Object.freeze({name:'War Hulk',meleeArmor:4,sight:5,speed:1.42,reload:1.5,trainTime:27}),
+ Object.freeze({name:'Carrack',meleeArmor:6,sight:6,speed:1.52,reload:1.5,trainTime:27})
+]);
+function hulkTier(team,world=S){
+ const tech=world?.civ?.[team]===27?world.tech?.[team]:null;
+ return tech?.carrack?2:tech?.warHulk?1:0;
+}
 const DROMON_CIVILIZATIONS=Object.freeze([3,17,18,40,41]);
 const REGIONAL_UNIT_ACCESS=Object.freeze([
+ Object.freeze({unit:'hulk',civilizations:Object.freeze([27]),buildings:Object.freeze(['dock'])}),
  Object.freeze({unit:'longship',civilizations:Object.freeze([7]),buildings:Object.freeze(['dock'])}),
  Object.freeze({unit:'dromon',civilizations:DROMON_CIVILIZATIONS,buildings:Object.freeze(['dock'])}),
  Object.freeze({unit:'slinger',civilizations:Object.freeze([21]),buildings:Object.freeze(['rng'])}),
@@ -171,7 +183,7 @@ const B={tc:{n:'Town Centre',s:3,hp:900,cost:{w:275,s:100},bt:1,age:2,tr:['vil']
 lumber:{n:'Lumber Camp',s:2,hp:250,cost:{w:100},bt:15,rs:['axe','saw','twoManSaw']},mine:{n:'Mining Camp',s:2,hp:250,cost:{w:100},bt:15,rs:['gmine','smine']},mill:{n:'Mill',s:2,hp:250,cost:{w:100},bt:15,rs:['coll','plow','crop']},farm:{n:'Farm',s:1,hp:480,cost:{w:60},bt:15},
 bar:{n:'Barracks',s:3,hp:500,cost:{w:150},bt:25,tr:['mil','spear','eagle','flemish','legionary','condottiero'],rs:['man','longs','twohand','champ','legionaryUpgrade','pike','halb','squires','arson','eliteEagle'],age:0},rng:{n:'Archery Range',s:3,hp:500,cost:{w:150},bt:25,tr:['arc','skirm','xbow','hcan','cavarch','eled','slinger'],rs:['xbow','elsk','thumb','arb','heavyCavArch'],req:'bar',age:1},
 stable:{n:'Stable',s:3,hp:500,cost:{w:150},bt:25,tr:['scout','camel','knight','batele','steppe','winged','shrivamsha','camelscout'],rs:['lcav','cavl','hcamel','imperialCamel','blood','husb','pala','savar','huss','wingedHussar','heavyBatele'],req:'bar',age:1},smith:{n:'Blacksmith',s:3,hp:400,cost:{w:150},bt:25,rs:['forging','ironCasting','blastFurnace','atkR','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3','atkR2','bodkin'],req:'bar',age:1},
-market:{n:'Market',s:3,hp:400,cost:{w:175},bt:25,tr:['cart'],tx:1,age:1},palisade:{n:'Palisade Wall',s:1,hp:150,cost:{w:3},bt:3,age:0},wall:{n:'Stone Wall',s:1,hp:300,cost:{s:5},bt:3,age:1},dock:{n:'Dock',s:2,hp:600,cost:{w:150},bt:25,tr:['fish','gal','fire','demo','cgal','trn','cog','turtle','caravel','thirisadai','dromon','longship'],rs:['navalAtk','navalHull','galleon','fastFire','eliteCgal','eliteTurtle','eliteCaravel','eliteThirisadai','eliteLongship'],age:0,wat:1},siege:{n:'Siege Workshop',s:3,hp:500,cost:{w:200},bt:30,tr:['ram','mang','scor','bomb','houfnice','siegeTower'],rs:['siegeup','onager','siegeOnager','cappedRam','siegeRam','heavyScorp','houfniceUpgrade'],req:'bar',age:2},univ:{n:'University',s:3,hp:550,cost:{w:200,s:50},bt:35,rs:['crane','mas','arch','slit','gtow','keep','fw','chem','ballistics','siegeEngineers','murderHoles'],req:'smith',age:2},gate:{n:'Gate',s:1,hp:300,cost:{s:20},bt:6,age:1},outpost:{n:'Outpost',s:1,hp:150,cost:{w:25,s:10},bt:8,age:1},wonder:{n:'Wonder',s:4,hp:2400,cost:{f:400,w:600,g:600,s:600},bt:120,age:3},monastery:{n:'Monastery',s:3,hp:500,cost:{w:175,g:50},bt:30,tr:['mon'],rs:['devotion','faith','heresy','redemption','atonement','sanctity','fervor','blockPrinting','illumination','theocracy','herbalMedicine'],req:'bar',age:2},tower:{n:'Watch Tower',s:2,hp:400,cost:{w:50,s:100},bt:20,age:1,atk:'tw'},castle:{n:'Castle',s:4,hp:1400,cost:{w:200,s:350},bt:60,age:2,atk:'cs',tr:['knight','xbow','treb','petard'],rs:['cons','hoardings']}};
+market:{n:'Market',s:3,hp:400,cost:{w:175},bt:25,tr:['cart'],tx:1,age:1},palisade:{n:'Palisade Wall',s:1,hp:150,cost:{w:3},bt:3,age:0},wall:{n:'Stone Wall',s:1,hp:300,cost:{s:5},bt:3,age:1},dock:{n:'Dock',s:2,hp:600,cost:{w:150},bt:25,tr:['fish','gal','fire','demo','cgal','trn','cog','turtle','caravel','thirisadai','dromon','longship','hulk'],rs:['navalAtk','navalHull','galleon','fastFire','eliteCgal','eliteTurtle','eliteCaravel','eliteThirisadai','eliteLongship','warHulk','carrack'],age:0,wat:1},siege:{n:'Siege Workshop',s:3,hp:500,cost:{w:200},bt:30,tr:['ram','mang','scor','bomb','houfnice','siegeTower'],rs:['siegeup','onager','siegeOnager','cappedRam','siegeRam','heavyScorp','houfniceUpgrade'],req:'bar',age:2},univ:{n:'University',s:3,hp:550,cost:{w:200,s:50},bt:35,rs:['crane','mas','arch','slit','gtow','keep','fw','chem','ballistics','siegeEngineers','murderHoles'],req:'smith',age:2},gate:{n:'Gate',s:1,hp:300,cost:{s:20},bt:6,age:1},outpost:{n:'Outpost',s:1,hp:150,cost:{w:25,s:10},bt:8,age:1},wonder:{n:'Wonder',s:4,hp:2400,cost:{f:400,w:600,g:600,s:600},bt:120,age:3},monastery:{n:'Monastery',s:3,hp:500,cost:{w:175,g:50},bt:30,tr:['mon'],rs:['devotion','faith','heresy','redemption','atonement','sanctity','fervor','blockPrinting','illumination','theocracy','herbalMedicine'],req:'bar',age:2},tower:{n:'Watch Tower',s:2,hp:400,cost:{w:50,s:100},bt:20,age:1,atk:'tw'},castle:{n:'Castle',s:4,hp:1400,cost:{w:200,s:350},bt:60,age:2,atk:'cs',tr:['knight','xbow','treb','petard'],rs:['cons','hoardings']}};
 B.feitoria={n:'Feitoria',s:3,hp:2700,cost:{g:350,s:300},bt:120,age:3,req:'market',pop:20,onlyCiv:26};
 B.krepost={n:'Krepost',s:3,hp:1100,cost:{w:150,s:350},bt:45,age:2,req:'bar',tr:['konnik'],atk:'cs',onlyCiv:29};
 B.donjon={n:'Donjon',s:2,hp:850,cost:{w:75,s:175},bt:35,age:1,req:'bar',
@@ -213,6 +225,8 @@ axe:{n:'Double-bit Axe',cost:{f:100,w:50},t:25,age:0},saw:{n:'Bow Saw',cost:{f:1
 eliteEagle:{n:'Elite Eagle Warrior',cost:{f:800,g:500},t:40,age:3,hpb:{eagle:5},atkb:{eagle:2}},
 imperialCamel:{n:'Imperial Camel Rider',cost:{f:1000,g:500},t:125,age:3,pre:'hcamel',hpb:{camel:20},atkb:{camel:1}},
 heavyCavArch:{n:'Heavy Cavalry Archer',cost:{f:900,g:500},t:50,age:3,hpb:{cavarch:10},atkb:{cavarch:1}},
+warHulk:{n:'War Hulk',cost:{w:150,g:100},t:50,age:2,hpb:{hulk:25}},
+carrack:{n:'Carrack',cost:{w:400,g:315},t:65,age:3,pre:'warHulk',hpb:{hulk:25}},
 eliteLongship:{n:'Elite Longship',cost:{f:750,g:475},t:60,age:3,hpb:{longship:5},atkb:{longship:2}},
 eliteTurtle:{n:'Elite Turtle Ship',cost:{f:1000,g:500},t:65,age:3,hpb:{turtle:75},atkb:{turtle:2}},
 eliteCaravel:{n:'Elite Caravel',cost:{w:750,g:475},t:55,age:3,hpb:{caravel:30},atkb:{caravel:2}},

@@ -72,7 +72,7 @@ if(popOf(t)>=capOf(t)){
  pay(t,cost);
  if(merc)S.tech[t].mercKipchakClaims=(S.tech[t].mercKipchakClaims||0)+1;
  const elite=typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade(k,t):null;
- const duration=elite?.trainingTime??(k==='camel'&&imperialCamelActive(t)?20:k==='skirm'&&S.tech[t]?.elsk?22:d.t);
+ const duration=k==='hulk'?HULK_TIERS[hulkTier(t)].trainTime:elite?.trainingTime??(k==='camel'&&imperialCamelActive(t)?20:k==='skirm'&&S.tech[t]?.elsk?22:d.t);
  b.q.push({k,t:duration,paidCost:{...cost},...(merc?{mercKipchak:true}:{})});
  return true}
 function cancelQ(b){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech[b.t]||!Array.isArray(b.q)||!b.q.length)return false;const q=b.q[b.q.length-1];if(!q||!U[q.k]){b.q.pop();return false}b.q.pop();
