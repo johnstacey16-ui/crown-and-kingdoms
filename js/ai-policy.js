@@ -224,7 +224,7 @@ function aiTechnologyPriority(k,{arm,vil,bl,my,humanCav,humanRanged,humanSiege,h
   score+=ships>=3?65:ships?28:0;
  }
  if(k==='navalHull'&&humanShips.length)score+=95;
- if((k==='careening'||k==='dryDock')&&humanShips.length)score+=55;
+ if(['careening','dryDock','clinkerConstruction','carvelHull'].includes(k)&&humanShips.length)score+=55;
  if(k==='navalAtk'&&humanShips.length)score+=105;
  if(['eliteCgal','eliteLongship','warHulk','carrack'].includes(k)){
   const kinds=k==='eliteCgal'?['cgal']:k==='eliteLongship'?['longship']:['hulk','gal','fire'];
