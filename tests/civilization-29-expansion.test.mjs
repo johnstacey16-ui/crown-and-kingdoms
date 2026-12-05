@@ -139,7 +139,7 @@ test('Portuguese Circumnavigation charts terrain with fog and speeds only their 
  assert.equal(run('view0().enemies.length'),0);
  assert.equal(run('view0().tiles.find(t=>t.index===hiddenGold.y*W+hiddenGold.x).node'),null);
  assert.equal(run('S.ex.some(Boolean)||S.vs.some(Boolean)'),false,'chart leaves solo sight and object discovery unchanged');
- assert.equal(run('chunkHasExploredLand(6,6)'),true);
+ assert.equal(run('chunkHasExploredLand(6,6,hasCircumnavigation(0))'),true);
  const score=mine=>run("aiTechnologyPriority('ut26',{arm:[],vil:[],bl:[],my:"+mine+",humanShips:[]})");
  assert.ok(score("[{k:'gal',hp:10},{k:'fire',hp:10},{k:'fish',hp:10}]")>score('[]'));
 });
