@@ -26,6 +26,7 @@
       const visual=unitVisualPose(e,world.t);
       const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
       if(researched&&researched(e.k,e.t,world))visual.elite=true;
+      if(e.k==='hulk')visual.hulkTier=hulkTier(e.t,world);
       return visual;
     };
     const architecture=b=>Number.isInteger(world.age?.[b.t])&&world.age[b.t]>=0&&world.age[b.t]<4?{architectureAge:world.age[b.t]}:{};
@@ -43,7 +44,7 @@
       const basic={id:u.netId,kind:u.k,x:u.x,y:u.y,idle:u.o==='i'};
       if(!sight)return basic;
       const military=!!root.CK_GAME_COMMANDS.militaryUnit?.(u);
-      return {...basic,team:u.t,military,category:military?militaryCategory(u):null,overviewRole:overviewRole(u,false),
+      return {...basic,...(u.k==='hulk'?{label:unitName(u.k,u.t,world)}:{}),team:u.t,military,category:military?militaryCategory(u):null,overviewRole:overviewRole(u,false),
         formation:u.netFormation==='split'?'split':'line',pose:pose(u),
         ...(u.k==='mon'?{faith:Math.max(0,Math.min(100,u.faith??100)),carryingRelic:!!u.rel}:{}),
         commands:root.CK_GAME_COMMANDS.unitOptions(world,team,u),
@@ -59,7 +60,7 @@
       const visible=e=>root.CK_GAME_COMMANDS.inSight(e,sight,width,height);
       const details=e=>({id:e.netId,kind:e.k,team:e.t,x:e.x,y:e.y,size:e.s||0,...(e.s?construction(e):{pose:pose(e)}),
         overviewRole:overviewRole(e,!!e.s),hp:e.hp,maxHp:e.mh||Math.max(e.hp,(U[e.k]?.hp||e.hp)+(world.tech?.[e.t]?.hpb?.[e.k]||0)),
-        label:e.s?(B[e.k]?.n||e.k):((e.k==='longship'||e.k==='camel'||e.k==='ghulam'||e.k==='leitis')&&typeof unitName==='function'?unitName(e.k,e.t,world):U[e.k]?.n||e.k),hostile:world.dip?.[team]?.[e.t]!=='neutral'&&world.dip?.[team]?.[e.t]!=='ally'});
+        label:e.s?(B[e.k]?.n||e.k):((e.k==='hulk'||e.k==='longship'||e.k==='camel'||e.k==='ghulam'||e.k==='leitis')&&typeof unitName==='function'?unitName(e.k,e.t,world):U[e.k]?.n||e.k),hostile:world.dip?.[team]?.[e.t]!=='neutral'&&world.dip?.[team]?.[e.t]!=='ally'});
       view.battlefield={time:Number.isFinite(world.t)?world.t:0,resources:{...world.res?.[team]},visible:[],tiles:[],enemies:[],allies:[],health:{},attackers:[],treeCutters:[],builders:[],gatherers:{},construction:root.CK_GAME_COMMANDS.buildOptions(world,team),paths:{},projectiles:[],relics:[]};
       const field=view.battlefield;
       field.terrainCharted=hasCircumnavigation(team,world);

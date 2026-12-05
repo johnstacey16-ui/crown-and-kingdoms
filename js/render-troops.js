@@ -287,12 +287,12 @@ function drawUnit(u,selectedUnits,screenPosition){const k=u.k,d=U[k],T=S.tech[u.
  if(perfUnitPass===2){drawUnitGround(u,selectedUnits,sx,sy,zm,d.r);return}
  const pose=unitVisualPose(u,S.t),heading=pose.heading,mirror=Math.cos(heading)-Math.sin(heading)<0;
 const st=pose.state,fr=st===1?((gt*8+u.x*3+u.y*2)|0)&3:st===2?(u.cd<.2?1:0):st===3?((gt*5)|0)&1:0,sz=USZ(k),z=zm;
-const eliteLongship=k==='longship'&&eliteLongshipActive(u.t);
+const shipRank=k==='hulk'?hulkTier(u.t):Number(k==='longship'&&eliteLongshipActive(u.t));
 let af=null,c=null;const tintScope=typeof beginUnitTintScope==='function'&&beginUnitTintScope();
 try{
 af=ASSET.n&&!pose.packed?unitAssetFrame(k,u.t,pose,!!(typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance(k,u.t):eliteUniqueUnitUpgrade(k,u.t)),true,true):null;
-c=af?null:spr((pose.packed?'treb-packed':k)+'|'+u.t+'|'+st+'|'+fr+(eliteLongship?'|elite':''),sz[0],sz[1],g=>{
- if(pose.packed)sgp(g,k,teamColor(u.t),st,fr,true);else paintUnit(g,k,teamColor(u.t),st,fr,eliteLongship);
+c=af?null:spr((pose.packed?'treb-packed':k)+'|'+u.t+'|'+st+'|'+fr+(shipRank?'|rank'+shipRank:''),sz[0],sz[1],g=>{
+ if(pose.packed)sgp(g,k,teamColor(u.t),st,fr,true);else paintUnit(g,k,teamColor(u.t),st,fr,shipRank);
 });
 if(st===1&&gq>0&&Math.random()<.04)emit('dust',u.x,u.y,1,{s:.5,vz:.4,l:.55,c:'#c9b080',r:2});
 if(perfUnitPass!==1)drawUnitGround(u,selectedUnits,sx,sy,z,d.r);

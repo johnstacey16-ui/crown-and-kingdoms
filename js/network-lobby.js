@@ -131,7 +131,7 @@
     mapDescription.setAttribute('role','status'); unitCanvas.hidden = mapDescription.hidden = stopButton.hidden = true;
     const unitMap = root.CK_UNIT_MAP.create({canvas:unitCanvas,description:mapDescription,stopButton,previousButton,nextButton,townButton,
       submit:order=>live&&!stopped&&!menuOpen?live.submit(order):{ok:false},leave:()=>mapButton.focus(),
-      nameOf:unit=>unitName(unit.kind,connection.snapshot().team)});
+      nameOf:unit=>unit.label||unitName(unit.kind,connection.snapshot().team)});
     for (const element of [host,input,join,verify,run,trainButton,cancelButton,mapButton,previousButton,nextButton,townButton,stopButton,leave,...menuControls,treePrevious,treeNext,backButton]) {
       element.className = 'ck-room-control';
     }

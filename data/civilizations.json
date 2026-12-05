@@ -20,6 +20,13 @@
     "implementation": "partial",
     "entries": [
       {
+        "unit": "hulk",
+        "civilizations": [27],
+        "buildings": ["dock"],
+        "source": "https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json",
+        "note": "Units 2626, 2627 and 2628 in Update 188329. First integration covers the Burmese Dock."
+      },
+      {
         "unit": "longship",
         "civilizations": [7],
         "buildings": ["dock"],

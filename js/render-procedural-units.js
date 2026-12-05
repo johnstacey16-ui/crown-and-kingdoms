@@ -150,6 +150,18 @@ if(k==='turtle'){
  g.fillStyle='#2b3032';g.fillRect(13,-20,11,4);
  if(st===2&&fr){g.fillStyle='#ffcc69';g.beginPath();g.arc(27,-18,4,0,7);g.fill()}
 }
+else if(k==='hulk'){
+ const rank=Number(elite),boom=st===2&&fr?8:0;
+ pg(g,[[-26,-11],[-22,-22],[-14,-22],[-12,-15],[15,-15],[19,-23],[25,-23],[28,-12],[18,-4],[-19,-4]],
+  lin(g,0,-23,0,-3,'#a8703d','#513128'),E,1.2);
+ g.fillStyle=tc;g.fillRect(-21,-14,44,3);
+ g.strokeStyle='#6a432b';g.lineWidth=2;g.beginPath();g.moveTo(-5,-16);g.lineTo(-5,-40-rank*2);g.stroke();
+ pg(g,[[-17,-37-rank*2],[11,-35-rank*2],[13,-23],[-14,-24]],'#ddc796',E,1);
+ pg(g,[[-7,-36-rank*2],[1,-36-rank*2],[3,-24],[-5,-24]],tc,E,.65);
+ if(rank){g.fillStyle=rank===2?'#e8be69':'#a99f8a';g.fillRect(-23,-20,6,2);g.fillRect(20,-21,5,2);}
+ if(rank===2)pg(g,[[-5,-45],[10,-44],[5,-40],[-5,-41]],'#e8be69',E,.7);
+ g.strokeStyle='#a7997c';g.lineWidth=1.3;g.beginPath();g.moveTo(10,-15);g.lineTo(28+boom,-18);g.lineTo(28+boom,-21);g.stroke();
+}
 else if(k==='longship'){
  const sailWave=st===1?Math.sin(ph)*2:0;
  pg(g,[[-25,-11],[-30,-24],[-25,-27],[-18,-14],[22,-14],[28,-24],[32,-26],[28,-12],[18,-3],[-20,-3]],

@@ -954,7 +954,7 @@ const rsOf=(b,civs=S?.civ)=>{
  const regional=finalList.filter(k=>k!=='savar'||index===4).filter(k=>(k!=='imperialCamel'||index===13)&&(k!=='houfniceUpgrade'||index===36)&&(k!=='eliteThirisadai'||index===37)&&(k!=='legionaryUpgrade'||index===40)&&(index!==40||!['twohand','champ'].includes(k))).filter(k=>{
   // Regional upgrade research and production share the same legal roster for
   // solo commands, host-validated multiplayer, AI and the Xbox technology tree.
-  const upgradeUnit={wingedHussar:'winged',hcamel:'camel',eliteEagle:'eagle',heavyCavArch:'cavarch',eliteTurtle:'turtle',eliteCaravel:'caravel',eliteLongship:'longship',heavyBatele:'batele'}[k];
+  const upgradeUnit={warHulk:'hulk',carrack:'hulk',wingedHussar:'winged',hcamel:'camel',eliteEagle:'eagle',heavyCavArch:'cavarch',eliteTurtle:'turtle',eliteCaravel:'caravel',eliteLongship:'longship',heavyBatele:'batele'}[k];
   return !upgradeUnit||REGIONAL_UNIT_ACCESS.some(rule=>rule.unit===upgradeUnit&&
    rule.buildings.includes(b.k)&&rule.civilizations.includes(index));
  });
@@ -977,7 +977,7 @@ function technologyTreeModel(team=0,world=S){
   const building=B[kind],ref={k:kind,t:team},unlock=buildingUnlock(kind,team,world);
   const units=trOf(ref,world.civ,world.tech,world.age,world.dip??null).filter(key=>!!U[key]).map(key=>{
    const d=U[key],unlock=unitTrainingUnlock(ref,key,world);
-   return {id:key,name:key==='camel'&&imperialCamelActive(team,world)?TE.imperialCamel.n:d.n,age:unlock.age,pre:unlock.pre,
+   return {id:key,name:key==='hulk'?HULK_TIERS[hulkTier(team,world)].name:key==='camel'&&imperialCamelActive(team,world)?TE.imperialCamel.n:d.n,age:unlock.age,pre:unlock.pre,
     cost:{...(typeof unitTrainingCost==='function'?unitTrainingCost(team,key,world.civ,world.tech,world.age):d.cost||{})},
     state:unlock.state,reason:unlock.reason.replace(/^Requires /,'Needs ')};
   });

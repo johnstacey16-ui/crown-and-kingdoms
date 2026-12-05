@@ -686,6 +686,30 @@ test('the host validates Longship costs and the Elite Dock upgrade for Vikings',
  assert.notEqual(c.worldHash(),volleyHash,'the checkpoint includes the secondary arrow marker');
 });
 
+test('Burmese Hulk tiers use authenticated Dock orders and project the researched hull',()=>{
+ const c=fixture();
+ c.run("S.civ=[27,0];S.age=[3,3];S.wt.fill(1);globalThis.harbour=addB(0,'dock',20,27,true);globalThis.foreign=addB(1,'dock',30,27,true)");
+ const dock=c.run('harbour.netId'),foreign=c.run('foreign.netId');
+ const send=(type,value,entity=dock,seat=0)=>c.act({type,entities:[entity],value},seat);
+ assert.equal(send('train','hulk',foreign,1),false);
+ assert.equal(send('research','warHulk',foreign,1),false);
+ assert.equal(send('research','carrack'),false);
+ assert.equal(send('train','hulk'),true);
+ c.run('upB(harbour,42)');
+ const ship=c.view(0).units.find(u=>u.kind==='hulk');
+ assert.equal(ship.pose.hulkTier,0);
+ assert.equal(send('research','warHulk'),true);
+ c.run('upB(harbour,50)');
+ assert.equal(c.view(0).units.find(u=>u.id===ship.id).pose.hulkTier,1);
+ assert.equal(send('research','carrack'),true);
+ c.run('upB(harbour,65)');
+ const view=c.view(0);
+ assert.equal(view.units.find(u=>u.id===ship.id).pose.hulkTier,2);
+ assert.equal(view.units.find(u=>u.id===ship.id).label,'Carrack');
+ assert.equal(view.battlefield.health[ship.id].maxHp,135);
+ assert.equal(view.buildings.find(b=>b.id===dock).commands.find(o=>o.value==='hulk').label,'Carrack');
+});
+
 test('transport boarding and visible-shore landings preserve manifests, ownership and distinct safe passenger positions',()=>{
  const c=fixture();
  c.run("for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;worker.x=24.5;worker.y=29.5;soldier.x=25.5;soldier.y=29.5;soldier.st=4;globalThis.ship=addU(0,'trn',24.5,30.5)");

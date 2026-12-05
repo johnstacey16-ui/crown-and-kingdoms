@@ -351,3 +351,7 @@ The follow-up to `ff73bab` records generated ground relic locations once. Burmes
 ### 2026-12-05 — Arambai combat and production
 
 The follow-up to `de2b0591` pins the base and Elite Arambai to [units 1126/1128 in Update 188329](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json). Missed darts apply [full damage](https://www.ageofempires.com/news/aoeiide-update-44725/) to one enemy at the fixed impact point, using the same saved projectile and damage resolver as a direct hit. Ballistics leads moving targets independently of the Blacksmith bow line. The original short dart uses the shared solo and multiplayer artwork dispatcher. Physical Xbox testing remains open.
+
+### 2026-12-05 — Burmese Hulk line
+
+The follow-up to `69fab704` adds [units 2626–2628](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json) to Burmese Docks. A single stable unit key gains hull stats through paid Castle and Imperial research. Existing ships heal by the maximum-health gain and retain their IDs, while new queues use the researched timing. The procedural hull signals the current rank in both views. The new line uses shared melee combat, and Burmese naval AI recruits it against Fire Ships. Integration with the other shared naval lines and research remains open.

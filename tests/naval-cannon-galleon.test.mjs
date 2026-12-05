@@ -187,6 +187,53 @@ test('Viking AI recruits Longships against a Fire Ship fleet',()=>{
  c("S.civ[0]=7;S.age[0]=2;globalThis.foe=addU(1,'fire',24.5,18.5);aiPlanMilitaryTraining(0,{my:[],vil:[],arm:[],bl:[dock],tc:dock,R:S.res[0],humanArmy:[],humanShips:[foe],navalThreatCount:1,composition:{humanCav:0,humanRanged:0,humanSiege:0,humanInf:0}})");
  assert.equal(c('dock.q[0]?.k'),'longship');
 });
+test('Hulk tiers retain the same ship, paid queue and missing health through a save',()=>{
+ const c=fixture();
+ c("S.civ[0]=27;S.age[0]=0;S.el.fill(0)");
+ assert.equal(c("train(dock,'hulk')"),false);
+ assert.equal(c("train(enemyDock,'hulk')"),false);
+ assert.equal(c("research(enemyDock,'warHulk')"),false);
+ c('S.age[0]=1');
+ assert.equal(c("train(dock,'hulk')"),true);
+ assert.deepEqual(asJSON(c('dock.q[0].paidCost')),{w:75,g:35});
+ assert.equal(c('dock.q[0].t'),42);
+ c("upB(dock,42);globalThis.ship=S.us.find(u=>u.k==='hulk');ship.hp-=10;globalThis.shipId=ship.netId;S.age[0]=3");
+ assert.deepEqual(asJSON(c("[ship.hp,mhp(ship),combatArmor(ship,'m'),combatArmor(ship,'p'),attackReload(ship),unitSpeed(ship),unitSight(ship)]")),[75,85,3,1,1.75,1.42,5]);
+ assert.equal(c("research(dock,'carrack')"),false,'Carrack requires completed War Hulk');
+ assert.equal(c("research(dock,'warHulk')"),true);
+ assert.equal(c("research(otherDock,'warHulk')"),false,'only one Dock can research the upgrade');
+ c('upB(dock,50)');
+ assert.equal(c("unitName('hulk',0)"),'War Hulk');
+ assert.deepEqual(asJSON(c("[ship.hp,mhp(ship),combatArmor(ship,'m'),attackReload(ship)]")),[100,110,4,1.5]);
+ assert.equal(c("research(dock,'carrack')"),true);
+ c("upB(dock,65);train(otherDock,'hulk')");
+ assert.deepEqual(asJSON(c("[ship.hp,mhp(ship),combatArmor(ship,'m'),unitSpeed(ship),unitSight(ship),otherDock.q[0].t]")),[125,135,6,1.52,6,27]);
+ assert.equal(c("saveG(false,'ck-hulk-line')&&loadG(false,'ck-hulk-line')"),true);
+ assert.equal(c("S.us.find(u=>u.netId===shipId).hp"),125);
+ assert.equal(c("unitName('hulk',0)"),'Carrack');
+ assert.equal(c("unitName('hulk',1,{civ:[27,0],tech:[{}, {carrack:1}]})"),'Hulk');
+ c("upB(S.bs.find(b=>b.q?.some(q=>q.k==='hulk')),27)");
+ assert.equal(c("S.us.some(u=>u.k==='hulk'&&u.netId!==shipId&&u.hp===135)"),true);
+});
+
+test('Hulks take and deal naval counter damage and Burmese AI recruits them against Fire Ships',()=>{
+ const c=fixture();
+ c(`S.civ[0]=27;S.el.fill(0);globalThis.ship=addU(0,'hulk',20,20);
+  globalThis.fireShip=addU(1,'fire',21,20);globalThis.galley=addU(1,'gal',20,21);
+  globalThis.damage=(attacker,target)=>{const hp=target.hp;dmgT(attacker,target);return hp-target.hp};`);
+ const before=c('damage(ship,fireShip)');
+ assert.equal(before,Math.max(0,4-c("combatArmor(fireShip,'m')"))+1);
+ c('S.tech[0].forging=1');
+ assert.equal(c('damage(ship,fireShip)'),before+1);
+ const shot=c('damage(galley,ship)');
+ c('S.tech[1].galleon=1');
+ assert.equal(c('damage(galley,ship)'),shot+4);
+ assert.equal(c("damage(fireShip,ship)<=damage(galley,ship)"),true);
+ c(`aiPlanMilitaryTraining(0,{my:[ship],vil:[],arm:[],bl:[dock],tc:dock,R:S.res[0],humanArmy:[],
+  humanShips:[fireShip],navalThreatCount:1,composition:{humanCav:0,humanRanged:0,humanSiege:0,humanInf:0}})`);
+ assert.equal(c('dock.q[0]?.k'),'hulk');
+});
+
 test('Minimum range blocks close fire while Stand Ground preserves the ship position',()=>{
  const c=fixture();
  c("S.tech[0].chem=1;globalThis.gun=addU(0,'cgal',31.5,31.5);globalThis.enemy=addU(1,'gal',32.5,31.5);gun.o='a';gun.tg=enemy;gun.st=2;gun.cd=0");
