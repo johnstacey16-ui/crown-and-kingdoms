@@ -921,8 +921,8 @@ const CORE_MILITARY_UNIT_KEYS=Object.freeze({scout:'s',knight:'k'});
 const ARCHERY_RESEARCH_KEYS=new Set(['xbow','arb','thumb']);
 const rsOf=(b,civs=S?.civ)=>{
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
- const l=(B[b.k]?.rs||[]).filter(k=>k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index));
- if(index===27&&b.k==='lumber')l.push('twoManSaw');
+ const l=(B[b.k]?.rs||[]).filter(k=>(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index))&&
+  (k!=='twoManSaw'||index===27));
  const allowed=c&&CIV_ARCHERY_RESEARCH[c.n];
  const available=b.k==='rng'&&allowed!==undefined
   ?l.filter(k=>!ARCHERY_RESEARCH_KEYS.has(k)||allowed.includes(k==='xbow'?'x':k==='arb'?'a':'t'))
