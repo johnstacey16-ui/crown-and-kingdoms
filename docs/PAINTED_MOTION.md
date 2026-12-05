@@ -1,4 +1,6 @@
-Current animation coverage is 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
+> **Current motion coverage (5 December 2026):** [85 of 93 playable unit kinds](GRAPHICS_OVERHAUL_CHECKLIST.md) have painted movement and attack sheets. The first-stage coverage below is historical.
+
+At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
 # Core painted unit motion — 21 October 2026
 

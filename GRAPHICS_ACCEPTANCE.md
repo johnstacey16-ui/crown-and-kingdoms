@@ -1,5 +1,9 @@
 # Battlefield graphics — current acceptance criteria
 
+## Current acceptance — 5 December 2026
+
+The source inventory records **85/93** painted unit bases and movement/attack sheets and **28/29** painted building bases. The Hulk line has three distinct original procedural hulls. Chromium passed the artwork and room checks on the latest software baseline linked in the [roadmap](ROADMAP.md#starting-position--verify-again-when-beginning-new-work). Physical Series S pacing, controller response and rendering recovery still need the same settings and scene. Use the title-screen **Xbox FPS Test** presets (50/100/200) and **Large Battle Test Save** (372 units, 238 buildings). The dated sections below preserve the earlier investigations.
+
 ## 17 November 2026 — Release browser correction
 
 Candidate `82dbdfcf` passed hosted full standalone regressions, three seeded AI

@@ -1,5 +1,7 @@
 # Building damage and projectile artwork — 30 October 2026
 
+**5 December follow-through.** The projectile renderer also supports original Arambai darts. The combat resolver preserves their fixed point through a current-build save and applies normal damage if a stray dart finds a nearby hostile target. [Latest gameplay scope](FULL_GAME_COMPLETION_CHECKLIST.md)
+
 Both battlefields now share native-resolution building scarring and animated fire/smoke, plus nine original vector projectile families. The existing healthy artwork, simulation, controller bindings, saves, original asset bytes, hosting configuration and 128MiB motion-tint cache are unchanged. Shell v44 refreshes code; the active catalogue remains v19 with57 atlases/58 images.
 
 ## Building condition

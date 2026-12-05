@@ -1,5 +1,7 @@
 # Archived development documentation — read only when needed
 
+**5 December documentation refresh.** Maintained guides now link to the active [roadmap](../ROADMAP.md) or their live source inventory. October and November audits and artwork notes remain available as dated source evidence.
+
 **Current authority:** [ROADMAP.md](../ROADMAP.md) for work and acceptance, [AGENTS.md](../AGENTS.md) for operating rules, [FULL_GAME_COMPLETION_CHECKLIST.md](FULL_GAME_COMPLETION_CHECKLIST.md) for unfinished scope, and GitHub commit/CI evidence for tested behavior.
 
 Several pre-November journals duplicated dated checkpoints or contained superseded status. They were removed from the **active `development` tree** on 15 November 2026 to keep normal AI reads small. All original text remains available at the exact pre-cleanup commit `763caa425a2684f4d79de1b2c21f14639aefb6d8`, linked below. Do not treat any historical checkmark, hosted run, old Railway reference, count or deployment statement as current evidence. No project milestone, historical task ID or original source evidence was intentionally renumbered or rewritten.

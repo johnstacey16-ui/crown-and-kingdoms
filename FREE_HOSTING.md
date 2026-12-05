@@ -1,5 +1,7 @@
 # Free-only hosting requirement
 
+**5 December operating status.** The [public game](https://crown-and-kingdoms.vercel.app/) serves [`ff73bab`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/ff73bab5ed8d00d17609961eababe157b93651d4). The approved public multiplayer path is the opt-in direct WebRTC preview with existing Supabase identity and signalling. The two-player authenticated command path has tested limits. Independent-network full-match acceptance, reconnect and fallback for restrictive networks remain open. The SQL gameplay relay and local Node server are engineering and verification paths. The owner monitors account quotas and billing. [Current release evidence](docs/VERCEL_RELEASES.md)
+
 The owner chose free-only hosting on 21 October 2026 and explicitly retired
 Railway/Docker deployment on 3 November 2026. The approved playable site is hosted
 on Vercel, with the existing Supabase components used only within free-tier limits.

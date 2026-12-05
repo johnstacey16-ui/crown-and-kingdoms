@@ -1,3 +1,5 @@
+> **Historical performance evidence.** Use [the current graphics acceptance guide](../GRAPHICS_ACCEPTANCE.md) for the 5 December reproducible Xbox fixtures and verification scope. The observations below apply to their recorded settings and revisions.
+
 ## Release evidence — 25 October 2026
 
 The source-level fix was merged in [PR #56](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/56) at gameplay SHA `242b66948193a46f697a8772baaea3f1201fa7ee`. [PR 189 regression files, 19 campaigns and three AI seeds](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/40170077859), [PR Chromium](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/40170077819), [validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/40170077875) all passed. On merged `main`, [regression/campaign/AI](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/40170408502), [Chromium](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/40170408454), [validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/40170408451) all passed.

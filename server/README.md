@@ -1,5 +1,7 @@
 # Local relay and multiplayer test harness
 
+**Current transport status (5 December 2026).** The playable online mode uses the opt-in direct WebRTC transport and existing Supabase signalling. This server remains the local HTTP relay and browser test harness. Browser, authoritative command and replay checks cover distinct parts of the stack. Independent-network play to natural victory and reconnect remain open. [Current multiplayer status](../ROADMAP.md#starting-position--verify-again-when-beginning-new-work)
+
 **Current hosting policy (3 November 2026):** Railway and Docker are retired from this project's supported deployment setup. The publicly playable game is on [Vercel](https://crown-and-kingdoms.vercel.app/). The Node server documented here is a **local test harness**, not an approved external deployment destination. Never deploy to or reconnect Railway; do not provision paid hosting. See [FREE_HOSTING.md](../FREE_HOSTING.md).
 
 # Authenticated battlefield relay prototype

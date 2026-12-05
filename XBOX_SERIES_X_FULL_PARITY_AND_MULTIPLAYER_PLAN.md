@@ -1,3 +1,5 @@
+> **Scope and status as of 5 December 2026.** This is the long-form delivery target and the dated `CK-###` record. The [active roadmap](ROADMAP.md) tracks current progression across 43 playable civilizations, 19 missions and the two-human preview. The [controller contract](XBOX_CONTROLLER_PARITY.md) records the implemented bindings. Historical results below remain tied to their cited builds.
+
 > **Live priorities:** [ROADMAP.md](ROADMAP.md) and the [31 October consolidated audit](docs/audits/2026-10-31-consolidated-audit.md) now track the 48 audited tasks and evidence gates. This long-form plan continues to define the **full Xbox game/controller/multiplayer/DLC target**, not a completed-feature claim.
 
 <!-- Warrior artwork increment: 22 October 2026 -->

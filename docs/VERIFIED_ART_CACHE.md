@@ -1,5 +1,7 @@
 # Verified offline artwork reuse — 29 October 2026
 
+**5 December scope.** The artwork catalogue and its digest still drive reuse. For the current asset count, run `node scripts/audit-runtime-graph.mjs` and check `assets/art-revisions.json`. The 56-WebP count below is from the first verification.
+
 The offline shell now checks SHA-256 content before reusing artwork from an older shell cache. It does not trust an unchanged filename. A versioned catalogue covers all 56 active WebPs (55 atlases and terrain); the worker embeds a digest of that complete catalogue. An image changed at the same URL changes the catalogue and worker bytes. Up to four image checks/downloads run concurrently. Code and JSON are fetched afresh during installation; HTML/JS/CSS/JSON retain their existing network-first fetch behavior.
 
 A changed or damaged image is fetched again and its bytes checked before installation can complete. A failed candidate installation deletes its new cache and leaves the working worker/cache intact. Successful activation removes obsolete shell caches. Existing same-origin, GET-only, private multiplayer, Authorization and no-store exclusions remain unchanged. This is content verification for cache correctness, not a replacement for HTTPS or a security guarantee against a compromised origin.

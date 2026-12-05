@@ -1,12 +1,14 @@
-Current motion coverage is **33/47** playable kinds. See [the latest cavalry/cache increment](PAINTED_MOTION.md#archived-checkpoint-painted-horse-motion). Earlier counts below are historical stages.
+> **Current art inventory (5 December 2026):** [85 of 93 playable unit kinds and 28 of 29 building bases](GRAPHICS_OVERHAUL_CHECKLIST.md) have painted art. The original production checkpoints below retain their dated counts and prompts.
 
-Current motion coverage is **27/47** playable kinds, adding Chu Ko Nu, Hand Cannoneer, Camel Rider and Mameluke. See [the latest motion increment](PAINTED_MOTION.md#archived-checkpoint-painted-ranged-and-camel-motion). Earlier counts below record historical stages.
+At this historical checkpoint, motion coverage was **33/47** playable kinds. See [the latest cavalry/cache increment](PAINTED_MOTION.md#archived-checkpoint-painted-horse-motion). Earlier counts below are historical stages.
 
-Current motion coverage is **23/47** playable kinds, adding Plumed Archers and Gbetos. See [the latest motion increment](PAINTED_MOTION.md#archived-checkpoint-painted-light-missile-motion). Earlier counts below record historical stages.
+At this historical checkpoint, motion coverage was **27/47** playable kinds, adding Chu Ko Nu, Hand Cannoneer, Camel Rider and Mameluke. See [the latest motion increment](PAINTED_MOTION.md#archived-checkpoint-painted-ranged-and-camel-motion). Earlier counts below record historical stages.
 
-Current motion coverage is **21/47** playable kinds, adding Janissaries and Genoese Crossbowmen. See [the latest motion increment](PAINTED_ART.md#archived-checkpoint-painted-ranged-expansion). Earlier counts below record historical stages.
+At this historical checkpoint, motion coverage was **23/47** playable kinds, adding Plumed Archers and Gbetos. See [the latest motion increment](PAINTED_MOTION.md#archived-checkpoint-painted-light-missile-motion). Earlier counts below record historical stages.
 
-Current animation coverage is 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
+At this historical checkpoint, motion coverage was **21/47** playable kinds, adding Janissaries and Genoese Crossbowmen. See [the latest motion increment](PAINTED_ART.md#archived-checkpoint-painted-ranged-expansion). Earlier counts below record historical stages.
+
+At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
 Current coverage: eight playable kinds, including scouts and skirmishers. See [the latest animation increment](PAINTED_ART.md#archived-checkpoint-painted-raiders). The increment-specific coverage below records its original stage.
 
@@ -52,7 +54,7 @@ These are preserved authoring and verification records, **not the current covera
 
 *Originally documented in PAINTED_INFANTRY.md; consolidated without removing artwork, prompts or verification evidence.*
 
-Current animation coverage is 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). The infantry increment below records its earlier stage.
+At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). The infantry increment below records its earlier stage.
 
 ### Special infantry animation — 22 October 2026
 
@@ -110,7 +112,7 @@ accepts 17 atlases, 1,356 animation entries and 2,252 frame references.
 
 *Originally documented in PAINTED_RAIDERS.md; consolidated without removing artwork, prompts or verification evidence.*
 
-Current animation coverage is 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
+At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
 ### Scout and skirmisher animation — 22 October 2026
 
@@ -120,7 +122,7 @@ ready pose. The original painted references guide their equipment and colours.
 Scouts remain lightly equipped chestnut cavalry, distinct from armoured knights;
 skirmishers retain their round shield and throwing spear.
 
-Current motion coverage is **8/47 playable kinds**: infantry, knights, villagers,
+At this historical checkpoint, motion coverage was **8/47 playable kinds**: infantry, knights, villagers,
 archers, crossbowmen, spearmen, scouts and skirmishers. Facing is mirrored.
 The rest of the roster, full directional movement, specialised work and death
 sheets and physical Xbox performance remain open.
@@ -172,7 +174,7 @@ and all remaining troop sheets still require separate work and acceptance.
 
 *Originally documented in PAINTED_RANGED.md; consolidated without removing artwork, prompts or verification evidence.*
 
-Current animation coverage is 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
+At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
 ### Archer, crossbowman and spearman animation — 21 October 2026
 
@@ -257,7 +259,7 @@ Local source/atlas validation and all 211 standalone regression files passed. Th
 
 *Originally documented in PAINTED_SUPPORT.md; consolidated without removing artwork, prompts or verification evidence.*
 
-Current animation coverage is 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). The support increment below records its earlier stage.
+At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). The support increment below records its earlier stage.
 
 ### Monk, longbowman and throwing-axeman animation — 22 October 2026
 

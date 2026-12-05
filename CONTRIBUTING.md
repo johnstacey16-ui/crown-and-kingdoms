@@ -1,5 +1,7 @@
 # Contributing to Crown & Kingdoms
 
+When a change alters documented gameplay, controls, module ownership, acceptance evidence or the released revision, update the affected guide in the same change. [ROADMAP.md](ROADMAP.md) holds the current build status. Keep dated experiment notes with their original evidence.
+
 The game is an **original**, controller-first Canvas2D RTS. Review [AGENTS.md](AGENTS.md), the [single active roadmap](ROADMAP.md), the [reusable skill](.github/skills/browser-rts-game-dev/SKILL.md) and [professional acceptance](docs/PROFESSIONAL_QUALITY.md) before making changes. This repository does **not** publish a licence granting third-party reuse; request permission before redistributing source or artwork.
 
 - Use Node.js 22 or newer. The shipped game runs as plain HTML/classic JavaScript; source order in `index.html` is authoritative. No mandatory build/bundler is needed.

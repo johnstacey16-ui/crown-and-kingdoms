@@ -1,5 +1,7 @@
 # Professional quality and player acceptance
 
+**5 December acceptance status.** [The roadmap](../ROADMAP.md#starting-position--verify-again-when-beginning-new-work) links the current software baseline and production revision. The software matrix covers deterministic regressions, seeded skirmishes, scripted campaigns, Chromium and Xbox contracts. Physical Series S, human campaign playthroughs, multi-seed balance and independent-network match acceptance remain open. Run `node scripts/professional-readiness.mjs` for current source totals.
+
 This is a **release/feature acceptance checklist**, not a second roadmap. [ROADMAP.md](../ROADMAP.md) owns priorities, [graphics inventory](graphics-inventory.json) owns observed asset coverage and the [RTS skill](../.github/skills/browser-rts-game-dev/SKILL.md) explains implementation. The read-only source report `node scripts/professional-readiness.mjs` records **counts only**, not real Xbox/player acceptance.
 
 ## Definition of done for a content batch
