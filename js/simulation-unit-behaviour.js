@@ -214,6 +214,8 @@ if(d2(u.x,u.y,tg)<=1.1){
  const rate=baseGatherRate(u,tg)*gm(u,tg)*(tg.an&&S.tech[u.t]?.hunt?1.4:1);
  const gathered=Math.min(tg.amt,rate*(directFarm?.95:1)*dt);
  tg.amt-=gathered;
+ if(S.civ?.[u.t]===26&&u.k==='vil'&&tg.k==='f'&&!tg.an&&!tg.fm&&!tg.fi)
+  S.res[u.t].w+=gathered*.33;
  if(directFarm){
   S.res[u.t].f+=gathered;
   if(u.t===0)S.pl.gath+=gathered;

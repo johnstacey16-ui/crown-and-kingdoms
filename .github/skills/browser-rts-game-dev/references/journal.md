@@ -335,3 +335,7 @@ The follow-up to `402cf2d` reads the shared technology model for the player's au
 ### 2026-12-05 — Contextual shortcuts in the authenticated battlefield
 
 The multiplayer Y shortcut reuses the same projected construction and training choices as the command wheel. Cycling consumes the release. The host still owns placement, payment, population and batch training. The authenticated battlefield regression checks Barracks shortcut cycling, a locked Farm, an abandoned gesture, House placement and five-villager training. Physical Xbox verification remains open.
+
+### 2026-12-05 — Chart terrain without granting sight
+
+Circumnavigation reuses the paid technology ledger for its ship queue bonus and derives charted terrain independently from visibility. The owner’s map seeds its terrain cache once, then continues receiving only current-sight updates. The regression verifies faction restrictions, paid host research, hidden enemy and resource data, and save/load. Age-up HP increases use additive deltas so existing damage and other researched bonuses persist.

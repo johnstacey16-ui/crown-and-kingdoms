@@ -412,6 +412,10 @@ function mercenaryKipchakAvailable(team,civs=S?.civ,techs=S?.tech){
  const used=techs[team].mercKipchakClaims||0;
  return Number.isInteger(used)&&used>=0&&used<5;
 }
+function hasCircumnavigation(team,world=S){
+ return world?.civ?.[team]===26&&!!world.tech?.[team]?.circumnavigation;
+}
+
 const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  if((b.k==='krepost'&&civs?.[b.t]!==29)||(b.k==='donjon'&&civs?.[b.t]!==34))return [];
  const l=regionalTrainables(b.k,civs?.[b.t]).filter(kind=>kind!=='condottiero'||
@@ -448,7 +452,11 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
   ...(civs?.[b.t]===30&&techs?.[b.t]?.ut30p?['flamecamel']:[]),
   ...(mercenaryKipchakAvailable(b.t,civs,techs)?['kipchak']:[])])]:eligible.filter(k=>k!=='xbow');
  // Chemistry is a real training prerequisite, also for authenticated peers.
- if(b.k==='dock')return eligible.filter(k=>k!=='cgal'||!DROMON_CIVILIZATIONS.includes(civs?.[b.t])&&!!techs?.[b.t]?.chem);
+ if(b.k==='dock'){
+  const id=civs?.[b.t];
+  return eligible.filter(k=>(id!==26||k!=='demo')&&
+   (k!=='cgal'||!DROMON_CIVILIZATIONS.includes(id)&&!!techs?.[b.t]?.chem));
+ }
  return eligible;
 };
 

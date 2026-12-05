@@ -201,9 +201,9 @@ function chunkOf(cx,cy,density=terrainChunkDensity()){
 // Chunks behind unexplored fog never contribute visible terrain. Test the
 // local exploration mask every frame before allocating/uploading a chunk:
 // first-time reveals work immediately without caching stale fog visibility.
-function chunkHasExploredLand(cx,cy){
+function chunkHasExploredLand(cx,cy,charted=false){
  const x0=cx*CKS,y0=cy*CKS,x1=Math.min(W,x0+CKS),y1=Math.min(H,y0+CKS);
- if(!S||!S.ex)return true; // Preserve standalone chunk-painter use.
+ if(!S||!S.ex||charted)return true; // Preserve standalone chunk-painter use.
  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(S.ex[y*W+x])return true;
  return false;
 }
@@ -214,13 +214,13 @@ function chunkHasExploredLand(cx,cy){
 // causing the expensive terrain texture painter to rerun every single frame.
 // Retain all visible chunks (even above 320 on unusually large screens),
 // plus a capped panning margin, then trim the least-recently-used canvases.
-function drawChunks(x0,x1,y0,y1){
+function drawChunks(x0,x1,y0,y1,charted=false){
  let visible=0,ready=true;const chunks=[],density=terrainChunkDensity();
  for(let cy=y0>>3;cy<=y1>>3;cy++)for(let cx=x0>>3;cx<=x1>>3;cx++){
   const x=cx*CKS,y=cy*CKS,ox=(x-y-CKS+1)*32-32,oy=(x+y+1)*16-16;
   const sx=ox*zm-cam.x,sy=oy*zm-cam.y,sw=CKS*64*zm,sh=((2*CKS-2)*16+32)*zm;
   if(sx>=CW||sy>=CH||sx+sw<=0||sy+sh<=0)continue;
-  if(!chunkHasExploredLand(cx,cy))continue;
+  if(!chunkHasExploredLand(cx,cy,charted))continue;
   let c;try{c=chunkOf(cx,cy,density)}catch(_){c=null}
   if(!c){ready=false;continue}
   chunks.push(c);

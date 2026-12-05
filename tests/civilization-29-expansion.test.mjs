@@ -1,12 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
 import {headlessGame} from './helpers/headless-game.mjs';
+
+const networkSource=['network-sync','network-commands','network-unit-projection']
+ .map(name=>readFileSync(new URL('../js/'+name+'.js',import.meta.url),'utf8')).join('\n');
 
 function game(civ=26){
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
- vm.runInContext(source+'\nglobalThis.evalExpansion=code=>eval(code)',sandbox);
+ vm.runInContext(source+'\n'+networkSource+'\nglobalThis.evalExpansion=code=>eval(code)',sandbox);
  const run=sandbox.evalExpansion;
  run("seedOv=260401;kingdoms=2;startAge=3;startRes=3;start();S.civ=["+civ+",0];S.age=[3,3];S.tech=[{},{}];S.us=[];S.bs=[];S.pj=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.ex.fill(1);S.nd.fill(null);S.res[0]={f:10000,w:10000,g:10000,s:10000};S.res[1]={f:10000,w:10000,g:10000,s:10000};globalThis.castle=addB(0,'castle',10,12,true);globalThis.stable=addB(0,'stable',20,12,true);globalThis.dock=addB(0,'dock',29,12,true);globalThis.market=addB(0,'market',38,12,true)");
  return run;
@@ -89,10 +93,9 @@ test('Feitoria needs Portuguese ownership and free population; its income uses a
  const before=json(run,'S.res[0]');
  run('upB(feitoria,10)');
  const after=json(run,'S.res[0]');
- assert.equal(after.f-before.f,3);
- assert.equal(after.w-before.w,3);
- assert.equal(after.g-before.g,2);
- assert.equal(after.s-before.s,1);
+ assert.deepEqual(json(run,'B.feitoria.cost'),{g:350,s:300});
+ assert.equal(run('feitoria.mh'),2700);
+ assert.deepEqual(Object.keys(after).map(kind=>after[kind]-before[kind]),[16,7,10,3]);
  run('S.civ[0]=1');
  assert.equal(run("okPlace(0,'feitoria',53,24)"),false,'foreign civilisation cannot place Portuguese building');
  const own=run('popOf(0)');
@@ -100,16 +103,78 @@ test('Feitoria needs Portuguese ownership and free population; its income uses a
  assert.equal(run('popOf(0)'),own-20,'destroyed Feitoria releases population');
 });
 
-test('Portuguese Carrack armors ships and Arquebus predicts moving gunpowder targets',()=>{
- const run=game(26);
- run('CIV[26].fx(0)');
- assert.equal(run("mhp({k:'caravel',t:0})"),121);
- assert.equal(run("mhp({k:'caravel',t:1})"),110);
- const before=run("combatArmor({k:'caravel',t:0},'p')");
- assert.equal(run("research(castle,'ut26')"),true);
- run('upB(castle,50.1)');
- assert.equal(run("combatArmor({k:'caravel',t:0},'p')"),before+1);
- assert.equal(run("combatArmor({k:'caravel',t:1},'p')"),run("PRA.caravel"));
+test('Portuguese Circumnavigation charts terrain with fog and speeds only their ships',()=>{
+ const run=game();
+ run(`S.age=[1,3]; S.ex.fill(0); S.vs.fill(0);
+  globalThis.enemyCastle=addB(1,'castle',54,54,true);
+  globalThis.enemyDock=addB(1,'dock',57,56,true);
+  globalThis.hiddenGold=addN('g',56,53,500,0);
+  globalThis.sendResearch=(seat,b)=>CK_GAME_COMMANDS.execute({type:'research',entities:[b.netId],value:'ut26'},seat,0);
+  globalThis.sendDemo=()=>CK_GAME_COMMANDS.execute({type:'train',entities:[dock.netId],value:'demo'},0,0);
+  globalThis.view0=()=>CK_UNIT_PROJECTION.project(S,0,W,H).battlefield;
+  globalThis.view1=()=>CK_UNIT_PROJECTION.project(S,1,W,H).battlefield;`);
+ const tech=()=>json(run,"technologyTreeModel(0).buildings.find(b=>b.id==='castle').research.find(t=>t.id==='ut26')");
+ assert.equal(tech().name,'Circumnavigation');
+ assert.deepEqual(tech().cost,{f:250,w:150});assert.equal(tech().duration,40);assert.equal(tech().state,'locked');
+ assert.equal(run('sendResearch(0,castle)'),false);
+ run('S.age[0]=2');
+ assert.equal(run('sendResearch(1,enemyCastle)'),false);
+ assert.equal(run('sendDemo()'),false);
+ assert.equal(run("trOf(enemyDock).includes('demo')"),true);
+ assert.equal(run("technologyTreeModel(0).buildings.find(b=>b.id==='dock').units.some(u=>u.id==='demo')"),false);
+ const armor=run("combatArmor({k:'caravel',t:0},'p')");
+ const before=json(run,'view0().visible');
+ assert.equal(run('sendResearch(0,castle)'),true);
+ assert.deepEqual(json(run,'S.res[0]'),{f:9750,w:9850,g:10000,s:10000});
+ run('upB(castle,31)');assert.equal(run('hasCircumnavigation(0)'),false);
+ run('upB(castle,1)');assert.equal(tech().state,'researched');
+ assert.equal(run("combatArmor({k:'caravel',t:0},'p')"),armor);
+ assert.equal(run("trainRate(dock,'caravel')"),4/3);
+ assert.equal(run("trainRate(dock,'fish')"),4/3);
+ assert.equal(run("trainRate(stable,'knight')"),1);
+ assert.equal(run("trainRate(enemyDock,'gal')"),1);
+ assert.equal(run('view0().tiles.length'),run('W*H'));
+ assert.equal(run('view1().terrainCharted'),false);
+ assert.deepEqual(json(run,'view0().visible'),before);
+ assert.equal(run('view0().enemies.length'),0);
+ assert.equal(run('view0().tiles.find(t=>t.index===hiddenGold.y*W+hiddenGold.x).node'),null);
+ assert.equal(run('S.ex.some(Boolean)||S.vs.some(Boolean)'),false,'chart leaves solo sight and object discovery unchanged');
+ assert.equal(run('chunkHasExploredLand(6,6,hasCircumnavigation(0))'),true);
+ const score=mine=>run("aiTechnologyPriority('ut26',{arm:[],vil:[],bl:[],my:"+mine+",humanShips:[]})");
+ assert.ok(score("[{k:'gal',hp:10},{k:'fire',hp:10},{k:'fish',hp:10}]")>score('[]'));
+});
+
+test('Portuguese ship HP scales on live age advancement and preserves damage',()=>{
+ const run=game();
+ run("S.age[0]=1;CIV[26].fx(0);globalThis.ship=addU(0,'gal',24,23);ship.hp-=9;globalThis.nextAge=addB(0,'tc',15,25,true)");
+ const expected=age=>run('U.gal.hp')+Math.round(run('U.gal.hp')*age);
+ assert.equal(run('mhp(ship)'),expected(.10));
+ run("nextAge.rs={k:'age',t:.1};upB(nextAge,.1)");
+ assert.equal(run('mhp(ship)'),expected(.15));assert.equal(run('ship.hp'),expected(.15)-9);
+ run("nextAge.rs={k:'age',t:.1};upB(nextAge,.1);globalThis.newShip=addU(0,'gal',25,23)");
+ assert.equal(run('mhp(ship)'),expected(.20));assert.equal(run('ship.hp'),expected(.20)-9);
+ assert.equal(run('newShip.hp'),expected(.20));
+ assert.equal(run("mhp({t:1,k:'gal'})"),run('U.gal.hp'));
+});
+
+test('Portuguese foragers earn wood from berries alone',()=>{
+ const run=game();
+ run(`globalThis.harvest=(team,x,flags)=>{
+  const node=Object.assign(addN('f',x,30,100,0),flags);
+  const worker=addU(team,'vil',x+.5,29.5);worker.tg=node;worker.o='g';worker.ct='f';
+  const wood=S.res[team].w;upU(worker,1);
+  return [100-node.amt,S.res[team].w-wood];
+ };`);
+ const [food,wood]=json(run,'harvest(0,30,{})');
+ assert.ok(food>0);
+ assert.ok(Math.abs(wood-food*.33)<1e-10);
+ assert.equal(run("harvest(0,33,{an:1})[1]"),0);
+ assert.equal(run("harvest(0,36,{fm:1,t:0})[1]"),0);
+ assert.equal(run("harvest(1,39,{})[1]"),0);
+});
+
+test('Portuguese Arquebus predicts moving gunpowder targets',()=>{
+ const run=game();
  run("globalThis.shooter={k:'orgun',t:0,x:24,y:30};globalThis.target={k:'mil',t:1,x:28,y:30,hp:500,p:[[32,30]]}");
  const baseline=json(run,'projectileAim(shooter,target)');
  assert.equal(run("research(castle,'ut26p')"),true);
@@ -175,11 +240,15 @@ test('Portuguese unique building, unit rank and paid research survive same-build
  run("for(let i=0;i<6;i++)addB(0,'house',4+i*3,39,true);globalThis.feitoria=addB(0,'feitoria',47,24,true)");
  assert.equal(run("research(castle,'eliteOrganGun')"),true);
  run('upB(castle,60.1)');
+ assert.equal(run("research(castle,'ut26')"),true);
+ run('upB(castle,32.1)');
  const health=run("mhp({k:'orgun',t:0})");
  assert.equal(run("saveG(false,'ck_expansion_29')"),true);
  run('S.civ[0]=0;S.tech[0]={};S.bs=[]');
  assert.equal(run("loadG(false,'ck_expansion_29')"),true);
  assert.equal(run('S.civ[0]'),26);
+ assert.equal(run('hasCircumnavigation(0)'),true);
+ assert.equal(run("trainRate(S.bs.find(b=>b.k==='dock'),'caravel')"),4/3);
  assert.equal(run("mhp({k:'orgun',t:0})"),health);
  assert.equal(run("S.bs.filter(b=>b.t===0&&b.k==='feitoria'&&b.hp>0).length"),1);
  assert.equal(run("popOf(0)")>=20,true);

@@ -217,6 +217,10 @@ function aiTechnologyPriority(k,{arm,vil,bl,my,humanCav,humanRanged,humanSiege,h
   score+=ownRams>=3?40:ownRams>0?12:-45;
   if(humanSiege>=2)score+=15;
  }
+ if(k==='ut26'){
+  const ships=my.filter(u=>!u.ld&&u.hp>0&&U[u.k]?.sh).length;
+  score+=ships>=3?65:ships?28:0;
+ }
  if(k==='navalHull'&&humanShips.length)score+=95;
  if(k==='navalAtk'&&humanShips.length)score+=105;
  if(k==='eliteCgal'||k==='eliteLongship'){

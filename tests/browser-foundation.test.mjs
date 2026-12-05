@@ -110,7 +110,7 @@ test('the core engine is external and loads before multiplayer integration', () 
   assert.match(terrain, /Math\.sin\(gt\*4\)/);
   assert.ok(terrain.includes('function terrainChunkDensity()'));
   assert.ok(terrain.includes('function chunkOf(cx,cy,density=terrainChunkDensity())'));
-  assert.ok(terrain.includes('function drawChunks(x0,x1,y0,y1)'));
+  assert.ok(terrain.includes('function drawChunks('));
   assert.ok(!engineSource.includes('function drawWorld()'));
   assert.ok(!/function drawUnit\(u,selectedUnits(?:,screenPosition)?\)/.test(engineSource));
   assert.ok(!engineSource.includes('function drawRelic(q)'));
@@ -118,7 +118,7 @@ test('the core engine is external and loads before multiplayer integration', () 
   assert.ok(!engineSource.includes('function paintTileDetail(g,x,y,cx,cy)'));
   assert.ok(!engineSource.includes('function drawHill(o)'));
   assert.ok(!engineSource.includes('function chunkOf(cx,cy)'));
-  assert.ok(!engineSource.includes('function drawChunks(x0,x1,y0,y1)'));
+  assert.ok(!engineSource.includes('function drawChunks('));
   assert.ok(html.indexOf('./js/ui.js') < html.indexOf('./engine.js'));
   assert.ok(html.indexOf('./js/render.js') < html.indexOf('./js/simulation.js'));
   assert.ok(html.indexOf('./js/simulation.js') < html.indexOf('./js/pathfinding.js'));
