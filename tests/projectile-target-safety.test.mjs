@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const src = readFileSync(new URL('../js/simulation-combat-bonuses.js', import.meta.url), 'utf8');
-const a = src.indexOf('function pjs(dt){');
+const a = src.indexOf('function projectileImpactDistanceSquared(');
 const b = src.indexOf('\n/* Combat target index and defensive/siege targeting.', a);
 assert.ok(a >= 0 && b > a);
 const S = { pj: [], us: [], bs: [] };
