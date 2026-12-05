@@ -878,6 +878,55 @@ test('Burmese Demolition Rafts upgrade independently and use wider live blasts',
  assert.equal(c.run('loadedFriendly.hp'),c.run('mhp(loadedFriendly)'));
 });
 
+test('Burmese Heated Shot strengthens actual defensive arrows against ships',()=>{
+ const c=fixture();
+ c.run(`S.civ=[27,0];S.age=[1,3];S.el.fill(0);S.us=[];
+  globalThis.university=addB(0,'univ',20,27,true);
+  globalThis.foreign=addB(1,'univ',30,27,true);
+  globalThis.tower=addB(0,'tower',23,28,true);
+  globalThis.castle=addB(0,'castle',22,34,true);
+  globalThis.enemyShip=addU(1,'gal',26.5,32.5);
+  globalThis.enemySoldier=addU(1,'mil',52,52);
+  globalThis.volley=(building,target)=>{
+   const hp=target.hp;building.cd=0;upB(building,1/30);pjs(1);
+   const damage=hp-target.hp;target.hp=hp;return damage;
+  };`);
+ const university=c.run('university.netId'),foreign=c.run('foreign.netId');
+ const send=(value,entities=[university],team=0)=>c.act({type:'research',entities,value},team);
+ assert.equal(send('heatedShot'),false);
+ assert.equal(send('heatedShot',[foreign],1),false);
+ c.run('S.age[0]=2');
+ const baseTower=c.run('volley(tower,enemyShip)'),baseCastle=c.run('volley(castle,enemyShip)');
+ assert.ok(baseTower>0&&baseCastle>0);
+ assert.equal(send('heatedShot'),true);
+ assert.equal(c.run('S.res[0].f'),1650);
+ assert.equal(c.run('S.res[0].g'),1900);
+ c.run('upB(university,29)');
+ assert.equal(c.run('volley(tower,enemyShip)'),baseTower);
+ c.run('upB(university,1)');
+ assert.equal(c.run('volley(tower,enemyShip)'),baseTower+6);
+ assert.equal(c.run('volley(castle,enemyShip)'),baseCastle+4);
+ assert.equal(send('heatedShot'),false);
+ c.run('enemyShip.x=48;enemySoldier.x=26.5;enemySoldier.y=32.5');
+ const landDamage=c.run('volley(tower,enemySoldier)');
+ assert.equal(c.run('S.tech[0].heatedShot=0;volley(tower,enemySoldier)'),landDamage);
+ c.run('S.tech[0].heatedShot=1');
+ c.run('enemyShip.x=26.5;enemySoldier.x=52');
+ for(const [key,age,bonus] of [['gtow',2,9],['keep',3,10]]){
+  c.run('S.age[0]='+age);
+  assert.equal(send(key),true);
+  c.run(`upB(university,TE.${key}.t)`);
+  const heated=c.run('volley(tower,enemyShip)');
+  const unheated=c.run('S.tech[0].heatedShot=0;volley(tower,enemyShip)');
+  assert.equal(heated,unheated+bonus);
+  c.run('S.tech[0].heatedShot=1');
+ }
+ const damage=c.run('volley(tower,enemyShip)');
+ const tower=c.run('tower.netId'),ship=c.run('enemyShip.netId');
+ assert.equal(c.run("saveG(false,'ck-heated-shot')&&loadG(false,'ck-heated-shot')"),true);
+ assert.equal(c.run(`volley(S.bs.find(b=>b.netId===${JSON.stringify(tower)}),S.us.find(u=>u.netId===${JSON.stringify(ship)}))`),damage);
+});
+
 test('transport boarding and visible-shore landings preserve manifests, ownership and distinct safe passenger positions',()=>{
  const c=fixture();
  c.run("for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;worker.x=24.5;worker.y=29.5;soldier.x=25.5;soldier.y=29.5;soldier.st=4;globalThis.ship=addU(0,'trn',24.5,30.5)");
