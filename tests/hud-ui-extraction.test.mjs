@@ -83,11 +83,14 @@ test('selected HUD safely renders stale buildings, corrupted queues and null/dea
  assert.ok(sttStart>=0&&sttEnd>sttStart);
  ctx.S.tech=[{}];
  ctx.U.mil={n:'Militia',hp:50,rng:1,dmg:4};
+ ctx.U.demo={n:'Demolition Ship',hp:50,rng:1.6,dmg:55};
+ ctx.burmeseWarshipProfile=(kind,team)=>kind==='demo'&&team===0?{damage:95}:null;
  ctx.mhp=a=>ctx.U[a.k].hp+(ctx.S.tech[a.t].hpb?.[a.k]||0);
  ctx.meleeResearchAttackBonus=()=>0;ctx.arrowBonus=()=>0;
  ctx.combatArmor=()=>0;ctx.attackRange=()=>3;ctx.conversionRange=()=>6;
  vm.runInContext(commands.slice(sttStart,sttEnd),ctx);
  expect([{k:'mil',t:0,hp:22,o:'i'}], 'Militia  HP 22/50  Atk 4');
+ assert.match(ctx.stt({k:'demo',t:0}),/^Atk 95 /);
  expect([{k:'obsolete-unit',t:0,hp:12,o:'i'}], 'Unit stats unavailable');
  expect([{k:'mil',t:7,hp:12,o:'i'}], 'Unit stats unavailable');
  assert.equal(ctx.stt({k:'obsolete-unit',t:0}),'Stats unavailable');

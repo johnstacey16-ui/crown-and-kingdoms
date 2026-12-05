@@ -241,7 +241,7 @@ test('Burmese Dock research upgrades all three warship lines once and retains pa
  assert.deepEqual(asJSON(c('statusFor(galley)')),['Galleon',143,155,0,6,7,9,3]);
  assert.deepEqual(asJSON(c('statusFor(fire)')),['Fast Fire Ship',130,140,3,7,2.5,6,.25]);
  assert.equal(c('mhp(foreign)'),90);
- assert.equal(c('mhp(aux)'),70);
+ assert.deepEqual(asJSON(c('statusFor(aux)').slice(0,3)),['Demolition Raft',40,40]);
  c(`globalThis.enemyHulk=addU(1,'hulk',27,27);
   globalThis.regularGalley=addU(1,'gal',26,27);
   hit(galley,enemyHulk);pjs(5);hit(fire,regularGalley);`);

@@ -49,7 +49,8 @@ function stt(a){
  const b=(d.rng<2?meleeResearchAttackBonus(t,a.k):arrowBonus(a))+
   (a.k==='scout'&&(S.age?.[a.t]||0)>=1?2:0)+(t.atkb&&t.atkb[a.k]||0)+
   (typeof lithuanianRelicAttack==='function'?lithuanianRelicAttack(a):0);
- return 'Atk '+d.dmg+(b?'+'+b:'')+'  Armor '+combatArmor(a,'m')+'/'+combatArmor(a,'p')+
+ const baseAttack=burmeseWarshipProfile(a.k,a.t)?.damage??d.dmg;
+ return 'Atk '+baseAttack+(b?'+'+b:'')+'  Armor '+combatArmor(a,'m')+'/'+combatArmor(a,'p')+
   (d.rng>2?'  Rng '+attackRange(a):'');
 }
 

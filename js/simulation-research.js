@@ -29,6 +29,10 @@ function upgradeBurmeseWarships(team){
   if(profiles&&unit.t===team&&unit.hp>0)unit.hp+=profiles[tier].hp-profiles[tier-1].hp;
  }
 }
+function upgradeBurmeseDemolition(team){
+ const healthGain=BURMESE_DEMOLITION[1].hp-BURMESE_DEMOLITION[0].hp;
+ for(const unit of S.us)if(unit.t===team&&unit.k==='demo'&&unit.hp>0)unit.hp+=healthGain;
+}
 function researchEffectiveAge(b,k,civs=S?.civ){
  const age=TE[k]?.age||0;
  if(civs?.[b?.t]===27&&b.k==='lumber'&&Object.hasOwn(BURMESE_LUMBER_AGES,k))return BURMESE_LUMBER_AGES[k];
