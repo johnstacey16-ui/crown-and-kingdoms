@@ -277,7 +277,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  }
  let siegeBonus=0;
  if(t.s&&tk.siegeEngineers&&siegeEngineersActive(a.t)){
-  if(a.k==='demo')siegeBonus=Math.floor((ak.dmg+buildingCounter)*.4);
+  if(a.k==='demo')siegeBonus=Math.floor(((warship?.damage??ak.dmg)+buildingCounter)*.4);
   else if(a.k==='ram'||(a.k!=='turtle'&&SIEGE_ENGINEER_RANGED.has(a.k)))
    siegeBonus=(buildingCounter+uniqueBonus)*.2;
  }
@@ -382,7 +382,8 @@ function detonateShip(ship){
  if(!ship||ship.k!=='demo'||ship.hp<=0||ship.dead||ship.ld||ship.o!=='a'||ship.cd>0||!S.us.includes(ship))return false;
  const target=ship.tg;
  if(!target||target.hp<=0||target.ld||!isHostile(ship.t,target.t)||!Number.isFinite(target.x)||!Number.isFinite(target.y)||d2(ship.x,ship.y,target)>U.demo.rng)return false;
- const blast=2.75*(S.civ?.[ship.t]===41&&S.tech?.[ship.t]?.ut41?1.2:1),attack={k:'demo',t:ship.t,x:ship.x,y:ship.y};
+ const baseBlast=burmeseWarshipProfile(ship.k,ship.t)?.blast??2.75;
+ const blast=baseBlast*(S.civ?.[ship.t]===41&&S.tech?.[ship.t]?.ut41?1.2:1),attack={k:'demo',t:ship.t,x:ship.x,y:ship.y};
  // Stable world-list ordering keeps replays and two-human simulation in step.
  for(const enemy of S.us)if(enemy!==ship&&enemy.hp>0&&!enemy.ld&&isHostile(ship.t,enemy.t)&&Number.isFinite(enemy.x)&&Number.isFinite(enemy.y)&&Math.hypot(enemy.x-ship.x,enemy.y-ship.y)<=blast)dmgT(attack,enemy);
  for(const b of S.bs)if(b.hp>0&&isHostile(ship.t,b.t)&&Number.isFinite(b.x)&&Number.isFinite(b.y)&&d2(ship.x,ship.y,b)<=blast)dmgT(attack,b);
@@ -547,7 +548,7 @@ function romanCenturionAura(u){
 }
 function attackReload(u){
  if(u.k==='hulk')return HULK_TIERS[burmeseWarshipTier(u.t)].reload;
- const warship=S.civ?.[u.t]===27?burmeseWarshipProfile(u.k,u.t):null;if(warship)return warship.reload;
+ const warship=S.civ?.[u.t]===27?burmeseWarshipProfile(u.k,u.t):null;if(warship?.reload!==undefined)return warship.reload;
  if(u.k==='camel'&&S.civ?.[u.t]===13)return U.camel.cd/1.2;
  const base=(u.k==='knight'&&S.tech[u.t]?.pala)||(u.k==='scout'&&S.tech[u.t]?.huss)?1.9:u.k==='fire'&&S.tech[u.t]?.fastFire?.25:U[u.k]?.cd||2;
  if(S.civ?.[u.t]===40&&S.tech?.[u.t]?.ut40&&['scor','gal'].includes(u.k))return base/1.33;
@@ -568,7 +569,7 @@ function attackReload(u){
 }
 function arrowBonus(a,world=S){const t=world?.tech?.[a.t]||{};return ARROW_WEAPONS.has(a.k)?(t.atkR2?3:t.bodkin?2:t.atkR?1:0):0}
 function arrowSightBonus(e,world=S){return arrowBonus({k:B[e.k]?.atk||e.k,t:e.t},world)}
-function attackRange(a){const warship=S.civ?.[a.t]===27?burmeseWarshipProfile(a.k,a.t):null;if(warship)return warship.range+arrowBonus(a);return (U[a.k]?.rng||0)+(a.k==='tca'?0:arrowBonus(a))+(a.k==='cs'&&S.civ?.[a.t]===5&&S.tech[a.t]?.ut5?3:0)+(a.k==='skirm'&&S.civ?.[a.t]===19&&S.tech[a.t]?.ut19p?1:0)+(a.k==='skirm'&&S.tech[a.t]?.elsk?1:0)+(a.k==='mang'&&S.tech[a.t]?.onager?1:0)+(a.k==='cgal'&&S.tech[a.t]?.eliteCgal?1:0)+(a.k==='longship'&&eliteLongshipActive(a.t)?1:0)+(S.civ?.[a.t]===9&&S.tech[a.t]?.ut9p&&(a.k==='bomb'||a.k==='cgal')?2:0)+(a.k==='gal'&&S.tech[a.t]?.galleon?1:0)+(a.k==='fire'&&S.tech[a.t]?.fastFire?.5:0)+(a.k==='fire'&&S.civ?.[a.t]===3&&S.tech[a.t]?.gf?1:0)
+function attackRange(a){const warship=S.civ?.[a.t]===27?burmeseWarshipProfile(a.k,a.t):null;if(warship?.range!==undefined)return warship.range+arrowBonus(a);return (U[a.k]?.rng||0)+(a.k==='tca'?0:arrowBonus(a))+(a.k==='cs'&&S.civ?.[a.t]===5&&S.tech[a.t]?.ut5?3:0)+(a.k==='skirm'&&S.civ?.[a.t]===19&&S.tech[a.t]?.ut19p?1:0)+(a.k==='skirm'&&S.tech[a.t]?.elsk?1:0)+(a.k==='mang'&&S.tech[a.t]?.onager?1:0)+(a.k==='cgal'&&S.tech[a.t]?.eliteCgal?1:0)+(a.k==='longship'&&eliteLongshipActive(a.t)?1:0)+(S.civ?.[a.t]===9&&S.tech[a.t]?.ut9p&&(a.k==='bomb'||a.k==='cgal')?2:0)+(a.k==='gal'&&S.tech[a.t]?.galleon?1:0)+(a.k==='fire'&&S.tech[a.t]?.fastFire?.5:0)+(a.k==='fire'&&S.civ?.[a.t]===3&&S.tech[a.t]?.gf?1:0)
  +(S.civ?.[a.t]===1&&S.tech?.[a.t]?.ut1&&SKIRM_ARCHER_KINDS.has(a.k)?1:0)
  +(typeof uniqueTechnologyRangeBonus==='function'?uniqueTechnologyRangeBonus(a.k,a.t):0)
  +(S.tech[a.t]?.siegeEngineers&&SIEGE_ENGINEER_RANGED.has(a.k)&&siegeEngineersActive(a.t)?1:0)

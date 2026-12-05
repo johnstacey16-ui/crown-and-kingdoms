@@ -4,7 +4,7 @@
 /* Canonical discounted unit costs, shared by AI, UI and authoritative host.
  * Unit catalogue remains immutable and cancellation refunds the paid amount. */
 function unitEffectiveAge(team,kind,civs=S?.civ){
- if(civs?.[team]===27&&Object.hasOwn(BURMESE_WARSHIPS,kind))return 1;
+ if(civs?.[team]===27&&(kind==='demo'||Object.hasOwn(BURMESE_WARSHIPS,kind)))return 1;
  const age=Number.isInteger(U[kind]?.age)?U[kind].age:0;
  return civs?.[team]===36&&kind==='hcan'?Math.max(0,age-1):([37,38,39].includes(civs?.[team]))&&kind==='eled'?Math.max(0,age-1):age;
 }
@@ -26,7 +26,10 @@ function unitTrainingUnlock(b,kind,world=S){
 function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age){
  const cost=U[kind]?.cost||{};
  const unit=U[kind],age=ages?.[team];
- if(kind==='gal'&&civs?.[team]===27)return {...cost,g:30};
+ if(civs?.[team]===27){
+  if(kind==='gal')return {...cost,g:30};
+  if(kind==='demo')return {w:45,g:80};
+ }
  if(kind==='vil'&&civs?.[team]===13){
   const discount=[8,13,18,23][age];
   if(discount!==undefined)return {f:Math.round(cost.f*(100-discount)/100)};
