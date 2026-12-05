@@ -330,3 +330,8 @@ The follow-up to `9da6d1f` adds the Xbox Find chord to the multiplayer battlefie
 ### 2026-12-05 — Technology Tree in the multiplayer menu
 
 The follow-up to `402cf2d` reads the shared technology model for the player's authenticated kingdom. The overview refreshes on the game clock to reflect age and research changes. Building navigation stays local and B returns to the same menu item without affecting either player's orders.
+
+
+### 2026-12-05 — Contextual shortcuts in the authenticated battlefield
+
+The multiplayer Y shortcut reuses the same projected construction and training choices as the command wheel. Cycling consumes the release. The host still owns placement, payment, population and batch training. The authenticated battlefield regression checks Barracks shortcut cycling, a locked Farm, an abandoned gesture, House placement and five-villager training. Physical Xbox verification remains open.

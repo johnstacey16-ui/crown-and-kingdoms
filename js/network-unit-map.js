@@ -12,6 +12,7 @@
     {label:'Docks',building:'dock'}, {label:'Idle Workers',unit:u=>(u.kind==='vil'||u.kind==='fish')&&u.idle},
     {label:'Monks',unit:u=>u.kind==='mon'}, {label:'Military Units',unit:u=>u.military}
   ];
+  const shortcutBuildings=['house','palisade','wall','farm'];
   const militaryCategories={12:'melee',13:'cavalry',14:'siege',15:'ranged'};
   const groundTargetOrders=new Set(['move','disembark','patrol','attack-move','attack-ground','march-waypoint']);
   if(typeof project!=='function')throw Error('Unit map projection unavailable');
@@ -19,6 +20,8 @@
     const context=canvas.getContext('2d');
     if(!context)throw Error('Unit map canvas unavailable');
     let view=null,selected=null,selection=[],cursor=null,enabled=false,wheel=false,wheelIndex=0,buildPage=0,placement=null,targetAction=null,lastTap=null,aGesture=null,blockedA=false,yGesture=null;
+    let buildShortcut=shortcutBuildings[0];
+    const trainShortcuts=new Map();
     const terrainMemory=new Map(),navigationWaypoints=[];
     let navigationIndex=-1,navigationStickArmed=false,waypointResetTime=null;
     let overviewDetail=0,overviewMode=0,findIndex=-1,findFocus=null,ltHeldLastFrame=false;
@@ -194,10 +197,57 @@
       return !overview||overviewModes[overviewMode]==='all'||entity.overviewRole===overviewModes[overviewMode];
     }
     function militarySelection(){return selection.length>=2&&selection.every(id=>view?.units.some(u=>u.id===id&&u.military));}
+    function shortcutContext(){
+      if(!view?.battlefield||!selection.length)return null;
+      if(selection.every(id=>view.battlefield.builders.includes(id))){
+        const construction=view.battlefield.construction[0];
+        const entries=shortcutBuildings.map(kind=>construction.find(o=>o.value===kind));
+        return {type:'build',entries,value:buildShortcut};
+      }
+      const building=view.buildings.find(b=>b.id===selected);
+      const training=building?.commands?.filter(o=>o.type==='train');
+      if(training?.length&&selection.every(isBuilding))return {type:'train',entries:training,key:building.kind,value:trainShortcuts.get(building.kind)};
+      return militarySelection()?{type:'formation'}:null;
+    }
+    function shortcutEntry(shortcut){
+      return shortcut.entries.find(o=>o.value===shortcut.value)||shortcut.entries[0];
+    }
+    function cycleShortcut(shortcut){
+      const entries=shortcut.entries,index=entries.indexOf(shortcutEntry(shortcut));
+      const next=entries[(index+1)%entries.length];
+      if(shortcut.type==='build')buildShortcut=next.value;
+      else trainShortcuts.set(shortcut.key,next.value);
+      description.textContent='Y: '+(shortcut.type==='build'?'Build ':'Train ')+next.label+'.';
+    }
+    function previewConstruction(entry){
+      placement={...entry};wheel=false;
+      description.textContent=entry.label+' preview. A places; LT repeats; B cancels.';
+    }
+    function executeShortcut(shortcut,batch){
+      if(shortcut.type!=='formation'){
+        const entry=shortcutEntry(shortcut);
+        if(entry.locked){description.textContent=entry.locked;return;}
+        if(shortcut.type==='build'){
+          if(Object.entries(entry.cost).some(([kind,amount])=>(view.battlefield.resources[kind]||0)<amount)){
+            description.textContent='Not enough resources.';return;
+          }
+          previewConstruction(entry);
+          return;
+        }
+        const result=submit({type:'train',entities:selection.slice(),value:entry.value,...(batch?{count:5}:{})});
+        description.textContent=result.ok?'Train '+entry.label+' submitted. Changes apply after host execution.':'Training not submitted. Wait for the previous order.';
+        if(result.ok)enabled=false;
+        return;
+      }
+      const value=selection.every(id=>view.units.find(u=>u.id===id).formation==='line')?'split':'line';
+      const result=submit({type:'formation',entities:selection.slice(),value});
+      description.textContent=result.ok?'Formation: '+value+' submitted. Changes apply after host execution.':'Wait for the previous order to execute.';
+      if(result.ok)enabled=false;
+    }
     function cancelShortcut(){yGesture=null;}
     function setSelection(ids){const next=[...new Set(ids)],changed=next.length!==selection.length||next.some((id,i)=>id!==selection[i]);selection=next;selected=selection[0]||null;if(changed){closeGroup();cancelShortcut();wheelIndex=0;buildPage=0;placement=null;targetAction=null;}}
     canvas.width=canvas.height=680;canvas.tabIndex=0;
-    canvas.setAttribute('aria-label','Your kingdom unit map. Left stick pans the camera; right stick up/down zooms. Press L3 to snap to your selection or Town Centre. Hold LT and click the right stick to add or remove a navigation waypoint. While holding LT, flick the right stick left or right to snap between waypoints. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. Press LT+B to remove a selected unit or building at the reticle. Hold LT and press X to set a rally point for selected production buildings at the reticle. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. With LT held, D-pad Up selects melee, Right ranged, Down cavalry and Left siege. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. D-pad Up signals a flare, Right changes detail and Left changes display mode. Hold D-pad Down there to clear your navigation waypoints. Hold LT before pressing RT to open Find. Left stick chooses a category, A selects and X focuses the next match. Open commands with RT first, then LT+A to train five. In Queue march waypoints, press A to add each point and B to finish. Y switches a selected military group between Line and Split. B cancels a box, clears selection or closes the command menu.');
+    canvas.setAttribute('aria-label','Your kingdom unit map. Left stick pans the camera; right stick up/down zooms. Press L3 to snap to your selection or Town Centre. Hold LT and click the right stick to add or remove a navigation waypoint. While holding LT, flick the right stick left or right to snap between waypoints. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. Press LT+B to remove a selected unit or building at the reticle. Hold LT and press X to set a rally point for selected production buildings at the reticle. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. With LT held, D-pad Up selects melee, Right ranged, Down cavalry and Left siege. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. D-pad Up signals a flare, Right changes detail and Left changes display mode. Hold D-pad Down there to clear your navigation waypoints. Hold LT before pressing RT to open Find. Left stick chooses a category, A selects and X focuses the next match. Open commands with RT first, then LT+A to train five. In Queue march waypoints, press A to add each point and B to finish. Y opens a building preview for villagers, trains at a production building, or switches a military group between Line and Split. Hold Y and press D-pad Left to change a build or train shortcut. Hold LT when releasing Y to train five. B cancels a box, clears selection or closes the command menu.');
     canvas.style.cssText='display:block;width:min(100%,680px);height:auto;aspect-ratio:1;border:2px solid #c9a24a;background:#090d16;touch-action:manipulation';
     const {drawTerrain,drawEntity}=root.CK_NETWORK_MAP_RENDER.create({
       context,terrainMemory,getView:()=>view,getSelection:()=>selection,viewport
@@ -320,12 +370,17 @@
       if(!groupWheel&&!overview){context.fillStyle='#d7c49b';context.font='15px system-ui';context.textAlign='right';context.fillText('View '+v.zoom.toFixed(1)+'x · LB: Groups · RB: Map',662,664);}
       if(findIndex>=0)drawFindMenu();
       if(groupWheel)drawGroups();
-      if(!groupWheel&&!overview&&militarySelection()){context.fillStyle='#ffe6a0';context.font='15px system-ui';context.textAlign='left';context.fillText('Y: Line / Split formation',18,664);}
+      const shortcut=!groupWheel&&!overview&&!wheel&&findIndex<0&&!placement&&!targetAction&&shortcutContext();
+      if(shortcut){
+        const label=shortcut.type==='formation'?'Line / Split formation':
+          (shortcut.type==='build'?'Build ':'Train ')+shortcutEntry(shortcut).label;
+        context.fillStyle='#ffe6a0';context.font='15px system-ui';context.textAlign='left';context.fillText('Y: '+label,18,664);
+      }
       }finally{if(typeof endGraphicsSurfaceUse==='function')endGraphicsSurfaceUse()}
     }
     function refresh(world,team,width,height,canCommand) {
       if(!canCommand)cancelShortcut();
-      if(view&&(view.team!==team||view.width!==width||view.height!==height)){closeOverview();camera=null;cursor=null;clearNavigationWaypoints();navigationStickArmed=false;overviewDetail=overviewMode=0;findIndex=-1;findFocus=null;ltHeldLastFrame=false;closeGroup();groups=Array.from({length:8},()=>[]);setSelection([]);cancelGesture();cancelShortcut();terrainMemory.clear();}
+      if(view&&(view.team!==team||view.width!==width||view.height!==height)){closeOverview();camera=null;cursor=null;buildShortcut=shortcutBuildings[0];trainShortcuts.clear();clearNavigationWaypoints();navigationStickArmed=false;overviewDetail=overviewMode=0;findIndex=-1;findFocus=null;ltHeldLastFrame=false;closeGroup();groups=Array.from({length:8},()=>[]);setSelection([]);cancelGesture();cancelShortcut();terrainMemory.clear();}
       view=project(world,team,width,height);enabled=canCommand;
       if(!camera)camera={x:width/2,y:height/2,zoom:1};
       availableIds=new Set(view.units.map(u=>u.id).concat(view.buildings.filter(selectable).map(b=>b.id)));
@@ -637,7 +692,7 @@
           const entry=items[wheelIndex];
           if(view.battlefield&&entry){
             if(entry.locked){description.textContent=entry.locked;draw();return;}
-            if(entry.type==='build'){placement={...entry};wheel=false;blockedA=true;description.textContent=entry.label+' preview. A places; LT repeats; B cancels.';draw();return;}
+            if(entry.type==='build'){previewConstruction(entry);blockedA=true;draw();return;}
             if(entry.targeted){
               if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
               const target=entry.type==='disembark'?'a visible shore':entry.type==='attack-ground'?'an impact point':
@@ -657,18 +712,19 @@
         }
         draw();return;
       }
-      if(held[4]||held[5]||held[7]||placement||targetAction||
-          Object.keys(buttons).some(key=>buttons[key]&&key!=='3'&&key!=='6'))cancelShortcut();
-      if(buttons[3]&&held[3]&&!Object.keys(buttons).some(key=>buttons[key]&&key!=='3'&&key!=='6')&&!held[4]&&!held[5]&&!held[7]&&!held[0]&&!placement&&!targetAction&&enabled&&militarySelection())
-        yGesture=selection.join(',');
+      const shortcut=(yGesture||buttons[3])&&shortcutContext();
+      const cycling=shortcut&&shortcut.type!=='formation'&&held[3]&&buttons[14];
+      const shortcutConflict=held[0]||held[4]||held[5]||held[7]||placement||targetAction||
+        Object.keys(buttons).some(key=>buttons[key]&&key!=='3'&&key!=='6'&&!(cycling&&key==='14'));
+      if(shortcutConflict||!enabled||!shortcut)cancelShortcut();
+      else if(buttons[3]&&held[3])yGesture={type:shortcut.type,key:shortcut.key,cycled:false};
+      if(yGesture&&cycling){
+        cycleShortcut(shortcut);yGesture.cycled=true;draw();return;
+      }
       if(yGesture&&!held[3]){
-        const valid=yGesture===selection.join(',')&&enabled&&militarySelection();cancelShortcut();
-        if(valid){
-          const value=selection.every(id=>view.units.find(u=>u.id===id).formation==='line')?'split':'line';
-          const result=submit({type:'formation',entities:selection.slice(),value});
-          description.textContent=result.ok?'Formation: '+value+' submitted. Changes apply after host execution.':'Wait for the previous order to execute.';
-          if(result.ok)enabled=false;
-        }
+        const valid=!yGesture.cycled&&yGesture.type===shortcut.type&&yGesture.key===shortcut.key;
+        cancelShortcut();
+        if(valid)executeShortcut(shortcut,held[6]);
         draw();return;
       }
       // These buttons retain their Xbox roles. Unsupported preview functions

@@ -199,6 +199,57 @@ test('real HTTP battlefield UI gathers resources, builds a barracks, trains mili
  for(let i=0;i<8;i++)await p.cycle();
  assert.equal(p.guestLive.snapshot().lastResult.ok,true);assert.equal(p.eval(game,'S.tech[1].man'),1);
  assert.equal(p.eval(p.hostGame,'S.tech[1].man'),1);
+ game.testRefreshMap(map,1);map.control({},{});
+ map.control({3:true},{3:true});map.control({14:true},{3:true,14:true});map.control({},{});
+ assert.match(description.textContent,/Y: Train Spearman/);
+ assert.equal(p.guestLive.snapshot().commandPending,false,'cycling consumes the first Y release');
+ map.control({3:true},{3:true});map.control({},{});
+ for(let i=0;i<8;i++)await p.cycle();
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+ assert.equal(building.q[0]?.k,'spear');
+});
+
+test('Y builds and batch-trains through the host only after a fresh shortcut gesture',async t=>{
+ const p=await battlefieldPair(t),game=p.guestGame,description={textContent:''},orders=[];
+ const canvas={style:{},setAttribute(){},addEventListener(){},focus(){},getContext:()=>new Proxy({},{get:()=>()=>{}})};
+ const map=game.CK_UNIT_MAP.create({canvas,description,submit:order=>{orders.push(order);return p.guestLive.submit(order);},leave(){}});
+ game.testRefreshMap(map,1);
+ map.choose({x:30.5,y:21.5});
+ const initial=game.testHash(),left={14:true};
+ map.control({3:true},{3:true});
+ for(const label of [/Palisade/i,/Stone Wall/i,/Farm/i]){
+  map.control(left,{3:true,...left});assert.match(description.textContent,label);
+  map.control({},{3:true});
+ }
+ map.control({},{});
+ assert.equal(orders.length,0);
+ assert.equal(game.testHash(),initial);
+ map.control({3:true},{3:true});map.control({},{});
+ assert.match(description.textContent,/mill/i,'Farm respects the current building prerequisite');
+ map.control({3:true},{3:true});map.control(left,{3:true,...left});map.control({},{});
+ assert.match(description.textContent,/Build House/);
+ map.control({3:true},{3:true});map.suspend();map.control({},{});
+ assert.match(description.textContent,/Build House/,'the orphan release did not open a preview');
+ map.control({3:true},{3:true});map.control({},{});
+ assert.match(description.textContent,/House preview/);
+ assert.equal(game.testHash(),initial);
+ map.choose({x:30,y:24});
+ assert.equal(orders.length,1);assert.equal(orders[0].type,'build');assert.equal(orders[0].value,'house');
+ assert.equal(game.testHash(),initial,'placement waits for authenticated execution');
+ for(let i=0;i<12;i++)await p.cycle();
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+ assert.ok(p.eval(game,"S.bs.some(b=>b.t===1&&b.k==='house'&&b.x===29&&b.y===23)"));
+ const town=p.eval(game,"S.bs.find(b=>b.t===1&&b.k==='tc')");
+ game.testRefreshMap(map,1);map.choose({x:town.x+1.5,y:town.y+1.5});
+ assert.equal(map.selected(),town.netId);
+ const beforeTraining=game.testHash(),food=p.eval(game,'S.res[1].f');
+ map.control({3:true},{3:true,6:true});map.control({},{6:true});
+ assert.equal(orders.length,2);assert.equal(orders[1].type,'train');assert.equal(orders[1].value,'vil');assert.equal(orders[1].count,5);
+ assert.equal(game.testHash(),beforeTraining,'training waits for authenticated execution');
+ for(let i=0;i<12;i++)await p.cycle();
+ assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+ assert.equal(town.q.length,5);
+ assert.equal(p.eval(game,'S.res[1].f'),food-250);
 });
 
 test('a production combat kill ends both HTTP simulations at the same acknowledged victory frame',async t=>{
