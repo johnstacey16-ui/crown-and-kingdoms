@@ -784,6 +784,43 @@ test('Burmese University ship speed upgrades stack on the current hull and survi
  check(c.run("unitSpeed(S.us.find(u=>u.k==='hulk'))"),hulk);
 });
 
+test('Burmese fishing research changes live harvest and return capacity through save and reload',()=>{
+ const c=fixture();
+ c.run(`S.civ=[27,0];S.age=[0,3];
+  globalThis.shoal=Object.assign(addN('f',25,30,500,0),{fi:1});
+  S.wt.fill(1);globalThis.dock=addB(0,'dock',20,27,true);
+  globalThis.foreign=addB(1,'dock',30,27,true);
+  globalThis.boat=addU(0,'fish',24.5,30.5);
+  globalThis.guestBoat=addU(1,'fish',27.5,30.5);
+  globalThis.harvest=()=>{const before=boat.car;upU(boat,1);return boat.car-before};`);
+ const send=(key,b='dock',seat=0)=>c.act({type:'research',entities:[c.run(b+'.netId')],value:key},seat);
+ assert.equal(send('fishingLines'),false);
+ assert.equal(send('fishingLines','foreign',1),false);
+ c.run('S.age[0]=1');
+ assert.equal(c.act({type:'gather',entities:[c.run('boat.netId')],target:c.run('shoal.netId')}),true);
+ const capacity=c.run('gatherCapacity(boat)'),base=c.run('harvest()');
+ const check=(a,b)=>assert.ok(Math.abs(a-b)<1e-9);
+ assert.equal(send('gillnets'),false);
+ assert.equal(send('fishingLines'),true);
+ c.run('upB(dock,19)');
+ check(c.run('harvest()'),base);
+ c.run('upB(dock,1)');
+ check(c.run('harvest()'),base*1.1);
+ assert.equal(c.run('gatherCapacity(boat)'),capacity+5);
+ assert.equal(send('gillnets'),false);
+ c.run('S.age[0]=2');
+ assert.equal(send('gillnets'),true);
+ c.run('upB(dock,30)');
+ check(c.run('harvest()'),base*1.21);
+ assert.equal(c.run('gatherCapacity(boat)'),capacity+10);
+ assert.equal(c.run('gatherCapacity(guestBoat)'),capacity);
+ assert.equal(c.run('gatherCapacity(worker)'),capacity);
+ c.run('boat.car=gatherCapacity(boat)-.1;harvest()');
+ assert.equal(c.run('boat.ret'),1,'boat returns after filling its upgraded cargo');
+ assert.equal(c.run("saveG(false,'ck-fishing-upgrades')&&loadG(false,'ck-fishing-upgrades')"),true);
+ assert.equal(c.run("gatherCapacity(S.us.find(u=>u.k==='fish'&&u.t===0))"),capacity+10);
+});
+
 test('transport boarding and visible-shore landings preserve manifests, ownership and distinct safe passenger positions',()=>{
  const c=fixture();
  c.run("for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;worker.x=24.5;worker.y=29.5;soldier.x=25.5;soldier.y=29.5;soldier.st=4;globalThis.ship=addU(0,'trn',24.5,30.5)");
