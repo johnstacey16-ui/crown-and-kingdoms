@@ -693,6 +693,11 @@ test('Burmese Hulk tiers use authenticated Dock orders and project the researche
  const send=(type,value,entity=dock,seat=0)=>c.act({type,entities:[entity],value},seat);
  assert.equal(send('train','hulk',foreign,1),false);
  assert.equal(send('research','warHulk',foreign,1),false);
+ const research=c.view(0).buildings.find(b=>b.id===dock).commands.filter(o=>o.type==='research');
+ assert.equal(research.find(o=>o.value==='warHulk').label,'Medium Warships');
+ assert.equal(research.find(o=>o.value==='carrack').label,'Heavy Warships');
+ assert.equal(research.some(o=>o.value==='galleon'||o.value==='fastFire'),false);
+ c.run("globalThis.galley=addU(0,'gal',21,30);globalThis.fireGalley=addU(0,'fire',22,30);galley.hp-=10");
  assert.equal(send('research','carrack'),false);
  assert.equal(send('train','hulk'),true);
  c.run('upB(harbour,42)');
@@ -707,6 +712,11 @@ test('Burmese Hulk tiers use authenticated Dock orders and project the researche
  assert.equal(view.units.find(u=>u.id===ship.id).pose.hulkTier,2);
  assert.equal(view.units.find(u=>u.id===ship.id).label,'Carrack');
  assert.equal(view.battlefield.health[ship.id].maxHp,135);
+ const galley=c.run('galley.netId'),fire=c.run('fireGalley.netId');
+ assert.equal(view.units.find(u=>u.id===galley).label,'Galleon');
+ assert.equal(view.units.find(u=>u.id===fire).label,'Fast Fire Ship');
+ assert.deepEqual(JSON.parse(JSON.stringify(view.battlefield.health[galley])),{hp:145,maxHp:155});
+ assert.deepEqual(JSON.parse(JSON.stringify(view.battlefield.health[fire])),{hp:140,maxHp:140});
  assert.equal(view.buildings.find(b=>b.id===dock).commands.find(o=>o.value==='hulk').label,'Carrack');
 });
 

@@ -355,3 +355,7 @@ The follow-up to `de2b0591` pins the base and Elite Arambai to [units 1126/1128 
 ### 2026-12-05 — Burmese Hulk line
 
 The follow-up to `69fab704` adds [units 2626–2628](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json) to Burmese Docks. A single stable unit key gains hull stats through paid Castle and Imperial research. Existing ships heal by the maximum-health gain and retain their IDs, while new queues use the researched timing. The procedural hull signals the current rank in both views. The new line uses shared melee combat, and Burmese naval AI recruits it against Fire Ships. Integration with the other shared naval lines and research remains open.
+
+### 2026-12-05 — Burmese shared warship tiers
+
+The follow-up to `9c52b01` uses [shared naval research](https://www.ageofempires.com/news/a-new-naval-warfare-in-age-of-empires-ii-definitive-edition/) for Burmese Docks. Medium and Heavy Warships upgrade the Galley, Fire Galley and Hulk lines together. The existing research keys keep their costs and prerequisites. Tier-specific ship profiles drive live stats, new queues and multiplayer readouts. Health deltas retain missing HP and stack with other hull bonuses. Allied and opposing factions follow their existing Dock catalogues. The University naval technologies and wider faction rollout remain open.
