@@ -17,12 +17,13 @@ test('random stream preserves the existing algorithm and resumes across signed w
 });
 
 test('unit path retry timers use simulation randomness, not ambient randomness',()=>{
+ const config=readFileSync(new URL('../js/config.js',import.meta.url),'utf8');
  const entities=readFileSync(new URL('../js/entities.js',import.meta.url),'utf8');
  const build=()=>{
   const S={us:[],tech:[{}],r:mk(42)};
   const MathWithoutRandom=Object.create(Math);
   MathWithoutRandom.random=()=>{throw Error('ambient RNG used by unit creation')};
-  const add=vm.runInNewContext(entities+';addU',{S,U:{mil:{hp:50}},Math:MathWithoutRandom});
+  const add=vm.runInNewContext(config+'\n'+entities+';addU',{S,Math:MathWithoutRandom});
   return Array.from({length:20},()=>add(0,'mil',1.5,2.5).rp);
  };
  assert.deepEqual(build(),build());

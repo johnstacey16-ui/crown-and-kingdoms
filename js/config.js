@@ -151,9 +151,30 @@ const HULK_TIERS=Object.freeze([
  Object.freeze({name:'War Hulk',meleeArmor:4,sight:5,speed:1.42,reload:1.5,trainTime:27}),
  Object.freeze({name:'Carrack',meleeArmor:6,sight:6,speed:1.52,reload:1.5,trainTime:27})
 ]);
-function hulkTier(team,world=S){
+function burmeseWarshipTier(team,world=S){
  const tech=world?.civ?.[team]===27?world.tech?.[team]:null;
  return tech?.carrack?2:tech?.warHulk?1:0;
+}
+// Update 188329 mainline profiles. The Burmese Dock is the first consumer.
+const BURMESE_WARSHIPS=Object.freeze({
+ gal:Object.freeze([
+  {name:'Galley',hp:110,damage:6,range:5,reload:3,sight:7,speed:1.36,meleeArmor:0,pierceArmor:3,trainTime:45},
+  {name:'War Galley',hp:125,damage:7,range:6,reload:3,sight:8,speed:1.36,meleeArmor:0,pierceArmor:4,trainTime:27},
+  {name:'Galleon',hp:155,damage:9,range:7,reload:3,sight:9,speed:1.36,meleeArmor:0,pierceArmor:6,trainTime:27}
+ ]),
+ fire:Object.freeze([
+  {name:'Fire Galley',buildingBonus:0,hp:110,damage:2,range:2.5,reload:.25,sight:5,speed:1.36,meleeArmor:1,pierceArmor:4,trainTime:49},
+  {name:'Fire Ship',buildingBonus:2,hp:120,damage:3,range:2.5,reload:.25,sight:5,speed:1.47,meleeArmor:2,pierceArmor:4,trainTime:27},
+  {name:'Fast Fire Ship',buildingBonus:3,hp:140,damage:4,range:2.5,reload:.25,sight:6,speed:1.56,meleeArmor:3,pierceArmor:7,trainTime:27}
+ ])
+});
+function burmeseWarshipProfile(kind,team,world=S){
+ return world?.civ?.[team]===27&&Object.hasOwn(BURMESE_WARSHIPS,kind)?
+  BURMESE_WARSHIPS[kind][burmeseWarshipTier(team,world)]:null;
+}
+function unitMaxHealth(kind,team,world=S){
+ const base=burmeseWarshipProfile(kind,team,world)?.hp??U[kind]?.hp??0;
+ return base+(world?.tech?.[team]?.hpb?.[kind]||0);
 }
 const DROMON_CIVILIZATIONS=Object.freeze([3,17,18,40,41]);
 const REGIONAL_UNIT_ACCESS=Object.freeze([
@@ -225,8 +246,8 @@ axe:{n:'Double-bit Axe',cost:{f:100,w:50},t:25,age:0},saw:{n:'Bow Saw',cost:{f:1
 eliteEagle:{n:'Elite Eagle Warrior',cost:{f:800,g:500},t:40,age:3,hpb:{eagle:5},atkb:{eagle:2}},
 imperialCamel:{n:'Imperial Camel Rider',cost:{f:1000,g:500},t:125,age:3,pre:'hcamel',hpb:{camel:20},atkb:{camel:1}},
 heavyCavArch:{n:'Heavy Cavalry Archer',cost:{f:900,g:500},t:50,age:3,hpb:{cavarch:10},atkb:{cavarch:1}},
-warHulk:{n:'War Hulk',cost:{w:150,g:100},t:50,age:2,hpb:{hulk:25}},
-carrack:{n:'Carrack',cost:{w:400,g:315},t:65,age:3,pre:'warHulk',hpb:{hulk:25}},
+warHulk:{n:'Medium Warships',cost:{w:150,g:100},t:50,age:2,hpb:{hulk:25},fx:t=>upgradeBurmeseWarships(t)},
+carrack:{n:'Heavy Warships',cost:{w:400,g:315},t:65,age:3,pre:'warHulk',hpb:{hulk:25},fx:t=>upgradeBurmeseWarships(t)},
 eliteLongship:{n:'Elite Longship',cost:{f:750,g:475},t:60,age:3,hpb:{longship:5},atkb:{longship:2}},
 eliteTurtle:{n:'Elite Turtle Ship',cost:{f:1000,g:500},t:65,age:3,hpb:{turtle:75},atkb:{turtle:2}},
 eliteCaravel:{n:'Elite Caravel',cost:{w:750,g:475},t:55,age:3,hpb:{caravel:30},atkb:{caravel:2}},

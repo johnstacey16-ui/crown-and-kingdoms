@@ -922,7 +922,7 @@ const ARCHERY_RESEARCH_KEYS=new Set(['xbow','arb','thumb']);
 const rsOf=(b,civs=S?.civ)=>{
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
  const l=(B[b.k]?.rs||[]).filter(k=>(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index))&&
-  (k!=='twoManSaw'||index===27));
+  (k!=='twoManSaw'||index===27)&&!(index===27&&(k==='galleon'||k==='fastFire')));
  const allowed=c&&CIV_ARCHERY_RESEARCH[c.n];
  const available=b.k==='rng'&&allowed!==undefined
   ?l.filter(k=>!ARCHERY_RESEARCH_KEYS.has(k)||allowed.includes(k==='xbow'?'x':k==='arb'?'a':'t'))
@@ -977,7 +977,7 @@ function technologyTreeModel(team=0,world=S){
   const building=B[kind],ref={k:kind,t:team},unlock=buildingUnlock(kind,team,world);
   const units=trOf(ref,world.civ,world.tech,world.age,world.dip??null).filter(key=>!!U[key]).map(key=>{
    const d=U[key],unlock=unitTrainingUnlock(ref,key,world);
-   return {id:key,name:key==='hulk'?HULK_TIERS[hulkTier(team,world)].name:key==='camel'&&imperialCamelActive(team,world)?TE.imperialCamel.n:d.n,age:unlock.age,pre:unlock.pre,
+   return {id:key,name:burmeseWarshipProfile(key,team,world)?.name??(key==='hulk'?HULK_TIERS[burmeseWarshipTier(team,world)].name:key==='camel'&&imperialCamelActive(team,world)?TE.imperialCamel.n:d.n),age:unlock.age,pre:unlock.pre,
     cost:{...(typeof unitTrainingCost==='function'?unitTrainingCost(team,key,world.civ,world.tech,world.age):d.cost||{})},
     state:unlock.state,reason:unlock.reason.replace(/^Requires /,'Needs ')};
   });

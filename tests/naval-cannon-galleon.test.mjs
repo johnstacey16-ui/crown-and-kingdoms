@@ -216,6 +216,44 @@ test('Hulk tiers retain the same ship, paid queue and missing health through a s
  assert.equal(c("S.us.some(u=>u.k==='hulk'&&u.netId!==shipId&&u.hp===135)"),true);
 });
 
+test('Burmese Dock research upgrades all three warship lines once and retains paid queues',()=>{
+ const c=fixture();
+ c("S.civ[0]=27;S.age[0]=1; globalThis.statusFor=u=>[unitName(u.k,u.t),u.hp,mhp(u),combatArmor(u,'m'),combatArmor(u,'p'),attackRange(u),unitSight(u),attackReload(u)];");
+ assert.equal(c("rsOf(dock).includes('galleon')||rsOf(dock).includes('fastFire')"),false);
+ assert.equal(c("rsOf(enemyDock).includes('galleon')&&rsOf(enemyDock).includes('fastFire')"),true);
+ assert.equal(c("research(dock,'warHulk')"),false);
+ assert.equal(c("train(dock,'gal')&&train(otherDock,'fire')"),true);
+ assert.deepEqual(asJSON(c("[dock.q[0].paidCost,otherDock.q[0].paidCost,dock.q[0].t,otherDock.q[0].t]")),[{w:90,g:30},{w:75,g:45},45,49]);
+ c(`upB(dock,45);upB(otherDock,49);
+  globalThis.galley=S.us.find(u=>u.k==='gal');globalThis.fire=S.us.find(u=>u.k==='fire');
+  globalThis.foreign=addU(1,'gal',42,42);globalThis.aux=addU(0,'demo',44,44);
+  galley.hp-=12;fire.hp-=10;S.age[0]=2;`);
+ assert.deepEqual(asJSON(c('statusFor(galley)')),['Galley',98,110,0,3,5,7,3]);
+ assert.deepEqual(asJSON(c('statusFor(fire)')),['Fire Galley',100,110,1,4,2.5,5,.25]);
+ assert.equal(c("research(dock,'galleon')||research(dock,'fastFire')"),false);
+ assert.equal(c("train(otherDock,'gal')&&research(dock,'warHulk')"),true);
+ assert.equal(c("research(dock,'carrack')"),false);
+ c('upB(dock,50)');
+ assert.deepEqual(asJSON(c('statusFor(galley)')),['War Galley',113,125,0,4,6,8,3]);
+ assert.deepEqual(asJSON(c('statusFor(fire)')),['Fire Ship',110,120,2,4,2.5,5,.25]);
+ assert.deepEqual(asJSON(c('[otherDock.q[0].t,otherDock.q[0].paidCost]')),[45,{w:90,g:30}]);
+ c("S.age[0]=3;research(dock,'carrack');upB(dock,65)");
+ assert.deepEqual(asJSON(c('statusFor(galley)')),['Galleon',143,155,0,6,7,9,3]);
+ assert.deepEqual(asJSON(c('statusFor(fire)')),['Fast Fire Ship',130,140,3,7,2.5,6,.25]);
+ assert.equal(c('mhp(foreign)'),90);
+ assert.equal(c('mhp(aux)'),70);
+ c(`globalThis.enemyHulk=addU(1,'hulk',27,27);
+  globalThis.regularGalley=addU(1,'gal',26,27);
+  hit(galley,enemyHulk);pjs(5);hit(fire,regularGalley);`);
+ assert.equal(c('mhp(enemyHulk)-enemyHulk.hp'),17,'Galleons deal 9 attack minus one pierce armour plus nine class damage');
+ assert.equal(c('mhp(regularGalley)-regularGalley.hp'),4,'Fast Fire Ship uses melee armour plus its ranged-ship counter');
+ assert.equal(c("research(dock,'warHulk')||research(dock,'carrack')"),false);
+ assert.equal(c("train(dock,'fire')"),true);
+ assert.equal(c('dock.q[0].t'),27);
+ c("globalThis.savedGalley=galley.netId;saveG(false,'ck-shared-warships');loadG(false,'ck-shared-warships')");
+ assert.deepEqual(asJSON(c('statusFor(S.us.find(u=>u.netId===savedGalley))')),['Galleon',143,155,0,6,7,9,3]);
+});
+
 test('Hulks take and deal naval counter damage and Burmese AI recruits them against Fire Ships',()=>{
  const c=fixture();
  c(`S.civ[0]=27;S.el.fill(0);globalThis.ship=addU(0,'hulk',20,20);
