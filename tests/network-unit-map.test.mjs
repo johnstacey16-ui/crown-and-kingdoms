@@ -365,7 +365,7 @@ test('LT+A confirms one five-unit training request only while RT is held and pen
   const f=fixture(),source=world();source.bs[1].done=true;
   const before=JSON.stringify(source);f.map.refresh(source,1,32,32,true);f.map.control({13:true});
   tap(f.map,{6:true});assert.equal(f.orders.length,0,'LT+A on the map does not train');
-  f.map.control({7:true},{7:true,6:true});assert.equal(f.orders.length,0,'opening the menu does not train');
+  f.map.control({},{});f.map.control({7:true},{7:true});assert.equal(f.orders.length,0,'opening the command menu does not train');
   f.map.control({0:true},{0:true,6:true,7:true});
   assert.equal(JSON.stringify(f.orders),JSON.stringify([{type:'train',entities:['b2'],value:'vil',count:5}]));
   assert.match(f.description.textContent,/Five-villager/);assert.match(f.description.textContent,/host execution/);
@@ -791,5 +791,39 @@ test('LT+B can remove a selected Town Centre and still closes the minimap first'
  assert.equal(map.viewport().overview,false);assert.equal(map.selected(),'b2');
  map.control({1:true},{1:true,6:true});
  assert.deepEqual(Array.from(map.selection()),[]);
+ assert.equal(f.orders.length,0);
+});
+
+test('Find focuses owned matches in order, selects the category, and leaves orders untouched',()=>{
+ const f=fixture(),source=world(),map=f.map;
+ source.bs[1].done=true;
+ source.bs.push({netId:'b3',t:1,k:'tc',hp:100,x:24,y:23,s:3,done:true});
+ map.refresh(source,1,32,32,true);map.choose({x:20,y:22});zoomIn(map);
+ const zoom=map.viewport().zoom;
+ map.control({}, {6:true});map.control({7:true},{6:true,7:true});
+ assert.match(f.description.textContent,/Find/);
+ for(let i=1;i<=2;i++){
+  map.control({2:true},{2:true,6:true,7:true});
+  assert.match(f.description.textContent,new RegExp('town centres '+i+' of 2'));
+  assert.deepEqual(Array.from(map.selection()),['u2']);assert.equal(map.viewport().zoom,zoom);
+ }
+ map.control({0:true},{0:true,6:true,7:true});
+ assert.deepEqual(Array.from(map.selection()),['b2','b3']);
+ map.control({0:true},{0:true,6:true,7:true},[1,-1]);
+ assert.match(f.description.textContent,/No available castles/i);
+ assert.deepEqual(Array.from(map.selection()),['b2','b3']);
+ map.control({1:true},{1:true,6:true,7:true});
+ assert.match(f.description.textContent,/Find menu closed/);
+ assert.equal(f.orders.length,0);
+});
+
+test('releasing Find with A held cannot issue a battlefield order',()=>{
+ const f=fixture(),source=world(),map=f.map;
+ source.bs[1].done=true;
+ map.refresh(source,1,32,32,true);map.choose({x:20,y:22});
+ map.control({}, {6:true});map.control({7:true},{6:true,7:true});
+ map.control({0:true},{0:true});
+ map.control({},{});
+ assert.deepEqual(Array.from(map.selection()),['u2']);
  assert.equal(f.orders.length,0);
 });
