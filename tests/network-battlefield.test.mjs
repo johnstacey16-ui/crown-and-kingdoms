@@ -755,6 +755,35 @@ test('Burmese University naval armour is paid once per tier and persists through
  assert.equal(c.run("combatArmor(addU(0,'hulk',27,30),'p')"),3);
 });
 
+test('Burmese University ship speed upgrades stack on the current hull and survive reload',()=>{
+ const c=fixture();
+ c.run(`S.civ=[27,0];S.age=[1,3];S.wt.fill(1);S.nd.fill(null);
+  globalThis.univ=addB(0,'univ',20,27,true);globalThis.foreign=addB(1,'univ',30,27,true);
+  globalThis.hulk=addU(0,'hulk',22,30);globalThis.fisher=addU(0,'fish',23,30);
+  globalThis.fire=addU(0,'fire',24,30);globalThis.enemy=addU(1,'gal',25,30);
+  globalThis.speed=()=>[hulk,fisher,fire,enemy].map(u=>unitSpeed(u));`);
+ const send=(key,b='univ',seat=0)=>c.act({type:'research',entities:[c.run(b+'.netId')],value:key},seat);
+ const speeds=()=>JSON.parse(c.run('JSON.stringify(speed())'));
+ const base=speeds(),check=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-9);
+ assert.equal(send('clinkerConstruction'),false);
+ c.run('S.age[0]=3');
+ assert.equal(send('carvelHull'),false,'requires completed Clinker Construction');
+ assert.equal(send('clinkerConstruction','foreign',1),false);
+ assert.equal(send('clinkerConstruction'),true);
+ c.run('upB(univ,49)');
+ assert.deepEqual(speeds(),base);
+ c.run('upB(univ,1)');
+ speeds().forEach((speed,i)=>check(speed,i===3?base[i]:base[i]*1.1));
+ assert.equal(send('carvelHull'),true);
+ c.run('upB(univ,60);S.tech[0].warHulk=1;S.tech[0].carrack=1');
+ const [hulk,fishing,fire,enemy]=speeds();
+ check(hulk,1.52*1.21);check(fishing,base[1]*1.21);check(fire,1.56*1.21);check(enemy,base[3]);
+ c.run("hulk.p=[[28,30]];hulk.o='m';walk(hulk,.5)");
+ check(c.run('hulk.x'),22+hulk*.5);
+ assert.equal(c.run("saveG(false,'ck-naval-speed')&&loadG(false,'ck-naval-speed')"),true);
+ check(c.run("unitSpeed(S.us.find(u=>u.k==='hulk'))"),hulk);
+});
+
 test('transport boarding and visible-shore landings preserve manifests, ownership and distinct safe passenger positions',()=>{
  const c=fixture();
  c.run("for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;worker.x=24.5;worker.y=29.5;soldier.x=25.5;soldier.y=29.5;soldier.st=4;globalThis.ship=addU(0,'trn',24.5,30.5)");

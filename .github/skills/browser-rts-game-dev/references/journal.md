@@ -363,3 +363,7 @@ The follow-up to `9c52b01` uses [shared naval research](https://www.ageofempires
 ### 2026-12-05 — Burmese naval armour
 
 After `5efb342`, Careening and Dry Dock use the shared University ledger and add +1 ship pierce armour each. The damage resolver reads the owning fleet’s ledger, so the bonus survives save/load and applies to new ships.
+
+### 2026-12-05 — Burmese ship speed
+
+After `b3eb7f1`, Clinker Construction and Carvel Hull multiply current hull speed in the shared movement path. Rank-specific bases and the normal research ledger apply to solo, peers and reloaded games.
