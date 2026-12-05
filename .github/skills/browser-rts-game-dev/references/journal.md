@@ -359,3 +359,7 @@ The follow-up to `69fab704` adds [units 2626–2628](https://github.com/SiegeEng
 ### 2026-12-05 — Burmese shared warship tiers
 
 The follow-up to `9c52b01` uses [shared naval research](https://www.ageofempires.com/news/a-new-naval-warfare-in-age-of-empires-ii-definitive-edition/) for Burmese Docks. Medium and Heavy Warships upgrade the Galley, Fire Galley and Hulk lines together. The existing research keys keep their costs and prerequisites. Tier-specific ship profiles drive live stats, new queues and multiplayer readouts. Health deltas retain missing HP and stack with other hull bonuses. Allied and opposing factions follow their existing Dock catalogues. The University naval technologies and wider faction rollout remain open.
+
+### 2026-12-05 — Burmese naval armour
+
+After `5efb342`, Careening and Dry Dock use the shared University ledger and add +1 ship pierce armour each. The damage resolver reads the owning fleet’s ledger, so the bonus survives save/load and applies to new ships.
