@@ -13,7 +13,7 @@
     return building?.atk||building?.tr?.some(kind=>kind!=='mon'&&kind!=='vil'&&U[kind]?.dmg>0)||
       ['palisade','wall','gate'].includes(entity.k)?'military':null;
   }
-  function project(world,team,width,height) {
+  function project(world,team,width,height,includeChart=true) {
     if(!world||!Number.isInteger(team)||team<0||team>=world.teamN||
       !Number.isInteger(width)||width<1||!Number.isInteger(height)||height<1)throw Error('Invalid unit map');
     const position=e=>Number.isFinite(e.x)&&Number.isFinite(e.y)&&e.x>=0&&e.y>=0&&e.x<width&&e.y<height;
@@ -62,9 +62,10 @@
         label:e.s?(B[e.k]?.n||e.k):((e.k==='longship'||e.k==='camel'||e.k==='ghulam'||e.k==='leitis')&&typeof unitName==='function'?unitName(e.k,e.t,world):U[e.k]?.n||e.k),hostile:world.dip?.[team]?.[e.t]!=='neutral'&&world.dip?.[team]?.[e.t]!=='ally'});
       view.battlefield={time:Number.isFinite(world.t)?world.t:0,resources:{...world.res?.[team]},visible:[],tiles:[],enemies:[],allies:[],health:{},attackers:[],treeCutters:[],builders:[],gatherers:{},construction:root.CK_GAME_COMMANDS.buildOptions(world,team),paths:{},projectiles:[],relics:[]};
       const field=view.battlefield;
-      for(let i=0;i<sight.length;i++)if(sight[i]){
-        field.visible.push(i);
-        const node=world.nd?.[i];
+      field.terrainCharted=hasCircumnavigation(team,world);
+      for(let i=0;i<sight.length;i++)if(sight[i]||(includeChart&&field.terrainCharted)){
+        if(sight[i])field.visible.push(i);
+        const node=sight[i]?world.nd?.[i]:null;
         field.tiles.push({index:i,water:world.wt?.[i]===1?1:world.wt?.[i]===2?2:0,elevation:world.el?.[i]||0,
           node:node&&node.amt>0&&['w','f','g','s'].includes(node.k)?{id:node.netId,owner:node.t,kind:node.k,amount:node.amt,fish:!!node.fi,farm:!!node.fm,animal:!!node.an,trap:!!node.trap}:null});
       }

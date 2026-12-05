@@ -381,10 +381,16 @@
     function refresh(world,team,width,height,canCommand) {
       if(!canCommand)cancelShortcut();
       if(view&&(view.team!==team||view.width!==width||view.height!==height)){closeOverview();camera=null;cursor=null;buildShortcut=shortcutBuildings[0];trainShortcuts.clear();clearNavigationWaypoints();navigationStickArmed=false;overviewDetail=overviewMode=0;findIndex=-1;findFocus=null;ltHeldLastFrame=false;closeGroup();groups=Array.from({length:8},()=>[]);setSelection([]);cancelGesture();cancelShortcut();terrainMemory.clear();}
-      view=project(world,team,width,height);enabled=canCommand;
+      const includeChart=!terrainMemory.size||!view?.battlefield?.terrainCharted;
+      view=project(world,team,width,height,includeChart);enabled=canCommand;
       if(!camera)camera={x:width/2,y:height/2,zoom:1};
       availableIds=new Set(view.units.map(u=>u.id).concat(view.buildings.filter(selectable).map(b=>b.id)));
-      if(view.battlefield)for(const tile of view.battlefield.tiles)terrainMemory.set(tile.index,tile);
+      if(view.battlefield){
+        const chart=includeChart&&view.battlefield.terrainCharted?new Set(view.battlefield.visible):null;
+        for(const tile of view.battlefield.tiles)
+          if(!chart||chart.has(tile.index)||!terrainMemory.has(tile.index))
+            terrainMemory.set(tile.index,tile);
+      }
       if(lastTap&&!view.units.some(u=>u.id===lastTap.id&&u.kind===lastTap.kind)&&
         !view.buildings.some(b=>b.id===lastTap.id&&b.kind===lastTap.kind&&b.rallyable))lastTap=null;
       const previousCount=selection.length;

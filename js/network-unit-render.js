@@ -12,7 +12,7 @@
       const field=view.battlefield,visible=new Set(field.visible),v=viewport();
       const resolution=full?terrainBlendResolution(Math.max(sx,sy)*v.zoom):0;
       const left=Math.floor(v.x)-4,right=Math.ceil(v.x+v.width)+4,top=Math.floor(v.y)-4,bottom=Math.ceil(v.y+v.height)+4;
-      // Only tiles previously seen by this player enter this local art cache.
+      // This cache holds visited tiles and terrain charted by Circumnavigation.
       // It contains terrain/resources, never remembered enemy positions.
       const rememberedKind=(x,y)=>{
         const tile=terrainMemory.get(y*view.width+x);if(!tile)return -1;

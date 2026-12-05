@@ -203,7 +203,7 @@ function chunkOf(cx,cy,density=terrainChunkDensity()){
 // first-time reveals work immediately without caching stale fog visibility.
 function chunkHasExploredLand(cx,cy){
  const x0=cx*CKS,y0=cy*CKS,x1=Math.min(W,x0+CKS),y1=Math.min(H,y0+CKS);
- if(!S||!S.ex)return true; // Preserve standalone chunk-painter use.
+ if(!S||!S.ex||hasCircumnavigation(0))return true; // Preserve standalone chunk-painter use.
  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(S.ex[y*W+x])return true;
  return false;
 }

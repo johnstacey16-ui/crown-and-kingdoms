@@ -2,6 +2,20 @@
  * Rally dispatch is owned by simulation-building-production.js. */
 // Fixed firing positions separate Tigui's extra arrows without additional RNG.
 const TIGUI_ARROW_OFFSETS=[[-.2,0],[.2,0],[0,-.2],[0,.2],[-.2,-.2],[-.2,.2],[.2,-.2],[.2,.2]];
+// Start applies the full bonus through the existing spawn ledger. Age-up
+// applies only the difference, preserving damage on already fielded ships.
+function applyPortugueseShipHitPoints(team,previousAge,updateExisting=false){
+ const fractions=[0,.10,.15,.20],current=fractions[S.age[team]],previous=fractions[previousAge];
+ if(!(current>previous))return;
+ const increases={};
+ for(const [kind,unit] of Object.entries(U)){
+  if(!unit.sh)continue;
+  const extra=Math.round(unit.hp*current)-Math.round(unit.hp*previous);
+  hpbF(team,kind,extra);increases[kind]=extra;
+ }
+ if(updateExisting)for(const ship of S.us)
+  if(ship.t===team&&ship.hp>0&&increases[ship.k])ship.hp+=increases[ship.k];
+}
 function upB(b,dt){if(!b||!b.done||b.hp<=0||!Number.isFinite(dt)||dt<=0)return;
 if(b.cg?.length){
  if(b.k==='house'&&khmerHouseNeedsEvacuation(b)){
@@ -15,10 +29,8 @@ if(b.cg?.length){
 if(b.k==='mill'&&S.civ?.[b.t]===39&&Number.isInteger(b.livestockCount)&&b.livestockCount>0)
  S.res[b.t].f+=Math.min(5,b.livestockCount)*.08*dt;
 if(b.k==='feitoria'&&S.civ?.[b.t]===26){
- // A constructed Portuguese trade outpost produces modest resources
- // continuously. No fabricated villager/entity or local timer is needed.
- S.res[b.t].f+=.30*dt;S.res[b.t].w+=.30*dt;
- S.res[b.t].g+=.20*dt;S.res[b.t].s+=.10*dt;
+ S.res[b.t].f+=1.6*dt;S.res[b.t].w+=.7*dt;
+ S.res[b.t].g+=dt;S.res[b.t].s+=.3*dt;
 }
 if(b.k==='monastery'||b.k==='fchurch'){
  // Hunnic Atheism halves relic income of hostile kingdoms, not allies.
@@ -49,6 +61,7 @@ const ak=B[b.k].atk;
   for(const [dx,dy]of TIGUI_ARROW_OFFSETS)launchProjectile({k:ak,t:b.t,x:o.x+dx,y:o.y+dy},e);
  sfx('bow',o.x,o.y);b.cd=U[ak].cd/(S.civ?.[b.t]===6&&S.tech[b.t]?.ut6p&&(b.k==='castle'||b.k==='tower')?1.33:1)}}}
 if(b.rs){b.rs.t-=dt*(typeof civilizationOwnWorkRate==='function'?civilizationOwnWorkRate(b):1)*(b.k==='bar'&&S.tech[b.t]?.perfusion?2:1)*(typeof civilizationTeamWorkRate==='function'?civilizationTeamWorkRate(b,'research',b.rs.k):1);if(b.rs.t<=0){const k=b.rs.k;b.rs=null;if(k==='age'){S.age[b.t]++;if(S.civ?.[b.t]===5&&S.age[b.t]>=2){S.tech[b.t].murderHoles=1;S.tech[b.t].herbalMedicine=1;}
+ if(S.civ?.[b.t]===26)applyPortugueseShipHitPoints(b.t,S.age[b.t]-1,true);
  if(S.civ?.[b.t]===37)S.res[b.t].w+=200;
  if(S.civ?.[b.t]===38&&typeof spawnPos==='function'&&typeof addU==='function'&&
    typeof livePopulation==='function'&&typeof capOf==='function'){
