@@ -32,7 +32,7 @@ const CIV=[{n:'Franks',uu:'axe',d:'Knights +15 HP; Throwing Axemen',fx:t=>hpbF(t
 fx:t=>applyPortugueseShipHitPoints(t,0),ut:{k:'ut26',n:'Circumnavigation',cost:{f:250,w:150},t:40,age:2,fx:t=>{S.tech[t].circumnavigation=1}},
 ut2:{k:'ut26p',n:'Arquebus',cost:{w:600,g:400},t:60,age:3,fx:t=>{S.tech[t].arquebus=1}},
 elite:{k:'eliteOrganGun',n:'Elite Organ Gun',cost:{f:900,g:650},t:60,age:3,hpb:{orgun:10},atkb:{orgun:2},armor:{p:1}}},
-{n:'Burmese',uu:'arambai',d:'Free lumber upgrades, cheaper Monastery research and stronger infantry by age; Arambai',fx:t=>{S.tech[t].burmeseInfantry=1;grantBurmeseLumberResearch(t)},
+{n:'Burmese',teamStartingRelics:true,uu:'arambai',d:'Free lumber upgrades, cheaper Monastery research and stronger infantry by age; Arambai',fx:t=>{S.tech[t].burmeseInfantry=1;grantBurmeseLumberResearch(t)},
 ut:{k:'ut27',n:'Manipur Cavalry',cost:{f:300,g:300},t:40,age:2,fx:t=>{S.tech[t].manipurCavalry=1}},
 ut2:{k:'ut27p',n:'Howdah',cost:{f:400,w:300},t:40,age:3,fx:t=>{S.tech[t].howdah=1}},
 elite:{k:'eliteArambai',n:'Elite Arambai',cost:{f:1000,g:750},t:55,age:3,hpb:{arambai:5},atkb:{arambai:2},armor:{p:1}}},

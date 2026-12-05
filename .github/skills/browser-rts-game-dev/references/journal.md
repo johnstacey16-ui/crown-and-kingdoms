@@ -343,3 +343,7 @@ Circumnavigation reuses the paid technology ledger for its ship queue bonus and 
 ### 2026-12-05 — Automatic faction research uses the existing ledger
 
 Free Burmese lumber upgrades write to the same technology ledger on initialization and age advancement. Tree entries and host research use the same gates and pricing as solo. Regression coverage includes gathering, host payment, mounted-archer bonus damage, and a current-build reload.
+
+### 2026-12-05 — Starting relic locations on Burmese team maps
+
+The follow-up to `ff73bab` records generated ground relic locations once. Burmese kingdoms and allies see them as outlined minimap diamonds through fog in solo and the two-player preview. The annotation survives a current-build reload. Sight, enemy units, relic movement and authenticated pickup still use their ordinary rules. See the [publisher's fog fix](https://www.forgottenempires.net/age-of-empires-ii-definitive-edition/balance-changelog) and [team bonus reference](https://aoe2civs.com/civ/burmese). Physical Xbox verification remains open.

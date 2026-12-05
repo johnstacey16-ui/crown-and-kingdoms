@@ -187,6 +187,48 @@ test('Portuguese Arquebus predicts moving gunpowder targets',()=>{
  assert.equal(json(run,'projectileAim(shooter,target)').tx,baseline.tx,'foreign factions cannot keep Arquebus');
 });
 
+test('Burmese teams chart starting relic locations without revealing current objects or enabling blind pickups',()=>{
+ const run=game(27);
+ run(`civ=27; start(); S.us=[]; S.bs=[]; S.ex.fill(0); S.vs.fill(0);
+  S.g.fill(0); S.gt.fill(0); S.wt.fill(0); S.nd.fill(null);
+  globalThis.relic=S.rel[0]; globalThis.origin={x:relic.x,y:relic.y};
+  globalThis.relicView=team=>CK_UNIT_PROJECTION.project(S,team,W,H).battlefield;`);
+ const starting=json(run,'S.startingRelics');
+ assert.ok(starting.length>0);
+ assert.deepEqual(json(run,'relicView(0).startingRelics'),starting);
+ assert.deepEqual(json(run,'relicView(1).startingRelics'),[]);
+ assert.deepEqual(json(run,'relicView(0).visible'),[]);
+ assert.deepEqual(json(run,'relicView(0).tiles'),[]);
+ assert.deepEqual(json(run,'relicView(0).relics'),[]);
+ assert.equal(run('S.ex.some(Boolean)||S.vs.some(Boolean)'),false);
+
+ run("setDiplomacy(0,1,'ally')");
+ assert.deepEqual(json(run,'relicView(1).startingRelics'),starting);
+ run("setDiplomacy(0,1,'neutral')");
+ assert.deepEqual(json(run,'relicView(1).startingRelics'),[]);
+
+ run(`globalThis.monk=addU(0,'mon',2,2);
+  globalThis.collect=()=>CK_GAME_COMMANDS.execute({type:'relic',entities:[monk.netId],target:'r0'},0,0);
+  S.rel.push({rl:1,x:4.5,y:4.5,c:null,m:null});`);
+ assert.equal(run('collect()'),false,'a map mark is insufficient to authorize collection');
+ assert.deepEqual(json(run,'relicView(0).startingRelics'),starting,'new relics are never charted');
+ run('monk.x=relic.x-1;monk.y=relic.y;fog()');
+ assert.equal(run("relicView(0).relics.some(r=>r.id==='r0')"),true);
+ assert.equal(run('relicView(0).startingRelics.some(p=>p.x===origin.x&&p.y===origin.y)'),false);
+ assert.deepEqual(json(run,'startingRelicMarkers(S,0,S.vs,W)'),json(run,'relicView(0).startingRelics'));
+ assert.equal(run('collect()'),true,'normal pickup works after scouting');
+
+ run("monk.x=2;monk.y=2;relic.x=5.5;relic.y=5.5;fog()");
+ assert.deepEqual(json(run,'startingRelicMarkers(S,0,S.vs,W)'),starting,'the annotations never follow relic movement');
+ assert.equal(run("saveG(false,'ck_burmese_relics')"),true);
+ run('S.startingRelics=[]');
+ assert.equal(run("loadG(false,'ck_burmese_relics')"),true);
+ assert.deepEqual(json(run,'relicView(0).startingRelics'),starting);
+ run(`const save=JSON.parse(localStorage.getItem('ck_burmese_relics'));
+  save.startingRelics=[{x:-1,y:3}];localStorage.setItem('ck_bad_relics',JSON.stringify(save));`);
+ assert.equal(run("loadG(false,'ck_bad_relics')"),false);
+});
+
 test('Burmese lumber upgrades appear automatically by age without a camp, cost or queue',()=>{
  const run=game(27);
  run("S.age[0]=0;CIV[27].fx(0);globalThis.ageCentre=addB(0,'tc',20,26,true)");

@@ -63,6 +63,7 @@
       view.battlefield={time:Number.isFinite(world.t)?world.t:0,resources:{...world.res?.[team]},visible:[],tiles:[],enemies:[],allies:[],health:{},attackers:[],treeCutters:[],builders:[],gatherers:{},construction:root.CK_GAME_COMMANDS.buildOptions(world,team),paths:{},projectiles:[],relics:[]};
       const field=view.battlefield;
       field.terrainCharted=hasCircumnavigation(team,world);
+      field.startingRelics=startingRelicMarkers(world,team,sight,width).map(({x,y})=>({x,y}));
       for(let i=0;i<sight.length;i++)if(sight[i]||(includeChart&&field.terrainCharted)){
         if(sight[i])field.visible.push(i);
         const node=sight[i]?world.nd?.[i]:null;
