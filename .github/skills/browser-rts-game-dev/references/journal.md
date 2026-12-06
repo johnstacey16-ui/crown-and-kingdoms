@@ -423,3 +423,7 @@ After `a15d7ca`, eligible Markets offer [Guilds](https://aoe2civs.com/tech/guild
 ### 2026-12-06 — Saracen Markets
 
 After `f080dd0`, the Saracen building price and commodity fee use the shared construction and quote rules. [Reference](https://aoe2civs.com/civ/saracens).
+
+### 2026-12-06 — Saracen foot archers
+
+After `a1afcbf`, the shared projectile resolver applies the Saracen team bonus as building-class damage. Tests cover armour, alliance changes and reloads. [Reference](https://www.aoe2insights.com/civilization/saracens/).
