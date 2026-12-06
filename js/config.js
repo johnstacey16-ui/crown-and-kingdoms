@@ -212,14 +212,18 @@ function burmeseWarshipProfile(kind,team,world=S){
  return world?.civ?.[team]===27?burmeseMainlineHull(kind,burmeseWarshipTier(team,world)):null;
 }
 function transportCapacity(unit,world=S){
- return unit?.k==='trn'&&world?.civ?.[unit.t]===27?BURMESE_TRANSPORT.capacity:U[unit?.k]?.cap||0;
+ if(unit?.k!=='trn')return U[unit?.k]?.cap||0;
+ const civ=world?.civ?.[unit.t];
+ if(civ===27)return BURMESE_TRANSPORT.capacity;
+ return U.trn.cap+(civ===8?20:0);
 }
 function unitBaseAttack(kind,team,world=S){
  return burmeseWarshipProfile(kind,team,world)?.damage??U[kind]?.dmg??0;
 }
 function unitMaxHealth(kind,team,world=S){
  const base=burmeseWarshipProfile(kind,team,world)?.hp??U[kind]?.hp??0;
- return base+(world?.tech?.[team]?.hpb?.[kind]||0);
+ const transportBonus=kind==='trn'&&world?.civ?.[team]===8?base:0;
+ return base+transportBonus+(world?.tech?.[team]?.hpb?.[kind]||0);
 }
 const DROMON_CIVILIZATIONS=Object.freeze([3,17,18,40,41]);
 const REGIONAL_UNIT_ACCESS=Object.freeze([
