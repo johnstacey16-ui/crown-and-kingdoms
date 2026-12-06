@@ -415,17 +415,25 @@
       const index=Math.floor(point.y)*view.width+Math.floor(point.x);
       return view.battlefield?.tiles.find(tile=>tile.index===index)?.node;
     }
+    function tradeDepotAt(point,kind){
+      return [...(view.battlefield?.allies||[]),...(view.battlefield?.enemies||[])].find(e=>
+        e.tradePartner&&e.kind===kind&&point.x>=e.x&&point.x<e.x+e.size&&point.y>=e.y&&point.y<e.y+e.size);
+    }
     function submitRally(point){
       if(!selection.length||!selection.every(id=>view.buildings.some(b=>b.id===id&&b.rallyable))){
         description.textContent='Select completed production buildings to set a rally point.';
         return;
       }
       if(!enabled){description.textContent='Wait for the previous order to execute.';return;}
+      const sources=selection.map(id=>view.buildings.find(b=>b.id===id));
+      const depotKind=sources[0].kind;
+      const depot=['market','dock'].includes(depotKind)&&sources.every(b=>b.kind===depotKind)&&tradeDepotAt(point,depotKind);
       const deposit=resourceAt(point);
-      const target=deposit?.id&&(!deposit.farm&&!deposit.trap||deposit.owner===view.team)&&
-        selection.every(id=>view.buildings.find(b=>b.id===id)?.commands?.some(o=>o.type==='train'&&o.value===(deposit.fish?'fish':'vil')));
-      const result=submit({type:'rally',entities:selection.slice(),point:{...point},...(target?{target:deposit.id}:{})});
-      description.textContent=result.ok?'Rally point submitted. Changes apply only after host execution.':'Rally point not submitted. Select fewer buildings or wait for the previous order.';
+      const resourceTarget=deposit?.id&&(!deposit.farm&&!deposit.trap||deposit.owner===view.team)&&
+        sources.every(b=>b.commands?.some(o=>o.type==='train'&&o.value===(deposit.fish?'fish':'vil')));
+      const target=depot?.id||(resourceTarget?deposit.id:null);
+      const result=submit({type:'rally',entities:selection.slice(),point:{...point},...(target?{target}:{})});
+      description.textContent=result.ok?(depot?'Trade rally submitted for newly trained merchants.':'Rally point submitted. Changes apply only after host execution.'):'Rally point not submitted. Select fewer buildings or wait for the previous order.';
       if(result.ok)enabled=false;
     }
     function unitAt(point,eligible=()=>true){
@@ -463,8 +471,7 @@
       const merchant=view.units.find(u=>u.id===selected);
       const tradeKind=merchant?.kind==='cart'?'market':merchant?.kind==='cog'?'dock':null;
       const tradeTarget=tradeKind&&selection.every(id=>view.units.some(u=>u.id===id&&u.kind===merchant.kind))&&
-        [...(view.battlefield?.allies||[]),...(view.battlefield?.enemies||[])].find(e=>
-          e.tradePartner&&e.kind===tradeKind&&point.x>=e.x&&point.x<e.x+e.size&&point.y>=e.y&&point.y<e.y+e.size);
+        tradeDepotAt(point,tradeKind);
       if(targetAction){
         if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
         const radius=Math.max(.8/viewport().zoom,viewport().width*8/680);
