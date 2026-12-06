@@ -435,3 +435,7 @@ After `868e93c`, Galleys use a shorter shared reload and Transports use the same
 ### 2026-12-06 — Saracen camel health
 
 After `8aaf529`, the Saracen camel bonus follows the unit tier, with flat research added separately. Upgrades, conversion and older saves preserve damage while adjusting maximum HP. [Reference](https://aoe2civs.com/civ/saracens).
+
+### 2026-12-06 — Saracen Bimaristan
+
+After `0b3cfaa`, Bimaristan heals each eligible unit once per step even when several friendly Monks cover it. Older Zealotry purchases stay valid in saves. [Reference](https://aoe2civs.com/tech/bimaristan).
