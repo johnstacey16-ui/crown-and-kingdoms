@@ -77,7 +77,18 @@ if(b.rs){b.rs.t-=dt*(typeof civilizationOwnWorkRate==='function'?civilizationOwn
     addU(b.t,'vil',slot[0],slot[1]);
    }
   }
- }if(b.t===0){note(AG[S.age[0]].n+' reached!');rumble(500,.7,.7);{const tc0=S.bs.find(x=>x.t===0&&x.k==='tc');if(tc0)emit('spark',tc0.x+1.5,tc0.y+1.5,40,{s:4,vz:5,l:1.2,c:'#f2c14e',r:2.4})}if(b.t===0)sfx('age')}}else{const T0=S.tech[b.t],e=TE[k];T0[k]=1;if(['coll','plow','crop'].includes(k)){const add=k==='coll'?75:k==='plow'?125:175;for(const n of S.nodes)if(n.k==='f'&&n.fm&&n.t===b.t&&S.nd[n.y*W+n.x]===n)n.amt+=add}if(e.hpb){T0.hpb=T0.hpb||{};for(const q in e.hpb){T0.hpb[q]=(T0.hpb[q]||0)+e.hpb[q];for(const x of S.us)if(x.t===b.t&&x.k===q&&x.hp>0)x.hp+=e.hpb[q]}}if(k==='sanctity'&&S.civ?.[b.t]===36){
+ }if(b.t===0){note(AG[S.age[0]].n+' reached!');rumble(500,.7,.7);{const tc0=S.bs.find(x=>x.t===0&&x.k==='tc');if(tc0)emit('spark',tc0.x+1.5,tc0.y+1.5,40,{s:4,vz:5,l:1.2,c:'#f2c14e',r:2.4})}if(b.t===0)sfx('age')}}else{
+ const T0=S.tech[b.t],e=TE[k];
+ const camelTier=S.civ?.[b.t]===8?(k==='hcamel'?'camel':k==='eliteMameluke'?'mamel':null):null;
+ const previousCamelBonus=camelTier?saracenCamelHealthBonus(camelTier,b.t):0;
+ T0[k]=1;if(['coll','plow','crop'].includes(k)){const add=k==='coll'?75:k==='plow'?125:175;for(const n of S.nodes)if(n.k==='f'&&n.fm&&n.t===b.t&&S.nd[n.y*W+n.x]===n)n.amt+=add}if(e.hpb){
+ T0.hpb=T0.hpb||{};
+ for(const kind in e.hpb){
+  T0.hpb[kind]=(T0.hpb[kind]||0)+e.hpb[kind];
+  const hpGain=e.hpb[kind]+(kind===camelTier?saracenCamelHealthBonus(kind,b.t)-previousCamelBonus:0);
+  for(const unit of S.us)if(unit.t===b.t&&unit.k===kind&&unit.hp>0)unit.hp+=hpGain;
+ }
+}if(k==='sanctity'&&S.civ?.[b.t]===36){
  T0.hpb=T0.hpb||{};T0.hpb.vil=(T0.hpb.vil||0)+15;
  for(const villager of S.us)if(villager.t===b.t&&villager.k==='vil'&&villager.hp>0)villager.hp+=15;
 }if(e.atkb){T0.atkb=T0.atkb||{};for(const q in e.atkb)T0.atkb[q]=(T0.atkb[q]||0)+e.atkb[q]}if(k==='eliteRatha'&&S.civ?.[b.t]===38){
