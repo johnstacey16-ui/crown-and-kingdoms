@@ -415,3 +415,7 @@ After `49cbf55`, both human seats can target a visible foreign Market or Dock, i
 ### 2026-12-06 — Preview trade rallies
 
 After `fc9dcc9`, Markets and Docks in the multiplayer preview can rally newly trained merchants to a visible matching foreign depot. The host checks the target against the rally position. Ships and villagers ignore trade rallies, and merchants stay near their producer if the trade route is lost before dispatch.
+
+### 2026-12-06 — Market Guilds
+
+After `a15d7ca`, eligible Markets offer [Guilds](https://aoe2civs.com/tech/guilds). The shared quote controls menus and transactions, including the Burgundian research bonus and the existing Grand Trunk Road rate.

@@ -920,9 +920,12 @@ const MELEE_RESEARCH_KEYS=Object.freeze({forging:'f',ironCasting:'i',blastFurnac
 const CORE_MILITARY_RESEARCH_KEYS=Object.freeze({man:'m',longs:'l',twohand:'t',champ:'c',pike:'p',halb:'h',lcav:'v',cavl:'a',pala:'d',huss:'u',elsk:'e'});
 const CORE_MILITARY_UNIT_KEYS=Object.freeze({scout:'s',knight:'k'});
 const ARCHERY_RESEARCH_KEYS=new Set(['xbow','arb','thumb']);
+// Update 188329 technology 15. Crown's Indians use the Hindustani catalogue.
+const GUILDS_EXCLUSIONS=new Set(['Aztecs','Chinese','Franks','Gurjaras','Indians','Khmer',
+ 'Magyars','Malay','Mongols','Poles','Saracens','Slavs','Vikings']);
 const rsOf=(b,civs=S?.civ)=>{
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
- const l=(B[b.k]?.rs||[]).filter(k=>(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index))&&
+ const l=(B[b.k]?.rs||[]).filter(k=>(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index))&&
   (index===27||!['twoManSaw','careening','dryDock','clinkerConstruction','carvelHull','fishingLines','gillnets','demolitionShip','heatedShot'].includes(k))&&!(index===27&&['galleon','fastFire','navalAtk','navalHull'].includes(k)));
  const allowed=c&&CIV_ARCHERY_RESEARCH[c.n];
  const available=b.k==='rng'&&allowed!==undefined
