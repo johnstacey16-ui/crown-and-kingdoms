@@ -379,3 +379,7 @@ After `fc10ccd`, a separate Dock technology upgrades the existing demolition uni
 ### 2026-12-05 — Burmese Heated Shot
 
 After `3bfea92`, paid Castle Age University research adds ship-class damage to Burmese Tower and Castle arrows. The amount uses current Tower research. [Update 188329 data](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json) provides technology 380 and the three Tower ship-attack values. Defensive Dock garrisons remain open.
+
+### 2026-12-06 — Defensive Dock garrisons
+
+After `091a6a5`, Docks reserve up to five berths for owned Fishing Ships across solo and preview. Each occupied berth adds one defensive arrow. Unloading uses only free adjacent water, and saves restore the manifest and in-flight volleys. [Naval rules reference](https://www.ageofempires.com/news/a-new-naval-warfare-in-age-of-empires-ii-definitive-edition/).

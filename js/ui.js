@@ -469,6 +469,7 @@ if(s.length){
  const a=s[0],building=a.q!=null,queue=Array.isArray(a.q)?a.q:[],def=building&&typeof B[a.k]?.n==='string'?B[a.k]:null;
  if(building){
   l=`${def?.n||'Building'}  HP ${a.hp|0}/${a.mh||0}`;
+  if(a.k==='dock'&&a.done)l+=`  Sheltered ${Array.isArray(a.cg)?a.cg.filter(u=>u?.hp>0&&u.ld===a).length:0}/${civilizationGarrisonCapacity(a)}`;
   if(a.done&&queue.length){
    const names=queue.map(q=>q&&U[q.k]?(unitName(q.k,a.t)?.[0]||'?'):'?').join('');
    const remaining=queueWait?.label||(Number.isFinite(queue[0]?.t)?queue[0].t.toFixed(0)+'s':'time unknown');

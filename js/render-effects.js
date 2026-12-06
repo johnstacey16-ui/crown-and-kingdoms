@@ -233,7 +233,7 @@ function advanceTintPredictions(budgetMs=3,maxCreations=4){
  return {created,attempts};
 }
 let WQ=[];
-function queueWarm(){WQ=[];cancelTintPredictions();queueRosterTintWarmup(S);const uu=new Set(CIV.map(c=>c.uu)),mine=new Set((S.civ||[0,1]).map(c=>CIV[c].uu));for(const k in U){if(k==='tw'||k==='cs'||k==='tca')continue;if(uu.has(k)&&!mine.has(k))continue;for(const t of[0,1,2,3]){WQ.push([k,t,0,0]);for(let f=0;f<4;f++)WQ.push([k,t,1,f])}}WQ.reverse()}
+function queueWarm(){WQ=[];cancelTintPredictions();queueRosterTintWarmup(S);const uu=new Set(CIV.map(c=>c.uu)),mine=new Set((S.civ||[0,1]).map(c=>CIV[c].uu));for(const k in U){if(k==='tw'||k==='cs'||k==='tca'||k==='dka')continue;if(uu.has(k)&&!mine.has(k))continue;for(const t of[0,1,2,3]){WQ.push([k,t,0,0]);for(let f=0;f<4;f++)WQ.push([k,t,1,f])}}WQ.reverse()}
 function warm(){
  const t0=performance.now();
  const restoring=typeof graphicsRestorePending==='function'&&graphicsRestorePending();

@@ -5,7 +5,7 @@ import {currentCivilizationRuntime} from '../scripts/check-civilization-catalogu
 
 const runtime=currentCivilizationRuntime();
 const graphics=JSON.parse(readFileSync(new URL('../docs/graphics-inventory.json',import.meta.url),'utf8'));
-const defenseOnly=new Set(['tw','cs','tca']);
+const defenseOnly=new Set(['tw','cs','tca','dka']);
 
 test('art inventory covers every playable unit and building without phantom completed assets',()=>{
  const units=Object.keys(runtime.units).filter(k=>!defenseOnly.has(k)).sort();

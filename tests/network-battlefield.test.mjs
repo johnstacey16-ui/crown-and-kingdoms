@@ -927,6 +927,64 @@ test('Burmese Heated Shot strengthens actual defensive arrows against ships',()=
  assert.equal(c.run(`volley(S.bs.find(b=>b.netId===${JSON.stringify(tower)}),S.us.find(u=>u.netId===${JSON.stringify(ship)}))`),damage);
 });
 
+test('Dock shelter uses five owned Fishing Ships, fires live arrows and unloads into water',()=>{
+ const c=fixture();
+ c.run(`S.civ=[27,0];S.age=[2,2];S.el.fill(0);
+  for(let y=29;y<41;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;
+  globalThis.dock=addB(0,'dock',24,28,true);
+  globalThis.boats=Array.from({length:6},(_,i)=>addU(0,'fish',22.5+i,33.5));
+  globalThis.foeShip=addU(1,'gal',29.5,30.5);
+  globalThis.foreignBoat=addU(1,'fish',35.5,34.5);
+  globalThis.warship=addU(0,'gal',29.5,32.5);`);
+ const dock=c.run('dock.netId'),ids=Array.from(c.run('boats.map(ship=>ship.netId)'));
+ const shelter=(entities,team=0)=>c.act({type:'garrison',entities,target:dock},team);
+ const unload=()=>c.act({type:'unload',entities:[dock]});
+ const preview=mapFixture(c);
+ preview.map.refresh(c.run('S'),0,c.run('W'),c.run('H'),true);
+ preview.map.choose({x:22.5,y:33.5});
+ preview.map.choose({x:25,y:29});
+ assert.equal(preview.orders.at(-1)?.type,'garrison');
+ assert.equal(preview.orders.at(-1)?.target,dock);
+ assert.equal(c.run("upB(dock,1);S.pj.filter(p=>p.a.k==='dka').length"),0);
+ assert.equal(shelter([c.ids.worker]),false);
+ assert.equal(shelter([c.run('warship.netId')]),false);
+ assert.equal(shelter([c.run('foreignBoat.netId')],1),false);
+ assert.equal(shelter(ids),false);
+ assert.equal(shelter(ids.slice(0,4)),true);
+ assert.equal(shelter(ids.slice(4)),false,'pending orders reserve berths');
+ assert.equal(c.run('S.sel=[boats[4]];orderSel(dock,25,29)'),true,'solo A context shares the shelter order');
+ assert.equal(shelter(ids.slice(5)),false);
+ c.run('for(let i=0;i<220;i++)for(const boat of boats)upU(boat,1/30)');
+ assert.equal(c.run('dock.cg.length'),5);
+ assert.equal(c.run('boats[5].ld==null'),true);
+ assert.equal(c.run("upB(dock,1/30);S.pj.filter(p=>p.a.k==='dka').length"),5);
+ const ship=c.run('foeShip.netId');
+ assert.equal(c.run("saveG(false,'ck-dock-shelter')&&loadG(false,'ck-dock-shelter')"),true);
+ c.run(`globalThis.loadedDock=S.bs.find(b=>b.netId===${JSON.stringify(dock)});
+  globalThis.loadedEnemy=S.us.find(u=>u.netId===${JSON.stringify(ship)});`);
+ assert.equal(c.run('loadedDock.cg.length'),5);
+ assert.equal(c.run("S.pj.filter(p=>p.a.k==='dka').length"),5);
+ const ordinary=c.run('pjs(1);mhp(loadedEnemy)-loadedEnemy.hp');
+ assert.equal(ordinary,5,'unheated arrows deal minimum damage through Galley armour');
+ c.run('S.tech[0].heatedShot=1;loadedEnemy.hp=mhp(loadedEnemy);loadedDock.cd=0;upB(loadedDock,1/30);pjs(1)');
+ assert.equal(c.run('mhp(loadedEnemy)-loadedEnemy.hp'),20);
+ c.run(`globalThis.waterBefore=S.wt.slice();S.wt.fill(0);`);
+ assert.equal(unload(),false,'blocked water exits retain the docked fleet');
+ assert.equal(c.run('loadedDock.cg.length'),5);
+ c.run('S.wt.set(waterBefore)');
+ assert.equal(unload(),true);
+ assert.equal(c.run('loadedDock.cg.length'),0);
+ assert.equal(c.run(`(()=>{const released=S.us.filter(u=>${JSON.stringify(ids.slice(0,5))}.includes(u.netId));
+  return released.length===5&&new Set(released.map(u=>Math.floor(u.y)*W+Math.floor(u.x))).size===5&&
+   released.every(u=>!u.ld&&S.wt[Math.floor(u.y)*W+Math.floor(u.x)]>0)})()`),true);
+ assert.equal(c.run("loadedDock.cd=0;upB(loadedDock,1/30);S.pj.filter(p=>p.a.k==='dka').length"),0);
+ assert.equal(shelter([ids[0]]),true);
+ c.run(`globalThis.returnee=S.us.find(u=>u.netId===${JSON.stringify(ids[0])});upU(returnee,1/30)`);
+ assert.equal(c.run('returnee.ld===loadedDock'),true);
+ c.run("loadedDock.hp=1;dmgT({k:'gal',t:1},loadedDock)");
+ assert.equal(c.run('returnee.hp>0&&!returnee.ld&&S.wt[Math.floor(returnee.y)*W+Math.floor(returnee.x)]>0'),true);
+});
+
 test('transport boarding and visible-shore landings preserve manifests, ownership and distinct safe passenger positions',()=>{
  const c=fixture();
  c.run("for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;worker.x=24.5;worker.y=29.5;soldier.x=25.5;soldier.y=29.5;soldier.st=4;globalThis.ship=addU(0,'trn',24.5,30.5)");

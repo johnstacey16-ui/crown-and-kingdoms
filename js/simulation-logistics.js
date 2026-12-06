@@ -169,16 +169,37 @@ function orderSiegeBoarding(ram,units){
 }
 
 /* Garrison healing, safe unloading and Town Bell shelter reservations. */
+function dockBoardingRoute(ship,dock){
+ return path(ship,goalNear(dock,1.3,.1));
+}
+function orderDockShelter(dock,ships){
+ if(dock?.k!=='dock'||!dock.done||dock.hp<=0||!S.bs.includes(dock)||!ships.length||
+  new Set(ships).size!==ships.length||ships.some(ship=>!S.us.includes(ship)||ship.hp<=0||ship.ld||!buildingGarrisonCanBoard(dock,ship)))return false;
+ const cargo=dock.cg??[];
+ if(!Array.isArray(cargo)||new Set(cargo).size!==cargo.length||
+  cargo.some(ship=>!S.us.includes(ship)||ship.hp<=0||ship.ld!==dock||!buildingGarrisonAccepts(dock,ship)))return false;
+ const alreadyOrdered=S.us.filter(ship=>ship.hp>0&&!ship.ld&&ship.o==='B'&&ship.tg===dock&&
+  buildingGarrisonAccepts(dock,ship)&&!ships.includes(ship)).length;
+ if(cargo.length+alreadyOrdered+ships.length>civilizationGarrisonCapacity(dock))return false;
+ const routes=ships.map(ship=>dockBoardingRoute(ship,dock));
+ if(routes.some(route=>!route))return false;
+ ships.forEach((ship,index)=>{
+  ship.o='B';ship.tg=dock;ship.p=routes[index];ship.rp=1;
+  ship.pt=null;ship.as=0;ship.ret=0;ship.guardTarget=null;
+  ship.ut=null;ship.unloadBeach=null;ship.unloadRouteRetryAt=0;
+ });
+ return true;
+}
 function healGarrison(b,dt){if(b.k==='house'||!b.cg?.length)return;const rate=S.tech[b.t]?.herbalMedicine ? .6 : .1;
  for(const u of b.cg)if(u&&S.us.includes(u)&&u.hp>0&&u.ld===b&&u.t===b.t)u.hp=Math.min(mhp(u),u.hp+rate*dt);
 }
 function unload(b,quiet=false,carrierDestroyed=false){
- const siege=siegeCarrierCapacity(b?.k)>0;
+ const siege=siegeCarrierCapacity(b?.k)>0,dock=b?.k==='dock';
  if(!S||!b||!Number.isInteger(b.t)||!S.tech[b.t]||!Array.isArray(b.cg)||
-  (siege?(!carrierDestroyed&&(b.hp<=0||b.ld||!S.us.includes(b))):b.hp<=0||!b.done||!B[b.k]||!civilizationGarrisonCapacity(b))){
+  (siege?(!carrierDestroyed&&(b.hp<=0||b.ld||!S.us.includes(b))):(b.hp<=0&&!(dock&&carrierDestroyed))||!b.done||!B[b.k]||!civilizationGarrisonCapacity(b))){
   if(!quiet)note('Select a living garrison with units inside');return false;
  }
- const cg=b.cg.filter(c=>c&&c.hp>0&&c.ld===b&&c.t===b.t&&U[c.k]&&!U[c.k].sh);
+ const cg=b.cg.filter(c=>c&&c.hp>0&&c.ld===b&&c.t===b.t&&U[c.k]&&(dock?c.k==='fish':!U[c.k].sh));
  if(!cg.length){b.cg=[];if(!quiet)note('No living passengers in this garrison');return false}
  const size=Number.isInteger(b.s)&&b.s>0?b.s:1,baseX=Math.floor(b.x),baseY=Math.floor(b.y),spots=[];
  /* Only units near the garrison can occupy one of its possible unload tiles. */
@@ -189,14 +210,17 @@ function unload(b,quiet=false,carrierDestroyed=false){
   // crossing order can move them to an isolated far side.
   for(const [x,y] of connectedLandingTiles(baseX,baseY,6).slice(1))
    if(!occupied.has(y*W+x))spots.push({x,y,score:(x-baseX)**2+(y-baseY)**2});
- }else for(let r=1;r<=6;r++){
+ }else for(let r=1;r<=(dock?1:6);r++){
   for(let dy=-r;dy<size+r;dy++)for(let dx=-r;dx<size+r;dx++){
    if(dx>=0&&dy>=0&&dx<size&&dy<size)continue;
    if(dx!==-r&&dy!==-r&&dx!==size+r-1&&dy!==size+r-1)continue;
    const x=baseX+dx,y=baseY+dy;
    if(x<=0||y<=0||x>=W-1||y>=H-1)continue;
    const idx=y*W+x;
-   if(S.g[idx]||S.wt[idx]===1||S.nd[idx]||occupied.has(idx))continue;
+   if(S.nd[idx]||occupied.has(idx))continue;
+   if(dock){
+    if(!S.wt[idx]||S.bs.some(other=>other.hp>0&&x>=other.x&&y>=other.y&&x<other.x+other.s&&y<other.y+other.s))continue;
+   }else if(S.g[idx]||S.wt[idx]===1)continue;
    const gapX=Math.max(0,-dx,dx-size+1),gapY=Math.max(0,-dy,dy-size+1);
    spots.push({x,y,idx,score:gapX*gapX+gapY*gapY});
   }
@@ -289,7 +313,7 @@ function tickSiegeTowerCrossing(tower,dt){
 }
 function townBell(t){
  const workers=S.us.filter(u=>u.t===t&&u.k==='vil'&&u.hp>0&&!u.ld);
- const shelters=S.bs.filter(b=>b.t===t&&b.done&&b.hp>0&&civilizationGarrisonCapacity(b)&&!khmerHouseNeedsEvacuation(b));
+ const shelters=S.bs.filter(b=>b.t===t&&b.done&&b.hp>0&&b.k!=='dock'&&civilizationGarrisonCapacity(b)&&!khmerHouseNeedsEvacuation(b));
  const occupancy=new Map(),living=new Set(S.us);
  for(const b of shelters){
   const residents=new Set();

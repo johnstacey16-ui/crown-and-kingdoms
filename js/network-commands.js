@@ -90,6 +90,7 @@
     if (!unit || unit.t!==team || unit.hp<=0 || unit.ld || !world.us.includes(unit) || !U[unit.k]) return [];
     const options=[{type:'stop',label:'Stop',cost:{},locked:''}];
     if(unit.k==='mon')options.push({type:'convert',label:'Convert',targeted:true,cost:{},locked:unit.rel?'Carrying a relic':(unit.faith??100)<100?'Faith recharging':''});
+    if (unit.k==='fish') options.push({type:'garrison',label:'Shelter in Dock',targeted:true,cost:{},locked:''});
     if (!U[unit.k].sh) options.push({type:'garrison',label:'Garrison / board transport',targeted:true,cost:{},locked:''});
     if (unit.k==='vil' || U[unit.k].sh || unit.k==='serjeant'&&world.civ?.[team]===34)
       options.push({type:'repair',label:unit.k==='serjeant'?'Repair owned Donjon':unit.k==='vil'?'Repair building, ship or siege':'Repair ship',targeted:true,cost:{},locked:''});
@@ -261,8 +262,9 @@
       if(!siege&&(!activeBuildings(entities)||!civilizationGarrisonCapacity(b,S)))return false;
       // Reject corrupt/foreign manifests rather than silently discarding passengers.
       if (!Array.isArray(b.cg) || !b.cg.length || new Set(b.cg).size!==b.cg.length ||
-          b.cg.some(u=>!S.us.includes(u)||u.hp<=0||u.ld!==b||u.t!==team||!U[u.k]||U[u.k].sh||
-            siege&&!siegePassengerKind(u.k))||siege&&b.cg.length>siege) return false;
+          b.cg.some(u=>!S.us.includes(u)||u.hp<=0||u.ld!==b||u.t!==team||!U[u.k]||
+            (siege?U[u.k].sh||!siegePassengerKind(u.k):!buildingGarrisonAccepts(b,u,S)))||
+          b.cg.length>(siege||civilizationGarrisonCapacity(b,S))) return false;
       return unload(b) === true;
     }
     if(order.type==='wall-cross'){
@@ -361,6 +363,7 @@
           !inSight(target,visibility(S,team,W,H),W,H) ||
           (target.t!==team && S.dip?.[team]?.[target.t]!=='ally')) return false;
       if (order.type==='garrison') {
+        if(building&&target.k==='dock')return target.t===team&&orderDockShelter(target,entities);
         if(siegeCarrierCapacity(target.k))return orderSiegeBoarding(target,entities);
         const capacity=building ? (target.done&&civilizationGarrisonCapacity(target,S)) : (target.t===team&&U[target.k]?.cap);
         const cargo=target.cg||[];

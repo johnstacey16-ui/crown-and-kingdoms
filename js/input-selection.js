@@ -8,6 +8,11 @@ function orderSel(tg,wx,wy){if(!S||!Number.isFinite(wx)||!Number.isFinite(wy)||w
  const mule=S.sel.find(b=>b&&b.k==='mule'&&b.t===0&&b.hp>0&&b.done&&S.bs.includes(b));
  if(mule){const moved=orderMuleCart(mule,Math.floor(wx),Math.floor(wy));if(moved)note('Mule Cart moving');return moved}
  const buildings=[...new Set(S.sel.filter(b=>b&&S.bs.includes(b)&&b.hp>0&&b.t===0&&b.done&&Array.isArray(b.q)&&B[b.k]?.tr?.length))];if(!buildings.length)return false;const rallyTarget=tg&&(tg.amt>0||validTradePartner(0,tg))?tg:null;for(const b of buildings)b.rally={x:wx,y:wy,t:rallyTarget};fx.push({x:wx,y:wy,l:.5,k:'p'});note(buildings.length>1?'Rally point set for '+buildings.length+' buildings':'Rally point set');return true}
+if(tg?.k==='dock'&&tg.t===0&&us.every(u=>u.k==='fish')){
+ const accepted=orderDockShelter(tg,us);
+ note(accepted?'Fishing Ships moving to shelter':'Dock is full, unfinished or unreachable');
+ return accepted;
+}
 const tradeTarget=validTradePartner(0,tg);
 const treeTarget=isStandingTree(tg)&&vis(tg);
 if(tg&&us.length===1&&us[0].k==='siegeTower'&&tg.t>0&&['wall','palisade'].includes(tg.k)){

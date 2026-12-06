@@ -10,18 +10,22 @@ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
 
 test('building tick has one owner and retains the validated production dependencies',()=>{
- assert.match(updates,/function upB\(b,dt\)\{if\(!b\|\|!b\.done\|\|b\.hp<=0\|\|!Number\.isFinite\(dt\)\|\|dt<=0\)return;/);
  assert.doesNotMatch(simulation,/function upB\(/);
  for(const call of ['healGarrison(b,dt)','launchProjectile(o,e)','trainRate(b,q.k)','livePopulation(b.t)','spawnPos(b)','addU(b.t,q.k','S.tech[b.t]'])
   assert.ok(updates.includes(call),'building tick retains '+call);
  assert.ok(simulation.includes('upB(b,dt)'),'main simulation still ticks every building');
  assert.doesNotThrow(()=>new vm.Script(updates,{filename:'js/simulation-building-updates.js'}));
- const tick=vm.runInNewContext(updates+'\nupB');
+ const releases=[];
+ const tick=vm.runInNewContext(updates+'\nupB',{unload:(...args)=>releases.push(args)});
  for(const b of [null,{done:false,hp:100},{done:true,hp:0}]){
   const before=JSON.stringify(b);
   assert.doesNotThrow(()=>tick(b,0.1));
   assert.equal(JSON.stringify(b),before,'invalid buildings must not progress');
  }
+ const sunkDock={k:'dock',done:true,hp:0,cg:[{}],rs:{k:'gillnets',t:20}};
+ tick(sunkDock,.1);
+ assert.deepEqual(releases,[[sunkDock,true,true]]);
+ assert.equal(sunkDock.rs.t,20);
 });
 
 test('browser, headless and offline runtimes include one building tick before simulation',()=>{
