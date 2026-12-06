@@ -431,3 +431,7 @@ After `a1afcbf`, the shared projectile resolver applies the Saracen team bonus a
 ### 2026-12-06 — Saracen naval bonuses
 
 After `868e93c`, Galleys use a shorter shared reload and Transports use the same civilization capacity at boarding, save validation and landing. Tests cover blocked landings and wounded ships on reload. [Reference](https://aoe2civs.com/civ/saracens).
+
+### 2026-12-06 — Saracen camel health
+
+After `8aaf529`, the Saracen camel bonus follows the unit tier, with flat research added separately. Upgrades, conversion and older saves preserve damage while adjusting maximum HP. [Reference](https://aoe2civs.com/civ/saracens).
