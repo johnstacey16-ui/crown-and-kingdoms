@@ -193,7 +193,12 @@ const BURMESE_TRANSPORT=Object.freeze({
  name:'Transport Ship',hp:70,damage:0,range:0,sight:5,speed:1.45,
  meleeArmor:0,pierceArmor:2,trainTime:46,capacity:20,cost:Object.freeze({w:125})
 });
+// Update 188329 merchant unit 17.
+const BURMESE_TRADE_COG=Object.freeze({
+ name:'Trade Cog',hp:80,sight:6,speed:1.65,meleeArmor:0,pierceArmor:6,trainTime:36
+});
 function burmeseWarshipProfile(kind,team,world=S){
+ if(kind==='cog'&&world?.civ?.[team]===27)return BURMESE_TRADE_COG;
  if(kind==='trn'&&world?.civ?.[team]===27)return BURMESE_TRANSPORT;
  if(kind==='cgal'&&world?.civ?.[team]===27)return world.tech?.[team]?.eliteCgal?
   BURMESE_ELITE_CANNON_GALLEON:BURMESE_CANNON_GALLEON;
