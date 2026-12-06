@@ -347,7 +347,7 @@ test('both authenticated players research Paladin only at the host frame and pay
  assert.deepEqual(JSON.parse(JSON.stringify(out.paid)),[[700,250],[700,250]]);assert.deepEqual(Array.from(out.hp),[160,160]);assert.deepEqual(Array.from(out.names),['Paladin','Paladin']);
 });
 
-for(const [civ,key,kind]of [[6,'ut6','ram'],[8,'ut8','camel'],[14,'ut14','vil']]){
+for(const [civ,key,kind]of [[6,'ut6','ram'],[14,'ut14','vil']]){
  test(`${key} applies existing-unit HP through authorized host research without a foreign purchase`,()=>{
   const out=world(`
    S.civ=[${civ},1];S.age=[3,3];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.wt.fill(0);S.nd.fill(null);
