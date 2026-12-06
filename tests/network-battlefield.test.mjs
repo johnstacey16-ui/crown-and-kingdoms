@@ -1058,8 +1058,11 @@ test('Burmese Trade Cogs train with the updated hull and complete a saved voyage
   globalThis.partner=addB(1,'dock',44,28,true);
   globalThis.univ=addB(0,'univ',20,23,true);
   globalThis.foreignCog=addU(1,'cog',52,35);
+  globalThis.market=addB(0,'market',24,22,true);
+  globalThis.cart=addU(0,'cart',24,22);
+  globalThis.fish=addU(0,'fish',26,35);
   for(let i=0;i<4;i++)addB(0,'house',18+i*2,20,true);`);
- const dock=c.run('harbour.netId'),univ=c.run('univ.netId');
+ const dock=c.run('harbour.netId'),univ=c.run('univ.netId'),market=c.run('market.netId');
  const order=(type,value,building=dock)=>c.act({type,entities:[building],value});
  assert.equal(order('train','cog'),false);
  c.run('S.age[0]=1;S.sel=[harbour];orderSel(partner,45,29)');
@@ -1075,13 +1078,30 @@ test('Burmese Trade Cogs train with the updated hull and complete a saved voyage
  assert.equal(c.run('mhp(foreignCog)'),65);
  assert.equal(c.view(0).battlefield.attackers.includes(id),false);
  assert.equal(c.run("cog.tradeDestKey==='1:dock:44:28'"),true);
+ assert.equal(order('research','caravan',market),false,'Castle Age is required');
  c.run('S.age[0]=3');
+ assert.equal(order('research','caravan'),false,'Caravan belongs to the Market');
+ for(const tech of ['navalAtk','navalHull']){
+  assert.equal(order('research',tech),false);
+  assert.equal(c.run(`technologyTreeModel(0).buildings.find(b=>b.id==='dock').research.some(t=>t.id==='${tech}')`),false);
+  assert.equal(c.run(`technologyTreeModel(1).buildings.find(b=>b.id==='dock').research.some(t=>t.id==='${tech}')`),true);
+ }
  for(const tech of ['careening','dryDock','clinkerConstruction','carvelHull']){
   assert.equal(order('research',tech,univ),true);
   c.run(`upB(univ,TE.${tech}.t)`);
  }
  assert.equal(c.run("combatArmor(cog,'p')"),8);
  assert.ok(Math.abs(c.run('unitSpeed(cog)')-1.65*1.21)<1e-9);
+ const before=()=>Array.from(c.run('[cog,cart,fish,foreignCog].map(unitSpeed)'));
+ const baseSpeed=before(),gold=c.run('S.res[0].g'),food=c.run('S.res[0].f');
+ assert.equal(order('research','caravan',market),true);
+ assert.equal(c.run('S.res[0].g'),gold-200);
+ assert.equal(c.run('S.res[0].f'),food-200);
+ c.run('upB(market,39)');
+ assert.deepEqual(before(),baseSpeed);
+ c.run('upB(market,1)');
+ before().forEach((value,i)=>assert.ok(Math.abs(value-baseSpeed[i]*(i<2?1.2:1))<1e-9));
+ assert.equal(order('research','caravan',market),false);
  const paid=c.run('S.res[0].g'),partnerGold=c.run('S.res[1].g');
  c.run('for(let i=0;i<2400&&!cog.tradeReturning;i++)upU(cog,1/30)');
  assert.equal(c.run('cog.tradeReturning'),true);
@@ -1093,6 +1113,7 @@ test('Burmese Trade Cogs train with the updated hull and complete a saved voyage
  assert.equal(c.run('S.res[0].g'),paid+cargo);
  assert.equal(c.run('S.res[1].g'),partnerGold);
  assert.equal(c.run('cog.tradeCargo'),0);
+ assert.ok(Math.abs(c.run('unitSpeed(cog)')-1.65*1.21*1.2)<1e-9);
 });
 
 test('transport boarding and visible-shore landings preserve manifests, ownership and distinct safe passenger positions',()=>{
