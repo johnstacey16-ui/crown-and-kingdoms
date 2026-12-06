@@ -1033,6 +1033,51 @@ test('Burmese Cannon Galleons use the paid Elite tier in production and projecti
  assert.deepEqual(stats(),[142,150,15,10,17,1.05,6]);
 });
 
+test('Burmese Trade Cogs train with the updated hull and complete a saved voyage',()=>{
+ const c=fixture();
+ c.run(`S.civ=[27,0];S.age=[0,3];S.tech=[{},{}];S.wt.fill(1);S.nd.fill(null);
+  setDiplomacy(0,1,'neutral');
+  globalThis.harbour=addB(0,'dock',20,28,true);
+  globalThis.partner=addB(1,'dock',44,28,true);
+  globalThis.univ=addB(0,'univ',20,23,true);
+  globalThis.foreignCog=addU(1,'cog',52,35);
+  for(let i=0;i<4;i++)addB(0,'house',18+i*2,20,true);`);
+ const dock=c.run('harbour.netId'),univ=c.run('univ.netId');
+ const order=(type,value,building=dock)=>c.act({type,entities:[building],value});
+ assert.equal(order('train','cog'),false);
+ c.run('S.age[0]=1;S.sel=[harbour];orderSel(partner,45,29)');
+ assert.equal(order('train','cog'),true);
+ assert.equal(c.run('harbour.q[0].t'),36);
+ assert.equal(c.run('S.res[0].w'),1900);
+ assert.equal(c.run('S.res[0].g'),1950);
+ c.run("upB(harbour,35)");
+ assert.equal(c.run("S.us.filter(u=>u.k==='cog'&&u.t===0).length"),0);
+ c.run("upB(harbour,1);globalThis.cog=S.us.find(u=>u.k==='cog'&&u.t===0)");
+ const id=c.run('cog.netId');
+ assert.deepEqual(Array.from(c.run("[mhp(cog),unitSpeed(cog),unitSight(cog),combatArmor(cog,'m'),combatArmor(cog,'p')]")),[80,1.65,6,0,6]);
+ assert.equal(c.run('mhp(foreignCog)'),65);
+ assert.equal(c.view(0).battlefield.attackers.includes(id),false);
+ assert.equal(c.run("cog.tradeDestKey==='1:dock:44:28'"),true);
+ c.run('S.age[0]=3');
+ for(const tech of ['careening','dryDock','clinkerConstruction','carvelHull']){
+  assert.equal(order('research',tech,univ),true);
+  c.run(`upB(univ,TE.${tech}.t)`);
+ }
+ assert.equal(c.run("combatArmor(cog,'p')"),8);
+ assert.ok(Math.abs(c.run('unitSpeed(cog)')-1.65*1.21)<1e-9);
+ const paid=c.run('S.res[0].g'),partnerGold=c.run('S.res[1].g');
+ c.run('for(let i=0;i<2400&&!cog.tradeReturning;i++)upU(cog,1/30)');
+ assert.equal(c.run('cog.tradeReturning'),true);
+ assert.equal(c.run('S.res[0].g'),paid);
+ const cargo=c.run('cog.tradeCargo');
+ assert.ok(cargo>0);
+ assert.equal(c.run("saveG(false,'ck-burmese-trade')&&loadG(false,'ck-burmese-trade')"),true);
+ c.run(`globalThis.cog=S.us.find(u=>u.netId===${JSON.stringify(id)});for(let i=0;i<2400&&cog.tradeReturning;i++)upU(cog,1/30)`);
+ assert.equal(c.run('S.res[0].g'),paid+cargo);
+ assert.equal(c.run('S.res[1].g'),partnerGold);
+ assert.equal(c.run('cog.tradeCargo'),0);
+});
+
 test('transport boarding and visible-shore landings preserve manifests, ownership and distinct safe passenger positions',()=>{
  const c=fixture();
  c.run("for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;worker.x=24.5;worker.y=29.5;soldier.x=25.5;soldier.y=29.5;soldier.st=4;globalThis.ship=addU(0,'trn',24.5,30.5)");
