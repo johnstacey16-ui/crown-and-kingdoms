@@ -29,6 +29,21 @@ function compactRubble(now){
 }
 
 
+function tickBimaristan(dt){
+ const monks=S.us.filter(u=>u.k==='mon'&&u.hp>0&&!u.ld&&S.civ[u.t]===8&&S.tech[u.t]?.bimaristan);
+ if(!monks.length)return;
+ const {radius,hpPerSecond}=TE.bimaristan.healingAura;
+ for(const unit of S.us){
+  if(unit.hp<=0||unit.ld||U[unit.k]?.sh||mechanicalSiege(unit.k))continue;
+  const max=mhp(unit);
+  if(unit.hp>=max)continue;
+  const covered=monks.some(monk=>monk!==unit&&
+   (monk.x-unit.x)**2+(monk.y-unit.y)**2<=radius*radius&&
+   (monk.t===unit.t||diplomacyRelation(monk.t,unit.t)==='ally'));
+  if(covered)unit.hp=Math.min(max,unit.hp+hpPerSecond*dt);
+ }
+}
+
 /* ===== SIMULATION STEP ===== */
 // Preserve this coordinator's call ordering and 30 Hz tick cadence.
 function step(dt){
@@ -46,6 +61,7 @@ function step(dt){
     if(n.t===0)note('Farm reseeded (-60 wood)'+(collected?' · Folwark collected '+collected+' food':''));
   }
   for(const u of S.us)upU(u,dt);
+  if(S.civ?.some((civ,team)=>civ===8&&S.tech[team]?.bimaristan))tickBimaristan(dt);
   sep();
   WL(dt);
   if(cmp)cmpTick(dt);

@@ -127,7 +127,11 @@ export function inspectCivilizationCatalogue(catalogue,runtime){
      errors.push('Unavailable early research '+key+' for '+entry.name);
    }
   }
-  if(typeof actual?.fx!=='function'||!(typeof actual?.ut?.fx==='function'||hasUnitStatEffects(actual?.ut)))
+  const aura=actual?.ut?.healingAura;
+  const hasHealingAura=Number.isFinite(aura?.radius)&&aura.radius>0&&
+   Number.isFinite(aura?.hpPerSecond)&&aura.hpPerSecond>0;
+  if(aura!==undefined&&!hasHealingAura)errors.push('Invalid healing aura for '+entry.name);
+  if(typeof actual?.fx!=='function'||!(typeof actual?.ut?.fx==='function'||hasUnitStatEffects(actual?.ut)||hasHealingAura))
    errors.push('Missing live civilization/technology effects for '+entry.name);
   if(['hpb','atkb','rangeBonus','mountedDamageReduction','minimumRangeReduction'].some(field=>actual?.ut?.[field]!==undefined)&&!hasUnitStatEffects(actual.ut))
    errors.push('Invalid unit-stat technology effects for '+entry.name);
