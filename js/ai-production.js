@@ -41,6 +41,7 @@ for(const b of bl)if(b.done&&b.hp>0&&rsOf(b).length&&!b.rs&&(!Array.isArray(b.q)
    if(candidates.filter(u=>u.k===kind&&!u.ld).length<minimum)return false;
   }
   if((k==='careening'||k==='dryDock')&&!my.some(u=>u.hp>0&&!u.ld&&U[u.k]?.sh&&U[u.k].dmg>0))return false;
+  if(k==='guilds'&&S.t-(S.ai?.[t]?.lastMarketTrade??-Infinity)>120)return false;
   if(k==='caravan'&&!my.some(u=>(u.k==='cart'||u.k==='cog')&&u.hp>0&&!u.ld&&u.tradeDestKey&&!u.tradePaused))return false;
   if(k==='heatedShot'&&(!humanShips.length||!bl.some(defence=>defence.done&&defence.hp>0&&(defence.k==='tower'||defence.k==='castle'))))return false;
   if(k==='demolitionShip'&&!my.some(u=>u.k==='demo'&&u.hp>0&&!u.ld))return false;

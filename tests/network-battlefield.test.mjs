@@ -1179,6 +1179,39 @@ test('both preview seats can order trade from the map and earn gold only at thei
  }
 });
 
+test('Guilds changes the owner’s live Market price after paid research and survives reload',()=>{
+ const c=fixture();
+ c.run(`S.civ=[27,CIV.findIndex(civ=>civ.n==='Franks')];S.age=[2,3];S.tech=[{},{}];
+  S.px[0].w=100;S.px[1].w=100;
+  globalThis.market=addB(0,'market',22,33,true);globalThis.foreign=addB(1,'market',30,33,true);`);
+ const market=c.run('market.netId'),foreign=c.run('foreign.netId');
+ const send=(type,value,building=market,team=0)=>c.act({type,entities:[building],value},team);
+ const buyPrice=()=>c.view(0).buildings.find(b=>b.id===market).commands.find(o=>o.value==='buy-w').cost.g;
+ assert.equal(buyPrice(),130);
+ assert.equal(send('research','guilds'),false);
+ assert.equal(send('research','guilds',foreign,1),false);
+ c.run('S.age[0]=3');
+ assert.equal(send('research','guilds'),true);
+ assert.equal(c.run('S.res[0].f'),1700);
+ assert.equal(c.run('S.res[0].g'),1800);
+ c.run('upB(market,49)');
+ assert.equal(buyPrice(),130);
+ c.run('upB(market,1)');
+ assert.equal(buyPrice(),115);
+ assert.equal(c.run("marketQuote(1,'w','buy').gold"),130);
+ assert.equal(c.run("marketQuote(0,'w','sell').gold"),85);
+ assert.equal(send('market','buy-w'),true);
+ assert.equal(c.run('S.res[0].g'),1685);
+ assert.equal(c.run('S.res[0].w'),2100);
+ assert.equal(c.run('S.px[0].w'),103);
+ assert.equal(send('research','guilds'),false);
+ assert.equal(c.run("saveG(false,'ck-guilds')&&loadG(false,'ck-guilds')"),true);
+ assert.equal(buyPrice(),118);
+ c.run("S.civ[0]=CIV.findIndex(civ=>civ.n==='Burgundians');S.age[0]=2;S.tech[0]={}");
+ assert.equal(send('research','guilds'),true);
+ assert.equal(c.run('S.res[0].f'),1520);
+});
+
 test('preview production trade rallies dispatch only matching merchants from each selected depot',()=>{
  for(const [team,kind,merchant] of [[0,'market','cart'],[1,'dock','cog']]){
   const c=fixture();

@@ -13,7 +13,7 @@ function ageRequirements(t,world=S){
  */
 // Source-current Burgundian discounts and earlier economic research apply
 // to actual payment AND the read-only tech tree. Keep TE costs immutable.
-const BURGUNDIAN_ECONOMIC_TECHS=new Set(['loom','wheel','handcart','gath','carry','axe','saw','gmine','smine','coll','plow','crop']);
+const BURGUNDIAN_ECONOMIC_TECHS=new Set(['loom','wheel','handcart','gath','carry','axe','saw','gmine','smine','coll','plow','crop','guilds']);
 const BURMESE_LUMBER_AGES=Object.freeze({axe:1,saw:2,twoManSaw:3});
 function grantBurmeseLumberResearch(team){
  if(S.civ?.[team]!==27)return;
