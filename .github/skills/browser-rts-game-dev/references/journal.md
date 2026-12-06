@@ -403,3 +403,7 @@ After `63fb15d`, Burmese Trade Cogs use the [pinned unit 17 profile](https://git
 ### 2026-12-06 — Burmese Fishing Ship
 
 After `d1d6dc0`, Fishing Ships use the unarmed [unit 13 hull](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json). Paid production, fishing research and Dock shelter continue through the shared simulation.
+
+### 2026-12-06 — Caravan and Burmese Dock research
+
+After `7df801f`, Castle Age Markets offer [Caravan](https://aoe2civs.com/tech/caravan) for Trade Carts and Trade Cogs. It stacks with naval movement research. The Burmese Dock retires its generic weapon and hull entries through the shared research catalogue.

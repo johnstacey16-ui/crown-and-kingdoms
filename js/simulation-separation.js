@@ -4,14 +4,15 @@
 /* Unit speed upgrades and terrain-safe movement share one owner. */
 function unitSpeed(u){
  const tech=S.tech[u.t]||{};
+ const caravan=tech.caravan&&(u.k==='cart'||u.k==='cog')?1.2:1;
  if(S.civ?.[u.t]===27&&U[u.k]?.sh){
   const base=u.k==='hulk'?HULK_TIERS[burmeseWarshipTier(u.t)].speed:
    burmeseWarshipProfile(u.k,u.t)?.speed??U[u.k].sp;
   const clinker=tech.clinkerConstruction?1.1:1;
-  return base*clinker*(tech.clinkerConstruction&&tech.carvelHull?1.1:1);
+  return base*caravan*clinker*(tech.clinkerConstruction&&tech.carvelHull?1.1:1);
  }
  return (u.k==='scout'&&tech.lcav?1.5:U[u.k].sp+(u.k==='ghulam'?eliteUniqueUnitUpgrade(u.k,u.t)?.speedBonus||0:0))*((tech.husb&&(CAVARM.has(u.k)||u.k==='arambai'))?1.1:1)*((tech.squires&&INFARM.has(u.k))?1.1:1)*((u.k==='mil'&&tech.man)?(.96/.9):1)*(u.k==='vil'?1+(tech.wheel?.1:0)+(tech.handcart?.1:0):1)*((tech.fervor&&u.k==='mon')?1.15:1)*((tech.drill&&B.siege.tr.includes(u.k))?1.5:1)*
- (u.k==='cart'&&caravanseraiAuraActive(u)?B.caravanserai.tradeAura.speed:1)*
+ caravan*(u.k==='cart'&&caravanseraiAuraActive(u)?B.caravanserai.tradeAura.speed:1)*
  (S.civ?.[u.t]===12&&u.k==='batele'?1.1:1)*
  (S.civ?.[u.t]===32&&(u.k==='spear'||u.k==='skirm')?1.1:1)*
  (S.civ?.[u.t]===36&&tech.ut36&&['husswagon','houfnice','hcan','bomb','jan','orgun','conq'].includes(u.k)?1.1:1)*
