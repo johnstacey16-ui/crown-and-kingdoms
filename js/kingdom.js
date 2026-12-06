@@ -383,6 +383,7 @@ function buildingGarrisonCanBoard(b,u,world=S){
 /* Shared faction-adjusted construction prices for UI, AI and host commands. */
 function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech){
  const cost=B[kind]?.cost||{};
+ if(kind==='market'&&civs?.[team]===8)return {...cost,w:cost.w-100};
  if(kind==='farm'&&civs?.[team]===5)return {...cost,w:Math.round(cost.w*.6)};
  if(civs?.[team]===16&&techs?.[team]?.ut16&&['castle','tower'].includes(kind)&&cost.s){
   const replaced=Math.floor(cost.s*.4);

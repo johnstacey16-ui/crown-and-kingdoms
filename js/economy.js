@@ -7,7 +7,8 @@ function marketQuote(team,resource,direction,world=S){
  const price=world?.px?.[team]?.[resource];
  if(!Number.isFinite(price)||price<25||price>400)return null;
  const selling=direction==='sell';
- const fee=grandTrunkRoadActive(team,world) ? .10 : world?.tech?.[team]?.guilds ? .15 : .30;
+ const fee=world?.civ?.[team]===8 ? .05 :
+  grandTrunkRoadActive(team,world) ? .10 : world?.tech?.[team]?.guilds ? .15 : .30;
  const rate=selling?1-fee:1+fee;
  const nextPrice=selling?Math.max(25,price-3):Math.min(400,price+3);
  return {gold:Math.round(price*rate),nextGold:Math.round(nextPrice*rate),nextPrice};

@@ -419,3 +419,7 @@ After `fc9dcc9`, Markets and Docks in the multiplayer preview can rally newly tr
 ### 2026-12-06 — Market Guilds
 
 After `a15d7ca`, eligible Markets offer [Guilds](https://aoe2civs.com/tech/guilds). The shared quote controls menus and transactions, including the Burgundian research bonus and the existing Grand Trunk Road rate.
+
+### 2026-12-06 — Saracen Markets
+
+After `f080dd0`, the Saracen building price and commodity fee use the shared construction and quote rules. [Reference](https://aoe2civs.com/civ/saracens).
