@@ -4,10 +4,11 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {headlessGame} from './helpers/headless-game.mjs';
 const protocol=readFileSync(new URL('../js/network-sync.js',import.meta.url),'utf8');
+const commandUi=readFileSync(new URL('../js/ui-commands.js',import.meta.url),'utf8');
 function game(civ=1){
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
- vm.runInContext(source+'\n'+protocol+'\nglobalThis.execTest=code=>eval(code);',sandbox);
+ vm.runInContext(source+'\n'+protocol+'\n'+commandUi+'\nglobalThis.execTest=code=>eval(code);',sandbox);
  const run=sandbox.execTest;
  run("kingdoms=2;startAge=3;startRes=3;start();S.age=[3,3];S.civ=["+civ+",0];S.tech=[{},{}];S.res[0]={f:10000,w:10000,g:10000,s:10000};S.us=[];S.bs=[];S.pj=[];globalThis.castle={k:'castle',t:0,x:20,y:20,s:4,hp:1400,mh:1400,done:true,pr:60,q:[],rs:null,cd:999};S.bs.push(castle)");
  return run;
@@ -47,18 +48,51 @@ test('Persian Citadels modifies actual Castle arrow damage vs infantry and only 
  run('S.civ[0]=4;enemy.k="knight"');
  assert.equal(fire(),run("U.cs.dmg")+4-run("combatArmor(enemy,'p')"));
 });
-test('Saracen Counterweights and Malian Farimba change deterministic siege and Stable attacks',()=>{
+test('Counterweights follows Mangonel tiers and improves Trebuchet damage against buildings',()=>{
  const run=game(8);
- run("globalThis.enemy={k:'mil',t:1,x:10,y:10,hp:500,p:[]};globalThis.attacker={k:'mang',t:0,x:11,y:10}");
- const hit=()=>run("(()=>{enemy.hp=500;dmgT(attacker,enemy);return 500-enemy.hp})()");
- const original=hit();
- run('S.tech[0].ut8p=1');
- assert.equal(hit(),original+Math.round(run('U.mang.dmg')*.15));
- run("attacker.k='treb'");
- const siege=hit();
+ run(`S.el.fill(0);
+  globalThis.workshop=addB(0,'siege',24,23,true);
+  globalThis.enemy=addU(1,'mil',31.5,25.5);
+  globalThis.enemyHouse=addB(1,'house',32,29,true);
+  globalThis.siege=addU(0,'mang',27.5,25.5);
+  globalThis.siegeImpact=(attacker,victim)=>{
+   victim.hp=500;S.pj=[];launchProjectile(attacker,victim);pjs(5);
+   return 500-victim.hp;
+  };`);
+ const hit=(victim='enemy')=>run(`siegeImpact(siege,${victim})`);
+ const mangonel=hit();
+ assert.equal(run("research(castle,'ut8p')"),true);
+ assert.equal(run('castle.rs.t'),50);
+ run('upB(castle,49)');
+ assert.equal(hit(),mangonel);
+ run('upB(castle,1)');
+ assert.equal(hit(),mangonel+2);
+ assert.match(run('stt(siege)'),/Atk 14\+2/);
+ for(const [key,expected] of [['onager',4],['siegeOnager',7]]){
+  assert.equal(run(`research(workshop,'${key}')`),true);
+  run(`upB(workshop,TE.${key}.t+1)`);
+  const upgraded=hit();
+  run('S.tech[0].ut8p=0');
+  assert.equal(upgraded-hit(),expected,key);
+  run('S.tech[0].ut8p=1');
+ }
+ assert.equal(run("saveG(false,'ck-counterweights')&&loadG(false,'ck-counterweights')"),true);
+ run(`siege=S.us.find(u=>u.k==='mang');enemy=S.us.find(u=>u.k==='mil');
+  enemyHouse=S.bs.find(b=>b.k==='house');`);
+ assert.match(run('stt(siege)'),/Atk 14\+42/);
+ run("siege=addU(0,'treb',27.5,25.5);siege.trebPacked=false");
+ const building=hit('enemyHouse'),troop=hit();
  run('S.tech[0].ut8p=0');
- assert.equal(siege-hit(),Math.round(run('U.treb.dmg')*.15)*run('U.treb.du'));
- run('S.civ[0]=23;S.tech[0]={};attacker.k="knight"');
+ assert.equal(building-hit('enemyHouse'),6);
+ assert.equal(troop,hit(),'Trebuchet damage against troops stays the same');
+ run('S.civ[0]=0;S.tech[0].ut8p=1');
+ assert.equal(building-hit('enemyHouse'),6,'foreign siege does not gain Counterweights');
+});
+
+test('Malian Farimba changes deterministic Stable attacks',()=>{
+ const run=game(23);
+ run("globalThis.enemy={k:'mil',t:1,x:10,y:10,hp:500,p:[]};globalThis.attacker={k:'knight',t:0,x:11,y:10}");
+ const hit=()=>run("(()=>{enemy.hp=500;dmgT(attacker,enemy);return 500-enemy.hp})()");
  const knight=hit();
  run('S.tech[0].ut23p=1');
  assert.equal(hit(),knight+5);
