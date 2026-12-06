@@ -141,6 +141,7 @@ function grantFolwarkFarmFood(farm,team){
 function gm(u,tg){const t=S.tech[u.t];let m=(t.gath?1.25:1)*(typeof georgianChurchWorkRate==='function'?georgianChurchWorkRate(u):1);const k=tg.k,armenian=S.civ?.[u.t]===41;if(k==='w'){m*=1+(armenian?.28:.2)*!!t.axe+(armenian?.28:.2)*!!t.saw;if(t.wd)m*=1.15;if(t.twoManSaw)m*=1.1}else if(k==='g')m*=1+(armenian?.21:.15)*!!t.gmine+.15*!!t.mn;else if(k==='s')m*=1+(armenian?.21:.15)*!!t.smine+.15*!!t.mn;else if(k==='f'&&tg.fm)m*=1+.15*!!t.fa;
  if(u.k==='fish'&&S.civ?.[u.t]===27)m*=1.1**fishingResearchLevel(t);
  if(u.k==='vil'&&k==='g'&&grandTrunkRoadActive(u.t))m*=1.1;
+ if(u.k==='vil'&&k==='g'&&S.civ?.[u.t]===9)m*=1.25;
  if(u.k==='vil'&&S.civ?.[u.t]===40)m*=1.05;
  return m}
 /* AoE-style farm capacity upgrades add food, rather than incorrectly increasing the harvest rate. */

@@ -31,7 +31,9 @@ function trainRate(b,k){const tech=S.tech[b.t]||{},conscription=tech.cons&&MILIT
    allyGurjara=typeof alliedCivilizationIds==='function'&&alliedCivilizationIds(b.t).includes(39);
  const roman=S.civ?.[b.t]===40&&tech.ut40p&&['mil','legionary','knight','centurion'].includes(k)?1.5:1;
  const circumnavigation=tech.circumnavigation&&hasCircumnavigation(b.t)&&U[k]?.sh?4/3:1;
- return civilizationOwnWorkRate(b)*circumnavigation*roman*conscription*cuman*(b.k==='bar'&&tech.perfusion?2:1)*
+ const gunpowder=typeof GUNPOWDER_UNITS!=='undefined'&&GUNPOWDER_UNITS.has(k)&&typeof civilizationTeamBonusFactor==='function'?
+  civilizationTeamBonusFactor(b.t,'gunpowderTraining'):1;
+ return civilizationOwnWorkRate(b)*circumnavigation*roman*conscription*cuman*gunpowder*(b.k==='bar'&&tech.perfusion?2:1)*
    (allyGurjara&&(camel||elephant)?1.25:1)*civilizationTeamWorkRate(b,'train',k)}
 
 /* Shared rally dispatch for newly trained workers, merchants and military.
