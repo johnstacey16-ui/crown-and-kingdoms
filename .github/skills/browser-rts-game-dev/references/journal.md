@@ -427,3 +427,7 @@ After `f080dd0`, the Saracen building price and commodity fee use the shared con
 ### 2026-12-06 — Saracen foot archers
 
 After `a1afcbf`, the shared projectile resolver applies the Saracen team bonus as building-class damage. Tests cover armour, alliance changes and reloads. [Reference](https://www.aoe2insights.com/civilization/saracens/).
+
+### 2026-12-06 — Saracen naval bonuses
+
+After `868e93c`, Galleys use a shorter shared reload and Transports use the same civilization capacity at boarding, save validation and landing. Tests cover blocked landings and wounded ships on reload. [Reference](https://aoe2civs.com/civ/saracens).
