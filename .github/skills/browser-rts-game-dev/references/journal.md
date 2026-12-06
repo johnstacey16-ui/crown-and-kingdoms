@@ -387,3 +387,7 @@ After `091a6a5`, Docks reserve up to five berths for owned Fishing Ships across 
 ### 2026-12-06 — Burmese Cannon Galleon line
 
 After `fcbc1f0`, the separate Elite Dock research switches the owning team's artillery profile while preserving ship IDs and missing HP. [Update 188329](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json) provides units 420 and 691 and upgrade 376.
+
+### 2026-12-06 — Burmese warship tier limits
+
+After `484b5d7`, the Burmese fire line ends at Fire Ship. Heavy Warships still upgrades Galleys and Hulks. Both hull stats and health gains use the last eligible tier in the [pinned civilization roster](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json).
