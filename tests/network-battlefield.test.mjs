@@ -1179,6 +1179,52 @@ test('both preview seats can order trade from the map and earn gold only at thei
  }
 });
 
+test('preview production trade rallies dispatch only matching merchants from each selected depot',()=>{
+ for(const [team,kind,merchant] of [[0,'market','cart'],[1,'dock','cog']]){
+  const c=fixture();
+  c.run(`S.bs=[];S.civ=[0,1];S.age=[3,3];S.tech=[{},{}];
+   if('${kind}'==='dock')for(let y=26;y<40;y++)for(let x=18;x<43;x++)S.wt[y*W+x]=1;
+   globalThis.home=addB(${team},'${kind}',20,29,true);
+   globalThis.second=addB(${team},'${kind}',20,35,true);
+   globalThis.partner=addB(${1-team},'${kind}',30,29,true);
+   globalThis.hiddenDepot=addB(${1-team},'${kind}',65,15,true);
+   globalThis.other=addB(${team},'${kind==='market'?'dock':'market'}',23,33,true);
+   globalThis.lookout=addU(${team},'scout',27.5,30.5);
+   for(let i=0;i<6;i++)addB(${team},'house',18+i*2,20,true);`);
+  const home=c.run('home.netId'),second=c.run('second.netId'),partner=c.run('partner.netId');
+  const order={type:'rally',entities:[home,second],point:{x:31,y:30},target:partner};
+  const hash=c.worldHash();
+  assert.equal(c.act({...order,point:{x:31,y:33}},team),false);
+  assert.equal(c.act({...order,entities:[home,c.run('other.netId')]},team),false);
+  assert.equal(c.act({...order,target:home,point:{x:21,y:30}},team),false);
+  assert.equal(c.act({...order,target:c.run('hiddenDepot.netId'),point:{x:66,y:16}},team),false);
+  assert.equal(c.worldHash(),hash);
+  const map=mapFixture(c);
+  map.map.refresh(c.run('S'),team,c.run('W'),c.run('H'),true);
+  map.map.choose({x:21,y:30});
+  map.map.choose(order.point);
+  assert.deepEqual(JSON.parse(JSON.stringify(map.orders[0])),{...order,entities:[home]});
+  assert.equal(c.act(order,team),true);
+  assert.equal(c.run('home.rally.t===partner&&second.rally.t===partner&&home.rally.merchantOnly'),true);
+  assert.equal(c.run("saveG(false,'ck-preview-trade-rally')&&loadG(false,'ck-preview-trade-rally')"),true);
+  c.run(`S.humanTeams=[0,1];globalThis.home=S.bs.find(b=>b.netId===${JSON.stringify(home)});
+   globalThis.second=S.bs.find(b=>b.netId===${JSON.stringify(second)});
+   globalThis.partner=S.bs.find(b=>b.netId===${JSON.stringify(partner)});`);
+  assert.equal(c.run('home.rally.merchantOnly&&home.rally.t===partner'),true);
+  assert.equal(c.act({type:'train',entities:[home,second],value:merchant,count:5},team),true);
+  c.run('upB(home,home.q[0].t);upB(second,second.q[0].t)');
+  assert.equal(c.run(`S.us.filter(u=>u.k==='${merchant}').every(u=>u.tradeDestKey===[partner.t,partner.k,partner.x,partner.y].join(':'))`),true);
+  assert.equal(c.run(`new Set(S.us.filter(u=>u.k==='${merchant}').map(u=>u.tradeFromKey)).size`),2);
+  c.run(`{const otherUnit=addU(${team},'${kind==='market'?'vil':'gal'}',21.5,32.5);
+   applyProductionRally(otherUnit,home.rally,home);globalThis.unrallied=otherUnit;}`);
+  assert.equal(c.run("unrallied.o==='i'&&unrallied.p.length===0"),true);
+  c.run(`partner.hp=0;upB(home,home.q[0].t);globalThis.stranded=S.us.filter(u=>u.k==='${merchant}').at(-1)`);
+  assert.equal(c.run("stranded.tradePaused&&!stranded.tradeDestKey&&stranded.p.length===0"),true);
+  assert.equal(c.act({type:'rally',entities:[home],point:{x:27,y:35}},team),true);
+  assert.equal(c.run('!home.rally.merchantOnly&&!home.rally.t'),true);
+ }
+});
+
 test('transport boarding and visible-shore landings preserve manifests, ownership and distinct safe passenger positions',()=>{
  const c=fixture();
  c.run("for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;worker.x=24.5;worker.y=29.5;soldier.x=25.5;soldier.y=29.5;soldier.st=4;globalThis.ship=addU(0,'trn',24.5,30.5)");

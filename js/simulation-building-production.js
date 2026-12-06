@@ -42,6 +42,10 @@ function applyProductionRally(u,rally,producer=null){
  u.o='i';u.p=[];u.tg=null;u.ct=null;u.ret=0;
  const merchant=u.k==='cart'||u.k==='cog';
  if(merchant&&assignTradeRoute(u,rally.t,producer))return;
+ if(rally.merchantOnly){
+  if(merchant)u.tradePaused=true;
+  return;
+ }
  const n=rally.t,worker=n&&((u.k==='vil'&&!n.fi)||(u.k==='fish'&&n.fi&&n.k==='f'));
  if(worker&&n.amt>0&&S.nd[n.y*W+n.x]===n&&knownResource(u,n)&&
    (!n.fm||n.t===u.t)&&(!n.trap||n.t===u.t)){
