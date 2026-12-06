@@ -407,3 +407,7 @@ After `d1d6dc0`, Fishing Ships use the unarmed [unit 13 hull](https://github.com
 ### 2026-12-06 — Caravan and Burmese Dock research
 
 After `7df801f`, Castle Age Markets offer [Caravan](https://aoe2civs.com/tech/caravan) for Trade Carts and Trade Cogs. It stacks with naval movement research. The Burmese Dock retires its generic weapon and hull entries through the shared research catalogue.
+
+### 2026-12-06 — Explicit preview trade routes
+
+After `49cbf55`, both human seats can target a visible foreign Market or Dock, including enemy depots with matching traders. The host plans every selected route before changing orders. Human merchants pause when their route is lost.

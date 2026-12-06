@@ -45,9 +45,9 @@ function caravanseraiAuraActive(u){
 function validTradePartner(team,target,endpoint=null){
  return !!(target&&S.bs.includes(target)&&Array.isArray(target.q)&&target.done&&target.hp>0&&
   (target.k==='market'||target.k==='dock')&&(!endpoint||target.k===endpoint)&&
-  Number.isInteger(target.t)&&target.t>=0&&target.t<S.teamN&&target.t!==team&&!isHostile(team,target.t));
+  Number.isInteger(target.t)&&target.t>=0&&target.t<S.teamN&&target.t!==team&&(S.humanTeams?.includes(team)||!isHostile(team,target.t)));
 }
-function assignTradeRoute(u,target,producer=null){
+function planTradeRoute(u,target,producer=null){
  if(!u||u.hp<=0||u.ld||!['cart','cog'].includes(u.k))return false;
  const endpoint=u.k==='cart'?'market':'dock';
  if(!validTradePartner(u.t,target,endpoint))return false;
@@ -56,11 +56,18 @@ function assignTradeRoute(u,target,producer=null){
  const homes=sources.filter(b=>b.t===u.t&&b.k===endpoint&&b.done&&b.hp>0).map(b=>({b,d:dist2(b)})).sort((a,b)=>a.d-b.d);
  let home=null;for(let j=0;j<Math.min(24,homes.length);j++){const candidate=homes[j].b;if(path(u,goalNear(candidate,1))){home=candidate;break}}
  const route=home?path(u,goalNear(target,1)):null;
- if(!route)return false;
+ return route?{home,target,route}:null;
+}
+function applyTradeRoute(u,{home,target,route}){
  const key=b=>[b.t,b.k,b.x,b.y].join(':');
  u.tradeFromKey=key(home);u.tradeDestKey=key(target);u.tradeReturning=false;u.tradeCargo=0;
  u.tradePaused=false;u.manualTradeMove=false;u.tradeSourceWait=0;u.trWait=0;u.tg=null;u.o='m';u.p=route;u.rp=1;
+ u.pt=null;u.as=0;u.guardTarget=null;
  return true;
+}
+function assignTradeRoute(u,target,producer=null){
+ const plan=planTradeRoute(u,target,producer);
+ return !!plan&&applyTradeRoute(u,plan);
 }
 // Trade income for a completed trip is computed when cargo is earned.
 function tradeTripGold(u,distance){
@@ -70,13 +77,14 @@ function tradeTripGold(u,distance){
  return Math.round(own*(typeof civilizationTeamBonusFactor==='function'?civilizationTeamBonusFactor(u.t,'tradeGold'):1));
 }
 function tickTrader(u,dt){
+ const player=u.t===0||S.humanTeams?.includes(u.t);
  const endpoint=u.k==='cog'?'dock':'market',keyOf=b=>[b.t,b.k,b.x,b.y].join(':');
  // AoE2 DE Xbox fidelity: trade units follow their assigned routes; they do not
  // autonomously flee enemy forces or choose a new escape destination.
  let src=u.tradeFromKey?S.bs.find(b=>keyOf(b)===u.tradeFromKey&&b.t===u.t&&b.k===endpoint&&b.done&&b.hp>0):null;
  if(!src){
   // A lost home depot must not silently reassign the player's trade route.
-  if(u.t===0){u.tradePaused=true;u.tradeFromKey=null;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.o='i';u.p=[];u.rp=0;return}
+  if(player){u.tradePaused=true;u.tradeFromKey=null;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.o='i';u.p=[];u.rp=0;return}
   if((u.tradeSourceWait||0)>0){u.tradeSourceWait=Math.max(0,u.tradeSourceWait-dt);u.o='i';u.p=[];u.rp=0;return}
   const footprintSq=b=>{const sz=b.s||0,dx=Math.max(b.x-u.x,0,u.x-(b.x+sz)),dy=Math.max(b.y-u.y,0,u.y-(b.y+sz));return dx*dx+dy*dy};
   const sources=S.bs.filter(b=>b.t===u.t&&b.k===endpoint&&b.done&&b.hp>0).map(b=>({b,dist2:footprintSq(b)})).sort((a,b)=>a.dist2-b.dist2);
@@ -84,13 +92,13 @@ function tickTrader(u,dt){
   for(let i=0;i<Math.min(24,sources.length);i++){const depot=sources[i].b;if(path(u,goalNear(depot,1))){src=depot;break}}
   u.tradeFromKey=src?keyOf(src):null;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.p=[];u.rp=0;
  }
- if(!src){if(u.t===0&&u.tradeDestKey){u.tradePaused=true;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0}u.tradeSourceWait=4;u.o='i';u.p=[];u.rp=0;return}
+ if(!src){if(player&&u.tradeDestKey){u.tradePaused=true;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0}u.tradeSourceWait=4;u.o='i';u.p=[];u.rp=0;return}
  u.tradeSourceWait=0;
- let dest=u.tradeDestKey?S.bs.find(b=>keyOf(b)===u.tradeDestKey&&b.done&&b.hp>0&&b.t!==u.t&&b.k===endpoint&&!isHostile(u.t,b.t)):null;
+ let dest=u.tradeDestKey?S.bs.find(b=>keyOf(b)===u.tradeDestKey&&validTradePartner(u.t,b,endpoint)):null;
  if(!dest){
   // Player trade routes require an explicit foreign market/dock order.
   // Do not silently pick a replacement destination on the player's behalf.
-  if(u.t===0){u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.p=[];u.rp=0;u.o='i';u.tradePaused=true;return}
+  if(player){u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.p=[];u.rp=0;u.o='i';u.tradePaused=true;return}
   u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.p=[];u.trWait=(u.trWait||0)-dt;
   if(u.trWait>0){u.o='i';u.p=[];u.rp=0;return}
   /* Filter threats once per trade route selection, and use squared corridor checks. */

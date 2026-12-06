@@ -1116,6 +1116,69 @@ test('Burmese Trade Cogs train with the updated hull and complete a saved voyage
  assert.ok(Math.abs(c.run('unitSpeed(cog)')-1.65*1.21*1.2)<1e-9);
 });
 
+test('both preview seats can order trade from the map and earn gold only at their home depot',()=>{
+ for(const [team,kind,endpoint,relation] of [[0,'cog','dock','ally'],[1,'cart','market','enemy']]){
+  const c=fixture();
+  c.run(`S.civ=[0,1];S.tech=[{},{}];S.bs=[];
+   if('${kind}'==='cog')for(let y=26;y<38;y++)for(let x=19;x<40;x++)S.wt[y*W+x]=1;
+   setDiplomacy(0,1,'${relation}');
+   globalThis.home=addB(${team},'${endpoint}',20,29,true);
+   globalThis.partner=addB(${1-team},'${endpoint}',30,29,true);
+   globalThis.remote=addB(${1-team},'${endpoint}',65,15,true);
+   globalThis.merchant=addU(${team},'${kind}',24.5,30.5);
+   globalThis.lookout=addU(${team},'scout',28.5,30.5);
+   globalThis.second=addU(${team},'${kind}',25.5,31.5);
+   globalThis.host=CK_SIM_SYNC.createCommandHost({roster:CK_SIM_SYNC.lockRoster('host','guest',2),mapSize:W,
+    lookupEntity:CK_GAME_COMMANDS.lookup,execute:CK_GAME_COMMANDS.execute});`);
+  const merchant=c.run('merchant.netId'),partner=c.run('partner.netId'),remote=c.run('remote.netId');
+  const order={type:'trade-route',entities:[merchant],target:partner};
+  const viewNow=c.view(team);
+  const visible=[...viewNow.battlefield.allies,...viewNow.battlefield.enemies];
+  assert.equal(visible.find(e=>e.id===partner)?.tradePartner,true);
+  if(relation==='enemy')assert.equal(visible.some(e=>e.id===remote),false);
+  const hash=c.worldHash();
+  assert.equal(c.act({...order,target:remote},team),false);
+  assert.equal(c.act({...order,target:c.run('home.netId')},team),false);
+  assert.equal(c.act({...order,entities:[merchant,c.run('lookout.netId')]},team),false);
+  assert.equal(c.act(order,1-team),false);
+  assert.equal(c.CK_SIM_SYNC.validOrder({...order,value:'extra'},72),false);
+  assert.equal(c.CK_SIM_SYNC.validOrder({...order,target:merchant},72),false);
+  assert.equal(c.worldHash(),hash);
+  const map=mapFixture(c);
+  map.map.refresh(c.run('S'),team,c.run('W'),c.run('H'),true);
+  map.map.choose({x:24.5,y:30.5});
+  map.map.choose({x:31,y:30});
+  assert.deepEqual(JSON.parse(JSON.stringify(map.orders[0])),order);
+  const wheel=mapFixture(c);
+  const refreshWheel=()=>wheel.map.refresh(c.run('S'),team,c.run('W'),c.run('H'),true);
+  refreshWheel();
+  wheel.map.choose({x:24.5,y:30.5});
+  const entries=viewNow.units.find(u=>u.id===merchant).commands;
+  const angle=entries.findIndex(o=>o.type==='trade-route')*Math.PI*2/entries.length;
+  wheel.map.control({7:true},{7:true});
+  wheel.map.control({}, {7:true},[Math.sin(angle),-Math.cos(angle)]);
+  wheel.map.control({0:true},{7:true,0:true});
+  assert.equal(wheel.orders.length,0);
+  refreshWheel();wheel.map.control({},{});wheel.map.choose({x:31,y:30});
+  assert.deepEqual(JSON.parse(JSON.stringify(wheel.orders[0])),order);
+  const sid=team===0?'host':'guest';
+  assert.equal(c.run(`host.receive({v:CK_SIM_SYNC.VERSION,sid:'${sid}',team:${team},seq:1,frame:6,
+   order:${JSON.stringify(order)}},'${sid}',2).ok`),true);
+  assert.equal(c.run('host.applyFrame(6)[0].ok'),true);
+  assert.notEqual(c.worldHash(),hash);
+  assert.equal(c.run('merchant.x'),24.5);
+  const funds=c.run(`S.res[${team}].g`);
+  c.run('for(let i=0;i<1200&&!merchant.tradeReturning;i++)upU(merchant,1/30)');
+  assert.equal(c.run('merchant.tradeReturning'),true);
+  assert.equal(c.run(`S.res[${team}].g`),funds);
+  const cargo=c.run('merchant.tradeCargo');
+  c.run('for(let i=0;i<1200&&merchant.tradeReturning;i++)upU(merchant,1/30)');
+  assert.equal(c.run(`S.res[${team}].g`),funds+cargo);
+  c.run("partner.hp=0;upU(merchant,1/30);upU(second,1/30)");
+  assert.equal(c.run("merchant.tradePaused&&second.tradePaused&&!merchant.tradeDestKey&&!second.tradeDestKey"),true);
+ }
+});
+
 test('transport boarding and visible-shore landings preserve manifests, ownership and distinct safe passenger positions',()=>{
  const c=fixture();
  c.run("for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;worker.x=24.5;worker.y=29.5;soldier.x=25.5;soldier.y=29.5;soldier.st=4;globalThis.ship=addU(0,'trn',24.5,30.5)");

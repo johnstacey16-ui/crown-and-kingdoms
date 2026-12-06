@@ -11,15 +11,15 @@ const buildingUpdates=readFileSync(new URL('../js/simulation-building-updates.js
 const {U,B}=vm.runInNewContext(config+'\n;({U,B})');
 // Include the deterministic trip-income helper when this test deliberately
 // evaluates the trader in isolation from the rest of the browser runtime.
-const start=logistics.indexOf('function tradeTripGold(u,distance){');
+const start=logistics.indexOf('function validTradePartner(');
 const end=logistics.length;
 assert.ok(start>=0&&end>start,'Trade carts and cogs must retain their route simulator');
 const economy=readFileSync(new URL('../js/economy.js',import.meta.url),'utf8');
 const traderSource=economy+'\n'+logistics.slice(start,end);
 
 function setup(kind='cart'){
- const origin={t:0,k:kind==='cart'?'market':'dock',x:0,y:0,s:2,hp:100,done:true};
- const destination={t:1,k:origin.k,x:16,y:0,s:2,hp:100,done:true};
+ const origin={t:0,k:kind==='cart'?'market':'dock',x:0,y:0,s:2,hp:100,done:true,q:[]};
+ const destination={t:1,k:origin.k,x:16,y:0,s:2,hp:100,done:true,q:[]};
  const S={bs:[origin,destination],us:[],res:[{g:100},{g:100}],teamN:2};
  const messages=[];
  const context={

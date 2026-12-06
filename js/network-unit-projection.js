@@ -58,7 +58,8 @@
         rally:b.rally&&position(b.rally)?{x:b.rally.x,y:b.rally.y}:null}))};
     if(sight){
       const visible=e=>root.CK_GAME_COMMANDS.inSight(e,sight,width,height);
-      const details=e=>({id:e.netId,kind:e.k,team:e.t,x:e.x,y:e.y,size:e.s||0,...(e.s?construction(e):{pose:pose(e)}),
+      const tradePartner=e=>e.done&&['market','dock'].includes(e.k);
+      const details=e=>({...(tradePartner(e)?{tradePartner:true}:{}),id:e.netId,kind:e.k,team:e.t,x:e.x,y:e.y,size:e.s||0,...(e.s?construction(e):{pose:pose(e)}),
         overviewRole:overviewRole(e,!!e.s),hp:e.hp,maxHp:e.mh||Math.max(e.hp,unitMaxHealth(e.k,e.t,world)),
         label:e.s?(B[e.k]?.n||e.k):((e.k==='hulk'||burmeseWarshipProfile(e.k,e.t,world)||e.k==='longship'||e.k==='camel'||e.k==='ghulam'||e.k==='leitis')&&typeof unitName==='function'?unitName(e.k,e.t,world):U[e.k]?.n||e.k),hostile:world.dip?.[team]?.[e.t]!=='neutral'&&world.dip?.[team]?.[e.t]!=='ally'});
       view.battlefield={time:Number.isFinite(world.t)?world.t:0,resources:{...world.res?.[team]},visible:[],tiles:[],enemies:[],allies:[],health:{},attackers:[],treeCutters:[],builders:[],gatherers:{},construction:root.CK_GAME_COMMANDS.buildOptions(world,team),paths:{},projectiles:[],relics:[]};
