@@ -197,7 +197,13 @@ const BURMESE_TRANSPORT=Object.freeze({
 const BURMESE_TRADE_COG=Object.freeze({
  name:'Trade Cog',hp:80,sight:6,speed:1.65,meleeArmor:0,pierceArmor:6,trainTime:36
 });
+// Update 188329 fishing unit 13.
+const BURMESE_FISHING_SHIP=Object.freeze({
+ name:'Fishing Ship',hp:50,damage:0,range:0,sight:5,speed:1.26,
+ meleeArmor:1,pierceArmor:1,trainTime:40
+});
 function burmeseWarshipProfile(kind,team,world=S){
+ if(kind==='fish'&&world?.civ?.[team]===27)return BURMESE_FISHING_SHIP;
  if(kind==='cog'&&world?.civ?.[team]===27)return BURMESE_TRADE_COG;
  if(kind==='trn'&&world?.civ?.[team]===27)return BURMESE_TRANSPORT;
  if(kind==='cgal'&&world?.civ?.[team]===27)return world.tech?.[team]?.eliteCgal?

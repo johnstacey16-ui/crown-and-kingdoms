@@ -794,6 +794,19 @@ test('Burmese fishing research changes live harvest and return capacity through 
   globalThis.guestBoat=addU(1,'fish',27.5,30.5);
   globalThis.harvest=()=>{const before=boat.car;upU(boat,1);return boat.car-before};`);
  const send=(key,b='dock',seat=0)=>c.act({type:'research',entities:[c.run(b+'.netId')],value:key},seat);
+ const dock=c.run('dock.netId'),boat=c.run('boat.netId');
+ assert.equal(c.act({type:'train',entities:[dock],value:'fish'}),true);
+ assert.equal(c.run('S.res[0].w'),1925);
+ assert.equal(c.run('dock.q[0].t'),40);
+ c.run('upB(dock,39)');
+ assert.equal(c.run("S.us.filter(u=>u.k==='fish'&&u.t===0).length"),1);
+ c.run('upB(dock,1)');
+ assert.deepEqual(Array.from(c.run(`(()=>{
+  const newShip=S.us.find(u=>u.k==='fish'&&u.t===0&&u!==boat);
+  return [newShip.hp,unitSpeed(newShip),unitSight(newShip),combatArmor(newShip,'m'),combatArmor(newShip,'p')];
+ })()`)),[50,1.26,5,1,1]);
+ assert.equal(c.view(0).battlefield.attackers.includes(boat),false);
+ assert.equal(c.act({type:'attack',entities:[boat],target:c.run('guestBoat.netId')}),false);
  assert.equal(send('fishingLines'),false);
  assert.equal(send('fishingLines','foreign',1),false);
  c.run('S.age[0]=1');
@@ -818,7 +831,11 @@ test('Burmese fishing research changes live harvest and return capacity through 
  c.run('boat.car=gatherCapacity(boat)-.1;harvest()');
  assert.equal(c.run('boat.ret'),1,'boat returns after filling its upgraded cargo');
  assert.equal(c.run("saveG(false,'ck-fishing-upgrades')&&loadG(false,'ck-fishing-upgrades')"),true);
- assert.equal(c.run("gatherCapacity(S.us.find(u=>u.k==='fish'&&u.t===0))"),capacity+10);
+ assert.equal(c.run(`gatherCapacity(S.us.find(u=>u.netId===${JSON.stringify(boat)}))`),capacity+10);
+ const fresh=c.run(`S.us.find(u=>u.k==='fish'&&u.t===0&&u.netId!==${JSON.stringify(boat)}).netId`);
+ assert.equal(c.act({type:'garrison',entities:[fresh],target:dock}),true);
+ c.run(`globalThis.fresh=S.us.find(u=>u.netId===${JSON.stringify(fresh)});upU(fresh,1/30)`);
+ assert.equal(c.run('fresh.ld?.k'), 'dock');
 });
 
 test('Burmese Demolition Rafts upgrade independently and use wider live blasts',()=>{
