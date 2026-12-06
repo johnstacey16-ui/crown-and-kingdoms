@@ -199,3 +199,7 @@ After `8e86e30`, Counterweights scales ordinary Mangonel-line damage by unit tie
 ### 2026-12-06 — Turkish faction bonuses
 
 After `6b3256b`, Turkish gold mining and Scout armour share the usual gather and combat rules. A single team modifier affects gunpowder training and follows alliance changes. [Reference](https://aoe2civs.com/civ/turks).
+
+### 2026-12-06 — Turkish automatic research
+
+After `373cbf7`, Turkish age grants use the same unit-stat application as paid research. Start modes, age advances and campaign setup call the shared grant with the current age. [Reference](https://aoe2civs.com/civ/turks).

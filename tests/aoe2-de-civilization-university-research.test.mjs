@@ -93,10 +93,11 @@ test('each University research menu and direct payment respects source civilizat
    assert.equal(menu.some(o=>o.type==='research'&&o.value===key),allowed,name+' '+key+' authoritative menu');
    c('S.tech[0]='+(key==='keep'?'{gtow:1}':'{}')+
      ';universities[0].rs=null;universities[0].q=[];S.res[0]={f:10000,w:10000,g:10000,s:10000}');
+   const purchased=allowed&&!(name==='Turks'&&key==='chem');
    const balance=c('JSON.stringify(S.res[0])');
-   assert.equal(c("research(universities[0],'"+key+"')"),allowed,name+' '+key+' research');
-   assert.equal(c('universities[0].rs?.k||null'),allowed?key:null,name+' queue');
-   assert.equal(c('JSON.stringify(S.res[0])')===balance,!allowed,name+' forbidden purchases must not charge');
+   assert.equal(c("research(universities[0],'"+key+"')"),purchased,name+' '+key+' research');
+   assert.equal(c('universities[0].rs?.k||null'),purchased?key:null,name+' queue');
+   assert.equal(c('JSON.stringify(S.res[0])')===balance,!purchased,name+' unavailable purchases must not charge');
   }
   // A previous, separately validated Treadmill Crane key is not silently removed.
   assert.equal(c("rsOf(universities[0]).includes('crane')"),true,name+' legacy crane remains available pending its separate verification');
