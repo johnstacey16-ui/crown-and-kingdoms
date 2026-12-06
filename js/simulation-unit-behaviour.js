@@ -83,8 +83,8 @@ if(u.o==='B'&&siegeCarrierCapacity(tg?.k)){
  }
  walk(u,dt);return;
 }
-if(u.o==='B'){if(!tg||tg.hp<=0||tg.t!==u.t&&diplomacyRelation(u.t,tg.t)!=='ally'||tg.q&&!tg.done||(tg.q?!buildingGarrisonCanBoard(tg,u):!U[tg.k]?.cap)||!!u.sh||(U[tg.k]?.cap&&u.t!==tg.t)||siegeCarrierCapacity(u.k)&&u.cg?.length||(tg.cg||[]).length>=(tg.q?civilizationGarrisonCapacity(tg):U[tg.k].cap)||u===tg||u.ld){u.o='i';u.tg=null;u.p=[];u.rp=0;return}if(tg.q?d2(u.x,u.y,tg)<=1.4:Math.hypot(tg.x-u.x,tg.y-u.y)<=2){if(u.k==='treb'&&!trebuchetReady(u,true,dt))return;u.ld=tg;(tg.cg=tg.cg||[]).push(u);u.ut=null;u.tradeFromKey=null;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.tradePaused=false;u.manualTradeMove=false;u.x=tg.x+(tg.s||0)/2;u.y=tg.y+(tg.s||0)/2;u.o='i';u.p=[];u.rp=0;return}
-if(!u.p.length||u.rp<=0){const p=path(u,goalNear(tg,tg.q?1.3:1.7));u.rp=.8;if(!p){u.o='i';u.tg=null;u.p=[];u.rp=0;if(u.t===0)note('No route to board that transport');return}u.p=p}walk(u,dt);return}
+if(u.o==='B'){if(!tg||tg.hp<=0||tg.t!==u.t&&diplomacyRelation(u.t,tg.t)!=='ally'||tg.q&&!tg.done||(tg.q?!buildingGarrisonCanBoard(tg,u):!U[tg.k]?.cap||!!u.sh)||(U[tg.k]?.cap&&u.t!==tg.t)||siegeCarrierCapacity(u.k)&&u.cg?.length||(tg.cg||[]).length>=(tg.q?civilizationGarrisonCapacity(tg):U[tg.k].cap)||u===tg||u.ld){u.o='i';u.tg=null;u.p=[];u.rp=0;return}if(tg.q?d2(u.x,u.y,tg)<=1.4:Math.hypot(tg.x-u.x,tg.y-u.y)<=2){if(u.k==='treb'&&!trebuchetReady(u,true,dt))return;u.ld=tg;(tg.cg=tg.cg||[]).push(u);u.ut=null;u.tradeFromKey=null;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.tradePaused=false;u.manualTradeMove=false;u.x=tg.x+(tg.s||0)/2;u.y=tg.y+(tg.s||0)/2;u.o='i';u.p=[];u.rp=0;return}
+if(!u.p.length||u.rp<=0){const p=tg.k==='dock'?dockBoardingRoute(u,tg):path(u,goalNear(tg,tg.q?1.3:1.7));u.rp=.8;if(!p){u.o='i';u.tg=null;u.p=[];u.rp=0;if(u.t===0)note('No route to board that transport');return}u.p=p}walk(u,dt);return}
 if(u.o==='U'){
  // Keep manifests consistent with living passengers actually aboard this ship.
  if(!Array.isArray(u.cg))u.cg=[];

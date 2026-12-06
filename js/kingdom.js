@@ -368,8 +368,9 @@ function civilizationGarrisonCapacity(b,world=S){
  return base&&world?.civ?.[b.t]===5?base+(b.k==='tc'?10:b.k==='tower'?5:0):base;
 }
 function buildingGarrisonAccepts(b,u,world=S){
- return civilizationGarrisonCapacity(b,world)>0&&
-  (b.k!=='house'||(u.t===b.t&&(u.k==='vil'||u.k==='king')));
+ if(!civilizationGarrisonCapacity(b,world))return false;
+ if(b.k==='dock')return u.k==='fish'&&u.t===b.t;
+ return !U[u.k]?.sh&&(b.k!=='house'||u.t===b.t&&(u.k==='vil'||u.k==='king'));
 }
 /* This is separate from passenger eligibility so a blocked House can still
  * restore valid occupants from a save until the evacuation finds space. */

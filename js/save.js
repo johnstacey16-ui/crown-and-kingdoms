@@ -154,8 +154,8 @@ const r2=s=>s?(s[0]==='n'?S.nodes:s[0]==='b'?S.bs:s[0]==='r'?S.rel:S.us)[+s.slic
 for(const carrier of [...S.bs,...S.us])if(Array.isArray(carrier.cg)){
  const siege=siegeCarrierCapacity(carrier.k),ship=!!U[carrier.k]?.cap;
  const capacity=carrier.q?civilizationGarrisonCapacity(carrier,S):siege||U[carrier.k]?.cap;
- const accepts=u=>carrier.q?buildingGarrisonAccepts(carrier,u,S):siege?siegePassengerKind(u.k):ship;
- carrier.cg=[...new Set(carrier.cg.filter(u=>u&&unitSet.has(u)&&u.hp>0&&carrier.hp>0&&!u.sh&&
+ const accepts=u=>carrier.q?buildingGarrisonAccepts(carrier,u,S):!u.sh&&(siege?siegePassengerKind(u.k):ship);
+ carrier.cg=[...new Set(carrier.cg.filter(u=>u&&unitSet.has(u)&&u.hp>0&&carrier.hp>0&&
   accepts(u)&&u.ld===carrier&&u!==carrier&&
   (u.t===carrier.t||!siege&&!ship&&diplomacyRelation(u.t,carrier.t)==='ally')))].slice(0,capacity);
 }

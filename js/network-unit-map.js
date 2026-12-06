@@ -484,6 +484,14 @@
       }
       const radius=Math.max(.8/viewport().zoom,viewport().width*8/680);
       const nearest=unitAt(point),town=buildingAt(point);
+      if(!nearest&&!add&&town?.kind==='dock'&&town.selectable&&selection.length&&
+        selection.every(id=>view.units.some(u=>u.id===id&&u.kind==='fish'))){
+        if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
+        const result=submit({type:'garrison',entities:selection.slice(),target:town.id});
+        description.textContent=result.ok?'Dock shelter submitted. The host checks space and routes.':'Dock shelter order not submitted.';
+        if(result.ok)enabled=false;
+        draw();return;
+      }
       const monk=!add&&selection.length===1&&view.units.find(u=>u.id===selected&&u.kind==='mon');
       const relic=monk&&!monk.carryingRelic&&(!nearest||nearest.id===monk.id)&&view.battlefield?.relics?.find(r=>
         r.id&&!r.carried&&Math.hypot(r.x-point.x,r.y-point.y)<=.8);
