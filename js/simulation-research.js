@@ -73,4 +73,5 @@ function research(b,k){if(!b||b.hp<=0||!b.done||!S||!Number.isInteger(b.t)||!S.t
 if(k==='age'){if(b.k!=='tc'){if(!t)note('Advance Age requires a Town Centre');return false}const g=AG[S.age[t]+1];if(!g){if(!t)note('Already Imperial Age');return false}const gate=ageRequirements(t);if(!gate.ready){if(!t)note('Needs 2 different current-age buildings ('+gate.count+'/2)'+(g.single?' or a completed Castle':''));return false}d=g}
 else{d=TE[k];if(!d||!Array.isArray(B[b.k].rs)||!rsOf(b).includes(k)){if(!t)note('Research unavailable at this building');return false}if(S.tech[t][k]||(typeof researchEffectiveAge==='function'?researchEffectiveAge(b,k):d.age)>S.age[t]||(d.pre&&!S.tech[t][d.pre])){if(!t)note('Locked');return false}}
 if(k!=='age'&&typeof researchCost==='function')d={...d,cost:researchCost(b,k)};
-if(!can(t,d.cost)){if(!t)note('Not enough resources');return false}pay(t,d.cost);b.rs={k,t:k==='eliteCgal'&&S.civ?.[t]===27?BURMESE_ELITE_CANNON_RESEARCH.time:d.t};return true}
+if(k==='eliteCgal'&&S.civ?.[t]===27)d={...d,t:BURMESE_ELITE_CANNON_RESEARCH.time};
+if(!can(t,d.cost)){if(!t)note('Not enough resources');return false}pay(t,d.cost);b.rs={k,t:d.t};return true}
