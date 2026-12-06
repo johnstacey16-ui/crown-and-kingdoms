@@ -439,3 +439,7 @@ After `8aaf529`, the Saracen camel bonus follows the unit tier, with flat resear
 ### 2026-12-06 — Saracen Bimaristan
 
 After `0b3cfaa`, Bimaristan heals each eligible unit once per step even when several friendly Monks cover it. Older Zealotry purchases stay valid in saves. [Reference](https://aoe2civs.com/tech/bimaristan).
+
+### 2026-12-06 — Saracen Counterweights
+
+After `8e86e30`, Counterweights scales ordinary Mangonel-line damage by unit tier and Trebuchet damage by the building attack bonus. Projectile and HUD checks cover both branches of the technology. [Reference](https://aoe2civs.com/tech/counter-weights).
