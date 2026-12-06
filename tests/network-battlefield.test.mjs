@@ -1179,6 +1179,31 @@ test('both preview seats can order trade from the map and earn gold only at thei
  }
 });
 
+test('Saracen Markets use the same discounted price and fee in the tech tree and live orders',()=>{
+ const c=fixture();
+ c.run(`S.civ=[8,0];S.age=[1,1];S.tech=[{},{}];
+  S.px[0].w=100;S.px[1].w=100;S.res[0].w=75;`);
+ const construction=c.view(0).battlefield.construction.flat().find(o=>o.value==='market');
+ assert.equal(construction.cost.w,75);
+ assert.equal(c.run("technologyTreeModel(0).buildings.find(b=>b.id==='market').cost.w"),75);
+ assert.equal(c.run("civilizationBuildingCost('market',1).w"),175);
+ assert.equal(c.act({type:'build',entities:[c.ids.worker],value:'market',point:{x:24,y:23}}),true);
+ assert.equal(c.run('S.res[0].w'),0);
+ c.run("globalThis.market=worker.tg;for(let i=0;i<1400&&!market.done;i++)upU(worker,1/30)");
+ assert.equal(c.run('market.done'),true);
+ const id=c.run('market.netId');
+ const buyPrice=()=>c.view(0).buildings.find(b=>b.id===id).commands.find(o=>o.value==='buy-w').cost.g;
+ assert.equal(buyPrice(),105);
+ assert.equal(c.run("marketQuote(0,'w','sell').gold"),95);
+ assert.equal(c.run("marketQuote(1,'w','buy').gold"),130);
+ assert.equal(c.act({type:'market',entities:[id],value:'buy-w'}),true);
+ assert.equal(c.run('S.res[0].g'),1895);
+ assert.equal(c.run('S.res[0].w'),100);
+ assert.equal(c.run('S.px[0].w'),103);
+ assert.equal(c.run("saveG(false,'ck-saracen-market')&&loadG(false,'ck-saracen-market')"),true);
+ assert.equal(buyPrice(),108);
+});
+
 test('Guilds changes the owner’s live Market price after paid research and survives reload',()=>{
  const c=fixture();
  c.run(`S.civ=[27,CIV.findIndex(civ=>civ.n==='Franks')];S.age=[2,3];S.tech=[{},{}];
