@@ -62,7 +62,7 @@ assert.match(html, /hp:unitMaxHealth\(k,t\)/,
   'Newly trained units must inherit researched hit-point upgrades');
 assert.match(html, /if\(e\.atkb\)\{T0\.atkb=T0\.atkb\|\|\{\};for\(const q in e\.atkb\)T0\.atkb\[q\]=\(T0\.atkb\[q\]\|\|0\)\+e\.atkb\[q\]\}/,
   'Attack technologies must update the persistent technology ledger');
-assert.match(html, /tk\.atkb&&tk\.atkb\[a\.k\]\|\|0/,
+assert.match(html, /researchedUnitAttackBonus\(a\.k,a\.t,tk\)/,
   'Existing and newly trained attackers must use the researched damage bonus');
 assert.match(html, /S\.tech\[u\.t\]\.crane\?1\.2:1/,
   'Treadmill Crane must affect construction rate for existing workers');

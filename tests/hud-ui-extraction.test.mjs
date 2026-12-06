@@ -87,7 +87,7 @@ test('selected HUD safely renders stale buildings, corrupted queues and null/dea
  ctx.burmeseWarshipProfile=(kind,team)=>kind==='demo'&&team===0?{damage:95}:null;
  ctx.mhp=a=>ctx.U[a.k].hp+(ctx.S.tech[a.t].hpb?.[a.k]||0);
  ctx.meleeResearchAttackBonus=()=>0;ctx.arrowBonus=()=>0;
- ctx.combatArmor=()=>0;ctx.attackRange=()=>3;ctx.conversionRange=()=>6;
+ ctx.researchedUnitAttackBonus=()=>0;ctx.combatArmor=()=>0;ctx.attackRange=()=>3;ctx.conversionRange=()=>6;
  vm.runInContext(commands.slice(sttStart,sttEnd),ctx);
  expect([{k:'mil',t:0,hp:22,o:'i'}], 'Militia  HP 22/50  Atk 4');
  assert.match(ctx.stt({k:'demo',t:0}),/^Atk 95 /);

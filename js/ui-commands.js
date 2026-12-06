@@ -47,7 +47,7 @@ function stt(a){
  if(!d||!t)return 'Stats unavailable';
  if(a.k==='mon')return 'Conversion '+conversionRange(a,null)+'  Faith '+Math.floor(a.faith??100)+'%';
  const b=(d.rng<2?meleeResearchAttackBonus(t,a.k):arrowBonus(a))+
-  (a.k==='scout'&&(S.age?.[a.t]||0)>=1?2:0)+(t.atkb&&t.atkb[a.k]||0)+
+  (a.k==='scout'&&(S.age?.[a.t]||0)>=1?2:0)+researchedUnitAttackBonus(a.k,a.t,t)+
   (typeof lithuanianRelicAttack==='function'?lithuanianRelicAttack(a):0);
  const baseAttack=burmeseWarshipProfile(a.k,a.t)?.damage??d.dmg;
  return 'Atk '+baseAttack+(b?'+'+b:'')+'  Armor '+combatArmor(a,'m')+'/'+combatArmor(a,'p')+
