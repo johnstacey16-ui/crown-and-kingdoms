@@ -1054,6 +1054,51 @@ test('transport boarding and visible-shore landings preserve manifests, ownershi
  assert.equal(c.run('S.wt[(soldier.y|0)*W+(soldier.x|0)]'),0);
 });
 
+test('Burmese Dark Age transports board, save and land a full 20-unit manifest',()=>{
+ const c=fixture();
+ c.run(`S.civ=[27,0];S.age=[0,1];
+  for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;
+  globalThis.dock=addB(0,'dock',20,29,true);
+  for(let i=0;i<6;i++)addB(0,'house',18+i*2,20,true);
+  globalThis.ship=addU(0,'trn',24.5,30.5);
+  globalThis.foreign=addU(1,'trn',28.5,30.5);
+  globalThis.crew=Array.from({length:21},()=>addU(0,'mil',24.5,29.5));`);
+ const ids=Array.from(c.run('crew.map(u=>u.netId)')),ship=c.run('ship.netId');
+ const board=entities=>c.act({type:'garrison',entities,target:ship});
+ assert.equal(c.act({type:'train',entities:[c.run('dock.netId')],value:'trn'}),true);
+ assert.equal(c.run('dock.q[0].t'),46);
+ assert.equal(c.run('S.res[0].w'),1875);
+ assert.deepEqual(Array.from(c.run("[mhp(ship),unitSpeed(ship),unitSight(ship),combatArmor(ship,'p'),transportCapacity(ship),transportCapacity(foreign)]")),[70,1.45,5,2,20,5]);
+ assert.equal(c.view(0).battlefield.attackers.includes(ship),false);
+ assert.equal(c.act({type:'attack',entities:[ship],target:c.run('foreign.netId')}),false);
+ assert.equal(board(ids),false);
+ assert.equal(board(ids.slice(0,19)),true);
+ assert.equal(board(ids.slice(19)),false);
+ assert.equal(board(ids.slice(19,20)),true);
+ c.run('crew.forEach(unit=>upU(unit,1/30))');
+ assert.equal(c.run('ship.cg.length'),20);
+ assert.equal(c.run("saveG(false,'ck-burmese-transport')&&loadG(false,'ck-burmese-transport')"),true);
+ c.run(`globalThis.loaded=S.us.find(u=>u.netId===${JSON.stringify(ship)});`);
+ assert.equal(c.run('loaded.cg.length'),20);
+ const landing={type:'disembark',entities:[ship],point:{x:25.5,y:29.5}};
+ const finish=()=>c.run("for(let i=0;i<500&&loaded.o==='U';i++)upU(loaded,1/30)");
+ c.run("for(let x=19;x<=31;x++)addB(1,'wall',x,28,true)");
+ assert.equal(c.act(landing),true);
+ finish();
+ assert.ok(c.run('loaded.cg.length>0&&loaded.cg.length<20'),'partial shore keeps overflow aboard');
+ assert.equal(c.run('loaded.cg.every(unit=>unit.ld===loaded)'),true);
+ assert.equal(c.run("loadG(false,'ck-burmese-transport')"),true);
+ c.run(`globalThis.loaded=S.us.find(u=>u.netId===${JSON.stringify(ship)});`);
+ assert.equal(c.act(landing),true);
+ finish();
+ assert.equal(c.run('loaded.cg.length'),0);
+ assert.equal(c.run(`(()=>{
+  const troops=S.us.filter(u=>${JSON.stringify(ids.slice(0,20))}.includes(u.netId));
+  const tiles=troops.map(u=>Math.floor(u.y)*W+Math.floor(u.x));
+  return tiles.length===20&&new Set(tiles).size===20&&tiles.every(i=>S.wt[i]===0);
+ })()`),true);
+});
+
 test('strict shelter protocol rejects extra fields and battlefield target mode submits only after choosing a target',()=>{
  const c=fixture(),f=mapFixture(c);
  c.run("globalThis.shelter=addB(0,'tc',24,27,true)");f.refresh();

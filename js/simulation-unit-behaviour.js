@@ -83,7 +83,7 @@ if(u.o==='B'&&siegeCarrierCapacity(tg?.k)){
  }
  walk(u,dt);return;
 }
-if(u.o==='B'){if(!tg||tg.hp<=0||tg.t!==u.t&&diplomacyRelation(u.t,tg.t)!=='ally'||tg.q&&!tg.done||(tg.q?!buildingGarrisonCanBoard(tg,u):!U[tg.k]?.cap||!!u.sh)||(U[tg.k]?.cap&&u.t!==tg.t)||siegeCarrierCapacity(u.k)&&u.cg?.length||(tg.cg||[]).length>=(tg.q?civilizationGarrisonCapacity(tg):U[tg.k].cap)||u===tg||u.ld){u.o='i';u.tg=null;u.p=[];u.rp=0;return}if(tg.q?d2(u.x,u.y,tg)<=1.4:Math.hypot(tg.x-u.x,tg.y-u.y)<=2){if(u.k==='treb'&&!trebuchetReady(u,true,dt))return;u.ld=tg;(tg.cg=tg.cg||[]).push(u);u.ut=null;u.tradeFromKey=null;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.tradePaused=false;u.manualTradeMove=false;u.x=tg.x+(tg.s||0)/2;u.y=tg.y+(tg.s||0)/2;u.o='i';u.p=[];u.rp=0;return}
+if(u.o==='B'){if(!tg||tg.hp<=0||tg.t!==u.t&&diplomacyRelation(u.t,tg.t)!=='ally'||tg.q&&!tg.done||(tg.q?!buildingGarrisonCanBoard(tg,u):!U[tg.k]?.cap||!!u.sh)||(U[tg.k]?.cap&&u.t!==tg.t)||siegeCarrierCapacity(u.k)&&u.cg?.length||(tg.cg||[]).length>=(tg.q?civilizationGarrisonCapacity(tg):transportCapacity(tg))||u===tg||u.ld){u.o='i';u.tg=null;u.p=[];u.rp=0;return}if(tg.q?d2(u.x,u.y,tg)<=1.4:Math.hypot(tg.x-u.x,tg.y-u.y)<=2){if(u.k==='treb'&&!trebuchetReady(u,true,dt))return;u.ld=tg;(tg.cg=tg.cg||[]).push(u);u.ut=null;u.tradeFromKey=null;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.tradePaused=false;u.manualTradeMove=false;u.x=tg.x+(tg.s||0)/2;u.y=tg.y+(tg.s||0)/2;u.o='i';u.p=[];u.rp=0;return}
 if(!u.p.length||u.rp<=0){const p=tg.k==='dock'?dockBoardingRoute(u,tg):path(u,goalNear(tg,tg.q?1.3:1.7));u.rp=.8;if(!p){u.o='i';u.tg=null;u.p=[];u.rp=0;if(u.t===0)note('No route to board that transport');return}u.p=p}walk(u,dt);return}
 if(u.o==='U'){
  // Keep manifests consistent with living passengers actually aboard this ship.
@@ -108,8 +108,14 @@ if(u.o==='U'){
  const cg=u.cg,occupied=new Set(S.us.filter(v=>v&&v.hp>0&&!v.ld&&Number.isFinite(v.x)&&Number.isFinite(v.y)).map(v=>(v.y|0)*W+(v.x|0)));
  const shore=u.unloadBeach,spots=[];
  if(!Array.isArray(shore)||shore.length!==2||!shore.every(Number.isFinite)){u.p=[];u.rp=0;u.unloadRouteRetryAt=0;return}
- // Collect all valid shore tiles once, then assign distinct positions to passengers.
- for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
+ // Full-size transports can use connected land immediately behind the beach.
+ // Keep any overflow aboard when terrain or other units block the landing.
+ if(transportCapacity(u)>U.trn.cap){
+  const nearOrder=(x,y)=>Math.hypot(x+.5-q[0],y+.5-q[1])<=5;
+  for(const [x,y] of connectedLandingTiles(...shore,5,nearOrder)){
+   if(!occupied.has(y*W+x))spots.push({x,y,score:Math.hypot(x+.5-q[0],y+.5-q[1])});
+  }
+ }else for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
   const x=(u.x|0)+dx,y=(u.y|0)+dy;
   if(x<=0||y<=0||x>=W-1||y>=H-1)continue;
   const idx=y*W+x;
@@ -167,6 +173,7 @@ if(u.o==='p'){const radius=u.st===3||u.st===4?0:u.st===2?attackRange(u):u.st===1
 if(!u.p.length||u.rp<=0){const g=pt.to?pt.b:pt.a,p=path(u,gp(g[0],g[1],1.2));u.rp=2;if(!p){u.o='i';return}u.p=p}if(walk(u,dt)){if(pt.once){u.o='i';u.pt=null}else{pt.to^=1;u.p=[]}}return}
 if(u.k==='siegeTower'&&(u.o==='a'||u.o==='i')){u.o='i';u.tg=null;u.p=[];return}
 if(u.o==='a'){
+if(u.k==='trn'&&unitBaseAttack(u.k,u.t)===0){u.o='i';u.tg=null;u.p=[];return}
 const liveTarget=tg?.k==='w'?canCutTree(u,S.tech)&&isStandingTree(tg):tg?.hp>0&&tg.t!==u.t;
 if(!liveTarget){const guard=u.guardTarget&&u.guardTarget.hp>0?u.guardTarget:null;u.o=guard?'G':u.pt?'p':'i';u.tg=guard;u.guardTarget=null;u.p=[];u.wind=0;u.windTarget=null;return}
 // Deliberate siege orders survive nearby pressure, including enemy warships.

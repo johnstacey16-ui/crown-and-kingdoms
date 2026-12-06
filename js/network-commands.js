@@ -365,11 +365,12 @@
       if (order.type==='garrison') {
         if(building&&target.k==='dock')return target.t===team&&orderDockShelter(target,entities);
         if(siegeCarrierCapacity(target.k))return orderSiegeBoarding(target,entities);
-        const capacity=building ? (target.done&&civilizationGarrisonCapacity(target,S)) : (target.t===team&&U[target.k]?.cap);
+        const capacity=building ? (target.done&&civilizationGarrisonCapacity(target,S)) : (target.t===team&&transportCapacity(target,S));
         const cargo=target.cg||[];
+        const reserved=target.k==='trn'?S.us.filter(u=>u.hp>0&&!u.ld&&u.t===team&&u.o==='B'&&u.tg===target&&!entities.includes(u)).length:0;
         if (!capacity || !Array.isArray(cargo) || new Set(cargo).size!==cargo.length ||
             cargo.some(u=>!S.us.includes(u)||u.hp<=0||u.ld!==target||u.t!==target.t||!U[u.k]||U[u.k].sh) ||
-            cargo.length+entities.length>capacity || entities.some(u=>U[u.k].sh||siegeCarrierCapacity(u.k)&&u.cg?.length) ||
+            cargo.length+reserved+entities.length>capacity || entities.some(u=>U[u.k].sh||siegeCarrierCapacity(u.k)&&u.cg?.length) ||
             (building && (target.t!==team||entities.some(u=>!buildingGarrisonCanBoard(target,u,S))))) return false;
         // Allied garrison sharing is deliberately unavailable until unload ownership
         // and passenger restoration are modeled across different owners.
@@ -392,7 +393,7 @@
     if (order.type==='disembark') {
       const sight=visibility(S,team,W,H),point=order.point;
       if (!sight[Math.floor(point.y)*W+Math.floor(point.x)] || S.wt[Math.floor(point.y)*W+Math.floor(point.x)]===1 ||
-          entities.some(u=>u.k!=='trn'||!Array.isArray(u.cg)||!u.cg.length||new Set(u.cg).size!==u.cg.length||
+          entities.some(u=>u.k!=='trn'||!Array.isArray(u.cg)||!u.cg.length||u.cg.length>transportCapacity(u,S)||new Set(u.cg).size!==u.cg.length||
             u.cg.some(c=>!S.us.includes(c)||c.hp<=0||c.ld!==u||c.t!==team||!U[c.k]||U[c.k].sh))) return false;
       const landings=entities.map(u=>transportLandingRoute(u,point.x,point.y));
       if (landings.some(landing=>!landing?.route?.length)) return false;
@@ -494,7 +495,7 @@
       if(treeOrder){
         if(!isStandingTree(target)||!sight[target.y*W+target.x]||!entities.every(u=>canCutTree(u,S.tech)))return false;
       }else if(!target||target.hp<=0||target.ld||!isHostile(team,target.t)||!inSight(target,sight,W,H)||
-          entities.some(u=>u.k==='mon'||u.st===4||!(U[u.k].dmg>0)))
+          entities.some(u=>u.k==='mon'||u.st===4||unitBaseAttack(u.k,u.t)<=0))
         return false;
       for (const u of entities) {
         if(treeOrder&&u.st===2)u.st=0;

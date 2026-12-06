@@ -188,11 +188,23 @@ function burmeseMainlineHull(kind,tier){
  const hulls=Object.hasOwn(BURMESE_WARSHIPS,kind)?BURMESE_WARSHIPS[kind]:null;
  return hulls?hulls[Math.min(tier,hulls.length-1)]:null;
 }
+// Update 188329 transport unit 545.
+const BURMESE_TRANSPORT=Object.freeze({
+ name:'Transport Ship',hp:70,damage:0,range:0,sight:5,speed:1.45,
+ meleeArmor:0,pierceArmor:2,trainTime:46,capacity:20,cost:Object.freeze({w:125})
+});
 function burmeseWarshipProfile(kind,team,world=S){
+ if(kind==='trn'&&world?.civ?.[team]===27)return BURMESE_TRANSPORT;
  if(kind==='cgal'&&world?.civ?.[team]===27)return world.tech?.[team]?.eliteCgal?
   BURMESE_ELITE_CANNON_GALLEON:BURMESE_CANNON_GALLEON;
  if(kind==='demo'&&world?.civ?.[team]===27)return BURMESE_DEMOLITION[world.tech?.[team]?.demolitionShip?1:0];
  return world?.civ?.[team]===27?burmeseMainlineHull(kind,burmeseWarshipTier(team,world)):null;
+}
+function transportCapacity(unit,world=S){
+ return unit?.k==='trn'&&world?.civ?.[unit.t]===27?BURMESE_TRANSPORT.capacity:U[unit?.k]?.cap||0;
+}
+function unitBaseAttack(kind,team,world=S){
+ return burmeseWarshipProfile(kind,team,world)?.damage??U[kind]?.dmg??0;
 }
 function unitMaxHealth(kind,team,world=S){
  const base=burmeseWarshipProfile(kind,team,world)?.hp??U[kind]?.hp??0;

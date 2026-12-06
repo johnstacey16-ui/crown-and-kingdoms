@@ -48,7 +48,7 @@ const landSlots=formationSlots(landFormation,wx,wy),navalSlots=formationSlots(na
 const formationGoals=new Map(),fallbackGoals=new Map();
 const cachedGoal=(cache,x,y,r)=>{const key=x+','+y+','+r;let goal=cache.get(key);if(!goal){goal=gp(x,y,r);cache.set(key,goal)}return goal};
 let landIndex=0,navalIndex=0;
-let noAttackBlocked=0,noRouteCount=0,fallbackCount=0;for(const u of us){const unitIndex=u.sh?navalIndex++:landIndex++;u.p=[];u.pt=null;u.as=0;u.autoWorker=0;u.guardTarget=null;
+let unarmedTransport=false,noAttackBlocked=0,noRouteCount=0,fallbackCount=0;for(const u of us){const unitIndex=u.sh?navalIndex++:landIndex++;u.p=[];u.pt=null;u.as=0;u.autoWorker=0;u.guardTarget=null;
 if(tradeTarget&&u.k===(tg.k==='market'?'cart':'cog')){
  if(!assignTradeRoute(u,tg)){note('Merchant needs a reachable home depot and foreign trading partner');u.o='i';u.tg=null;}
  continue
@@ -59,7 +59,7 @@ if(tg&&tg.t>0&&diplomacyRelation(u.t,tg.t)==='ally'){
  if(tg.sh&&tg.hp<mhp(tg)&&(u.k==='vil'||(u.sh&&u!==tg))){u.o='rep';u.tg=tg;continue}
  u.o='i';u.tg=null;u.p=[];continue
 }
-if(tg&&tg.t>0){if(u.st===4){u.o='i';u.tg=null;u.p=[];noAttackBlocked++;continue}if(u.st===2)u.st=0;if(u.k==='mon'){if(!beginConversion([u],tg)){u.o='i';u.tg=null;resetConversion(u);note('Cannot convert that target; check research and faith');}continue}u.o='a';u.tg=tg}
+if(tg&&tg.t>0){if(u.k==='trn'&&unitBaseAttack(u.k,u.t)===0){u.o='i';u.tg=null;u.p=[];unarmedTransport=true;continue}if(u.st===4){u.o='i';u.tg=null;u.p=[];noAttackBlocked++;continue}if(u.st===2)u.st=0;if(u.k==='mon'){if(!beginConversion([u],tg)){u.o='i';u.tg=null;resetConversion(u);note('Cannot convert that target; check research and faith');}continue}u.o='a';u.tg=tg}
 else if(treeTarget&&treeCuttingAttack(u.k,S.tech[u.t])){
  if(!canCutTree(u,S.tech)){u.o='i';u.tg=null;noAttackBlocked++;continue}
  if(u.st===2)u.st=0;
@@ -98,6 +98,7 @@ if(p)p=p.slice();if(p){u.o='m';u.p=p;if(u.k==='cart'||u.k==='cog'){u.manualTrade
 if(window.CK_PATH_DIAGNOSTICS&&typeof window.CK_PATH_DIAGNOSTICS.recordFormation==='function')window.CK_PATH_DIAGNOSTICS.recordFormation(us.length,sharedFormationPaths,sharedFallbackPaths);
 if(noRouteCount)note(noRouteCount===1?'No route to that location':noRouteCount+' selected units could not reach their destinations');
 if(fallbackCount)note(fallbackCount+' unit'+(fallbackCount===1?'':'s')+' moved toward the group destination instead of blocked formation slots');
+if(unarmedTransport)note('Transport Ships are unarmed');
 if(noAttackBlocked)note('No Attack stance blocked '+noAttackBlocked+' attack order'+(noAttackBlocked===1?'':'s'));ackCmd(S.sel[0]);fx.push({x:wx,y:wy,l:.5,k:'p'});return true}
 
 /* Solo controller wrapper for shared march orders. */

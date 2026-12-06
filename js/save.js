@@ -153,7 +153,7 @@ S.startingRelics=(j.startingRelics||[]).map(({x,y})=>({x,y}));
 const r2=s=>s?(s[0]==='n'?S.nodes:s[0]==='b'?S.bs:s[0]==='r'?S.rel:S.us)[+s.slice(1)]||null:null;const rj=j.rel||[];S.rel=rj.map(q=>({rl:1,x:q.x,y:q.y,c:null,m:null}));rj.forEach((q,i)=>{S.rel[i].c=r2(q.c);S.rel[i].m=r2(q.m)});for(const u of S.us){if(!Array.isArray(u.p))u.p=[];u.tg=r2(u.tg);u.guardTarget=r2(u.guardTarget);u.ld=r2(u.ld);u.retreatTarget=r2(u.retreatTarget);if(u.aiEvac){u.aiEvac.tg=r2(u.aiEvac.tg);u.aiEvac.shelter=r2(u.aiEvac.shelter)}if(u.cg)u.cg=u.cg.map(r2).filter(Boolean)}for(const b of S.bs)if(Array.isArray(b.cg))b.cg=b.cg.map(r2).filter(Boolean);const unitSet=new Set(S.us);
 for(const carrier of [...S.bs,...S.us])if(Array.isArray(carrier.cg)){
  const siege=siegeCarrierCapacity(carrier.k),ship=!!U[carrier.k]?.cap;
- const capacity=carrier.q?civilizationGarrisonCapacity(carrier,S):siege||U[carrier.k]?.cap;
+ const capacity=carrier.q?civilizationGarrisonCapacity(carrier,S):siege||transportCapacity(carrier,S);
  const accepts=u=>carrier.q?buildingGarrisonAccepts(carrier,u,S):!u.sh&&(siege?siegePassengerKind(u.k):ship);
  carrier.cg=[...new Set(carrier.cg.filter(u=>u&&unitSet.has(u)&&u.hp>0&&carrier.hp>0&&
   accepts(u)&&u.ld===carrier&&u!==carrier&&
