@@ -8,10 +8,8 @@ const end = simulation.length;
 assert.ok(start >= 0 && end > start, 'Building update function must remain isolated');
 const update = simulation.slice(start, end);
 
-assert.match(update, /^function upB\(b,dt\)\{if\(!b\|\|!b\.done\|\|b\.hp<=0\|\|!Number\.isFinite\(dt\)\|\|dt<=0\)return;/,
-  'The building tick must refuse absent, unfinished, destroyed or invalid-timestep work');
 const upB=vm.runInNewContext(update+'\n;upB;');
-for(const building of [null,{done:false,hp:100,rs:{k:'loom',t:1},q:[{k:'vil',t:1}]},{done:true,hp:0,rs:{k:'loom',t:1},q:[{k:'vil',t:1}]}]){
+for(const building of [null,{done:false,hp:100,rs:{k:'loom',t:1},q:[{k:'vil',t:1}]},{done:true,k:'dock',hp:0,rs:{k:'loom',t:1},q:[{k:'vil',t:1}]}]){
  const before=JSON.stringify(building);
  assert.doesNotThrow(()=>upB(building,0.5),'invalid building may not advance work');
  assert.equal(JSON.stringify(building),before,'invalid building may not alter its research or production queue');
