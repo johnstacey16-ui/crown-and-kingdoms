@@ -173,7 +173,7 @@ if(u.o==='p'){const radius=u.st===3||u.st===4?0:u.st===2?attackRange(u):u.st===1
 if(!u.p.length||u.rp<=0){const g=pt.to?pt.b:pt.a,p=path(u,gp(g[0],g[1],1.2));u.rp=2;if(!p){u.o='i';return}u.p=p}if(walk(u,dt)){if(pt.once){u.o='i';u.pt=null}else{pt.to^=1;u.p=[]}}return}
 if(u.k==='siegeTower'&&(u.o==='a'||u.o==='i')){u.o='i';u.tg=null;u.p=[];return}
 if(u.o==='a'){
-if(u.k==='trn'&&unitBaseAttack(u.k,u.t)===0){u.o='i';u.tg=null;u.p=[];return}
+if((u.k==='trn'||u.k==='fish')&&unitBaseAttack(u.k,u.t)===0){u.o='i';u.tg=null;u.p=[];return}
 const liveTarget=tg?.k==='w'?canCutTree(u,S.tech)&&isStandingTree(tg):tg?.hp>0&&tg.t!==u.t;
 if(!liveTarget){const guard=u.guardTarget&&u.guardTarget.hp>0?u.guardTarget:null;u.o=guard?'G':u.pt?'p':'i';u.tg=guard;u.guardTarget=null;u.p=[];u.wind=0;u.windTarget=null;return}
 // Deliberate siege orders survive nearby pressure, including enemy warships.

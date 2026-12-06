@@ -399,3 +399,7 @@ After `c602a56`, the Burmese Transport uses the [pinned unit 545 profile](https:
 ### 2026-12-06 — Burmese Trade Cog
 
 After `63fb15d`, Burmese Trade Cogs use the [pinned unit 17 profile](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json). Existing Dock pricing and trade income rules apply, and naval armour and speed research stack on the corrected hull.
+
+### 2026-12-06 — Burmese Fishing Ship
+
+After `d1d6dc0`, Fishing Ships use the unarmed [unit 13 hull](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json). Paid production, fishing research and Dock shelter continue through the shared simulation.
