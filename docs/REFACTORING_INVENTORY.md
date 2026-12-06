@@ -2,9 +2,6 @@
 
 **5 December ownership update.** The Burmese fleet profiles live in `js/config.js`. `js/simulation-research.js` applies upgrade health deltas, and the existing queue, combat, movement and team-relative projection modules use the profiles. The active controller/transport and graphics owners are listed below. Follow the [roadmap](../ROADMAP.md) for current work.
 
-**Historical integration checkpoint (3 November 2026):** GitHub main and Vercel's READY alias matched `1405b04`; PRs #77–#78 integrated motion presentation and handover corrections. Current work and acceptance are tracked in [ROADMAP.md](../ROADMAP.md) and the evidence below. This historical checkpoint does not establish current WAN or physical Xbox acceptance. Earlier detail remains in Git history.
-
-
 ## Current footprint and ownership
 
 | Area | Current live owner and decision |
@@ -18,25 +15,17 @@
 | Multiplayer | Authenticated two-human WebRTC preview; `js/network-unit-projection.js` owns team-visible battlefield copies, `js/network-unit-render.js` paints terrain/entities and `js/network-unit-map.js` owns controller/selection UI. WAN, reconnect and hidden-state/security acceptance remain open. |
 | Docs | `ROADMAP.md` retains the audited 48-task backlog, `AGENTS.md` the operating constraints, this file the current refactoring inventory. Existing audited snapshots, delivery register and Git history preserve dated evidence; avoid re-copying the same checkpoint prose across these files. |
 
-## Historical renderer and audio checkpoints
+## Evidence and priorities
 
-The [pinned renderer, audio and cleanup record](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/9c52b01aa951568e3353c5c5f43d440fc1435ad9/docs/REFACTORING_INVENTORY.md#latest-verified-incremental-work) contains the 5 November evidence and follow-up extracts. Current implementation owners are listed above. The [graphics acceptance guide](../GRAPHICS_ACCEPTANCE.md) links the same-scene hardware fixtures.
+Use the [roadmap](../ROADMAP.md#starting-position--verify-again-when-beginning-new-work) for revision-scoped acceptance and current blockers. Earlier renderer and integration checkpoints are in the [archived inventory](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8b1cf4bec0a809b3024644a7a6f0eeb736081b51/docs/REFACTORING_INVENTORY.md).
 
-## Validation evidence and remaining blockers
-
-- **Historical software acceptance:** [regression and campaigns](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/41432394004) **247/247 and 19/19**, [Chromium](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/41431724523) **2/2**, all at base `3bfae66`. [AI skirmishes](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/41433080535) **3/3** and [focused](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/41432869331) **1,015/1,015 plus 5/5** at `4404b22`. Campaign checks are simulations, not 19 human wins.
-- **Skirmish fix:** the scripted player previously could not qualify for Castle Age because it never built a second Feudal structure; after repairing construction and resource-saving orders, its match ended naturally at 2,024 simulated seconds. Production age rules and victory conditions unchanged.
-- **Deployment:** GitHub reports Vercel success for recent commits, but exact public-alias revision still needs independent verification. Earlier free-plan rate limits are historical. No forced deployment, paid tier or billing changes are authorised.
-- **OPEN:** Series S profiling/controls, WAN and full gameplay/DLC acceptance. [Graphics](../GRAPHICS_ACCEPTANCE.md): retry exits `6c4f8f5` tested; global caps/mirror open.
-
-## Refactoring queue, before broad new features
+## Refactoring guidance for changes that need it
 
 1. Keep gameplay decisions separated from overloaded engine, AI, renderer and transport files; perform small, byte/behaviour-preserving moves first and cover each by executable regressions. Refactor `js/ai.js`, `engine.js`, `js/render.js`, `multiplayer.js` and `js/network-unit-map.js` by responsibilities, **not bulk rewrites**.
 2. Replace brittle source-string and duplicate test harnesses with canonical runtime-owner and behavioural checks. Remove redundant tests **only** when the retained suite proves equivalent coverage.
 3. Audit any apparently unused scripts, templates, docs, atlas inputs or legacy adapters against **both** production and headless/offline/build/test graphs. Retain uncertain dependencies; never delete solely by file name or age.
 4. Preserve exact Xbox controller defaults, original visual assets, deterministic simulation, current-build saves, authenticated ownership/replay guards, and free-only hosting.
 5. Run `node scripts/run-checks.mjs --quick` and `--focused` after code refactors; use `--regression-files`, `--skirmishes`, `--campaigns`, `--browser` and Xbox hardware where available. Keep expensive GitHub workflows weekly/manual, separately gated. Label acceptance VERIFIED/PARTIAL/OPEN with exact SHA.
-6. After consolidation, resume the actual 48-task product backlog and complete all gameplay, DLC, graphics, audio, controller, multiplayer and physical Xbox acceptance categories.
 
 ## Archived detailed change evidence
 

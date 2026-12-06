@@ -1,6 +1,6 @@
 # Archived development documentation — read only when needed
 
-**5 December documentation refresh.** Maintained guides now link to the active [roadmap](../ROADMAP.md) or their live source inventory. October and November audits and artwork notes remain available as dated source evidence.
+**6 December documentation refresh.** Maintained guides now link to the active [roadmap](../ROADMAP.md) or their live source inventory. October and November audits and artwork notes remain available as dated source evidence.
 
 **Current authority:** [ROADMAP.md](../ROADMAP.md) for work and acceptance, [AGENTS.md](../AGENTS.md) for operating rules, [FULL_GAME_COMPLETION_CHECKLIST.md](FULL_GAME_COMPLETION_CHECKLIST.md) for unfinished scope, and GitHub commit/CI evidence for tested behavior.
 
@@ -14,6 +14,12 @@ Several pre-November journals duplicated dated checkpoints or contained supersed
 | `AOE2_PARITY_ROADMAP.md` | [Frozen October AoE II parity/implementation journal](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/763caa425a2684f4d79de1b2c21f14639aefb6d8/AOE2_PARITY_ROADMAP.md) |
 | `docs/audits/2026-10-31-gameplay-checkpoints.md` | [Verbatim 31 October checkpoints originally moved out of ROADMAP](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/763caa425a2684f4d79de1b2c21f14639aefb6d8/docs/audits/2026-10-31-gameplay-checkpoints.md) |
 | `docs/audits/2026-10-31-external-review-reconciliation.md` | [Dated DeepSeek/Kimi/Gemini review reconciliation](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/763caa425a2684f4d79de1b2c21f14639aefb6d8/docs/audits/2026-10-31-external-review-reconciliation.md) |
+
+## Archived on 6 December 2026
+
+- [Paused cross-assistant workflow](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8b1cf4bec0a809b3024644a7a6f0eeb736081b51/docs/ai/HANDOFF.md) and [original Claude instructions](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8b1cf4bec0a809b3024644a7a6f0eeb736081b51/CLAUDE.md).
+- [Full Xbox delivery plan and CK evidence](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8b1cf4bec0a809b3024644a7a6f0eeb736081b51/XBOX_SERIES_X_FULL_PARITY_AND_MULTIPLAYER_PLAN.md).
+- [November graphics investigations](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8b1cf4bec0a809b3024644a7a6f0eeb736081b51/GRAPHICS_ACCEPTANCE.md), [hosting and transport investigations](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8b1cf4bec0a809b3024644a7a6f0eeb736081b51/FREE_HOSTING.md) and [17–30 November build journal](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8b1cf4bec0a809b3024644a7a6f0eeb736081b51/.github/skills/browser-rts-game-dev/references/journal.md#2026-11-17--graphics-integration-candidate).
 
 ## Retained historical snapshots
 

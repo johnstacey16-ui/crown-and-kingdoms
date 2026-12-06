@@ -1,6 +1,6 @@
 # Crown & Kingdoms — active roadmap and new-chat handover
 
-**Status refreshed 5 December 2026.** This is the active execution plan. The original 48 `AUD-###` tasks and their acceptance requirements remain below. [AGENTS.md](AGENTS.md) holds operating rules, [the completion checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) expands the content scope, and [the architecture inventory](docs/REFACTORING_INVENTORY.md) names owners. [Historical register](docs/HISTORY.md#retired-implementation-journals) · [Unabridged checkpoint](https://github.com/johnstacey16-ui/crown-and-kingdoms/tree/ef2a6356692626bd60900a60c9d3e42db94da694)
+**Status refreshed 6 December 2026.** This is the active execution plan. The original 48 `AUD-###` tasks and their acceptance requirements remain below. [AGENTS.md](AGENTS.md) holds operating rules, [the completion checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) expands the content scope, and [the architecture inventory](docs/REFACTORING_INVENTORY.md) names owners. [Historical register](docs/HISTORY.md#retired-implementation-journals) · [Unabridged checkpoint](https://github.com/johnstacey16-ui/crown-and-kingdoms/tree/ef2a6356692626bd60900a60c9d3e42db94da694)
 
 **Professional quality criteria:** [docs/PROFESSIONAL_QUALITY.md](docs/PROFESSIONAL_QUALITY.md) contains human Xbox, gameplay feel/balance, accessibility, security, original sprite, production and multiplayer quality gates. `node scripts/professional-readiness.mjs` reports verifiable source counts only; this is not a second backlog.
 
@@ -10,11 +10,11 @@
 
 ## Starting position — verify again when beginning new work
 
-| Area | Verified position on 5 December 2026 |
+| Area | Latest recorded position |
 | --- | --- |
 | Production | [`ff73bab`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/ff73bab5ed8d00d17609961eababe157b93651d4) is the live 5 December release. The public shell and release files were checked against the commit, and GitHub reported a successful Vercel deployment. [Release procedure](docs/VERCEL_RELEASES.md) |
-| Development | [Current development branch](https://github.com/johnstacey16-ui/crown-and-kingdoms/tree/development). December work adds Burmese relic markers, revised Arambai, faction-limited mainline warship tiers, ship armour and speed research, the updated Fishing Ship and its gathering upgrades, the separate Demolition Raft upgrade and Heated Shot for Towers and Castles. Docks across the roster can shelter Fishing Ships and fire defensive arrows. Burmese naval artillery and Trade Cogs use updated stats, and Burmese Transports carry 20 passengers. Market Caravan speeds up land and sea trade. Guilds reduces commodity fees for eligible factions. Saracen Markets cost 75 wood and charge a 5% fee. Saracens grant allied foot archers and Skirmishers +2 attack against buildings. Their camel units have 25% more base HP, their Galley line fires 25% faster and their Transports have double base HP and 20 extra places. Bimaristan gives their Monks a passive healing aura. Counterweights scales Mangonel-line attack by tier and boosts Trebuchet damage against buildings. Turkish Villagers mine gold 25% faster, the Scout line gains one pierce armour, and Turkish allies train gunpowder units 25% faster. The multiplayer preview accepts direct trade routes and production trade rallies for both seats. See the [civilization checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) for details. |
-| Software evidence | [`9c52b01`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/9c52b01aa951568e3353c5c5f43d440fc1435ad9) passed **293** regression files, **three** seeded skirmishes, **19** scripted campaign wins, **two** Chromium checks, **eight** Xbox software checks and [GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/47489496519). The full **293/293** suite also passed on the refreshed development tree at [`787620a`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/787620a2d5f4b68e23c2b1ee901afa7e9cf6cf4c), including the shared warship change. The fast selection contains **287** regression files. |
+| Development | [PR #188](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/188) added Turkish mining, Scout armour and team gunpowder training bonuses. The preceding batches updated Burmese naval play, Saracen bonuses and research, trade and multiplayer trade rallies. See the [civilization checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) for implementation details. |
+| Software evidence | The Turkish batch passed **1,985 focused checks** locally and [GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/47619680958). The most recent aggregate software baseline recorded here remains [`9c52b01`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/9c52b01aa951568e3353c5c5f43d440fc1435ad9) for 293 regression files, three seeded skirmishes, 19 scripted campaign wins, two Chromium checks and eight Xbox software checks. [`787620a`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/787620a2d5f4b68e23c2b1ee901afa7e9cf6cf4c) also passed all 293 standalone files. |
 | Scope and art | **43** partial civilizations, **19** original missions, **85/93** painted unit bases and movement/attack sheets, and **28/29** painted building bases. [Content checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) · [Graphics inventory](docs/graphics-inventory.json) |
 | Xbox Series S | Physical acceptance is open. Earlier reported readings of roughly 9 FPS in the 372-unit scene and 5 FPS at startup are dated observations. Reproduce the same scene and settings before comparing builds. [Graphics acceptance](GRAPHICS_ACCEPTANCE.md) |
 | Multiplayer | Authenticated two-human preview has local controller and replay coverage. Native WebRTC browser results apply to their tested revisions. Independent-network full-match, reconnect, restrictive NAT fallback and physical Xbox acceptance remain open. [Transport history](FREE_HOSTING.md) |
@@ -22,6 +22,8 @@
 ## Implementation order for the next conversation
 
 The owner approves autonomous work on `development` with GitHub CI; merge accepted work into production `main` only for an explicit tested `[deploy]` release. `vercel.json` disables automatic `development` previews. **Prioritize full-game content completion** over cleanup. Keep VERIFIED / PARTIAL / UNVERIFIED status accurate. See [controlled releases](docs/VERCEL_RELEASES.md).
+
+**Next content batch:** Finish the Turkish free Scout-line and Chemistry upgrades, then verify the remaining gunpowder HP and Artillery rules against the pinned reference.
 
 ### P0 — deployed revision, remaining correctness, and acceptance
 
@@ -71,8 +73,8 @@ The owner approves autonomous work on `development` with GitHub CI; merge accept
 
 ## New-chat launch checklist
 
-1. Read **this section**, `AGENTS.md`, the remaining 48-task register below, `docs/REFACTORING_INVENTORY.md`, `FREE_HOSTING.md`, and `XBOX_CONTROLLER_PARITY.md`; inspect actual current code and status.
-2. Identify the **highest uncompleted small P0** task, unless another urgent physical Xbox crash/blocker has appeared. Recheck GitHub `development`/`main`, PRs and CI; compare the Vercel production SHA **only after an intentional `[deploy]` release**, since ordinary commits should now be skipped.
+1. Read `AGENTS.md` and the starting position above. Inspect the relevant priority and backlog rows, current code and Git status. Use the linked implementation guides and archived evidence only when they concern the task.
+2. Address an actionable crash, correctness or acceptance blocker first. Continue the next content batch when those gates are clear. Check the relevant branch and CI evidence. Verify the public production revision after an intentional release.
 3. Implement a coherent batch, add/adjust **behavioural** regressions (prefer editing existing test files), run appropriate checks, land tested work on `development`; report commits, tests, and deployment **separately**.
 4. Do not request approval for routine incremental implementation. Do not authorize payments, paid infrastructure, force-push, protected-content copying or destructive deployment changes without permission.
 5. Run: `node scripts/run-checks.mjs --quick`, `--focused`, `--regression-files`, `--skirmishes`, `--campaigns`, `--browser`, `--xbox-contracts` or `--full` as relevant. Headless/browser tests do not substitute for real Series S acceptance.

@@ -11,7 +11,7 @@
 
 ## Cross-assistant memory (paused by owner, 15 November 2026)
 
-Claude/ChatGPT collaboration files `CLAUDE.md` and `docs/ai/HANDOFF.md` are retained for future use, but the cross-assistant handoff process is **paused** until the owner explicitly resumes it. Do **not** routinely read, write, refresh, or auto-capture `docs/ai/HANDOFF.md` during normal development. Continue using `AGENTS.md` for coding rules, `ROADMAP.md` as the single source of task priorities and verified status, and Git commits/test evidence as before. Do not create duplicate memory logs or spend additional tokens or CI/hosting quota on the parked integration.
+Cross-assistant handoff is **paused**. `CLAUDE.md` and `docs/ai/HANDOFF.md` are pointers only. Routine work resumes from the relevant section of [ROADMAP.md](ROADMAP.md), the code and Git evidence.
 
 ## Branch workflow and cleanup (15 November 2026)
 
