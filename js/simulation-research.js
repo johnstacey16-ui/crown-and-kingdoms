@@ -25,8 +25,9 @@ function upgradeBurmeseWarships(team){
  const tier=burmeseWarshipTier(team);
  if(!tier)return;
  for(const unit of S.us){
-  const profiles=Object.hasOwn(BURMESE_WARSHIPS,unit.k)?BURMESE_WARSHIPS[unit.k]:null;
-  if(profiles&&unit.t===team&&unit.hp>0)unit.hp+=profiles[tier].hp-profiles[tier-1].hp;
+  if(unit.t!==team||unit.hp<=0)continue;
+  const hull=burmeseMainlineHull(unit.k,tier),previous=burmeseMainlineHull(unit.k,tier-1);
+  if(hull!==previous)unit.hp+=hull.hp-previous.hp;
  }
 }
 function upgradeBurmeseDemolition(team){

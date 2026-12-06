@@ -714,9 +714,9 @@ test('Burmese Hulk tiers use authenticated Dock orders and project the researche
  assert.equal(view.battlefield.health[ship.id].maxHp,135);
  const galley=c.run('galley.netId'),fire=c.run('fireGalley.netId');
  assert.equal(view.units.find(u=>u.id===galley).label,'Galleon');
- assert.equal(view.units.find(u=>u.id===fire).label,'Fast Fire Ship');
+ assert.equal(view.units.find(u=>u.id===fire).label,'Fire Ship');
  assert.deepEqual(JSON.parse(JSON.stringify(view.battlefield.health[galley])),{hp:145,maxHp:155});
- assert.deepEqual(JSON.parse(JSON.stringify(view.battlefield.health[fire])),{hp:140,maxHp:140});
+ assert.deepEqual(JSON.parse(JSON.stringify(view.battlefield.health[fire])),{hp:120,maxHp:120});
  assert.equal(view.buildings.find(b=>b.id===dock).commands.find(o=>o.value==='hulk').label,'Carrack');
 });
 
@@ -777,7 +777,7 @@ test('Burmese University ship speed upgrades stack on the current hull and survi
  assert.equal(send('carvelHull'),true);
  c.run('upB(univ,60);S.tech[0].warHulk=1;S.tech[0].carrack=1');
  const [hulk,fishing,fire,enemy]=speeds();
- check(hulk,1.52*1.21);check(fishing,base[1]*1.21);check(fire,1.56*1.21);check(enemy,base[3]);
+ check(hulk,1.52*1.21);check(fishing,base[1]*1.21);check(fire,1.47*1.21);check(enemy,base[3]);
  c.run("hulk.p=[[28,30]];hulk.o='m';walk(hulk,.5)");
  check(c.run('hulk.x'),22+hulk*.5);
  assert.equal(c.run("saveG(false,'ck-naval-speed')&&loadG(false,'ck-naval-speed')"),true);

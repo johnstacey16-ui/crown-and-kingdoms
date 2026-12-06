@@ -165,8 +165,7 @@ const BURMESE_WARSHIPS=Object.freeze({
  ]),
  fire:Object.freeze([
   {name:'Fire Galley',buildingBonus:0,hp:110,damage:2,range:2.5,reload:.25,sight:5,speed:1.36,meleeArmor:1,pierceArmor:4,trainTime:49},
-  {name:'Fire Ship',buildingBonus:2,hp:120,damage:3,range:2.5,reload:.25,sight:5,speed:1.47,meleeArmor:2,pierceArmor:4,trainTime:27},
-  {name:'Fast Fire Ship',buildingBonus:3,hp:140,damage:4,range:2.5,reload:.25,sight:6,speed:1.56,meleeArmor:3,pierceArmor:7,trainTime:27}
+  {name:'Fire Ship',buildingBonus:2,hp:120,damage:3,range:2.5,reload:.25,sight:5,speed:1.47,meleeArmor:2,pierceArmor:4,trainTime:27}
  ])
 });
 // Update 188329 units 1104 and 527. This line upgrades independently of mainline warships.
@@ -184,12 +183,16 @@ const BURMESE_ELITE_CANNON_GALLEON=Object.freeze({
  sight:17,pierceArmor:6,buildingBonus:275,blast:.3
 });
 const BURMESE_ELITE_CANNON_RESEARCH=Object.freeze({cost:Object.freeze({w:525,g:500}),time:30});
+// Each line can end before the last shared Dock research tier.
+function burmeseMainlineHull(kind,tier){
+ const hulls=Object.hasOwn(BURMESE_WARSHIPS,kind)?BURMESE_WARSHIPS[kind]:null;
+ return hulls?hulls[Math.min(tier,hulls.length-1)]:null;
+}
 function burmeseWarshipProfile(kind,team,world=S){
  if(kind==='cgal'&&world?.civ?.[team]===27)return world.tech?.[team]?.eliteCgal?
   BURMESE_ELITE_CANNON_GALLEON:BURMESE_CANNON_GALLEON;
  if(kind==='demo'&&world?.civ?.[team]===27)return BURMESE_DEMOLITION[world.tech?.[team]?.demolitionShip?1:0];
- return world?.civ?.[team]===27&&Object.hasOwn(BURMESE_WARSHIPS,kind)?
-  BURMESE_WARSHIPS[kind][burmeseWarshipTier(team,world)]:null;
+ return world?.civ?.[team]===27?burmeseMainlineHull(kind,burmeseWarshipTier(team,world)):null;
 }
 function unitMaxHealth(kind,team,world=S){
  const base=burmeseWarshipProfile(kind,team,world)?.hp??U[kind]?.hp??0;
