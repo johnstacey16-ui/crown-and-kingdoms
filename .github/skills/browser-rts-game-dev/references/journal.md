@@ -410,4 +410,4 @@ After `7df801f`, Castle Age Markets offer [Caravan](https://aoe2civs.com/tech/ca
 
 ### 2026-12-06 — Explicit preview trade routes
 
-After `49cbf55`, both human seats can target a visible non-hostile foreign Market or Dock with matching traders. The host plans every selected route before changing orders. Human merchants pause when their route is lost.
+After `49cbf55`, both human seats can target a visible foreign Market or Dock, including enemy depots with matching traders. The host plans every selected route before changing orders. Human merchants pause when their route is lost.

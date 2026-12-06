@@ -1117,7 +1117,7 @@ test('Burmese Trade Cogs train with the updated hull and complete a saved voyage
 });
 
 test('both preview seats can order trade from the map and earn gold only at their home depot',()=>{
- for(const [team,kind,endpoint,relation] of [[0,'cog','dock','ally'],[1,'cart','market','neutral']]){
+ for(const [team,kind,endpoint,relation] of [[0,'cog','dock','ally'],[1,'cart','market','enemy']]){
   const c=fixture();
   c.run(`S.civ=[0,1];S.tech=[{},{}];S.bs=[];
    if('${kind}'==='cog')for(let y=26;y<38;y++)for(let x=19;x<40;x++)S.wt[y*W+x]=1;
@@ -1135,7 +1135,7 @@ test('both preview seats can order trade from the map and earn gold only at thei
   const viewNow=c.view(team);
   const visible=[...viewNow.battlefield.allies,...viewNow.battlefield.enemies];
   assert.equal(visible.find(e=>e.id===partner)?.tradePartner,true);
-  if(relation==='neutral')assert.equal(visible.some(e=>e.id===remote),false);
+  if(relation==='enemy')assert.equal(visible.some(e=>e.id===remote),false);
   const hash=c.worldHash();
   assert.equal(c.act({...order,target:remote},team),false);
   assert.equal(c.act({...order,target:c.run('home.netId')},team),false);

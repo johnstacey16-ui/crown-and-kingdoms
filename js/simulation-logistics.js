@@ -45,7 +45,7 @@ function caravanseraiAuraActive(u){
 function validTradePartner(team,target,endpoint=null){
  return !!(target&&S.bs.includes(target)&&Array.isArray(target.q)&&target.done&&target.hp>0&&
   (target.k==='market'||target.k==='dock')&&(!endpoint||target.k===endpoint)&&
-  Number.isInteger(target.t)&&target.t>=0&&target.t<S.teamN&&target.t!==team&&!isHostile(team,target.t));
+  Number.isInteger(target.t)&&target.t>=0&&target.t<S.teamN&&target.t!==team&&(S.humanTeams?.includes(team)||!isHostile(team,target.t)));
 }
 function planTradeRoute(u,target,producer=null){
  if(!u||u.hp<=0||u.ld||!['cart','cog'].includes(u.k))return false;
@@ -94,7 +94,7 @@ function tickTrader(u,dt){
  }
  if(!src){if(player&&u.tradeDestKey){u.tradePaused=true;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0}u.tradeSourceWait=4;u.o='i';u.p=[];u.rp=0;return}
  u.tradeSourceWait=0;
- let dest=u.tradeDestKey?S.bs.find(b=>keyOf(b)===u.tradeDestKey&&b.done&&b.hp>0&&b.t!==u.t&&b.k===endpoint&&!isHostile(u.t,b.t)):null;
+ let dest=u.tradeDestKey?S.bs.find(b=>keyOf(b)===u.tradeDestKey&&validTradePartner(u.t,b,endpoint)):null;
  if(!dest){
   // Player trade routes require an explicit foreign market/dock order.
   // Do not silently pick a replacement destination on the player's behalf.
