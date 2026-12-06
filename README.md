@@ -4,15 +4,13 @@
 
 An original, controller-first medieval real-time strategy game built for **Microsoft Edge on Xbox Series S**. Its end goal is complete functional-category parity with *Age of Empires II: Definitive Edition* on Xbox Series X, including all Xbox-available gameplay DLC. **The full game is not finished or accepted on Xbox hardware.**
 
-**Current status.** Production is the 5 December release at [`ff73bab`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/ff73bab5ed8d00d17609961eababe157b93651d4). Development adds the Burmese relic minimap bonus, Arambai overhaul, Hulk → War Hulk → Carrack line and shared Burmese Dock upgrades. See [the roadmap’s build status](ROADMAP.md#starting-position--verify-again-when-beginning-new-work) for the latest verification and pending work.
+**Build status.** See the [roadmap’s build status](ROADMAP.md#starting-position--verify-again-when-beginning-new-work) for the last verified public release, current development work and open acceptance gates.
 
 **Development workflow.** Use [`development`](https://github.com/johnstacey16-ui/crown-and-kingdoms/tree/development) for source work. `main` is the production branch. The free-only [release policy](docs/VERCEL_RELEASES.md) requires an intentional `[deploy]` release and disables automatic Vercel previews from other branches.
 
 **Project references.** The [roadmap](ROADMAP.md) owns priorities and acceptance. The [completion checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) expands the 43-civilization and system backlog. The [architecture inventory](docs/REFACTORING_INVENTORY.md) names runtime owners. The [graphics inventory](docs/graphics-inventory.json), [building and unit art checklist](docs/GRAPHICS_OVERHAUL_CHECKLIST.md) and [build journal](.github/skills/browser-rts-game-dev/references/journal.md) track original assets and implementation evidence.
 
 **Current tree inventory:** 293 standalone regression files, 65 production browser scripts, 50 core scripts, 46 headless scripts and 43 Markdown documents.
-
-**Series S sustained-battle evidence (2 Nov 2026, owner hardware):** After about 15 minutes without the previous crash, the 4-team battle was at **9 FPS / 116.8 ms RAF**, **372 total / 131 rendered units**, **238 total / 20 rendered buildings**, and **2160×1063 backing pixels at 100% scale**. Profiling showed **SIM 11.4 ms, DRAW 52.1 ms, WORLD 48.8 ms, UNIT 44.1 ms, LOOP 70.1 ms, GAP 46.7 ms**. This confirms a large visible-troop render bottleneck, not hardware acceptance. Latest fix retains native frame quality and uses a direct draw for forward-facing motion frames; the FPS HUD now exposes team-tint cache hit/create/evict counts and cropped-frame usage. **FPS improvement is unmeasured until the same Xbox scene is retested.**
 
 **Xbox Series S test scene:** From the title screen, highlight **Xbox FPS Test**, use **D-pad Left/Right** to choose **50, 100 or 200 total units**, and press **A**. The same two-settlement scene uses original painted artwork, displays unit count/FPS and supports the pause-menu pixel and layer benchmarks. Only a separate reserved test-save key is used; normal manual/autosaves are untouched. Record actual Series S Edge FPS and frame time for all three loads; desktop Chromium or simulated Node results are not console evidence.
 
@@ -25,8 +23,8 @@ An original, controller-first medieval real-time strategy game built for **Micro
 ## What exists
 
 - **Solo RTS:** resource gathering, ages, buildings, troops, combat, AI skirmishes, naval units, monks/relics, formations, diplomacy, victory modes, manual saves and autosaves. Blocked training reports the needed House count or the configured population limit. Numeric and feature parity are incomplete.
-- **Civilizations:** 43 partial playable factions (stable IDs 0–42), including Armenian Composite Bowman/Warrior Priest and extra Galley arrows, plus Georgian Monaspa, elevated defence, team repair savings, regeneration, Castle technologies and population rules alongside Roman, Sicilian, Polish, Bohemian, Dravidian, Bengali and Gurjara systems. Runtime inventory: **88 unit definitions** (85 non-defence identities, including Ratha's alternate mode, plus 3 defence proxies), **28 buildings** and **217 technologies**. The graphics ledger has 85 painted animated unit kinds, forty-five dedicated Elite sheets (all 43 current main unique-unit kinds plus melee Ratha and dismounted Konnik) and 28 painted building bases; procedural fallback remains available on image failure. Mule Cart has eight walking/wheel poses in two authored facings plus its parked base; full directional/state graphics, remaining Elite art and complete DLC parity remain unfinished. Full reference-rules accuracy, dedicated Elite/independent direction/death art, full CI/gameplay, WAN multiplayer and physical Xbox Series S acceptance remain **PARTIAL/UNVERIFIED**.
-- **Campaigns:** 19 original missions. [Design quality review of all 19 scenarios](docs/verification/campaign-design-review-2026-11-08.json) distinguishes promising foundations, thin stages and unresolved defeats; these are not yet handcrafted AoE II: DE-quality campaigns. The [5 November isolated playthrough record](docs/verification/campaign-2026-11-05.json) has **14 scripted victories, 5 scripted-player defeats and 0 timeouts** with mission seeds, unfinished objectives and defeat causes. Starting armies now retain all declared troops for both kingdoms when the Town Centre perimeter is full. The scripted construction helper now pays for completed prerequisites through the live player building rules, and idle relic carriers can be sent to a completed owned Monastery. These are not 19 victories or proof of human/Xbox completion.
+- **Civilizations:** 43 playable factions with partial rules coverage. The [completion checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) tracks missing mechanics and original art.
+- **Campaigns:** 19 original missions. The [roadmap](ROADMAP.md#starting-position--verify-again-when-beginning-new-work) links the last verified scripted results. Human Xbox playthroughs remain open.
 - **Graphics:** original painted terrain, resources (including **stone, gold and berries**), buildings, construction/damage/fire/projectiles and painted movement/attack art for **85 of 93 playable unit kinds**. Independent directional/death/work frames, regional architecture and DLC art remain open. See [graphics checklist](docs/GRAPHICS_OVERHAUL_CHECKLIST.md).
 - **Audio:** original procedural Web Audio sound/music with spatial effects. Complete audio quality and event coverage have not been accepted.
 - **Controller:** solo and the preview support the shared selection and map gestures listed in the [Xbox controller contract](XBOX_CONTROLLER_PARITY.md). Solo has the R3 villager-priority wheel. The preview adds contextual Y production shortcuts, Find, the Technology Tree, local navigation waypoints, and minimap filters and flares. Physical Xbox control and performance coverage remains open.
@@ -34,7 +32,7 @@ An original, controller-first medieval real-time strategy game built for **Micro
 
 These are status descriptions, **not release claims**. [ROADMAP.md](ROADMAP.md) is the active 48-task completion ledger. Earlier dated implementation milestones belong in the [historical evidence index](docs/HISTORY.md), not the current project status.
 
-**Development saves:** Until the game reaches its completed release, a new update may make saves from earlier test builds incompatible. The game should still support saves created by its current version and safely reject incompatible files; long-term backward compatibility and migrations will be finalised at release. Start a new game or regenerate a test save after a breaking development change.
+**Development saves:** New builds can break compatibility with older personal test saves. Current-build saves and reloads remain supported and older data is left in storage. Incompatible files should fail safely.
 
 ## Play and multiplayer preview
 
@@ -63,7 +61,7 @@ node scripts/run-checks.mjs --full             # Quick, all regressions, AI, cam
 
 The single runner continues after individual failures, preserves isolated scenario processes, and writes grouped logs and a GitHub Actions summary. The full suite can take substantially longer. Chromium requires the workflow's pinned Playwright installation (`playwright@1.56.1` and Chromium); after installing it, use `node scripts/run-checks.mjs --browser` for both art and multiplayer-layout checks. The optional private Windows runner uses the same commands. **Xbox software contracts are not a physical Xbox Series S Edge FPS/controller test**, and these commands do not establish independent-network multiplayer acceptance.
 
-**Verified development baseline.** [`9c52b01`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/9c52b01aa951568e3353c5c5f43d440fc1435ad9) passed 293 standalone regression files, three seeded skirmishes, 19 scripted campaign wins, two Chromium checks, eight Xbox software checks and [GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/47489496519). The full 293-file suite also passed on [`787620a`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/787620a2d5f4b68e23c2b1ee901afa7e9cf6cf4c) with the shared warship change. The focused plan covers 287 standalone files. Physical Series S acceptance and an independent-network game to natural victory still need direct evidence.
+See the [roadmap](ROADMAP.md#starting-position--verify-again-when-beginning-new-work) for revision-scoped evidence and pending physical Xbox and multiplayer acceptance.
 
 ## Where to work
 
@@ -76,7 +74,7 @@ The single runner continues after individual failures, preserves isolated scenar
 | `scripts/`, `tests/`, `.github/workflows/` | Generation, validation, game and browser tests |
 | [AGENTS.md](AGENTS.md) | Development rules: work on `development`, preserve Xbox controls, safeguards and free hosting |
 | [ROADMAP.md](ROADMAP.md) | **Current** tasks and acceptance criteria |
-| [XBOX_SERIES_X_FULL_PARITY_AND_MULTIPLAYER_PLAN.md](XBOX_SERIES_X_FULL_PARITY_AND_MULTIPLAYER_PLAN.md) | Complete Xbox gameplay, DLC and multiplayer requirements |
+| [XBOX_SERIES_X_FULL_PARITY_AND_MULTIPLAYER_PLAN.md](XBOX_SERIES_X_FULL_PARITY_AND_MULTIPLAYER_PLAN.md) | Original Xbox scope and archived delivery plan |
 | [docs/HISTORY.md](docs/HISTORY.md) | Archived evidence, dated journals and historic `CK-###` identifiers |
 
 The [older AoE II journal](docs/HISTORY.md#retired-implementation-journals), graphics history and prior CI/deployment notes are historical evidence, **not active instructions**. Git history retains superseded prose. Do not bulk-delete legacy-looking runtime, artwork, save, security, network or test files without proving them unused and running the relevant regression checks.

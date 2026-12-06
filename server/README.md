@@ -50,20 +50,9 @@ Requests are capped at 4 KiB, payloads at 1 KiB, queues at 256 messages, rooms a
 500, sessions at 1000, and authenticated traffic at 120 requests/second/session.
 Full queues terminate the match rather than silently dropping game frames.
 
-## Deployment gates
+## Local relay limits
 
-- Deploy a long-running Node process behind HTTPS on the game's origin; never
-  expose bearer credentials over plain HTTP. No cross-origin access is provided.
-- Add proxy-level connection, request-body and anonymous session-creation rate
-  limits. The in-memory capacity cap is not protection against distributed abuse.
-- Use one process: storage is in memory, restart ends every match, and multiple
-  workers do not share state. There is no reconnect/resume or persistence yet.
-- Finish remaining gameplay commands, team-relative main-world presentation, reconnect/resume and persistent recovery snapshots.
-- Measure polling latency/throughput at the target simulation cadence and test
-  actual disconnects, two-browser gameplay and Xbox controllers. Local HTTP tests
-  establish none of those acceptance criteria.
-
-Do not advertise this prototype as production-ready multiplayer.
+The HTTP relay keeps sessions in one process. A restart ends rooms. This fixture keeps its own bounded traffic and queues and supports local verification of production command handlers. See [FREE_HOSTING.md](../FREE_HOSTING.md) for public WebRTC rollout requirements.
 
 ## Browser adapter
 
@@ -188,21 +177,15 @@ Leaving requires selecting **Leave match**, which closes the room normally.
 Gameplay controls behind the menu are inert, commands are blocked, and any open
 RT wheel is dismissed without losing selection. Tab focus stays inside the menu;
 Escape resumes. A peer disconnect or synchronization failure dismisses the menu
-and focuses the stopped-room controls. Full objectives, chat/diplomacy,
-technology-tree and options pages are still outstanding; this is not a complete
-Xbox pause-menu reproduction.
+and focuses the stopped-room controls. The menu includes the verified scenario rule and live match clock under Objectives, plus the local faction’s units and research in the Technology Tree. Chat, diplomacy and fuller options remain open.
 
 ## Local combined game-and-relay test server
 
-Run `node server/app.mjs` using Node.js 22+ for local development, then visit `http://localhost:8787`. Optional `HOST` and `PORT` environment variables adjust the local listener. The `server/app.mjs` module is **retained** because existing Node and Chromium tests import `createApplication()` directly. Do not remove it without replacing that shared test harness.
+Run `HOST=127.0.0.1 node server/app.mjs` with Node.js 22+ from a POSIX shell, then visit `http://localhost:8787`. On other shells, set `HOST` to `127.0.0.1` before starting the server. The module defaults to all interfaces and port 8787. Set `PORT` for a different local port. The `server/app.mjs` module is **retained** because existing Node and Chromium tests import `createApplication()` directly. Do not remove it without replacing that shared test harness.
 
 The health check is `GET /healthz`. Public paths are restricted to the game shell, browser JavaScript, styles and original local art. Server source, tests, repository metadata and forbidden deployment paths return 404. The authenticated API remains under `/api/multiplayer/*` and is never cached. Runtime state exists in process memory: restarts end rooms, and reconnect/durable recovery are not implemented.
 
 `tests/server-app.test.mjs` checks game/assets HTTP delivery, private-path rejection, health/readiness, uncached responses, anonymous session creation, room join and trusted authenticated messages. `tests/server-transport.test.mjs` checks the standalone relay. Keep these regression tests even though no Docker image or Railway deployment is used.
-
-## Original atlas catalogue extension
-
-Trade carts/cogs, twelve unique troops and palisades now have original local vector atlases. All runtime unit keys resolve to frames; the castle attack proxy reuses castle art, and farms remain resource tiles. The generator and catalogue tests are documented in [GRAPHICS_ACCEPTANCE.md](../GRAPHICS_ACCEPTANCE.md). HTTP metadata revalidation and `ck-shell-v10` migrate stale cached artwork; the Chromium suite exercises an old HTTP manifest and old shell cache before reload.
 
 ## Prototype acceptance boundaries
 
@@ -222,8 +205,6 @@ Assignment and recall do not alter S, solo groups, gameplay checkpoints or relay
 
 ## Local camera and expanded minimap
 
-The initial view remains whole-map. LB+Y on an available group selects its current eligible members and focuses a 2× camera on its first member (building centres use the footprint midpoint). Land/water positions do not change. The camera clamps within map bounds and follows the cursor near viewport edges. Sprite/terrain/world layers share one transform, while command/group wheels and instructions keep screen coordinates. Pointer events apply the inverse transform; double-A expansion filters the focused screen instead of selecting offscreen units of the same type. These are UI-only values and are excluded from world checkpoints.
+The preview uses the [Xbox controller contract](../XBOX_CONTROLLER_PARITY.md) for current group focus, zoom and minimap gestures. Focus preserves the chosen zoom. Camera and minimap filters are local, while flares use an authenticated order and obey team visibility. The camera never grants additional sight.
 
-RB toggles a modal expanded minimap, preserving selection and the prior camera/cursor. Left stick or pointer moves the minimap cursor. Y focuses the chosen location and consumes the shortcut, so its later release cannot reform the army or train/build. B/RB, blur or suspension cancels and restores the prior view/cursor. A and D-pad are consumed; D-pad flares, detail filters, economic/military modes and waypoint clearing are not implemented yet. The expanded map uses existing team-relative sight and remembered terrain, never remembered enemies. Camera focus does not grant sight or relax host checks for targeting/construction.
-
-Node tests cover inverse pointer orders, visible-only double selection, clamp/edge panning, non-finite axes, unavailable groups, modal input isolation and cancellation. The real HTTP group/formation test additionally focuses both human cameras while comparing production hashes. Chromium writes `focused-world.png` and `expanded-minimap.png` and checks focused-camera hash/fog isolation. The 2× ratio and edge-follow margin are project settings pending reference/hardware comparison; no physical Xbox performance claim is made.
+`tests/network-battlefield.test.mjs` covers controller input, minimap modes and camera isolation, while the live and browser fixtures exercise matching production checkpoints and rendered views. The [older controller and relay record](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/504e40b53ffcb266594b4cd8533ec9a63133933c/server/README.md#local-camera-and-expanded-minimap) preserves the earlier fixed-zoom implementation and test results.

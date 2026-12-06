@@ -76,8 +76,7 @@ do not establish physical Xbox parity or multiplayer group support.
    gestures and analog navigation. Retain solo remapping support.
 3. Compare the complete command, control-group, minimap, shortcut and priorities
    wheels against the same Xbox build. Record every sector and contextual prompt.
-4. Implement missing functions, including ratios/presets/farms, Line/Split,
-   multi-building production distribution, group selection and waypoint controls.
+4. Finish multiplayer villager priorities, notification navigation, and controller-only invitation entry. Compare implemented formation, group and waypoint controls with the physical reference.
 5. Route supported multiplayer actions through authenticated commands; unsupported
    actions stay unavailable. Never call team-zero local gameplay from preview UI.
 6. Test an entire controller-only solo match and two-client multiplayer match on
@@ -85,24 +84,9 @@ do not establish physical Xbox parity or multiplayer group support.
 
 This is an audit and acceptance checklist, **not a claim of full parity**.
 
-## Direct camera correction — 21 October 2026
+## Earlier camera work
 
-The previous Menu > Zoom workaround and fixed 2× multiplayer focus did not meet
-the matching-controls target. Direct RS zoom and LS camera panning are now
-implemented in both modes. Zoom is frame-rate independent and uses the existing
-right-stick dead zone. Focus retains the selected scale. The published console
-maximum is 3 in [Update 78174](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-78174/).
-The unchanged 0.8 minimum, response curve, axis-direction convention and reticle
-behavior remain project choices pending physical comparison.
-
-Production input tests cover stick separation, dead zones, modifier/menu
-isolation, A boxes while panning, rate independence, limits and unchanged world
-checkpoints. Multiplayer HTTP tests preserve zoom through group focus and then
-verify synchronized subsequent orders. The May 2026 cards also establish
-remaining mismatches: general View should snap to notifications, X provides
-Attack Move/special actions, and LT provides Find/category/waypoint controls.
-These and R3 priorities are still gaps, not implemented or verified parity.
-
+The [October camera correction](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/504e40b53ffcb266594b4cd8533ec9a63133933c/XBOX_CONTROLLER_PARITY.md#direct-camera-correction--21-october-2026) records the original software changes. Use the binding table above for current zoom, Find, categories and waypoints.
 
 ## Monk conversion coverage — 21 October 2026
 
