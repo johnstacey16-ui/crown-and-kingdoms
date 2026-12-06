@@ -32,14 +32,15 @@ function compactRubble(now){
 function tickBimaristan(dt){
  const monks=S.us.filter(u=>u.k==='mon'&&u.hp>0&&!u.ld&&S.civ[u.t]===8&&S.tech[u.t]?.bimaristan);
  if(!monks.length)return;
+ const {radius,hpPerSecond}=TE.bimaristan.healingAura;
  for(const unit of S.us){
   if(unit.hp<=0||unit.ld||U[unit.k]?.sh||mechanicalSiege(unit.k))continue;
   const max=mhp(unit);
   if(unit.hp>=max)continue;
   const covered=monks.some(monk=>monk!==unit&&
-   (monk.x-unit.x)**2+(monk.y-unit.y)**2<=25&&
+   (monk.x-unit.x)**2+(monk.y-unit.y)**2<=radius*radius&&
    (monk.t===unit.t||diplomacyRelation(monk.t,unit.t)==='ally'));
-  if(covered)unit.hp=Math.min(max,unit.hp+1.25*dt);
+  if(covered)unit.hp=Math.min(max,unit.hp+hpPerSecond*dt);
  }
 }
 

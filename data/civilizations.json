@@ -435,7 +435,7 @@
       "id": 8,
       "name": "Saracens",
       "uniqueUnit": "mamel",
-      "uniqueTechnology": "ut8",
+      "uniqueTechnology": "bimaristan",
       "rulepack": "medieval",
       "status": "partial",
       "researchFlags": {
