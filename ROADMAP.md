@@ -13,7 +13,7 @@
 | Area | Latest recorded position |
 | --- | --- |
 | Production | [`ff73bab`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/ff73bab5ed8d00d17609961eababe157b93651d4) is the live 5 December release. The public shell and release files were checked against the commit, and GitHub reported a successful Vercel deployment. [Release procedure](docs/VERCEL_RELEASES.md) |
-| Development | [PR #188](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/188) added Turkish mining, Scout armour and team gunpowder training bonuses. The preceding batches updated Burmese naval play, Saracen bonuses and research, trade and multiplayer trade rallies. See the [civilization checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) for implementation details. |
+| Development | [PR #188](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/188) added Turkish mining, Scout armour and team gunpowder training bonuses. Turks now receive free Light Cavalry in Castle Age and free Hussar and Chemistry in Imperial Age. The preceding batches updated Burmese naval play, Saracen bonuses and research, trade and multiplayer trade rallies. See the [civilization checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) for implementation details. |
 | Software evidence | The Turkish batch passed **1,985 focused checks** locally and [GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/47619680958). The most recent aggregate software baseline recorded here remains [`9c52b01`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/9c52b01aa951568e3353c5c5f43d440fc1435ad9) for 293 regression files, three seeded skirmishes, 19 scripted campaign wins, two Chromium checks and eight Xbox software checks. [`787620a`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/787620a2d5f4b68e23c2b1ee901afa7e9cf6cf4c) also passed all 293 standalone files. |
 | Scope and art | **43** partial civilizations, **19** original missions, **85/93** painted unit bases and movement/attack sheets, and **28/29** painted building bases. [Content checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) · [Graphics inventory](docs/graphics-inventory.json) |
 | Xbox Series S | Physical acceptance is open. Earlier reported readings of roughly 9 FPS in the 372-unit scene and 5 FPS at startup are dated observations. Reproduce the same scene and settings before comparing builds. [Graphics acceptance](GRAPHICS_ACCEPTANCE.md) |
@@ -23,7 +23,7 @@
 
 The owner approves autonomous work on `development` with GitHub CI; merge accepted work into production `main` only for an explicit tested `[deploy]` release. `vercel.json` disables automatic `development` previews. **Prioritize full-game content completion** over cleanup. Keep VERIFIED / PARTIAL / UNVERIFIED status accurate. See [controlled releases](docs/VERCEL_RELEASES.md).
 
-**Next content batch:** Finish the Turkish free Scout-line and Chemistry upgrades, then verify the remaining gunpowder HP and Artillery rules against the pinned reference.
+**Next content batch:** Verify Turkish gunpowder HP, gunpowder technology prices and Artillery rules against the pinned reference.
 
 ### P0 — deployed revision, remaining correctness, and acceptance
 

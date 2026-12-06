@@ -109,7 +109,7 @@ test('research() never charges for forbidden tier; allowed tiers still cost and 
    if(key==='twohand')c('S.tech[0].longs=1');
    if(key==='champ')c('S.tech[0].twohand=1');
    if(key==='halb')c('S.tech[0].pike=1');
-   const balance=c('JSON.stringify(S.res[0])'),ok=flags.includes(flag);
+   const balance=c('JSON.stringify(S.res[0])'),ok=flags.includes(flag)&&!(civ==='Turks'&&['lcav','huss'].includes(key));
    assert.equal(c(`research(structures.${building},'${key}')`),ok,civ+' '+key+' research');
    if(ok){
     assert.equal(c(`structures.${building}.rs.k`),key,civ+' research queue');
@@ -308,4 +308,50 @@ test('AI researches Winged Hussar with a pair of fielded Light Cavalry',()=>{
  assert.equal(c('structures.enemyStable.rs.k'),'wingedHussar');
  c('upB(structures.enemyStable,60)');
  assert.equal(c("first.k==='winged'&&second.k==='winged'"),true);
+});
+
+test('Turkish age advances grant the Scout line and Chemistry without a Stable or University purchase',()=>{
+ const c=fixture();
+ c(`S.civ=[9,1];S.age=[1,1];S.bs=[];S.tech=[{},{}];
+  globalThis.home=addB(0,'tc',17,19,true);
+  globalThis.rider=addU(0,'scout',20,20);
+  globalThis.enemy=addU(1,'scout',29,24);
+  rider.hp-=8;
+  globalThis.baseScout=mhp(rider);
+  globalThis.workshop=addB(0,'siege',34,24,true);
+  globalThis.advance=()=>{home.rs={k:'age',t:1};upB(home,1);};`);
+ const values=()=>JSON.parse(c('JSON.stringify([unitName(rider.k,0),rider.hp,mhp(rider),enemy.hp])'));
+ const base=c('baseScout');
+ assert.deepEqual(values(),['Scout Cavalry',base-8,base,base]);
+ const resources=c('JSON.stringify(S.res)');
+ c('advance()');
+ assert.deepEqual(values(),['Light Cavalry',base+7,base+15,base]);
+ assert.equal(c('S.tech[0].chem'),undefined);
+ assert.equal(c("CK_GAME_COMMANDS.execute({type:'train',entities:[workshop.netId],value:'bomb'},0,1)"),false);
+ c('advance()');
+ assert.deepEqual(values(),['Hussar',base+22,base+30,base]);
+ assert.equal(c('S.tech[0].chem'),1);
+ assert.equal(c('S.tech[0].atkb.bomb'),1);
+ assert.equal(c('S.tech[0].atkb.scout'),2);
+ assert.equal(c('S.tech[1].chem'),undefined);
+ assert.equal(c('JSON.stringify(S.res)'),resources);
+ assert.equal(c("CK_GAME_COMMANDS.execute({type:'train',entities:[workshop.netId],value:'bomb'},0,1)"),true);
+ c("globalThis.turkStable=addB(0,'stable',24,28,true)");
+ assert.equal(c("CK_GAME_COMMANDS.execute({type:'research',entities:[turkStable.netId],value:'huss'},0,1)"),false);
+ assert.equal(c("addU(0,'scout',21,24).hp"),base+30);
+ assert.equal(c("saveG(false,'turks-age-research')&&loadG(false,'turks-age-research')"),true);
+ c("rider=S.us.find(u=>u.netId===rider.netId);enemy=S.us.find(u=>u.netId===enemy.netId);grantCivilizationAgeResearch(0)");
+ assert.deepEqual(values(),['Hussar',base+22,base+30,base]);
+ assert.equal(c('S.tech[0].atkb.bomb'),1);
+});
+
+test('Turkish advanced starts and Deathmatch receive the appropriate free research once',()=>{
+ const c=fixture();
+ for(const [age,mode,expected] of [[0,0,[0,0,0]],[2,0,[1,0,0]],[3,0,[1,1,1]],[0,1,[1,1,1]]]){
+  c(`seedOv=123456;civ=9;aiCiv=1;startAge=${age};gameMode=${mode};startArmy=1;start()`);
+  const status=team=>JSON.parse(c(`JSON.stringify(['lcav','huss','chem'].map(k=>S.tech[${team}][k]||0))`));
+  assert.deepEqual(status(0),expected);
+  assert.deepEqual(status(1),[0,0,0]);
+  assert.equal(c("S.us.filter(u=>u.t===0&&u.k==='scout').every(u=>u.hp===mhp(u))"),true);
+ }
 });
