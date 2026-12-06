@@ -76,7 +76,7 @@
           const destination=e.p?.at(-1);if(destination&&Number.isFinite(destination[0])&&Number.isFinite(destination[1]))field.paths[e.netId]={x:destination[0],y:destination[1]};
           if(!e.s&&e.k==='vil')field.builders.push(e.netId);
           if(!e.s&&(e.k==='vil'||e.k==='fish'))field.gatherers[e.netId]=e.k;
-          if(!e.s&&U[e.k]?.dmg>0&&e.st!==4)field.attackers.push(e.netId);
+          if(!e.s&&unitBaseAttack(e.k,e.t,world)>0&&e.st!==4)field.attackers.push(e.netId);
           if(!e.s&&canCutTree(e,world.tech))field.treeCutters.push(e.netId);
         }else if(visible(e)){
           (world.dip?.[team]?.[e.t]==='ally'?field.allies:field.enemies).push(details(e));
