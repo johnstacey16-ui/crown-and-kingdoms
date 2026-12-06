@@ -116,3 +116,29 @@ test('both new ships resolve all four team-state painted poses through explicit 
   assert.ok(run(`assetFrame('${kind}',${team},${state},0,.1)`));
  }
 });
+
+test('Saracen Galleys fire 25% faster in live combat as the Galley line advances',()=>{
+ const c=fixture();
+ c(`S.civ=[8,0];globalThis.saracen=addU(0,'gal',20.5,20.5);
+  globalThis.standard=addU(1,'gal',24.5,20.5);
+  globalThis.volleyTicks=(ship,target)=>{
+   Object.assign(ship,{o:'a',tg:target,st:2,cd:0,wind:0});
+   S.pj=[];
+   const shots=[];
+   for(let tick=0;tick<120&&shots.length<2;tick++){
+    const previous=S.pj.length;
+    upU(ship,DT);
+    if(S.pj.length>previous)shots.push(tick);
+   }
+   return shots[1]-shots[0];
+  }`);
+ assert.equal(c('attackReload(saracen)'),c('attackReload(standard)/1.25'));
+ for(const research of ['','S.tech[0].navalAtk=1;S.tech[0].navalHull=1;S.age[0]=3']){
+  if(research)c(research);
+  const ticks=c('volleyTicks(standard,saracen)');
+  assert.ok(Number.isFinite(ticks));
+  assert.ok(Math.abs(c('volleyTicks(saracen,standard)')-ticks/1.25)<=1);
+ }
+ for(const kind of ['fire','cgal','trn'])
+  assert.equal(c(`attackReload({k:'${kind}',t:0})`),c(`attackReload({k:'${kind}',t:1})`),kind);
+});

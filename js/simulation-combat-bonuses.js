@@ -567,6 +567,7 @@ function attackReload(u){
  const warship=S.civ?.[u.t]===27?burmeseWarshipProfile(u.k,u.t):null;if(warship?.reload!==undefined)return warship.reload;
  if(u.k==='camel'&&S.civ?.[u.t]===13)return U.camel.cd/1.2;
  const base=(u.k==='knight'&&S.tech[u.t]?.pala)||(u.k==='scout'&&S.tech[u.t]?.huss)?1.9:u.k==='fire'&&S.tech[u.t]?.fastFire?.25:U[u.k]?.cd||2;
+ if(u.k==='gal'&&S.civ?.[u.t]===8)return base/1.25;
  if(S.civ?.[u.t]===40&&S.tech?.[u.t]?.ut40&&['scor','gal'].includes(u.k))return base/1.33;
  if(romanCenturionAura(u)>1)return base/romanCenturionAura(u);
  if(S.civ?.[u.t]===38&&S.tech?.[u.t]?.ut38&&['ratha','rathaM','batele','eled','ele'].includes(u.k))
