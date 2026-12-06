@@ -174,7 +174,19 @@ const BURMESE_DEMOLITION=Object.freeze([
  Object.freeze({name:'Demolition Raft',hp:40,damage:75,buildingBonus:180,blast:2.5,sight:6,speed:1.42,meleeArmor:0,pierceArmor:0,trainTime:45}),
  Object.freeze({name:'Demolition Ship',hp:50,damage:95,buildingBonus:220,blast:3,sight:6,speed:1.52,meleeArmor:1,pierceArmor:0,trainTime:31})
 ]);
+// Update 188329 naval artillery. The existing Elite research grants the HP delta.
+const BURMESE_CANNON_GALLEON=Object.freeze({
+ name:'Cannon Galleon',damage:50,range:13,reload:10,sight:15,speed:1.05,
+ meleeArmor:0,pierceArmor:5,trainTime:46,buildingBonus:200,blast:.25
+});
+const BURMESE_ELITE_CANNON_GALLEON=Object.freeze({
+ ...BURMESE_CANNON_GALLEON,name:'Elite Cannon Galleon',damage:60,range:15,
+ sight:17,pierceArmor:6,buildingBonus:275,blast:.3
+});
+const BURMESE_ELITE_CANNON_RESEARCH=Object.freeze({cost:Object.freeze({w:525,g:500}),time:30});
 function burmeseWarshipProfile(kind,team,world=S){
+ if(kind==='cgal'&&world?.civ?.[team]===27)return world.tech?.[team]?.eliteCgal?
+  BURMESE_ELITE_CANNON_GALLEON:BURMESE_CANNON_GALLEON;
  if(kind==='demo'&&world?.civ?.[team]===27)return BURMESE_DEMOLITION[world.tech?.[team]?.demolitionShip?1:0];
  return world?.civ?.[team]===27&&Object.hasOwn(BURMESE_WARSHIPS,kind)?
   BURMESE_WARSHIPS[kind][burmeseWarshipTier(team,world)]:null;

@@ -48,6 +48,7 @@ function researchCost(b,k,civs=S?.civ,world=S){
  if(b?.k==='smith'&&Number.isInteger(index)&&CIV[index]?.n==='Spanish'&&cost.g)
   return {...cost,g:0};
  if(index===27){
+  if(k==='eliteCgal')return BURMESE_ELITE_CANNON_RESEARCH.cost;
   if(b.k==='lumber'&&Object.hasOwn(BURMESE_LUMBER_AGES,k))return {};
   if(b.k==='monastery')return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,amount*.5]));
  }
@@ -72,4 +73,4 @@ function research(b,k){if(!b||b.hp<=0||!b.done||!S||!Number.isInteger(b.t)||!S.t
 if(k==='age'){if(b.k!=='tc'){if(!t)note('Advance Age requires a Town Centre');return false}const g=AG[S.age[t]+1];if(!g){if(!t)note('Already Imperial Age');return false}const gate=ageRequirements(t);if(!gate.ready){if(!t)note('Needs 2 different current-age buildings ('+gate.count+'/2)'+(g.single?' or a completed Castle':''));return false}d=g}
 else{d=TE[k];if(!d||!Array.isArray(B[b.k].rs)||!rsOf(b).includes(k)){if(!t)note('Research unavailable at this building');return false}if(S.tech[t][k]||(typeof researchEffectiveAge==='function'?researchEffectiveAge(b,k):d.age)>S.age[t]||(d.pre&&!S.tech[t][d.pre])){if(!t)note('Locked');return false}}
 if(k!=='age'&&typeof researchCost==='function')d={...d,cost:researchCost(b,k)};
-if(!can(t,d.cost)){if(!t)note('Not enough resources');return false}pay(t,d.cost);b.rs={k,t:d.t};return true}
+if(!can(t,d.cost)){if(!t)note('Not enough resources');return false}pay(t,d.cost);b.rs={k,t:k==='eliteCgal'&&S.civ?.[t]===27?BURMESE_ELITE_CANNON_RESEARCH.time:d.t};return true}

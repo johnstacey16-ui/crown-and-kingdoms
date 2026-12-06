@@ -985,6 +985,54 @@ test('Dock shelter uses five owned Fishing Ships, fires live arrows and unloads 
  assert.equal(c.run('returnee.hp>0&&!returnee.ld&&S.wt[Math.floor(returnee.y)*W+Math.floor(returnee.x)]>0'),true);
 });
 
+test('Burmese Cannon Galleons use the paid Elite tier in production and projectile combat',()=>{
+ const c=fixture();
+ c.run(`S.civ=[27,0];S.age=[3,3];S.tech=[{},{}];S.wt.fill(1);S.el.fill(0);
+  globalThis.dock=addB(0,'dock',20,27,true);
+  globalThis.university=addB(0,'univ',20,22,true);
+  globalThis.fort=addB(1,'tower',36,29,true);
+  globalThis.edge=addU(1,'gal',37.27,30);
+  globalThis.outside=addU(1,'gal',37.4,30);
+  globalThis.foreign=addU(1,'cgal',45,45);`);
+ const dock=c.run('dock.netId'),university=c.run('university.netId');
+ const send=(type,value,building=dock)=>c.act({type,entities:[building],value});
+ assert.equal(send('train','cgal'),false);
+ assert.equal(send('research','eliteCgal'),false);
+ assert.equal(send('research','chem',university),true);
+ c.run('upB(university,100)');
+ assert.equal(send('train','cgal'),true);
+ assert.equal(c.run('dock.q[0].t'),46);
+ c.run(`upB(dock,46);globalThis.gun=S.us.find(u=>u.k==='cgal'&&u.t===0);
+  gun.x=24;gun.y=30;gun.hp-=8;`);
+ const gun=c.run('gun.netId'),target=c.run('fort.netId');
+ const stats=()=>Array.from(c.run("[gun.hp,mhp(gun),attackRange(gun),attackReload(gun),unitSight(gun),unitSpeed(gun),combatArmor(gun,'p')]"));
+ assert.deepEqual(stats(),[112,120,13,10,15,1.05,5]);
+ assert.equal(c.run('attackRange(foreign)'),10);
+ assert.equal(c.act({type:'attack',entities:[gun],target}),true);
+ c.run('upU(gun,1/30)');
+ assert.equal(c.run('S.pj.length'),1,'base ship fires immediately at the edge of its long range');
+ c.run('pjs(2)');
+ assert.equal(c.run('fort.mh-fort.hp'),248);
+ assert.equal(c.run('edge.hp'),c.run('mhp(edge)'));
+ assert.equal(send('research','eliteCgal'),true);
+ assert.equal(c.run('S.res[0].w'),1275);
+ assert.equal(c.run('S.res[0].g'),1150);
+ c.run('upB(dock,29)');
+ assert.equal(c.run("unitName('cgal',0)"),'Cannon Galleon');
+ c.run('upB(dock,1)');
+ assert.deepEqual(stats(),[142,150,15,10,17,1.05,6]);
+ assert.equal(c.view(0).units.find(u=>u.id===gun).label,'Elite Cannon Galleon');
+ assert.equal(c.view(0).buildings.find(b=>b.id===dock).commands.find(o=>o.type==='train'&&o.value==='cgal').label,'Elite Cannon Galleon');
+ assert.equal(send('research','eliteCgal'),false);
+ c.run('fort.hp=fort.mh;gun.x=22;gun.cd=0;upU(gun,1/30);pjs(2)');
+ assert.equal(c.run('fort.mh-fort.hp'),333);
+ assert.equal(c.run('mhp(edge)-edge.hp'),59);
+ assert.equal(c.run('outside.hp'),c.run('mhp(outside)'));
+ assert.equal(c.run("saveG(false,'ck-burmese-cgal')&&loadG(false,'ck-burmese-cgal')"),true);
+ c.run(`globalThis.gun=S.us.find(u=>u.netId===${JSON.stringify(gun)})`);
+ assert.deepEqual(stats(),[142,150,15,10,17,1.05,6]);
+});
+
 test('transport boarding and visible-shore landings preserve manifests, ownership and distinct safe passenger positions',()=>{
  const c=fixture();
  c.run("for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;worker.x=24.5;worker.y=29.5;soldier.x=25.5;soldier.y=29.5;soldier.st=4;globalThis.ship=addU(0,'trn',24.5,30.5)");
