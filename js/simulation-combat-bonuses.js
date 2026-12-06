@@ -256,7 +256,13 @@ function heatedShotBonus(weapon,tech){
 function researchedUnitAttackBonus(kind,team,tech){
  // For Burmese cannon hulls the reference profile supplies the full base
  // attack. Chemistry unlocks production and Elite switches the profile.
- return kind==='cgal'&&S.civ?.[team]===27?0:(tech.atkb?.[kind]||0);
+ if(kind==='cgal'&&S.civ?.[team]===27)return 0;
+ const researched=tech.atkb?.[kind]||0;
+ if(kind!=='mang'||S.civ?.[team]!==8||!tech.ut8p)return researched;
+ // Only Mangonel-line upgrades change the reference attack for this bonus.
+ const tierAttack=U.mang.dmg+(tech.onager?TE.onager.atkb.mang:0)+
+  (tech.siegeOnager?TE.siegeOnager.atkb.mang:0);
+ return researched+Math.round(tierAttack*.15);
 }
 function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||t.hp<=0||t.ld||!S.tech[a.t]||!isHostile(a.t,t.t))return;const ak=U[a.k],tk=S.tech[a.t],warship=S.civ?.[a.t]===27?burmeseWarshipProfile(a.k,a.t):null;
  if(a.k==='siegeTower'||warship?.damage===0)return;
@@ -296,8 +302,9 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  }
  // Citadels reduces modeled anti-building counters, not ordinary attack or armour.
  const buildingCounterFactor=t.s&&t.k==='castle'&&S.civ?.[t.t]===4&&S.tech?.[t.t]?.ut4p?0.75:1;
+ const counterweightsBuilding=t.s&&a.k==='treb'&&S.civ?.[a.t]===8&&tk.ut8p?Math.round(ak.bb*.15):0;
  const uniqueOrdinaryBonus=a.k==='mgd'&&!t.s?0:uniqueBonus;
- const charge=burgundianChargeDamage(a),urumiCharge=urumiChargeDamage(a),romanCharge=romanChargeDamage(a),bd=(ak.rng<2?meleeResearchAttackBonus(tk,a.k):arrowBonus(a))+(a.k==='scout'&&(S.age?.[a.t]||0)>=1?2:0)+(!t.s&&(typeof factionCounterBonus==='function'?factionCounterBonus(a,t,(a.k==='spear'?spearLineBonus(a,t):a.k==='skirm'?skirmisherBonus(a,t):(a.k==='scout'||a.k==='winged')?scoutLineBonus(a,t):a.k==='camel'?camelLineBonus(a,t):(!warship&&ak.bn&&(ak.bn[t.k]||ak.bn[U[t.k].lk])||0))):(a.k==='spear'?spearLineBonus(a,t):a.k==='skirm'?skirmisherBonus(a,t):(a.k==='scout'||a.k==='winged')?scoutLineBonus(a,t):a.k==='camel'?camelLineBonus(a,t):(!warship&&ak.bn&&(ak.bn[t.k]||ak.bn[U[t.k].lk])||0))))+(a.k==='slinger'&&!t.s?slingerCounter(t):0)+(a.k==='condottiero'&&!t.s&&GUNPOWDER_UNITS.has(t.k)?10:0)+(buildingCounter+siegeBonus)*buildingCounterFactor+uniqueOrdinaryBonus+researchedUnitAttackBonus(a.k,a.t,tk)+(S.civ?.[a.t]===19&&tk.ut19&&INFARM.has(a.k)?4:0)+(S.civ?.[a.t]===19&&tk.ut19p&&a.k==='skirm'?1:0)+(S.civ?.[a.t]===10&&tk.ut10p?(a.k==='chuko'?2:a.k==='scor'?4:0):0)+(S.civ?.[a.t]===7&&tk.ut7p&&(a.k==='arc'||a.k==='xbow'||a.k==='longship')?1:0)+
+ const charge=burgundianChargeDamage(a),urumiCharge=urumiChargeDamage(a),romanCharge=romanChargeDamage(a),bd=(ak.rng<2?meleeResearchAttackBonus(tk,a.k):arrowBonus(a))+(a.k==='scout'&&(S.age?.[a.t]||0)>=1?2:0)+(!t.s&&(typeof factionCounterBonus==='function'?factionCounterBonus(a,t,(a.k==='spear'?spearLineBonus(a,t):a.k==='skirm'?skirmisherBonus(a,t):(a.k==='scout'||a.k==='winged')?scoutLineBonus(a,t):a.k==='camel'?camelLineBonus(a,t):(!warship&&ak.bn&&(ak.bn[t.k]||ak.bn[U[t.k].lk])||0))):(a.k==='spear'?spearLineBonus(a,t):a.k==='skirm'?skirmisherBonus(a,t):(a.k==='scout'||a.k==='winged')?scoutLineBonus(a,t):a.k==='camel'?camelLineBonus(a,t):(!warship&&ak.bn&&(ak.bn[t.k]||ak.bn[U[t.k].lk])||0))))+(a.k==='slinger'&&!t.s?slingerCounter(t):0)+(a.k==='condottiero'&&!t.s&&GUNPOWDER_UNITS.has(t.k)?10:0)+(buildingCounter+siegeBonus+counterweightsBuilding)*buildingCounterFactor+uniqueOrdinaryBonus+researchedUnitAttackBonus(a.k,a.t,tk)+(S.civ?.[a.t]===19&&tk.ut19&&INFARM.has(a.k)?4:0)+(S.civ?.[a.t]===19&&tk.ut19p&&a.k==='skirm'?1:0)+(S.civ?.[a.t]===10&&tk.ut10p?(a.k==='chuko'?2:a.k==='scor'?4:0):0)+(S.civ?.[a.t]===7&&tk.ut7p&&(a.k==='arc'||a.k==='xbow'||a.k==='longship')?1:0)+
  (S.civ?.[a.t]===25&&tk.ut25p&&a.k==='cavarch'?1:0)+
  (S.civ?.[a.t]===27&&tk.burmeseInfantry&&INFARM.has(a.k)?Math.max(0,Math.min(3,S.age?.[a.t]||0)):0)+
  (S.civ?.[a.t]===27&&tk.ut27&&!t.s&&ARCHARM.has(t.k)&&(U[a.k]?.mt||CAVARM.has(a.k)||a.k==='arambai')?4:0)+
@@ -307,7 +314,6 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
   typeof alliedCivilizationIds==='function'&&alliedCivilizationIds(a.t).includes(35)?1:0)+
  (S.civ?.[a.t]===33&&['hcan','bomb','cgal'].includes(a.k)?Math.round(ak.dmg*.25):0)+
  (S.civ?.[a.t]===4&&tk.ut4p&&a.k==='cs'?(4+(!t.s&&INFARM.has(t.k)?3:0)+(t.k==='ram'?3:0)):0)+
- (S.civ?.[a.t]===8&&tk.ut8p&&(a.k==='treb'||a.k==='mang')?Math.round(ak.dmg*.15):0)+
  (S.civ?.[a.t]===23&&tk.ut23p&&['scout','knight','camel'].includes(a.k)?5:0)+
  (S.civ?.[a.t]===1&&tk.ut1&&a.k==='tw'?2:0)+
  ((a.k==='tw'||a.k==='cs'||a.k==='tca')?(tk.slit?2:0)+(tk.gtow?3:0)+(tk.keep?3:0)+(S.civ?.[a.t]===42&&tk.ut42?2:0):0),cls=a.k==='chakram'||warship&&(a.k==='fire'||a.k==='cgal')?'m':ak.sg?'s':ak.rng>2?'p':'m',ar=!t.s&&((a.k==='leitis'&&S.civ?.[a.t]===32)||(a.k==='composite'&&S.civ?.[a.t]===41)||(S.civ?.[a.t]===37&&tk.ut37p&&ak.rng<=2&&(INFARM.has(a.k)||CAVARM.has(a.k))))?0:combatArmor(t,cls);const hpBeforeHit=t.hp,secondaryDamage=Number.isFinite(a[CK_TRAMPLE_DAMAGE])&&a[CK_TRAMPLE_DAMAGE]>0&&a[CK_TRAMPLE_DAMAGE]<=(a.k==='ele'&&S.civ?.[a.t]===4?20:8);
