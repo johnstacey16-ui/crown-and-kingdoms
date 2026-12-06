@@ -292,3 +292,30 @@ test('Saracens grant foot archers and Skirmishers building damage through live p
  run('S.civ[0]=8');
  assert.equal(run('shoot()'),boosted('arc'));
 });
+
+test('Turkish mining, Scout armour and gunpowder training bonuses stay within their eligible units and teams',()=>{
+ const run=fixture();
+ run(`S.civ=[0,9,9];S.tech[0].gmine=1;S.tech[1].gmine=1;
+  globalThis.gunRange=range;gunRange.q=[{k:'hcan',t:40}]`);
+ const rates=kind=>run(`[gm({k:'vil',t:0},{k:'${kind}'}),gm({k:'vil',t:1},{k:'${kind}'})]`);
+ close(rates('g')[1],rates('g')[0]*1.25,'Turkish Gold Mining stacks with the faction rate');
+ for(const kind of ['s','w','f'])close(rates(kind)[1],rates(kind)[0],kind);
+ for(const tech of [{},{lcav:1},{lcav:1,huss:1,armC:1}]){
+  run(`S.tech[0]=${JSON.stringify(tech)};S.tech[1]=${JSON.stringify(tech)}`);
+  for(const kind of ['scout','knight','camel'])for(const armor of ['m','p']){
+   const value=team=>run(`combatArmor({k:'${kind}',t:${team}},'${armor}')`);
+   assert.equal(value(1)-value(0),kind==='scout'&&armor==='p'?1:0);
+  }
+ }
+ close(run("trainRate(range,'hcan')"),1,'without a Turkish ally');
+ assert.equal(run("setDiplomacy(0,1,'ally');setDiplomacy(0,2,'ally')"),true);
+ close(run("trainRate(range,'hcan')"),1.25,'allied Turks grant the bonus once');
+ close(run("trainRate({k:'dock',t:0},'cgal')"),1.25,'gunpowder ships are eligible');
+ close(run("trainRate({k:'castle',t:1},'jan')"),1.25,'Turkish owners receive the bonus');
+ close(run("trainRate(range,'arc')"),1,'ordinary archers retain the usual rate');
+ close(run("civilizationTeamWorkRate(range,'research','chem')"),1,'the team bonus applies only to training');
+ run('upB(gunRange,4)');
+ assert.equal(run('gunRange.q[0].t'),35);
+ run("setDiplomacy(0,1,'neutral');setDiplomacy(0,2,'enemy');upB(gunRange,4)");
+ assert.equal(run('gunRange.q[0].t'),31);
+});

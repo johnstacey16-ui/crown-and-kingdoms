@@ -443,3 +443,7 @@ After `0b3cfaa`, Bimaristan heals each eligible unit once per step even when sev
 ### 2026-12-06 — Saracen Counterweights
 
 After `8e86e30`, Counterweights scales ordinary Mangonel-line damage by unit tier and Trebuchet damage by the building attack bonus. Projectile and HUD checks cover both branches of the technology. [Reference](https://aoe2civs.com/tech/counter-weights).
+
+### 2026-12-06 — Turkish faction bonuses
+
+After `6b3256b`, Turkish gold mining and Scout armour share the usual gather and combat rules. A single team modifier affects gunpowder training and follows alliance changes. [Reference](https://aoe2civs.com/civ/turks).
