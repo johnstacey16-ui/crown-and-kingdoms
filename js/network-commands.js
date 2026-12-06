@@ -90,6 +90,7 @@
     if (!unit || unit.t!==team || unit.hp<=0 || unit.ld || !world.us.includes(unit) || !U[unit.k]) return [];
     const options=[{type:'stop',label:'Stop',cost:{},locked:''}];
     if(unit.k==='mon')options.push({type:'convert',label:'Convert',targeted:true,cost:{},locked:unit.rel?'Carrying a relic':(unit.faith??100)<100?'Faith recharging':''});
+    if (unit.k==='cart'||unit.k==='cog') options.push({type:'trade-route',label:'Start trade route',targeted:true,cost:{},locked:''});
     if (unit.k==='fish') options.push({type:'garrison',label:'Shelter in Dock',targeted:true,cost:{},locked:''});
     if (!U[unit.k].sh) options.push({type:'garrison',label:'Garrison / board transport',targeted:true,cost:{},locked:''});
     if (unit.k==='vil' || U[unit.k].sh || unit.k==='serjeant'&&world.civ?.[team]===34)
@@ -357,6 +358,14 @@
       return true;
     }
 
+    if (order.type==='trade-route') {
+      const target=lookup(order.target);
+      if(!validTradePartner(team,target)||!inSight(target,visibility(S,team,W,H),W,H))return false;
+      const routes=entities.map(unit=>planTradeRoute(unit,target));
+      if(routes.some(route=>!route))return false;
+      entities.forEach((unit,i)=>applyTradeRoute(unit,routes[i]));
+      return true;
+    }
     if (order.type === 'garrison' || order.type === 'repair') {
       const target=lookup(order.target),building=target&&S.bs.includes(target);
       if (!target || target.hp<=0 || target.ld || entities.includes(target) ||
@@ -526,7 +535,7 @@
     lookup, visibility, inSight, buildingOptions, unitOptions, buildOptions, militaryUnit,
     execute,
     implementedTypes: Object.freeze([
-      'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'gather', 'build', 'move', 'stop', 'patrol', 'march-waypoint', 'follow', 'guard', 'convert', 'relic', 'attack-move', 'attack-ground', 'attack', 'train', 'research', 'market', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'trebuchet-mode', 'livestock', 'mule-auto', 'flare'
+      'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'gather', 'build', 'move', 'stop', 'patrol', 'march-waypoint', 'follow', 'guard', 'convert', 'relic', 'attack-move', 'attack-ground', 'attack', 'train', 'research', 'market', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'trebuchet-mode', 'livestock', 'mule-auto', 'flare', 'trade-route'
     ])
   });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -460,15 +460,20 @@
         point.x<0||point.y<0||point.x>=view.width||point.y>=view.height)return;
       cursor={x:point.x,y:point.y};
       if(overview){description.textContent='Minimap cursor moved. Y focuses the battlefield; Right changes detail; Left changes display; B or RB closes.';draw();return;}
+      const merchant=view.units.find(u=>u.id===selected);
+      const tradeKind=merchant?.kind==='cart'?'market':merchant?.kind==='cog'?'dock':null;
+      const tradeTarget=tradeKind&&selection.every(id=>view.units.some(u=>u.id===id&&u.kind===merchant.kind))&&
+        [...(view.battlefield?.allies||[]),...(view.battlefield?.enemies||[])].find(e=>
+          e.tradePartner&&e.kind===tradeKind&&point.x>=e.x&&point.x<e.x+e.size&&point.y>=e.y&&point.y<e.y+e.size);
       if(targetAction){
         if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
         const radius=Math.max(.8/viewport().zoom,viewport().width*8/680);
         const hostile=targetAction.type==='convert'||targetAction.type==='wall-cross';
         const candidates=hostile?(view.battlefield?.enemies||[]).filter(e=>e.hostile!==false&&
           (targetAction.type!=='wall-cross'||['wall','palisade'].includes(e.kind))):[...view.units,...view.buildings,...(view.battlefield?.allies||[])];
-        const target=candidates.find(e=>e.size?point.x>=e.x&&point.x<e.x+e.size&&point.y>=e.y&&point.y<e.y+e.size:Math.hypot(e.x-point.x,e.y-point.y)<=radius);
+        const target=targetAction.type==='trade-route'?tradeTarget:candidates.find(e=>e.size?point.x>=e.x&&point.x<e.x+e.size&&point.y>=e.y&&point.y<e.y+e.size:Math.hypot(e.x-point.x,e.y-point.y)<=radius);
         const ground=groundTargetOrders.has(targetAction.type);
-        if(!ground&&!target){description.textContent=hostile?'Choose a visible hostile target; B cancels.':'Choose a visible friendly target; B cancels.';draw();return;}
+        if(!ground&&!target){description.textContent=targetAction.type==='trade-route'?'Choose a visible trade partner; B cancels.':hostile?'Choose a visible hostile target; B cancels.':'Choose a visible friendly target; B cancels.';draw();return;}
         if(['follow','guard'].includes(targetAction.type)&&selection.includes(target?.id)){description.textContent='Choose a friendly target outside the selected group; B cancels.';draw();return;}
         const result=submit({type:targetAction.type,entities:selection.slice(),...(ground?{point:{...point}}:{target:target.id})});
         const march=targetAction.type==='march-waypoint';
@@ -484,6 +489,13 @@
       }
       const radius=Math.max(.8/viewport().zoom,viewport().width*8/680);
       const nearest=unitAt(point),town=buildingAt(point);
+      if(!nearest&&!add&&tradeTarget){
+        if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
+        const result=submit({type:'trade-route',entities:selection.slice(),target:tradeTarget.id});
+        description.textContent=result.ok?'Trade route submitted. The host checks the partner and route.':'Trade route not submitted.';
+        if(result.ok)enabled=false;
+        draw();return;
+      }
       if(!nearest&&!add&&town?.kind==='dock'&&town.selectable&&selection.length&&
         selection.every(id=>view.units.some(u=>u.id===id&&u.kind==='fish'))){
         if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
@@ -713,7 +725,7 @@
             if(entry.targeted){
               if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
               const target=entry.type==='disembark'?'a visible shore':entry.type==='attack-ground'?'an impact point':
-                groundTargetOrders.has(entry.type)?'a ground destination':entry.type==='convert'?'a visible hostile target':'a friendly target';
+                groundTargetOrders.has(entry.type)?'a ground destination':entry.type==='convert'?'a visible hostile target':entry.type==='trade-route'?'a visible trade partner':'a friendly target';
               targetAction={type:entry.type,label:entry.label};placement=null;wheel=false;blockedA=true;
               description.textContent=entry.type==='march-waypoint'?'Release A, then press A to add each march waypoint. Press B to finish.':
                 entry.label+': release A, then choose '+target+' with A. B cancels.';
