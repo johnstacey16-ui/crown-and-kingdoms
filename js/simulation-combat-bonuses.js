@@ -502,6 +502,10 @@ function completeConversion(u,target){
   target.hp=0;target.dead=1;target.o='i';target.tg=null;target.p=[];target.pt=null;resetConversion(target);
   return true;
  }
+ if(!target.s&&(S.civ?.[team]===8||S.civ?.[oldTeam]===8)&&CAMEL_HEALTH_KINDS.has(target.k)){
+  const hp=unitMaxHealth(target.k,team),previous=unitMaxHealth(target.k,oldTeam);
+  target.hp=Math.max(1,Math.min(hp,target.hp+hp-previous));
+ }
  target.t=team;target.p=[];target.tg=null;target.pt=null;target.o='i';target.autoWorker=0;target.as=0;
  target.guardTarget=null;target.retreating=false;target.retreatTarget=null;target.ut=null;target.unloadBeach=null;
  if(target.rel){target.rel.c=null;target.rel=null;}

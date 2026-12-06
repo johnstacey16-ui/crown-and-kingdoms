@@ -231,3 +231,48 @@ test('the Indian faction starts with standard Villagers and grants armour only t
  }
  assert.equal(c('TE.ut13.t'),40);
 });
+
+test('Saracen camel health follows unit tiers, preserves damage and treats flat research separately',()=>{
+ const c=game();
+ c(`S.civ=[8,2];CIV[8].fx(0);globalThis.castle=addB(0,'castle',23,23,true);
+  globalThis.rider=addU(0,'camel',17,18),globalThis.mameluke=addU(0,'mamel',28,27);
+  globalThis.foreign=addU(1,'camel',33,31);rider.hp-=12;mameluke.hp-=7;`);
+ assert.deepEqual(clean(c('[mhp(rider),mhp(mameluke),mhp(foreign),S.tech[0].hpb?.camel||0]')),[125,125,100,0]);
+ assert.equal(c("research(our,'blood')"),true);
+ c('upB(our,TE.blood.t+.1)');
+ assert.deepEqual(clean(c('[mhp(rider),mhp(mameluke),rider.hp,mameluke.hp]')),[145,145,133,138]);
+ assert.equal(c("research(our,'hcamel')&&research(castle,'eliteMameluke')"),true);
+ c('upB(our,TE.hcamel.t+.1);upB(castle,TE.eliteMameluke.t+.1)');
+ assert.deepEqual(clean(c('[mhp(rider),mhp(mameluke),rider.hp,mameluke.hp]')),[170,164,158,157]);
+ assert.deepEqual(clean(c("[addU(0,'camel',18,19).hp,addU(0,'mamel',28,28).hp]")),[170,164]);
+ assert.deepEqual(clean(c("['camelscout','flamecamel','knight'].map(k=>unitMaxHealth(k,0)-unitMaxHealth(k,1))")),
+  [Math.round(c('U.camelscout.hp')*.25),Math.round(c('U.flamecamel.hp')*.25),20]);
+ assert.equal(c("saveG(false,'saracen-camel-health')&&loadG(false,'saracen-camel-health')"),true);
+ assert.deepEqual(clean(c("S.us.filter(u=>u.t===0&&['camel','mamel'].includes(u.k)).map(u=>[u.hp,mhp(u)])")),
+  [[158,170],[157,164],[170,170],[164,164]]);
+});
+
+test('older Saracen saves exchange the flat Camel Rider bonus once and preserve wounds',()=>{
+ const c=game();
+ c(`S.civ=[8,2];S.tech[0]={blood:1,hcamel:1,ut8:1,eliteMameluke:1,hpb:{camel:80,mamel:55}};
+  addU(0,'camel',17,18).hp=168;addU(0,'mamel',28,27).hp=148;
+  saveG(false,'legacy-saracen-camels');
+  const saved=JSON.parse(localStorage.getItem('legacy-saracen-camels'));
+  delete saved.saracenCamelHealth;
+  localStorage.setItem('legacy-saracen-camels',JSON.stringify(saved));`);
+ assert.equal(c("loadG(false,'legacy-saracen-camels')"),true);
+ const status=()=>clean(c("[S.tech[0].hpb.camel,S.us.map(u=>[u.hp,mhp(u)])]"));
+ assert.deepEqual(status(),[60,[[178,190],[177,184]]]);
+ assert.equal(c("saveG(false,'updated-saracen-camels')&&loadG(false,'updated-saracen-camels')"),true);
+ assert.deepEqual(status(),[60,[[178,190],[177,184]]]);
+});
+
+test('converted camels gain and lose the owning Saracen bonus while retaining damage',()=>{
+ const c=game();
+ c(`S.civ=[8,2];globalThis.ours=addU(0,'mon',19,20);
+  globalThis.theirs=addU(1,'mon',20,20);globalThis.rider=addU(1,'camel',22,21);rider.hp-=11;`);
+ assert.equal(c('completeConversion(ours,rider)'),true);
+ assert.deepEqual(clean(c('[rider.t,rider.hp,mhp(rider)]')),[0,114,125]);
+ assert.equal(c('completeConversion(theirs,rider)'),true);
+ assert.deepEqual(clean(c('[rider.t,rider.hp,mhp(rider)]')),[1,89,100]);
+});

@@ -220,10 +220,19 @@ function transportCapacity(unit,world=S){
 function unitBaseAttack(kind,team,world=S){
  return burmeseWarshipProfile(kind,team,world)?.damage??U[kind]?.dmg??0;
 }
+const CAMEL_HEALTH_KINDS=new Set(['camel','mamel','camelscout','flamecamel']);
+function saracenCamelHealthBonus(kind,team,world=S){
+ if(world?.civ?.[team]!==8||!CAMEL_HEALTH_KINDS.has(kind))return 0;
+ const tech=world.tech?.[team];
+ // Unit upgrades change the base. Flat research bonuses stay additive.
+ const tier=kind==='camel'&&tech?.hcamel?TE.hcamel.hpb.camel:
+  kind==='mamel'&&tech?.eliteMameluke?TE.eliteMameluke.hpb.mamel:0;
+ return Math.round((U[kind].hp+tier)*.25);
+}
 function unitMaxHealth(kind,team,world=S){
  const base=burmeseWarshipProfile(kind,team,world)?.hp??U[kind]?.hp??0;
  const transportBonus=kind==='trn'&&world?.civ?.[team]===8?base:0;
- return base+transportBonus+(world?.tech?.[team]?.hpb?.[kind]||0);
+ return base+transportBonus+saracenCamelHealthBonus(kind,team,world)+(world?.tech?.[team]?.hpb?.[kind]||0);
 }
 const DROMON_CIVILIZATIONS=Object.freeze([3,17,18,40,41]);
 const REGIONAL_UNIT_ACCESS=Object.freeze([
