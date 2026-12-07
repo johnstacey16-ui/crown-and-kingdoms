@@ -231,3 +231,7 @@ After `ea20991`, each pellet uses a fixed impact point and resolves one hit. Sav
 ### 2026-12-07 — Feitoria durability
 
 After `4b0675c`, the Feitoria shares its Masonry multiplier across standing and newly built structures. Building-class armour reduces bonus damage separately, and each repair worker spends their own kingdom’s gold and stone. [Feitoria](https://aoe2civs.com/building/feitoria).
+
+### 2026-12-07 — Vietnamese discovery and Imperial Skirmishers
+
+After `166dd43`, the Vietnamese minimap uses saved starting coordinates without granting fog visibility. Allied Imperial Skirmisher access is checked when research is paid, and the resulting upgrade remains after diplomacy changes. [Vietnamese](https://aoe2civs.com/civ/vietnamese).

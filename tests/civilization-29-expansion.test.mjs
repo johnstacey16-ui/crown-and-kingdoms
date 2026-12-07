@@ -535,6 +535,67 @@ test('Burmese military upgrades modify real cavalry-vs-ranged and Battle Elephan
  assert.equal(anti(),raw,'changing faction removes the researched Manipur bonus');
 });
 
+test('Vietnamese discovery preserves enemy starting positions without sharing current sight',()=>{
+ const run=game(28);
+ run(`globalThis.startingCenter=S.startingTownCenters.find(point=>point.t===1);
+  globalThis.original=addB(1,'tc',startingCenter.x-1.5,startingCenter.y-1.5,true);
+  globalThis.extra=addB(1,'tc',53,47,true);
+  globalThis.startTile=Math.floor(startingCenter.y)*W+Math.floor(startingCenter.x);
+  S.ex.fill(0);fog();
+  globalThis.field=team=>CK_UNIT_PROJECTION.project(S,team,W,H).battlefield;`);
+ const point=json(run,'({x:startingCenter.x,y:startingCenter.y})');
+ assert.deepEqual(json(run,'field(0).startingEnemyTownCenters'),[point]);
+ assert.deepEqual(json(run,'field(1).startingEnemyTownCenters'),[]);
+ assert.equal(run('field(0).visible.includes(startTile)'),false);
+ assert.equal(run('field(0).enemies.some(e=>e.id===original.netId||e.id===extra.netId)'),false);
+ assert.equal(run('S.ex[startTile]'),0);
+ run("S.dip[0][1]=S.dip[1][0]='ally'");
+ assert.deepEqual(json(run,'field(0).startingEnemyTownCenters'),[]);
+ run("S.dip[0][1]=S.dip[1][0]='enemy';original.hp=0");
+ assert.equal(run("saveG(false,'ck-vietnamese-start')&&loadG(false,'ck-vietnamese-start')"),true);
+ assert.deepEqual(json(run,'field(0).startingEnemyTownCenters'),[point]);
+ assert.equal(run(`const old=JSON.parse(localStorage.getItem('ck-vietnamese-start'));delete old.startingTownCenters;
+  localStorage.setItem('ck-vietnamese-legacy',JSON.stringify(old));loadG(false,'ck-vietnamese-legacy')`),true);
+ assert.deepEqual(json(run,'field(0).startingEnemyTownCenters'),[]);
+});
+
+test('Imperial Skirmisher uses paid allied access and retains completed rank after a treaty ends',()=>{
+ const run=game(0);
+ run(`S.civ=[0,28];S.age=[2,3];
+  globalThis.range=addB(0,'rng',25,25,true);
+  globalThis.other=addB(1,'rng',32,30,true);
+  globalThis.send=(building,team,value)=>CK_GAME_COMMANDS.execute({type:'research',entities:[building.netId],value},team,0);
+  globalThis.access=(building,team,world=S)=>CK_GAME_COMMANDS.buildingOptions(world,team,building).find(o=>o.value==='imperialSkirmisher');
+  globalThis.skirm=addU(0,'skirm',25,23);
+  globalThis.archer=addU(1,'arc',28,23);
+  globalThis.viet=addU(1,'skirm',32,27);CIV[28].fx(1);viet.hp+=S.tech[1].hpb.skirm;`);
+ assert.equal(run('access(range,0)'),undefined);
+ assert.equal(run("send(range,0,'imperialSkirmisher')"),false);
+ assert.match(run('access(other,1).locked'),/Elite Skirmisher/);
+ run("S.dip[0][1]=S.dip[1][0]='ally'");
+ assert.match(run('access(range,0).locked'),/Imperial Age/);
+ run('S.age[0]=3');
+ assert.equal(run("send(range,0,'imperialSkirmisher')"),false);
+ const quote=json(run,'access(range,0).cost');
+ assert.deepEqual(quote,{w:300,g:450});
+ assert.equal(run("send(range,0,'elsk')"),true);
+ assert.equal(run("send(other,1,'elsk')"),true);
+ run('upB(range,60);upB(other,60)');
+ assert.equal(run('viet.hp'),42);
+ assert.equal(run("send(range,0,'imperialSkirmisher')"),true);
+ assert.deepEqual(json(run,'[S.res[0].w,S.res[0].g,range.rs.t]'),[9470,9420,50]);
+ run("S.dip[0][1]=S.dip[1][0]='enemy';upB(range,50)");
+ assert.deepEqual(json(run,"[unitName('skirm',0),skirm.hp,attackRange(skirm),attackMinimumRange(skirm),combatArmor(skirm,'p'),skirmisherBonus(skirm,archer)]"),['Imperial Skirmisher',35,5,1,5,5]);
+ assert.equal(run("access(range,0).locked"),'Researched');
+ assert.equal(run("const hp=archer.hp;dmgT(skirm,archer);hp-archer.hp"),run("9-combatArmor(archer,'p')"));
+ assert.equal(run("train(range,'skirm')"),true);
+ assert.equal(run("range.q[0].t"),22);
+ assert.equal(run("saveG(false,'ck-imperial-skirm')&&loadG(false,'ck-imperial-skirm')"),true);
+ assert.equal(run("unitName('skirm',0)"),'Imperial Skirmisher');
+ assert.equal(run("mhp(S.us.find(u=>u.t===1&&u.k==='skirm'))"),42);
+ assert.equal(run("rsOf({k:'rng',t:0},[9,28],{civ:[9,28],dip:[['self','ally']]}).includes('imperialSkirmisher')"),false);
+});
+
 test('Vietnamese Chatras changes Battle Elephant HP and Paper Money rewards deposited wood',()=>{
  const run=game(28);
  run("globalThis.elephant=addU(0,'batele',24,28)");

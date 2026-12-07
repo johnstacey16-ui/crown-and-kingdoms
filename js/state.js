@@ -18,6 +18,7 @@ function unitName(k,t,world=S){
  if(k==='spear'&&tech.halb)return 'Halberdier';
  if(k==='spear'&&tech.pike)return 'Pikeman';
  if(k==='xbow'&&tech.arb)return 'Arbalester';
+ if(k==='skirm'&&tech.imperialSkirmisher)return 'Imperial Skirmisher';
  if(k==='skirm'&&tech.elsk)return 'Elite Skirmisher';
  if(k==='scout'&&tech.huss)return 'Hussar';
  if(k==='scout'&&tech.lcav)return 'Light Cavalry';

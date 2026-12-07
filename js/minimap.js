@@ -24,6 +24,15 @@ function startingRelicMarkers(world,team,sight,width){
  if(!world.startingRelics?.length||!alliedCivilizationIds(team,world).some(id=>CIV[id].teamStartingRelics))return [];
  return world.startingRelics.filter(({x,y})=>!sight[Math.floor(y)*width+Math.floor(x)]);
 }
+function startingEnemyTownCenters(world,team,sight,width){
+ if(world.civ?.[team]!==28)return [];
+ return (world.startingTownCenters||[]).filter(({t,x,y})=>t!==team&&
+  (world.dip?.[team]?.[t]??'enemy')==='enemy'&&!sight[Math.floor(y)*width+Math.floor(x)]);
+}
+function drawStartingTownCenterMarker(context,x,y,size){
+ context.strokeStyle='#f08276';context.lineWidth=1.5;
+ context.strokeRect(x-size,y-size,size*2,size*2);
+}
 function drawRelicMapMarker(context,x,y,r,historical){
  context.beginPath();
  context.moveTo(x,y-r);context.lineTo(x+r,y);context.lineTo(x,y+r);context.lineTo(x-r,y);
@@ -37,6 +46,10 @@ function drawRelicMapMarker(context,x,y,r,historical){
 function minimapDraw(r,big){X.save();X.fillStyle='#000';dia(r.x+r.w/2,r.y+r.h/2,r.w/2+4,r.h/2+4);X.fill();X.imageSmoothingEnabled=false;X.setTransform(DPR*r.w/2/W,DPR*r.h/2/W,-DPR*r.w/2/H,DPR*r.h/2/H,DPR*(r.x+r.w/2),DPR*r.y);if(mmF<2){X.globalAlpha=mmF?.5:1;X.drawImage(mmc,0,0);X.globalAlpha=1}X.setTransform(DPR,0,0,DPR,0,0);
 for(const b of S.bs)if((b.t===0||S.ex[b.y*W+b.x])&&mmOk(b.k,1)){const P=w2m(r,b.x+b.s/2,b.y+b.s/2);X.fillStyle=teamColor(b.t);X.fillRect(P[0]-2-big,P[1]-2-big,4+big*2,4+big*2)}
 for(const u of S.us)if(vis(u)&&!u.ld&&mmOk(u.k,0)){const P=w2m(r,u.x,u.y);X.fillStyle=teamColor(u.t);X.fillRect(P[0]-1-big,P[1]-1-big,2+big*2,2+big*2)}
+if(mmM!==2)for(const center of startingEnemyTownCenters(S,0,S.vs,W)){
+ const [x,y]=w2m(r,center.x,center.y);
+ drawStartingTownCenterMarker(X,x,y,3+big);
+}
 if(mmM===0){
  for(const relic of startingRelicMarkers(S,0,S.vs,W)){
   const [x,y]=w2m(r,relic.x,relic.y);

@@ -283,6 +283,9 @@
         entities.sort((a,b)=>(a.y+(a.size||0))-(b.y+(b.size||0))||a.x-b.x||
           (a.id<b.id?-1:a.id>b.id?1:0));
         for(const e of entities)if(showsInOverview(e))drawEntity(e,sx,sy,e.color,chosen.has(e.id));
+        if(overview&&mode!=='military')for(const center of view.battlefield.startingEnemyTownCenters||[]){
+          drawStartingTownCenterMarker(context,center.x*sx,center.y*sy,5);
+        }
         if(overview&&mode==='all')for(const relic of view.battlefield.startingRelics||[]){
           drawRelicMapMarker(context,relic.x*sx,relic.y*sy,5,true);
         }
