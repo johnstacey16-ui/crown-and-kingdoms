@@ -13,7 +13,7 @@
 | Area | Latest recorded position |
 | --- | --- |
 | Production | [`ff7b69e`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/ff7b69e8b24cf7451e3235872dcf025e0134232a) is the live 7 December release. The public shell, service worker and selected runtime and art files matched the release. GitHub reported Vercel success. [Release procedure](docs/VERCEL_RELEASES.md) |
-| Development | [PR #204](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/204) adds shore fishing to skirmishes and verifies the remaining Dravidian bonuses. This release also includes Urumi and Thirisadai combat, Vietnamese economy and Portuguese siege updates, and Turkish gunpowder and naval updates. The Bengali gameplay batch is on `feat/bengali-ratha-paiks` pending integration. [Civilization checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) |
+| Development | [PR #204](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/204) adds shore fishing to skirmishes and verifies the remaining Dravidian bonuses. This release also includes Urumi and Thirisadai combat, Vietnamese economy and Portuguese siege updates, and Turkish gunpowder and naval updates. [PR #206](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/206) merged the Bengali gameplay batch into development. [Civilization checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) |
 | Software evidence | Candidate [`cb397d6`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/cb397d638bcc9bb24050d53ccd8be5a0033122e8) passed 293 standalone regression files, three seeded AI scenarios, 19 campaign simulations, two Chromium checks and eight Xbox software checks. [Release CI](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/47801261848) |
 | Scope and art | **43** partial civilizations, **19** original missions, **85/93** painted unit bases and movement/attack sheets, and **28/30** painted building bases. [Content checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) · [Graphics inventory](docs/graphics-inventory.json) |
 | Xbox Series S | Physical acceptance is open. Earlier reported readings of roughly 9 FPS in the 372-unit scene and 5 FPS at startup are dated observations. Reproduce the same scene and settings before comparing builds. [Graphics acceptance](GRAPHICS_ACCEPTANCE.md) |
@@ -53,7 +53,9 @@ Bengali Rathas use distinct melee and ranged attacks with shared armour and heal
 
 Bengali ships recover 15 HP per minute. The elephant counter and conversion bonuses cover all four modelled elephant types, and Monks get +3 melee and pierce armour. Trade Cart and allied Trade Cog deliveries have live coverage for the 10% food bonus.
 
-**Next content batch:** Reconcile Gurjara starting resources, livestock income and cavalry rules.
+Gurjara skirmish starts have two 175-food forage bushes. Their Mills calculate diminishing livestock income using the kingdom’s total stored food, and Camel Scouts train in 22 base seconds and gain attack, speed and sight in Feudal Age.
+
+**Next content batch:** Finish the Camel Scout transition into Castle Age and verify Shrivamsha charges, Elite rank and cavalry team-bonus eligibility.
 
 ### P0 — deployed revision, remaining correctness, and acceptance
 

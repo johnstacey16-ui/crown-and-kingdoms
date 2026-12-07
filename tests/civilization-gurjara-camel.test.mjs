@@ -6,10 +6,12 @@ import {headlessGame} from './helpers/headless-game.mjs';
 
 const protocol=readFileSync(new URL('../js/network-sync.js',import.meta.url),'utf8');
 const commands=readFileSync(new URL('../js/network-commands.js',import.meta.url),'utf8');
+const commandUi=readFileSync(new URL('../js/ui-commands.js',import.meta.url),'utf8');
+const unitStats=commandUi.slice(commandUi.indexOf('function stt(a){'),commandUi.indexOf('// The radial renderer'));
 function game(){
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
- vm.runInContext(source+'\n'+protocol+'\n'+commands+'\nglobalThis.gurjaraEval=code=>eval(code);',sandbox);
+ vm.runInContext(source+'\n'+protocol+'\n'+commands+'\n'+unitStats+'\nglobalThis.gurjaraEval=code=>eval(code);',sandbox);
  const run=sandbox.gurjaraEval;
  run("seedOv=391126;kingdoms=2;startAge=3;startRes=3;startArmy=0;start();S.civ=[39,0];S.age=[3,3];S.tech=[{},{}];S.us=[];S.bs=[];S.nodes=[];S.rel=[];S.pj=[];S.nd.fill(null);S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.ex.fill(1);S.vs.fill(1);S.res=S.res.map(()=>({f:10000,w:10000,g:10000,s:10000}));globalThis.tc=addB(0,'tc',10,12,true);globalThis.bar=addB(0,'bar',18,12,true);globalThis.stable=addB(0,'stable',27,12,true);globalThis.castle=addB(0,'castle',35,12,true);globalThis.mill=addB(0,'mill',45,12,true);globalThis.range=addB(0,'rng',53,12,true)");
  return run;
@@ -39,6 +41,12 @@ test('Camel Scouts are trained in Feudal and replaced by Camel and Shrivamsha in
  assert.equal(run("trOf(stable).includes('shrivamsha')"),false);
  assert.equal(run("train(stable,'camelscout')"),true);
  assert.equal(run('stable.q[0].k'),'camelscout');
+ assert.equal(run('stable.q[0].t'),22);
+ assert.equal(run("trainRate(stable,'camelscout')"),1.25);
+ run('upB(stable,17.5)');
+ assert.equal(run("S.us.filter(u=>u.k==='camelscout').length"),0);
+ run('upB(stable,.1)');
+ assert.equal(run("S.us.filter(u=>u.k==='camelscout').length"),1);
  run("stable.q=[];S.age[0]=2");
  assert.equal(run("trOf(stable).includes('camelscout')"),false);
  assert.equal(run("trOf(stable).includes('camel')"),true);
@@ -47,6 +55,23 @@ test('Camel Scouts are trained in Feudal and replaced by Camel and Shrivamsha in
  assert.equal(run("train(stable,'shrivamsha')"),true);
  assert.equal(run('stable.q[0].k'),'shrivamsha');
  assert.equal(run("trOf({k:'stable',t:1}).includes('shrivamsha')"),false);
+});
+
+test('Camel Scouts gain attack, movement speed, vision and real cavalry counter damage in Feudal',()=>{
+ const run=game();
+ run("globalThis.scout=addU(0,'camelscout',22,28);globalThis.foe=addU(1,'knight',23,28);S.age[0]=0");
+ assert.equal(run('unitSpeed(scout)'),1.2);
+ assert.equal(run('unitSight(scout)'),4);
+ assert.match(run('stt(scout)'),/^Atk 2 /);
+ assert.equal(run('camelLineBonus(scout,foe)'),-3);
+ run('dmgT(scout,foe)');
+ assert.equal(run('mhp(foe)-foe.hp'),1);
+ run('S.age[0]=1;foe.hp=mhp(foe);dmgT(scout,foe)');
+ assert.equal(run('unitSpeed(scout)'),1.45);
+ assert.equal(run('unitSight(scout)'),5);
+ assert.match(run('stt(scout)'),/^Atk 5 /);
+ assert.equal(run('camelLineBonus(scout,foe)'),4);
+ assert.equal(run('mhp(foe)-foe.hp'),10-run("combatArmor(foe,'m')"));
 });
 
 test('Kshatriyas discounts military food, preserves villagers and refunds actual paid prices',()=>{
@@ -131,12 +156,27 @@ test('Mill sheep enclosure removes a real sheep and makes passive food only whil
  assert.equal(run('S.nd[15*W+47]'),null);
  assert.equal(run('garrisonLivestockMill(mill)'),false);
  const before=run('S.res[0].f');
- run('upB(mill,10)');
- assert.ok(Math.abs(run('S.res[0].f')-before-.8)<1e-8);
- run('mill.hp=0;upB(mill,10)');
- assert.ok(Math.abs(run('S.res[0].f')-before-.8)<1e-8);
+ const expected=15*Math.log1p(.5)/6;
+ run('tickLivestockMills(10)');
+ assert.ok(Math.abs(run('S.res[0].f')-before-expected)<1e-8);
+ run('mill.hp=0;tickLivestockMills(10)');
+ assert.ok(Math.abs(run('S.res[0].f')-before-expected)<1e-8);
  run("mill.hp=100;S.civ[0]=0;globalThis.another=addN('f',48,15,100);another.an=1;another.herdable=1");
  assert.equal(run('garrisonLivestockMill(mill)'),false);
+});
+
+test('Live Gurjara Mill income combines stored food across Mills and follows their survival',()=>{
+ const run=game();
+ run("globalThis.extra=addB(0,'mill',30,30,true);globalThis.allyMill=addB(1,'mill',50,35,true);S.civ[1]=39;setDiplomacy(0,1,'ally');globalThis.sheep=addN('f',47,15,100);sheep.herdable=1;globalThis.buffalo=addN('f',33,34,150);buffalo.herdable=1");
+ assert.equal(run('garrisonLivestockMill(mill)'),true);
+ assert.equal(run('garrisonLivestockMill(extra)'),true);
+ assert.equal(run('extra.livestockFood'),150);
+ const food=run('S.res[0].f'),allyFood=run('S.res[1].f');
+ run('tickLivestockMills(60)');
+ assert.ok(Math.abs(run('S.res[0].f')-food-15*Math.log1p(250/200))<1e-8);
+ assert.equal(run('S.res[1].f'),allyFood);
+ run('extra.hp=0;tickLivestockMills(60)');
+ assert.ok(Math.abs(run('S.res[0].f')-food-15*(Math.log1p(250/200)+Math.log1p(.5)))<1e-8);
 });
 
 test('authenticated Gurjara Mill commands validate ownership, protocol fields and actual livestock',()=>{
@@ -158,20 +198,20 @@ test('starting Gurjara matches seed Camel Scout, forage and herdable livestock d
  run('civ=39;aiCiv=38;seedOv=391126;newGame()');
  assert.equal(run('S.civ[0]'),39);
  assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='camelscout').length"),1);
- assert.equal(run("S.nodes.filter(n=>n.gurjaraForage===true).length"),2);
+ assert.deepEqual(copy(run,"S.nodes.filter(n=>n.gurjaraForage===true).map(n=>n.amt)"),[175,175]);
  assert.equal(run("S.nodes.filter(n=>n.herdable===1).length"),3);
  assert.equal(run("S.us.filter(u=>u.t===1&&u.k==='camelscout').length"),0);
 });
 
 test('save/load retains Gurjara researched costs, Mill livestock and Shrivamsha dodge charges',()=>{
  const run=game();
- run("globalThis.shriv=addU(0,'shrivamsha',22,28);shriv.dodgeCharges=2;S.tech[0].ut39p=1;S.tech[0].ut39=1;mill.livestockCount=3");
+ run("globalThis.shriv=addU(0,'shrivamsha',22,28);shriv.dodgeCharges=2;S.tech[0].ut39p=1;S.tech[0].ut39=1;mill.livestockCount=3;mill.livestockFood=350");
  assert.equal(run("saveG(false,'gurjara_current_build')"),true);
  run("S.civ[0]=0;S.us=[];S.bs=[];S.tech[0]={}");
  assert.equal(run("loadG(false,'gurjara_current_build')"),true);
  assert.equal(run('S.civ[0]'),39);
  assert.equal(run("S.us.some(u=>u.k==='shrivamsha'&&u.dodgeCharges===2)"),true);
- assert.equal(run("S.bs.some(b=>b.k==='mill'&&b.livestockCount===3)"),true);
+ assert.equal(run("S.bs.some(b=>b.k==='mill'&&b.livestockCount===3&&b.livestockFood===350)"),true);
  assert.equal(run('S.tech[0].ut39p'),1);
 });
 
@@ -186,4 +226,7 @@ test('a live Mill cannot shelter sheep outside current team sight',()=>{
  assert.equal(run(command),true);
  assert.equal(run('mill.livestockCount'),1);
  assert.equal(run('S.g[22*W+46]'),0);
+ const hash=run('CK_SIM_SYNC.worldCheckpoint(S,1).hash');
+ run('mill.livestockFood=150');
+ assert.notEqual(run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),hash);
 });

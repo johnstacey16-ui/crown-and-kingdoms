@@ -373,7 +373,7 @@
       queue:b.q, researching:b.rs, cooldown:b.cd,
       ...(b.k==='mule'?{muleAuto:b.muleAuto!==false,mulePath:b.mulePath||[],
         muleProgress:b.muleProgress||0,muleCheck:b.muleCheck||0}:{}),
-      ...(b.livestockCount?{livestock:b.livestockCount}:{}),
+      ...(b.livestockCount?{livestock:b.livestockCount,livestockFood:b.livestockFood}:{}),
       rally:b.rally ? {x:b.rally.x,y:b.rally.y,target:ref(b.rally.t),merchantOnly:!!b.rally.merchantOnly} : null,
       garrisoned:(b.cg || []).map(ref)
     })));

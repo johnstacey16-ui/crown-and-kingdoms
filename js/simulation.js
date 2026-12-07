@@ -97,6 +97,7 @@ for(const s of S.us)if(s.cg&&s.cg.length){
     }
   }
   if(typeof tickMuleCarts==='function')tickMuleCarts(dt);
+  tickLivestockMills(dt);
    for(const b of S.bs)upB(b,dt);
   pjs(dt);
   if(!(cmp&&CAMP[cmp.i].noai))ai(dt);

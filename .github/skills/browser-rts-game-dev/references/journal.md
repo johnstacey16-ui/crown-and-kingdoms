@@ -275,3 +275,7 @@ After `cdf4a63f`, Ratha and Battle Elephant trample run each secondary victim th
 ### 2026-12-07 — Bengali naval and elephant bonuses
 
 After `08dd8cdf`, ships recover 15 HP per minute through the normal unit tick, including Trade Cogs before their trade branch returns. Spear counters, Bengali damage resistance and Bengali conversion resistance share the elephant roster. The conversion window shifts by three seconds at the start and one at the end. Allied Cogs use the same one-time food payout as land traders. [Civilization bonuses](https://www.ageofempires.com/news/dynasties_of_india_is_here/) · [Conversion update](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-99311/).
+
+### 2026-12-07 — Gurjara livestock and Camel Scouts
+
+After `5cf0b172`, Mill intake records each animal’s remaining food. The fixed step totals living, completed Mills per kingdom before applying diminishing returns, so splitting the herd cannot increase income. Saves and multiplayer checksums carry the food total. The Feudal Camel Scout profile applies immediately on age-up, and the Stable queue uses the 22-second base. [Gurjara balance patch](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-153015/) · [Mill income formula](https://ageofempires.fandom.com/wiki/Civilization_(Age_of_Empires_II)).

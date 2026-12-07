@@ -18,6 +18,17 @@ function applyPortugueseShipHitPoints(team,previousAge,updateExisting=false){
  if(updateExisting)for(const ship of S.us)
   if(ship.t===team&&ship.hp>0&&increases[ship.k])ship.hp+=increases[ship.k];
 }
+function tickLivestockMills(dt){
+ if(!S.civ?.includes(39)||!Number.isFinite(dt)||dt<=0)return;
+ const foodByTeam=new Map();
+ for(const mill of S.bs){
+  if(!mill||mill.k!=='mill'||!mill.done||mill.hp<=0||S.civ[mill.t]!==39)continue;
+  const stored=storedLivestockFood(mill);
+  if(stored>0)foodByTeam.set(mill.t,(foodByTeam.get(mill.t)||0)+stored);
+ }
+ // The 15 food/minute coefficient applies to total livestock across the kingdom.
+ for(const [team,food] of foodByTeam)S.res[team].f+=Math.log1p(food/200)*dt/4;
+}
 function upB(b,dt){if(!b||!b.done||!Number.isFinite(dt)||dt<=0)return;
 if(b.hp<=0){
  if(b.k==='dock'&&b.cg?.length)unload(b,true,true);
@@ -32,8 +43,6 @@ if(b.cg?.length){
  if(b.k==='tc'&&S.civ?.[b.t]===32&&!b.lithFoodGranted){
   S.res[b.t].f+=100;b.lithFoodGranted=true;
  }
-if(b.k==='mill'&&S.civ?.[b.t]===39&&Number.isInteger(b.livestockCount)&&b.livestockCount>0)
- S.res[b.t].f+=Math.min(5,b.livestockCount)*.08*dt;
 if(b.k==='feitoria'&&S.civ?.[b.t]===26){
  S.res[b.t].f+=1.6*dt;S.res[b.t].w+=.7*dt;
  S.res[b.t].g+=dt;S.res[b.t].s+=.3*dt;
