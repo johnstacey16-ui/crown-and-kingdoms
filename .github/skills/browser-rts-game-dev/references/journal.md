@@ -283,3 +283,7 @@ After `5cf0b172`, Mill intake records each animal’s remaining food. The fixed 
 ### 2026-12-07 — Gurjara cavalry promotions and projectile shields
 
 After `adb520c1`, Castle Age changes deployed Camel Scouts in place, and spawn resolves the rank of queued units while their paid refunds stay tied to the order. Shrivamsha shields use the shared research ledger for capacity and recharge on a fixed schedule through incoming hits. Direct impacts and collateral splash follow distinct paths. Save and multiplayer checkpoints keep both shield fields. The existing Elite crest identifies the rank until dedicated art is available. [Camel Scout promotion](https://aoe2ladder.com/civilizations/gurjaras) · [Shrivamsha balance patch](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-66692/).
+
+### 2026-12-07 — Roman infantry and Centurion ranks
+
+After `6887ddc1`, Legionary research preserves wounds, queue progress and payment. Both Centurion ranks provide the same attack rate, with rank-specific movement and radius. Combat and production share the Comitatenses unit list, and multiplayer checksums include the next charged strike. [Centurion balance update](https://www.ageofempires.com/news/preview-age-of-empires-ii-definitive-edition-update-95810/) · [Legionary data](https://aoe2civs.com/unit/legionary).
