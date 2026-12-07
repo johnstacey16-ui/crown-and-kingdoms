@@ -5,11 +5,13 @@ import {readFileSync} from 'node:fs';
 import {headlessGame} from './helpers/headless-game.mjs';
 
 const protocol=readFileSync(new URL('../js/network-sync.js',import.meta.url),'utf8');
+const commandUi=readFileSync(new URL('../js/ui-commands.js',import.meta.url),'utf8');
+const unitStats=commandUi.slice(commandUi.indexOf('function stt(a){'),commandUi.indexOf('// The radial renderer'));
 
 function game(){
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
- vm.runInContext(source+'\n'+protocol+'\nglobalThis.romanEval=code=>eval(code);',sandbox);
+ vm.runInContext(source+'\n'+protocol+'\n'+unitStats+'\nglobalThis.romanEval=code=>eval(code);',sandbox);
  const run=sandbox.romanEval;
  run("seedOv=401126;kingdoms=2;startAge=3;startRes=3;startArmy=0;start();S.civ=[40,0];S.age=[3,3];S.tech=[{},{}];S.us=[];S.bs=[];S.nodes=[];S.rel=[];S.pj=[];S.nd.fill(null);S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.ex.fill(1);S.vs.fill(1);S.res=S.res.map(()=>({f:10000,w:10000,g:10000,s:10000}));globalThis.tc=addB(0,'tc',10,12,true);globalThis.bar=addB(0,'bar',18,12,true);globalThis.castle=addB(0,'castle',30,12,true);globalThis.siege=addB(0,'siege',42,12,true)");
  return run;
@@ -73,28 +75,41 @@ test('Legionaries have standard training stats and apply live infantry, Eagle an
  }
 });
 
-test('Romans train Scorpions with real half-gold cost and properly refunded queue',()=>{
+test('Romans pay and recover half gold for Scorpions before and after the Heavy upgrade',()=>{
  const run=game();
  const base=copy(run,'U.scor.cost');
- const discounted=copy(run,"unitTrainingCost(0,'scor')");
- assert.equal(discounted.g,Math.ceil(base.g/2));
- assert.equal(copy(run,"unitTrainingCost(1,'scor')").g,base.g);
- const gold=run('S.res[0].g');
- assert.equal(run("train(siege,'scor')"),true);
- assert.equal(run('S.res[0].g'),gold-discounted.g);
- assert.equal(run('cancelQ(siege)'),true);
- assert.equal(run('S.res[0].g'),gold);
+ const discounted={...base,g:Math.ceil(base.g/2)};
+ assert.deepEqual(copy(run,"unitTrainingCost(0,'scor')"),discounted);
+ assert.deepEqual(copy(run,"unitTrainingCost(1,'scor')"),base);
+ for(const rank of ['Scorpion','Heavy Scorpion']){
+  const bank=copy(run,'S.res[0]');
+  assert.equal(run("train(siege,'scor')"),true);
+  assert.deepEqual(copy(run,'siege.q[0].paidCost'),discounted);
+  assert.deepEqual(copy(run,'S.res[0]'),{...bank,g:bank.g-discounted.g,w:bank.w-base.w});
+  assert.equal(run('cancelQ(siege)'),true);
+  assert.deepEqual(copy(run,'S.res[0]'),bank);
+  if(rank==='Scorpion'){
+   assert.equal(run("research(siege,'heavyScorp')"),true);
+   run('upB(siege,TE.heavyScorp.t)');
+  }
+ }
+ assert.equal(run("unitName('scor',0)"),'Heavy Scorpion');
 });
 
-test('Romans get exactly double infantry Blacksmith armour and one Galley armour bonus',()=>{
+test('Romans double infantry Blacksmith armour and add exactly one armour to both warship lines',()=>{
  const run=game();
  run("S.tech[0].armI=1;S.tech[0].armI2=1;S.tech[0].armI3=1");
- const target="{k:'mil',t:0}",foreign="{k:'mil',t:1}";
- const roman=run("combatArmor("+target+",'m')");
- const ordinary=run("combatArmor("+foreign+",'m')");
- assert.equal(roman-ordinary,6,'three researched infantry upgrades double their own effect');
- assert.equal(run("combatArmor({k:'gal',t:0},'p')")-run("combatArmor({k:'gal',t:1},'p')"),1);
- assert.equal(run("combatArmor({k:'knight',t:0},'m')"),run("combatArmor({k:'knight',t:1},'m')"));
+ assert.equal(run("combatArmor({k:'mil',t:0},'m')-combatArmor({k:'mil',t:1},'m')"),6);
+ for(const cls of ['m','p']){
+  const difference=kind=>run(`combatArmor({k:'${kind}',t:0},'${cls}')-combatArmor({k:'${kind}',t:1},'${cls}')`);
+  assert.equal(difference('gal'),1);
+  assert.equal(difference('dromon'),1);
+  assert.equal(difference('fire'),0);
+  assert.equal(difference('knight'),0);
+  run('S.tech[0].galleon=1;S.tech[1].galleon=1');
+  assert.equal(difference('gal'),1);
+  run('S.tech[0].galleon=0;S.tech[1].galleon=0');
+ }
 });
 
 test('Roman Centurion and Elite ranks have distinct speed auras and the same attack aura',()=>{
@@ -129,29 +144,48 @@ test('Roman Centurion and Elite ranks have distinct speed auras and the same att
  assert.equal(run('attackReload(militia)'),2);
 });
 
-test('Roman Ballistas research actually quickens Scorpions and boosts Galley combat',()=>{
+test('Paid Ballistas improves Scorpion fire rate and Galley attack only, including the HUD',()=>{
  const run=game();
- const before=run("attackReload({k:'scor',t:0})");
- const enemy=run("attackReload({k:'scor',t:1})");
- assert.equal(before,enemy);
- run('S.tech[0].ut40=1');
- assert.ok(Math.abs(run("attackReload({k:'scor',t:0})")-before/1.33)<1e-8);
- assert.equal(run("attackReload({k:'scor',t:1})"),enemy);
- run("globalThis.gal=addU(0,'gal',14,30);globalThis.target=addU(1,'gal',20,30);target.hp=600");
- const hit=()=>run("(()=>{target.hp=600;dmgT(gal,target);return 600-target.hp})()");
- const ballista=hit();
- run('S.tech[0].ut40=0');
- assert.equal(ballista-hit(),2,'Ballistas contributes two real attack points beyond Roman baseline');
+ run("globalThis.gal=addU(0,'gal',14,30);globalThis.dromon=addU(0,'dromon',14,34);globalThis.target=addU(1,'gal',20,30);globalThis.scor=addU(0,'scor',14,29)");
+ const hit=kind=>run(`(()=>{target.hp=1000;dmgT(${kind},target);return 1000-target.hp})()`);
+ const rates=['scor','gal','dromon'].map(kind=>run(`attackReload(${kind})`));
+ const galley=hit('gal'),dromon=hit('dromon');
+ run('S.civ[0]=0');
+ assert.equal(hit('gal'),galley,'Romans have no passive Galley attack bonus');
+ run('S.civ[0]=40;S.age[0]=1');
+ assert.equal(run("research(castle,'ut40')"),false);
+ run('S.age[0]=2');
+ const bank=copy(run,'S.res[0]');
+ assert.equal(run("research(castle,'ut40')"),true);
+ assert.deepEqual(copy(run,'S.res[0]'),{...bank,w:bank.w-400,g:bank.g-300});
+ assert.equal(run('castle.rs.t'),45);
+ run('upB(castle,45)');
+ assert.equal(run('attackReload(scor)'),rates[0]/1.33);
+ assert.equal(run('attackReload(gal)'),rates[1]);
+ assert.equal(run('attackReload(dromon)'),rates[2]);
+ assert.equal(hit('gal'),galley+2);
+ assert.equal(hit('dromon'),dromon);
+ assert.match(run('stt(gal)'),/^Atk 8\+2 /);
+ assert.doesNotMatch(run('stt(dromon)'),/\+2 /);
+ run("target.hp=1000;S.pj=[];launchProjectile(dromon,target)");
+ assert.equal(run('S.pj.length'),5);
+ run("S.tech[1].ut40=1");
+ assert.equal(run("attackReload({k:'scor',t:1})"),rates[0]);
 });
 
-test('Roman Scorpion team range follows live diplomacy, including self and allies',()=>{
+test('Roman Scorpions use shorter live firing distance and share it through current diplomacy',()=>{
  const run=game();
- assert.equal(run("romanScorpionMinimumRange({k:'scor',t:0})"),1);
- assert.equal(run("romanScorpionMinimumRange({k:'scor',t:1})"),2);
+ run("globalThis.scor=addU(0,'scor',20,30);globalThis.target=addU(1,'vil',21.5,30);scor.st=2;scor.o='a';scor.tg=target;upU(scor,1/30)");
+ assert.equal(run('S.pj.length'),1,'a Roman Scorpion fires from 1.5 tiles');
+ run('S.civ[0]=0;S.pj=[];scor.cd=0;scor.o="a";upU(scor,1/30)');
+ assert.equal(run('S.pj.length'),0,'ordinary Scorpions need two tiles');
+ run('S.civ[0]=40');
+ assert.equal(run('attackMinimumRange(scor)'),1);
+ assert.equal(run("attackMinimumRange({k:'scor',t:1})"),2);
  run("setDiplomacy(0,1,'ally')");
- assert.equal(run("romanScorpionMinimumRange({k:'scor',t:1})"),1);
+ assert.equal(run("attackMinimumRange({k:'scor',t:1})"),1);
  run("setDiplomacy(0,1,'enemy')");
- assert.equal(run("romanScorpionMinimumRange({k:'scor',t:1})"),2);
+ assert.equal(run("attackMinimumRange({k:'scor',t:1})"),2);
 });
 
 test('Comitatenses really improves training and unlocks a bounded on-cooldown charge',()=>{
