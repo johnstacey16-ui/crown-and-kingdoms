@@ -151,13 +151,14 @@
           12,
           27,
           28,
+          37,
           38
         ],
         "buildings": [
           "stable"
         ],
-        "source": "https://www.forgottenempires.net/age-of-empires-ii-definitive-edition/civilizations/burmese",
-        "note": "Separate Battle Elephant line. Additional regional availability and existing Khmer prototype require future audit."
+        "source": "https://aoe2civs.com/unit/battle-elephant",
+        "note": "Battle Elephant access for the current roster. Dravidians train the base rank only."
       },
       {
         "unit": "steppe",

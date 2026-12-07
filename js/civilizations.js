@@ -202,6 +202,7 @@ function eliteLongshipActive(team,world=S){
 function eliteUniqueUnitAppearance(k,t,world=S){
  if(k==='longship')return eliteLongshipActive(t,world);
  if(k==='camel')return imperialCamelActive(t,world);
+ if(k==='batele')return !!world?.tech?.[t]?.heavyBatele;
  return !!eliteUniqueUnitUpgrade(k==='footkonnik'?'konnik':k,t,world);
 }
 // Modeled land units whose pinned armour data includes Siege Weapon (20).

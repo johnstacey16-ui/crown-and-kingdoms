@@ -101,7 +101,7 @@ function combatArmor(t,cls){
  const baseArmor=warship?(cls==='p'?warship.pierceArmor:warship.meleeArmor):t.k==='hulk'?(cls==='p'?1:HULK_TIERS[burmeseWarshipTier(t.t)].meleeArmor):cls==='p'?(trebuchet?(deployed?150:8):(PRA[t.k]||0)):(trebuchet?(deployed?1:2):(MA[t.k]||0));
  const building=t.s&&typeof B!=='undefined'?B[t.k]:null;
  const armorUpgrade=building?.structureTechArmor?Number(!!ta.mas)+Number(!!ta.arch):ta.arch?(cls==='s'?3:1):0;
- const armor=t.s?((building?.armor?.[cls==='p'?'p':'m']??(cls==='p'?8:2))+armorUpgrade):cls==='p'?baseArmor+ib+(t.k==='knight'&&S.civ?.[t.t]===4&&ta.savar?2:t.k==='knight'&&ta.pala?1:0)+(t.k==='skirm'?(ta.imperialSkirmisher?2:ta.elsk?1:0):0)+(elite?.armor?.p||0)+incaShield+regionalArmor+lastKhansArmor+lithShields+sicilianHauberk+(t.k==='turtle'&&ta.eliteTurtle?5:0)+(t.k==='caravel'&&eliteCaravelActive(t.t)?1:0):baseArmor+ib+teutonArmor+(t.k==='knight'&&S.civ?.[t.t]===4&&ta.savar?1:0)+(t.k==='mil'&&ta.longs?1:0)+(elite?.armor?.m||0)+ironclad+incaShield+regionalArmor+lastKhansArmor+lithShields+sicilianHauberk+bengaliMonk+gurjaraGuard+(t.k==='turtle'&&ta.eliteTurtle?1:0);
+ const armor=t.s?((building?.armor?.[cls==='p'?'p':'m']??(cls==='p'?8:2))+armorUpgrade):cls==='p'?baseArmor+ib+(t.k==='knight'&&S.civ?.[t.t]===4&&ta.savar?2:t.k==='knight'&&ta.pala?1:0)+(t.k==='skirm'?(ta.imperialSkirmisher?2:ta.elsk?1:0):0)+(elite?.armor?.p||0)+incaShield+regionalArmor+lastKhansArmor+lithShields+sicilianHauberk+(t.k==='turtle'&&ta.eliteTurtle?5:0)+(t.k==='caravel'&&eliteCaravelActive(t.t)?1:0)+(t.k==='batele'&&ta.heavyBatele?1:0):baseArmor+ib+teutonArmor+(t.k==='knight'&&S.civ?.[t.t]===4&&ta.savar?1:0)+(t.k==='mil'&&ta.longs?1:0)+(elite?.armor?.m||0)+ironclad+incaShield+regionalArmor+lastKhansArmor+lithShields+sicilianHauberk+bengaliMonk+gurjaraGuard+(t.k==='turtle'&&ta.eliteTurtle?1:0);
  const longshipArmor=!t.s&&t.k==='longship'&&eliteLongshipActive(t.t)?(cls==='p'?3:1):0;
  const strip=!t.s&&Number.isInteger(t.obuchArmorShred)?Math.max(0,Math.min(10,t.obuchArmorShred)):0;
  const gunpowderArmor=!t.s&&S.civ?.[t.t]===13&&GUNPOWDER_UNITS.has(t.k)?1:0;
@@ -115,6 +115,7 @@ function combatArmor(t,cls){
 // A non-serializable private marker prevents saved/network-provided attacker
 // properties from pretending their ordinary hits are armour-piercing trample.
 const CK_TRAMPLE_DAMAGE=Symbol('ck.trample');
+const CK_BATTLE_ELEPHANT_TRAMPLE=Symbol('ck.battle-elephant.trample');
 const CK_GHULAM_SECONDARY=Symbol('ck.ghulamSecondary');
 function romanChargeDamage(a){
  if(!a||S.civ?.[a.t]!==40||!S.tech?.[a.t]?.ut40p||
@@ -225,7 +226,8 @@ function siegeEngineersActive(team){
 const PETARD_FORTIFICATION_BONUS=Object.freeze({palisade:900,wall:900,gate:900,castle:100,krepost:100});
 // Longship class counters are independent of baseline pierce armour.
 const LONG_RANGE_WARSHIPS=new Set(['gal','longship','cgal','turtle','caravel','thirisadai','dromon']);
-const HIGH_PIERCE_SIEGE=new Set(['ram','treb','siegeTower','batele']);
+const HIGH_PIERCE_SIEGE=new Set(['ram','treb','siegeTower']);
+const STONE_DEFENSE_TARGETS=new Set(['wall','gate','tower','donjon','fchurch','bombardTower']);
 const DROMON_FORTIFICATION_BONUS=Object.freeze({palisade:15,wall:15,gate:15,castle:9,krepost:9});
 const CAVALRY_BUILDING_ATTACK_KINDS=new Set(['scout','winged','camel','camelscout','mamel','flamecamel']);
 const CAVALRY_BUILDING_ATTACK_RESISTANCE=new Set(['castle','krepost','wall','gate']);
@@ -277,6 +279,8 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  const baseBuildingCounter=(t.s&&(warship?(warship.buildingBonus??6):ak.bb)||0)+(t.s&&a.k==='ram'?((tk.siegeRam?65:tk.cappedRam?25:0)+(a.cg?.length?ramInfantryCount(a)*10:0)):0)+(t.s&&a.k==='scor'&&tk.heavyScorp?3:0)+(t.s&&ak.rng<2&&INFARM.has(a.k)&&tk.arson?2:0)
   +(t.s&&a.k==='petard'?(PETARD_FORTIFICATION_BONUS[t.k]||0):0)
   +(t.s&&a.k==='dromon'?(DROMON_FORTIFICATION_BONUS[t.k]||0):0)
+  +(t.s&&a.k==='batele'?(tk.heavyBatele?3:0)+
+   (STONE_DEFENSE_TARGETS.has(t.k)?(tk.heavyBatele?7:4):0):0)
   +(t.s&&a.k==='orgun'&&eliteUniqueUnitUpgrade(a.k,a.t)?1:0)
   +(t.s?cavalryTeamBuildingAttack(a,t):0);
  // Masonry and Architecture each block three points of building-class bonus.
@@ -361,7 +365,15 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  const strike=!secondaryDamage&&typeof hussiteWagonCover==='function'&&hussiteWagonCover(a,t)?Math.max(1,Math.ceil(defended/2)):defended;
  const ghulamSecondary=a.k==='ghulam'&&a[CK_GHULAM_SECONDARY]===true;
  const impact=ghulamSecondary?Math.max(1,Math.floor(strike/2)):strike;
- t.hp-=minorLongshipArrow?1:impact*georgianElevationDamageFactor(a,t);
+ const battleElephantTrample=a.k==='batele'&&a[CK_BATTLE_ELEPHANT_TRAMPLE]===true;
+ t.hp-=minorLongshipArrow?1:(battleElephantTrample?Math.max(1,impact*.25):impact)*georgianElevationDamageFactor(a,t);
+ if(a.k==='batele'&&!battleElephantTrample&&a.hp>0&&S.us.includes(a)){
+  const x=t.x+(t.s||0)/2,y=t.y+(t.s||0)/2;
+  const secondary={k:a.k,t:a.t,x:a.x,y:a.y,[CK_BATTLE_ELEPHANT_TRAMPLE]:true};
+  for(const group of [S.us,S.bs])for(const victim of group)
+   if(victim!==t&&victim.hp>0&&!victim.ld&&isHostile(a.t,victim.t)&&d2(x,y,victim)<=.4)
+    dmgT(secondary,victim);
+ }
  if(a.k==='ghulam'&&!ghulamSecondary){
   const secondary=ghulamThrustTarget(a,t);
   if(secondary)dmgT({k:a.k,t:a.t,x:a.x,y:a.y,[CK_GHULAM_SECONDARY]:true},secondary);
@@ -492,7 +504,7 @@ function unitSight(u,world=S){
  // researched flag. Use supplied host world for authenticated team visibility.
  const team=INFARM.has(u.k)&&typeof civilizationTeamBonusAdd==='function'?
   civilizationTeamBonusAdd(u.t,'infantrySight',world):0;
- return base+team+(u.k==='longship'&&eliteLongshipActive(u.t,world)?1:0)+(u.k==='orgun'&&eliteUniqueUnitUpgrade(u.k,u.t,world)?1:0);
+ return base+team+(u.k==='longship'&&eliteLongshipActive(u.t,world)?1:0)+(u.k==='orgun'&&eliteUniqueUnitUpgrade(u.k,u.t,world)?1:0)+(u.k==='batele'&&world?.tech?.[u.t]?.heavyBatele?1:0);
 }
 const CONVERSION_SIEGE=new Set(['ram','mang','scor','treb','bomb','husswagon','houfnice']);
 function canConvert(u,target){

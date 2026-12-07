@@ -39,7 +39,9 @@ Vietnamese economic upgrades use no wood and research twice as fast. Rattan Arch
 
 Chatras grants Battle Elephants 100 HP at its revised Castle price. Paper Money earns gold while lumberjacks chop, and Vietnamese fishing upgrades now affect live ships.
 
-**Next content batch:** Reconcile shared Battle Elephant and Elite Battle Elephant production, combat and regional access.
+The Battle Elephant line has updated production, building counters and trample. Dravidians can train the base rank. The Elite rank has an original armour accent.
+
+**Next content batch:** Verify Dravidian Medical Corps and Wootz Steel against the updated elephant line and native infantry.
 
 ### P0 — deployed revision, remaining correctness, and acceptance
 
