@@ -113,14 +113,14 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  elite:{k:'eliteUrumi',n:'Elite Urumi Swordsman',cost:{f:900,g:450},t:45,age:3,
   hpb:{urumi:10},atkb:{urumi:2},chargeDamage:15,chargeRecharge:20}},
 {n:'Bengalis',uu:'ratha',teamEconomic:{tradeFood:.1},
- d:'Ratha switches ranged/melee attacks; elephants resist counters; Town Centres add villagers upon age advance',
+ d:'Rathas switch stances; cavalry counter Skirmishers; elephants resist counters and conversion; ships regenerate; age-ups grant Villagers',
  fx:t=>{S.tech[t].bengaliElephants=1},
- ut:{k:'ut38',n:'Paiks',cost:{f:375,g:200},t:45,age:2,
+ ut:{k:'ut38',n:'Paiks',cost:{w:375,g:275},t:45,age:2,
   fx:t=>{S.tech[t].paiks=1}},
  ut2:{k:'ut38p',n:'Mahayana',cost:{w:800,g:650},t:60,age:3,
   fx:t=>{S.tech[t].mahayana=1}},
- elite:{k:'eliteRatha',n:'Elite Ratha',cost:{w:900,g:750},t:60,age:3,
-  hpb:{ratha:20},atkb:{ratha:2},armor:{m:1,p:1}}},
+ elite:{k:'eliteRatha',n:'Elite Ratha',cost:{f:800,w:800},t:45,age:3,trainingTime:18,accuracy:.9,
+  hpb:{ratha:15,rathaM:15},atkb:{ratha:1,rathaM:2},armor:{p:2}}},
 {n:'Gurjaras',uu:'chakram',teamTraining:{camel:1.25,elephant:1.25},
  d:'Chakram Throwers and swift Shrivamsha Riders; camel scouts and cost-conscious cavalry',
  fx:t=>{S.tech[t].gurjaraCavalry=1},
@@ -218,9 +218,10 @@ function civilizationUniqueUnitTargetBonus(a,target){
  if(a.k==='ghulam'){
   if(target.s)return CAVALRY_BUILDING_ATTACK_RESISTANCE.has(target.k)?0:2;
   if(target.k==='eagle')return 2;
-  const archer=target.k!=='skirm'&&(ARCHARM.has(target.k)||target.k==='mamel'||target.k==='rathaM');
+  const archer=target.k!=='skirm'&&(ARCHARM.has(target.k)||target.k==='mamel');
   return archer?5+(elite?.bonus?.archer||0):0;
  }
+ if(a.k==='ratha'&&!target.s&&target.k==='spear')return elite?2:1;
  const base=civ.baseBonus||{},extra=elite?.bonus||{};
  if(target.s)return (base.building||0)+(extra.building||0);
  let n=0;

@@ -220,7 +220,7 @@ function aiTechnologyPriority(k,{arm,vil,bl,my,humanCav,humanRanged,humanSiege,h
  if(k==='ut27'&&humanRanged>=3&&arm.some(u=>U[u.k]?.mt||CAVARM.has(u.k)||u.k==='arambai'))score+=65;
  if(k==='ut27p'&&arm.some(u=>u.k==='batele'))score+=35;
  if(k==='ut37'){
-  const elephants=arm.filter(u=>MEDICAL_CORPS_ELEPHANTS.has(u.k)).length;
+  const elephants=arm.filter(u=>ELEPHANT_UNITS.has(u.k)).length;
   score+=elephants>=2?45:elephants?15:-30;
  }
  if(k==='ut37p')score+=arm.filter(u=>wootzSteelAttacker(u.k)).length>=4?40:-20;
@@ -242,7 +242,14 @@ function aiTechnologyPriority(k,{arm,vil,bl,my,humanCav,humanRanged,humanSiege,h
   const n=my.filter(u=>kinds.includes(u.k)&&!u.ld&&u.hp>0).length;
   score+=n>=2?60:n?12:-48;
  }
- if(eliteCiv){const n=my.filter(u=>u.k===eliteCiv.uu&&!u.ld&&u.hp>0).length;score+=n>=3?55:n?18:-35;}
+ if(eliteCiv){
+  const n=my.filter(u=>!u.ld&&u.hp>0&&(u.k===eliteCiv.uu||k==='eliteRatha'&&u.k==='rathaM')).length;
+  score+=n>=3?55:n?18:-35;
+ }
+ if(k==='ut38'){
+  const n=arm.filter(u=>!u.ld&&u.hp>0&&PAIKS_UNITS.has(u.k)).length;
+  score+=n>=3?80:n?42:-30;
+ }
  if(k==='ut7p'&&my.some(u=>!u.ld&&u.hp>0&&u.k==='longship'))score+=26;
  if(k==='imperialCamel'){
   const camels=arm.filter(u=>u.k==='camel'&&u.hp>0&&!u.ld).length;

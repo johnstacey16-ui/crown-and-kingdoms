@@ -120,10 +120,10 @@ Object.assign(U,{
 /* Bengali and Gurjara identities. The Ratha's melee form shares its health,
  * population and upgrades with ranged Ratha; only ranged form is trained. */
 Object.assign(U,{
- ratha:{n:'Ratha (Ranged)',hp:105,sp:1.4,dmg:6,rng:5,cd:2,delay:.3,ps:9,acc:.88,arm:1,mt:1,
-  cost:{w:60,g:60},t:23,c:'#9f755a',r:11,age:2,lk:'cavarch'},
- rathaM:{n:'Ratha (Melee)',hp:105,sp:1.4,dmg:9,rng:.9,cd:1.9,arm:1,mt:1,
-  cost:{},t:23,c:'#9f755a',r:11,age:2,lk:'knight'},
+ ratha:{n:'Ratha (Ranged)',hp:100,sp:1.3,dmg:5,rng:4,cd:2,delay:.62,ps:7,acc:.8,arm:3,mt:1,sight:6,
+  cost:{w:60,g:60},t:24,c:'#9f755a',r:11,age:2,lk:'cavarch'},
+ rathaM:{n:'Ratha (Melee)',hp:100,sp:1.3,dmg:10,rng:.9,cd:2,arm:3,mt:1,sight:6,
+  cost:{},t:24,c:'#9f755a',r:11,age:2,lk:'knight'},
  chakram:{n:'Chakram Thrower',hp:45,sp:1.1,dmg:6,rng:3.2,cd:2,delay:.3,ps:12,acc:1,arm:0,
   cost:{f:65,g:30},t:15,c:'#b68a54',r:9,age:2,lk:'mil'},
  shrivamsha:{n:'Shrivamsha Rider',hp:70,sp:1.8,dmg:7,rng:.9,cd:1.8,arm:0,mt:1,
@@ -235,7 +235,8 @@ function unitMaxHealth(kind,team,world=S){
  const transportBonus=kind==='trn'&&world?.civ?.[team]===8?base:0;
  return base+transportBonus+saracenCamelHealthBonus(kind,team,world)+(world?.tech?.[team]?.hpb?.[kind]||0);
 }
-const MEDICAL_CORPS_ELEPHANTS=new Set(['batele','ballistaEle','ele','eled']);
+const ELEPHANT_UNITS=new Set(['batele','ballistaEle','ele','eled']);
+const PAIKS_UNITS=new Set(['ratha','rathaM',...ELEPHANT_UNITS]);
 const DROMON_CIVILIZATIONS=Object.freeze([3,17,18,40,41]);
 const REGIONAL_UNIT_ACCESS=Object.freeze([
  Object.freeze({unit:'hulk',civilizations:Object.freeze([27]),buildings:Object.freeze(['dock'])}),
