@@ -271,3 +271,7 @@ After `4d62e01c`, both Ratha stances receive Elite health and attack changes thr
 ### 2026-12-07 — Ratha melee trample and Skirmisher counters
 
 After `cdf4a63f`, Ratha and Battle Elephant trample run each secondary victim through normal damage resolution before applying the unit's damage fraction. The internal hit marker prevents another splash from a secondary hit. Bengali melee cavalry add +2 against the Skirmisher line through the shared counter calculation. [Trample patch](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-99311/) · [Skirmisher counter patch](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-81058/).
+
+### 2026-12-07 — Bengali naval and elephant bonuses
+
+After `08dd8cdf`, ships recover 15 HP per minute through the normal unit tick, including Trade Cogs before their trade branch returns. Spear counters, Bengali damage resistance and Bengali conversion resistance share the elephant roster. The conversion window shifts by three seconds at the start and one at the end. Allied Cogs use the same one-time food payout as land traders. [Civilization bonuses](https://www.ageofempires.com/news/dynasties_of_india_is_here/) · [Conversion update](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-99311/).
