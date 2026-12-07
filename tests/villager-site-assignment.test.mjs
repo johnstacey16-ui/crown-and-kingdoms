@@ -19,14 +19,15 @@ assert.ok(radialStart>=0&&radialEnd>radialStart,
  'the standalone controller radial handler must be present before its next function');
 const radialSource=html.slice(radialStart,radialEnd);
 assert.ok(radialSource.startsWith('function openRadial'),'Controller radial handler must exist');
-for(const eligible of [true,false]){
+const gatherRule=html.match(/^function canGatherResource\(kind,node\)\{[\s\S]*?^\}/m)[0];
+for(const [owner,fish,shore,eligible] of [[0,0,0,true],[1,0,0,false],[0,1,1,true],[0,1,0,false]]){
   let cancelled=0,siteCalls=0,normalCalls=0;
-  const resource={amt:100,fi:0},worker={t:eligible?0:1,k:'vil',hp:25,ld:null};
+  const resource={amt:100,fi:fish,shoreFish:shore},worker={t:owner,k:'vil',hp:25,ld:null};
   const context={S:{sel:[worker]},menu:null,pick:()=>resource,
     cancelGameplayGestures:()=>cancelled++,
     siteMenu:(x,y)=>{assert.equal(x,4);assert.equal(y,5);siteCalls++;return {items:[]};},
     openMenu:()=>{normalCalls++;context.menu={items:[]};}};
-  vm.runInNewContext('('+radialSource+')',context)(4,5);
+  vm.runInNewContext(gatherRule+'\n('+radialSource+')',context)(4,5);
   assert.equal(cancelled,1,'Opening a radial must cancel pending gameplay input');
   assert.equal(siteCalls,eligible?1:0,'Only eligible selected villagers get the resource site menu');
   assert.equal(normalCalls,eligible?0:1);
