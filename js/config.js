@@ -128,8 +128,9 @@ Object.assign(U,{
   cost:{f:65,g:30},t:15,c:'#b68a54',r:9,age:2,lk:'mil'},
  shrivamsha:{n:'Shrivamsha Rider',hp:70,sp:1.8,dmg:7,rng:.9,cd:1.8,arm:0,mt:1,
   cost:{f:70,g:30},t:24,c:'#c39a64',r:11,age:2,lk:'scout'},
- camelscout:{n:'Camel Scout',hp:70,sp:1.4,dmg:5,rng:.9,cd:2,arm:0,mt:1,
-  cost:{f:55,g:60},t:30,c:'#bc9f71',r:10,age:1,lk:'camel',bn:{scout:5}}
+ camelscout:{n:'Camel Scout',hp:70,sp:1.2,dmg:2,rng:.9,cd:2,arm:0,mt:1,sight:4,
+  feudal:{attack:5,speed:1.45,sight:5},
+  cost:{f:55,g:60},t:22,c:'#bc9f71',r:10,age:1,lk:'camel'}
 });
 /* Roman content uses stable unit identities, independent of costume art. */
 Object.assign(U,{
@@ -218,7 +219,11 @@ function transportCapacity(unit,world=S){
  if(civ===27)return BURMESE_TRANSPORT.capacity;
  return U.trn.cap+(civ===8?20:0);
 }
+function camelScoutFeudalProfile(kind,team,world=S){
+ return kind==='camelscout'&&world?.age?.[team]>=1?U.camelscout.feudal:null;
+}
 function unitBaseAttack(kind,team,world=S){
+ if(kind==='camelscout')return camelScoutFeudalProfile(kind,team,world)?.attack??U.camelscout.dmg;
  return burmeseWarshipProfile(kind,team,world)?.damage??U[kind]?.dmg??0;
 }
 const CAMEL_HEALTH_KINDS=new Set(['camel','mamel','camelscout','flamecamel']);
