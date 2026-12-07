@@ -251,3 +251,7 @@ After `5361540`, Battle Elephant trample uses the ordinary combat calculation at
 ### 2026-12-07 — Dravidian elephant healing and armour bypass
 
 After `98db946`, Medical Corps uses a single elephant roster for healing and AI research. Wootz Steel shares one target rule across direct hits and secondary damage, preserving armour for ships, siege and buildings. [Medical Corps](https://aoe2civs.com/tech/medical-corps) · [Wootz Steel](https://aoe2civs.com/tech/wootz-steel).
+
+### 2026-12-07 — Urumi ranks and siege prices
+
+After `ebf1d47`, each Urumi blast resolves melee damage for each target and saves its cooldown in the simulation state. The shared siege class applies the Dravidian wood discount to Castle Trebuchets and their queue records preserve the paid refund. [Urumi stats](https://aoe2-counterforge.github.io/en/unit/urumi-swordsman) · [Dravidian bonuses](https://aoe2-counterforge.github.io/en/civ/dravidians).

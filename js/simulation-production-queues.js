@@ -51,7 +51,7 @@ function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age){
   kind!=='vil'&&kind!=='cart'&&kind!=='cog'&&kind!=='fish'&&kind!=='trn')
   return {...cost,f:Math.ceil(cost.f*.75)};
  if(civs?.[team]===40&&kind==='scor'&&cost.g)return {...cost,g:Math.ceil(cost.g*.5)};
- if(civs?.[team]===37&&B.siege?.tr?.includes(kind)&&cost.w)return {...cost,w:Math.ceil(cost.w*2/3)};
+ if(civs?.[team]===37&&LAND_SIEGE_WEAPONS.has(kind)&&cost.w)return {...cost,w:Math.ceil(cost.w*2/3)};
  if((civs?.[team]===36&&kind==='mon'&&techs?.[team]?.ut36p||
      civs?.[team]===25&&kind==='huszar'&&techs?.[team]?.ut25)&&cost.g){
   const {g,...other}=cost;return {...other,f:(other.f||0)+g};
