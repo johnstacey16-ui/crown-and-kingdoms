@@ -255,3 +255,7 @@ After `98db946`, Medical Corps uses a single elephant roster for healing and AI 
 ### 2026-12-07 — Urumi ranks and siege prices
 
 After `ebf1d47`, each Urumi blast resolves melee damage for each target and saves its cooldown in the simulation state. The shared siege class applies the Dravidian wood discount to Castle Trebuchets and their queue records preserve the paid refund. [Urumi stats](https://aoe2-counterforge.github.io/en/unit/urumi-swordsman) · [Dravidian bonuses](https://aoe2-counterforge.github.io/en/civ/dravidians).
+
+### 2026-12-07 — Thirisadai production and volleys
+
+After `57856e7`, the Thirisadai uses a single Imperial Dock entry. Four light arrows share the normal projectile path with the main arrow. The saved projectile state keeps their damage distinct through reloads and simulation checksums. [Thirisadai reference](https://aoe2civs.com/unit/thirisadai).
