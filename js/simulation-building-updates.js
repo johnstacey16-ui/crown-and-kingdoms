@@ -67,8 +67,8 @@ const ak=B[b.k].atk;
  if(b.k==='tc'&&S.civ?.[b.t]===23&&S.tech[b.t]?.ut23)
   for(const [dx,dy]of TIGUI_ARROW_OFFSETS)launchProjectile({k:ak,t:b.t,x:o.x+dx,y:o.y+dy},e);
  sfx(ak==='bta'?'launch':'bow',o.x,o.y);b.cd=U[ak].cd/(S.civ?.[b.t]===6&&S.tech[b.t]?.ut6p&&(b.k==='castle'||b.k==='tower')?1.33:1)}}}
-if(b.rs){b.rs.t-=dt*(typeof civilizationOwnWorkRate==='function'?civilizationOwnWorkRate(b):1)*(b.k==='bar'&&S.tech[b.t]?.perfusion?2:1)*(typeof civilizationTeamWorkRate==='function'?civilizationTeamWorkRate(b,'research',b.rs.k):1);if(b.rs.t<=0){const k=b.rs.k;b.rs=null;if(k==='age'){S.age[b.t]++;if(S.civ?.[b.t]===5&&S.age[b.t]>=2){S.tech[b.t].murderHoles=1;S.tech[b.t].herbalMedicine=1;}
- if(S.civ?.[b.t]===9||S.civ?.[b.t]===27)grantCivilizationAgeResearch(b.t);
+if(b.rs){b.rs.t-=dt*(typeof civilizationResearchRate==='function'?civilizationResearchRate(b,b.rs.k):1)*(typeof civilizationOwnWorkRate==='function'?civilizationOwnWorkRate(b):1)*(b.k==='bar'&&S.tech[b.t]?.perfusion?2:1)*(typeof civilizationTeamWorkRate==='function'?civilizationTeamWorkRate(b,'research',b.rs.k):1);if(b.rs.t<=0){const k=b.rs.k;b.rs=null;if(k==='age'){S.age[b.t]++;if(S.civ?.[b.t]===5&&S.age[b.t]>=2){S.tech[b.t].murderHoles=1;S.tech[b.t].herbalMedicine=1;}
+ if(S.civ?.[b.t]===9||S.civ?.[b.t]===27||S.civ?.[b.t]===28)grantCivilizationAgeResearch(b.t);
  if(S.civ?.[b.t]===26)applyPortugueseShipHitPoints(b.t,S.age[b.t]-1,true);
  if(S.civ?.[b.t]===37)S.res[b.t].w+=200;
  if(S.civ?.[b.t]===38&&typeof spawnPos==='function'&&typeof addU==='function'&&
@@ -119,10 +119,13 @@ function applyTechnologyUnitStats(b,e){
    e={...e,hpb:{...e.hpb,[kind]:upgrade+bonus}};
   }
  }
- if(S.civ?.[b.t]===28&&e===TE.elsk){
-  const base=U.skirm.hp,gain=e.hpb.skirm;
-  const bonus=Math.round((base+gain)*.2)-Math.round(base*.2);
-  e={...e,hpb:{skirm:gain+bonus}};
+ if(S.civ?.[b.t]===28){
+  const kind=e===TE.elsk?'skirm':e===TE.arb?'xbow':e===TE.eliteRattanArcher?'rattan':null;
+  if(kind){
+   const base=U[kind].hp,gain=e.hpb[kind];
+   const bonus=Math.round((base+gain)*.2)-Math.round(base*.2);
+   e={...e,hpb:{...e.hpb,[kind]:gain+bonus}};
+  }
  }
  if(S.civ?.[b.t]===26&&e===TE.eliteCaravel){
   const base=U.caravel.hp,upgrade=e.hpb.caravel,fraction=PORTUGUESE_SHIP_HP_FRACTIONS[S.age[b.t]];

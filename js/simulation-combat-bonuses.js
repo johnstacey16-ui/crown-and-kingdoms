@@ -579,7 +579,8 @@ const THUMB_MOUNTED_ARCHERS=new Set(['mgd','wagon','cavarch','kipchak']);
 function rangedAccuracy(a){
  const d=U[a.k];if(!d)return 1;
  if(a.k==='arambai'||a.k==='jan')return eliteUniqueUnitUpgrade(a.k,a.t)?.accuracy??d.acc;
- if(S.tech[a.t]?.thumb&&(['arc','xbow','skirm','slinger','cavarch'].includes(a.k)))return 1;
+ if(S.tech[a.t]?.thumb&&(['arc','xbow','skirm','slinger','cavarch','rattan'].includes(a.k)))return 1;
+ if(a.k==='rattan')return eliteUniqueUnitUpgrade(a.k,a.t)?.accuracy??d.acc;
  if(a.k==='skirm'&&S.tech[a.t]?.imperialSkirmisher)return .95;
  return a.k==='xbow'&&S.tech[a.t]?.arb?.9:(d.acc??1);
 }

@@ -37,11 +37,11 @@ elite:{k:'eliteOrganGun',n:'Elite Organ Gun',cost:{f:1200,g:500},t:45,age:3,trai
 ut:{k:'ut27',n:'Manipur Cavalry',cost:{f:300,g:300},t:40,age:2,fx:t=>{S.tech[t].manipurCavalry=1}},
 ut2:{k:'ut27p',n:'Howdah',cost:{f:400,w:300},t:40,age:3,fx:t=>{S.tech[t].howdah=1}},
 elite:{k:'eliteArambai',n:'Elite Arambai',cost:{f:1000,g:750},t:65,age:3,hpb:{arambai:5},atkb:{arambai:2},armor:{p:1},accuracy:.3}},
-{n:'Vietnamese',uu:'rattan',d:'Durable ranged units; Rattan Archers',fx:t=>{
- for(const k of ['arc','xbow','skirm','cavarch'])hpbF(t,k,Math.round(U[k].hp*.2));
+{n:'Vietnamese',uu:'rattan',d:'Durable foot archers and skirmishers, faster economic research; Rattan Archers',fx:t=>{
+ for(const k of ['arc','xbow','skirm','rattan'])hpbF(t,k,Math.round(U[k].hp*.2));
 },ut:{k:'ut28',n:'Chatras',cost:{f:400,g:300},t:50,age:2,hpb:{batele:100},fx:t=>{S.tech[t].chatras=1}},
 ut2:{k:'ut28p',n:'Paper Money',cost:{w:300,g:450},t:55,age:3,fx:t=>{S.tech[t].paperMoney=1}},
-elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{w:1000,g:750},t:45,age:3,hpb:{rattan:5},atkb:{rattan:1},armor:{p:1}}},
+elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age:3,hpb:{rattan:5},atkb:{rattan:1},armor:{p:2},range:1,accuracy:.9}},
 {n:'Bulgarians',teamWork:{smith:1.8},uu:'konnik',d:'Dismounting Konnik cavalry and Krepost stronghold; Stirrups and Bagains',fx:t=>{S.tech[t].bulgarianInfantry=1},
  ut:{k:'ut29',n:'Stirrups',cost:{f:300,g:200},t:40,age:2,fx:t=>{S.tech[t].stirrups=1}},
  ut2:{k:'ut29p',n:'Bagains',cost:{f:900,g:450},t:60,age:3,fx:t=>{S.tech[t].bagains=1}},

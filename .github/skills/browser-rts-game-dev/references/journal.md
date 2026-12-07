@@ -235,3 +235,7 @@ After `4b0675c`, the Feitoria shares its Masonry multiplier across standing and 
 ### 2026-12-07 — Vietnamese discovery and Imperial Skirmishers
 
 After `166dd43`, the Vietnamese minimap uses saved starting coordinates without granting fog visibility. Allied Imperial Skirmisher access is checked when research is paid, and the resulting upgrade remains after diplomacy changes. [Vietnamese](https://aoe2civs.com/civ/vietnamese).
+
+### 2026-12-07 — Vietnamese economy and Rattan Archers
+
+After `85c2f63`, one economy research list drives the Vietnamese price, work rate and technology tree. Rattan and other native foot-archer upgrades apply the health bonus to the new base, and save migration retains damage already taken. [Patch notes](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-185872/).
