@@ -63,11 +63,52 @@ test('Caravels and Battle Elephants have restricted host-shared production and u
  assert.ok(!tree.buildings.find(b=>b.id==='dock').units.some(u=>u.id==='caravel'));
 });
 
+test('Caravel Dock production, line hits and Elite upgrades stay authoritative through reloads',()=>{
+ const run=game(26);
+ run(`S.age[0]=2;applyPortugueseShipHitPoints(0,0);
+  for(let x=28;x<=32;x++)for(let y=11;y<=15;y++)S.wt[y*W+x]=1;
+  globalThis.send=(type,value,team=0)=>CK_GAME_COMMANDS.execute({type,entities:[dock.netId],value},team,0);`);
+ const price=json(run,"CK_GAME_COMMANDS.buildingOptions(S,0,dock).find(choice=>choice.value==='caravel').cost");
+ assert.deepEqual(price,{w:90,g:34});
+ assert.equal(run("send('research','eliteCaravel')"),false);
+ assert.equal(run("send('train','caravel',1)"),false);
+ assert.equal(run("send('train','caravel')"),true);
+ assert.deepEqual(json(run,'[S.res[0].w,S.res[0].g,dock.q[0].t]'),[9910,9966,25]);
+ run("upB(dock,25);globalThis.ship=S.us.find(u=>u.k==='caravel');");
+ assert.deepEqual(json(run,"[unitName('caravel',0),ship.hp,attackRange(ship),attackReload(ship),combatArmor(ship,'m'),combatArmor(ship,'p')]"),['Caravel',150,6,3,0,5]);
+ run(`S.age[0]=3;applyPortugueseShipHitPoints(0,2,true);ship.hp-=11;ship.x=24;ship.y=30;
+  globalThis.front=addU(1,'gal',27,30);globalThis.target=addU(1,'gal',28,30);
+  globalThis.back=addU(1,'gal',29,30);globalThis.off=addU(1,'gal',29,30.8);
+  globalThis.friendly=addU(0,'gal',26,30);globalThis.distant=addU(1,'gal',30,30);
+  globalThis.targets=[front,target,back,off,friendly,distant];
+  globalThis.before=targets.map(u=>u.hp);launchProjectile(ship,target);pjs(1);`);
+ const baseDamage=run("Math.max(0,4-combatArmor(target,'p'))+4");
+ assert.deepEqual(json(run,'targets.map((unit,i)=>before[i]-unit.hp)'),[baseDamage,baseDamage,baseDamage,0,0,0]);
+ const research=json(run,"CK_GAME_COMMANDS.buildingOptions(S,0,dock).find(choice=>choice.value==='eliteCaravel').cost");
+ assert.deepEqual(research,{f:700,g:525});
+ assert.equal(run("send('research','eliteCaravel')"),true);
+ assert.deepEqual(json(run,'[S.res[0].f,S.res[0].g,dock.rs.t]'),[9300,9441,60]);
+ run('upB(dock,47.9)');assert.equal(run('S.tech[0].eliteCaravel'),undefined);
+ run('upB(dock,.1)');
+ assert.deepEqual(json(run,"[unitName('caravel',0),ship.hp,unitMaxHealth('caravel',0),attackRange(ship),combatArmor(ship,'p')]"),['Elite Caravel',169,180,7,6]);
+ run(`globalThis.shipId=ship.netId;globalThis.targetId=target.netId;
+  launchProjectile(ship,target);`);
+ assert.equal(run("saveG(false,'ck-caravel')&&loadG(false,'ck-caravel')"),true);
+ assert.equal(run('S.us.find(u=>u.netId===shipId).hp'),169);
+ const hpBefore=run('S.us.find(u=>u.netId===targetId).hp');
+ run('pjs(1)');
+ assert.equal(hpBefore-run('S.us.find(u=>u.netId===targetId).hp'),baseDamage+5);
+ assert.equal(run(`const old=JSON.parse(localStorage.getItem('ck-caravel'));delete old.caravelBalance;
+  old.tech[0].hpb.caravel=52;old.tech[0].atkb.caravel=2;old.us.find(u=>u.netId===shipId).hp=151;
+  localStorage.setItem('ck-caravel-legacy',JSON.stringify(old));loadG(false,'ck-caravel-legacy')`),true);
+ assert.deepEqual(json(run,"[S.us.find(u=>u.netId===shipId).hp,S.tech[0].atkb.caravel]"),[169,3]);
+});
+
 test('Portuguese paid gold discount and cancellation refund share actual unit costs',()=>{
  const run=game(26);
  const base=run('U.orgun.cost.g'),discount=run("unitTrainingCost(0,'orgun').g");
  assert.equal(base,70);
- assert.equal(discount,60);
+ assert.equal(discount,56);
  assert.equal(run("train(castle,'orgun')"),true);
  assert.equal(run('S.res[0].g'),10000-discount);
  assert.equal(run('S.res[0].w'),9920);

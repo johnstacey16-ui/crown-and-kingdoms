@@ -58,7 +58,7 @@ function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age){
  }
  if(civs?.[team]===35&&kind==='knight'&&techs?.[team]?.ut35&&cost.g)
   return {...cost,g:Math.ceil(cost.g*.4)};
- return civs?.[team]===26&&cost.g?{...cost,g:Math.ceil(cost.g*.85)}:cost;
+ return civs?.[team]===26&&cost.g?{...cost,g:Math.round(cost.g*.8)}:cost;
 }
 function queuedPopulation(t){return S.bs.reduce((n,b)=>n+(b&&b.t===t&&b.hp>0&&Array.isArray(b.q)?b.q.length:0),0)}
 function train(b,k){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech[b.t]||!B[b.k]||!Array.isArray(B[b.k].tr)||!trOf(b).includes(k)||!U[k]||!Array.isArray(b.q)||b.rs)return false;const t=b.t,d=U[k],unlock=unitTrainingUnlock(b,k,S);if(unlock.state!=='available'){if(!t)note(unlock.reason);return false}const cost=typeof unitTrainingCost==='function'?unitTrainingCost(t,k):d.cost;if(!can(t,cost)){if(!t)note('Not enough resources');return false}
