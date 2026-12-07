@@ -45,6 +45,7 @@ test('regional Elephant Archer is Castle-age Dravidian production, not global ca
 test('Dravidian Castle research offers paid Medical Corps, Wootz Steel and Elite Urumi',()=>{
  const run=game();
  run('S.age[0]=2');
+ assert.equal(run("research(castle,'eliteUrumi')"),false);
  assert.equal(run("research(castle,'ut37p')"),false);
  assert.equal(run("research(castle,'ut37')"),true);
  assert.equal(run('S.res[0].f'),9700);
@@ -56,6 +57,19 @@ test('Dravidian Castle research offers paid Medical Corps, Wootz Steel and Elite
  assert.equal(run("research(castle,'ut37p')"),true);
  run('upB(castle,TE.ut37p.t+1)');
  assert.equal(run('S.tech[0].ut37p'),1);
+ assert.equal(run("train(castle,'urumi')"),true);
+ assert.deepEqual(copy(run,'[castle.q[0].t,castle.q[0].paidCost]'),[9,{f:65,g:20}]);
+ run("upB(castle,8)");
+ assert.equal(run("S.us.some(u=>u.k==='urumi')"),false);
+ run("upB(castle,1);globalThis.trained=S.us.find(u=>u.k==='urumi');trained.hp-=5");
+ assert.deepEqual(copy(run,"[trained.hp,unitSpeed(trained),unitSight(trained),U.urumi.cd,trained.urumiReadyAt-S.t]"),[50,1.1,3,2,24]);
+ const resources=copy(run,'S.res[0]');
+ assert.equal(run("research(castle,'eliteUrumi')"),true);
+ assert.deepEqual(copy(run,'[castle.rs.t,S.res[0].f,S.res[0].g]'),[45,resources.f-900,resources.g-450]);
+ run('upB(castle,44)');
+ assert.equal(run('trained.hp'),50);
+ run('upB(castle,1)');
+ assert.deepEqual(copy(run,"[trained.hp,unitMaxHealth('urumi',0),combatArmor(trained,'m'),combatArmor(trained,'p')]"),[60,65,1,0]);
 });
 
 test('Dravidian Barracks technology and siege wood discounts flow into real paid queues',()=>{
@@ -75,6 +89,14 @@ test('Dravidian Barracks technology and siege wood discounts flow into real paid
  assert.equal(run('cancelQ(siege)'),true);
  assert.equal(run('S.res[0].w'),wood);
  assert.equal(run('S.res[0].g'),gold);
+ assert.deepEqual(copy(run,"unitTrainingCost(0,'batele')"),copy(run,'U.batele.cost'));
+ assert.deepEqual(copy(run,"unitTrainingCost(0,'cgal')"),copy(run,'U.cgal.cost'));
+ assert.equal(run("train(castle,'treb')"),true);
+ assert.deepEqual(copy(run,'castle.q[0].paidCost'),{w:134,g:150});
+ assert.deepEqual(copy(run,'[S.res[0].w,S.res[0].g]'),[wood-134,gold-150]);
+ assert.equal(run("saveG(false,'dravidian-siege')&&loadG(false,'dravidian-siege')"),true);
+ assert.equal(run("cancelQ(S.bs.find(b=>b.k==='castle'))"),true);
+ assert.deepEqual(copy(run,'[S.res[0].w,S.res[0].g]'),[wood,gold]);
 });
 
 test('fishing workers carry extra resources but ordinary Dravidian farms do not',()=>{
@@ -166,21 +188,35 @@ test('Paid Wootz Steel bypasses troop armour while siege, ships and buildings ke
  run('secondary.hp=600;damage(elephant,enemy)');
  assert.equal(run('600-secondary.hp'),3,'trample applies Wootz Steel before reducing damage');
  run('S.civ[0]=0');
- assert.deepEqual(copy(run,'results()'),ordinary);
+ assert.deepEqual(copy(run,'results()'),[...ordinary.slice(0,-1),ordinary.at(-1)-1]);
 });
 
-test('Urumi charged attack hits nearby hostile units once, with no fake-attacker exploit',()=>{
+test('Urumi ranks charge against units and resolve one blast per strike',()=>{
  const run=game();
- run("globalThis.att=addU(0,'urumi',20,29);globalThis.primary=addU(1,'mil',21,29);globalThis.close=addU(1,'mil',21.5,29);globalThis.friend=addU(0,'mil',21.25,29);for(const v of [primary,close,friend])v.hp=600;S.t=30;att.urumiReadyAt=29");
- run('dmgT(att,primary)');
- assert.ok(run('close.hp')<600);
- assert.equal(run('friend.hp'),600);
- const afterFirst=run('att.urumiReadyAt');
- assert.ok(afterFirst>run('S.t'));
- run('close.hp=600;primary.hp=600;dmgT(att,primary)');
- assert.equal(run('close.hp'),600);
- run("dmgT({k:'urumi',t:0,x:20,y:29,urumiReadyAt:0},primary)");
- assert.equal(run('close.hp'),600);
+ run(`globalThis.att=addU(0,'urumi',20,29);
+  globalThis.primary=addU(1,'eagle',21,29);
+  globalThis.close=addU(1,'arc',21.75,29);
+  globalThis.far=addU(1,'mil',21.76,29);
+  globalThis.friend=addU(0,'mil',21.25,29);
+  globalThis.wall=addB(1,'wall',21,30,true);
+  globalThis.reset=()=>{for(const v of [primary,close,far,friend,wall])v.hp=600};
+  S.t=24;reset();`);
+ run('dmgT(att,wall)');
+ assert.equal(run('att.urumiReadyAt'),24);
+ assert.equal(run('600-wall.hp'),run("Math.max(1,9-combatArmor(wall,'m')+1)"));
+ run('primary.y=29.5;reset();dmgT(att,primary)');
+ assert.deepEqual(copy(run,'[600-primary.hp,600-close.hp,600-far.hp,600-friend.hp,att.urumiReadyAt]'),[23,0,0,0,48]);
+ assert.equal(run('600-wall.hp'),run("Math.max(1,(9-combatArmor(wall,'m')+1)*.5)"));
+ run('primary.y=29;reset();dmgT(att,primary)');
+ assert.deepEqual(copy(run,'[600-primary.hp,600-close.hp]'),[11,0]);
+ run("S.t=48;reset();dmgT({k:'urumi',t:0,x:20,y:29,hp:55,urumiReadyAt:0},primary)");
+ assert.deepEqual(copy(run,'[600-primary.hp,600-close.hp,att.urumiReadyAt]'),[11,0,48]);
+ run('reset();dmgT(att,primary)');
+ assert.deepEqual(copy(run,'[600-primary.hp,600-close.hp,600-far.hp,600-friend.hp,att.urumiReadyAt]'),[23,10.5,0,0,72]);
+ assert.equal(run("research(castle,'eliteUrumi')"),true);
+ run('upB(castle,45);S.t=72;reset();dmgT(att,primary)');
+ assert.deepEqual(copy(run,'[600-primary.hp,600-close.hp,att.urumiReadyAt]'),[29,13,92]);
+ assert.equal(run("addU(0,'urumi',20,31).urumiReadyAt-S.t"),20);
 });
 
 test('Thirisadai projectiles use three actual ballistic paths and Elite is a paid Dock upgrade',()=>{
@@ -201,12 +237,13 @@ test('Thirisadai projectiles use three actual ballistic paths and Elite is a pai
 
 test('current-build saves retain Dravidian ships, charged Urumi state and research',()=>{
  const run=game();
- run("globalThis.ship=addU(0,'thirisadai',21,30);globalThis.sword=addU(0,'urumi',24,30);sword.urumiReadyAt=35;S.tech[0].ut37=1;S.tech[0].ut37p=1");
+ run("globalThis.ship=addU(0,'thirisadai',45,38);globalThis.sword=addU(0,'urumi',24,30);sword.urumiReadyAt=35;S.tech[0].ut37=1;S.tech[0].ut37p=1");
  assert.equal(run("saveG(false,'dravidians_current_build')"),true);
  run('S.civ[0]=0;S.us=[];S.bs=[];S.tech[0]={}');
  assert.equal(run("loadG(false,'dravidians_current_build')"),true);
  assert.equal(run('S.civ[0]'),37);
  assert.equal(run("S.us.some(u=>u.k==='thirisadai'&&u.t===0)"),true);
  assert.equal(run("S.us.some(u=>u.k==='urumi'&&u.urumiReadyAt===35)"),true);
+ assert.deepEqual(copy(run,'[S.vs[30*W+27],S.vs[30*W+28]]'),[1,0]);
  assert.equal(run('S.tech[0].ut37p'),1);
 });

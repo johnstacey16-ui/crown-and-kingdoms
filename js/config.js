@@ -112,8 +112,8 @@ Object.assign(U,{
 /* Dynasties of India: Dravidian infantry and triple-volley warship.
  * Both are original Crown & Kingdoms identities and assets. */
 Object.assign(U,{
- urumi:{n:'Urumi Swordsman',hp:55,sp:1.12,dmg:9,rng:.9,cd:1.8,arm:1,
-  cost:{f:65,g:20},t:14,c:'#b49a68',r:9,age:2},
+ urumi:{n:'Urumi Swordsman',hp:55,sp:1.1,dmg:9,rng:.9,cd:2,arm:1,sight:3,
+  chargeDamage:12,chargeRecharge:24,cost:{f:65,g:20},t:9,c:'#b49a68',r:9,age:2},
  thirisadai:{n:'Thirisadai',hp:300,sp:1.55,dmg:12,rng:6.5,cd:2.3,delay:.45,ps:12,acc:.92,arm:2,sh:1,
   cost:{w:180,g:85},t:36,c:'#7c9da4',r:14,age:3}
 });

@@ -43,7 +43,9 @@ The Battle Elephant line has updated production, building counters and trample. 
 
 Dravidian Medical Corps covers all modelled elephant types. Wootz Steel preserves the armour of ships, siege and structures.
 
-**Next content batch:** Reconcile Dravidian siege discounts and Urumi production, ranks and charge.
+Urumi ranks have updated production and charged strikes. The Dravidian siege wood discount includes Castle-trained Trebuchets.
+
+**Next content batch:** Reconcile Dravidian Thirisadai ranks and naval combat.
 
 ### P0 — deployed revision, remaining correctness, and acceptance
 

@@ -233,6 +233,14 @@ test('RT construction pages open a blueprint and submit a typed paid order; refr
  assert.deepEqual({...f.orders[0].point},{x:23,y:26});assert.equal(c.worldHash(),before);
 });
 
+test('Urumi charge readiness is part of the world checksum',()=>{
+ const c=fixture();
+ c.run("S.civ[0]=37;globalThis.urumi=addU(0,'urumi',24.5,21.5)");
+ const before=c.worldHash();
+ c.run('urumi.urumiReadyAt++');
+ assert.notEqual(c.worldHash(),before);
+});
+
 test('terminal match state is part of the world checksum',()=>{
  const c=fixture(),before=c.worldHash();c.run("S.over='win';S.why='All hostile Town Centres have fallen'");
  const end=c.worldHash();assert.notEqual(end,before);c.run("S.why='Different result'");assert.notEqual(c.worldHash(),end);
