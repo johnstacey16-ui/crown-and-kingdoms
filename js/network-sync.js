@@ -378,6 +378,7 @@
     })));
     const projection = {
       v:VERSION, t:world.t, rng:world.r.state(), netNext:world.netNext,
+      ...(world.startingTownCenters?.length?{startingTownCenters:world.startingTownCenters}:{}),
       resources:world.res, marketPrices:world.px, age:world.age, tech:world.tech,
       civ:world.civ, diplomacy:world.dip, priorities:world.vp,
       victory:world.vc || [0,0], hill:world.kh, victoryTimer:world.vt,

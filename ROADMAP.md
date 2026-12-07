@@ -33,7 +33,9 @@ Organ Guns use revised Castle production and six- or seven-pellet volleys with p
 
 Feitorias use their own armour, University durability upgrades and paid gold-and-stone repairs.
 
-**Next content batch:** Reconcile Vietnamese starting enemy discovery and allied Imperial Skirmisher access.
+Vietnamese minimaps mark enemy starting Town Centres. Vietnamese and allied kingdoms can research Imperial Skirmisher after Elite Skirmisher.
+
+**Next content batch:** Reconcile Vietnamese economic research and Rattan Archer ranks.
 
 ### P0 — deployed revision, remaining correctness, and acceptance
 

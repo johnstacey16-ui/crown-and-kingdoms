@@ -119,6 +119,11 @@ function applyTechnologyUnitStats(b,e){
    e={...e,hpb:{...e.hpb,[kind]:upgrade+bonus}};
   }
  }
+ if(S.civ?.[b.t]===28&&e===TE.elsk){
+  const base=U.skirm.hp,gain=e.hpb.skirm;
+  const bonus=Math.round((base+gain)*.2)-Math.round(base*.2);
+  e={...e,hpb:{skirm:gain+bonus}};
+ }
  if(S.civ?.[b.t]===26&&e===TE.eliteCaravel){
   const base=U.caravel.hp,upgrade=e.hpb.caravel,fraction=PORTUGUESE_SHIP_HP_FRACTIONS[S.age[b.t]];
   const ageBonusGain=Math.round((base+upgrade)*fraction)-Math.round(base*fraction);

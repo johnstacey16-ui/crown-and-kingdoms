@@ -926,7 +926,7 @@ const ARCHERY_RESEARCH_KEYS=new Set(['xbow','arb','thumb']);
 // Update 188329 technology 15. Crown's Indians use the Hindustani catalogue.
 const GUILDS_EXCLUSIONS=new Set(['Aztecs','Chinese','Franks','Gurjaras','Indians','Khmer',
  'Magyars','Malay','Mongols','Poles','Saracens','Slavs','Vikings']);
-const rsOf=(b,civs=S?.civ)=>{
+const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civs})=>{
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
  const l=(B[b.k]?.rs||[]).filter(k=>(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index))&&
   (k!=='bombardTower'||BOMBARD_TOWER_CIVILIZATIONS.includes(index))&&
@@ -966,6 +966,9 @@ const rsOf=(b,civs=S?.civ)=>{
   return !upgradeUnit||REGIONAL_UNIT_ACCESS.some(rule=>rule.unit===upgradeUnit&&
    rule.buildings.includes(b.k)&&rule.civilizations.includes(index));
  });
+ if(regional.includes('imperialSkirmisher')&&
+  (!regional.includes('elsk')||!world?.tech?.[b.t]?.imperialSkirmisher&&!alliedCivilizationIds(b.t,world).includes(28)))
+  return regional.filter(k=>k!=='imperialSkirmisher');
  if(regional.includes('wingedHussar'))return regional.filter(k=>k!=='huss');
  return b.k==='castle'&&c?[...new Set([...regional,c.ut.k,...(c.ut2?[c.ut2.k]:[]),...(c.elite?[c.elite.k]:[])])]:regional;
 };
@@ -989,7 +992,7 @@ function technologyTreeModel(team=0,world=S){
     cost:{...(typeof unitTrainingCost==='function'?unitTrainingCost(team,key,world.civ,world.tech,world.age):d.cost||{})},
     state:unlock.state,reason:unlock.reason.replace(/^Requires /,'Needs ')};
   });
-  const research=rsOf(ref,world.civ).filter(key=>!!TE[key]).map(key=>{
+  const research=rsOf(ref,world.civ,world).filter(key=>!!TE[key]).map(key=>{
    const d=TE[key],pre=d.pre,requiredAge=typeof researchEffectiveAge==='function'?researchEffectiveAge(ref,key,world.civ):(Number.isInteger(d.age)?d.age:0);
    const reason=requiredAge>age?'Needs '+AG[requiredAge].n:
     pre&&!known[pre]?'Needs '+(TE[pre]?.n||pre):'';
