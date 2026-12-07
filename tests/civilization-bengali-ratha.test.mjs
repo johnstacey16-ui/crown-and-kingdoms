@@ -35,15 +35,25 @@ test('Bengalis append ID 38 without moving earlier civilizations; their unique r
  assert.equal(run("trOf(stable).includes('knight')"),false);
 });
 
-test('Paiks gives researched Ratha and elephant attacks 20% more frequency without affecting other teams',()=>{
+test('Paid Paiks speeds up both stances and every modelled elephant without changing other units or teams',()=>{
  const run=game();
- for(const kind of ['ratha','rathaM','batele','eled']){
-  const base=run("attackReload({k:'"+kind+"',t:0})");
-  run('S.tech[0].ut38=1');
-  assert.ok(Math.abs(run("attackReload({k:'"+kind+"',t:0})")-base/1.2)<1e-8,kind);
+ const kinds=['ratha','rathaM','batele','eled','ele','ballistaEle'];
+ const reloads=copy(run,JSON.stringify(kinds)+'.map(k=>attackReload({k,t:0}))');
+ run('S.age[0]=2;S.res[0].w=374');
+ assert.equal(run("research(castle,'ut38')"),false);
+ run('S.res[0].w=375;S.res[0].g=275');
+ const food=run('S.res[0].f');
+ assert.equal(run("research(castle,'ut38')"),true);
+ assert.deepEqual(copy(run,'S.res[0]'),{f:food,w:0,g:0,s:10000});
+ run('upB(castle,44)');
+ assert.equal(run('attackReload({k:"ratha",t:0})'),2);
+ run('upB(castle,1)');
+ kinds.forEach((kind,index)=>{
+  assert.ok(Math.abs(run("attackReload({k:'"+kind+"',t:0})")-reloads[index]/1.2)<1e-8,kind);
   assert.equal(run("attackReload({k:'"+kind+"',t:1})"),run('U.'+kind+'.cd'));
-  run('S.tech[0].ut38=0');
- }
+ });
+ assert.equal(run("attackReload({k:'skirm',t:0})"),run('U.skirm.cd'));
+ assert.equal(run("research(castle,'ut38')"),false);
 });
 
 test('Mahayana changes living and queued Villager/Monk population but not foreign military',()=>{
@@ -118,10 +128,15 @@ test('Bengali team bonus grants 10% food on actual Cart trade delivery and canno
 test('Ratha switches true mounted melee/ranged combat profiles without allowing a foreign or phantom unit',()=>{
  const run=game();
  run("globalThis.r=addU(0,'ratha',22,29);globalThis.foe=addU(1,'mil',24,29)");
- assert.equal(run('U[r.k].rng'),5);
+ assert.equal(run('attackRange(r)'),4);
+ run('r.hp=61;r.cd=1.25;r.wind=.3;r.windTarget=foe.netId');
  assert.equal(run("setRathaMode(r,'melee')"),true);
  assert.equal(run('r.k'),'rathaM');
- assert.equal(run('U[r.k].rng'),.9);
+ assert.equal(run('attackRange(r)'),.9);
+ assert.equal(run('r.hp'),61);
+ assert.equal(run('r.cd'),1.25);
+ assert.equal(run('r.wind'),0);
+ assert.equal(run('r.windTarget'),null);
  assert.equal(run('r.netId!==undefined'),true);
  assert.equal(run("setRathaMode(r,'ranged')"),true);
  assert.equal(run('r.k'),'ratha');
@@ -135,17 +150,59 @@ test('Elite Ratha upgrades both surviving combat forms and future melee switches
  const run=game();
  run("globalThis.r=addU(0,'ratha',20,30);globalThis.m=addU(0,'rathaM',23,30);globalThis.foreign=addU(1,'rathaM',26,30)");
  const before=run('m.hp');
+ assert.equal(run("train(castle,'ratha')"),true);
+ assert.equal(run('castle.q[0].t'),24);
+ assert.equal(run('cancelQ(castle)'),true);
+ const resources=copy(run,'S.res[0]');
  assert.equal(run("research(castle,'eliteRatha')"),true);
- run('upB(castle,TE.eliteRatha.t+1)');
+ assert.deepEqual(copy(run,'S.res[0]'),{...resources,f:resources.f-800,w:resources.w-800});
+ run('upB(castle,44)');
+ assert.equal(run('mhp(m)'),100);
+ run('upB(castle,1)');
  assert.equal(run('S.tech[0].eliteRatha'),1);
- assert.equal(run('S.tech[0].hpb.rathaM'),20);
+ assert.equal(run('S.tech[0].hpb.rathaM'),15);
  assert.equal(run('S.tech[0].atkb.rathaM'),2);
- assert.equal(run('m.hp'),before+20);
+ assert.equal(run('m.hp'),before+15);
  assert.equal(run('foreign.hp'),before);
  assert.equal(run("eliteUniqueUnitUpgrade('rathaM',0).k"),'eliteRatha');
  assert.equal(run("eliteUniqueUnitUpgrade('rathaM',1)"),null);
  assert.equal(run("setRathaMode(r,'melee')"),true);
- assert.equal(run('mhp(r)'),run('U.rathaM.hp+20'));
+ assert.equal(run('mhp(r)'),115);
+ assert.equal(run('unitName(r.k,0)'),'Elite Ratha (Melee)');
+ assert.equal(run('combatArmor(r,"m")'),3);
+ assert.equal(run('combatArmor(r,"p")'),3);
+ assert.equal(run("train(castle,'ratha')"),true);
+ assert.equal(run('castle.q[0].t'),18);
+ run('upB(castle,18)');
+ assert.equal(run("S.us.find(u=>u.k==='ratha'&&u.t===0).hp"),115);
+});
+
+test('Ratha projectiles preserve their ranged stance and both forms use the same armour upgrades',()=>{
+ const run=game();
+ run("globalThis.r=addU(0,'ratha',22,28);globalThis.foe=addU(1,'spear',25,28);S.r=()=>0");
+ assert.equal(run('combatArmor(r,"m")'),3);
+ assert.equal(run('combatArmor(r,"p")'),1);
+ assert.equal(run('rangedAccuracy(r)'),.8);
+ assert.equal(run('unitSpeed(r)'),1.3);
+ assert.equal(run('civilizationUniqueUnitTargetBonus(r,foe)'),1);
+ run('hit(r,foe)');
+ assert.equal(run('S.pj[0].a.k'),'ratha');
+ assert.equal(run("setRathaMode(r,'melee')"),true);
+ assert.equal(run('mhp(r)'),100);
+ assert.equal(run('r.hp'),100);
+ assert.equal(run('civilizationUniqueUnitTargetBonus(r,foe)'),0);
+ const before=run('foe.hp');
+ const pierceArmour=run('combatArmor(foe,"p")');
+ run('pjs(1)');
+ assert.equal(run('foe.hp'),before-(5+1-pierceArmour));
+ run('S.tech[0].armR=1;S.tech[0].armC=1');
+ assert.equal(run('combatArmor(r,"p")'),2);
+ assert.equal(run("setRathaMode(r,'ranged')"),true);
+ assert.equal(run('combatArmor(r,"p")'),2);
+ run('S.tech[0].atkR=1;S.tech[0].eliteRatha=1');
+ assert.equal(run('attackRange(r)'),5);
+ assert.equal(run('rangedAccuracy(r)'),.9);
+ assert.equal(run('civilizationUniqueUnitTargetBonus(r,foe)'),2);
 });
 
 test('host and network protocol authorize Bengali stance changes but reject foreign and invalid values',()=>{

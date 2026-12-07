@@ -38,6 +38,7 @@ function unitName(k,t,world=S){
  if(k==='cgal'&&tech.eliteCgal)return 'Elite Cannon Galleon';
  if(k==='footkonnik'&&typeof eliteUniqueUnitAppearance==='function'&&eliteUniqueUnitAppearance(k,t,world))return 'Elite Dismounted Konnik';
  const elite=eliteUniqueUnitUpgrade(k,t,world);
+ if(elite?.k==='eliteRatha')return 'Elite '+U[k].n;
  if(elite)return elite.n;
  return U[k]?U[k].n:k;
 }

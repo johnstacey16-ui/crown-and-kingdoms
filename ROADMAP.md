@@ -13,7 +13,7 @@
 | Area | Latest recorded position |
 | --- | --- |
 | Production | [`ff7b69e`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/ff7b69e8b24cf7451e3235872dcf025e0134232a) is the live 7 December release. The public shell, service worker and selected runtime and art files matched the release. GitHub reported Vercel success. [Release procedure](docs/VERCEL_RELEASES.md) |
-| Development | [PR #204](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/204) adds shore fishing to skirmishes and verifies the remaining Dravidian bonuses. This release also includes Urumi and Thirisadai combat, Vietnamese economy and Portuguese siege updates, and Turkish gunpowder and naval updates. Bengali Ratha and Paiks are next. [Civilization checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) |
+| Development | [PR #204](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/204) adds shore fishing to skirmishes and verifies the remaining Dravidian bonuses. This release also includes Urumi and Thirisadai combat, Vietnamese economy and Portuguese siege updates, and Turkish gunpowder and naval updates. The development branch also includes the Bengali Ratha and Paiks update. [Civilization checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) |
 | Software evidence | Candidate [`cb397d6`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/cb397d638bcc9bb24050d53ccd8be5a0033122e8) passed 293 standalone regression files, three seeded AI scenarios, 19 campaign simulations, two Chromium checks and eight Xbox software checks. [Release CI](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/47801261848) |
 | Scope and art | **43** partial civilizations, **19** original missions, **85/93** painted unit bases and movement/attack sheets, and **28/30** painted building bases. [Content checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) · [Graphics inventory](docs/graphics-inventory.json) |
 | Xbox Series S | Physical acceptance is open. Earlier reported readings of roughly 9 FPS in the 372-unit scene and 5 FPS at startup are dated observations. Reproduce the same scene and settings before comparing builds. [Graphics acceptance](GRAPHICS_ACCEPTANCE.md) |
@@ -49,7 +49,9 @@ Thirisadai trains as a single Imperial Age warship and fires one main arrow and 
 
 Dravidian shore fishermen and Fishing Ships deliver larger catches. New skirmish maps generate shore fish. Live tests cover faster ranged volleys, paid Barracks research and allied Dock population.
 
-**Next content batch:** Reconcile Bengali Ratha ranks, stance changes and Paiks with the live combat and production rules.
+Bengali Rathas use distinct melee and ranged attacks with shared armour and health across stances. Castle queues use 24 seconds for the base unit and 18 for Elite. Paiks applies to both stances and all modelled elephant types.
+
+**Next content batch:** Verify Ratha melee splash and the Bengali mounted bonus against skirmishers, then reconcile remaining elephant, trade and naval rules.
 
 ### P0 — deployed revision, remaining correctness, and acceptance
 

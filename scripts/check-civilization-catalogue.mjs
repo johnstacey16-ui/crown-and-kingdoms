@@ -109,7 +109,8 @@ export function inspectCivilizationCatalogue(catalogue,runtime){
      errors.push('Invalid Elite '+field+' modifier for '+entry.name);
    }
    for(const field of ['hpb','atkb']){
-    if(elite[field]!==undefined&&Object.keys(elite[field]).some(k=>k!==actual.uniqueUnit))
+    if(elite[field]!==undefined&&Object.keys(elite[field]).some(k=>
+     k!==actual.uniqueUnit&&!(actual.uniqueUnit==='ratha'&&k==='rathaM')))
      errors.push('Elite '+field+' affects foreign units for '+entry.name);
    }
   }

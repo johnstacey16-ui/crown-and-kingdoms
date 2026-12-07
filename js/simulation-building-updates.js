@@ -93,11 +93,6 @@ if(camelTier){
 if(k==='sanctity'&&S.civ?.[b.t]===36){
  T0.hpb=T0.hpb||{};T0.hpb.vil=(T0.hpb.vil||0)+15;
  for(const villager of S.us)if(villager.t===b.t&&villager.k==='vil'&&villager.hp>0)villager.hp+=15;
-}if(k==='eliteRatha'&&S.civ?.[b.t]===38){
- T0.hpb=T0.hpb||{};T0.hpb.rathaM=(T0.hpb.rathaM||0)+20;
- T0.atkb=T0.atkb||{};T0.atkb.rathaM=(T0.atkb.rathaM||0)+2;
- for(const ratha of S.us)if(ratha.t===b.t&&ratha.k==='rathaM'&&ratha.hp>0)
-  ratha.hp+=20;
 }
 if(k==='mas')for(const x of S.bs)if(x.t===b.t){
  const multiplier=buildingMasonryMultiplier(x.k);
