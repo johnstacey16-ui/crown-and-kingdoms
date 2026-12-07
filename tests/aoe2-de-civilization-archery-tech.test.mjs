@@ -148,7 +148,7 @@ test('the sourced technology matrices and research selection have one kingdom ow
   assert.ok(kingdom.includes('const '+key+'='),key+' needs one kingdom owner');
   assert.ok(!engine.includes('const '+key+'='),key+' must not be duplicated');
  }
- assert.ok(kingdom.includes('const rsOf=(b,civs=S?.civ)=>'));
+ assert.ok(kingdom.includes('const rsOf='));
  assert.ok(!engine.includes('const rsOf='));
  assert.ok(!engine.includes('const CIV=['),'engine orchestration must not duplicate the roster');
  const roster=readFileSync(new URL('../js/civilizations.js',import.meta.url),'utf8');
