@@ -203,3 +203,7 @@ After `6b3256b`, Turkish gold mining and Scout armour share the usual gather and
 ### 2026-12-06 — Turkish automatic research
 
 After `373cbf7`, Turkish age grants use the same unit-stat application as paid research. Start modes, age advances and campaign setup call the shared grant with the current age. [Reference](https://aoe2civs.com/civ/turks).
+
+### 2026-12-07 — Turkish gunpowder bonuses
+
+After `cedb2f5`, gunpowder HP follows the existing upgrade ledger. Elite Cannon Galleon prices and Artillery range share the menu and simulation rules. [Reference](https://aoe2civs.com/civ/turks).
