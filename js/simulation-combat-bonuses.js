@@ -106,7 +106,8 @@ function combatArmor(t,cls){
  const strip=!t.s&&Number.isInteger(t.obuchArmorShred)?Math.max(0,Math.min(10,t.obuchArmorShred)):0;
  const gunpowderArmor=!t.s&&S.civ?.[t.t]===13&&GUNPOWDER_UNITS.has(t.k)?1:0;
  const turkishScoutArmor=cls==='p'&&!t.s&&t.k==='scout'&&S.civ?.[t.t]===9?1:0;
- const navalArmor=cls==='p'&&!t.s&&U[t.k]?.sh&&S.civ?.[t.t]===27&&ta.careening?1+(ta.dryDock?1:0):0;
+ const navalArmor=cls==='p'&&!t.s&&U[t.k]?.sh&&ta.careening?
+  (S.civ?.[t.t]===27?1+Number(!!ta.dryDock):Number(t.k==='thirisadai')):0;
  const total=armor+navalArmor+romanInfantryArmor+romanGalleyArmor+armenianFereters+italianArmor+longshipArmor+gunpowderArmor+turkishScoutArmor;
  return t.s?armor:total-Math.min(Math.max(0,total),strip);
 }
@@ -232,6 +233,9 @@ const PETARD_FORTIFICATION_BONUS=Object.freeze({palisade:900,wall:900,gate:900,c
 // Longship class counters are independent of baseline pierce armour.
 const LONG_RANGE_WARSHIPS=new Set(['gal','longship','cgal','turtle','caravel','thirisadai','dromon']);
 const HIGH_PIERCE_SIEGE=new Set(['ram','treb','siegeTower']);
+function longRangeWarshipBonus(target,bonus){
+ return Math.max(0,bonus-(target.k==='thirisadai'?5:0));
+}
 const STONE_DEFENSE_TARGETS=new Set(['wall','gate','tower','donjon','fchurch','bombardTower']);
 const DROMON_FORTIFICATION_BONUS=Object.freeze({palisade:15,wall:15,gate:15,castle:9,krepost:9});
 const CAVALRY_BUILDING_ATTACK_KINDS=new Set(['scout','winged','camel','camelscout','mamel','flamecamel']);
@@ -312,14 +316,19 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
   else if(a.k==='hulk'&&t.k==='fire')siegeClassBonus=1;
   else if(warship&&a.k==='gal'&&(t.k==='fire'||t.k==='hulk'))siegeClassBonus=tk.carrack?9:5;
   else if(warship&&a.k==='gal'&&['ram','treb','siegeTower'].includes(t.k))siegeClassBonus=3;
-  else if(warship&&a.k==='fire'&&LONG_RANGE_WARSHIPS.has(t.k))siegeClassBonus=1;
+  else if(warship&&a.k==='fire'&&LONG_RANGE_WARSHIPS.has(t.k))siegeClassBonus=longRangeWarshipBonus(t,1);
+  else if(a.k==='thirisadai'){
+   if(LONG_RANGE_WARSHIPS.has(t.k))siegeClassBonus=longRangeWarshipBonus(t,7);
+   else if(HIGH_PIERCE_SIEGE.has(t.k))
+    siegeClassBonus=t.k==='ram'?(S.tech[t.t]?.siegeRam?2:S.tech[t.t]?.cappedRam?3:4):4;
+  }
   else if(warship&&a.k==='cgal'&&LAND_SIEGE_WEAPONS.has(t.k))siegeClassBonus=25;
   else if(a.k==='gal'&&(t.k==='hulk'||t.k==='caravel'))siegeClassBonus=(warship?tk.carrack:tk.galleon)?9:5;
   else if(a.k==='fire'&&t.k==='caravel')siegeClassBonus=1;
   else if(a.k==='bomb'&&t.k==='caravel')siegeClassBonus=40;
   else if(a.k==='caravel'){
    if(LONG_RANGE_WARSHIPS.has(t.k))
-    siegeClassBonus=Math.max(0,(eliteCaravelActive(a.t)?6:4)-(t.k==='thirisadai'?5:0));
+    siegeClassBonus=longRangeWarshipBonus(t,eliteCaravelActive(a.t)?6:4);
    else if(t.k==='siegeTower')siegeClassBonus=4;
    else if(t.k==='ram')siegeClassBonus=S.tech[t.t]?.siegeRam?2:S.tech[t.t]?.cappedRam?3:4;
   }
@@ -337,7 +346,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
    siegeClassBonus=(S.civ?.[a.t]===9&&tk.eliteJanissary?3:2)-ramArmor;
   }
   else if(a.k==='longship'){
-   if(LONG_RANGE_WARSHIPS.has(t.k))siegeClassBonus=1;
+   if(LONG_RANGE_WARSHIPS.has(t.k))siegeClassBonus=longRangeWarshipBonus(t,1);
    else if(HIGH_PIERCE_SIEGE.has(t.k))siegeClassBonus=t.k==='ram'?(S.tech[t.t]?.siegeRam?0:S.tech[t.t]?.cappedRam?1:2):2;
   }
   else if((a.k==='petard'||a.k==='dromon')&&LAND_SIEGE_WEAPONS.has(t.k))siegeClassBonus=a.k==='petard'?60:2;
@@ -366,6 +375,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  (S.civ?.[a.t]===23&&tk.ut23p&&['scout','knight','camel'].includes(a.k)?5:0)+
  (S.civ?.[a.t]===1&&tk.ut1&&a.k==='tw'?2:0)+
  ((a.k==='tw'||a.k==='cs'||a.k==='tca')?(tk.slit?2:0)+(tk.gtow?3:0)+(tk.keep?3:0)+(S.civ?.[a.t]===42&&tk.ut42?2:0):0),cls=a.k==='chakram'||warship&&(a.k==='fire'||a.k==='cgal')?'m':ak.sg&&a.k!=='orgun'?'s':ak.rng>2?'p':'m',ar=!t.s&&((a.k==='leitis'&&S.civ?.[a.t]===32)||(a.k==='composite'&&S.civ?.[a.t]===41)||wootzSteelBypassesArmor(a,t))?0:combatArmor(t,cls);const hpBeforeHit=t.hp,secondaryDamage=Number.isFinite(a[CK_TRAMPLE_DAMAGE])&&a[CK_TRAMPLE_DAMAGE]>0&&a[CK_TRAMPLE_DAMAGE]<=(a.k==='bta'?31:a.k==='ele'&&S.civ?.[a.t]===4?20:8);
+ const minorThirisadaiArrow=a.thirisadaiSecondary===true&&a.k==='thirisadai'&&S.civ?.[a.t]===37;
  const minorLongshipArrow=a.longshipSecondary===true&&a.k==='longship';
  const minorGalleyArrow=a.galleySecondary===true&&a.k==='gal'&&S.civ?.[a.t]===41;
  const minorSkirmisherJavelin=a.skirmisherSecondary===true&&a.k==='skirm'&&S.civ?.[a.t]===20&&tk.ut20;
@@ -374,7 +384,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
   // The building class bonus is resolved separately from ordinary pierce attack.
   const archerBuildingBonus=t.s&&typeof civilizationTeamBonusAdd==='function'&&SKIRM_ARCHER_KINDS.has(a.k)?
    civilizationTeamBonusAdd(a.t,'footArcherBuildingAttack')*buildingCounterFactor:0;
-  const raw=minorGalleyArrow||minorSkirmisherJavelin?Math.max(1,1-combatArmor(t,'p')):
+  const raw=minorGalleyArrow||minorSkirmisherJavelin||minorThirisadaiArrow?Math.max(1,1-combatArmor(t,'p')):
     secondaryDamage?a[CK_TRAMPLE_DAMAGE]:Math.max(1,Math.max(0,boltAttack-ar)+siegeClassBonus+archerBuildingBonus+urumiBuildingBonus*buildingCounterFactor);
  // Mounted projectile snapshots retain kind/team after the shooter dies.
  const reduction=!t.s&&(ak.mt||CAVARM.has(a.k))&&typeof uniqueTechnologyUnitBonus==='function'
@@ -602,7 +612,7 @@ function tickConversion(u,dt){
 
 /* Classic combat projectiles, ranged upgrades and deterministic hit resolution.
  * Function bodies are relocated unchanged from simulation.js. */
-const ARROW_WEAPONS=new Set(['longship','slinger','arc','xbow','skirm','lbow','chuko','mgd','eled','genoa','plumed','wagon','cavarch','rattan','composite','caravel','gal','tw','cs','tca','dka','bta','kipchak']);
+const ARROW_WEAPONS=new Set(['thirisadai','longship','slinger','arc','xbow','skirm','lbow','chuko','mgd','eled','genoa','plumed','wagon','cavarch','rattan','composite','caravel','gal','tw','cs','tca','dka','bta','kipchak']);
 // AoE2:DE Thumb Ring: +100% nominal accuracy against non-moving targets.
 // Skirmishers gain accuracy but no faster reload; mounted archers gain a
 // smaller firing-speed increase; Chu Ko Nu gains a larger one.
@@ -735,10 +745,13 @@ function launchProjectile(a,t){
  if(a.k==='orgun'){launchOrganGunVolley(shot);return}
  S.pj.push(shot);
  if(t.k==='w')return;
- if(a.k==='longship'){
+ const thirisadai=a.k==='thirisadai'&&S.civ?.[a.t]===37;
+ if(a.k==='longship'||thirisadai){
   const dx=aim.tx-a.x,dy=aim.ty-a.y,length=Math.hypot(dx,dy)||1;
-  for(const offset of [-.18,.12,.24]){
-   S.pj.push({...shot,a:{...shot.a,longshipSecondary:true},
+  const marker=thirisadai?'thirisadaiSecondary':'longshipSecondary';
+  const offsets=thirisadai?[-.3,-.15,.15,.3]:[-.18,.12,.24];
+  for(const offset of offsets){
+   S.pj.push({...shot,a:{...shot.a,[marker]:true},
     x:cl(a.x-dy/length*offset,0,W-.001),y:cl(a.y+dx/length*offset,0,H-.001),
     tx:cl(aim.tx-dy/length*offset,0,W-.001),ty:cl(aim.ty+dx/length*offset,0,H-.001)});
   }
@@ -761,12 +774,6 @@ function launchProjectile(a,t){
  if(a.k==='kipchak'&&S.civ?.[a.t]===31){
   const count=S.tech?.[a.t]?.eliteKipchak?2:1;
   for(let i=0;i<count;i++)S.pj.push({x:a.x,y:a.y,t,a:{k:a.k,t:a.t,x:a.x,y:a.y},...aim});
- }
- if(a.k==='thirisadai'&&S.civ?.[a.t]===37){
-  const dx=aim.tx-a.x,dy=aim.ty-a.y,length=Math.hypot(dx,dy)||1;
-  for(const spread of [-.3,.3])S.pj.push({x:a.x,y:a.y,t,a:{k:a.k,t:a.t,x:a.x,y:a.y},
-   tx:Math.max(0,Math.min(W-.001,aim.tx-dy/length*spread)),
-   ty:Math.max(0,Math.min(H-.001,aim.ty+dx/length*spread))});
  }
  if(a.k==='hcan'){const shot=S.pj[S.pj.length-1];shot.sx=a.x;shot.sy=a.y;}
  // The second bolt shares the launch's accuracy roll with a fixed sideways spread.

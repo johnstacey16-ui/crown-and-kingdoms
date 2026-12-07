@@ -16,7 +16,7 @@ const DS={'Battle Elephant':'Heavy cavalry that tramples nearby enemies.','Elite
 'Urumi Swordsman':'Dravidian infantry. A charged strike against a unit also damages nearby enemies.',
 'Thirisadai':'Imperial Age Dravidian warship firing three simulated arrows per volley.',
 'Elite Urumi Swordsman':'Increase Urumi health and damage and shorten the charge cooldown.',
-'Elite Thirisadai':'Improve Dravidian warship hit points and attack.',
+'Thirisadai':'Armoured warship that fires one heavy arrow and four light arrows per volley.',
 'Medical Corps':'Dravidian elephant units regenerate 30 hit points per minute.',
 'Wootz Steel':'Dravidian infantry and melee cavalry bypass armour on enemy troops. Ships, siege and buildings retain their armour.',
 'Centurion':'Roman mounted commander; nearby Militia and Legionaries attack and move faster.',

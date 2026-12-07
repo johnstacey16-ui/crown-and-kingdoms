@@ -45,7 +45,9 @@ Dravidian Medical Corps covers all modelled elephant types. Wootz Steel preserve
 
 Urumi ranks have updated production and charged strikes. The Dravidian siege wood discount includes Castle-trained Trebuchets.
 
-**Next content batch:** Reconcile Dravidian Thirisadai ranks and naval combat.
+Thirisadai trains as a single Imperial Age warship and fires one main arrow and four light arrows.
+
+**Next content batch:** Verify Dravidian fishing, faster ranged units, Barracks discounts and allied Dock population through live production and economy.
 
 ### P0 — deployed revision, remaining correctness, and acceptance
 
