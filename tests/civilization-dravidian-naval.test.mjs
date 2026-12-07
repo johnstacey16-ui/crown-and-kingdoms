@@ -79,6 +79,16 @@ test('Dravidian Barracks technology and siege wood discounts flow into real paid
  assert.equal(reduced.f,Math.ceil(before.f/2));
  assert.equal(reduced.g,Math.ceil(before.g/2));
  assert.equal(copy(run,"researchCost({k:'bar',t:1},'man')").f,before.f);
+ for(const key of copy(run,'rsOf(bar)')){
+  run("S.tech[0]={}");
+  const tech=copy(run,"TE["+JSON.stringify(key)+"]"),bank=copy(run,'S.res[0]');
+  if(tech.pre)run("S.tech[0]["+JSON.stringify(tech.pre)+"]=1");
+  assert.equal(run("research(bar,"+JSON.stringify(key)+")"),true,key);
+  for(const [resource,price] of Object.entries(tech.cost))
+   assert.equal(run("S.res[0]["+JSON.stringify(resource)+"]"),bank[resource]-Math.ceil(price/2),key);
+  run('upB(bar,TE[bar.rs.k].t)');
+  assert.equal(run("S.tech[0]["+JSON.stringify(key)+"]"),1,key);
+ }
  const siegeBase=copy(run,'U.ram.cost');
  const siegeCost=copy(run,"unitTrainingCost(0,'ram')");
  assert.equal(siegeCost.w,Math.ceil(siegeBase.w*2/3));
@@ -99,12 +109,30 @@ test('Dravidian Barracks technology and siege wood discounts flow into real paid
  assert.deepEqual(copy(run,'[S.res[0].w,S.res[0].g]'),[wood,gold]);
 });
 
-test('fishing workers carry extra resources but ordinary Dravidian farms do not',()=>{
+test('Dravidian shore workers and fishing ships carry 25 food on a real trip',()=>{
  const run=game();
- assert.equal(run("gatherCapacity({k:'fish',t:0})"),25);
- assert.equal(run("gatherCapacity({k:'fish',t:1})"),10);
- assert.equal(run("gatherCapacity({k:'vil',t:0,tg:{k:'f',fm:0}})"),25);
- assert.equal(run("gatherCapacity({k:'vil',t:0,tg:{k:'f',fm:1}})"),10);
+ run(`for(let y=13;y<35;y++)for(let x=46;x<65;x++)S.wt[y*W+x]=1;
+  globalThis.shoal={netId:nextNetworkEntityId('n'),k:'f',x:46,y:16,s:1,amt:200,fi:1,shoreFish:1};
+  globalThis.deep={netId:nextNetworkEntityId('n'),k:'f',x:50,y:21,s:1,amt:200,fi:1};
+  for(const n of [shoal,deep]){S.nodes.push(n);S.nd[n.y*W+n.x]=n}
+  globalThis.villager=addU(0,'vil',45.5,16.5);
+  globalThis.boat=addU(0,'fish',49.5,21.5);
+  globalThis.firstTrip=u=>{
+   const start=S.res[0].f;
+   for(let i=0;i<4500&&S.res[0].f===start;i++)upU(u,1/30);
+   return S.res[0].f-start;
+  };`);
+ run('S.sel=[villager];orderSel(shoal,46.5,16.5);S.sel=[boat];orderSel(deep,50.5,21.5)');
+ assert.equal(run('villager.tg===shoal&&boat.tg===deep'),true);
+ for(const kind of ['villager','boat']){
+  const load=run('firstTrip('+kind+')');
+  assert.ok(load>=25&&load<25.02,kind+' first trip: '+load);
+ }
+ assert.equal(run("saveG(false,'dravidian-fish')&&loadG(false,'dravidian-fish')"),true);
+ assert.equal(run("S.us.find(u=>u.k==='vil').tg.shoreFish"),1);
+ assert.deepEqual(copy(run,`[{k:'f',fm:1},{k:'f'},{k:'f',an:1}].map(tg=>gatherCapacity({k:'vil',t:0,tg}))`),[10,10,35]);
+ assert.equal(run("gatherCapacity({k:'vil',t:1,tg:shoal})"),10);
+ assert.equal(run("gatherCapacity({k:'fish',t:1,tg:deep})"),10);
 });
 
 test('a real completed age advancement grants 200 wood exactly once and not to other teams',()=>{
@@ -119,27 +147,44 @@ test('a real completed age advancement grants 200 wood exactly once and not to o
  assert.equal(run('S.res[0].w'),wood+200);
 });
 
-test('living Docks add five population with Dravidian self or ally, never enemies',()=>{
+test('allied Dravidian Docks unlock production only while the Dock is alive and complete',()=>{
  const run=game();
+ run("S.civ=[0,37];for(let i=0;i<10;i++)addU(0,'mil',20+i,24)");
+ assert.equal(run("train(bar,'mil')"),false);
+ run("setDiplomacy(0,1,'ally');dock.done=false");
+ assert.equal(run("train(bar,'mil')"),false);
+ run('dock.done=true');
  assert.equal(run('capOf(0)'),15);
- run('S.civ[0]=0');
- assert.equal(run('capOf(0)'),10);
- run('S.civ[1]=37');
- assert.equal(run('capOf(0)'),10);
- run("setDiplomacy(0,1,'ally')");
- assert.equal(run('capOf(0)'),15);
+ assert.equal(run("train(bar,'mil')"),true);
+ run("setDiplomacy(0,1,'enemy');upB(bar,99)");
+ assert.equal(run('livePopulation(0)'),10);
+ assert.equal(run('bar.q[0].t'),0);
+ run("setDiplomacy(0,1,'ally');upB(bar,1)");
+ assert.equal(run('livePopulation(0)'),11);
  run('dock.hp=0');
- assert.equal(run('capOf(0)'),10);
+ assert.equal(run("train(bar,'mil')"),false);
 });
 
-test('Skirmishers and Elephant Archers fire 25% more frequently only for Dravidians',()=>{
+test('Dravidian ranged attack orders sustain the faster reload in real volleys',()=>{
  const run=game();
+ run(`globalThis.shots=(kind,team)=>{
+  S.us=[];S.pj=[];
+  const unit=addU(team,kind,20,29),target=addU(1-team,'mil',22,29);
+  unit.o='a';unit.tg=target;unit.st=2;
+  const arrivals=[];
+  for(let tick=1;arrivals.length<4&&tick<=2400;tick++){
+   upU(unit,1/120);
+   if(S.pj.length){arrivals.push(tick);S.pj=[]}
+  }
+  return arrivals.slice(1).map((t,i)=>(t-arrivals[i])/120);
+ };`);
  for(const kind of ['skirm','eled']){
-  const drav=run("attackReload({k:'"+kind+"',t:0})");
-  const foreign=run("attackReload({k:'"+kind+"',t:1})");
-  assert.ok(Math.abs(drav-foreign/1.25)<1e-8,kind);
+  const fast=copy(run,"shots('"+kind+"',0)"),normal=copy(run,"shots('"+kind+"',1)");
+  assert.equal(fast.length,3);
+  assert.equal(normal.length,3);
+  for(let i=0;i<3;i++)assert.ok(Math.abs(fast[i]-normal[i]/1.25)<.03,kind);
  }
- assert.equal(run("attackReload({k:'scout',t:0})"),run("attackReload({k:'scout',t:1})"));
+ assert.deepEqual(copy(run,"shots('arc',0)"),copy(run,"shots('arc',1)"));
 });
 
 test('Paid Medical Corps heals every modelled elephant line and caps health through a reload',()=>{
