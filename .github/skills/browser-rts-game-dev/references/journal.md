@@ -211,3 +211,7 @@ After `cedb2f5`, gunpowder HP follows the existing upgrade ledger. Elite Cannon 
 ### 2026-12-07 — Janissary ranks and Sipahi
 
 After `dc1cd9c`, the Elite Janissary uses the existing ranged wind-up and accuracy paths. Sipahi uses the shared HP ledger for mounted archers and grants the same health in both Ratha forms. [Janissary](https://aoe2civs.com/unit/janissary) · [Sipahi](https://aoe2civs.com/tech/sipahi).
+
+### 2026-12-07 — Bombard Towers
+
+After `1c115e1`, Bombard Towers share one construction unlock across the technology tree, host and AI. The cannon uses the existing projectile save format while owning its volley size and special splash. [Research](https://aoe2civs.com/tech/bombard-tower) · [Building](https://aoe2civs.com/building/bombard-tower).
