@@ -263,3 +263,7 @@ After `57856e7`, the Thirisadai uses a single Imperial Dock entry. Four light ar
 ### 2026-12-07 — Shore fishing and Dravidian bonuses
 
 After `080ff95`, skirmish shore fish spawn after deep-water schools using the same seeded draws. Authored campaign resource layouts retain their original placement. Villagers and Fishing Ships share one gather rule across orders and rallies, and the Dravidian bonus applies to their fishing trips. Live tests cover attack cadence, Barracks payment and allied Dock capacity. [Dravidian bonuses](https://aoe2-counterforge.github.io/en/civ/dravidians).
+
+### 2026-12-07 — Ratha ranks and Paiks
+
+After `4d62e01c`, both Ratha stances receive Elite health and attack changes through the shared research ledger. The stance switch preserves health and cooldown, while arrows in flight retain their launch profile. Castle queues choose the duration when the order is paid. Paiks and AI research scoring share the same eligible-unit set. [Training patch](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-185872/) · [Elite stats](https://aoe2civs.com/unit/elite-ratha) · [Paiks](https://age2hub.com/en/techs/paiks).
