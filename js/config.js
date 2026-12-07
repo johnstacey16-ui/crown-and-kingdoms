@@ -126,8 +126,8 @@ Object.assign(U,{
   cost:{},t:24,c:'#9f755a',r:11,age:2,lk:'knight'},
  chakram:{n:'Chakram Thrower',hp:45,sp:1.1,dmg:6,rng:3.2,cd:2,delay:.3,ps:12,acc:1,arm:0,
   cost:{f:65,g:30},t:15,c:'#b68a54',r:9,age:2,lk:'mil'},
- shrivamsha:{n:'Shrivamsha Rider',hp:70,sp:1.8,dmg:7,rng:.9,cd:1.8,arm:0,mt:1,
-  cost:{f:70,g:30},t:24,c:'#c39a64',r:11,age:2,lk:'scout'},
+ shrivamsha:{n:'Shrivamsha Rider',hp:55,sp:1.6,dmg:8,rng:.9,cd:2,arm:0,mt:1,sight:5,dodgeCapacity:5,
+  cost:{f:70,g:30},t:20,c:'#c39a64',r:11,age:2,lk:'scout'},
  camelscout:{n:'Camel Scout',hp:70,sp:1.2,dmg:2,rng:.9,cd:2,arm:0,mt:1,sight:4,
   feudal:{attack:5,speed:1.45,sight:5},
   cost:{f:55,g:60},t:22,c:'#bc9f71',r:10,age:1,lk:'camel'}
@@ -226,6 +226,9 @@ function unitBaseAttack(kind,team,world=S){
  if(kind==='camelscout')return camelScoutFeudalProfile(kind,team,world)?.attack??U.camelscout.dmg;
  return burmeseWarshipProfile(kind,team,world)?.damage??U[kind]?.dmg??0;
 }
+function unitSpawnKind(kind,team,world=S){
+ return kind==='camelscout'&&world?.civ?.[team]===39&&world.age?.[team]>=2?'camel':kind;
+}
 const CAMEL_HEALTH_KINDS=new Set(['camel','mamel','camelscout','flamecamel']);
 function saracenCamelHealthBonus(kind,team,world=S){
  if(world?.civ?.[team]!==8||!CAMEL_HEALTH_KINDS.has(kind))return 0;
@@ -272,7 +275,7 @@ const BOMBARD_TOWER_CIVILIZATIONS=Object.freeze([3,5,9,10,14,15,24,26,28,30,32,3
 const B={tc:{n:'Town Centre',s:3,hp:900,cost:{w:275,s:100},bt:1,age:2,tr:['vil'],rs:['loom','wheel','handcart','gath','carry'],atk:'tca'},house:{n:'House',s:2,hp:200,cost:{w:25},bt:12},
 lumber:{n:'Lumber Camp',s:2,hp:250,cost:{w:100},bt:15,rs:['axe','saw','twoManSaw']},mine:{n:'Mining Camp',s:2,hp:250,cost:{w:100},bt:15,rs:['gmine','smine']},mill:{n:'Mill',s:2,hp:250,cost:{w:100},bt:15,rs:['coll','plow','crop']},farm:{n:'Farm',s:1,hp:480,cost:{w:60},bt:15},
 bar:{n:'Barracks',s:3,hp:500,cost:{w:150},bt:25,tr:['mil','spear','eagle','flemish','legionary','condottiero'],rs:['man','longs','twohand','champ','legionaryUpgrade','pike','halb','squires','arson','eliteEagle'],age:0},rng:{n:'Archery Range',s:3,hp:500,cost:{w:150},bt:25,tr:['arc','skirm','xbow','hcan','cavarch','eled','slinger'],rs:['xbow','elsk','imperialSkirmisher','thumb','arb','heavyCavArch'],req:'bar',age:1},
-stable:{n:'Stable',s:3,hp:500,cost:{w:150},bt:25,tr:['scout','camel','knight','batele','steppe','winged','shrivamsha','camelscout'],rs:['lcav','cavl','hcamel','imperialCamel','blood','husb','pala','savar','huss','wingedHussar','heavyBatele'],req:'bar',age:1},smith:{n:'Blacksmith',s:3,hp:400,cost:{w:150},bt:25,rs:['forging','ironCasting','blastFurnace','atkR','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3','atkR2','bodkin'],req:'bar',age:1},
+stable:{n:'Stable',s:3,hp:500,cost:{w:150},bt:25,tr:['scout','camel','knight','batele','steppe','winged','shrivamsha','camelscout'],rs:['lcav','cavl','hcamel','imperialCamel','blood','husb','pala','savar','huss','wingedHussar','heavyBatele','eliteShrivamsha'],req:'bar',age:1},smith:{n:'Blacksmith',s:3,hp:400,cost:{w:150},bt:25,rs:['forging','ironCasting','blastFurnace','atkR','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3','atkR2','bodkin'],req:'bar',age:1},
 market:{n:'Market',s:3,hp:400,cost:{w:175},bt:25,tr:['cart'],rs:['caravan','guilds'],tx:1,age:1},palisade:{n:'Palisade Wall',s:1,hp:150,cost:{w:3},bt:3,age:0},wall:{n:'Stone Wall',s:1,hp:300,cost:{s:5},bt:3,age:1},dock:{n:'Dock',s:2,hp:600,cost:{w:150},bt:25,tr:['fish','gal','fire','demo','cgal','trn','cog','turtle','caravel','thirisadai','dromon','longship','hulk'],rs:['navalAtk','navalHull','galleon','fastFire','eliteCgal','eliteTurtle','eliteCaravel','eliteLongship','warHulk','carrack','fishingLines','gillnets','demolitionShip'],age:0,wat:1,atk:'dka'},siege:{n:'Siege Workshop',s:3,hp:500,cost:{w:200},bt:30,tr:['ram','mang','scor','bomb','houfnice','siegeTower'],rs:['siegeup','onager','siegeOnager','cappedRam','siegeRam','heavyScorp','houfniceUpgrade'],req:'bar',age:2},univ:{n:'University',s:3,hp:550,cost:{w:200,s:50},bt:35,rs:['crane','mas','arch','slit','gtow','keep','fw','chem','bombardTower','ballistics','siegeEngineers','murderHoles','careening','dryDock','clinkerConstruction','carvelHull','heatedShot'],req:'smith',age:2},gate:{n:'Gate',s:1,hp:300,cost:{s:20},bt:6,age:1},outpost:{n:'Outpost',s:1,hp:150,cost:{w:25,s:10},bt:8,age:1},wonder:{n:'Wonder',s:4,hp:2400,cost:{f:400,w:600,g:600,s:600},bt:120,age:3},monastery:{n:'Monastery',s:3,hp:500,cost:{w:175,g:50},bt:30,tr:['mon'],rs:['devotion','faith','heresy','redemption','atonement','sanctity','fervor','blockPrinting','illumination','theocracy','herbalMedicine'],req:'bar',age:2},tower:{n:'Watch Tower',s:2,hp:400,cost:{w:50,s:100},bt:20,age:1,atk:'tw'},castle:{n:'Castle',s:4,hp:1400,cost:{w:200,s:350},bt:60,age:2,atk:'cs',tr:['knight','xbow','treb','petard'],rs:['cons','hoardings']}};
 B.feitoria={n:'Feitoria',s:3,hp:2700,cost:{g:350,s:300},bt:120,age:3,req:'market',pop:20,onlyCiv:26,
  sight:6,armor:{m:3,p:10},masonryMultiplier:1.1,structureTechArmor:true,repairRate:12.5};
@@ -336,6 +339,8 @@ carrack:{n:'Heavy Warships',cost:{w:400,g:315},t:65,age:3,pre:'warHulk',hpb:{hul
 eliteLongship:{n:'Elite Longship',cost:{f:750,g:475},t:60,age:3,hpb:{longship:5},atkb:{longship:2}},
 eliteTurtle:{n:'Elite Turtle Ship',cost:{f:1000,g:500},t:65,age:3,hpb:{turtle:75},atkb:{turtle:2}},
 eliteCaravel:{n:'Elite Caravel',cost:{f:700,g:525},t:60,age:3,hpb:{caravel:20},atkb:{caravel:3}},
+eliteShrivamsha:{n:'Elite Shrivamsha Rider',cost:{f:850,g:500},t:50,age:3,
+ hpb:{shrivamsha:15},atkb:{shrivamsha:3},reload:1.9,sight:6,dodgeCapacity:7},
 heavyBatele:{n:'Elite Battle Elephant',cost:{f:1100,g:700},t:100,age:3,hpb:{batele:50},atkb:{batele:2}}};
 
 

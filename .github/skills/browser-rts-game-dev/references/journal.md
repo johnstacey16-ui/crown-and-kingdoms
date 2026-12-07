@@ -279,3 +279,7 @@ After `08dd8cdf`, ships recover 15 HP per minute through the normal unit tick, i
 ### 2026-12-07 — Gurjara livestock and Camel Scouts
 
 After `5cf0b172`, Mill intake records each animal’s remaining food. The fixed step totals living, completed Mills per kingdom before applying diminishing returns, so splitting the herd cannot increase income. Saves and multiplayer checksums carry the food total. The Feudal Camel Scout profile applies immediately on age-up, and the Stable queue uses the 22-second base. [Gurjara balance patch](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-153015/) · [Mill income formula](https://ageofempires.fandom.com/wiki/Civilization_(Age_of_Empires_II)).
+
+### 2026-12-07 — Gurjara cavalry promotions and projectile shields
+
+After `adb520c1`, Castle Age changes deployed Camel Scouts in place, and spawn resolves the rank of queued units while their paid refunds stay tied to the order. Shrivamsha shields use the shared research ledger for capacity and recharge on a fixed schedule through incoming hits. Direct impacts and collateral splash follow distinct paths. Save and multiplayer checkpoints keep both shield fields. The existing Elite crest identifies the rank until dedicated art is available. [Camel Scout promotion](https://aoe2ladder.com/civilizations/gurjaras) · [Shrivamsha balance patch](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-66692/).

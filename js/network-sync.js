@@ -359,6 +359,7 @@
       ...(u.o==='ag'?{groundAim:u.ag}:{}),
       ...(u.k==='treb'?{packed:u.trebPacked!==false,setup:u.trebSwitch||null}:{}),
       ...(u.k==='urumi'?{urumiReadyAt:u.urumiReadyAt}:{}),
+      ...(u.k==='shrivamsha'?{dodgeCharges:u.dodgeCharges,dodgeRechargeAt:u.dodgeRechargeAt}:{}),
       formation:u.netFormation === 'split' ? 'split' : 'line',
       cargo:u.car || 0, cargoType:u.ct, tradeCargo:u.tradeCargo || 0,
       tradeFromKey:u.tradeFromKey, tradeDestKey:u.tradeDestKey, tradeReturning:!!u.tradeReturning, tradePaused:!!u.tradePaused, manualTradeMove:!!u.manualTradeMove, cd:u.cd, wind:u.wind||0, windTarget:u.windTarget||null, retry:u.rp, ret:u.ret,

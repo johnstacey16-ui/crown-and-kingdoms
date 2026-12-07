@@ -59,7 +59,7 @@ test('Camel Scouts are trained in Feudal and replaced by Camel and Shrivamsha in
 
 test('Camel Scouts gain attack, movement speed, vision and real cavalry counter damage in Feudal',()=>{
  const run=game();
- run("globalThis.scout=addU(0,'camelscout',22,28);globalThis.foe=addU(1,'knight',23,28);S.age[0]=0");
+ run("S.age[0]=0;globalThis.scout=addU(0,'camelscout',22,28);globalThis.foe=addU(1,'knight',23,28)");
  assert.equal(run('unitSpeed(scout)'),1.2);
  assert.equal(run('unitSight(scout)'),4);
  assert.match(run('stt(scout)'),/^Atk 2 /);
@@ -72,6 +72,27 @@ test('Camel Scouts gain attack, movement speed, vision and real cavalry counter 
  assert.match(run('stt(scout)'),/^Atk 5 /);
  assert.equal(run('camelLineBonus(scout,foe)'),4);
  assert.equal(run('mhp(foe)-foe.hp'),10-run("combatArmor(foe,'m')"));
+});
+
+test('Castle Age promotion preserves each Camel Scout and honors paid Feudal queue entries',()=>{
+ const run=game();
+ run("S.age[0]=1;globalThis.scout=addU(0,'camelscout',22,28);scout.hp-=18;scout.cd=1.2;scout.o='m';scout.p=[[24,28]];globalThis.other=addU(1,'camelscout',22,33)");
+ const id=run('scout.netId');
+ const bank=copy(run,'S.res[0]');
+ assert.equal(run("train(stable,'camelscout')&&train(stable,'camelscout')"),true);
+ assert.equal(run("research(tc,'age')"),true);
+ run('upB(tc,AG[2].t)');
+ assert.equal(run('S.age[0]'),2);
+ assert.equal(run('scout.k'),'camel');
+ assert.equal(run('scout.netId'),id);
+ assert.equal(run('mhp(scout)-scout.hp'),18);
+ assert.equal(run('scout.cd'),1.2);
+ assert.deepEqual(copy(run,'scout.p'),[[24,28]]);
+ assert.equal(run('other.k'),'camelscout');
+ assert.equal(run('cancelQ(stable)'),true);
+ assert.deepEqual(copy(run,'S.res[0]'),{...bank,f:bank.f-800-55,g:bank.g-200-60});
+ run('upB(stable,18)');
+ assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='camel').length"),2);
 });
 
 test('Kshatriyas discounts military food, preserves villagers and refunds actual paid prices',()=>{
@@ -119,19 +140,60 @@ test('Gurjara mounted counter damage scales with actual current age without affe
   'Bengali defenders retain bonus-damage resistance');
 });
 
-test('a real Shrivamsha blocks five projectiles, then takes damage and recharges over time',()=>{
+test('Shrivamsha shields recharge during sustained fire and nearby splash skips the shield',()=>{
  const run=game();
- run("globalThis.shriv=addU(0,'shrivamsha',22,28);globalThis.arch=addU(1,'arc',24,28);shriv.hp=U.shrivamsha.hp");
+ run("S.t=0;globalThis.shriv=addU(0,'shrivamsha',22,28);globalThis.arch=addU(1,'arc',24,28)");
  assert.equal(run('shriv.dodgeCharges'),5);
- for(let i=0;i<5;i++)run('dmgT(arch,shriv)');
+ run('dmgT(arch,shriv);S.t=3;dmgT(arch,shriv)');
+ assert.equal(run('shriv.dodgeRechargeAt'),4);
+ run('S.t=4;upU(shriv,1/30)');
+ assert.equal(run('shriv.dodgeCharges'),4);
+ for(let i=0;i<4;i++)run('dmgT(arch,shriv)');
  assert.equal(run('shriv.dodgeCharges'),0);
- assert.equal(run('shriv.hp'),run('U.shrivamsha.hp'));
+ assert.equal(run('shriv.hp'),55);
  run('dmgT(arch,shriv)');
- assert.ok(run('shriv.hp')<run('U.shrivamsha.hp'));
- run('S.t=15;upU(shriv,0.1)');
- assert.equal(run('shriv.dodgeCharges'),1);
- run('S.civ[0]=0;shriv.dodgeCharges=5;shriv.hp=U.shrivamsha.hp;dmgT(arch,shriv)');
- assert.ok(run('shriv.hp')<run('U.shrivamsha.hp'),'other civilizations cannot gain a dodge shield');
+ assert.ok(run('shriv.hp')<55);
+ run('S.t=24;upU(shriv,1/30)');
+ assert.equal(run('shriv.dodgeCharges'),5);
+ run("globalThis.victim=addU(0,'mil',22.2,28);shriv.hp=mhp(shriv);S.pj.push({a:{k:'mang',t:1},t:victim,x:22.2,y:28,tx:22.2,ty:28});pjs(1/30)");
+ assert.ok(run('shriv.hp')<55,'nearby projectile splash still deals damage');
+ assert.equal(run('shriv.dodgeCharges'),5);
+ run('S.civ[0]=0;shriv.hp=mhp(shriv);dmgT(arch,shriv)');
+ assert.ok(run('shriv.hp')<55,'other civilizations cannot gain a dodge shield');
+});
+
+test('The Imperial Stable researches the Elite Shrivamsha rank for existing and new riders',()=>{
+ const run=game();
+ run("S.t=0;S.age[0]=2;globalThis.rider=addU(0,'shrivamsha',22,28);globalThis.arch=addU(1,'arc',24,28);rider.hp-=10;dmgT(arch,rider)");
+ assert.equal(run("research(stable,'eliteShrivamsha')"),false);
+ run('S.age[0]=3');
+ assert.equal(run("rsOf(castle).includes('eliteShrivamsha')"),false);
+ assert.equal(run("rsOf({k:'stable',t:1}).includes('eliteShrivamsha')"),false);
+ const bank=copy(run,'S.res[0]');
+ assert.equal(run("research(stable,'eliteShrivamsha')"),true);
+ assert.deepEqual(copy(run,'S.res[0]'),{...bank,f:bank.f-850,g:bank.g-500});
+ assert.equal(run('stable.rs.t'),50);
+ run('upB(stable,50)');
+ assert.equal(run("unitName(rider.k,0)"),'Elite Shrivamsha Rider');
+ assert.equal(run('rider.hp'),60);
+ assert.equal(run('mhp(rider)'),70);
+ assert.equal(run('unitSight(rider)'),6);
+ assert.equal(run('attackReload(rider)'),1.9);
+ assert.equal(run("combatArmor(rider,'p')"),1);
+ assert.match(run('stt(rider)'),/^Atk 8\+3 /);
+ assert.equal(run('rider.dodgeCharges'),6);
+ assert.equal(run('rider.dodgeRechargeAt'),4);
+ run("globalThis.fresh=addU(0,'shrivamsha',23,28);dmgT(arch,fresh)");
+ assert.equal(run('fresh.hp'),70);
+ assert.equal(run('fresh.dodgeCharges'),6);
+ assert.ok(Math.abs(run('fresh.dodgeRechargeAt')-20/7)<1e-9);
+ const hash=run('CK_SIM_SYNC.worldCheckpoint(S,1).hash');
+ run('fresh.dodgeRechargeAt+=.1');
+ assert.notEqual(run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),hash);
+ // Restore the original deadline, then exhaust every charge.
+ run('fresh.dodgeRechargeAt=20/7;for(let shot=0;shot<6;shot++)dmgT(arch,fresh);S.t=20/7;upU(fresh,1/30)');
+ assert.equal(run('fresh.hp'),70);
+ assert.equal(run('fresh.dodgeCharges'),1);
 });
 
 test('Gurjara allied team bonus accelerates real camel and elephant queues but not infantry',()=>{
@@ -145,6 +207,9 @@ test('Gurjara allied team bonus accelerates real camel and elephant queues but n
  run("setDiplomacy(0,1,'ally')");
  assert.ok(Math.abs(run("trainRate(stable,'camel')")-1.25)<1e-9);
  assert.equal(run("trainRate(bar,'mil')"),1);
+ for(const kind of ['ele','eled','batele','ballistaEle','camel','camelscout','mamel','flamecamel'])
+  assert.equal(run(`trainRate(stable,'${kind}')`),1.25,kind);
+ assert.equal(run("trainRate(stable,'shrivamsha')"),1);
 });
 
 test('Mill sheep enclosure removes a real sheep and makes passive food only while the Mill survives',()=>{
@@ -195,22 +260,25 @@ test('authenticated Gurjara Mill commands validate ownership, protocol fields an
 
 test('starting Gurjara matches seed Camel Scout, forage and herdable livestock deterministically',()=>{
  const run=game();
- run('civ=39;aiCiv=38;seedOv=391126;newGame()');
+ run('civ=39;aiCiv=38;seedOv=391126;startAge=0;newGame()');
  assert.equal(run('S.civ[0]'),39);
  assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='camelscout').length"),1);
  assert.deepEqual(copy(run,"S.nodes.filter(n=>n.gurjaraForage===true).map(n=>n.amt)"),[175,175]);
  assert.equal(run("S.nodes.filter(n=>n.herdable===1).length"),3);
  assert.equal(run("S.us.filter(u=>u.t===1&&u.k==='camelscout').length"),0);
+ run('startAge=2;newGame()');
+ assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='camelscout').length"),0);
+ assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='camel').length"),1);
 });
 
 test('save/load retains Gurjara researched costs, Mill livestock and Shrivamsha dodge charges',()=>{
  const run=game();
- run("globalThis.shriv=addU(0,'shrivamsha',22,28);shriv.dodgeCharges=2;S.tech[0].ut39p=1;S.tech[0].ut39=1;mill.livestockCount=3;mill.livestockFood=350");
+ run("globalThis.shriv=addU(0,'shrivamsha',22,28);shriv.dodgeCharges=2;shriv.dodgeRechargeAt=7.5;S.tech[0].ut39p=1;S.tech[0].ut39=1;mill.livestockCount=3;mill.livestockFood=350");
  assert.equal(run("saveG(false,'gurjara_current_build')"),true);
  run("S.civ[0]=0;S.us=[];S.bs=[];S.tech[0]={}");
  assert.equal(run("loadG(false,'gurjara_current_build')"),true);
  assert.equal(run('S.civ[0]'),39);
- assert.equal(run("S.us.some(u=>u.k==='shrivamsha'&&u.dodgeCharges===2)"),true);
+ assert.equal(run("S.us.some(u=>u.k==='shrivamsha'&&u.dodgeCharges===2&&u.dodgeRechargeAt===7.5)"),true);
  assert.equal(run("S.bs.some(b=>b.k==='mill'&&b.livestockCount===3&&b.livestockFood===350)"),true);
  assert.equal(run('S.tech[0].ut39p'),1);
 });

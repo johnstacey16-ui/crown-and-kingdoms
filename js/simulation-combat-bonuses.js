@@ -122,6 +122,28 @@ function combatArmor(t,cls){
 const CK_TRAMPLE_DAMAGE=Symbol('ck.trample');
 const CK_URUMI_BLAST=Symbol('ck.urumi.blast');
 const CK_MELEE_TRAMPLE=Symbol('ck.melee-trample');
+const CK_PROJECTILE_SPLASH=Symbol('ck.projectile-splash');
+const SHRIVAMSHA_FULL_RECHARGE=20;
+function shrivamshaDodgeCapacity(team){
+ return eliteUniqueUnitUpgrade('shrivamsha',team)?.dodgeCapacity??U.shrivamsha.dodgeCapacity;
+}
+function refreshShrivamshaShield(unit){
+ const capacity=shrivamshaDodgeCapacity(unit.t),period=SHRIVAMSHA_FULL_RECHARGE/capacity;
+ if(!Number.isInteger(unit.dodgeCharges))unit.dodgeCharges=capacity;
+ if(unit.dodgeCharges>=capacity)return;
+ if(!Number.isFinite(unit.dodgeRechargeAt)||unit.dodgeRechargeAt<=0)unit.dodgeRechargeAt=S.t+period;
+ if(S.t+1e-8<unit.dodgeRechargeAt)return;
+ const regained=1+Math.floor((Math.max(0,S.t-unit.dodgeRechargeAt)+1e-8)/period);
+ unit.dodgeCharges=Math.min(capacity,unit.dodgeCharges+regained);
+ unit.dodgeRechargeAt=unit.dodgeCharges===capacity?0:unit.dodgeRechargeAt+regained*period;
+}
+function upgradeShrivamshaShields(team){
+ for(const unit of S.us){
+  if(unit.t!==team||unit.k!=='shrivamsha'||unit.hp<=0)continue;
+  refreshShrivamshaShield(unit);
+  unit.dodgeCharges+=TE.eliteShrivamsha.dodgeCapacity-U.shrivamsha.dodgeCapacity;
+ }
+}
 const MELEE_TRAMPLE=Object.freeze({
  batele:{radius:.4,fraction:.25},
  rathaM:{radius:.5,fraction:.2}
@@ -297,10 +319,14 @@ function wootzSteelBypassesArmor(attacker,target){
 function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||t.hp<=0||t.ld||!S.tech[a.t]||!isHostile(a.t,t.t))return;const ak=U[a.k],tk=S.tech[a.t],warship=S.civ?.[a.t]===27?burmeseWarshipProfile(a.k,a.t):null;
  if(a.k==='siegeTower'||warship?.damage===0)return;
  if(t.k==='shrivamsha'&&S.civ?.[t.t]===39&&S.us.includes(t)&&ak.rng>2&&
-   !a[CK_TRAMPLE_DAMAGE]&&(Number.isInteger(t.dodgeCharges)?t.dodgeCharges:5)>0){
-  t.dodgeCharges=Math.max(0,(Number.isInteger(t.dodgeCharges)?t.dodgeCharges:5)-1);
-  t.dodgeRechargeAt=Math.max(S.t+4,Number.isFinite(t.dodgeRechargeAt)?t.dodgeRechargeAt:0);
-  return;
+   !a[CK_PROJECTILE_SPLASH]&&!a[CK_TRAMPLE_DAMAGE]){
+  refreshShrivamshaShield(t);
+  if(t.dodgeCharges>0){
+   const capacity=shrivamshaDodgeCapacity(t.t);
+   if(t.dodgeCharges===capacity)t.dodgeRechargeAt=S.t+SHRIVAMSHA_FULL_RECHARGE/capacity;
+   t.dodgeCharges--;
+   return;
+  }
  }
  const baseBuildingCounter=(t.s&&(warship?(warship.buildingBonus??6):ak.bb)||0)+(t.s&&a.k==='ram'?((tk.siegeRam?65:tk.cappedRam?25:0)+(a.cg?.length?ramInfantryCount(a)*10:0)):0)+(t.s&&a.k==='scor'&&tk.heavyScorp?3:0)+(t.s&&ak.rng<2&&INFARM.has(a.k)&&tk.arson?2:0)
   +(t.s&&a.k==='petard'?(PETARD_FORTIFICATION_BONUS[t.k]||0):0)
@@ -543,6 +569,7 @@ function detonatePetard(unit){
 function resetConversion(u){u.cv=0;u.cvNext=0;u.cvTargetId=null;u.cvTeam=null}
 function conversionRange(u,target){return target?.s||['ram','treb','siegeTower'].includes(target?.k)?1:9+(S.tech[u.t]?.blockPrinting?3:0)}
 function unitSight(u,world=S){
+ if(u.k==='shrivamsha')return eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.shrivamsha.sight;
  const base=u.k==='hulk'?HULK_TIERS[burmeseWarshipTier(u.t,world)].sight:u.k==='vil'?4:u.k==='skirm'&&world?.tech?.[u.t]?.imperialSkirmisher?7+arrowSightBonus(u,world):u.k==='mon'?11+(world?.tech?.[u.t]?.blockPrinting?3:0):((world?.civ?.[u.t]===27?burmeseWarshipProfile(u.k,u.t,world)?.sight:undefined)??(u.k==='camelscout'?camelScoutFeudalProfile(u.k,u.t,world)?.sight:undefined)??U[u.k]?.sight??8)+arrowSightBonus(u,world);
  // The Armenian +2 infantry sight is an allied TEAM bonus, not an individual
  // researched flag. Use supplied host world for authenticated team visibility.
@@ -664,6 +691,7 @@ function romanCenturionAura(u){
 }
 function attackReload(u){
  if(u.k==='hulk')return HULK_TIERS[burmeseWarshipTier(u.t)].reload;
+ if(u.k==='shrivamsha')return eliteUniqueUnitUpgrade(u.k,u.t)?.reload??U.shrivamsha.cd;
  const warship=S.civ?.[u.t]===27?burmeseWarshipProfile(u.k,u.t):null;if(warship?.reload!==undefined)return warship.reload;
  if(u.k==='camel'&&S.civ?.[u.t]===13)return U.camel.cd/1.2;
  const base=u.k==='skirm'&&S.tech[u.t]?.imperialSkirmisher?3.05:(u.k==='knight'&&S.tech[u.t]?.pala)||(u.k==='scout'&&S.tech[u.t]?.huss)?1.9:u.k==='fire'&&S.tech[u.t]?.fastFire?.25:U[u.k]?.cd||2;
@@ -934,13 +962,13 @@ function pjs(dt){
      projectileImpactDistanceSquared(e,p.tx,p.ty)<.25)
      dmgT({k:'bta',t:p.a.t,[CK_TRAMPLE_DAMAGE]:splashDamage},e);
   }
-  if(sp){const splash2=sp*sp,ix=p.tx,iy=p.ty;
+  if(sp){const splash2=sp*sp,ix=p.tx,iy=p.ty,splash={...p.a,[CK_PROJECTILE_SPLASH]:true};
    if(onager&&cutTreesAtImpact(ix,iy,sp))sfx('chop',ix,iy);
    if(ground&&p.a.k==='treb'){
     const tree=S.nd[Math.floor(iy)*W+Math.floor(ix)];
     if(isStandingTree(tree)&&killNode(tree))sfx('chop',ix,iy);
    }
-   for(const e of S.us)if((e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&!e.ld&&(e.x-ix)*(e.x-ix)+(e.y-iy)*(e.y-iy)<splash2)dmgT(p.a,e);
+   for(const e of S.us)if((e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&!e.ld&&(e.x-ix)*(e.x-ix)+(e.y-iy)*(e.y-iy)<splash2)dmgT(splash,e);
    for(const e of S.bs)if((e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&(e.x+(e.s||0)/2-ix)**2+(e.y+(e.s||0)/2-iy)**2<splash2)dmgT(p.a,e);
   }
   p.dead=1;

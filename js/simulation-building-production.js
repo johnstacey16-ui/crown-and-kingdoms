@@ -26,15 +26,14 @@ function civilizationOwnWorkRate(b){
  return b?.k==='stable'&&S.civ?.[b.t]===0&&S.tech?.[b.t]?.ut0?1.4:1;
 }
 function trainRate(b,k){const tech=S.tech[b.t]||{},conscription=tech.cons&&MILITARY_PRODUCTION_BUILDINGS.has(b.k)&&!['vil','cart','fish','trn','cog'].includes(k)?4/3:1;const cuman=S.civ?.[b.t]===31&&tech.ut31&&['scout','cavarch','steppe'].includes(k)?1.5:1;
- const elephant=['ele','eled','batele'].includes(k),
-   camel=['camel','camelscout','mamel'].includes(k),
-   allyGurjara=typeof alliedCivilizationIds==='function'&&alliedCivilizationIds(b.t).includes(39);
+ const allyGurjara=typeof alliedCivilizationIds==='function'&&alliedCivilizationIds(b.t).includes(39);
+ const gurjara=allyGurjara?(CAMEL_HEALTH_KINDS.has(k)?CIV[39].teamTraining.camel:ELEPHANT_UNITS.has(k)?CIV[39].teamTraining.elephant:1):1;
  const roman=S.civ?.[b.t]===40&&tech.ut40p&&['mil','legionary','knight','centurion'].includes(k)?1.5:1;
  const circumnavigation=tech.circumnavigation&&hasCircumnavigation(b.t)&&U[k]?.sh?4/3:1;
  const gunpowder=typeof GUNPOWDER_UNITS!=='undefined'&&GUNPOWDER_UNITS.has(k)&&typeof civilizationTeamBonusFactor==='function'?
   civilizationTeamBonusFactor(b.t,'gunpowderTraining'):1;
  return civilizationOwnWorkRate(b)*circumnavigation*roman*conscription*cuman*gunpowder*(b.k==='bar'&&tech.perfusion?2:1)*
-   (allyGurjara&&(camel||elephant)?1.25:1)*civilizationTeamWorkRate(b,'train',k)}
+   gurjara*civilizationTeamWorkRate(b,'train',k)}
 
 /* Shared rally dispatch for newly trained workers, merchants and military.
  * Resource work and explicit trade keep their normal route/retry policies. */

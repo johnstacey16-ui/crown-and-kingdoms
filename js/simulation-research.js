@@ -38,6 +38,16 @@ function grantCivilizationAgeResearch(team){
   applyTechnologyUnitStats({t:team},TE[key]);
  }
 }
+// Promotion keeps the live unit, its references, and its missing health.
+function promoteGurjaraCamelScouts(team){
+ for(const unit of S.us){
+  if(unit.t!==team||unit.k!=='camelscout'||unit.hp<=0)continue;
+  const maxHealth=unitMaxHealth('camel',team);
+  const healthGained=maxHealth-unitMaxHealth(unit.k,team);
+  unit.k='camel';
+  unit.hp=Math.min(maxHealth,Math.max(1,unit.hp+healthGained));
+ }
+}
 // Shared upgrade completion adds only the new hull's HP delta.
 function upgradeBurmeseWarships(team){
  const tier=burmeseWarshipTier(team);
