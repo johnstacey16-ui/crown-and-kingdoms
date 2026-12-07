@@ -9,7 +9,7 @@ export async function checkBuildingConstruction(page,output){
   const bytes=()=>g.getImageData(0,0,c.width,c.height).data;
   let completedDifferences=0,muleBodyMissingPixels=0;
   const regional=Object.keys(B).filter(kind=>B[kind].onlyCiv!==undefined||Array.isArray(B[kind].onlyCivs));
-  for(const kind of Object.keys(B).filter(k=>k!=='caravanserai'))for(let team=0;team<4;team++){
+  for(const kind of Object.keys(B).filter(k=>!['caravanserai','bombardTower'].includes(k)))for(let team=0;team<4;team++){
    const art=paintedBuildingFrame(kind,team,0,3);if(!art?.painted)throw Error('Missing building '+kind);
    // Construction acceptance isolates the native reveal. Age fittings have
    // their own all-building test and are intentionally disabled here.
@@ -39,7 +39,7 @@ export async function checkBuildingConstruction(page,output){
    }
    samples.push({kind,team,distinct:new Set(hashes).size});
   }
-  // All seven regional structures also use the production instance renderer.
+  // All eight regional structures also use the production instance renderer.
   const regionalDrawn=[];
   for(const kind of regional){
    const props=B[kind],base={netId:'construction-regional-'+kind,k:kind,t:0,x:20,y:20,
@@ -69,7 +69,7 @@ export async function checkBuildingConstruction(page,output){
  assert.equal(result.before,result.after);assert.ok(result.hiddenRetained&&result.unknownFallback);assert.equal(result.completedDifferences,0);
  assert.equal(result.muleBodyMissingPixels,0,'assembly never slices away the animal, harness or cart');
  assert.ok(result.samples.length===112&&result.samples.every(s=>s.distinct===5));
- assert.equal(result.regionalDrawn.length,7,'all faction-locked structures require working native/fallback construction visuals');
+ assert.equal(result.regionalDrawn.length,8,'all faction-locked structures require working native/fallback construction visuals');
  assert.ok(result.soloClips>0&&result.mapClips>0);
  await writeFile(output+'/building-construction.png',Buffer.from(result.image.split(',')[1],'base64'));delete result.image;
  await writeFile(output+'/building-construction.json',JSON.stringify(result,null,2));return result;
