@@ -204,8 +204,6 @@ if(u.ret){
   S.res[u.t].g+=u.car*.15;
  if(u.k==='vil'&&u.ct==='s'&&S.civ?.[u.t]===35)
   S.res[u.t].g+=u.car/3;
- if(u.ct==='w'&&u.k==='vil'&&S.civ?.[u.t]===28&&S.tech?.[u.t]?.ut28p)
-  S.res[u.t].g+=u.car*.10;
  if(u.t===0)S.pl.gath+=u.car;u.car=0;u.ret=0;u.p=[];u.dropKey='';u.dropRetry=0;return}
  if(!b||!u.p.length||u.rp<=0){
   if((u.dropRetry||0)>0){u.dropRetry-=dt;return}
@@ -222,6 +220,8 @@ if(d2(u.x,u.y,tg)<=1.1){
  const rate=baseGatherRate(u,tg)*gm(u,tg)*(tg.an&&S.tech[u.t]?.hunt?1.4:1);
  const gathered=Math.min(tg.amt,rate*(directFarm?.95:1)*dt);
  tg.amt-=gathered;
+ if(u.k==='vil'&&tg.k==='w'&&S.civ?.[u.t]===28&&S.tech[u.t]?.ut28p)
+  S.res[u.t].g+=gathered*TE.ut28p.woodGoldRate;
  if(S.civ?.[u.t]===26&&u.k==='vil'&&tg.k==='f'&&!tg.an&&!tg.fm&&!tg.fi)
   S.res[u.t].w+=gathered*.33;
  if(directFarm){

@@ -12,10 +12,13 @@ function resourceGatherRate(n){
  return GR;
 }
 function baseGatherRate(u,n){return u.k==='vil'||n.fi?resourceGatherRate(n):GR}
-function fishingResearchLevel(tech){return tech.fishingLines?(tech.gillnets?2:1):0}
+function fishingResearchLevel(team,world=S){
+ const id=world.civ?.[team],tech=world.tech?.[team];
+ return (id===27||id===28)&&tech?.fishingLines?(tech.gillnets?2:1):0;
+}
 function gatherCapacity(u){const tech=S.tech[u.t]||{},hunt=u.k==='vil'&&!!u.tg?.an;return (hunt?35:CAP)+(tech.carry?5:0)+(u.k==='vil'&&tech.wheel?(hunt?9:3):0)+(u.k==='vil'&&tech.handcart?(hunt?22:7):0)+
  (S.civ?.[u.t]===37&&(u.k==='fish'||u.k==='vil'&&u.tg?.k==='f'&&!u.tg?.fm)?15:0)+
- (u.k==='fish'&&S.civ?.[u.t]===27?5*fishingResearchLevel(tech):0)}
+ (u.k==='fish'?5*fishingResearchLevel(u.t):0)}
 
 function farmAvailableTo(u,n){
  if(!n?.fm)return true;
@@ -139,7 +142,7 @@ function grantFolwarkFarmFood(farm,team){
 }
 /* Gathering multipliers and upgraded farm capacity, preserved from simulation.js. */
 function gm(u,tg){const t=S.tech[u.t];let m=(t.gath?1.25:1)*(typeof georgianChurchWorkRate==='function'?georgianChurchWorkRate(u):1);const k=tg.k,armenian=S.civ?.[u.t]===41;if(k==='w'){m*=1+(armenian?.28:.2)*!!t.axe+(armenian?.28:.2)*!!t.saw;if(t.wd)m*=1.15;if(t.twoManSaw)m*=1.1}else if(k==='g')m*=1+(armenian?.21:.15)*!!t.gmine+.15*!!t.mn;else if(k==='s')m*=1+(armenian?.21:.15)*!!t.smine+.15*!!t.mn;else if(k==='f'&&tg.fm)m*=1+.15*!!t.fa;
- if(u.k==='fish'&&S.civ?.[u.t]===27)m*=1.1**fishingResearchLevel(t);
+ if(u.k==='fish')m*=1.1**fishingResearchLevel(u.t);
  if(u.k==='vil'&&k==='g'&&grandTrunkRoadActive(u.t))m*=1.1;
  if(u.k==='vil'&&k==='g'&&S.civ?.[u.t]===9)m*=1.25;
  if(u.k==='vil'&&S.civ?.[u.t]===40)m*=1.05;

@@ -620,6 +620,13 @@ test('Vietnamese economic research uses the discounted host quote and twice the 
  assert.equal(run("order(dock,0,'fishingLines')"),true);
  run('upB(dock,TE.fishingLines.t/2)');
  assert.equal(run('S.tech[0].fishingLines'),1);
+ const fishingSpeed=run("gm({t:0,k:'fish'},{k:'f',fi:1})");
+ assert.equal(fishingSpeed,1.1);
+ assert.equal(run("gatherCapacity({t:0,k:'fish'})"),15);
+ assert.equal(run("order(dock,0,'gillnets')"),true);
+ run('upB(dock,TE.gillnets.t/2)');
+ assert.equal(run("gatherCapacity({t:0,k:'fish'})"),20);
+ assert.ok(Math.abs(run("gm({t:0,k:'fish'},{k:'f',fi:1})")-1.21)<1e-9);
  assert.equal(run("order(academy,0,'chem')"),true);
  run('upB(academy,TE.chem.t/2)');
  assert.equal(run('S.tech[0].chem'),undefined);
@@ -657,27 +664,59 @@ test('Rattan Archer paid ranks use updated stats, free Conscription and preserve
  assert.deepEqual(json(run,"[S.us.find(u=>u.netId===rattanId).hp,unitMaxHealth('rattan',0),S.tech[0].cons]"),[37,48,1]);
 });
 
-test('Vietnamese Chatras changes Battle Elephant HP and Paper Money rewards deposited wood',()=>{
+test('Vietnamese Chatras pays the Castle price and updates both Battle Elephant ranks',()=>{
  const run=game(28);
- run("globalThis.elephant=addU(0,'batele',24,28)");
- const old=run('mhp(elephant)');
- assert.equal(old,250);
- assert.equal(run("research(castle,'ut28')"),true);
- run('upB(castle,50.1)');
- assert.equal(run('elephant.hp'),old+100);
- assert.equal(run('mhp(elephant)'),old+100);
- assert.equal(run("mhp({k:'batele',t:1})"),old);
- assert.equal(run("research(castle,'ut28p')"),true);
- run('upB(castle,55.1)');
- run("globalThis.lumber=addB(0,'lumber',48,22,true);globalThis.worker=addU(0,'vil',49,23);worker.o='g';worker.ct='w';worker.car=10;worker.ret=1;worker.dropKey=dropoffKey(lumber)");
- const wood=run('S.res[0].w'),gold=run('S.res[0].g');
- run('upU(worker,.1)');
- assert.equal(run('S.res[0].w'),wood+10);
- assert.equal(run('S.res[0].g'),gold+1);
- run('S.civ[0]=0;worker.car=10;worker.ret=1;worker.o="g";worker.dropKey=dropoffKey(lumber)');
- const second=run('S.res[0].g');
- run('upU(worker,.1)');
- assert.equal(run('S.res[0].g'),second,'Paper Money stops benefiting foreign factions');
+ run(`S.age[0]=2;
+  globalThis.elephant=addU(0,'batele',24,28);elephant.hp-=23;
+  globalThis.foreign=addU(1,'batele',35,25);
+  globalThis.buy=key=>CK_GAME_COMMANDS.execute({type:'research',entities:[castle.netId],value:key},0,0);`);
+ assert.deepEqual(json(run,"CK_GAME_COMMANDS.buildingOptions(S,0,castle).find(o=>o.value==='ut28').cost"),{f:250,g:250});
+ assert.equal(run("buy('ut28p')"),false,'Paper Money requires Imperial Age');
+ run('S.res[0].f=249');
+ assert.equal(run("buy('ut28')"),false);
+ run('S.res[0].f=10000');
+ assert.equal(run("buy('ut28')"),true);
+ assert.deepEqual(json(run,'[S.res[0].f,S.res[0].g,castle.rs.t]'),[9750,9750,40]);
+ run('upB(castle,39)');
+ assert.equal(run('elephant.hp'),227);
+ run('upB(castle,1)');
+ assert.deepEqual(json(run,'[elephant.hp,mhp(elephant),foreign.hp]'),[327,350,250]);
+ assert.equal(run("buy('ut28')"),false);
+ run('S.age[0]=3');
+ assert.equal(run("research(stable,'heavyBatele')"),true);
+ run("upB(stable,TE.heavyBatele.t);globalThis.next=addU(0,'batele',25,29)");
+ assert.deepEqual(json(run,'[elephant.hp,mhp(elephant),next.hp,foreign.hp]'),[377,400,400,250]);
+ assert.equal(run("saveG(false,'ck-chatras')&&loadG(false,'ck-chatras')"),true);
+ assert.equal(run("S.us.find(u=>u.netId===elephant.netId).hp"),377);
+});
+
+test('Vietnamese Paper Money credits actual chopping and persists through a save mid-trip',()=>{
+ const run=game(28);
+ run(`globalThis.worker=addU(0,'vil',49.5,24.5);
+  globalThis.lumber=addB(0,'lumber',48,22,true);
+  globalThis.tree=addN('w',49,24,100,0);worker.o='g';worker.ct='w';worker.tg=tree;
+  globalThis.buy=()=>CK_GAME_COMMANDS.execute({type:'research',entities:[castle.netId],value:'ut28p'},0,0);`);
+ assert.deepEqual(json(run,"CK_GAME_COMMANDS.buildingOptions(S,0,castle).find(o=>o.value==='ut28p').cost"),{f:550,w:200});
+ assert.equal(run('buy()'),true);
+ assert.deepEqual(json(run,'[S.res[0].f,S.res[0].w,S.res[0].g,castle.rs.t]'),[9450,9800,10000,60]);
+ run('upB(castle,59);upU(worker,1)');
+ assert.equal(run('S.res[0].g'),10000);
+ run('upB(castle,1);globalThis.woodBefore=tree.amt;upU(worker,1)');
+ assert.ok(Math.abs(run('S.res[0].g-10000-(woodBefore-tree.amt)*.038'))<1e-9);
+ assert.ok(run('S.res[0].g')>10000);
+ assert.equal(run('S.res[0].w'),9800);
+ run('globalThis.workerId=worker.netId;globalThis.goldBefore=S.res[0].g;globalThis.carried=worker.car');
+ assert.equal(run("saveG(false,'ck-paper-money')&&loadG(false,'ck-paper-money')"),true);
+ assert.equal(run('S.res[0].g'),run('goldBefore'));
+ run(`globalThis.loaded=S.us.find(u=>u.netId===workerId);
+  loaded.ret=1;loaded.dropKey=dropoffKey(S.bs.find(b=>b.k==='lumber'));upU(loaded,1);`);
+ assert.equal(run('S.res[0].g'),run('goldBefore'),'deposit adds only the stored wood');
+ assert.equal(run('S.res[0].w'),9800+run('carried'));
+ run(`const ally=addU(1,'vil',49.5,24.5);S.dip[0][1]=S.dip[1][0]='ally';S.tech[1].ut28p=1;
+  ally.o='g';ally.ct='w';ally.tg=loaded.tg;upU(ally,1);`);
+ assert.equal(run('S.res[1].g'),10000);
+ run('S.tech[0].axe=1;loaded.tg.amt=.1;upU(loaded,1)');
+ assert.ok(Math.abs(run('S.res[0].g-goldBefore')-.1*.038)<1e-9,'credit is capped by wood left in the tree');
 });
 
 test('Portuguese unique building, unit rank and paid research survive same-build save/load',()=>{

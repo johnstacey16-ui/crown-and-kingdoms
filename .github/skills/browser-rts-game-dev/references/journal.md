@@ -239,3 +239,7 @@ After `166dd43`, the Vietnamese minimap uses saved starting coordinates without 
 ### 2026-12-07 — Vietnamese economy and Rattan Archers
 
 After `85c2f63`, one economy research list drives the Vietnamese price, work rate and technology tree. Rattan and other native foot-archer upgrades apply the health bonus to the new base, and save migration retains damage already taken. [Patch notes](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-185872/).
+
+### 2026-12-07 — Chatras and Paper Money
+
+After `1d94955`, Paper Money credits wood actually gathered, so drop-offs and save reloads cannot pay twice. Chatras stays in the shared health ledger for both elephant ranks, and both Vietnamese fishing upgrades feed the same work and carry calculations. [Chatras](https://aoe2civs.com/tech/chatras) · [Paper Money](https://aoe2civs.com/tech/paper-money).

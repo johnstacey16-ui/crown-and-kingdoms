@@ -219,6 +219,8 @@ function aiTechnologyPriority(k,{arm,vil,bl,my,humanCav,humanRanged,humanSiege,h
  }
  if(k==='ut27'&&humanRanged>=3&&arm.some(u=>U[u.k]?.mt||CAVARM.has(u.k)||u.k==='arambai'))score+=65;
  if(k==='ut27p'&&arm.some(u=>u.k==='batele'))score+=35;
+ if(k==='ut28')score+=arm.some(u=>u.k==='batele')?48:-25;
+ if(k==='ut28p')score+=vil.filter(u=>u.o==='g'&&u.ct==='w'&&u.hp>0&&!u.ld).length>=8?35:-25;
  if(k==='ut26'){
   const ships=my.filter(u=>!u.ld&&u.hp>0&&U[u.k]?.sh).length;
   score+=ships>=3?65:ships?28:0;

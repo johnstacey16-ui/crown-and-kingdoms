@@ -37,7 +37,9 @@ Vietnamese minimaps mark enemy starting Town Centres. Vietnamese and allied king
 
 Vietnamese economic upgrades use no wood and research twice as fast. Rattan Archer ranks and free Imperial Conscription use the updated rules.
 
-**Next content batch:** Reconcile Vietnamese Chatras and Paper Money costs and effects.
+Chatras grants Battle Elephants 100 HP at its revised Castle price. Paper Money earns gold while lumberjacks chop, and Vietnamese fishing upgrades now affect live ships.
+
+**Next content batch:** Reconcile shared Battle Elephant and Elite Battle Elephant production, combat and regional access.
 
 ### P0 — deployed revision, remaining correctness, and acceptance
 
