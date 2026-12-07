@@ -22,7 +22,7 @@ function addU(t,k,x,y){
   sh:profile.sh,cg:profile.cap?[]:undefined,o:'i',p:[],cd:0,rp:S.r()*.5,
   car:0,ct:null,tg:null,ret:0,autoWorker:0};
  if(k==='coust')u.chargeReadyAt=S.t+35;
- if(S.civ?.[t]===40&&['mil','knight','centurion','legionary'].includes(k))u.romanChargeReadyAt=S.t+20;
+ if(S.civ?.[t]===40&&COMITATENSES_UNITS.has(k))u.romanChargeReadyAt=S.t+TE.ut40p.chargeRecharge;
  if(k==='urumi')u.urumiReadyAt=S.t+(eliteUniqueUnitUpgrade(k,t)||profile).chargeRecharge;
  if(k==='shrivamsha'){
   u.dodgeCharges=shrivamshaDodgeCapacity(t);

@@ -19,7 +19,7 @@ function unitSpeed(u){
  (S.civ?.[u.t]===32&&(u.k==='spear'||u.k==='skirm')?1.1:1)*
  (S.civ?.[u.t]===36&&tech.ut36&&['husswagon','houfnice','hcan','bomb','jan','orgun','conq'].includes(u.k)?1.1:1)*
  (S.civ?.[u.t]===36&&u.k==='vil'&&tech.fervor?1.15:1)*
- (typeof romanCenturionAura==='function'&&['mil','legionary'].includes(u.k)?1+(romanCenturionAura(u)-1)*.4:1)+
+ (typeof romanCenturionAura==='function'?romanCenturionAura(u)?.movementRate??1:1)+
  (u.k==='ram'&&u.cg?.length?ramInfantryCount(u)*.05:0)}
 
 const mv=(u,dx,dy)=>{if(u.k==='treb'&&(!trebuchetPacked(u)||u.trebSwitch))return;const x=u.x+dx,y=u.y+dy;if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>=W||y>=H)return;const i=(y|0)*W+(x|0);if(u.sh?S.wt[i]&&!S.nd[i]:(!S.g[i]||S.gt[i]===u.t+1)&&S.wt[i]!==1){u.x=x;u.y=y}};

@@ -28,7 +28,7 @@ function civilizationOwnWorkRate(b){
 function trainRate(b,k){const tech=S.tech[b.t]||{},conscription=tech.cons&&MILITARY_PRODUCTION_BUILDINGS.has(b.k)&&!['vil','cart','fish','trn','cog'].includes(k)?4/3:1;const cuman=S.civ?.[b.t]===31&&tech.ut31&&['scout','cavarch','steppe'].includes(k)?1.5:1;
  const allyGurjara=typeof alliedCivilizationIds==='function'&&alliedCivilizationIds(b.t).includes(39);
  const gurjara=allyGurjara?(CAMEL_HEALTH_KINDS.has(k)?CIV[39].teamTraining.camel:ELEPHANT_UNITS.has(k)?CIV[39].teamTraining.elephant:1):1;
- const roman=S.civ?.[b.t]===40&&tech.ut40p&&['mil','legionary','knight','centurion'].includes(k)?1.5:1;
+ const roman=S.civ?.[b.t]===40&&tech.ut40p&&COMITATENSES_UNITS.has(k)?TE.ut40p.trainingRate:1;
  const circumnavigation=tech.circumnavigation&&hasCircumnavigation(b.t)&&U[k]?.sh?4/3:1;
  const gunpowder=typeof GUNPOWDER_UNITS!=='undefined'&&GUNPOWDER_UNITS.has(k)&&typeof civilizationTeamBonusFactor==='function'?
   civilizationTeamBonusFactor(b.t,'gunpowderTraining'):1;
