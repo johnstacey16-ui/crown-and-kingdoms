@@ -84,7 +84,7 @@ test('selected HUD safely renders stale buildings, corrupted queues and null/dea
  ctx.S.tech=[{}];
  ctx.U.mil={n:'Militia',hp:50,rng:1,dmg:4};
  ctx.U.demo={n:'Demolition Ship',hp:50,rng:1.6,dmg:55};
- ctx.burmeseWarshipProfile=(kind,team)=>kind==='demo'&&team===0?{damage:95}:null;
+ ctx.unitBaseAttack=(kind,team)=>kind==='demo'&&team===0?95:ctx.U[kind].dmg;
  ctx.mhp=a=>ctx.U[a.k].hp+(ctx.S.tech[a.t].hpb?.[a.k]||0);
  ctx.meleeResearchAttackBonus=()=>0;ctx.arrowBonus=()=>0;
  ctx.researchedUnitAttackBonus=()=>0;ctx.combatArmor=()=>0;ctx.attackRange=()=>3;ctx.conversionRange=()=>6;

@@ -6,10 +6,12 @@ import {headlessGame} from './helpers/headless-game.mjs';
 
 const protocol=readFileSync(new URL('../js/network-sync.js',import.meta.url),'utf8');
 const commands=readFileSync(new URL('../js/network-commands.js',import.meta.url),'utf8');
+const commandUi=readFileSync(new URL('../js/ui-commands.js',import.meta.url),'utf8');
+const unitStats=commandUi.slice(commandUi.indexOf('function stt(a){'),commandUi.indexOf('// The radial renderer'));
 function game(){
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
- vm.runInContext(source+'\n'+protocol+'\n'+commands+'\nglobalThis.gurjaraEval=code=>eval(code);',sandbox);
+ vm.runInContext(source+'\n'+protocol+'\n'+commands+'\n'+unitStats+'\nglobalThis.gurjaraEval=code=>eval(code);',sandbox);
  const run=sandbox.gurjaraEval;
  run("seedOv=391126;kingdoms=2;startAge=3;startRes=3;startArmy=0;start();S.civ=[39,0];S.age=[3,3];S.tech=[{},{}];S.us=[];S.bs=[];S.nodes=[];S.rel=[];S.pj=[];S.nd.fill(null);S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.ex.fill(1);S.vs.fill(1);S.res=S.res.map(()=>({f:10000,w:10000,g:10000,s:10000}));globalThis.tc=addB(0,'tc',10,12,true);globalThis.bar=addB(0,'bar',18,12,true);globalThis.stable=addB(0,'stable',27,12,true);globalThis.castle=addB(0,'castle',35,12,true);globalThis.mill=addB(0,'mill',45,12,true);globalThis.range=addB(0,'rng',53,12,true)");
  return run;
@@ -60,12 +62,14 @@ test('Camel Scouts gain attack, movement speed, vision and real cavalry counter 
  run("globalThis.scout=addU(0,'camelscout',22,28);globalThis.foe=addU(1,'knight',23,28);S.age[0]=0");
  assert.equal(run('unitSpeed(scout)'),1.2);
  assert.equal(run('unitSight(scout)'),4);
+ assert.match(run('stt(scout)'),/^Atk 2 /);
  assert.equal(run('camelLineBonus(scout,foe)'),-3);
  run('dmgT(scout,foe)');
  assert.equal(run('mhp(foe)-foe.hp'),1);
  run('S.age[0]=1;foe.hp=mhp(foe);dmgT(scout,foe)');
  assert.equal(run('unitSpeed(scout)'),1.45);
  assert.equal(run('unitSight(scout)'),5);
+ assert.match(run('stt(scout)'),/^Atk 5 /);
  assert.equal(run('camelLineBonus(scout,foe)'),4);
  assert.equal(run('mhp(foe)-foe.hp'),10-run("combatArmor(foe,'m')"));
 });
