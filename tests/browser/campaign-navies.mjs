@@ -365,6 +365,26 @@ export async function checkCampaignNavies(browser,origin,output){
   });
   for(const k of ['deferred','applied','dispatched','referenced'])assert.equal(resourceRally[k],true,'resource rally '+k);assert.equal(resourceRally.food,950);
   await page.locator('#resource-rally-preview').screenshot({path:output+'/resource-rally.png'});
-  return {...result,tidewatch,relicReturn,dockGuard,productionWait,objectivePolicy,minimumRange,constructionRecovery,groupRally,fishingRally,merchantRally,networkEscorts,combatStances,paladin,combatStats,hussar,resourceRally};
+  const shoreFishing=await page.evaluate(()=>{
+   cmp=null;seedOv=371126;kingdoms=2;startAge=3;startArmy=0;start();mode='pause';
+   S.civ[0]=37;S.tech[0]={};S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.ex.fill(1);
+   for(let y=13;y<25;y++)for(let x=46;x<60;x++)S.wt[y*W+x]=1;
+   addB(0,'dock',44,12,true);
+   const fish={netId:nextNetworkEntityId('n'),k:'f',x:46,y:16,s:1,amt:200,fi:1,shoreFish:1};
+   S.nodes.push(fish);S.nd[16*W+46]=fish;
+   const worker=addU(0,'vil',45.5,16.5);
+   S.sel=[worker];orderSel(fish,46.5,16.5);
+   const ordered=worker.tg===fish&&worker.o==='g',before=S.res[0].f;
+   for(let i=0;i<4500&&S.res[0].f===before;i++)upU(worker,1/30);
+   const delivered=S.res[0].f-before;
+   const restored=saveG(false,'shore-fishing-browser')&&loadG(false,'shore-fishing-browser')&&
+    S.us.find(u=>u.k==='vil')?.tg?.shoreFish===1;
+   mode='pause';
+   return {ordered,delivered,restored};
+  });
+  assert.equal(shoreFishing.ordered,true,'the real browser accepts the villager fishing order');
+  assert.ok(shoreFishing.delivered>=25&&shoreFishing.delivered<25.02,'the villager deposits one Dravidian catch');
+  assert.equal(shoreFishing.restored,true,'reloading keeps the browser fishing assignment');
+  return {...result,tidewatch,relicReturn,dockGuard,productionWait,objectivePolicy,minimumRange,constructionRecovery,groupRally,fishingRally,merchantRally,networkEscorts,combatStances,paladin,combatStats,hussar,resourceRally,shoreFishing};
  }finally{await page.close()}
 }
