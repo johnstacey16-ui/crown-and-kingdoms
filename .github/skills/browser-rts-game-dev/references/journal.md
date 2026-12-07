@@ -215,3 +215,7 @@ After `dc1cd9c`, the Elite Janissary uses the existing ranged wind-up and accura
 ### 2026-12-07 — Bombard Towers
 
 After `1c115e1`, Bombard Towers share one construction unlock across the technology tree, host and AI. The cannon uses the existing projectile save format while owning its volley size and special splash. [Research](https://aoe2civs.com/tech/bombard-tower) · [Building](https://aoe2civs.com/building/bombard-tower).
+
+### 2026-12-07 — Portuguese Arquebus
+
+After `4f0390f`, eligible shots use the same projectile speed for target leading and flight. Capture the modifier at launch and carry it through saves and replay checksums so research cannot change a shot already in the air. [Reference](https://aoe2civs.com/tech/arquebus).
