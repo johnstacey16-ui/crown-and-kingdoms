@@ -49,9 +49,9 @@ Thirisadai trains as a single Imperial Age warship and fires one main arrow and 
 
 Dravidian shore fishermen and Fishing Ships deliver larger catches. New skirmish maps generate shore fish. Live tests cover faster ranged volleys, paid Barracks research and allied Dock population.
 
-Bengali Rathas use distinct melee and ranged attacks with shared armour and health across stances. Castle queues use 24 seconds for the base unit and 18 for Elite. Paiks applies to both stances and all modelled elephant types.
+Bengali Rathas use distinct melee and ranged attacks with shared armour and health across stances. Castle queues use 24 seconds for the base unit and 18 for Elite. Paiks applies to both stances and all modelled elephant types. Melee Rathas deal 20% trample within half a tile, and Bengali melee cavalry gain +2 damage against the Skirmisher line.
 
-**Next content batch:** Verify Ratha melee splash and the Bengali mounted bonus against skirmishers, then reconcile remaining elephant, trade and naval rules.
+**Next content batch:** Reconcile the remaining Bengali elephant resistance, trade and naval rules.
 
 ### P0 — deployed revision, remaining correctness, and acceptance
 

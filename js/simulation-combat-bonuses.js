@@ -117,7 +117,11 @@ function combatArmor(t,cls){
 // properties from pretending their ordinary hits are armour-piercing trample.
 const CK_TRAMPLE_DAMAGE=Symbol('ck.trample');
 const CK_URUMI_BLAST=Symbol('ck.urumi.blast');
-const CK_BATTLE_ELEPHANT_TRAMPLE=Symbol('ck.battle-elephant.trample');
+const CK_MELEE_TRAMPLE=Symbol('ck.melee-trample');
+const MELEE_TRAMPLE=Object.freeze({
+ batele:{radius:.4,fraction:.25},
+ rathaM:{radius:.5,fraction:.2}
+});
 const CK_GHULAM_SECONDARY=Symbol('ck.ghulamSecondary');
 function romanChargeDamage(a){
  if(!a||S.civ?.[a.t]!==40||!S.tech?.[a.t]?.ut40p||
@@ -193,7 +197,9 @@ function cavalryCounterArmor(t){
  return (Number.isFinite(base)&&base>0?base:0)+(Number.isFinite(extra)&&extra>0?extra:0);
 }
 function factionCounterBonus(a,t,base){
- const bonus=(Number.isFinite(base)?base:0)+chieftainsBonus(a,t);
+ const bengaliCavalry=S.civ?.[a.t]===38&&t.k==='skirm'&&!t.s&&
+  CAVARM.has(a.k)&&U[a.k]?.rng<=2?2:0;
+ const bonus=(Number.isFinite(base)?base:0)+chieftainsBonus(a,t)+bengaliCavalry;
  const archerTarget=a.k==='knight'&&!t.s&&(ARCHARM.has(t.k)||SKIRM_ARCHER_KINDS.has(t.k)||SKIRM_CAV_ARCHER_KINDS.has(t.k));
  const savar=a.k==='knight'&&archerTarget&&S.civ?.[a.t]===4&&S.tech?.[a.t]?.savar?2:0;
  const persianTeam=a.k==='knight'&&archerTarget&&(S.civ?.[a.t]===4||typeof alliedCivilizationIds==='function'&&alliedCivilizationIds(a.t).includes(4))?2:0;
@@ -393,13 +399,16 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  const strike=!secondaryDamage&&typeof hussiteWagonCover==='function'&&hussiteWagonCover(a,t)?Math.max(1,Math.ceil(defended/2)):defended;
  const ghulamSecondary=a.k==='ghulam'&&a[CK_GHULAM_SECONDARY]===true;
  const impact=ghulamSecondary?Math.max(1,Math.floor(strike/2)):strike;
- const battleElephantTrample=a.k==='batele'&&a[CK_BATTLE_ELEPHANT_TRAMPLE]===true;
- t.hp-=minorLongshipArrow?1:(battleElephantTrample?Math.max(1,impact*.25):urumiBlast?Math.max(1,impact*.5):impact)*georgianElevationDamageFactor(a,t);
- if(a.k==='batele'&&!battleElephantTrample&&a.hp>0&&S.us.includes(a)){
+ const trample=a.k==='batele'||a.k==='rathaM'&&S.civ?.[a.t]===38?MELEE_TRAMPLE[a.k]:null;
+ const splash=trample&&a[CK_MELEE_TRAMPLE]===true;
+ const damage=splash?Math.max(1,impact*trample.fraction):urumiBlast?Math.max(1,impact*.5):impact;
+ t.hp-=minorLongshipArrow?1:damage*georgianElevationDamageFactor(a,t);
+ if(trample&&!splash&&a.hp>0&&S.us.includes(a)){
   const x=t.x+(t.s||0)/2,y=t.y+(t.s||0)/2;
-  const secondary={k:a.k,t:a.t,x:a.x,y:a.y,[CK_BATTLE_ELEPHANT_TRAMPLE]:true};
-  for(const group of [S.us,S.bs])for(const victim of group)
-   if(victim!==t&&victim.hp>0&&!victim.ld&&isHostile(a.t,victim.t)&&d2(x,y,victim)<=.4)
+  const secondary={k:a.k,t:a.t,x:a.x,y:a.y,[CK_MELEE_TRAMPLE]:true};
+  const groups=a.k==='batele'?[S.us,S.bs]:[S.us];
+  for(const group of groups)for(const victim of group)
+   if(victim!==t&&victim.hp>0&&!victim.ld&&isHostile(a.t,victim.t)&&d2(x,y,victim)<=trample.radius)
     dmgT(secondary,victim);
  }
  if(a.k==='ghulam'&&!ghulamSecondary){

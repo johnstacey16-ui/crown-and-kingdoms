@@ -205,6 +205,43 @@ test('Ratha projectiles preserve their ranged stance and both forms use the same
  assert.equal(run('civilizationUniqueUnitTargetBonus(r,foe)'),2);
 });
 
+test('Bengali melee cavalry deal two extra damage to the Skirmisher line',()=>{
+ const run=game();
+ run("globalThis.skirm=addU(1,'skirm',25,28);globalThis.vil=addU(1,'vil',25,31);S.tech[1].imperialSkirmisher=1");
+ for(const kind of ['scout','rathaM','batele']){
+  assert.equal(run("factionCounterBonus({k:'"+kind+"',t:0},skirm,0)"),2,kind);
+  assert.equal(run("factionCounterBonus({k:'"+kind+"',t:0},vil,0)"),0,kind);
+ }
+ for(const kind of ['ratha','eled','mon','mil','ballistaEle'])
+  assert.equal(run("factionCounterBonus({k:'"+kind+"',t:0},skirm,0)"),0,kind);
+ run("globalThis.r=addU(0,'rathaM',24,28);dmgT(r,skirm)");
+ const bengaliDamage=run("mhp(skirm)-skirm.hp");
+ run('S.civ[0]=0;skirm.hp=mhp(skirm);dmgT(r,skirm)');
+ assert.equal(bengaliDamage,run('mhp(skirm)-skirm.hp')+2);
+});
+
+test('Ratha melee trample resolves each hostile neighbour once with its own armour, for both ranks',()=>{
+ const run=game();
+ run(`globalThis.r=addU(0,'ratha',20,20);
+  globalThis.main=addU(1,'mil',21,20);globalThis.near=addU(1,'knight',21.4,20);
+  globalThis.edge=addU(1,'mil',21.5,20);globalThis.far=addU(1,'mil',21.65,20);
+  globalThis.ally=addU(0,'mil',21.35,20);globalThis.loaded=addU(1,'mil',21.35,20);loaded.ld=castle;
+  S.r=()=>0`);
+ run('hit(r,main);pjs(1)');
+ assert.equal(run('near.hp'),run('mhp(near)'));
+ assert.equal(run("setRathaMode(r,'melee')"),true);
+ const mainHp=run('main.hp');
+ run('hit(r,main)');
+ assert.equal(run('main.hp'),mainHp-10);
+ assert.ok(Math.abs(run('mhp(near)-near.hp')-1.6)<1e-8);
+ assert.equal(run('mhp(edge)-edge.hp'),2);
+ for(const target of ['far','ally','loaded'])
+  assert.equal(run(target+'.hp'),run('mhp('+target+')'));
+ assert.equal(run("research(castle,'eliteRatha')"),true);
+ run('upB(castle,45);near.hp=mhp(near);hit(r,main)');
+ assert.equal(run('mhp(near)-near.hp'),2);
+});
+
 test('host and network protocol authorize Bengali stance changes but reject foreign and invalid values',()=>{
  const run=game();
  run("globalThis.r=addU(0,'ratha',22,28)");

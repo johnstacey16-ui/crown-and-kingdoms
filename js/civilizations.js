@@ -113,7 +113,7 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  elite:{k:'eliteUrumi',n:'Elite Urumi Swordsman',cost:{f:900,g:450},t:45,age:3,
   hpb:{urumi:10},atkb:{urumi:2},chargeDamage:15,chargeRecharge:20}},
 {n:'Bengalis',uu:'ratha',teamEconomic:{tradeFood:.1},
- d:'Ratha switches ranged/melee attacks; elephants resist counters; Town Centres add villagers upon age advance',
+ d:'Ratha switches ranged and melee trample attacks; melee cavalry counter Skirmishers; elephants resist counters; age-ups grant Villagers',
  fx:t=>{S.tech[t].bengaliElephants=1},
  ut:{k:'ut38',n:'Paiks',cost:{w:375,g:275},t:45,age:2,
   fx:t=>{S.tech[t].paiks=1}},
