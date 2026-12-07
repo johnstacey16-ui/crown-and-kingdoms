@@ -35,7 +35,9 @@ Feitorias use their own armour, University durability upgrades and paid gold-and
 
 Vietnamese minimaps mark enemy starting Town Centres. Vietnamese and allied kingdoms can research Imperial Skirmisher after Elite Skirmisher.
 
-**Next content batch:** Reconcile Vietnamese economic research and Rattan Archer ranks.
+Vietnamese economic upgrades use no wood and research twice as fast. Rattan Archer ranks and free Imperial Conscription use the updated rules.
+
+**Next content batch:** Reconcile Vietnamese Chatras and Paper Money costs and effects.
 
 ### P0 — deployed revision, remaining correctness, and acceptance
 

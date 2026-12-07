@@ -577,13 +577,13 @@ test('Imperial Skirmisher uses paid allied access and retains completed rank aft
  run('S.age[0]=3');
  assert.equal(run("send(range,0,'imperialSkirmisher')"),false);
  const quote=json(run,'access(range,0).cost');
- assert.deepEqual(quote,{w:300,g:450});
+ assert.deepEqual(quote,{w:300,g:300});
  assert.equal(run("send(range,0,'elsk')"),true);
  assert.equal(run("send(other,1,'elsk')"),true);
  run('upB(range,60);upB(other,60)');
  assert.equal(run('viet.hp'),42);
  assert.equal(run("send(range,0,'imperialSkirmisher')"),true);
- assert.deepEqual(json(run,'[S.res[0].w,S.res[0].g,range.rs.t]'),[9470,9420,50]);
+ assert.deepEqual(json(run,'[S.res[0].w,S.res[0].g,range.rs.t]'),[9470,9570,50]);
  run("S.dip[0][1]=S.dip[1][0]='enemy';upB(range,50)");
  assert.deepEqual(json(run,"[unitName('skirm',0),skirm.hp,attackRange(skirm),attackMinimumRange(skirm),combatArmor(skirm,'p'),skirmisherBonus(skirm,archer)]"),['Imperial Skirmisher',35,5,1,5,5]);
  assert.equal(run("access(range,0).locked"),'Researched');
@@ -594,6 +594,67 @@ test('Imperial Skirmisher uses paid allied access and retains completed rank aft
  assert.equal(run("unitName('skirm',0)"),'Imperial Skirmisher');
  assert.equal(run("mhp(S.us.find(u=>u.t===1&&u.k==='skirm'))"),42);
  assert.equal(run("rsOf({k:'rng',t:0},[9,28],{civ:[9,28],dip:[['self','ally']]}).includes('imperialSkirmisher')"),false);
+});
+
+test('Vietnamese economic research uses the discounted host quote and twice the work rate',()=>{
+ const run=game(28);
+ run(`globalThis.home=addB(0,'tc',18,20,true);
+  globalThis.comparison=addB(1,'tc',28,22,true);
+  globalThis.academy=addB(0,'univ',35,22,true);
+  globalThis.camp=addB(0,'lumber',42,23,true);
+  globalThis.order=(b,team,k)=>CK_GAME_COMMANDS.execute({type:'research',entities:[b.netId],value:k},team,0);
+  globalThis.quote=(b,team,k)=>CK_GAME_COMMANDS.buildingOptions(S,team,b).find(o=>o.value===k)?.cost;`);
+ assert.deepEqual(json(run,"quote(home,0,'wheel')"),{f:175});
+ assert.deepEqual(json(run,"quote(comparison,1,'wheel')"),{f:175,w:50});
+ assert.deepEqual(json(run,"quote(dock,0,'fishingLines')"),{f:50});
+ assert.deepEqual(json(run,"quote(camp,0,'twoManSaw')"),{f:300});
+ assert.deepEqual(json(run,"quote(academy,0,'crane')"),json(run,'TE.crane.cost'));
+ assert.equal(run("technologyTreeModel(0).buildings.find(b=>b.id==='tc').research.find(t=>t.id==='wheel').duration"),run('TE.wheel.t/2'));
+ assert.equal(run("order(home,0,'wheel')&&order(comparison,1,'wheel')"),true);
+ assert.deepEqual(json(run,'[S.res[0].f,S.res[0].w,S.res[1].f,S.res[1].w]'),[9825,10000,9825,9950]);
+ run('upB(home,TE.wheel.t/2-.5);upB(comparison,TE.wheel.t/2-.5)');
+ assert.equal(run('S.tech[0].wheel'),undefined);
+ run('upB(home,.5);upB(comparison,.5)');
+ assert.equal(run('S.tech[0].wheel'),1);
+ assert.equal(run('S.tech[1].wheel'),undefined);
+ assert.equal(run("order(dock,0,'fishingLines')"),true);
+ run('upB(dock,TE.fishingLines.t/2)');
+ assert.equal(run('S.tech[0].fishingLines'),1);
+ assert.equal(run("order(academy,0,'chem')"),true);
+ run('upB(academy,TE.chem.t/2)');
+ assert.equal(run('S.tech[0].chem'),undefined);
+});
+
+test('Rattan Archer paid ranks use updated stats, free Conscription and preserve damage on older saves',()=>{
+ const run=game(28);
+ run(`S.age[0]=2;CIV[28].fx(0);
+  globalThis.home=addB(0,'tc',17,23,true);
+  globalThis.rattan=addU(0,'rattan',24,24);
+  globalThis.cavalry=addU(0,'cavarch',25,25);
+  globalThis.spear=addU(1,'spear',27,24);
+  globalThis.order=(b,k)=>CK_GAME_COMMANDS.execute({type:'research',entities:[b.netId],value:k},0,0);`);
+ const stats=()=>json(run,"[unitName('rattan',0),mhp(rattan),attackRange(rattan),combatArmor(rattan,'p'),rangedAccuracy(rattan),unitSpeed(rattan),unitSight(rattan),attackReload(rattan)]");
+ assert.deepEqual(stats(),['Rattan Archer',42,4,4,.8,1.1,6,2]);
+ assert.equal(run('mhp(cavalry)'),run('U.cavarch.hp'));
+ assert.equal(run("train(castle,'rattan')"),true);
+ assert.equal(run("castle.q[0].t"),16);
+ assert.equal(run("cancelQ(castle)"),true);
+ assert.equal(run("order(castle,'eliteRattanArcher')"),false);
+ assert.equal(run("order(home,'age')"),true);
+ run('upB(home,200)');
+ assert.equal(run('S.tech[0].cons'),1);
+ assert.equal(run("trainRate(castle,'rattan')"),4/3);
+ assert.equal(run("order(castle,'eliteRattanArcher')"),true);
+ assert.deepEqual(json(run,'[S.res[0].f,S.res[0].w,S.res[0].g,castle.rs.t]'),[8200,10000,8450,45]);
+ run('rattan.hp-=11;upB(castle,45);globalThis.rattanId=rattan.netId');
+ assert.deepEqual(stats(),['Elite Rattan Archer',48,5,6,.9,1.1,6,2]);
+ assert.equal(run('rattan.hp'),37);
+ assert.equal(run('const hp=spear.hp;dmgT(rattan,spear);hp-spear.hp'),run("9-combatArmor(spear,'p')"));
+ assert.equal(run(`saveG(false,'ck-rattan-current');
+  const old=JSON.parse(localStorage.getItem('ck-rattan-current'));delete old.vietnameseArcherBalance;
+  old.tech[0].hpb.rattan=5;old.us.find(u=>u.netId===rattanId).hp=39;delete old.tech[0].cons;
+  localStorage.setItem('ck-rattan-legacy',JSON.stringify(old));loadG(false,'ck-rattan-legacy')`),true);
+ assert.deepEqual(json(run,"[S.us.find(u=>u.netId===rattanId).hp,unitMaxHealth('rattan',0),S.tech[0].cons]"),[37,48,1]);
 });
 
 test('Vietnamese Chatras changes Battle Elephant HP and Paper Money rewards deposited wood',()=>{

@@ -930,7 +930,8 @@ const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civ
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
  const l=(B[b.k]?.rs||[]).filter(k=>(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index))&&
   (k!=='bombardTower'||BOMBARD_TOWER_CIVILIZATIONS.includes(index))&&
-  (index===27||!['twoManSaw','careening','dryDock','clinkerConstruction','carvelHull','fishingLines','gillnets','demolitionShip','heatedShot'].includes(k))&&!(index===27&&['galleon','fastFire','navalAtk','navalHull'].includes(k)));
+  (index===27||index===28||!['twoManSaw','fishingLines','gillnets'].includes(k))&&
+  (index===27||!['careening','dryDock','clinkerConstruction','carvelHull','demolitionShip','heatedShot'].includes(k))&&!(index===27&&['galleon','fastFire','navalAtk','navalHull'].includes(k)));
  const allowed=c&&CIV_ARCHERY_RESEARCH[c.n];
  const available=b.k==='rng'&&allowed!==undefined
   ?l.filter(k=>!ARCHERY_RESEARCH_KEYS.has(k)||allowed.includes(k==='xbow'?'x':k==='arb'?'a':'t'))
@@ -998,7 +999,7 @@ function technologyTreeModel(team=0,world=S){
     pre&&!known[pre]?'Needs '+(TE[pre]?.n||pre):'';
    return {id:key,name:d.n,age:requiredAge,pre:pre||null,
     cost:{...(typeof researchCost==='function'?researchCost(ref,key,world.civ,world):d.cost||{})},
-    duration:d.t,state:known[key]?'researched':reason?'locked':'available',
+    duration:d.t/(typeof civilizationResearchRate==='function'?civilizationResearchRate(ref,key,world.civ):1),state:known[key]?'researched':reason?'locked':'available',
     reason:known[key]?'Completed':reason};
   });
   buildings.push({id:kind,name:building.n,age:unlock.age,pre:unlock.pre,
