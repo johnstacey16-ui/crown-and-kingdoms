@@ -267,6 +267,22 @@ test('visible resource IDs drive real harvesting and deposits without charging o
  assert.equal(c.act({type:'gather',entities:[c.ids.guest],target:id}),false);
 });
 
+test('authenticated shore fishing accepts villagers and boats without granting deep-water access',()=>{
+ const c=fixture();
+ c.run(`for(let y=23;y<34;y++)for(let x=23;x<34;x++)S.wt[y*W+x]=1;
+  globalThis.boat=addU(0,'fish',24.5,24.5);
+  globalThis.shore={netId:nextNetworkEntityId('n'),k:'f',x:24,y:23,amt:200,fi:1,shoreFish:1};
+  globalThis.deep={netId:nextNetworkEntityId('n'),k:'f',x:25,y:25,amt:300,fi:1};
+  for(const n of [shore,deep]){S.nodes.push(n);S.nd[n.y*W+n.x]=n}
+  worker.x=24.5;worker.y=22.5;`);
+ const [boat,shore,deep]=['boat','shore','deep'].map(k=>c.run(k+'.netId'));
+ assert.equal(c.view(0).battlefield.tiles.find(tile=>tile.node?.id===shore).node.shoreFish,true);
+ assert.equal(c.act({type:'gather',entities:[c.ids.worker],target:deep}),false);
+ assert.equal(c.act({type:'gather',entities:[c.ids.worker],target:shore}),true);
+ assert.equal(c.act({type:'gather',entities:[boat],target:shore}),true);
+ assert.equal(c.run('worker.tg===shore&&boat.tg===shore'),true);
+});
+
 test('gathering rejects hidden, depleted, replaced, mismatched and unreachable resources without partial mutations',()=>{
  for(const scenario of ['hidden','depleted','replaced','military','unreachable','foreign-farm']){
   const c=fixture(),id=c.run('tree.netId');

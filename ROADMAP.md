@@ -47,7 +47,9 @@ Urumi ranks have updated production and charged strikes. The Dravidian siege woo
 
 Thirisadai trains as a single Imperial Age warship and fires one main arrow and four light arrows.
 
-**Next content batch:** Verify Dravidian fishing, faster ranged units, Barracks discounts and allied Dock population through live production and economy.
+Dravidian shore fishermen and Fishing Ships deliver larger catches. Live tests cover faster ranged volleys, paid Barracks research and allied Dock population.
+
+**Next content batch:** Reconcile Bengali Ratha ranks, stance changes and Paiks with the live combat and production rules.
 
 ### P0 — deployed revision, remaining correctness, and acceptance
 

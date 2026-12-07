@@ -294,7 +294,7 @@
             !['w','f','g','s'].includes(target.k)||target.fi&&target.k!=='f'||
             (target.fm||target.trap)&&target.t!==team||
             Math.floor(order.point.x)!==target.x||Math.floor(order.point.y)!==target.y||
-            entities.some(b=>!trOf(b).includes(target.fi?'fish':'vil')))return false;
+            entities.some(b=>!trOf(b).some(kind=>canGatherResource(kind,target))))return false;
       }
       for (const b of entities) b.rally={x:order.point.x,y:order.point.y,t:target,...(merchantOnly?{merchantOnly:true}:{})};
       return true;
@@ -424,8 +424,8 @@
       const node=lookup(order.target),sight=visibility(S,team,W,H);
       if(!node||!(node.amt>0)||!Number.isInteger(node.x)||!Number.isInteger(node.y)||
           node.x<0||node.y<0||node.x>=W||node.y>=H||S.nd[node.y*W+node.x]!==node||
-          !sight[node.y*W+node.x]||node.fm&&Number.isInteger(node.t)&&node.t!==team||
-          entities.some(u=>!(u.k==='vil'&&!node.fi||u.k==='fish'&&node.fi)))return false;
+          !sight[node.y*W+node.x]||(node.fm||node.trap)&&Number.isInteger(node.t)&&node.t!==team||
+          entities.some(u=>!canGatherResource(u.k,node)))return false;
       const routes=entities.map(u=>path(u,goalNear(node,1)));
       if(routes.some(route=>!route))return false;
       entities.forEach((u,i)=>{

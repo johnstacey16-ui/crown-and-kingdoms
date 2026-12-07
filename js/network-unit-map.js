@@ -422,6 +422,9 @@
       return [...(view.battlefield?.allies||[]),...(view.battlefield?.enemies||[])].find(e=>
         e.tradePartner&&e.kind===kind&&point.x>=e.x&&point.x<e.x+e.size&&point.y>=e.y&&point.y<e.y+e.size);
     }
+    function depositMatches(kind,deposit){
+      return kind==='vil'&&(!deposit.fish||deposit.shoreFish===true)||kind==='fish'&&deposit.fish;
+    }
     function submitRally(point){
       if(!selection.length||!selection.every(id=>view.buildings.some(b=>b.id===id&&b.rallyable))){
         description.textContent='Select completed production buildings to set a rally point.';
@@ -433,7 +436,7 @@
       const depot=['market','dock'].includes(depotKind)&&sources.every(b=>b.kind===depotKind)&&tradeDepotAt(point,depotKind);
       const deposit=resourceAt(point);
       const resourceTarget=deposit?.id&&(!deposit.farm&&!deposit.trap||deposit.owner===view.team)&&
-        sources.every(b=>b.commands?.some(o=>o.type==='train'&&o.value===(deposit.fish?'fish':'vil')));
+        sources.every(b=>b.commands?.some(o=>o.type==='train'&&depositMatches(o.value,deposit)));
       const target=depot?.id||(resourceTarget?deposit.id:null);
       const result=submit({type:'rally',entities:selection.slice(),point:{...point},...(target?{target}:{})});
       description.textContent=result.ok?(depot?'Trade rally submitted for newly trained merchants.':'Rally point submitted. Changes apply only after host execution.'):'Rally point not submitted. Select fewer buildings or wait for the previous order.';
@@ -552,7 +555,7 @@
         if(view.buildings.some(b=>b.id===selected&&b.rallyable)){submitRally(point);draw();return;}
         const enemy=view.battlefield?.enemies.find(e=>e.hostile!==false&&(e.size?point.x>=e.x&&point.x<e.x+e.size&&point.y>=e.y&&point.y<e.y+e.size:Math.hypot(e.x-point.x,e.y-point.y)<=radius));
         const deposit=resourceAt(point);
-        const gathering=deposit?.id&&(!deposit.farm||deposit.owner===view.team)&&selection.every(id=>view.battlefield.gatherers[id]===(deposit.fish?'fish':'vil'));
+        const gathering=deposit?.id&&(!deposit.farm&&!deposit.trap||deposit.owner===view.team)&&selection.every(id=>depositMatches(view.battlefield.gatherers[id],deposit));
         const conversion=enemy&&selection.every(id=>view.units.find(u=>u.id===id)?.kind==='mon');
         const attack=enemy&&selection.every(id=>view.battlefield.attackers.includes(id));
         const cutTree=!enemy&&deposit?.kind==='w'&&deposit.id&&selection.every(id=>view.battlefield.treeCutters.includes(id));
