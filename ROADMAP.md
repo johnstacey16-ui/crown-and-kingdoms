@@ -41,7 +41,9 @@ Chatras grants Battle Elephants 100 HP at its revised Castle price. Paper Money 
 
 The Battle Elephant line has updated production, building counters and trample. Dravidians can train the base rank. The Elite rank has an original armour accent.
 
-**Next content batch:** Verify Dravidian Medical Corps and Wootz Steel against the updated elephant line and native infantry.
+Dravidian Medical Corps covers all modelled elephant types. Wootz Steel preserves the armour of ships, siege and structures.
+
+**Next content batch:** Reconcile Dravidian siege discounts and Urumi production, ranks and charge.
 
 ### P0 — deployed revision, remaining correctness, and acceptance
 

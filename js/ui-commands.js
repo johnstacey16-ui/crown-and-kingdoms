@@ -18,7 +18,7 @@ const DS={'Battle Elephant':'Heavy cavalry that tramples nearby enemies.','Elite
 'Elite Urumi Swordsman':'Increase Urumi combat strength and hit points.',
 'Elite Thirisadai':'Improve Dravidian warship hit points and attack.',
 'Medical Corps':'Dravidian elephant units regenerate 30 hit points per minute.',
-'Wootz Steel':'Dravidian melee infantry and cavalry ignore enemy unit armour.',
+'Wootz Steel':'Dravidian infantry and melee cavalry bypass armour on enemy troops. Ships, siege and buildings retain their armour.',
 'Centurion':'Roman mounted commander; nearby Militia and Legionaries attack and move faster.',
 'Legionary':'Roman armoured infantry replacing the late Militia line after research.',
 'Legionary Upgrade':'Turns Roman Militia into Legionaries and unlocks Barracks production.',
