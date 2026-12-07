@@ -262,4 +262,4 @@ After `57856e7`, the Thirisadai uses a single Imperial Dock entry. Four light ar
 
 ### 2026-12-07 — Shore fishing and Dravidian bonuses
 
-After `080ff95`, shore fish spawn after deep-water schools using the same seeded draws. Villagers and Fishing Ships share one gather rule across orders and rallies, and the Dravidian bonus applies to their fishing trips. Live tests cover attack cadence, Barracks payment and allied Dock capacity. [Dravidian bonuses](https://aoe2-counterforge.github.io/en/civ/dravidians).
+After `080ff95`, skirmish shore fish spawn after deep-water schools using the same seeded draws. Authored campaign resource layouts retain their original placement. Villagers and Fishing Ships share one gather rule across orders and rallies, and the Dravidian bonus applies to their fishing trips. Live tests cover attack cadence, Barracks payment and allied Dock capacity. [Dravidian bonuses](https://aoe2-counterforge.github.io/en/civ/dravidians).

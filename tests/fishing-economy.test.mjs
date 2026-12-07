@@ -96,6 +96,8 @@ test('a generated river has reachable shore fish without changing deep-water eli
   const i=n.y*W+n.x;
   return S.wt[i]===1&&S.nd[i]===n&&[i-1,i+1,i-W,i+W].some(j=>S.wt[j]!==1&&!S.g[j]);
  })`),true);
+ f.run('startScenario(12)');
+ assert.equal(f.run('S.nodes.some(n=>n.shoreFish===1)'),false);
 });
 
 test('resource rally dispatch preserves land workers and never makes soldiers gather',()=>{

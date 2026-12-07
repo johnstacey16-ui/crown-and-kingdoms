@@ -181,13 +181,13 @@ for(let i=0;i<W*H;i++){
  const chance=r(),x=i%W,y=i/W|0;
  if(chance>=.12)continue;
  const deep=D8.every(([dx,dy])=>S.wt[i+dy*W+dx]===1&&!S.nd[i+dy*W+dx]);
- const shore=!deep&&chance<.06&&x>0&&x<W-1&&y>0&&y<H-1&&
+ const shore=!cmp&&!deep&&chance<.06&&x>0&&x<W-1&&y>0&&y<H-1&&
   [i-1,i+1,i-W,i+W].some(j=>S.wt[j]!==1&&!S.g[j]&&!S.nd[j]);
  if(deep){
   const n={k:'f',x,y,s:1,amt:300,fi:1};S.nodes.push(n);S.nd[i]=n;
  }else if(shore)shoreCandidates.push(i);
 }
-// Place shore fish after deep-water schools to preserve deep fishing lanes.
+// Add skirmish shore fish after deep-water schools, keeping authored campaign placement.
 for(const i of shoreCandidates){
  if(D8.some(([dx,dy])=>S.nd[i+dy*W+dx]?.fi))continue;
  const n={k:'f',x:i%W,y:i/W|0,s:1,amt:200,fi:1,shoreFish:1};
