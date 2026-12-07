@@ -13,12 +13,11 @@ const mhp=u=>unitMaxHealth(u.k,u.t);
 // tracked separately in the AoE2 DE parity roadmap.
 const SPEAR_CAVALRY=new Set(['scout','knight','cata','boyar','tarkan','huszar','mgd','conq','wagon','cavarch','arambai','konnik','keshik','steppe','kipchak','flamecamel','leitis','coust','monaspa']);
 const SPEAR_CAMELS=new Set(['camel','mamel']);
-const SPEAR_ELEPHANTS=new Set(['ele','eled','batele']);
 function spearLineBonus(a,t){
  const key=t.k,alias=U[key]?.lk,tech=S.tech[a.t]||{};
  const tier=tech.halb?2:tech.pike?1:0;
  const bohemian=value=>S.civ?.[a.t]===36?Math.round(value*1.25):value;
- if(SPEAR_ELEPHANTS.has(key)||SPEAR_ELEPHANTS.has(alias))return bohemian([15,25,28][tier]);
+ if(ELEPHANT_UNITS.has(key)||ELEPHANT_UNITS.has(alias))return bohemian([15,25,28][tier]);
  if(SPEAR_CAMELS.has(key)||SPEAR_CAMELS.has(alias))return bohemian([12,18,26][tier]);
  if(SPEAR_CAVALRY.has(key)||SPEAR_CAVALRY.has(alias))return bohemian([15,22,32][tier]);
  return bohemian(U.spear.bn?.[key]||U.spear.bn?.[alias]||0);
@@ -101,14 +100,14 @@ function combatArmor(t,cls){
  const baseArmor=warship?(cls==='p'?warship.pierceArmor:warship.meleeArmor):t.k==='hulk'?(cls==='p'?1:HULK_TIERS[burmeseWarshipTier(t.t)].meleeArmor):cls==='p'?(trebuchet?(deployed?150:8):(PRA[t.k]||0)):(trebuchet?(deployed?1:2):(MA[t.k]||0));
  const building=t.s&&typeof B!=='undefined'?B[t.k]:null;
  const armorUpgrade=building?.structureTechArmor?Number(!!ta.mas)+Number(!!ta.arch):ta.arch?(cls==='s'?3:1):0;
- const armor=t.s?((building?.armor?.[cls==='p'?'p':'m']??(cls==='p'?8:2))+armorUpgrade):cls==='p'?baseArmor+ib+(t.k==='knight'&&S.civ?.[t.t]===4&&ta.savar?2:t.k==='knight'&&ta.pala?1:0)+(t.k==='skirm'?(ta.imperialSkirmisher?2:ta.elsk?1:0):0)+(elite?.armor?.p||0)+incaShield+regionalArmor+lastKhansArmor+lithShields+sicilianHauberk+(t.k==='turtle'&&ta.eliteTurtle?5:0)+(t.k==='caravel'&&eliteCaravelActive(t.t)?1:0)+(t.k==='batele'&&ta.heavyBatele?1:0):baseArmor+ib+teutonArmor+(t.k==='knight'&&S.civ?.[t.t]===4&&ta.savar?1:0)+(t.k==='mil'&&ta.longs?1:0)+(elite?.armor?.m||0)+ironclad+incaShield+regionalArmor+lastKhansArmor+lithShields+sicilianHauberk+bengaliMonk+gurjaraGuard+(t.k==='turtle'&&ta.eliteTurtle?1:0);
+ const armor=t.s?((building?.armor?.[cls==='p'?'p':'m']??(cls==='p'?8:2))+armorUpgrade):cls==='p'?baseArmor+ib+(t.k==='knight'&&S.civ?.[t.t]===4&&ta.savar?2:t.k==='knight'&&ta.pala?1:0)+(t.k==='skirm'?(ta.imperialSkirmisher?2:ta.elsk?1:0):0)+(elite?.armor?.p||0)+incaShield+regionalArmor+lastKhansArmor+lithShields+sicilianHauberk+(t.k==='turtle'&&ta.eliteTurtle?5:0)+(t.k==='caravel'&&eliteCaravelActive(t.t)?1:0)+(t.k==='batele'&&ta.heavyBatele?1:0):baseArmor+ib+teutonArmor+(t.k==='knight'&&S.civ?.[t.t]===4&&ta.savar?1:0)+(t.k==='mil'&&ta.longs?1:0)+(elite?.armor?.m||0)+ironclad+incaShield+regionalArmor+lastKhansArmor+lithShields+sicilianHauberk+gurjaraGuard+(t.k==='turtle'&&ta.eliteTurtle?1:0);
  const longshipArmor=!t.s&&t.k==='longship'&&eliteLongshipActive(t.t)?(cls==='p'?3:1):0;
  const strip=!t.s&&Number.isInteger(t.obuchArmorShred)?Math.max(0,Math.min(10,t.obuchArmorShred)):0;
  const gunpowderArmor=!t.s&&S.civ?.[t.t]===13&&GUNPOWDER_UNITS.has(t.k)?1:0;
  const turkishScoutArmor=cls==='p'&&!t.s&&t.k==='scout'&&S.civ?.[t.t]===9?1:0;
  const navalArmor=cls==='p'&&!t.s&&U[t.k]?.sh&&ta.careening?
   (S.civ?.[t.t]===27?1+Number(!!ta.dryDock):Number(t.k==='thirisadai')):0;
- const total=armor+navalArmor+romanInfantryArmor+romanGalleyArmor+armenianFereters+italianArmor+longshipArmor+gunpowderArmor+turkishScoutArmor;
+ const total=armor+bengaliMonk+navalArmor+romanInfantryArmor+romanGalleyArmor+armenianFereters+italianArmor+longshipArmor+gunpowderArmor+turkishScoutArmor;
  return t.s?armor:total-Math.min(Math.max(0,total),strip);
 }
 
@@ -207,7 +206,7 @@ function factionCounterBonus(a,t,base){
  const mounted=S.civ?.[a.t]===39&&(U[a.k]?.mt||CAVARM.has(a.k))&&age>=1;
  const boosted=mounted?Math.round(bonus*(1+.1*(age+1))):bonus;
  const defended=Math.max(0,boosted-cavalryCounterArmor(t));
- const bengali=S.civ?.[t.t]===38&&['ele','eled','batele'].includes(t.k);
+ const bengali=S.civ?.[t.t]===38&&ELEPHANT_UNITS.has(t.k);
  return bengali?Math.round((defended+savar+persianTeam)*.75):defended+savar+persianTeam;
 }
 function georgianMonaspaFormationBonus(a){
@@ -571,11 +570,13 @@ function beginConversion(units,target){
 }
 function conversionWindow(target){
  const tech=S.tech[target.t]||{},resistance=(tech.devotion?1:0)+(tech.faith?4:0)+(target.k==='slinger'?2:0);
- const scout=target.k==='scout'||target.k==='winged',ship=!!U[target.k]?.sh,
-  bengaliResist=S.civ?.[target.t]===38&&
-   (target.k==='mon'||['eled','batele','ele'].includes(target.k))?3:0;
+ const scout=target.k==='scout'||target.k==='winged',ship=!!U[target.k]?.sh;
+ const bengaliElephant=S.civ?.[target.t]===38&&ELEPHANT_UNITS.has(target.k);
  const teutonResist=S.civ?.[target.t]===5||(typeof alliedCivilizationIds==='function'&&alliedCivilizationIds(target.t).includes(5));
- return {min:(target.s?15:5)+resistance+bengaliResist+(scout?3:ship?2:0)+(teutonResist?3:0),max:(target.s?25:9)+resistance+bengaliResist+(scout?1:ship?2:0)+(teutonResist?1:0)};
+ return {
+  min:(target.s?15:5)+resistance+(bengaliElephant?3:0)+(scout?3:ship?2:0)+(teutonResist?3:0),
+  max:(target.s?25:9)+resistance+(bengaliElephant?1:0)+(scout?1:ship?2:0)+(teutonResist?1:0)
+ };
 }
 function completeConversion(u,target){
  const team=u.t,oldTeam=target.t;

@@ -87,40 +87,71 @@ test('Bengali age advancement creates two real Villagers at every living Town Ce
  assert.equal(run("S.us.filter(u=>u.k==='vil'&&u.t===0).length"),6);
 });
 
-test('Bengali elephants receive reduced counter damage and their Monks have additional armour',()=>{
+test('All modelled Bengali elephants resist counter damage and Monks gain both armour bonuses',()=>{
  const run=game();
- assert.equal(run("factionCounterBonus({k:'spear',t:1},{k:'batele',t:0},20)"),15);
- assert.equal(run("factionCounterBonus({k:'spear',t:1},{k:'knight',t:0},20)"),20);
- const monk=run("combatArmor({k:'mon',t:0},'m')");
- assert.equal(monk-run("combatArmor({k:'mon',t:1},'m')"),3);
- run("S.civ[0]=0");
- assert.equal(run("factionCounterBonus({k:'spear',t:1},{k:'batele',t:0},20)"),20);
-});
-
-test('Bengali Elephant and Monk conversion resistances apply only to the actual defending faction',()=>{
- const run=game();
- for(const k of ['batele','eled','mon']){
-  const bengali=copy(run,"conversionWindow({k:'"+k+"',t:0})");
-  const other=copy(run,"conversionWindow({k:'"+k+"',t:1})");
-  assert.equal(bengali.min-other.min,3);
-  assert.equal(bengali.max-other.max,3);
+ for(const kind of ['batele','ballistaEle','ele','eled']){
+  assert.equal(run(`factionCounterBonus({k:'spear',t:1},{k:'${kind}',t:0},20)`),15,kind);
+  assert.equal(run(`factionCounterBonus({k:'spear',t:0},{k:'${kind}',t:1},20)`),20,kind);
  }
- assert.deepEqual(copy(run,"conversionWindow({k:'vil',t:0})"),copy(run,"conversionWindow({k:'vil',t:1})"));
+ assert.equal(run("factionCounterBonus({k:'spear',t:1},{k:'knight',t:0},20)"),20);
+ for(const armour of ['m','p']){
+  assert.equal(run(`combatArmor({k:'mon',t:0},'${armour}')-combatArmor({k:'mon',t:1},'${armour}')`),3);
+ }
+ run("globalThis.spear=addU(1,'spear',21,29)");
+ for(const kind of ['batele','ballistaEle']){
+  run(`S.civ[0]=38;globalThis.elephant=addU(0,'${kind}',22,29);hit(spear,elephant)`);
+  const resisted=run('mhp(elephant)-elephant.hp');
+  run('S.civ[0]=0;elephant.hp=mhp(elephant);hit(spear,elephant)');
+  assert.equal(run('mhp(elephant)-elephant.hp')-resisted,4,kind);
+ }
 });
 
-test('Bengali team bonus grants 10% food on actual Cart trade delivery and cannot repeat without a new trip',()=>{
+test('Bengali elephant conversion windows extend by three seconds at the start and one at the end',()=>{
+ const run=game();
+ for(const kind of ['batele','ballistaEle','ele','eled']){
+  const bengali=copy(run,`conversionWindow({k:'${kind}',t:0})`);
+  const other=copy(run,`conversionWindow({k:'${kind}',t:1})`);
+  assert.equal(bengali.min-other.min,3,kind);
+  assert.equal(bengali.max-other.max,1,kind);
+ }
+ for(const kind of ['vil','mon']){
+  assert.deepEqual(copy(run,`conversionWindow({k:'${kind}',t:0})`),
+   copy(run,`conversionWindow({k:'${kind}',t:1})`),kind);
+ }
+});
+
+test('Bengali ships regenerate 15 HP per minute during their regular simulation ticks',()=>{
+ const run=game();
+ run("S.wt.fill(1);setDiplomacy(0,1,'ally');globalThis.ships=['gal','fish','trn','cog'].map((kind,i)=>addU(0,kind,20+i*3,30));globalThis.ally=addU(1,'gal',20,39);globalThis.cart=addU(0,'cart',20,48);globalThis.dead=addU(0,'gal',24,39);dead.hp=0;for(const u of [...ships,ally,cart])u.hp=mhp(u)-20;ships[3].tradePaused=true");
+ run('for(let tick=0;tick<1800;tick++)for(const u of [...ships,ally,cart,dead])upU(u,1/30)');
+ for(let i=0;i<4;i++){
+  assert.ok(Math.abs(run(`mhp(ships[${i}])-ships[${i}].hp`)-5)<1e-8);
+ }
+ assert.equal(run('mhp(ally)-ally.hp'),20);
+ assert.equal(run('mhp(cart)-cart.hp'),20);
+ assert.equal(run('dead.hp'),0);
+ run('ships[0].hp=mhp(ships[0])-.1;upU(ships[0],1)');
+ assert.equal(run('ships[0].hp'),run('mhp(ships[0])'));
+});
+
+test('Bengali trade grants 10% food on Cart and allied Cog deliveries once per trip',()=>{
  const run=game();
  run("globalThis.home=addB(0,'market',36,35,true);globalThis.destination=addB(1,'market',53,35,true);globalThis.cart=addU(0,'cart',37.5,36.5);setDiplomacy(0,1,'neutral');cart.tradeFromKey='0:market:36:35';cart.tradeDestKey='1:market:53:35';cart.tradeReturning=true;cart.tradeCargo=50");
- assert.ok(Math.abs(run("civilizationTeamBonusAdd(0,'tradeFood')")-.1)<1e-10);
  const gold=run('S.res[0].g'),food=run('S.res[0].f');
- run('tickTrader(cart,1/30)');
+ run('upU(cart,1/30)');
  assert.equal(run('S.res[0].g'),gold+50);
  assert.equal(run('S.res[0].f'),food+5);
  assert.equal(run('cart.tradeCargo'),0);
- run('tickTrader(cart,1/30)');
+ run('upU(cart,1/30)');
  assert.equal(run('S.res[0].f'),food+5);
- run('S.civ[0]=0;S.civ[1]=38;setDiplomacy(0,1,"ally")');
+ run("S.civ[0]=0;S.civ[1]=38;setDiplomacy(0,1,'ally');S.wt.fill(1);addB(0,'dock',36,46,true);addB(1,'dock',53,46,true);globalThis.cog=addU(0,'cog',37,47);cog.tradeFromKey='0:dock:36:46';cog.tradeDestKey='1:dock:53:46';cog.tradeReturning=true;cog.tradeCargo=80");
  assert.ok(Math.abs(run("civilizationTeamBonusAdd(0,'tradeFood')")-.1)<1e-10);
+ run('upU(cog,1/30)');
+ assert.equal(run('S.res[0].g'),gold+130);
+ assert.equal(run('S.res[0].f'),food+13);
+ assert.equal(run('cog.tradeCargo'),0);
+ run('upU(cog,1/30)');
+ assert.equal(run('S.res[0].f'),food+13);
  run('setDiplomacy(0,1,"enemy")');
  assert.equal(run("civilizationTeamBonusAdd(0,'tradeFood')"),0);
 });

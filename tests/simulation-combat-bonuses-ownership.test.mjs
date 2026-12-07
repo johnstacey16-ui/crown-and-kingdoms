@@ -17,7 +17,7 @@ test('one damage-bonus module owns every armoured-unit bonus helper',()=>{
   assert.match(bonuses,pattern,name+' should live in the dedicated module');
   assert.doesNotMatch(simulation,pattern,name+' must not be redeclared');
  }
- for(const name of ['SPEAR_CAVALRY','SPEAR_CAMELS','SPEAR_ELEPHANTS','SKIRM_ARCHER_KINDS',
+ for(const name of ['SPEAR_CAVALRY','SPEAR_CAMELS','SKIRM_ARCHER_KINDS',
   'SKIRM_CAV_ARCHER_KINDS','CAMEL_CAVALRY','CAMEL_CLASS']){
   assert.match(bonuses,new RegExp('const '+name+'='));
   assert.doesNotMatch(simulation,new RegExp('const '+name+'='));
@@ -121,9 +121,9 @@ test('all browser/offline/headless scripts load bonus rules once before damage',
 });
 
 test('independent combat helper execution keeps source-pinned class counters',()=>{
- const ctx={U:{spear:{bn:{}},camel:{bn:{}}},S:{tech:[{}]},imperialCamelActive:()=>false};
+ const ctx={S:{tech:[{}]},imperialCamelActive:()=>false};
  vm.createContext(ctx);
- vm.runInContext(bonuses+'\n;globalThis.bonuses={spearLineBonus,camelLineBonus,meleeResearchAttackBonus};',ctx);
+ vm.runInContext(read('js/config.js')+'\n'+bonuses+'\n;globalThis.bonuses={spearLineBonus,camelLineBonus,meleeResearchAttackBonus};',ctx);
  const spear={k:'spear',t:0},camel={k:'camel',t:0},knight={k:'knight',t:0};
  assert.equal(ctx.bonuses.spearLineBonus(spear,knight),15);
  assert.equal(ctx.bonuses.spearLineBonus(spear,camel),12);
