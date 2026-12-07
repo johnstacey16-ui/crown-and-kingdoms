@@ -227,3 +227,7 @@ After `0c04008`, Caravel bolts reuse saved aim and ordinary damage for each host
 ### 2026-12-07 — Portuguese Organ Guns
 
 After `ea20991`, each pellet uses a fixed impact point and resolves one hit. Saving the volley also preserves pellets whose target has been removed, so other units in the spread can still be hit after a reload. [Organ Gun](https://aoe2civs.com/unit/organ-gun) · [Elite Organ Gun](https://aoe2civs.com/unit/elite-organ-gun).
+
+### 2026-12-07 — Feitoria durability
+
+After `4b0675c`, the Feitoria shares its Masonry multiplier across standing and newly built structures. Building-class armour reduces bonus damage separately, and each repair worker spends their own kingdom’s gold and stone. [Feitoria](https://aoe2civs.com/building/feitoria).
