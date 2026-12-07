@@ -13,7 +13,7 @@ function game(){
 }
 const copy=(run,expr)=>JSON.parse(run('JSON.stringify('+expr+')'));
 
-test('Dravidian stable ID, Castle Urumi line and distinct Dock Elite Thirisadai technology',()=>{
+test('Dravidian stable ID, Castle Urumi line and Imperial Dock warship',()=>{
  const run=game();
  assert.equal(run('CIV.length'),43);
  assert.equal(run('CIV[36].n'),'Bohemians');
@@ -24,8 +24,8 @@ test('Dravidian stable ID, Castle Urumi line and distinct Dock Elite Thirisadai 
   assert.equal(run("rsOf(castle).includes('"+key+"')"),true);
  assert.equal(run("trOf(dock).includes('thirisadai')"),true);
  assert.equal(run("trOf({k:'dock',t:1}).includes('thirisadai')"),false);
- assert.equal(run("rsOf(dock).includes('eliteThirisadai')"),true);
- assert.equal(run("rsOf({k:'dock',t:1}).includes('eliteThirisadai')"),false);
+ assert.equal(run("rsOf(dock).includes('eliteThirisadai')"),false);
+ assert.equal(run("research(dock,'eliteThirisadai')"),false);
 });
 
 test('regional Elephant Archer is Castle-age Dravidian production, not global cavalry access',()=>{
@@ -219,20 +219,54 @@ test('Urumi ranks charge against units and resolve one blast per strike',()=>{
  assert.equal(run("addU(0,'urumi',20,31).urumiReadyAt-S.t"),20);
 });
 
-test('Thirisadai projectiles use three actual ballistic paths and Elite is a paid Dock upgrade',()=>{
+test('Imperial Thirisadai uses the real paid Dock queue and shared naval upgrades',()=>{
  const run=game();
- run("globalThis.ship=addU(0,'thirisadai',21,30);globalThis.foeShip=addU(1,'gal',26,30);S.pj=[]");
- run('launchProjectile(ship,foeShip)');
- assert.equal(run('S.pj.length'),3);
- assert.equal(run("S.pj.every(p=>p.a.k==='thirisadai'&&p.t===foeShip)"),true);
- const previous=run('ship.hp');
- assert.equal(run("research(dock,'eliteThirisadai')"),true);
- run('upB(dock,TE.eliteThirisadai.t+1)');
- assert.equal(run('S.tech[0].eliteThirisadai'),1);
- assert.equal(run('ship.hp'),previous+65);
- assert.equal(run('S.tech[0].atkb.thirisadai'),3);
- run('S.civ[0]=0');
- assert.equal(run("rsOf(dock).includes('eliteThirisadai')"),false);
+ run('S.wt[(dock.y-1)*W+dock.x-1]=1;S.age[0]=2');
+ assert.equal(run("train(dock,'thirisadai')"),false);
+ run('S.age[0]=3;S.res[0].g=59');
+ assert.equal(run("train(dock,'thirisadai')"),false);
+ run('S.res[0].g=10000');
+ assert.equal(run("train(dock,'thirisadai')"),true);
+ assert.deepEqual(copy(run,'[dock.q[0].t,dock.q[0].paidCost,S.res[0].w,S.res[0].g]'),[40,{w:180,g:60},9820,9940]);
+ run('upB(dock,39)');
+ assert.equal(run('S.us.length'),0);
+ run("upB(dock,1);globalThis.ship=S.us.find(u=>u.k==='thirisadai')");
+ assert.deepEqual(copy(run,"[ship.hp,unitSpeed(ship),unitSight(ship),attackRange(ship),combatArmor(ship,'m'),combatArmor(ship,'p'),U.thirisadai.cd]"),[250,1.25,9,7,2,11,3.45]);
+ run('S.tech[0].atkR2=1;S.tech[0].careening=1;S.tech[0].dryDock=1');
+ assert.deepEqual(copy(run,"[attackRange(ship),combatArmor(ship,'p'),unitSpeed(ship)]"),[10,12,1.4375]);
+ run("globalThis.univ=addB(0,'univ',33,21,true)");
+ assert.equal(run("research(univ,'chem')"),true);
+ run('upB(univ,TE.chem.t)');
+ assert.equal(run('S.tech[0].atkb.thirisadai'),1);
+});
+
+test('Thirisadai lands a main arrow and four weaker hits after saving in flight',()=>{
+ const run=game();
+ run(`globalThis.ship=addU(0,'thirisadai',21,30);
+  globalThis.foeShip=addU(1,'gal',26,30);
+  globalThis.damageFromVolley=target=>{
+   target.hp=600;launchProjectile(ship,target);pjs(1);return 600-target.hp;
+  };
+  launchProjectile(ship,foeShip);`);
+ assert.equal(run('S.pj.length'),5);
+ assert.equal(run("S.pj.filter(p=>p.a.thirisadaiSecondary===true).length"),4);
+ assert.equal(run("new Set(S.pj.map(p=>p.ty)).size"),5);
+ assert.equal(run("saveG(false,'thirisadai-volley')"),true);
+ run(`const bad=JSON.parse(localStorage.getItem('thirisadai-volley'));
+  bad.pj[1].a.k='gal';
+  localStorage.setItem('thirisadai-invalid',JSON.stringify(bad));`);
+ assert.equal(run("loadG(false,'thirisadai-invalid')"),false);
+ assert.equal(run("loadG(false,'thirisadai-volley')"),true);
+ assert.equal(run("S.pj.filter(p=>p.a.thirisadaiSecondary===true).length"),4);
+ const damage=run("globalThis.foeShip=S.us.find(u=>u.k==='gal');globalThis.ship=S.us.find(u=>u.k==='thirisadai');foeShip.hp=600;pjs(1);600-foeShip.hp");
+ assert.equal(damage,run("Math.max(0,10-combatArmor(foeShip,'p'))+7+4"));
+ run("globalThis.foeFire=addU(1,'fire',26,31);globalThis.foeRam=addU(1,'ram',26,32);globalThis.foeWall=addB(1,'wall',26,33,true);globalThis.foeThirisadai=addU(1,'thirisadai',27,30)");
+ assert.equal(run('damageFromVolley(foeFire)'),run("Math.max(1,10-combatArmor(foeFire,'p'))+4"));
+ assert.equal(run('damageFromVolley(foeRam)'),8);
+ run('S.tech[1].siegeRam=1');
+ assert.equal(run('damageFromVolley(foeRam)'),6);
+ assert.equal(run('damageFromVolley(foeWall)'),run("Math.max(1,17-combatArmor(foeWall,'p'))+4"));
+ assert.equal(run('damageFromVolley(foeThirisadai)'),6);
 });
 
 test('current-build saves retain Dravidian ships, charged Urumi state and research',()=>{

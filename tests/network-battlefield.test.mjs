@@ -241,6 +241,14 @@ test('Urumi charge readiness is part of the world checksum',()=>{
  assert.notEqual(c.worldHash(),before);
 });
 
+test('Thirisadai light-arrow state is part of the world checksum',()=>{
+ const c=fixture();
+ c.run("S.civ[0]=37;launchProjectile(addU(0,'thirisadai',24.5,21.5),target)");
+ const before=c.worldHash();
+ c.run('delete S.pj[1].a.thirisadaiSecondary');
+ assert.notEqual(c.worldHash(),before);
+});
+
 test('terminal match state is part of the world checksum',()=>{
  const c=fixture(),before=c.worldHash();c.run("S.over='win';S.why='All hostile Town Centres have fallen'");
  const end=c.worldHash();assert.notEqual(end,before);c.run("S.why='Different result'");assert.notEqual(c.worldHash(),end);

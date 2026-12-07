@@ -11,7 +11,8 @@ function unitSpeed(u){
   const clinker=tech.clinkerConstruction?1.1:1;
   return base*caravan*clinker*(tech.clinkerConstruction&&tech.carvelHull?1.1:1);
  }
- return (u.k==='scout'&&tech.lcav?1.5:U[u.k].sp+(u.k==='ghulam'?eliteUniqueUnitUpgrade(u.k,u.t)?.speedBonus||0:0))*((tech.husb&&(CAVARM.has(u.k)||u.k==='arambai'))?1.1:1)*((tech.squires&&INFARM.has(u.k))?1.1:1)*((u.k==='mil'&&tech.man)?(.96/.9):1)*(u.k==='vil'?1+(tech.wheel?.1:0)+(tech.handcart?.1:0):1)*((tech.fervor&&u.k==='mon')?1.15:1)*((tech.drill&&B.siege.tr.includes(u.k))?1.5:1)*
+ const dryDock=u.k==='thirisadai'&&tech.dryDock?1.15:1;
+ return dryDock*(u.k==='scout'&&tech.lcav?1.5:U[u.k].sp+(u.k==='ghulam'?eliteUniqueUnitUpgrade(u.k,u.t)?.speedBonus||0:0))*((tech.husb&&(CAVARM.has(u.k)||u.k==='arambai'))?1.1:1)*((tech.squires&&INFARM.has(u.k))?1.1:1)*((u.k==='mil'&&tech.man)?(.96/.9):1)*(u.k==='vil'?1+(tech.wheel?.1:0)+(tech.handcart?.1:0):1)*((tech.fervor&&u.k==='mon')?1.15:1)*((tech.drill&&B.siege.tr.includes(u.k))?1.5:1)*
  caravan*(u.k==='cart'&&caravanseraiAuraActive(u)?B.caravanserai.tradeAura.speed:1)*
  (S.civ?.[u.t]===12&&u.k==='batele'?1.1:1)*
  (S.civ?.[u.t]===32&&(u.k==='spear'||u.k==='skirm')?1.1:1)*
