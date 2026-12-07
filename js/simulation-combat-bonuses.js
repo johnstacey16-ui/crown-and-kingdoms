@@ -100,7 +100,7 @@ function combatArmor(t,cls){
  const warship=S.civ?.[t.t]===27?burmeseWarshipProfile(t.k,t.t):null;
  const baseArmor=warship?(cls==='p'?warship.pierceArmor:warship.meleeArmor):t.k==='hulk'?(cls==='p'?1:HULK_TIERS[burmeseWarshipTier(t.t)].meleeArmor):cls==='p'?(trebuchet?(deployed?150:8):(PRA[t.k]||0)):(trebuchet?(deployed?1:2):(MA[t.k]||0));
  const buildingArmor=t.s&&typeof B!=='undefined'?B[t.k]?.armor:null;
- const armor=t.s?((buildingArmor?.[cls==='p'?'p':'m']??(cls==='p'?8:2))+(ta.arch?(cls==='s'?3:1):0)):cls==='p'?baseArmor+ib+(t.k==='knight'&&S.civ?.[t.t]===4&&ta.savar?2:t.k==='knight'&&ta.pala?1:0)+(t.k==='skirm'&&ta.elsk?1:0)+(elite?.armor?.p||0)+incaShield+regionalArmor+lastKhansArmor+lithShields+sicilianHauberk+(t.k==='turtle'&&ta.eliteTurtle?5:0):baseArmor+ib+teutonArmor+(t.k==='knight'&&S.civ?.[t.t]===4&&ta.savar?1:0)+(t.k==='mil'&&ta.longs?1:0)+(elite?.armor?.m||0)+ironclad+incaShield+regionalArmor+lastKhansArmor+lithShields+sicilianHauberk+bengaliMonk+gurjaraGuard+(t.k==='turtle'&&ta.eliteTurtle?1:0);
+ const armor=t.s?((buildingArmor?.[cls==='p'?'p':'m']??(cls==='p'?8:2))+(ta.arch?(cls==='s'?3:1):0)):cls==='p'?baseArmor+ib+(t.k==='knight'&&S.civ?.[t.t]===4&&ta.savar?2:t.k==='knight'&&ta.pala?1:0)+(t.k==='skirm'&&ta.elsk?1:0)+(elite?.armor?.p||0)+incaShield+regionalArmor+lastKhansArmor+lithShields+sicilianHauberk+(t.k==='turtle'&&ta.eliteTurtle?5:0)+(t.k==='caravel'&&eliteCaravelActive(t.t)?1:0):baseArmor+ib+teutonArmor+(t.k==='knight'&&S.civ?.[t.t]===4&&ta.savar?1:0)+(t.k==='mil'&&ta.longs?1:0)+(elite?.armor?.m||0)+ironclad+incaShield+regionalArmor+lastKhansArmor+lithShields+sicilianHauberk+bengaliMonk+gurjaraGuard+(t.k==='turtle'&&ta.eliteTurtle?1:0);
  const longshipArmor=!t.s&&t.k==='longship'&&eliteLongshipActive(t.t)?(cls==='p'?3:1):0;
  const strip=!t.s&&Number.isInteger(t.obuchArmorShred)?Math.max(0,Math.min(10,t.obuchArmorShred)):0;
  const gunpowderArmor=!t.s&&S.civ?.[t.t]===13&&GUNPOWDER_UNITS.has(t.k)?1:0;
@@ -285,7 +285,15 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
   else if(warship&&a.k==='gal'&&['ram','treb','siegeTower'].includes(t.k))siegeClassBonus=3;
   else if(warship&&a.k==='fire'&&LONG_RANGE_WARSHIPS.has(t.k))siegeClassBonus=1;
   else if(warship&&a.k==='cgal'&&LAND_SIEGE_WEAPONS.has(t.k))siegeClassBonus=25;
-  else if(a.k==='gal'&&t.k==='hulk')siegeClassBonus=tk.galleon?9:5;
+  else if(a.k==='gal'&&(t.k==='hulk'||t.k==='caravel'))siegeClassBonus=(warship?tk.carrack:tk.galleon)?9:5;
+  else if(a.k==='fire'&&t.k==='caravel')siegeClassBonus=1;
+  else if(a.k==='bomb'&&t.k==='caravel')siegeClassBonus=40;
+  else if(a.k==='caravel'){
+   if(LONG_RANGE_WARSHIPS.has(t.k))
+    siegeClassBonus=Math.max(0,(eliteCaravelActive(a.t)?6:4)-(t.k==='thirisadai'?5:0));
+   else if(t.k==='siegeTower')siegeClassBonus=4;
+   else if(t.k==='ram')siegeClassBonus=S.tech[t.t]?.siegeRam?2:S.tech[t.t]?.cappedRam?3:4;
+  }
   else if(a.k==='mgd')siegeClassBonus=uniqueBonus;
   else if(a.k==='arambai'&&['ram','treb','siegeTower'].includes(t.k))siegeClassBonus=2;
   else if(a.k==='jan'&&(t.k==='ram'||t.k==='siegeTower')){
@@ -313,7 +321,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  (S.civ?.[a.t]===25&&tk.ut25p&&a.k==='cavarch'?1:0)+
  (S.civ?.[a.t]===27&&tk.burmeseInfantry&&INFARM.has(a.k)?Math.max(0,Math.min(3,S.age?.[a.t]||0)):0)+
  (S.civ?.[a.t]===27&&tk.ut27&&!t.s&&ARCHARM.has(t.k)&&(U[a.k]?.mt||CAVARM.has(a.k)||a.k==='arambai')?4:0)+
- (S.civ?.[a.t]===40&&a.k==='gal'?1+(tk.ut40?2:0):0)+(!t.s&&U[t.k]?.sh?(a.k==='caravel'?3:ak.shipBonus||0):0)+lithuanianRelicAttack(a)+charge+urumiCharge+romanCharge+georgianMonaspaFormationBonus(a)+
+ (S.civ?.[a.t]===40&&a.k==='gal'?1+(tk.ut40?2:0):0)+(!t.s&&U[t.k]?.sh?(ak.shipBonus||0):0)+lithuanianRelicAttack(a)+charge+urumiCharge+romanCharge+georgianMonaspaFormationBonus(a)+
  (['scout','winged'].includes(a.k)&&!t.s&&
   (SKIRM_ARCHER_KINDS.has(t.k)||SKIRM_CAV_ARCHER_KINDS.has(t.k))&&
   typeof alliedCivilizationIds==='function'&&alliedCivilizationIds(a.t).includes(35)?1:0)+
@@ -608,7 +616,7 @@ function buildingSight(b,world=S){
  const base=B[b?.k]?.sight??(b?.k==='tc'?11:b?.k==='outpost'?14:8);
  return base+(b?arrowSightBonus(b,world):0);
 }
-function attackRange(a){const warship=S.civ?.[a.t]===27?burmeseWarshipProfile(a.k,a.t):null;if(warship?.range!==undefined)return warship.range+arrowBonus(a);return (U[a.k]?.rng||0)+(a.k==='tca'||a.k==='dka'?0:arrowBonus(a))+(a.k==='cs'&&S.civ?.[a.t]===5&&S.tech[a.t]?.ut5?3:0)+(a.k==='skirm'&&S.civ?.[a.t]===19&&S.tech[a.t]?.ut19p?1:0)+(a.k==='skirm'&&S.tech[a.t]?.elsk?1:0)+(a.k==='mang'&&S.tech[a.t]?.onager?1:0)+(a.k==='cgal'&&S.tech[a.t]?.eliteCgal?1:0)+(a.k==='longship'&&eliteLongshipActive(a.t)?1:0)+(a.k==='gal'&&S.tech[a.t]?.galleon?1:0)+(a.k==='fire'&&S.tech[a.t]?.fastFire?.5:0)+(a.k==='fire'&&S.civ?.[a.t]===3&&S.tech[a.t]?.gf?1:0)
+function attackRange(a){const warship=S.civ?.[a.t]===27?burmeseWarshipProfile(a.k,a.t):null;if(warship?.range!==undefined)return warship.range+arrowBonus(a);return (U[a.k]?.rng||0)+(a.k==='tca'||a.k==='dka'?0:arrowBonus(a))+(a.k==='cs'&&S.civ?.[a.t]===5&&S.tech[a.t]?.ut5?3:0)+(a.k==='skirm'&&S.civ?.[a.t]===19&&S.tech[a.t]?.ut19p?1:0)+(a.k==='skirm'&&S.tech[a.t]?.elsk?1:0)+(a.k==='mang'&&S.tech[a.t]?.onager?1:0)+(a.k==='cgal'&&S.tech[a.t]?.eliteCgal?1:0)+(a.k==='longship'&&eliteLongshipActive(a.t)?1:0)+(a.k==='caravel'&&eliteCaravelActive(a.t)?1:0)+(a.k==='gal'&&S.tech[a.t]?.galleon?1:0)+(a.k==='fire'&&S.tech[a.t]?.fastFire?.5:0)+(a.k==='fire'&&S.civ?.[a.t]===3&&S.tech[a.t]?.gf?1:0)
  +(S.civ?.[a.t]===1&&S.tech?.[a.t]?.ut1&&SKIRM_ARCHER_KINDS.has(a.k)?1:0)
  +(typeof uniqueTechnologyRangeBonus==='function'?uniqueTechnologyRangeBonus(a.k,a.t):0)
  +(S.tech[a.t]?.siegeEngineers&&SIEGE_ENGINEER_RANGED.has(a.k)&&siegeEngineersActive(a.t)?1:0)
@@ -767,6 +775,17 @@ function arambaiStrayTarget(shot){
  }
  return closest;
 }
+function caravelPassThrough(shot){
+ const {a,tx,ty,t}=shot,dx=tx-a.x,dy=ty-a.y,length=Math.hypot(dx,dy);
+ if(!Number.isFinite(length)||length<=0)return;
+ // Keep the post-impact part of the line short. Stop at a targeted building.
+ const limit=length+(t.s?0:1.5);
+ for(const unit of S.us){
+  if(unit===t||unit.hp<=0||unit.ld||!isHostile(a.t,unit.t))continue;
+  const x=unit.x-a.x,y=unit.y-a.y,along=(x*dx+y*dy)/length;
+  if(along>0&&along<=limit&&Math.abs(x*dy-y*dx)/length<.35)dmgT(a,unit);
+ }
+}
 function pjs(dt){
  if(!Number.isFinite(dt)||dt<=0)return;
  for(const p of S.pj){
@@ -798,6 +817,7 @@ function pjs(dt){
    const target=arambaiStrayTarget(p);
    if(target)dmgT(p.a,target);
   }
+  if(p.a.k==='caravel')caravelPassThrough(p);
   // Ballista Elephant bolts deal secondary damage along their firing line.
   // Use the saved shooter coordinates and a bounded extension beyond impact.
   if(p.a.k==='ballistaEle'&&Number.isFinite(p.a.x)&&Number.isFinite(p.a.y)){

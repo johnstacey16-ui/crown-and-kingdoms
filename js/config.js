@@ -67,7 +67,7 @@ Object.assign(U,{
 /* Additional medieval factions; original procedural artwork is the fallback. */
 Object.assign(U,{
  orgun:{n:'Organ Gun',hp:60,sp:.9,dmg:9,rng:7,cd:3.4,delay:.5,ps:8,acc:.9,arm:0,sg:1,cost:{w:80,g:70},t:25,c:'#875b42',r:11,age:2},
- caravel:{n:'Caravel',hp:110,sp:2.15,dmg:7,rng:6.5,cd:2,delay:.35,ps:8,acc:1,arm:1,sh:1,cost:{w:90,g:50},t:30,c:'#4b8296',r:12,age:2,lk:'gal'},
+ caravel:{n:'Caravel',hp:130,sp:1.36,dmg:4,bb:11,rng:6,sight:9,cd:3,delay:.35,ps:8,acc:1,arm:0,sh:1,cost:{w:90,g:43},t:25,c:'#4b8296',r:12,age:2,lk:'gal'},
  arambai:{n:'Arambai',hp:60,sp:1.3,dmg:12,rng:5,cd:2,delay:.6,ps:7,acc:.2,sight:7,arm:0,mt:1,cost:{w:75,g:60},t:18,c:'#965d47',r:10,age:2,lk:'mgd'},
  rattan:{n:'Rattan Archer',hp:45,sp:1.18,dmg:6,rng:5.5,cd:1.8,delay:.35,ps:7,acc:.9,arm:0,cost:{w:50,g:45},t:17,c:'#4b8663',r:8,age:2},
  batele:{n:'Battle Elephant',hp:250,sp:.85,dmg:14,rng:.9,cd:2.1,arm:0,mt:1,cost:{f:120,g:70},t:36,c:'#a38c75',r:13,age:2,lk:'ele'}
@@ -325,7 +325,7 @@ warHulk:{n:'Medium Warships',cost:{w:150,g:100},t:50,age:2,hpb:{hulk:25},fx:t=>u
 carrack:{n:'Heavy Warships',cost:{w:400,g:315},t:65,age:3,pre:'warHulk',hpb:{hulk:25},fx:t=>upgradeBurmeseWarships(t)},
 eliteLongship:{n:'Elite Longship',cost:{f:750,g:475},t:60,age:3,hpb:{longship:5},atkb:{longship:2}},
 eliteTurtle:{n:'Elite Turtle Ship',cost:{f:1000,g:500},t:65,age:3,hpb:{turtle:75},atkb:{turtle:2}},
-eliteCaravel:{n:'Elite Caravel',cost:{w:750,g:475},t:55,age:3,hpb:{caravel:30},atkb:{caravel:2}},
+eliteCaravel:{n:'Elite Caravel',cost:{f:700,g:525},t:60,age:3,hpb:{caravel:20},atkb:{caravel:3}},
 heavyBatele:{n:'Elite Battle Elephant',cost:{f:1000,g:800},t:80,age:3,hpb:{batele:50},atkb:{batele:2}}};
 
 

@@ -193,6 +193,9 @@ function eliteUniqueUnitUpgrade(k,t,world=S){
 function imperialCamelActive(team,world=S){
  return world?.civ?.[team]===13&&!!world?.tech?.[team]?.imperialCamel;
 }
+function eliteCaravelActive(team,world=S){
+ return world?.civ?.[team]===26&&!!world?.tech?.[team]?.eliteCaravel;
+}
 function eliteLongshipActive(team,world=S){
  return world?.civ?.[team]===7&&!!world?.tech?.[team]?.eliteLongship;
 }

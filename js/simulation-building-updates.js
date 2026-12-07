@@ -4,13 +4,15 @@
 const TIGUI_ARROW_OFFSETS=[[-.2,0],[.2,0],[0,-.2],[0,.2],[-.2,-.2],[-.2,.2],[.2,-.2],[.2,.2]];
 // Start applies the full bonus through the existing spawn ledger. Age-up
 // applies only the difference, preserving damage on already fielded ships.
+const PORTUGUESE_SHIP_HP_FRACTIONS=[0,.10,.15,.20];
 function applyPortugueseShipHitPoints(team,previousAge,updateExisting=false){
- const fractions=[0,.10,.15,.20],current=fractions[S.age[team]],previous=fractions[previousAge];
+ const current=PORTUGUESE_SHIP_HP_FRACTIONS[S.age[team]],previous=PORTUGUESE_SHIP_HP_FRACTIONS[previousAge];
  if(!(current>previous))return;
  const increases={};
  for(const [kind,unit] of Object.entries(U)){
   if(!unit.sh)continue;
-  const extra=Math.round(unit.hp*current)-Math.round(unit.hp*previous);
+  const base=unit.hp+(kind==='caravel'&&eliteCaravelActive(team)?TE.eliteCaravel.hpb.caravel:0);
+  const extra=Math.round(base*current)-Math.round(base*previous);
   hpbF(team,kind,extra);increases[kind]=extra;
  }
  if(updateExisting)for(const ship of S.us)
@@ -111,6 +113,11 @@ function applyTechnologyUnitStats(b,e){
    const bonus=Math.round((base+upgrade)*.25)-Math.round(base*.25);
    e={...e,hpb:{...e.hpb,[kind]:upgrade+bonus}};
   }
+ }
+ if(S.civ?.[b.t]===26&&e===TE.eliteCaravel){
+  const base=U.caravel.hp,upgrade=e.hpb.caravel,fraction=PORTUGUESE_SHIP_HP_FRACTIONS[S.age[b.t]];
+  const ageBonusGain=Math.round((base+upgrade)*fraction)-Math.round(base*fraction);
+  e={...e,hpb:{caravel:upgrade+ageBonusGain}};
  }
  if(e.hpb){T0.hpb=T0.hpb||{};for(const q in e.hpb){T0.hpb[q]=(T0.hpb[q]||0)+e.hpb[q];for(const x of S.us)if(x.t===b.t&&x.k===q&&x.hp>0)x.hp+=e.hpb[q]}}
  if(e.atkb){T0.atkb=T0.atkb||{};for(const q in e.atkb)T0.atkb[q]=(T0.atkb[q]||0)+e.atkb[q]}

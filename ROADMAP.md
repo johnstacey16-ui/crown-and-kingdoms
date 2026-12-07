@@ -27,7 +27,9 @@ The owner approves autonomous work on `development` with GitHub CI; merge accept
 
 Portuguese Arquebus leads moving targets and speeds eligible projectiles, including Bombard Tower shots, at the corrected Castle price and research time.
 
-**Next content batch:** Reconcile Portuguese Caravel and Elite Caravel production, combat and naval counters.
+Caravels use the revised Dock price, ranks and naval counters, and fire through hostile units in a line.
+
+**Next content batch:** Reconcile Portuguese Organ Gun and Elite Organ Gun volleys, production and counters.
 
 ### P0 — deployed revision, remaining correctness, and acceptance
 
