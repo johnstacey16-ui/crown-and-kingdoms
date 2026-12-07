@@ -214,6 +214,57 @@ test('Portuguese foragers earn wood from berries alone',()=>{
  assert.equal(run("harvest(1,39,{})[1]"),0);
 });
 
+test('Organ Gun Castle ranks fire independent pellets and keep paid upgrades through older saves',()=>{
+ const run=game(26);
+ run(`S.age[0]=2;
+  globalThis.castleOrder=(type,value,team=0)=>CK_GAME_COMMANDS.execute({type,entities:[castle.netId],value},team,0);`);
+ assert.equal(run("castleOrder('research','eliteOrganGun')"),false);
+ assert.equal(run("castleOrder('train','orgun',1)"),false);
+ assert.equal(run("castleOrder('train','orgun')"),true);
+ assert.deepEqual(json(run,'[S.res[0].w,S.res[0].g,castle.q[0].t]'),[9920,9944,28]);
+ run(`upB(castle,28);globalThis.gun=S.us.find(u=>u.k==='orgun');
+  gun.x=24;gun.y=30;
+  globalThis.primary=addU(1,'mil',28,30);
+  globalThis.flank=addU(1,'skirm',28,30.75);
+  globalThis.friendly=addU(0,'mil',28,29.25);
+  globalThis.off=addU(1,'mil',28,32);
+  primary.hp=flank.hp=friendly.hp=off.hp=100;
+  launchProjectile(gun,primary);`);
+ assert.deepEqual(json(run,"[gun.hp,unitSight(gun),combatArmor(gun,'m'),combatArmor(gun,'p'),attackMinimumRange(gun),S.pj.length]"),[50,8,2,4,1,6]);
+ assert.equal(run('new Set(S.pj.map(p=>p.ty)).size'),6);
+ assert.equal(run("saveG(false,'ck-organ-volley')&&loadG(false,'ck-organ-volley')"),true);
+ assert.equal(run('S.pj.length'),6);
+ run(`globalThis.loadedGun=S.us.find(u=>u.k==='orgun');
+  globalThis.loadedTargets=S.us.filter(u=>u!==loadedGun);
+  pjs(1);`);
+ const infantryHit=run("8-combatArmor(loadedTargets[0],'p')"),skirmisherHit=run("8-combatArmor(loadedTargets[1],'p')");
+ assert.deepEqual(json(run,'loadedTargets.map(u=>u.hp)'),[100-2*infantryHit,100-2*skirmisherHit,100,100]);
+ run("globalThis.home=S.bs.find(b=>b.k==='castle');S.age[0]=3;loadedGun.hp-=13;");
+ assert.equal(run("CK_GAME_COMMANDS.execute({type:'research',entities:[home.netId],value:'ut26p'},0,0)"),true);
+ run('upB(home,32)');
+ assert.deepEqual(json(run,"CK_GAME_COMMANDS.buildingOptions(S,0,home).find(c=>c.value==='eliteOrganGun').cost"),{f:1200,g:500});
+ assert.equal(run("CK_GAME_COMMANDS.execute({type:'research',entities:[home.netId],value:'eliteOrganGun'},0,0)"),true);
+ assert.deepEqual(json(run,'[S.res[0].f,S.res[0].g,home.rs.t]'),[8100,9044,45]);
+ run('upB(home,35)');assert.equal(run('S.tech[0].eliteOrganGun'),undefined);
+ run('upB(home,1)');
+ assert.deepEqual(json(run,"[mhp(loadedGun),loadedGun.hp,unitSight(loadedGun),combatArmor(loadedGun,'p'),unitName('orgun',0)]"),[70,57,9,6,'Elite Organ Gun']);
+ run('launchProjectile(loadedGun,loadedTargets[0]);loadedTargets[0].hp=0;');
+ assert.equal(run('S.pj.length'),7);
+ assert.ok(run('S.pj.every(p=>p.speedBonus===.5)'));
+ const flankBefore=run('loadedTargets[1].hp');
+ run('S.us=S.us.filter(u=>u!==loadedTargets[0]);globalThis.flankId=loadedTargets[1].netId');
+ assert.equal(run("saveG(false,'ck-organ-no-target')&&loadG(false,'ck-organ-no-target')"),true);
+ run("pjs(1);globalThis.home=S.bs.find(b=>b.k==='castle')");
+ assert.ok(run('S.us.find(u=>u.netId===flankId).hp')<flankBefore,'pellets stay in flight after the intended target is removed and the match is reloaded');
+ assert.equal(run("train(home,'orgun')"),true);
+ assert.equal(run('home.q[0].t'),21);
+ assert.equal(run(`saveG(false,'ck-organ-rank');
+  const old=JSON.parse(localStorage.getItem('ck-organ-rank'));delete old.organGunBalance;
+  old.tech[0].hpb.orgun=10;old.tech[0].chem=1;
+  localStorage.setItem('ck-organ-legacy',JSON.stringify(old));loadG(false,'ck-organ-legacy')`),true);
+ assert.deepEqual(json(run,"[mhp(S.us[0]),S.us[0].hp,S.tech[0].atkb.orgun,S.bs.find(b=>b.k==='castle').q[0].t]"),[70,57,3,21]);
+});
+
 test('Portuguese Arquebus charges the Castle price and improves eligible projectile aim and flight',()=>{
  const run=game();
  run(`globalThis.tower=addB(0,'bombardTower',23,30,true);
@@ -256,7 +307,7 @@ test('Portuguese Arquebus charges the Castle price and improves eligible project
  run(`S.pj=[];globalThis.liveTarget=S.us.find(u=>u.k==='mil');
   launchProjectile({k:'orgun',t:0,x:24,y:30.5},liveTarget);
   const cannon=addU(0,'bomb',24,32);cannon.ag={x:28,y:32};cannon.cd=0;updateGroundAttack(cannon,1);`);
- assert.deepEqual(json(run,'S.pj.map(p=>p.speedBonus)'),[.5,.5,.5,.2]);
+ assert.deepEqual(json(run,'S.pj.map(p=>p.speedBonus)'),[.5,.5,.5,.5,.5,.5,.2]);
  assert.equal(run('S.pj.at(-1).ground'),true);
  run('S.civ[0]=0');
  assert.deepEqual(json(run,'projectileAim(shooter,target)'),baseline);

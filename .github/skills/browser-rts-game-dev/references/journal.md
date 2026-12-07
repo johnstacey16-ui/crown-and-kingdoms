@@ -223,3 +223,7 @@ After `4f0390f`, eligible shots use the same projectile speed for target leading
 ### 2026-12-07 — Portuguese Caravels
 
 After `0c04008`, Caravel bolts reuse saved aim and ordinary damage for each hostile unit on their line. The Elite upgrade applies the Portuguese age bonus to the new base health and migrates existing ships without resetting damage. [Caravel](https://aoe2civs.com/unit/caravel) · [Elite Caravel](https://aoe2civs.com/unit/elite-caravel).
+
+### 2026-12-07 — Portuguese Organ Guns
+
+After `ea20991`, each pellet uses a fixed impact point and resolves one hit. Saving the volley also preserves pellets whose target has been removed, so other units in the spread can still be hit after a reload. [Organ Gun](https://aoe2civs.com/unit/organ-gun) · [Elite Organ Gun](https://aoe2civs.com/unit/elite-organ-gun).
