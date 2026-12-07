@@ -287,3 +287,7 @@ After `adb520c1`, Castle Age changes deployed Camel Scouts in place, and spawn r
 ### 2026-12-07 — Roman infantry and Centurion ranks
 
 After `6887ddc1`, Legionary research preserves wounds, queue progress and payment. Both Centurion ranks provide the same attack rate, with rank-specific movement and radius. Combat and production share the Comitatenses unit list, and multiplayer checksums include the next charged strike. [Centurion balance update](https://www.ageofempires.com/news/preview-age-of-empires-ii-definitive-edition-update-95810/) · [Legionary data](https://aoe2civs.com/unit/legionary).
+
+### 2026-12-07 — Roman Ballistas and Scorpion bonuses
+
+After `87e605a4`, Galley damage from Ballistas uses the same researched stat in combat and the HUD. Its firing-rate effect applies to Scorpions. The single Roman Galley and Dromon armour grant stays consistent across ranks. Scorpion payment and allied minimum range read the civilization catalogue, and Heavy Scorpions display their researched name. [Roman balance changes](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-87863/) · [Scorpion gold cost patch](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-153015/).

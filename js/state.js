@@ -31,6 +31,7 @@ function unitName(k,t,world=S){
  if(k==='cavarch'&&tech.heavyCavArch)return 'Heavy Cavalry Archer';
  if(k==='turtle'&&tech.eliteTurtle)return 'Elite Turtle Ship';
  if(k==='batele'&&tech.heavyBatele)return 'Elite Battle Elephant';
+ if(k==='scor'&&tech.heavyScorp)return TE.heavyScorp.n;
  if(k==='mang'&&tech.siegeOnager)return 'Siege Onager';
  if(k==='mang'&&tech.onager)return 'Onager';
  if(k==='ram'&&tech.siegeRam)return 'Siege Ram';

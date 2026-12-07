@@ -96,7 +96,7 @@ function combatArmor(t,cls){
  // The former Pavise effect is now an Italian passive, excluding Skirmishers.
  const italianArmor=S.civ?.[t.t]===15&&(t.k==='condottiero'||SKIRM_ARCHER_KINDS.has(t.k)&&t.k!=='skirm')?1:0;
  const romanInfantryArmor=S.civ?.[t.t]===40&&INFARM.has(t.k)?ib:0;
- const romanGalleyArmor=S.civ?.[t.t]===40?(t.k==='gal'?1+(ta.galleon?1:0):t.k==='dromon'?1:0):0;
+ const romanNavalArmor=S.civ?.[t.t]===40?CIV[40].navalArmor[t.k]||0:0;
   const armenianFereters=S.civ?.[t.t]===41&&ta.ut41p&&INFARM.has(t.k)&&t.k!=='spear'?2:0;
  const teutonArmor=!t.s&&cls!=='p'&&S.civ?.[t.t]===5&&(INFARM.has(t.k)||CAVARM.has(t.k))?Math.max(0,Math.min(2,(S.age?.[t.t]||0)-1)):0;
  // Packing retains the last completed form until the transition finishes.
@@ -112,7 +112,7 @@ function combatArmor(t,cls){
  const turkishScoutArmor=cls==='p'&&!t.s&&t.k==='scout'&&S.civ?.[t.t]===9?1:0;
  const navalArmor=cls==='p'&&!t.s&&U[t.k]?.sh&&ta.careening?
   (S.civ?.[t.t]===27?1+Number(!!ta.dryDock):Number(t.k==='thirisadai')):0;
- const total=armor+bengaliMonk+navalArmor+romanInfantryArmor+romanGalleyArmor+armenianFereters+italianArmor+longshipArmor+gunpowderArmor+turkishScoutArmor;
+ const total=armor+bengaliMonk+navalArmor+romanInfantryArmor+romanNavalArmor+armenianFereters+italianArmor+longshipArmor+gunpowderArmor+turkishScoutArmor;
  return t.s?armor:total-Math.min(Math.max(0,total),strip);
 }
 
@@ -302,7 +302,8 @@ function researchedUnitAttackBonus(kind,team,tech){
  // For Burmese cannon hulls the reference profile supplies the full base
  // attack. Chemistry unlocks production and Elite switches the profile.
  if(kind==='cgal'&&S.civ?.[team]===27)return 0;
- const researched=tech.atkb?.[kind]||0;
+ const ballistas=kind==='gal'&&S.civ?.[team]===40&&tech.ut40?TE.ut40.attackBonus.gal:0;
+ const researched=(tech.atkb?.[kind]||0)+ballistas;
  if(kind!=='mang'||S.civ?.[team]!==8||!tech.ut8p)return researched;
  // Only Mangonel-line upgrades change the reference attack for this bonus.
  const tierAttack=U.mang.dmg+(tech.onager?TE.onager.atkb.mang:0)+
@@ -403,7 +404,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  (S.civ?.[a.t]===25&&tk.ut25p&&a.k==='cavarch'?1:0)+
  (S.civ?.[a.t]===27&&tk.burmeseInfantry&&INFARM.has(a.k)?Math.max(0,Math.min(3,S.age?.[a.t]||0)):0)+
  (S.civ?.[a.t]===27&&tk.ut27&&!t.s&&ARCHARM.has(t.k)&&(U[a.k]?.mt||CAVARM.has(a.k)||a.k==='arambai')?4:0)+
- (S.civ?.[a.t]===40&&a.k==='gal'?1+(tk.ut40?2:0):0)+(!t.s&&U[t.k]?.sh?(ak.shipBonus||0):0)+lithuanianRelicAttack(a)+charge+urumiCharge+romanCharge+georgianMonaspaFormationBonus(a)+
+ (!t.s&&U[t.k]?.sh?(ak.shipBonus||0):0)+lithuanianRelicAttack(a)+charge+urumiCharge+romanCharge+georgianMonaspaFormationBonus(a)+
  (['scout','winged'].includes(a.k)&&!t.s&&
   (SKIRM_ARCHER_KINDS.has(t.k)||SKIRM_CAV_ARCHER_KINDS.has(t.k))&&
   typeof alliedCivilizationIds==='function'&&alliedCivilizationIds(a.t).includes(35)?1:0)+
@@ -682,7 +683,12 @@ function attackMinimumRange(u){
 }
 function romanScorpionMinimumRange(u){
  if(u?.k!=='scor')return 0;
- return typeof alliedCivilizationIds==='function'&&alliedCivilizationIds(u.t).includes(40)?1:2;
+ const base=U.scor.minR;
+ if(typeof alliedCivilizationIds!=='function')return base;
+ let minimum=base;
+ for(const id of alliedCivilizationIds(u.t))
+  minimum=Math.min(minimum,CIV[id].teamScorpionMinimumRange??base);
+ return minimum;
 }
 function romanCenturionAura(u){
  if(!u||S?.civ?.[u.t]!==40||!ROMAN_INFANTRY_LINE.has(u.k)||!Array.isArray(S.us))return null;
@@ -699,7 +705,7 @@ function attackReload(u){
  if(u.k==='camel'&&S.civ?.[u.t]===13)return U.camel.cd/1.2;
  const base=u.k==='skirm'&&S.tech[u.t]?.imperialSkirmisher?3.05:(u.k==='knight'&&S.tech[u.t]?.pala)||(u.k==='scout'&&S.tech[u.t]?.huss)?1.9:u.k==='fire'&&S.tech[u.t]?.fastFire?.25:U[u.k]?.cd||2;
  if(u.k==='gal'&&S.civ?.[u.t]===8)return base/1.25;
- if(S.civ?.[u.t]===40&&S.tech?.[u.t]?.ut40&&['scor','gal'].includes(u.k))return base/1.33;
+ if(u.k==='scor'&&S.civ?.[u.t]===40&&S.tech?.[u.t]?.ut40)return base/TE.ut40.attackRate.scor;
  const aura=romanCenturionAura(u);
  if(aura)return base/aura.attackRate;
  if(S.civ?.[u.t]===37&&['skirm','eled'].includes(u.k))return base/1.25;

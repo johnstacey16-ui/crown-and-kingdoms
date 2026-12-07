@@ -21,7 +21,7 @@ const DS={'Battle Elephant':'Heavy cavalry that tramples nearby enemies.','Elite
 'Centurion':'Roman mounted commander; nearby Militia and Legionaries attack and move faster.',
 'Legionary':'Roman armoured infantry replacing the late Militia line after research.',
 'Legionary Upgrade':'Turns Roman Militia into Legionaries and unlocks Barracks production.',
-'Ballistas':'Roman Scorpions attack faster and Galleys deal more damage.',
+'Ballistas':'Scorpions fire 33% faster and the Galley line gains 2 attack.',
 'Comitatenses':'Militia, Legionaries, Knights and Centurions train 50% faster and gain a +5 charge attack.',
 'Elite Centurion':'Centurions gain 45 HP, 2 attack and 1 melee armour. The infantry aura reaches 12 tiles and grants 15% movement speed.',
 'Composite Bowman':'Armenian archer. Ignores enemy unit armour when dealing ranged damage.',
