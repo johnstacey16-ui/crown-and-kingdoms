@@ -276,6 +276,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  const buildingCounter=(t.s&&(warship?(warship.buildingBonus??6):ak.bb)||0)+(t.s&&a.k==='ram'?((tk.siegeRam?65:tk.cappedRam?25:0)+(a.cg?.length?ramInfantryCount(a)*10:0)):0)+(t.s&&a.k==='scor'&&tk.heavyScorp?3:0)+(t.s&&ak.rng<2&&INFARM.has(a.k)&&tk.arson?2:0)
   +(t.s&&a.k==='petard'?(PETARD_FORTIFICATION_BONUS[t.k]||0):0)
   +(t.s&&a.k==='dromon'?(DROMON_FORTIFICATION_BONUS[t.k]||0):0)
+  +(t.s&&a.k==='orgun'&&eliteUniqueUnitUpgrade(a.k,a.t)?1:0)
   +(t.s?cavalryTeamBuildingAttack(a,t):0);
  const uniqueBonus=typeof civilizationUniqueUnitTargetBonus==='function'?civilizationUniqueUnitTargetBonus(a,t):0;
  let siegeClassBonus=0;
@@ -294,6 +295,13 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
    else if(t.k==='siegeTower')siegeClassBonus=4;
    else if(t.k==='ram')siegeClassBonus=S.tech[t.t]?.siegeRam?2:S.tech[t.t]?.cappedRam?3:4;
   }
+  else if(a.k==='orgun'){
+   if(t.k==='ram')siegeClassBonus=S.tech[t.t]?.cappedRam||S.tech[t.t]?.siegeRam?0:1;
+   else if(t.k==='siegeTower')siegeClassBonus=1;
+   else if(t.k==='skirm'||INFARM.has(t.k)&&t.k!=='condottiero')siegeClassBonus=2;
+  }
+  else if(t.k==='orgun'&&a.k==='ram')siegeClassBonus=tk.siegeRam?65:tk.cappedRam?50:40;
+  else if(t.k==='orgun'&&a.k==='cgal')siegeClassBonus=25;
   else if(a.k==='mgd')siegeClassBonus=uniqueBonus;
   else if(a.k==='arambai'&&['ram','treb','siegeTower'].includes(t.k))siegeClassBonus=2;
   else if(a.k==='jan'&&(t.k==='ram'||t.k==='siegeTower')){
@@ -329,7 +337,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  (S.civ?.[a.t]===4&&tk.ut4p&&a.k==='cs'?(4+(!t.s&&INFARM.has(t.k)?3:0)+(t.k==='ram'?3:0)):0)+
  (S.civ?.[a.t]===23&&tk.ut23p&&['scout','knight','camel'].includes(a.k)?5:0)+
  (S.civ?.[a.t]===1&&tk.ut1&&a.k==='tw'?2:0)+
- ((a.k==='tw'||a.k==='cs'||a.k==='tca')?(tk.slit?2:0)+(tk.gtow?3:0)+(tk.keep?3:0)+(S.civ?.[a.t]===42&&tk.ut42?2:0):0),cls=a.k==='chakram'||warship&&(a.k==='fire'||a.k==='cgal')?'m':ak.sg?'s':ak.rng>2?'p':'m',ar=!t.s&&((a.k==='leitis'&&S.civ?.[a.t]===32)||(a.k==='composite'&&S.civ?.[a.t]===41)||(S.civ?.[a.t]===37&&tk.ut37p&&ak.rng<=2&&(INFARM.has(a.k)||CAVARM.has(a.k))))?0:combatArmor(t,cls);const hpBeforeHit=t.hp,secondaryDamage=Number.isFinite(a[CK_TRAMPLE_DAMAGE])&&a[CK_TRAMPLE_DAMAGE]>0&&a[CK_TRAMPLE_DAMAGE]<=(a.k==='bta'?31:a.k==='ele'&&S.civ?.[a.t]===4?20:8);
+ ((a.k==='tw'||a.k==='cs'||a.k==='tca')?(tk.slit?2:0)+(tk.gtow?3:0)+(tk.keep?3:0)+(S.civ?.[a.t]===42&&tk.ut42?2:0):0),cls=a.k==='chakram'||warship&&(a.k==='fire'||a.k==='cgal')?'m':ak.sg&&a.k!=='orgun'?'s':ak.rng>2?'p':'m',ar=!t.s&&((a.k==='leitis'&&S.civ?.[a.t]===32)||(a.k==='composite'&&S.civ?.[a.t]===41)||(S.civ?.[a.t]===37&&tk.ut37p&&ak.rng<=2&&(INFARM.has(a.k)||CAVARM.has(a.k))))?0:combatArmor(t,cls);const hpBeforeHit=t.hp,secondaryDamage=Number.isFinite(a[CK_TRAMPLE_DAMAGE])&&a[CK_TRAMPLE_DAMAGE]>0&&a[CK_TRAMPLE_DAMAGE]<=(a.k==='bta'?31:a.k==='ele'&&S.civ?.[a.t]===4?20:8);
  const minorLongshipArrow=a.longshipSecondary===true&&a.k==='longship';
  const minorGalleyArrow=a.galleySecondary===true&&a.k==='gal'&&S.civ?.[a.t]===41;
  const minorSkirmisherJavelin=a.skirmisherSecondary===true&&a.k==='skirm'&&S.civ?.[a.t]===20&&tk.ut20;
@@ -478,7 +486,7 @@ function unitSight(u,world=S){
  // researched flag. Use supplied host world for authenticated team visibility.
  const team=INFARM.has(u.k)&&typeof civilizationTeamBonusAdd==='function'?
   civilizationTeamBonusAdd(u.t,'infantrySight',world):0;
- return base+team+(u.k==='longship'&&eliteLongshipActive(u.t,world)?1:0);
+ return base+team+(u.k==='longship'&&eliteLongshipActive(u.t,world)?1:0)+(u.k==='orgun'&&eliteUniqueUnitUpgrade(u.k,u.t,world)?1:0);
 }
 const CONVERSION_SIEGE=new Set(['ram','mang','scor','treb','bomb','husswagon','houfnice']);
 function canConvert(u,target){
@@ -660,6 +668,15 @@ function launchDromonVolley(shot){
    ty:cl(shot.ty+dx/length*spread,0,H-.001)});
  }
 }
+function launchOrganGunVolley(shot){
+ const count=eliteUniqueUnitUpgrade(shot.a.k,shot.a.t)?7:6;
+ const dx=shot.tx-shot.x,dy=shot.ty-shot.y,distance=Math.hypot(dx,dy)||1;
+ for(let i=0;i<count;i++){
+  const spread=(i-(count-1)/2)*.3;
+  S.pj.push({...shot,tx:cl(shot.tx-dy/distance*spread,0,W-.001),
+   ty:cl(shot.ty+dx/distance*spread,0,H-.001)});
+ }
+}
 function launchProjectile(a,t){
  // Capture the bonus with the aim so research completed during flight does not change it.
  const speedBonus=projectileSpeedBonus(a),aim=projectileAim(a,t,speedBonus);
@@ -667,7 +684,7 @@ function launchProjectile(a,t){
  // A miss never magically homes back towards its original target.
  // Building targets are fully accurate; projectile collision is still checked
  // at arrival, so Ballistics and target movement remain distinct mechanics.
- if(!t.s&&rangedAccuracy(a)<1&&S.r()>=rangedAccuracy(a)){
+ if(a.k!=='orgun'&&!t.s&&rangedAccuracy(a)<1&&S.r()>=rangedAccuracy(a)){
   const dx=aim.tx-a.x,dy=aim.ty-a.y,distance=Math.hypot(dx,dy)||1;
   const deviation=(.8+S.r()*.6)*(S.r()<.5?-1:1);
   aim.tx=Math.max(0,Math.min(W-.001,aim.tx-dy/distance*deviation));
@@ -675,6 +692,7 @@ function launchProjectile(a,t){
  }
  const shot={x:a.x,y:a.y,t,a:{k:a.k,t:a.t,x:a.x,y:a.y},...aim,...(speedBonus>0?{speedBonus}:{})};
  if(a.k==='dromon'){launchDromonVolley(shot);return}
+ if(a.k==='orgun'){launchOrganGunVolley(shot);return}
  S.pj.push(shot);
  if(t.k==='w')return;
  if(a.k==='longship'){
@@ -719,14 +737,6 @@ function launchProjectile(a,t){
    tx:Math.max(0,Math.min(W-.001,aim.tx-dy/length*.22)),
    ty:Math.max(0,Math.min(H-.001,aim.ty+dx/length*.22))});
  }
- // Original Portuguese Organ Gun salvo: three standard deterministic pellets
- // that retain normal collision, target death and save/network semantics.
- if(a.k==='orgun'&&S.civ?.[a.t]===26){
-  const dx=aim.tx-a.x,dy=aim.ty-a.y,length=Math.hypot(dx,dy)||1;
-  for(const spread of [-.35,.35])S.pj.push({...shot,
-   tx:Math.max(0,Math.min(W-.001,aim.tx-dy/length*spread)),
-   ty:Math.max(0,Math.min(H-.001,aim.ty+dx/length*spread))});
- }
  // Shinkichon adds two more Korean Turtle Ship rockets via the same
  // authoritative projectile simulation and normal damage/death accounting.
  if(a.k==='turtle'&&S.civ?.[a.t]===24&&S.tech[a.t]?.ut24)
@@ -765,7 +775,7 @@ function projectileImpactDistanceSquared(target,x,y){
  return gapX*gapX+gapY*gapY;
 }
 const PROJECTILE_HIT_DISTANCE_SQUARED=.35*.35;
-function arambaiStrayTarget(shot){
+function strayProjectileTarget(shot){
  let closest=null,distance=PROJECTILE_HIT_DISTANCE_SQUARED;
  // Resolve one collision at the fixed landing point. Iteration order breaks ties.
  for(const group of [S.us,S.bs])for(const target of group){
@@ -791,13 +801,15 @@ function pjs(dt){
  for(const p of S.pj){
   if(!p||!p.a||!U[p.a.k]||!Number.isFinite(p.x)||!Number.isFinite(p.y)){if(p)p.dead=1;continue;}
   const ground=p.ground===true;
-  if(ground?!!p.t||!GROUND_ATTACK_UNITS.has(p.a.k):!Number.isFinite(p.t?.x)||!Number.isFinite(p.t.y)){p.dead=1;continue;}
+  const organPellet=p.a.k==='orgun';
+  if(ground?!!p.t||!GROUND_ATTACK_UNITS.has(p.a.k):
+   (!organPellet||p.t)&&(!Number.isFinite(p.t?.x)||!Number.isFinite(p.t.y))){p.dead=1;continue;}
   const st=S.tech?.[p.a.t]||{};
   const treeShot=p.t?.k==='w';
-  const liveTarget=ground||(treeShot?treeCuttingAttack(p.a.k,st)&&isStandingTree(p.t):Number.isFinite(p.t.hp)&&p.t.hp>0&&!p.t.ld&&isHostile(p.a.t,p.t.t));
+  const liveTarget=ground||(treeShot?treeCuttingAttack(p.a.k,st)&&isStandingTree(p.t):Number.isFinite(p.t?.hp)&&p.t.hp>0&&!p.t.ld&&isHostile(p.a.t,p.t.t));
   // Old saves lack an aim: migrate once, then retain the same fixed trajectory.
-  if(!ground&&p.tx===undefined&&p.ty===undefined){p.tx=p.t.x+(p.t.s||0)/2;p.ty=p.t.y+(p.t.s||0)/2;}
-  if(!liveTarget||!Number.isFinite(p.tx)||!Number.isFinite(p.ty)||p.tx<0||p.ty<0||p.tx>=W||p.ty>=H){p.dead=1;continue;}
+  if(!ground&&p.t&&p.tx===undefined&&p.ty===undefined){p.tx=p.t.x+(p.t.s||0)/2;p.ty=p.t.y+(p.t.s||0)/2;}
+  if((!liveTarget&&!organPellet)||!Number.isFinite(p.tx)||!Number.isFinite(p.ty)||p.tx<0||p.ty<0||p.tx>=W||p.ty>=H){p.dead=1;continue;}
   const dx=p.tx-p.x,dy=p.ty-p.y,dist=Math.hypot(dx,dy),travel=projectileSpeed(p.a,p.speedBonus??0)*dt;
   if(dist>travel){p.x+=dx/dist*travel;p.y+=dy/dist*travel;continue;}
   p.x=p.tx;p.y=p.ty;
@@ -805,7 +817,7 @@ function pjs(dt){
    fx.push({x:p.tx,y:p.ty,l:.4,k:'h'});
    sfx(p.a.k==='mang'||p.a.k==='treb'?'blunt':'boom',p.tx,p.ty);
   }
-  const direct=!ground&&projectileImpactDistanceSquared(p.t,p.tx,p.ty)<=PROJECTILE_HIT_DISTANCE_SQUARED;
+  const direct=!ground&&liveTarget&&projectileImpactDistanceSquared(p.t,p.tx,p.ty)<=PROJECTILE_HIT_DISTANCE_SQUARED;
   const onager=p.a.k==='mang'&&treeCuttingAttack(p.a.k,st);
   if(treeShot&&!onager){
    if(direct&&killNode(p.t))sfx('chop',p.tx,p.ty);
@@ -813,8 +825,8 @@ function pjs(dt){
    continue;
   }
   if(direct&&!treeShot)dmgT(p.a,p.t);
-  else if(p.a.k==='arambai'){
-   const target=arambaiStrayTarget(p);
+  else if(p.a.k==='arambai'||organPellet){
+   const target=strayProjectileTarget(p);
    if(target)dmgT(p.a,target);
   }
   if(p.a.k==='caravel')caravelPassThrough(p);

@@ -29,7 +29,9 @@ Portuguese Arquebus leads moving targets and speeds eligible projectiles, includ
 
 Caravels use the revised Dock price, ranks and naval counters, and fire through hostile units in a line.
 
-**Next content batch:** Reconcile Portuguese Organ Gun and Elite Organ Gun volleys, production and counters.
+Organ Guns use revised Castle production and six- or seven-pellet volleys with per-pellet impacts.
+
+**Next content batch:** Reconcile Portuguese Feitoria combat durability, armour and repair.
 
 ### P0 — deployed revision, remaining correctness, and acceptance
 
