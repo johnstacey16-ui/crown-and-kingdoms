@@ -120,29 +120,53 @@ test('Skirmishers and Elephant Archers fire 25% more frequently only for Dravidi
  assert.equal(run("attackReload({k:'scout',t:0})"),run("attackReload({k:'scout',t:1})"));
 });
 
-test('Medical Corps heals only researched living elephants and respects maximum HP',()=>{
+test('Paid Medical Corps heals every modelled elephant line and caps health through a reload',()=>{
  const run=game();
- run("globalThis.ele=addU(0,'eled',21,29);globalThis.foreign=addU(1,'eled',24,29);ele.hp=100;foreign.hp=100");
- const base=run('ele.hp');
- run('upU(ele,2)');
- assert.equal(run('ele.hp'),base);
- run('S.tech[0].ut37=1;upU(ele,2);upU(foreign,2)');
- assert.ok(Math.abs(run('ele.hp')-(base+1))<1e-8);
- assert.equal(run('foreign.hp'),100);
- run('ele.hp=mhp(ele)-.2;upU(ele,10)');
- assert.equal(run('ele.hp'),run('mhp(ele)'));
+ run(`globalThis.herd=['batele','ballistaEle','ele','eled'].map((kind,i)=>addU(0,kind,24+i,27));
+  globalThis.foreign=addU(1,'batele',24,29);
+  globalThis.infantry=addU(0,'mil',25,29);
+  globalThis.dead=addU(0,'batele',30,30);dead.hp=0;
+  for(const u of [...herd,foreign,infantry])u.hp=20;`);
+ assert.equal(run("research(castle,'ut37')"),true);
+ run('upB(castle,44);for(const u of herd)upU(u,2)');
+ assert.deepEqual(copy(run,'herd.map(u=>u.hp)'),[20,20,20,20]);
+ run('upB(castle,1);for(const u of [...herd,foreign,infantry,dead])upU(u,2)');
+ assert.deepEqual(copy(run,'[...herd,foreign,infantry,dead].map(u=>u.hp)'),[21,21,21,21,20,20,0]);
+ run("globalThis.ids=herd.map(u=>u.netId);globalThis.newElephant=addU(0,'batele',30,30);newElephant.hp=mhp(newElephant)-.2;upU(newElephant,1)");
+ assert.equal(run('newElephant.hp'),run('mhp(newElephant)'));
+ assert.equal(run("saveG(false,'ck-medical-corps')&&loadG(false,'ck-medical-corps')"),true);
+ run('globalThis.loaded=ids.map(id=>S.us.find(u=>u.netId===id));for(const u of loaded)upU(u,2)');
+ assert.deepEqual(copy(run,'loaded.map(u=>u.hp)'),[22,22,22,22]);
 });
 
-test('Wootz Steel melee hits ignore unit armour after Imperial research only',()=>{
+test('Paid Wootz Steel bypasses troop armour while siege, ships and buildings keep it',()=>{
  const run=game();
- run("globalThis.attacker=addU(0,'urumi',21,29);globalThis.enemy=addU(1,'knight',22,29);enemy.hp=600");
- const hit=()=>run("(()=>{enemy.hp=600;dmgT(attacker,enemy);return 600-enemy.hp})()");
- const ordinary=hit();
- run('S.tech[0].ut37p=1');
- const steel=hit();
- assert.equal(steel-ordinary,run("combatArmor(enemy,'m')"));
+ run(`globalThis.urumi=addU(0,'urumi',20,29);
+  globalThis.elephant=addU(0,'batele',22,29);
+  globalThis.axeman=addU(0,'axe',23,30);
+  globalThis.archer=addU(0,'eled',20,31);
+  globalThis.enemy=addU(1,'knight',25,30);
+  globalThis.treb=addU(1,'treb',29,32);
+  globalThis.ship=addU(1,'gal',31,33);
+  globalThis.wall=addB(1,'wall',33,34,true);
+  globalThis.secondary=addU(1,'knight',25.3,30);
+  globalThis.damage=(a,t)=>{t.hp=600;dmgT(a,t);return 600-t.hp};
+  globalThis.volley=()=>{enemy.hp=600;launchProjectile(axeman,enemy);pjs(1);return 600-enemy.hp};
+  globalThis.results=()=>[damage(urumi,enemy),damage(elephant,enemy),volley(),
+   damage(archer,enemy),damage(urumi,treb),damage(elephant,ship),damage(urumi,wall)];`);
+ const ordinary=copy(run,'results()');
+ assert.equal(run("research(castle,'ut37p')"),true);
+ assert.deepEqual(copy(run,'[S.res[0].f,S.res[0].g,castle.rs.t]'),[9350,9450,60]);
+ run('upB(castle,59)');
+ assert.deepEqual(copy(run,'results()'),ordinary);
+ run('upB(castle,1)');
+ const steel=copy(run,'results()');
+ const meleeArmor=run("combatArmor(enemy,'m')"),pierceArmor=run("combatArmor(enemy,'p')");
+ assert.deepEqual(steel,[ordinary[0]+meleeArmor,ordinary[1]+meleeArmor,ordinary[2]+pierceArmor,...ordinary.slice(3)]);
+ run('secondary.hp=600;damage(elephant,enemy)');
+ assert.equal(run('600-secondary.hp'),3,'trample applies Wootz Steel before reducing damage');
  run('S.civ[0]=0');
- assert.equal(hit(),ordinary);
+ assert.deepEqual(copy(run,'results()'),ordinary);
 });
 
 test('Urumi charged attack hits nearby hostile units once, with no fake-attacker exploit',()=>{

@@ -247,3 +247,7 @@ After `1d94955`, Paper Money credits wood actually gathered, so drop-offs and sa
 ### 2026-12-07 — Battle Elephant ranks
 
 After `5361540`, Battle Elephant trample uses the ordinary combat calculation at each victim and applies a single damage multiplier. Base-unit availability and Elite access can differ, and Stable refunds retain the recorded pre-balance price. [Battle Elephant](https://aoe2civs.com/unit/battle-elephant) · [Elite Battle Elephant](https://aoe2civs.com/unit/elite-battle-elephant).
+
+### 2026-12-07 — Dravidian elephant healing and armour bypass
+
+After `98db946`, Medical Corps uses a single elephant roster for healing and AI research. Wootz Steel shares one target rule across direct hits and secondary damage, preserving armour for ships, siege and buildings. [Medical Corps](https://aoe2civs.com/tech/medical-corps) · [Wootz Steel](https://aoe2civs.com/tech/wootz-steel).

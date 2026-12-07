@@ -235,6 +235,7 @@ function unitMaxHealth(kind,team,world=S){
  const transportBonus=kind==='trn'&&world?.civ?.[team]===8?base:0;
  return base+transportBonus+saracenCamelHealthBonus(kind,team,world)+(world?.tech?.[team]?.hpb?.[kind]||0);
 }
+const MEDICAL_CORPS_ELEPHANTS=new Set(['batele','ballistaEle','ele','eled']);
 const DROMON_CIVILIZATIONS=Object.freeze([3,17,18,40,41]);
 const REGIONAL_UNIT_ACCESS=Object.freeze([
  Object.freeze({unit:'hulk',civilizations:Object.freeze([27]),buildings:Object.freeze(['dock'])}),

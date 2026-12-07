@@ -106,7 +106,7 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
 {n:'Dravidians',uu:'urumi',teamDockPopulation:5,
  d:'Urumi charge attacks, Thirisadai naval volleys, wood on advancing and skilled fishers',
  fx:t=>{S.tech[t].dravidianNaval=1},
- ut:{k:'ut37',n:'Medical Corps',cost:{f:300,g:200},t:45,age:2,
+ ut:{k:'ut37',n:'Medical Corps',cost:{f:300,g:200},t:45,age:2,healthPerSecond:.5,
   fx:t=>{S.tech[t].medicalCorps=1}},
  ut2:{k:'ut37p',n:'Wootz Steel',cost:{f:650,g:550},t:60,age:3,
   fx:t=>{S.tech[t].wootzSteel=1}},
