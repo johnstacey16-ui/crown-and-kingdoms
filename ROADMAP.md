@@ -31,7 +31,9 @@ Caravels use the revised Dock price, ranks and naval counters, and fire through 
 
 Organ Guns use revised Castle production and six- or seven-pellet volleys with per-pellet impacts.
 
-**Next content batch:** Reconcile Portuguese Feitoria combat durability, armour and repair.
+Feitorias use their own armour, University durability upgrades and paid gold-and-stone repairs.
+
+**Next content batch:** Reconcile Vietnamese starting enemy discovery and allied Imperial Skirmisher access.
 
 ### P0 — deployed revision, remaining correctness, and acceptance
 
