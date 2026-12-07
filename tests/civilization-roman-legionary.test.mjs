@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
 import {headlessGame} from './helpers/headless-game.mjs';
+
+const protocol=readFileSync(new URL('../js/network-sync.js',import.meta.url),'utf8');
 
 function game(){
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
- vm.runInContext(source+'\nglobalThis.romanEval=code=>eval(code);',sandbox);
+ vm.runInContext(source+'\n'+protocol+'\nglobalThis.romanEval=code=>eval(code);',sandbox);
  const run=sandbox.romanEval;
  run("seedOv=401126;kingdoms=2;startAge=3;startRes=3;startArmy=0;start();S.civ=[40,0];S.age=[3,3];S.tech=[{},{}];S.us=[];S.bs=[];S.nodes=[];S.rel=[];S.pj=[];S.nd.fill(null);S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.ex.fill(1);S.vs.fill(1);S.res=S.res.map(()=>({f:10000,w:10000,g:10000,s:10000}));globalThis.tc=addB(0,'tc',10,12,true);globalThis.bar=addB(0,'bar',18,12,true);globalThis.castle=addB(0,'castle',30,12,true);globalThis.siege=addB(0,'siege',42,12,true)");
  return run;
@@ -29,18 +32,45 @@ test('Romans append stable ID 40 with unique technologies and faction-locked Leg
  assert.equal(run("trOf({k:'bar',t:1}).includes('legionary')"),false);
 });
 
-test('researching Roman Legionary upgrades living Militia and queued units but not foreign teams',()=>{
+test('Legionary research preserves identity, wounds and paid Barracks queue entries',()=>{
  const run=game();
- run("S.tech[0].longs=1;globalThis.old=addU(0,'mil',21,27);globalThis.foreign=addU(1,'mil',25,27);globalThis.secondBar=addB(0,'bar',52,20,true);secondBar.q=[{k:'mil',t:100,paidCost:{f:50,g:20}}]");
+ run("globalThis.old=addU(0,'mil',21,27);old.hp-=8;globalThis.foreign=addU(1,'mil',25,27);globalThis.secondBar=addB(0,'bar',52,20,true)");
+ assert.equal(run("research(bar,'legionaryUpgrade')"),false);
+ run("S.tech[0].longs=1;train(secondBar,'mil');upB(secondBar,5)");
+ const id=run('old.netId');
+ const before=copy(run,'S.res[0]');
  assert.equal(run("research(bar,'legionaryUpgrade')"),true);
- run('upB(bar,TE.legionaryUpgrade.t+1)');
+ assert.deepEqual(copy(run,'S.res[0]'),{...before,f:before.f-800,g:before.g-400});
+ assert.equal(run('bar.rs.t'),100);
+ run('upB(bar,100)');
  assert.equal(run('S.tech[0].legionaryUpgrade'),1);
  assert.equal(run('old.k'),'legionary');
+ assert.equal(run('old.netId'),id);
+ assert.equal(run('mhp(old)-old.hp'),8);
  assert.equal(run('foreign.k'),'mil');
- assert.equal(run('secondBar.q[0].k'),'legionary');
+ assert.deepEqual(copy(run,'secondBar.q[0]'),{k:'legionary',t:16,paidCost:{f:50,g:20}});
+ assert.equal(run('cancelQ(secondBar)'),true);
+ assert.equal(run('S.res[0].f'),before.f-800+50);
+ assert.equal(run('S.res[0].g'),before.g-400+20);
  assert.equal(run("trOf(bar).includes('legionary')"),true);
  assert.equal(run("trOf(bar).includes('mil')"),false);
  assert.equal(run("train(bar,'legionary')"),true);
+ assert.deepEqual(copy(run,'bar.q[0]'),{k:'legionary',t:21,paidCost:{f:50,g:20}});
+});
+
+test('Legionaries have standard training stats and apply live infantry, Eagle and building counters',()=>{
+ const run=game();
+ run("globalThis.leg=addU(0,'legionary',20,28);globalThis.foot=addU(1,'mil',21,28);globalThis.eagle=addU(1,'eagle',22,28);globalThis.horse=addU(1,'knight',23,28);globalThis.house=addB(1,'house',25,28,true)");
+ assert.equal(run('leg.hp'),75);
+ assert.equal(run('unitSpeed(leg)'),.96);
+ assert.equal(run('attackReload(leg)'),2);
+ assert.equal(run('unitSight(leg)'),5);
+ assert.equal(run("combatArmor(leg,'m')"),2);
+ assert.equal(run("combatArmor(leg,'p')"),2);
+ for(const [target,counter] of [['foot',4],['eagle',13],['horse',0],['house',4]]){
+  const actual=run(`(()=>{const hp=${target}.hp;dmgT(leg,${target});return hp-${target}.hp+combatArmor(${target},'m')})()`);
+  assert.equal(actual,12+counter,target);
+ }
 });
 
 test('Romans train Scorpions with real half-gold cost and properly refunded queue',()=>{
@@ -67,18 +97,36 @@ test('Romans get exactly double infantry Blacksmith armour and one Galley armour
  assert.equal(run("combatArmor({k:'knight',t:0},'m')"),run("combatArmor({k:'knight',t:1},'m')"));
 });
 
-test('living Centurion aura accelerates only nearby allied Roman militia, never stacks',()=>{
+test('Roman Centurion and Elite ranks have distinct speed auras and the same attack aura',()=>{
  const run=game();
- run("globalThis.militia=addU(0,'mil',21,27);globalThis.cent=addU(0,'centurion',22,27);globalThis.other=addU(0,'centurion',22.2,27);globalThis.far=addU(0,'mil',45,40);globalThis.foreign=addU(1,'mil',22.5,27)");
- assert.equal(run('romanCenturionAura(militia)'),1.25);
- assert.equal(run('romanCenturionAura(far)'),1);
- assert.equal(run('romanCenturionAura(foreign)'),1);
- assert.ok(run("attackReload(militia)")<run("attackReload(far)"));
- assert.ok(run("unitSpeed(militia)")>run("unitSpeed(far)"));
- run('S.tech[0].eliteCenturion=1');
- assert.equal(run('romanCenturionAura(militia)'),1.33);
- run('cent.hp=0;other.hp=0');
- assert.equal(run('romanCenturionAura(militia)'),1);
+ run("globalThis.militia=addU(0,'mil',31,27);globalThis.cent=addU(0,'centurion',21,27);globalThis.other=addU(0,'centurion',21,28);globalThis.leg=addU(0,'legionary',33,27);globalThis.foreign=addU(1,'mil',22.5,27);setDiplomacy(0,1,'ally');cent.hp-=12");
+ assert.equal(run('mhp(cent)'),110);
+ assert.equal(run('unitSpeed(cent)'),1.35);
+ assert.equal(run("combatArmor(cent,'m')"),2);
+ assert.equal(run("combatArmor(cent,'p')"),3);
+ assert.equal(run("unitSight(cent)"),4);
+ assert.equal(run('attackReload(militia)'),2/1.2);
+ assert.equal(run('unitSpeed(militia)'),.9*1.1);
+ assert.equal(run('romanCenturionAura(leg)'),null);
+ assert.equal(run('romanCenturionAura(foreign)'),null);
+ const bank=copy(run,'S.res[0]');
+ assert.equal(run("research(castle,'eliteCenturion')"),true);
+ assert.deepEqual(copy(run,'S.res[0]'),{...bank,f:bank.f-1100,g:bank.g-900});
+ assert.equal(run('castle.rs.t'),60);
+ run('upB(castle,60)');
+ assert.equal(run('mhp(cent)'),155);
+ assert.equal(run('cent.hp'),143);
+ assert.equal(run("combatArmor(cent,'m')"),3);
+ assert.equal(run("combatArmor(cent,'p')"),3);
+ assert.equal(run("unitSight(cent)"),5);
+ assert.equal(run("unitName(cent.k,0)"),'Elite Centurion');
+ assert.equal(run('attackReload(militia)'),2/1.2);
+ assert.equal(run('unitSpeed(militia)'),.9*1.15);
+ assert.equal(run('attackReload(leg)'),2/1.2,'the Elite radius reaches a Legionary exactly 12 tiles away');
+ assert.equal(run('unitSpeed(leg)'),.96*1.15);
+ run('cent.hp=0;other.ld=castle');
+ assert.equal(run('romanCenturionAura(militia)'),null);
+ assert.equal(run('attackReload(militia)'),2);
 });
 
 test('Roman Ballistas research actually quickens Scorpions and boosts Galley combat',()=>{
@@ -112,11 +160,21 @@ test('Comitatenses really improves training and unlocks a bounded on-cooldown ch
  const normalRate=run("trainRate(castle,'centurion')");
  const hit=()=>run("(()=>{target.hp=500;dmgT(att,target);return 500-target.hp})()");
  const normal=hit();
- run('S.tech[0].ut40p=1;S.t=att.romanChargeReadyAt');
+ const bank=copy(run,'S.res[0]');
+ assert.equal(run("research(castle,'ut40p')"),true);
+ assert.deepEqual(copy(run,'S.res[0]'),{...bank,f:bank.f-700,g:bank.g-800});
+ assert.equal(run('castle.rs.t'),60);
+ run('upB(castle,60);S.t=att.romanChargeReadyAt');
+ for(const kind of ['mil','legionary','knight','centurion'])assert.equal(run(`trainRate(castle,'${kind}')`),1.5,kind);
+ for(const kind of ['vil','spear','scor'])assert.equal(run(`trainRate(castle,'${kind}')`),1,kind);
  assert.ok(Math.abs(run("trainRate(castle,'centurion')")-normalRate*1.5)<1e-9);
  assert.equal(hit(),normal+5);
  const first=run('att.romanChargeReadyAt');
- assert.ok(first>run('S.t'));
+ assert.equal(first-run('S.t'),20);
+ const hash=run('CK_SIM_SYNC.worldCheckpoint(S,1).hash');
+ run('att.romanChargeReadyAt+=1');
+ assert.notEqual(run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),hash);
+ run('att.romanChargeReadyAt-=1');
  assert.equal(hit(),normal,'charge cannot repeat before recharge');
  run('S.civ[0]=0;S.t=att.romanChargeReadyAt');
  assert.equal(hit(),normal,'foreign civilization cannot reuse Roman research');

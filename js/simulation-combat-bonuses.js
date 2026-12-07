@@ -151,10 +151,10 @@ const MELEE_TRAMPLE=Object.freeze({
 const CK_GHULAM_SECONDARY=Symbol('ck.ghulamSecondary');
 function romanChargeDamage(a){
  if(!a||S.civ?.[a.t]!==40||!S.tech?.[a.t]?.ut40p||
-  !['mil','legionary','knight','centurion'].includes(a.k)||!S.us.includes(a)||a.hp<=0||a.ld||
+  !COMITATENSES_UNITS.has(a.k)||!S.us.includes(a)||a.hp<=0||a.ld||
   !Number.isFinite(a.romanChargeReadyAt)||!Number.isFinite(S.t)||S.t<a.romanChargeReadyAt)
   return 0;
- return 5;
+ return TE.ut40p.chargeDamage;
 }
 // Count living Monasteries holding real relics. Enemy and destroyed relic
 // buildings cannot contribute the current-version Lithuanian cavalry bonus.
@@ -346,6 +346,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  const urumiProfile=a.k==='urumi'&&S.civ?.[a.t]===37?(eliteUrumi||ak):null;
  const urumiCharge=urumiBlast?(t.s?0:urumiBlast):urumiProfile?urumiChargeDamage(a,t,urumiProfile):0;
  const urumiBuildingBonus=t.s&&urumiProfile?1+Number(!!eliteUrumi):0;
+ const infantryCounter=!t.s&&ak.infantryBonus&&t.k!=='warpriest'&&INFARM.has(t.k)?ak.infantryBonus:0;
  let siegeClassBonus=0;
  if(!t.s){
   if(urumiProfile&&t.k==='eagle')siegeClassBonus=2+Number(!!eliteUrumi);
@@ -422,7 +423,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
   const archerBuildingBonus=t.s&&typeof civilizationTeamBonusAdd==='function'&&SKIRM_ARCHER_KINDS.has(a.k)?
    civilizationTeamBonusAdd(a.t,'footArcherBuildingAttack')*buildingCounterFactor:0;
   const raw=minorGalleyArrow||minorSkirmisherJavelin||minorThirisadaiArrow?Math.max(1,1-combatArmor(t,'p')):
-    secondaryDamage?a[CK_TRAMPLE_DAMAGE]:Math.max(1,Math.max(0,boltAttack-ar)+siegeClassBonus+archerBuildingBonus+urumiBuildingBonus*buildingCounterFactor);
+    secondaryDamage?a[CK_TRAMPLE_DAMAGE]:Math.max(1,Math.max(0,boltAttack-ar)+infantryCounter+siegeClassBonus+archerBuildingBonus+urumiBuildingBonus*buildingCounterFactor);
  // Mounted projectile snapshots retain kind/team after the shooter dies.
  const reduction=!t.s&&(ak.mt||CAVARM.has(a.k))&&typeof uniqueTechnologyUnitBonus==='function'
   ?uniqueTechnologyUnitBonus('mountedDamageReduction',t.k,t.t):0;
@@ -453,7 +454,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
   for(const other of nearby)
    dmgT({k:'chakram',t:a.t,[CK_TRAMPLE_DAMAGE]:splash},other);
  }
- if(romanCharge)a.romanChargeReadyAt=S.t+20;
+ if(romanCharge)a.romanChargeReadyAt=S.t+TE.ut40p.chargeRecharge;
  if(urumiCharge&&!urumiBlast){
   a.urumiReadyAt=S.t+urumiProfile.chargeRecharge;
   const secondary={k:a.k,t:a.t,x:a.x,y:a.y,[CK_URUMI_BLAST]:urumiCharge};
@@ -569,6 +570,7 @@ function detonatePetard(unit){
 function resetConversion(u){u.cv=0;u.cvNext=0;u.cvTargetId=null;u.cvTeam=null}
 function conversionRange(u,target){return target?.s||['ram','treb','siegeTower'].includes(target?.k)?1:9+(S.tech[u.t]?.blockPrinting?3:0)}
 function unitSight(u,world=S){
+ if(u.k==='centurion')return eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.centurion.sight;
  if(u.k==='shrivamsha')return eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.shrivamsha.sight;
  const base=u.k==='hulk'?HULK_TIERS[burmeseWarshipTier(u.t,world)].sight:u.k==='vil'?4:u.k==='skirm'&&world?.tech?.[u.t]?.imperialSkirmisher?7+arrowSightBonus(u,world):u.k==='mon'?11+(world?.tech?.[u.t]?.blockPrinting?3:0):((world?.civ?.[u.t]===27?burmeseWarshipProfile(u.k,u.t,world)?.sight:undefined)??(u.k==='camelscout'?camelScoutFeudalProfile(u.k,u.t,world)?.sight:undefined)??U[u.k]?.sight??8)+arrowSightBonus(u,world);
  // The Armenian +2 infantry sight is an allied TEAM bonus, not an individual
@@ -683,11 +685,12 @@ function romanScorpionMinimumRange(u){
  return typeof alliedCivilizationIds==='function'&&alliedCivilizationIds(u.t).includes(40)?1:2;
 }
 function romanCenturionAura(u){
- if(!u||!['mil','legionary'].includes(u.k)||!Array.isArray(S?.us))return 1;
- for(const c of S.us)if(c&&c.k==='centurion'&&c.t===u.t&&S.civ?.[c.t]===40&&c.hp>0&&!c.ld&&
-   Math.hypot(c.x-u.x,c.y-u.y)<=(S.tech?.[c.t]?.eliteCenturion?12:10))
-  return S.tech?.[c.t]?.eliteCenturion?1.33:1.25;
- return 1;
+ if(!u||S?.civ?.[u.t]!==40||!ROMAN_INFANTRY_LINE.has(u.k)||!Array.isArray(S.us))return null;
+ const aura=eliteUniqueUnitUpgrade('centurion',u.t)?.aura??U.centurion.aura;
+ const radiusSquared=aura.radius*aura.radius;
+ for(const c of S.us)if(c?.k==='centurion'&&c.t===u.t&&c.hp>0&&!c.ld&&
+   (c.x-u.x)**2+(c.y-u.y)**2<=radiusSquared)return aura;
+ return null;
 }
 function attackReload(u){
  if(u.k==='hulk')return HULK_TIERS[burmeseWarshipTier(u.t)].reload;
@@ -697,7 +700,8 @@ function attackReload(u){
  const base=u.k==='skirm'&&S.tech[u.t]?.imperialSkirmisher?3.05:(u.k==='knight'&&S.tech[u.t]?.pala)||(u.k==='scout'&&S.tech[u.t]?.huss)?1.9:u.k==='fire'&&S.tech[u.t]?.fastFire?.25:U[u.k]?.cd||2;
  if(u.k==='gal'&&S.civ?.[u.t]===8)return base/1.25;
  if(S.civ?.[u.t]===40&&S.tech?.[u.t]?.ut40&&['scor','gal'].includes(u.k))return base/1.33;
- if(romanCenturionAura(u)>1)return base/romanCenturionAura(u);
+ const aura=romanCenturionAura(u);
+ if(aura)return base/aura.attackRate;
  if(S.civ?.[u.t]===37&&['skirm','eled'].includes(u.k))return base/1.25;
  if(u.k==='treb'&&S.civ?.[u.t]===11&&S.tech[u.t]?.ut11p)return base/1.33;
  if(S.civ?.[u.t]===29&&S.tech?.[u.t]?.ut29&&['scout','knight','konnik'].includes(u.k))return base/1.25;

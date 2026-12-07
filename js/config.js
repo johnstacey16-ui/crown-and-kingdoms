@@ -134,11 +134,14 @@ Object.assign(U,{
 });
 /* Roman content uses stable unit identities, independent of costume art. */
 Object.assign(U,{
- centurion:{n:'Centurion',hp:135,sp:1.43,dmg:13,rng:.9,cd:1.9,arm:2,mt:1,lk:'knight',
+ centurion:{n:'Centurion',hp:110,sp:1.35,dmg:13,rng:.9,cd:1.9,arm:2,mt:1,lk:'knight',sight:4,
+  aura:{radius:10,movementRate:1.1,attackRate:1.2},
   cost:{f:75,g:85},t:24,c:'#9b4a3a',r:12,age:2},
- legionary:{n:'Legionary',hp:75,sp:1.02,dmg:12,rng:.9,cd:1.9,arm:2,lk:'mil',
-  cost:{f:60,g:20},t:22,c:'#a76b4f',r:10,age:3,bn:{mil:3,spear:3}}
+ legionary:{n:'Legionary',hp:75,sp:.96,dmg:12,rng:.9,cd:2,arm:2,sight:5,lk:'mil',bb:4,
+  cost:{f:50,g:20},t:21,c:'#a76b4f',r:10,age:3,infantryBonus:4,bn:{eagle:9}}
 });
+const ROMAN_INFANTRY_LINE=new Set(['mil','legionary']);
+const COMITATENSES_UNITS=new Set([...ROMAN_INFANTRY_LINE,'knight','centurion']);
 /* Distinct Caucasus faction troops retain their own combat and economic roles. */
 Object.assign(U,{
  composite:{n:'Composite Bowman',hp:45,sp:1.1,dmg:6,rng:5,cd:1.8,delay:.3,ps:9,acc:.9,arm:0,
@@ -369,15 +372,14 @@ TE.houfniceUpgrade={n:'Houfnice Upgrade',cost:{f:900,g:800},t:65,age:3,pre:'chem
 }};
 
 /* Legionary is a Roman-only researched replacement for the two-handed line. */
-TE.legionaryUpgrade={n:'Legionary Upgrade',cost:{f:400,g:250},t:50,age:3,pre:'longs',
+TE.legionaryUpgrade={n:'Legionary Upgrade',cost:{f:800,g:400},t:100,age:3,pre:'longs',
  fx:t=>{
   if(S.civ?.[t]!==40)return;
-  const old=U.mil.hp+(S.tech[t]?.hpb?.mil||0);
-  const updated=U.legionary.hp+(S.tech[t]?.hpb?.legionary||0);
+  const old=unitMaxHealth('mil',t),updated=unitMaxHealth('legionary',t);
   for(const u of S.us)if(u?.t===t&&u.k==='mil'&&u.hp>0){
    u.k='legionary';u.hp=Math.min(updated,Math.max(1,u.hp+updated-old));
   }
   for(const b of S.bs)if(b?.t===t&&Array.isArray(b.q))for(const q of b.q)if(q?.k==='mil'){
-   q.k='legionary';q.t=Math.min(q.t,U.legionary.t);
+   q.k='legionary';
   }
  }};
