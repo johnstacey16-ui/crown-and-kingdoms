@@ -219,3 +219,7 @@ After `1c115e1`, Bombard Towers share one construction unlock across the technol
 ### 2026-12-07 — Portuguese Arquebus
 
 After `4f0390f`, eligible shots use the same projectile speed for target leading and flight. Capture the modifier at launch and carry it through saves and replay checksums so research cannot change a shot already in the air. [Reference](https://aoe2civs.com/tech/arquebus).
+
+### 2026-12-07 — Portuguese Caravels
+
+After `0c04008`, Caravel bolts reuse saved aim and ordinary damage for each hostile unit on their line. The Elite upgrade applies the Portuguese age bonus to the new base health and migrates existing ships without resetting damage. [Caravel](https://aoe2civs.com/unit/caravel) · [Elite Caravel](https://aoe2civs.com/unit/elite-caravel).
