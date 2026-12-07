@@ -445,6 +445,8 @@ function updateGroundAttack(unit,dt){
   if(unit.cd<=0){
    sfx('launch',unit.x,unit.y);
    const shot={x:unit.x,y:unit.y,tx:point.x,ty:point.y,t:null,ground:true,a:{k:unit.k,t:unit.t,x:unit.x,y:unit.y}};
+   const speedBonus=projectileSpeedBonus(unit);
+   if(speedBonus>0)shot.speedBonus=speedBonus;
    if(unit.k==='dromon')launchDromonVolley(shot);else S.pj.push(shot);
    unit.cd=attackReload(unit);
   }

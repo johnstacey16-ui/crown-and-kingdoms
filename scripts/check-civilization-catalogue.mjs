@@ -37,12 +37,14 @@ export function inspectCivilizationCatalogue(catalogue,runtime){
  for(const [kind,definition] of Object.entries(units))if(definition.cavalryArmor!==undefined&&
   (!Number.isFinite(definition.cavalryArmor)||definition.cavalryArmor<0||definition.cavalryArmor>32))
   errors.push('Invalid unit cavalry-class armour for '+kind);
+ const boundedUnitStats={rangeBonus:5,mountedDamageReduction:8,minimumRangeReduction:5,projectileSpeedBonus:5};
+ const unitStats=['hpb','atkb',...Object.keys(boundedUnitStats)];
  const hasUnitStatEffects=definition=>{
-  const fields=['hpb','atkb','rangeBonus','mountedDamageReduction','minimumRangeReduction'].filter(field=>definition?.[field]!==undefined);
+  const fields=unitStats.filter(field=>definition?.[field]!==undefined);
   return fields.length>0&&fields.every(field=>{
    const map=definition[field];
    return map&&typeof map==='object'&&!Array.isArray(map)&&Object.keys(map).length>0&&
-    Object.entries(map).every(([kind,amount])=>Object.hasOwn(units,kind)&&Number.isFinite(amount)&&amount>0&&(field!=='rangeBonus'||amount<=5)&&(field!=='mountedDamageReduction'||amount<=8)&&(field!=='minimumRangeReduction'||amount<=5));
+    Object.entries(map).every(([kind,amount])=>Object.hasOwn(units,kind)&&Number.isFinite(amount)&&amount>0&&amount<=(boundedUnitStats[field]??Infinity));
   });
  };
  const statuses=new Set(['missing','partial','verified']);
@@ -85,7 +87,7 @@ export function inspectCivilizationCatalogue(catalogue,runtime){
     Object.entries(definition.cost).some(([resource,amount])=>
      !['f','w','g','s'].includes(resource)||!Number.isFinite(amount)||amount<0)))
     errors.push('Invalid '+label+' definition for '+entry.name);
-   if(['hpb','atkb','rangeBonus','mountedDamageReduction','minimumRangeReduction'].some(field=>definition?.[field]!==undefined)&&!hasUnitStatEffects(definition))
+   if(unitStats.some(field=>definition?.[field]!==undefined)&&!hasUnitStatEffects(definition))
     errors.push('Invalid unit-stat technology effects for '+entry.name+' / '+label);
   }
   // Elite-only modifiers must be data-driven, finite and bounded.
@@ -133,7 +135,7 @@ export function inspectCivilizationCatalogue(catalogue,runtime){
   if(aura!==undefined&&!hasHealingAura)errors.push('Invalid healing aura for '+entry.name);
   if(typeof actual?.fx!=='function'||!(typeof actual?.ut?.fx==='function'||hasUnitStatEffects(actual?.ut)||hasHealingAura))
    errors.push('Missing live civilization/technology effects for '+entry.name);
-  if(['hpb','atkb','rangeBonus','mountedDamageReduction','minimumRangeReduction'].some(field=>actual?.ut?.[field]!==undefined)&&!hasUnitStatEffects(actual.ut))
+  if(unitStats.some(field=>actual?.ut?.[field]!==undefined)&&!hasUnitStatEffects(actual.ut))
    errors.push('Invalid unit-stat technology effects for '+entry.name);
   if(!actual?.ut||!Number.isInteger(actual.ut.age)||actual.ut.age<0||actual.ut.age>3||
    !Number.isFinite(actual.ut.t)||actual.ut.t<=0||!actual.ut.cost||typeof actual.ut.cost!=='object'||

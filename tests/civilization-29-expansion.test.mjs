@@ -173,18 +173,52 @@ test('Portuguese foragers earn wood from berries alone',()=>{
  assert.equal(run("harvest(1,39,{})[1]"),0);
 });
 
-test('Portuguese Arquebus predicts moving gunpowder targets',()=>{
+test('Portuguese Arquebus charges the Castle price and improves eligible projectile aim and flight',()=>{
  const run=game();
- run("globalThis.shooter={k:'orgun',t:0,x:24,y:30};globalThis.target={k:'mil',t:1,x:28,y:30,hp:500,p:[[32,30]]}");
+ run(`globalThis.tower=addB(0,'bombardTower',23,30,true);
+  globalThis.shooter={k:'bta',t:0,x:23.5,y:30.5};
+  globalThis.target=addU(1,'mil',28,30.5);target.hp=500;target.p=[[40,30.5]];
+  globalThis.send=team=>CK_GAME_COMMANDS.execute({type:'research',entities:[castle.netId],value:'ut26p'},team,0);
+  globalThis.eligible=['hcan','orgun','bomb','cgal','bta'];`);
  const baseline=json(run,'projectileAim(shooter,target)');
- assert.equal(run("research(castle,'ut26p')"),true);
- run('upB(castle,60.1)');
- const predicted=json(run,'projectileAim(shooter,target)');
- assert.ok(predicted.tx>baseline.tx,'Arquebus predicts movement without changing the base firing range');
- run('launchProjectile(shooter,target)');
- assert.equal(run('S.pj.length'),3,'Organ Gun fires three simulated pellets');
+ const baseSpeeds=json(run,'eligible.map(k=>projectileSpeed({k,t:0}))');
+ const quote=json(run,"CK_GAME_COMMANDS.buildingOptions(S,0,castle).find(choice=>choice.value==='ut26p').cost");
+ assert.deepEqual(quote,{f:700,g:400});
+ assert.equal(run('send(1)'),false);
+ run('S.age[0]=2');assert.equal(run('send(0)'),false);
+ run('S.age[0]=3;S.res[0].f=699');assert.equal(run('send(0)'),false);
+ run('S.res[0].f=10000;upB(tower,1)');
+ assert.equal(run('S.pj[0].tx'),baseline.tx);
+ assert.equal(run('send(0)'),true);
+ assert.deepEqual(json(run,'S.res[0]'),{f:9300,w:10000,g:9600,s:10000});
+ run('upB(castle,31)');assert.equal(run('S.tech[0].ut26p'),undefined);
+ run('upB(castle,1)');assert.equal(run('S.tech[0].ut26p'),1);
+ assert.deepEqual(json(run,'eligible.map(k=>projectileSpeed({k,t:0}))'),baseSpeeds.map((value,i)=>value+[.5,.5,.2,.5,.2][i]));
+ assert.deepEqual(json(run,'eligible.map(k=>projectileSpeed({k,t:1}))'),baseSpeeds);
+ assert.equal(run("projectileSpeed({k:'arc',t:0})"),run("projectileSpeed({k:'arc',t:1})"));
+ assert.equal(run("projectileSpeed({k:'turtle',t:0})"),run("projectileSpeed({k:'turtle',t:1})"));
+ run('tower.cd=0;upB(tower,1);pjs(.1)');
+ assert.ok(Math.abs(run('S.pj[0].x')-(23.5+baseSpeeds[4]*.1))<1e-9,'in-flight shot retains its launch speed');
+ assert.ok(Math.abs(run('S.pj[1].x')-(23.5+(baseSpeeds[4]+.2)*.1))<1e-9);
+ assert.ok(run('S.pj[1].tx')>baseline.tx);
+ const before=json(run,'S.pj.map(p=>[p.tx,p.speedBonus])');
+ assert.equal(run("saveG(false,'ck-arquebus')&&loadG(false,'ck-arquebus')"),true);
+ assert.deepEqual(json(run,'S.pj.map(p=>[p.tx,p.speedBonus])'),before);
+ run(`const hash=CK_SIM_SYNC.worldCheckpoint(S,1).hash;delete S.pj[1].speedBonus;
+  globalThis.hashChanged=CK_SIM_SYNC.worldCheckpoint(S,1).hash!==hash;S.pj[1].speedBonus=.2;`);
+ assert.equal(run('hashChanged'),true);
+ assert.equal(run(`const save=JSON.parse(localStorage.getItem('ck-arquebus'));save.pj[1].speedBonus=9;
+  localStorage.setItem('ck-arquebus-invalid',JSON.stringify(save));loadG(false,'ck-arquebus-invalid')`),false);
+ run(`const shot=S.pj[1],flight=(shot.tx-23.5)/7.2;
+  shot.t.x+=unitSpeed(shot.t)*flight;pjs(flight);`);
+ assert.ok(run('S.us.find(u=>u.k==="mil").hp')<500,'the led tower shot hits the moving target');
+ run(`S.pj=[];globalThis.liveTarget=S.us.find(u=>u.k==='mil');
+  launchProjectile({k:'orgun',t:0,x:24,y:30.5},liveTarget);
+  const cannon=addU(0,'bomb',24,32);cannon.ag={x:28,y:32};cannon.cd=0;updateGroundAttack(cannon,1);`);
+ assert.deepEqual(json(run,'S.pj.map(p=>p.speedBonus)'),[.5,.5,.5,.2]);
+ assert.equal(run('S.pj.at(-1).ground'),true);
  run('S.civ[0]=0');
- assert.equal(json(run,'projectileAim(shooter,target)').tx,baseline.tx,'foreign factions cannot keep Arquebus');
+ assert.deepEqual(json(run,'projectileAim(shooter,target)'),baseline);
 });
 
 test('Burmese teams chart starting relic locations without revealing current objects or enabling blind pickups',()=>{

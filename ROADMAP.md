@@ -25,7 +25,9 @@ The owner approves autonomous work on `development` with GitHub CI; merge accept
 
 **Current content:** Imperial Bombard Towers have shared University research, construction and combat. Turks pay half for the research and gain +2 range from Artillery. Koreans receive the unlock after Chemistry. The building has original procedural art.
 
-**Next content batch:** Reconcile Portuguese Arquebus with the shared gunpowder projectile rules, including Bombard Towers.
+Portuguese Arquebus leads moving targets and speeds eligible projectiles, including Bombard Tower shots, at the corrected Castle price and research time.
+
+**Next content batch:** Reconcile Portuguese Caravel and Elite Caravel production, combat and naval counters.
 
 ### P0 — deployed revision, remaining correctness, and acceptance
 

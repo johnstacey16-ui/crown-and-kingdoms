@@ -619,20 +619,23 @@ function attackRange(a){const warship=S.civ?.[a.t]===27?burmeseWarshipProfile(a.
  +(a.k==='cavarch'&&S.civ?.[a.t]===25&&S.tech[a.t]?.ut25p?1:0)+(a.k==='treb'&&S.civ?.[a.t]===30&&S.tech[a.t]?.ut30p?2:0)+(S.civ?.[a.t]===41&&S.tech[a.t]?.ut41&&(a.k==='gal'||a.k==='dromon')?1:0)+(a.k==='axe'&&S.tech[a.t]?.beardedAxes?1:0)+(typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade(a.k,a.t)?.range||0:0)}
 // A shot records a fixed impact point at launch. Ballistics predicts constant
 // movement along the current path segment; later turns can still dodge it.
-function projectileSpeed(a){return U[a.k]?.ps||14}
+function projectileSpeedBonus(a){
+ return typeof uniqueTechnologyUnitBonus==='function'?uniqueTechnologyUnitBonus('projectileSpeedBonus',a.k,a.t):0;
+}
+function projectileSpeed(a,bonus=projectileSpeedBonus(a)){return (U[a.k]?.ps||14)+bonus}
 function treeCuttingAttack(kind,tech){
  return kind==='ballistaEle'||kind==='treb'||kind==='mang'&&!!(tech?.onager||tech?.siegeOnager);
 }
 function canCutTree(unit,techs){return unit.st!==4&&treeCuttingAttack(unit.k,techs?.[unit.t])}
-function projectileAim(a,t){
+function projectileAim(a,t,speedBonus=projectileSpeedBonus(a)){
  let x=t.x+(t.s||0)/2,y=t.y+(t.s||0)/2;
- const next=t.p?.[0],predict=(S.tech[a.t]?.ballistics&&(ARROW_WEAPONS.has(a.k)||a.k==='arambai'||a.k==='scor'||a.k==='ballistaEle'))||
- (S.civ?.[a.t]===26&&S.tech[a.t]?.ut26p&&['orgun','hcan','bomb','cgal'].includes(a.k));
+ const next=t.p?.[0],predict=speedBonus>0||
+  S.tech[a.t]?.ballistics&&(ARROW_WEAPONS.has(a.k)||a.k==='arambai'||a.k==='scor'||a.k==='ballistaEle');
  if(predict&&!t.s&&!t.ld&&next&&U[t.k]){
   const dx=next[0]-t.x,dy=next[1]-t.y,length=Math.hypot(dx,dy);
   if(length>0&&Number.isFinite(length)){
    const speed=unitSpeed(t),vx=dx/length*speed,vy=dy/length*speed,rx=x-a.x,ry=y-a.y;
-   const arrowSpeed=projectileSpeed(a),aa=vx*vx+vy*vy-arrowSpeed*arrowSpeed,bb=2*(rx*vx+ry*vy),cc=rx*rx+ry*ry,disc=bb*bb-4*aa*cc;
+   const arrowSpeed=projectileSpeed(a,speedBonus),aa=vx*vx+vy*vy-arrowSpeed*arrowSpeed,bb=2*(rx*vx+ry*vy),cc=rx*rx+ry*ry,disc=bb*bb-4*aa*cc;
    const time=Math.abs(aa)<1e-9?(bb<0?-cc/bb:0):disc>=0?(-bb-Math.sqrt(disc))/(2*aa):0;
    if(Number.isFinite(time)&&time>0){x+=vx*time;y+=vy*time;}
   }
@@ -650,7 +653,8 @@ function launchDromonVolley(shot){
  }
 }
 function launchProjectile(a,t){
- const aim=projectileAim(a,t);
+ // Capture the bonus with the aim so research completed during flight does not change it.
+ const speedBonus=projectileSpeedBonus(a),aim=projectileAim(a,t,speedBonus);
  // Fixed inaccurate aim is sampled at launch from the saved/replicated RNG.
  // A miss never magically homes back towards its original target.
  // Building targets are fully accurate; projectile collision is still checked
@@ -661,7 +665,7 @@ function launchProjectile(a,t){
   aim.tx=Math.max(0,Math.min(W-.001,aim.tx-dy/distance*deviation));
   aim.ty=Math.max(0,Math.min(H-.001,aim.ty+dx/distance*deviation));
  }
- const shot={x:a.x,y:a.y,t,a:{k:a.k,t:a.t,x:a.x,y:a.y},...aim};
+ const shot={x:a.x,y:a.y,t,a:{k:a.k,t:a.t,x:a.x,y:a.y},...aim,...(speedBonus>0?{speedBonus}:{})};
  if(a.k==='dromon'){launchDromonVolley(shot);return}
  S.pj.push(shot);
  if(t.k==='w')return;
@@ -711,7 +715,7 @@ function launchProjectile(a,t){
  // that retain normal collision, target death and save/network semantics.
  if(a.k==='orgun'&&S.civ?.[a.t]===26){
   const dx=aim.tx-a.x,dy=aim.ty-a.y,length=Math.hypot(dx,dy)||1;
-  for(const spread of [-.35,.35])S.pj.push({x:a.x,y:a.y,t,a:{k:a.k,t:a.t,x:a.x,y:a.y},
+  for(const spread of [-.35,.35])S.pj.push({...shot,
    tx:Math.max(0,Math.min(W-.001,aim.tx-dy/length*spread)),
    ty:Math.max(0,Math.min(H-.001,aim.ty+dx/length*spread))});
  }
@@ -775,7 +779,7 @@ function pjs(dt){
   // Old saves lack an aim: migrate once, then retain the same fixed trajectory.
   if(!ground&&p.tx===undefined&&p.ty===undefined){p.tx=p.t.x+(p.t.s||0)/2;p.ty=p.t.y+(p.t.s||0)/2;}
   if(!liveTarget||!Number.isFinite(p.tx)||!Number.isFinite(p.ty)||p.tx<0||p.ty<0||p.tx>=W||p.ty>=H){p.dead=1;continue;}
-  const dx=p.tx-p.x,dy=p.ty-p.y,dist=Math.hypot(dx,dy),travel=(U[p.a.k].ps||14)*dt;
+  const dx=p.tx-p.x,dy=p.ty-p.y,dist=Math.hypot(dx,dy),travel=projectileSpeed(p.a,p.speedBonus??0)*dt;
   if(dist>travel){p.x+=dx/dist*travel;p.y+=dy/dist*travel;continue;}
   p.x=p.tx;p.y=p.ty;
   if(ground&&S.vs?.[Math.floor(p.ty)*W+Math.floor(p.tx)]){
