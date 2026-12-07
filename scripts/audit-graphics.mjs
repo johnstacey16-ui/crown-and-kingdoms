@@ -3,7 +3,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import vm from 'node:vm';
 const root=new URL('../',import.meta.url),read=p=>readFileSync(new URL(p,root),'utf8');
 const pack=JSON.parse(read('assets/atlas-manifest.json')),ctx={};vm.createContext(ctx);vm.runInContext(read('js/config.js')+'\n;globalThis.catalog={U,B}',ctx);
-const proxies=new Set(['tca','tw','cs']);
+const proxies=new Set(['tca','tw','cs','dka','bta']);
 const animations=key=>pack.atlases.map(a=>a.meta.anims[key.replace(/^(fire|demo|cgal)\//,'gal/')]).filter(Boolean);
 const eliteUnits=pack.atlases.filter(a=>a.meta.elite).map(a=>({kind:a.meta.elite,atlas:a.id,walkFrames:a.meta.anims[a.meta.elite+'_elite/walk/0']?.frames.length||0,attackFrames:a.meta.anims[a.meta.elite+'_elite/attack/0']?.frames.length||0,directionalArt:'one authored facing plus reflection',deathArt:'not authored',acceptance:'software and browser acceptance separate from Xbox'}));
 const units=Object.entries(ctx.catalog.U).filter(([k])=>!proxies.has(k)).map(([kind,d])=>({kind,name:d.n,paintedBase:animations(kind+'/idle/0').length>0,walkFrames:Math.max(0,...animations(kind+'/walk/0').map(a=>a.frames?.length||0)),attackFrames:Math.max(0,...animations(kind+'/attack/0').map(a=>a.frames?.length||0)),directionalArt:'unfinished',deathArt:'base-art fall transform'}));

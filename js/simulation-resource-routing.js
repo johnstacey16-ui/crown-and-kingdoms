@@ -12,14 +12,22 @@ function resourceGatherRate(n){
  return GR;
 }
 function baseGatherRate(u,n){return u.k==='vil'||n.fi?resourceGatherRate(n):GR}
+function fishingResearchLevel(team,world=S){
+ const id=world.civ?.[team],tech=world.tech?.[team];
+ return (id===27||id===28)&&tech?.fishingLines?(tech.gillnets?2:1):0;
+}
 function gatherCapacity(u){const tech=S.tech[u.t]||{},hunt=u.k==='vil'&&!!u.tg?.an;return (hunt?35:CAP)+(tech.carry?5:0)+(u.k==='vil'&&tech.wheel?(hunt?9:3):0)+(u.k==='vil'&&tech.handcart?(hunt?22:7):0)+
- (S.civ?.[u.t]===37&&(u.k==='fish'||u.k==='vil'&&u.tg?.k==='f'&&!u.tg?.fm)?15:0)}
+ (S.civ?.[u.t]===37&&(u.k==='fish'||u.k==='vil'&&u.tg?.shoreFish===1)?15:0)+
+ (u.k==='fish'?5*fishingResearchLevel(u.t):0)}
 
 function farmAvailableTo(u,n){
  if(!n?.fm)return true;
  if(!u||u.k!=='vil'||!Number.isInteger(n.t)||n.t!==u.t)return false;
  const workers=Array.isArray(S?.us)?S.us:[],at=workers.indexOf(u);
  return !workers.some((v,i)=>v&&v!==u&&v.k==='vil'&&v.hp>0&&!v.ld&&!v.retreating&&v.o==='g'&&v.tg===n&&(at<0||i<at));
+}
+function canGatherResource(kind,node){
+ return kind==='vil'?(!node.fi||node.shoreFish===1):kind==='fish'&&node.k==='f'&&!!node.fi;
 }
 // A farm has one owner, including on a return trip; other sites have
 // capacity based on genuinely reachable adjacent approach spaces.
@@ -46,10 +54,10 @@ function resourceHasWorksite(u,n){
 function knownResource(u,n){
  return !!(u&&n&&(u.t!==0||S.ex?.[n.y*W+n.x]));
 }
-function findNode(u,k,r=16){if(!S||!u||!Number.isFinite(u.x)||!Number.isFinite(u.y)||!Number.isFinite(r)||r<=0)return null;let b=null,bd2=r*r;for(const n of S.nodes)if(n&&n.k===k&&n.amt>0&&!n.an&&!!n.fi===!!u.sh&&(!n.trap||n.t===u.t)&&knownResource(u,n)&&resourceHasWorksite(u,n)&&Number.isInteger(n.x)&&Number.isInteger(n.y)&&n.x>=0&&n.y>=0&&n.x<W&&n.y<H&&(u.sh||S.wt[n.y*W+n.x]!==1)){const dx=n.x-u.x,dy=n.y-u.y,d2=dx*dx+dy*dy;if(d2<bd2){bd2=d2;b=n}}return b}
+function findNode(u,k,r=16){if(!S||!u||!Number.isFinite(u.x)||!Number.isFinite(u.y)||!Number.isFinite(r)||r<=0)return null;let b=null,bd2=r*r;for(const n of S.nodes)if(n&&n.k===k&&n.amt>0&&!n.an&&canGatherResource(u.k,n)&&(!n.trap||n.t===u.t)&&knownResource(u,n)&&resourceHasWorksite(u,n)&&Number.isInteger(n.x)&&Number.isInteger(n.y)&&n.x>=0&&n.y>=0&&n.x<W&&n.y<H&&(u.sh||n.shoreFish===1||S.wt[n.y*W+n.x]!==1)){const dx=n.x-u.x,dy=n.y-u.y,d2=dx*dx+dy*dy;if(d2<bd2){bd2=d2;b=n}}return b}
 function dropoffKey(q){return [q.t,q.k,q.x,q.y].join(':')}
 function dropoffCompatible(u,q){return q.t===u.t&&q.hp>0&&q.done&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&q.x>=0&&q.y>=0&&q.x<W&&q.y<H&&(u.sh?q.k==='dock':q.k==='tc'||(q.k==='mule'&&(u.ct==='w'||u.ct==='g'||u.ct==='s'||
- (u.ct==='f'&&!!u.tg?.an)))||(q.k==='lumber'&&u.ct==='w')||(q.k==='mine'&&(u.ct==='g'||u.ct==='s'))||((q.k==='mill'||q.k==='folwark')&&u.ct==='f'))}
+ (u.ct==='f'&&!!u.tg?.an)))||(q.k==='dock'&&u.ct==='f'&&u.tg?.shoreFish===1)||(q.k==='lumber'&&u.ct==='w')||(q.k==='mine'&&(u.ct==='g'||u.ct==='s'))||((q.k==='mill'||q.k==='folwark')&&u.ct==='f'))}
 function skipDropoff(u,q){if(!u||!q)return;const key=dropoffKey(q);if(!Array.isArray(u.dropSkipKeys))u.dropSkipKeys=[];if(!u.dropSkipKeys.includes(key)){if(u.dropSkipKeys.length>=32)u.dropSkipKeys.shift();u.dropSkipKeys.push(key)}}
 function findDropoffRoute(u){
  if(!S||!u||!Number.isFinite(u.x)||!Number.isFinite(u.y)||u.x<0||u.y<0||u.x>=W||u.y>=H)return null;
@@ -137,7 +145,9 @@ function grantFolwarkFarmFood(farm,team){
 }
 /* Gathering multipliers and upgraded farm capacity, preserved from simulation.js. */
 function gm(u,tg){const t=S.tech[u.t];let m=(t.gath?1.25:1)*(typeof georgianChurchWorkRate==='function'?georgianChurchWorkRate(u):1);const k=tg.k,armenian=S.civ?.[u.t]===41;if(k==='w'){m*=1+(armenian?.28:.2)*!!t.axe+(armenian?.28:.2)*!!t.saw;if(t.wd)m*=1.15;if(t.twoManSaw)m*=1.1}else if(k==='g')m*=1+(armenian?.21:.15)*!!t.gmine+.15*!!t.mn;else if(k==='s')m*=1+(armenian?.21:.15)*!!t.smine+.15*!!t.mn;else if(k==='f'&&tg.fm)m*=1+.15*!!t.fa;
+ if(u.k==='fish')m*=1.1**fishingResearchLevel(u.t);
  if(u.k==='vil'&&k==='g'&&grandTrunkRoadActive(u.t))m*=1.1;
+ if(u.k==='vil'&&k==='g'&&S.civ?.[u.t]===9)m*=1.25;
  if(u.k==='vil'&&S.civ?.[u.t]===40)m*=1.05;
  return m}
 /* AoE-style farm capacity upgrades add food, rather than incorrectly increasing the harvest rate. */
@@ -282,12 +292,9 @@ function repairBuildingWithResources(worker,building,dt){
  // Binary fractions can leave a 200-HP house at 199.99999999999994.
  // Close only machine-scale remainders; ordinary health needs paid repairs.
  if(building.mh-building.hp<1e-8){building.hp=building.mh;return 0}
- const rate=building.mh*dt/(S.tech[worker.t]?.crane?32:40)*
-  (worker.k==='vil'&&S.civ?.[worker.t]===40?1.05:1)*
-  (typeof georgianChurchWorkRate==='function'?georgianChurchWorkRate(worker):1);
- let gain=Math.min(Math.max(0,building.mh-building.hp),Math.max(0,rate));
+ const definition=B[building.k];
  const price=typeof civilizationBuildingCost==='function'?
-  civilizationBuildingCost(building.k,building.t):B[building.k].cost||{};
+  civilizationBuildingCost(building.k,building.t):definition.cost||{};
  const share=typeof civilizationTeamBonusFactor==='function'?
   civilizationTeamBonusFactor(worker.t,'buildingRepairCost'):1;
  const resource=S.res[worker.t],cost={};
@@ -295,8 +302,22 @@ function repairBuildingWithResources(worker,building,dt){
   // Town Centres consume twice their original wood but no stone on repair.
   const base=building.k==='tc'?(k==='w'?(price.w||0)*2: k==='s'?0:(price[k]||0)):(price[k]||0);
   const unit=base*.5*share/building.mh;
-  if(unit>0){cost[k]=unit;gain=Math.min(gain,Math.max(0,resource[k])/unit)}
+  if(unit>0)cost[k]=unit;
  }
+ let rate;
+ if(definition.repairRate){
+  const requiredResources=Object.keys(cost);
+  const lead=S.us.find(unit=>unit.k==='vil'&&unit.o==='b'&&unit.tg===building&&unit.hp>0&&!unit.ld&&
+   (unit.t===building.t||diplomacyRelation(unit.t,building.t)==='ally')&&d2(unit.x,unit.y,building)<=1.1&&
+   requiredResources.every(k=>S.res[unit.t]?.[k]>0));
+  rate=definition.repairRate*dt*(lead&&lead!==worker?.5:1);
+ }else{
+  rate=building.mh*dt/(S.tech[worker.t]?.crane?32:40)*
+   (worker.k==='vil'&&S.civ?.[worker.t]===40?1.05:1)*
+   (typeof georgianChurchWorkRate==='function'?georgianChurchWorkRate(worker):1);
+ }
+ let gain=Math.min(building.mh-building.hp,Math.max(0,rate));
+ for(const [k,unit] of Object.entries(cost))gain=Math.min(gain,Math.max(0,resource[k])/unit);
  if(gain<=1e-9)return 0;
  for(const [k,unit] of Object.entries(cost))resource[k]=Math.max(0,resource[k]-gain*unit);
  building.hp=Math.min(building.mh,building.hp+gain);

@@ -45,9 +45,9 @@ function caravanseraiAuraActive(u){
 function validTradePartner(team,target,endpoint=null){
  return !!(target&&S.bs.includes(target)&&Array.isArray(target.q)&&target.done&&target.hp>0&&
   (target.k==='market'||target.k==='dock')&&(!endpoint||target.k===endpoint)&&
-  Number.isInteger(target.t)&&target.t>=0&&target.t<S.teamN&&target.t!==team&&!isHostile(team,target.t));
+  Number.isInteger(target.t)&&target.t>=0&&target.t<S.teamN&&target.t!==team&&(S.humanTeams?.includes(team)||!isHostile(team,target.t)));
 }
-function assignTradeRoute(u,target,producer=null){
+function planTradeRoute(u,target,producer=null){
  if(!u||u.hp<=0||u.ld||!['cart','cog'].includes(u.k))return false;
  const endpoint=u.k==='cart'?'market':'dock';
  if(!validTradePartner(u.t,target,endpoint))return false;
@@ -56,11 +56,18 @@ function assignTradeRoute(u,target,producer=null){
  const homes=sources.filter(b=>b.t===u.t&&b.k===endpoint&&b.done&&b.hp>0).map(b=>({b,d:dist2(b)})).sort((a,b)=>a.d-b.d);
  let home=null;for(let j=0;j<Math.min(24,homes.length);j++){const candidate=homes[j].b;if(path(u,goalNear(candidate,1))){home=candidate;break}}
  const route=home?path(u,goalNear(target,1)):null;
- if(!route)return false;
+ return route?{home,target,route}:null;
+}
+function applyTradeRoute(u,{home,target,route}){
  const key=b=>[b.t,b.k,b.x,b.y].join(':');
  u.tradeFromKey=key(home);u.tradeDestKey=key(target);u.tradeReturning=false;u.tradeCargo=0;
  u.tradePaused=false;u.manualTradeMove=false;u.tradeSourceWait=0;u.trWait=0;u.tg=null;u.o='m';u.p=route;u.rp=1;
+ u.pt=null;u.as=0;u.guardTarget=null;
  return true;
+}
+function assignTradeRoute(u,target,producer=null){
+ const plan=planTradeRoute(u,target,producer);
+ return !!plan&&applyTradeRoute(u,plan);
 }
 // Trade income for a completed trip is computed when cargo is earned.
 function tradeTripGold(u,distance){
@@ -70,13 +77,14 @@ function tradeTripGold(u,distance){
  return Math.round(own*(typeof civilizationTeamBonusFactor==='function'?civilizationTeamBonusFactor(u.t,'tradeGold'):1));
 }
 function tickTrader(u,dt){
+ const player=u.t===0||S.humanTeams?.includes(u.t);
  const endpoint=u.k==='cog'?'dock':'market',keyOf=b=>[b.t,b.k,b.x,b.y].join(':');
  // AoE2 DE Xbox fidelity: trade units follow their assigned routes; they do not
  // autonomously flee enemy forces or choose a new escape destination.
  let src=u.tradeFromKey?S.bs.find(b=>keyOf(b)===u.tradeFromKey&&b.t===u.t&&b.k===endpoint&&b.done&&b.hp>0):null;
  if(!src){
   // A lost home depot must not silently reassign the player's trade route.
-  if(u.t===0){u.tradePaused=true;u.tradeFromKey=null;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.o='i';u.p=[];u.rp=0;return}
+  if(player){u.tradePaused=true;u.tradeFromKey=null;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.o='i';u.p=[];u.rp=0;return}
   if((u.tradeSourceWait||0)>0){u.tradeSourceWait=Math.max(0,u.tradeSourceWait-dt);u.o='i';u.p=[];u.rp=0;return}
   const footprintSq=b=>{const sz=b.s||0,dx=Math.max(b.x-u.x,0,u.x-(b.x+sz)),dy=Math.max(b.y-u.y,0,u.y-(b.y+sz));return dx*dx+dy*dy};
   const sources=S.bs.filter(b=>b.t===u.t&&b.k===endpoint&&b.done&&b.hp>0).map(b=>({b,dist2:footprintSq(b)})).sort((a,b)=>a.dist2-b.dist2);
@@ -84,13 +92,13 @@ function tickTrader(u,dt){
   for(let i=0;i<Math.min(24,sources.length);i++){const depot=sources[i].b;if(path(u,goalNear(depot,1))){src=depot;break}}
   u.tradeFromKey=src?keyOf(src):null;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.p=[];u.rp=0;
  }
- if(!src){if(u.t===0&&u.tradeDestKey){u.tradePaused=true;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0}u.tradeSourceWait=4;u.o='i';u.p=[];u.rp=0;return}
+ if(!src){if(player&&u.tradeDestKey){u.tradePaused=true;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0}u.tradeSourceWait=4;u.o='i';u.p=[];u.rp=0;return}
  u.tradeSourceWait=0;
- let dest=u.tradeDestKey?S.bs.find(b=>keyOf(b)===u.tradeDestKey&&b.done&&b.hp>0&&b.t!==u.t&&b.k===endpoint&&!isHostile(u.t,b.t)):null;
+ let dest=u.tradeDestKey?S.bs.find(b=>keyOf(b)===u.tradeDestKey&&validTradePartner(u.t,b,endpoint)):null;
  if(!dest){
   // Player trade routes require an explicit foreign market/dock order.
   // Do not silently pick a replacement destination on the player's behalf.
-  if(u.t===0){u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.p=[];u.rp=0;u.o='i';u.tradePaused=true;return}
+  if(player){u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.p=[];u.rp=0;u.o='i';u.tradePaused=true;return}
   u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.p=[];u.trWait=(u.trWait||0)-dt;
   if(u.trWait>0){u.o='i';u.p=[];u.rp=0;return}
   /* Filter threats once per trade route selection, and use squared corridor checks. */
@@ -169,16 +177,37 @@ function orderSiegeBoarding(ram,units){
 }
 
 /* Garrison healing, safe unloading and Town Bell shelter reservations. */
+function dockBoardingRoute(ship,dock){
+ return path(ship,goalNear(dock,1.3,.1));
+}
+function orderDockShelter(dock,ships){
+ if(dock?.k!=='dock'||!dock.done||dock.hp<=0||!S.bs.includes(dock)||!ships.length||
+  new Set(ships).size!==ships.length||ships.some(ship=>!S.us.includes(ship)||ship.hp<=0||ship.ld||!buildingGarrisonCanBoard(dock,ship)))return false;
+ const cargo=dock.cg??[];
+ if(!Array.isArray(cargo)||new Set(cargo).size!==cargo.length||
+  cargo.some(ship=>!S.us.includes(ship)||ship.hp<=0||ship.ld!==dock||!buildingGarrisonAccepts(dock,ship)))return false;
+ const alreadyOrdered=S.us.filter(ship=>ship.hp>0&&!ship.ld&&ship.o==='B'&&ship.tg===dock&&
+  buildingGarrisonAccepts(dock,ship)&&!ships.includes(ship)).length;
+ if(cargo.length+alreadyOrdered+ships.length>civilizationGarrisonCapacity(dock))return false;
+ const routes=ships.map(ship=>dockBoardingRoute(ship,dock));
+ if(routes.some(route=>!route))return false;
+ ships.forEach((ship,index)=>{
+  ship.o='B';ship.tg=dock;ship.p=routes[index];ship.rp=1;
+  ship.pt=null;ship.as=0;ship.ret=0;ship.guardTarget=null;
+  ship.ut=null;ship.unloadBeach=null;ship.unloadRouteRetryAt=0;
+ });
+ return true;
+}
 function healGarrison(b,dt){if(b.k==='house'||!b.cg?.length)return;const rate=S.tech[b.t]?.herbalMedicine ? .6 : .1;
  for(const u of b.cg)if(u&&S.us.includes(u)&&u.hp>0&&u.ld===b&&u.t===b.t)u.hp=Math.min(mhp(u),u.hp+rate*dt);
 }
 function unload(b,quiet=false,carrierDestroyed=false){
- const siege=siegeCarrierCapacity(b?.k)>0;
+ const siege=siegeCarrierCapacity(b?.k)>0,dock=b?.k==='dock';
  if(!S||!b||!Number.isInteger(b.t)||!S.tech[b.t]||!Array.isArray(b.cg)||
-  (siege?(!carrierDestroyed&&(b.hp<=0||b.ld||!S.us.includes(b))):b.hp<=0||!b.done||!B[b.k]||!civilizationGarrisonCapacity(b))){
+  (siege?(!carrierDestroyed&&(b.hp<=0||b.ld||!S.us.includes(b))):(b.hp<=0&&!(dock&&carrierDestroyed))||!b.done||!B[b.k]||!civilizationGarrisonCapacity(b))){
   if(!quiet)note('Select a living garrison with units inside');return false;
  }
- const cg=b.cg.filter(c=>c&&c.hp>0&&c.ld===b&&c.t===b.t&&U[c.k]&&!U[c.k].sh);
+ const cg=b.cg.filter(c=>c&&c.hp>0&&c.ld===b&&c.t===b.t&&U[c.k]&&(dock?c.k==='fish':!U[c.k].sh));
  if(!cg.length){b.cg=[];if(!quiet)note('No living passengers in this garrison');return false}
  const size=Number.isInteger(b.s)&&b.s>0?b.s:1,baseX=Math.floor(b.x),baseY=Math.floor(b.y),spots=[];
  /* Only units near the garrison can occupy one of its possible unload tiles. */
@@ -189,14 +218,17 @@ function unload(b,quiet=false,carrierDestroyed=false){
   // crossing order can move them to an isolated far side.
   for(const [x,y] of connectedLandingTiles(baseX,baseY,6).slice(1))
    if(!occupied.has(y*W+x))spots.push({x,y,score:(x-baseX)**2+(y-baseY)**2});
- }else for(let r=1;r<=6;r++){
+ }else for(let r=1;r<=(dock?1:6);r++){
   for(let dy=-r;dy<size+r;dy++)for(let dx=-r;dx<size+r;dx++){
    if(dx>=0&&dy>=0&&dx<size&&dy<size)continue;
    if(dx!==-r&&dy!==-r&&dx!==size+r-1&&dy!==size+r-1)continue;
    const x=baseX+dx,y=baseY+dy;
    if(x<=0||y<=0||x>=W-1||y>=H-1)continue;
    const idx=y*W+x;
-   if(S.g[idx]||S.wt[idx]===1||S.nd[idx]||occupied.has(idx))continue;
+   if(S.nd[idx]||occupied.has(idx))continue;
+   if(dock){
+    if(!S.wt[idx]||S.bs.some(other=>other.hp>0&&x>=other.x&&y>=other.y&&x<other.x+other.s&&y<other.y+other.s))continue;
+   }else if(S.g[idx]||S.wt[idx]===1)continue;
    const gapX=Math.max(0,-dx,dx-size+1),gapY=Math.max(0,-dy,dy-size+1);
    spots.push({x,y,idx,score:gapX*gapX+gapY*gapY});
   }
@@ -289,7 +321,7 @@ function tickSiegeTowerCrossing(tower,dt){
 }
 function townBell(t){
  const workers=S.us.filter(u=>u.t===t&&u.k==='vil'&&u.hp>0&&!u.ld);
- const shelters=S.bs.filter(b=>b.t===t&&b.done&&b.hp>0&&civilizationGarrisonCapacity(b)&&!khmerHouseNeedsEvacuation(b));
+ const shelters=S.bs.filter(b=>b.t===t&&b.done&&b.hp>0&&b.k!=='dock'&&civilizationGarrisonCapacity(b)&&!khmerHouseNeedsEvacuation(b));
  const occupancy=new Map(),living=new Set(S.us);
  for(const b of shelters){
   const residents=new Set();
@@ -413,6 +445,8 @@ function updateGroundAttack(unit,dt){
   if(unit.cd<=0){
    sfx('launch',unit.x,unit.y);
    const shot={x:unit.x,y:unit.y,tx:point.x,ty:point.y,t:null,ground:true,a:{k:unit.k,t:unit.t,x:unit.x,y:unit.y}};
+   const speedBonus=projectileSpeedBonus(unit);
+   if(speedBonus>0)shot.speedBonus=speedBonus;
    if(unit.k==='dromon')launchDromonVolley(shot);else S.pj.push(shot);
    unit.cd=attackReload(unit);
   }

@@ -13,12 +13,44 @@ function ageRequirements(t,world=S){
  */
 // Source-current Burgundian discounts and earlier economic research apply
 // to actual payment AND the read-only tech tree. Keep TE costs immutable.
-const BURGUNDIAN_ECONOMIC_TECHS=new Set(['loom','wheel','handcart','gath','carry','axe','saw','gmine','smine','coll','plow','crop']);
+const BURGUNDIAN_ECONOMIC_TECHS=new Set(['loom','wheel','handcart','gath','carry','axe','saw','gmine','smine','coll','plow','crop','guilds']);
+const VIETNAMESE_ECONOMIC_TECHS=new Set(['wheel','handcart','gath','carry','axe','saw','twoManSaw',
+ 'gmine','smine','coll','plow','crop','caravan','guilds','fishingLines','gillnets']);
+function civilizationResearchRate(b,k,civs=S?.civ){
+ return civs?.[b?.t]===28&&VIETNAMESE_ECONOMIC_TECHS.has(k)?2:1;
+}
 const BURMESE_LUMBER_AGES=Object.freeze({axe:1,saw:2,twoManSaw:3});
 function grantBurmeseLumberResearch(team){
  if(S.civ?.[team]!==27)return;
  for(const [key,age] of Object.entries(BURMESE_LUMBER_AGES))
   if(S.age[team]>=age)S.tech[team][key]=1;
+}
+const TURKISH_AGE_RESEARCH=Object.freeze(['lcav','huss','chem']);
+function grantCivilizationAgeResearch(team){
+ const civ=S.civ?.[team];
+ if(civ===27)grantBurmeseLumberResearch(team);
+ if(civ===28&&S.age[team]>=TE.cons.age)S.tech[team].cons=1;
+ if(civ!==9)return;
+ const tech=S.tech[team];
+ for(const key of TURKISH_AGE_RESEARCH){
+  if(tech[key]||S.age[team]<TE[key].age)continue;
+  tech[key]=1;
+  applyTechnologyUnitStats({t:team},TE[key]);
+ }
+}
+// Shared upgrade completion adds only the new hull's HP delta.
+function upgradeBurmeseWarships(team){
+ const tier=burmeseWarshipTier(team);
+ if(!tier)return;
+ for(const unit of S.us){
+  if(unit.t!==team||unit.hp<=0)continue;
+  const hull=burmeseMainlineHull(unit.k,tier),previous=burmeseMainlineHull(unit.k,tier-1);
+  if(hull!==previous)unit.hp+=hull.hp-previous.hp;
+ }
+}
+function upgradeBurmeseDemolition(team){
+ const healthGain=BURMESE_DEMOLITION[1].hp-BURMESE_DEMOLITION[0].hp;
+ for(const unit of S.us)if(unit.t===team&&unit.k==='demo'&&unit.hp>0)unit.hp+=healthGain;
 }
 function researchEffectiveAge(b,k,civs=S?.civ){
  const age=TE[k]?.age||0;
@@ -34,7 +66,18 @@ function researchCost(b,k,civs=S?.civ,world=S){
  const cost=TE[k]?.cost||{},index=civs?.[b?.t];
  if(b?.k==='smith'&&Number.isInteger(index)&&CIV[index]?.n==='Spanish'&&cost.g)
   return {...cost,g:0};
+ if(index===9&&TURKISH_AGE_RESEARCH.includes(k))return {};
+ if(index===24&&k==='bombardTower')return {};
+ if(index===28){
+  if(k==='cons')return {};
+  if(cost.w&&civilizationResearchRate(b,k,civs)===2){
+   const {w,...remainder}=cost;
+   return remainder;
+  }
+ }
+ if(index===9&&['eliteCgal','bombardTower'].includes(k))return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,Math.ceil(amount/2)]));
  if(index===27){
+  if(k==='eliteCgal')return BURMESE_ELITE_CANNON_RESEARCH.cost;
   if(b.k==='lumber'&&Object.hasOwn(BURMESE_LUMBER_AGES,k))return {};
   if(b.k==='monastery')return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,amount*.5]));
  }
@@ -57,6 +100,8 @@ function researchCost(b,k,civs=S?.civ,world=S){
 }
 function research(b,k){if(!b||b.hp<=0||!b.done||!S||!Number.isInteger(b.t)||!S.tech[b.t]||!B[b.k])return false;const t=b.t;if(b.q&&b.q.length){if(!t)note('Finish or cancel training before researching');return false}if(b.rs){if(!t)note('Already researching here');return false}if(S.bs.some(x=>x!==b&&x.t===t&&x.hp>0&&x.rs&&x.rs.k===k)){if(!t)note(k==='age'?'Age advance already in progress':'Technology already being researched');return false}let d;
 if(k==='age'){if(b.k!=='tc'){if(!t)note('Advance Age requires a Town Centre');return false}const g=AG[S.age[t]+1];if(!g){if(!t)note('Already Imperial Age');return false}const gate=ageRequirements(t);if(!gate.ready){if(!t)note('Needs 2 different current-age buildings ('+gate.count+'/2)'+(g.single?' or a completed Castle':''));return false}d=g}
-else{d=TE[k];if(!d||!Array.isArray(B[b.k].rs)||!rsOf(b).includes(k)){if(!t)note('Research unavailable at this building');return false}if(S.tech[t][k]||(typeof researchEffectiveAge==='function'?researchEffectiveAge(b,k):d.age)>S.age[t]||(d.pre&&!S.tech[t][d.pre])){if(!t)note('Locked');return false}}
+else{d=TE[k];if(!d||!Array.isArray(B[b.k].rs)||!rsOf(b).includes(k)){if(!t)note('Research unavailable at this building');return false}if(S.civ?.[t]===9&&TURKISH_AGE_RESEARCH.includes(k)||S.civ?.[t]===28&&k==='cons'){if(!t)note('Granted automatically on age advance');return false}
+if(S.tech[t][k]||(typeof researchEffectiveAge==='function'?researchEffectiveAge(b,k):d.age)>S.age[t]||(d.pre&&!S.tech[t][d.pre])){if(!t)note('Locked');return false}}
 if(k!=='age'&&typeof researchCost==='function')d={...d,cost:researchCost(b,k)};
+if(k==='eliteCgal'&&S.civ?.[t]===27)d={...d,t:BURMESE_ELITE_CANNON_RESEARCH.time};
 if(!can(t,d.cost)){if(!t)note('Not enough resources');return false}pay(t,d.cost);b.rs={k,t:d.t};return true}

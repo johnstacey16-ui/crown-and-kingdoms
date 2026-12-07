@@ -54,10 +54,10 @@ test('Imperial Furor Celtica grants +40% base hitpoints to siege including Trebu
  assert.equal(run("mhp({k:'knight',t:0})"),run("U.knight.hp"),'unrelated cavalry is outside this upgrade');
 });
 
-for(const [civ,key,kinds]of [[6,'ut6',['ram','mang','scor','bomb','treb']],[8,'ut8',['camel','mamel']],[14,'ut14',['vil']]]){
+for(const [civ,key,kinds]of [[6,'ut6',['ram','mang','scor','bomb','treb']],[14,'ut14',['vil']]]){
  test(`${key} gives existing and future troops the same HP bonus without healing old damage or applying twice`,()=>{
   const run=game(civ),tech=JSON.parse(run(`JSON.stringify(TE.${key})`));
-  const expected=kind=>civ===6?Math.round(run(`U.${kind}.hp`)*.4):civ===8?20:40;
+  const expected=kind=>civ===6?Math.round(run(`U.${kind}.hp`)*.4):40;
   run(`globalThis.kinds=${JSON.stringify(kinds)};S.tech[0].hpb=Object.fromEntries(kinds.map(k=>[k,7]));globalThis.troops=kinds.map((k,i)=>{
    const full=addU(0,k,28+i,28),hurt=addU(0,k,28+i,29),dead=addU(0,k,28+i,30),enemy=addU(1,k,28+i,31);
    hurt.hp-=10;dead.hp=0;return {k,full,hurt,dead,enemy,max:mhp(full)};

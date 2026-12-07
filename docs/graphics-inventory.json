@@ -112,6 +112,15 @@
       "deathArt": "base-art fall transform"
     },
     {
+      "kind": "hulk",
+      "name": "Hulk",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
       "kind": "longship",
       "name": "Longship",
       "paintedBase": false,
@@ -1501,20 +1510,29 @@
       "ageArt": "original procedural courtyard retained across ages",
       "constructionArt": "staged procedural construction",
       "damageArt": "shared procedural scorch, fire and smoke effects"
+    },
+    {
+      "kind": "bombardTower",
+      "name": "Bombard Tower",
+      "paintedBase": false,
+      "factionArchitecture": "unfinished",
+      "ageArt": "four shared original vector age fittings over native art",
+      "constructionArt": "shared scaffolding overlay",
+      "damageArt": "shared native scorch, fracture, fire and smoke effects"
     }
   ],
   "checklist": [
     {
       "category": "Unit base artwork",
       "state": "present",
-      "evidence": "92 playable kinds; see catalogue",
+      "evidence": "93 playable kinds; see catalogue",
       "remaining": "play-scale faction/direction review"
     },
     {
       "category": "Unit animation",
       "state": "partial",
-      "evidence": "85 of 92 kinds have painted multi-frame movement/activity art",
-      "remaining": "7 kinds, independent directions, work variants and dedicated death sheets"
+      "evidence": "85 of 93 kinds have painted multi-frame movement/activity art",
+      "remaining": "8 kinds, independent directions, work variants and dedicated death sheets"
     },
     {
       "category": "Elite unit visuals",
@@ -1525,7 +1543,7 @@
     {
       "category": "Building artwork",
       "state": "partial",
-      "evidence": "29 building kinds; 28 painted, 1 original procedural fallback; fog-safe age presentation",
+      "evidence": "30 building kinds; 28 painted, 2 original procedural fallback; fog-safe age presentation",
       "remaining": "faction architecture and dedicated age/construction/damage sheets (shared age fittings, staged reveals/scaffolds and native damage overlays now implemented)"
     },
     {

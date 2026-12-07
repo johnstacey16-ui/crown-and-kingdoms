@@ -245,3 +245,77 @@ test('the solo villager menu places a Caravanserai and AI places one beside an a
  assert.equal(count,1);
  assert.equal(run("S.bs.some(b=>b.k==='caravanserai'&&b.t===1&&Math.hypot(b.x+b.s/2-home.x-home.s/2,b.y+b.s/2-home.y-home.s/2)<=8)"),true);
 });
+
+test('Saracens grant foot archers and Skirmishers building damage through live projectile impacts',()=>{
+ const run=fixture();
+ run(`S.civ=[0,8,8];S.el.fill(0);
+  globalThis.target=addB(2,'house',30,30,true);
+  globalThis.castle=addB(2,'castle',38,30,true);
+  globalThis.archer=addU(0,'arc',27.5,30.5);
+  globalThis.defender=addU(2,'vil',28.5,27.5);
+  globalThis.damageAgainst=(kind,victim)=>{
+   victim.hp=500;
+   dmgT({k:kind,t:0,x:archer.x,y:archer.y},victim);
+   return 500-victim.hp;
+  };
+  globalThis.shoot=()=>{
+   S.pj=[];target.hp=500;
+   hit(archer,target);
+   pjs(1);
+   return 500-target.hp;
+  }`);
+ const eligible=['arc','xbow','skirm','lbow','chuko','genoa','plumed','rattan','composite'];
+ const excluded=['cavarch','eled','slinger','hcan','scor'];
+ const hit=(kind,target='target')=>run(`damageAgainst('${kind}',${target})`);
+ const before=new Map([...eligible,...excluded].map(kind=>[kind,hit(kind)]));
+ const boosted=kind=>run(`Math.max(0,U.${kind}.dmg-combatArmor(target,'p'))+2`);
+ const againstUnit=hit('arc','defender');
+ assert.equal(hit('arc','castle'),1);
+ assert.equal(run('shoot()'),before.get('arc'));
+ assert.equal(run("setDiplomacy(0,1,'ally')"),true);
+ for(const kind of eligible)
+  assert.equal(hit(kind),boosted(kind),kind);
+ for(const kind of excluded)
+  assert.equal(hit(kind),before.get(kind),kind);
+ assert.equal(hit('arc','defender'),againstUnit);
+ assert.equal(hit('arc','castle'),2,'building armour does not absorb class damage');
+ assert.equal(run('shoot()'),boosted('arc'));
+ assert.equal(run("setDiplomacy(0,2,'ally')"),true);
+ assert.equal(run("civilizationTeamBonusAdd(0,'footArcherBuildingAttack')"),2);
+ assert.equal(hit('arc'),0,'allied buildings cannot be damaged');
+ run("setDiplomacy(0,2,'enemy')");
+ assert.equal(run("saveG(false,'saracen-archers')&&loadG(false,'saracen-archers')"),true);
+ run("archer=S.us.find(u=>u.k==='arc'&&u.t===0);target=S.bs.find(b=>b.k==='house'&&b.t===2)");
+ assert.equal(run('shoot()'),boosted('arc'));
+ assert.equal(run("setDiplomacy(0,1,'neutral')"),true);
+ assert.equal(run('shoot()'),before.get('arc'));
+ run('S.civ[0]=8');
+ assert.equal(run('shoot()'),boosted('arc'));
+});
+
+test('Turkish mining, Scout armour and gunpowder training bonuses stay within their eligible units and teams',()=>{
+ const run=fixture();
+ run(`S.civ=[0,9,9];S.tech[0].gmine=1;S.tech[1].gmine=1;
+  globalThis.gunRange=range;gunRange.q=[{k:'hcan',t:40}]`);
+ const rates=kind=>run(`[gm({k:'vil',t:0},{k:'${kind}'}),gm({k:'vil',t:1},{k:'${kind}'})]`);
+ close(rates('g')[1],rates('g')[0]*1.25,'Turkish Gold Mining stacks with the faction rate');
+ for(const kind of ['s','w','f'])close(rates(kind)[1],rates(kind)[0],kind);
+ for(const tech of [{},{lcav:1},{lcav:1,huss:1,armC:1}]){
+  run(`S.tech[0]=${JSON.stringify(tech)};S.tech[1]=${JSON.stringify(tech)}`);
+  for(const kind of ['scout','knight','camel'])for(const armor of ['m','p']){
+   const value=team=>run(`combatArmor({k:'${kind}',t:${team}},'${armor}')`);
+   assert.equal(value(1)-value(0),kind==='scout'&&armor==='p'?1:0);
+  }
+ }
+ close(run("trainRate(range,'hcan')"),1,'without a Turkish ally');
+ assert.equal(run("setDiplomacy(0,1,'ally');setDiplomacy(0,2,'ally')"),true);
+ close(run("trainRate(range,'hcan')"),1.25,'allied Turks grant the bonus once');
+ close(run("trainRate({k:'dock',t:0},'cgal')"),1.25,'gunpowder ships are eligible');
+ close(run("trainRate({k:'castle',t:1},'jan')"),1.25,'Turkish owners receive the bonus');
+ close(run("trainRate(range,'arc')"),1,'ordinary archers retain the usual rate');
+ close(run("civilizationTeamWorkRate(range,'research','chem')"),1,'the team bonus applies only to training');
+ run('upB(gunRange,4)');
+ assert.equal(run('gunRange.q[0].t'),35);
+ run("setDiplomacy(0,1,'neutral');setDiplomacy(0,2,'enemy');upB(gunRange,4)");
+ assert.equal(run('gunRange.q[0].t'),31);
+});

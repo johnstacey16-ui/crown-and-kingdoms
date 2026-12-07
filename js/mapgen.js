@@ -175,12 +175,31 @@ for(let j=0;j<10;j++)addN('g',W/2+(r()-.5)*7,H/2+(r()-.5)*7,300);
 const dr=(x,y)=>{if(bs.some(b=>Math.hypot(b[0]-x,b[1]-y)<10))return;const d=addN('f',x,y,200);if(d)d.an=1};for(let j=0;j<Math.round(W*H/170);j++)dr(3+r()*(W-6),3+r()*(H-6));bs.forEach(([bx,by])=>{for(let j=0;j<7;j++)dr(bx+(r()-.5)*34,by+(r()-.5)*34)});
 for(let i=0,k=0;i<300&&k<2+Math.round(W*H/3000);i++){const x=(W*.2+r()*W*.6)|0,y=(H*.2+r()*H*.6)|0;if(!S.g[y*W+x]&&!S.wt[y*W+x]){S.rel.push({rl:1,x:x+.5,y:y+.5,c:null,m:null});k++}}
 for(let c=0;c<Math.round(W*H/700*MT[mt].m);c++){const k2=r()<(MT[mt].gd?.85:.45)?'g':r()<.5?'s':'f',cx=4+r()*(W-8),cy=4+r()*(H-8);if(bs.some(b=>Math.hypot(b[0]-cx,b[1]-cy)<14))continue;for(let j=0;j<6;j++)addN(k2,cx+(r()-.5)*4,cy+(r()-.5)*4,k2==='f'?120:350)}
-for(let i=0;i<W*H;i++)if(S.wt[i]===1&&!S.nd[i]&&r()<.12&&D8.every(([dx,dy])=>S.wt[i+dy*W+dx]===1&&!S.nd[i+dy*W+dx])){const n={k:'f',x:i%W,y:i/W|0,s:1,amt:300,fi:1};S.nodes.push(n);S.nd[i]=n}
+const shoreCandidates=[];
+for(let i=0;i<W*H;i++){
+ if(S.wt[i]!==1||S.nd[i])continue;
+ const chance=r(),x=i%W,y=i/W|0;
+ if(chance>=.12)continue;
+ const deep=D8.every(([dx,dy])=>S.wt[i+dy*W+dx]===1&&!S.nd[i+dy*W+dx]);
+ const shore=!cmp&&!deep&&chance<.06&&x>0&&x<W-1&&y>0&&y<H-1&&
+  [i-1,i+1,i-W,i+W].some(j=>S.wt[j]!==1&&!S.g[j]&&!S.nd[j]);
+ if(deep){
+  const n={k:'f',x,y,s:1,amt:300,fi:1};S.nodes.push(n);S.nd[i]=n;
+ }else if(shore)shoreCandidates.push(i);
+}
+// Add skirmish shore fish after deep-water schools, keeping authored campaign placement.
+for(const i of shoreCandidates){
+ if(D8.some(([dx,dy])=>S.nd[i+dy*W+dx]?.fi))continue;
+ const n={k:'f',x:i%W,y:i/W|0,s:1,amt:200,fi:1,shoreFish:1};
+ S.nodes.push(n);S.nd[i]=n;
+}
 if(vm===5)prepareHillMap(bs);
 generateElevation(bs);
 bs.forEach(([bx,by],t)=>{const sx=bx<W/2?1:-1,sy=by<H/2?1:-1,Q=(k,dx,dy,n,a)=>{for(let i=0;i<n;i++)addN(k,bx+dx*sx+(r()-.5)*4,by+dy*sy+(r()-.5)*4,a)};
 Q('f',6,-3,7,120);Q('w',-7,-2,18,100);Q('w',3,-8,14,100);Q('g',9,3,7,300);Q('s',4,8,7,300);
 const tc=addB(t,'tc',bx-1,by-1,true),villagers=cmp?5:[3,5,10,15][startVillagers]||5;for(let i=0;i<Math.min(5,villagers);i++)addU(t,'vil',bx+(i-2)*.8,by+2.5);for(let i=5;i<villagers;i++){const p=spawnPos(tc);if(p)addU(t,'vil',p[0],p[1])}});
 {const p=S.bs.find(b=>b.t===0&&b.k==='tc');if(tries<8&&p&&S.us.some(u=>u.t>0&&u.k==='vil'&&!path(u,goalNear(p,1))))return newGame(tries+1)}
-S.civ=Array(S.teamN);S.civ[0]=civ;const usedCivs=new Set([civ]);for(let t=1;t<S.teamN;t++){let c=t===1&&aiCiv>=0?aiCiv:(civ+1+((S.r()*(CIV.length-1))|0))%CIV.length,guard=0;while(usedCivs.has(c)&&guard++<CIV.length)c=(c+1)%CIV.length;S.civ[t]=c;usedCivs.add(c)}for(let t=0;t<S.teamN;t++){CIV[S.civ[t]].fx(t);applyStartingCivilizationBonuses(t)}
+S.civ=Array(S.teamN);S.civ[0]=civ;const usedCivs=new Set([civ]);for(let t=1;t<S.teamN;t++){let c=t===1&&aiCiv>=0?aiCiv:(civ+1+((S.r()*(CIV.length-1))|0))%CIV.length,guard=0;while(usedCivs.has(c)&&guard++<CIV.length)c=(c+1)%CIV.length;S.civ[t]=c;usedCivs.add(c)}for(let t=0;t<S.teamN;t++){CIV[S.civ[t]].fx(t);applyStartingCivilizationBonuses(t);if(!cmp)grantCivilizationAgeResearch(t)}
+S.startingTownCenters=S.bs.filter(b=>b.k==='tc'&&b.done).map(({t,x,y,s})=>({t,x:x+s/2,y:y+s/2}));
+S.startingRelics=S.rel.filter(relic=>!relic.c&&!relic.m).map(({x,y})=>({x,y}));
 S.mapAudit={...S.mapAudit,attempts:tries+1};ctr(10.5,H-9.5);cur={x:CW/2,y:CH/2};fog();mmUp()}

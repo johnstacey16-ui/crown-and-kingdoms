@@ -36,7 +36,7 @@ function aiCollectRelics(team,my,buildings,wave=[]){
  };
  const targets=S.rel.filter(r=>r.rl&&!r.c&&!r.m&&!reserved.has(r)&&(
   my.some(u=>!u.ld&&visible(r,u,unitSight(u)))||
-  buildings.some(b=>b.hp>0&&visible(r,b,(b.k==='tc'?11:b.k==='outpost'?14:8)+arrowSightBonus(b)))
+  buildings.some(b=>b.hp>0&&visible(r,b,buildingSight(b)))
  ));
  if(!targets.length)return;
  const nearestRelics=origin=>targets.filter(r=>!reserved.has(r))
@@ -158,7 +158,7 @@ return {hostileFleet,hostileShips,humanArmy,humanShips,navalThreatCount};
  * than closing over aiTeam so production and focused policy checks use one owner.
  * Existing research weights, prerequisites and sorting remain unchanged. */
 function aiTechnologyPriority(k,{arm,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips}){
- const base={loom:76,wheel:79,handcart:75,gath:86,axe:82,saw:78,gmine:74,smine:66,coll:75,plow:70,crop:60,carry:58,forging:62,ironCasting:69,blastFurnace:72,atkR:62,atkR2:72,bodkin:69,ballistics:73,thumb:67,armI:60,armI2:64,armI3:66,armR:60,armR2:64,armR3:66,armC:60,armC2:64,armC3:66,man:65,longs:66,twohand:65,champ:64,cons:62,pike:63,halb:66,husb:64,blood:68,squires:64,arson:56,xbow:70,arb:65,elsk:64,lcav:62,cavl:65,pala:68,savar:68,imperialCamel:55,huss:65,siegeup:54,onager:60,siegeOnager:52,cappedRam:56,siegeRam:52,heavyScorp:56,galleon:59,fastFire:59,heavyBatele:62,eliteCaravel:60,eliteEagle:66,heavyCavArch:57,eliteTurtle:60,hoardings:48,arch:54,crane:50,mas:52,slit:45,fw:35,gtow:40,keep:36,navalAtk:55,navalHull:57,eliteCgal:54,eliteLongship:56,chem:58,devotion:40,faith:30,heresy:25,redemption:45,atonement:40,sanctity:55,fervor:48,blockPrinting:60,illumination:50,theocracy:42,herbalMedicine:36,murderHoles:38};
+ const base={loom:76,wheel:79,handcart:75,gath:86,axe:82,saw:78,gmine:74,smine:66,coll:75,plow:70,crop:60,carry:58,forging:62,ironCasting:69,blastFurnace:72,atkR:62,atkR2:72,bodkin:69,ballistics:73,thumb:67,armI:60,armI2:64,armI3:66,armR:60,armR2:64,armR3:66,armC:60,armC2:64,armC3:66,man:65,longs:66,twohand:65,champ:64,cons:62,pike:63,halb:66,husb:64,blood:68,squires:64,arson:56,xbow:70,arb:65,elsk:64,imperialSkirmisher:64,lcav:62,cavl:65,pala:68,savar:68,imperialCamel:55,huss:65,siegeup:54,onager:60,siegeOnager:52,cappedRam:56,siegeRam:52,heavyScorp:56,galleon:59,fastFire:59,heavyBatele:62,eliteCaravel:60,eliteEagle:66,heavyCavArch:57,eliteTurtle:60,hoardings:48,arch:54,crane:50,mas:52,slit:45,fw:35,gtow:40,keep:36,navalAtk:55,navalHull:57,eliteCgal:54,eliteLongship:56,chem:58,bombardTower:49,devotion:40,faith:30,heresy:25,redemption:45,atonement:40,sanctity:55,fervor:48,blockPrinting:60,illumination:50,theocracy:42,herbalMedicine:36,murderHoles:38};
  // Unit policy can also be evaluated without a booted civilization roster.
  const eliteCiv=typeof CIV==='undefined'?null:CIV.find(c=>c.elite?.k===k);
  const secondCiv=typeof CIV==='undefined'?null:CIV.find(c=>c.ut2?.k===k);
@@ -171,7 +171,7 @@ function aiTechnologyPriority(k,{arm,vil,bl,my,humanCav,humanRanged,humanSiege,h
  if(k==='blood'&&ownCav>=3)score+=26;
  if(k==='squires'&&ownInf>=3)score+=22;
  if(k==='arson'&&ownInf>=4)score+=18;
- if(k==='elsk'&&humanRanged>=4)score+=60;
+ if((k==='elsk'||k==='imperialSkirmisher')&&humanRanged>=4)score+=60;
   if(k==='thumb'&&arm.some(u=>['arc','xbow','skirm','mgd','chuko','genoa','plumed','lbow'].includes(u.k)))score+=25;
   if((k==='xbow'||k==='arb')&&ownRanged>=4)score+=26;
  /* Avoid spending scarce resources on upgrades for unit classes not yet fielded. */
@@ -219,15 +219,27 @@ function aiTechnologyPriority(k,{arm,vil,bl,my,humanCav,humanRanged,humanSiege,h
  }
  if(k==='ut27'&&humanRanged>=3&&arm.some(u=>U[u.k]?.mt||CAVARM.has(u.k)||u.k==='arambai'))score+=65;
  if(k==='ut27p'&&arm.some(u=>u.k==='batele'))score+=35;
+ if(k==='ut37'){
+  const elephants=arm.filter(u=>MEDICAL_CORPS_ELEPHANTS.has(u.k)).length;
+  score+=elephants>=2?45:elephants?15:-30;
+ }
+ if(k==='ut37p')score+=arm.filter(u=>wootzSteelAttacker(u.k)).length>=4?40:-20;
+ if(k==='ut28')score+=arm.some(u=>u.k==='batele')?48:-25;
+ if(k==='ut28p')score+=vil.filter(u=>u.o==='g'&&u.ct==='w'&&u.hp>0&&!u.ld).length>=8?35:-25;
  if(k==='ut26'){
   const ships=my.filter(u=>!u.ld&&u.hp>0&&U[u.k]?.sh).length;
   score+=ships>=3?65:ships?28:0;
  }
+ if(k==='fishingLines'||k==='gillnets')score+=15*my.filter(u=>u.k==='fish'&&u.hp>0&&!u.ld).length;
+ if(k==='caravan')score+=20*my.filter(u=>(u.k==='cart'||u.k==='cog')&&u.hp>0&&!u.ld&&u.tradeDestKey&&!u.tradePaused).length;
+ if(k==='heatedShot'&&humanShips.length)score+=50;
+ if(k==='demolitionShip'&&humanShips.length)score+=55;
  if(k==='navalHull'&&humanShips.length)score+=95;
+ if(['careening','dryDock','clinkerConstruction','carvelHull'].includes(k)&&humanShips.length)score+=55;
  if(k==='navalAtk'&&humanShips.length)score+=105;
- if(k==='eliteCgal'||k==='eliteLongship'){
-  const kind=k==='eliteCgal'?'cgal':'longship';
-  const n=my.filter(u=>u.k===kind&&!u.ld&&u.hp>0).length;
+ if(['eliteCgal','eliteLongship','warHulk','carrack'].includes(k)){
+  const kinds=k==='eliteCgal'?['cgal']:k==='eliteLongship'?['longship']:['hulk','gal','fire'];
+  const n=my.filter(u=>kinds.includes(u.k)&&!u.ld&&u.hp>0).length;
   score+=n>=2?60:n?12:-48;
  }
  if(eliteCiv){const n=my.filter(u=>u.k===eliteCiv.uu&&!u.ld&&u.hp>0).length;score+=n>=3?55:n?18:-35;}

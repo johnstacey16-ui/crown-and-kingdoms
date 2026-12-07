@@ -9,13 +9,13 @@ test('readiness metrics report actual content without claiming full completion',
  assert.equal(r.metrics.civilizations,43);
  assert.equal(r.metrics.eliteResearchLines,43);
  assert.equal(r.metrics.secondUniqueTechnologies,43);
- assert.equal(r.metrics.totalUnits,92);
+ assert.equal(r.metrics.totalUnits,93);
  assert.equal(r.metrics.paintedUnitBases,85);
  assert.equal(r.metrics.movementAndAttackSheets,85);
  assert.equal(r.metrics.independentDirectionArt,0);
  assert.equal(r.metrics.dedicatedDeathArt,0);
  assert.equal(r.metrics.factionArchitecture,0);
- assert.equal(r.metrics.totalBuildings,29);
+ assert.equal(r.metrics.totalBuildings,30);
  assert.equal(r.metrics.atlasEntries,atlas.atlases.length);
  assert.match(r.gates.graphics,/PARTIAL/);
  assert.match(r.gates.xbox,/UNVERIFIED/);

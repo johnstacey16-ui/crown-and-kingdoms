@@ -1,3 +1,5 @@
+> **Historical reference research.** This file preserves the source/version used by each older audit. The [current content checklist](FULL_GAME_COMPLETION_CHECKLIST.md) and [build journal](../.github/skills/browser-rts-game-dev/references/journal.md) track later game changes.
+
 ## Spanish Blacksmith civilization cost exemption — 25 October 2026
 
 **Authority:** [Forgotten Empires official Spanish civilization card](https://www.forgottenempires.net/age-of-empires-ii-definitive-edition/civilizations/spanish), which explicitly states **Blacksmith upgrades do not cost gold**. Applies to the 26-civ roster of this game's AoE2:DE build-185872 parity efforts.

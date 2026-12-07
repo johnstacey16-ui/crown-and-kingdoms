@@ -161,13 +161,28 @@ try{
     if(opaque<8)invalidProcedural.push(k+': empty');
    }catch(error){invalidProcedural.push(k+': '+String(error))}
   }
+  const hull=document.createElement('canvas');hull.width=hull.height=128;
+  const hullContext=hull.getContext('2d');
+  const hulls=new Set();
+  for(let rank=0;rank<3;rank++){
+   hullContext.clearRect(0,0,128,128);hullContext.save();hullContext.translate(64,100);
+   paintUnit(hullContext,'hulk',teamColor(0),0,0,rank);hullContext.restore();
+   hulls.add(hull.toDataURL());
+  }
+  if(hulls.size!==3)invalidProcedural.push('hulk: hull ranks are visually identical');
   // The Caravanserai uses original courtyard art in the procedural renderer.
   const court=document.createElement('canvas');court.width=320;court.height=240;
   const courtContext=court.getContext('2d');courtContext.translate(160,215);
   paintBld(courtContext,'caravanserai',B.caravanserai.s,teamColor(0),1,0);
   if(courtContext.getImageData(0,0,320,240).data.filter((a,i)=>i%4===3&&a>16).length<5000)
    invalidProcedural.push('caravanserai: empty');
-  for(const k of Object.keys(B).filter(kind=>kind!=='caravanserai'))
+  const fingerprints=[];
+  for(const kind of ['tower','bombardTower']){
+   courtContext.clearRect(-160,-215,320,240);paintBld(courtContext,kind,B[kind].s,teamColor(0),1,0);
+   fingerprints.push(court.toDataURL());
+  }
+  if(fingerprints[0]===fingerprints[1])invalidProcedural.push('bombardTower: identical to Watch Tower');
+  for(const k of Object.keys(B).filter(kind=>!['caravanserai','bombardTower'].includes(kind)))
    for(let t=0;t<4;t++)if(!assetFrame('bld_'+k,t,0,0,.1))missingBuildings.push(k+'/'+t);
   const a=assetFrame('mil',0,0,0,0),b=assetFrame('mil',1,0,0,0);
   const pixels=a.img.getContext('2d').getImageData(0,0,a.img.width,a.img.height).data;
@@ -330,7 +345,7 @@ try{
  const contact=await page.evaluate(()=>{
   const before=CK_SIM_SYNC.worldCheckpoint(S,1).hash;
   const canvas=document.createElement('canvas');canvas.id='extended-art';
-  const names=[...Object.keys(U).filter(k=>!['tca','tw','cs'].includes(k)),...Object.keys(B).map(k=>'bld_'+k)],rows=Math.ceil(names.length/8);
+  const names=[...Object.keys(U).filter(k=>!['tca','tw','cs','dka','bta'].includes(k)),...Object.keys(B).map(k=>'bld_'+k)],rows=Math.ceil(names.length/8);
   canvas.width=1280;canvas.height=rows*144;canvas.style.cssText='display:block;width:1280px;max-width:none';
   const ctx=canvas.getContext('2d');ctx.fillStyle='#15232b';ctx.fillRect(0,0,canvas.width,canvas.height);
   let count=0,fallbacks=0;const fallbackKeys=[];
@@ -359,8 +374,8 @@ try{
  });
  assert.ok(contact.icons>=69,'the expanded roster includes the original painted units/buildings');
  assert.equal(contact.sprites,contact.icons*2,'every roster member renders for both teams');
- assert.deepEqual(contact.fallbackKeys,['longship/0','longship/1','dromon/0','dromon/1','siegeTower/0','siegeTower/1','ghulam/0','ghulam/1','condottiero/0','condottiero/1','slinger/0','slinger/1','petard/0','petard/1','bld_caravanserai/0','bld_caravanserai/1'],'only the listed kinds use procedural base art');
- assert.equal(contact.fallbacks,16);
+ assert.deepEqual(contact.fallbackKeys,['hulk/0','hulk/1','longship/0','longship/1','dromon/0','dromon/1','siegeTower/0','siegeTower/1','ghulam/0','ghulam/1','condottiero/0','condottiero/1','slinger/0','slinger/1','petard/0','petard/1','bld_caravanserai/0','bld_caravanserai/1','bld_bombardTower/0','bld_bombardTower/1'],'only the listed kinds use procedural base art');
+ assert.equal(contact.fallbacks,contact.fallbackKeys.length);
  assert.equal(contact.unchanged,true);
  await page.setViewportSize({width:1320,height:1450});
  await page.locator('#extended-art').screenshot({path:output+'/extended-art.png'});

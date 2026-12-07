@@ -4,6 +4,8 @@
 /* Canonical discounted unit costs, shared by AI, UI and authoritative host.
  * Unit catalogue remains immutable and cancellation refunds the paid amount. */
 function unitEffectiveAge(team,kind,civs=S?.civ){
+ if(civs?.[team]===27&&kind==='trn')return 0;
+ if(civs?.[team]===27&&(kind==='demo'||Object.hasOwn(BURMESE_WARSHIPS,kind)))return 1;
  const age=Number.isInteger(U[kind]?.age)?U[kind].age:0;
  return civs?.[team]===36&&kind==='hcan'?Math.max(0,age-1):([37,38,39].includes(civs?.[team]))&&kind==='eled'?Math.max(0,age-1):age;
 }
@@ -25,6 +27,11 @@ function unitTrainingUnlock(b,kind,world=S){
 function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age){
  const cost=U[kind]?.cost||{};
  const unit=U[kind],age=ages?.[team];
+ if(civs?.[team]===27){
+  if(kind==='gal')return {...cost,g:30};
+  if(kind==='demo')return {w:45,g:80};
+  if(kind==='trn')return BURMESE_TRANSPORT.cost;
+ }
  if(kind==='vil'&&civs?.[team]===13){
   const discount=[8,13,18,23][age];
   if(discount!==undefined)return {f:Math.round(cost.f*(100-discount)/100)};
@@ -44,14 +51,14 @@ function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age){
   kind!=='vil'&&kind!=='cart'&&kind!=='cog'&&kind!=='fish'&&kind!=='trn')
   return {...cost,f:Math.ceil(cost.f*.75)};
  if(civs?.[team]===40&&kind==='scor'&&cost.g)return {...cost,g:Math.ceil(cost.g*.5)};
- if(civs?.[team]===37&&B.siege?.tr?.includes(kind)&&cost.w)return {...cost,w:Math.ceil(cost.w*2/3)};
+ if(civs?.[team]===37&&LAND_SIEGE_WEAPONS.has(kind)&&cost.w)return {...cost,w:Math.ceil(cost.w*2/3)};
  if((civs?.[team]===36&&kind==='mon'&&techs?.[team]?.ut36p||
      civs?.[team]===25&&kind==='huszar'&&techs?.[team]?.ut25)&&cost.g){
   const {g,...other}=cost;return {...other,f:(other.f||0)+g};
  }
  if(civs?.[team]===35&&kind==='knight'&&techs?.[team]?.ut35&&cost.g)
   return {...cost,g:Math.ceil(cost.g*.4)};
- return civs?.[team]===26&&cost.g?{...cost,g:Math.ceil(cost.g*.85)}:cost;
+ return civs?.[team]===26&&cost.g?{...cost,g:Math.round(cost.g*.8)}:cost;
 }
 function queuedPopulation(t){return S.bs.reduce((n,b)=>n+(b&&b.t===t&&b.hp>0&&Array.isArray(b.q)?b.q.length:0),0)}
 function train(b,k){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech[b.t]||!B[b.k]||!Array.isArray(B[b.k].tr)||!trOf(b).includes(k)||!U[k]||!Array.isArray(b.q)||b.rs)return false;const t=b.t,d=U[k],unlock=unitTrainingUnlock(b,k,S);if(unlock.state!=='available'){if(!t)note(unlock.reason);return false}const cost=typeof unitTrainingCost==='function'?unitTrainingCost(t,k):d.cost;if(!can(t,cost)){if(!t)note('Not enough resources');return false}
@@ -72,7 +79,7 @@ if(popOf(t)>=capOf(t)){
  pay(t,cost);
  if(merc)S.tech[t].mercKipchakClaims=(S.tech[t].mercKipchakClaims||0)+1;
  const elite=typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade(k,t):null;
- const duration=elite?.trainingTime??(k==='camel'&&imperialCamelActive(t)?20:k==='skirm'&&S.tech[t]?.elsk?22:d.t);
+ const duration=k==='hulk'?HULK_TIERS[burmeseWarshipTier(t)].trainTime:(S.civ?.[t]===27?burmeseWarshipProfile(k,t)?.trainTime:undefined)??elite?.trainingTime??(k==='camel'&&imperialCamelActive(t)?20:k==='skirm'&&S.tech[t]?.elsk?22:d.t);
  b.q.push({k,t:duration,paidCost:{...cost},...(merc?{mercKipchak:true}:{})});
  return true}
 function cancelQ(b){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech[b.t]||!Array.isArray(b.q)||!b.q.length)return false;const q=b.q[b.q.length-1];if(!q||!U[q.k]){b.q.pop();return false}b.q.pop();
@@ -88,7 +95,8 @@ function cancelQ(b){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech
   const finite=paid&&typeof paid==='object'&&!Array.isArray(paid)&&
    Object.entries(paid).every(([resource,amount])=>resources.includes(resource)&&
     Number.isFinite(amount)&&amount>=0);
-  const valid=finite&&(resources.every(r=>(paid[r]||0)<=(base[r]||0))||
+  const legacyElephant=q.k==='batele'&&paid?.f===120&&paid.g===70&&!paid.w&&!paid.s;
+  const valid=finite&&(legacyElephant||resources.every(r=>(paid[r]||0)<=(base[r]||0))||
    resources.every(r=>(paid[r]||0)===(current[r]||0)));
   pay(b.t,valid?paid:typeof unitTrainingCost==='function'?unitTrainingCost(b.t,q.k):base,1);
  }

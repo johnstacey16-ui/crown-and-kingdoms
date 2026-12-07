@@ -187,6 +187,95 @@ test('Viking AI recruits Longships against a Fire Ship fleet',()=>{
  c("S.civ[0]=7;S.age[0]=2;globalThis.foe=addU(1,'fire',24.5,18.5);aiPlanMilitaryTraining(0,{my:[],vil:[],arm:[],bl:[dock],tc:dock,R:S.res[0],humanArmy:[],humanShips:[foe],navalThreatCount:1,composition:{humanCav:0,humanRanged:0,humanSiege:0,humanInf:0}})");
  assert.equal(c('dock.q[0]?.k'),'longship');
 });
+test('Hulk tiers retain the same ship, paid queue and missing health through a save',()=>{
+ const c=fixture();
+ c("S.civ[0]=27;S.age[0]=0;S.el.fill(0)");
+ assert.equal(c("train(dock,'hulk')"),false);
+ assert.equal(c("train(enemyDock,'hulk')"),false);
+ assert.equal(c("research(enemyDock,'warHulk')"),false);
+ c('S.age[0]=1');
+ assert.equal(c("train(dock,'hulk')"),true);
+ assert.deepEqual(asJSON(c('dock.q[0].paidCost')),{w:75,g:35});
+ assert.equal(c('dock.q[0].t'),42);
+ c("upB(dock,42);globalThis.ship=S.us.find(u=>u.k==='hulk');ship.hp-=10;globalThis.shipId=ship.netId;S.age[0]=3");
+ assert.deepEqual(asJSON(c("[ship.hp,mhp(ship),combatArmor(ship,'m'),combatArmor(ship,'p'),attackReload(ship),unitSpeed(ship),unitSight(ship)]")),[75,85,3,1,1.75,1.42,5]);
+ assert.equal(c("research(dock,'carrack')"),false,'Carrack requires completed War Hulk');
+ assert.equal(c("research(dock,'warHulk')"),true);
+ assert.equal(c("research(otherDock,'warHulk')"),false,'only one Dock can research the upgrade');
+ c('upB(dock,50)');
+ assert.equal(c("unitName('hulk',0)"),'War Hulk');
+ assert.deepEqual(asJSON(c("[ship.hp,mhp(ship),combatArmor(ship,'m'),attackReload(ship)]")),[100,110,4,1.5]);
+ assert.equal(c("research(dock,'carrack')"),true);
+ c("upB(dock,65);train(otherDock,'hulk')");
+ assert.deepEqual(asJSON(c("[ship.hp,mhp(ship),combatArmor(ship,'m'),unitSpeed(ship),unitSight(ship),otherDock.q[0].t]")),[125,135,6,1.52,6,27]);
+ assert.equal(c("saveG(false,'ck-hulk-line')&&loadG(false,'ck-hulk-line')"),true);
+ assert.equal(c("S.us.find(u=>u.netId===shipId).hp"),125);
+ assert.equal(c("unitName('hulk',0)"),'Carrack');
+ assert.equal(c("unitName('hulk',1,{civ:[27,0],tech:[{}, {carrack:1}]})"),'Hulk');
+ c("upB(S.bs.find(b=>b.q?.some(q=>q.k==='hulk')),27)");
+ assert.equal(c("S.us.some(u=>u.k==='hulk'&&u.netId!==shipId&&u.hp===135)"),true);
+});
+
+test('Burmese Dock research respects each line’s last available hull and retains paid queues',()=>{
+ const c=fixture();
+ c("S.civ[0]=27;S.age[0]=1; globalThis.statusFor=u=>[unitName(u.k,u.t),u.hp,mhp(u),combatArmor(u,'m'),combatArmor(u,'p'),attackRange(u),unitSight(u),attackReload(u)];");
+ assert.equal(c("rsOf(dock).includes('galleon')||rsOf(dock).includes('fastFire')"),false);
+ assert.equal(c("rsOf(enemyDock).includes('galleon')&&rsOf(enemyDock).includes('fastFire')"),true);
+ assert.equal(c("research(dock,'warHulk')"),false);
+ assert.equal(c("train(dock,'gal')&&train(otherDock,'fire')"),true);
+ assert.deepEqual(asJSON(c("[dock.q[0].paidCost,otherDock.q[0].paidCost,dock.q[0].t,otherDock.q[0].t]")),[{w:90,g:30},{w:75,g:45},45,49]);
+ c(`upB(dock,45);upB(otherDock,49);
+  globalThis.galley=S.us.find(u=>u.k==='gal');globalThis.fire=S.us.find(u=>u.k==='fire');
+  globalThis.foreign=addU(1,'gal',42,42);globalThis.aux=addU(0,'demo',44,44);
+  galley.hp-=12;fire.hp-=10;S.age[0]=2;`);
+ assert.deepEqual(asJSON(c('statusFor(galley)')),['Galley',98,110,0,3,5,7,3]);
+ assert.deepEqual(asJSON(c('statusFor(fire)')),['Fire Galley',100,110,1,4,2.5,5,.25]);
+ assert.equal(c("research(dock,'galleon')||research(dock,'fastFire')"),false);
+ assert.equal(c("train(otherDock,'gal')&&research(dock,'warHulk')"),true);
+ assert.equal(c("research(dock,'carrack')"),false);
+ c('upB(dock,50)');
+ assert.deepEqual(asJSON(c('statusFor(galley)')),['War Galley',113,125,0,4,6,8,3]);
+ assert.deepEqual(asJSON(c('statusFor(fire)')),['Fire Ship',110,120,2,4,2.5,5,.25]);
+ assert.deepEqual(asJSON(c('[otherDock.q[0].t,otherDock.q[0].paidCost]')),[45,{w:90,g:30}]);
+ c("S.age[0]=3;research(dock,'carrack');upB(dock,65)");
+ assert.deepEqual(asJSON(c('statusFor(galley)')),['Galleon',143,155,0,6,7,9,3]);
+ assert.deepEqual(asJSON(c('statusFor(fire)')),['Fire Ship',110,120,2,4,2.5,5,.25]);
+ assert.equal(c('mhp(foreign)'),90);
+ assert.deepEqual(asJSON(c('statusFor(aux)').slice(0,3)),['Demolition Raft',40,40]);
+ c(`globalThis.enemyHulk=addU(1,'hulk',27,27);
+  globalThis.regularGalley=addU(1,'gal',26,27);
+  hit(galley,enemyHulk);pjs(5);hit(fire,regularGalley);`);
+ assert.equal(c('mhp(enemyHulk)-enemyHulk.hp'),17,'Galleons deal 9 attack minus one pierce armour plus nine class damage');
+ assert.equal(c('mhp(regularGalley)-regularGalley.hp'),3,'Fire Ship uses melee armour plus its ranged-ship counter');
+ assert.equal(c("research(dock,'warHulk')||research(dock,'carrack')"),false);
+ assert.equal(c("train(dock,'fire')"),true);
+ assert.equal(c('dock.q[0].t'),27);
+ c(`upB(dock,27);
+  globalThis.savedGalley=galley.netId;globalThis.savedFire=fire.netId;`);
+ assert.deepEqual(asJSON(c("statusFor(S.us.find(u=>u.k==='fire'&&u!==fire))")),['Fire Ship',120,120,2,4,2.5,5,.25]);
+ assert.equal(c("saveG(false,'ck-shared-warships')&&loadG(false,'ck-shared-warships')"),true);
+ assert.deepEqual(asJSON(c('statusFor(S.us.find(u=>u.netId===savedGalley))')),['Galleon',143,155,0,6,7,9,3]);
+ assert.deepEqual(asJSON(c('statusFor(S.us.find(u=>u.netId===savedFire))')),['Fire Ship',110,120,2,4,2.5,5,.25]);
+});
+
+test('Hulks take and deal naval counter damage and Burmese AI recruits them against Fire Ships',()=>{
+ const c=fixture();
+ c(`S.civ[0]=27;S.el.fill(0);globalThis.ship=addU(0,'hulk',20,20);
+  globalThis.fireShip=addU(1,'fire',21,20);globalThis.galley=addU(1,'gal',20,21);
+  globalThis.damage=(attacker,target)=>{const hp=target.hp;dmgT(attacker,target);return hp-target.hp};`);
+ const before=c('damage(ship,fireShip)');
+ assert.equal(before,Math.max(0,4-c("combatArmor(fireShip,'m')"))+1);
+ c('S.tech[0].forging=1');
+ assert.equal(c('damage(ship,fireShip)'),before+1);
+ const shot=c('damage(galley,ship)');
+ c('S.tech[1].galleon=1');
+ assert.equal(c('damage(galley,ship)'),shot+4);
+ assert.equal(c("damage(fireShip,ship)<=damage(galley,ship)"),true);
+ c(`aiPlanMilitaryTraining(0,{my:[ship],vil:[],arm:[],bl:[dock],tc:dock,R:S.res[0],humanArmy:[],
+  humanShips:[fireShip],navalThreatCount:1,composition:{humanCav:0,humanRanged:0,humanSiege:0,humanInf:0}})`);
+ assert.equal(c('dock.q[0]?.k'),'hulk');
+});
+
 test('Minimum range blocks close fire while Stand Ground preserves the ship position',()=>{
  const c=fixture();
  c("S.tech[0].chem=1;globalThis.gun=addU(0,'cgal',31.5,31.5);globalThis.enemy=addU(1,'gal',32.5,31.5);gun.o='a';gun.tg=enemy;gun.st=2;gun.cd=0");
@@ -271,4 +360,36 @@ test('Cannon Galleons share verified temporary ship poses and use dedicated cann
   assert.equal(run(`hasReadyAssetPose('cgal',${team},${state})`),true);
   assert.ok(run(`assetFrame('cgal',${team},${state},0,.1)`));
  }
+});
+
+test('Turks retain gunpowder HP after upgrading, pay half for Elite Cannon Galleon and extend its live range',()=>{
+ const c=fixture();
+ c(`S.civ=[9,1];CIV[9].fx(0);grantCivilizationAgeResearch(0);S.el.fill(0);
+  globalThis.gun=addU(0,'cgal',30.5,30.5);
+  globalThis.enemy=addU(1,'gal',43,30.5);
+  globalThis.castle=addB(0,'castle',10,25,true);
+  gun.hp-=12;
+  globalThis.volley=()=>{
+   S.pj=[];Object.assign(gun,{o:'a',tg:enemy,st:2,cd:0,wind:0});
+   for(let tick=0;tick<60&&!S.pj.length;tick++)upU(gun,DT);
+   return S.pj.length;
+  };`);
+ assert.deepEqual(asJSON(c("['hcan','bomb','jan','cgal','arc','gal'].map(k=>unitMaxHealth(k,0)-unitMaxHealth(k,1))")),[9,20,9,30,0,0]);
+ const cost=()=>asJSON(c("researchCost(dock,'eliteCgal')"));
+ assert.deepEqual(cost(),{w:200,g:250});
+ assert.deepEqual(asJSON(c("technologyTreeModel(0).buildings.find(b=>b.id==='dock').research.find(r=>r.id==='eliteCgal').cost")),cost());
+ assert.equal(c("research(dock,'eliteCgal')"),true);
+ assert.deepEqual(asJSON(c('[S.res[0].w,S.res[0].g]')),[7800,7750]);
+ c('upB(dock,TE.eliteCgal.t)');
+ assert.deepEqual(asJSON(c('[gun.hp,mhp(gun),attackRange(gun)]')),[176,188,11]);
+ assert.equal(c('volley()'),0);
+ assert.equal(c("research(castle,'ut9p')"),true);
+ assert.deepEqual(asJSON(c('[S.res[0].f,S.res[0].g,castle.rs.t]')),[7400,7100,40]);
+ c('upB(castle,40)');
+ assert.equal(c('attackRange(gun)'),13);
+ assert.equal(c('volley()'),1);
+ assert.equal(c("saveG(false,'turkish-naval-artillery')&&loadG(false,'turkish-naval-artillery')"),true);
+ assert.deepEqual(asJSON(c("S.us.filter(u=>u.k==='cgal').map(u=>[u.hp,mhp(u),attackRange(u)])")),[[176,188,13]]);
+ assert.equal(c("addU(0,'cgal',32,25).hp"),188);
+ assert.equal(c("research(S.bs.find(b=>b.k==='dock'&&b.t===0),'eliteCgal')"),false);
 });

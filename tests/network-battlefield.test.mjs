@@ -233,6 +233,22 @@ test('RT construction pages open a blueprint and submit a typed paid order; refr
  assert.deepEqual({...f.orders[0].point},{x:23,y:26});assert.equal(c.worldHash(),before);
 });
 
+test('Urumi charge readiness is part of the world checksum',()=>{
+ const c=fixture();
+ c.run("S.civ[0]=37;globalThis.urumi=addU(0,'urumi',24.5,21.5)");
+ const before=c.worldHash();
+ c.run('urumi.urumiReadyAt++');
+ assert.notEqual(c.worldHash(),before);
+});
+
+test('Thirisadai light-arrow state is part of the world checksum',()=>{
+ const c=fixture();
+ c.run("S.civ[0]=37;launchProjectile(addU(0,'thirisadai',24.5,21.5),target)");
+ const before=c.worldHash();
+ c.run('delete S.pj[1].a.thirisadaiSecondary');
+ assert.notEqual(c.worldHash(),before);
+});
+
 test('terminal match state is part of the world checksum',()=>{
  const c=fixture(),before=c.worldHash();c.run("S.over='win';S.why='All hostile Town Centres have fallen'");
  const end=c.worldHash();assert.notEqual(end,before);c.run("S.why='Different result'");assert.notEqual(c.worldHash(),end);
@@ -249,6 +265,22 @@ test('visible resource IDs drive real harvesting and deposits without charging o
  c.run('for(let i=0;i<1500;i++)upU(worker,1/30)');
  assert.ok(c.run('S.res[0].w')>before);assert.ok(c.run('tree.amt')<100);
  assert.equal(c.act({type:'gather',entities:[c.ids.guest],target:id}),false);
+});
+
+test('authenticated shore fishing accepts villagers and boats without granting deep-water access',()=>{
+ const c=fixture();
+ c.run(`for(let y=23;y<34;y++)for(let x=23;x<34;x++)S.wt[y*W+x]=1;
+  globalThis.boat=addU(0,'fish',24.5,24.5);
+  globalThis.shore={netId:nextNetworkEntityId('n'),k:'f',x:24,y:23,amt:200,fi:1,shoreFish:1};
+  globalThis.deep={netId:nextNetworkEntityId('n'),k:'f',x:25,y:25,amt:300,fi:1};
+  for(const n of [shore,deep]){S.nodes.push(n);S.nd[n.y*W+n.x]=n}
+  worker.x=24.5;worker.y=22.5;`);
+ const [boat,shore,deep]=['boat','shore','deep'].map(k=>c.run(k+'.netId'));
+ assert.equal(c.view(0).battlefield.tiles.find(tile=>tile.node?.id===shore).node.shoreFish,true);
+ assert.equal(c.act({type:'gather',entities:[c.ids.worker],target:deep}),false);
+ assert.equal(c.act({type:'gather',entities:[c.ids.worker],target:shore}),true);
+ assert.equal(c.act({type:'gather',entities:[boat],target:shore}),true);
+ assert.equal(c.run('worker.tg===shore&&boat.tg===shore'),true);
 });
 
 test('gathering rejects hidden, depleted, replaced, mismatched and unreachable resources without partial mutations',()=>{
@@ -405,6 +437,30 @@ test('invalid garrison and repair targets, routes, capacity, manifests and owner
   if(scenario==='manifest')c.run('shelter.cg=[guest];guest.ld=shelter');
   const before=c.worldHash();assert.equal(c.act(order),false,scenario);assert.equal(c.worldHash(),before,scenario);
  }
+});
+
+test('Feitoria repairs pay gold and stone from each allied worker’s kingdom and scale by crew',()=>{
+ const c=fixture();
+ c.run(`S.civ=[42,26];S.age=[3,3];S.dip[0][1]=S.dip[1][0]='ally';
+  worker.x=23.5;worker.y=25.5;guest.x=24.5;guest.y=24.5;
+  globalThis.exchange=addB(1,'feitoria',24,25,true);exchange.hp=2000;
+  S.tech[0].crane=1;
+  globalThis.priceBefore=S.res.map(({g,s,w})=>[g,s,w]);`);
+ const id=c.run('exchange.netId');
+ assert.equal(c.act({type:'repair',entities:[c.ids.worker],target:id}),true);
+ assert.equal(c.act({type:'repair',entities:[c.ids.guest],target:id},1),true);
+ c.run('upU(worker,1);upU(guest,1)');
+ assert.equal(c.run('exchange.hp'),2018.75);
+ for(const [seat,hp] of [[0,12.5],[1,6.25]]){
+  const spend=JSON.parse(c.run(`JSON.stringify(priceBefore[${seat}].map((amount,i)=>amount-S.res[${seat}][['g','s','w'][i]]))`));
+  assert.ok(Math.abs(spend[0]-hp*175/2700*.75)<1e-9);
+  assert.ok(Math.abs(spend[1]-hp*150/2700*.75)<1e-9);
+  assert.equal(spend[2],0);
+ }
+ c.run('S.res[0].g=0;upU(worker,1);upU(guest,1)');
+ assert.equal(c.run('exchange.hp'),2031.25,'the affordable worker takes over at the full repair rate');
+ c.run('S.res[1].s=0;upU(guest,5)');
+ assert.equal(c.run('exchange.hp'),2031.25,'repair needs both resources');
 });
 
 test('authenticated repairs restore damaged buildings and ships and can finish an existing foundation',()=>{
@@ -686,6 +742,603 @@ test('the host validates Longship costs and the Elite Dock upgrade for Vikings',
  assert.notEqual(c.worldHash(),volleyHash,'the checkpoint includes the secondary arrow marker');
 });
 
+test('Burmese Hulk tiers use authenticated Dock orders and project the researched hull',()=>{
+ const c=fixture();
+ c.run("S.civ=[27,0];S.age=[3,3];S.wt.fill(1);globalThis.harbour=addB(0,'dock',20,27,true);globalThis.foreign=addB(1,'dock',30,27,true)");
+ const dock=c.run('harbour.netId'),foreign=c.run('foreign.netId');
+ const send=(type,value,entity=dock,seat=0)=>c.act({type,entities:[entity],value},seat);
+ assert.equal(send('train','hulk',foreign,1),false);
+ assert.equal(send('research','warHulk',foreign,1),false);
+ const research=c.view(0).buildings.find(b=>b.id===dock).commands.filter(o=>o.type==='research');
+ assert.equal(research.find(o=>o.value==='warHulk').label,'Medium Warships');
+ assert.equal(research.find(o=>o.value==='carrack').label,'Heavy Warships');
+ assert.equal(research.some(o=>o.value==='galleon'||o.value==='fastFire'),false);
+ c.run("globalThis.galley=addU(0,'gal',21,30);globalThis.fireGalley=addU(0,'fire',22,30);galley.hp-=10");
+ assert.equal(send('research','carrack'),false);
+ assert.equal(send('train','hulk'),true);
+ c.run('upB(harbour,42)');
+ const ship=c.view(0).units.find(u=>u.kind==='hulk');
+ assert.equal(ship.pose.hulkTier,0);
+ assert.equal(send('research','warHulk'),true);
+ c.run('upB(harbour,50)');
+ assert.equal(c.view(0).units.find(u=>u.id===ship.id).pose.hulkTier,1);
+ assert.equal(send('research','carrack'),true);
+ c.run('upB(harbour,65)');
+ const view=c.view(0);
+ assert.equal(view.units.find(u=>u.id===ship.id).pose.hulkTier,2);
+ assert.equal(view.units.find(u=>u.id===ship.id).label,'Carrack');
+ assert.equal(view.battlefield.health[ship.id].maxHp,135);
+ const galley=c.run('galley.netId'),fire=c.run('fireGalley.netId');
+ assert.equal(view.units.find(u=>u.id===galley).label,'Galleon');
+ assert.equal(view.units.find(u=>u.id===fire).label,'Fire Ship');
+ assert.deepEqual(JSON.parse(JSON.stringify(view.battlefield.health[galley])),{hp:145,maxHp:155});
+ assert.deepEqual(JSON.parse(JSON.stringify(view.battlefield.health[fire])),{hp:120,maxHp:120});
+ assert.equal(view.buildings.find(b=>b.id===dock).commands.find(o=>o.value==='hulk').label,'Carrack');
+});
+
+test('Burmese University naval armour is paid once per tier and persists through reload',()=>{
+ const c=fixture();
+ c.run(`S.civ=[27,0];S.age=[1,3];S.el.fill(0);
+  globalThis.univ=addB(0,'univ',20,27,true);globalThis.foreign=addB(1,'univ',30,27,true);
+  globalThis.dock=addB(0,'dock',24,27,true);
+  globalThis.hulk=addU(0,'hulk',22,30);globalThis.transport=addU(0,'trn',23,30);
+  globalThis.enemy=addU(1,'gal',25,30);
+  globalThis.damage=()=>{const hp=hulk.hp;dmgT(enemy,hulk);const lost=hp-hulk.hp;hulk.hp=hp;return lost};`);
+ const send=(key,b='univ',seat=0)=>c.act({type:'research',entities:[c.run(b+'.netId')],value:key},seat);
+ assert.equal(send('careening'),false,'Castle Age required');
+ assert.equal(send('careening','dock'),false,'University required');
+ assert.equal(send('careening','foreign',1),false,'rollout is Burmese only');
+ c.run('S.age[0]=2');
+ const base=c.run('damage()'),melee=c.run("combatArmor(hulk,'m')"),transportArmor=c.run("combatArmor(transport,'p')");
+ const funds=JSON.parse(c.run('JSON.stringify(S.res[0])'));
+ assert.equal(send('careening'),true);
+ assert.equal(funds.f-c.run('S.res[0].f'),100);
+ assert.equal(funds.g-c.run('S.res[0].g'),200);
+ c.run('upB(univ,49)');
+ assert.equal(c.run('damage()'),base);
+ c.run('upB(univ,1)');
+ assert.equal(c.run('damage()'),base-1);
+ assert.equal(send('careening'),false);
+ assert.equal(send('dryDock'),false,'Imperial Age required');
+ c.run('S.age[0]=3');
+ assert.equal(send('dryDock'),true);
+ c.run('upB(univ,60)');
+ assert.equal(c.run('damage()'),base-2);
+ assert.equal(c.run("combatArmor(hulk,'m')"),melee);
+ assert.equal(c.run("combatArmor(transport,'p')"),transportArmor+2);
+ assert.equal(c.run("combatArmor(enemy,'p')"),3);
+ assert.equal(c.run("saveG(false,'ck-naval-armour')&&loadG(false,'ck-naval-armour')"),true);
+ assert.equal(c.run("combatArmor(addU(0,'hulk',27,30),'p')"),3);
+});
+
+test('Burmese University ship speed upgrades stack on the current hull and survive reload',()=>{
+ const c=fixture();
+ c.run(`S.civ=[27,0];S.age=[1,3];S.wt.fill(1);S.nd.fill(null);
+  globalThis.univ=addB(0,'univ',20,27,true);globalThis.foreign=addB(1,'univ',30,27,true);
+  globalThis.hulk=addU(0,'hulk',22,30);globalThis.fisher=addU(0,'fish',23,30);
+  globalThis.fire=addU(0,'fire',24,30);globalThis.enemy=addU(1,'gal',25,30);
+  globalThis.speed=()=>[hulk,fisher,fire,enemy].map(u=>unitSpeed(u));`);
+ const send=(key,b='univ',seat=0)=>c.act({type:'research',entities:[c.run(b+'.netId')],value:key},seat);
+ const speeds=()=>JSON.parse(c.run('JSON.stringify(speed())'));
+ const base=speeds(),check=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-9);
+ assert.equal(send('clinkerConstruction'),false);
+ c.run('S.age[0]=3');
+ assert.equal(send('carvelHull'),false,'requires completed Clinker Construction');
+ assert.equal(send('clinkerConstruction','foreign',1),false);
+ assert.equal(send('clinkerConstruction'),true);
+ c.run('upB(univ,49)');
+ assert.deepEqual(speeds(),base);
+ c.run('upB(univ,1)');
+ speeds().forEach((speed,i)=>check(speed,i===3?base[i]:base[i]*1.1));
+ assert.equal(send('carvelHull'),true);
+ c.run('upB(univ,60);S.tech[0].warHulk=1;S.tech[0].carrack=1');
+ const [hulk,fishing,fire,enemy]=speeds();
+ check(hulk,1.52*1.21);check(fishing,base[1]*1.21);check(fire,1.47*1.21);check(enemy,base[3]);
+ c.run("hulk.p=[[28,30]];hulk.o='m';walk(hulk,.5)");
+ check(c.run('hulk.x'),22+hulk*.5);
+ assert.equal(c.run("saveG(false,'ck-naval-speed')&&loadG(false,'ck-naval-speed')"),true);
+ check(c.run("unitSpeed(S.us.find(u=>u.k==='hulk'))"),hulk);
+});
+
+test('Burmese fishing research changes live harvest and return capacity through save and reload',()=>{
+ const c=fixture();
+ c.run(`S.civ=[27,0];S.age=[0,3];
+  globalThis.shoal=Object.assign(addN('f',25,30,500,0),{fi:1});
+  S.wt.fill(1);globalThis.dock=addB(0,'dock',20,27,true);
+  globalThis.foreign=addB(1,'dock',30,27,true);
+  globalThis.boat=addU(0,'fish',24.5,30.5);
+  globalThis.guestBoat=addU(1,'fish',27.5,30.5);
+  globalThis.harvest=()=>{const before=boat.car;upU(boat,1);return boat.car-before};`);
+ const send=(key,b='dock',seat=0)=>c.act({type:'research',entities:[c.run(b+'.netId')],value:key},seat);
+ const dock=c.run('dock.netId'),boat=c.run('boat.netId');
+ assert.equal(c.act({type:'train',entities:[dock],value:'fish'}),true);
+ assert.equal(c.run('S.res[0].w'),1925);
+ assert.equal(c.run('dock.q[0].t'),40);
+ c.run('upB(dock,39)');
+ assert.equal(c.run("S.us.filter(u=>u.k==='fish'&&u.t===0).length"),1);
+ c.run('upB(dock,1)');
+ assert.deepEqual(Array.from(c.run(`(()=>{
+  const newShip=S.us.find(u=>u.k==='fish'&&u.t===0&&u!==boat);
+  return [newShip.hp,unitSpeed(newShip),unitSight(newShip),combatArmor(newShip,'m'),combatArmor(newShip,'p')];
+ })()`)),[50,1.26,5,1,1]);
+ assert.equal(c.view(0).battlefield.attackers.includes(boat),false);
+ assert.equal(c.act({type:'attack',entities:[boat],target:c.run('guestBoat.netId')}),false);
+ assert.equal(send('fishingLines'),false);
+ assert.equal(send('fishingLines','foreign',1),false);
+ c.run('S.age[0]=1');
+ assert.equal(c.act({type:'gather',entities:[c.run('boat.netId')],target:c.run('shoal.netId')}),true);
+ const capacity=c.run('gatherCapacity(boat)'),base=c.run('harvest()');
+ const check=(a,b)=>assert.ok(Math.abs(a-b)<1e-9);
+ assert.equal(send('gillnets'),false);
+ assert.equal(send('fishingLines'),true);
+ c.run('upB(dock,19)');
+ check(c.run('harvest()'),base);
+ c.run('upB(dock,1)');
+ check(c.run('harvest()'),base*1.1);
+ assert.equal(c.run('gatherCapacity(boat)'),capacity+5);
+ assert.equal(send('gillnets'),false);
+ c.run('S.age[0]=2');
+ assert.equal(send('gillnets'),true);
+ c.run('upB(dock,30)');
+ check(c.run('harvest()'),base*1.21);
+ assert.equal(c.run('gatherCapacity(boat)'),capacity+10);
+ assert.equal(c.run('gatherCapacity(guestBoat)'),capacity);
+ assert.equal(c.run('gatherCapacity(worker)'),capacity);
+ c.run('boat.car=gatherCapacity(boat)-.1;harvest()');
+ assert.equal(c.run('boat.ret'),1,'boat returns after filling its upgraded cargo');
+ assert.equal(c.run("saveG(false,'ck-fishing-upgrades')&&loadG(false,'ck-fishing-upgrades')"),true);
+ assert.equal(c.run(`gatherCapacity(S.us.find(u=>u.netId===${JSON.stringify(boat)}))`),capacity+10);
+ const fresh=c.run(`S.us.find(u=>u.k==='fish'&&u.t===0&&u.netId!==${JSON.stringify(boat)}).netId`);
+ assert.equal(c.act({type:'garrison',entities:[fresh],target:dock}),true);
+ c.run(`globalThis.fresh=S.us.find(u=>u.netId===${JSON.stringify(fresh)});upU(fresh,1/30)`);
+ assert.equal(c.run('fresh.ld?.k'), 'dock');
+});
+
+test('Burmese Demolition Rafts upgrade independently and use wider live blasts',()=>{
+ const c=fixture();
+ c.run(`S.civ=[27,0];S.age=[1,3];S.wt.fill(1);S.el.fill(0);
+  globalThis.dock=addB(0,'dock',20,27,true);globalThis.foreign=addB(1,'dock',32,27,true);
+  globalThis.raft=addU(0,'demo',22,30);raft.hp-=7;
+  globalThis.targetShip=addU(1,'gal',23,30);
+  globalThis.edgeShip=addU(1,'gal',24.75,30);
+  globalThis.friendly=addU(0,'gal',23,30.5);`);
+ const dock=c.run('dock.netId'),foreign=c.run('foreign.netId'),raft=c.run('raft.netId');
+ const send=(type,value,entity=dock,team=0)=>c.act({type,entities:[entity],value},team);
+ const label=()=>c.view(0).units.find(u=>u.id===raft).label;
+ assert.equal(label(),'Demolition Raft');
+ assert.equal(send('research','demolitionShip'),false);
+ assert.equal(send('research','demolitionShip',foreign,1),false);
+ assert.equal(send('train','demo'),true);
+ assert.equal(c.run('dock.q[0].t'),45);
+ assert.equal(c.run('S.res[0].w'),1955);
+ assert.equal(c.run('S.res[0].g'),1920);
+ assert.equal(c.run('cancelQ(dock)'),true);
+ assert.equal(c.run('S.res[0].g'),2000);
+ c.run(`globalThis.spare=addU(0,'demo',22,30);
+  spare.o='a';spare.tg=targetShip;`);
+ assert.equal(c.run('detonateShip(spare)'),true);
+ assert.equal(c.run('mhp(targetShip)-targetShip.hp'),74);
+ assert.equal(c.run('edgeShip.hp'),c.run('mhp(edgeShip)'));
+ c.run('S.age[0]=2;targetShip.hp=mhp(targetShip)');
+ assert.equal(send('research','warHulk'),true);
+ c.run('upB(dock,50)');
+ assert.equal(label(),'Demolition Raft');
+ assert.equal(send('research','demolitionShip'),true);
+ assert.equal(c.run('S.res[0].w'),1825);
+ assert.equal(c.run('S.res[0].g'),1825);
+ c.run('upB(dock,19)');
+ assert.equal(label(),'Demolition Raft');
+ c.run('upB(dock,1)');
+ assert.equal(label(),'Demolition Ship');
+ assert.equal(c.run('raft.hp'),43);
+ assert.equal(c.run('mhp(raft)'),50);
+ assert.equal(c.run('unitSpeed(raft)'),1.52);
+ assert.equal(c.run("combatArmor(raft,'m')"),1);
+ assert.equal(send('research','demolitionShip'),false);
+ assert.equal(send('train','demo'),true);
+ assert.equal(c.run('dock.q[0].t'),31);
+ assert.equal(c.run("saveG(false,'ck-demolition')&&loadG(false,'ck-demolition')"),true);
+ assert.equal(label(),'Demolition Ship');
+ const savedRaft='S.us.find(u=>u.netId==='+JSON.stringify(raft)+')';
+ c.run(`globalThis.loadedRaft=${savedRaft};globalThis.loadedTarget=S.us.find(u=>u.netId===targetShip.netId);
+  globalThis.loadedEdge=S.us.find(u=>u.netId===edgeShip.netId);
+  globalThis.loadedFriendly=S.us.find(u=>u.netId===friendly.netId);`);
+ assert.equal(c.act({type:'attack',entities:[raft],target:c.run('loadedTarget.netId')}),true);
+ c.run('upU(loadedRaft,1/30)');
+ assert.equal(c.run('loadedRaft.hp'),0);
+ assert.equal(c.run('mhp(loadedTarget)-loadedTarget.hp'),94);
+ assert.equal(c.run('mhp(loadedEdge)-loadedEdge.hp'),94);
+ assert.equal(c.run('loadedFriendly.hp'),c.run('mhp(loadedFriendly)'));
+});
+
+test('Burmese Heated Shot strengthens actual defensive arrows against ships',()=>{
+ const c=fixture();
+ c.run(`S.civ=[27,0];S.age=[1,3];S.el.fill(0);S.us=[];
+  globalThis.university=addB(0,'univ',20,27,true);
+  globalThis.foreign=addB(1,'univ',30,27,true);
+  globalThis.tower=addB(0,'tower',23,28,true);
+  globalThis.castle=addB(0,'castle',22,34,true);
+  globalThis.enemyShip=addU(1,'gal',26.5,32.5);
+  globalThis.enemySoldier=addU(1,'mil',52,52);
+  globalThis.volley=(building,target)=>{
+   const hp=target.hp;building.cd=0;upB(building,1/30);pjs(1);
+   const damage=hp-target.hp;target.hp=hp;return damage;
+  };`);
+ const university=c.run('university.netId'),foreign=c.run('foreign.netId');
+ const send=(value,entities=[university],team=0)=>c.act({type:'research',entities,value},team);
+ assert.equal(send('heatedShot'),false);
+ assert.equal(send('heatedShot',[foreign],1),false);
+ c.run('S.age[0]=2');
+ const baseTower=c.run('volley(tower,enemyShip)'),baseCastle=c.run('volley(castle,enemyShip)');
+ assert.ok(baseTower>0&&baseCastle>0);
+ assert.equal(send('heatedShot'),true);
+ assert.equal(c.run('S.res[0].f'),1650);
+ assert.equal(c.run('S.res[0].g'),1900);
+ c.run('upB(university,29)');
+ assert.equal(c.run('volley(tower,enemyShip)'),baseTower);
+ c.run('upB(university,1)');
+ assert.equal(c.run('volley(tower,enemyShip)'),baseTower+6);
+ assert.equal(c.run('volley(castle,enemyShip)'),baseCastle+4);
+ assert.equal(send('heatedShot'),false);
+ c.run('enemyShip.x=48;enemySoldier.x=26.5;enemySoldier.y=32.5');
+ const landDamage=c.run('volley(tower,enemySoldier)');
+ assert.equal(c.run('S.tech[0].heatedShot=0;volley(tower,enemySoldier)'),landDamage);
+ c.run('S.tech[0].heatedShot=1');
+ c.run('enemyShip.x=26.5;enemySoldier.x=52');
+ for(const [key,age,bonus] of [['gtow',2,9],['keep',3,10]]){
+  c.run('S.age[0]='+age);
+  assert.equal(send(key),true);
+  c.run(`upB(university,TE.${key}.t)`);
+  const heated=c.run('volley(tower,enemyShip)');
+  const unheated=c.run('S.tech[0].heatedShot=0;volley(tower,enemyShip)');
+  assert.equal(heated,unheated+bonus);
+  c.run('S.tech[0].heatedShot=1');
+ }
+ const damage=c.run('volley(tower,enemyShip)');
+ const tower=c.run('tower.netId'),ship=c.run('enemyShip.netId');
+ assert.equal(c.run("saveG(false,'ck-heated-shot')&&loadG(false,'ck-heated-shot')"),true);
+ assert.equal(c.run(`volley(S.bs.find(b=>b.netId===${JSON.stringify(tower)}),S.us.find(u=>u.netId===${JSON.stringify(ship)}))`),damage);
+});
+
+test('Dock shelter uses five owned Fishing Ships, fires live arrows and unloads into water',()=>{
+ const c=fixture();
+ c.run(`S.civ=[27,0];S.age=[2,2];S.el.fill(0);
+  for(let y=29;y<41;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;
+  globalThis.dock=addB(0,'dock',24,28,true);
+  globalThis.boats=Array.from({length:6},(_,i)=>addU(0,'fish',22.5+i,33.5));
+  globalThis.foeShip=addU(1,'gal',29.5,30.5);
+  globalThis.foreignBoat=addU(1,'fish',35.5,34.5);
+  globalThis.warship=addU(0,'gal',29.5,32.5);`);
+ const dock=c.run('dock.netId'),ids=Array.from(c.run('boats.map(ship=>ship.netId)'));
+ const shelter=(entities,team=0)=>c.act({type:'garrison',entities,target:dock},team);
+ const unload=()=>c.act({type:'unload',entities:[dock]});
+ const preview=mapFixture(c);
+ preview.map.refresh(c.run('S'),0,c.run('W'),c.run('H'),true);
+ preview.map.choose({x:22.5,y:33.5});
+ preview.map.choose({x:25,y:29});
+ assert.equal(preview.orders.at(-1)?.type,'garrison');
+ assert.equal(preview.orders.at(-1)?.target,dock);
+ assert.equal(c.run("upB(dock,1);S.pj.filter(p=>p.a.k==='dka').length"),0);
+ assert.equal(shelter([c.ids.worker]),false);
+ assert.equal(shelter([c.run('warship.netId')]),false);
+ assert.equal(shelter([c.run('foreignBoat.netId')],1),false);
+ assert.equal(shelter(ids),false);
+ assert.equal(shelter(ids.slice(0,4)),true);
+ assert.equal(shelter(ids.slice(4)),false,'pending orders reserve berths');
+ assert.equal(c.run('S.sel=[boats[4]];orderSel(dock,25,29)'),true,'solo A context shares the shelter order');
+ assert.equal(shelter(ids.slice(5)),false);
+ c.run('for(let i=0;i<220;i++)for(const boat of boats)upU(boat,1/30)');
+ assert.equal(c.run('dock.cg.length'),5);
+ assert.equal(c.run('boats[5].ld==null'),true);
+ assert.equal(c.run("upB(dock,1/30);S.pj.filter(p=>p.a.k==='dka').length"),5);
+ const ship=c.run('foeShip.netId');
+ assert.equal(c.run("saveG(false,'ck-dock-shelter')&&loadG(false,'ck-dock-shelter')"),true);
+ c.run(`globalThis.loadedDock=S.bs.find(b=>b.netId===${JSON.stringify(dock)});
+  globalThis.loadedEnemy=S.us.find(u=>u.netId===${JSON.stringify(ship)});`);
+ assert.equal(c.run('loadedDock.cg.length'),5);
+ assert.equal(c.run("S.pj.filter(p=>p.a.k==='dka').length"),5);
+ const ordinary=c.run('pjs(1);mhp(loadedEnemy)-loadedEnemy.hp');
+ assert.equal(ordinary,5,'unheated arrows deal minimum damage through Galley armour');
+ c.run('S.tech[0].heatedShot=1;loadedEnemy.hp=mhp(loadedEnemy);loadedDock.cd=0;upB(loadedDock,1/30);pjs(1)');
+ assert.equal(c.run('mhp(loadedEnemy)-loadedEnemy.hp'),20);
+ c.run(`globalThis.waterBefore=S.wt.slice();S.wt.fill(0);`);
+ assert.equal(unload(),false,'blocked water exits retain the docked fleet');
+ assert.equal(c.run('loadedDock.cg.length'),5);
+ c.run('S.wt.set(waterBefore)');
+ assert.equal(unload(),true);
+ assert.equal(c.run('loadedDock.cg.length'),0);
+ assert.equal(c.run(`(()=>{const released=S.us.filter(u=>${JSON.stringify(ids.slice(0,5))}.includes(u.netId));
+  return released.length===5&&new Set(released.map(u=>Math.floor(u.y)*W+Math.floor(u.x))).size===5&&
+   released.every(u=>!u.ld&&S.wt[Math.floor(u.y)*W+Math.floor(u.x)]>0)})()`),true);
+ assert.equal(c.run("loadedDock.cd=0;upB(loadedDock,1/30);S.pj.filter(p=>p.a.k==='dka').length"),0);
+ assert.equal(shelter([ids[0]]),true);
+ c.run(`globalThis.returnee=S.us.find(u=>u.netId===${JSON.stringify(ids[0])});upU(returnee,1/30)`);
+ assert.equal(c.run('returnee.ld===loadedDock'),true);
+ c.run("loadedDock.hp=1;dmgT({k:'gal',t:1},loadedDock)");
+ assert.equal(c.run('returnee.hp>0&&!returnee.ld&&S.wt[Math.floor(returnee.y)*W+Math.floor(returnee.x)]>0'),true);
+});
+
+test('Burmese Cannon Galleons use the paid Elite tier in production and projectile combat',()=>{
+ const c=fixture();
+ c.run(`S.civ=[27,0];S.age=[3,3];S.tech=[{},{}];S.wt.fill(1);S.el.fill(0);
+  globalThis.dock=addB(0,'dock',20,27,true);
+  globalThis.university=addB(0,'univ',20,22,true);
+  globalThis.fort=addB(1,'tower',36,29,true);
+  globalThis.edge=addU(1,'gal',37.27,30);
+  globalThis.outside=addU(1,'gal',37.4,30);
+  globalThis.foreign=addU(1,'cgal',45,45);`);
+ const dock=c.run('dock.netId'),university=c.run('university.netId');
+ const send=(type,value,building=dock)=>c.act({type,entities:[building],value});
+ assert.equal(send('train','cgal'),false);
+ assert.equal(send('research','eliteCgal'),false);
+ assert.equal(send('research','chem',university),true);
+ c.run('upB(university,100)');
+ assert.equal(send('train','cgal'),true);
+ assert.equal(c.run('dock.q[0].t'),46);
+ c.run(`upB(dock,46);globalThis.gun=S.us.find(u=>u.k==='cgal'&&u.t===0);
+  gun.x=24;gun.y=30;gun.hp-=8;`);
+ const gun=c.run('gun.netId'),target=c.run('fort.netId');
+ const stats=()=>Array.from(c.run("[gun.hp,mhp(gun),attackRange(gun),attackReload(gun),unitSight(gun),unitSpeed(gun),combatArmor(gun,'p')]"));
+ assert.deepEqual(stats(),[112,120,13,10,15,1.05,5]);
+ assert.equal(c.run('attackRange(foreign)'),10);
+ assert.equal(c.act({type:'attack',entities:[gun],target}),true);
+ c.run('upU(gun,1/30)');
+ assert.equal(c.run('S.pj.length'),1,'base ship fires immediately at the edge of its long range');
+ c.run('pjs(2)');
+ assert.equal(c.run('fort.mh-fort.hp'),248);
+ assert.equal(c.run('edge.hp'),c.run('mhp(edge)'));
+ assert.equal(send('research','eliteCgal'),true);
+ assert.equal(c.run('S.res[0].w'),1275);
+ assert.equal(c.run('S.res[0].g'),1150);
+ c.run('upB(dock,29)');
+ assert.equal(c.run("unitName('cgal',0)"),'Cannon Galleon');
+ c.run('upB(dock,1)');
+ assert.deepEqual(stats(),[142,150,15,10,17,1.05,6]);
+ assert.equal(c.view(0).units.find(u=>u.id===gun).label,'Elite Cannon Galleon');
+ assert.equal(c.view(0).buildings.find(b=>b.id===dock).commands.find(o=>o.type==='train'&&o.value==='cgal').label,'Elite Cannon Galleon');
+ assert.equal(send('research','eliteCgal'),false);
+ c.run('fort.hp=fort.mh;gun.x=22;gun.cd=0;upU(gun,1/30);pjs(2)');
+ assert.equal(c.run('fort.mh-fort.hp'),333);
+ assert.equal(c.run('mhp(edge)-edge.hp'),59);
+ assert.equal(c.run('outside.hp'),c.run('mhp(outside)'));
+ assert.equal(c.run("saveG(false,'ck-burmese-cgal')&&loadG(false,'ck-burmese-cgal')"),true);
+ c.run(`globalThis.gun=S.us.find(u=>u.netId===${JSON.stringify(gun)})`);
+ assert.deepEqual(stats(),[142,150,15,10,17,1.05,6]);
+});
+
+test('Burmese Trade Cogs train with the updated hull and complete a saved voyage',()=>{
+ const c=fixture();
+ c.run(`S.civ=[27,0];S.age=[0,3];S.tech=[{},{}];S.wt.fill(1);S.nd.fill(null);
+  setDiplomacy(0,1,'neutral');
+  globalThis.harbour=addB(0,'dock',20,28,true);
+  globalThis.partner=addB(1,'dock',44,28,true);
+  globalThis.univ=addB(0,'univ',20,23,true);
+  globalThis.foreignCog=addU(1,'cog',52,35);
+  globalThis.market=addB(0,'market',24,22,true);
+  globalThis.cart=addU(0,'cart',24,22);
+  globalThis.fish=addU(0,'fish',26,35);
+  for(let i=0;i<4;i++)addB(0,'house',18+i*2,20,true);`);
+ const dock=c.run('harbour.netId'),univ=c.run('univ.netId'),market=c.run('market.netId');
+ const order=(type,value,building=dock)=>c.act({type,entities:[building],value});
+ assert.equal(order('train','cog'),false);
+ c.run('S.age[0]=1;S.sel=[harbour];orderSel(partner,45,29)');
+ assert.equal(order('train','cog'),true);
+ assert.equal(c.run('harbour.q[0].t'),36);
+ assert.equal(c.run('S.res[0].w'),1900);
+ assert.equal(c.run('S.res[0].g'),1950);
+ c.run("upB(harbour,35)");
+ assert.equal(c.run("S.us.filter(u=>u.k==='cog'&&u.t===0).length"),0);
+ c.run("upB(harbour,1);globalThis.cog=S.us.find(u=>u.k==='cog'&&u.t===0)");
+ const id=c.run('cog.netId');
+ assert.deepEqual(Array.from(c.run("[mhp(cog),unitSpeed(cog),unitSight(cog),combatArmor(cog,'m'),combatArmor(cog,'p')]")),[80,1.65,6,0,6]);
+ assert.equal(c.run('mhp(foreignCog)'),65);
+ assert.equal(c.view(0).battlefield.attackers.includes(id),false);
+ assert.equal(c.run("cog.tradeDestKey==='1:dock:44:28'"),true);
+ assert.equal(order('research','caravan',market),false,'Castle Age is required');
+ c.run('S.age[0]=3');
+ assert.equal(order('research','caravan'),false,'Caravan belongs to the Market');
+ for(const tech of ['navalAtk','navalHull']){
+  assert.equal(order('research',tech),false);
+  assert.equal(c.run(`technologyTreeModel(0).buildings.find(b=>b.id==='dock').research.some(t=>t.id==='${tech}')`),false);
+  assert.equal(c.run(`technologyTreeModel(1).buildings.find(b=>b.id==='dock').research.some(t=>t.id==='${tech}')`),true);
+ }
+ for(const tech of ['careening','dryDock','clinkerConstruction','carvelHull']){
+  assert.equal(order('research',tech,univ),true);
+  c.run(`upB(univ,TE.${tech}.t)`);
+ }
+ assert.equal(c.run("combatArmor(cog,'p')"),8);
+ assert.ok(Math.abs(c.run('unitSpeed(cog)')-1.65*1.21)<1e-9);
+ const before=()=>Array.from(c.run('[cog,cart,fish,foreignCog].map(unitSpeed)'));
+ const baseSpeed=before(),gold=c.run('S.res[0].g'),food=c.run('S.res[0].f');
+ assert.equal(order('research','caravan',market),true);
+ assert.equal(c.run('S.res[0].g'),gold-200);
+ assert.equal(c.run('S.res[0].f'),food-200);
+ c.run('upB(market,39)');
+ assert.deepEqual(before(),baseSpeed);
+ c.run('upB(market,1)');
+ before().forEach((value,i)=>assert.ok(Math.abs(value-baseSpeed[i]*(i<2?1.2:1))<1e-9));
+ assert.equal(order('research','caravan',market),false);
+ const paid=c.run('S.res[0].g'),partnerGold=c.run('S.res[1].g');
+ c.run('for(let i=0;i<2400&&!cog.tradeReturning;i++)upU(cog,1/30)');
+ assert.equal(c.run('cog.tradeReturning'),true);
+ assert.equal(c.run('S.res[0].g'),paid);
+ const cargo=c.run('cog.tradeCargo');
+ assert.ok(cargo>0);
+ assert.equal(c.run("saveG(false,'ck-burmese-trade')&&loadG(false,'ck-burmese-trade')"),true);
+ c.run(`globalThis.cog=S.us.find(u=>u.netId===${JSON.stringify(id)});for(let i=0;i<2400&&cog.tradeReturning;i++)upU(cog,1/30)`);
+ assert.equal(c.run('S.res[0].g'),paid+cargo);
+ assert.equal(c.run('S.res[1].g'),partnerGold);
+ assert.equal(c.run('cog.tradeCargo'),0);
+ assert.ok(Math.abs(c.run('unitSpeed(cog)')-1.65*1.21*1.2)<1e-9);
+});
+
+test('both preview seats can order trade from the map and earn gold only at their home depot',()=>{
+ for(const [team,kind,endpoint,relation] of [[0,'cog','dock','ally'],[1,'cart','market','enemy']]){
+  const c=fixture();
+  c.run(`S.civ=[0,1];S.tech=[{},{}];S.bs=[];
+   if('${kind}'==='cog')for(let y=26;y<38;y++)for(let x=19;x<40;x++)S.wt[y*W+x]=1;
+   setDiplomacy(0,1,'${relation}');
+   globalThis.home=addB(${team},'${endpoint}',20,29,true);
+   globalThis.partner=addB(${1-team},'${endpoint}',30,29,true);
+   globalThis.remote=addB(${1-team},'${endpoint}',65,15,true);
+   globalThis.merchant=addU(${team},'${kind}',24.5,30.5);
+   globalThis.lookout=addU(${team},'scout',28.5,30.5);
+   globalThis.second=addU(${team},'${kind}',25.5,31.5);
+   globalThis.host=CK_SIM_SYNC.createCommandHost({roster:CK_SIM_SYNC.lockRoster('host','guest',2),mapSize:W,
+    lookupEntity:CK_GAME_COMMANDS.lookup,execute:CK_GAME_COMMANDS.execute});`);
+  const merchant=c.run('merchant.netId'),partner=c.run('partner.netId'),remote=c.run('remote.netId');
+  const order={type:'trade-route',entities:[merchant],target:partner};
+  const viewNow=c.view(team);
+  const visible=[...viewNow.battlefield.allies,...viewNow.battlefield.enemies];
+  assert.equal(visible.find(e=>e.id===partner)?.tradePartner,true);
+  if(relation==='enemy')assert.equal(visible.some(e=>e.id===remote),false);
+  const hash=c.worldHash();
+  assert.equal(c.act({...order,target:remote},team),false);
+  assert.equal(c.act({...order,target:c.run('home.netId')},team),false);
+  assert.equal(c.act({...order,entities:[merchant,c.run('lookout.netId')]},team),false);
+  assert.equal(c.act(order,1-team),false);
+  assert.equal(c.CK_SIM_SYNC.validOrder({...order,value:'extra'},72),false);
+  assert.equal(c.CK_SIM_SYNC.validOrder({...order,target:merchant},72),false);
+  assert.equal(c.worldHash(),hash);
+  const map=mapFixture(c);
+  map.map.refresh(c.run('S'),team,c.run('W'),c.run('H'),true);
+  map.map.choose({x:24.5,y:30.5});
+  map.map.choose({x:31,y:30});
+  assert.deepEqual(JSON.parse(JSON.stringify(map.orders[0])),order);
+  const wheel=mapFixture(c);
+  const refreshWheel=()=>wheel.map.refresh(c.run('S'),team,c.run('W'),c.run('H'),true);
+  refreshWheel();
+  wheel.map.choose({x:24.5,y:30.5});
+  const entries=viewNow.units.find(u=>u.id===merchant).commands;
+  const angle=entries.findIndex(o=>o.type==='trade-route')*Math.PI*2/entries.length;
+  wheel.map.control({7:true},{7:true});
+  wheel.map.control({}, {7:true},[Math.sin(angle),-Math.cos(angle)]);
+  wheel.map.control({0:true},{7:true,0:true});
+  assert.equal(wheel.orders.length,0);
+  refreshWheel();wheel.map.control({},{});wheel.map.choose({x:31,y:30});
+  assert.deepEqual(JSON.parse(JSON.stringify(wheel.orders[0])),order);
+  const sid=team===0?'host':'guest';
+  assert.equal(c.run(`host.receive({v:CK_SIM_SYNC.VERSION,sid:'${sid}',team:${team},seq:1,frame:6,
+   order:${JSON.stringify(order)}},'${sid}',2).ok`),true);
+  assert.equal(c.run('host.applyFrame(6)[0].ok'),true);
+  assert.notEqual(c.worldHash(),hash);
+  assert.equal(c.run('merchant.x'),24.5);
+  const funds=c.run(`S.res[${team}].g`);
+  c.run('for(let i=0;i<1200&&!merchant.tradeReturning;i++)upU(merchant,1/30)');
+  assert.equal(c.run('merchant.tradeReturning'),true);
+  assert.equal(c.run(`S.res[${team}].g`),funds);
+  const cargo=c.run('merchant.tradeCargo');
+  c.run('for(let i=0;i<1200&&merchant.tradeReturning;i++)upU(merchant,1/30)');
+  assert.equal(c.run(`S.res[${team}].g`),funds+cargo);
+  c.run("partner.hp=0;upU(merchant,1/30);upU(second,1/30)");
+  assert.equal(c.run("merchant.tradePaused&&second.tradePaused&&!merchant.tradeDestKey&&!second.tradeDestKey"),true);
+ }
+});
+
+test('Saracen Markets use the same discounted price and fee in the tech tree and live orders',()=>{
+ const c=fixture();
+ c.run(`S.civ=[8,0];S.age=[1,1];S.tech=[{},{}];
+  S.px[0].w=100;S.px[1].w=100;S.res[0].w=75;`);
+ const construction=c.view(0).battlefield.construction.flat().find(o=>o.value==='market');
+ assert.equal(construction.cost.w,75);
+ assert.equal(c.run("technologyTreeModel(0).buildings.find(b=>b.id==='market').cost.w"),75);
+ assert.equal(c.run("civilizationBuildingCost('market',1).w"),175);
+ assert.equal(c.act({type:'build',entities:[c.ids.worker],value:'market',point:{x:24,y:23}}),true);
+ assert.equal(c.run('S.res[0].w'),0);
+ c.run("globalThis.market=worker.tg;for(let i=0;i<1400&&!market.done;i++)upU(worker,1/30)");
+ assert.equal(c.run('market.done'),true);
+ const id=c.run('market.netId');
+ const buyPrice=()=>c.view(0).buildings.find(b=>b.id===id).commands.find(o=>o.value==='buy-w').cost.g;
+ assert.equal(buyPrice(),105);
+ assert.equal(c.run("marketQuote(0,'w','sell').gold"),95);
+ assert.equal(c.run("marketQuote(1,'w','buy').gold"),130);
+ assert.equal(c.act({type:'market',entities:[id],value:'buy-w'}),true);
+ assert.equal(c.run('S.res[0].g'),1895);
+ assert.equal(c.run('S.res[0].w'),100);
+ assert.equal(c.run('S.px[0].w'),103);
+ assert.equal(c.run("saveG(false,'ck-saracen-market')&&loadG(false,'ck-saracen-market')"),true);
+ assert.equal(buyPrice(),108);
+});
+
+test('Guilds changes the owner’s live Market price after paid research and survives reload',()=>{
+ const c=fixture();
+ c.run(`S.civ=[27,CIV.findIndex(civ=>civ.n==='Franks')];S.age=[2,3];S.tech=[{},{}];
+  S.px[0].w=100;S.px[1].w=100;
+  globalThis.market=addB(0,'market',22,33,true);globalThis.foreign=addB(1,'market',30,33,true);`);
+ const market=c.run('market.netId'),foreign=c.run('foreign.netId');
+ const send=(type,value,building=market,team=0)=>c.act({type,entities:[building],value},team);
+ const buyPrice=()=>c.view(0).buildings.find(b=>b.id===market).commands.find(o=>o.value==='buy-w').cost.g;
+ assert.equal(buyPrice(),130);
+ assert.equal(send('research','guilds'),false);
+ assert.equal(send('research','guilds',foreign,1),false);
+ c.run('S.age[0]=3');
+ assert.equal(send('research','guilds'),true);
+ assert.equal(c.run('S.res[0].f'),1700);
+ assert.equal(c.run('S.res[0].g'),1800);
+ c.run('upB(market,49)');
+ assert.equal(buyPrice(),130);
+ c.run('upB(market,1)');
+ assert.equal(buyPrice(),115);
+ assert.equal(c.run("marketQuote(1,'w','buy').gold"),130);
+ assert.equal(c.run("marketQuote(0,'w','sell').gold"),85);
+ assert.equal(send('market','buy-w'),true);
+ assert.equal(c.run('S.res[0].g'),1685);
+ assert.equal(c.run('S.res[0].w'),2100);
+ assert.equal(c.run('S.px[0].w'),103);
+ assert.equal(send('research','guilds'),false);
+ assert.equal(c.run("saveG(false,'ck-guilds')&&loadG(false,'ck-guilds')"),true);
+ assert.equal(buyPrice(),118);
+ c.run("S.civ[0]=CIV.findIndex(civ=>civ.n==='Burgundians');S.age[0]=2;S.tech[0]={}");
+ assert.equal(send('research','guilds'),true);
+ assert.equal(c.run('S.res[0].f'),1520);
+});
+
+test('preview production trade rallies dispatch only matching merchants from each selected depot',()=>{
+ for(const [team,kind,merchant] of [[0,'market','cart'],[1,'dock','cog']]){
+  const c=fixture();
+  c.run(`S.bs=[];S.civ=[0,1];S.age=[3,3];S.tech=[{},{}];
+   if('${kind}'==='dock')for(let y=26;y<40;y++)for(let x=18;x<43;x++)S.wt[y*W+x]=1;
+   globalThis.home=addB(${team},'${kind}',20,29,true);
+   globalThis.second=addB(${team},'${kind}',20,35,true);
+   globalThis.partner=addB(${1-team},'${kind}',30,29,true);
+   globalThis.hiddenDepot=addB(${1-team},'${kind}',65,15,true);
+   globalThis.other=addB(${team},'${kind==='market'?'dock':'market'}',23,33,true);
+   globalThis.lookout=addU(${team},'scout',27.5,30.5);
+   for(let i=0;i<6;i++)addB(${team},'house',18+i*2,20,true);`);
+  const home=c.run('home.netId'),second=c.run('second.netId'),partner=c.run('partner.netId');
+  const order={type:'rally',entities:[home,second],point:{x:31,y:30},target:partner};
+  const hash=c.worldHash();
+  assert.equal(c.act({...order,point:{x:31,y:33}},team),false);
+  assert.equal(c.act({...order,entities:[home,c.run('other.netId')]},team),false);
+  assert.equal(c.act({...order,target:home,point:{x:21,y:30}},team),false);
+  assert.equal(c.act({...order,target:c.run('hiddenDepot.netId'),point:{x:66,y:16}},team),false);
+  assert.equal(c.worldHash(),hash);
+  const map=mapFixture(c);
+  map.map.refresh(c.run('S'),team,c.run('W'),c.run('H'),true);
+  map.map.choose({x:21,y:30});
+  map.map.choose(order.point);
+  assert.deepEqual(JSON.parse(JSON.stringify(map.orders[0])),{...order,entities:[home]});
+  assert.equal(c.act(order,team),true);
+  assert.equal(c.run('home.rally.t===partner&&second.rally.t===partner&&home.rally.merchantOnly'),true);
+  assert.equal(c.run("saveG(false,'ck-preview-trade-rally')&&loadG(false,'ck-preview-trade-rally')"),true);
+  c.run(`S.humanTeams=[0,1];globalThis.home=S.bs.find(b=>b.netId===${JSON.stringify(home)});
+   globalThis.second=S.bs.find(b=>b.netId===${JSON.stringify(second)});
+   globalThis.partner=S.bs.find(b=>b.netId===${JSON.stringify(partner)});`);
+  assert.equal(c.run('home.rally.merchantOnly&&home.rally.t===partner'),true);
+  assert.equal(c.act({type:'train',entities:[home,second],value:merchant,count:5},team),true);
+  c.run('upB(home,home.q[0].t);upB(second,second.q[0].t)');
+  assert.equal(c.run(`S.us.filter(u=>u.k==='${merchant}').every(u=>u.tradeDestKey===[partner.t,partner.k,partner.x,partner.y].join(':'))`),true);
+  assert.equal(c.run(`new Set(S.us.filter(u=>u.k==='${merchant}').map(u=>u.tradeFromKey)).size`),2);
+  c.run(`{const otherUnit=addU(${team},'${kind==='market'?'vil':'gal'}',21.5,32.5);
+   applyProductionRally(otherUnit,home.rally,home);globalThis.unrallied=otherUnit;}`);
+  assert.equal(c.run("unrallied.o==='i'&&unrallied.p.length===0"),true);
+  c.run(`partner.hp=0;upB(home,home.q[0].t);globalThis.stranded=S.us.filter(u=>u.k==='${merchant}').at(-1)`);
+  assert.equal(c.run("stranded.tradePaused&&!stranded.tradeDestKey&&stranded.p.length===0"),true);
+  assert.equal(c.act({type:'rally',entities:[home],point:{x:27,y:35}},team),true);
+  assert.equal(c.run('!home.rally.merchantOnly&&!home.rally.t'),true);
+ }
+});
+
 test('transport boarding and visible-shore landings preserve manifests, ownership and distinct safe passenger positions',()=>{
  const c=fixture();
  c.run("for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;worker.x=24.5;worker.y=29.5;soldier.x=25.5;soldier.y=29.5;soldier.st=4;globalThis.ship=addU(0,'trn',24.5,30.5)");
@@ -706,6 +1359,60 @@ test('transport boarding and visible-shore landings preserve manifests, ownershi
  assert.equal(c.run('S.wt[(worker.y|0)*W+(worker.x|0)]'),0);
  assert.equal(c.run('S.wt[(soldier.y|0)*W+(soldier.x|0)]'),0);
 });
+
+for(const {name,civ,age,cost,time,hp,speed,sight,armor,capacity} of [
+ {name:'Burmese',civ:27,age:0,cost:125,time:46,hp:70,speed:1.45,sight:5,armor:2,capacity:20},
+ {name:'Saracen',civ:8,age:1,cost:100,time:14,hp:160,speed:1.8,sight:8,armor:2,capacity:25}
+]){
+test(`${name} transports board, save and land a full ${capacity}-unit manifest`,()=>{
+ const c=fixture();
+ c.run(`S.civ=[${civ},0];S.age=[${age},1];
+  for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;
+  globalThis.dock=addB(0,'dock',20,29,true);
+  for(let i=0;i<6;i++)addB(0,'house',18+i*2,20,true);
+  globalThis.ship=addU(0,'trn',24.5,30.5);
+  globalThis.foreign=addU(1,'trn',28.5,30.5);
+  globalThis.crew=Array.from({length:${capacity+1}},()=>addU(0,'mil',24.5,29.5));`);
+ const ids=Array.from(c.run('crew.map(u=>u.netId)')),ship=c.run('ship.netId');
+ const board=entities=>c.act({type:'garrison',entities,target:ship});
+ assert.equal(c.act({type:'train',entities:[c.run('dock.netId')],value:'trn'}),true);
+ assert.equal(c.run('dock.q[0].t'),time);
+ assert.equal(c.run('S.res[0].w'),2000-cost);
+ assert.deepEqual(Array.from(c.run("[mhp(ship),unitSpeed(ship),unitSight(ship),combatArmor(ship,'p'),transportCapacity(ship),transportCapacity(foreign)]")),[hp,speed,sight,armor,capacity,5]);
+ assert.equal(c.view(0).battlefield.health[ship].maxHp,hp);
+ if(civ===27){
+  assert.equal(c.view(0).battlefield.attackers.includes(ship),false);
+  assert.equal(c.act({type:'attack',entities:[ship],target:c.run('foreign.netId')}),false);
+ }
+ assert.equal(board(ids),false);
+ assert.equal(board(ids.slice(0,capacity-1)),true);
+ assert.equal(board(ids.slice(capacity-1)),false);
+ assert.equal(board(ids.slice(capacity-1,capacity)),true);
+ c.run('crew.forEach(unit=>upU(unit,1/30))');
+ assert.equal(c.run('ship.cg.length'),capacity);
+ assert.equal(c.run("ship.hp-=17;saveG(false,'ck-full-transport')&&loadG(false,'ck-full-transport')"),true);
+ c.run(`globalThis.loaded=S.us.find(u=>u.netId===${JSON.stringify(ship)});`);
+ assert.equal(c.run('loaded.cg.length'),capacity);
+ assert.equal(c.run('loaded.hp'),hp-17);
+ const landing={type:'disembark',entities:[ship],point:{x:25.5,y:29.5}};
+ const finish=()=>c.run("for(let i=0;i<500&&loaded.o==='U';i++)upU(loaded,1/30)");
+ c.run("for(let x=19;x<=31;x++)addB(1,'wall',x,28,true)");
+ assert.equal(c.act(landing),true);
+ finish();
+ assert.ok(c.run(`loaded.cg.length>0&&loaded.cg.length<${capacity}`),'partial shore keeps overflow aboard');
+ assert.equal(c.run('loaded.cg.every(unit=>unit.ld===loaded)'),true);
+ assert.equal(c.run("loadG(false,'ck-full-transport')"),true);
+ c.run(`globalThis.loaded=S.us.find(u=>u.netId===${JSON.stringify(ship)});`);
+ assert.equal(c.act(landing),true);
+ finish();
+ assert.equal(c.run('loaded.cg.length'),0);
+ assert.equal(c.run(`(()=>{
+  const troops=S.us.filter(u=>${JSON.stringify(ids.slice(0,capacity))}.includes(u.netId));
+  const tiles=troops.map(u=>Math.floor(u.y)*W+Math.floor(u.x));
+  return tiles.length===${capacity}&&new Set(tiles).size===${capacity}&&tiles.every(i=>S.wt[i]===0);
+ })()`),true);
+});
+}
 
 test('strict shelter protocol rejects extra fields and battlefield target mode submits only after choosing a target',()=>{
  const c=fixture(),f=mapFixture(c);
@@ -847,12 +1554,79 @@ test('Market orders validate ownership and use current authoritative prices',()=
  assert.equal(c.run('S.px[0].w'),103);
 });
 
+test('Bombard Tower host research, paid construction and Turkish Artillery survive a reload',()=>{
+ const c=fixture();
+ c.run(`S.civ=[9,0];S.age=[3,3];S.el.fill(0);
+  globalThis.academy=addB(0,'univ',18,26,true);
+  globalThis.foreignAcademy=addB(1,'univ',33,28,true);
+  globalThis.fort=addB(0,'castle',18,32,true);
+  S.tech[1].chem=1;`);
+ const order={type:'build',entities:[c.ids.worker],value:'bombardTower',point:{x:24,y:24}};
+ const option=()=>c.view(0).battlefield.construction[1].find(o=>o.value==='bombardTower');
+ const research=(value,entity='academy',team=0)=>c.act({type:'research',entities:[c.run(entity+'.netId')],value},team);
+ assert.equal(research('bombardTower','foreignAcademy',1),false);
+ assert.equal(research('bombardTower'),false);
+ assert.match(option().locked,/University research/);
+ assert.equal(c.act(order),false);
+ assert.equal(c.run("okPlace(0,'bombardTower',24,24)"),false);
+ c.run('S.tech[0].chem=1;S.res[0].f=399');
+ assert.equal(research('bombardTower'),false);
+ c.run('S.res[0].f=2000');
+ assert.equal(research('bombardTower'),true);
+ assert.deepEqual(Array.from(c.run('[S.res[0].f,S.res[0].w,academy.rs.t]')),[1600,1800,60]);
+ c.run('upB(academy,60);S.res[0].s=124');
+ assert.equal(c.act(order),false);
+ assert.equal(c.run('S.res[0].g'),2000);
+ c.run('S.res[0].s=2000');
+ assert.equal(option().locked,'');
+ assert.equal(c.act(order),true);
+ assert.equal(c.act(order),false);
+ assert.deepEqual(Array.from(c.run('[S.res[0].g,S.res[0].s]')),[1900,1875]);
+ c.run(`globalThis.tower=S.bs.find(b=>b.k==='bombardTower');
+  target.x=33.5;target.y=24.5;target.hp=300;guest.hp=hidden.hp=0;
+  S.pj=[];upB(tower,1);`);
+ assert.equal(c.run('S.pj.length'),0);
+ c.run('for(let i=0;i<3000;i++)upU(worker,1/30)');
+ assert.deepEqual(Array.from(c.run('[tower.done,tower.hp,combatArmor(tower,"m"),combatArmor(tower,"p"),civilizationGarrisonCapacity(tower)]')),[true,2220,3,9,5]);
+ assert.equal(c.run('upB(tower,1);S.pj.length'),0,'nine tiles exceeds the base range');
+ assert.equal(research('ut9p','fort'),true);
+ c.run('upB(fort,40);S.pj=[];globalThis.towerId=tower.netId;globalThis.targetId=target.netId');
+ assert.equal(c.run("attackRange({k:'bta',t:0})"),10);
+ assert.equal(c.run("attackRange({k:'bta',t:1})"),8);
+ assert.equal(c.run("target.x=25;upB(tower,1);S.pj.length"),0,'minimum range applies');
+ c.run("target.x=33.5;const passenger=addU(0,'arc',24,24);passenger.ld=tower;tower.cg=[passenger];upB(tower,1)");
+ assert.deepEqual(Array.from(c.run("S.pj.map(p=>p.a.k)")),['bta']);
+ assert.equal(c.run("saveG(false,'ck-bombard-tower')&&loadG(false,'ck-bombard-tower')"),true);
+ assert.equal(c.run("adapter.lookup(towerId).done&&S.tech[0].bombardTower"),1);
+ assert.equal(c.run("pjs(2);adapter.lookup(targetId).hp"),181);
+});
+
+test('Korean Chemistry grants Bombard Towers and Byzantine Greek Fire splashes hostile troops',()=>{
+ const c=fixture();
+ c.run(`S.civ=[24,0];S.age=[3,3];
+  globalThis.academy=addB(0,'univ',18,26,true);`);
+ assert.equal(c.act({type:'research',entities:[c.run('academy.netId')],value:'chem'}),true);
+ assert.equal(c.run("upB(academy,100);buildingUnlock('bombardTower',0).state"),'available');
+ assert.equal(c.run("delete S.tech[0].bombardTower;saveG(false,'old-korean-chemistry')&&loadG(false,'old-korean-chemistry')"),true);
+ assert.equal(c.run("buildingUnlock('bombardTower',0).state"),'available');
+ c.run(`S.civ[0]=3;S.us=[];
+  globalThis.tower=addB(0,'bombardTower',24,24,true);
+  globalThis.direct=addU(1,'mil',29.5,24.5);
+  globalThis.nearby=addU(1,'mil',29.5,24.9);
+  globalThis.friendly=addU(0,'mil',29.5,24.8);
+  direct.hp=nearby.hp=friendly.hp=200;
+  upB(tower,1);pjs(2);`);
+ assert.deepEqual(Array.from(c.run('[direct.hp,nearby.hp,friendly.hp]')),[81,200,200]);
+ c.run('S.tech[0].gf=1;upB(tower,6);pjs(2)');
+ assert.deepEqual(Array.from(c.run('[nearby.hp,friendly.hp]')),[170,200]);
+});
+
 test('Caravanserai construction is paid and checked on the host for both eligible factions',()=>{
  for(const [team,civ] of [[0,4],[1,13]]){
   const c=fixture(),builder=team?c.ids.guest:c.ids.worker,point={x:team?30:23,y:25};
   c.run((team?'guest':'worker')+'.y=24.5;S.civ['+team+']=0;S.age['+team+']=3;addB('+team+',"house",'+point.x+',21,true)');
   const order={type:'build',entities:[builder],value:'caravanserai',point};
-  assert.match(c.view(team).battlefield.construction[1].at(-1).locked,/Only Persians and Indians/);
+  assert.match(c.view(team).battlefield.construction[1].find(option=>option.value==='caravanserai').locked,/Only Persians and Indians/);
   assert.equal(c.act(order,team),false);
   c.run('S.civ['+team+']='+civ+';S.age['+team+']=2');
   assert.equal(c.act(order,team),false);
@@ -860,7 +1634,7 @@ test('Caravanserai construction is paid and checked on the host for both eligibl
   assert.equal(c.act(order,team),false);
   assert.equal(c.run('S.res['+team+'].w'),2000);
   c.run('S.res['+team+'].s=2000');
-  const option=c.view(team).battlefield.construction[1].at(-1);
+  const option=c.view(team).battlefield.construction[1].find(option=>option.value==='caravanserai');
   assert.equal(option.value,'caravanserai');assert.equal(option.locked,'');assert.equal(option.size,4);
   assert.equal(c.act(order,1-team),false,'another team cannot use the builder');
   assert.equal(c.act(order,team),true);

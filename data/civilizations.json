@@ -20,6 +20,13 @@
     "implementation": "partial",
     "entries": [
       {
+        "unit": "hulk",
+        "civilizations": [27],
+        "buildings": ["dock"],
+        "source": "https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json",
+        "note": "Units 2626, 2627 and 2628 in Update 188329. First integration covers the Burmese Dock."
+      },
+      {
         "unit": "longship",
         "civilizations": [7],
         "buildings": ["dock"],
@@ -144,13 +151,14 @@
           12,
           27,
           28,
+          37,
           38
         ],
         "buildings": [
           "stable"
         ],
-        "source": "https://www.forgottenempires.net/age-of-empires-ii-definitive-edition/civilizations/burmese",
-        "note": "Separate Battle Elephant line. Additional regional availability and existing Khmer prototype require future audit."
+        "source": "https://aoe2civs.com/unit/battle-elephant",
+        "note": "Battle Elephant access for the current roster. Dravidians train the base rank only."
       },
       {
         "unit": "steppe",
@@ -428,7 +436,7 @@
       "id": 8,
       "name": "Saracens",
       "uniqueUnit": "mamel",
-      "uniqueTechnology": "ut8",
+      "uniqueTechnology": "bimaristan",
       "rulepack": "medieval",
       "status": "partial",
       "researchFlags": {

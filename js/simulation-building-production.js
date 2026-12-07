@@ -31,7 +31,9 @@ function trainRate(b,k){const tech=S.tech[b.t]||{},conscription=tech.cons&&MILIT
    allyGurjara=typeof alliedCivilizationIds==='function'&&alliedCivilizationIds(b.t).includes(39);
  const roman=S.civ?.[b.t]===40&&tech.ut40p&&['mil','legionary','knight','centurion'].includes(k)?1.5:1;
  const circumnavigation=tech.circumnavigation&&hasCircumnavigation(b.t)&&U[k]?.sh?4/3:1;
- return civilizationOwnWorkRate(b)*circumnavigation*roman*conscription*cuman*(b.k==='bar'&&tech.perfusion?2:1)*
+ const gunpowder=typeof GUNPOWDER_UNITS!=='undefined'&&GUNPOWDER_UNITS.has(k)&&typeof civilizationTeamBonusFactor==='function'?
+  civilizationTeamBonusFactor(b.t,'gunpowderTraining'):1;
+ return civilizationOwnWorkRate(b)*circumnavigation*roman*conscription*cuman*gunpowder*(b.k==='bar'&&tech.perfusion?2:1)*
    (allyGurjara&&(camel||elephant)?1.25:1)*civilizationTeamWorkRate(b,'train',k)}
 
 /* Shared rally dispatch for newly trained workers, merchants and military.
@@ -42,7 +44,11 @@ function applyProductionRally(u,rally,producer=null){
  u.o='i';u.p=[];u.tg=null;u.ct=null;u.ret=0;
  const merchant=u.k==='cart'||u.k==='cog';
  if(merchant&&assignTradeRoute(u,rally.t,producer))return;
- const n=rally.t,worker=n&&((u.k==='vil'&&!n.fi)||(u.k==='fish'&&n.fi&&n.k==='f'));
+ if(rally.merchantOnly){
+  if(merchant)u.tradePaused=true;
+  return;
+ }
+ const n=rally.t,worker=n&&canGatherResource(u.k,n);
  if(worker&&n.amt>0&&S.nd[n.y*W+n.x]===n&&knownResource(u,n)&&
    (!n.fm||n.t===u.t)&&(!n.trap||n.t===u.t)){
   u.o='g';u.tg=n;u.ct=n.k;return;
@@ -54,6 +60,7 @@ function applyProductionRally(u,rally,producer=null){
 
 /* Construction placement and occupied-ground protection, unchanged from simulation.js. */
 function okPlace(t,k,x,y){if(!S||!B[k]||!Number.isInteger(t)||!S.tech[t]||!Number.isInteger(x)||!Number.isInteger(y))return false;if(vm===6&&k==='tc')return false;
+if(B[k].tech&&!S.tech[t][B[k].tech])return false;
 if(typeof civilizationBuildingAllowed==='function'&&!civilizationBuildingAllowed(k,t))return false;
 if(B[k].pop&&popOf(t)+B[k].pop>capOf(t))return false;const s=B[k].s;if(x<1||y<1||x+s>W-1||y+s>H-1)return false;
 // A solid foundation or farm would strand any unit already on these tiles:

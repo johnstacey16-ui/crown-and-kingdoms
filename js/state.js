@@ -9,11 +9,16 @@ const mk=s=>{s|=0;const next=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s)
 /* Resolve the visible name of a researched unit in one shared presentation helper. */
 function unitName(k,t,world=S){
  const tech=world?.tech?.[t]||{};
+ const warship=burmeseWarshipProfile(k,t,world);
+ if(warship)return warship.name;
+ if(k==='hulk')return HULK_TIERS[burmeseWarshipTier(t,world)].name;
+ if(k==='caravel'&&eliteCaravelActive(t,world))return TE.eliteCaravel.n;
  if(k==='longship'&&eliteLongshipActive(t,world))return 'Elite Longship';
  if(k==='mil')return tech.champ?'Champion':tech.twohand?'Two-Handed Swordsman':tech.longs?'Long Swordsman':tech.man?'Man-at-Arms':U[k].n;
  if(k==='spear'&&tech.halb)return 'Halberdier';
  if(k==='spear'&&tech.pike)return 'Pikeman';
  if(k==='xbow'&&tech.arb)return 'Arbalester';
+ if(k==='skirm'&&tech.imperialSkirmisher)return 'Imperial Skirmisher';
  if(k==='skirm'&&tech.elsk)return 'Elite Skirmisher';
  if(k==='scout'&&tech.huss)return 'Hussar';
  if(k==='scout'&&tech.lcav)return 'Light Cavalry';
@@ -25,6 +30,7 @@ function unitName(k,t,world=S){
  if(k==='eagle'&&tech.eliteEagle)return 'Elite Eagle Warrior';
  if(k==='cavarch'&&tech.heavyCavArch)return 'Heavy Cavalry Archer';
  if(k==='turtle'&&tech.eliteTurtle)return 'Elite Turtle Ship';
+ if(k==='batele'&&tech.heavyBatele)return 'Elite Battle Elephant';
  if(k==='mang'&&tech.siegeOnager)return 'Siege Onager';
  if(k==='mang'&&tech.onager)return 'Onager';
  if(k==='ram'&&tech.siegeRam)return 'Siege Ram';

@@ -34,9 +34,7 @@ test('maximum unit health belongs to combat and preserves Loom team isolation',(
  assert.match(bonuses,/const mhp=u=>/);
  assert.doesNotMatch(simulation,/const mhp=u=>/);
  const S={tech:[{hpb:{vil:15}},{}]};
- const health=vm.runInNewContext(bonuses+'\n;mhp',{
-  S,U:{vil:{hp:25},mil:{hp:40}}
- });
+ const health=vm.runInNewContext(read('js/config.js')+'\n'+bonuses+'\n;mhp',{S});
  assert.equal(health({k:'vil',t:0}),40);
  assert.equal(health({k:'vil',t:1}),25);
  assert.equal(health({k:'mil',t:0}),40);

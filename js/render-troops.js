@@ -247,6 +247,12 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite){
   ctx.beginPath();ctx.moveTo(-6,-29);ctx.lineTo(0,-39);ctx.lineTo(6,-29);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.strokeStyle='#efd384';ctx.lineWidth=2;ctx.beginPath();
   ctx.moveTo(-6,-25);ctx.lineTo(0,-22);ctx.lineTo(6,-25);ctx.stroke();
+ }else if(kind==='batele'){
+  ctx.fillStyle='#8d6845';ctx.strokeStyle='#402f22';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(-12,-24);ctx.lineTo(12,-24);ctx.lineTo(9,-15);
+  ctx.lineTo(-9,-15);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#e2be75';
+  for(const stud of [-7,0,7])ctx.fillRect(stud-1,-22,2,5);
  }else if(kind==='camel'){
   ctx.fillStyle='#caa95d';ctx.strokeStyle='#49301f';ctx.lineWidth=1.3;
   ctx.beginPath();ctx.moveTo(-15,-21);ctx.lineTo(9,-21);ctx.lineTo(7,-11);
@@ -287,12 +293,12 @@ function drawUnit(u,selectedUnits,screenPosition){const k=u.k,d=U[k],T=S.tech[u.
  if(perfUnitPass===2){drawUnitGround(u,selectedUnits,sx,sy,zm,d.r);return}
  const pose=unitVisualPose(u,S.t),heading=pose.heading,mirror=Math.cos(heading)-Math.sin(heading)<0;
 const st=pose.state,fr=st===1?((gt*8+u.x*3+u.y*2)|0)&3:st===2?(u.cd<.2?1:0):st===3?((gt*5)|0)&1:0,sz=USZ(k),z=zm;
-const eliteLongship=k==='longship'&&eliteLongshipActive(u.t);
+const shipRank=k==='hulk'?burmeseWarshipTier(u.t):Number(k==='longship'&&eliteLongshipActive(u.t));
 let af=null,c=null;const tintScope=typeof beginUnitTintScope==='function'&&beginUnitTintScope();
 try{
 af=ASSET.n&&!pose.packed?unitAssetFrame(k,u.t,pose,!!(typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance(k,u.t):eliteUniqueUnitUpgrade(k,u.t)),true,true):null;
-c=af?null:spr((pose.packed?'treb-packed':k)+'|'+u.t+'|'+st+'|'+fr+(eliteLongship?'|elite':''),sz[0],sz[1],g=>{
- if(pose.packed)sgp(g,k,teamColor(u.t),st,fr,true);else paintUnit(g,k,teamColor(u.t),st,fr,eliteLongship);
+c=af?null:spr((pose.packed?'treb-packed':k)+'|'+u.t+'|'+st+'|'+fr+(shipRank?'|rank'+shipRank:''),sz[0],sz[1],g=>{
+ if(pose.packed)sgp(g,k,teamColor(u.t),st,fr,true);else paintUnit(g,k,teamColor(u.t),st,fr,shipRank);
 });
 if(st===1&&gq>0&&Math.random()<.04)emit('dust',u.x,u.y,1,{s:.5,vz:.4,l:.55,c:'#c9b080',r:2});
 if(perfUnitPass!==1)drawUnitGround(u,selectedUnits,sx,sy,z,d.r);

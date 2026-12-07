@@ -3,7 +3,7 @@
  * The world draw dispatcher and viewport caches remain in js/render.js. */
 // Copied visual descriptions only: no entity/target references, RNG or combat
 // state are needed to distinguish the current catalogue's projectile families.
-const PROJECTILE_STYLES=Object.freeze({dromon:'stone',slinger:'sling-stone',xbow:'bolt',genoa:'bolt',chuko:'bolt',scor:'heavy-bolt',ballistaEle:'heavy-bolt',skirm:'javelin',jan:'bullet',hcan:'bullet',conq:'bullet',bomb:'cannon',houfnice:'cannon',cgal:'cannon',mang:'stone',treb:'stone',axe:'axe',gbeto:'blade'});
+const PROJECTILE_STYLES=Object.freeze({dromon:'stone',arambai:'dart',slinger:'sling-stone',xbow:'bolt',genoa:'bolt',chuko:'bolt',scor:'heavy-bolt',ballistaEle:'heavy-bolt',skirm:'javelin',jan:'bullet',orgun:'bullet',hcan:'bullet',conq:'bullet',bomb:'cannon',bta:'cannon',houfnice:'cannon',cgal:'cannon',mang:'stone',treb:'stone',axe:'axe',gbeto:'blade'});
 function projectileVisualStyle(kind){const style=typeof kind==='string'?PROJECTILE_STYLES[kind]:null;return typeof style==='string'?style:'arrow'}
 function projectileVisualHeading(p){
  if(!p||![p.x,p.y,p.tx,p.ty].every(Number.isFinite))return null;
@@ -30,7 +30,7 @@ function drawProjectileArtwork(g,x,y,heading,style,time,scale=1){
   }else if(style==='blade'){
    g.rotate(t*15);g.fillStyle='#b2bec1';g.strokeStyle='#30373a';g.lineWidth=.6;g.beginPath();g.moveTo(-4,1);g.quadraticCurveTo(1,-5,6,-2);g.quadraticCurveTo(2,-1,0,2);g.closePath();g.fill();g.stroke();line(-5,1,-2,0,'#b08a4a',1.7);
   }else{
-   const spear=style==='javelin',heavy=style==='heavy-bolt',bolt=style==='bolt',length=spear?19:heavy?16:bolt?10:13,tail=-length*.55,tip=length*.45;
+   const dart=style==='dart',spear=style==='javelin',heavy=style==='heavy-bolt',bolt=style==='bolt',length=spear?19:heavy?16:bolt?10:dart?8:13,tail=-length*.55,tip=length*.45;
    line(tail,0,tip-2,0,'#33291f',heavy?2.4:1.8);line(tail,-.2,tip-2,-.2,spear?'#d0b17c':'#b99863',heavy?1.2:.9);
    g.fillStyle=heavy?'#c6ccca':'#d9ded1';g.beginPath();g.moveTo(tip,0);g.lineTo(tip-(spear?4:3),heavy?-2:-1.3);g.lineTo(tip-(spear?4:3),heavy?2:1.3);g.closePath();g.fill();
    if(!spear){line(tail,0,tail-1.3,-1.7,'#e8dcc0',.9);line(tail+1.8,0,tail+.4,1.6,'#a89777',.8)}
@@ -233,7 +233,7 @@ function advanceTintPredictions(budgetMs=3,maxCreations=4){
  return {created,attempts};
 }
 let WQ=[];
-function queueWarm(){WQ=[];cancelTintPredictions();queueRosterTintWarmup(S);const uu=new Set(CIV.map(c=>c.uu)),mine=new Set((S.civ||[0,1]).map(c=>CIV[c].uu));for(const k in U){if(k==='tw'||k==='cs'||k==='tca')continue;if(uu.has(k)&&!mine.has(k))continue;for(const t of[0,1,2,3]){WQ.push([k,t,0,0]);for(let f=0;f<4;f++)WQ.push([k,t,1,f])}}WQ.reverse()}
+function queueWarm(){WQ=[];cancelTintPredictions();queueRosterTintWarmup(S);const uu=new Set(CIV.map(c=>c.uu)),mine=new Set((S.civ||[0,1]).map(c=>CIV[c].uu));for(const k in U){if(k==='tw'||k==='cs'||k==='tca'||k==='dka'||k==='bta')continue;if(uu.has(k)&&!mine.has(k))continue;for(const t of[0,1,2,3]){WQ.push([k,t,0,0]);for(let f=0;f<4;f++)WQ.push([k,t,1,f])}}WQ.reverse()}
 function warm(){
  const t0=performance.now();
  const restoring=typeof graphicsRestorePending==='function'&&graphicsRestorePending();

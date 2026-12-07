@@ -49,7 +49,7 @@ test('catalogue validation reads roster data directly and catches an altered ord
 test('Camel Rider regional availability and indexed source/running rules match',()=>{
  assert.equal(catalogue.regionalUnitAccess.implementation,'partial');
  const camelIndex=catalogue.regionalUnitAccess.entries.findIndex(entry=>entry.unit==='camel');
- assert.equal(catalogue.regionalUnitAccess.entries.length,17);
+ assert.equal(catalogue.regionalUnitAccess.entries.length,18);
  assert.deepEqual(catalogue.regionalUnitAccess.entries[camelIndex].civilizations,[2,3,4,8,9,13,22,23,39]);
  assert.deepEqual(catalogue.regionalUnitAccess.entries.find(entry=>entry.unit==='slinger').civilizations,[21]);
  assert.ok(altered(c=>{c.regionalUnitAccess.entries[camelIndex].civilizations=[0,1]})
@@ -94,7 +94,11 @@ test('first unique technologies accept actual declarative stats and reject empty
   const current=currentCivilizationRuntime();current.civilizations[8].ut.hpb=effects;
   assert.ok(inspectCivilizationCatalogue(catalogue,current).some(e=>/Invalid unit-stat technology effects/.test(e)),String(effects));
  }
- const missing=currentCivilizationRuntime();delete missing.civilizations[8].ut.hpb;
+ for(const aura of [null,{radius:0,hpPerSecond:1.25},{radius:5,hpPerSecond:Infinity}]){
+  const current=currentCivilizationRuntime();current.civilizations[8].ut.healingAura=aura;
+  assert.ok(inspectCivilizationCatalogue(catalogue,current).some(e=>/Invalid healing aura for Saracens/.test(e)));
+ }
+ const missing=currentCivilizationRuntime();delete missing.civilizations[6].ut.hpb;
  assert.ok(inspectCivilizationCatalogue(catalogue,missing).some(e=>/Missing live civilization\/technology effects/.test(e)));
 });
 test('unique range maps accept known units and reject malformed or excessive ranges in either technology slot',()=>{

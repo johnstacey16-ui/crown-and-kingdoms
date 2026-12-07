@@ -47,8 +47,8 @@ if(u.k==='shrivamsha'&&S.civ?.[u.t]===39){
 if(u.t===0&&u.k==='vil'&&u.o==='i'&&u.autoWorker&&S.vp&&S.vp.enabled){if((u.autoTry||0)<=0){u.autoTry=3;if(assignAutoVillager(u))return}else u.autoTry-=dt}if(u.retreating){const shelter=S.bs.find(b=>b===u.retreatTarget&&b.t===u.t&&b.hp>0&&b.done&&(b.k==='tc'||b.k==='castle'))||S.bs.filter(b=>b.t===u.t&&b.done&&b.hp>0&&(b.k==='tc'||b.k==='castle')).sort((a,b)=>d2(u.x,u.y,a)-d2(u.x,u.y,b))[0];if(!shelter){u.retreating=false;u.retreatTarget=null;u.retreatRestUntil=0;u.tg=null;u.p=[];u.o='i'}else{u.retreatTarget=shelter;if(d2(u.x,u.y,shelter)<=1.3){u.p=[];u.o='i';// Shelter proximity alone does not heal military units. Monks and unit-specific abilities use their own rules.
 if(u.hp>=mhp(u)*.65||S.t>=(u.retreatRestUntil||(u.retreatRestUntil=S.t+8))){u.retreating=false;u.retreatTarget=null;u.retreatRestUntil=0;u.tg=null}}else{if((!u.p.length||u.rp<=0)&&S.t>=(u.retreatRouteRetryAt||0)){u.p=path(u,goalNear(shelter,1))||[];u.rp=1;u.retreatRouteRetryAt=S.t+(u.p.length?1:5)}if(u.p.length)walk(u,dt);return}if(u.retreating)return}}if((u.k==='cart'||u.k==='cog')&&u.o!=='B'&&u.o!=='rep'){if(u.tradePaused){u.o='i';u.p=[];u.rp=0;return}if(u.manualTradeMove&&u.o==='m'){if(walk(u,dt)){u.o='i';u.manualTradeMove=false;u.tradePaused=true;u.tradeFromKey=null;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;}return}u.manualTradeMove=false;tickTrader(u,dt);return}if(u.k==='bers'&&u.hp<mhp(u))u.hp=Math.min(mhp(u),u.hp+.5*dt);
 if(S.civ?.[u.t]===37&&S.tech?.[u.t]?.ut37&&
-   ['batele','ele','eled'].includes(u.k)&&u.hp>0&&u.hp<mhp(u))
- u.hp=Math.min(mhp(u),u.hp+.5*dt);
+   MEDICAL_CORPS_ELEPHANTS.has(u.k)&&u.hp>0&&u.hp<mhp(u))
+ u.hp=Math.min(mhp(u),u.hp+TE.ut37.healthPerSecond*dt);
  // Georgian mounted troops restore health by age, including live Monaspas.
  if(S.civ?.[u.t]===42&&U[u.k]?.mt&&u.hp>0&&u.hp<mhp(u)){
   const age=Math.max(0,Math.min(3,S.age?.[u.t]||0));
@@ -83,8 +83,8 @@ if(u.o==='B'&&siegeCarrierCapacity(tg?.k)){
  }
  walk(u,dt);return;
 }
-if(u.o==='B'){if(!tg||tg.hp<=0||tg.t!==u.t&&diplomacyRelation(u.t,tg.t)!=='ally'||tg.q&&!tg.done||(tg.q?!buildingGarrisonCanBoard(tg,u):!U[tg.k]?.cap)||!!u.sh||(U[tg.k]?.cap&&u.t!==tg.t)||siegeCarrierCapacity(u.k)&&u.cg?.length||(tg.cg||[]).length>=(tg.q?civilizationGarrisonCapacity(tg):U[tg.k].cap)||u===tg||u.ld){u.o='i';u.tg=null;u.p=[];u.rp=0;return}if(tg.q?d2(u.x,u.y,tg)<=1.4:Math.hypot(tg.x-u.x,tg.y-u.y)<=2){if(u.k==='treb'&&!trebuchetReady(u,true,dt))return;u.ld=tg;(tg.cg=tg.cg||[]).push(u);u.ut=null;u.tradeFromKey=null;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.tradePaused=false;u.manualTradeMove=false;u.x=tg.x+(tg.s||0)/2;u.y=tg.y+(tg.s||0)/2;u.o='i';u.p=[];u.rp=0;return}
-if(!u.p.length||u.rp<=0){const p=path(u,goalNear(tg,tg.q?1.3:1.7));u.rp=.8;if(!p){u.o='i';u.tg=null;u.p=[];u.rp=0;if(u.t===0)note('No route to board that transport');return}u.p=p}walk(u,dt);return}
+if(u.o==='B'){if(!tg||tg.hp<=0||tg.t!==u.t&&diplomacyRelation(u.t,tg.t)!=='ally'||tg.q&&!tg.done||(tg.q?!buildingGarrisonCanBoard(tg,u):!U[tg.k]?.cap||!!u.sh)||(U[tg.k]?.cap&&u.t!==tg.t)||siegeCarrierCapacity(u.k)&&u.cg?.length||(tg.cg||[]).length>=(tg.q?civilizationGarrisonCapacity(tg):transportCapacity(tg))||u===tg||u.ld){u.o='i';u.tg=null;u.p=[];u.rp=0;return}if(tg.q?d2(u.x,u.y,tg)<=1.4:Math.hypot(tg.x-u.x,tg.y-u.y)<=2){if(u.k==='treb'&&!trebuchetReady(u,true,dt))return;u.ld=tg;(tg.cg=tg.cg||[]).push(u);u.ut=null;u.tradeFromKey=null;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.tradePaused=false;u.manualTradeMove=false;u.x=tg.x+(tg.s||0)/2;u.y=tg.y+(tg.s||0)/2;u.o='i';u.p=[];u.rp=0;return}
+if(!u.p.length||u.rp<=0){const p=tg.k==='dock'?dockBoardingRoute(u,tg):path(u,goalNear(tg,tg.q?1.3:1.7));u.rp=.8;if(!p){u.o='i';u.tg=null;u.p=[];u.rp=0;if(u.t===0)note('No route to board that transport');return}u.p=p}walk(u,dt);return}
 if(u.o==='U'){
  // Keep manifests consistent with living passengers actually aboard this ship.
  if(!Array.isArray(u.cg))u.cg=[];
@@ -108,8 +108,14 @@ if(u.o==='U'){
  const cg=u.cg,occupied=new Set(S.us.filter(v=>v&&v.hp>0&&!v.ld&&Number.isFinite(v.x)&&Number.isFinite(v.y)).map(v=>(v.y|0)*W+(v.x|0)));
  const shore=u.unloadBeach,spots=[];
  if(!Array.isArray(shore)||shore.length!==2||!shore.every(Number.isFinite)){u.p=[];u.rp=0;u.unloadRouteRetryAt=0;return}
- // Collect all valid shore tiles once, then assign distinct positions to passengers.
- for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
+ // Full-size transports can use connected land immediately behind the beach.
+ // Keep any overflow aboard when terrain or other units block the landing.
+ if(transportCapacity(u)>U.trn.cap){
+  const nearOrder=(x,y)=>Math.hypot(x+.5-q[0],y+.5-q[1])<=5;
+  for(const [x,y] of connectedLandingTiles(...shore,5,nearOrder)){
+   if(!occupied.has(y*W+x))spots.push({x,y,score:Math.hypot(x+.5-q[0],y+.5-q[1])});
+  }
+ }else for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
   const x=(u.x|0)+dx,y=(u.y|0)+dy;
   if(x<=0||y<=0||x>=W-1||y>=H-1)continue;
   const idx=y*W+x;
@@ -167,6 +173,7 @@ if(u.o==='p'){const radius=u.st===3||u.st===4?0:u.st===2?attackRange(u):u.st===1
 if(!u.p.length||u.rp<=0){const g=pt.to?pt.b:pt.a,p=path(u,gp(g[0],g[1],1.2));u.rp=2;if(!p){u.o='i';return}u.p=p}if(walk(u,dt)){if(pt.once){u.o='i';u.pt=null}else{pt.to^=1;u.p=[]}}return}
 if(u.k==='siegeTower'&&(u.o==='a'||u.o==='i')){u.o='i';u.tg=null;u.p=[];return}
 if(u.o==='a'){
+if((u.k==='trn'||u.k==='fish')&&unitBaseAttack(u.k,u.t)===0){u.o='i';u.tg=null;u.p=[];return}
 const liveTarget=tg?.k==='w'?canCutTree(u,S.tech)&&isStandingTree(tg):tg?.hp>0&&tg.t!==u.t;
 if(!liveTarget){const guard=u.guardTarget&&u.guardTarget.hp>0?u.guardTarget:null;u.o=guard?'G':u.pt?'p':'i';u.tg=guard;u.guardTarget=null;u.p=[];u.wind=0;u.windTarget=null;return}
 // Deliberate siege orders survive nearby pressure, including enemy warships.
@@ -179,11 +186,12 @@ if(dist<=range){u.p=[];
  if(u.k==='petard'){detonatePetard(u);return}
  if(u.k==='demo'){if(u.cd<=0)detonateShip(u);return}
  if(u.k==='flamecamel'){if(u.cd<=0)detonateFlamingCamel(u);return}
+ const attackDelay=u.k==='jan'?(eliteUniqueUnitUpgrade(u.k,u.t)?.attackDelay??d.delay):d.delay;
  if(u.wind>0){
   u.wind=Math.max(0,u.wind-dt);
-  if(u.wind===0){u.windTarget=null;hit(u,tg);u.cd=Math.max(0,attackReload(u)-(d.delay||0))}
+  if(u.wind===0){u.windTarget=null;hit(u,tg);u.cd=Math.max(0,attackReload(u)-(attackDelay||0))}
  }else if(u.cd<=0){
-  if(d.delay){u.wind=d.delay;u.windTarget=tg.netId||null}
+  if(attackDelay&&!(u.k==='cgal'&&S.civ?.[u.t]===27)){u.wind=attackDelay;u.windTarget=tg.netId||null}
   else{hit(u,tg);u.cd=attackReload(u)}
  }
 }
@@ -196,8 +204,6 @@ if(u.ret){
   S.res[u.t].g+=u.car*.15;
  if(u.k==='vil'&&u.ct==='s'&&S.civ?.[u.t]===35)
   S.res[u.t].g+=u.car/3;
- if(u.ct==='w'&&u.k==='vil'&&S.civ?.[u.t]===28&&S.tech?.[u.t]?.ut28p)
-  S.res[u.t].g+=u.car*.10;
  if(u.t===0)S.pl.gath+=u.car;u.car=0;u.ret=0;u.p=[];u.dropKey='';u.dropRetry=0;return}
  if(!b||!u.p.length||u.rp<=0){
   if((u.dropRetry||0)>0){u.dropRetry-=dt;return}
@@ -207,13 +213,15 @@ if(u.ret){
  }
  walk(u,dt);return
 }
-if(!tg||tg.amt<=0||S.nd[tg.y*W+tg.x]!==tg||!!tg.fi!==!!u.sh||tg.trap&&tg.t!==u.t||!resourceHasWorksite(u,tg)){const a=u.autoWorker&&u.t===0?findReachableAutoNode(u,u.ct,36):null,n=a?a.n:(!u.autoWorker?findNode(u,u.ct):null);if(n){u.tg=n;u.p=a?a.route:[];u.rp=a?1:0}else if(u.car>0){u.ret=1;u.p=[]}else{u.o='i';u.tg=null;u.p=[]}return}
+if(!tg||tg.amt<=0||S.nd[tg.y*W+tg.x]!==tg||!canGatherResource(u.k,tg)||tg.trap&&tg.t!==u.t||!resourceHasWorksite(u,tg)){const a=u.autoWorker&&u.t===0?findReachableAutoNode(u,u.ct,36):null,n=a?a.n:(!u.autoWorker?findNode(u,u.ct):null);if(n){u.tg=n;u.p=a?a.route:[];u.rp=a?1:0}else if(u.car>0){u.ret=1;u.p=[]}else{u.o='i';u.tg=null;u.p=[]}return}
 if(d2(u.x,u.y,tg)<=1.1){
  u.p=[];u.rp=0;
  const directFarm=u.k==='vil'&&tg.k==='f'&&tg.fm&&S.civ?.[u.t]===12;
  const rate=baseGatherRate(u,tg)*gm(u,tg)*(tg.an&&S.tech[u.t]?.hunt?1.4:1);
  const gathered=Math.min(tg.amt,rate*(directFarm?.95:1)*dt);
  tg.amt-=gathered;
+ if(u.k==='vil'&&tg.k==='w'&&S.civ?.[u.t]===28&&S.tech[u.t]?.ut28p)
+  S.res[u.t].g+=gathered*TE.ut28p.woodGoldRate;
  if(S.civ?.[u.t]===26&&u.k==='vil'&&tg.k==='f'&&!tg.an&&!tg.fm&&!tg.fi)
   S.res[u.t].w+=gathered*.33;
  if(directFarm){

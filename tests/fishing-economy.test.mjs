@@ -87,6 +87,19 @@ test('owned Fish Trap rallies work and incompatible, depleted or stale targets s
  }
 });
 
+test('a generated river has reachable shore fish without changing deep-water eligibility',()=>{
+ const f=rallyFixture('vil');
+ f.run('mapLayout=2;applyMapLayout();cmp=null;newGame()');
+ assert.equal(f.run("S.nodes.some(n=>n.fi&&!n.shoreFish)"),true);
+ assert.ok(f.run("S.nodes.filter(n=>n.shoreFish===1).length")>0);
+ assert.equal(f.run(`S.nodes.filter(n=>n.shoreFish===1).every(n=>{
+  const i=n.y*W+n.x;
+  return S.wt[i]===1&&S.nd[i]===n&&[i-1,i+1,i-W,i+W].some(j=>S.wt[j]!==1&&!S.g[j]);
+ })`),true);
+ f.run('startScenario(12)');
+ assert.equal(f.run('S.nodes.some(n=>n.shoreFish===1)'),false);
+});
+
 test('resource rally dispatch preserves land workers and never makes soldiers gather',()=>{
  const land=rallyFixture('vil',{fm:1,t:0});land.run('produce()');assert.equal(land.run("worker.o==='g'&&worker.tg===deposit&&!worker.autoWorker"),true);
  for(const [kind,target]of [['vil',{fi:1}],['vil',{fm:1,t:1}],['mil',{}]]){

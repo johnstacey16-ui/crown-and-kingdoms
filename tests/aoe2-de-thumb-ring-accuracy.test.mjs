@@ -54,7 +54,7 @@ test('Archer, Crossbow, Arbalester and Skirmisher have the correct base accuraci
  c('S.tech[0].thumb=1');
  for(const k of ['arc','xbow','skirm'])assert.equal(c('rangedAccuracy({k:"'+k+'",t:0})'),1);
  assert.equal(c('rangedAccuracy({k:"arc",t:1})'),.8,'one player cannot grant the other Thumb Ring');
- assert.equal(c('rangedAccuracy({k:"jan",t:0})'),1,'gunpowder not accidentally covered by Archer tech');
+ assert.equal(c('rangedAccuracy({k:"jan",t:0})'),.5,'gunpowder not accidentally covered by Archer tech');
 });
 
 test('unresearched arrows can miss stationary targets on a fixed trajectory; Thumb Ring removes accuracy miss',()=>{
@@ -75,7 +75,7 @@ test('unresearched arrows can miss stationary targets on a fixed trajectory; Thu
 
 test('Thumb Ring speeds up foot and mounted archers but not Skirmishers or gunpowder',()=>{
  const c=game();
- for(const [k,base] of [['arc',2],['xbow',2],['skirm',3],['chuko',.9],['mgd',1.5],['jan',3.2]]){
+ for(const [k,base] of [['arc',2],['xbow',2],['skirm',3],['chuko',.9],['mgd',1.5],['jan',3.45]]){
   assert.equal(c('attackReload({k:"'+k+'",t:0})'),base,k+' unreasearched reload');
  }
  c('S.tech[0].thumb=1');
@@ -84,7 +84,7 @@ test('Thumb Ring speeds up foot and mounted archers but not Skirmishers or gunpo
  assert.equal(c('attackReload({k:"skirm",t:0})'),3,'Skirmishers do not reload faster');
  assert.ok(Math.abs(c('attackReload({k:"chuko",t:0})')-.72)<1e-9);
  assert.ok(Math.abs(c('attackReload({k:"mgd",t:0})')-1.35)<1e-9);
- assert.equal(c('attackReload({k:"jan",t:0})'),3.2);
+ assert.equal(c('attackReload({k:"jan",t:0})'),3.45);
  assert.equal(c('attackReload({k:"arc",t:1})'),2,'opposing team has no attack-speed research');
  c("globalThis.archer=addU(0,'arc',20.5,20.5);globalThis.enemy=addU(1,'mil',22.5,20.5);archer.o='a';archer.tg=enemy;archer.cd=0");
  c('upU(archer,DT)');

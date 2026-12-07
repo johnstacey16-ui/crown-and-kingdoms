@@ -283,6 +283,12 @@
         entities.sort((a,b)=>(a.y+(a.size||0))-(b.y+(b.size||0))||a.x-b.x||
           (a.id<b.id?-1:a.id>b.id?1:0));
         for(const e of entities)if(showsInOverview(e))drawEntity(e,sx,sy,e.color,chosen.has(e.id));
+        if(overview&&mode!=='military')for(const center of view.battlefield.startingEnemyTownCenters||[]){
+          drawStartingTownCenterMarker(context,center.x*sx,center.y*sy,5);
+        }
+        if(overview&&mode==='all')for(const relic of view.battlefield.startingRelics||[]){
+          drawRelicMapMarker(context,relic.x*sx,relic.y*sy,5,true);
+        }
         if(mode==='all')for(const relic of view.battlefield.relics||[]){
           const x=relic.x*sx,y=relic.y*sy-(relic.carried?Math.max(12,sy*1.3):0),width=Math.max(9,Math.min(24,sx*1.2));
           if(typeof drawPaintedRelic==='function'&&drawPaintedRelic(context,x,y,width))continue;
@@ -412,17 +418,28 @@
       const index=Math.floor(point.y)*view.width+Math.floor(point.x);
       return view.battlefield?.tiles.find(tile=>tile.index===index)?.node;
     }
+    function tradeDepotAt(point,kind){
+      return [...(view.battlefield?.allies||[]),...(view.battlefield?.enemies||[])].find(e=>
+        e.tradePartner&&e.kind===kind&&point.x>=e.x&&point.x<e.x+e.size&&point.y>=e.y&&point.y<e.y+e.size);
+    }
+    function depositMatches(kind,deposit){
+      return kind==='vil'&&(!deposit.fish||deposit.shoreFish===true)||kind==='fish'&&deposit.fish;
+    }
     function submitRally(point){
       if(!selection.length||!selection.every(id=>view.buildings.some(b=>b.id===id&&b.rallyable))){
         description.textContent='Select completed production buildings to set a rally point.';
         return;
       }
       if(!enabled){description.textContent='Wait for the previous order to execute.';return;}
+      const sources=selection.map(id=>view.buildings.find(b=>b.id===id));
+      const depotKind=sources[0].kind;
+      const depot=['market','dock'].includes(depotKind)&&sources.every(b=>b.kind===depotKind)&&tradeDepotAt(point,depotKind);
       const deposit=resourceAt(point);
-      const target=deposit?.id&&(!deposit.farm&&!deposit.trap||deposit.owner===view.team)&&
-        selection.every(id=>view.buildings.find(b=>b.id===id)?.commands?.some(o=>o.type==='train'&&o.value===(deposit.fish?'fish':'vil')));
-      const result=submit({type:'rally',entities:selection.slice(),point:{...point},...(target?{target:deposit.id}:{})});
-      description.textContent=result.ok?'Rally point submitted. Changes apply only after host execution.':'Rally point not submitted. Select fewer buildings or wait for the previous order.';
+      const resourceTarget=deposit?.id&&(!deposit.farm&&!deposit.trap||deposit.owner===view.team)&&
+        sources.every(b=>b.commands?.some(o=>o.type==='train'&&depositMatches(o.value,deposit)));
+      const target=depot?.id||(resourceTarget?deposit.id:null);
+      const result=submit({type:'rally',entities:selection.slice(),point:{...point},...(target?{target}:{})});
+      description.textContent=result.ok?(depot?'Trade rally submitted for newly trained merchants.':'Rally point submitted. Changes apply only after host execution.'):'Rally point not submitted. Select fewer buildings or wait for the previous order.';
       if(result.ok)enabled=false;
     }
     function unitAt(point,eligible=()=>true){
@@ -457,15 +474,19 @@
         point.x<0||point.y<0||point.x>=view.width||point.y>=view.height)return;
       cursor={x:point.x,y:point.y};
       if(overview){description.textContent='Minimap cursor moved. Y focuses the battlefield; Right changes detail; Left changes display; B or RB closes.';draw();return;}
+      const merchant=view.units.find(u=>u.id===selected);
+      const tradeKind=merchant?.kind==='cart'?'market':merchant?.kind==='cog'?'dock':null;
+      const tradeTarget=tradeKind&&selection.every(id=>view.units.some(u=>u.id===id&&u.kind===merchant.kind))&&
+        tradeDepotAt(point,tradeKind);
       if(targetAction){
         if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
         const radius=Math.max(.8/viewport().zoom,viewport().width*8/680);
         const hostile=targetAction.type==='convert'||targetAction.type==='wall-cross';
         const candidates=hostile?(view.battlefield?.enemies||[]).filter(e=>e.hostile!==false&&
           (targetAction.type!=='wall-cross'||['wall','palisade'].includes(e.kind))):[...view.units,...view.buildings,...(view.battlefield?.allies||[])];
-        const target=candidates.find(e=>e.size?point.x>=e.x&&point.x<e.x+e.size&&point.y>=e.y&&point.y<e.y+e.size:Math.hypot(e.x-point.x,e.y-point.y)<=radius);
+        const target=targetAction.type==='trade-route'?tradeTarget:candidates.find(e=>e.size?point.x>=e.x&&point.x<e.x+e.size&&point.y>=e.y&&point.y<e.y+e.size:Math.hypot(e.x-point.x,e.y-point.y)<=radius);
         const ground=groundTargetOrders.has(targetAction.type);
-        if(!ground&&!target){description.textContent=hostile?'Choose a visible hostile target; B cancels.':'Choose a visible friendly target; B cancels.';draw();return;}
+        if(!ground&&!target){description.textContent=targetAction.type==='trade-route'?'Choose a visible trade partner; B cancels.':hostile?'Choose a visible hostile target; B cancels.':'Choose a visible friendly target; B cancels.';draw();return;}
         if(['follow','guard'].includes(targetAction.type)&&selection.includes(target?.id)){description.textContent='Choose a friendly target outside the selected group; B cancels.';draw();return;}
         const result=submit({type:targetAction.type,entities:selection.slice(),...(ground?{point:{...point}}:{target:target.id})});
         const march=targetAction.type==='march-waypoint';
@@ -481,6 +502,21 @@
       }
       const radius=Math.max(.8/viewport().zoom,viewport().width*8/680);
       const nearest=unitAt(point),town=buildingAt(point);
+      if(!nearest&&!add&&tradeTarget){
+        if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
+        const result=submit({type:'trade-route',entities:selection.slice(),target:tradeTarget.id});
+        description.textContent=result.ok?'Trade route submitted. The host checks the partner and route.':'Trade route not submitted.';
+        if(result.ok)enabled=false;
+        draw();return;
+      }
+      if(!nearest&&!add&&town?.kind==='dock'&&town.selectable&&selection.length&&
+        selection.every(id=>view.units.some(u=>u.id===id&&u.kind==='fish'))){
+        if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
+        const result=submit({type:'garrison',entities:selection.slice(),target:town.id});
+        description.textContent=result.ok?'Dock shelter submitted. The host checks space and routes.':'Dock shelter order not submitted.';
+        if(result.ok)enabled=false;
+        draw();return;
+      }
       const monk=!add&&selection.length===1&&view.units.find(u=>u.id===selected&&u.kind==='mon');
       const relic=monk&&!monk.carryingRelic&&(!nearest||nearest.id===monk.id)&&view.battlefield?.relics?.find(r=>
         r.id&&!r.carried&&Math.hypot(r.x-point.x,r.y-point.y)<=.8);
@@ -519,7 +555,7 @@
         if(view.buildings.some(b=>b.id===selected&&b.rallyable)){submitRally(point);draw();return;}
         const enemy=view.battlefield?.enemies.find(e=>e.hostile!==false&&(e.size?point.x>=e.x&&point.x<e.x+e.size&&point.y>=e.y&&point.y<e.y+e.size:Math.hypot(e.x-point.x,e.y-point.y)<=radius));
         const deposit=resourceAt(point);
-        const gathering=deposit?.id&&(!deposit.farm||deposit.owner===view.team)&&selection.every(id=>view.battlefield.gatherers[id]===(deposit.fish?'fish':'vil'));
+        const gathering=deposit?.id&&(!deposit.farm&&!deposit.trap||deposit.owner===view.team)&&selection.every(id=>depositMatches(view.battlefield.gatherers[id],deposit));
         const conversion=enemy&&selection.every(id=>view.units.find(u=>u.id===id)?.kind==='mon');
         const attack=enemy&&selection.every(id=>view.battlefield.attackers.includes(id));
         const cutTree=!enemy&&deposit?.kind==='w'&&deposit.id&&selection.every(id=>view.battlefield.treeCutters.includes(id));
@@ -702,7 +738,7 @@
             if(entry.targeted){
               if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
               const target=entry.type==='disembark'?'a visible shore':entry.type==='attack-ground'?'an impact point':
-                groundTargetOrders.has(entry.type)?'a ground destination':entry.type==='convert'?'a visible hostile target':'a friendly target';
+                groundTargetOrders.has(entry.type)?'a ground destination':entry.type==='convert'?'a visible hostile target':entry.type==='trade-route'?'a visible trade partner':'a friendly target';
               targetAction={type:entry.type,label:entry.label};placement=null;wheel=false;blockedA=true;
               description.textContent=entry.type==='march-waypoint'?'Release A, then press A to add each march waypoint. Press B to finish.':
                 entry.label+': release A, then choose '+target+' with A. B cancels.';

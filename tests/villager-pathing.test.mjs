@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const kingdom=readFileSync(new URL('../js/kingdom.js',import.meta.url),'utf8');
+const resource=readFileSync(new URL('../js/simulation-resource-routing.js',import.meta.url),'utf8');
+const gatherRule=resource.match(/^function canGatherResource\(kind,node\)\{[\s\S]*?^\}/m)[0];
 const input=readFileSync(new URL('../js/input-selection.js',import.meta.url),'utf8');
 const start=kingdom.indexOf('function autoNodeKey(');
 const finish=kingdom.indexOf('function applyVillagerPriorities(',start);
@@ -19,7 +21,7 @@ function harness(nodes,route){
   villagerAssignedCount:()=>0,farmAvailableTo:()=>true,
   knownResource:()=>true,resourceHasWorksite:()=>true,
   createVillagerPriority:()=>({enabled:true,w:1})};
- const api=vm.runInNewContext(logic+'\n;({autoNodeKey,skipAutoNode,findReachableAutoNode,assignAutoVillager})',context);
+ const api=vm.runInNewContext(gatherRule+'\n'+logic+'\n;({autoNodeKey,skipAutoNode,findReachableAutoNode,assignAutoVillager})',context);
  return {S,api,get attempts(){return attempts}};
 }
 const node=(x,y)=>({k:'w',x,y,amt:100});

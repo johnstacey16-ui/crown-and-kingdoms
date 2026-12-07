@@ -21,6 +21,16 @@
   },
   "items": [
     {
+      "kind": "hulk",
+      "batch": 1,
+      "state": "pending-generation",
+      "artStatus": "Painted travel and close-combat sheets missing for the Hulk line. The original procedural hulls are playable.",
+      "identity": "A broad timber vessel with raised fighting platforms. Keep the War Hulk reinforcements and the Carrack pennant visible at gameplay scale.",
+      "equipment": "A short grappling spar, a woven sail and a blue stripe for the team tint. Use the same waterline anchor across the three hulls.",
+      "motion": "Let the sail ease and the hull roll gently during travel. Extend the spar during the attack and keep the hook separate from the ship silhouette.",
+      "reference": "assets/painted-motion-gal.webp"
+    },
+    {
       "kind": "petard",
       "batch": 1,
       "state": "pending-generation",

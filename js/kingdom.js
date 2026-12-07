@@ -168,7 +168,7 @@ function findReachableAutoNode(u,k,r=18){
  const now=Number.isFinite(S.t)?S.t:0;
  const all=[],live=new Set();
  for(const n of S.nodes){
-  if(!n||n.amt<=0||n.an||n.fi||!Number.isInteger(n.x)||!Number.isInteger(n.y)||n.x<0||n.y<0||n.x>=W||n.y>=H||S.wt[n.y*W+n.x]===1)continue;
+  if(!n||n.amt<=0||n.an||!canGatherResource('vil',n)||!Number.isInteger(n.x)||!Number.isInteger(n.y)||n.x<0||n.y<0||n.x>=W||n.y>=H||n.shoreFish!==1&&S.wt[n.y*W+n.x]===1)continue;
   if(!WORKER_TARGETS.some(target=>target.k===n.k))continue;
   live.add(autoNodeKey(n));
   if(n.k===k&&knownResource(u,n)&&resourceHasWorksite(u,n))all.push(n);
@@ -336,9 +336,11 @@ function buildingUnlock(kind,team,world=S){
     kind==='fchurch'?'Only Armenians and Georgians build Fortified Churches':
     kind==='mule'?'Only Armenians and Georgians build Mule Carts':
     (kind==='lumber'||kind==='mine')?'Build a Mule Cart instead':
+    kind==='bombardTower'?'This civilization cannot construct Bombard Towers':
     kind==='caravanserai'?'Only Persians and Indians can construct a Caravanserai':
     'Only Portuguese can construct a Feitoria'):
   age>(world?.age?.[team]??0)?'Requires '+(AG[age]?.n||'later age'):
+  d.tech&&!world?.tech?.[team]?.[d.tech]?'Requires University research: '+TE[d.tech].n:
   pre&&!world?.bs?.some(b=>b&&b.t===team&&b.k===pre&&b.done&&b.hp>0)?
    'Requires '+(B[pre]?.n||pre):'';
  return {age,pre,state:reason?'locked':'available',reason};
@@ -368,8 +370,9 @@ function civilizationGarrisonCapacity(b,world=S){
  return base&&world?.civ?.[b.t]===5?base+(b.k==='tc'?10:b.k==='tower'?5:0):base;
 }
 function buildingGarrisonAccepts(b,u,world=S){
- return civilizationGarrisonCapacity(b,world)>0&&
-  (b.k!=='house'||(u.t===b.t&&(u.k==='vil'||u.k==='king')));
+ if(!civilizationGarrisonCapacity(b,world))return false;
+ if(b.k==='dock')return u.k==='fish'&&u.t===b.t;
+ return !U[u.k]?.sh&&(b.k!=='house'||u.t===b.t&&(u.k==='vil'||u.k==='king'));
 }
 /* This is separate from passenger eligibility so a blocked House can still
  * restore valid occupants from a save until the evacuation finds space. */
@@ -382,6 +385,7 @@ function buildingGarrisonCanBoard(b,u,world=S){
 /* Shared faction-adjusted construction prices for UI, AI and host commands. */
 function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech){
  const cost=B[kind]?.cost||{};
+ if(kind==='market'&&civs?.[team]===8)return {...cost,w:cost.w-100};
  if(kind==='farm'&&civs?.[team]===5)return {...cost,w:Math.round(cost.w*.6)};
  if(civs?.[team]===16&&techs?.[team]?.ut16&&['castle','tower'].includes(kind)&&cost.s){
   const replaced=Math.floor(cost.s*.4);
@@ -919,10 +923,15 @@ const MELEE_RESEARCH_KEYS=Object.freeze({forging:'f',ironCasting:'i',blastFurnac
 const CORE_MILITARY_RESEARCH_KEYS=Object.freeze({man:'m',longs:'l',twohand:'t',champ:'c',pike:'p',halb:'h',lcav:'v',cavl:'a',pala:'d',huss:'u',elsk:'e'});
 const CORE_MILITARY_UNIT_KEYS=Object.freeze({scout:'s',knight:'k'});
 const ARCHERY_RESEARCH_KEYS=new Set(['xbow','arb','thumb']);
-const rsOf=(b,civs=S?.civ)=>{
+// Update 188329 technology 15. Crown's Indians use the Hindustani catalogue.
+const GUILDS_EXCLUSIONS=new Set(['Aztecs','Chinese','Franks','Gurjaras','Indians','Khmer',
+ 'Magyars','Malay','Mongols','Poles','Saracens','Slavs','Vikings']);
+const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civs})=>{
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
- const l=(B[b.k]?.rs||[]).filter(k=>(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index))&&
-  (k!=='twoManSaw'||index===27));
+ const l=(B[b.k]?.rs||[]).filter(k=>(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index))&&
+  (k!=='bombardTower'||BOMBARD_TOWER_CIVILIZATIONS.includes(index))&&
+  (index===27||index===28||!['twoManSaw','fishingLines','gillnets'].includes(k))&&
+  (index===27||!['careening','dryDock','clinkerConstruction','carvelHull','demolitionShip','heatedShot'].includes(k))&&!(index===27&&['galleon','fastFire','navalAtk','navalHull'].includes(k)));
  const allowed=c&&CIV_ARCHERY_RESEARCH[c.n];
  const available=b.k==='rng'&&allowed!==undefined
   ?l.filter(k=>!ARCHERY_RESEARCH_KEYS.has(k)||allowed.includes(k==='xbow'?'x':k==='arb'?'a':'t'))
@@ -951,13 +960,16 @@ const rsOf=(b,civs=S?.civ)=>{
  const melee=b.k==='smith'&&c&&CIV_MELEE_RESEARCH[c.n];
  const finalList=melee==null?barded:barded.filter(k=>!MELEE_RESEARCH_KEYS[k]||melee.includes(MELEE_RESEARCH_KEYS[k]));
  // Use the same regional unit catalogue as Stable training and authenticated orders.
- const regional=finalList.filter(k=>k!=='savar'||index===4).filter(k=>(k!=='imperialCamel'||index===13)&&(k!=='houfniceUpgrade'||index===36)&&(k!=='eliteThirisadai'||index===37)&&(k!=='legionaryUpgrade'||index===40)&&(index!==40||!['twohand','champ'].includes(k))).filter(k=>{
+ const regional=finalList.filter(k=>k!=='savar'||index===4).filter(k=>(k!=='heavyBatele'||index!==37)&&(k!=='imperialCamel'||index===13)&&(k!=='houfniceUpgrade'||index===36)&&(k!=='legionaryUpgrade'||index===40)&&(index!==40||!['twohand','champ'].includes(k))).filter(k=>{
   // Regional upgrade research and production share the same legal roster for
   // solo commands, host-validated multiplayer, AI and the Xbox technology tree.
-  const upgradeUnit={wingedHussar:'winged',hcamel:'camel',eliteEagle:'eagle',heavyCavArch:'cavarch',eliteTurtle:'turtle',eliteCaravel:'caravel',eliteLongship:'longship',heavyBatele:'batele'}[k];
+  const upgradeUnit={warHulk:'hulk',carrack:'hulk',wingedHussar:'winged',hcamel:'camel',eliteEagle:'eagle',heavyCavArch:'cavarch',eliteTurtle:'turtle',eliteCaravel:'caravel',eliteLongship:'longship',heavyBatele:'batele'}[k];
   return !upgradeUnit||REGIONAL_UNIT_ACCESS.some(rule=>rule.unit===upgradeUnit&&
    rule.buildings.includes(b.k)&&rule.civilizations.includes(index));
  });
+ if(regional.includes('imperialSkirmisher')&&
+  (!regional.includes('elsk')||!world?.tech?.[b.t]?.imperialSkirmisher&&!alliedCivilizationIds(b.t,world).includes(28)))
+  return regional.filter(k=>k!=='imperialSkirmisher');
  if(regional.includes('wingedHussar'))return regional.filter(k=>k!=='huss');
  return b.k==='castle'&&c?[...new Set([...regional,c.ut.k,...(c.ut2?[c.ut2.k]:[]),...(c.elite?[c.elite.k]:[])])]:regional;
 };
@@ -977,17 +989,17 @@ function technologyTreeModel(team=0,world=S){
   const building=B[kind],ref={k:kind,t:team},unlock=buildingUnlock(kind,team,world);
   const units=trOf(ref,world.civ,world.tech,world.age,world.dip??null).filter(key=>!!U[key]).map(key=>{
    const d=U[key],unlock=unitTrainingUnlock(ref,key,world);
-   return {id:key,name:key==='camel'&&imperialCamelActive(team,world)?TE.imperialCamel.n:d.n,age:unlock.age,pre:unlock.pre,
+   return {id:key,name:burmeseWarshipProfile(key,team,world)?.name??(key==='hulk'?HULK_TIERS[burmeseWarshipTier(team,world)].name:key==='camel'&&imperialCamelActive(team,world)?TE.imperialCamel.n:d.n),age:unlock.age,pre:unlock.pre,
     cost:{...(typeof unitTrainingCost==='function'?unitTrainingCost(team,key,world.civ,world.tech,world.age):d.cost||{})},
     state:unlock.state,reason:unlock.reason.replace(/^Requires /,'Needs ')};
   });
-  const research=rsOf(ref,world.civ).filter(key=>!!TE[key]).map(key=>{
+  const research=rsOf(ref,world.civ,world).filter(key=>!!TE[key]).map(key=>{
    const d=TE[key],pre=d.pre,requiredAge=typeof researchEffectiveAge==='function'?researchEffectiveAge(ref,key,world.civ):(Number.isInteger(d.age)?d.age:0);
    const reason=requiredAge>age?'Needs '+AG[requiredAge].n:
     pre&&!known[pre]?'Needs '+(TE[pre]?.n||pre):'';
    return {id:key,name:d.n,age:requiredAge,pre:pre||null,
     cost:{...(typeof researchCost==='function'?researchCost(ref,key,world.civ,world):d.cost||{})},
-    duration:d.t,state:known[key]?'researched':reason?'locked':'available',
+    duration:d.t/(typeof civilizationResearchRate==='function'?civilizationResearchRate(ref,key,world.civ):1),state:known[key]?'researched':reason?'locked':'available',
     reason:known[key]?'Completed':reason};
   });
   buildings.push({id:kind,name:building.n,age:unlock.age,pre:unlock.pre,

@@ -155,3 +155,59 @@ test('contextual relic delivery never garrisons into an enemy, dead or unfinishe
   assert.equal(c.run('monk.rel===relic&&relic.c===monk'),true,'invalid delivery preserves the relic');
  }
 });
+
+test('Bimaristan is Saracen Castle research and heals friendly units once per tick within five tiles',()=>{
+ const c=fixture();
+ c.run(`S.civ=[8,0];S.age=[1,3];S.vt=1;monk.hc=100;
+  globalThis.castle=addB(0,'castle',8,8,true);
+  globalThis.foreign=addB(1,'castle',35,35,true);
+  globalThis.monastery=addB(0,'monastery',11,17,true);
+  globalThis.boundary=addU(0,'camel',25.5,20.5);
+  globalThis.outside=addU(0,'mil',20.5,25.51);
+  globalThis.ship=addU(0,'gal',19,19),globalThis.ram=addU(0,'ram',18,19);
+  globalThis.loaded=addU(0,'mil',22,19),globalThis.dead=addU(0,'mil',22,21);
+  globalThis.otherMonk=addU(0,'mon',20.5,19.5);
+  globalThis.wounded=[boundary,outside,ship,ram,loaded,dead,target,monk,otherMonk];
+  wounded.forEach(unit=>unit.hp=10);loaded.ld=ram;dead.hp=0;
+  otherMonk.ld=castle;otherMonk.hc=100;`);
+ const order=(site,value='bimaristan')=>({type:'research',entities:[c.run(site+'.netId')],value});
+ const health=()=>Array.from(c.run('wounded.map(u=>u.hp)'));
+ assert.equal(c.act(order('castle')),false,'Feudal Age is too early');
+ c.run('S.age[0]=2');
+ assert.equal(c.act(order('monastery')),false);
+ assert.equal(c.act(order('foreign'),1),false);
+ assert.equal(c.act(order('castle','ut8')),false,'Zealotry is unavailable for new purchases');
+ assert.equal(c.act(order('castle')),true);
+ assert.deepEqual(Array.from(c.run('[S.res[0].w,S.res[0].g,castle.rs.t]')),[19700,19800,50]);
+ c.run('upB(castle,49);tickBimaristan(1)');
+ assert.deepEqual(health(),[10,10,10,10,10,0,10,10,10]);
+ c.run('upB(castle,1);tickBimaristan(1)');
+ assert.deepEqual(health(),[11.25,10,10,10,10,0,10,10,10]);
+ assert.equal(c.act(order('castle')),false,'completed research cannot be purchased twice');
+ c.run(`otherMonk.ld=null;otherMonk.x=22.5;otherMonk.y=20.5;
+  setDiplomacy(0,1,'ally');monk.rel={};otherMonk.o='m';
+  const before=boundary.hp;step(DT);globalThis.healed=boundary.hp-before;`);
+ assert.ok(Math.abs(c.run('healed')-1.25/30)<1e-10,'overlapping Monks heal once through the fixed step');
+ assert.ok(c.run('target.hp>10&&monk.hp>10&&otherMonk.hp>10'),'allied units and other Monks can receive the aura');
+ c.run("target.hp=10;setDiplomacy(0,1,'neutral');tickBimaristan(1)");
+ assert.equal(c.run('target.hp'),10);
+ assert.equal(c.run("loaded.ld=null;monk.rel=null;saveG(false,'ck-bimaristan')&&loadG(false,'ck-bimaristan')"),true);
+ c.run("globalThis.restored=S.us.find(u=>u.netId===boundary.netId);restored.hp=mhp(restored)-.5;tickBimaristan(1)");
+ assert.equal(c.run('restored.hp'),c.run('mhp(restored)'));
+});
+
+test('a paid Zealotry queue in an older save still finishes and keeps Bimaristan available',()=>{
+ const c=fixture();
+ c.run(`globalThis.castle=addB(0,'castle',12,12,true);
+  globalThis.camel=addU(0,'camel',19,20);camel.hp-=11;
+  castle.rs={k:'ut8',t:7};saveG(false,'ck-paid-zealotry');
+  const foreign=JSON.parse(localStorage.getItem('ck-paid-zealotry'));
+  foreign.civ[0]=0;localStorage.setItem('ck-foreign-zealotry',JSON.stringify(foreign));`);
+ assert.equal(c.run("loadG(false,'ck-foreign-zealotry')"),false);
+ assert.equal(c.run("loadG(false,'ck-paid-zealotry')"),true);
+ c.run("castle=S.bs.find(b=>b.k==='castle');camel=S.us.find(u=>u.k==='camel');upB(castle,7)");
+ assert.equal(c.run('S.tech[0].ut8'),1);
+ assert.equal(c.run('S.tech[0].bimaristan'),undefined);
+ assert.deepEqual(Array.from(c.run('[camel.hp,mhp(camel)]')),[134,145]);
+ assert.equal(c.run("research(castle,'bimaristan')"),true);
+});

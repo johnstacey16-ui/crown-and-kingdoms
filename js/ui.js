@@ -469,6 +469,7 @@ if(s.length){
  const a=s[0],building=a.q!=null,queue=Array.isArray(a.q)?a.q:[],def=building&&typeof B[a.k]?.n==='string'?B[a.k]:null;
  if(building){
   l=`${def?.n||'Building'}  HP ${a.hp|0}/${a.mh||0}`;
+  if(a.k==='dock'&&a.done)l+=`  Sheltered ${Array.isArray(a.cg)?a.cg.filter(u=>u?.hp>0&&u.ld===a).length:0}/${civilizationGarrisonCapacity(a)}`;
   if(a.done&&queue.length){
    const names=queue.map(q=>q&&U[q.k]?(unitName(q.k,a.t)?.[0]||'?'):'?').join('');
    const remaining=queueWait?.label||(Number.isFinite(queue[0]?.t)?queue[0].t.toFixed(0)+'s':'time unknown');
@@ -476,7 +477,7 @@ if(s.length){
   }else if(!a.done)l+=def?.bt>0&&Number.isFinite(a.pr)?`  Building ${(a.pr/def.bt*100)|0}%`:'  Building (details unavailable)';
   else if(a.k==='caravanserai')l+=' · Speeds up and heals allied Trade Carts';
   else if(!Array.isArray(a.q))l+='  Queue unavailable';
- }else if(U[a.k]&&S.tech?.[a.t])l=`${unitName(a.k,a.t)}${s.length>1?' +'+(s.length-1)+' more':''}  HP ${a.hp|0}/${mhp(a)}  ${stt(a)}  ${a.k==='treb'?trebuchetModeLabel(a)+(a.o==='tm'?'':' · '):''}${a.o==='tm'?'':a.o==='ag'?'Attack Ground':TASK[a.o]||'Idle'}${a.cg&&a.cg.length?' - cargo '+a.cg.length+'/5':''}${a.car>0?' - carrying '+(a.car|0)+' '+(typeof a.ct==='string'?a.ct.toUpperCase():'resource'):''}`;
+ }else if(U[a.k]&&S.tech?.[a.t])l=`${unitName(a.k,a.t)}${s.length>1?' +'+(s.length-1)+' more':''}  HP ${a.hp|0}/${mhp(a)}  ${stt(a)}  ${a.k==='treb'?trebuchetModeLabel(a)+(a.o==='tm'?'':' · '):''}${a.o==='tm'?'':a.o==='ag'?'Attack Ground':TASK[a.o]||'Idle'}${a.k==='trn'?' - cargo '+(a.cg?.length||0)+'/'+transportCapacity(a):a.cg?.length?' - cargo '+a.cg.length+'/5':''}${a.car>0?' - carrying '+(a.car|0)+' '+(typeof a.ct==='string'?a.ct.toUpperCase():'resource'):''}`;
  else l='Unit stats unavailable — B Deselect';
 }
 const production=s.filter(b=>b&&b.t===0&&b.hp>0&&b.done&&Array.isArray(b.q)&&B[b.k]?.tr?.length);
