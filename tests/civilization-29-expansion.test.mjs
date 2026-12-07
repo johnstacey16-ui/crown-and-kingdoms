@@ -144,6 +144,35 @@ test('Feitoria needs Portuguese ownership and free population; its income uses a
  assert.equal(run('popOf(0)'),own-20,'destroyed Feitoria releases population');
 });
 
+test('Feitoria Masonry and Architecture apply to standing buildings, new construction and older saves',()=>{
+ const run=game(26);
+ run(`globalThis.exchange=addB(0,'feitoria',24,24,true);exchange.hp=2100;
+  globalThis.academy=addB(0,'univ',24,18,true);
+  globalThis.damage=kind=>{const hp=exchange.hp;dmgT({t:1,k:kind,x:22,y:25},exchange);
+   const result=hp-exchange.hp;exchange.hp=hp;return result;};`);
+ const stats=()=>json(run,"[exchange.mh,combatArmor(exchange,'m'),combatArmor(exchange,'p'),buildingSight(exchange)]");
+ const plain=run("damage('hcan')"),siege=run("damage('treb')");
+ assert.deepEqual(stats(),[2700,3,10,6]);
+ assert.equal(run("research(academy,'mas')"),true);
+ run('upB(academy,100)');
+ assert.deepEqual(stats(),[2970,4,11,6]);
+ assert.equal(run("damage('hcan')"),plain-1);
+ assert.equal(run("damage('treb')"),siege-4);
+ assert.equal(run("research(academy,'arch')"),true);
+ run('upB(academy,100);globalThis.newExchange=addB(0,"feitoria",28,24,false)');
+ assert.deepEqual(stats(),[3267,5,12,6]);
+ assert.equal(run('newExchange.mh'),3267);
+ assert.equal(run("damage('hcan')"),plain-2);
+ assert.equal(run("damage('treb')"),siege-8);
+ assert.equal(run(`saveG(false,'ck-feitoria');
+  const old=JSON.parse(localStorage.getItem('ck-feitoria'));
+  delete old.feitoriaDurability;
+  const target=old.bs.find(b=>b.k==='feitoria'&&b.done);
+  target.mh=4158;target.hp=3908;
+  localStorage.setItem('ck-old-feitoria',JSON.stringify(old));loadG(false,'ck-old-feitoria')`),true);
+ assert.deepEqual(json(run,"S.bs.filter(b=>b.k==='feitoria').map(b=>[b.hp,b.mh])"),[[3017,3267],[1,3267]]);
+});
+
 test('Portuguese Circumnavigation charts terrain with fog and speeds only their ships',()=>{
  const run=game();
  run(`S.age=[1,3]; S.ex.fill(0); S.vs.fill(0);

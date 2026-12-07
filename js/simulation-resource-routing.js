@@ -286,12 +286,9 @@ function repairBuildingWithResources(worker,building,dt){
  // Binary fractions can leave a 200-HP house at 199.99999999999994.
  // Close only machine-scale remainders; ordinary health needs paid repairs.
  if(building.mh-building.hp<1e-8){building.hp=building.mh;return 0}
- const rate=building.mh*dt/(S.tech[worker.t]?.crane?32:40)*
-  (worker.k==='vil'&&S.civ?.[worker.t]===40?1.05:1)*
-  (typeof georgianChurchWorkRate==='function'?georgianChurchWorkRate(worker):1);
- let gain=Math.min(Math.max(0,building.mh-building.hp),Math.max(0,rate));
+ const definition=B[building.k];
  const price=typeof civilizationBuildingCost==='function'?
-  civilizationBuildingCost(building.k,building.t):B[building.k].cost||{};
+  civilizationBuildingCost(building.k,building.t):definition.cost||{};
  const share=typeof civilizationTeamBonusFactor==='function'?
   civilizationTeamBonusFactor(worker.t,'buildingRepairCost'):1;
  const resource=S.res[worker.t],cost={};
@@ -299,8 +296,22 @@ function repairBuildingWithResources(worker,building,dt){
   // Town Centres consume twice their original wood but no stone on repair.
   const base=building.k==='tc'?(k==='w'?(price.w||0)*2: k==='s'?0:(price[k]||0)):(price[k]||0);
   const unit=base*.5*share/building.mh;
-  if(unit>0){cost[k]=unit;gain=Math.min(gain,Math.max(0,resource[k])/unit)}
+  if(unit>0)cost[k]=unit;
  }
+ let rate;
+ if(definition.repairRate){
+  const requiredResources=Object.keys(cost);
+  const lead=S.us.find(unit=>unit.k==='vil'&&unit.o==='b'&&unit.tg===building&&unit.hp>0&&!unit.ld&&
+   (unit.t===building.t||diplomacyRelation(unit.t,building.t)==='ally')&&d2(unit.x,unit.y,building)<=1.1&&
+   requiredResources.every(k=>S.res[unit.t]?.[k]>0));
+  rate=definition.repairRate*dt*(lead&&lead!==worker?.5:1);
+ }else{
+  rate=building.mh*dt/(S.tech[worker.t]?.crane?32:40)*
+   (worker.k==='vil'&&S.civ?.[worker.t]===40?1.05:1)*
+   (typeof georgianChurchWorkRate==='function'?georgianChurchWorkRate(worker):1);
+ }
+ let gain=Math.min(building.mh-building.hp,Math.max(0,rate));
+ for(const [k,unit] of Object.entries(cost))gain=Math.min(gain,Math.max(0,resource[k])/unit);
  if(gain<=1e-9)return 0;
  for(const [k,unit] of Object.entries(cost))resource[k]=Math.max(0,resource[k]-gain*unit);
  building.hp=Math.min(building.mh,building.hp+gain);

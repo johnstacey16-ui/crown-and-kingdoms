@@ -407,6 +407,30 @@ test('invalid garrison and repair targets, routes, capacity, manifests and owner
  }
 });
 
+test('Feitoria repairs pay gold and stone from each allied worker’s kingdom and scale by crew',()=>{
+ const c=fixture();
+ c.run(`S.civ=[42,26];S.age=[3,3];S.dip[0][1]=S.dip[1][0]='ally';
+  worker.x=23.5;worker.y=25.5;guest.x=24.5;guest.y=24.5;
+  globalThis.exchange=addB(1,'feitoria',24,25,true);exchange.hp=2000;
+  S.tech[0].crane=1;
+  globalThis.priceBefore=S.res.map(({g,s,w})=>[g,s,w]);`);
+ const id=c.run('exchange.netId');
+ assert.equal(c.act({type:'repair',entities:[c.ids.worker],target:id}),true);
+ assert.equal(c.act({type:'repair',entities:[c.ids.guest],target:id},1),true);
+ c.run('upU(worker,1);upU(guest,1)');
+ assert.equal(c.run('exchange.hp'),2018.75);
+ for(const [seat,hp] of [[0,12.5],[1,6.25]]){
+  const spend=JSON.parse(c.run(`JSON.stringify(priceBefore[${seat}].map((amount,i)=>amount-S.res[${seat}][['g','s','w'][i]]))`));
+  assert.ok(Math.abs(spend[0]-hp*175/2700*.75)<1e-9);
+  assert.ok(Math.abs(spend[1]-hp*150/2700*.75)<1e-9);
+  assert.equal(spend[2],0);
+ }
+ c.run('S.res[0].g=0;upU(worker,1);upU(guest,1)');
+ assert.equal(c.run('exchange.hp'),2031.25,'the affordable worker takes over at the full repair rate');
+ c.run('S.res[1].s=0;upU(guest,5)');
+ assert.equal(c.run('exchange.hp'),2031.25,'repair needs both resources');
+});
+
 test('authenticated repairs restore damaged buildings and ships and can finish an existing foundation',()=>{
  for(const team of [0,1]){
   for(const kind of ['house','foundation','ship']){
