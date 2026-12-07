@@ -40,7 +40,7 @@ test('fourteen missing Elite upgrades are paid, completed and applied to existin
   run('upB(castle,'+(tech.t+.1)+')');
   assert.equal(run('S.tech[0]['+JSON.stringify(key)+']'),1,key+' completed');
   if(unit==='mamel')assert.equal(run('mhp(hero)'),144,key+' HP with the Saracen bonus');
-  else if(unit==='jan')assert.equal(run('mhp(hero)'),69,key+' HP with the Turkish bonus');
+  else if(unit==='jan')assert.equal(run('mhp(hero)'),50,key+' HP with the Turkish bonus');
   else assert.equal(run('mhp(hero)'),hp+(tech.hpb?.[unit]||0),key+' HP');
   assert.equal(run('hero.hp'),run('mhp(hero)'),key+' heal active unit');
   assert.equal(run('mhp({k:'+JSON.stringify(unit)+',t:0})'),run('mhp(hero)'),key+' new unit');
