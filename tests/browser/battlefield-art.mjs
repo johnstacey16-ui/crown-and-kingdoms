@@ -375,7 +375,7 @@ try{
  assert.ok(contact.icons>=69,'the expanded roster includes the original painted units/buildings');
  assert.equal(contact.sprites,contact.icons*2,'every roster member renders for both teams');
  assert.deepEqual(contact.fallbackKeys,['hulk/0','hulk/1','longship/0','longship/1','dromon/0','dromon/1','siegeTower/0','siegeTower/1','ghulam/0','ghulam/1','condottiero/0','condottiero/1','slinger/0','slinger/1','petard/0','petard/1','bld_caravanserai/0','bld_caravanserai/1','bld_bombardTower/0','bld_bombardTower/1'],'only the listed kinds use procedural base art');
- assert.equal(contact.fallbacks,18);
+ assert.equal(contact.fallbacks,contact.fallbackKeys.length);
  assert.equal(contact.unchanged,true);
  await page.setViewportSize({width:1320,height:1450});
  await page.locator('#extended-art').screenshot({path:output+'/extended-art.png'});
