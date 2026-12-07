@@ -26,7 +26,7 @@ test('every effective unit kind and every sprite-backed building resolves an atl
  // dedicated painted atlases are produced; a null lookup is intentional.
  for(const kind of sandbox.runtimeKinds.units)for(let team=0;team<4;team++)for(let state=0;state<4;state++){
   const image=sandbox.artFrame(kind,team,state,0,.21,Math.PI);
-  if(kind==='dka')assert.equal(image,null,'Dock arrows use the shared projectile renderer');
+  if(kind==='dka'||kind==='bta')assert.equal(image,null,'Defensive shots use the shared projectile renderer');
   else if(procedural.has(kind))assert.equal(image,null,'regional art must use fallback '+kind);
   else assert.ok(image,'Missing painted unit '+kind+'/'+state+'/'+team);
  }
@@ -35,7 +35,7 @@ test('every effective unit kind and every sprite-backed building resolves an atl
   if(proceduralBuildings.has(kind))assert.equal(image,null,'new original buildings use procedural art');
   else assert.ok(image,'Missing building '+kind+'/'+team);
  }
- assert.equal(sandbox.runtimeKinds.units.length,graphics.units.length+4,'all playable kinds plus four defensive attack proxies');
+ assert.equal(sandbox.runtimeKinds.units.length,graphics.units.length+5,'all playable kinds plus five defensive attack proxies');
 });
 
 test('painted raster pack uses bounded base poses and multi-frame motion, valid materials and castle proxies',()=>{

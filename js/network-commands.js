@@ -34,7 +34,7 @@
           if ((x-cx)**2+(y-cy)**2 <= radius*radius) cells[y*width+x] = 1;
     }
     for (const u of world.us) reveal(u,unitSight(u,world));
-    for (const b of world.bs) reveal(b,(b?.k === 'tc' ? 11 : b?.k === 'outpost' ? 14 : 8)+arrowSightBonus(b));
+    for (const b of world.bs) reveal(b,buildingSight(b,world));
     return cells;
   }
   function inSight(entity, cells, width, height) {
@@ -126,7 +126,7 @@
   const BUILD_PAGES = Object.freeze([
     Object.freeze(['house','farm','lumber','mine','mill','market','dock','palisade','wall','gate','outpost','feitoria']),
     // Append new buildings; never shift existing Xbox RT wheel sectors.
-    Object.freeze(['bar','rng','stable','siege','smith','univ','castle','tower','monastery','wonder','tc','donjon','folwark','fchurch','mule','caravanserai'])
+    Object.freeze(['bar','rng','stable','siege','smith','univ','castle','tower','monastery','wonder','tc','donjon','folwark','fchurch','mule','caravanserai','bombardTower'])
   ]);
   function buildOptions(world,team) {
     return BUILD_PAGES.map(page=>page.map(kind=>{

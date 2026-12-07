@@ -61,7 +61,8 @@ function researchCost(b,k,civs=S?.civ,world=S){
  if(b?.k==='smith'&&Number.isInteger(index)&&CIV[index]?.n==='Spanish'&&cost.g)
   return {...cost,g:0};
  if(index===9&&TURKISH_AGE_RESEARCH.includes(k))return {};
- if(index===9&&k==='eliteCgal')return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,Math.ceil(amount/2)]));
+ if(index===24&&k==='bombardTower')return {};
+ if(index===9&&['eliteCgal','bombardTower'].includes(k))return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,Math.ceil(amount/2)]));
  if(index===27){
   if(k==='eliteCgal')return BURMESE_ELITE_CANNON_RESEARCH.cost;
   if(b.k==='lumber'&&Object.hasOwn(BURMESE_LUMBER_AGES,k))return {};

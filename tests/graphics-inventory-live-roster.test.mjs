@@ -5,7 +5,7 @@ import {currentCivilizationRuntime} from '../scripts/check-civilization-catalogu
 
 const runtime=currentCivilizationRuntime();
 const graphics=JSON.parse(readFileSync(new URL('../docs/graphics-inventory.json',import.meta.url),'utf8'));
-const defenseOnly=new Set(['tw','cs','tca','dka']);
+const defenseOnly=new Set(['tw','cs','tca','dka','bta']);
 
 test('art inventory covers every playable unit and building without phantom completed assets',()=>{
  const units=Object.keys(runtime.units).filter(k=>!defenseOnly.has(k)).sort();
@@ -24,7 +24,7 @@ test('previously painted base sheets remain integrated alongside the Petard fall
  }
  for(const kind of ['feitoria','krepost','donjon','folwark','fchurch','mule'])
   assert.equal(graphics.buildings.find(b=>b.kind===kind)?.paintedBase,true);
- assert.deepEqual(graphics.buildings.filter(b=>!b.paintedBase).map(b=>b.kind),['caravanserai']);
+ assert.deepEqual(graphics.buildings.filter(b=>!b.paintedBase).map(b=>b.kind),['caravanserai','bombardTower']);
  assert.equal(graphics.complete,false,'base sheet coverage does not establish complete graphics acceptance');
 });
 

@@ -336,9 +336,11 @@ function buildingUnlock(kind,team,world=S){
     kind==='fchurch'?'Only Armenians and Georgians build Fortified Churches':
     kind==='mule'?'Only Armenians and Georgians build Mule Carts':
     (kind==='lumber'||kind==='mine')?'Build a Mule Cart instead':
+    kind==='bombardTower'?'This civilization cannot construct Bombard Towers':
     kind==='caravanserai'?'Only Persians and Indians can construct a Caravanserai':
     'Only Portuguese can construct a Feitoria'):
   age>(world?.age?.[team]??0)?'Requires '+(AG[age]?.n||'later age'):
+  d.tech&&!world?.tech?.[team]?.[d.tech]?'Requires University research: '+TE[d.tech].n:
   pre&&!world?.bs?.some(b=>b&&b.t===team&&b.k===pre&&b.done&&b.hp>0)?
    'Requires '+(B[pre]?.n||pre):'';
  return {age,pre,state:reason?'locked':'available',reason};
@@ -927,6 +929,7 @@ const GUILDS_EXCLUSIONS=new Set(['Aztecs','Chinese','Franks','Gurjaras','Indians
 const rsOf=(b,civs=S?.civ)=>{
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
  const l=(B[b.k]?.rs||[]).filter(k=>(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index))&&
+  (k!=='bombardTower'||BOMBARD_TOWER_CIVILIZATIONS.includes(index))&&
   (index===27||!['twoManSaw','careening','dryDock','clinkerConstruction','carvelHull','fishingLines','gillnets','demolitionShip','heatedShot'].includes(k))&&!(index===27&&['galleon','fastFire','navalAtk','navalHull'].includes(k)));
  const allowed=c&&CIV_ARCHERY_RESEARCH[c.n];
  const available=b.k==='rng'&&allowed!==undefined

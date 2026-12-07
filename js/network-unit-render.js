@@ -121,7 +121,7 @@
           if(packed)sgp(context,'treb',tint,state,frame,true);else paintUnit(context,e.kind,tint,state,frame,e.kind==='hulk'?e.pose?.hulkTier:e.pose?.elite===true);
           atlas=true;
         }catch(_){atlas=false;}finally{context.restore()}
-      }else if(size&&e.kind==='caravanserai'&&typeof paintBld==='function'){
+      }else if(size&&['caravanserai','bombardTower'].includes(e.kind)&&typeof paintBld==='function'){
         context.save();
         try{
           context.translate(x+size*sx/2,y+size*sy);
