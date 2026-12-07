@@ -259,3 +259,7 @@ After `ebf1d47`, each Urumi blast resolves melee damage for each target and save
 ### 2026-12-07 — Thirisadai production and volleys
 
 After `57856e7`, the Thirisadai uses a single Imperial Dock entry. Four light arrows share the normal projectile path with the main arrow. The saved projectile state keeps their damage distinct through reloads and simulation checksums. [Thirisadai reference](https://aoe2civs.com/unit/thirisadai).
+
+### 2026-12-07 — Shore fishing and Dravidian bonuses
+
+After `080ff95`, shore fish spawn after deep-water schools using the same seeded draws. Villagers and Fishing Ships share one gather rule across orders and rallies, and the Dravidian bonus applies to their fishing trips. Live tests cover attack cadence, Barracks payment and allied Dock capacity. [Dravidian bonuses](https://aoe2-counterforge.github.io/en/civ/dravidians).
