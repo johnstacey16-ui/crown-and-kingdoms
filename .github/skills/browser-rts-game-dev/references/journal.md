@@ -207,3 +207,7 @@ After `373cbf7`, Turkish age grants use the same unit-stat application as paid r
 ### 2026-12-07 — Turkish gunpowder bonuses
 
 After `cedb2f5`, gunpowder HP follows the existing upgrade ledger. Elite Cannon Galleon prices and Artillery range share the menu and simulation rules. [Reference](https://aoe2civs.com/civ/turks).
+
+### 2026-12-07 — Janissary ranks and Sipahi
+
+After `dc1cd9c`, the Elite Janissary uses the existing ranged wind-up and accuracy paths. Sipahi uses the shared HP ledger for mounted archers and grants the same health in both Ratha forms. [Janissary](https://aoe2civs.com/unit/janissary) · [Sipahi](https://aoe2civs.com/tech/sipahi).
