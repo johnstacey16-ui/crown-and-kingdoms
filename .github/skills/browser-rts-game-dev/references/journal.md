@@ -267,3 +267,7 @@ After `080ff95`, skirmish shore fish spawn after deep-water schools using the sa
 ### 2026-12-07 — Ratha ranks and Paiks
 
 After `4d62e01c`, both Ratha stances receive Elite health and attack changes through the shared research ledger. The stance switch preserves health and cooldown, while arrows in flight retain their launch profile. Castle queues choose the duration when the order is paid. Paiks and AI research scoring share the same eligible-unit set. [Training patch](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-185872/) · [Elite stats](https://aoe2civs.com/unit/elite-ratha) · [Paiks](https://age2hub.com/en/techs/paiks).
+
+### 2026-12-07 — Ratha melee trample and Skirmisher counters
+
+After `cdf4a63f`, Ratha and Battle Elephant trample run each secondary victim through normal damage resolution before applying the unit's damage fraction. The internal hit marker prevents another splash from a secondary hit. Bengali melee cavalry add +2 against the Skirmisher line through the shared counter calculation. [Trample patch](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-99311/) · [Skirmisher counter patch](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-81058/).
