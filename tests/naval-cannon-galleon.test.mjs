@@ -361,3 +361,35 @@ test('Cannon Galleons share verified temporary ship poses and use dedicated cann
   assert.ok(run(`assetFrame('cgal',${team},${state},0,.1)`));
  }
 });
+
+test('Turks retain gunpowder HP after upgrading, pay half for Elite Cannon Galleon and extend its live range',()=>{
+ const c=fixture();
+ c(`S.civ=[9,1];CIV[9].fx(0);grantCivilizationAgeResearch(0);S.el.fill(0);
+  globalThis.gun=addU(0,'cgal',30.5,30.5);
+  globalThis.enemy=addU(1,'gal',43,30.5);
+  globalThis.castle=addB(0,'castle',10,25,true);
+  gun.hp-=12;
+  globalThis.volley=()=>{
+   S.pj=[];Object.assign(gun,{o:'a',tg:enemy,st:2,cd:0,wind:0});
+   for(let tick=0;tick<60&&!S.pj.length;tick++)upU(gun,DT);
+   return S.pj.length;
+  };`);
+ assert.deepEqual(asJSON(c("['hcan','bomb','jan','cgal','arc','gal'].map(k=>unitMaxHealth(k,0)-unitMaxHealth(k,1))")),[9,20,11,30,0,0]);
+ const cost=()=>asJSON(c("researchCost(dock,'eliteCgal')"));
+ assert.deepEqual(cost(),{w:200,g:250});
+ assert.deepEqual(asJSON(c("technologyTreeModel(0).buildings.find(b=>b.id==='dock').research.find(r=>r.id==='eliteCgal').cost")),cost());
+ assert.equal(c("research(dock,'eliteCgal')"),true);
+ assert.deepEqual(asJSON(c('[S.res[0].w,S.res[0].g]')),[7800,7750]);
+ c('upB(dock,TE.eliteCgal.t)');
+ assert.deepEqual(asJSON(c('[gun.hp,mhp(gun),attackRange(gun)]')),[176,188,11]);
+ assert.equal(c('volley()'),0);
+ assert.equal(c("research(castle,'ut9p')"),true);
+ assert.deepEqual(asJSON(c('[S.res[0].f,S.res[0].g,castle.rs.t]')),[7400,7100,40]);
+ c('upB(castle,40)');
+ assert.equal(c('attackRange(gun)'),13);
+ assert.equal(c('volley()'),1);
+ assert.equal(c("saveG(false,'turkish-naval-artillery')&&loadG(false,'turkish-naval-artillery')"),true);
+ assert.deepEqual(asJSON(c("S.us.filter(u=>u.k==='cgal').map(u=>[u.hp,mhp(u),attackRange(u)])")),[[176,188,13]]);
+ assert.equal(c("addU(0,'cgal',32,25).hp"),188);
+ assert.equal(c("research(S.bs.find(b=>b.k==='dock'&&b.t===0),'eliteCgal')"),false);
+});

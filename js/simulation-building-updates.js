@@ -102,6 +102,14 @@ if(!b.q.length)return;const q=b.q[0];if(!q||!U[q.k]||!Number.isFinite(q.t)){b.q.
 // Paid research and automatic age grants share the same stat ledger.
 function applyTechnologyUnitStats(b,e){
  const T0=S.tech[b.t];
+ if(S.civ?.[b.t]===9){
+  const kind=e===TE.eliteJanissary?'jan':e===TE.eliteCgal?'cgal':null;
+  if(kind){
+   const base=U[kind].hp,upgrade=e.hpb[kind];
+   const bonus=Math.round((base+upgrade)*.25)-Math.round(base*.25);
+   e={...e,hpb:{...e.hpb,[kind]:upgrade+bonus}};
+  }
+ }
  if(e.hpb){T0.hpb=T0.hpb||{};for(const q in e.hpb){T0.hpb[q]=(T0.hpb[q]||0)+e.hpb[q];for(const x of S.us)if(x.t===b.t&&x.k===q&&x.hp>0)x.hp+=e.hpb[q]}}
  if(e.atkb){T0.atkb=T0.atkb||{};for(const q in e.atkb)T0.atkb[q]=(T0.atkb[q]||0)+e.atkb[q]}
 }

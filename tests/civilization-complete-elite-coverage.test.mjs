@@ -29,6 +29,7 @@ test('fourteen missing Elite upgrades are paid, completed and applied to existin
  const run=game(),ids=[8,9,12,13,14,15,16,17,20,21,22,23,24,25];
  for(const id of ids){
   run("S.civ[0]="+id+";S.age[0]=3;S.tech[0]={};castle.rs=null;castle.q=[];S.res[0]={f:10000,w:10000,g:10000,s:10000};S.us=[]");
+  if(id===9)run('CIV[9].fx(0)');
   const [unit,key]=JSON.parse(run('JSON.stringify([CIV['+id+'].uu,CIV['+id+'].elite.k])'));
   const tech=JSON.parse(run('JSON.stringify(TE['+JSON.stringify(key)+'])'));
   run('globalThis.hero={k:'+JSON.stringify(unit)+',t:0,hp:unitMaxHealth('+JSON.stringify(unit)+',0),x:7,y:7};S.us.push(hero)');
@@ -39,6 +40,7 @@ test('fourteen missing Elite upgrades are paid, completed and applied to existin
   run('upB(castle,'+(tech.t+.1)+')');
   assert.equal(run('S.tech[0]['+JSON.stringify(key)+']'),1,key+' completed');
   if(unit==='mamel')assert.equal(run('mhp(hero)'),144,key+' HP with the Saracen bonus');
+  else if(unit==='jan')assert.equal(run('mhp(hero)'),69,key+' HP with the Turkish bonus');
   else assert.equal(run('mhp(hero)'),hp+(tech.hpb?.[unit]||0),key+' HP');
   assert.equal(run('hero.hp'),run('mhp(hero)'),key+' heal active unit');
   assert.equal(run('mhp({k:'+JSON.stringify(unit)+',t:0})'),run('mhp(hero)'),key+' new unit');
