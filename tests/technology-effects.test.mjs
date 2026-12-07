@@ -167,7 +167,7 @@ assert.match(html, /if\(k==='knight'&&tech\.cavl\)return 'Cavalier'/,
   'Knights must display as Cavaliers after that upgrade');
 assert.match(html, /return\{l:unitName\(k,s\.t\),c:unitTrainingCost\(s\.t,k\)/,
   'Production menu labels must use the selected kingdom upgrade state');
-assert.match(html, /note\(unitName\(q\.k,b\.t\)\+' trained'\)/,
+assert.match(html, /note\(unitName\(nu\.k,b\.t\)\+' trained'\)/,
   'Training feedback must use the researched unit name');
 assert.match(html, /\$\{unitName\(a\.k,a\.t\)\}/,
   'The selected-unit HUD must use the researched unit name');

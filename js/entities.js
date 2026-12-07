@@ -15,7 +15,23 @@ function addB(t,k,x,y,done){const d=B[k],mh0=Math.round(d.hp*(S.civ?.[t]===4&&(k
  for(let j=0;j<b.s;j++)for(let i=0;i<b.s;i++)S.g[(y+j)*W+x+i]=1;if(k==='gate')S.gt[y*W+x]=t+1;
  if(done&&k==='fchurch'&&typeof grantArmenianFirstChurchRelic==='function')grantArmenianFirstChurchRelic(b);
  return b}
-function addU(t,k,x,y){const u={netId:nextNetworkEntityId('u'),t,k,x,y,hp:unitMaxHealth(k,t),sh:U[k].sh,cg:U[k].cap?[]:undefined,o:'i',p:[],cd:0,rp:S.r()*.5,car:0,ct:null,tg:null,ret:0,autoWorker:0};if(k==='coust')u.chargeReadyAt=S.t+35;if(S.civ?.[t]===40&&['mil','knight','centurion','legionary'].includes(k))u.romanChargeReadyAt=S.t+20;if(k==='urumi')u.urumiReadyAt=S.t+(eliteUniqueUnitUpgrade(k,t)||U.urumi).chargeRecharge;if(k==='shrivamsha'){u.dodgeCharges=5;u.dodgeRechargeAt=S.t+4}S.us.push(u);if(k==='vil'&&t===0&&S.vp&&S.vp.enabled)assignAutoVillager(u);return u}
+function addU(t,k,x,y){
+ if(k==='camelscout')k=unitSpawnKind(k,t);
+ const profile=U[k];
+ const u={netId:nextNetworkEntityId('u'),t,k,x,y,hp:unitMaxHealth(k,t),
+  sh:profile.sh,cg:profile.cap?[]:undefined,o:'i',p:[],cd:0,rp:S.r()*.5,
+  car:0,ct:null,tg:null,ret:0,autoWorker:0};
+ if(k==='coust')u.chargeReadyAt=S.t+35;
+ if(S.civ?.[t]===40&&['mil','knight','centurion','legionary'].includes(k))u.romanChargeReadyAt=S.t+20;
+ if(k==='urumi')u.urumiReadyAt=S.t+(eliteUniqueUnitUpgrade(k,t)||profile).chargeRecharge;
+ if(k==='shrivamsha'){
+  u.dodgeCharges=shrivamshaDodgeCapacity(t);
+  u.dodgeRechargeAt=0;
+ }
+ S.us.push(u);
+ if(k==='vil'&&t===0&&S.vp&&S.vp.enabled)assignAutoVillager(u);
+ return u;
+}
 
 /* Generated forests/deposits may be created in bulk rather than through addN.
  * Bind them once before a live match; IDs never depend on compacted array indices. */

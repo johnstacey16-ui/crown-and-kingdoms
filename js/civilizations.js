@@ -186,6 +186,7 @@ function uniqueTechnologyRangeBonus(kind,team,world=S){
  * Research is authorized through rsOf; these helpers only read the team's
  * confirmed research and matching unique unit. */
 function eliteUniqueUnitUpgrade(k,t,world=S){
+ if(k==='shrivamsha')return world?.civ?.[t]===39&&world.tech?.[t]?.eliteShrivamsha?TE.eliteShrivamsha:null;
  const civ=Number.isInteger(t)?CIV[world?.civ?.[t]]:null;
  return (civ?.uu===k||civ?.uu==='ratha'&&k==='rathaM')&&civ.elite&&world?.tech?.[t]?.[civ.elite.k]?civ.elite:null;
 }
