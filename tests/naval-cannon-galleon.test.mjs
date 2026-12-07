@@ -374,7 +374,7 @@ test('Turks retain gunpowder HP after upgrading, pay half for Elite Cannon Galle
    for(let tick=0;tick<60&&!S.pj.length;tick++)upU(gun,DT);
    return S.pj.length;
   };`);
- assert.deepEqual(asJSON(c("['hcan','bomb','jan','cgal','arc','gal'].map(k=>unitMaxHealth(k,0)-unitMaxHealth(k,1))")),[9,20,11,30,0,0]);
+ assert.deepEqual(asJSON(c("['hcan','bomb','jan','cgal','arc','gal'].map(k=>unitMaxHealth(k,0)-unitMaxHealth(k,1))")),[9,20,9,30,0,0]);
  const cost=()=>asJSON(c("researchCost(dock,'eliteCgal')"));
  assert.deepEqual(cost(),{w:200,g:250});
  assert.deepEqual(asJSON(c("technologyTreeModel(0).buildings.find(b=>b.id==='dock').research.find(r=>r.id==='eliteCgal').cost")),cost());

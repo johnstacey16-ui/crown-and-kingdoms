@@ -186,11 +186,12 @@ if(dist<=range){u.p=[];
  if(u.k==='petard'){detonatePetard(u);return}
  if(u.k==='demo'){if(u.cd<=0)detonateShip(u);return}
  if(u.k==='flamecamel'){if(u.cd<=0)detonateFlamingCamel(u);return}
+ const attackDelay=u.k==='jan'?(eliteUniqueUnitUpgrade(u.k,u.t)?.attackDelay??d.delay):d.delay;
  if(u.wind>0){
   u.wind=Math.max(0,u.wind-dt);
-  if(u.wind===0){u.windTarget=null;hit(u,tg);u.cd=Math.max(0,attackReload(u)-(d.delay||0))}
+  if(u.wind===0){u.windTarget=null;hit(u,tg);u.cd=Math.max(0,attackReload(u)-(attackDelay||0))}
  }else if(u.cd<=0){
-  if(d.delay&&!(u.k==='cgal'&&S.civ?.[u.t]===27)){u.wind=d.delay;u.windTarget=tg.netId||null}
+  if(attackDelay&&!(u.k==='cgal'&&S.civ?.[u.t]===27)){u.wind=attackDelay;u.windTarget=tg.netId||null}
   else{hit(u,tg);u.cd=attackReload(u)}
  }
 }

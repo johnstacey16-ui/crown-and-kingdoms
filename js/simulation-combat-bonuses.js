@@ -55,7 +55,7 @@ function scoutLineBonus(a,t){
 function skirmisherBonus(a,t){
  const tech=S.tech[a.t]||{},elite=!!tech.elsk,k=t.k;
  if(k==='spear'||k==='slinger')return elite?4:3;
- if(SKIRM_ARCHER_KINDS.has(k))return elite?4:3;
+ if(k==='jan'||SKIRM_ARCHER_KINDS.has(k))return elite?4:3;
  if(SKIRM_CAV_ARCHER_KINDS.has(k))return elite?2:0;
  if(k==='mamel')return 2;
  return 0;
@@ -288,6 +288,10 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
   else if(a.k==='gal'&&t.k==='hulk')siegeClassBonus=tk.galleon?9:5;
   else if(a.k==='mgd')siegeClassBonus=uniqueBonus;
   else if(a.k==='arambai'&&['ram','treb','siegeTower'].includes(t.k))siegeClassBonus=2;
+  else if(a.k==='jan'&&(t.k==='ram'||t.k==='siegeTower')){
+   const ramArmor=t.k==='ram'?(S.tech[t.t]?.siegeRam?2:S.tech[t.t]?.cappedRam?1:0):0;
+   siegeClassBonus=(S.civ?.[a.t]===9&&tk.eliteJanissary?3:2)-ramArmor;
+  }
   else if(a.k==='longship'){
    if(LONG_RANGE_WARSHIPS.has(t.k))siegeClassBonus=1;
    else if(HIGH_PIERCE_SIEGE.has(t.k))siegeClassBonus=t.k==='ram'?(S.tech[t.t]?.siegeRam?0:S.tech[t.t]?.cappedRam?1:2):2;
@@ -552,7 +556,7 @@ const THUMB_FOOT_ARCHERS=new Set(['arc','xbow','lbow','genoa','plumed','eled','r
 const THUMB_MOUNTED_ARCHERS=new Set(['mgd','wagon','cavarch','kipchak']);
 function rangedAccuracy(a){
  const d=U[a.k];if(!d)return 1;
- if(a.k==='arambai')return eliteUniqueUnitUpgrade(a.k,a.t)?.accuracy??d.acc;
+ if(a.k==='arambai'||a.k==='jan')return eliteUniqueUnitUpgrade(a.k,a.t)?.accuracy??d.acc;
  if(S.tech[a.t]?.thumb&&(['arc','xbow','skirm','slinger','cavarch'].includes(a.k)))return 1;
  return a.k==='xbow'&&S.tech[a.t]?.arb?.9:(d.acc??1);
 }

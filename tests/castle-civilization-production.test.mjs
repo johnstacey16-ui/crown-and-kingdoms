@@ -389,9 +389,11 @@ test('Corvinian Army converts Magyar Huszar costs and preserves paid queues, ref
  assert.equal(run('S.tech[0].atkb?.huszar||0'),0,'placeholder combat bonuses removed');
 });
 
-test('Sipahi grants existing and future Turkish Cavalry Archers HP without buffing gunpowder',()=>{
+test('Sipahi adds health to existing and future mounted archers without buffing gunpowder',()=>{
  const {run}=fixture();
  run("S.civ=[9,1];S.age=[2,2];globalThis.ranges=[addB(0,'rng',44,20,true),addB(1,'rng',52,20,true)];globalThis.rider=addU(0,'cavarch',22,35);rider.hp-=10;globalThis.foreignRider=addU(1,'cavarch',28,35);globalThis.gunner=addU(0,'jan',24,35)");
+ run(`globalThis.mounted=['mgd','wagon','eled','kipchak','ratha','rathaM'].map((kind,i)=>addU(0,kind,20+i,50));
+  globalThis.baseHealth=mounted.map(u=>u.hp);mounted.forEach(u=>u.hp-=5);`);
  const hp=run('rider.hp'),foreign=run('foreignRider.hp'),gunner=run('gunner.hp');
  run('S.age[0]=1');assert.equal(run("research(castles[0],'ut9')"),false);
  run('S.age[0]=2');
@@ -401,6 +403,7 @@ test('Sipahi grants existing and future Turkish Cavalry Archers HP without buffi
  assert.equal(run('rider.hp'),hp,'queued research has no effect');
  run('upB(castles[0],TE.ut9.t)');
  assert.equal(run('rider.hp'),hp+20);
+ assert.equal(run('mounted.every((u,i)=>u.hp===baseHealth[i]+15&&mhp(u)===baseHealth[i]+20)'),true);
  assert.equal(run('foreignRider.hp'),foreign);assert.equal(run('gunner.hp'),gunner);
  assert.equal(run('S.tech[0].atkb?.jan||0'),0);
  assert.equal(run('S.tech[0].atkb?.hcan||0'),0);
@@ -695,4 +698,37 @@ test('the Indians AI selects the Ghulam from an eligible Castle against ranged u
  const {run}=fixture();
  run("S.civ[0]=13;S.age[0]=2;aiPlanMilitaryTraining(0,{my:[],arm:[],vil:[],bl:[castles[0]],tc:castles[0],R:S.res[0],humanArmy:[],humanShips:[],navalThreatCount:0,composition:{humanCav:0,humanRanged:4,humanSiege:0,humanInf:0}})");
  assert.equal(run('castles[0].q[0]?.k'),'ghulam');
+});
+
+test('Janissary training, aim, armour and projectile impacts use the current ranks',()=>{
+ const {run}=fixture();
+ const values=()=>JSON.parse(run("JSON.stringify([mhp(gunner),combatArmor(gunner,'m'),combatArmor(gunner,'p'),attackRange(gunner),rangedAccuracy(gunner),attackReload(gunner),unitSpeed(gunner),unitSight(gunner)])"));
+ run(`S.civ=[9,1];CIV[9].fx(0);
+  globalThis.gunner=addU(0,'jan',22,34);
+  globalThis.ram=addU(1,'ram',26,34);
+  globalThis.fire=()=>{S.pj=[];Object.assign(gunner,{o:'a',tg:ram,st:2,cd:0,wind:0});upU(gunner,DT);return S.pj.length};
+  globalThis.impact=()=>{ram.hp=100;dmgT(gunner,ram);return 100-ram.hp};`);
+ assert.deepEqual(values(),[44,1,0,7,.5,3.45,.96,10]);
+ assert.equal(run('fire()'),0);
+ assert.equal(run('gunner.wind'),.4);
+ assert.equal(run('impact()'),2);
+ run('S.tech[1].cappedRam=1');assert.equal(run('impact()'),1);
+ const order=(type,value)=>run(`CK_GAME_COMMANDS.execute({type:'${type}',entities:[castles[0].netId],value:'${value}'},0,1)`);
+ assert.equal(order('train','jan'),true);
+ assert.deepEqual(JSON.parse(run('JSON.stringify([S.res[0].f,S.res[0].g,castles[0].q[0].t])')),[9940,9945,21]);
+ run('upB(castles[0],4)');
+ assert.equal(run('castles[0].q[0].t'),16);
+ run('cancelQ(castles[0]);gunner.hp-=5');
+ assert.equal(order('research','eliteJanissary'),true);
+ run('upB(castles[0],TE.eliteJanissary.t)');
+ assert.deepEqual(values(),[50,2,0,8,.65,3.45,.96,10]);
+ assert.equal(run('gunner.hp'),45);
+ assert.equal(run('fire()'),1);
+ assert.equal(run('impact()'),2);
+ run('S.tech[1].siegeRam=1');assert.equal(run('impact()'),1);
+ run('grantCivilizationAgeResearch(0)');
+ assert.equal(run("researchedUnitAttackBonus('jan',0,S.tech[0])"),5,'free Chemistry leaves Janissary attack unchanged');
+ assert.equal(run("saveG(false,'turkish-elite-janissary')&&loadG(false,'turkish-elite-janissary')"),true);
+ run("gunner=S.us.find(u=>u.k==='jan')");
+ assert.deepEqual(values(),[50,2,0,8,.65,3.45,.96,10]);
 });
