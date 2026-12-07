@@ -1498,12 +1498,79 @@ test('Market orders validate ownership and use current authoritative prices',()=
  assert.equal(c.run('S.px[0].w'),103);
 });
 
+test('Bombard Tower host research, paid construction and Turkish Artillery survive a reload',()=>{
+ const c=fixture();
+ c.run(`S.civ=[9,0];S.age=[3,3];S.el.fill(0);
+  globalThis.academy=addB(0,'univ',18,26,true);
+  globalThis.foreignAcademy=addB(1,'univ',33,28,true);
+  globalThis.fort=addB(0,'castle',18,32,true);
+  S.tech[1].chem=1;`);
+ const order={type:'build',entities:[c.ids.worker],value:'bombardTower',point:{x:24,y:24}};
+ const option=()=>c.view(0).battlefield.construction[1].find(o=>o.value==='bombardTower');
+ const research=(value,entity='academy',team=0)=>c.act({type:'research',entities:[c.run(entity+'.netId')],value},team);
+ assert.equal(research('bombardTower','foreignAcademy',1),false);
+ assert.equal(research('bombardTower'),false);
+ assert.match(option().locked,/University research/);
+ assert.equal(c.act(order),false);
+ assert.equal(c.run("okPlace(0,'bombardTower',24,24)"),false);
+ c.run('S.tech[0].chem=1;S.res[0].f=399');
+ assert.equal(research('bombardTower'),false);
+ c.run('S.res[0].f=2000');
+ assert.equal(research('bombardTower'),true);
+ assert.deepEqual(Array.from(c.run('[S.res[0].f,S.res[0].w,academy.rs.t]')),[1600,1800,60]);
+ c.run('upB(academy,60);S.res[0].s=124');
+ assert.equal(c.act(order),false);
+ assert.equal(c.run('S.res[0].g'),2000);
+ c.run('S.res[0].s=2000');
+ assert.equal(option().locked,'');
+ assert.equal(c.act(order),true);
+ assert.equal(c.act(order),false);
+ assert.deepEqual(Array.from(c.run('[S.res[0].g,S.res[0].s]')),[1900,1875]);
+ c.run(`globalThis.tower=S.bs.find(b=>b.k==='bombardTower');
+  target.x=33.5;target.y=24.5;target.hp=300;guest.hp=hidden.hp=0;
+  S.pj=[];upB(tower,1);`);
+ assert.equal(c.run('S.pj.length'),0);
+ c.run('for(let i=0;i<3000;i++)upU(worker,1/30)');
+ assert.deepEqual(Array.from(c.run('[tower.done,tower.hp,combatArmor(tower,"m"),combatArmor(tower,"p"),civilizationGarrisonCapacity(tower)]')),[true,2220,3,9,5]);
+ assert.equal(c.run('upB(tower,1);S.pj.length'),0,'nine tiles exceeds the base range');
+ assert.equal(research('ut9p','fort'),true);
+ c.run('upB(fort,40);S.pj=[];globalThis.towerId=tower.netId;globalThis.targetId=target.netId');
+ assert.equal(c.run("attackRange({k:'bta',t:0})"),10);
+ assert.equal(c.run("attackRange({k:'bta',t:1})"),8);
+ assert.equal(c.run("target.x=25;upB(tower,1);S.pj.length"),0,'minimum range applies');
+ c.run("target.x=33.5;const passenger=addU(0,'arc',24,24);passenger.ld=tower;tower.cg=[passenger];upB(tower,1)");
+ assert.deepEqual(Array.from(c.run("S.pj.map(p=>p.a.k)")),['bta']);
+ assert.equal(c.run("saveG(false,'ck-bombard-tower')&&loadG(false,'ck-bombard-tower')"),true);
+ assert.equal(c.run("adapter.lookup(towerId).done&&S.tech[0].bombardTower"),1);
+ assert.equal(c.run("pjs(2);adapter.lookup(targetId).hp"),181);
+});
+
+test('Korean Chemistry grants Bombard Towers and Byzantine Greek Fire splashes hostile troops',()=>{
+ const c=fixture();
+ c.run(`S.civ=[24,0];S.age=[3,3];
+  globalThis.academy=addB(0,'univ',18,26,true);`);
+ assert.equal(c.act({type:'research',entities:[c.run('academy.netId')],value:'chem'}),true);
+ assert.equal(c.run("upB(academy,100);buildingUnlock('bombardTower',0).state"),'available');
+ assert.equal(c.run("delete S.tech[0].bombardTower;saveG(false,'old-korean-chemistry')&&loadG(false,'old-korean-chemistry')"),true);
+ assert.equal(c.run("buildingUnlock('bombardTower',0).state"),'available');
+ c.run(`S.civ[0]=3;S.us=[];
+  globalThis.tower=addB(0,'bombardTower',24,24,true);
+  globalThis.direct=addU(1,'mil',29.5,24.5);
+  globalThis.nearby=addU(1,'mil',29.5,24.9);
+  globalThis.friendly=addU(0,'mil',29.5,24.8);
+  direct.hp=nearby.hp=friendly.hp=200;
+  upB(tower,1);pjs(2);`);
+ assert.deepEqual(Array.from(c.run('[direct.hp,nearby.hp,friendly.hp]')),[81,200,200]);
+ c.run('S.tech[0].gf=1;upB(tower,6);pjs(2)');
+ assert.deepEqual(Array.from(c.run('[nearby.hp,friendly.hp]')),[170,200]);
+});
+
 test('Caravanserai construction is paid and checked on the host for both eligible factions',()=>{
  for(const [team,civ] of [[0,4],[1,13]]){
   const c=fixture(),builder=team?c.ids.guest:c.ids.worker,point={x:team?30:23,y:25};
   c.run((team?'guest':'worker')+'.y=24.5;S.civ['+team+']=0;S.age['+team+']=3;addB('+team+',"house",'+point.x+',21,true)');
   const order={type:'build',entities:[builder],value:'caravanserai',point};
-  assert.match(c.view(team).battlefield.construction[1].at(-1).locked,/Only Persians and Indians/);
+  assert.match(c.view(team).battlefield.construction[1].find(option=>option.value==='caravanserai').locked,/Only Persians and Indians/);
   assert.equal(c.act(order,team),false);
   c.run('S.civ['+team+']='+civ+';S.age['+team+']=2');
   assert.equal(c.act(order,team),false);
@@ -1511,7 +1578,7 @@ test('Caravanserai construction is paid and checked on the host for both eligibl
   assert.equal(c.act(order,team),false);
   assert.equal(c.run('S.res['+team+'].w'),2000);
   c.run('S.res['+team+'].s=2000');
-  const option=c.view(team).battlefield.construction[1].at(-1);
+  const option=c.view(team).battlefield.construction[1].find(option=>option.value==='caravanserai');
   assert.equal(option.value,'caravanserai');assert.equal(option.locked,'');assert.equal(option.size,4);
   assert.equal(c.act(order,1-team),false,'another team cannot use the builder');
   assert.equal(c.act(order,team),true);

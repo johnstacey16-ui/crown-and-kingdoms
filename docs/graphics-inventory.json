@@ -1510,6 +1510,15 @@
       "ageArt": "original procedural courtyard retained across ages",
       "constructionArt": "staged procedural construction",
       "damageArt": "shared procedural scorch, fire and smoke effects"
+    },
+    {
+      "kind": "bombardTower",
+      "name": "Bombard Tower",
+      "paintedBase": false,
+      "factionArchitecture": "unfinished",
+      "ageArt": "four shared original vector age fittings over native art",
+      "constructionArt": "shared scaffolding overlay",
+      "damageArt": "shared native scorch, fracture, fire and smoke effects"
     }
   ],
   "checklist": [
@@ -1534,7 +1543,7 @@
     {
       "category": "Building artwork",
       "state": "partial",
-      "evidence": "29 building kinds; 28 painted, 1 original procedural fallback; fog-safe age presentation",
+      "evidence": "30 building kinds; 28 painted, 2 original procedural fallback; fog-safe age presentation",
       "remaining": "faction architecture and dedicated age/construction/damage sheets (shared age fittings, staged reveals/scaffolds and native damage overlays now implemented)"
     },
     {

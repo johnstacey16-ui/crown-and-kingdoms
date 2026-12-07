@@ -3,7 +3,7 @@
  * The world draw dispatcher and viewport caches remain in js/render.js. */
 // Copied visual descriptions only: no entity/target references, RNG or combat
 // state are needed to distinguish the current catalogue's projectile families.
-const PROJECTILE_STYLES=Object.freeze({dromon:'stone',arambai:'dart',slinger:'sling-stone',xbow:'bolt',genoa:'bolt',chuko:'bolt',scor:'heavy-bolt',ballistaEle:'heavy-bolt',skirm:'javelin',jan:'bullet',hcan:'bullet',conq:'bullet',bomb:'cannon',houfnice:'cannon',cgal:'cannon',mang:'stone',treb:'stone',axe:'axe',gbeto:'blade'});
+const PROJECTILE_STYLES=Object.freeze({dromon:'stone',arambai:'dart',slinger:'sling-stone',xbow:'bolt',genoa:'bolt',chuko:'bolt',scor:'heavy-bolt',ballistaEle:'heavy-bolt',skirm:'javelin',jan:'bullet',hcan:'bullet',conq:'bullet',bomb:'cannon',bta:'cannon',houfnice:'cannon',cgal:'cannon',mang:'stone',treb:'stone',axe:'axe',gbeto:'blade'});
 function projectileVisualStyle(kind){const style=typeof kind==='string'?PROJECTILE_STYLES[kind]:null;return typeof style==='string'?style:'arrow'}
 function projectileVisualHeading(p){
  if(!p||![p.x,p.y,p.tx,p.ty].every(Number.isFinite))return null;
@@ -233,7 +233,7 @@ function advanceTintPredictions(budgetMs=3,maxCreations=4){
  return {created,attempts};
 }
 let WQ=[];
-function queueWarm(){WQ=[];cancelTintPredictions();queueRosterTintWarmup(S);const uu=new Set(CIV.map(c=>c.uu)),mine=new Set((S.civ||[0,1]).map(c=>CIV[c].uu));for(const k in U){if(k==='tw'||k==='cs'||k==='tca'||k==='dka')continue;if(uu.has(k)&&!mine.has(k))continue;for(const t of[0,1,2,3]){WQ.push([k,t,0,0]);for(let f=0;f<4;f++)WQ.push([k,t,1,f])}}WQ.reverse()}
+function queueWarm(){WQ=[];cancelTintPredictions();queueRosterTintWarmup(S);const uu=new Set(CIV.map(c=>c.uu)),mine=new Set((S.civ||[0,1]).map(c=>CIV[c].uu));for(const k in U){if(k==='tw'||k==='cs'||k==='tca'||k==='dka'||k==='bta')continue;if(uu.has(k)&&!mine.has(k))continue;for(const t of[0,1,2,3]){WQ.push([k,t,0,0]);for(let f=0;f<4;f++)WQ.push([k,t,1,f])}}WQ.reverse()}
 function warm(){
  const t0=performance.now();
  const restoring=typeof graphicsRestorePending==='function'&&graphicsRestorePending();

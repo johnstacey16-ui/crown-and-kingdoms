@@ -60,6 +60,7 @@ function applyProductionRally(u,rally,producer=null){
 
 /* Construction placement and occupied-ground protection, unchanged from simulation.js. */
 function okPlace(t,k,x,y){if(!S||!B[k]||!Number.isInteger(t)||!S.tech[t]||!Number.isInteger(x)||!Number.isInteger(y))return false;if(vm===6&&k==='tc')return false;
+if(B[k].tech&&!S.tech[t][B[k].tech])return false;
 if(typeof civilizationBuildingAllowed==='function'&&!civilizationBuildingAllowed(k,t))return false;
 if(B[k].pop&&popOf(t)+B[k].pop>capOf(t))return false;const s=B[k].s;if(x<1||y<1||x+s>W-1||y+s>H-1)return false;
 // A solid foundation or farm would strand any unit already on these tiles:
