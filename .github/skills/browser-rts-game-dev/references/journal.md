@@ -243,3 +243,7 @@ After `85c2f63`, one economy research list drives the Vietnamese price, work rat
 ### 2026-12-07 — Chatras and Paper Money
 
 After `1d94955`, Paper Money credits wood actually gathered, so drop-offs and save reloads cannot pay twice. Chatras stays in the shared health ledger for both elephant ranks, and both Vietnamese fishing upgrades feed the same work and carry calculations. [Chatras](https://aoe2civs.com/tech/chatras) · [Paper Money](https://aoe2civs.com/tech/paper-money).
+
+### 2026-12-07 — Battle Elephant ranks
+
+After `5361540`, Battle Elephant trample uses the ordinary combat calculation at each victim and applies a single damage multiplier. Base-unit availability and Elite access can differ, and Stable refunds retain the recorded pre-balance price. [Battle Elephant](https://aoe2civs.com/unit/battle-elephant) · [Elite Battle Elephant](https://aoe2civs.com/unit/elite-battle-elephant).

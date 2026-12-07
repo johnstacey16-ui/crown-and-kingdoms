@@ -95,7 +95,8 @@ function cancelQ(b){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech
   const finite=paid&&typeof paid==='object'&&!Array.isArray(paid)&&
    Object.entries(paid).every(([resource,amount])=>resources.includes(resource)&&
     Number.isFinite(amount)&&amount>=0);
-  const valid=finite&&(resources.every(r=>(paid[r]||0)<=(base[r]||0))||
+  const legacyElephant=q.k==='batele'&&paid?.f===120&&paid.g===70&&!paid.w&&!paid.s;
+  const valid=finite&&(legacyElephant||resources.every(r=>(paid[r]||0)<=(base[r]||0))||
    resources.every(r=>(paid[r]||0)===(current[r]||0)));
   pay(b.t,valid?paid:typeof unitTrainingCost==='function'?unitTrainingCost(b.t,q.k):base,1);
  }

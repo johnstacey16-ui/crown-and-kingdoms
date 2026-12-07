@@ -70,7 +70,7 @@ Object.assign(U,{
  caravel:{n:'Caravel',hp:130,sp:1.36,dmg:4,bb:11,rng:6,sight:9,cd:3,delay:.35,ps:8,acc:1,arm:0,sh:1,cost:{w:90,g:43},t:25,c:'#4b8296',r:12,age:2,lk:'gal'},
  arambai:{n:'Arambai',hp:60,sp:1.3,dmg:12,rng:5,cd:2,delay:.6,ps:7,acc:.2,sight:7,arm:0,mt:1,cost:{w:75,g:60},t:18,c:'#965d47',r:10,age:2,lk:'mgd'},
  rattan:{n:'Rattan Archer',hp:35,sp:1.1,dmg:6,rng:4,sight:6,cd:2,delay:.69,ps:7,acc:.8,arm:0,bn:{spear:2},cost:{w:50,g:45},t:16,c:'#4b8663',r:8,age:2},
- batele:{n:'Battle Elephant',hp:250,sp:.85,dmg:14,rng:.9,cd:2.1,arm:0,mt:1,cost:{f:120,g:70},t:36,c:'#a38c75',r:13,age:2,lk:'ele'}
+ batele:{n:'Battle Elephant',hp:250,sp:.9,dmg:12,bb:4,rng:.9,sight:7,cd:2,arm:0,mt:1,cost:{f:100,g:70},t:24,c:'#a38c75',r:13,age:2,lk:'ele'}
 });
 /* Last Khans medieval factions. Explicit unit identities preserve damage,
  * production, save and host command validation across all teams. */
@@ -246,7 +246,7 @@ const REGIONAL_UNIT_ACCESS=Object.freeze([
  Object.freeze({unit:'cavarch',civilizations:Object.freeze([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36]),buildings:Object.freeze(['rng'])}),
  Object.freeze({unit:'turtle',civilizations:Object.freeze([24]),buildings:Object.freeze(['dock'])}),
  Object.freeze({unit:'caravel',civilizations:Object.freeze([26]),buildings:Object.freeze(['dock'])}),
- Object.freeze({unit:'batele',civilizations:Object.freeze([12,27,28,38]),buildings:Object.freeze(['stable'])}),
+ Object.freeze({unit:'batele',civilizations:Object.freeze([12,27,28,37,38]),buildings:Object.freeze(['stable'])}),
  Object.freeze({unit:'steppe',civilizations:Object.freeze([2,30,31]),buildings:Object.freeze(['stable'])}),
  Object.freeze({unit:'flemish',civilizations:Object.freeze([33]),buildings:Object.freeze(['bar'])}),
  Object.freeze({unit:'winged',civilizations:Object.freeze([32,35]),buildings:Object.freeze(['stable'])}),
@@ -329,7 +329,7 @@ carrack:{n:'Heavy Warships',cost:{w:400,g:315},t:65,age:3,pre:'warHulk',hpb:{hul
 eliteLongship:{n:'Elite Longship',cost:{f:750,g:475},t:60,age:3,hpb:{longship:5},atkb:{longship:2}},
 eliteTurtle:{n:'Elite Turtle Ship',cost:{f:1000,g:500},t:65,age:3,hpb:{turtle:75},atkb:{turtle:2}},
 eliteCaravel:{n:'Elite Caravel',cost:{f:700,g:525},t:60,age:3,hpb:{caravel:20},atkb:{caravel:3}},
-heavyBatele:{n:'Elite Battle Elephant',cost:{f:1000,g:800},t:80,age:3,hpb:{batele:50},atkb:{batele:2}}};
+heavyBatele:{n:'Elite Battle Elephant',cost:{f:1100,g:700},t:100,age:3,hpb:{batele:50},atkb:{batele:2}}};
 
 
 /* Regional Imperial upgrade for the existing Light Cavalry line. */

@@ -63,6 +63,57 @@ test('Caravels and Battle Elephants have restricted host-shared production and u
  assert.ok(!tree.buildings.find(b=>b.id==='dock').units.some(u=>u.id==='caravel'));
 });
 
+test('Battle Elephant access, paid Elite rank and old refunds use the shared Stable rules',()=>{
+ const run=game(37);
+ run(`globalThis.send=(type,value)=>CK_GAME_COMMANDS.execute({type,entities:[stable.netId],value},0,0);
+  globalThis.options=()=>CK_GAME_COMMANDS.buildingOptions(S,0,stable);`);
+ assert.deepEqual(json(run,"options().find(o=>o.value==='batele').cost"),{f:100,g:70});
+ assert.equal(run("send('research','heavyBatele')"),false);
+ assert.equal(run("options().some(o=>o.value==='heavyBatele')"),false);
+ assert.equal(run("send('train','batele')"),true);
+ assert.deepEqual(json(run,'[S.res[0].f,S.res[0].g,stable.q[0].t]'),[9900,9930,24]);
+ run("upB(stable,24);globalThis.base=S.us.find(u=>u.k==='batele')");
+ assert.deepEqual(json(run,"[base.hp,unitSpeed(base),attackReload(base),unitSight(base),combatArmor(base,'m'),combatArmor(base,'p')]"),[250,.9,2,7,1,2]);
+ run(`S.civ[0]=28;base.hp-=19;
+  globalThis.baseId=base.netId;globalThis.stableId=stable.netId;`);
+ assert.deepEqual(json(run,"options().find(o=>o.value==='heavyBatele').cost"),{f:1100,g:700});
+ assert.equal(run("send('research','heavyBatele')"),true);
+ assert.deepEqual(json(run,'[S.res[0].f,S.res[0].g,stable.rs.t]'),[8800,9230,100]);
+ run('upB(stable,99)');
+ assert.equal(run("unitName('batele',0)"),'Battle Elephant');
+ run('upB(stable,1)');
+ assert.deepEqual(json(run,"[unitName('batele',0),base.hp,mhp(base),unitSight(base),combatArmor(base,'p')]"),['Elite Battle Elephant',281,300,8,3]);
+ const projected=json(run,"CK_UNIT_PROJECTION.project(S,0,W,H).units.find(u=>u.id===baseId)");
+ assert.equal(projected.label,'Elite Battle Elephant');
+ assert.equal(projected.pose.elite,true);
+ run("stable.q=[{k:'batele',t:20,paidCost:{f:120,g:70}}];S.res[0].f-=120;S.res[0].g-=70");
+ assert.equal(run("saveG(false,'ck-elephant-refunds')&&loadG(false,'ck-elephant-refunds')"),true);
+ assert.equal(run("cancelQ(S.bs.find(b=>b.netId===stableId))"),true);
+ assert.deepEqual(json(run,'[S.res[0].f,S.res[0].g]'),[8800,9230]);
+});
+
+test('Battle Elephant trample resolves nearby hostile hits once with each victim’s armour',()=>{
+ const run=game(28);
+ run(`globalThis.elephant=addU(0,'batele',24,25);
+  globalThis.target=addU(1,'mil',24.8,25);
+  globalThis.armored=addU(1,'knight',25.1,25);
+  globalThis.outside=addU(1,'mil',25.45,25);
+  globalThis.friendly=addU(0,'mil',24.8,25.3);
+  globalThis.victims=[target,armored,outside,friendly];
+  globalThis.damage=()=>{const before=victims.map(u=>u.hp);hit(elephant,target);
+   const losses=victims.map((u,i)=>before[i]-u.hp);victims.forEach((u,i)=>u.hp=before[i]);return losses};
+  globalThis.buildingDamage=kind=>{const building=addB(1,kind,23,31,true),hp=building.hp;
+   hit(elephant,building);return hp-building.hp+combatArmor(building,'m')};`);
+ assert.deepEqual(json(run,"damage()"),[12,2.5,0,0]);
+ assert.equal(run("buildingDamage('house')"),16);
+ assert.equal(run("buildingDamage('tower')"),20);
+ assert.equal(run("research(stable,'heavyBatele')"),true);
+ run('upB(stable,100)');
+ assert.deepEqual(json(run,'damage()'),[14,3,0,0]);
+ assert.equal(run("buildingDamage('house')"),21);
+ assert.equal(run("buildingDamage('tower')"),28);
+});
+
 test('Caravel Dock production, line hits and Elite upgrades stay authoritative through reloads',()=>{
  const run=game(26);
  run(`S.age[0]=2;applyPortugueseShipHitPoints(0,0);
