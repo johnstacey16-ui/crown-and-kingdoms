@@ -295,3 +295,7 @@ After `87e605a4`, Galley damage from Ballistas uses the same researched stat in 
 ### 2026-12-08 — Armenian Bowman ranks and Warrior Priest healing
 
 After `23c37bff`, Composite Bowmen preserve pierce armour on ships, siege and buildings. Elite research uses the shared health ledger and Castle training duration. Idle Warrior Priests heal one nearby friendly unit per tick of their healing interval. Fereters uses the existing infantry roster for its health grant, and Warrior Priest healing cooldown participates in multiplayer checksums. [Composite Bowman](https://aoe2civs.com/unit/composite-bowman) · [Fereters](https://aoe2civs.com/tech/fereters).
+
+### 2026-12-08 — Armenian relic orders and Mule Cart economy
+
+After `89dbc2fc`, Warrior Priests share the Priest and Monk relic route with solo A commands, the authenticated map and AI objective assignment. The host checks sight and ownership before accepting these orders. The first Church uses a single persistent grant, and demolished monasteries and Churches drop their stored relics at the centre. Mule Cart costs and gather multipliers read the Armenian civilization data. [Current Armenian bonuses](https://aoe2civs.com/civ/armenians).
