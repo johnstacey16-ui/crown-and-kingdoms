@@ -34,34 +34,85 @@ test('Armenian infantry researches an age earlier, except Man-at-Arms',()=>{
  assert.equal(run("researchEffectiveAge(bar,'man')"),1);
  assert.equal(run("researchEffectiveAge({k:'bar',t:1},'longs')"),2);
 });
-test('Composite Bowman ignores enemy armour but foreign Composite Bowmen do not',()=>{
+test('Composite Bowman arrows pierce land-unit armour and respect siege and naval armour',()=>{
  const run=game(41);
- run("globalThis.enemy=addU(1,'knight',28,30);enemy.hp=500;S.tech[1].armC=1;S.tech[1].armC2=1;S.tech[1].armC3=1;globalThis.bow=addU(0,'composite',23,30)");
- const hit=()=>run("(()=>{enemy.hp=500;dmgT(bow,enemy);return 500-enemy.hp})()");
- const bypass=hit();
- run("S.civ[0]=0");
- assert.ok(bypass>hit());
+ run("globalThis.enemy=addU(1,'knight',28,30);S.tech[1].armC=1;S.tech[1].armC2=1;S.tech[1].armC3=1;globalThis.bow=addU(0,'composite',23,30);globalThis.ram=addU(1,'ram',29,30);globalThis.ship=addU(1,'gal',29,32);globalThis.spear=addU(1,'spear',27,30)");
+ const hit=unit=>run(`(()=>{${unit}.hp=500;dmgT(bow,${unit});return 500-${unit}.hp})()`);
+ assert.equal(hit('enemy'),4);
+ assert.equal(hit('spear'),6);
+ assert.equal(hit('ram'),1);
+ assert.equal(hit('ship'),Math.max(1,4-run("combatArmor(ship,'p')")));
+ run('S.civ[0]=0');
+ assert.equal(hit('enemy'),1);
 });
-test('Warrior Priests heal allies and Fereters strengthens healing on real ticks',()=>{
+
+test('Paid Composite Bowman Castle training and Elite research apply to living and new units',()=>{
  const run=game(41);
- run("globalThis.priest=addU(0,'warpriest',21,28);globalThis.wounded=addU(0,'mil',22,28);wounded.hp=10;priest.hc=0");
- run("upU(priest,1)");
- assert.equal(run("wounded.hp"),14);
- run("S.tech[0].ut41p=1;priest.hc=0;upU(priest,1)");
- assert.equal(run("wounded.hp"),22);
- run("S.civ[0]=0;priest.hc=0;upU(priest,1)");
- assert.equal(run("wounded.hp"),22);
+ run("globalThis.bow=addU(0,'composite',23,30);bow.hp-=7");
+ assert.equal(run('mhp(bow)'),40);
+ assert.equal(run('attackRange(bow)'),4);
+ assert.equal(run('unitSight(bow)'),7);
+ assert.equal(run('attackReload(bow)'),2);
+ assert.equal(run('unitSpeed(bow)'),.96);
+ assert.equal(run("train(castle,'composite')"),true);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(castle.q[0])')),{k:'composite',t:12,paidCost:{w:35,g:45}});
+ assert.equal(run('cancelQ(castle)'),true);
+ const bank=JSON.parse(run('JSON.stringify(S.res[0])'));
+ assert.equal(run("research(castle,'eliteComposite')"),true);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(S.res[0])')),{...bank,w:bank.w-600,g:bank.g-500});
+ assert.equal(run('castle.rs.t'),45);
+ run('upB(castle,45)');
+ assert.equal(run('mhp(bow)'),50);
+ assert.equal(run('bow.hp'),43);
+ assert.equal(run("combatArmor(bow,'m')"),2);
+ assert.equal(run("combatArmor(bow,'p')"),0);
+ assert.equal(run("researchedUnitAttackBonus('composite',0,S.tech[0])"),0);
+ assert.equal(run("train(castle,'composite')"),true);
+ assert.equal(run('castle.q[0].t'),10);
+ run('upB(castle,10)');
+ assert.equal(run("S.us.filter(u=>u.k==='composite').at(-1).hp"),50);
 });
-test('Fereters increases living infantry health but not spears or foreign troops',()=>{
+
+test('Warrior Priests heal one idle target, and paid Fereters doubles the rate',()=>{
  const run=game(41);
- run("globalThis.own=addU(0,'mil',21,28);globalThis.spear=addU(0,'spear',22,28);globalThis.foreign=addU(1,'mil',23,28)");
- const before=run('own.hp'),spear=run('spear.hp'),foreign=run('foreign.hp');
+ run("globalThis.priest=addU(0,'warpriest',21,28);priest.st=4;globalThis.near=addU(0,'mil',22,28);globalThis.far=addU(1,'mil',25,28);globalThis.ram=addU(0,'ram',21,29);near.hp=10;far.hp=10;ram.hp=10;setDiplomacy(0,1,'ally')");
+ assert.equal(run('unitSpeed(priest)'),.85);
+ assert.equal(run('unitSight(priest)'),5,'the team bonus adds two to base sight');
+ assert.equal(run("combatArmor(priest,'p')"),1);
+ assert.equal(run("research(monastery,'sanctity')"),true);
+ run('upB(monastery,TE.sanctity.t)');
+ assert.equal(run('priest.hp'),95);
+ run('upU(priest,1)');
+ assert.equal(run('near.hp'),12);
+ assert.equal(run('far.hp'),10);
+ assert.equal(run('ram.hp'),10);
  assert.equal(run("research(castle,'ut41p')"),true);
- run("upB(castle,TE.ut41p.t+1)");
+ run("upB(castle,TE.ut41p.t);near.hp=mhp(near);upU(priest,1)");
+ assert.equal(run('priest.hp'),125);
+ assert.equal(run('far.hp'),14,'allied troops at exactly four tiles can be healed');
+ run("priest.o='m';priest.p=[[23,28]];upU(priest,1)");
+ assert.equal(run('far.hp'),14);
+ run('S.civ[0]=0;priest.o="i";upU(priest,1)');
+ assert.equal(run('far.hp'),14);
+});
+
+test('Fereters preserves wounds and applies to the full infantry roster, aside from spears',()=>{
+ const run=game(41);
+ run("globalThis.own=addU(0,'mil',21,28);own.hp-=6;globalThis.condottiero=addU(0,'condottiero',24,28);globalThis.spear=addU(0,'spear',22,28);globalThis.foreign=addU(1,'mil',23,28)");
+ const before=run('own.hp'),spear=run('spear.hp'),foreign=run('foreign.hp'),imported=run('condottiero.hp');
+ const bank=JSON.parse(run('JSON.stringify(S.res[0])'));
+ assert.equal(run("research(castle,'ut41p')"),true);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(S.res[0])')),{...bank,f:bank.f-550,g:bank.g-400});
+ assert.equal(run('castle.rs.t'),45);
+ run("upB(castle,45)");
  assert.equal(run('own.hp'),before+30);
+ assert.equal(run('mhp(own)-own.hp'),6);
+ assert.equal(run('condottiero.hp'),imported+30);
  assert.equal(run('spear.hp'),spear);
  assert.equal(run('foreign.hp'),foreign);
+ assert.equal(run("addU(0,'mil',20,30).hp"),run('mhp(own)'));
 });
+
 test('Cilician Fleet grants Armenian Galley range only to its researching team',()=>{
  const run=game(41);
  const before=run("attackRange({k:'gal',t:0})");

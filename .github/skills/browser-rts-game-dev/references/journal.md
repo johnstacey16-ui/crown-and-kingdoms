@@ -291,3 +291,7 @@ After `6887ddc1`, Legionary research preserves wounds, queue progress and paymen
 ### 2026-12-07 — Roman Ballistas and Scorpion bonuses
 
 After `87e605a4`, Galley damage from Ballistas uses the same researched stat in combat and the HUD. Its firing-rate effect applies to Scorpions. The single Roman Galley and Dromon armour grant stays consistent across ranks. Scorpion payment and allied minimum range read the civilization catalogue, and Heavy Scorpions display their researched name. [Roman balance changes](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-87863/) · [Scorpion gold cost patch](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-153015/).
+
+### 2026-12-08 — Armenian Bowman ranks and Warrior Priest healing
+
+After `23c37bff`, Composite Bowmen preserve pierce armour on ships, siege and buildings. Elite research uses the shared health ledger and Castle training duration. Idle Warrior Priests heal one nearby friendly unit per tick of their healing interval. Fereters uses the existing infantry roster for its health grant, and Warrior Priest healing cooldown participates in multiplayer checksums. [Composite Bowman](https://aoe2civs.com/unit/composite-bowman) · [Fereters](https://aoe2civs.com/tech/fereters).
