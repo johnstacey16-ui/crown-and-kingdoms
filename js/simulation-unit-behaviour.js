@@ -63,8 +63,8 @@ if(u.hp>=mhp(u)*.65||S.t>=(u.retreatRestUntil||(u.retreatRestUntil=S.t+8))){u.re
 if(S.civ?.[u.t]===37&&S.tech?.[u.t]?.ut37&&
    ELEPHANT_UNITS.has(u.k)&&u.hp>0&&u.hp<mhp(u))
  u.hp=Math.min(mhp(u),u.hp+TE.ut37.healthPerSecond*dt);
- // Georgian mounted troops restore health by age, including live Monaspas.
- if(S.civ?.[u.t]===42&&U[u.k]?.mt&&u.hp>0&&u.hp<mhp(u)){
+ // Georgian mounted troops restore health by age.
+ if(S.civ?.[u.t]===42&&(U[u.k]?.mt||CAVARM.has(u.k))&&u.hp>0&&u.hp<mhp(u)){
   const age=Math.max(0,Math.min(3,S.age?.[u.t]||0));
   u.hp=Math.min(mhp(u),u.hp+[0,2,8,14][age]*dt/60);
  }
