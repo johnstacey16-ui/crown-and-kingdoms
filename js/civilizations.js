@@ -142,7 +142,7 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  elite:{k:'eliteCenturion',n:'Elite Centurion',cost:{f:1100,g:900},t:60,age:3,
   hpb:{centurion:45},atkb:{centurion:2},armor:{m:1},sight:5,
   aura:{radius:12,movementRate:1.15,attackRate:1.2}}},
-{n:'Armenians',earlyResearch:{techs:['longs','twohand','champ','pike','halb']},uu:'composite',teamEconomic:{infantrySight:2},
+{n:'Armenians',earlyResearch:{techs:['longs','twohand','champ','pike','halb']},uu:'composite',teamEconomic:{infantrySight:2},muleCartCostFactor:.75,muleCartTechnologyFactor:1.4,
  d:'Composite Bowmen bypass armour, Warrior Priests heal and fight, early infantry upgrades',
  fx:t=>{S.tech[t].armenianInfantry=1},
  ut:{k:'ut41',n:'Cilician Fleet',cost:{w:350,g:300},t:45,age:2,

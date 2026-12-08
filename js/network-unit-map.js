@@ -517,14 +517,15 @@
         if(result.ok)enabled=false;
         draw();return;
       }
-      const monk=!add&&selection.length===1&&view.units.find(u=>u.id===selected&&u.kind==='mon');
-      const relic=monk&&!monk.carryingRelic&&(!nearest||nearest.id===monk.id)&&view.battlefield?.relics?.find(r=>
+      const carrier=!add&&selection.length===1&&view.units.find(u=>u.id===selected&&
+        (u.kind==='mon'||u.kind==='warpriest'&&typeof u.carryingRelic==='boolean'));
+      const relic=carrier&&!carrier.carryingRelic&&(!nearest||nearest.id===carrier.id)&&view.battlefield?.relics?.find(r=>
         r.id&&!r.carried&&Math.hypot(r.x-point.x,r.y-point.y)<=.8);
-      const relicHome=monk?.carryingRelic&&!nearest&&town&&['monastery','fchurch'].includes(town.kind)?town:null;
+      const relicHome=carrier?.carryingRelic&&!nearest&&town&&['monastery','fchurch'].includes(town.kind)?town:null;
       const relicTarget=relic||relicHome;
       if(relicTarget){
         if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
-        const result=submit({type:'relic',entities:[monk.id],target:relicTarget.id});
+        const result=submit({type:'relic',entities:[carrier.id],target:relicTarget.id});
         description.textContent=result.ok?(relic?'Relic collection submitted.':'Relic deposit submitted.'):'Relic order not submitted.';
         if(result.ok)enabled=false;
         draw();return;
@@ -538,7 +539,8 @@
         const ids=double?view.units.filter(u=>u.kind===nearest.kind&&onScreen(u)).map(u=>u.id):[nearest.id];
         setSelection(add?selection.concat(ids):ids);
         if(controller&&!add&&!double)lastTap={id:nearest.id,kind:nearest.kind,at};
-        description.textContent=nearest.kind==='mon'&&selection.length===1?'Selected Monk · Faith '+Math.floor(nearest.faith??100)+'%. '+(nearest.carryingRelic?'A on an owned Monastery or Fortified Church deposits the relic.':'A on a relic collects it. A on a hostile target requests conversion.'):selection.length>1?selection.length+' units selected. A orders the group at the cursor; hold RT for commands; B deselects.':
+        description.textContent=nearest.kind==='mon'&&selection.length===1?'Selected Monk · Faith '+Math.floor(nearest.faith??100)+'%. '+(nearest.carryingRelic?'A on an owned Monastery or Fortified Church deposits the relic.':'A on a relic collects it. A on a hostile target requests conversion.'):nearest.kind==='warpriest'&&selection.length===1&&typeof nearest.carryingRelic==='boolean'?
+          (nearest.carryingRelic?'Selected Warrior Priest. A on an owned Church deposits the relic.':'Selected Warrior Priest. A on a relic collects it.'):selection.length>1?selection.length+' units selected. A orders the group at the cursor; hold RT for commands; B deselects.':
           'Selected '+nameOf(nearest)+'. Double A selects visible units of this type; LT+A adds another unit. A orders at the cursor; hold RT for commands; B deselects.';
       }
       else if(town){

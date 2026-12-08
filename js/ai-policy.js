@@ -15,7 +15,7 @@ function aiCollectRelics(team,my,buildings,wave=[]){
  const homes=buildings.filter(b=>b.done&&b.hp>0&&(b.k==='monastery'||b.k==='fchurch'));
  if(!homes.length)return;
  const monks=my.filter(u=>u.k==='mon');
- const active=monks.filter(u=>!u.ld);
+ const active=my.filter(u=>!u.ld&&(u.k==='mon'||u.k==='warpriest'&&canCarryRelics(u)));
  const assign=(monk,target,route)=>{
   monk.o='r';monk.tg=target;monk.p=route;monk.rp=1;
  };

@@ -65,8 +65,8 @@ else if(treeTarget&&treeCuttingAttack(u.k,S.tech[u.t])){
  if(u.st===2)u.st=0;
  u.o='a';u.tg=tg;u.rp=0;
 }
-else if(u.k==='mon'&&u.rel&&tg&&['monastery','fchurch'].includes(tg.k)&&tg.t===u.t&&tg.hp>0&&tg.done){u.o='r';u.tg=tg}
-else if(tg&&tg.rl&&u.k==='mon'&&!tg.c&&!tg.m){u.o='r';u.tg=tg}
+else if(u.rel&&relicHomeFor(u,tg)&&canCarryRelics(u)){u.o='r';u.tg=tg;u.rp=0}
+else if(tg?.rl&&!u.rel&&!tg.c&&!tg.m&&canCarryRelics(u)){u.o='r';u.tg=tg;u.rp=0}
 else if(tg&&tg.amt>0&&canGatherResource(u.k,tg)&&(!tg.trap||tg.t===u.t)){
   // Group-clicking one farm never makes every selected villager work it.
   if(!resourceHasWorksite(u,tg)){
@@ -225,6 +225,11 @@ if(k==='tc'){if(!l.length)return note('No completed town centres');const b=l[tcI
 if(!l.length)return note('No military units');S.sel=l;focus(l[0])}
 function boxSel(r,add){cancelSelectionGesture();S.sel=controlGroupMembers(S.sel);const x0=Math.min(r.x0,r.x1),x1=Math.max(r.x0,r.x1),y0=Math.min(r.y0,r.y1),y1=Math.max(r.y0,r.y1),inb=(x,y,dy)=>{const p=w2s(x,y);return p[0]>=x0&&p[0]<=x1&&p[1]-dy>=y0&&p[1]-dy<=y1};let l=controlGroupMembers(S.us).filter(u=>inb(u.x,u.y,14*zm));if(!l.length)l=controlGroupMembers(S.bs).filter(b=>inb(b.x+b.s/2,b.y+b.s/2,0));if(add)l=controlGroupMembers(S.sel.concat(l));if(l.length){S.sel=l;ack(l[0])}}
 function tapA(wx,wy,add){S.sel=controlGroupMembers(S.sel);const now=performance.now(),t=pick(wx,wy),own=t&&controlGroupMembers([t]).length>0;
+const carrier=S.sel.length===1?S.sel[0]:null;
+if(own&&t.q&&!add&&carrier?.rel&&canCarryRelics(carrier)&&relicHomeFor(carrier,t)){
+ lastTap=0;lastTapK=null;
+ return orderSel(t,wx,wy);
+}
 if(own&&now>=lastTap&&now-lastTap<350&&lastTapK===t.k&&!add){const l=t.q?controlGroupMembers(S.bs).filter(b=>b.k===t.k&&onScr(b.x+b.s/2,b.y+b.s/2)):controlGroupMembers(S.us).filter(u=>u.k===t.k&&onScr(u.x,u.y));S.sel=l;note(l.length+' selected');lastTap=0;return}
 lastTap=own?now:0;lastTapK=own?t.k:null;
 if(own&&!(t.q&&(!t.done||t.hp<t.mh)&&selectedBuilders().length)){S.sel=add?controlGroupMembers(S.sel.concat([t])):[t];ack(t)}

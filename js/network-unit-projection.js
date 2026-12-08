@@ -46,7 +46,8 @@
       const military=!!root.CK_GAME_COMMANDS.militaryUnit?.(u);
       return {...basic,...(u.k==='hulk'||burmeseWarshipProfile(u.k,u.t,world)||u.k==='skirm'&&world.tech?.[u.t]?.imperialSkirmisher||u.k==='batele'&&world.tech?.[u.t]?.heavyBatele?{label:unitName(u.k,u.t,world)}:{}),team:u.t,military,category:military?militaryCategory(u):null,overviewRole:overviewRole(u,false),
         formation:u.netFormation==='split'?'split':'line',pose:pose(u),
-        ...(u.k==='mon'?{faith:Math.max(0,Math.min(100,u.faith??100)),carryingRelic:!!u.rel}:{}),
+        ...(u.k==='mon'?{faith:Math.max(0,Math.min(100,u.faith??100))}:{}),
+        ...(canCarryRelics(u,world)?{carryingRelic:!!u.rel}:{}),
         commands:root.CK_GAME_COMMANDS.unitOptions(world,team,u),
         passengers:(u.cg||[]).filter(c=>c.hp>0&&c.ld===u&&c.t===team).length};
     }

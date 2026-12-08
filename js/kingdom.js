@@ -354,6 +354,13 @@ function georgianChurchWorkRate(u){
    Math.hypot(u.x-(b.x+b.s/2),u.y-(b.y+b.s/2))<=9)return 1.1;
  return 1;
 }
+function canCarryRelics(unit,world=S){
+ return unit?.k==='mon'||unit?.k==='warpriest'&&world?.civ?.[unit.t]===41;
+}
+function relicHomeFor(unit,building){
+ return building?.t===unit.t&&building.done&&building.hp>0&&
+  (building.k==='monastery'||building.k==='fchurch');
+}
 /* The first completed Armenian Fortified Church houses one granted Relic.
  * State is in the team's research ledger, so construction/reconstruction and
  * future save restores cannot mint repeated Relics. */
@@ -391,7 +398,7 @@ function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech){
   const replaced=Math.floor(cost.s*.4);
   return {...cost,w:(cost.w||0)+replaced,s:cost.s-replaced};
  }
- return kind==='mule'&&civs?.[team]===41?{f:15,w:60}:
+ return kind==='mule'&&civs?.[team]===41?{f:cost.f*CIV[41].muleCartCostFactor,w:cost.w*CIV[41].muleCartCostFactor}:
   civs?.[team]===36&&['smith','univ','monastery'].includes(kind)&&cost.w?
   {...cost,w:Math.max(0,cost.w-100)}:cost;
 }
