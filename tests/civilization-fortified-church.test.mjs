@@ -91,6 +91,9 @@ test('Paid Armenian Mule Cart research boosts the matching wood and mining rates
   assert.ok(Math.abs(run(`gm(worker,{k:'${kind}'})`)-rate)<1e-9);
   assert.equal(run(`gm(other,{k:'${kind}'})`),1);
  }
+ run('S.tech[1]={axe:1,saw:1,gmine:1,smine:1}');
+ for(const [kind,rate] of [['w',1.4],['g',1.15],['s',1.15]])
+  assert.ok(Math.abs(run(`gm(other,{k:'${kind}'})`)-rate)<1e-9);
 });
 
 test('Empty Churches cannot fire; villagers and relics produce defensive volleys',()=>{
