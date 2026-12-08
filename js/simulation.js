@@ -76,15 +76,17 @@ function step(dt){
   }
   for(const q of S.rel){
     if(q.c){
-      if(q.c.hp<=0)q.c=null;
-      else{
-        q.x=q.c.x;
-        q.y=q.c.y
+      q.x=q.c.x;
+      q.y=q.c.y;
+      if(q.c.hp<=0){
+        q.c.rel=null;
+        q.c=null;
       }
     }
     if(q.m&&q.m.hp<=0){
-      q.x=q.m.x+1;
-      q.y=q.m.y+1;
+      const offset=(q.m.s||2)/2;
+      q.x=q.m.x+offset;
+      q.y=q.m.y+offset;
       q.m=null
     }
   }

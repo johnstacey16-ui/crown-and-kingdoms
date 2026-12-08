@@ -486,20 +486,20 @@
     }
     if(order.type==='convert'){const target=lookup(order.target);return !!target&&inSight(target,visibility(S,team,W,H),W,H)&&beginConversion(entities,target);}
     if(order.type==='relic'){
-      const [monk]=entities;
-      if(monk.k!=='mon'||!activeUnits(entities))return false;
+      const [carrier]=entities;
+      if(!canCarryRelics(carrier)||!activeUnits(entities))return false;
       const pickup=order.target[0]==='r';
       const target=pickup?S.rel[Number(order.target.slice(1))]:lookup(order.target);
       if(pickup){
-        if(monk.rel||!target?.rl||target.c||target.m||
+        if(carrier.rel||!target?.rl||target.c||target.m||
            !inSight({x:target.x,y:target.y,hp:1},visibility(S,team,W,H),W,H))return false;
-      }else if(!monk.rel||monk.rel.c!==monk||!S.rel.includes(monk.rel)||
-        !target?.done||!(target.hp>0)||target.t!==team||!['monastery','fchurch'].includes(target.k))return false;
-      const route=path(monk,goalNear(target,pickup?.8:1));
+      }else if(!carrier.rel||carrier.rel.c!==carrier||!S.rel.includes(carrier.rel)||
+        !relicHomeFor(carrier,target))return false;
+      const route=path(carrier,goalNear(target,pickup?.8:1));
       if(!route)return false;
-      monk.o='r';monk.tg=target;monk.p=route;monk.rp=1;
-      monk.pt=null;monk.as=0;monk.guardTarget=null;
-      resetConversion(monk);
+      carrier.o='r';carrier.tg=target;carrier.p=route;carrier.rp=1;
+      carrier.pt=null;carrier.as=0;carrier.guardTarget=null;
+      if(carrier.k==='mon')resetConversion(carrier);
       return true;
     }
     if (order.type === 'attack') {
