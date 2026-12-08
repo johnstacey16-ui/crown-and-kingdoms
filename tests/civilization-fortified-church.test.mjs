@@ -98,12 +98,12 @@ test('Georgian Church work aura applies to building progress as well as gatherin
  run("church.hp=0;house.pr=0;upU(worker,1)");
  assert.ok(Math.abs(run('house.pr')-1)<1e-9,'destroyed Church must not boost building');
 });
-test('Fereters grants 2 melee and pierce infantry armour without improving spearmen or foreign troops',()=>{
+test('Fereters leaves base armour unchanged for Armenian and foreign units',()=>{
  const a=game(41),f=game(0);
  const before=a("combatArmor({t:0,k:'mil'},'m')"),beforePierce=a("combatArmor({t:0,k:'mil'},'p')"),spear=a("combatArmor({t:0,k:'spear'},'m')");
  a("S.tech[0].ut41p=1");
- assert.equal(a("combatArmor({t:0,k:'mil'},'m')"),before+2);
- assert.equal(a("combatArmor({t:0,k:'mil'},'p')"),beforePierce+2);
+ assert.equal(a("combatArmor({t:0,k:'mil'},'m')"),before);
+ assert.equal(a("combatArmor({t:0,k:'mil'},'p')"),beforePierce);
  assert.equal(a("combatArmor({t:0,k:'spear'},'m')"),spear);
  const other=f("combatArmor({t:0,k:'mil'},'m')");f("S.tech[0].ut41p=1");
  assert.equal(f("combatArmor({t:0,k:'mil'},'m')"),other);

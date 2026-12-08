@@ -28,6 +28,23 @@ function orderTrebuchetMode(units,mode,team){
 function trebuchetModeLabel(unit){
  return unit.trebSwitch?(unit.trebSwitch.packed?'Packing':'Unpacking'):trebuchetPacked(unit)?'Packed':'Deployed';
 }
+function tickWarriorPriestHealing(priest,dt){
+ if(priest.hp<=0||priest.o!=='i'||!(dt>0))return;
+ priest.hc=(priest.hc||0)-dt;
+ if(priest.hc>1e-8)return;
+ priest.hc=1;
+ const {healRange,healPerSecond}=U.warpriest;
+ let target=null,nearest=healRange*healRange;
+ for(const unit of S.us){
+  if(unit===priest||unit.hp<=0||unit.ld||U[unit.k]?.sh||mechanicalSiege(unit.k)||
+    (unit.t!==priest.t&&diplomacyRelation(priest.t,unit.t)!=='ally')||unit.hp>=mhp(unit))continue;
+  const distance=(unit.x-priest.x)**2+(unit.y-priest.y)**2;
+  if(distance<=nearest&&(!target||distance<nearest)){target=unit;nearest=distance;}
+ }
+ if(!target)return;
+ const rate=S.tech[priest.t]?.ut41p?TE.ut41p.priestHealRate:1;
+ target.hp=Math.min(mhp(target),target.hp+healPerSecond*rate);
+}
 function upU(u,dt){const d=U[u.k];u.cd-=dt;u.rp-=dt;if(u.o!=='a'&&u.wind>0){u.wind=0;u.windTarget=null}let tg=u.tg;if(u.k==='mon'){u.faith=Math.min(100,(u.faith??100)+dt*1.6*(S.tech[u.t].illumination?2:1));if(u.o!=='v')resetConversion(u);}if(u.ld)return;
 if(d.sh&&S.civ?.[u.t]===38&&u.hp>0&&u.hp<mhp(u))
  u.hp=Math.min(mhp(u),u.hp+dt/4);
@@ -54,7 +71,8 @@ if(S.civ?.[u.t]===37&&S.tech?.[u.t]?.ut37&&
  // Polish Villagers regenerate 5/10/15/20 HP per minute by current Age.
  if(u.k==='vil'&&S.civ?.[u.t]===35&&u.hp>0&&u.hp<mhp(u))
   u.hp=Math.min(mhp(u),u.hp+(5+5*Math.max(0,Math.min(3,S.age?.[u.t]||0)))*dt/60);
-if((u.k==='mon'||u.k==='warpriest'&&S.civ?.[u.t]===41)&&(u.hc=(u.hc||0)-dt)<=0){u.hc=1;for(const e of S.us)if(e!==u&&e.t===u.t&&e.hp>0&&!e.ld){const dx=e.x-u.x,dy=e.y-u.y;if(dx*dx+dy*dy>=(u.k==='mon'&&S.civ?.[u.t]===5?64:16))continue;const max=mhp(e);if(e.hp<max)e.hp=Math.min(max,e.hp+(u.k==='warpriest'&&S.tech?.[u.t]?.ut41p?8:4))}}
+if(u.k==='warpriest'&&S.civ?.[u.t]===41)tickWarriorPriestHealing(u,dt);
+if(u.k==='mon'&&(u.hc=(u.hc||0)-dt)<=0){u.hc=1;for(const e of S.us)if(e!==u&&e.t===u.t&&e.hp>0&&!e.ld){const dx=e.x-u.x,dy=e.y-u.y;if(dx*dx+dy*dy>=(S.civ?.[u.t]===5?64:16))continue;const max=mhp(e);if(e.hp<max)e.hp=Math.min(max,e.hp+4)}}
 if(u.k==='mon'&&u.o==='a'){const target=u.tg;if(!beginConversion([u],target)){u.o='i';u.tg=null;u.p=[];}return;}
 // An automatic interception stays local or covers a nearby shooter firing at
 // the protected target. Resume Guard when that threat leaves its boundary.

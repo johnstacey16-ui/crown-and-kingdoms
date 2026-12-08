@@ -28,7 +28,7 @@ const DS={'Battle Elephant':'Heavy cavalry that tramples nearby enemies.','Elite
 'Warrior Priest':'Armenian fighting healer. Fereters improves its healing.',
 'Monaspa':'Georgian cavalry. Nearby friendly Knights and Monaspas boost its melee damage.',
 'Cilician Fleet':'War Galleys and Dromons gain +1 range. Demolition Ships gain a 20% larger blast radius.',
-'Fereters':'Armenian infantry gains 30 hit points and Warrior Priests heal faster.',
+'Fereters':'Armenian infantry other than Spearmen gain 30 hit points. Warrior Priests heal twice as fast.',
 'Svan Towers':'Georgian defensive buildings gain +2 attack.',
 'Aznauri Cavalry':'Georgian mounted troops consume 20% less population capacity.',
 'Leitis':'Lithuanian heavy cavalry. Bypasses melee armour on units and gains attack from stored relics.',

@@ -147,16 +147,15 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  fx:t=>{S.tech[t].armenianInfantry=1},
  ut:{k:'ut41',n:'Cilician Fleet',cost:{w:350,g:300},t:45,age:2,
   fx:t=>{S.tech[t].cilicianFleet=1}},
- ut2:{k:'ut41p',n:'Fereters',cost:{f:550,g:400},t:45,age:3,fx:t=>{
-  for(const k of ['mil','woad','bers','tk','saml','huskarl','jaguar','kamayuk',
-   'shotel','gbeto','eagle','footkonnik','flemish','serjeant','obuch','urumi',
-   'legionary','warpriest']){
-   hpbF(t,k,30);
-   for(const u of S.us)if(u&&u.t===t&&u.k===k&&u.hp>0)u.hp+=30;
-  }
- }},
- elite:{k:'eliteComposite',n:'Elite Composite Bowman',cost:{w:800,g:600},t:50,age:3,
-  hpb:{composite:10},atkb:{composite:2},armor:{p:1}}},
+ ut2:{k:'ut41p',n:'Fereters',cost:{f:550,g:400},t:45,age:3,infantryHealth:30,priestHealRate:2,
+  fx:t=>{
+   const health=TE.ut41p.infantryHealth;
+   const bonuses={};
+   for(const kind of INFARM)if(kind!=='spear')bonuses[kind]=health;
+   applyTechnologyUnitStats({t},{hpb:bonuses});
+  }},
+ elite:{k:'eliteComposite',n:'Elite Composite Bowman',cost:{w:600,g:500},t:45,age:3,
+  hpb:{composite:10},armor:{m:1},trainingTime:10}},
 {n:'Georgians',uu:'monaspa',teamEconomic:{buildingRepairCost:.75},
  d:'Monaspa formation cavalry, mounted regeneration, Svan Towers and Aznauri',
  fx:t=>{S.tech[t].georgianCavalry=1},
