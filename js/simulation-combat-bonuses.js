@@ -236,12 +236,13 @@ function factionCounterBonus(a,t,base){
  return bengali?Math.round((defended+savar+persianTeam)*.75):defended+savar+persianTeam;
 }
 function georgianMonaspaFormationBonus(a){
- if(!a||a.k!=='monaspa'||S.civ?.[a.t]!==42||!S.us.includes(a)||a.hp<=0||a.ld)return 0;
+ if(!a||a.k!=='monaspa'||!S.us.includes(a)||a.hp<=0||a.ld)return 0;
  let nearby=0;
  for(const u of S.us)if(u&&u!==a&&u.t===a.t&&u.hp>0&&!u.ld&&
-  (u.k==='monaspa'||u.k==='knight')&&Math.hypot(u.x-a.x,u.y-a.y)<=6)
-  nearby++;
- return Math.min(4,nearby);
+  (u.k==='monaspa'||u.k==='knight')&&(u.x-a.x)**2+(u.y-a.y)**2<=15**2){
+  if(++nearby===28)return 4;
+ }
+ return Math.floor(nearby/7);
 }
 function terrainElevation(e){
  if(!S?.el||!e||!Number.isFinite(e.x)||!Number.isFinite(e.y))return 0;
@@ -792,7 +793,8 @@ function launchProjectile(a,t){
   aim.tx=Math.max(0,Math.min(W-.001,aim.tx-dy/distance*deviation));
   aim.ty=Math.max(0,Math.min(H-.001,aim.ty+dx/distance*deviation));
  }
- const shot={x:a.x,y:a.y,t,a:{k:a.k,t:a.t,x:a.x,y:a.y},...aim,...(speedBonus>0?{speedBonus}:{})};
+ const shot={x:a.x,y:a.y,t,
+  a:{k:a.k,t:a.t,x:a.x,y:a.y,...(a.svanPiercing===true?{svanPiercing:true}:{})},...aim,...(speedBonus>0?{speedBonus}:{})};
  if(a.k==='dromon'){launchDromonVolley(shot);return}
  if(a.k==='orgun'){launchOrganGunVolley(shot);return}
  S.pj.push(shot);
@@ -884,11 +886,11 @@ function strayProjectileTarget(shot){
  }
  return closest;
 }
-function caravelPassThrough(shot){
+function projectilePassThrough(shot,extension){
  const {a,tx,ty,t}=shot,dx=tx-a.x,dy=ty-a.y,length=Math.hypot(dx,dy);
  if(!Number.isFinite(length)||length<=0)return;
  // Keep the post-impact part of the line short. Stop at a targeted building.
- const limit=length+(t.s?0:1.5);
+ const limit=length+(t.s?0:extension);
  for(const unit of S.us){
   if(unit===t||unit.hp<=0||unit.ld||!isHostile(a.t,unit.t))continue;
   const x=unit.x-a.x,y=unit.y-a.y,along=(x*dx+y*dy)/length;
@@ -928,7 +930,8 @@ function pjs(dt){
    const target=strayProjectileTarget(p);
    if(target)dmgT(p.a,target);
   }
-  if(p.a.k==='caravel')caravelPassThrough(p);
+  if(p.a.k==='caravel')projectilePassThrough(p,1.5);
+  if(p.a.svanPiercing===true)projectilePassThrough(p,2);
   // Ballista Elephant bolts deal secondary damage along their firing line.
   // Use the saved shooter coordinates and a bounded extension beyond impact.
   if(p.a.k==='ballistaEle'&&Number.isFinite(p.a.x)&&Number.isFinite(p.a.y)){

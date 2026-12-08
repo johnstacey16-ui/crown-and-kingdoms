@@ -159,11 +159,11 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
 {n:'Georgians',uu:'monaspa',teamEconomic:{buildingRepairCost:.75},
  d:'Monaspa formation cavalry, mounted regeneration, Svan Towers and Aznauri',
  fx:t=>{S.tech[t].georgianCavalry=1},
- ut:{k:'ut42',n:'Svan Towers',cost:{w:450,g:300},t:45,age:2,
+ ut:{k:'ut42',n:'Svan Towers',cost:{f:300,g:200},t:45,age:2,
   fx:t=>{S.tech[t].svanTowers=1}},
  ut2:{k:'ut42p',n:'Aznauri Cavalry',cost:{f:550,g:250},t:60,age:3,
   fx:t=>{S.tech[t].aznauriCavalry=1}},
- elite:{k:'eliteMonaspa',n:'Elite Monaspa',cost:{f:1000,g:700},t:55,age:3,
+ elite:{k:'eliteMonaspa',n:'Elite Monaspa',cost:{f:1000,g:700},t:45,age:3,
   hpb:{monaspa:10},atkb:{monaspa:2},armor:{m:2}}}];
 CIV.forEach(c=>{TE[c.ut.k]=c.ut;if(c.ut2)TE[c.ut2.k]=c.ut2;if(c.elite)TE[c.elite.k]=c.elite});
 // Already paid Castle research can finish in older saves.

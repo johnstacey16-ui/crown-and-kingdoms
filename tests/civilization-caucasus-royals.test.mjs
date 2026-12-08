@@ -1,12 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
 import {headlessGame} from './helpers/headless-game.mjs';
+
+const commandUi=readFileSync(new URL('../js/ui-commands.js',import.meta.url),'utf8');
+const unitStats=commandUi.slice(commandUi.indexOf('function stt(a){'),commandUi.indexOf('// The radial renderer'));
 
 function game(civ){
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
- vm.runInContext(source+'\nglobalThis.caucasusEval=code=>eval(code);',sandbox);
+ vm.runInContext(source+'\n'+unitStats+'\nglobalThis.caucasusEval=code=>eval(code);',sandbox);
  const run=sandbox.caucasusEval;
  run("seedOv=411126;kingdoms=2;startAge=3;startRes=3;startArmy=0;start();S.civ=["+civ+",0];S.age=[3,3];S.tech=[{},{}];S.us=[];S.bs=[];S.nodes=[];S.rel=[];S.pj=[];S.nd.fill(null);S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.ex.fill(1);S.vs.fill(1);S.res=S.res.map(()=>({f:10000,w:10000,g:10000,s:10000}));globalThis.bar=addB(0,'bar',12,12,true);globalThis.castle=addB(0,'castle',23,12,true);globalThis.monastery=addB(0,'fchurch',35,12,true);globalThis.dock=addB(0,'dock',46,12,true)");
  return run;
@@ -120,23 +124,44 @@ test('Cilician Fleet grants Armenian Galley range only to its researching team',
  assert.equal(run("attackRange({k:'gal',t:0})"),before+1);
  assert.equal(run("attackRange({k:'gal',t:1})"),before);
 });
-test('Monaspa proximity attack bonus requires a living nearby friendly Knight',()=>{
+test('Monaspa formation counts groups of seven eligible neighbours within fifteen tiles',()=>{
  const run=game(42);
- run("globalThis.monaspa=addU(0,'monaspa',23,29);globalThis.enemy=addU(1,'mil',25,29);enemy.hp=500;globalThis.knight=addU(0,'knight',24,29)");
+ run(`globalThis.monaspa=addU(0,'monaspa',23,29);
+  globalThis.enemy=addU(1,'mil',25,29);enemy.hp=500;
+  globalThis.addFormation=(count)=>Array.from({length:count},(_,i)=>addU(0,i%2?'knight':'monaspa',38,29));
+  addFormation(6)`);
  const hit=()=>run("(()=>{enemy.hp=500;dmgT(monaspa,enemy);return 500-enemy.hp})()");
- const group=hit();
- run("knight.hp=0");
- assert.equal(group-hit(),1);
- run("S.civ[0]=0;knight.hp=100");
- assert.equal(hit(),group-1);
+ const solo=hit();
+ assert.equal(run('georgianMonaspaFormationBonus(monaspa)'),0);
+ run(`globalThis.seventh=addU(0,'knight',38.1,29);
+  addU(1,'knight',23,29);addU(0,'knight',23,29).hp=0;
+  addU(0,'knight',23,29).ld=castle`);
+ assert.equal(hit(),solo);
+ run('seventh.x=38');
+ assert.equal(hit(),solo+1);
+ assert.match(run('stt(monaspa)'),/Atk 12\+1 /);
+ run('addFormation(21)');
+ assert.equal(hit(),solo+4);
+ run('addFormation(7);S.tech[0].eliteMonaspa=1;S.tech[0].atkb={monaspa:2}');
+ assert.equal(run('georgianMonaspaFormationBonus(monaspa)'),4);
+ run('monaspa.t=1');
+ assert.equal(run('georgianMonaspaFormationBonus(monaspa)'),0);
+ run("for(let i=0;i<13;i++)addU(1,'knight',23,29)");
+ assert.equal(run('georgianMonaspaFormationBonus(monaspa)'),2);
 });
-test('Georgian mounted regeneration by Imperial Age does not affect infantry',()=>{
+test('Georgian mounts regenerate by age including regular Scouts, Knights and ranged riders',()=>{
  const run=game(42);
- run("globalThis.rider=addU(0,'monaspa',21,28);globalThis.foot=addU(0,'mil',22,28);rider.hp=50;foot.hp=10;S.age[0]=3");
- run("upU(rider,1)");
- assert.ok(Math.abs(run("rider.hp")-(50+14/60))<1e-8);
- run("upU(foot,1)");
- assert.equal(run("foot.hp"),10);
+ run(`globalThis.riders=['scout','knight','cavarch','monaspa'].map((k,i)=>addU(0,k,21+i,28));
+  globalThis.foot=addU(0,'mil',21,30);globalThis.other=addU(1,'knight',44,30);
+  foot.hp=10;other.hp=50`);
+ for(const [age,rate] of [0,2,8,14].entries()){
+  run(`S.age[0]=${age};for(const rider of riders){rider.hp=25;upU(rider,1)}`);
+  assert.ok(run(`riders.every(rider=>Math.abs(rider.hp-(25+${rate}/60))<1e-8)`));
+ }
+ run(`riders[0].hp=mhp(riders[0])-.1;upU(riders[0],1);upU(foot,1);upU(other,1)`);
+ assert.ok(run('riders[0].hp===mhp(riders[0])'));
+ assert.equal(run('foot.hp'),10);
+ assert.equal(run('other.hp'),50);
 });
 test('Aznauri discounts living and queued Georgian cavalry population by twenty percent',()=>{
  const run=game(42);
@@ -152,6 +177,33 @@ test('Svan Towers adds defensive attack without leaking to another team',()=>{
  run("globalThis.defender=addU(1,'mil',21,28);defender.hp=500");
  const hit=()=>run("(()=>{defender.hp=500;dmgT({k:'cs',t:0},defender);return 500-defender.hp})()");
  const before=hit();
+ assert.equal(run('JSON.stringify(TE.ut42.cost)'),JSON.stringify({f:300,g:200}));
+ assert.equal(run('TE.ut42.t'),45);
+ assert.equal(run('TE.eliteMonaspa.t'),45);
  run("S.tech[0].ut42=1");
  assert.equal(hit(),before+2);
+ run('S.civ[0]=0');
+ assert.equal(hit(),before);
+});
+test('Only researched Georgian Watch Tower shots pierce and the marker survives a reload',()=>{
+ const run=game(42);
+ run(`globalThis.tower=addB(0,'tower',56,20,true);
+  addU(1,'mil',61,21);
+  upB(tower,.1)`);
+ assert.equal(run('S.pj.length'),1);
+ assert.equal(run('S.pj[0].a.svanPiercing'),undefined);
+ run('S.tech[0].ut42=1;S.pj=[];tower.cd=0;upB(tower,.1)');
+ assert.equal(run('S.pj[0].a.svanPiercing'),true);
+ run(`addU(1,'mil',59,21);addU(1,'mil',62,21);addU(1,'mil',64,21);
+  addU(1,'mil',62,22);addU(0,'mil',62,21)`);
+ assert.equal(run("saveG(false,'svan-flight')&&loadG(false,'svan-flight')"),true);
+ assert.equal(run('S.pj[0].a.svanPiercing'),true);
+ run('pjs(10)');
+ assert.equal(run(`S.us.filter(u=>u.hp<40).map(u=>u.x).join(',')`),'61,59,62');
+ run(`S.pj=[];globalThis.church=S.bs.find(b=>b.k==='fchurch');
+  S.rel.push({x:church.x,y:church.y,m:church});
+  addU(1,'mil',church.x+3,church.y+1);upB(church,.1)`);
+ assert.equal(run('S.pj.length'),1);
+ assert.equal(run('S.pj[0].a.k'),'tw');
+ assert.equal(run('S.pj[0].a.svanPiercing'),undefined);
 });
