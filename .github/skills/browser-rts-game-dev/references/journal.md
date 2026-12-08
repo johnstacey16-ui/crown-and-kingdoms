@@ -299,3 +299,7 @@ After `23c37bff`, Composite Bowmen preserve pierce armour on ships, siege and bu
 ### 2026-12-08 — Armenian relic orders and Mule Cart economy
 
 After `89dbc2fc`, Warrior Priests share the Priest and Monk relic route with solo A commands, the authenticated map and AI objective assignment. The host checks sight and ownership before accepting these orders. The first Church uses a single persistent grant, and demolished monasteries and Churches drop their stored relics at the centre. Mule Cart costs and gather multipliers read the Armenian civilization data. [Current Armenian bonuses](https://aoe2civs.com/civ/armenians).
+
+### 2026-12-08 — Georgian formation, regeneration and tower fire
+
+After `0b2d6020`, Monaspa damage and the unit panel share the same capped formation calculation. Converted Monaspas use their current owner's troops. Mounted healing recognizes both cavalry armour classes and mounted unit profiles. Watch Tower shots capture their piercing effect at launch so a save and reload preserves the line of damage. Fortified Church arrows share the tower attack profile and retain their normal trajectory. [Monaspa formation](https://ageofempires.fandom.com/wiki/Monaspa) · [Svan Towers research](https://aoe2-counterforge.github.io/en/tech/svan-towers).
