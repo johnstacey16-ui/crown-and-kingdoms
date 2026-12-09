@@ -307,3 +307,7 @@ After `0b2d6020`, Monaspa damage and the unit panel share the same capped format
 ### 2026-12-09 — Georgian economy and fractional housing
 
 After `4c553191`, paid Aznauri research applies to both mounted profiles and the cavalry armour set. The production queue reserves each unit's actual population and the spawn tick rechecks living capacity. Integer tenths keep exact-cap starts and save/reload checks reproducible. Live cases cover the starting Mule Cart, the nine-tile Church aura, high-ground damage and the worker's price when repairing allied buildings. [Aznauri Cavalry](https://aoe2civs.com/tech/aznauri-cavalry) · [Georgian bonuses](https://aoe2civs.com/civ/georgians).
+
+### 2026-12-09 — Bulgarian promotions, prices and Bagains
+
+After `3b9add7e`, automatic Militia ranks apply the existing health and attack research ledger on each age advance. Wounded units retain missing HP, and queued units arrive at the current rank. Forecasts and authoritative orders use the same discounted prices. Bagains takes 40 seconds and adds five melee armour, verified in actual combat. [Bulgarian tech tree](https://age2hub.com/en/civs/bulgarians/tree) · [Bagains](https://aoe2civs.com/tech/bagains).
