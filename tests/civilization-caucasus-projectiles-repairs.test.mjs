@@ -52,6 +52,33 @@ test('Reject malformed saved secondary projectile flags and attacker classes',()
  run("j.pj[1].a.galleySecondary=true;j.pj[1].a.k='arc';localStorage.setItem('galley-guard',JSON.stringify(j))");
  assert.equal(run("loadG(false,'galley-guard')"),false);
 });
+test('Georgian units and buildings take fifteen percent less damage above an attacker',()=>{
+ const run=game(42);
+ run(`S.el.fill(0);globalThis.attacker=addU(1,'knight',28,30);
+  globalThis.defender=addU(0,'mil',29,30)`);
+ const damage=target=>run(`(()=>{const hp=${target}.hp;dmgT(attacker,${target});const dealt=hp-${target}.hp;${target}.hp=hp;return dealt})()`);
+ const base=damage('defender'),buildingBase=damage('house');
+ run('S.el[30*W+29]=1;S.el[31*W+31]=1');
+ assert.ok(Math.abs(damage('defender')-base*.85)<1e-8);
+ assert.ok(Math.abs(damage('house')-buildingBase*.85)<1e-8);
+ run('S.el[30*W+28]=1');
+ assert.equal(damage('defender'),base);
+ assert.equal(damage('house'),buildingBase);
+ run('S.el[30*W+28]=2');
+ assert.equal(damage('defender'),base);
+ run('S.el[30*W+28]=0;S.civ[0]=0');
+ assert.equal(damage('defender'),base);
+});
+test('Georgian projectile defence uses the firing position captured at launch',()=>{
+ const run=game(42);
+ run(`S.el.fill(0);globalThis.launcher={k:'cs',t:1,x:24,y:31};
+  S.el[31*W+31]=1`);
+ const damage=()=>run(`(()=>{const hp=house.hp;launchProjectile(launcher,house);launcher.x=29;pjs(20);const dealt=hp-house.hp;house.hp=hp;launcher.x=24;return dealt})()`);
+ run('S.el[31*W+29]=1');
+ const onHill=damage();
+ run('S.el[31*W+24]=1');
+ assert.ok(Math.abs(onHill-damage()*.85)<1e-8);
+});
 test('Georgian repair bonus cuts paid building repair cost but not repair speed',()=>{
  const a=game(42),b=game(0);
  for(const run of [a,b])run("house.hp=house.mh/2;globalThis.beforeW=S.res[0].w;globalThis.heal=repairBuildingWithResources(worker,house,1);globalThis.spent=beforeW-S.res[0].w");
@@ -59,11 +86,20 @@ test('Georgian repair bonus cuts paid building repair cost but not repair speed'
  assert.equal(a('heal'),b('heal'));
  assert.ok(Math.abs(a('spent')/b('spent')-.75)<1e-8);
 });
-test('Georgian team bonus follows alliance changes without duplicating the discount',()=>{
+test('The worker pays Georgian repair prices while allied and the bonus does not stack',()=>{
  const run=game(0);
- run("S.civ[1]=42;S.dip[0][1]=S.dip[1][0]='ally';house.hp=house.mh/2;globalThis.beforeW=S.res[0].w;repairBuildingWithResources(worker,house,1);globalThis.allyCost=beforeW-S.res[0].w");
- run("S.dip[0][1]=S.dip[1][0]='neutral';house.hp=house.mh/2;globalThis.beforeW=S.res[0].w;repairBuildingWithResources(worker,house,1)");
- assert.ok(Math.abs(run('allyCost/(beforeW-S.res[0].w)')-.75)<1e-8);
+ run(`S.civ[1]=42;globalThis.allyHouse=addB(1,'house',28,33,true);
+  S.dip[0][1]=S.dip[1][0]='ally'`);
+ const cost=building=>run(`(()=>{const b=${building},before=S.res[0].w;b.hp=b.mh/2;
+  repairBuildingWithResources(worker,b,1);return before-S.res[0].w})()`);
+ const foreignWood=run('S.res[1].w'),allyCost=cost('allyHouse');
+ assert.equal(run('S.res[1].w'),foreignWood);
+ assert.equal(cost('house'),allyCost);
+ run('S.civ[0]=42');
+ assert.equal(cost('allyHouse'),allyCost);
+ run(`S.civ[0]=0;S.dip[0][1]=S.dip[1][0]='neutral'`);
+ assert.equal(cost('allyHouse'),0);
+ assert.ok(Math.abs(allyCost/cost('house')-.75)<1e-8);
 });
 test('Building repairs halt without enough resources and never overdraft',()=>{
  const run=game(42);

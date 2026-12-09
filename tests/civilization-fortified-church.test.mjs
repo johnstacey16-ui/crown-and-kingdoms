@@ -106,15 +106,21 @@ test('Empty Churches cannot fire; villagers and relics produce defensive volleys
  run("S.rel=[{rl:1,c:null,m:church},{rl:1,c:null,m:church}];church.cd=0;upB(church,1)");
  assert.equal(run('shots'),4);
 });
-test('Only completed friendly Georgian churches boost nearby villagers',()=>{
+test('Georgian Church work aura reaches nine tiles and overlapping Churches grant it once',()=>{
  const run=game(42);
- run("globalThis.villager=addU(0,'vil',24,14);globalThis.far=addU(0,'vil',70,65);globalThis.foreign=addU(1,'vil',24,14)");
+ run(`globalThis.villager=addU(0,'vil',church.x+church.s/2+9,church.y+church.s/2);
+  globalThis.foreign=addU(1,'vil',villager.x,villager.y);
+  globalThis.node={k:'w'};globalThis.fast=gm(villager,node)`);
  assert.equal(run('georgianChurchWorkRate(villager)'),1.1);
- assert.equal(run('georgianChurchWorkRate(far)'),1);
- assert.equal(run('georgianChurchWorkRate(foreign)'),1);
- run("globalThis.node={k:'w'};globalThis.fast=gm(villager,node);church.hp=0");
+ run('villager.x+=.01');
  assert.equal(run('georgianChurchWorkRate(villager)'),1);
- assert.ok(run('fast')>run('gm(villager,node)'));
+ assert.ok(Math.abs(run('fast/gm(villager,node)')-1.1)<1e-9);
+ run(`villager.x-=.01;globalThis.extra=addB(0,'fchurch',church.x+6,church.y,true);
+  S.dip[0][1]=S.dip[1][0]='ally'`);
+ assert.equal(run('georgianChurchWorkRate(villager)'),1.1);
+ assert.equal(run('georgianChurchWorkRate(foreign)'),1);
+ run('church.hp=0;extra.done=false');
+ assert.equal(run('georgianChurchWorkRate(villager)'),1);
 });
 
 test('first completed Armenian Church grants exactly one persistent owned relic',()=>{

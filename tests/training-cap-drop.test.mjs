@@ -20,7 +20,7 @@ function trainingFixture({queue=[{k:'vil',t:1}],population=2,capacity=2}={}){
  let currentPopulation=population,currentCapacity=capacity,spawned=0;
  const context={
   attackRange:()=>0,U,B,TE,S,note:()=>{},sfx:()=>{},foe:()=>null,
-  unitName:k=>k,livePopulation:()=>currentPopulation,capOf:()=>currentCapacity,
+  unitName:k=>k,livePopulation:()=>currentPopulation,unitFitsPopulation:(_team,_kind,used)=>used+1<=currentCapacity,
   trainRate:()=>1,spawnPos:()=>[5.5,5.5],
   addU:(team,kind,x,y)=>{
    spawned++;currentPopulation++;
