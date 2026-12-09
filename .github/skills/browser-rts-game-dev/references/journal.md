@@ -315,3 +315,7 @@ After `3b9add7e`, automatic Militia ranks apply the existing health and attack r
 ### 2026-12-09 — Bulgarian Konnik ranks and Krepost
 
 After `37a347fc`, the Krepost shares the Castle's Konnik rank ledger and offers Elite research. Dismounting reserves one population slot and schedules one infantry unit on the simulation clock. Saving and multiplayer checksums retain the pending record. The base and Elite infantry use their own stats and original artwork. Stirrups uses a three-quarter reload interval on the eligible cavalry lines. [Konnik stats](https://aoe2civs.com/unit/konnik) · [Krepost Elite research](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-153015/).
+
+### 2026-12-09 — Tatar livestock, research and sight
+
+After `00c2b215`, a newly completed Castle Age Town Centre uses the shared deterministic sheep placement rule. A Tatar gatherer applies the 50% bonus once and records the change in saves and multiplayer checksums. Castle and Imperial age grants use the existing research ledger. Downhill attacks read projectile launch elevation, and mounted-archer sight reads the projected world's alliances. [Tatar bonuses](https://aoe2civs.com/civ/tatars) · [Parthian Tactics](https://aoe2civs.com/tech/parthian-tactics).
