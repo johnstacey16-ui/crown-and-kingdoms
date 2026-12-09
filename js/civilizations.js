@@ -161,7 +161,7 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  fx:t=>{S.tech[t].georgianCavalry=1},
  ut:{k:'ut42',n:'Svan Towers',cost:{f:300,g:200},t:45,age:2,
   fx:t=>{S.tech[t].svanTowers=1}},
- ut2:{k:'ut42p',n:'Aznauri Cavalry',cost:{f:550,g:250},t:60,age:3,
+ ut2:{k:'ut42p',n:'Aznauri Cavalry',cost:{f:550,g:250},t:45,age:3,
   fx:t=>{S.tech[t].aznauriCavalry=1}},
  elite:{k:'eliteMonaspa',n:'Elite Monaspa',cost:{f:1000,g:700},t:45,age:3,
   hpb:{monaspa:10},atkb:{monaspa:2},armor:{m:2}}}];

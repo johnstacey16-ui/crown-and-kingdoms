@@ -60,15 +60,21 @@ function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age){
   return {...cost,g:Math.ceil(cost.g*.4)};
  return civs?.[team]===26&&cost.g?{...cost,g:Math.round(cost.g*.8)}:cost;
 }
-function queuedPopulation(t){return S.bs.reduce((n,b)=>n+(b&&b.t===t&&b.hp>0&&Array.isArray(b.q)?b.q.length:0),0)}
+function queuedPopulation(t){
+ let tenths=0;
+ for(const b of S.bs)if(b&&b.t===t&&b.hp>0&&Array.isArray(b.q)){
+  for(const q of b.q)if(q)tenths+=unitPopulationTenths(t,q.k);
+ }
+ return tenths/10;
+}
 function train(b,k){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech[b.t]||!B[b.k]||!Array.isArray(B[b.k].tr)||!trOf(b).includes(k)||!U[k]||!Array.isArray(b.q)||b.rs)return false;const t=b.t,d=U[k],unlock=unitTrainingUnlock(b,k,S);if(unlock.state!=='available'){if(!t)note(unlock.reason);return false}const cost=typeof unitTrainingCost==='function'?unitTrainingCost(t,k):d.cost;if(!can(t,cost)){if(!t)note('Not enough resources');return false}
-if(popOf(t)>=capOf(t)){
+const population=popOf(t),capacity=capOf(t);
+if(!unitFitsPopulation(t,k,population,capacity)){
  if(!t){
-  const population=popOf(t),capacity=capOf(t);
-  if(typeof popLimit==='number'&&Number.isFinite(popLimit)&&population>=popLimit)
+  if(typeof popLimit==='number'&&Number.isFinite(popLimit)&&!unitFitsPopulation(t,k,population,popLimit))
    note('Population limit reached ('+population+'/'+popLimit+')');
   else{
-   const houses=Math.ceil((population+1-capacity)/5);
+   const houses=Math.ceil((Math.round(population*10)+unitPopulationTenths(t,k)-capacity*10)/50);
    note('Population full ('+population+'/'+capacity+'): build '+houses+' House'+(houses===1?'':'s'));
   }
  }
@@ -108,7 +114,7 @@ function productionQueueWait(b){
  const q=b?.q?.[0];
  if(!b?.done||!(b.hp>0)||!Number.isInteger(b.t)||!S?.tech?.[b.t]||!q||!U[q.k]||!Number.isFinite(q.t)||q.t>0)return null;
  const live=livePopulation(b.t);
- if(typeof popLimit==='number'&&Number.isFinite(popLimit)&&live>=popLimit)return {label:'Population limit',hint:'The match population limit has been reached.'};
- if(live>=capOf(b.t))return {label:'Housing needed',hint:'Build Houses to continue training.'};
+ if(typeof popLimit==='number'&&Number.isFinite(popLimit)&&!unitFitsPopulation(b.t,q.k,live,popLimit))return {label:'Population limit',hint:'The match population limit has been reached.'};
+ if(!unitFitsPopulation(b.t,q.k,live))return {label:'Housing needed',hint:'Build Houses to continue training.'};
  return spawnPos(b)?null:{label:'Exit blocked',hint:'Clear space around this building to release trained units.'};
 }

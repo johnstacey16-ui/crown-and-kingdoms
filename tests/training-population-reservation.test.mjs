@@ -16,6 +16,7 @@ const context = {
   can: (team, cost) => Object.entries(cost).every(([k, n]) => S.res[team][k] >= n),
   pay: (team, cost, refund = 0) => { for (const [k, n] of Object.entries(cost)) S.res[team][k] += refund ? n : -n; },
   popOf: team => population[team] + S.bs.reduce((n,b)=>n+(b.t===team&&b.hp>0?b.q.length:0),0), capOf: team => caps[team],
+  unitFitsPopulation: (_team,_kind,used,cap) => used+1<=cap, unitPopulationTenths: () => 10,
 };
 context.trOf=b=>context.B[b.k]?.tr||[];
 vm.createContext(context);

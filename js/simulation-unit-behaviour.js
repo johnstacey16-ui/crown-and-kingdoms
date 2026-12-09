@@ -64,7 +64,7 @@ if(S.civ?.[u.t]===37&&S.tech?.[u.t]?.ut37&&
    ELEPHANT_UNITS.has(u.k)&&u.hp>0&&u.hp<mhp(u))
  u.hp=Math.min(mhp(u),u.hp+TE.ut37.healthPerSecond*dt);
  // Georgian mounted troops restore health by age.
- if(S.civ?.[u.t]===42&&(U[u.k]?.mt||CAVARM.has(u.k))&&u.hp>0&&u.hp<mhp(u)){
+ if(S.civ?.[u.t]===42&&isMountedUnit(u.k)&&u.hp>0&&u.hp<mhp(u)){
   const age=Math.max(0,Math.min(3,S.age?.[u.t]||0));
   u.hp=Math.min(mhp(u),u.hp+[0,2,8,14][age]*dt/60);
  }
