@@ -57,18 +57,52 @@ test('Steppe Lancers and Castle Flaming Camels obey faction access, age and rese
  assert.equal(run("trOf(allyCastle).includes('flamecamel')"),false);
 });
 
-test('Krepost authorization, paid construction and Konnik production use same civilization boundary',()=>{
+test('The Krepost is built for stone and shares Bulgarian Konnik production and Elite research',()=>{
  const run=fixture(29);
- assert.equal(run("civilizationBuildingAllowed('krepost',0)"),true);
+ run(`S.nodes=[];popLimit=200;S.age[0]=1;globalThis.worker=addU(0,'vil',33.5,32.5);
+  globalThis.buildKrepost=()=>CK_GAME_COMMANDS.execute({type:'build',value:'krepost',
+   entities:[worker.netId],point:{x:34,y:31}},0,2)`);
  assert.equal(run("civilizationBuildingAllowed('krepost',1)"),false);
- assert.equal(run("trOf(krepost).includes('konnik')"),true);
+ assert.equal(run('buildKrepost()'),false);
+ run('S.age[0]=2;S.res[0].s=350');
+ assert.deepEqual(json(run,"CK_GAME_COMMANDS.buildOptions(S,0).flat().find(option=>option.value==='krepost').cost"),{s:350});
+ assert.equal(run('buildKrepost()'),true);
+ assert.equal(run('S.res[0].s'),0);
+ assert.equal(run('S.res[0].w'),10000);
+ assert.equal(run('worker.tg.mh'),2600);
+ const capacity=run('capOf(0)');
+ run(`worker.tg.pr=B.krepost.bt-.5;upU(worker,1)`);
+ assert.equal(run('worker.tg.done'),true);
+ assert.equal(run('capOf(0)'),capacity+20);
+ assert.equal(run('civilizationGarrisonCapacity(krepost)'),20);
+ assert.equal(run("research(krepost,'eliteKonnik')"),false);
  assert.equal(run("train(krepost,'konnik')"),true);
- assert.equal(run('krepost.q[0].k'),'konnik');
- assert.equal(run("technologyTreeModel(0,S).buildings.some(b=>b.id==='krepost')"),true);
+ assert.equal(run('krepost.q[0].t'),16);
+ assert.equal(run('S.res[0].f'),9940);
+ assert.equal(run('S.res[0].g'),9930);
+ run('upB(krepost,16)');
+ assert.equal(run("S.us.find(u=>u.k==='konnik').hp"),100);
+ run(`globalThis.mounted=S.us.find(u=>u.k==='konnik');mounted.hp=90;
+  globalThis.foot=addU(0,'footkonnik',45,27);foot.hp=40;
+  S.age[0]=3`);
+ assert.equal(run("research(krepost,'eliteKonnik')"),true);
+ assert.equal(run('krepost.rs.t'),70);
+ assert.equal(run("research(castle,'eliteKonnik')"),false);
+ run('upB(krepost,70)');
+ assert.equal(run('mounted.hp'),110);
+ assert.equal(run('mhp(mounted)'),120);
+ assert.equal(run('foot.hp'),45);
+ assert.equal(run('mhp(foot)'),50);
+ assert.equal(run('U.konnik.dmg+S.tech[0].atkb.konnik'),14);
+ assert.equal(run('U.footkonnik.dmg+S.tech[0].atkb.footkonnik'),13);
+ assert.deepEqual(json(run,"[combatArmor(mounted,'m'),combatArmor(mounted,'p'),combatArmor(foot,'m'),combatArmor(foot,'p')]"),[2,2,2,2]);
+ assert.equal(run("train(krepost,'konnik')"),true);
+ assert.equal(run('krepost.q[0].t'),16);
+ run('S.tech[0].cons=1;upB(krepost,12)');
+ assert.equal(run("S.us.filter(u=>u.k==='konnik').at(-1).hp"),120);
  run('S.civ[0]=30');
- assert.equal(run("civilizationBuildingAllowed('krepost',0)"),false);
  assert.equal(run("trOf(krepost).includes('konnik')"),false);
- assert.equal(run("train(krepost,'konnik')"),false);
+ assert.equal(run("rsOf(krepost).includes('eliteKonnik')"),false);
  assert.equal(run("technologyTreeModel(0,S).buildings.some(b=>b.id==='krepost')"),false);
 });
 
@@ -77,9 +111,17 @@ test('Bulgarians research Stirrups and Bagains for actual cavalry speed and infa
  const before=run("attackReload({k:'konnik',t:0})");
  const enemy=run("attackReload({k:'konnik',t:1})");
  assert.equal(before,enemy);
+ const unaffected=json(run,"['footkonnik','cavarch'].map(k=>attackReload({k,t:0}))");
  assert.equal(run("research(castle,'ut29')"),true);
- run('upB(castle,40.1)');
- assert.ok(run("attackReload({k:'konnik',t:0})")<before);
+ assert.equal(run('S.res[0].f'),9600);
+ assert.equal(run('S.res[0].g'),9800);
+ run('upB(castle,34)');
+ assert.equal(run("attackReload({k:'konnik',t:0})"),before);
+ run('upB(castle,1)');
+ assert.ok(Math.abs(run("attackReload({k:'konnik',t:0})")-1.8)<1e-9);
+ for(const k of ['scout','knight'])
+  assert.equal(run(`attackReload({k:'${k}',t:0})`),run(`attackReload({k:'${k}',t:1})`)*.75);
+ assert.deepEqual(json(run,"['footkonnik','cavarch'].map(k=>attackReload({k,t:0}))"),unaffected);
  assert.equal(run("attackReload({k:'konnik',t:1})"),enemy);
  run(`globalThis.target=addU(0,'mil',23,26);globalThis.attacker=addU(1,'knight',24,26);
   globalThis.meleeDamage=()=>{target.hp=40;dmgT(attacker,target);return 40-target.hp}`);
@@ -165,18 +207,31 @@ test('Bulgarian economy prices match the tech tree and authoritative build and r
  assert.equal(run("worker.tg?.k"),'tc');
 });
 
-test('Konnik death spawns one dismounted hostile-targeting infantry, not infinite free troops',()=>{
+test('Konnik dismount reserves its population and survives save, replay and duplicate lethal hits',()=>{
  const run=fixture(29);
- run("globalThis.mounted=addU(0,'konnik',22,28);globalThis.foeUnit=addU(1,'mil',23,28);globalThis.enemy=addU(1,'knight',22.5,28);mounted.tg=foeUnit;mounted.o='a';mounted.hp=1");
- const length=run('S.us.length');
- run('dmgT(enemy,mounted)');
+ run(`S.nodes=[];popLimit=10;
+  for(let i=0;i<9;i++)addU(0,'mil',24+i,37);
+  globalThis.mounted=addU(0,'konnik',22,28);globalThis.foeUnit=addU(1,'mil',23,28);
+  globalThis.enemy=addU(1,'knight',22.5,28);mounted.tg=foeUnit;mounted.o='a';mounted.hp=1;
+  dmgT(enemy,mounted);dmgT(enemy,mounted)`);
  assert.equal(run('mounted.dead'),1);
- assert.equal(run('S.us.length'),length+1);
- assert.equal(run("S.us[S.us.length-1].k"),'footkonnik');
- assert.equal(run("S.us[S.us.length-1].t"),0);
- assert.equal(run('S.us[S.us.length-1].hp'),45);
- run('dmgT(enemy,mounted)');
- assert.equal(run('S.us.length'),length+1,'corpse cannot dismount twice');
+ assert.equal(run("S.us.some(u=>u.k==='footkonnik')"),false);
+ assert.equal(run('S.konnikDismounts.length'),1);
+ assert.equal(run('livePopulation(0)'),10);
+ assert.equal(run("train(krepost,'konnik')"),false);
+ const hash=run('CK_SIM_SYNC.worldCheckpoint(S,1).hash');
+ run('S.konnikDismounts[0].at-=.1');
+ assert.notEqual(run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),hash);
+ run('S.konnikDismounts[0].at=S.t+3;compactPositive(S.us,"hp")');
+ assert.equal(run("saveG(false,'dismount')&&loadG(false,'dismount')"),true);
+ run('S.t+=2.99;tickKonnikDismounts()');
+ assert.equal(run("S.us.some(u=>u.k==='footkonnik')"),false);
+ run('S.humanTeams=[0,1];step(.01);tickKonnikDismounts()');
+ assert.equal(run("S.us.filter(u=>u.k==='footkonnik').length"),1);
+ assert.equal(run("S.us.find(u=>u.k==='footkonnik').tg?.k"),'mil');
+ assert.equal(run("S.us.find(u=>u.k==='footkonnik').hp"),45);
+ assert.equal(run('livePopulation(0)'),10);
+ assert.equal(run('S.konnikDismounts.length'),0);
 });
 
 test('Tatar Keshiks generate gold only on actual surviving enemy combat hits',()=>{

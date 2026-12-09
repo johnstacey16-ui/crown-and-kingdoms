@@ -43,9 +43,9 @@ elite:{k:'eliteArambai',n:'Elite Arambai',cost:{f:1000,g:750},t:65,age:3,hpb:{ar
 ut2:{k:'ut28p',n:'Paper Money',cost:{f:550,w:200},t:60,age:3,woodGoldRate:.038,fx:t=>{S.tech[t].paperMoney=1}},
 elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age:3,hpb:{rattan:5},atkb:{rattan:1},armor:{p:2},range:1,accuracy:.9}},
 {n:'Bulgarians',teamWork:{smith:1.8},uu:'konnik',d:'Free Militia-line upgrades; lower Blacksmith and Siege Workshop food costs and Town Centre stone costs; Konnik cavalry and Krepost',fx:t=>{S.tech[t].bulgarianInfantry=1},
- ut:{k:'ut29',n:'Stirrups',cost:{f:300,g:200},t:40,age:2,fx:t=>{S.tech[t].stirrups=1}},
+ ut:{k:'ut29',n:'Stirrups',cost:{f:400,g:200},t:35,age:2,fx:t=>{S.tech[t].stirrups=1}},
  ut2:{k:'ut29p',n:'Bagains',cost:{f:900,g:450},t:40,age:3,fx:t=>{S.tech[t].bagains=1}},
- elite:{k:'eliteKonnik',n:'Elite Konnik',cost:{f:1000,g:750},t:65,age:3,hpb:{konnik:20},atkb:{konnik:2},armor:{m:1}}},
+ elite:{k:'eliteKonnik',n:'Elite Konnik',cost:{f:1000,g:750},t:70,age:3,hpb:{konnik:20,footkonnik:5},atkb:{konnik:2,footkonnik:1}}},
 {n:'Tatars',uu:'keshik',d:'Keshik raiding cavalry and Steppe Lancers; Silk Armor and Timurid Siegecraft',fx:t=>{S.tech[t].tatarPasture=1},
  ut:{k:'ut30',n:'Silk Armor',cost:{w:400,g:300},t:40,age:2,fx:t=>{S.tech[t].silkArmor=1}},
  ut2:{k:'ut30p',n:'Timurid Siegecraft',cost:{w:500,g:400},t:60,age:3,fx:t=>{S.tech[t].timuridSiegecraft=1}},
@@ -190,7 +190,7 @@ function uniqueTechnologyRangeBonus(kind,team,world=S){
 function eliteUniqueUnitUpgrade(k,t,world=S){
  if(k==='shrivamsha')return world?.civ?.[t]===39&&world.tech?.[t]?.eliteShrivamsha?TE.eliteShrivamsha:null;
  const civ=Number.isInteger(t)?CIV[world?.civ?.[t]]:null;
- return (civ?.uu===k||civ?.uu==='ratha'&&k==='rathaM')&&civ.elite&&world?.tech?.[t]?.[civ.elite.k]?civ.elite:null;
+ return (civ?.uu===k||civ?.uu==='ratha'&&k==='rathaM'||civ?.uu==='konnik'&&k==='footkonnik')&&civ.elite&&world?.tech?.[t]?.[civ.elite.k]?civ.elite:null;
 }
 // Appearance aliases do not extend combat/stat eligibility to alternate forms.
 function imperialCamelActive(team,world=S){
@@ -206,7 +206,7 @@ function eliteUniqueUnitAppearance(k,t,world=S){
  if(k==='longship')return eliteLongshipActive(t,world);
  if(k==='camel')return imperialCamelActive(t,world);
  if(k==='batele')return !!world?.tech?.[t]?.heavyBatele;
- return !!eliteUniqueUnitUpgrade(k==='footkonnik'?'konnik':k,t,world);
+ return !!eliteUniqueUnitUpgrade(k,t,world);
 }
 // Modeled land units whose pinned armour data includes Siege Weapon (20).
 const LAND_SIEGE_WEAPONS=new Set(['siegeTower','ram','mang','scor','treb','bomb','houfnice','ballistaEle','orgun','husswagon']);

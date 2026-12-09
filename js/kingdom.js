@@ -979,6 +979,7 @@ const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civ
   (!regional.includes('elsk')||!world?.tech?.[b.t]?.imperialSkirmisher&&!alliedCivilizationIds(b.t,world).includes(28)))
   return regional.filter(k=>k!=='imperialSkirmisher');
  if(regional.includes('wingedHussar'))return regional.filter(k=>k!=='huss');
+ if(b.k==='krepost'&&index===29)return [...regional,c.elite.k];
  return b.k==='castle'&&c?[...new Set([...regional,c.ut.k,...(c.ut2?[c.ut2.k]:[]),...(c.elite?[c.elite.k]:[])])]:regional;
 };
 

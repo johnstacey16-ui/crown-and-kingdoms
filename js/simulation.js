@@ -49,6 +49,7 @@ function tickBimaristan(dt){
 function step(dt){
   foeGridDirty=true;
   S.t+=dt;
+  if(S.konnikDismounts?.length)tickKonnikDismounts();
   if(S.vt%30===0)retryAutomaticFarmWorkers();
   for(const n of S.nodes)if(n&&n.fm&&n.amt<=0&&Number.isInteger(n.t)&&S.res[n.t]&&S.res[n.t].w>=60){
     S.res[n.t].w-=60;
