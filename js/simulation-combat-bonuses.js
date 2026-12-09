@@ -85,7 +85,7 @@ function combatArmor(t,cls){
  const gurjaraGuard=S.civ?.[t.t]===39&&ta.ut39p&&cls==='m'&&
   ['camel','camelscout','eled'].includes(t.k)?4:0;
  const incaShield=S.civ?.[t.t]===21&&ta.ut21p?(t.k==='kamayuk'?(cls==='p'?2:1):t.k==='slinger'?1:0):0;
- const lastKhansArmor=(S.civ?.[t.t]===29&&ta.ut29p&&t.k==='mil'&&cls!=='p'?3:0)+
+ const lastKhansArmor=(S.civ?.[t.t]===29&&ta.ut29p&&t.k==='mil'&&cls!=='p'?5:0)+
   (S.civ?.[t.t]===30&&ta.ut30&&['scout','steppe','cavarch','kipchak'].includes(t.k)?1:0);
  const regionalArmor=
   (S.civ?.[t.t]===27&&t.k==='batele'?(ta.ut27p?2:1):0);

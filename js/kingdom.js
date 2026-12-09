@@ -393,6 +393,7 @@ function buildingGarrisonCanBoard(b,u,world=S){
 function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech){
  const cost=B[kind]?.cost||{};
  if(kind==='market'&&civs?.[team]===8)return {...cost,w:cost.w-100};
+ if(kind==='tc'&&civs?.[team]===29)return {...cost,s:cost.s*.5};
  if(kind==='farm'&&civs?.[team]===5)return {...cost,w:Math.round(cost.w*.6)};
  if(civs?.[team]===16&&techs?.[team]?.ut16&&['castle','tower'].includes(kind)&&cost.s){
   const replaced=Math.floor(cost.s*.4);
@@ -556,7 +557,7 @@ const CIV_CORE_MILITARY=Object.freeze({
  'Malians':'mltcpvaesk',
  'Koreans':'mltcphvaesku',
  'Magyars':'mltcphvaeskdu',
- 'Portuguese':'mltcpvaesku','Burmese':'mltphvaesku','Vietnamese':'mltcphvaesk','Bulgarians':'mltcpvaesku','Tatars':'mltcpvaesku','Cumans':'mltcpvaesku','Lithuanians':'mltcphvaeskd','Burgundians':'mltcphvaesku',
+ 'Portuguese':'mltcpvaesku','Burmese':'mltphvaesku','Vietnamese':'mltcphvaesk','Bulgarians':'mltpvaesku','Tatars':'mltcpvaesku','Cumans':'mltcpvaesku','Lithuanians':'mltcphvaeskd','Burgundians':'mltcphvaesku',
  'Sicilians':'mltcphvaesku',
  'Poles':'mltcphvaesku',
  'Bohemians':'mltcphvesk',

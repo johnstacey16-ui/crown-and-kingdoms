@@ -1,12 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
 import {headlessGame} from './helpers/headless-game.mjs';
+
+const browserSource=['network-sync','network-commands','network-unit-projection']
+ .map(name=>readFileSync(new URL('../js/'+name+'.js',import.meta.url),'utf8')).join('\n');
 
 function fixture(civ=29){
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
- vm.runInContext(source+'\nglobalThis.lastKhansEval=code=>eval(code)',sandbox);
+ vm.runInContext(source+'\n'+browserSource+'\nglobalThis.lastKhansEval=code=>eval(code)',sandbox);
  const run=sandbox.lastKhansEval;
  run("seedOv=311126;kingdoms=2;startAge=3;startRes=3;start();S.civ=["+civ+",0];S.age=[3,3];S.tech=[{},{}];S.us=[];S.bs=[];S.pj=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.ex.fill(1);S.nd.fill(null);S.res[0]={f:10000,w:10000,g:10000,s:10000};S.res[1]={f:10000,w:10000,g:10000,s:10000};globalThis.castle=addB(0,'castle',10,12,true);globalThis.stable=addB(0,'stable',20,12,true);globalThis.bar=addB(0,'bar',29,12,true);globalThis.range=addB(0,'rng',38,12,true);globalThis.krepost=addB(0,'krepost',46,12,true);globalThis.allyCastle=addB(1,'castle',10,30,true)");
  return run;
@@ -77,12 +81,88 @@ test('Bulgarians research Stirrups and Bagains for actual cavalry speed and infa
  run('upB(castle,40.1)');
  assert.ok(run("attackReload({k:'konnik',t:0})")<before);
  assert.equal(run("attackReload({k:'konnik',t:1})"),enemy);
+ run(`globalThis.target=addU(0,'mil',23,26);globalThis.attacker=addU(1,'knight',24,26);
+  globalThis.meleeDamage=()=>{target.hp=40;dmgT(attacker,target);return 40-target.hp}`);
  const armor=run("combatArmor({k:'mil',t:0},'m')");
+ const baseDamage=run('meleeDamage()');
  assert.equal(run("research(castle,'ut29p')"),true);
- run('upB(castle,60.1)');
- assert.equal(run("combatArmor({k:'mil',t:0},'m')"),armor+3);
+ run('upB(castle,39)');
+ assert.equal(run("combatArmor({k:'mil',t:0},'m')"),armor);
+ run('upB(castle,1)');
+ assert.equal(run("combatArmor({k:'mil',t:0},'m')"),armor+5);
+ assert.equal(run('meleeDamage()'),baseDamage-5);
+ assert.equal(run("combatArmor({k:'spear',t:0},'m')"),run("combatArmor({k:'spear',t:1},'m')"));
  assert.equal(run("combatArmor({k:'mil',t:1},'m')"),armor);
  assert.equal(run("combatArmor({k:'mil',t:0},'p')"),run("combatArmor({k:'mil',t:1},'p')"));
+});
+
+test('Bulgarian age-ups promote wounded, queued and newly trained Militia without another payment',()=>{
+ const run=fixture();
+ run(`S.age[0]=0;S.nodes=[];S.vs.fill(1);popLimit=200;
+  globalThis.tc=addB(0,'tc',14,30,true);addB(0,'mill',19,30,true);
+  addB(0,'siege',23,30,true);addB(0,'univ',28,30,true);
+  globalThis.veteran=addU(0,'mil',28,17);veteran.hp=30;
+  addU(1,'mil',29,17);train(bar,'mil')`);
+ for(const [age,key,name,gain,attack] of [
+  [1,'man','Man-at-Arms',5,6],[2,'longs','Long Swordsman',20,9],[3,'twohand','Two-Handed Swordsman',25,12]
+ ]){
+  const cost=json(run,`AG[${age}].cost`);
+  const before=json(run,'S.res[0]');
+  assert.equal(run(`research(tc,'age')`),true);
+  run(`upB(tc,AG[${age}].t)`);
+  assert.equal(run(`S.tech[0].${key}`),1);
+  assert.equal(run(`unitName('mil',0)`),name);
+  assert.equal(run('veteran.hp'),30+gain);
+  assert.equal(run('veteran.hp===mhp(veteran)-10'),true);
+  assert.equal(run('U.mil.dmg+researchedUnitAttackBonus(veteran.k,veteran.t,S.tech[0])'),attack);
+  for(const resource of Object.keys(before))
+   assert.equal(run(`S.res[0].${resource}`),before[resource]-(cost[resource]||0));
+ }
+ assert.equal(run("rsOf(bar).includes('champ')"),false);
+ assert.deepEqual(json(run,"researchCost(bar,'twohand')"),{});
+ assert.equal(run("unitName('mil',1)"),'Militia');
+ run(`upB(bar,21)`);
+ assert.equal(run('S.us.find(u=>u.t===0&&u!==veteran).hp'),65);
+ assert.equal(run('CK_UNIT_PROJECTION.project(S,0,W,H).units.find(u=>u.id===veteran.netId).label'),'Two-Handed Swordsman');
+ assert.equal(run("saveG(false,'bulgarian-militia')&&loadG(false,'bulgarian-militia')"),true);
+ run('grantCivilizationAgeResearch(0)');
+ assert.equal(run("unitMaxHealth('mil',0)"),65);
+});
+test('Bulgarian advanced starts grant the appropriate free Militia rank',()=>{
+ const run=fixture();
+ for(const [age,expected] of [[0,'Militia'],[1,'Man-at-Arms'],[2,'Long Swordsman'],[3,'Two-Handed Swordsman']]){
+  run(`civ=29;aiCiv=0;seedOv=311126;startAge=${age};startRes=0;startArmy=0;start()`);
+  assert.equal(run("unitName('mil',0)"),expected);
+  assert.equal(run("unitName('mil',1)"),'Militia');
+  assert.equal(run('S.res[0].f'),200);
+ }
+});
+test('Bulgarian economy prices match the tech tree and authoritative build and research orders',()=>{
+ const run=fixture();
+ run(`globalThis.smith=addB(0,'smith',16,24,true);globalThis.siege=addB(0,'siege',24,24,true);
+  globalThis.worker=addU(0,'vil',33.5,32.5);S.tech[0].armI2=1;
+  globalThis.order=(type,entity,value,point)=>CK_GAME_COMMANDS.execute({type,entities:[entity.netId],value,...(point?{point}:{})},0,2)`);
+ assert.deepEqual(json(run,"CK_GAME_COMMANDS.buildingOptions(S,0,smith).find(o=>o.value==='armI3').cost"),{f:150,g:150});
+ assert.deepEqual(json(run,"researchCost({...smith,t:1},'armI3')"),{f:300,g:150});
+ assert.deepEqual(json(run,"researchCost(castle,'ut29p')"),{f:900,g:450});
+ assert.equal(run("order('research',smith,'armI3')"),true);
+ assert.equal(run('S.res[0].f'),9850);
+ assert.equal(run('S.res[0].g'),9850);
+ run('upB(smith,10)');
+ assert.equal(run('smith.rs.t'),52);
+ assert.deepEqual(json(run,"CK_GAME_COMMANDS.buildingOptions(S,0,siege).find(o=>o.value==='cappedRam').cost"),{f:150});
+ assert.equal(run("order('research',siege,'cappedRam')"),true);
+ assert.equal(run('S.res[0].f'),9700);
+ assert.deepEqual(json(run,"technologyTreeModel(0,S).buildings.find(b=>b.id==='tc').cost"),{w:275,s:50});
+ assert.deepEqual(json(run,"civilizationBuildingCost('tc',1)"),{w:275,s:100});
+ run('S.res[0].s=49');
+ assert.equal(run("order('build',worker,'tc',{x:34,y:31})"),false);
+ assert.equal(run('S.res[0].w'),10000);
+ run('S.res[0].s=50');
+ assert.equal(run("order('build',worker,'tc',{x:34,y:31})"),true);
+ assert.equal(run('S.res[0].s'),0);
+ assert.equal(run('S.res[0].w'),9725);
+ assert.equal(run("worker.tg?.k"),'tc');
 });
 
 test('Konnik death spawns one dismounted hostile-targeting infantry, not infinite free troops',()=>{
