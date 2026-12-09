@@ -44,7 +44,7 @@
       const basic={id:u.netId,kind:u.k,x:u.x,y:u.y,idle:u.o==='i'};
       if(!sight)return basic;
       const military=!!root.CK_GAME_COMMANDS.militaryUnit?.(u);
-      return {...basic,...(u.k==='hulk'||burmeseWarshipProfile(u.k,u.t,world)||u.k==='skirm'&&world.tech?.[u.t]?.imperialSkirmisher||u.k==='batele'&&world.tech?.[u.t]?.heavyBatele?{label:unitName(u.k,u.t,world)}:{}),team:u.t,military,category:military?militaryCategory(u):null,overviewRole:overviewRole(u,false),
+      return {...basic,...(u.k==='mil'&&world.tech?.[u.t]?.man||u.k==='hulk'||burmeseWarshipProfile(u.k,u.t,world)||u.k==='skirm'&&world.tech?.[u.t]?.imperialSkirmisher||u.k==='batele'&&world.tech?.[u.t]?.heavyBatele?{label:unitName(u.k,u.t,world)}:{}),team:u.t,military,category:military?militaryCategory(u):null,overviewRole:overviewRole(u,false),
         formation:u.netFormation==='split'?'split':'line',pose:pose(u),
         ...(u.k==='mon'?{faith:Math.max(0,Math.min(100,u.faith??100))}:{}),
         ...(canCarryRelics(u,world)?{carryingRelic:!!u.rel}:{}),
@@ -62,7 +62,7 @@
       const tradePartner=e=>e.done&&['market','dock'].includes(e.k);
       const details=e=>({...(tradePartner(e)?{tradePartner:true}:{}),id:e.netId,kind:e.k,team:e.t,x:e.x,y:e.y,size:e.s||0,...(e.s?construction(e):{pose:pose(e)}),
         overviewRole:overviewRole(e,!!e.s),hp:e.hp,maxHp:e.mh||Math.max(e.hp,unitMaxHealth(e.k,e.t,world)),
-        label:e.s?(B[e.k]?.n||e.k):((e.k==='hulk'||burmeseWarshipProfile(e.k,e.t,world)||e.k==='longship'||e.k==='camel'||e.k==='ghulam'||e.k==='leitis'||e.k==='skirm'&&world.tech?.[e.t]?.imperialSkirmisher||e.k==='batele'&&world.tech?.[e.t]?.heavyBatele)&&typeof unitName==='function'?unitName(e.k,e.t,world):U[e.k]?.n||e.k),hostile:world.dip?.[team]?.[e.t]!=='neutral'&&world.dip?.[team]?.[e.t]!=='ally'});
+        label:e.s?(B[e.k]?.n||e.k):((e.k==='mil'||e.k==='hulk'||burmeseWarshipProfile(e.k,e.t,world)||e.k==='longship'||e.k==='camel'||e.k==='ghulam'||e.k==='leitis'||e.k==='skirm'&&world.tech?.[e.t]?.imperialSkirmisher||e.k==='batele'&&world.tech?.[e.t]?.heavyBatele)&&typeof unitName==='function'?unitName(e.k,e.t,world):U[e.k]?.n||e.k),hostile:world.dip?.[team]?.[e.t]!=='neutral'&&world.dip?.[team]?.[e.t]!=='ally'});
       view.battlefield={time:Number.isFinite(world.t)?world.t:0,resources:{...world.res?.[team]},visible:[],tiles:[],enemies:[],allies:[],health:{},attackers:[],treeCutters:[],builders:[],gatherers:{},construction:root.CK_GAME_COMMANDS.buildOptions(world,team),paths:{},projectiles:[],relics:[]};
       const field=view.battlefield;
       field.terrainCharted=hasCircumnavigation(team,world);
