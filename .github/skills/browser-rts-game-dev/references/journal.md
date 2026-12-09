@@ -311,3 +311,7 @@ After `4c553191`, paid Aznauri research applies to both mounted profiles and the
 ### 2026-12-09 — Bulgarian promotions, prices and Bagains
 
 After `3b9add7e`, automatic Militia ranks apply the existing health and attack research ledger on each age advance. Wounded units retain missing HP, and queued units arrive at the current rank. Forecasts and authoritative orders use the same discounted prices. Bagains takes 40 seconds and adds five melee armour, verified in actual combat. [Bulgarian tech tree](https://age2hub.com/en/civs/bulgarians/tree) · [Bagains](https://aoe2civs.com/tech/bagains).
+
+### 2026-12-09 — Bulgarian Konnik ranks and Krepost
+
+After `37a347fc`, the Krepost shares the Castle's Konnik rank ledger and offers Elite research. Dismounting reserves one population slot and schedules one infantry unit on the simulation clock. Saving and multiplayer checksums retain the pending record. The base and Elite infantry use their own stats and original artwork. Stirrups uses a three-quarter reload interval on the eligible cavalry lines. [Konnik stats](https://aoe2civs.com/unit/konnik) · [Krepost Elite research](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-153015/).
