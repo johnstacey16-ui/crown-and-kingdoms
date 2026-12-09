@@ -393,7 +393,7 @@
       nodes:world.nodes.map(n => ({
         id:n.netId || null, kind:n.k, x:n.x, y:n.y, amount:n.amt, owner:n.t,
         farm:n.fm, animal:n.an, fish:n.fi, ...(n.shoreFish===1?{shoreFish:true}:{}), trap:n.trap,
-        ...(n.herdable===1?{herdable:true}:{}),
+        ...(n.herdable===1?{herdable:true}:{}),...(n.tatarFoodBonus===1?{tatarFoodBonus:true}:{}),
         ...(n.folwarkClaimed===1?{folwarkClaimed:true}:{})
       })),
       units, buildings, flares:activeFlares(world),

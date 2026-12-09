@@ -234,6 +234,121 @@ test('Konnik dismount reserves its population and survives save, replay and dupl
  assert.equal(run('S.konnikDismounts.length'),0);
 });
 
+test('Tatars get two herdable sheep from each completed Castle Age Town Centre',()=>{
+ const run=fixture(30);
+ run(`civ=30;aiCiv=0;seedOv=311126;startAge=2;start();globalThis.sheepCount=()=>S.nodes.filter(n=>n.herdable===1).length`);
+ assert.equal(run('sheepCount()'),0,'starting centres do not award the construction bonus');
+ run(`S.nodes=[];S.bs=[];S.us=[];S.nd.fill(null);S.g.fill(0);S.wt.fill(0);
+  globalThis.worker=addU(0,'vil',29.5,31.5);
+  globalThis.finish=(team,x,age)=>{
+   S.age[team]=age;
+   const b=addB(team,'tc',x,30,false);
+   b.pr=B.tc.bt-.25;worker.t=team;worker.x=x-.5;worker.o='b';worker.tg=b;
+   upU(worker,1);
+   return b.done;
+  }`);
+ assert.equal(run('finish(0,30,1)'),true);
+ assert.equal(run('sheepCount()'),0);
+ assert.equal(run('finish(1,37,2)'),true);
+ assert.equal(run('sheepCount()'),0);
+ assert.equal(run('finish(0,44,2)'),true);
+ assert.equal(run('sheepCount()'),2);
+ assert.equal(run('finish(0,51,3)'),true);
+ assert.equal(run('sheepCount()'),4);
+ run('upU(worker,1)');
+ assert.equal(run('sheepCount()'),4);
+});
+test('Tatar livestock gains half its remaining food once while gathering and through reload',()=>{
+ const run=fixture(30);
+ run(`S.nodes=[];globalThis.sheep=addN('f',27,29,100);
+  sheep.herdable=1;sheep.an=1;globalThis.deer=addN('f',32,29,100);deer.an=1;
+  globalThis.worker=addU(0,'vil',26.5,29.5);
+  globalThis.harvest=(worker,node)=>{
+   worker.o='g';worker.tg=node;worker.ct='f';worker.ret=0;worker.car=0;
+   upU(worker,1);return node.amt+worker.car;
+  }`);
+ assert.ok(Math.abs(run('harvest(worker,sheep)')-150)<1e-9);
+ const left=run('sheep.amt');
+ assert.ok(Math.abs(run('harvest(worker,sheep)')-left)<1e-9);
+ assert.equal(run('sheep.tatarFoodBonus'),1);
+ const hash=run('CK_SIM_SYNC.worldCheckpoint(S,1).hash');
+ run('delete sheep.tatarFoodBonus');
+ assert.notEqual(run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),hash);
+ run('sheep.tatarFoodBonus=1;worker.x=31.5');
+ assert.ok(Math.abs(run('harvest(worker,deer)')-100)<1e-9);
+ assert.equal(run("saveG(false,'tatar-livestock')&&loadG(false,'tatar-livestock')"),true);
+ run(`globalThis.savedSheep=S.nodes.find(n=>n.herdable===1);
+  globalThis.savedWorker=S.us.find(u=>u.k==='vil'&&u.t===0);savedWorker.x=26.5`);
+ assert.equal(run('savedSheep.tatarFoodBonus'),1);
+ const savedFood=run('savedSheep.amt');
+ assert.ok(Math.abs(run('harvest(savedWorker,savedSheep)')-savedFood)<1e-9);
+});
+test('Tatar age advances grant Thumb Ring then Parthian Tactics and apply their live effects',()=>{
+ const run=fixture(30);
+ run(`S.age[0]=1;globalThis.tc=addB(0,'tc',15,23,true);
+  addB(0,'siege',20,23,true);addB(0,'univ',25,23,true);
+  globalThis.archer=addU(0,'cavarch',22,35);globalThis.pike=addU(1,'spear',25,35);
+  globalThis.hitPike=()=>{pike.hp=100;dmgT(archer,pike);return 100-pike.hp};
+  S.el.fill(0)`);
+ assert.equal(run("research(range,'thumb')"),false);
+ const beforeReload=run('attackReload(archer)');
+ assert.equal(run("research(tc,'age')"),true);
+ run('upB(tc,AG[2].t)');
+ assert.equal(run('S.tech[0].thumb'),1);
+ assert.equal(run('S.tech[0].parthianTactics'),undefined);
+ assert.equal(run('rangedAccuracy(archer)'),1);
+ assert.ok(run('attackReload(archer)')<beforeReload);
+ const beforeDamage=run('hitPike()');
+ const armour=json(run,"[combatArmor(archer,'m'),combatArmor(archer,'p')]");
+ assert.equal(run("research(tc,'age')"),true);
+ run('upB(tc,AG[3].t)');
+ assert.equal(run('S.tech[0].parthianTactics'),1);
+ assert.equal(run('S.tech[1].parthianTactics'),undefined);
+ assert.deepEqual(json(run,"[combatArmor(archer,'m'),combatArmor(archer,'p')]"),[armour[0]+1,armour[1]+2]);
+ assert.equal(run('hitPike()'),beforeDamage+2);
+ assert.deepEqual(json(run,"researchCost(range,'parthianTactics')"),{});
+ assert.deepEqual(json(run,"researchCost(range,'parthianTactics',[31,0])"),{f:200,g:250});
+ assert.equal(run("rsOf(range,[31,0]).includes('parthianTactics')"),true);
+ assert.equal(run("rsOf(range,[0,0]).includes('parthianTactics')"),false);
+ assert.equal(run("researchEffectiveAge(range,'parthianTactics',[4,0])"),2);
+});
+test('Tatar units deal 25 percent more damage downhill, including from the ranged launch tile',()=>{
+ const run=fixture(30);
+ run(`S.el.fill(0);S.tech[0].thumb=1;globalThis.archer=addU(0,'cavarch',24,36);
+  globalThis.knight=addU(0,'knight',26,36);globalThis.pike=addU(1,'spear',27,36);
+  globalThis.hitFrom=(unit,shot)=>{pike.hp=100;
+   if(shot){launchProjectile(unit,pike);unit.x=23;pjs(20);unit.x=24}
+   else dmgT(unit,pike);
+   return 100-pike.hp
+  }`);
+ const base=run('hitFrom(knight)'),arrow=run('hitFrom(archer,true)');
+ run('S.el[36*W+26]=1;S.el[36*W+24]=1');
+ assert.ok(Math.abs(run('hitFrom(knight)')-base*1.25)<1e-9);
+ assert.ok(Math.abs(run('hitFrom(archer,true)')-arrow*1.25)<1e-9);
+ run('S.el[36*W+27]=1');
+ assert.equal(run('hitFrom(knight)'),base);
+ run('S.el[36*W+27]=2');
+ assert.equal(run('hitFrom(knight)'),base);
+ run('S.el[36*W+27]=0;S.civ[0]=0');
+ assert.equal(run('hitFrom(knight)'),base);
+});
+test('Tatar mounted-archer sight is shared by allies in the projected world without stacking',()=>{
+ const run=fixture(30);
+ run(`S.us=[];S.bs=[];globalThis.rider=addU(1,'cavarch',30.5,30.5);
+  globalThis.archer=addU(1,'arc',30.5,30.5)`);
+ const base=run('unitSight(rider)'),foot=run('unitSight(archer)');
+ const cell=run(`30*W+30+unitSight(rider)+1`);
+ assert.equal(run(`CK_GAME_COMMANDS.visibility(S,1,W,H)[${cell}]`),0);
+ run(`S.dip[0][1]=S.dip[1][0]='ally'`);
+ assert.equal(run('unitSight(rider)'),base+2);
+ assert.equal(run('unitSight(archer)'),foot);
+ assert.equal(run(`CK_GAME_COMMANDS.visibility(S,1,W,H)[${cell}]`),1);
+ assert.equal(run('unitSight(rider,{...S,civ:[30,30]})'),base+2);
+ assert.equal(run('unitSight(rider,{...S,civ:[0,0]})'),base);
+ run(`S.dip[0][1]=S.dip[1][0]='neutral'`);
+ assert.equal(run('unitSight(rider)'),base);
+});
+
 test('Tatar Keshiks generate gold only on actual surviving enemy combat hits',()=>{
  const run=fixture(30);
  run("globalThis.keshik=addU(0,'keshik',22,28);globalThis.target=addU(1,'knight',23,28);target.hp=500;globalThis.other={k:'keshik',t:0,x:22,y:28}");
