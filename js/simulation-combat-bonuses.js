@@ -71,6 +71,11 @@ function meleeResearchAttackBonus(tech,kind){
  return (tech.forging?1:0)+(tech.ironCasting?1:0)+(tech.blastFurnace?2:0);
 }
 
+const MOUNTED_ARCHER_KINDS=new Set(['cavarch','eled','kipchak','mgd','ratha','rathaM','wagon']);
+function parthianTacticsApplies(kind,tech){
+ return !!tech?.parthianTactics&&(kind==='arambai'||kind!=='rathaM'&&MOUNTED_ARCHER_KINDS.has(kind));
+}
+
 // One read-only armour calculation for damage resolution and unit inspection.
 // Siege damage retains its existing melee-armour treatment.
 function combatArmor(t,cls){
@@ -105,13 +110,14 @@ function combatArmor(t,cls){
  const building=t.s&&typeof B!=='undefined'?B[t.k]:null;
  const armorUpgrade=building?.structureTechArmor?Number(!!ta.mas)+Number(!!ta.arch):ta.arch?(cls==='s'?3:1):0;
  const armor=t.s?((building?.armor?.[cls==='p'?'p':'m']??(cls==='p'?8:2))+armorUpgrade):cls==='p'?baseArmor+ib+(t.k==='knight'&&S.civ?.[t.t]===4&&ta.savar?2:t.k==='knight'&&ta.pala?1:0)+(t.k==='skirm'?(ta.imperialSkirmisher?2:ta.elsk?1:0):0)+(elite?.armor?.p||0)+incaShield+regionalArmor+lastKhansArmor+lithShields+sicilianHauberk+(t.k==='turtle'&&ta.eliteTurtle?5:0)+(t.k==='caravel'&&eliteCaravelActive(t.t)?1:0)+(t.k==='batele'&&ta.heavyBatele?1:0):baseArmor+ib+teutonArmor+(t.k==='knight'&&S.civ?.[t.t]===4&&ta.savar?1:0)+(t.k==='mil'&&ta.longs?1:0)+(elite?.armor?.m||0)+ironclad+incaShield+regionalArmor+lastKhansArmor+lithShields+sicilianHauberk+gurjaraGuard+(t.k==='turtle'&&ta.eliteTurtle?1:0);
+ const parthianArmor=!t.s&&parthianTacticsApplies(t.k,ta)?(cls==='p'?2:1):0;
  const longshipArmor=!t.s&&t.k==='longship'&&eliteLongshipActive(t.t)?(cls==='p'?3:1):0;
  const strip=!t.s&&Number.isInteger(t.obuchArmorShred)?Math.max(0,Math.min(10,t.obuchArmorShred)):0;
  const gunpowderArmor=!t.s&&S.civ?.[t.t]===13&&GUNPOWDER_UNITS.has(t.k)?1:0;
  const turkishScoutArmor=cls==='p'&&!t.s&&t.k==='scout'&&S.civ?.[t.t]===9?1:0;
  const navalArmor=cls==='p'&&!t.s&&U[t.k]?.sh&&ta.careening?
   (S.civ?.[t.t]===27?1+Number(!!ta.dryDock):Number(t.k==='thirisadai')):0;
- const total=armor+bengaliMonk+navalArmor+romanInfantryArmor+romanNavalArmor+italianArmor+longshipArmor+gunpowderArmor+turkishScoutArmor;
+ const total=armor+bengaliMonk+navalArmor+romanInfantryArmor+romanNavalArmor+italianArmor+longshipArmor+parthianArmor+gunpowderArmor+turkishScoutArmor;
  return t.s?armor:total-Math.min(Math.max(0,total),strip);
 }
 
@@ -249,10 +255,14 @@ function terrainElevation(e){
  const x=Math.floor(e.x+(e.s||0)/2),y=Math.floor(e.y+(e.s||0)/2);
  return x>=0&&y>=0&&x<W&&y<H?S.el[y*W+x]||0:0;
 }
-/* The defender must be Georgian and actually occupy higher ground.
- * Ranged shots retain their attacker's launch position in their snapshot. */
-function georgianElevationDamageFactor(a,t){
- return S?.civ?.[t?.t]===42&&terrainElevation(t)>terrainElevation(a)?.85:1;
+/* Ranged shots retain the attacker's launch position in their snapshot. */
+function civilizationElevationDamageFactor(a,t){
+ const tatar=S?.civ?.[a.t]===30&&a.k!=='tca';
+ const georgian=S?.civ?.[t.t]===42;
+ if(!tatar&&!georgian)return 1;
+ const difference=terrainElevation(a)-terrainElevation(t);
+ if(tatar&&difference>0)return 1.25;
+ return georgian&&difference<0?.85:1;
 }
 const SIEGE_ENGINEER_RANGED=new Set([
  'mang','scor','treb','bomb','houfnice','ballistaEle','orgun','husswagon','cgal','turtle','dromon'
@@ -368,6 +378,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  const urumiProfile=a.k==='urumi'&&S.civ?.[a.t]===37?(eliteUrumi||ak):null;
  const urumiCharge=urumiBlast?(t.s?0:urumiBlast):urumiProfile?urumiChargeDamage(a,t,urumiProfile):0;
  const urumiBuildingBonus=t.s&&urumiProfile?1+Number(!!eliteUrumi):0;
+ const parthianCounter=!t.s&&t.k==='spear'&&parthianTacticsApplies(a.k,tk)?2:0;
  const infantryCounter=!t.s&&ak.infantryBonus&&t.k!=='warpriest'&&INFARM.has(t.k)?ak.infantryBonus:0;
  let siegeClassBonus=0;
  if(!t.s){
@@ -445,7 +456,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
   const archerBuildingBonus=t.s&&typeof civilizationTeamBonusAdd==='function'&&SKIRM_ARCHER_KINDS.has(a.k)?
    civilizationTeamBonusAdd(a.t,'footArcherBuildingAttack')*buildingCounterFactor:0;
   const raw=minorGalleyArrow||minorSkirmisherJavelin||minorThirisadaiArrow?Math.max(1,1-combatArmor(t,'p')):
-    secondaryDamage?a[CK_TRAMPLE_DAMAGE]:Math.max(1,Math.max(0,boltAttack-ar)+infantryCounter+siegeClassBonus+archerBuildingBonus+urumiBuildingBonus*buildingCounterFactor);
+    secondaryDamage?a[CK_TRAMPLE_DAMAGE]:Math.max(1,Math.max(0,boltAttack-ar)+infantryCounter+parthianCounter+siegeClassBonus+archerBuildingBonus+urumiBuildingBonus*buildingCounterFactor);
  // Mounted projectile snapshots retain kind/team after the shooter dies.
  const reduction=!t.s&&(ak.mt||CAVARM.has(a.k))&&typeof uniqueTechnologyUnitBonus==='function'
   ?uniqueTechnologyUnitBonus('mountedDamageReduction',t.k,t.t):0;
@@ -456,7 +467,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  const trample=a.k==='batele'||a.k==='rathaM'&&S.civ?.[a.t]===38?MELEE_TRAMPLE[a.k]:null;
  const splash=trample&&a[CK_MELEE_TRAMPLE]===true;
  const damage=splash?Math.max(1,impact*trample.fraction):urumiBlast?Math.max(1,impact*.5):impact;
- t.hp-=minorLongshipArrow?1:damage*georgianElevationDamageFactor(a,t);
+ t.hp-=minorLongshipArrow?1:damage*civilizationElevationDamageFactor(a,t);
  if(trample&&!splash&&a.hp>0&&S.us.includes(a)){
   const x=t.x+(t.s||0)/2,y=t.y+(t.s||0)/2;
   const secondary={k:a.k,t:a.t,x:a.x,y:a.y,[CK_MELEE_TRAMPLE]:true};
@@ -589,10 +600,10 @@ function unitSight(u,world=S){
  if(u.k==='centurion')return eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.centurion.sight;
  if(u.k==='shrivamsha')return eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.shrivamsha.sight;
  const base=u.k==='hulk'?HULK_TIERS[burmeseWarshipTier(u.t,world)].sight:u.k==='vil'?4:u.k==='skirm'&&world?.tech?.[u.t]?.imperialSkirmisher?7+arrowSightBonus(u,world):u.k==='mon'?11+(world?.tech?.[u.t]?.blockPrinting?3:0):((world?.civ?.[u.t]===27?burmeseWarshipProfile(u.k,u.t,world)?.sight:undefined)??(u.k==='camelscout'?camelScoutFeudalProfile(u.k,u.t,world)?.sight:undefined)??U[u.k]?.sight??8)+arrowSightBonus(u,world);
- // The Armenian +2 infantry sight is an allied TEAM bonus, not an individual
- // researched flag. Use supplied host world for authenticated team visibility.
- const team=INFARM.has(u.k)&&typeof civilizationTeamBonusAdd==='function'?
-  civilizationTeamBonusAdd(u.t,'infantrySight',world):0;
+ // Read the supplied host world so diplomacy also applies to peer visibility.
+ const sightBonus=INFARM.has(u.k)?'infantrySight':MOUNTED_ARCHER_KINDS.has(u.k)?'mountedArcherSight':null;
+ const team=sightBonus&&typeof civilizationTeamBonusAdd==='function'?
+  civilizationTeamBonusAdd(u.t,sightBonus,world):0;
  return base+team+(u.k==='longship'&&eliteLongshipActive(u.t,world)?1:0)+(u.k==='orgun'&&eliteUniqueUnitUpgrade(u.k,u.t,world)?1:0)+(u.k==='batele'&&world?.tech?.[u.t]?.heavyBatele?1:0);
 }
 const CONVERSION_SIEGE=new Set(['ram','mang','scor','treb','bomb','husswagon','houfnice']);

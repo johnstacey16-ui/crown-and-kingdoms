@@ -27,6 +27,7 @@ function grantBurmeseLumberResearch(team){
 }
 const TURKISH_AGE_RESEARCH=Object.freeze(['lcav','huss','chem']);
 const BULGARIAN_AGE_RESEARCH=Object.freeze(['man','longs','twohand']);
+const TATAR_AGE_RESEARCH=Object.freeze(['thumb','parthianTactics']);
 function grantCivilizationAgeResearch(team){
  const civ=S.civ?.[team];
  if(civ===27)grantBurmeseLumberResearch(team);
@@ -64,6 +65,7 @@ function upgradeBurmeseDemolition(team){
 }
 function researchEffectiveAge(b,k,civs=S?.civ){
  const age=TE[k]?.age||0;
+ if(civs?.[b?.t]===4&&k==='parthianTactics')return 2;
  if(civs?.[b?.t]===27&&b.k==='lumber'&&Object.hasOwn(BURMESE_LUMBER_AGES,k))return BURMESE_LUMBER_AGES[k];
  const rule=typeof CIV==='undefined'?null:CIV[civs?.[b?.t]]?.earlyResearch;
  // The live civilization roster owns early-unlock exceptions. Economic
@@ -120,5 +122,6 @@ if(!can(t,d.cost)){if(!t)note('Not enough resources');return false}pay(t,d.cost)
 function automaticAgeResearch(civ){
  if(civ===9)return TURKISH_AGE_RESEARCH;
  if(civ===29)return BULGARIAN_AGE_RESEARCH;
+ if(civ===30)return TATAR_AGE_RESEARCH;
  return [];
 }

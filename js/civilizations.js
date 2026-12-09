@@ -46,7 +46,7 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  ut:{k:'ut29',n:'Stirrups',cost:{f:400,g:200},t:35,age:2,fx:t=>{S.tech[t].stirrups=1}},
  ut2:{k:'ut29p',n:'Bagains',cost:{f:900,g:450},t:40,age:3,fx:t=>{S.tech[t].bagains=1}},
  elite:{k:'eliteKonnik',n:'Elite Konnik',cost:{f:1000,g:750},t:70,age:3,hpb:{konnik:20,footkonnik:5},atkb:{konnik:2,footkonnik:1}}},
-{n:'Tatars',uu:'keshik',d:'Keshik raiding cavalry and Steppe Lancers; Silk Armor and Timurid Siegecraft',fx:t=>{S.tech[t].tatarPasture=1},
+{n:'Tatars',uu:'keshik',teamEconomic:{mountedArcherSight:2},d:'Longer-lasting livestock, high-ground attacks and free ranged research; Keshik and Steppe Lancer cavalry',fx:t=>{S.tech[t].tatarPasture=1},
  ut:{k:'ut30',n:'Silk Armor',cost:{w:400,g:300},t:40,age:2,fx:t=>{S.tech[t].silkArmor=1}},
  ut2:{k:'ut30p',n:'Timurid Siegecraft',cost:{w:500,g:400},t:60,age:3,fx:t=>{S.tech[t].timuridSiegecraft=1}},
  elite:{k:'eliteKeshik',n:'Elite Keshik',cost:{f:950,g:700},t:60,age:3,hpb:{keshik:20},atkb:{keshik:2},armor:{p:1}}},
