@@ -317,6 +317,27 @@ function wootzSteelBypassesArmor(attacker,target){
  return S.civ?.[attacker.t]===37&&!!S.tech?.[attacker.t]?.ut37p&&
   !target.s&&!U[target.k]?.sh&&!LAND_SIEGE_WEAPONS.has(target.k)&&wootzSteelAttacker(attacker.k);
 }
+const KONNIK_DISMOUNT_DELAY=3;
+function queueKonnikDismount(unit){
+ if(unit.k!=='konnik'||S.civ?.[unit.t]!==29||!S.us.includes(unit))return;
+ // Hold the original population slot while the fallen rider gets up.
+ (S.konnikDismounts??=[]).push({t:unit.t,x:unit.x,y:unit.y,
+  at:S.t+KONNIK_DISMOUNT_DELAY,target:unit.tg?.netId??null});
+}
+function tickKonnikDismounts(){
+ const pending=S.konnikDismounts;
+ if(!pending?.length)return;
+ let kept=0;
+ for(const entry of pending){
+  if(entry.at>S.t+1e-9){pending[kept++]=entry;continue}
+  const foot=addU(entry.t,'footkonnik',entry.x,entry.y);
+  if(!entry.target)continue;
+  const group=entry.target[0]==='b'?S.bs:S.us;
+  const target=group.find(entity=>entity.netId===entry.target);
+  if(target?.hp>0&&!target.ld&&isHostile(foot.t,target.t)){foot.o='a';foot.tg=target}
+ }
+ pending.length=kept;
+}
 function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||t.hp<=0||t.ld||!S.tech[a.t]||!isHostile(a.t,t.t))return;const ak=U[a.k],tk=S.tech[a.t],warship=S.civ?.[a.t]===27?burmeseWarshipProfile(a.k,a.t):null;
  if(a.k==='siegeTower'||warship?.damage===0)return;
  if(t.k==='shrivamsha'&&S.civ?.[t.t]===39&&S.us.includes(t)&&ak.rng>2&&
@@ -499,14 +520,8 @@ if(t.t===0){S.ping={x:t.x+(t.s||0)/2,y:t.y+(t.s||0)/2,t:S.t};if(S.t-S.al>12){S.a
 if(t.hp<=0&&!t.dead){t.dead=1;
  if(t.cg?.length&&siegeCarrierCapacity(t.k))unload(t,true,true);
  if(typeof retainNomadHousing==='function')retainNomadHousing(t);
- // A killed mounted Konnik becomes a new infantry entity rather than an
- // immortal health reset; this retains kill accounting and deterministic IDs.
- if(!t.s&&t.k==='konnik'&&S.civ?.[t.t]===29&&S.us.includes(t)&&
-   livePopulation(t.t)<capOf(t.t)){
-  const foot=addU(t.t,'footkonnik',t.x,t.y);
-  if(t.tg&&t.tg.hp>0&&isHostile(foot.t,t.tg.t)){foot.o='a';foot.tg=t.tg}
- }
- if(t.s){for(let j=0;j<t.s;j++)for(let i=0;i<t.s;i++){S.g[(t.y+j)*W+t.x+i]=0;S.gt[(t.y+j)*W+t.x+i]=0}if(t.cg?.length&&t.k==='dock')unload(t,true,true);else if(t.cg)for(const c of t.cg)c.ld=null;rub.push({x:t.x,y:t.y,s:t.s,t:gt});emit('smk',t.x+t.s/2,t.y+t.s/2,18,{s:1.6,vz:1.4,l:2.4,c:'#777',r:5});emit('deb',t.x+t.s/2,t.y+t.s/2,14,{s:3,vz:4,l:1,c:'#8a7a62',r:2.2});sfx('collapse',t.x+t.s/2,t.y+t.s/2);if(t.t===0)rumble(400,.9,.5);if(t.k==='tc'&&tcEnds(t)){if(cmp){if(t.t===0)endGame('lose','Your Town Centre fell');else if(CAMP[cmp.i].tcw)endGame('win','The enemy Town Centre fell')}else if(vm===0){if(t.t===0)endGame('lose','Your Town Centre fell');else if(!S.bs.some(b=>b.k==='tc'&&isHostile(0,b.t)&&b.hp>0))endGame('win','All hostile Town Centres have fallen');else note('A rival Town Centre has fallen')}else if(vm===6){if(t.t===0)endGame('lose','Your Town Centre fell in Sudden Death');else{for(const b of S.bs)if(b.t===t.t)b.hp=0;for(const u of S.us)if(u.t===t.t)u.hp=0;S.pj=S.pj.filter(p=>!p.a||p.a.t!==t.t);note(CIV[S.civ[t.t]].n+' was eliminated — Town Centre destroyed');if(!S.bs.some(b=>b.k==='tc'&&isHostile(0,b.t)&&b.hp>0))endGame('win','All hostile Town Centres have fallen in Sudden Death')}}}}else{sfx(U[t.k].sh?'sink':'death',t.x,t.y,{k:t.k});corp.push({x:t.x,y:t.y,k:t.k,tm:t.t,fd:t.fd||1,sh:!!U[t.k].sh,t:gt});emit('puff',t.x,t.y,6,{s:1.2,vz:1,l:.8,c:'#c8c0b0',r:3});if(corp.length>60)corp.shift();if(a.t===0)S.pl.kills++}}}
+ if(!t.s&&t.k==='konnik')queueKonnikDismount(t);
+ if(t.s){for(let j=0;j<t.s;j++)for(let i=0;i<t.s;i++){S.g[(t.y+j)*W+t.x+i]=0;S.gt[(t.y+j)*W+t.x+i]=0}if(t.cg?.length&&t.k==='dock')unload(t,true,true);else if(t.cg)for(const c of t.cg)c.ld=null;rub.push({x:t.x,y:t.y,s:t.s,t:gt});emit('smk',t.x+t.s/2,t.y+t.s/2,18,{s:1.6,vz:1.4,l:2.4,c:'#777',r:5});emit('deb',t.x+t.s/2,t.y+t.s/2,14,{s:3,vz:4,l:1,c:'#8a7a62',r:2.2});sfx('collapse',t.x+t.s/2,t.y+t.s/2);if(t.t===0)rumble(400,.9,.5);if(t.k==='tc'&&tcEnds(t)){if(cmp){if(t.t===0)endGame('lose','Your Town Centre fell');else if(CAMP[cmp.i].tcw)endGame('win','The enemy Town Centre fell')}else if(vm===0){if(t.t===0)endGame('lose','Your Town Centre fell');else if(!S.bs.some(b=>b.k==='tc'&&isHostile(0,b.t)&&b.hp>0))endGame('win','All hostile Town Centres have fallen');else note('A rival Town Centre has fallen')}else if(vm===6){if(t.t===0)endGame('lose','Your Town Centre fell in Sudden Death');else{for(const b of S.bs)if(b.t===t.t)b.hp=0;for(const u of S.us)if(u.t===t.t)u.hp=0;S.pj=S.pj.filter(p=>!p.a||p.a.t!==t.t);if(S.konnikDismounts)S.konnikDismounts=S.konnikDismounts.filter(entry=>entry.t!==t.t);note(CIV[S.civ[t.t]].n+' was eliminated — Town Centre destroyed');if(!S.bs.some(b=>b.k==='tc'&&isHostile(0,b.t)&&b.hp>0))endGame('win','All hostile Town Centres have fallen in Sudden Death')}}}}else{sfx(U[t.k].sh?'sink':'death',t.x,t.y,{k:t.k});corp.push({x:t.x,y:t.y,k:t.k,tm:t.t,fd:t.fd||1,sh:!!U[t.k].sh,t:gt});emit('puff',t.x,t.y,6,{s:1.2,vz:1,l:.8,c:'#c8c0b0',r:3});if(corp.length>60)corp.shift();if(a.t===0)S.pl.kills++}}}
 
 // Demolition Ships explode once upon reaching a valid hostile target. All combat
 // mutations use the same deterministic tick as ordinary attacks: no timers,
@@ -619,6 +634,7 @@ function completeConversion(u,target){
  const helpers=S.us.filter(m=>m.k==='mon'&&m.t===team&&m.hp>0&&!m.ld&&m.o==='v'&&m.tg===target);
  for(const m of helpers){if(m===u||!S.tech[team].theocracy)m.faith=0;resetConversion(m);m.o='i';m.tg=null;m.p=[];}
  if(S.tech[oldTeam]?.heresy&&!target.s){
+  if(target.k==='konnik')queueKonnikDismount(target);
   if(target.rel){target.rel.c=null;target.rel=null;}
   target.hp=0;target.dead=1;target.o='i';target.tg=null;target.p=[];target.pt=null;resetConversion(target);
   return true;
@@ -710,7 +726,7 @@ function attackReload(u){
  if(aura)return base/aura.attackRate;
  if(S.civ?.[u.t]===37&&['skirm','eled'].includes(u.k))return base/1.25;
  if(u.k==='treb'&&S.civ?.[u.t]===11&&S.tech[u.t]?.ut11p)return base/1.33;
- if(S.civ?.[u.t]===29&&S.tech?.[u.t]?.ut29&&['scout','knight','konnik'].includes(u.k))return base/1.25;
+ if(S.civ?.[u.t]===29&&S.tech?.[u.t]?.ut29&&['scout','knight','konnik'].includes(u.k))return base*.75;
  // Byzantines fire their Fire Ships 25% more often even before Greek Fire.
  // 25% faster attack rate means a cooldown of 1 / 1.25 (not -25%).
  if((u.k==='fire'||u.k==='dromon')&&S.civ?.[u.t]===3)return base/1.25;

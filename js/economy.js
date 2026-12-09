@@ -70,7 +70,11 @@ function retainedNomadCapacity(team){
  return S?.civ?.[team]===2&&S.tech?.[team]?.ut2&&
   Number.isInteger(value)&&value>=0&&value<=1000&&value%5===0?value:0;
 }
-const capOf=t=>Math.min(popLimit,10+retainedNomadCapacity(t)+5*S.bs.filter(b=>b&&b.t===t&&b.done&&b.hp>0&&(b.k==='house'||b.k==='folwark'&&S.civ?.[t]===35)).length+
+const capOf=t=>Math.min(popLimit,10+retainedNomadCapacity(t)+S.bs.reduce((n,b)=>{
+ if(!b||b.t!==t||!b.done||b.hp<=0)return n;
+ if(b.k==='krepost')return n+20;
+ return b.k==='house'||b.k==='folwark'&&S.civ?.[t]===35?n+5:n;
+},0)+
  (typeof alliedCivilizationIds==='function'&&typeof CIV!=='undefined'&&
   alliedCivilizationIds(t).some(id=>CIV[id]?.teamDockPopulation===5)?
   5*S.bs.filter(b=>b&&b.t===t&&b.done&&b.hp>0&&b.k==='dock').length:0));
@@ -81,10 +85,11 @@ function unitPopulationTenths(team,kind){
  if(civ===42&&tech?.ut42p&&isMountedUnit(kind))return 8;
  return 10;
 }
-// Training reserves slots. Spawning checks living units so its reservation
-// cannot block completion. Use tenths to keep fractional cap checks exact.
+// Training reserves slots. Spawning checks active units and pending
+// dismounts so a queue cannot block its own completion. Use exact tenths.
 const livePopulation=t=>S.us.reduce((n,u)=>n+(u&&u.t===t&&u.hp>0?unitPopulationTenths(t,u.k):0),0)/10+
- (S.bs?.reduce((n,b)=>n+(b&&b.t===t&&b.hp>0&&b.k==='feitoria'?20:0),0)||0);
+ (S.bs?.reduce((n,b)=>n+(b&&b.t===t&&b.hp>0&&b.k==='feitoria'?20:0),0)||0)+
+ (S.konnikDismounts?.reduce((n,u)=>n+Number(u.t===t),0)||0);
 const popOf=t=>Math.round((livePopulation(t)+queuedPopulation(t))*10)/10;
 function unitFitsPopulation(team,kind,used,capacity=capOf(team)){
  return Math.round(used*10)+unitPopulationTenths(team,kind)<=capacity*10;
