@@ -1,6 +1,6 @@
 # Crown & Kingdoms — active roadmap and new-chat handover
 
-**Status refreshed 7 December 2026.** This is the active execution plan. The original 48 `AUD-###` tasks and their acceptance requirements remain below. [AGENTS.md](AGENTS.md) holds operating rules, [the completion checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) expands the content scope, and [the architecture inventory](docs/REFACTORING_INVENTORY.md) names owners. [Historical register](docs/HISTORY.md#retired-implementation-journals) · [Unabridged checkpoint](https://github.com/johnstacey16-ui/crown-and-kingdoms/tree/ef2a6356692626bd60900a60c9d3e42db94da694)
+**Documentation refreshed 10 December 2026; gameplay evidence remains revision-scoped.** This is the active execution plan. The original 48 `AUD-###` tasks and their acceptance requirements remain below. [AGENTS.md](AGENTS.md) holds operating rules, [the completion checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) expands the content scope, and [the architecture inventory](docs/REFACTORING_INVENTORY.md) names owners. [Historical register](docs/HISTORY.md#retired-implementation-journals) · [Unabridged checkpoint](https://github.com/johnstacey16-ui/crown-and-kingdoms/tree/ef2a6356692626bd60900a60c9d3e42db94da694)
 
 **Professional quality criteria:** [docs/PROFESSIONAL_QUALITY.md](docs/PROFESSIONAL_QUALITY.md) contains human Xbox, gameplay feel/balance, accessibility, security, original sprite, production and multiplayer quality gates. `node scripts/professional-readiness.mjs` reports verifiable source counts only; this is not a second backlog.
 
@@ -130,7 +130,7 @@ IDs `AUD-###` are suggestions for the existing master register; **do not overwri
 | AUD-019 | P1 | Data-driven civ schema and validator: `engine.js`, `js/config.js`, new `data/` | Existing civs unaffected; upgrades, bonuses, unique techs, team/regional units fully expressible |
 | AUD-020 | P1 | Current Xbox civ and DLC baseline diff harness | Machine-readable reference version; no false completeness from a name or icon |
 | AUD-021 | P1 | Benchmark large-army actual device before renderer redesign | Profile same-kind/mixed scenes and identify CPU, GPU, atlas, GC and path bottlenecks |
-| AUD-022 | P2 · PARTIAL | Base roster completion: Malay remains absent from the original nine missing base civilizations; the other eight now have partial entries. Finish bonuses and unique units. | Each civ can complete a full skirmish; availability, AI, controller and art checks |
+| AUD-022 | P2 · PARTIAL | Base roster completion: reconcile the original nine gaps against the current catalogue and missing-roster checklist; finish remaining civilizations, bonuses and unique units. | Each civ can complete a full skirmish; availability, AI, controller and art checks |
 | AUD-023 | P2 | Second unique techs and complete civ restrictions | All effective tech trees, bonuses and age rules reference-diffed |
 | AUD-024 | P2 | Full unit and armor-class upgrade trees | Separate tactical behaviour and visuals where needed, tiered cost/effect tests |
 | AUD-025 | P2 | Expand naval line and dock tech | Fire/demo/cannon etc, pathing, transport/shore, AI and controller-only victory |
