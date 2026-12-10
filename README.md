@@ -1,8 +1,10 @@
 # Crown & Kingdoms
 
-**[Play the game](https://crown-and-kingdoms.vercel.app/)** · **[Current roadmap + new-chat development handover](ROADMAP.md)** · **[Xbox controls](XBOX_CONTROLLER_PARITY.md)** · **[Independent audit](docs/audits/2026-10-31-consolidated-audit.md)**
+**[Play the game](https://crown-and-kingdoms.vercel.app/)** · **[Current roadmap + new-chat development handover](ROADMAP.md)** · **[Xbox controls](XBOX_CONTROLLER_PARITY.md)** · **[Current audit](ROADMAP.md#current-audit) · [October audit (historical)](docs/audits/2026-10-31-consolidated-audit.md)**
 
 An original, controller-first medieval real-time strategy game built for **Microsoft Edge on Xbox Series S**. Its end goal is complete functional-category parity with *Age of Empires II: Definitive Edition* on Xbox Series X, including all Xbox-available gameplay DLC. **The full game is not finished or accepted on Xbox hardware.**
+
+**Summarising the game?** Start with the [latest development audit](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/development/ROADMAP.md#current-audit). State which branch and revision you reviewed. The figures below describe the checked-out source. Public releases can lag behind development.
 
 **Build status.** See the [roadmap’s build status](ROADMAP.md#starting-position--verify-again-when-beginning-new-work) for the last verified public release, current development work and open acceptance gates.
 
@@ -24,6 +26,7 @@ An original, controller-first medieval real-time strategy game built for **Micro
 
 - **Solo RTS:** resource gathering, ages, buildings, troops, combat, AI skirmishes, naval units, monks/relics, formations, diplomacy, victory modes, manual saves and autosaves. Blocked training reports the needed House count or the configured population limit. Numeric and feature parity are incomplete.
 - **Civilizations:** 43 playable factions with partial rules coverage and 19 regional-unit access entries. The [completion checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) tracks missing mechanics and original art.
+- **Catalogue coverage.** 43 of 43 factions are marked partial. 43 register two distinct unique technology IDs and 43 register an Elite upgrade. These counts measure catalogue entries. Gameplay accuracy and console acceptance require separate checks.
 - **Campaigns:** 19 original missions. The [roadmap](ROADMAP.md#starting-position--verify-again-when-beginning-new-work) links the last verified scripted results. Human Xbox playthroughs remain open.
 - **Graphics:** original painted terrain, resources (including **stone, gold and berries**), buildings, construction/damage/fire/projectiles and painted movement/attack art for **85 of 93 playable unit kinds** and **28 of 30 painted building bases**. Independent directional/death/work frames, regional architecture and DLC art remain open. See [graphics checklist](docs/GRAPHICS_OVERHAUL_CHECKLIST.md).
 - **Audio:** original procedural Web Audio sound/music with spatial effects. Complete audio quality and event coverage have not been accepted.

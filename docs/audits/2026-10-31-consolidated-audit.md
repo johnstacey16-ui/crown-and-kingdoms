@@ -1,5 +1,7 @@
 # Crown & Kingdoms — consolidated independent audit and completion roadmap
 
+> **Historical audit · superseded for current status.** This report describes the October revision below. Its roster, defects, missing features and priorities reflect that date. Use the [current development audit](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/development/ROADMAP.md#current-audit) and [checked inventory](../../README.md#what-exists). Historical finding IDs are retained for traceability.
+
 **Prepared:** 31 October 2026  
 **Source baseline:** [`main` at `337974492df1ddfd5f9adb339b79855f005bd532`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/337974492df1ddfd5f9adb339b79855f005bd532)  
 **Repository:** https://github.com/johnstacey16-ui/crown-and-kingdoms  
