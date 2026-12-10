@@ -1,6 +1,6 @@
 # Professional quality and player acceptance
 
-**5 December acceptance status.** [The roadmap](../ROADMAP.md#starting-position--verify-again-when-beginning-new-work) links the current software baseline and production revision. The software matrix covers deterministic regressions, seeded skirmishes, scripted campaigns, Chromium and Xbox contracts. Physical Series S, human campaign playthroughs, multi-seed balance and independent-network match acceptance remain open. Run `node scripts/professional-readiness.mjs` for current source totals.
+**Current acceptance evidence.** [The roadmap](../ROADMAP.md#starting-position--verify-again-when-beginning-new-work) links the current software baseline and production revision. Required software evidence includes deterministic regressions, seeded skirmishes, scripted campaigns, Chromium and Xbox contracts; see the tested revisions in the roadmap. Physical Series S, human campaign playthroughs, multi-seed balance and independent-network match acceptance remain open. Run `node scripts/professional-readiness.mjs` for current source totals.
 
 This is a **release/feature acceptance checklist**, not a second roadmap. [ROADMAP.md](../ROADMAP.md) owns priorities, [graphics inventory](graphics-inventory.json) owns observed asset coverage and the [RTS skill](../.github/skills/browser-rts-game-dev/SKILL.md) explains implementation. The read-only source report `node scripts/professional-readiness.mjs` records **counts only**, not real Xbox/player acceptance.
 
@@ -19,7 +19,7 @@ This is a **release/feature acceptance checklist**, not a second roadmap. [ROADM
 
 Each feature can be GAMEPLAY VERIFIED / GRAPHICS PARTIAL / NETWORK UNVERIFIED / XBOX UNVERIFIED. **Never treat a green focused test as a completed feature.**
 
-**Implemented baseline (10 November 2026):** original researched Elite equipment cues, reduced temporary atlas-frame allocation, and an optional saved *Reduced cosmetic effects* setting in Options/Pause. [Latest source quick/focused CI](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/42896413631) passed on `d223308`; **no physical Xbox FPS gain, dedicated painted Elite sprites, full-campaign/human/balance or WAN reliability acceptance is claimed.** Open work has [targeted GitHub issues #97–#103](https://github.com/johnstacey16-ui/crown-and-kingdoms/issues?q=is%3Aissue+is%3Aopen).
+**Implemented baseline (10 November 2026):** original researched Elite equipment cues, reduced temporary atlas-frame allocation, and an optional saved *Reduced cosmetic effects* setting in Options/Pause. [10 November source quick/focused CI](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/42896413631) passed on `d223308`; **no physical Xbox FPS gain, dedicated painted Elite sprites, full-campaign/human/balance or WAN reliability acceptance is claimed.** Open work has [targeted GitHub issues #97–#103](https://github.com/johnstacey16-ui/crown-and-kingdoms/issues?q=is%3Aissue+is%3Aopen).
 
 ## Priority acceptance sessions (record date, SHA and actual tester)
 
