@@ -28,7 +28,7 @@ for(const b of bl)if(b.done&&b.hp>0&&B[b.k]?.tr&&b.k!=='tc'&&!b.rs&&Array.isArra
 // Preserve the original age-saving gates and technology score comparator.
 function aiPlanResearch(t,{my,vil,arm,bl,tc,R,humanShips,composition}){
  const {humanCav,humanRanged,humanSiege,humanInf}=composition;
-const techContext={arm,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips};
+const techContext={civId:S.civ?.[t],arm,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips};
 const techPriority=k=>aiTechnologyPriority(k,techContext);
 const nextAge=AG[S.age[t]+1],agePrereqs=nextAge&&ageRequirements(t).ready;
 const savingForAge=!!(nextAge&&agePrereqs&&vil.length>=10&&!tc.rs&&S.age[t]<3);

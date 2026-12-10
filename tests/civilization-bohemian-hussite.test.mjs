@@ -197,3 +197,49 @@ test('ordinary miners pay in Feudal while Burgundians can research one age earli
  run('S.civ[0]=33;S.age[0]=0');
  assert.equal(run("research(mine,'smine')"),true);
 });
+
+
+test('AI values existing worker-benefit Monastery research without a standing Monk army',()=>{
+ const run=game();
+ run("S.civ=[0,36];globalThis.aiTC=addB(1,'tc',10,42,true);globalThis.aiMon=addB(1,'monastery',20,42,true);for(let i=0;i<12;i++)addU(1,'vil',32+i,42)");
+ const plan=()=>run("(()=>{const roster=aiTeamRoster(1);aiPlanResearch(1,{...roster,bl:[aiMon],R:S.res[1],humanShips:[],composition:aiHostileComposition([])});return aiMon.rs?.k})()");
+ const gold=run('S.res[1].g');
+ assert.equal(plan(),'sanctity');
+ assert.equal(run('S.res[1].g'),gold-run('TE.sanctity.cost.g'));
+ run('upB(aiMon,TE.sanctity.t+1)');
+ assert.equal(plan(),'fervor');
+ assert.equal(run('S.res[1].g'),gold-run('TE.sanctity.cost.g+TE.fervor.cost.g'));
+ run('upB(aiMon,TE.fervor.t+1)');
+ assert.equal(run("unitMaxHealth('vil',1)"),run('U.vil.hp+15'));
+ assert.equal(run("unitMaxHealth('vil',0)"),run('U.vil.hp'));
+ assert.ok(Math.abs(run("unitSpeed({k:'vil',t:1})")-run('U.vil.sp*1.15'))<1e-8);
+ assert.equal(run("unitSpeed({k:'vil',t:0})"),run('U.vil.sp'));
+ run('S.civ[1]=0;S.tech[1]={}');
+ assert.equal(plan(),'devotion','ordinary worker economies do not gain the faction-specific priority');
+ run("aiMon.rs=null;S.civ[1]=36;S.us.filter(u=>u.t===1&&u.k==='vil').slice(0,6).forEach(u=>u.hp=0)");
+ assert.equal(plan(),'devotion','a small live worker economy retains ordinary research priorities');
+});
+
+test('paid worker and Monk upgrades affect existing and future units and survive current-build reload',()=>{
+ const run=game();
+ run("globalThis.worker=addU(0,'vil',20,35);globalThis.monk=addU(0,'mon',21,35);worker.hp-=5;monk.hp-=7");
+ assert.equal(run("research(mon,'sanctity')"),true);
+ run('upB(mon,TE.sanctity.t+1)');
+ assert.equal(run('worker.hp'),run('U.vil.hp+15-5'));
+ assert.equal(run('monk.hp'),run('U.mon.hp+15-7'));
+ assert.equal(run("research(mon,'fervor')"),true);
+ run('upB(mon,TE.fervor.t+1)');
+ assert.equal(run("addU(0,'vil',23,35).hp"),run('U.vil.hp+15'));
+ assert.equal(run("addU(0,'mon',24,35).hp"),run('U.mon.hp+15'));
+ for(const kind of ['vil','mon']){
+  const expected=run("U."+kind+".sp*1.15");
+  const speed=()=>run("unitSpeed({k:'"+kind+"',t:0})");
+  assert.ok(Math.abs(speed()-expected)<1e-8);
+ }
+ assert.equal(run("saveG(false,'bohemian_worker_research')"),true);
+ assert.equal(run("loadG(false,'bohemian_worker_research')"),true);
+ assert.equal(run("unitMaxHealth('vil',0)"),run('U.vil.hp+15'));
+ assert.equal(run("unitMaxHealth('mon',0)"),run('U.mon.hp+15'));
+ assert.ok(Math.abs(run("unitSpeed({k:'vil',t:0})")-run('U.vil.sp*1.15'))<1e-8);
+ assert.ok(Math.abs(run("unitSpeed({k:'mon',t:0})")-run('U.mon.sp*1.15'))<1e-8);
+});
