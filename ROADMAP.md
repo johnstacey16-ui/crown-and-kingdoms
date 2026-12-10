@@ -55,7 +55,7 @@ The owner approves autonomous work on `development` with GitHub CI; merge accept
 
 **Integrated content:** The [per-civilization checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) owns current remaining mechanics; the [dated build journal](.github/skills/browser-rts-game-dev/references/journal.md) owns implementation evidence. The [pre-consolidation 7 December progress narrative](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/2c879299ddb9cd94d313bcba8f6ba12722cbb515/ROADMAP.md#implementation-order-for-the-next-conversation) preserves the full prior description. Do not restart implemented content from historical snapshots.
 
-**Next content batch:** Review Polish stone mining gold, villager healing and Folwark depletion accounting.
+**Next content batch:** Review Bohemian mining upgrade timing, building discounts and allied Market production.
 
 ### P0 — deployed revision, remaining correctness, and acceptance
 

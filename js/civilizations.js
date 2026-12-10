@@ -85,7 +85,7 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  ut2:{k:'ut34p',n:'Hauberk',cost:{f:500,g:400},t:60,age:3,fx:t=>{S.tech[t].hauberk=1}},
  elite:{k:'eliteSerjeant',n:'Elite Serjeant',cost:{f:800,g:650},t:45,age:3,
   hpb:{serjeant:15},atkb:{serjeant:2},armor:{m:1,p:1}}},
-{n:'Poles',uu:'obuch',d:'Folwark farming, armour-stripping Obuch and discounted Knights',
+{n:'Poles',uu:'obuch',d:'Villagers heal from Feudal Age and earn gold from stone. Folwarks collect food early. Obuch strip armour.',
  fx:t=>{S.tech[t].polishFarms=1},
  teamCombat:{scoutVsArcher:1},
  ut:{k:'ut35',n:'Szlachta Privileges',cost:{f:500,g:300},t:45,age:2,
