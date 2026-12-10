@@ -76,12 +76,23 @@ function parthianTacticsApplies(kind,tech){
  return !!tech?.parthianTactics&&(kind==='arambai'||kind!=='rathaM'&&MOUNTED_ARCHER_KINDS.has(kind));
 }
 
+// Shared Blacksmith tier values; the final tier grants two pierce armour
+// and one melee/siege armour. Eligibility remains with combatArmor.
+function blacksmithArmorTierBonus(first,second,third,cls){
+ return (first?1:0)+(second?1:0)+(third?(cls==='p'?2:1):0);
+}
+
 // One read-only armour calculation for damage resolution and unit inspection.
 // Siege damage retains its existing melee-armour treatment.
 function combatArmor(t,cls){
  // Combat helpers are also run in isolated deterministic damage tests.
  const elite=typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade(t.k,t.t):null;
- const ta=S.tech[t.t]||{},ib=(INFARM.has(t.k)?((ta.armI?1:0)+(ta.armI2?1:0)+(ta.armI3?(cls==='p'?2:1):0)):0)+(ARCHARM.has(t.k)?((ta.armR?1:0)+(ta.armR2?1:0)+(ta.armR3?(cls==='p'?2:1):0)):0)+(CAVARM.has(t.k)&&t.k!=='ratha'&&t.k!=='rathaM'?((ta.armC?1:0)+(ta.armC2?1:0)+(ta.armC3?(cls==='p'?2:1):0)):0);
+ const ta=S.tech[t.t]||{};
+ const infantry=INFARM.has(t.k)?blacksmithArmorTierBonus(ta.armI,ta.armI2,ta.armI3,cls):0;
+ const archer=ARCHARM.has(t.k)?blacksmithArmorTierBonus(ta.armR,ta.armR2,ta.armR3,cls):0;
+ const cavalry=CAVARM.has(t.k)&&t.k!=='ratha'&&t.k!=='rathaM'?
+  blacksmithArmorTierBonus(ta.armC,ta.armC2,ta.armC3,cls):0;
+ const ib=infantry+archer+cavalry;
  // Ironclad grants the Teutons' siege weapons +4 melee armour. This combat
  // model resolves siege-class hits against melee armour as well; pierce armour
  // is unchanged. Gate on the researched technology and real civilization,
