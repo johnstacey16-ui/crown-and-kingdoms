@@ -61,7 +61,8 @@ jobs:
            await page.waitForFunction(()=>typeof CK_UNIT_MAP!=='undefined'&&typeof ASSET!=='undefined'&&mode==='title',null,{timeout:60000});
            await page.waitForFunction(()=>ASSET.n===144&&PAINT.terrain, null,{timeout:120000});
            console.log('PASS live title and 144 atlas resources');
-           const ready=await page.evaluate(async()=>{
+           await page.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return r?.active?.state==='activated'&&!!navigator.serviceWorker.controller},null,{timeout:180000});
+          const ready=await page.evaluate(async()=>{
             const registration=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('SW activation timed out')),150000))]);
             return {active:registration.active?.state,scope:registration.scope,caches:await caches.keys()};
            });
