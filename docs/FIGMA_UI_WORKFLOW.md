@@ -39,7 +39,7 @@ The Art Direction page maps to [`docs/ELITE_ART_PRODUCTION.md`](ELITE_ART_PRODUC
 
 ## Change checklist
 
-1. Inspect current `main`, existing Figma file and canonical UI owner before editing. Do not duplicate controls in a parallel runtime UI layer.
+1. Inspect current `development`, existing Figma file and canonical UI owner before editing. Do not duplicate controls in a parallel runtime UI layer.
 2. Design the change in an existing Figma artboard/component; reuse variables and preserve 48 px navigation/readability constraints.
 3. Review implementation against actual game state and controller mapping; code review owns real strings and action semantics.
 4. Change code in small verified slices. For DOM changes, check the JSON/CSS colour contract; for Canvas changes, run relevant `node scripts/run-checks.mjs --quick` and focused UI/controller tests.
