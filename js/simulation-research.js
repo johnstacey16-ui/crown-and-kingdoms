@@ -33,6 +33,7 @@ function grantBurmeseLumberResearch(team){
 const TURKISH_AGE_RESEARCH=Object.freeze(['lcav','huss','chem']);
 const BULGARIAN_AGE_RESEARCH=Object.freeze(['man','longs','twohand']);
 const TATAR_AGE_RESEARCH=Object.freeze(['thumb','parthianTactics']);
+const BOHEMIAN_AGE_RESEARCH=Object.freeze(['gmine','smine']);
 function grantCivilizationAgeResearch(team){
  const civ=S.civ?.[team];
  if(civ===27)grantBurmeseLumberResearch(team);
@@ -103,7 +104,6 @@ function researchCost(b,k,civs=S?.civ,world=S){
  if(index===37&&b?.k==='bar')return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,Math.ceil(amount/2)]));
  if(index===35&&['blood','lcav','wingedHussar'].includes(k)&&cost.f)return {...cost,f:Math.ceil(cost.f*.5)};
  if(index===36){
-  if(b?.k==='mine'&&(k==='gmine'||k==='smine'))return {};
   if(b?.k==='monastery'&&world?.tech?.[b.t]?.ut36p&&cost.g){
    const {g,...other}=cost;return {...other,f:(other.f||0)+g};
   }
@@ -131,5 +131,6 @@ function automaticAgeResearch(civ){
  if(civ===9)return TURKISH_AGE_RESEARCH;
  if(civ===29)return BULGARIAN_AGE_RESEARCH;
  if(civ===30)return TATAR_AGE_RESEARCH;
+ if(civ===36)return BOHEMIAN_AGE_RESEARCH;
  return [];
 }

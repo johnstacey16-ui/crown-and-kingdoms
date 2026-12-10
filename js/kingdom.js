@@ -418,7 +418,7 @@ function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech){
   return {...cost,w:(cost.w||0)+replaced,s:cost.s-replaced};
  }
  return kind==='mule'&&civs?.[team]===41?{f:cost.f*CIV[41].muleCartCostFactor,w:cost.w*CIV[41].muleCartCostFactor}:
-  civs?.[team]===36&&['smith','univ','monastery'].includes(kind)&&cost.w?
+  civs?.[team]===36&&['smith','univ'].includes(kind)&&cost.w?
   {...cost,w:Math.max(0,cost.w-100)}:cost;
 }
 /* One trainability boundary for solo, authenticated peer commands and AI. */
@@ -1026,7 +1026,8 @@ function technologyTreeModel(team=0,world=S){
     pre&&!known[pre]?'Needs '+(TE[pre]?.n||pre):'';
    return {id:key,name:d.n,age:requiredAge,pre:pre||null,
     cost:{...(typeof researchCost==='function'?researchCost(ref,key,world.civ,world):d.cost||{})},
-    duration:d.t/(typeof civilizationResearchRate==='function'?civilizationResearchRate(ref,key,world.civ):1),state:known[key]?'researched':reason?'locked':'available',
+    duration:typeof automaticAgeResearch==='function'&&automaticAgeResearch(id).includes(key)?0:
+     d.t/(typeof buildingResearchRate==='function'?buildingResearchRate(ref,key,world):1),state:known[key]?'researched':reason?'locked':'available',
     reason:known[key]?'Completed':reason};
   });
   buildings.push({id:kind,name:building.n,age:unlock.age,pre:unlock.pre,

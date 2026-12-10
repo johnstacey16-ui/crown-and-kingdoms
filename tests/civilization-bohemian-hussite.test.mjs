@@ -27,9 +27,10 @@ test('Bohemian ID 36 preserves the 36 prior civilizations and owns its Castle up
  assert.equal(run("rsOf({k:'siege',t:1}).includes('houfniceUpgrade')"),false);
 });
 
-test('Bohemian Blacksmith, University and Monastery discounts use shared construction prices',()=>{
+test('Only Bohemian Blacksmiths and Universities receive the construction discount',()=>{
  const run=game();
- for(const kind of ['smith','univ','monastery']){
+ assert.deepEqual(copy(run,"civilizationBuildingCost('monastery',0)"),copy(run,'B.monastery.cost'));
+ for(const kind of ['smith','univ']){
   const full=copy(run,'B.'+kind+'.cost'),discount=copy(run,"civilizationBuildingCost('"+kind+"',0)");
   assert.equal(discount.w,full.w-100);
   assert.equal(copy(run,"civilizationBuildingCost('"+kind+"',1)").w,full.w);
@@ -49,15 +50,44 @@ test('Bohemian Castle Age unlocks Hand Cannoneers and Chemistry with ordinary pa
  assert.equal(run("researchEffectiveAge({k:'univ',t:1},'chem')"),3);
 });
 
-test('Bohemian Mining Camp technologies cost no resources but are researched normally',()=>{
+test('Feudal advancement grants both Bohemian mining upgrades without payment or queues',()=>{
  const run=game();
- assert.deepEqual(copy(run,"researchCost(mine,'gmine')"),{});
+ run('S.age=[0,0];tc.rs={k:"age",t:1};grantCivilizationAgeResearch(0)');
  const before=copy(run,'S.res[0]');
- assert.equal(run("research(mine,'gmine')"),true);
+ for(const key of ['gmine','smine']){
+  assert.equal(run('!!S.tech[0].'+key),false);
+  assert.equal(run("researchEffectiveAge(mine,'"+key+"',[33])"),0);
+  assert.equal(run("researchEffectiveAge(mine,'"+key+"',[0])"),1);
+ }
+ run('upB(tc,1)');
+ for(const key of ['gmine','smine']){
+  assert.equal(run('S.tech[0].'+key),1);
+  assert.equal(run("research(mine,'"+key+"')"),false);
+  const entry=copy(run,"technologyTreeModel(0,S).buildings.find(b=>b.id==='mine').research.find(r=>r.id==='"+key+"')");
+  assert.equal(entry.state,'researched');
+  assert.equal(entry.duration,0);
+  assert.deepEqual(entry.cost,{});
+  assert.deepEqual(copy(run,"researchCost({k:'mine',t:1},'"+key+"')"),copy(run,'TE.'+key+'.cost'));
+ }
  assert.deepEqual(copy(run,'S.res[0]'),before);
- run('upB(mine,TE.gmine.t+1)');
- assert.equal(run('S.tech[0].gmine'),1);
- assert.deepEqual(copy(run,"researchCost({k:'mine',t:1},'gmine')"),copy(run,'TE.gmine.cost'));
+ run('civ=36;startAge=2;start()');
+ assert.equal(run('S.tech[0].gmine&&S.tech[0].smine'),1);
+});
+
+test('allied Bohemian Markets accelerate carts and research while previews use their own diplomacy',()=>{
+ const run=game();
+ run("S.civ=[0,36];S.dip=createDiplomacy(2);globalThis.market=addB(0,'market',42,40,true)");
+ const preview=world=>run("technologyTreeModel(0,"+world+").buildings.find(b=>b.id==='market').research.find(r=>r.id==='caravan').duration");
+ const base=preview('S');
+ run("setDiplomacy(0,1,'ally')");
+ assert.equal(preview('S'),base/1.8);
+ assert.equal(preview('{...S,dip:createDiplomacy(2)}'),base);
+ run("market.q=[{k:'cart',t:20}];upB(market,1)");
+ assert.equal(run('market.q[0].t'),18.2);
+ run("market.q=[];market.rs={k:'caravan',t:20};upB(market,1)");
+ assert.equal(run('market.rs.t'),18.2);
+ run("setDiplomacy(0,1,'neutral');upB(market,1)");
+ assert.equal(run('market.rs.t'),17.2);
 });
 
 test('Wagenburg research speeds Bohemian gunpowder but not ordinary cavalry or foreign units',()=>{
@@ -150,4 +180,20 @@ test('Monastery preview prices use supplied Hussite Reforms research ledger',()=
  const shifted=get("{civ:[36,0],tech:[{ut36p:1},{}],age:[3,3]}");
  assert.deepEqual(shifted,{f:100});
  assert.equal(run('S.tech[0].ut36p'),undefined);
+});
+
+test('ordinary miners pay in Feudal while Burgundians can research one age earlier',()=>{
+ const run=game();
+ run('S.civ[0]=0;S.age[0]=0');
+ assert.equal(run("research(mine,'gmine')"),false);
+ run('S.age[0]=1;grantCivilizationAgeResearch(0)');
+ assert.equal(run('!!S.tech[0].gmine'),false);
+ const before=copy(run,'S.res[0]');
+ assert.equal(run("research(mine,'gmine')"),true);
+ assert.equal(run('S.res[0].f'),before.f-100);
+ assert.equal(run('S.res[0].w'),before.w-75);
+ run('upB(mine,TE.gmine.t)');
+ assert.equal(run('S.tech[0].gmine'),1);
+ run('S.civ[0]=33;S.age[0]=0');
+ assert.equal(run("research(mine,'smine')"),true);
 });

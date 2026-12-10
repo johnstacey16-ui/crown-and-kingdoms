@@ -4,10 +4,10 @@ const MILITARY_PRODUCTION_BUILDINGS=new Set(['bar','rng','stable','siege','castl
 /* Faction team bonuses are defined with CIV, not duplicated in the simulation.
  * Apply each allied civilization once, even when several allies choose it.
  * Resolve on every queue tick so diplomacy changes and restored saves agree. */
-function civilizationTeamWorkRate(b,kind='train',researchKey=null){
- if(!S||!Array.isArray(S.civ)||!Number.isInteger(b?.t)||b.t<0||b.t>=S.civ.length||typeof alliedCivilizationIds!=='function')return 1;
+function civilizationTeamWorkRate(b,kind='train',researchKey=null,world=S){
+ if(!world||!Array.isArray(world.civ)||!Number.isInteger(b?.t)||b.t<0||b.t>=world.civ.length||typeof alliedCivilizationIds!=='function')return 1;
  let rate=1;
- for(const id of alliedCivilizationIds(b.t)){
+ for(const id of alliedCivilizationIds(b.t,world)){
   const civ=CIV[id];
   if(!civ)continue;
   const buildingRate=civ.teamWork?.[b.k];
@@ -18,12 +18,18 @@ function civilizationTeamWorkRate(b,kind='train',researchKey=null){
  return rate;
 }
 // Own research affects both training and research, without leaking to allies.
-function civilizationOwnWorkRate(b){
- if(S.civ?.[b?.t]===4&&(b.k==='tc'||b.k==='dock')){
-  const age=S.age?.[b.t];
+function civilizationOwnWorkRate(b,world=S){
+ if(world.civ?.[b?.t]===4&&(b.k==='tc'||b.k==='dock')){
+  const age=world.age?.[b.t];
   return Number.isInteger(age)&&age>=0&&age<=3?[1.05,1.10,1.15,1.20][age]:1;
  }
- return b?.k==='stable'&&S.civ?.[b.t]===0&&S.tech?.[b.t]?.ut0?1.4:1;
+ return b?.k==='stable'&&world.civ?.[b.t]===0&&world.tech?.[b.t]?.ut0?1.4:1;
+}
+// Preview and live queues use the same modifiers, including changes in diplomacy.
+function buildingResearchRate(b,key,world=S){
+ const personal=(typeof civilizationResearchRate==='function'?civilizationResearchRate(b,key,world.civ):1)*civilizationOwnWorkRate(b,world);
+ const barracks=b.k==='bar'&&world.tech[b.t]?.perfusion?2:1;
+ return personal*barracks*civilizationTeamWorkRate(b,'research',key,world);
 }
 function trainRate(b,k){const tech=S.tech[b.t]||{},conscription=tech.cons&&MILITARY_PRODUCTION_BUILDINGS.has(b.k)&&!['vil','cart','fish','trn','cog'].includes(k)?4/3:1;const cuman=S.civ?.[b.t]===31&&tech.ut31&&['scout','cavarch','steppe'].includes(k)?2:1;
  const allyGurjara=typeof alliedCivilizationIds==='function'&&alliedCivilizationIds(b.t).includes(39);

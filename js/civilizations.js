@@ -95,7 +95,7 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  elite:{k:'eliteObuch',n:'Elite Obuch',cost:{f:800,g:600},t:55,age:3,
   hpb:{obuch:15},atkb:{obuch:2},armor:{m:1,p:1}}},
 {n:'Bohemians',earlyResearch:{techs:['chem']},uu:'husswagon',teamWork:{market:1.8},
- d:'Hussite Wagon cover, early gunpowder, mining and monastery reforms',
+ d:'Free Feudal mining upgrades, cheaper Blacksmiths and Universities, early gunpowder and faster allied Markets',
  fx:t=>{S.tech[t].bohemianGunpowder=1},
  ut:{k:'ut36',n:'Wagenburg Tactics',cost:{f:300,g:450},t:45,age:2,
   fx:t=>{S.tech[t].wagenburg=1}},

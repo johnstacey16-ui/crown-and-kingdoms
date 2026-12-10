@@ -236,7 +236,7 @@ test('Portuguese Circumnavigation charts terrain with fog and speeds only their 
   globalThis.view1=()=>CK_UNIT_PROJECTION.project(S,1,W,H).battlefield;`);
  const tech=()=>json(run,"technologyTreeModel(0).buildings.find(b=>b.id==='castle').research.find(t=>t.id==='ut26')");
  assert.equal(tech().name,'Circumnavigation');
- assert.deepEqual(tech().cost,{f:250,w:150});assert.equal(tech().duration,40);assert.equal(tech().state,'locked');
+ assert.deepEqual(tech().cost,{f:250,w:150});assert.equal(run('TE.ut26.t'),40);assert.equal(tech().duration,32,'preview includes the Portuguese research bonus');assert.equal(tech().state,'locked');
  assert.equal(run('sendResearch(0,castle)'),false);
  run('S.age[0]=2');
  assert.equal(run('sendResearch(1,enemyCastle)'),false);
