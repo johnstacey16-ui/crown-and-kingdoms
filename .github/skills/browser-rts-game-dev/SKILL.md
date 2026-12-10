@@ -22,7 +22,7 @@ This living skill captures **how Crown & Kingdoms got to its current stage**, wh
 
 ## Development method, every meaningful feature
 
-1. Read current `main`, [AGENTS](../../../AGENTS.md), [ROADMAP](../../../ROADMAP.md) and [full-game checklist](../../../docs/FULL_GAME_COMPLETION_CHECKLIST.md). These sources own actual priorities and safety; this skill explains the process.
+1. Read current `development`, [AGENTS](../../../AGENTS.md), [ROADMAP](../../../ROADMAP.md) and [full-game checklist](../../../docs/FULL_GAME_COMPLETION_CHECKLIST.md). These sources own actual priorities and safety; this skill explains the process.
 2. Define one player-visible *vertical slice*: input → legality and cost → deterministic world change → AI/enemy response → HUD feedback → save/network → original art and animation → tests.
 3. Find the canonical owner and reuse shared rule calculations. Human controls, AI, network host and simulation must agree about unit production, research and costs; a client button is not authority.
 4. Develop **gameplay and sprites together**. Check distinct base/Elite appearances, idle/walk/attack/work/death/facing states, team tint, original art source, atlas, offline cache and target-device readability. Mark graphics **PARTIAL** if unfinished.
@@ -41,8 +41,8 @@ This living skill captures **how Crown & Kingdoms got to its current stage**, wh
 - **Gameplay, graphics, network, hardware and production** have separate acceptance states.
 - Physical Xbox performance and controller acceptance require physical Xbox evidence, not desktop or Node estimates.
 
-## Evidence checkpoint (10 November 2026)
+## Project evidence
 
-Crown & Kingdoms currently has a classic HTML/Canvas2D JavaScript runtime, 26 **partial** civilizations, original painted artwork, AI, campaigns and authenticated two-person multiplayer **preview**. Goth/Briton/Mongol Elite gameplay upgrades work, but **dedicated verified Elite sprites are outstanding**. [`629dd437` quick/focused CI](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/42883636464) passed 5/5 source gates and 1,339/1,339 focused assertions; the complete suite, newest campaign matrix and physical Series S acceptance remain separate requirements. No assumption that production matches `main`.
+For current work, read the [active roadmap](../../../ROADMAP.md), [source inventory](../../../data/civilizations.json) and [completion checklist](../../../docs/FULL_GAME_COMPLETION_CHECKLIST.md). Do not use this reusable skill as a status report. The [10 November 2026 historical skill checkpoint](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/2c879299ddb9cd94d313bcba8f6ba12722cbb515/.github/skills/browser-rts-game-dev/SKILL.md#evidence-checkpoint-10-november-2026) preserves the old counts and test evidence.
 
 When creating a different game, reuse the workflow, not these faction IDs, counts, art or deployment settings.
