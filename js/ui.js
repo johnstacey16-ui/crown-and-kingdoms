@@ -471,13 +471,13 @@ if(s.length){
   l=`${def?.n||'Building'}  HP ${a.hp|0}/${a.mh||0}`;
   if(a.k==='dock'&&a.done)l+=`  Sheltered ${Array.isArray(a.cg)?a.cg.filter(u=>u?.hp>0&&u.ld===a).length:0}/${civilizationGarrisonCapacity(a)}`;
   if(a.done&&queue.length){
-   const names=queue.map(q=>q&&U[q.k]?(unitName(q.k,a.t)?.[0]||'?'):'?').join('');
+   const names=queue.map(q=>q&&U[q.k]?(unitName(q.k,a.t,S,q.mercKipchak)?.[0]||'?'):'?').join('');
    const remaining=queueWait?.label||(Number.isFinite(queue[0]?.t)?queue[0].t.toFixed(0)+'s':'time unknown');
    l+=`  Training ${names} (${remaining})`;
   }else if(!a.done)l+=def?.bt>0&&Number.isFinite(a.pr)?`  Building ${(a.pr/def.bt*100)|0}%`:'  Building (details unavailable)';
   else if(a.k==='caravanserai')l+=' · Speeds up and heals allied Trade Carts';
   else if(!Array.isArray(a.q))l+='  Queue unavailable';
- }else if(U[a.k]&&S.tech?.[a.t])l=`${unitName(a.k,a.t)}${s.length>1?' +'+(s.length-1)+' more':''}  HP ${a.hp|0}/${mhp(a)}  ${stt(a)}  ${a.k==='treb'?trebuchetModeLabel(a)+(a.o==='tm'?'':' · '):''}${a.o==='tm'?'':a.o==='ag'?'Attack Ground':TASK[a.o]||'Idle'}${a.k==='trn'?' - cargo '+(a.cg?.length||0)+'/'+transportCapacity(a):a.cg?.length?' - cargo '+a.cg.length+'/5':''}${a.car>0?' - carrying '+(a.car|0)+' '+(typeof a.ct==='string'?a.ct.toUpperCase():'resource'):''}`;
+ }else if(U[a.k]&&S.tech?.[a.t])l=`${unitName(a.k,a.t,S,a.mercKipchak)}${s.length>1?' +'+(s.length-1)+' more':''}  HP ${a.hp|0}/${mhp(a)}  ${stt(a)}  ${a.k==='treb'?trebuchetModeLabel(a)+(a.o==='tm'?'':' · '):''}${a.o==='tm'?'':a.o==='ag'?'Attack Ground':TASK[a.o]||'Idle'}${a.k==='trn'?' - cargo '+(a.cg?.length||0)+'/'+transportCapacity(a):a.cg?.length?' - cargo '+a.cg.length+'/5':''}${a.car>0?' - carrying '+(a.car|0)+' '+(typeof a.ct==='string'?a.ct.toUpperCase():'resource'):''}`;
  else l='Unit stats unavailable — B Deselect';
 }
 const production=s.filter(b=>b&&b.t===0&&b.hp>0&&b.done&&Array.isArray(b.q)&&B[b.k]?.tr?.length);
@@ -582,7 +582,7 @@ function drawQueuedMarchPreview(){
 // Controller-first in-match presentation. Simulation and controller state remain owned by engine.js/input.js.
 function drawGameOverlays(dt){if(mode==='play'){const[wx,wy]=s2w(cur.x,cur.y);hud();if(pat===5)drawQueuedMarchPreview();if(ov)drawOv();if(boxR){X.strokeStyle='#8cff3c';X.lineWidth=2;X.setLineDash([7,5]);X.strokeRect(Math.min(boxR.x0,boxR.x1),Math.min(boxR.y0,boxR.y1),Math.abs(boxR.x1-boxR.x0),Math.abs(boxR.y1-boxR.y0));X.setLineDash([]);X.fillStyle='rgba(140,255,60,.12)';X.fillRect(Math.min(boxR.x0,boxR.x1),Math.min(boxR.y0,boxR.y1),Math.abs(boxR.x1-boxR.x0),Math.abs(boxR.y1-boxR.y0))}if(menu&&menu.rad)drawRadial();if(cgo)drawCg();if(vpWheel)drawVillagerPriorityWheel();const h=pick(wx,wy);
 X.strokeStyle='#fff';X.lineWidth=3;X.beginPath();X.arc(cur.x,cur.y,12,0,7);X.moveTo(cur.x-20,cur.y);X.lineTo(cur.x+20,cur.y);X.moveTo(cur.x,cur.y-20);X.lineTo(cur.x,cur.y+20);X.stroke();X.lineWidth=1;if(pat)tx(pat===2?'ATTACK MOVE: A set point, B cancel':pat===3?'FOLLOW: select a friendly target, B cancel':pat===4?'GUARD: select a friendly target, B cancel':pat===5?'WAYPOINT: A add next point, B finish':pat===7?'ATTACK GROUND: A fire, B cancel':pat===8?'GARRISON: A board siege carrier, B cancel':'PATROL: A set point, B cancel',cur.x+22,cur.y+30,20,'#ffd24a');
-if(h&&!(menu&&menu.rad)&&!cgo&&!vpWheel)tx(h.rl?'Relic':h.q?(B[h.k]?.n||'Building')+(h.t?' (enemy)':'')+' '+(h.hp|0)+'/'+h.mh:h.k in NM&&!U[h.k]?(h.fi?'Fish':h.an?'Deer':h.fm?'Farm':NM[h.k])+' '+(h.amt|0):(h.t?'Enemy ':'')+unitName(h.k,h.t)+' '+(h.hp|0)+'/'+mhp(h),cur.x+22,cur.y-14,20,h.t?'#f99':'#fff')}
+if(h&&!(menu&&menu.rad)&&!cgo&&!vpWheel)tx(h.rl?'Relic':h.q?(B[h.k]?.n||'Building')+(h.t?' (enemy)':'')+' '+(h.hp|0)+'/'+h.mh:h.k in NM&&!U[h.k]?(h.fi?'Fish':h.an?'Deer':h.fm?'Farm':NM[h.k])+' '+(h.amt|0):(h.t?'Enemy ':'')+unitName(h.k,h.t,S,h.mercKipchak)+' '+(h.hp|0)+'/'+mhp(h),cur.x+22,cur.y-14,20,h.t?'#f99':'#fff')}
 else hud();
 if(mode==='pause')drawPause();if(perfHud)drawPerfOverlay(dt);
 if(mode==='end'){const p=S.pl;shade(S.over==='win'?(cmp?'MISSION COMPLETE':'VICTORY'):S.over==='draw'?'DRAW':'DEFEAT',[...(S.why?[S.why]:[]),`Time ${(S.t/60|0)}:${String(S.t%60|0).padStart(2,'0')}   Units trained ${p.tr}   Enemies defeated ${p.kills}`,`Buildings built ${p.bl}   Resources gathered ${p.gath|0}`],cmp?(S.over==='win'?(nextCampaignMission(cmp.i)!==null?'A Next mission    B Mission list':'A Mission list    B Main menu'):'A Retry mission    B Mission list'):(window.CK_NET&&window.CK_NET.snapshot().roomCode?'A or B: leave multiplayer and return to title':'A Play again    B Main menu'),S.over==='win'?'#9ae6b4':S.over==='draw'?'#f2d28a':'#f99')}if(window.CK_NET&&(mode==='play'||mode==='pause'))window.CK_NET.drawMatchStatus()}

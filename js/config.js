@@ -78,7 +78,7 @@ Object.assign(U,{
  konnik:{n:'Konnik',hp:100,sp:1.35,dmg:12,rng:.9,cd:2.4,sight:5,arm:2,mt:1,lk:'knight',cost:{f:60,g:70},t:16,c:'#925a4c',r:11,age:2},
  footkonnik:{n:'Dismounted Konnik',hp:45,sp:.9,dmg:12,rng:.9,cd:2.4,sight:3,arm:2,lk:'mil',cost:{},t:0,c:'#825647',r:9,age:2},
  keshik:{n:'Keshik',hp:120,sp:1.4,dmg:9,rng:.9,cd:1.9,sight:5,arm:1,mt:1,lk:'knight',cost:{f:60,g:40},t:17,goldPerCombatSecond:.3625,c:'#aa7747',r:11,age:2},
- kipchak:{n:'Kipchak',hp:50,sp:1.65,dmg:6,rng:4,cd:1.8,delay:.35,ps:7,acc:.8,arm:0,mt:1,lk:'cavarch',cost:{w:40,g:35},t:20,c:'#997750',r:10,age:2},
+ kipchak:{n:'Kipchak',hp:40,sp:1.4,dmg:4,rng:4,cd:2.2,delay:.49,ps:7,acc:.9,arm:0,mt:1,lk:'cavarch',sight:6,bn:{spear:1},cost:{w:60,g:35},t:20,c:'#997750',r:10,age:2},
  steppe:{n:'Steppe Lancer',hp:65,sp:1.65,dmg:8,rng:1.5,cd:1.8,arm:0,mt:1,lk:'knight',cost:{f:70,g:40},t:24,c:'#9b8057',r:10,age:2},
  flamecamel:{n:'Flaming Camel',hp:55,sp:1.3,dmg:20,rng:1.2,cd:1,sight:4,arm:0,mt:1,cost:{f:75,g:30},t:30,c:'#c0773b',r:10,age:3,bb:200,blastRadius:2}
 });
@@ -241,10 +241,11 @@ function saracenCamelHealthBonus(kind,team,world=S){
   kind==='mamel'&&tech?.eliteMameluke?TE.eliteMameluke.hpb.mamel:0;
  return Math.round((U[kind].hp+tier)*.25);
 }
-function unitMaxHealth(kind,team,world=S){
+function unitMaxHealth(kind,team,world=S,mercenary=false){
  const base=burmeseWarshipProfile(kind,team,world)?.hp??U[kind]?.hp??0;
  const transportBonus=kind==='trn'&&world?.civ?.[team]===8?base:0;
- return base+transportBonus+saracenCamelHealthBonus(kind,team,world)+(world?.tech?.[team]?.hpb?.[kind]||0);
+ const mercenaryBonus=mercenary&&kind==='kipchak'&&!(world?.civ?.[team]===31&&world.tech?.[team]?.eliteKipchak)?5:0;
+ return base+transportBonus+mercenaryBonus+saracenCamelHealthBonus(kind,team,world)+(world?.tech?.[team]?.hpb?.[kind]||0);
 }
 const ELEPHANT_UNITS=new Set(['batele','ballistaEle','ele','eled']);
 const PAIKS_UNITS=new Set(['ratha','rathaM',...ELEPHANT_UNITS]);

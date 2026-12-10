@@ -430,15 +430,13 @@ function regionalTrainables(kind,civId){
  }
  return available;
 }
-/* Cuman Mercenaries: up to five free Kipchaks across each allied team's
- * Castles. Claimed slots are stored in the recipient's technology ledger,
- * so paid queues, cancellation, save/load and host orders agree. */
-function mercenaryKipchakAvailable(team,civs=S?.civ,techs=S?.tech){
- if(!Number.isInteger(team)||!techs?.[team]||!Array.isArray(civs))return false;
- if(!civs.some((id,other)=>other!==team&&id===31&&techs?.[other]?.ut31p&&
-   typeof diplomacyRelation==='function'&&diplomacyRelation(team,other)==='ally'))return false;
- const used=techs[team].mercKipchakClaims||0;
- return Number.isInteger(used)&&used>=0&&used<5;
+/* Reservations belong to the Castle. Cancelling returns a slot there, and
+ * losing a Castle cannot transfer its spent allowance to another Castle. */
+function mercenaryKipchakAvailable(b,civs,techs,dip){
+ return b.k==='castle'&&(b.mercKipchakClaims??0)<5&&
+  Array.isArray(civs)&&
+  civs.some((id,team)=>id===31&&techs?.[team]?.ut31p&&
+   (team===b.t||dip?.[b.t]?.[team]==='ally'));
 }
 function hasCircumnavigation(team,world=S){
  return world?.civ?.[team]===26&&!!world.tech?.[team]?.circumnavigation;
@@ -477,7 +475,7 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  if(b.k==='bar'&&civ?.n==='Goths'&&techs?.[b.t]?.ut18)return [...new Set([...eligible.filter(k=>k!=='legionary'),civ.uu])];
  // Castles cannot independently create foot Crossbowmen; scripted units may still exist.
  if(b.k==='castle')return c?[...new Set([...eligible.filter(k=>k!=='xbow'),c.uu,
-  ...(mercenaryKipchakAvailable(b.t,civs,techs)?['kipchak']:[])])]:eligible.filter(k=>k!=='xbow');
+  ...(mercenaryKipchakAvailable(b,civs,techs,dip)?['mercKipchak']:[])])]:eligible.filter(k=>k!=='xbow');
  // Chemistry is a real training prerequisite, also for authenticated peers.
  if(b.k==='dock'){
   const id=civs?.[b.t];
@@ -1014,9 +1012,9 @@ function technologyTreeModel(team=0,world=S){
  for(const kind of Object.keys(B)){
   if(!civilizationBuildingAllowed(kind,team,world.civ))continue;
   const building=B[kind],ref={k:kind,t:team},unlock=buildingUnlock(kind,team,world);
-  const units=trOf(ref,world.civ,world.tech,world.age,world.dip??null).filter(key=>!!U[key]).map(key=>{
-   const d=U[key],unlock=unitTrainingUnlock(ref,key,world);
-   return {id:key,name:burmeseWarshipProfile(key,team,world)?.name??(key==='hulk'?HULK_TIERS[burmeseWarshipTier(team,world)].name:key==='camel'&&imperialCamelActive(team,world)?TE.imperialCamel.n:d.n),age:unlock.age,pre:unlock.pre,
+  const units=trOf(ref,world.civ,world.tech,world.age,world.dip??null).filter(key=>!!U[trainingUnitKind(key)]).map(key=>{
+   const d=U[trainingUnitKind(key)],unlock=unitTrainingUnlock(ref,key,world);
+   return {id:key,name:key==='mercKipchak'?unitName(key,team,world):burmeseWarshipProfile(key,team,world)?.name??(key==='hulk'?HULK_TIERS[burmeseWarshipTier(team,world)].name:key==='camel'&&imperialCamelActive(team,world)?TE.imperialCamel.n:d.n),age:unlock.age,pre:unlock.pre,
     cost:{...(typeof unitTrainingCost==='function'?unitTrainingCost(team,key,world.civ,world.tech,world.age):d.cost||{})},
     state:unlock.state,reason:unlock.reason.replace(/^Requires /,'Needs ')};
   });

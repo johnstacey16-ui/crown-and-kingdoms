@@ -4,12 +4,14 @@
 /* Canonical discounted unit costs, shared by AI, UI and authoritative host.
  * Unit catalogue remains immutable and cancellation refunds the paid amount. */
 function unitEffectiveAge(team,kind,civs=S?.civ){
+ if(kind==='mercKipchak')return U.kipchak.age;
  if(civs?.[team]===31&&kind==='ram')return 1;
  if(civs?.[team]===27&&kind==='trn')return 0;
  if(civs?.[team]===27&&(kind==='demo'||Object.hasOwn(BURMESE_WARSHIPS,kind)))return 1;
  const age=Number.isInteger(U[kind]?.age)?U[kind].age:0;
  return civs?.[team]===36&&kind==='hcan'?Math.max(0,age-1):([37,38,39].includes(civs?.[team]))&&kind==='eled'?Math.max(0,age-1):age;
 }
+function trainingUnitKind(option){return option==='mercKipchak'?'kipchak':option}
 /* One read-only prerequisite check for player, AI, authenticated peer menus,
  * actual queues and the technology tree. Do not mistake a queued Chemistry
  * upgrade for a completed one. Bohemians explicitly recruit Hand Cannoneers
@@ -18,7 +20,7 @@ function unitTrainingUnlock(b,kind,world=S){
  const team=b?.t,civs=world?.civ,techs=world?.tech,age=world?.age?.[team];
  const requiredAge=unitEffectiveAge(team,kind,civs);
  const pre=kind==='bomb'||kind==='hcan'&&civs?.[team]!==36?'chem':null;
- const offered=!!U[kind]&&!!B[b?.k]&&
+ const offered=!!U[trainingUnitKind(kind)]&&!!B[b?.k]&&
   typeof trOf==='function'&&trOf(b,civs,techs,world?.age,world?.dip??null).includes(kind);
  const reason=!offered?'Unit unavailable at this building':
   requiredAge>age?'Requires '+(AG[requiredAge]?.n||'later age'):
@@ -26,6 +28,7 @@ function unitTrainingUnlock(b,kind,world=S){
  return {age:requiredAge,pre,state:reason?'locked':'available',reason};
 }
 function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age){
+ if(kind==='mercKipchak')return {};
  const cost=U[kind]?.cost||{};
  const unit=U[kind],age=ages?.[team];
  if(civs?.[team]===27){
@@ -46,8 +49,6 @@ function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age){
  if(civs?.[team]===4&&techs?.[team]?.ut4&&(kind==='arc'||kind==='xbow'))return {w:50};
  if(civs?.[team]===15&&techs?.[team]?.ut15&&(kind==='cart'||kind==='cog'))
   return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,Math.ceil(amount/2)]));
- if(kind==='kipchak'&&civs?.[team]!==31&&
-  typeof mercenaryKipchakAvailable==='function'&&mercenaryKipchakAvailable(team,civs))return {};
  if(civs?.[team]===39&&techs?.[team]?.ut39&&cost.f&&
   kind!=='vil'&&kind!=='cart'&&kind!=='cog'&&kind!=='fish'&&kind!=='trn')
   return {...cost,f:Math.ceil(cost.f*.75)};
@@ -68,30 +69,36 @@ function queuedPopulation(t){
  }
  return tenths/10;
 }
-function train(b,k){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech[b.t]||!B[b.k]||!Array.isArray(B[b.k].tr)||!trOf(b).includes(k)||!U[k]||!Array.isArray(b.q)||b.rs)return false;const t=b.t,d=U[k],unlock=unitTrainingUnlock(b,k,S);if(unlock.state!=='available'){if(!t)note(unlock.reason);return false}const cost=typeof unitTrainingCost==='function'?unitTrainingCost(t,k):d.cost;if(!can(t,cost)){if(!t)note('Not enough resources');return false}
-const population=popOf(t),capacity=capOf(t);
-if(!unitFitsPopulation(t,k,population,capacity)){
- if(!t){
-  if(typeof popLimit==='number'&&Number.isFinite(popLimit)&&!unitFitsPopulation(t,k,population,popLimit))
-   note('Population limit reached ('+population+'/'+popLimit+')');
-  else{
-   const houses=Math.ceil((Math.round(population*10)+unitPopulationTenths(t,k)-capacity*10)/50);
-   note('Population full ('+population+'/'+capacity+'): build '+houses+' House'+(houses===1?'':'s'));
+function train(b,k){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech[b.t]||!B[b.k]||!Array.isArray(B[b.k].tr)||!Array.isArray(b.q)||b.rs||!trOf(b).includes(k))return false;
+ const kind=trainingUnitKind(k),d=U[kind];
+ if(!d)return false;
+ const t=b.t,unlock=unitTrainingUnlock(b,k,S);
+ if(unlock.state!=='available'){if(!t)note(unlock.reason);return false}
+ const cost=unitTrainingCost(t,k);
+ if(!can(t,cost)){if(!t)note('Not enough resources');return false}
+ const population=popOf(t),capacity=capOf(t);
+ if(!unitFitsPopulation(t,kind,population,capacity)){
+  if(!t){
+   if(typeof popLimit==='number'&&Number.isFinite(popLimit)&&!unitFitsPopulation(t,kind,population,popLimit))
+    note('Population limit reached ('+population+'/'+popLimit+')');
+   else{
+    const houses=Math.ceil((Math.round(population*10)+unitPopulationTenths(t,kind)-capacity*10)/50);
+    note('Population full ('+population+'/'+capacity+'): build '+houses+' House'+(houses===1?'':'s'));
+   }
   }
+  return false;
  }
- return false;
-}if(b.q.length>=5)return false;
- const merc=k==='kipchak'&&b.k==='castle'&&S.civ?.[t]!==31&&
-  typeof mercenaryKipchakAvailable==='function'&&mercenaryKipchakAvailable(t);
+ if(b.q.length>=5)return false;
+ const merc=k==='mercKipchak';
  pay(t,cost);
- if(merc)S.tech[t].mercKipchakClaims=(S.tech[t].mercKipchakClaims||0)+1;
- const elite=typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade(k,t):null;
- const duration=k==='hulk'?HULK_TIERS[burmeseWarshipTier(t)].trainTime:(S.civ?.[t]===27?burmeseWarshipProfile(k,t)?.trainTime:undefined)??elite?.trainingTime??(k==='camel'&&imperialCamelActive(t)?20:k==='skirm'&&S.tech[t]?.elsk?22:d.t);
- b.q.push({k,t:duration,paidCost:{...cost},...(merc?{mercKipchak:true}:{})});
- return true}
+ if(merc)b.mercKipchakClaims=(b.mercKipchakClaims||0)+1;
+ const elite=typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade(kind,t):null;
+ const duration=kind==='hulk'?HULK_TIERS[burmeseWarshipTier(t)].trainTime:(S.civ?.[t]===27?burmeseWarshipProfile(kind,t)?.trainTime:undefined)??elite?.trainingTime??(kind==='camel'&&imperialCamelActive(t)?20:kind==='skirm'&&S.tech[t]?.elsk?22:d.t);
+ b.q.push({k:kind,t:duration,paidCost:{...cost},...(merc?{mercKipchak:true}:{})});
+ return true;
+}
 function cancelQ(b){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech[b.t]||!Array.isArray(b.q)||!b.q.length)return false;const q=b.q[b.q.length-1];if(!q||!U[q.k]){b.q.pop();return false}b.q.pop();
- if(q.mercKipchak===true&&q.k==='kipchak')S.tech[b.t].mercKipchakClaims=
-  Math.max(0,(S.tech[b.t].mercKipchakClaims||0)-1);
+ if(q.mercKipchak===true&&q.k==='kipchak')b.mercKipchakClaims=Math.max(0,(b.mercKipchakClaims||0)-1);
  else{
   // Preserve pre-research payments, and recognize exact legal food-for-gold
   // prices. A converted price can exceed the base food amount without being
