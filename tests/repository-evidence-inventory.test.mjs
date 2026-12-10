@@ -52,7 +52,8 @@ test('public source counts and per-civilization checklist agree with the live ca
  assert.ok(missingSection,'Missing-roster section must remain discoverable');
  const missingNames=[...missingSection.matchAll(/^\| AUD-(?:022|036) \| ([^|]+) \|/gm)]
   .flatMap(row=>row[1].split(/[,;]/).map(name=>name.trim())).filter(Boolean);
- assert.ok(missingNames.length>0,'Keep named roster gaps explicit until the reference roster is fully reconciled');
+ assert.ok(missingNames.length>0||missingSection.includes('No named medieval roster gaps remain.'),
+  'List known missing names or explicitly record that the named roster gaps are closed');
  assert.equal(new Set(missingNames.map(name=>name.toLowerCase())).size,missingNames.length,
   'Missing-roster list must not contain duplicates');
  const playableNames=new Set(civs.map(civ=>civ.name.toLowerCase()));
