@@ -68,7 +68,7 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
   }
  }},
  elite:{k:'eliteCoustillier',n:'Elite Coustillier',cost:{f:950,g:800},t:60,age:3,hpb:{coust:20},atkb:{coust:2},armor:{p:1}}},
-{n:'Sicilians',uu:'serjeant',d:'Fortified infantry can build Donjons; First Crusade and Hauberk',
+{n:'Sicilians',uu:'serjeant',teamEconomic:{transportSight:5,transportCost:.5},d:'Faster Town Centres and fortifications, larger farm upgrades, Serjeants build Donjons. Allied transports cost half and see 5 tiles farther.',
  fx:t=>{hpbF(t,'serjeant',5)},
  ut:{k:'ut34',n:'First Crusade',cost:{f:300,g:600},t:50,age:2,fx:t=>{
   // Grant up to five real Serjeants per owned Town Centre, at most 25,

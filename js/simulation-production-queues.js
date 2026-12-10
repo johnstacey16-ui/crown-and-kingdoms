@@ -27,14 +27,18 @@ function unitTrainingUnlock(b,kind,world=S){
   pre&&!techs?.[team]?.[pre]?'Requires '+TE[pre].n:'';
  return {age:requiredAge,pre,state:reason?'locked':'available',reason};
 }
-function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age){
+function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip){
  if(kind==='mercKipchak')return {};
  const cost=U[kind]?.cost||{};
  const unit=U[kind],age=ages?.[team];
  if(civs?.[team]===27){
   if(kind==='gal')return {...cost,g:30};
   if(kind==='demo')return {w:45,g:80};
-  if(kind==='trn')return BURMESE_TRANSPORT.cost;
+ }
+ if(kind==='trn'){
+  const price=civs?.[team]===27?BURMESE_TRANSPORT.cost:cost;
+  const factor=civilizationTeamBonusFactor(team,'transportCost',{civ:civs,dip});
+  return factor===1?price:Object.fromEntries(Object.entries(price).map(([r,n])=>[r,Math.ceil(n*factor)]));
  }
  if(kind==='vil'&&civs?.[team]===13){
   const discount=[8,13,18,23][age];

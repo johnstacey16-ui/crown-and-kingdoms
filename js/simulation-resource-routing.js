@@ -159,7 +159,11 @@ function gm(u,tg){const t=S.tech[u.t];let m=(t.gath?1.25:1)*(typeof georgianChur
  if(u.k==='vil'&&S.civ?.[u.t]===40)m*=1.05;
  return m}
 /* AoE-style farm capacity upgrades add food, rather than incorrectly increasing the harvest rate. */
-function farmFood(t){const q=S.tech[t]||{};return 175+(q.coll?75:0)+(q.plow?125:0)+(q.crop?175:0)}
+function farmFood(t){
+ const q=S.tech[t]||{};
+ const extra=(q.coll?75:0)+(q.plow?125:0)+(q.crop?175:0);
+ return 175+Math.round(extra*(S.civ?.[t]===34?2.25:1));
+}
 
 /* Mountain Royals Mule Cart: genuine mobile 1×1 building, not Trade Cart.
  * Grid occupancy and deterministic movement travel with the saved building ID.

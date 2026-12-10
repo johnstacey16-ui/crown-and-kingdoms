@@ -617,7 +617,7 @@ function unitSight(u,world=S){
  if(u.k==='shrivamsha')return eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.shrivamsha.sight;
  const base=u.k==='hulk'?HULK_TIERS[burmeseWarshipTier(u.t,world)].sight:u.k==='vil'?4:u.k==='skirm'&&world?.tech?.[u.t]?.imperialSkirmisher?7+arrowSightBonus(u,world):u.k==='mon'?11+(world?.tech?.[u.t]?.blockPrinting?3:0):((world?.civ?.[u.t]===27?burmeseWarshipProfile(u.k,u.t,world)?.sight:undefined)??(u.k==='camelscout'?camelScoutFeudalProfile(u.k,u.t,world)?.sight:undefined)??U[u.k]?.sight??8)+arrowSightBonus(u,world);
  // Read the supplied host world so diplomacy also applies to peer visibility.
- const sightBonus=INFARM.has(u.k)?'infantrySight':MOUNTED_ARCHER_KINDS.has(u.k)?'mountedArcherSight':null;
+ const sightBonus=u.k==='trn'?'transportSight':INFARM.has(u.k)?'infantrySight':MOUNTED_ARCHER_KINDS.has(u.k)?'mountedArcherSight':null;
  const team=sightBonus&&typeof civilizationTeamBonusAdd==='function'?
   civilizationTeamBonusAdd(u.t,sightBonus,world):0;
  return base+team+(u.k==='longship'&&eliteLongshipActive(u.t,world)?1:0)+(u.k==='orgun'&&eliteUniqueUnitUpgrade(u.k,u.t,world)?1:0)+(u.k==='batele'&&world?.tech?.[u.t]?.heavyBatele?1:0);

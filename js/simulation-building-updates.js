@@ -96,9 +96,15 @@ if(b.rs){b.rs.t-=dt*(typeof civilizationResearchRate==='function'?civilizationRe
  const camelTier=S.civ?.[b.t]===8?(k==='hcamel'?'camel':k==='eliteMameluke'?'mamel':null):null;
  const previousCamelBonus=camelTier?saracenCamelHealthBonus(camelTier,b.t):0;
  if(k==='eliteShrivamsha')upgradeShrivamshaShields(b.t);
+ const previousFarm=['coll','plow','crop'].includes(k)?farmFood(b.t):null;
  T0[k]=1;
  if(k==='chem'&&S.civ?.[b.t]===24)T0.bombardTower=1;
- if(['coll','plow','crop'].includes(k)){const add=k==='coll'?75:k==='plow'?125:175;for(const n of S.nodes)if(n.k==='f'&&n.fm&&n.t===b.t&&S.nd[n.y*W+n.x]===n)n.amt+=add}applyTechnologyUnitStats(b,e);
+ if(previousFarm!==null){
+  // Apply only the capacity gained, preserving food already gathered.
+  const added=farmFood(b.t)-previousFarm;
+  for(const n of S.nodes)if(n.k==='f'&&n.fm&&n.t===b.t&&S.nd[n.y*W+n.x]===n)n.amt+=added;
+ }
+ applyTechnologyUnitStats(b,e);
 if(camelTier){
  const bonusGain=saracenCamelHealthBonus(camelTier,b.t)-previousCamelBonus;
  for(const unit of S.us)if(unit.t===b.t&&unit.k===camelTier&&unit.hp>0)unit.hp+=bonusGain;
