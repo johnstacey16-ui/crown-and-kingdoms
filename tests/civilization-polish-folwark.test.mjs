@@ -249,3 +249,19 @@ test('technology-tree cost preview reads supplied research state, not unrelated 
  assert.equal(preview.g,30);
  assert.equal(run('S.tech[0].ut35'),undefined,'preview cannot change real research state');
 });
+
+test('Polish and Lithuanian field upgrades match fresh Winged Hussars before and after Bloodlines',()=>{
+ for(const civ of [35,32]){
+  const run=game();
+  run("S.civ[0]="+civ+";S.tech[0]={lcav:1};globalThis.oldRider=addU(0,'scout',21,28);oldRider.hp-=11");
+  assert.equal(run("research(stable,'wingedHussar')"),true);
+  run('upB(stable,60)');
+  assert.equal(run("train(stable,'winged')"),true);
+  run("upB(stable,30);globalThis.fresh=S.us.find(u=>u.k==='winged'&&u!==oldRider)");
+  const stats=()=>copy(run,"[oldRider,fresh].map(u=>[u.k,u.hp,mhp(u),unitSpeed(u),combatArmor(u,'m'),combatArmor(u,'p')])");
+  assert.deepEqual(stats(),[['winged',69,80,1.5,1,2],['winged',80,80,1.5,1,2]]);
+  assert.equal(run("research(stable,'blood')"),true);
+  run('upB(stable,40)');
+  assert.deepEqual(stats(),[['winged',89,100,1.5,1,2],['winged',100,100,1.5,1,2]]);
+ }
+});
