@@ -1,0 +1,99 @@
+name: One-off live release smoke 2026-12-10
+on:
+  push:
+    branches: [verify/live-release-2026-12-10]
+    paths: ['.github/workflows/live-release-2026-12-10.yml']
+permissions:
+  contents: read
+jobs:
+  live-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 222a1cb3026dec673f7dd60430b81f35ec2d9614
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Compare public build and run isolated live browser smoke
+        run: |
+          node --input-type=module <<'CK_SMOKE'
+          import assert from 'node:assert/strict';
+          import {readFileSync, mkdirSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          import {chromium} from 'playwright';
+          const origin='https://crown-and-kingdoms.vercel.app/';
+          const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+          async function verify(path){
+           const response=await fetch(new URL(path,origin),{cache:'no-store',signal:AbortSignal.timeout(30000)});
+           assert.equal(response.status,200,path);
+           const bytes=Buffer.from(await response.arrayBuffer()),expected=readFileSync(path==='./'?'index.html':path);
+           assert.equal(digest(bytes),digest(expected),path+' differs from accepted release');
+           console.log('MATCH',path,bytes.length);
+          }
+          const html=readFileSync('index.html','utf8');
+          const scripts=[...html.matchAll(/<script src="(\.\/[^"]+)"/g)].map(m=>m[1]);
+          assert.equal(scripts.length,65);
+          const paths=['./','./index.html','./styles.css','./sw.js','./assets/atlas-manifest.json','./assets/art-revisions.json','./assets/music/playlist.json','./assets/painted-scarce-resources.webp','./assets/painted-motion-kipchak.webp',...scripts];
+          for(let i=0;i<paths.length;i+=5)await Promise.all(paths.slice(i,i+5).map(verify));
+          const playlist=JSON.parse(readFileSync('assets/music/playlist.json','utf8')).tracks;
+          assert.equal(playlist.length,12);
+          for(const track of playlist){
+           const url=new URL('assets/music/'+track,origin);
+           const response=await fetch(url,{method:'HEAD',signal:AbortSignal.timeout(20000)});
+           assert.equal(response.status,200,track);
+           assert.equal(Number(response.headers.get('content-length')),readFileSync('assets/music/'+decodeURIComponent(track)).length,track+' length');
+           console.log('AUDIO HEAD',track,response.headers.get('content-length'));
+          }
+          const range=await fetch(new URL('assets/music/'+playlist[0],origin),{headers:{Range:'bytes=0-3'},signal:AbortSignal.timeout(20000)});
+          if(range.status!==206){await range.body?.cancel();throw Error('FLAC byte range not served: '+range.status)}
+          assert.equal(Buffer.from(await range.arrayBuffer()).toString('ascii'),'fLaC');
+          console.log('PASS lossless FLAC header and HTTP range');
+          const browser=await chromium.launch({headless:true});
+          try{
+           const context=await browser.newContext({viewport:{width:1280,height:720}});
+           const page=await context.newPage(),errors=[];
+           page.on('pageerror',e=>errors.push(String(e)));
+           await page.goto(origin,{waitUntil:'domcontentloaded',timeout:60000});
+           await page.waitForFunction(()=>typeof CK_UNIT_MAP!=='undefined'&&typeof ASSET!=='undefined'&&mode==='title',null,{timeout:60000});
+           await page.waitForFunction(()=>ASSET.n===144&&PAINT.terrain, null,{timeout:120000});
+           console.log('PASS live title and 144 atlas resources');
+           const ready=await page.evaluate(async()=>{
+            const registration=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('SW activation timed out')),150000))]);
+            return {active:registration.active?.state,scope:registration.scope,caches:await caches.keys()};
+           });
+           assert.equal(ready.active,'activated');
+           assert.ok(ready.caches.some(k=>k.startsWith('ck-shell-v355-shore-fishing-')));
+           await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:30000});
+           console.log('PASS live service worker and verified shell',JSON.stringify(ready));
+           await page.evaluate(()=>{
+            seedOv=123456;msz=0;kingdoms=2;cmp=null;gameMode=0;vm=0;startAge=2;startArmy=0;startRes=3;snd=mus=0;start();snd=mus=0;
+           });
+           await page.waitForFunction(()=>mode==='play'&&S.t>1,null,{timeout:30000});
+           const state=await page.evaluate(()=>({mode,seconds:S.t,units:S.us.length,buildings:S.bs.length,armour:[blacksmithArmorTierBonus(1,1,1,'m'),blacksmithArmorTierBonus(1,1,1,'p')],error:typeof CK_ERR==='undefined'?null:CK_ERR}));
+           assert.equal(state.error,null);assert.ok(state.units>0&&state.buildings>0);assert.deepEqual(state.armour,[3,4]);
+           console.log('PASS live skirmish startup, simulation and refactored armour',JSON.stringify(state));
+           mkdirSync('artifacts/live-release-smoke',{recursive:true});
+           await page.screenshot({path:'artifacts/live-release-smoke/skirmish.png'});
+           await context.setOffline(true);
+           await page.reload({waitUntil:'domcontentloaded',timeout:60000});
+           await page.waitForFunction(()=>typeof CK_UNIT_MAP!=='undefined'&&typeof ASSET!=='undefined'&&mode==='title',null,{timeout:60000});
+           await page.waitForFunction(()=>ASSET.n===144&&PAINT.terrain,null,{timeout:90000});
+           console.log('PASS offline reload and artwork from live-installed cache');
+           await page.screenshot({path:'artifacts/live-release-smoke/offline-title.png'});
+           assert.deepEqual(errors,[],'uncaught browser errors');
+           console.log('PASS zero uncaught browser errors');
+           await context.close();
+          }finally{await browser.close()}
+          
+          CK_SMOKE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-release-smoke
+          path: artifacts/live-release-smoke/
+          if-no-files-found: ignore
+          retention-days: 7
