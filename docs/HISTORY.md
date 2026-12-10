@@ -1,6 +1,6 @@
 # Archived development documentation — read only when needed
 
-**6 December documentation refresh.** Maintained guides now link to the active [roadmap](../ROADMAP.md) or their live source inventory. October and November audits and artwork notes remain available as dated source evidence.
+**10 December documentation consolidation.** The [active roadmap](../ROADMAP.md) owns current work and revision-scoped acceptance; [README](../README.md) owns validated public source counts. October and November audits, artwork notes and the build journal are historical evidence, not instructions to repeat completed work. Read specialised guides only when the current task needs them.
 
 **Current authority:** [ROADMAP.md](../ROADMAP.md) for work and acceptance, [AGENTS.md](../AGENTS.md) for operating rules, [FULL_GAME_COMPLETION_CHECKLIST.md](FULL_GAME_COMPLETION_CHECKLIST.md) for unfinished scope, and GitHub commit/CI evidence for tested behavior.
 

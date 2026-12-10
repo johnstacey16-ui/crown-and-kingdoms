@@ -1,6 +1,6 @@
 # Crown & Kingdoms — controlled Vercel releases
 
-**Production as of 7 December 2026.** [The public game](https://crown-and-kingdoms.vercel.app/) serves [`ff7b69e`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/ff7b69e8b24cf7451e3235872dcf025e0134232a). The entry point, service worker, selected gameplay scripts and art files matched the release. GitHub reported Vercel success. [Release candidate validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/47801261848) passed Chromium and Xbox software checks. [Acceptance status](../ROADMAP.md#starting-position--verify-again-when-beginning-new-work)
+**Current production evidence:** the [roadmap's release and acceptance table](../ROADMAP.md#starting-position--verify-again-when-beginning-new-work) owns the last verified public revision and its CI evidence. This guide owns the release procedure, not a second deployment status log.
 
 ## Branches and build gate
 

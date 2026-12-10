@@ -48,6 +48,17 @@ test('public source counts and per-civilization checklist agree with the live ca
   assert.ok(rows[i][2].trim()===civ.name||rows[i][2].trim().startsWith(civ.name+' ('),
    'Missing or mislabeled civilization checklist row: '+civ.name);
  }
+ const missingSection=checklist.split('### Absent civilizations and separate rulesets')[1]?.split('### Units, buildings and shared systems')[0];
+ assert.ok(missingSection,'Missing-roster section must remain discoverable');
+ const missingNames=[...missingSection.matchAll(/^\| AUD-(?:022|036) \| ([^|]+) \|/gm)]
+  .flatMap(row=>row[1].split(/[,;]/).map(name=>name.trim())).filter(Boolean);
+ assert.ok(missingNames.length>0||missingSection.includes('No named medieval roster gaps remain.'),
+  'List known missing names or explicitly record that the named roster gaps are closed');
+ assert.equal(new Set(missingNames.map(name=>name.toLowerCase())).size,missingNames.length,
+  'Missing-roster list must not contain duplicates');
+ const playableNames=new Set(civs.map(civ=>civ.name.toLowerCase()));
+ for(const name of missingNames)assert.ok(!playableNames.has(name.toLowerCase()),
+  'Move implemented roster entry out of the missing list: '+name);
  const skill=read('.github/skills/browser-rts-game-dev/SKILL.md');
  assert.ok(skill.includes('Read current `development`'),'Development skill must not direct source work to main');
  assert.ok(skill.includes('Do not use this reusable skill as a status report.'),'Keep project status out of reusable skills');

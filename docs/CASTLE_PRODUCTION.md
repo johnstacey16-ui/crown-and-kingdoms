@@ -1,5 +1,7 @@
 # Civilisation-specific castle production — 22 October 2026
 
+> **Historical implementation checkpoint.** The roster and test counts below describe the original implementation, not the current civilization roster. See [the live catalogue](../data/civilizations.json) and [completion checklist](FULL_GAME_COMPLETION_CHECKLIST.md).
+
 Castles displayed each civilisation's unique unit and technology in solo menus,
 but training and research accepted only the static building definition. Those
 extra options could not be purchased. Multiplayer menus omitted them, and save
