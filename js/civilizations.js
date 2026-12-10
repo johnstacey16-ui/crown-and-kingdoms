@@ -50,7 +50,7 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  ut:{k:'ut30',n:'Silk Armor',cost:{w:400,g:300},t:40,age:2,fx:t=>{S.tech[t].silkArmor=1}},
  ut2:{k:'ut30p',n:'Timurid Siegecraft',cost:{w:500,g:400},t:50,age:3,fx:t=>{S.tech[t].timuridSiegecraft=1}},
  elite:{k:'eliteKeshik',n:'Elite Keshik',cost:{f:700,g:600},t:40,age:3,hpb:{keshik:25},atkb:{keshik:2},armor:{p:1},trainingTime:15}},
-{n:'Cumans',uu:'kipchak',d:'Fast mounted archers and Steppe Lancers; Steppe Husbandry and Cuman Mercenaries',fx:t=>{S.tech[t].cumanCavalry=1},
+{n:'Cumans',uu:'kipchak',teamEconomic:{palisadeHealth:1/3},d:'Feudal Town Centres and siege; faster cavalry, cheaper military buildings and tougher allied palisades',fx:t=>{S.tech[t].cumanCavalry=1},
  ut:{k:'ut31',n:'Steppe Husbandry',cost:{f:400,g:300},t:50,age:2,fx:t=>{S.tech[t].steppeHusbandry=1}},
  ut2:{k:'ut31p',n:'Cuman Mercenaries',cost:{f:650,g:500},t:55,age:3,fx:t=>{S.tech[t].cumanMercenaries=1}},
  elite:{k:'eliteKipchak',n:'Elite Kipchak',cost:{w:1000,g:700},t:55,age:3,hpb:{kipchak:10},atkb:{kipchak:1},armor:{p:1}}},

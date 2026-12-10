@@ -54,7 +54,17 @@ function isHostile(a,b){return a!==b&&diplomacyRelation(a,b)==='enemy'}
 function relationLabel(r){return r==='ally'?'Ally':r==='neutral'?'Neutral':r==='self'?'Self':'Enemy'}
 function setDiplomacy(a,b,rel){
  if(!S||!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>=S.teamN||b>=S.teamN||a===b||!DIPLOMACY_STATES.includes(rel))return false;
+ const before=[a,b].map(team=>civilizationTeamBonusAdd(team,'palisadeHealth'));
  S.dip[a][b]=S.dip[b][a]=rel;
+ for(const [i,team] of [a,b].entries()){
+  const prior=before[i],current=civilizationTeamBonusAdd(team,'palisadeHealth');
+  if(prior===current)continue;
+  for(const wall of S.bs)if(wall.t===team&&wall.k==='palisade'&&wall.hp>0){
+   const previousMax=wall.mh;
+   wall.mh=Math.round(Math.round(previousMax/(1+prior))*(1+current));
+   wall.hp=Math.max(1,Math.min(wall.mh,wall.done?wall.hp+wall.mh-previousMax:wall.hp*wall.mh/previousMax));
+  }
+ }
  if(rel!=='enemy')for(const u of S.us)if((u.o==='a'||u.o==='v')&&u.tg&&Number.isInteger(u.tg.t)&&((u.t===a&&u.tg.t===b)||(u.t===b&&u.tg.t===a))){const guard=u.guardTarget&&u.guardTarget.hp>0?u.guardTarget:null;u.o=guard?'G':'i';u.tg=guard;u.guardTarget=null;u.p=[]}
  if(a===0||b===0)note('Diplomacy: Kingdom '+((a===0?b:a)+1)+' is now '+relationLabel(rel)+(rel==='ally'?' — shared vision enabled':rel==='neutral'?' — shared vision ended':' — shared vision ended'));
  return true;
@@ -323,9 +333,13 @@ function civilizationBuildingAllowed(kind,team,civs=S?.civ){
  * and the technology-tree preview. Population, world placement and victory
  * mode checks are evaluated by the respective command layer afterward.
  * Never read global S when a projected world is supplied. */
+function cumanFeudalTownCentreLimit(team,world=S){
+ return world?.civ?.[team]===31&&world.age?.[team]===1&&
+  (world.bs||[]).filter(b=>b?.t===team&&b.k==='tc'&&b.hp>0).length>=2;
+}
 function buildingUnlock(kind,team,world=S){
  const d=B[kind],civs=world?.civ,id=civs?.[team];
- const age=Number.isInteger(d?.age)?d.age:0;
+ const age=id===31&&(kind==='tc'||kind==='siege')?1:Number.isInteger(d?.age)?d.age:0;
  const pre=id===12?null:kind==='farm'?(id===35?'folwark':'mill'):d?.req||null;
  const reason=!d?'Building unavailable':
   !civilizationBuildingAllowed(kind,team,civs)?
@@ -340,6 +354,7 @@ function buildingUnlock(kind,team,world=S){
     kind==='caravanserai'?'Only Persians and Indians can construct a Caravanserai':
     'Only Portuguese can construct a Feitoria'):
   age>(world?.age?.[team]??0)?'Requires '+(AG[age]?.n||'later age'):
+  kind==='tc'&&cumanFeudalTownCentreLimit(team,world)?'Feudal Town Centre limit reached':
   d.tech&&!world?.tech?.[team]?.[d.tech]?'Requires University research: '+TE[d.tech].n:
   pre&&!world?.bs?.some(b=>b&&b.t===team&&b.k===pre&&b.done&&b.hp>0)?
    'Requires '+(B[pre]?.n||pre):'';
@@ -393,6 +408,7 @@ function buildingGarrisonCanBoard(b,u,world=S){
 function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech){
  const cost=B[kind]?.cost||{};
  if(kind==='market'&&civs?.[team]===8)return {...cost,w:cost.w-100};
+ if(civs?.[team]===31&&(kind==='rng'||kind==='stable'))return {...cost,w:cost.w-75};
  if(kind==='tc'&&civs?.[team]===29)return {...cost,s:cost.s*.5};
  if(kind==='farm'&&civs?.[team]===5)return {...cost,w:Math.round(cost.w*.6)};
  if(civs?.[team]===16&&techs?.[team]?.ut16&&['castle','tower'].includes(kind)&&cost.s){
@@ -583,7 +599,7 @@ const CIV_FIELD_RESEARCH=Object.freeze({
  'Slavs':'bh','Huns':'rbh','Goths':'rbh','Aztecs':'r',
  'Mayans':'r','Incas':'r','Ethiopians':'rh','Malians':'bh',
  'Koreans':'rh','Magyars':'rbh',
- 'Portuguese':'rbh','Burmese':'rbh','Vietnamese':'rbh','Bulgarians':'rbh','Tatars':'rbh','Cumans':'rbh','Lithuanians':'rbh','Burgundians':'rbh',
+ 'Portuguese':'rbh','Burmese':'rbh','Vietnamese':'rbh','Bulgarians':'rbh','Tatars':'rbh','Cumans':'rb','Lithuanians':'rbh','Burgundians':'rbh',
  'Sicilians':'rbh',
  'Poles':'rbh',
  'Bohemians':'rh',

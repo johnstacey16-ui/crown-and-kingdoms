@@ -55,10 +55,10 @@ for(const b of bl)if(b.done&&b.hp>0&&rsOf(b).length&&!b.rs&&(!Array.isArray(b.q)
  if(choices.length)research(b,choices[0])
 }
 }
-// Allow one paid economic expansion in Castle Age and a third in Imperial.
+// Allow two live centres once the economy supports expansion, and a third in Imperial.
 // Town Centres still obey real building costs, available builders and terrain.
-function aiTownCentreLimit(age,seconds,workers,mode){
- if(mode===6||age<2||seconds<900||workers<24)return 1;
+function aiTownCentreLimit(age,seconds,workers,mode,civId){
+ if(mode===6||age<(civId===31?1:2)||seconds<900||workers<24)return 1;
  return age>=3&&seconds>=1500&&workers>=36?3:2;
 }
 // Count queued villagers across *all* completed centres before scheduling.

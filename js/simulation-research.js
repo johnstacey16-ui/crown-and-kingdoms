@@ -4,8 +4,13 @@
 function ageRequirements(t,world=S){
  const g=AG[world.age[t]+1];if(!g)return {ready:false,count:0};
  const completed=world.bs.filter(b=>b.t===t&&b.done&&b.hp>0);
- const count=new Set(completed.filter(b=>g.needs.includes(b.k)).map(b=>b.k)).size;
+ const needs=agePrerequisiteKinds(t,world);
+ const count=new Set(completed.filter(b=>needs.includes(b.k)).map(b=>b.k)).size;
  return {ready:world.civ?.[t]===12||count>=2||!!(g.single&&completed.some(b=>b.k===g.single)),count};
+}
+function agePrerequisiteKinds(t,world=S){
+ const age=world.age[t],needs=AG[age+1]?.needs||[];
+ return age===1&&world.civ?.[t]===31?[...needs,'siege']:needs;
 }
 /* Spanish civilization bonus (DE): Blacksmith technologies cost no gold.
  * Keep the base TE catalogue immutable and calculate costs separately for each
@@ -65,6 +70,7 @@ function upgradeBurmeseDemolition(team){
 }
 function researchEffectiveAge(b,k,civs=S?.civ){
  const age=TE[k]?.age||0;
+ if(civs?.[b?.t]===31&&b.k==='siege'&&k==='cappedRam')return 2;
  if(civs?.[b?.t]===4&&k==='parthianTactics')return 2;
  if(civs?.[b?.t]===27&&b.k==='lumber'&&Object.hasOwn(BURMESE_LUMBER_AGES,k))return BURMESE_LUMBER_AGES[k];
  const rule=typeof CIV==='undefined'?null:CIV[civs?.[b?.t]]?.earlyResearch;

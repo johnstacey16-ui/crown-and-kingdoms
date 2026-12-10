@@ -176,7 +176,7 @@ function paintedBuildingFrame(kind,team,time,age,pose){
 // Construction reveals use current sight or the last observed visual stage.
 // Unknown hidden buildings keep the established complete-art fallback.
 function buildingVisualConstruction(b){
- if(buildingInSight(b))PAINT.buildingConstruction.set(b,{complete:!!b.done,progress:b.done?1:Math.max(0,Math.min(1,Number.isFinite(b.pr)&&B[b.k]?.bt>0?b.pr/B[b.k].bt:0))});
+ if(buildingInSight(b))PAINT.buildingConstruction.set(b,{complete:!!b.done,progress:b.done?1:Math.max(0,Math.min(1,Number.isFinite(b.pr)&&B[b.k]?.bt>0?b.pr/(b.buildTime??B[b.k].bt):0))});
  return PAINT.buildingConstruction.get(b)||{complete:true,progress:1};
 }
 function buildingDamageStage(complete,hp,maxHp){
@@ -396,7 +396,7 @@ function drawBuildingArtwork(g,art,x,y,scale,complete=true,progress=1,ghost=fals
   }
  }finally{g.restore()}
 }
-function drawBld(b,ghost){const o=BP[b.k]||BP.house,s=b.s,f=b.done?1:cl(b.pr/B[b.k].bt,.2,1),st=b.done?3:Math.min(2,(f*3)|0),ff=[.3,.55,.8,1][st],ap=(o.p||0)+(o.tur?18:0)+(o.keep?30:0),w=s*64+80,hgt=Math.round(s*32+o.h*1.2+ap+80),z=zm,
+function drawBld(b,ghost){const o=BP[b.k]||BP.house,s=b.s,f=b.done?1:cl(b.pr/(b.buildTime??B[b.k].bt),.2,1),st=b.done?3:Math.min(2,(f*3)|0),ff=[.3,.55,.8,1][st],ap=(o.p||0)+(o.tur?18:0)+(o.keep?30:0),w=s*64+80,hgt=Math.round(s*32+o.h*1.2+ap+80),z=zm,
 dm=b.done&&b.mh>1?(b.hp<b.mh*.33?2:b.hp<b.mh*.66?1:0):0,baf=ASSET.n?paintedBuildingFrame(b.k,b.t,gt,buildingVisualAge(b),b.k==='mule'&&buildingInSight(b)?muleCartVisualPose(b,S.t):null):null,
 c=baf?null:spr('b|'+b.k+'|'+b.t+'|'+st+'|'+dm,w,hgt,g=>paintBld(g,b.k,s,teamColor(b.t),ff,dm)),Z=w2s(b.x+s,b.y+s),E=w2s(b.x+s,b.y),N=w2s(b.x,b.y),Wv=w2s(b.x,b.y+s);
 X.globalAlpha=ghost?.6:b.done?1:.88;if(baf){const q=baf.f,sc=baf.painted?s*66/(baf.referenceWidth||q.w)*zm:Math.min(w/q.w,hgt/q.h)*zm*(baf.sc||1),ax=q.ax==null?q.w/2:q.ax,ay=q.ay==null?q.h-8:q.ay,construction=buildingVisualConstruction(b);drawBuildingArtwork(X,{...baf,f:{...q,ax,ay}},Z[0],Z[1],sc,construction.complete,construction.progress,!!ghost,buildingVisualDamage(b),gt,buildingInSight(b),!ghost&&!S.sel.includes(b))}else blit(c,Z[0],Z[1],w,hgt,false);X.globalAlpha=1;if(!b.done&&!ghost&&!baf?.painted){const lift=Math.max(5,o.h*ff)*z,pts=[Z,E,N,Wv],tops=pts.map(p=>[p[0],p[1]-lift]);X.save();X.lineCap='round';X.lineJoin='round';X.strokeStyle='rgba(91,57,28,.82)';X.lineWidth=Math.max(1,2*z);for(let i=0;i<pts.length;i++){X.beginPath();X.moveTo(pts[i][0],pts[i][1]);X.lineTo(tops[i][0],tops[i][1]);X.stroke()}X.strokeStyle='rgba(205,157,91,.78)';X.lineWidth=Math.max(.8,1.3*z);for(let i=0;i<pts.length;i++){const j=(i+1)%pts.length;X.beginPath();X.moveTo(tops[i][0],tops[i][1]);X.lineTo(tops[j][0],tops[j][1]);X.stroke()}X.strokeStyle='rgba(116,75,38,.72)';X.lineWidth=Math.max(.8,1*z);for(let i=0;i<pts.length;i++){const j=(i+1)%pts.length;X.beginPath();X.moveTo(pts[i][0],pts[i][1]);X.lineTo(tops[j][0],tops[j][1]);X.stroke()}X.restore()}const cx=Z[0],topY=baf?.painted?Z[1]-baf.f.h*(s*66/(baf.referenceWidth||baf.f.w))*z:Z[1]-(s*16+o.h*ff+(o.p||0)+(o.keep?16:0))*z;
@@ -412,4 +412,4 @@ if(b.done&&b.k==='caravanserai'&&S.sel.includes(b)){
  X.beginPath();X.ellipse(cx,cy,Math.SQRT2*32*radius*z,Math.SQRT2*16*radius*z,0,0,Math.PI*2);X.stroke();X.restore();
 }
 if(S.sel.includes(b)){X.strokeStyle='#fff';X.lineWidth=3;poly([N,E,Z,Wv]);X.stroke();X.lineWidth=1}
-const by2=topY-26*z-(o.fl?16*z:0);if(!b.done)bar(cx-20,by2,40,b.pr/B[b.k].bt,'#6cf');else if(b.hp<b.mh)bar(cx-20,by2,40,b.hp/b.mh,'#6e6');if(b.q&&b.q.length)bar(cx-20,by2-8,40,1-b.q[0].t/U[b.q[0].k].t,'#fc4')}
+const by2=topY-26*z-(o.fl?16*z:0);if(!b.done)bar(cx-20,by2,40,b.pr/(b.buildTime??B[b.k].bt),'#6cf');else if(b.hp<b.mh)bar(cx-20,by2,40,b.hp/b.mh,'#6e6');if(b.q&&b.q.length)bar(cx-20,by2-8,40,1-b.q[0].t/U[b.q[0].k].t,'#fc4')}
