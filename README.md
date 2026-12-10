@@ -16,7 +16,7 @@ An original, controller-first medieval real-time strategy game built for **Micro
 
 **Repeatable 200-unit movement probe:** `node scripts/stress-200.mjs --ticks=2400` prints route/pathfinding, wall-crossing, movement completion and Node timing metrics. The narrow artificial corridor is not an Xbox hardware benchmark.
 
-**Live audit counts:** `node scripts/report-repository-inventory.mjs` generates current numbers from the checked-out tree. The focused regression validates the README snapshot whenever source or tests are added.
+**Live audit counts:** `node scripts/report-repository-inventory.mjs`, `node scripts/check-civilization-catalogue.mjs` and `node scripts/professional-readiness.mjs` report the checked-out tree and source coverage. The focused regression validates the numeric README summary against the source; the roadmap owns current work and acceptance, not duplicate inventory totals.
 
 **Professional quality and release gates:** [professional acceptance playbook](docs/PROFESSIONAL_QUALITY.md) and read-only `node scripts/professional-readiness.mjs` inventory distinguish source coverage from human, Xbox, multiplayer and production acceptance. [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md).
 
