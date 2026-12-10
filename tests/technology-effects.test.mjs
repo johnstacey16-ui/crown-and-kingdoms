@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import {blacksmithArmorFixture} from './helpers/headless-game.mjs';
 
 const html = readFileSync(new URL('../js/config.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/state.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/entities.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/audio.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/save.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/input.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/input-selection.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/render.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/render-troops.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/simulation-combat-bonuses.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/simulation-resource-routing.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/simulation-building-production.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/simulation-building-updates.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/simulation.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/simulation-unit-behaviour.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/simulation-separation.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/ai.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/ui.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../engine.js', import.meta.url), 'utf8');
 const researchPolicy = readFileSync(new URL('../js/ai-policy.js', import.meta.url), 'utf8');
@@ -35,8 +36,23 @@ context.S.tech[0].carry=1;
 assert.equal(gatherCapacity(workingVillager),15,'an existing villager gains the carrying upgrade immediately');
 context.S.tech[0].wheel=1;context.S.tech[0].handcart=1;
 assert.equal(gatherCapacity(workingVillager),25,'Wheelbarrow and Hand Cart upgrades stack for villagers');
-assert.match(html, /INFARM\.has\(t\.k\)\?\(\(ta\.armI\?1:0\)\+\(ta\.armI2\?1:0\)\+\(ta\.armI3\?\(cls==='p'\?2:1\):0\)\):0\)\+\(ARCHARM\.has\(t\.k\)\?\(\(ta\.armR\?1:0\)\+\(ta\.armR2\?1:0\)\+\(ta\.armR3\?\(cls==='p'\?2:1\):0\)\):0\)\+\(CAVARM\.has\(t\.k\)&&t\.k!=='ratha'&&t\.k!=='rathaM'\?\(\(ta\.armC\?1:0\)\+\(ta\.armC2\?1:0\)\+\(ta\.armC3\?\(cls==='p'\?2:1\):0\)\):0\)/,
-  'Infantry, ranged and cavalry armour upgrades must affect only their explicit target classes');
+// Exercise the real simulation and its class tables instead of pinning formula text.
+const armorGame=blacksmithArmorFixture();
+armorGame('S.civ[0]=0;S.tech[0]={}');
+for(const [kind,eligible] of [['mil','I'],['arc','R'],['knight','C'],['ratha','R'],['rathaM','R'],['vil','']]){
+ for(const cls of ['m','p','s']){
+  const target=JSON.stringify({k:kind,t:0}),call='combatArmor('+target+','+JSON.stringify(cls)+')';
+  armorGame('S.tech[0]={}');
+  const baseline=armorGame(call);
+  for(const line of ['I','R','C']){
+   for(let tier=1;tier<=3;tier++){
+    const flags=Object.fromEntries(['arm'+line,'arm'+line+'2','arm'+line+'3'].slice(0,tier).map(k=>[k,1]));
+    armorGame('S.tech[0]='+JSON.stringify(flags));
+    assert.equal(armorGame(call)-baseline,line===eligible?tier+(tier===3&&cls==='p'?1:0):0,kind+' '+cls+' '+line+' tier '+tier);
+   }
+  }
+ }
+}
 const mountedClass=html.match(/const CAVARM=new Set\(\[([^\]]+)\]\)/)?.[1];
 assert.ok(mountedClass,'explicit mounted-class table must exist');
 const cavalryKinds=new Set((mountedClass.match(/'[^']+'/g)||[]).map(k=>k.slice(1,-1)));
