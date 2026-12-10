@@ -327,3 +327,7 @@ After `d25c0468`, Keshik income uses the active combat tick and both ranks share
 ### 2026-12-10 — Construction duration across age changes
 
 Commit `49d068d9` captures a Cuman Feudal Town Centre's build duration on its foundation. The simulation, construction view, saves and network checksum use that same value. The civilization fixture advances age after a mid-build reload and checks that the original remaining work is still required.
+
+### 2026-12-10 — Building-local recruit allowances
+
+Commit `e547dd4e` separates a limited free recruitment order from the paid unit it produces. The Castle owns the reservation count, and queue cancellation restores a slot only at that Castle. The test checks host ownership, independent Castles, completed recruits and a reload after diplomacy changes.
