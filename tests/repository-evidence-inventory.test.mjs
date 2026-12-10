@@ -26,6 +26,32 @@ test('README current-tree inventory cannot drift from actual file counts',()=>{
  assert.ok(readme.includes(expected),'Update the README current-tree inventory after adding/removing files: '+expected);
 });
 
+
+test('public source counts and per-civilization checklist agree with the live catalogue',()=>{
+ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+ const catalogue=JSON.parse(read('data/civilizations.json'));
+ const graphics=JSON.parse(read('docs/graphics-inventory.json'));
+ const readme=read('README.md'),checklist=read('docs/FULL_GAME_COMPLETION_CHECKLIST.md');
+ const civs=catalogue.civilizations,units=graphics.units;
+ assert.ok(readme.includes('**Civilizations:** '+civs.length+' playable factions with partial rules coverage.'),
+  'Refresh README civilization count from the validated catalogue');
+ const motion=units.filter(u=>u.walkFrames>1&&u.attackFrames>1).length;
+ assert.ok(readme.includes('**'+motion+' of '+units.length+' playable unit kinds**'),
+  'Refresh README painted movement/attack count from the graphics inventory');
+ const rows=[...checklist.matchAll(/^\| (\d+) \| ([^|]+) \|/gm)];
+ assert.equal(rows.length,civs.length,'The active checklist must include exactly one row per civilization');
+ for(const [i,civ] of civs.entries()){
+  assert.equal(Number(rows[i][1]),civ.id,'Checklist order must match stable civilization IDs');
+  assert.ok(rows[i][2].trim()===civ.name||rows[i][2].trim().startsWith(civ.name+' ('),
+   'Missing or mislabeled civilization checklist row: '+civ.name);
+ }
+ const skill=read('.github/skills/browser-rts-game-dev/SKILL.md');
+ assert.ok(skill.includes('Read current `development`'),'Development skill must not direct source work to main');
+ assert.ok(skill.includes('Do not use this reusable skill as a status report.'),'Keep project status out of reusable skills');
+ assert.ok(read('ROADMAP.md').includes('Scope and art | See the [validated public source summary]'),
+  'Use the live source summary rather than duplicate current inventory counts');
+});
+
 test('focused hosted selection runs real network authenticity and replay fixtures',()=>{
  const focused=new Set(checkPlan('focused')[0].args);
  for(const path of ['tests/network-sync-protocol.test.mjs',
