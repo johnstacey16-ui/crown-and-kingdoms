@@ -319,3 +319,7 @@ After `37a347fc`, the Krepost shares the Castle's Konnik rank ledger and offers 
 ### 2026-12-09 — Tatar livestock, research and sight
 
 After `00c2b215`, a newly completed Castle Age Town Centre uses the shared deterministic sheep placement rule. A Tatar gatherer applies the 50% bonus once and records the change in saves and multiplayer checksums. Castle and Imperial age grants use the existing research ledger. Downhill attacks read projectile launch elevation, and mounted-archer sight reads the projected world's alliances. [Tatar bonuses](https://aoe2civs.com/civ/tatars) · [Parthian Tactics](https://aoe2civs.com/tech/parthian-tactics).
+
+### 2026-12-10 — Tatar cavalry and siege
+
+After `d25c0468`, Keshik income uses the active combat tick and both ranks share Castle and Elite research ledgers. Imperial Siege Workshops train Flaming Camels through regional availability. Save validation accepts paid legacy Castle queues so they can finish. Silk Armour uses mounted-archer eligibility and Timurid Siegecraft retains its separate Trebuchet range effect. [Keshik](https://aoe2civs.com/unit/keshik) · [Flaming Camel production](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-107882/).

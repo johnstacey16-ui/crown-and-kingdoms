@@ -37,24 +37,39 @@ test('32 appended factions preserve old IDs, have independent paid Castle lines 
  assert.equal(run("rsOf(castle).includes('ut29')"),false);
 });
 
-test('Steppe Lancers and Castle Flaming Camels obey faction access, age and research gates',()=>{
+test('Imperial Tatar Siege Workshops train Flaming Camels before Timurid Siegecraft',()=>{
  const run=fixture(29);
  for(const id of [0,2,29,30,31]){
   run('S.civ[0]='+id);
   assert.equal(run("trOf(stable).includes('steppe')"),[2,30,31].includes(id));
  }
- run('S.civ[0]=30');
- assert.equal(run("trOf(castle).includes('flamecamel')"),false);
- assert.equal(run("train(castle,'flamecamel')"),false);
- run('S.age[0]=2');
+ run(`S.civ[0]=30;S.age[0]=2;globalThis.siege=addB(0,'siege',27,24,true);
+  globalThis.foreignSiege=addB(1,'siege',32,24,true);
+  globalThis.trainCamel=()=>CK_GAME_COMMANDS.execute({type:'train',entities:[siege.netId],value:'flamecamel'},0,2)`);
+ assert.equal(run("unitTrainingUnlock(siege,'flamecamel').state"),'locked');
+ assert.equal(run('trainCamel()'),false);
  assert.equal(run("research(castle,'ut30p')"),false);
  run('S.age[0]=3');
- assert.equal(run("research(castle,'ut30p')"),true);
- assert.equal(run("trOf(castle).includes('flamecamel')"),false,'not unlocked until researched');
- run('upB(castle,60.1)');
- assert.equal(run("trOf(castle).includes('flamecamel')"),true);
- assert.equal(run("train(castle,'flamecamel')"),true);
- assert.equal(run("trOf(allyCastle).includes('flamecamel')"),false);
+ assert.equal(run("train(castle,'flamecamel')"),false);
+ assert.equal(run("train(foreignSiege,'flamecamel')"),false);
+ assert.equal(run("CK_GAME_COMMANDS.buildingOptions(S,0,siege).find(o=>o.value==='flamecamel').locked"),'');
+ assert.equal(run('trainCamel()'),true);
+ assert.equal(run('S.tech[0].ut30p'),undefined);
+ assert.deepEqual(json(run,'siege.q[0].paidCost'),{f:75,g:30});
+ assert.equal(run('siege.q[0].t'),30);
+ run('upB(siege,29)');
+ assert.equal(run("S.us.some(u=>u.k==='flamecamel')"),false);
+ run('upB(siege,1)');
+ assert.equal(run("S.us.find(u=>u.k==='flamecamel').hp"),55);
+});
+
+test('A legacy paid Castle queue can finish after reload without opening new Camel orders',()=>{
+ const run=fixture(30);
+ run(`S.nodes=[];S.tech[0].ut30p=1;castle.q=[{k:'flamecamel',t:1,paidCost:{f:75,g:30}}]`);
+ assert.equal(run("saveG(false,'old-camel-queue')&&loadG(false,'old-camel-queue')"),true);
+ run("globalThis.reloaded=S.bs.find(b=>b.t===0&&b.k==='castle');upB(reloaded,1)");
+ assert.equal(run("S.us.some(u=>u.k==='flamecamel')"),true);
+ assert.equal(run("train(reloaded,'flamecamel')"),false);
 });
 
 test('The Krepost is built for stone and shares Bulgarian Konnik production and Elite research',()=>{
@@ -349,43 +364,87 @@ test('Tatar mounted-archer sight is shared by allies in the projected world with
  assert.equal(run('unitSight(rider)'),base);
 });
 
-test('Tatar Keshiks generate gold only on actual surviving enemy combat hits',()=>{
+test('Castle Keshiks use the current production and Elite stat ledger',()=>{
  const run=fixture(30);
- run("globalThis.keshik=addU(0,'keshik',22,28);globalThis.target=addU(1,'knight',23,28);target.hp=500;globalThis.other={k:'keshik',t:0,x:22,y:28}");
- const gold=run('S.res[0].g');
- run('dmgT(keshik,target)');
- assert.equal(run('S.res[0].g'),gold+1);
- run('dmgT(other,target)');
- assert.equal(run('S.res[0].g'),gold+1,'forged attacker does not generate income');
- run('S.civ[0]=0;dmgT(keshik,target)');
- assert.equal(run('S.res[0].g'),gold+1,'research identity does not transfer');
+ assert.equal(run("train(castle,'keshik')"),true);
+ assert.deepEqual(json(run,'castle.q[0].paidCost'),{f:60,g:40});
+ assert.equal(run('castle.q[0].t'),17);
+ run("upB(castle,17);globalThis.rider=S.us.find(u=>u.k==='keshik');rider.hp=111");
+ assert.equal(run('mhp(rider)'),120);
+ assert.equal(run('unitSpeed(rider)'),1.4);
+ assert.equal(run("research(castle,'eliteKeshik')"),true);
+ assert.equal(run('castle.rs.t'),40);
+ assert.equal(run('S.res[0].f'),9240);
+ assert.equal(run('S.res[0].g'),9360);
+ run('upB(castle,40)');
+ assert.equal(run('rider.hp'),136);
+ assert.equal(run('mhp(rider)'),145);
+ assert.equal(run("combatArmor(rider,'p')"),3);
+ assert.equal(run('U.keshik.dmg+researchedUnitAttackBonus(rider.k,rider.t,S.tech[0])'),11);
+ assert.equal(run("train(castle,'keshik')"),true);
+ assert.equal(run('castle.q[0].t'),15);
+ run('upB(castle,15)');
+ assert.equal(run("S.us.findLast(u=>u.k==='keshik').hp"),145);
+});
+test('Tatar Keshik gold tracks time fighting live hostile units and persists through reload',()=>{
+ const run=fixture(30);
+ run(`S.nodes=[];globalThis.rider=addU(0,'keshik',22,28);
+  globalThis.target=addU(1,'knight',22.8,28);target.hp=500;
+  rider.o='a';rider.tg=target;S.res[0].g=0`);
+ run('dmgT(rider,target)');
+ assert.equal(run('S.res[0].g'),0);
+ run('upU(rider,.5);upU(rider,.5)');
+ assert.ok(Math.abs(run('S.res[0].g')-.3625)<1e-9);
+ run('S.dip[0][1]=S.dip[1][0]="ally";upU(rider,.5)');
+ assert.ok(Math.abs(run('S.res[0].g')-.3625)<1e-9);
+ run(`S.dip[0][1]=S.dip[1][0]='enemy';
+  globalThis.wall=addB(1,'house',22,29,true);rider.o='a';rider.tg=wall;rider.ac=2;upU(rider,.5);
+  rider.o='a';rider.tg=target`);
+ assert.ok(Math.abs(run('S.res[0].g')-.3625)<1e-9);
+ assert.equal(run("saveG(false,'keshik-rate')&&loadG(false,'keshik-rate')"),true);
+ run("globalThis.reloaded=S.us.find(u=>u.k==='keshik');upU(reloaded,1)");
+ assert.ok(Math.abs(run('S.res[0].g')-.725)<1e-9);
+ run('S.civ[0]=0;upU(reloaded,1)');
+ assert.ok(Math.abs(run('S.res[0].g')-.725)<1e-9);
 });
 
-test('Tatar Silk Armor protects cavalry, Timurid Siegecraft extends Trebuchets',()=>{
+test('Silk Armor protects eligible cavalry and Timurid Siegecraft extends deployed Trebuchets',()=>{
  const run=fixture(30);
- const armor=run("combatArmor({k:'steppe',t:0},'p')"),range=run("attackRange({k:'treb',t:0})");
+ const armor=k=>json(run,`[combatArmor({k:'${k}',t:0},'m'),combatArmor({k:'${k}',t:0},'p')]`);
+ const eligible=['scout','winged','steppe','cavarch','kipchak','mgd','eled','wagon','ratha'];
+ const other=['keshik','knight','conq','rathaM','arc'];
+ const before=new Map([...eligible,...other].map(k=>[k,armor(k)]));
+ const range=run("attackRange({k:'treb',t:0,trebPacked:false})");
  assert.equal(run("research(castle,'ut30')"),true);
- run('upB(castle,40.1)');
- assert.equal(run("combatArmor({k:'steppe',t:0},'p')"),armor+1);
- assert.equal(run("combatArmor({k:'steppe',t:1},'p')"),armor);
- assert.equal(run("combatArmor({k:'cavarch',t:0},'m')"),1);
+ run('upB(castle,40)');
+ for(const k of eligible)assert.deepEqual(armor(k),before.get(k).map(a=>a+1),k);
+ for(const k of other)assert.deepEqual(armor(k),before.get(k),k);
+ assert.equal(run("combatArmor({k:'steppe',t:1},'p')"),before.get('steppe')[1]);
  assert.equal(run("research(castle,'ut30p')"),true);
- run('upB(castle,60.1)');
- assert.equal(run("attackRange({k:'treb',t:0})"),range+2);
- assert.equal(run("attackRange({k:'treb',t:1})"),range);
+ run('upB(castle,49)');
+ assert.equal(run("attackRange({k:'treb',t:0,trebPacked:false})"),range);
+ run('upB(castle,1)');
+ assert.equal(run("attackRange({k:'treb',t:0,trebPacked:false})"),range+2);
+ assert.equal(run("attackRange({k:'treb',t:1,trebPacked:false})"),range);
 });
 
-test('Flaming Camels explode once, hit multiple enemies and cannot hurt allies',()=>{
+test('Flaming Camels resolve each hostile blast victim once with the correct target bonus',()=>{
  const run=fixture(30);
- run("globalThis.bomberCamel=addU(0,'flamecamel',30,30);globalThis.target=addU(1,'knight',30.9,30);globalThis.extra=addU(1,'scout',31.3,30);globalThis.friend=addU(0,'scout',31,31);bomberCamel.o='a';bomberCamel.tg=target;bomberCamel.cd=0");
- const start=run('target.hp'),extra=run('extra.hp'),friendly=run('friend.hp');
- assert.equal(run('detonateFlamingCamel(bomberCamel)'),true,
-  JSON.stringify(json(run,"({hp:bomberCamel.hp,o:bomberCamel.o,dead:bomberCamel.dead,cd:bomberCamel.cd,inArmy:S.us.includes(bomberCamel),target:bomberCamel.tg?.k,targetHp:target.hp,hostile:isHostile(bomberCamel.t,target.t),dist:Math.hypot(bomberCamel.x-target.x,bomberCamel.y-target.y),rng:U.flamecamel.rng,dip:S.dip[0][1],civ:S.civ[0]})")));
- assert.equal(run('bomberCamel.dead'),1);
- assert.ok(run('target.hp')<start);
- assert.ok(run('extra.hp')<extra);
+ run(`S.el.fill(0);globalThis.bomber=addU(0,'flamecamel',30,30);
+  globalThis.target=addB(1,'house',31,30,true);target.hp=500;
+  globalThis.cavalry=addU(1,'knight',30.9,30);cavalry.hp=500;
+  globalThis.elephant=addU(1,'batele',30,31);elephant.hp=500;
+  globalThis.siege=addU(1,'ram',30,31.5);siege.hp=500;
+  globalThis.outside=addU(1,'scout',32.1,30);
+  globalThis.friend=addU(0,'scout',31,31);bomber.o='a';bomber.tg=target`);
+ const expected=json(run,"[target,cavalry,elephant,siege].map((victim,i)=>20-combatArmor(victim,'m')+[200,50,130,25][i])");
+ const outside=run('outside.hp'),friendly=run('friend.hp');
+ assert.equal(run('detonateFlamingCamel(bomber)'),true);
+ assert.equal(run('bomber.dead'),1);
+ assert.deepEqual(json(run,'[target,cavalry,elephant,siege].map(victim=>500-victim.hp)'),expected);
+ assert.equal(run('outside.hp'),outside);
  assert.equal(run('friend.hp'),friendly);
- assert.equal(run('detonateFlamingCamel(bomberCamel)'),false);
+ assert.equal(run('detonateFlamingCamel(bomber)'),false);
 });
 
 test('Cuman Kipchaks fire real multiple arrows and Steppe Husbandry trains cavalry faster',()=>{

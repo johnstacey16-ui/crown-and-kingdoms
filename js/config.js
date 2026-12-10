@@ -77,10 +77,10 @@ Object.assign(U,{
 Object.assign(U,{
  konnik:{n:'Konnik',hp:100,sp:1.35,dmg:12,rng:.9,cd:2.4,sight:5,arm:2,mt:1,lk:'knight',cost:{f:60,g:70},t:16,c:'#925a4c',r:11,age:2},
  footkonnik:{n:'Dismounted Konnik',hp:45,sp:.9,dmg:12,rng:.9,cd:2.4,sight:3,arm:2,lk:'mil',cost:{},t:0,c:'#825647',r:9,age:2},
- keshik:{n:'Keshik',hp:115,sp:1.5,dmg:9,rng:.9,cd:1.9,arm:1,mt:1,lk:'knight',cost:{f:50,g:40},t:20,c:'#aa7747',r:11,age:2},
+ keshik:{n:'Keshik',hp:120,sp:1.4,dmg:9,rng:.9,cd:1.9,sight:5,arm:1,mt:1,lk:'knight',cost:{f:60,g:40},t:17,goldPerCombatSecond:.3625,c:'#aa7747',r:11,age:2},
  kipchak:{n:'Kipchak',hp:50,sp:1.65,dmg:6,rng:4,cd:1.8,delay:.35,ps:7,acc:.8,arm:0,mt:1,lk:'cavarch',cost:{w:40,g:35},t:20,c:'#997750',r:10,age:2},
  steppe:{n:'Steppe Lancer',hp:65,sp:1.65,dmg:8,rng:1.5,cd:1.8,arm:0,mt:1,lk:'knight',cost:{f:70,g:40},t:24,c:'#9b8057',r:10,age:2},
- flamecamel:{n:'Flaming Camel',hp:55,sp:1.9,dmg:24,rng:1.2,cd:1,arm:0,mt:1,cost:{f:75,g:30},t:20,c:'#c0773b',r:10,age:3,bn:{scout:35,knight:35,camel:30,ele:50,batele:50,konnik:35,keshik:35,steppe:35}}
+ flamecamel:{n:'Flaming Camel',hp:55,sp:1.3,dmg:20,rng:1.2,cd:1,sight:4,arm:0,mt:1,cost:{f:75,g:30},t:30,c:'#c0773b',r:10,age:3,bb:200,blastRadius:2}
 });
 /* Lords of the West / Last Khans continuation: original unit definitions,
  * not aliases of existing Castle cavalry or militia. */
@@ -250,6 +250,7 @@ const ELEPHANT_UNITS=new Set(['batele','ballistaEle','ele','eled']);
 const PAIKS_UNITS=new Set(['ratha','rathaM',...ELEPHANT_UNITS]);
 const DROMON_CIVILIZATIONS=Object.freeze([3,17,18,40,41]);
 const REGIONAL_UNIT_ACCESS=Object.freeze([
+ Object.freeze({unit:'flamecamel',civilizations:Object.freeze([30]),buildings:Object.freeze(['siege'])}),
  Object.freeze({unit:'hulk',civilizations:Object.freeze([27]),buildings:Object.freeze(['dock'])}),
  Object.freeze({unit:'longship',civilizations:Object.freeze([7]),buildings:Object.freeze(['dock'])}),
  Object.freeze({unit:'dromon',civilizations:DROMON_CIVILIZATIONS,buildings:Object.freeze(['dock'])}),

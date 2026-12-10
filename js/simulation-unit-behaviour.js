@@ -201,6 +201,8 @@ if(dist<=range){u.p=[];
  if(u.k==='petard'){detonatePetard(u);return}
  if(u.k==='demo'){if(u.cd<=0)detonateShip(u);return}
  if(u.k==='flamecamel'){if(u.cd<=0)detonateFlamingCamel(u);return}
+ if(u.k==='keshik'&&u.hp>0&&S.civ?.[u.t]===30&&!tg.s&&!tg.ld&&isHostile(u.t,tg.t)&&S.us.includes(tg))
+  S.res[u.t].g+=d.goldPerCombatSecond*dt;
  const attackDelay=u.k==='jan'?(eliteUniqueUnitUpgrade(u.k,u.t)?.attackDelay??d.delay):d.delay;
  if(u.wind>0){
   u.wind=Math.max(0,u.wind-dt);
