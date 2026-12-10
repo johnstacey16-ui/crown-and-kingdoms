@@ -29,7 +29,8 @@ function deleteSavedGame(target){if(target!=='auto'&&(!Number.isInteger(target)|
 // Saved queues are checked against the historical building roster as well
 // as the current civ tech tree. This is NOT permission to issue new orders:
 // train()/research() still reject forbidden research and recruitment.
-function validSavedProduction(b,civs,techs,ages){return !(Array.isArray(b.q)&&b.q.length&&b.rs)&& (b.q===undefined||Array.isArray(b.q)&&b.q.length<=5&&b.q.every(q=>q&&typeof q==='object'&&!Array.isArray(q)&&U[q.k]&&B[b.k]&&Array.isArray(B[b.k].tr)&&(trOf(b,civs,techs,ages).includes(q.k)||B[b.k].tr.includes(q.k))&&Number.isFinite(q.t)&&q.t>=0))&&(b.rs===undefined||b.rs===null||b.rs&&typeof b.rs==='object'&&!Array.isArray(b.rs)&&typeof b.rs.k==='string'&&(b.rs.k==='age'?b.k==='tc':TE[b.rs.k]&&B[b.k]&&Array.isArray(B[b.k].rs)&&(rsOf(b,civs).includes(b.rs.k)||B[b.k].rs.includes(b.rs.k)||(b.k==='castle'&&civs?.[b.t]===8&&b.rs.k==='ut8')))&&Number.isFinite(b.rs.t)&&b.rs.t>=0)}
+function validSavedProduction(b,civs,techs,ages){return !(Array.isArray(b.q)&&b.q.length&&b.rs)&& (b.q===undefined||Array.isArray(b.q)&&b.q.length<=5&&b.q.every(q=>q&&typeof q==='object'&&!Array.isArray(q)&&U[q.k]&&B[b.k]&&Array.isArray(B[b.k].tr)&&(trOf(b,civs,techs,ages).includes(q.k)||B[b.k].tr.includes(q.k)||
+ b.k==='castle'&&q.k==='flamecamel'&&civs?.[b.t]===30&&ages?.[b.t]>=3&&!!techs?.[b.t]?.ut30p)&&Number.isFinite(q.t)&&q.t>=0))&&(b.rs===undefined||b.rs===null||b.rs&&typeof b.rs==='object'&&!Array.isArray(b.rs)&&typeof b.rs.k==='string'&&(b.rs.k==='age'?b.k==='tc':TE[b.rs.k]&&B[b.k]&&Array.isArray(B[b.k].rs)&&(rsOf(b,civs).includes(b.rs.k)||B[b.k].rs.includes(b.rs.k)||(b.k==='castle'&&civs?.[b.t]===8&&b.rs.k==='ut8')))&&Number.isFinite(b.rs.t)&&b.rs.t>=0)}
 function validSavedRally(b,sz,buildings){
  if(b.rally?.merchantOnly!==undefined){
   if(b.rally.merchantOnly!==true||!['market','dock'].includes(b.k))return false;

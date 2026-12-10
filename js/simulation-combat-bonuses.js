@@ -91,7 +91,7 @@ function combatArmor(t,cls){
   ['camel','camelscout','eled'].includes(t.k)?4:0;
  const incaShield=S.civ?.[t.t]===21&&ta.ut21p?(t.k==='kamayuk'?(cls==='p'?2:1):t.k==='slinger'?1:0):0;
  const lastKhansArmor=(S.civ?.[t.t]===29&&ta.ut29p&&t.k==='mil'&&cls!=='p'?5:0)+
-  (S.civ?.[t.t]===30&&ta.ut30&&['scout','steppe','cavarch','kipchak'].includes(t.k)?1:0);
+  (S.civ?.[t.t]===30&&ta.ut30&&(['scout','winged','steppe'].includes(t.k)||t.k!=='rathaM'&&MOUNTED_ARCHER_KINDS.has(t.k))?1:0);
  const regionalArmor=
   (S.civ?.[t.t]===27&&t.k==='batele'?(ta.ut27p?2:1):0);
  const lithShields=S.civ?.[t.t]===32&&ta.ut32p&&(t.k==='spear'||t.k==='skirm')&&cls==='p'?2:0;
@@ -382,7 +382,12 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  const infantryCounter=!t.s&&ak.infantryBonus&&t.k!=='warpriest'&&INFARM.has(t.k)?ak.infantryBonus:0;
  let siegeClassBonus=0;
  if(!t.s){
-  if(urumiProfile&&t.k==='eagle')siegeClassBonus=2+Number(!!eliteUrumi);
+  if(a.k==='flamecamel'){
+   if(ELEPHANT_UNITS.has(t.k))siegeClassBonus+=130;
+   else if(CAMEL_CLASS.has(t.k)||t.k==='flamecamel'||CAMEL_CAVALRY.has(t.k)||CAVARM.has(t.k))siegeClassBonus+=50;
+   if(LAND_SIEGE_WEAPONS.has(t.k))siegeClassBonus+=25;
+  }
+  else if(urumiProfile&&t.k==='eagle')siegeClassBonus=2+Number(!!eliteUrumi);
   else if(a.k==='hulk'&&t.k==='fire')siegeClassBonus=1;
   else if(warship&&a.k==='gal'&&(t.k==='fire'||t.k==='hulk'))siegeClassBonus=tk.carrack?9:5;
   else if(warship&&a.k==='gal'&&['ram','treb','siegeTower'].includes(t.k))siegeClassBonus=3;
@@ -520,10 +525,6 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
     isHostile(a.t,victim.t)&&Math.hypot(victim.x-t.x,victim.y-t.y)<=.75)
     dmgT(secondary,victim);
  }
- // Reward only real, living Keshiks striking a real hostile combat unit.
- // Fake attacker objects and building hits must not mint gold.
- if(a.k==='keshik'&&S.civ?.[a.t]===30&&!t.s&&t.hp>0&&
-    S.us.includes(a)&&S.us.includes(t))S.res[a.t].g+=1;
  if(a.k==='coust'&&S.civ?.[a.t]===33&&S.us.includes(a))a.chargeReadyAt=S.t+35;
  fx.push({x:t.x+(t.s||0)/2,y:t.y+(t.s||0)/2,l:.2,k:'h'});if(!t.s)t.hit=gt;emit('spark',t.x+(t.s||0)/2,t.y+(t.s||0)/2,t.s?3:5,{s:2.2,vz:2.6,l:.35,c:ak.rng>2?'#e8d8a0':'#ffb050',r:1.6});
 hitSnd(a,t);
@@ -560,13 +561,13 @@ function detonateFlamingCamel(u){
     !S.us.includes(u))return false;
  const target=u.tg;
  if(!target||target.hp<=0||target.ld||!isHostile(u.t,target.t)||
-    !Number.isFinite(target.x)||!Number.isFinite(target.y)||
-    Math.hypot(u.x-target.x,u.y-target.y)>U.flamecamel.rng)return false;
+    !(target.s?S.bs.includes(target):S.us.includes(target))||
+    d2(u.x,u.y,target)>U.flamecamel.rng)return false;
  const hit={k:'flamecamel',t:u.t,x:u.x,y:u.y};
  for(const enemy of S.us)if(enemy!==u&&enemy.hp>0&&!enemy.ld&&isHostile(u.t,enemy.t)&&
-   Math.hypot(enemy.x-u.x,enemy.y-u.y)<=2.5)dmgT(hit,enemy);
+   d2(u.x,u.y,enemy)<=U.flamecamel.blastRadius)dmgT(hit,enemy);
  for(const b of S.bs)if(b.hp>0&&isHostile(u.t,b.t)&&
-   Math.hypot(b.x+b.s/2-u.x,b.y+b.s/2-u.y)<=2.5)dmgT(hit,b);
+   d2(u.x,u.y,b)<=U.flamecamel.blastRadius)dmgT(hit,b);
  u.hp=0;u.dead=1;u.o='i';u.tg=null;u.p=[];
  corp.push({x:u.x,y:u.y,k:u.k,tm:u.t,fd:u.fd||1,sh:false,t:gt});
  if(corp.length>60)corp.shift();

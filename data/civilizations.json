@@ -20,6 +20,13 @@
     "implementation": "partial",
     "entries": [
       {
+        "unit": "flamecamel",
+        "civilizations": [30],
+        "buildings": ["siege"],
+        "source": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-107882/",
+        "note": "Imperial Age Siege Workshop training after Update 107882."
+      },
+      {
         "unit": "hulk",
         "civilizations": [27],
         "buildings": ["dock"],
