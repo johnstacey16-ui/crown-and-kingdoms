@@ -1,6 +1,6 @@
 # Shared building age details
 
-All 22 painted building kinds now present an observed Dark, Feudal, Castle or Imperial state in both the solo renderer and the team-relative battlefield view.
+At the original building-age artwork checkpoint, the then-existing 22 painted building kinds presented an observed Dark, Feudal, Castle or Imperial state in both the solo renderer and the team-relative battlefield view.
 
 - Houses and Town Centres retain their four dedicated original raster designs.
 - The other 20 kinds retain the exact native painted atlas frame and anchor, then receive original Canvas2D architectural fittings: lashed timber braces, a Feudal standard, Castle stone shields or an Imperial gilded standard and roof chain.
