@@ -40,6 +40,8 @@ for(const b of bl)if(b.done&&b.hp>0&&rsOf(b).length&&!b.rs&&(!Array.isArray(b.q)
    const candidates=k==='wingedHussar'?my:arm;
    if(candidates.filter(u=>u.k===kind&&!u.ld).length<minimum)return false;
   }
+  // Advanced economic investments need a real workforce on that resource.
+  if(e?.miningResource&&vil.filter(u=>u.hp>0&&!u.ld&&u.o==='g'&&u.ct===e.miningResource).length<3)return false;
   if((k==='careening'||k==='dryDock')&&!my.some(u=>u.hp>0&&!u.ld&&U[u.k]?.sh&&U[u.k].dmg>0))return false;
   if(k==='guilds'&&S.t-(S.ai?.[t]?.lastMarketTrade??-Infinity)>120)return false;
   if(k==='caravan'&&!my.some(u=>(u.k==='cart'||u.k==='cog')&&u.hp>0&&!u.ld&&u.tradeDestKey&&!u.tradePaused))return false;
