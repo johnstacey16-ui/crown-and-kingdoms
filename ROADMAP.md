@@ -13,7 +13,7 @@
 | Area | Latest recorded position |
 | --- | --- |
 | Production | [`ff7b69e`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/ff7b69e8b24cf7451e3235872dcf025e0134232a) is the live 7 December release. The public shell, service worker and selected runtime and art files matched the release. GitHub reported Vercel success. [Release procedure](docs/VERCEL_RELEASES.md) |
-| Development | [PR #219](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/219) added the Cuman early-game rules. Earlier civilization batches are listed in the [content progress below](#owner-directed-completion-priority--10-november-2026) and the [civilization checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md). |
+| Development | [PR #220](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/220) updated Kipchak ranks and per-Castle mercenaries. Earlier civilization batches are listed in the [content progress below](#owner-directed-completion-priority--10-november-2026) and the [civilization checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md). |
 | Software evidence | Candidate [`cb397d6`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/cb397d638bcc9bb24050d53ccd8be5a0033122e8) passed 293 standalone regression files, three seeded AI scenarios, 19 campaign simulations, two Chromium checks and eight Xbox software checks. [Release CI](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/47801261848) |
 | Scope and art | **43** partial civilizations, **19** original missions, **85/93** painted unit bases and movement/attack sheets, and **28/30** painted building bases. [Content checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) · [Graphics inventory](docs/graphics-inventory.json) |
 | Xbox Series S | Physical acceptance is open. Earlier reported readings of roughly 9 FPS in the 372-unit scene and 5 FPS at startup are dated observations. Reproduce the same scene and settings before comparing builds. [Graphics acceptance](GRAPHICS_ACCEPTANCE.md) |
@@ -81,7 +81,9 @@ Cumans can build a second Town Centre in Feudal Age. Foundations reserve a slot 
 
 Kipchak and Elite Kipchak fire three and four arrows respectively. Steppe Husbandry doubles training speed for the Scout Cavalry, Steppe Lancer and Cavalry Archer lines. Cuman Mercenaries unlocks five free Elite Kipchaks at each friendly Castle.
 
-**Next content batch:** Verify Lithuanian economy, relic cavalry attack, unit mobility and the monastery team bonus.
+Lithuanian Town Centres grant 100 food at a skirmish opening or when construction finishes. Knights and Leitis gain up to four attack from deposited relics. Spearmen and Skirmishers move 10% faster, and allied Monasteries and Fortified Churches work 20% faster. Live checks also cover Hill Forts and Tower Shields.
+
+**Next content batch:** Reconcile Leitis ranks and Winged Hussar stats, promotion and counters.
 
 ### P0 — deployed revision, remaining correctness, and acceptance
 

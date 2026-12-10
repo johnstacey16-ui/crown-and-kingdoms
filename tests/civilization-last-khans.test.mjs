@@ -617,3 +617,91 @@ test('foreign technology spoofing cannot unlock Mercenaries, Flaming Camels or K
  assert.equal(run("combatArmor({k:'mil',t:0},'m')"),run("combatArmor({k:'mil',t:1},'m')"));
  assert.equal(run("trOf(allyCastle).includes('mercKipchak')"),false);
 });
+
+test('Lithuanian opening Town Centres grant food before the first tick in skirmish presets',()=>{
+ const run=fixture(32);
+ for(const [preset,food] of [[0,200],[1,2000],[2,500]]){
+  run(`cmp=null;startRes=0;civ=32;aiCiv=0;gameMode=${preset};start()`);
+  assert.deepEqual(json(run,'S.res.map(r=>r.f)'),[food+100,food]);
+  assert.equal(run("S.bs.find(b=>b.k==='tc'&&b.t===0).lithFoodGranted"),true);
+ }
+ run('civ=0;aiCiv=32;gameMode=0;start()');
+ assert.deepEqual(json(run,'S.res.map(r=>r.f)'),[200,300]);
+});
+
+test('Lithuanian completed Town Centres grant food once through construction and reload',()=>{
+ const run=fixture(32);
+ run(`S.nodes=[];S.rel=[];S.age[0]=2;globalThis.worker=addU(0,'vil',33.5,32.5);
+  globalThis.buildAt=()=>CK_GAME_COMMANDS.execute({type:'build',value:'tc',
+   entities:[worker.netId],point:{x:34,y:31}},0,2)`);
+ assert.equal(run('buildAt()'),true);
+ assert.equal(run('S.res[0].f'),10000);
+ run("upU(worker,B.tc.bt/2)");
+ assert.equal(run('worker.tg.done'),false);
+ assert.equal(run('S.res[0].f'),10000);
+ assert.equal(run("saveG(false,'lithuanian-foundation')&&loadG(false,'lithuanian-foundation')"),true);
+ run("globalThis.builder=S.us.find(u=>u.k==='vil');globalThis.centre=builder.tg;upU(builder,B.tc.bt/2)");
+ assert.equal(run('centre.done'),true);
+ assert.equal(run('centre.lithFoodGranted'),true);
+ assert.equal(run('S.res[0].f'),10100);
+ const hash=run('CK_SIM_SYNC.worldCheckpoint(S,1).hash');
+ run('delete centre.lithFoodGranted');
+ assert.notEqual(run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),hash);
+ run('centre.lithFoodGranted=true');
+ assert.equal(run("saveG(false,'lithuanian-centre')&&loadG(false,'lithuanian-centre')"),true);
+ run("upB(S.bs.find(b=>b.k==='tc'&&b.t===0),1)");
+ assert.equal(run('S.res[0].f'),10100);
+ assert.equal(run("addB(0,'tc',45,31,true).lithFoodGranted"),true);
+ assert.equal(run('S.res[0].f'),10200);
+});
+
+test('Lithuanian Knights and Leitis earn at most four relic attack from living owned depots',()=>{
+ const run=fixture(32);
+ run(`S.rel=[];S.el.fill(0);
+  globalThis.monastery=addB(0,'monastery',21,29,true);
+  globalThis.church=addB(0,'fchurch',25,29,true);
+  globalThis.allyMonastery=addB(1,'monastery',29,29,true);
+  globalThis.foundation=addB(0,'monastery',39,29,false);
+  globalThis.knight=addU(0,'knight',24,23);
+  globalThis.leitis=addU(0,'leitis',24,24);
+  globalThis.winged=addU(0,'winged',24,25);
+  globalThis.target=addU(1,'mil',25,23);
+  globalThis.relicIn=(m,c=null)=>{const r={rl:1,x:m.x,y:m.y,m,c};S.rel.push(r);return r};
+  globalThis.lithHit=a=>{target.hp=100;dmgT(a,target);return 100-target.hp}`);
+ const before=run('lithHit(knight)');
+ run("relicIn(allyMonastery);relicIn(foundation);relicIn(monastery,knight)");
+ assert.equal(run('lithuanianRelicAttack(knight)'),0);
+ run('for(let i=0;i<5;i++)relicIn(monastery);relicIn(church)');
+ assert.equal(run('lithHit(knight)'),before+4);
+ assert.equal(run('lithuanianRelicAttack(leitis)'),4);
+ assert.equal(run('lithuanianRelicAttack(winged)'),0);
+ assert.equal(run("lithuanianRelicAttack({t:1,k:'knight'})"),0);
+ assert.equal(run('lithuanianRelicAttack(knight,{...S,rel:[]})'),0);
+ run('monastery.hp=0');
+ assert.equal(run('lithHit(knight)'),before+1);
+ assert.equal(run('lithuanianRelicAttack(leitis)'),1);
+ run('church.hp=0');
+ assert.equal(run('lithHit(knight)'),before);
+});
+
+test('Lithuanian unit mobility and paid defensive technologies affect the intended lines',()=>{
+ const run=fixture(32);
+ run(`globalThis.town=addB(0,'tc',12,32,true);
+  globalThis.spear=addU(0,'spear',18,30);globalThis.skirm=addU(0,'skirm',20,30)`);
+ for(const kind of ['spear','skirm']){
+  assert.equal(run(`unitSpeed(${kind})/U.${kind}.sp`).toFixed(2),'1.10');
+  assert.equal(run(`unitSpeed({t:1,k:'${kind}'})`),run(`U.${kind}.sp`));
+ }
+ assert.equal(run("unitSpeed({t:0,k:'mil'})"),run('U.mil.sp'));
+ assert.equal(run("unitSpeed({t:0,k:'knight'})"),run('U.knight.sp'));
+ const range=run("attackRange({k:'tca',t:0})");
+ assert.equal(run("research(castle,'ut32')"),true);
+ run('upB(castle,TE.ut32.t)');
+ assert.equal(run("attackRange({k:'tca',t:0})"),range+3);
+ assert.equal(run("attackRange({k:'tca',t:1})"),range);
+ const before=json(run,"[combatArmor(spear,'p'),combatArmor(skirm,'p'),combatArmor(spear,'m')]");
+ assert.equal(run("research(castle,'ut32p')"),true);
+ run('upB(castle,TE.ut32p.t)');
+ assert.deepEqual(json(run,"[combatArmor(spear,'p'),combatArmor(skirm,'p'),combatArmor(spear,'m')]"),[before[0]+2,before[1]+2,before[2]]);
+ assert.equal(run("combatArmor({k:'skirm',t:1},'p')"),before[1]);
+});

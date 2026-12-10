@@ -23,13 +23,19 @@ function spawnHerdableSheep(center,count){
    }
  return placed;
 }
+// The completed Town Centre owns the grant so repairs, ticks and reloads
+// cannot pay it twice.
+function grantLithuanianTownCentreFood(b){
+ if(b.k!=='tc'||!b.done||b.hp<=0||b.lithFoodGranted||S.civ?.[b.t]!==32||!S.res?.[b.t])return false;
+ S.res[b.t].f+=100;
+ b.lithFoodGranted=true;
+ return true;
+}
 function addB(t,k,x,y,done){const d=B[k],mh0=Math.round(d.hp*(S.civ?.[t]===4&&(k==='tc'||k==='dock')?2:1)*(S.tech[t].mas?buildingMasonryMultiplier(k):1)*(S.tech[t].bz?1.15:1)*(S.tech[t].fw&&(k==='wall'||k==='gate')?1.8:1)*(S.tech[t].arch?1.1:1))+(S.tech[t].hoardings&&k==='castle'?1000:0),mh=k==='palisade'?Math.round(mh0*(1+civilizationTeamBonusAdd(t,'palisadeHealth'))):mh0,
  b={netId:nextNetworkEntityId('b'),t,k,x,y,s:d.s,hp:done?mh:1,mh,pr:done?d.bt:0,done:!!done,q:[]};
  if(!done&&k==='tc'&&S.civ?.[t]===31&&S.age[t]===1)b.buildTime=CUMAN_FEUDAL_TOWN_CENTRE_TIME;
  S.bs.push(b);
- if(done&&k==='tc'&&S.civ?.[t]===32&&S.res?.[t]){
-  S.res[t].f+=100;b.lithFoodGranted=true;
- }
+ if(k==='tc'&&done)grantLithuanianTownCentreFood(b);
  for(let j=0;j<b.s;j++)for(let i=0;i<b.s;i++)S.g[(y+j)*W+x+i]=1;if(k==='gate')S.gt[y*W+x]=t+1;
  if(done&&k==='fchurch'&&typeof grantArmenianFirstChurchRelic==='function')grantArmenianFirstChurchRelic(b);
  return b}

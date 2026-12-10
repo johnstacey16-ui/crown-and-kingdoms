@@ -54,7 +54,7 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  ut:{k:'ut31',n:'Steppe Husbandry',cost:{f:200,w:300},t:40,age:2,fx:t=>{S.tech[t].steppeHusbandry=1}},
  ut2:{k:'ut31p',n:'Cuman Mercenaries',cost:{f:650,g:400},t:40,age:3,fx:t=>{S.tech[t].cumanMercenaries=1}},
  elite:{k:'eliteKipchak',n:'Elite Kipchak',cost:{f:1100,w:1000},t:65,age:3,hpb:{kipchak:5},atkb:{kipchak:1}}},
-{n:'Lithuanians',teamWork:{monastery:1.2},uu:'leitis',d:'Mobile spears/skirmishers and relic-backed Leitis cavalry; Hill Forts and Tower Shields',fx:t=>{S.tech[t].lithMobility=1},
+{n:'Lithuanians',teamWork:{monastery:1.2,fchurch:1.2},uu:'leitis',d:'Town Centres grant 100 food; faster Spearmen and Skirmishers; relic-backed Knights and Leitis; faster allied Monasteries',fx:()=>{},
  ut:{k:'ut32',n:'Hill Forts',cost:{f:250,g:250},t:40,age:2,fx:t=>{S.tech[t].hillForts=1}},
  ut2:{k:'ut32p',n:'Tower Shields',cost:{f:500,g:200},t:40,age:3,fx:t=>{S.tech[t].towerShields=1}},
  elite:{k:'eliteLeitis',n:'Elite Leitis',cost:{f:750,g:750},t:45,age:3,trainingTime:18,hpb:{leitis:30},atkb:{leitis:3},armor:{m:1}}},
