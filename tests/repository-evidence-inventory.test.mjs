@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {reportRepositoryInventory} from '../scripts/report-repository-inventory.mjs';
+import {reportRepositoryInventory,readPublicInventory,refreshReadmeInventory} from '../scripts/report-repository-inventory.mjs';
 import {checkPlan} from '../scripts/run-checks.mjs';
 
 test('live repository counts come from files and the canonical browser script graph',()=>{
@@ -15,32 +15,28 @@ test('live repository counts come from files and the canonical browser script gr
   'focused checks cannot be mistaken for full standalone acceptance');
 });
 
-test('README current-tree inventory cannot drift from actual file counts',()=>{
- const inventory=reportRepositoryInventory();
+test('README source inventory is current and can be regenerated without changing prose',()=>{
+ const inventory=readPublicInventory();
  const readme=readFileSync(new URL('../README.md',import.meta.url),'utf8');
- const expected='**Current tree inventory:** '+inventory.standaloneRegressionFiles+
-  ' standalone regression files, '+inventory.productionScripts+
-  ' production browser scripts, '+inventory.coreScripts+
-  ' core scripts, '+inventory.headlessScripts+
-  ' headless scripts and '+inventory.markdownFiles+' Markdown documents.';
- assert.ok(readme.includes(expected),'Update the README current-tree inventory after adding/removing files: '+expected);
+ assert.equal(refreshReadmeInventory(readme,inventory),readme,
+  'Run node scripts/report-repository-inventory.mjs --write-readme');
+ const stale=readme.replace(/(\*\*Current tree inventory:\*\* )\d+/,(_,prefix)=>prefix+'999')
+  .replace(/(\*\*Civilizations:\*\* )\d+/,(_,prefix)=>prefix+'999')
+  .replace(/(\*\*Campaigns:\*\* )\d+/,(_,prefix)=>prefix+'999')
+  .replace(/\*\*\d+ of \d+ playable unit kinds\*\*/,'**1 of 2 playable unit kinds**')
+  .replace(/\*\*\d+ of \d+ painted building bases\*\*/,'**1 of 2 painted building bases**');
+ assert.notEqual(stale,readme);
+ assert.equal(refreshReadmeInventory(stale,inventory),readme);
+ assert.throws(()=>refreshReadmeInventory(readme.replace('**Campaigns:**','**Missions:**'),inventory),/exactly one README campaigns field/);
+ assert.throws(()=>refreshReadmeInventory(readme+'\n'+readme,inventory),/exactly one README tree inventory field/);
 });
 
 
 test('public source counts and per-civilization checklist agree with the live catalogue',()=>{
  const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
  const catalogue=JSON.parse(read('data/civilizations.json'));
- const graphics=JSON.parse(read('docs/graphics-inventory.json'));
- const readme=read('README.md'),checklist=read('docs/FULL_GAME_COMPLETION_CHECKLIST.md');
- const civs=catalogue.civilizations,units=graphics.units;
- assert.ok(readme.includes('**Civilizations:** '+civs.length+' playable factions with partial rules coverage and '+catalogue.regionalUnitAccess.entries.length+' regional-unit access entries.'),
-  'Refresh README civilization count from the validated catalogue');
- const motion=units.filter(u=>u.walkFrames>1&&u.attackFrames>1).length;
- assert.ok(readme.includes('**'+motion+' of '+units.length+' playable unit kinds**'),
-  'Refresh README painted movement/attack count from the graphics inventory');
- const paintedBuildings=graphics.buildings.filter(b=>b.paintedBase).length;
- assert.ok(readme.includes('**'+paintedBuildings+' of '+graphics.buildings.length+' painted building bases**'),
-  'Refresh README painted building count from the graphics inventory');
+ const checklist=read('docs/FULL_GAME_COMPLETION_CHECKLIST.md');
+ const civs=catalogue.civilizations;
  const rows=[...checklist.matchAll(/^\| (\d+) \| ([^|]+) \|/gm)];
  assert.equal(rows.length,civs.length,'The active checklist must include exactly one row per civilization');
  for(const [i,civ] of civs.entries()){
