@@ -525,41 +525,88 @@ test('Cuman mounted speed rises with age and allied palisade HP follows diplomac
  assert.equal(run('own.mh'),200);
 });
 
-test('Cuman Kipchaks fire real multiple arrows and Steppe Husbandry trains cavalry faster',()=>{
+test('Cuman Kipchak ranks launch distinct volleys and Steppe Husbandry doubles the three training lines',()=>{
  const run=fixture(31);
- run("globalThis.shooter=addU(0,'kipchak',22,28);globalThis.target=addU(1,'mil',25,28)");
- const rate=run("trainRate(stable,'steppe')");
- run('launchProjectile(shooter,target)');
- assert.equal(run('S.pj.length'),2);
- assert.equal(run("research(castle,'ut31')"),true);
- run('upB(castle,50.1)');
- assert.equal(run("trainRate(stable,'steppe')"),rate*1.5);
- assert.equal(run("trainRate({k:'stable',t:1},'steppe')"),rate);
- run('S.pj=[]');
- assert.equal(run("research(castle,'eliteKipchak')"),true);
- run('upB(castle,55.1)');
+ run("globalThis.shooter=addU(0,'kipchak',22,28);globalThis.target=addU(1,'mil',25,28);target.hp=100;S.el.fill(0)");
+ assert.deepEqual(json(run,'unitTrainingCost(0,"kipchak")'),{w:60,g:35});
+ assert.deepEqual(json(run,'researchCost(castle,"ut31")'),{f:200,w:300});
+ assert.deepEqual(json(run,'researchCost(castle,"eliteKipchak")'),{f:1100,w:1000});
+ assert.equal(run('mhp(shooter)'),40);
+ assert.equal(run('unitSight(shooter)'),6);
  run('launchProjectile(shooter,target)');
  assert.equal(run('S.pj.length'),3);
+ assert.equal(run('new Set(S.pj.map(p=>p.ty)).size'),3);
+ assert.equal(run('S.pj.filter(p=>p.a.kipchakSecondary).length'),2);
+ run('S.pj.forEach(p=>dmgT(p.a,target))');
+ assert.equal(run("combatArmor(target,'p')"),1);
+ assert.equal(run('target.hp'),93);
+ assert.equal(run("research(castle,'ut31')"),true);
+ run('upB(castle,40)');
+ for(const [building,kind] of [['stable','scout'],['stable','steppe'],['range','cavarch']]){
+  assert.equal(run(`trainRate(${building},'${kind}')`),2);
+ }
+ assert.equal(run("trainRate(stable,'knight')"),1);
+ assert.equal(run("trainRate(castle,'kipchak')"),1);
+ assert.equal(run("trainRate({k:'stable',t:1},'steppe')"),1);
+ run("S.pj=[];shooter.hp=32");
+ assert.equal(run("research(castle,'eliteKipchak')"),true);
+ run('upB(castle,65)');
+ assert.equal(run('shooter.hp'),37);
+ assert.equal(run('mhp(shooter)'),45);
+ assert.equal(run("combatArmor(shooter,'p')"),0);
+ run('launchProjectile(shooter,target)');
+ assert.equal(run('S.pj.length'),4);
 });
 
-test('Cuman Mercenaries allows each allied team five free Kipchaks with reserve/refund',()=>{
+test('Cuman Mercenaries grants five free Elite Kipchaks per Castle with save-safe reservations',()=>{
  const run=fixture(31);
- run("S.dip[0][1]='ally';S.dip[1][0]='ally'");
- assert.equal(run("trOf(allyCastle).includes('kipchak')"),false);
+ run("S.nodes=[];S.dip[0][1]='ally';S.dip[1][0]='ally';globalThis.second=addB(1,'castle',18,30,true)");
+ const allyOption=()=>json(run,"CK_GAME_COMMANDS.buildingOptions(S,1,allyCastle).find(o=>o.value==='mercKipchak')||null");
+ assert.equal(allyOption(),null);
  assert.equal(run("research(castle,'ut31p')"),true);
- run('upB(castle,55.1)');
- assert.equal(run("trOf(allyCastle).includes('kipchak')"),true);
- const gold=run('S.res[1].g'),wood=run('S.res[1].w');
- assert.equal(run("train(allyCastle,'kipchak')"),true);
- assert.equal(run('S.tech[1].mercKipchakClaims'),1);
- assert.equal(run('S.res[1].g'),gold);
- assert.equal(run('S.res[1].w'),wood);
- assert.equal(run('cancelQ(allyCastle)'),true);
- assert.equal(run('S.tech[1].mercKipchakClaims'),0);
- for(let i=0;i<5;i++)assert.equal(run("train(allyCastle,'kipchak')"),true);
- assert.equal(run('S.tech[1].mercKipchakClaims'),5);
- assert.equal(run("trOf(allyCastle).includes('kipchak')"),false);
+ run('upB(castle,40)');
+ assert.deepEqual(allyOption(),{type:'train',value:'mercKipchak',label:'Elite Kipchak (free)',cost:{},locked:''});
+ assert.equal(run("CK_GAME_COMMANDS.buildingOptions({...S,dip:[['self','enemy'],['enemy','self']]},1,allyCastle).some(o=>o.value==='mercKipchak')"),false);
+ assert.deepEqual(json(run,"trOf(castle).filter(k=>k==='mercKipchak'||k==='kipchak')"),['kipchak','mercKipchak']);
+ assert.equal(run("train(castle,'kipchak')"),true);
+ assert.deepEqual(json(run,'castle.q[0].paidCost'),{w:60,g:35});
+ assert.equal(run('cancelQ(castle)'),true);
+ assert.equal(run("train(castle,'mercKipchak')"),true);
+ run("upB(castle,20);globalThis.ownMerc=S.us.find(u=>u.t===0&&u.mercKipchak)");
+ assert.equal(run('ownMerc.hp'),45);
+ assert.equal(run("research(castle,'eliteKipchak')"),true);
+ run('upB(castle,65)');
+ assert.equal(run('ownMerc.hp'),45);
+ assert.equal(run('mhp(ownMerc)'),45);
  assert.equal(run("train(allyCastle,'kipchak')"),false);
+ assert.equal(run("CK_GAME_COMMANDS.execute({type:'train',entities:[allyCastle.netId],value:'mercKipchak',count:5},0,2)"),false);
+ assert.equal(run("CK_GAME_COMMANDS.execute({type:'train',entities:[allyCastle.netId],value:'mercKipchak',count:5},1,2)"),true);
+ assert.equal(run('allyCastle.mercKipchakClaims'),5);
+ assert.equal(allyOption(),null);
+ assert.equal(run("train(allyCastle,'mercKipchak')"),false);
+ assert.equal(run('cancelQ(allyCastle)'),true);
+ assert.equal(run('allyCastle.mercKipchakClaims'),4);
+ assert.equal(run("train(second,'mercKipchak')"),true);
+ assert.equal(run('second.mercKipchakClaims'),1);
+ const hash=run('CK_SIM_SYNC.worldCheckpoint(S,1).hash');
+ run('second.mercKipchakClaims++');
+ assert.notEqual(run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),hash);
+ run('second.mercKipchakClaims--');
+ assert.equal(run('S.res[1].w'),10000);
+ assert.equal(run('S.res[1].g'),10000);
+ run("setDiplomacy(0,1,'enemy')");
+ assert.equal(allyOption(),null);
+ assert.equal(run("saveG(false,'cuman-mercenaries')&&loadG(false,'cuman-mercenaries')"),true);
+ run("globalThis.restored=S.bs.find(b=>b.k==='castle'&&b.t===1&&b.x===10);upB(restored,20)");
+ assert.equal(run('restored.mercKipchakClaims'),4);
+ assert.equal(run("S.us.some(u=>u.k==='kipchak'&&u.t===1&&u.mercKipchak&&u.hp===45&&mhp(u)===45)"),true);
+ run("globalThis.merc=S.us.find(u=>u.t===1&&u.mercKipchak);globalThis.enemy=addU(0,'mil',merc.x+3,merc.y);S.pj=[];launchProjectile(merc,enemy)");
+ assert.equal(run('S.pj.length'),4);
+ assert.equal(run('CK_UNIT_PROJECTION.project(S,1,W,H).units.find(u=>u.id===merc.netId).label'),'Elite Kipchak');
+ assert.equal(run('CK_UNIT_PROJECTION.project(S,1,W,H).units.find(u=>u.id===merc.netId).pose.elite'),true);
+ assert.equal(run("saveG(false,'mercenary-volley')&&loadG(false,'mercenary-volley')"),true);
+ assert.equal(run('S.pj.filter(p=>p.a.kipchakSecondary&&p.a.mercKipchak).length'),3);
+ assert.equal(run("S.us.find(u=>u.mercKipchak).hp"),45);
 });
 
 test('foreign technology spoofing cannot unlock Mercenaries, Flaming Camels or Kreposts',()=>{
@@ -568,5 +615,5 @@ test('foreign technology spoofing cannot unlock Mercenaries, Flaming Camels or K
  assert.equal(run("trOf(castle).includes('flamecamel')"),false);
  assert.equal(run("trOf(krepost).includes('konnik')"),false);
  assert.equal(run("combatArmor({k:'mil',t:0},'m')"),run("combatArmor({k:'mil',t:1},'m')"));
- assert.equal(run("trOf(allyCastle).includes('kipchak')"),false);
+ assert.equal(run("trOf(allyCastle).includes('mercKipchak')"),false);
 });

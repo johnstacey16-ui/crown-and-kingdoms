@@ -7,8 +7,10 @@ const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),note=s=>{uis('note');notes.push({s,t
 const mk=s=>{s|=0;const next=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};next.state=()=>s>>>0;return next};
 
 /* Resolve the visible name of a researched unit in one shared presentation helper. */
-function unitName(k,t,world=S){
+function unitName(k,t,world=S,mercenary=false){
  const tech=world?.tech?.[t]||{};
+ if(k==='mercKipchak')return 'Elite Kipchak (free)';
+ if(k==='kipchak'&&mercenary)return 'Elite Kipchak';
  const warship=burmeseWarshipProfile(k,t,world);
  if(warship)return warship.name;
  if(k==='hulk')return HULK_TIERS[burmeseWarshipTier(t,world)].name;

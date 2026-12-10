@@ -117,7 +117,7 @@ function controlGroupMembers(group,current=null){
  return [...new Set(group)].filter(e=>e&&world.has(e)&&e.t===0&&e.hp>0&&!e.ld);
 }
 function trainSelection(anchor,kind,count=1){
- if(mode!=='play'||!S||!U[kind]||![1,5].includes(count)||!S.sel.includes(anchor)||!S.bs.includes(anchor)||anchor.t!==0)return 0;
+ if(mode!=='play'||!S||!U[trainingUnitKind(kind)]||![1,5].includes(count)||!S.sel.includes(anchor)||!S.bs.includes(anchor)||anchor.t!==0)return 0;
  const buildings=[...new Set(S.sel)].filter(b=>b&&S.bs.includes(b)&&b.t===0&&b.hp>0&&b.done&&Array.isArray(b.q)&&!b.rs&&trOf(b).includes(kind));
  let queued=0;
  for(let i=0;i<count;i++){

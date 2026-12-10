@@ -8,7 +8,7 @@ const researchPolicy = readFileSync(new URL('../js/ai-policy.js', import.meta.ur
 // Source-level guards for technology effects on current and future game objects.
 assert.match(html, /function farmFood\(t\)\{const q=S\.tech\[t\]\|\|\{\};return 175\+\(q\.coll\?75:0\)\+\(q\.plow\?125:0\)\+\(q\.crop\?175:0\)\}/, 'farm capacity must reflect researched Horse Collar, Heavy Plow and Crop Rotation');
 assert.match(html, /if\(\['coll','plow','crop'\]\.includes\(k\)\)\{const add=k==='coll'\?75:k==='plow'\?125:175;for\(const n of S\.nodes\)if\(n\.k==='f'&&n\.fm&&n\.t===b\.t&&S\.nd\[n\.y\*W\+n\.x\]===n\)n\.amt\+=add\}/, 'farm capacity research must also extend existing farms');
-assert.match(html, /if\(e\.hpb\)\{T0\.hpb=T0\.hpb\|\|\{\};for\(const q in e\.hpb\)\{T0\.hpb\[q\]=\(T0\.hpb\[q\]\|\|0\)\+e\.hpb\[q\];for\(const x of S\.us\)if\(x\.t===b\.t&&x\.k===q&&x\.hp>0\)x\.hp\+=e\.hpb\[q\]\}\}/, 'unit hit-point upgrades must update existing units as well as the tech ledger');
+assert.match(html, /if\(e\.hpb\)\{\s*T0\.hpb=T0\.hpb\|\|\{\};\s*for\(const q in e\.hpb\)\{\s*T0\.hpb\[q\]=\(T0\.hpb\[q\]\|\|0\)\+e\.hpb\[q\];\s*for\(const x of S\.us\)\{[\s\S]*?if\(x\.t===b\.t&&x\.k===q&&x\.hp>0\)x\.hp\+=e\.hpb\[q\]/, 'unit hit-point upgrades must update existing units as well as the tech ledger');
 assert.match(html, /hp:unitMaxHealth\(k,t\)/, 'newly created units must inherit researched hit-point upgrades');
 assert.match(html, /if\(e\.atkb\)\{T0\.atkb=T0\.atkb\|\|\{\};for\(const q in e\.atkb\)T0\.atkb\[q\]=\(T0\.atkb\[q\]\|\|0\)\+e\.atkb\[q\]\}/, 'unit attack upgrades must update the shared tech ledger');
 assert.match(html, /researchedUnitAttackBonus\(a\.k,a\.t,tk\)/, 'combat damage must apply researched unit-specific attack bonuses');
@@ -78,7 +78,7 @@ assert.match(html, /tk\.gtow\?3:0/,
 assert.match(html, /tk\.keep\?3:0/,
   'Keep must feed the defensive building damage calculation');
 
-assert.match(html, /function unitName\(k,t,world=S\)\{\s*const tech=world\?\.tech\?\.\[t\]\|\|\{\};/,
+assert.match(html, /function unitName\(k,t,world=S,mercenary=false\)\{\s*const tech=world\?\.tech\?\.\[t\]\|\|\{\};/,
   'Unit rank display must read the actual researching kingdom technology ledger');
 assert.match(html, /if\(k==='mil'\)return tech\.champ\?'Champion':tech\.twohand\?'Two-Handed Swordsman':tech\.longs\?'Long Swordsman':tech\.man\?'Man-at-Arms':U\[k\]\.n/,
   'Existing and newly trained Militia must display the highest researched infantry rank');
@@ -163,11 +163,11 @@ assert.match(html, /if\(k==='knight'&&tech\.cavl\)return 'Cavalier'/,
   'Knights must display as Cavaliers after that upgrade');
 assert.match(html, /return\{l:unitName\(k,s\.t\),c:unitTrainingCost\(s\.t,k\)/,
   'Production menu labels must use the selected kingdom upgrade state');
-assert.match(html, /note\(unitName\(nu\.k,b\.t\)\+' trained'\)/,
+assert.match(html, /note\(unitName\(nu\.k,b\.t,S,nu\.mercKipchak\)\+' trained'\)/,
   'Training feedback must use the researched unit name');
-assert.match(html, /\$\{unitName\(a\.k,a\.t\)\}/,
+assert.match(html, /\$\{unitName\(a\.k,a\.t,S,a\.mercKipchak\)\}/,
   'The selected-unit HUD must use the researched unit name');
-assert.ok(html.includes("const names=queue.map(q=>q&&U[q.k]?(unitName(q.k,a.t)?.[0]||'?'):'?').join('')"),
+assert.ok(html.includes("const names=queue.map(q=>q&&U[q.k]?(unitName(q.k,a.t,S,q.mercKipchak)?.[0]||'?'):'?').join('')"),
   'Production queue initials must use researched ranks and tolerate stale queue entries');
 assert.match(html, /Training \$\{names\}/,
   'The selected-building HUD must display those validated queue initials');

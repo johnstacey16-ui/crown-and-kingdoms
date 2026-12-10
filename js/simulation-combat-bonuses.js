@@ -4,7 +4,7 @@
  */
 
 /* Shared max-unit-health lookup, relocated unchanged from simulation.js. */
-const mhp=u=>unitMaxHealth(u.k,u.t);
+const mhp=u=>unitMaxHealth(u.k,u.t,S,u.mercKipchak);
 
 // The spear-line's cavalry/camel/elephant bonuses increase at each upgrade.
 // These return raw counter attacks; factionCounterBonus resolves class armour.
@@ -454,14 +454,18 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  const minorLongshipArrow=a.longshipSecondary===true&&a.k==='longship';
  const minorGalleyArrow=a.galleySecondary===true&&a.k==='gal'&&S.civ?.[a.t]===41;
  const minorSkirmisherJavelin=a.skirmisherSecondary===true&&a.k==='skirm'&&S.civ?.[a.t]===20&&tk.ut20;
-  const baseAttack=warship?.damage??(a.k==='camelscout'?unitBaseAttack(a.k,a.t):ak.dmg);
+  const eliteMercenaryBonus=a.k==='kipchak'&&a.mercKipchak&&
+    !(S.civ?.[a.t]===31&&tk.eliteKipchak)?1:0;
+  const baseAttack=(warship?.damage??(a.k==='camelscout'?unitBaseAttack(a.k,a.t):ak.dmg))+eliteMercenaryBonus;
   const attack=(baseAttack+bd)*(!t.s&&ak.du?ak.du:1);
   const boltAttack=a.doubleCrossbowSecondary===true?Math.floor(attack/2):attack;
   // The building class bonus is resolved separately from ordinary pierce attack.
   const archerBuildingBonus=t.s&&typeof civilizationTeamBonusAdd==='function'&&SKIRM_ARCHER_KINDS.has(a.k)?
    civilizationTeamBonusAdd(a.t,'footArcherBuildingAttack')*buildingCounterFactor:0;
-  const raw=minorGalleyArrow||minorSkirmisherJavelin||minorThirisadaiArrow?Math.max(1,1-combatArmor(t,'p')):
-    secondaryDamage?a[CK_TRAMPLE_DAMAGE]:Math.max(1,Math.max(0,boltAttack-ar)+infantryCounter+parthianCounter+siegeClassBonus+archerBuildingBonus+urumiBuildingBonus*buildingCounterFactor);
+  const kipchakMelee=a.k==='kipchak'?Math.max(0,-combatArmor(t,'m')):0;
+  const kipchakSecondary=a.k==='kipchak'&&a.kipchakSecondary===true;
+  const raw=kipchakSecondary?Math.max(1,Math.max(0,3-(!t.s&&isMountedUnit(t.k)?3:0)-ar)+kipchakMelee):minorGalleyArrow||minorSkirmisherJavelin||minorThirisadaiArrow?Math.max(1,1-combatArmor(t,'p')):
+    secondaryDamage?a[CK_TRAMPLE_DAMAGE]:Math.max(1,Math.max(0,boltAttack-ar)+infantryCounter+parthianCounter+siegeClassBonus+archerBuildingBonus+urumiBuildingBonus*buildingCounterFactor+kipchakMelee);
  // Mounted projectile snapshots retain kind/team after the shooter dies.
  const reduction=!t.s&&(ak.mt||CAVARM.has(a.k))&&typeof uniqueTechnologyUnitBonus==='function'
   ?uniqueTechnologyUnitBonus('mountedDamageReduction',t.k,t.t):0;
@@ -651,17 +655,19 @@ function completeConversion(u,target){
   target.hp=0;target.dead=1;target.o='i';target.tg=null;target.p=[];target.pt=null;resetConversion(target);
   return true;
  }
- const factionHealth=!target.s&&(
+ const factionHealth=!target.s&&(target.k==='kipchak'||
   (S.civ?.[team]===8||S.civ?.[oldTeam]===8)&&CAMEL_HEALTH_KINDS.has(target.k)||
   GUNPOWDER_UNITS.has(target.k)&&(S.civ?.[team]===9||S.civ?.[oldTeam]===9));
  if(factionHealth){
-  const hp=unitMaxHealth(target.k,team),previous=unitMaxHealth(target.k,oldTeam);
+  const hp=unitMaxHealth(target.k,team,S,target.mercKipchak),previous=unitMaxHealth(target.k,oldTeam,S,target.mercKipchak);
   target.hp=Math.max(1,Math.min(hp,target.hp+hp-previous));
  }
  target.t=team;target.p=[];target.tg=null;target.pt=null;target.o='i';target.autoWorker=0;target.as=0;
  target.guardTarget=null;target.retreating=false;target.retreatTarget=null;target.ut=null;target.unloadBeach=null;
  if(target.rel){target.rel.c=null;target.rel=null;}
- if(target.s){target.q=[];target.rs=null;target.rally=null;target.cd=0;}
+ if(target.s){
+  if(target.mercKipchakClaims)target.mercKipchakClaims=Math.max(0,target.mercKipchakClaims-(target.q||[]).filter(q=>q.mercKipchak===true).length);
+  target.q=[];target.rs=null;target.rally=null;target.cd=0;}
  else{target.car=0;target.ct=null;target.ret=0;resetConversion(target);
   if(target.k==='mon')target.faith=0;
   if(['cart','cog'].includes(target.k)){target.tradeFromKey=null;target.tradeDestKey=null;target.tradeCargo=0;target.tradePaused=true;target.manualTradeMove=false;}
@@ -822,7 +828,7 @@ function launchProjectile(a,t){
   aim.ty=Math.max(0,Math.min(H-.001,aim.ty+dx/distance*deviation));
  }
  const shot={x:a.x,y:a.y,t,
-  a:{k:a.k,t:a.t,x:a.x,y:a.y,...(a.svanPiercing===true?{svanPiercing:true}:{})},...aim,...(speedBonus>0?{speedBonus}:{})};
+  a:{k:a.k,t:a.t,x:a.x,y:a.y,...(a.svanPiercing===true?{svanPiercing:true}:{}),...(a.mercKipchak===true?{mercKipchak:true}:{})},...aim,...(speedBonus>0?{speedBonus}:{})};
  if(a.k==='dromon'){launchDromonVolley(shot);return}
  if(a.k==='orgun'){launchOrganGunVolley(shot);return}
  S.pj.push(shot);
@@ -853,9 +859,14 @@ function launchProjectile(a,t){
   projectile.a.sourceNetId=a.netId;
   projectile.a.sx=a.x;projectile.a.sy=a.y;
  }
- if(a.k==='kipchak'&&S.civ?.[a.t]===31){
-  const count=S.tech?.[a.t]?.eliteKipchak?2:1;
-  for(let i=0;i<count;i++)S.pj.push({x:a.x,y:a.y,t,a:{k:a.k,t:a.t,x:a.x,y:a.y},...aim});
+ if(a.k==='kipchak'){
+  const elite=a.mercKipchak||eliteUniqueUnitUpgrade(a.k,a.t);
+  const dx=aim.tx-a.x,dy=aim.ty-a.y,length=Math.hypot(dx,dy)||1;
+  for(const spread of elite?[-.22,.12,.24]:[-.16,.16]){
+   const ox=-dy/length*spread,oy=dx/length*spread;
+   S.pj.push({...shot,x:cl(a.x+ox,0,W-.001),y:cl(a.y+oy,0,W-.001),
+    a:{...shot.a,kipchakSecondary:true},tx:cl(aim.tx+ox,0,W-.001),ty:cl(aim.ty+oy,0,W-.001)});
+  }
  }
  if(a.k==='hcan'){const shot=S.pj[S.pj.length-1];shot.sx=a.x;shot.sy=a.y;}
  // The second bolt shares the launch's accuracy roll with a fixed sideways spread.
