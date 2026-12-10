@@ -123,7 +123,9 @@ else{d=TE[k];if(!d||!Array.isArray(B[b.k].rs)||!rsOf(b).includes(k)){if(!t)note(
 if(S.tech[t][k]||(typeof researchEffectiveAge==='function'?researchEffectiveAge(b,k):d.age)>S.age[t]||(d.pre&&!S.tech[t][d.pre])){if(!t)note('Locked');return false}}
 if(k!=='age'&&typeof researchCost==='function')d={...d,cost:researchCost(b,k)};
 if(k==='eliteCgal'&&S.civ?.[t]===27)d={...d,t:BURMESE_ELITE_CANNON_RESEARCH.time};
-if(!can(t,d.cost)){if(!t)note('Not enough resources');return false}pay(t,d.cost);b.rs={k,t:d.t};return true}
+if(!can(t,d.cost)){if(!t)note('Not enough resources');return false}pay(t,d.cost);b.rs={k,t:d.t};
+if(t===0&&k==='ut33p')note('Flemish Revolution will turn villagers into militia when research finishes');
+return true}
 
 function automaticAgeResearch(civ){
  if(civ===9)return TURKISH_AGE_RESEARCH;
