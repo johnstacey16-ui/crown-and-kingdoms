@@ -67,7 +67,7 @@ if(b.k==='castle'&&S.civ?.[b.t]===6&&S.tech[b.t]?.ut6p){
    Math.hypot(u.x-cx,u.y-cy)<=7)u.hp=Math.min(mhp(u),u.hp+.5);
  }
 }
-const ak=B[b.k].atk;
+const ak=b.k==='donjon'&&S.age[b.t]<1?null:B[b.k].atk;
  const dockShips=b.k==='dock'?(b.cg||[]).filter(u=>u?.hp>0&&u.ld===b&&buildingGarrisonAccepts(b,u)).length:0;
  const churchVillagers=b.k==='fchurch'?(b.cg||[]).filter(u=>u?.hp>0&&u.k==='vil'&&u.ld===b).length:0;
  const churchRelics=b.k==='fchurch'?(S.rel||[]).filter(q=>q?.m===b).length:0;

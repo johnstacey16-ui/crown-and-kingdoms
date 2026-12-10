@@ -340,7 +340,9 @@ function cumanFeudalTownCentreLimit(team,world=S){
 function buildingUnlock(kind,team,world=S){
  const d=B[kind],civs=world?.civ,id=civs?.[team];
  const age=id===31&&(kind==='tc'||kind==='siege')?1:Number.isInteger(d?.age)?d.age:0;
- const pre=id===12?null:kind==='farm'?(id===35?'folwark':'mill'):d?.req||null;
+ const donjonAccess=id===34&&['rng','stable'].includes(kind)&&
+  world?.bs?.some(b=>b?.t===team&&b.k==='donjon'&&b.done&&b.hp>0);
+ const pre=id===12||donjonAccess?null:kind==='farm'?(id===35?'folwark':'mill'):d?.req||null;
  const reason=!d?'Building unavailable':
   !civilizationBuildingAllowed(kind,team,civs)?
    (kind==='donjon'?'Only Sicilians can construct a Donjon':

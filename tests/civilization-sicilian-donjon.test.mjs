@@ -160,7 +160,7 @@ test('same-build save reload retains Sicilian Donjons, Serjeants and research',(
 
 test('Sicilian construction stacks with Crane and leaves ordinary buildings unchanged',()=>{
  const run=fixture();
- for(const [kind,rate] of [['tc',2],['castle',1.5],['donjon',1.5],['wall',1.5],['house',1]]){
+ for(const [kind,rate] of [['tc',2],['castle',1.5],['donjon',1.5],['tower',1.5],['wall',1.5],['house',1]]){
   for(const crane of [0,1]){
    const progress=run(`(()=>{
     S.tech[0].crane=${crane};
@@ -227,4 +227,43 @@ test('each farm upgrade preserves harvested food and leaves neighbouring enemy f
    assert.equal(run('enemyFarm.amt'),135);
   }
  }
+});
+
+test('First Crusade adds four conversion intervals only for its owner and stacks with Faith',()=>{
+ const run=fixture();
+ assert.deepEqual(asObject(run,'conversionWindow(serj)'),{min:5,max:9});
+ assert.equal(run("research(castle,'ut34')"),true);
+ run('upB(castle,TE.ut34.t+.1)');
+ assert.deepEqual(asObject(run,'conversionWindow(serj)'),{min:9,max:13});
+ run('S.tech[0].faith=1');
+ assert.deepEqual(asObject(run,'conversionWindow(serj)'),{min:13,max:17});
+ assert.deepEqual(asObject(run,"conversionWindow({k:'mil',t:1})"),{min:5,max:9});
+});
+
+test('Sicilian soldiers resist 40 percent of counters while ordinary attacks stay unchanged',()=>{
+ const run=fixture();
+ run("globalThis.kn=addU(0,'knight',42,42);globalThis.sp=addU(1,'spear',43,42);globalThis.man=addU(1,'mil',43,42)");
+ const hit=(id,attacker)=>run(`S.civ[0]=${id};kn.hp=500;dmgT(${attacker},kn);500-kn.hp`);
+ assert.equal(hit(0,'man'),hit(34,'man'));
+ const bonus=run("factionCounterBonus(sp,kn,spearLineBonus(sp,kn))");
+ assert.ok(bonus>0);
+ assert.ok(Math.abs(hit(0,'sp')-hit(34,'sp')-.4*bonus)<1e-8);
+});
+
+test('Founding Donjons unlock military buildings and activate arrows only in Feudal',()=>{
+ const run=fixture();
+ run("S.age[0]=0;bar.hp=0");
+ assert.equal(run("buildingUnlock('donjon',0,S).state"),'available');
+ assert.equal(run("buildingUnlock('donjon',1,S).state"),'locked');
+ assert.deepEqual(asObject(run,'B.donjon.cost'),{w:50,s:175});
+ run("globalThis.don=addB(0,'donjon',44,44,true);addU(1,'mil',48,45);don.cd=0;upB(don,1)");
+ assert.equal(run('S.pj.length'),0);
+ assert.equal(run("buildingUnlock('rng',0,S).state"),'locked');
+ run('S.age[0]=1;upB(don,1)');
+ assert.equal(run('S.pj.length'),1);
+ for(const k of ['rng','stable']){
+  assert.equal(run(`buildingUnlock('${k}',0,S).state`),'available');
+ }
+ run('don.hp=0');
+ assert.equal(run("buildingUnlock('stable',0,S).state"),'locked');
 });

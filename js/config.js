@@ -285,7 +285,7 @@ market:{n:'Market',s:3,hp:400,cost:{w:175},bt:25,tr:['cart'],rs:['caravan','guil
 B.feitoria={n:'Feitoria',s:3,hp:2700,cost:{g:350,s:300},bt:120,age:3,req:'market',pop:20,onlyCiv:26,
  sight:6,armor:{m:3,p:10},masonryMultiplier:1.1,structureTechArmor:true,repairRate:12.5};
 B.krepost={n:'Krepost',s:3,hp:2600,cost:{s:350},bt:150,age:2,tr:['konnik'],rs:[],atk:'cs',onlyCiv:29};
-B.donjon={n:'Donjon',s:2,hp:850,cost:{w:75,s:175},bt:35,age:1,req:'bar',
+B.donjon={n:'Donjon',s:2,hp:850,cost:{w:50,s:175},bt:35,age:0,
  tr:['serjeant'],atk:'tw',onlyCiv:34};
 B.folwark={n:'Folwark',s:2,hp:300,cost:{w:100},bt:15,age:0,
  rs:['coll','plow','crop'],onlyCiv:35,providesPop:5};
