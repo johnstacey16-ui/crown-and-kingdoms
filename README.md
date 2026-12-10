@@ -16,7 +16,7 @@ An original, controller-first medieval real-time strategy game built for **Micro
 
 **Repeatable 200-unit movement probe:** `node scripts/stress-200.mjs --ticks=2400` prints route/pathfinding, wall-crossing, movement completion and Node timing metrics. The narrow artificial corridor is not an Xbox hardware benchmark.
 
-**Live audit counts:** `node scripts/report-repository-inventory.mjs`, `node scripts/check-civilization-catalogue.mjs` and `node scripts/professional-readiness.mjs` report the checked-out tree and source coverage. The focused regression validates the numeric README summary against the source; the roadmap owns current work and acceptance, not duplicate inventory totals.
+**Live audit counts:** `node scripts/report-repository-inventory.mjs`, `node scripts/check-civilization-catalogue.mjs` and `node scripts/professional-readiness.mjs` report the checked-out tree and source coverage. Run `node scripts/report-repository-inventory.mjs --write-readme` to regenerate the numeric README fields, or `--check-readme` to check them without writing. The focused regression rejects drift; the roadmap owns current work and acceptance, not duplicate inventory totals.
 
 **Professional quality and release gates:** [professional acceptance playbook](docs/PROFESSIONAL_QUALITY.md) and read-only `node scripts/professional-readiness.mjs` inventory distinguish source coverage from human, Xbox, multiplayer and production acceptance. [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md).
 
@@ -52,7 +52,7 @@ node scripts/run-checks.mjs --focused          # The fast hosted Node --test sel
 node scripts/run-checks.mjs --regression-files # All standalone regression files (current inventory above)
 node scripts/run-checks.mjs --stability        # Bounded 30-minute lifecycle soak, three seeds/maps
 node scripts/run-checks.mjs --skirmishes       # Three seeded production-AI matches
-node scripts/run-checks.mjs --campaigns        # 19 individually isolated missions
+node scripts/run-checks.mjs --campaigns        # All individually isolated missions
 node scripts/run-checks.mjs --browser-profile  # Manual matched zoom/CPU profile + live audio runs
 node scripts/run-checks.mjs --xbox-contracts   # Xbox controller/graphics software checks
 node scripts/run-checks.mjs --regressions      # Quick gates + every standalone test
