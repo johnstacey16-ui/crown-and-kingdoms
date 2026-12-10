@@ -92,13 +92,14 @@ test('allied Bohemian Markets accelerate carts and research while previews use t
 
 test('Wagenburg research speeds Bohemian gunpowder but not ordinary cavalry or foreign units',()=>{
  const run=game();
- const wagon=run("unitSpeed({k:'husswagon',t:0})");
- const foreign=run("unitSpeed({k:'husswagon',t:1})");
- assert.equal(wagon,foreign);
+ const land=['husswagon','houfnice','hcan','bomb','jan','orgun','conq'];
+ const excluded=['scout','gal','cgal','turtle','vil'];
+ const speed=(kind,t)=>run("unitSpeed({k:'"+kind+"',t:"+t+"})");
+ const before=Object.fromEntries([...land,...excluded].map(k=>[k,speed(k,0)]));
  run('S.tech[0].ut36=1');
- assert.ok(Math.abs(run("unitSpeed({k:'husswagon',t:0})")-wagon*1.1)<1e-8);
- assert.equal(run("unitSpeed({k:'scout',t:0})"),run("unitSpeed({k:'scout',t:1})"));
- assert.equal(run("unitSpeed({k:'husswagon',t:1})"),foreign);
+ for(const kind of land)assert.ok(Math.abs(speed(kind,0)-before[kind]*1.1)<1e-8,kind);
+ for(const kind of excluded)assert.equal(speed(kind,0),before[kind],kind);
+ for(const kind of [...land,...excluded])assert.equal(speed(kind,1),before[kind],kind+' foreign');
 });
 
 test('Hussite Reforms make Monk training and Monastery research gold-funded costs food-funded',()=>{
@@ -242,4 +243,90 @@ test('paid worker and Monk upgrades affect existing and future units and survive
  assert.equal(run("unitMaxHealth('mon',0)"),run('U.mon.hp+15'));
  assert.ok(Math.abs(run("unitSpeed({k:'vil',t:0})")-run('U.vil.sp*1.15'))<1e-8);
  assert.ok(Math.abs(run("unitSpeed({k:'mon',t:0})")-run('U.mon.sp*1.15'))<1e-8);
+});
+
+test('upgraded artillery keeps paid attack research, damaged health and queued production across reload',()=>{
+ const run=game();
+ run("globalThis.bombard=addU(0,'bomb',20,26);globalThis.victim=addB(1,'house',28,26,true);globalThis.second=addB(0,'siege',44,32,true);bombard.hp-=23;globalThis.oldId=bombard.netId");
+ assert.equal(run("research(univ,'chem')"),true);
+ run('upB(univ,TE.chem.t+1)');
+ assert.equal(run("researchedUnitAttackBonus('bomb',0,S.tech[0])"),1);
+ assert.equal(run("train(second,'bomb')"),true);
+ run('upB(second,5);globalThis.remaining=second.q[0].t;globalThis.paid=JSON.stringify(second.q[0].paidCost)');
+ assert.equal(run("research(siege,'houfniceUpgrade')"),true);
+ run('upB(siege,TE.houfniceUpgrade.t+1)');
+ assert.equal(run('bombard.netId'),run('oldId'));
+ assert.equal(run('bombard.hp'),run("unitMaxHealth('houfnice',0)-23"));
+ assert.equal(run('second.q[0].t'),run('remaining'));
+ assert.equal(run('JSON.stringify(second.q[0].paidCost)'),run('paid'));
+ assert.equal(run("researchedUnitAttackBonus('houfnice',0,S.tech[0])"),1);
+ const damage=()=>run("(()=>{victim.hp=1000;dmgT(bombard,victim);return 1000-victim.hp})()");
+ const boosted=damage();
+ run('S.tech[0].atkb.houfnice=0');
+ assert.equal(boosted-damage(),1,'the retained attack bonus must affect actual damage');
+ run('S.tech[0].atkb.houfnice=1;victim.hp=victim.mh');
+ assert.equal(run("saveG(false,'bohemian_rank_research')"),true);
+ assert.equal(run("loadG(false,'bohemian_rank_research')"),true);
+ run("globalThis.loaded=S.us.find(u=>u.netId===oldId);globalThis.loadedSecond=S.bs.find(b=>b.t===0&&b.k==='siege'&&b.x===44)");
+ assert.equal(run('loaded.hp'),run("unitMaxHealth('houfnice',0)-23"));
+ assert.equal(run("researchedUnitAttackBonus('houfnice',0,S.tech[0])"),1);
+ assert.equal(run('loadedSecond.q[0].k'),'houfnice');
+ assert.equal(run('loadedSecond.q[0].t'),run('remaining'));
+ const gold=run('S.res[0].g'),wood=run('S.res[0].w');
+ assert.equal(run('cancelQ(loadedSecond)'),true);
+ assert.equal(run('S.res[0].g'),gold+run('JSON.parse(paid).g'));
+ assert.equal(run('S.res[0].w'),wood+run('JSON.parse(paid).w'));
+ assert.equal(run("train(loadedSecond,'houfnice')"),true);
+ run("upB(loadedSecond,U.houfnice.t+1);globalThis.fresh=S.us.filter(u=>u.k==='houfnice'&&u.t===0).at(-1)");
+ assert.notEqual(run('fresh.netId'),run('oldId'));
+ assert.equal(run('fresh.hp'),run("unitMaxHealth('houfnice',0)"));
+ assert.equal(run("researchedUnitAttackBonus(fresh.k,fresh.t,S.tech[0])"),1);
+});
+
+test('wagon protection is directional and does not shield naval units or area damage',()=>{
+ const run=game();
+ run("globalThis.archer=addU(1,'arc',10.5,26.5);globalThis.wagon=addU(0,'husswagon',12.5,26.5);globalThis.protected=addU(0,'mil',14.5,26.5);globalThis.ship=addU(0,'gal',14.5,26.5);globalThis.catapult=addU(1,'mang',10.5,26.5);globalThis.primary=addU(0,'mil',14.5,25.5)");
+ const direct=()=>run("(()=>{protected.hp=1000;dmgT(archer,protected);return 1000-protected.hp})()");
+ const cover=direct();
+ run('wagon.x=15.5');
+ const normal=direct();
+ assert.ok(normal>cover);
+ run('wagon.x=12.5;wagon.y=29.5');
+ assert.equal(direct(),normal,'a nearby off-axis wagon gives no cover');
+ run('wagon.y=26.5;wagon.ld={}');
+ assert.equal(direct(),normal,'a loaded wagon gives no cover');
+ run('wagon.ld=null;globalThis.extra=addU(0,\'husswagon\',13,26.5)');
+ assert.equal(direct(),cover,'overlapping wagons do not stack');
+ run('extra.hp=0');
+ assert.equal(run('hussiteWagonCover(catapult,ship)'),false);
+ const naval=()=>run("(()=>{ship.hp=1000;dmgT(catapult,ship);return 1000-ship.hp})()");
+ const withCover=naval();
+ run('wagon.hp=0');
+ assert.equal(naval(),withCover,'a land wagon must not protect ships');
+ run('wagon.hp=U.husswagon.hp');
+ const area=()=>run("(()=>{protected.hp=1000;primary.hp=1000;launchProjectile(catapult,primary);pjs(10);return 1000-protected.hp})()");
+ const screenedArea=area();
+ run('wagon.hp=0');
+ const normalArea=area();
+ assert.ok(normalArea>0);
+ assert.equal(screenedArea,normalArea,'nearby area damage is not an intercepted direct projectile');
+});
+
+test('AI values movement research and rank upgrades when its own relevant forces are active',()=>{
+ const run=game();
+ run("S.civ=[0,36];S.tech[1]={chem:1};globalThis.aiTC=addB(1,'tc',10,42,true);globalThis.aiCastle=addB(1,'castle',20,42,true);globalThis.aiSiege=addB(1,'siege',30,42,true);globalThis.plan=b=>{const roster=aiTeamRoster(1);aiPlanResearch(1,{...roster,bl:[b],R:S.res[1],humanShips:[],composition:aiHostileComposition([])});return b.rs?.k};globalThis.score=k=>{const roster=aiTeamRoster(1);return aiTechnologyPriority(k,{...roster,civId:S.civ[1],humanShips:[],...aiHostileComposition([])})}");
+ const emptyMovement=run("score('ut36')"),emptyRank=run("score('houfniceUpgrade')");
+ run("for(let i=0;i<3;i++)addU(1,'hcan',35+i,42)");
+ assert.ok(run("score('ut36')")>emptyMovement);
+ assert.equal(run('plan(aiCastle)'),'ut36');
+ run("for(let i=0;i<3;i++)addU(1,'bomb',40+i,42)");
+ assert.ok(run("score('houfniceUpgrade')")>emptyRank);
+ assert.equal(run('plan(aiSiege)'),'houfniceUpgrade');
+ run("S.us.filter(u=>u.t===1&&u.k==='bomb').forEach(u=>u.hp=0)");
+ assert.equal(run("score('houfniceUpgrade')"),emptyRank,'dead units do not justify an upgrade');
+ run("globalThis.reserve=addB(1,'siege',50,42,true)");
+ assert.equal(run("train(reserve,'bomb')"),true);
+ assert.ok(run("score('houfniceUpgrade')")>emptyRank,'a paid waiting unit benefits from the upgrade too');
+ run("S.civ[1]=0;aiSiege.rs=null");
+ assert.notEqual(run('plan(aiSiege)'),'houfniceUpgrade','foreign factions cannot buy the rank');
 });
