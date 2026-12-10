@@ -47,6 +47,7 @@ function camelLineBonus(a,t){
 }
 // Live roster entries with Gunpowder armour (23) in the pinned unit data.
 const GUNPOWDER_UNITS=new Set(['hcan','bomb','jan','cgal','conq','turtle','orgun','husswagon','houfnice']);
+function wagenburgUnit(kind){return GUNPOWDER_UNITS.has(kind)&&!U[kind]?.sh}
 function slingerCounter(target){
  const kind=target.k;
  return (INFARM.has(kind)&&kind!=='warpriest'?4:0)+(kind==='spear'?1:0)+
@@ -185,9 +186,10 @@ function burgundianChargeDamage(a){
   (S.tech[a.t]?.eliteCoustillier?30:25):0;
 }
 /* A wagon must actually stand between a ranged attacker and its protected
- * ally. Proximity alone is not enough, and enemy/foreign wagons do not help. */
+ * ally. Proximity alone is not enough, and enemy/foreign wagons do not help.
+ * This is a land-unit screen against direct hits, not area damage. */
 function hussiteWagonCover(a,t){
- if(!a||!t||t.s||!S.us.includes(t)||!Number.isFinite(a.x)||!Number.isFinite(a.y)||
+ if(!a||!t||t.s||U[t.k]?.sh||!(t.hp>0)||t.ld||a[CK_PROJECTILE_SPLASH]||!S.us.includes(t)||!Number.isFinite(a.x)||!Number.isFinite(a.y)||
    !Number.isFinite(t.x)||!Number.isFinite(t.y)||!(U[a.k]?.rng>2))return false;
  const dx=t.x-a.x,dy=t.y-a.y,dist2=dx*dx+dy*dy;
  if(dist2<=0)return false;

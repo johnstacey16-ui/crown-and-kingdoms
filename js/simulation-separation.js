@@ -20,7 +20,7 @@ function unitSpeed(u){
  caravan*(u.k==='cart'&&caravanseraiAuraActive(u)?B.caravanserai.tradeAura.speed:1)*
  (S.civ?.[u.t]===12&&u.k==='batele'?1.1:1)*
  (S.civ?.[u.t]===32&&(u.k==='spear'||u.k==='skirm')?1.1:1)*
- (S.civ?.[u.t]===36&&tech.ut36&&['husswagon','houfnice','hcan','bomb','jan','orgun','conq'].includes(u.k)?1.1:1)*
+ (S.civ?.[u.t]===36&&tech.ut36&&wagenburgUnit(u.k)?1.1:1)*
  (S.civ?.[u.t]===36&&u.k==='vil'&&tech.fervor?1.15:1)*
  (typeof romanCenturionAura==='function'?romanCenturionAura(u)?.movementRate??1:1)+
  (u.k==='ram'&&u.cg?.length?ramInfantryCount(u)*.05:0)}
