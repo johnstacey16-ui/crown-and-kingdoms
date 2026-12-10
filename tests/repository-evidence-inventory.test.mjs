@@ -75,6 +75,8 @@ test('active working documents keep one compact status and preserve the 48-task 
  const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
  const agents=read('AGENTS.md'),roadmap=read('ROADMAP.md');
  const inventory=read('docs/REFACTORING_INVENTORY.md');
+ const journal=read('.github/skills/browser-rts-game-dev/references/journal.md');
+ assert.ok(journal.length<=12000,'Archive dated journal entries to a pinned commit and retain transferable lessons before the journal grows beyond 12,000 characters');
  assert.ok(agents.length<16000,'AGENTS is operating instructions, not a duplicated release journal');
  assert.ok(roadmap.length<40000,'ROADMAP keeps the active task register, not repeated dated logs');
  assert.ok(inventory.length<20000,'Keep the current refactoring inventory concise; restore historical detail from Git history');
