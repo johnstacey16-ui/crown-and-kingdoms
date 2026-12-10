@@ -15,7 +15,7 @@ function aiCollectRelics(team,my,buildings,wave=[]){
  const homes=buildings.filter(b=>b.done&&b.hp>0&&(b.k==='monastery'||b.k==='fchurch'));
  if(!homes.length)return;
  const monks=my.filter(u=>u.k==='mon');
- const active=monks.filter(u=>!u.ld);
+ const active=my.filter(u=>!u.ld&&(u.k==='mon'||u.k==='warpriest'&&canCarryRelics(u)));
  const assign=(monk,target,route)=>{
   monk.o='r';monk.tg=target;monk.p=route;monk.rp=1;
  };
@@ -158,7 +158,7 @@ return {hostileFleet,hostileShips,humanArmy,humanShips,navalThreatCount};
  * than closing over aiTeam so production and focused policy checks use one owner.
  * Existing research weights, prerequisites and sorting remain unchanged. */
 function aiTechnologyPriority(k,{arm,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips}){
- const base={loom:76,wheel:79,handcart:75,gath:86,axe:82,saw:78,gmine:74,smine:66,coll:75,plow:70,crop:60,carry:58,forging:62,ironCasting:69,blastFurnace:72,atkR:62,atkR2:72,bodkin:69,ballistics:73,thumb:67,armI:60,armI2:64,armI3:66,armR:60,armR2:64,armR3:66,armC:60,armC2:64,armC3:66,man:65,longs:66,twohand:65,champ:64,cons:62,pike:63,halb:66,husb:64,blood:68,squires:64,arson:56,xbow:70,arb:65,elsk:64,imperialSkirmisher:64,lcav:62,cavl:65,pala:68,savar:68,imperialCamel:55,huss:65,siegeup:54,onager:60,siegeOnager:52,cappedRam:56,siegeRam:52,heavyScorp:56,galleon:59,fastFire:59,heavyBatele:62,eliteCaravel:60,eliteEagle:66,heavyCavArch:57,eliteTurtle:60,hoardings:48,arch:54,crane:50,mas:52,slit:45,fw:35,gtow:40,keep:36,navalAtk:55,navalHull:57,eliteCgal:54,eliteLongship:56,chem:58,bombardTower:49,devotion:40,faith:30,heresy:25,redemption:45,atonement:40,sanctity:55,fervor:48,blockPrinting:60,illumination:50,theocracy:42,herbalMedicine:36,murderHoles:38};
+ const base={loom:76,wheel:79,handcart:75,gath:86,axe:82,saw:78,gmine:74,smine:66,coll:75,plow:70,crop:60,carry:58,forging:62,ironCasting:69,blastFurnace:72,atkR:62,atkR2:72,bodkin:69,ballistics:73,thumb:67,armI:60,armI2:64,armI3:66,armR:60,armR2:64,armR3:66,armC:60,armC2:64,armC3:66,man:65,longs:66,twohand:65,champ:64,cons:62,pike:63,halb:66,husb:64,blood:68,squires:64,arson:56,xbow:70,arb:65,elsk:64,imperialSkirmisher:64,lcav:62,cavl:65,pala:68,savar:68,imperialCamel:55,huss:65,siegeup:54,onager:60,siegeOnager:52,cappedRam:56,siegeRam:52,heavyScorp:56,galleon:59,fastFire:59,heavyBatele:62,eliteShrivamsha:52,eliteCaravel:60,eliteEagle:66,heavyCavArch:57,eliteTurtle:60,hoardings:48,arch:54,crane:50,mas:52,slit:45,fw:35,gtow:40,keep:36,navalAtk:55,navalHull:57,eliteCgal:54,eliteLongship:56,chem:58,bombardTower:49,devotion:40,faith:30,heresy:25,redemption:45,atonement:40,sanctity:55,fervor:48,blockPrinting:60,illumination:50,theocracy:42,herbalMedicine:36,murderHoles:38};
  // Unit policy can also be evaluated without a booted civilization roster.
  const eliteCiv=typeof CIV==='undefined'?null:CIV.find(c=>c.elite?.k===k);
  const secondCiv=typeof CIV==='undefined'?null:CIV.find(c=>c.ut2?.k===k);
@@ -220,7 +220,7 @@ function aiTechnologyPriority(k,{arm,vil,bl,my,humanCav,humanRanged,humanSiege,h
  if(k==='ut27'&&humanRanged>=3&&arm.some(u=>U[u.k]?.mt||CAVARM.has(u.k)||u.k==='arambai'))score+=65;
  if(k==='ut27p'&&arm.some(u=>u.k==='batele'))score+=35;
  if(k==='ut37'){
-  const elephants=arm.filter(u=>MEDICAL_CORPS_ELEPHANTS.has(u.k)).length;
+  const elephants=arm.filter(u=>ELEPHANT_UNITS.has(u.k)).length;
   score+=elephants>=2?45:elephants?15:-30;
  }
  if(k==='ut37p')score+=arm.filter(u=>wootzSteelAttacker(u.k)).length>=4?40:-20;
@@ -242,7 +242,14 @@ function aiTechnologyPriority(k,{arm,vil,bl,my,humanCav,humanRanged,humanSiege,h
   const n=my.filter(u=>kinds.includes(u.k)&&!u.ld&&u.hp>0).length;
   score+=n>=2?60:n?12:-48;
  }
- if(eliteCiv){const n=my.filter(u=>u.k===eliteCiv.uu&&!u.ld&&u.hp>0).length;score+=n>=3?55:n?18:-35;}
+ if(eliteCiv){
+  const n=my.filter(u=>!u.ld&&u.hp>0&&(u.k===eliteCiv.uu||k==='eliteRatha'&&u.k==='rathaM')).length;
+  score+=n>=3?55:n?18:-35;
+ }
+ if(k==='ut38'){
+  const n=arm.filter(u=>!u.ld&&u.hp>0&&PAIKS_UNITS.has(u.k)).length;
+  score+=n>=3?80:n?42:-30;
+ }
  if(k==='ut7p'&&my.some(u=>!u.ld&&u.hp>0&&u.k==='longship'))score+=26;
  if(k==='imperialCamel'){
   const camels=arm.filter(u=>u.k==='camel'&&u.hp>0&&!u.ld).length;

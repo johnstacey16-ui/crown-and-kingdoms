@@ -49,6 +49,7 @@ function tickBimaristan(dt){
 function step(dt){
   foeGridDirty=true;
   S.t+=dt;
+  if(S.konnikDismounts?.length)tickKonnikDismounts();
   if(S.vt%30===0)retryAutomaticFarmWorkers();
   for(const n of S.nodes)if(n&&n.fm&&n.amt<=0&&Number.isInteger(n.t)&&S.res[n.t]&&S.res[n.t].w>=60){
     S.res[n.t].w-=60;
@@ -76,15 +77,17 @@ function step(dt){
   }
   for(const q of S.rel){
     if(q.c){
-      if(q.c.hp<=0)q.c=null;
-      else{
-        q.x=q.c.x;
-        q.y=q.c.y
+      q.x=q.c.x;
+      q.y=q.c.y;
+      if(q.c.hp<=0){
+        q.c.rel=null;
+        q.c=null;
       }
     }
     if(q.m&&q.m.hp<=0){
-      q.x=q.m.x+1;
-      q.y=q.m.y+1;
+      const offset=(q.m.s||2)/2;
+      q.x=q.m.x+offset;
+      q.y=q.m.y+offset;
       q.m=null
     }
   }
@@ -97,6 +100,7 @@ for(const s of S.us)if(s.cg&&s.cg.length){
     }
   }
   if(typeof tickMuleCarts==='function')tickMuleCarts(dt);
+  tickLivestockMills(dt);
    for(const b of S.bs)upB(b,dt);
   pjs(dt);
   if(!(cmp&&CAMP[cmp.i].noai))ai(dt);

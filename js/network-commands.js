@@ -52,7 +52,7 @@
         !world.bs.includes(building) || !B[building.k]) return [];
     const options = [], tech = world.tech?.[team] || {};
     const training = trOf(building,world.civ,world.tech,world.age,world.dip??null);
-    for (const kind of training) if (U[kind]) {
+    for (const kind of training) if (U[trainingUnitKind(kind)]) {
       const unlock=unitTrainingUnlock(building,kind,world);
       options.push({type:'train',value:kind,label:unitName(kind,team,world),
         cost:{...unitTrainingCost(team,kind,world.civ,world.tech,world.age)},locked:unlock.reason});
@@ -126,7 +126,7 @@
   const BUILD_PAGES = Object.freeze([
     Object.freeze(['house','farm','lumber','mine','mill','market','dock','palisade','wall','gate','outpost','feitoria']),
     // Append new buildings; never shift existing Xbox RT wheel sectors.
-    Object.freeze(['bar','rng','stable','siege','smith','univ','castle','tower','monastery','wonder','tc','donjon','folwark','fchurch','mule','caravanserai','bombardTower'])
+    Object.freeze(['bar','rng','stable','siege','smith','univ','castle','tower','monastery','wonder','tc','donjon','folwark','fchurch','mule','caravanserai','bombardTower','krepost'])
   ]);
   function buildOptions(world,team) {
     return BUILD_PAGES.map(page=>page.map(kind=>{
@@ -486,20 +486,20 @@
     }
     if(order.type==='convert'){const target=lookup(order.target);return !!target&&inSight(target,visibility(S,team,W,H),W,H)&&beginConversion(entities,target);}
     if(order.type==='relic'){
-      const [monk]=entities;
-      if(monk.k!=='mon'||!activeUnits(entities))return false;
+      const [carrier]=entities;
+      if(!canCarryRelics(carrier)||!activeUnits(entities))return false;
       const pickup=order.target[0]==='r';
       const target=pickup?S.rel[Number(order.target.slice(1))]:lookup(order.target);
       if(pickup){
-        if(monk.rel||!target?.rl||target.c||target.m||
+        if(carrier.rel||!target?.rl||target.c||target.m||
            !inSight({x:target.x,y:target.y,hp:1},visibility(S,team,W,H),W,H))return false;
-      }else if(!monk.rel||monk.rel.c!==monk||!S.rel.includes(monk.rel)||
-        !target?.done||!(target.hp>0)||target.t!==team||!['monastery','fchurch'].includes(target.k))return false;
-      const route=path(monk,goalNear(target,pickup?.8:1));
+      }else if(!carrier.rel||carrier.rel.c!==carrier||!S.rel.includes(carrier.rel)||
+        !relicHomeFor(carrier,target))return false;
+      const route=path(carrier,goalNear(target,pickup?.8:1));
       if(!route)return false;
-      monk.o='r';monk.tg=target;monk.p=route;monk.rp=1;
-      monk.pt=null;monk.as=0;monk.guardTarget=null;
-      resetConversion(monk);
+      carrier.o='r';carrier.tg=target;carrier.p=route;carrier.rp=1;
+      carrier.pt=null;carrier.as=0;carrier.guardTarget=null;
+      if(carrier.k==='mon')resetConversion(carrier);
       return true;
     }
     if (order.type === 'attack') {

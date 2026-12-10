@@ -7,8 +7,10 @@ const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),note=s=>{uis('note');notes.push({s,t
 const mk=s=>{s|=0;const next=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};next.state=()=>s>>>0;return next};
 
 /* Resolve the visible name of a researched unit in one shared presentation helper. */
-function unitName(k,t,world=S){
+function unitName(k,t,world=S,mercenary=false){
  const tech=world?.tech?.[t]||{};
+ if(k==='mercKipchak')return 'Elite Kipchak (free)';
+ if(k==='kipchak'&&mercenary)return 'Elite Kipchak';
  const warship=burmeseWarshipProfile(k,t,world);
  if(warship)return warship.name;
  if(k==='hulk')return HULK_TIERS[burmeseWarshipTier(t,world)].name;
@@ -31,6 +33,7 @@ function unitName(k,t,world=S){
  if(k==='cavarch'&&tech.heavyCavArch)return 'Heavy Cavalry Archer';
  if(k==='turtle'&&tech.eliteTurtle)return 'Elite Turtle Ship';
  if(k==='batele'&&tech.heavyBatele)return 'Elite Battle Elephant';
+ if(k==='scor'&&tech.heavyScorp)return TE.heavyScorp.n;
  if(k==='mang'&&tech.siegeOnager)return 'Siege Onager';
  if(k==='mang'&&tech.onager)return 'Onager';
  if(k==='ram'&&tech.siegeRam)return 'Siege Ram';
@@ -38,6 +41,7 @@ function unitName(k,t,world=S){
  if(k==='cgal'&&tech.eliteCgal)return 'Elite Cannon Galleon';
  if(k==='footkonnik'&&typeof eliteUniqueUnitAppearance==='function'&&eliteUniqueUnitAppearance(k,t,world))return 'Elite Dismounted Konnik';
  const elite=eliteUniqueUnitUpgrade(k,t,world);
+ if(elite?.k==='eliteRatha')return 'Elite '+U[k].n;
  if(elite)return elite.n;
  return U[k]?U[k].n:k;
 }

@@ -28,7 +28,26 @@ function orderTrebuchetMode(units,mode,team){
 function trebuchetModeLabel(unit){
  return unit.trebSwitch?(unit.trebSwitch.packed?'Packing':'Unpacking'):trebuchetPacked(unit)?'Packed':'Deployed';
 }
+function tickWarriorPriestHealing(priest,dt){
+ if(priest.hp<=0||priest.o!=='i'||!(dt>0))return;
+ priest.hc=(priest.hc||0)-dt;
+ if(priest.hc>1e-8)return;
+ priest.hc=1;
+ const {healRange,healPerSecond}=U.warpriest;
+ let target=null,nearest=healRange*healRange;
+ for(const unit of S.us){
+  if(unit===priest||unit.hp<=0||unit.ld||U[unit.k]?.sh||mechanicalSiege(unit.k)||
+    (unit.t!==priest.t&&diplomacyRelation(priest.t,unit.t)!=='ally')||unit.hp>=mhp(unit))continue;
+  const distance=(unit.x-priest.x)**2+(unit.y-priest.y)**2;
+  if(distance<=nearest&&(!target||distance<nearest)){target=unit;nearest=distance;}
+ }
+ if(!target)return;
+ const rate=S.tech[priest.t]?.ut41p?TE.ut41p.priestHealRate:1;
+ target.hp=Math.min(mhp(target),target.hp+healPerSecond*rate);
+}
 function upU(u,dt){const d=U[u.k];u.cd-=dt;u.rp-=dt;if(u.o!=='a'&&u.wind>0){u.wind=0;u.windTarget=null}let tg=u.tg;if(u.k==='mon'){u.faith=Math.min(100,(u.faith??100)+dt*1.6*(S.tech[u.t].illumination?2:1));if(u.o!=='v')resetConversion(u);}if(u.ld)return;
+if(d.sh&&S.civ?.[u.t]===38&&u.hp>0&&u.hp<mhp(u))
+ u.hp=Math.min(mhp(u),u.hp+dt/4);
 if(u.k==='cart'&&u.hp<mhp(u)&&Number.isFinite(dt)&&dt>0&&caravanseraiAuraActive(u))
  u.hp=Math.min(mhp(u),u.hp+dt*B.caravanserai.tradeAura.healPerSecond);
 if(u.k==='treb'){
@@ -38,26 +57,22 @@ if(u.k==='treb'){
  }
  if(u.o==='i'&&!u.retreating)u.trebSwitch=null;
 }
-if(u.k==='shrivamsha'&&S.civ?.[u.t]===39){
- if(!Number.isInteger(u.dodgeCharges))u.dodgeCharges=5;
- if(u.dodgeCharges<5&&Number.isFinite(S.t)&&S.t>=(u.dodgeRechargeAt||0)){
-  u.dodgeCharges=Math.min(5,u.dodgeCharges+1);u.dodgeRechargeAt=S.t+4;
- }
-}
+if(u.k==='shrivamsha'&&u.hp>0&&S.civ?.[u.t]===39)refreshShrivamshaShield(u);
 if(u.t===0&&u.k==='vil'&&u.o==='i'&&u.autoWorker&&S.vp&&S.vp.enabled){if((u.autoTry||0)<=0){u.autoTry=3;if(assignAutoVillager(u))return}else u.autoTry-=dt}if(u.retreating){const shelter=S.bs.find(b=>b===u.retreatTarget&&b.t===u.t&&b.hp>0&&b.done&&(b.k==='tc'||b.k==='castle'))||S.bs.filter(b=>b.t===u.t&&b.done&&b.hp>0&&(b.k==='tc'||b.k==='castle')).sort((a,b)=>d2(u.x,u.y,a)-d2(u.x,u.y,b))[0];if(!shelter){u.retreating=false;u.retreatTarget=null;u.retreatRestUntil=0;u.tg=null;u.p=[];u.o='i'}else{u.retreatTarget=shelter;if(d2(u.x,u.y,shelter)<=1.3){u.p=[];u.o='i';// Shelter proximity alone does not heal military units. Monks and unit-specific abilities use their own rules.
 if(u.hp>=mhp(u)*.65||S.t>=(u.retreatRestUntil||(u.retreatRestUntil=S.t+8))){u.retreating=false;u.retreatTarget=null;u.retreatRestUntil=0;u.tg=null}}else{if((!u.p.length||u.rp<=0)&&S.t>=(u.retreatRouteRetryAt||0)){u.p=path(u,goalNear(shelter,1))||[];u.rp=1;u.retreatRouteRetryAt=S.t+(u.p.length?1:5)}if(u.p.length)walk(u,dt);return}if(u.retreating)return}}if((u.k==='cart'||u.k==='cog')&&u.o!=='B'&&u.o!=='rep'){if(u.tradePaused){u.o='i';u.p=[];u.rp=0;return}if(u.manualTradeMove&&u.o==='m'){if(walk(u,dt)){u.o='i';u.manualTradeMove=false;u.tradePaused=true;u.tradeFromKey=null;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;}return}u.manualTradeMove=false;tickTrader(u,dt);return}if(u.k==='bers'&&u.hp<mhp(u))u.hp=Math.min(mhp(u),u.hp+.5*dt);
 if(S.civ?.[u.t]===37&&S.tech?.[u.t]?.ut37&&
-   MEDICAL_CORPS_ELEPHANTS.has(u.k)&&u.hp>0&&u.hp<mhp(u))
+   ELEPHANT_UNITS.has(u.k)&&u.hp>0&&u.hp<mhp(u))
  u.hp=Math.min(mhp(u),u.hp+TE.ut37.healthPerSecond*dt);
- // Georgian mounted troops restore health by age, including live Monaspas.
- if(S.civ?.[u.t]===42&&U[u.k]?.mt&&u.hp>0&&u.hp<mhp(u)){
+ // Georgian mounted troops restore health by age.
+ if(S.civ?.[u.t]===42&&isMountedUnit(u.k)&&u.hp>0&&u.hp<mhp(u)){
   const age=Math.max(0,Math.min(3,S.age?.[u.t]||0));
   u.hp=Math.min(mhp(u),u.hp+[0,2,8,14][age]*dt/60);
  }
  // Polish Villagers regenerate 5/10/15/20 HP per minute by current Age.
  if(u.k==='vil'&&S.civ?.[u.t]===35&&u.hp>0&&u.hp<mhp(u))
   u.hp=Math.min(mhp(u),u.hp+(5+5*Math.max(0,Math.min(3,S.age?.[u.t]||0)))*dt/60);
-if((u.k==='mon'||u.k==='warpriest'&&S.civ?.[u.t]===41)&&(u.hc=(u.hc||0)-dt)<=0){u.hc=1;for(const e of S.us)if(e!==u&&e.t===u.t&&e.hp>0&&!e.ld){const dx=e.x-u.x,dy=e.y-u.y;if(dx*dx+dy*dy>=(u.k==='mon'&&S.civ?.[u.t]===5?64:16))continue;const max=mhp(e);if(e.hp<max)e.hp=Math.min(max,e.hp+(u.k==='warpriest'&&S.tech?.[u.t]?.ut41p?8:4))}}
+if(u.k==='warpriest'&&S.civ?.[u.t]===41)tickWarriorPriestHealing(u,dt);
+if(u.k==='mon'&&(u.hc=(u.hc||0)-dt)<=0){u.hc=1;for(const e of S.us)if(e!==u&&e.t===u.t&&e.hp>0&&!e.ld){const dx=e.x-u.x,dy=e.y-u.y;if(dx*dx+dy*dy>=(S.civ?.[u.t]===5?64:16))continue;const max=mhp(e);if(e.hp<max)e.hp=Math.min(max,e.hp+4)}}
 if(u.k==='mon'&&u.o==='a'){const target=u.tg;if(!beginConversion([u],target)){u.o='i';u.tg=null;u.p=[];}return;}
 // An automatic interception stays local or covers a nearby shooter firing at
 // the protected target. Resume Guard when that threat leaves its boundary.
@@ -160,13 +175,13 @@ if(u.o==='rep'){
  return;
 }
 if(u.o==='v'){tickConversion(u,dt);return}
-if(u.o==='r'){if(!u.rel){if(!tg||!tg.rl||tg.c||tg.m){u.o='i';u.tg=null;return}if(Math.hypot(tg.x-u.x,tg.y-u.y)<=1){tg.c=u;u.rel=tg;return}
+if(u.o==='r'){if(!canCarryRelics(u)){u.o='i';u.tg=null;u.p=[];return}if(!u.rel){if(!tg||!tg.rl||tg.c||tg.m){u.o='i';u.tg=null;return}if(Math.hypot(tg.x-u.x,tg.y-u.y)<=1){tg.c=u;u.rel=tg;return}
 if(!u.p.length||u.rp<=0){const p=path(u,goalNear(tg,.8));u.rp=1;if(!p){u.o='i';return}u.p=p}walk(u,dt);return}
 // A contextual return order honours its selected living home; an ordinary
 // relic pickup still chooses the nearest completed owned Monastery.
-const requestedHome=tg&&['monastery','fchurch'].includes(tg.k)&&tg.t===u.t&&tg.done&&tg.hp>0?tg:null;
-let mb=null,bd=1e9;for(const q of S.bs)if(q.t===u.t&&q.done&&q.hp>0&&['monastery','fchurch'].includes(q.k)&&(!requestedHome||q===requestedHome)){const d=d2(u.x,u.y,q);if(d<bd){bd=d;mb=q}}
-if(!mb){u.o='i';return}if(bd<=1.3){u.rel.c=null;u.rel.m=mb;u.rel=null;u.o='i';if(u.t===0)note('Relic garrisoned: +0.5 gold/s');return}
+const requestedHome=relicHomeFor(u,tg)?tg:null;
+let mb=null,bd=1e9;for(const q of S.bs)if(relicHomeFor(u,q)&&(!requestedHome||q===requestedHome)){const d=d2(u.x,u.y,q);if(d<bd){bd=d;mb=q}}
+if(!mb){u.o='i';return}if(bd<=1.3){u.rel.c=null;u.rel.m=mb;u.rel.x=mb.x+mb.s/2;u.rel.y=mb.y+mb.s/2;u.rel=null;u.o='i';if(u.t===0)note('Relic garrisoned: +0.5 gold/s');return}
 if(!u.p.length||u.rp<=0){const p=path(u,goalNear(mb,1));u.rp=1;if(!p){u.o='i';return}u.p=p}walk(u,dt);return}
 if(u.o==='ag'){updateGroundAttack(u,dt);return}
 if(u.o==='p'){const radius=u.st===3||u.st===4?0:u.st===2?attackRange(u):u.st===1?4:6,e=radius>0?foe(u,radius):null;if(e){u.o='a';u.tg=e;u.p=[];return}const pt=u.pt;if(!pt){u.o='i';return}
@@ -186,6 +201,8 @@ if(dist<=range){u.p=[];
  if(u.k==='petard'){detonatePetard(u);return}
  if(u.k==='demo'){if(u.cd<=0)detonateShip(u);return}
  if(u.k==='flamecamel'){if(u.cd<=0)detonateFlamingCamel(u);return}
+ if(u.k==='keshik'&&u.hp>0&&S.civ?.[u.t]===30&&!tg.s&&!tg.ld&&isHostile(u.t,tg.t)&&S.us.includes(tg))
+  S.res[u.t].g+=d.goldPerCombatSecond*dt;
  const attackDelay=u.k==='jan'?(eliteUniqueUnitUpgrade(u.k,u.t)?.attackDelay??d.delay):d.delay;
  if(u.wind>0){
   u.wind=Math.max(0,u.wind-dt);
@@ -217,6 +234,10 @@ if(!tg||tg.amt<=0||S.nd[tg.y*W+tg.x]!==tg||!canGatherResource(u.k,tg)||tg.trap&&
 if(d2(u.x,u.y,tg)<=1.1){
  u.p=[];u.rp=0;
  const directFarm=u.k==='vil'&&tg.k==='f'&&tg.fm&&S.civ?.[u.t]===12;
+ if(u.k==='vil'&&S.civ?.[u.t]===30&&tg.k==='f'&&tg.herdable===1&&!tg.tatarFoodBonus){
+  tg.amt*=1.5;
+  tg.tatarFoodBonus=1;
+ }
  const rate=baseGatherRate(u,tg)*gm(u,tg)*(tg.an&&S.tech[u.t]?.hunt?1.4:1);
  const gathered=Math.min(tg.amt,rate*(directFarm?.95:1)*dt);
  tg.amt-=gathered;
@@ -247,6 +268,6 @@ if(d2(u.x,u.y,tg)<=1.1){
 }
 else{if(!u.p.length||u.rp<=0){const p=path(u,goalNear(tg,1));u.rp=1;if(!p){if(u.t===0&&u.autoWorker)skipAutoNode(u,tg);u.o='i';if(u.t===0)note('No route to resource');return}u.p=p}walk(u,dt)}return}
 if(u.o==='b'){if(u.k!=='vil'&&!(u.k==='serjeant'&&tg?.k==='donjon'&&tg.t===u.t&&S.civ?.[u.t]===34)){u.o='i';u.tg=null;u.p=[];return}if(!tg||tg.hp<=0||(tg.t!==u.t&&diplomacyRelation(u.t,tg.t)!=='ally')||(tg.done&&tg.hp>=tg.mh)){u.o='i';u.tg=null;if(tg&&tg.done&&tg.hp>0){const ak={lumber:'w',mine:'g',mill:'f'}[tg.k],n=ak&&findNode(u,ak,16);if(n){u.o='g';u.tg=n;u.ct=n.k;u.p=[];u.ret=0}}return}
-if(d2(u.x,u.y,tg)<=1.1){u.p=[];u.rp=0;if(tg.done)repairBuildingWithResources(u,tg,dt);else{const buildRate=(S.tech[u.t].crane?1.2:1)*(u.k==='vil'&&S.civ?.[u.t]===40?1.05:1)*(typeof georgianChurchWorkRate==='function'?georgianChurchWorkRate(u):1);tg.pr+=dt*buildRate;if(gt>(u.sn||0)){u.sn=gt+.8+Math.random()*.4;sfx('hammer',u.x,u.y)}tg.hp=Math.min(tg.mh,tg.mh*tg.pr/B[tg.k].bt+1);
-if(tg.pr>=B[tg.k].bt){tg.done=true;tg.hp=tg.mh;if(tg.k==='fchurch'&&typeof grantArmenianFirstChurchRelic==='function')grantArmenianFirstChurchRelic(tg);sfx('built',tg.x+tg.s/2,tg.y+tg.s/2);if(tg.t===0){S.pl.bl++;note(B[tg.k].n+' complete')}}}}
+if(d2(u.x,u.y,tg)<=1.1){u.p=[];u.rp=0;if(tg.done)repairBuildingWithResources(u,tg,dt);else{const buildRate=(S.tech[u.t].crane?1.2:1)*(u.k==='vil'&&S.civ?.[u.t]===40?1.05:1)*(typeof georgianChurchWorkRate==='function'?georgianChurchWorkRate(u):1);const buildTime=tg.buildTime??B[tg.k].bt;tg.pr+=dt*buildRate;if(gt>(u.sn||0)){u.sn=gt+.8+Math.random()*.4;sfx('hammer',u.x,u.y)}tg.hp=Math.min(tg.mh,tg.mh*tg.pr/buildTime+1);
+if(tg.pr>=buildTime){tg.done=true;tg.hp=tg.mh;if(tg.k==='fchurch'&&typeof grantArmenianFirstChurchRelic==='function')grantArmenianFirstChurchRelic(tg);if(tg.k==='tc'&&S.civ?.[tg.t]===30&&S.age[tg.t]>=2)spawnHerdableSheep(tg,2);sfx('built',tg.x+tg.s/2,tg.y+tg.s/2);if(tg.t===0){S.pl.bl++;note(B[tg.k].n+' complete')}}}}
 else{if(!u.p.length||u.rp<=0){const p=path(u,goalNear(tg,1));u.rp=1;if(!p){u.o='i';return}u.p=p}walk(u,dt)}}}

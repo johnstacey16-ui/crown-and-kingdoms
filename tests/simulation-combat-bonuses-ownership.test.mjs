@@ -9,7 +9,7 @@ const bonuses=read('js/simulation-combat-bonuses.js');
 const simulation=read('js/simulation.js');
 const unit=read('js/simulation-unit-behaviour.js');
 const html=read('index.html'),sw=read('sw.js');
-const helpers=['spearLineBonus','camelLineBonus','scoutLineBonus','skirmisherBonus','meleeResearchAttackBonus'];
+const helpers=['spearLineBonus','camelLineBonus','scoutLineBonus','skirmisherBonus','meleeResearchAttackBonus','blacksmithArmorTierBonus'];
 
 test('one damage-bonus module owns every armoured-unit bonus helper',()=>{
  for(const name of helpers){
@@ -17,7 +17,7 @@ test('one damage-bonus module owns every armoured-unit bonus helper',()=>{
   assert.match(bonuses,pattern,name+' should live in the dedicated module');
   assert.doesNotMatch(simulation,pattern,name+' must not be redeclared');
  }
- for(const name of ['SPEAR_CAVALRY','SPEAR_CAMELS','SPEAR_ELEPHANTS','SKIRM_ARCHER_KINDS',
+ for(const name of ['SPEAR_CAVALRY','SPEAR_CAMELS','SKIRM_ARCHER_KINDS',
   'SKIRM_CAV_ARCHER_KINDS','CAMEL_CAVALRY','CAMEL_CLASS']){
   assert.match(bonuses,new RegExp('const '+name+'='));
   assert.doesNotMatch(simulation,new RegExp('const '+name+'='));
@@ -121,9 +121,9 @@ test('all browser/offline/headless scripts load bonus rules once before damage',
 });
 
 test('independent combat helper execution keeps source-pinned class counters',()=>{
- const ctx={U:{spear:{bn:{}},camel:{bn:{}}},S:{tech:[{}]},imperialCamelActive:()=>false};
+ const ctx={S:{tech:[{}]},imperialCamelActive:()=>false};
  vm.createContext(ctx);
- vm.runInContext(bonuses+'\n;globalThis.bonuses={spearLineBonus,camelLineBonus,meleeResearchAttackBonus};',ctx);
+ vm.runInContext(read('js/config.js')+'\n'+bonuses+'\n;globalThis.bonuses={spearLineBonus,camelLineBonus,meleeResearchAttackBonus};',ctx);
  const spear={k:'spear',t:0},camel={k:'camel',t:0},knight={k:'knight',t:0};
  assert.equal(ctx.bonuses.spearLineBonus(spear,knight),15);
  assert.equal(ctx.bonuses.spearLineBonus(spear,camel),12);
@@ -133,4 +133,18 @@ test('independent combat helper execution keeps source-pinned class counters',()
  assert.equal(ctx.bonuses.camelLineBonus(camel,knight),18);
  ctx.S.tech[0].halb=1;
  assert.equal(ctx.bonuses.spearLineBonus(spear,camel),26);
+});
+
+test('shared Blacksmith armour tiers preserve every researched flag combination',()=>{
+ const bonus=vm.runInNewContext(bonuses+'\n;blacksmithArmorTierBonus');
+ for(let mask=0;mask<8;mask++){
+  const flags=[!!(mask&1),!!(mask&2),!!(mask&4)];
+  for(const cls of ['m','p','s']){
+   const expected=Number(flags[0])+Number(flags[1])+Number(flags[2])*(cls==='p'?2:1);
+   assert.equal(bonus(...flags,cls),expected,cls+' research mask '+mask);
+  }
+ }
+ assert.equal(bonus(undefined,0,null,'p'),0);
+ assert.equal(bonus(1,1,1,'m'),3);
+ assert.equal(bonus(1,1,1,'p'),4);
 });

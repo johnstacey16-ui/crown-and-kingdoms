@@ -1,4 +1,4 @@
-> **Current art inventory (7 December 2026):** [85 of 93 playable unit kinds and 28 of 30 building bases](GRAPHICS_OVERHAUL_CHECKLIST.md) have painted art. The original production checkpoints below retain their dated counts and prompts.
+> **Historical production checkpoints.** For live counts use [the graphics inventory](graphics-inventory.json) and [the graphics checklist](GRAPHICS_OVERHAUL_CHECKLIST.md). The checkpoints below retain their original dated counts and prompts.
 
 At this historical checkpoint, motion coverage was **33/47** playable kinds. See [the latest cavalry/cache increment](PAINTED_MOTION.md#archived-checkpoint-painted-horse-motion). Earlier counts below are historical stages.
 

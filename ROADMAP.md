@@ -1,21 +1,21 @@
 # Crown & Kingdoms — active roadmap and new-chat handover
 
-**Status refreshed 7 December 2026.** This is the active execution plan. The original 48 `AUD-###` tasks and their acceptance requirements remain below. [AGENTS.md](AGENTS.md) holds operating rules, [the completion checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) expands the content scope, and [the architecture inventory](docs/REFACTORING_INVENTORY.md) names owners. [Historical register](docs/HISTORY.md#retired-implementation-journals) · [Unabridged checkpoint](https://github.com/johnstacey16-ui/crown-and-kingdoms/tree/ef2a6356692626bd60900a60c9d3e42db94da694)
+**Documentation refreshed 10 December 2026; gameplay evidence remains revision-scoped.** This is the active execution plan. The original 48 `AUD-###` tasks and their acceptance requirements remain below. [AGENTS.md](AGENTS.md) holds operating rules, [the completion checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) expands the content scope, and [the architecture inventory](docs/REFACTORING_INVENTORY.md) names owners. [Historical register](docs/HISTORY.md#retired-implementation-journals) · [Unabridged checkpoint](https://github.com/johnstacey16-ui/crown-and-kingdoms/tree/ef2a6356692626bd60900a60c9d3e42db94da694)
 
 **Professional quality criteria:** [docs/PROFESSIONAL_QUALITY.md](docs/PROFESSIONAL_QUALITY.md) contains human Xbox, gameplay feel/balance, accessibility, security, original sprite, production and multiplayer quality gates. `node scripts/professional-readiness.mjs` reports verifiable source counts only; this is not a second backlog.
 
 ## Owner-directed completion priority — 10 November 2026
 
-**Finish the game, not endless micro-polish.** Prioritize (1) the shared technology-tree foundation, (2) completion of all existing 43 partial civilizations, (3) missing Xbox-available base/DLC civilizations and distinct rulesets, then (4) full gameplay, AI, naval, original campaigns, multiplayer, art/audio and Xbox systems, in overlapping tested batches. See the detailed [full-game completion checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md). Old **personal saves** need no backward compatibility; current-build save/load and automated save tests do. Keep the existing P0–P4 safety, testing, free-tier and opt-in release gates intact.
+**Finish the game, not endless micro-polish.** Prioritize (1) the shared technology-tree foundation, (2) completion of all existing partial civilizations in the live catalogue, (3) missing Xbox-available base/DLC civilizations and distinct rulesets, then (4) full gameplay, AI, naval, original campaigns, multiplayer, art/audio and Xbox systems, in overlapping tested batches. See the detailed [full-game completion checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md). Old **personal saves** need no backward compatibility; current-build save/load and automated save tests do. Keep the existing P0–P4 safety, testing, free-tier and opt-in release gates intact.
 
 ## Starting position — verify again when beginning new work
 
 | Area | Latest recorded position |
 | --- | --- |
-| Production | [`ff73bab`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/ff73bab5ed8d00d17609961eababe157b93651d4) is the live 5 December release. The public shell and release files were checked against the commit, and GitHub reported a successful Vercel deployment. [Release procedure](docs/VERCEL_RELEASES.md) |
-| Development | [PR #188](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/188) added Turkish mining, Scout armour and team gunpowder training bonuses. Turks receive free Light Cavalry in Castle Age and free Hussar and Chemistry in Imperial Age. Turkish gunpowder units gain 25% HP, Elite Cannon Galleon research is half-price and Artillery uses the shared range rules. Janissaries and Sipahi follow the pinned Turkish combat rules. The preceding batches updated Burmese naval play, Saracen bonuses and research, trade and multiplayer trade rallies. See the [civilization checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) for implementation details. |
-| Software evidence | The Turkish batch passed **1,985 focused checks** locally and [GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/47619680958). The most recent aggregate software baseline recorded here remains [`9c52b01`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/9c52b01aa951568e3353c5c5f43d440fc1435ad9) for 293 regression files, three seeded skirmishes, 19 scripted campaign wins, two Chromium checks and eight Xbox software checks. [`787620a`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/787620a2d5f4b68e23c2b1ee901afa7e9cf6cf4c) also passed all 293 standalone files. |
-| Scope and art | **43** partial civilizations, **19** original missions, **85/93** painted unit bases and movement/attack sheets, and **28/30** painted building bases. [Content checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) · [Graphics inventory](docs/graphics-inventory.json) |
+| Production | [`ff7b69e`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/ff7b69e8b24cf7451e3235872dcf025e0134232a) is the live 7 December release. The public shell, service worker and selected runtime and art files matched the release. GitHub reported Vercel success. [Release procedure](docs/VERCEL_RELEASES.md) |
+| Development | [PR #220](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/220), integrated at [`2c87929`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/2c879299ddb9cd94d313bcba8f6ba12722cbb515), implemented Kipchak ranks and Castle mercenary recruitment. See the [civilization checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) for remaining faction rules. |
+| Software evidence | Candidate [`cb397d6`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/cb397d638bcc9bb24050d53ccd8be5a0033122e8) passed 293 standalone regression files, three seeded AI scenarios, 19 campaign simulations, two Chromium checks and eight Xbox software checks. [Release CI](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/47801261848) |
+| Scope and art | See the [validated public source summary](README.md#what-exists), [civilization catalogue](data/civilizations.json), [content checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) and [graphics inventory](docs/graphics-inventory.json). Run `node scripts/professional-readiness.mjs` and `node scripts/check-civilization-catalogue.mjs` for current numeric coverage. Source coverage is not acceptance. |
 | Xbox Series S | Physical acceptance is open. Earlier reported readings of roughly 9 FPS in the 372-unit scene and 5 FPS at startup are dated observations. Reproduce the same scene and settings before comparing builds. [Graphics acceptance](GRAPHICS_ACCEPTANCE.md) |
 | Multiplayer | Authenticated two-human preview has local controller and replay coverage. Native WebRTC browser results apply to their tested revisions. Independent-network full-match, reconnect, restrictive NAT fallback and physical Xbox acceptance remain open. [Transport history](FREE_HOSTING.md) |
 
@@ -23,39 +23,15 @@
 
 The owner approves autonomous work on `development` with GitHub CI; merge accepted work into production `main` only for an explicit tested `[deploy]` release. `vercel.json` disables automatic `development` previews. **Prioritize full-game content completion** over cleanup. Keep VERIFIED / PARTIAL / UNVERIFIED status accurate. See [controlled releases](docs/VERCEL_RELEASES.md).
 
-**Current content:** Imperial Bombard Towers have shared University research, construction and combat. Turks pay half for the research and gain +2 range from Artillery. Koreans receive the unlock after Chemistry. The building has original procedural art.
+**Integrated content:** The [per-civilization checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) owns current remaining mechanics; the [dated build journal](.github/skills/browser-rts-game-dev/references/journal.md) owns implementation evidence. The [pre-consolidation 7 December progress narrative](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/2c879299ddb9cd94d313bcba8f6ba12722cbb515/ROADMAP.md#implementation-order-for-the-next-conversation) preserves the full prior description. Do not restart implemented content from historical snapshots.
 
-Portuguese Arquebus leads moving targets and speeds eligible projectiles, including Bombard Tower shots, at the corrected Castle price and research time.
-
-Caravels use the revised Dock price, ranks and naval counters, and fire through hostile units in a line.
-
-Organ Guns use revised Castle production and six- or seven-pellet volleys with per-pellet impacts.
-
-Feitorias use their own armour, University durability upgrades and paid gold-and-stone repairs.
-
-Vietnamese minimaps mark enemy starting Town Centres. Vietnamese and allied kingdoms can research Imperial Skirmisher after Elite Skirmisher.
-
-Vietnamese economic upgrades use no wood and research twice as fast. Rattan Archer ranks and free Imperial Conscription use the updated rules.
-
-Chatras grants Battle Elephants 100 HP at its revised Castle price. Paper Money earns gold while lumberjacks chop, and Vietnamese fishing upgrades now affect live ships.
-
-The Battle Elephant line has updated production, building counters and trample. Dravidians can train the base rank. The Elite rank has an original armour accent.
-
-Dravidian Medical Corps covers all modelled elephant types. Wootz Steel preserves the armour of ships, siege and structures.
-
-Urumi ranks have updated production and charged strikes. The Dravidian siege wood discount includes Castle-trained Trebuchets.
-
-Thirisadai trains as a single Imperial Age warship and fires one main arrow and four light arrows.
-
-Dravidian shore fishermen and Fishing Ships deliver larger catches. New skirmish maps generate shore fish. Live tests cover faster ranged volleys, paid Barracks research and allied Dock population.
-
-**Next content batch:** Reconcile Bengali Ratha ranks, stance changes and Paiks with the live combat and production rules.
+**Next content batch:** Verify Lithuanian economy, relic cavalry attack, unit mobility and the monastery team bonus.
 
 ### P0 — deployed revision, remaining correctness, and acceptance
 
 **Release cadence:** About one tested release per week when ready. The owner can issue `https://github.com/johnstacey16-ui/crown-and-kingdoms deploy` to authorize testing, fixing and one expected-head `[deploy]` release on `main` after code gates pass. **Vercel usage/storage, billing, deployment and rollback monitoring are owner-managed**, not agent release gates; report observed public/GitHub deployment evidence without claiming unverified Ready status. Never buy resources or deploy with failing tests.
 
-1. **Maintain release evidence.** The 5 December release is verified above. Run the full software acceptance suite on the next release candidate, and verify the new public revision after an intentional release. The owner monitors Vercel usage and billing together with rollback readiness.
+1. **Maintain release evidence.** The 7 December release is verified above. Run the full software acceptance suite on the next release candidate, and verify the new public revision after an intentional release. The owner monitors Vercel usage and billing together with rollback readiness.
 2. **Extend crash recovery coverage without repeating fixed defects.** Missing `TE[s[0].rs.k]` research HUD and the King-mode `tc` guard were addressed in [PR #67](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/67); the #61 menu normalizer and #63 failure capture also remain. Investigate any newly reproducible empty-selection dereference before changing input, and extend behavioural full-draw/error recovery tests rather than duplicate source-text assertions.
 3. **Complete controller/menu help and physical checks without remapping gameplay.** The existing behavioural `menu-screen-ui-extraction` regression verifies Start/Menu back in setup/options/slots/campaign/briefing; check actual Xbox Edge behavior before claiming hardware acceptance. Initial left-stick guidance (LS pans camera, A selects at centre), expanded-minimap-only `Cursor speed` help and objectives RB-close hints have software coverage. **Small-minimap A diamond containment was corrected on 9 November 2026**: only a press inside the visible diamond navigates, while its transparent corners and surrounding HUD retain ordinary A world selection. The Xbox controller contract now verifies both paths. Physical Series S menu, focus and controller acceptance remains open.
 4. **Keep all 19 scripted campaign wins green.** Human/controller playthroughs, optional Causeway objectives, escort/delivery goals and scenario variety remain open. Preserve the required natural victory conditions.
@@ -138,7 +114,7 @@ IDs `AUD-###` are suggestions for the existing master register; **do not overwri
 | AUD-003 | P0 · PARTIAL | Starting civilisation HP reconciliation: `js/mapgen.js`, `js/entities.js` | `0db7e2b` + 923/923 hosted and later 925/925; initial Indian villager / Byzantine TC HP, repeat application, future production and new-game isolation verified in Node. Full civilisation matrix, save/load and physical Xbox acceptance OPEN |
 | AUD-004 | P0 · PARTIAL | Harden Gamepad API focus, blur, visibility and silent disconnects: `js/input.js`, `engine.js` | `2a0f567` and `2a304b5`; 925/925 hosted assertions verify neutral-until-release with focus/tab changes and missing/explicit disconnect events. Real Xbox Edge refocus, radial/menu/placement continuity and controls parity OPEN |
 | AUD-005 | P0 | Establish physical Series S baseline, capture saved reproducible scene and HUD | Presets 50/100/200 and 372-unit fixture, measured FPS/draw/sim, Xbox build/Edge version/controller video, no invented performance claims |
-| AUD-006 | P0 · VERIFIED SOURCE | Keep the README and server guide current | 5 December public revision, transport scope and current test coverage are recorded. Refresh the roadmap on later releases and material acceptance changes |
+| AUD-006 | P0 · VERIFIED SOURCE | Keep the README and server guide current | Public revision, transport scope and revision-scoped test coverage are recorded above. Refresh the roadmap on later releases and material acceptance changes |
 | AUD-007 | P0 | Create official reference feature register: data + docs | Every base/DLC/category/console binding has VERIFIED/PARTIAL/MISSING/UNVERIFIED disposition and citation |
 | AUD-008 | P1 · PARTIAL | Guard AudioContext resume and UI cue recovery: `js/audio.js` | `c444bdd` + 921/921 hosted focused assertions verify throttling, hidden-tab silence, fresh UI sound and resumed music scheduling; Chromium audible output and Xbox Edge hardware acceptance remain OPEN |
 | AUD-009 | P1 | Correct campaign acceptance: `tests/simulation-smoke.test.mjs`, `js/campaign.js` | No timeout/defeat misreported as a human win; each mission has feasible documented controller win path |
@@ -154,7 +130,7 @@ IDs `AUD-###` are suggestions for the existing master register; **do not overwri
 | AUD-019 | P1 | Data-driven civ schema and validator: `engine.js`, `js/config.js`, new `data/` | Existing civs unaffected; upgrades, bonuses, unique techs, team/regional units fully expressible |
 | AUD-020 | P1 | Current Xbox civ and DLC baseline diff harness | Machine-readable reference version; no false completeness from a name or icon |
 | AUD-021 | P1 | Benchmark large-army actual device before renderer redesign | Profile same-kind/mixed scenes and identify CPU, GPU, atlas, GC and path bottlenecks |
-| AUD-022 | P2 | Nine missing base civilizations + bonuses and unique units | Each civ can complete a full skirmish; availability, AI, controller and art checks |
+| AUD-022 | P2 · PARTIAL | Base roster completion: reconcile the original nine gaps against the current catalogue and missing-roster checklist; finish remaining civilizations, bonuses and unique units. | Each civ can complete a full skirmish; availability, AI, controller and art checks |
 | AUD-023 | P2 | Second unique techs and complete civ restrictions | All effective tech trees, bonuses and age rules reference-diffed |
 | AUD-024 | P2 | Full unit and armor-class upgrade trees | Separate tactical behaviour and visuals where needed, tiered cost/effect tests |
 | AUD-025 | P2 | Expand naval line and dock tech | Fire/demo/cannon etc, pathing, transport/shore, AI and controller-only victory |

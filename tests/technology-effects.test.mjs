@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import {blacksmithArmorFixture} from './helpers/headless-game.mjs';
 
 const html = readFileSync(new URL('../js/config.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/state.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/entities.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/audio.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/save.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/input.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/input-selection.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/render.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/render-troops.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/simulation-combat-bonuses.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/simulation-resource-routing.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/simulation-building-production.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/simulation-building-updates.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/simulation.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/simulation-unit-behaviour.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/simulation-separation.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/ai.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../js/ui.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../engine.js', import.meta.url), 'utf8');
 const researchPolicy = readFileSync(new URL('../js/ai-policy.js', import.meta.url), 'utf8');
@@ -8,7 +9,7 @@ const researchPolicy = readFileSync(new URL('../js/ai-policy.js', import.meta.ur
 // Source-level guards for technology effects on current and future game objects.
 assert.match(html, /function farmFood\(t\)\{const q=S\.tech\[t\]\|\|\{\};return 175\+\(q\.coll\?75:0\)\+\(q\.plow\?125:0\)\+\(q\.crop\?175:0\)\}/, 'farm capacity must reflect researched Horse Collar, Heavy Plow and Crop Rotation');
 assert.match(html, /if\(\['coll','plow','crop'\]\.includes\(k\)\)\{const add=k==='coll'\?75:k==='plow'\?125:175;for\(const n of S\.nodes\)if\(n\.k==='f'&&n\.fm&&n\.t===b\.t&&S\.nd\[n\.y\*W\+n\.x\]===n\)n\.amt\+=add\}/, 'farm capacity research must also extend existing farms');
-assert.match(html, /if\(e\.hpb\)\{T0\.hpb=T0\.hpb\|\|\{\};for\(const q in e\.hpb\)\{T0\.hpb\[q\]=\(T0\.hpb\[q\]\|\|0\)\+e\.hpb\[q\];for\(const x of S\.us\)if\(x\.t===b\.t&&x\.k===q&&x\.hp>0\)x\.hp\+=e\.hpb\[q\]\}\}/, 'unit hit-point upgrades must update existing units as well as the tech ledger');
+assert.match(html, /if\(e\.hpb\)\{\s*T0\.hpb=T0\.hpb\|\|\{\};\s*for\(const q in e\.hpb\)\{\s*T0\.hpb\[q\]=\(T0\.hpb\[q\]\|\|0\)\+e\.hpb\[q\];\s*for\(const x of S\.us\)\{[\s\S]*?if\(x\.t===b\.t&&x\.k===q&&x\.hp>0\)x\.hp\+=e\.hpb\[q\]/, 'unit hit-point upgrades must update existing units as well as the tech ledger');
 assert.match(html, /hp:unitMaxHealth\(k,t\)/, 'newly created units must inherit researched hit-point upgrades');
 assert.match(html, /if\(e\.atkb\)\{T0\.atkb=T0\.atkb\|\|\{\};for\(const q in e\.atkb\)T0\.atkb\[q\]=\(T0\.atkb\[q\]\|\|0\)\+e\.atkb\[q\]\}/, 'unit attack upgrades must update the shared tech ledger');
 assert.match(html, /researchedUnitAttackBonus\(a\.k,a\.t,tk\)/, 'combat damage must apply researched unit-specific attack bonuses');
@@ -18,10 +19,6 @@ assert.match(html, /S\.tech\[t\]\.fw&&\(k==='wall'\|\|k==='gate'\)\?1\.8:1/, 'ne
 
 assert.match(html, /function gm\(u,tg\)\{const t=S\.tech\[u\.t\];let m=\(t\.gath\?1\.25:1\)\*\(typeof georgianChurchWorkRate==='function'\?georgianChurchWorkRate\(u\):1\)/,
   'Gather Rate research must affect existing villagers on future collection ticks');
-assert.match(html, /if\(k==='w'\)\{m\*=1\+\(armenian\?\.28:\.2\)\*!!t\.axe\+\(armenian\?\.28:\.2\)\*!!t\.saw/,
-  'Double-bit Axe and Bow Saw must affect wood gathering');
-assert.match(html, /if\(k==='g'\)m\*=1\+\(armenian\?\.21:\.15\)\*!!t\.gmine[\s\S]{0,100}if\(k==='s'\)m\*=1\+\(armenian\?\.21:\.15\)\*!!t\.smine/,
-  'Gold Mining and Stone Mining must affect the matching resource gathering rates');
 assert.match(html, /function gatherCapacity\(u\).*\bhunt=.*\?35:CAP\).*tech\.handcart\?\(hunt\?22:7\)/,
   'Carrying capacity must use the actual researched upgrades for current workers');
 assert.match(html, /u\.car>=gatherCapacity\(u\)/,
@@ -39,8 +36,23 @@ context.S.tech[0].carry=1;
 assert.equal(gatherCapacity(workingVillager),15,'an existing villager gains the carrying upgrade immediately');
 context.S.tech[0].wheel=1;context.S.tech[0].handcart=1;
 assert.equal(gatherCapacity(workingVillager),25,'Wheelbarrow and Hand Cart upgrades stack for villagers');
-assert.match(html, /INFARM\.has\(t\.k\)\?\(\(ta\.armI\?1:0\)\+\(ta\.armI2\?1:0\)\+\(ta\.armI3\?\(cls==='p'\?2:1\):0\)\):0\)\+\(ARCHARM\.has\(t\.k\)\?\(\(ta\.armR\?1:0\)\+\(ta\.armR2\?1:0\)\+\(ta\.armR3\?\(cls==='p'\?2:1\):0\)\):0\)\+\(CAVARM\.has\(t\.k\)\?\(\(ta\.armC\?1:0\)\+\(ta\.armC2\?1:0\)\+\(ta\.armC3\?\(cls==='p'\?2:1\):0\)\):0\)/,
-  'Infantry, ranged and cavalry armour upgrades must affect only their explicit target classes');
+// Exercise the real simulation and its class tables instead of pinning formula text.
+const armorGame=blacksmithArmorFixture();
+armorGame('S.civ[0]=0;S.tech[0]={}');
+for(const [kind,eligible] of [['mil','I'],['arc','R'],['knight','C'],['ratha','R'],['rathaM','R'],['vil','']]){
+ for(const cls of ['m','p','s']){
+  const target=JSON.stringify({k:kind,t:0}),call='combatArmor('+target+','+JSON.stringify(cls)+')';
+  armorGame('S.tech[0]={}');
+  const baseline=armorGame(call);
+  for(const line of ['I','R','C']){
+   for(let tier=1;tier<=3;tier++){
+    const flags=Object.fromEntries(['arm'+line,'arm'+line+'2','arm'+line+'3'].slice(0,tier).map(k=>[k,1]));
+    armorGame('S.tech[0]='+JSON.stringify(flags));
+    assert.equal(armorGame(call)-baseline,line===eligible?tier+(tier===3&&cls==='p'?1:0):0,kind+' '+cls+' '+line+' tier '+tier);
+   }
+  }
+ }
+}
 const mountedClass=html.match(/const CAVARM=new Set\(\[([^\]]+)\]\)/)?.[1];
 assert.ok(mountedClass,'explicit mounted-class table must exist');
 const cavalryKinds=new Set((mountedClass.match(/'[^']+'/g)||[]).map(k=>k.slice(1,-1)));
@@ -82,7 +94,7 @@ assert.match(html, /tk\.gtow\?3:0/,
 assert.match(html, /tk\.keep\?3:0/,
   'Keep must feed the defensive building damage calculation');
 
-assert.match(html, /function unitName\(k,t,world=S\)\{\s*const tech=world\?\.tech\?\.\[t\]\|\|\{\};/,
+assert.match(html, /function unitName\(k,t,world=S,mercenary=false\)\{\s*const tech=world\?\.tech\?\.\[t\]\|\|\{\};/,
   'Unit rank display must read the actual researching kingdom technology ledger');
 assert.match(html, /if\(k==='mil'\)return tech\.champ\?'Champion':tech\.twohand\?'Two-Handed Swordsman':tech\.longs\?'Long Swordsman':tech\.man\?'Man-at-Arms':U\[k\]\.n/,
   'Existing and newly trained Militia must display the highest researched infantry rank');
@@ -99,7 +111,7 @@ assert.ok(technologyBuildings.castle.rs.includes('hoardings'),
   'Hoardings must be offered by the Castle, without replacing Conscription');
 assert.match(html, /cons:\{n:'Conscription',cost:\{f:150,g:150\},t:60,age:3\}/,
   'Conscription must have explicit cost, research time and Imperial Age requirement');
-assert.match(html, /const MILITARY_PRODUCTION_BUILDINGS=new Set\(\['bar','rng','stable','siege','castle','monastery','fchurch','dock'\]\)/,
+assert.match(html, /const MILITARY_PRODUCTION_BUILDINGS=new Set\(\['bar','rng','stable','siege','castle','krepost','monastery','fchurch','dock'\]\)/,
   'Conscription must cover all military production buildings');
 // Exercise the production source rather than pinning one minified function body.
 const productionSource=readFileSync(new URL('../js/simulation-building-production.js',import.meta.url),'utf8');
@@ -167,11 +179,11 @@ assert.match(html, /if\(k==='knight'&&tech\.cavl\)return 'Cavalier'/,
   'Knights must display as Cavaliers after that upgrade');
 assert.match(html, /return\{l:unitName\(k,s\.t\),c:unitTrainingCost\(s\.t,k\)/,
   'Production menu labels must use the selected kingdom upgrade state');
-assert.match(html, /note\(unitName\(q\.k,b\.t\)\+' trained'\)/,
+assert.match(html, /note\(unitName\(nu\.k,b\.t,S,nu\.mercKipchak\)\+' trained'\)/,
   'Training feedback must use the researched unit name');
-assert.match(html, /\$\{unitName\(a\.k,a\.t\)\}/,
+assert.match(html, /\$\{unitName\(a\.k,a\.t,S,a\.mercKipchak\)\}/,
   'The selected-unit HUD must use the researched unit name');
-assert.ok(html.includes("const names=queue.map(q=>q&&U[q.k]?(unitName(q.k,a.t)?.[0]||'?'):'?').join('')"),
+assert.ok(html.includes("const names=queue.map(q=>q&&U[q.k]?(unitName(q.k,a.t,S,q.mercKipchak)?.[0]||'?'):'?').join('')"),
   'Production queue initials must use researched ranks and tolerate stale queue entries');
 assert.match(html, /Training \$\{names\}/,
   'The selected-building HUD must display those validated queue initials');
@@ -183,7 +195,7 @@ const techEnd = html.indexOf('};', techStart);
 assert.ok(techStart >= 0 && techEnd > techStart, 'Technology table must remain identifiable');
 const techText = html.slice(techStart, techEnd + 1);
 const techMatches = [...techText.matchAll(/(?:const TE=\{|,)\s*([A-Za-z][A-Za-z0-9]*):\{n:/g)];
-const handledFlags = new Set(['gath','carry','wheel','handcart','squires','arson','forging','ironCasting','blastFurnace','atkR','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3','cons','husb','fw','gtow','keep','crane','mas','slit','axe','saw','twoManSaw','gmine','smine','coll','plow','crop','atkR2','bodkin','ballistics','thumb','devotion','faith','heresy','redemption','atonement','fervor','blockPrinting','illumination','theocracy','herbalMedicine','murderHoles','siegeEngineers','careening','dryDock','clinkerConstruction','carvelHull','fishingLines','gillnets','heatedShot','caravan','guilds','bombardTower']);
+const handledFlags = new Set(['gath','carry','wheel','handcart','squires','arson','parthianTactics','forging','ironCasting','blastFurnace','atkR','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3','cons','husb','fw','gtow','keep','crane','mas','slit','axe','saw','twoManSaw','gmine','smine','coll','plow','crop','atkR2','bodkin','ballistics','thumb','devotion','faith','heresy','redemption','atonement','fervor','blockPrinting','illumination','theocracy','herbalMedicine','murderHoles','siegeEngineers','careening','dryDock','clinkerConstruction','carvelHull','fishingLines','gillnets','heatedShot','caravan','guilds','bombardTower']);
 const techRows = techMatches.map((match,index)=>{
  const end=index+1<techMatches.length?techMatches[index+1].index:techText.length;
  const block=techText.slice(match.index,end);

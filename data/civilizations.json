@@ -20,6 +20,13 @@
     "implementation": "partial",
     "entries": [
       {
+        "unit": "flamecamel",
+        "civilizations": [30],
+        "buildings": ["siege"],
+        "source": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-107882/",
+        "note": "Imperial Age Siege Workshop training after Update 107882."
+      },
+      {
         "unit": "hulk",
         "civilizations": [27],
         "buildings": ["dock"],
@@ -905,7 +912,7 @@
       "status": "partial",
       "researchFlags": {
         "archery": "xat",
-        "coreMilitary": "mltcpvaesku",
+        "coreMilitary": "mltpvaesku",
         "field": "rbh",
         "monastery": "dfrsvitm",
         "university": "msgkfcbh",
@@ -950,7 +957,7 @@
       "researchFlags": {
         "archery": "xt",
         "coreMilitary": "mltcpvaesku",
-        "field": "rbh",
+        "field": "rb",
         "monastery": "dfrsvitm",
         "university": "msgkfcbh",
         "blacksmith": "irc",

@@ -18,6 +18,17 @@ function applyPortugueseShipHitPoints(team,previousAge,updateExisting=false){
  if(updateExisting)for(const ship of S.us)
   if(ship.t===team&&ship.hp>0&&increases[ship.k])ship.hp+=increases[ship.k];
 }
+function tickLivestockMills(dt){
+ if(!S.civ?.includes(39)||!Number.isFinite(dt)||dt<=0)return;
+ const foodByTeam=new Map();
+ for(const mill of S.bs){
+  if(!mill||mill.k!=='mill'||!mill.done||mill.hp<=0||S.civ[mill.t]!==39)continue;
+  const stored=storedLivestockFood(mill);
+  if(stored>0)foodByTeam.set(mill.t,(foodByTeam.get(mill.t)||0)+stored);
+ }
+ // The 15 food/minute coefficient applies to total livestock across the kingdom.
+ for(const [team,food] of foodByTeam)S.res[team].f+=Math.log1p(food/200)*dt/4;
+}
 function upB(b,dt){if(!b||!b.done||!Number.isFinite(dt)||dt<=0)return;
 if(b.hp<=0){
  if(b.k==='dock'&&b.cg?.length)unload(b,true,true);
@@ -32,8 +43,6 @@ if(b.cg?.length){
  if(b.k==='tc'&&S.civ?.[b.t]===32&&!b.lithFoodGranted){
   S.res[b.t].f+=100;b.lithFoodGranted=true;
  }
-if(b.k==='mill'&&S.civ?.[b.t]===39&&Number.isInteger(b.livestockCount)&&b.livestockCount>0)
- S.res[b.t].f+=Math.min(5,b.livestockCount)*.08*dt;
 if(b.k==='feitoria'&&S.civ?.[b.t]===26){
  S.res[b.t].f+=1.6*dt;S.res[b.t].w+=.7*dt;
  S.res[b.t].g+=dt;S.res[b.t].s+=.3*dt;
@@ -63,12 +72,15 @@ const ak=B[b.k].atk;
  const churchVillagers=b.k==='fchurch'?(b.cg||[]).filter(u=>u?.hp>0&&u.k==='vil'&&u.ld===b).length:0;
  const churchRelics=b.k==='fchurch'?(S.rel||[]).filter(q=>q?.m===b).length:0;
  if(ak&&(b.k!=='dock'||dockShips>0)&&(b.k!=='fchurch'||churchVillagers+churchRelics>0)){b.cd=(b.cd||0)-dt;if(b.cd<=0){const o={k:ak,t:b.t,x:b.x+b.s/2,y:b.y+b.s/2},e=foe(o,attackRange(o),b);if(e&&!e.q){const teutonInfantry=b.k==='castle'&&S.civ?.[b.t]===5&&S.tech[b.t]?.ut5;const na=ak==='bta'?1:b.k==='dock'?dockShips:b.k==='fchurch'?(churchVillagers?1:0)+Math.min(5,churchRelics):
-  1+(S.tech[b.t].ys?1:0)+Math.min(8,(b.cg||[]).filter(c=>c&&c.hp>0&&c.ld===b&&c.t===b.t&&U[c.k]&&((U[c.k].rng>2&&U[c.k].dmg>3)||(teutonInfantry&&INFARM.has(c.k)))).length);for(let q=0;q<na;q++)launchProjectile(o,e);
+  1+(S.tech[b.t].ys?1:0)+Math.min(8,(b.cg||[]).filter(c=>c&&c.hp>0&&c.ld===b&&c.t===b.t&&U[c.k]&&((U[c.k].rng>2&&U[c.k].dmg>3)||(teutonInfantry&&INFARM.has(c.k)))).length);
+ if(b.k==='tower'&&S.civ?.[b.t]===42&&S.tech[b.t].ut42)o.svanPiercing=true;
+ for(let q=0;q<na;q++)launchProjectile(o,e);
  if(b.k==='tc'&&S.civ?.[b.t]===23&&S.tech[b.t]?.ut23)
   for(const [dx,dy]of TIGUI_ARROW_OFFSETS)launchProjectile({k:ak,t:b.t,x:o.x+dx,y:o.y+dy},e);
  sfx(ak==='bta'?'launch':'bow',o.x,o.y);b.cd=U[ak].cd/(S.civ?.[b.t]===6&&S.tech[b.t]?.ut6p&&(b.k==='castle'||b.k==='tower')?1.33:1)}}}
 if(b.rs){b.rs.t-=dt*(typeof civilizationResearchRate==='function'?civilizationResearchRate(b,b.rs.k):1)*(typeof civilizationOwnWorkRate==='function'?civilizationOwnWorkRate(b):1)*(b.k==='bar'&&S.tech[b.t]?.perfusion?2:1)*(typeof civilizationTeamWorkRate==='function'?civilizationTeamWorkRate(b,'research',b.rs.k):1);if(b.rs.t<=0){const k=b.rs.k;b.rs=null;if(k==='age'){S.age[b.t]++;if(S.civ?.[b.t]===5&&S.age[b.t]>=2){S.tech[b.t].murderHoles=1;S.tech[b.t].herbalMedicine=1;}
- if(S.civ?.[b.t]===9||S.civ?.[b.t]===27||S.civ?.[b.t]===28)grantCivilizationAgeResearch(b.t);
+ if(S.civ?.[b.t]===9||S.civ?.[b.t]===27||S.civ?.[b.t]===28||S.civ?.[b.t]===29||S.civ?.[b.t]===30)grantCivilizationAgeResearch(b.t);
+ if(S.civ?.[b.t]===39&&S.age[b.t]===2)promoteGurjaraCamelScouts(b.t);
  if(S.civ?.[b.t]===26)applyPortugueseShipHitPoints(b.t,S.age[b.t]-1,true);
  if(S.civ?.[b.t]===37)S.res[b.t].w+=200;
  if(S.civ?.[b.t]===38&&typeof spawnPos==='function'&&typeof addU==='function'&&
@@ -83,6 +95,7 @@ if(b.rs){b.rs.t-=dt*(typeof civilizationResearchRate==='function'?civilizationRe
  const T0=S.tech[b.t],e=TE[k];
  const camelTier=S.civ?.[b.t]===8?(k==='hcamel'?'camel':k==='eliteMameluke'?'mamel':null):null;
  const previousCamelBonus=camelTier?saracenCamelHealthBonus(camelTier,b.t):0;
+ if(k==='eliteShrivamsha')upgradeShrivamshaShields(b.t);
  T0[k]=1;
  if(k==='chem'&&S.civ?.[b.t]===24)T0.bombardTower=1;
  if(['coll','plow','crop'].includes(k)){const add=k==='coll'?75:k==='plow'?125:175;for(const n of S.nodes)if(n.k==='f'&&n.fm&&n.t===b.t&&S.nd[n.y*W+n.x]===n)n.amt+=add}applyTechnologyUnitStats(b,e);
@@ -93,11 +106,6 @@ if(camelTier){
 if(k==='sanctity'&&S.civ?.[b.t]===36){
  T0.hpb=T0.hpb||{};T0.hpb.vil=(T0.hpb.vil||0)+15;
  for(const villager of S.us)if(villager.t===b.t&&villager.k==='vil'&&villager.hp>0)villager.hp+=15;
-}if(k==='eliteRatha'&&S.civ?.[b.t]===38){
- T0.hpb=T0.hpb||{};T0.hpb.rathaM=(T0.hpb.rathaM||0)+20;
- T0.atkb=T0.atkb||{};T0.atkb.rathaM=(T0.atkb.rathaM||0)+2;
- for(const ratha of S.us)if(ratha.t===b.t&&ratha.k==='rathaM'&&ratha.hp>0)
-  ratha.hp+=20;
 }
 if(k==='mas')for(const x of S.bs)if(x.t===b.t){
  const multiplier=buildingMasonryMultiplier(x.k);
@@ -105,7 +113,7 @@ if(k==='mas')for(const x of S.bs)if(x.t===b.t){
  x.hp=Math.min(x.mh,Math.round(x.hp*multiplier));
 }
 if(k==='fw')for(const x of S.bs)if(x.t===b.t&&(x.k==='wall'||x.k==='gate')){x.mh=Math.round((x.mh||B[x.k].hp)*1.8);x.hp=Math.min(x.mh,Math.round(x.hp*1.8))}if(e.fx)e.fx(b.t);if(b.t===0){note(e.n+' researched');sfx('tech')}}}}
-if(!b.q.length)return;const q=b.q[0];if(!q||!U[q.k]||!Number.isFinite(q.t)){b.q.shift();return}if(!Number.isFinite(dt)||dt<=0)return;q.t-=dt*trainRate(b,q.k);if(q.t<=0){if(livePopulation(b.t)>=capOf(b.t)){q.t=0;return}const p=spawnPos(b);if(!p){q.t=0;return}b.q.shift();if(b.t===0)sfx('train',b.x+b.s/2,b.y+b.s/2);const nu=addU(b.t,q.k,p[0],p[1]);if(q.k==='cart'||q.k==='cog')nu.tradeFromKey=[b.t,b.k,b.x,b.y].join(':');if(b.rally)applyProductionRally(nu,b.rally,b);if(b.t===0){S.pl.tr++;note(unitName(q.k,b.t)+' trained')}}}
+if(!b.q.length)return;const q=b.q[0];if(!q||!U[q.k]||!Number.isFinite(q.t)){b.q.shift();return}if(!Number.isFinite(dt)||dt<=0)return;q.t-=dt*trainRate(b,q.k);if(q.t<=0){if(!unitFitsPopulation(b.t,q.k,livePopulation(b.t))){q.t=0;return}const p=spawnPos(b);if(!p){q.t=0;return}b.q.shift();if(b.t===0)sfx('train',b.x+b.s/2,b.y+b.s/2);const nu=addU(b.t,q.k,p[0],p[1],q.mercKipchak===true);if(q.k==='cart'||q.k==='cog')nu.tradeFromKey=[b.t,b.k,b.x,b.y].join(':');if(b.rally)applyProductionRally(nu,b.rally,b);if(b.t===0){S.pl.tr++;note(unitName(nu.k,b.t,S,nu.mercKipchak)+' trained')}}}
 
 
 // Paid research and automatic age grants share the same stat ledger.
@@ -132,6 +140,15 @@ function applyTechnologyUnitStats(b,e){
   const ageBonusGain=Math.round((base+upgrade)*fraction)-Math.round(base*fraction);
   e={...e,hpb:{caravel:upgrade+ageBonusGain}};
  }
- if(e.hpb){T0.hpb=T0.hpb||{};for(const q in e.hpb){T0.hpb[q]=(T0.hpb[q]||0)+e.hpb[q];for(const x of S.us)if(x.t===b.t&&x.k===q&&x.hp>0)x.hp+=e.hpb[q]}}
+ if(e.hpb){
+  T0.hpb=T0.hpb||{};
+  for(const q in e.hpb){
+   T0.hpb[q]=(T0.hpb[q]||0)+e.hpb[q];
+   for(const x of S.us){
+    if(q==='kipchak'&&x.mercKipchak&&e===TE.eliteKipchak)continue;
+    if(x.t===b.t&&x.k===q&&x.hp>0)x.hp+=e.hpb[q];
+   }
+  }
+ }
  if(e.atkb){T0.atkb=T0.atkb||{};for(const q in e.atkb)T0.atkb[q]=(T0.atkb[q]||0)+e.atkb[q]}
 }

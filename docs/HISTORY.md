@@ -1,6 +1,6 @@
 # Archived development documentation — read only when needed
 
-**6 December documentation refresh.** Maintained guides now link to the active [roadmap](../ROADMAP.md) or their live source inventory. October and November audits and artwork notes remain available as dated source evidence.
+**10 December documentation consolidation.** The [active roadmap](../ROADMAP.md) owns current work and revision-scoped acceptance; [README](../README.md) owns validated public source counts. October and November audits, artwork notes and the build journal are historical evidence, not instructions to repeat completed work. Read specialised guides only when the current task needs them.
 
 **Current authority:** [ROADMAP.md](../ROADMAP.md) for work and acceptance, [AGENTS.md](../AGENTS.md) for operating rules, [FULL_GAME_COMPLETION_CHECKLIST.md](FULL_GAME_COMPLETION_CHECKLIST.md) for unfinished scope, and GitHub commit/CI evidence for tested behavior.
 
@@ -20,6 +20,10 @@ Several pre-November journals duplicated dated checkpoints or contained supersed
 - [Paused cross-assistant workflow](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8b1cf4bec0a809b3024644a7a6f0eeb736081b51/docs/ai/HANDOFF.md) and [original Claude instructions](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8b1cf4bec0a809b3024644a7a6f0eeb736081b51/CLAUDE.md).
 - [Full Xbox delivery plan and CK evidence](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8b1cf4bec0a809b3024644a7a6f0eeb736081b51/XBOX_SERIES_X_FULL_PARITY_AND_MULTIPLAYER_PLAN.md).
 - [November graphics investigations](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8b1cf4bec0a809b3024644a7a6f0eeb736081b51/GRAPHICS_ACCEPTANCE.md), [hosting and transport investigations](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8b1cf4bec0a809b3024644a7a6f0eeb736081b51/FREE_HOSTING.md) and [17–30 November build journal](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8b1cf4bec0a809b3024644a7a6f0eeb736081b51/.github/skills/browser-rts-game-dev/references/journal.md#2026-11-17--graphics-integration-candidate).
+
+## Archived on 10 December 2026
+
+- [Complete 1–10 December build journal](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/d22c729afbd998c2b25dee6da306b8680c825fce/.github/skills/browser-rts-game-dev/references/journal.md) — feature implementation notes, source references and original commit identifiers. The live journal retains the reusable methods.
 
 ## Retained historical snapshots
 

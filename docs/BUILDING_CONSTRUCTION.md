@@ -1,5 +1,7 @@
 # Shared construction stages — 30 October 2026
 
+> **Historical implementation checkpoint.** The implementation and test counts below describe 30 October 2026. Use [the current graphics checklist](GRAPHICS_OVERHAUL_CHECKLIST.md) and [the roadmap](../ROADMAP.md) for present coverage and acceptance.
+
 Painted buildings now reveal their foundations, lower walls, upper walls and roof finishing in four stages (25/60/90 percent thresholds). Original timber scaffolds include braced posts, plank decks, rope lashings and a ladder. Both the solo battlefield and team-relative battlefield call the same painter. This is staged native artwork plus original vector scaffolding, not newly painted construction or damage sheets. Dedicated sheets and faction architecture remain open.
 
 ![House, Town Centre, castle and dock construction stages](construction-preview.webp)

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {reportRepositoryInventory} from '../scripts/report-repository-inventory.mjs';
+import {reportRepositoryInventory,readPublicInventory,refreshReadmeInventory} from '../scripts/report-repository-inventory.mjs';
 import {checkPlan} from '../scripts/run-checks.mjs';
 
 test('live repository counts come from files and the canonical browser script graph',()=>{
@@ -15,15 +15,51 @@ test('live repository counts come from files and the canonical browser script gr
   'focused checks cannot be mistaken for full standalone acceptance');
 });
 
-test('README current-tree inventory cannot drift from actual file counts',()=>{
- const inventory=reportRepositoryInventory();
+test('README source inventory is current and can be regenerated without changing prose',()=>{
+ const inventory=readPublicInventory();
  const readme=readFileSync(new URL('../README.md',import.meta.url),'utf8');
- const expected='**Current tree inventory:** '+inventory.standaloneRegressionFiles+
-  ' standalone regression files, '+inventory.productionScripts+
-  ' production browser scripts, '+inventory.coreScripts+
-  ' core scripts, '+inventory.headlessScripts+
-  ' headless scripts and '+inventory.markdownFiles+' Markdown documents.';
- assert.ok(readme.includes(expected),'Update the README current-tree inventory after adding/removing files: '+expected);
+ assert.equal(refreshReadmeInventory(readme,inventory),readme,
+  'Run node scripts/report-repository-inventory.mjs --write-readme');
+ const stale=readme.replace(/(\*\*Current tree inventory:\*\* )\d+/,(_,prefix)=>prefix+'999')
+  .replace(/(\*\*Civilizations:\*\* )\d+/,(_,prefix)=>prefix+'999')
+  .replace(/(\*\*Campaigns:\*\* )\d+/,(_,prefix)=>prefix+'999')
+  .replace(/\*\*\d+ of \d+ playable unit kinds\*\*/,'**1 of 2 playable unit kinds**')
+  .replace(/\*\*\d+ of \d+ painted building bases\*\*/,'**1 of 2 painted building bases**');
+ assert.notEqual(stale,readme);
+ assert.equal(refreshReadmeInventory(stale,inventory),readme);
+ assert.throws(()=>refreshReadmeInventory(readme.replace('**Campaigns:**','**Missions:**'),inventory),/exactly one README campaigns field/);
+ assert.throws(()=>refreshReadmeInventory(readme+'\n'+readme,inventory),/exactly one README tree inventory field/);
+});
+
+
+test('public source counts and per-civilization checklist agree with the live catalogue',()=>{
+ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+ const catalogue=JSON.parse(read('data/civilizations.json'));
+ const checklist=read('docs/FULL_GAME_COMPLETION_CHECKLIST.md');
+ const civs=catalogue.civilizations;
+ const rows=[...checklist.matchAll(/^\| (\d+) \| ([^|]+) \|/gm)];
+ assert.equal(rows.length,civs.length,'The active checklist must include exactly one row per civilization');
+ for(const [i,civ] of civs.entries()){
+  assert.equal(Number(rows[i][1]),civ.id,'Checklist order must match stable civilization IDs');
+  assert.ok(rows[i][2].trim()===civ.name||rows[i][2].trim().startsWith(civ.name+' ('),
+   'Missing or mislabeled civilization checklist row: '+civ.name);
+ }
+ const missingSection=checklist.split('### Absent civilizations and separate rulesets')[1]?.split('### Units, buildings and shared systems')[0];
+ assert.ok(missingSection,'Missing-roster section must remain discoverable');
+ const missingNames=[...missingSection.matchAll(/^\| AUD-(?:022|036) \| ([^|]+) \|/gm)]
+  .flatMap(row=>row[1].split(/[,;]/).map(name=>name.trim())).filter(Boolean);
+ assert.ok(missingNames.length>0||missingSection.includes('No named medieval roster gaps remain.'),
+  'List known missing names or explicitly record that the named roster gaps are closed');
+ assert.equal(new Set(missingNames.map(name=>name.toLowerCase())).size,missingNames.length,
+  'Missing-roster list must not contain duplicates');
+ const playableNames=new Set(civs.map(civ=>civ.name.toLowerCase()));
+ for(const name of missingNames)assert.ok(!playableNames.has(name.toLowerCase()),
+  'Move implemented roster entry out of the missing list: '+name);
+ const skill=read('.github/skills/browser-rts-game-dev/SKILL.md');
+ assert.ok(skill.includes('Read current `development`'),'Development skill must not direct source work to main');
+ assert.ok(skill.includes('Do not use this reusable skill as a status report.'),'Keep project status out of reusable skills');
+ assert.ok(read('ROADMAP.md').includes('Scope and art | See the [validated public source summary]'),
+  'Use the live source summary rather than duplicate current inventory counts');
 });
 
 test('focused hosted selection runs real network authenticity and replay fixtures',()=>{
@@ -39,6 +75,8 @@ test('active working documents keep one compact status and preserve the 48-task 
  const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
  const agents=read('AGENTS.md'),roadmap=read('ROADMAP.md');
  const inventory=read('docs/REFACTORING_INVENTORY.md');
+ const journal=read('.github/skills/browser-rts-game-dev/references/journal.md');
+ assert.ok(journal.length<=12000,'Archive dated journal entries to a pinned commit and retain transferable lessons before the journal grows beyond 12,000 characters');
  assert.ok(agents.length<16000,'AGENTS is operating instructions, not a duplicated release journal');
  assert.ok(roadmap.length<40000,'ROADMAP keeps the active task register, not repeated dated logs');
  assert.ok(inventory.length<20000,'Keep the current refactoring inventory concise; restore historical detail from Git history');

@@ -1,3 +1,5 @@
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
 import {loadCoreGameSource,readBrowserSubset} from '../../scripts/runtime-sources.mjs';
 
 // Isolated cache fixtures share the actual production lifetime owner.
@@ -96,4 +98,24 @@ sandbox.window.webkitAudioContext = undefined;
 sandbox.requestAnimationFrame = () => {};
 
 return {source,sandbox,storage,listeners};
+}
+
+// Shared deterministic Blacksmith fixture. Keep each invocation isolated;
+// the only intended difference between the armour suites is the rival civ.
+export function blacksmithArmorFixture(rivalCiv=17){
+ const {source,sandbox}=headlessGame();
+ const network=['network-sync','network-commands']
+  .map(n=>readFileSync(new URL('../../js/'+n+'.js',import.meta.url),'utf8')).join('\n');
+ const script=[
+  'seedOv=123456;msz=0;kingdoms=2;cmp=null;gameMode=0;',
+  'startAge=3;startRes=3;startArmy=0;start();snd=0;',
+  'S.civ='+JSON.stringify([8,rivalCiv])+';S.us=[];S.bs=[];S.rel=[];S.nodes=[];',
+  'S.nd.fill(null);S.g.fill(0);S.gt.fill(0);S.wt.fill(0);',
+  'S.ex.fill(1);S.vs.fill(1);S.age=[3,3];S.tech=[{},{}];',
+  'S.res=S.res.map(()=>({f:10000,w:10000,g:10000,s:10000}));',
+  "globalThis.smiths=[addB(0,'smith',12,12,true),addB(1,'smith',32,12,true)];",
+  'globalThis.tryTech=code=>eval(code);'
+ ].join('\n');
+ vm.runInNewContext(source+'\n'+network+'\n'+script,sandbox,{timeout:15000});
+ return code=>sandbox.tryTech(code);
 }

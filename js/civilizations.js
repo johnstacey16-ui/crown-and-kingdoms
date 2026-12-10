@@ -42,18 +42,18 @@ elite:{k:'eliteArambai',n:'Elite Arambai',cost:{f:1000,g:750},t:65,age:3,hpb:{ar
 },ut:{k:'ut28',n:'Chatras',cost:{f:250,g:250},t:40,age:2,hpb:{batele:100},fx:t=>{S.tech[t].chatras=1}},
 ut2:{k:'ut28p',n:'Paper Money',cost:{f:550,w:200},t:60,age:3,woodGoldRate:.038,fx:t=>{S.tech[t].paperMoney=1}},
 elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age:3,hpb:{rattan:5},atkb:{rattan:1},armor:{p:2},range:1,accuracy:.9}},
-{n:'Bulgarians',teamWork:{smith:1.8},uu:'konnik',d:'Dismounting Konnik cavalry and Krepost stronghold; Stirrups and Bagains',fx:t=>{S.tech[t].bulgarianInfantry=1},
- ut:{k:'ut29',n:'Stirrups',cost:{f:300,g:200},t:40,age:2,fx:t=>{S.tech[t].stirrups=1}},
- ut2:{k:'ut29p',n:'Bagains',cost:{f:900,g:450},t:60,age:3,fx:t=>{S.tech[t].bagains=1}},
- elite:{k:'eliteKonnik',n:'Elite Konnik',cost:{f:1000,g:750},t:65,age:3,hpb:{konnik:20},atkb:{konnik:2},armor:{m:1}}},
-{n:'Tatars',uu:'keshik',d:'Keshik raiding cavalry and Steppe Lancers; Silk Armor and Timurid Siegecraft',fx:t=>{S.tech[t].tatarPasture=1},
+{n:'Bulgarians',teamWork:{smith:1.8},uu:'konnik',d:'Free Militia-line upgrades; lower Blacksmith and Siege Workshop food costs and Town Centre stone costs; Konnik cavalry and Krepost',fx:t=>{S.tech[t].bulgarianInfantry=1},
+ ut:{k:'ut29',n:'Stirrups',cost:{f:400,g:200},t:35,age:2,fx:t=>{S.tech[t].stirrups=1}},
+ ut2:{k:'ut29p',n:'Bagains',cost:{f:900,g:450},t:40,age:3,fx:t=>{S.tech[t].bagains=1}},
+ elite:{k:'eliteKonnik',n:'Elite Konnik',cost:{f:1000,g:750},t:70,age:3,hpb:{konnik:20,footkonnik:5},atkb:{konnik:2,footkonnik:1}}},
+{n:'Tatars',uu:'keshik',teamEconomic:{mountedArcherSight:2},d:'Longer-lasting livestock, high-ground attacks and free ranged research; Keshik and Steppe Lancer cavalry',fx:t=>{S.tech[t].tatarPasture=1},
  ut:{k:'ut30',n:'Silk Armor',cost:{w:400,g:300},t:40,age:2,fx:t=>{S.tech[t].silkArmor=1}},
- ut2:{k:'ut30p',n:'Timurid Siegecraft',cost:{w:500,g:400},t:60,age:3,fx:t=>{S.tech[t].timuridSiegecraft=1}},
- elite:{k:'eliteKeshik',n:'Elite Keshik',cost:{f:950,g:700},t:60,age:3,hpb:{keshik:20},atkb:{keshik:2},armor:{p:1}}},
-{n:'Cumans',uu:'kipchak',d:'Fast mounted archers and Steppe Lancers; Steppe Husbandry and Cuman Mercenaries',fx:t=>{S.tech[t].cumanCavalry=1},
- ut:{k:'ut31',n:'Steppe Husbandry',cost:{f:400,g:300},t:50,age:2,fx:t=>{S.tech[t].steppeHusbandry=1}},
- ut2:{k:'ut31p',n:'Cuman Mercenaries',cost:{f:650,g:500},t:55,age:3,fx:t=>{S.tech[t].cumanMercenaries=1}},
- elite:{k:'eliteKipchak',n:'Elite Kipchak',cost:{w:1000,g:700},t:55,age:3,hpb:{kipchak:10},atkb:{kipchak:1},armor:{p:1}}},
+ ut2:{k:'ut30p',n:'Timurid Siegecraft',cost:{w:500,g:400},t:50,age:3,fx:t=>{S.tech[t].timuridSiegecraft=1}},
+ elite:{k:'eliteKeshik',n:'Elite Keshik',cost:{f:700,g:600},t:40,age:3,hpb:{keshik:25},atkb:{keshik:2},armor:{p:1},trainingTime:15}},
+{n:'Cumans',uu:'kipchak',teamEconomic:{palisadeHealth:1/3},d:'Feudal Town Centres and siege; faster cavalry, cheaper military buildings and tougher allied palisades',fx:t=>{S.tech[t].cumanCavalry=1},
+ ut:{k:'ut31',n:'Steppe Husbandry',cost:{f:200,w:300},t:40,age:2,fx:t=>{S.tech[t].steppeHusbandry=1}},
+ ut2:{k:'ut31p',n:'Cuman Mercenaries',cost:{f:650,g:400},t:40,age:3,fx:t=>{S.tech[t].cumanMercenaries=1}},
+ elite:{k:'eliteKipchak',n:'Elite Kipchak',cost:{f:1100,w:1000},t:65,age:3,hpb:{kipchak:5},atkb:{kipchak:1}}},
 {n:'Lithuanians',teamWork:{monastery:1.2},uu:'leitis',d:'Mobile spears/skirmishers and relic-backed Leitis cavalry; Hill Forts and Tower Shields',fx:t=>{S.tech[t].lithMobility=1},
  ut:{k:'ut32',n:'Hill Forts',cost:{f:250,g:250},t:40,age:2,fx:t=>{S.tech[t].hillForts=1}},
  ut2:{k:'ut32p',n:'Tower Shields',cost:{f:500,g:200},t:40,age:3,fx:t=>{S.tech[t].towerShields=1}},
@@ -113,14 +113,14 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  elite:{k:'eliteUrumi',n:'Elite Urumi Swordsman',cost:{f:900,g:450},t:45,age:3,
   hpb:{urumi:10},atkb:{urumi:2},chargeDamage:15,chargeRecharge:20}},
 {n:'Bengalis',uu:'ratha',teamEconomic:{tradeFood:.1},
- d:'Ratha switches ranged/melee attacks; elephants resist counters; Town Centres add villagers upon age advance',
+ d:'Rathas switch stances; cavalry counter Skirmishers; elephants resist counters and conversion; ships regenerate; age-ups grant Villagers',
  fx:t=>{S.tech[t].bengaliElephants=1},
- ut:{k:'ut38',n:'Paiks',cost:{f:375,g:200},t:45,age:2,
+ ut:{k:'ut38',n:'Paiks',cost:{w:375,g:275},t:45,age:2,
   fx:t=>{S.tech[t].paiks=1}},
  ut2:{k:'ut38p',n:'Mahayana',cost:{w:800,g:650},t:60,age:3,
   fx:t=>{S.tech[t].mahayana=1}},
- elite:{k:'eliteRatha',n:'Elite Ratha',cost:{w:900,g:750},t:60,age:3,
-  hpb:{ratha:20},atkb:{ratha:2},armor:{m:1,p:1}}},
+ elite:{k:'eliteRatha',n:'Elite Ratha',cost:{f:800,w:800},t:45,age:3,trainingTime:18,accuracy:.9,
+  hpb:{ratha:15,rathaM:15},atkb:{ratha:1,rathaM:2},armor:{p:2}}},
 {n:'Gurjaras',uu:'chakram',teamTraining:{camel:1.25,elephant:1.25},
  d:'Chakram Throwers and swift Shrivamsha Riders; camel scouts and cost-conscious cavalry',
  fx:t=>{S.tech[t].gurjaraCavalry=1},
@@ -131,37 +131,39 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  elite:{k:'eliteChakram',n:'Elite Chakram Thrower',cost:{f:800,g:600},t:55,age:3,
   hpb:{chakram:10},atkb:{chakram:2},armor:{p:1}}},
 {n:'Romans',uu:'centurion',teamScorpionMinimumRange:1,
- d:'Infantry armour and Centurion auras, faster villagers and legionary tactics',
+ navalArmor:{gal:1,dromon:1},scorpionGoldFactor:.5,
+ d:'Infantry armour, Centurion auras, cheaper Scorpions and armoured warships',
  fx:t=>{S.tech[t].romanLegions=1},
  ut:{k:'ut40',n:'Ballistas',cost:{w:400,g:300},t:45,age:2,
+  attackBonus:{gal:2},attackRate:{scor:1.33},
   fx:t=>{S.tech[t].romanBallistas=1}},
- ut2:{k:'ut40p',n:'Comitatenses',cost:{f:700,g:800},t:60,age:3,
+ ut2:{k:'ut40p',n:'Comitatenses',cost:{f:700,g:800},t:60,age:3,trainingRate:1.5,chargeDamage:5,chargeRecharge:20,
   fx:t=>{S.tech[t].comitatenses=1}},
- elite:{k:'eliteCenturion',n:'Elite Centurion',cost:{f:950,g:800},t:55,age:3,
-  hpb:{centurion:20},atkb:{centurion:2},armor:{m:1,p:1}}},
-{n:'Armenians',earlyResearch:{techs:['longs','twohand','champ','pike','halb']},uu:'composite',teamEconomic:{infantrySight:2},
+ elite:{k:'eliteCenturion',n:'Elite Centurion',cost:{f:1100,g:900},t:60,age:3,
+  hpb:{centurion:45},atkb:{centurion:2},armor:{m:1},sight:5,
+  aura:{radius:12,movementRate:1.15,attackRate:1.2}}},
+{n:'Armenians',earlyResearch:{techs:['longs','twohand','champ','pike','halb']},uu:'composite',teamEconomic:{infantrySight:2},muleCartCostFactor:.75,muleCartTechnologyFactor:1.4,
  d:'Composite Bowmen bypass armour, Warrior Priests heal and fight, early infantry upgrades',
  fx:t=>{S.tech[t].armenianInfantry=1},
  ut:{k:'ut41',n:'Cilician Fleet',cost:{w:350,g:300},t:45,age:2,
   fx:t=>{S.tech[t].cilicianFleet=1}},
- ut2:{k:'ut41p',n:'Fereters',cost:{f:550,g:400},t:45,age:3,fx:t=>{
-  for(const k of ['mil','woad','bers','tk','saml','huskarl','jaguar','kamayuk',
-   'shotel','gbeto','eagle','footkonnik','flemish','serjeant','obuch','urumi',
-   'legionary','warpriest']){
-   hpbF(t,k,30);
-   for(const u of S.us)if(u&&u.t===t&&u.k===k&&u.hp>0)u.hp+=30;
-  }
- }},
- elite:{k:'eliteComposite',n:'Elite Composite Bowman',cost:{w:800,g:600},t:50,age:3,
-  hpb:{composite:10},atkb:{composite:2},armor:{p:1}}},
+ ut2:{k:'ut41p',n:'Fereters',cost:{f:550,g:400},t:45,age:3,infantryHealth:30,priestHealRate:2,
+  fx:t=>{
+   const health=TE.ut41p.infantryHealth;
+   const bonuses={};
+   for(const kind of INFARM)if(kind!=='spear')bonuses[kind]=health;
+   applyTechnologyUnitStats({t},{hpb:bonuses});
+  }},
+ elite:{k:'eliteComposite',n:'Elite Composite Bowman',cost:{w:600,g:500},t:45,age:3,
+  hpb:{composite:10},armor:{m:1},trainingTime:10}},
 {n:'Georgians',uu:'monaspa',teamEconomic:{buildingRepairCost:.75},
  d:'Monaspa formation cavalry, mounted regeneration, Svan Towers and Aznauri',
  fx:t=>{S.tech[t].georgianCavalry=1},
- ut:{k:'ut42',n:'Svan Towers',cost:{w:450,g:300},t:45,age:2,
+ ut:{k:'ut42',n:'Svan Towers',cost:{f:300,g:200},t:45,age:2,
   fx:t=>{S.tech[t].svanTowers=1}},
- ut2:{k:'ut42p',n:'Aznauri Cavalry',cost:{f:550,g:250},t:60,age:3,
+ ut2:{k:'ut42p',n:'Aznauri Cavalry',cost:{f:550,g:250},t:45,age:3,
   fx:t=>{S.tech[t].aznauriCavalry=1}},
- elite:{k:'eliteMonaspa',n:'Elite Monaspa',cost:{f:1000,g:700},t:55,age:3,
+ elite:{k:'eliteMonaspa',n:'Elite Monaspa',cost:{f:1000,g:700},t:45,age:3,
   hpb:{monaspa:10},atkb:{monaspa:2},armor:{m:2}}}];
 CIV.forEach(c=>{TE[c.ut.k]=c.ut;if(c.ut2)TE[c.ut2.k]=c.ut2;if(c.elite)TE[c.elite.k]=c.elite});
 // Already paid Castle research can finish in older saves.
@@ -186,8 +188,9 @@ function uniqueTechnologyRangeBonus(kind,team,world=S){
  * Research is authorized through rsOf; these helpers only read the team's
  * confirmed research and matching unique unit. */
 function eliteUniqueUnitUpgrade(k,t,world=S){
+ if(k==='shrivamsha')return world?.civ?.[t]===39&&world.tech?.[t]?.eliteShrivamsha?TE.eliteShrivamsha:null;
  const civ=Number.isInteger(t)?CIV[world?.civ?.[t]]:null;
- return (civ?.uu===k||civ?.uu==='ratha'&&k==='rathaM')&&civ.elite&&world?.tech?.[t]?.[civ.elite.k]?civ.elite:null;
+ return (civ?.uu===k||civ?.uu==='ratha'&&k==='rathaM'||civ?.uu==='konnik'&&k==='footkonnik')&&civ.elite&&world?.tech?.[t]?.[civ.elite.k]?civ.elite:null;
 }
 // Appearance aliases do not extend combat/stat eligibility to alternate forms.
 function imperialCamelActive(team,world=S){
@@ -203,7 +206,7 @@ function eliteUniqueUnitAppearance(k,t,world=S){
  if(k==='longship')return eliteLongshipActive(t,world);
  if(k==='camel')return imperialCamelActive(t,world);
  if(k==='batele')return !!world?.tech?.[t]?.heavyBatele;
- return !!eliteUniqueUnitUpgrade(k==='footkonnik'?'konnik':k,t,world);
+ return !!eliteUniqueUnitUpgrade(k,t,world);
 }
 // Modeled land units whose pinned armour data includes Siege Weapon (20).
 const LAND_SIEGE_WEAPONS=new Set(['siegeTower','ram','mang','scor','treb','bomb','houfnice','ballistaEle','orgun','husswagon']);
@@ -218,9 +221,10 @@ function civilizationUniqueUnitTargetBonus(a,target){
  if(a.k==='ghulam'){
   if(target.s)return CAVALRY_BUILDING_ATTACK_RESISTANCE.has(target.k)?0:2;
   if(target.k==='eagle')return 2;
-  const archer=target.k!=='skirm'&&(ARCHARM.has(target.k)||target.k==='mamel'||target.k==='rathaM');
+  const archer=target.k!=='skirm'&&(ARCHARM.has(target.k)||target.k==='mamel');
   return archer?5+(elite?.bonus?.archer||0):0;
  }
+ if(a.k==='ratha'&&!target.s&&target.k==='spear')return elite?2:1;
  const base=civ.baseBonus||{},extra=elite?.bonus||{};
  if(target.s)return (base.building||0)+(extra.building||0);
  let n=0;

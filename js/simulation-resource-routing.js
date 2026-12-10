@@ -112,20 +112,28 @@ function WL(dt){for(const n of S.nodes)if(n.an&&(n.w=(n.w||0)-dt)<=0){n.w=3+S.r(
 /* Gurjara Mills hold a finite number of actual sheep resource nodes.
  * The transfer removes a node from the map and persists in the building;
  * no resource is earned simply by issuing a command. */
+const MILL_LIVESTOCK_CAPACITY=5;
+function storedLivestockFood(mill){
+ const count=mill.livestockCount;
+ if(!Number.isInteger(count)||count<=0||count>MILL_LIVESTOCK_CAPACITY)return 0;
+ // Existing pens with only a count contain the original 100-food sheep.
+ return Number.isFinite(mill.livestockFood)&&mill.livestockFood>0?mill.livestockFood:count*100;
+}
 function garrisonLivestockMill(b,sight){
  if(!b||!S?.bs?.includes(b)||b.k!=='mill'||!b.done||b.hp<=0||
    !Number.isInteger(b.t)||S.civ?.[b.t]!==39||
    !Number.isInteger(W)||!Array.isArray(S.nodes)||!Array.isArray(S.nd))return false;
  const held=Number.isInteger(b.livestockCount)?b.livestockCount:0;
- if(held<0||held>=5)return false;
- const eligible=S.nodes.filter(n=>n&&n.herdable===1&&n.k==='f'&&n.amt>0&&
+ if(held<0||held>=MILL_LIVESTOCK_CAPACITY)return false;
+ const eligible=S.nodes.filter(n=>n&&n.herdable===1&&n.k==='f'&&Number.isFinite(n.amt)&&n.amt>0&&
    Number.isInteger(n.x)&&Number.isInteger(n.y)&&n.x>=0&&n.y>=0&&n.x<W&&n.y<H&&
    S.nd[n.y*W+n.x]===n&&(!sight||sight[n.y*W+n.x])&&
    Math.hypot(n.x+.5-(b.x+b.s/2),n.y+.5-(b.y+b.s/2))<=10)
   .sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y)||
     a.y-c.y||a.x-c.x);
- if(!eligible.length)return false;
- if(!killNode(eligible[0]))return false;
+ const animal=eligible[0];
+ if(!animal||!killNode(animal))return false;
+ b.livestockFood=storedLivestockFood(b)+animal.amt;
  b.livestockCount=held+1;
  return true;
 }
@@ -144,7 +152,7 @@ function grantFolwarkFarmFood(farm,team){
  return food;
 }
 /* Gathering multipliers and upgraded farm capacity, preserved from simulation.js. */
-function gm(u,tg){const t=S.tech[u.t];let m=(t.gath?1.25:1)*(typeof georgianChurchWorkRate==='function'?georgianChurchWorkRate(u):1);const k=tg.k,armenian=S.civ?.[u.t]===41;if(k==='w'){m*=1+(armenian?.28:.2)*!!t.axe+(armenian?.28:.2)*!!t.saw;if(t.wd)m*=1.15;if(t.twoManSaw)m*=1.1}else if(k==='g')m*=1+(armenian?.21:.15)*!!t.gmine+.15*!!t.mn;else if(k==='s')m*=1+(armenian?.21:.15)*!!t.smine+.15*!!t.mn;else if(k==='f'&&tg.fm)m*=1+.15*!!t.fa;
+function gm(u,tg){const t=S.tech[u.t];let m=(t.gath?1.25:1)*(typeof georgianChurchWorkRate==='function'?georgianChurchWorkRate(u):1);const k=tg.k,muleTech=S.civ?.[u.t]===41?CIV[41].muleCartTechnologyFactor:1;if(k==='w'){m*=1+.2*muleTech*(Number(!!t.axe)+Number(!!t.saw));if(t.wd)m*=1.15;if(t.twoManSaw)m*=1.1}else if(k==='g')m*=1+.15*muleTech*!!t.gmine+.15*!!t.mn;else if(k==='s')m*=1+.15*muleTech*!!t.smine+.15*!!t.mn;else if(k==='f'&&tg.fm)m*=1+.15*!!t.fa;
  if(u.k==='fish')m*=1.1**fishingResearchLevel(u.t);
  if(u.k==='vil'&&k==='g'&&grandTrunkRoadActive(u.t))m*=1.1;
  if(u.k==='vil'&&k==='g'&&S.civ?.[u.t]===9)m*=1.25;

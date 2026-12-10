@@ -23,7 +23,9 @@ assert.equal(choose([{ ...ready, t: 0 }, ready]), ready, 'opponent centres are i
 console.log('ai-town-centre-selection: production helper passed');
 
 const expansionLimit=vm.runInNewContext(production+'\n;aiTownCentreLimit',{});
-assert.equal(expansionLimit(1,2000,50,0),1,'Feudal Age never unlocks another Town Centre');
+assert.equal(expansionLimit(1,2000,50,0),1,'standard Feudal AI keeps one Town Centre');
+assert.equal(expansionLimit(1,900,24,0,31),2,'Cuman Feudal AI can expand under its normal economic policy');
+assert.equal(expansionLimit(1,900,24,6,31),1,'Cuman AI also follows Sudden Death rules');
 assert.equal(expansionLimit(2,899,24,0),1,'Castle expansion has a minimum elapsed match time');
 assert.equal(expansionLimit(2,900,23,0),1,'Castle expansion requires a functioning economy');
 assert.equal(expansionLimit(2,900,24,0),2,'Castle Age may construct a second paid Centre');

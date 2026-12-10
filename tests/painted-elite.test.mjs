@@ -80,12 +80,12 @@ test('roster warm-up prepares the selected Elite frames inside the unchanged cre
  assert.equal(run('rosterTintWarmupReadiness(S).ready'),true);
 });
 
-test('a real researched Konnik dismount keeps Elite art and label without extending combat upgrade eligibility',()=>{
+test('a real researched Konnik dismount uses the Elite appearance, label and infantry stats',()=>{
  const run=fixture();
- run("S.civ=[29,1];S.tech=[{eliteKonnik:1},{}];S.us=[];globalThis.mounted=addU(0,'konnik',22,28);globalThis.enemy=addU(1,'knight',22.5,28);mounted.hp=1;dmgT(enemy,mounted);globalThis.foot=S.us[S.us.length-1]");
+ run("S.civ=[29,1];S.tech=[{eliteKonnik:1},{}];S.us=[];applyTechnologyUnitStats({t:0},TE.eliteKonnik);globalThis.mounted=addU(0,'konnik',22,28);globalThis.enemy=addU(1,'knight',22.5,28);mounted.hp=1;dmgT(enemy,mounted);S.t+=3;tickKonnikDismounts();globalThis.foot=S.us[S.us.length-1]");
  assert.equal(run('mounted.dead'),1);assert.equal(run('foot.k'),'footkonnik');
- assert.equal(run('foot.hp'),45);assert.equal(run('mhp(foot)'),45);
- assert.equal(run("eliteUniqueUnitUpgrade('footkonnik',0)"),null,'appearance alias does not apply mounted combat modifiers');
+ assert.equal(run('foot.hp'),50);assert.equal(run('mhp(foot)'),50);
+ assert.equal(run("eliteUniqueUnitUpgrade('footkonnik',0).atkb.footkonnik"),1);
  assert.equal(run("unitName('footkonnik',0)"),'Elite Dismounted Konnik');
  const before=run('JSON.stringify([S.tech,S.us,S.bs,S.res,S.t])');
  assert.equal(run("!!unitAssetFrame(foot.k,0,unitVisualPose(foot,S.t),eliteUniqueUnitAppearance(foot.k,0)).elite"),true);

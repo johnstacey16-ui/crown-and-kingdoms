@@ -358,7 +358,11 @@
       order:u.o, path:u.p || [], target:ref(u.tg), load:ref(u.ld),
       ...(u.o==='ag'?{groundAim:u.ag}:{}),
       ...(u.k==='treb'?{packed:u.trebPacked!==false,setup:u.trebSwitch||null}:{}),
+      ...(u.mercKipchak===true?{mercKipchak:true}:{}),
       ...(u.k==='urumi'?{urumiReadyAt:u.urumiReadyAt}:{}),
+      ...(u.k==='warpriest'?{healCooldown:u.hc||0}:{}),
+      ...(u.romanChargeReadyAt!==undefined?{romanChargeReadyAt:u.romanChargeReadyAt}:{}),
+      ...(u.k==='shrivamsha'?{dodgeCharges:u.dodgeCharges,dodgeRechargeAt:u.dodgeRechargeAt}:{}),
       formation:u.netFormation === 'split' ? 'split' : 'line',
       cargo:u.car || 0, cargoType:u.ct, tradeCargo:u.tradeCargo || 0,
       tradeFromKey:u.tradeFromKey, tradeDestKey:u.tradeDestKey, tradeReturning:!!u.tradeReturning, tradePaused:!!u.tradePaused, manualTradeMove:!!u.manualTradeMove, cd:u.cd, wind:u.wind||0, windTarget:u.windTarget||null, retry:u.rp, ret:u.ret,
@@ -370,10 +374,12 @@
     const buildings = sorted(world.bs.filter(b => b && b.hp > 0).map(b => ({
       id:b.netId, team:b.t, kind:b.k, x:b.x, y:b.y,
       hp:b.hp, maxHealth:b.mh, complete:b.done, progress:b.pr,
+      ...(b.mercKipchakClaims!==undefined?{mercKipchakClaims:b.mercKipchakClaims}:{}),
+      ...(b.buildTime!==undefined?{buildTime:b.buildTime}:{}),
       queue:b.q, researching:b.rs, cooldown:b.cd,
       ...(b.k==='mule'?{muleAuto:b.muleAuto!==false,mulePath:b.mulePath||[],
         muleProgress:b.muleProgress||0,muleCheck:b.muleCheck||0}:{}),
-      ...(b.livestockCount?{livestock:b.livestockCount}:{}),
+      ...(b.livestockCount?{livestock:b.livestockCount,livestockFood:b.livestockFood}:{}),
       rally:b.rally ? {x:b.rally.x,y:b.rally.y,target:ref(b.rally.t),merchantOnly:!!b.rally.merchantOnly} : null,
       garrisoned:(b.cg || []).map(ref)
     })));
@@ -390,12 +396,13 @@
       nodes:world.nodes.map(n => ({
         id:n.netId || null, kind:n.k, x:n.x, y:n.y, amount:n.amt, owner:n.t,
         farm:n.fm, animal:n.an, fish:n.fi, ...(n.shoreFish===1?{shoreFish:true}:{}), trap:n.trap,
-        ...(n.herdable===1?{herdable:true}:{}),
+        ...(n.herdable===1?{herdable:true}:{}),...(n.tatarFoodBonus===1?{tatarFoodBonus:true}:{}),
         ...(n.folwarkClaimed===1?{folwarkClaimed:true}:{})
       })),
       units, buildings, flares:activeFlares(world),
+      ...(world.konnikDismounts?.length?{konnikDismounts:world.konnikDismounts}:{}),
       projectiles:(world.pj || []).map(p => ({
-        x:p.x,y:p.y,aimX:p.tx,aimY:p.ty,target:ref(p.t),...(p.ground===true?{ground:true}:{}),...(p.speedBonus>0?{speedBonus:p.speedBonus}:{}),attacker:p.a ? {kind:p.a.k,team:p.a.t,secondaryGalleyArrow:p.a.galleySecondary===true,secondarySkirmisherJavelin:p.a.skirmisherSecondary===true,...(p.a.doubleCrossbowSecondary===true?{secondaryDoubleCrossbowBolt:true}:{}),...(p.a.longshipSecondary===true?{secondaryLongshipArrow:true}:{}),...(p.a.thirisadaiSecondary===true?{secondaryThirisadaiArrow:true}:{}),sourceX:p.a.x,sourceY:p.a.y} : null
+        x:p.x,y:p.y,aimX:p.tx,aimY:p.ty,target:ref(p.t),...(p.ground===true?{ground:true}:{}),...(p.speedBonus>0?{speedBonus:p.speedBonus}:{}),attacker:p.a ? {kind:p.a.k,team:p.a.t,...(p.a.mercKipchak===true?{mercKipchak:true}:{}),...(p.a.kipchakSecondary===true?{kipchakSecondary:true}:{}),secondaryGalleyArrow:p.a.galleySecondary===true,secondarySkirmisherJavelin:p.a.skirmisherSecondary===true,...(p.a.doubleCrossbowSecondary===true?{secondaryDoubleCrossbowBolt:true}:{}),...(p.a.longshipSecondary===true?{secondaryLongshipArrow:true}:{}),...(p.a.thirisadaiSecondary===true?{secondaryThirisadaiArrow:true}:{}),...(p.a.svanPiercing===true?{svanPiercing:true}:{}),sourceX:p.a.x,sourceY:p.a.y} : null
       })),
       relics:(world.rel || []).map(r => ({x:r.x,y:r.y,carrier:ref(r.c),monastery:ref(r.m)})),
       ai:(world.ai || []).map(a => ({

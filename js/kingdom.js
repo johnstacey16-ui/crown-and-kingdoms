@@ -54,7 +54,17 @@ function isHostile(a,b){return a!==b&&diplomacyRelation(a,b)==='enemy'}
 function relationLabel(r){return r==='ally'?'Ally':r==='neutral'?'Neutral':r==='self'?'Self':'Enemy'}
 function setDiplomacy(a,b,rel){
  if(!S||!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>=S.teamN||b>=S.teamN||a===b||!DIPLOMACY_STATES.includes(rel))return false;
+ const before=[a,b].map(team=>civilizationTeamBonusAdd(team,'palisadeHealth'));
  S.dip[a][b]=S.dip[b][a]=rel;
+ for(const [i,team] of [a,b].entries()){
+  const prior=before[i],current=civilizationTeamBonusAdd(team,'palisadeHealth');
+  if(prior===current)continue;
+  for(const wall of S.bs)if(wall.t===team&&wall.k==='palisade'&&wall.hp>0){
+   const previousMax=wall.mh;
+   wall.mh=Math.round(Math.round(previousMax/(1+prior))*(1+current));
+   wall.hp=Math.max(1,Math.min(wall.mh,wall.done?wall.hp+wall.mh-previousMax:wall.hp*wall.mh/previousMax));
+  }
+ }
  if(rel!=='enemy')for(const u of S.us)if((u.o==='a'||u.o==='v')&&u.tg&&Number.isInteger(u.tg.t)&&((u.t===a&&u.tg.t===b)||(u.t===b&&u.tg.t===a))){const guard=u.guardTarget&&u.guardTarget.hp>0?u.guardTarget:null;u.o=guard?'G':'i';u.tg=guard;u.guardTarget=null;u.p=[]}
  if(a===0||b===0)note('Diplomacy: Kingdom '+((a===0?b:a)+1)+' is now '+relationLabel(rel)+(rel==='ally'?' — shared vision enabled':rel==='neutral'?' — shared vision ended':' — shared vision ended'));
  return true;
@@ -323,9 +333,13 @@ function civilizationBuildingAllowed(kind,team,civs=S?.civ){
  * and the technology-tree preview. Population, world placement and victory
  * mode checks are evaluated by the respective command layer afterward.
  * Never read global S when a projected world is supplied. */
+function cumanFeudalTownCentreLimit(team,world=S){
+ return world?.civ?.[team]===31&&world.age?.[team]===1&&
+  (world.bs||[]).filter(b=>b?.t===team&&b.k==='tc'&&b.hp>0).length>=2;
+}
 function buildingUnlock(kind,team,world=S){
  const d=B[kind],civs=world?.civ,id=civs?.[team];
- const age=Number.isInteger(d?.age)?d.age:0;
+ const age=id===31&&(kind==='tc'||kind==='siege')?1:Number.isInteger(d?.age)?d.age:0;
  const pre=id===12?null:kind==='farm'?(id===35?'folwark':'mill'):d?.req||null;
  const reason=!d?'Building unavailable':
   !civilizationBuildingAllowed(kind,team,civs)?
@@ -340,6 +354,7 @@ function buildingUnlock(kind,team,world=S){
     kind==='caravanserai'?'Only Persians and Indians can construct a Caravanserai':
     'Only Portuguese can construct a Feitoria'):
   age>(world?.age?.[team]??0)?'Requires '+(AG[age]?.n||'later age'):
+  kind==='tc'&&cumanFeudalTownCentreLimit(team,world)?'Feudal Town Centre limit reached':
   d.tech&&!world?.tech?.[team]?.[d.tech]?'Requires University research: '+TE[d.tech].n:
   pre&&!world?.bs?.some(b=>b&&b.t===team&&b.k===pre&&b.done&&b.hp>0)?
    'Requires '+(B[pre]?.n||pre):'';
@@ -353,6 +368,13 @@ function georgianChurchWorkRate(u){
    Number.isFinite(u.x)&&Number.isFinite(u.y)&&
    Math.hypot(u.x-(b.x+b.s/2),u.y-(b.y+b.s/2))<=9)return 1.1;
  return 1;
+}
+function canCarryRelics(unit,world=S){
+ return unit?.k==='mon'||unit?.k==='warpriest'&&world?.civ?.[unit.t]===41;
+}
+function relicHomeFor(unit,building){
+ return building?.t===unit.t&&building.done&&building.hp>0&&
+  (building.k==='monastery'||building.k==='fchurch');
 }
 /* The first completed Armenian Fortified Church houses one granted Relic.
  * State is in the team's research ledger, so construction/reconstruction and
@@ -386,12 +408,14 @@ function buildingGarrisonCanBoard(b,u,world=S){
 function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech){
  const cost=B[kind]?.cost||{};
  if(kind==='market'&&civs?.[team]===8)return {...cost,w:cost.w-100};
+ if(civs?.[team]===31&&(kind==='rng'||kind==='stable'))return {...cost,w:cost.w-75};
+ if(kind==='tc'&&civs?.[team]===29)return {...cost,s:cost.s*.5};
  if(kind==='farm'&&civs?.[team]===5)return {...cost,w:Math.round(cost.w*.6)};
  if(civs?.[team]===16&&techs?.[team]?.ut16&&['castle','tower'].includes(kind)&&cost.s){
   const replaced=Math.floor(cost.s*.4);
   return {...cost,w:(cost.w||0)+replaced,s:cost.s-replaced};
  }
- return kind==='mule'&&civs?.[team]===41?{f:15,w:60}:
+ return kind==='mule'&&civs?.[team]===41?{f:cost.f*CIV[41].muleCartCostFactor,w:cost.w*CIV[41].muleCartCostFactor}:
   civs?.[team]===36&&['smith','univ','monastery'].includes(kind)&&cost.w?
   {...cost,w:Math.max(0,cost.w-100)}:cost;
 }
@@ -406,15 +430,13 @@ function regionalTrainables(kind,civId){
  }
  return available;
 }
-/* Cuman Mercenaries: up to five free Kipchaks across each allied team's
- * Castles. Claimed slots are stored in the recipient's technology ledger,
- * so paid queues, cancellation, save/load and host orders agree. */
-function mercenaryKipchakAvailable(team,civs=S?.civ,techs=S?.tech){
- if(!Number.isInteger(team)||!techs?.[team]||!Array.isArray(civs))return false;
- if(!civs.some((id,other)=>other!==team&&id===31&&techs?.[other]?.ut31p&&
-   typeof diplomacyRelation==='function'&&diplomacyRelation(team,other)==='ally'))return false;
- const used=techs[team].mercKipchakClaims||0;
- return Number.isInteger(used)&&used>=0&&used<5;
+/* Reservations belong to the Castle. Cancelling returns a slot there, and
+ * losing a Castle cannot transfer its spent allowance to another Castle. */
+function mercenaryKipchakAvailable(b,civs,techs,dip){
+ return b.k==='castle'&&(b.mercKipchakClaims??0)<5&&
+  Array.isArray(civs)&&
+  civs.some((id,team)=>id===31&&techs?.[team]?.ut31p&&
+   (team===b.t||dip?.[b.t]?.[team]==='ally'));
 }
 function hasCircumnavigation(team,world=S){
  return world?.civ?.[team]===26&&!!world.tech?.[team]?.circumnavigation;
@@ -453,8 +475,7 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  if(b.k==='bar'&&civ?.n==='Goths'&&techs?.[b.t]?.ut18)return [...new Set([...eligible.filter(k=>k!=='legionary'),civ.uu])];
  // Castles cannot independently create foot Crossbowmen; scripted units may still exist.
  if(b.k==='castle')return c?[...new Set([...eligible.filter(k=>k!=='xbow'),c.uu,
-  ...(civs?.[b.t]===30&&techs?.[b.t]?.ut30p?['flamecamel']:[]),
-  ...(mercenaryKipchakAvailable(b.t,civs,techs)?['kipchak']:[])])]:eligible.filter(k=>k!=='xbow');
+  ...(mercenaryKipchakAvailable(b,civs,techs,dip)?['mercKipchak']:[])])]:eligible.filter(k=>k!=='xbow');
  // Chemistry is a real training prerequisite, also for authenticated peers.
  if(b.k==='dock'){
   const id=civs?.[b.t];
@@ -549,7 +570,7 @@ const CIV_CORE_MILITARY=Object.freeze({
  'Malians':'mltcpvaesk',
  'Koreans':'mltcphvaesku',
  'Magyars':'mltcphvaeskdu',
- 'Portuguese':'mltcpvaesku','Burmese':'mltphvaesku','Vietnamese':'mltcphvaesk','Bulgarians':'mltcpvaesku','Tatars':'mltcpvaesku','Cumans':'mltcpvaesku','Lithuanians':'mltcphvaeskd','Burgundians':'mltcphvaesku',
+ 'Portuguese':'mltcpvaesku','Burmese':'mltphvaesku','Vietnamese':'mltcphvaesk','Bulgarians':'mltpvaesku','Tatars':'mltcpvaesku','Cumans':'mltcpvaesku','Lithuanians':'mltcphvaeskd','Burgundians':'mltcphvaesku',
  'Sicilians':'mltcphvaesku',
  'Poles':'mltcphvaesku',
  'Bohemians':'mltcphvesk',
@@ -576,7 +597,7 @@ const CIV_FIELD_RESEARCH=Object.freeze({
  'Slavs':'bh','Huns':'rbh','Goths':'rbh','Aztecs':'r',
  'Mayans':'r','Incas':'r','Ethiopians':'rh','Malians':'bh',
  'Koreans':'rh','Magyars':'rbh',
- 'Portuguese':'rbh','Burmese':'rbh','Vietnamese':'rbh','Bulgarians':'rbh','Tatars':'rbh','Cumans':'rbh','Lithuanians':'rbh','Burgundians':'rbh',
+ 'Portuguese':'rbh','Burmese':'rbh','Vietnamese':'rbh','Bulgarians':'rbh','Tatars':'rbh','Cumans':'rb','Lithuanians':'rbh','Burgundians':'rbh',
  'Sicilians':'rbh',
  'Poles':'rbh',
  'Bohemians':'rh',
@@ -923,6 +944,8 @@ const MELEE_RESEARCH_KEYS=Object.freeze({forging:'f',ironCasting:'i',blastFurnac
 const CORE_MILITARY_RESEARCH_KEYS=Object.freeze({man:'m',longs:'l',twohand:'t',champ:'c',pike:'p',halb:'h',lcav:'v',cavl:'a',pala:'d',huss:'u',elsk:'e'});
 const CORE_MILITARY_UNIT_KEYS=Object.freeze({scout:'s',knight:'k'});
 const ARCHERY_RESEARCH_KEYS=new Set(['xbow','arb','thumb']);
+const PARTHIAN_TACTICS_CIVILIZATIONS=new Set(['Bulgarians','Burmese','Cumans','Georgians','Huns','Japanese',
+ 'Khmer','Magyars','Mongols','Persians','Saracens','Tatars','Turks']);
 // Update 188329 technology 15. Crown's Indians use the Hindustani catalogue.
 const GUILDS_EXCLUSIONS=new Set(['Aztecs','Chinese','Franks','Gurjaras','Indians','Khmer',
  'Magyars','Malay','Mongols','Poles','Saracens','Slavs','Vikings']);
@@ -930,6 +953,7 @@ const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civ
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
  const l=(B[b.k]?.rs||[]).filter(k=>(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index))&&
   (k!=='bombardTower'||BOMBARD_TOWER_CIVILIZATIONS.includes(index))&&
+  (k!=='parthianTactics'||PARTHIAN_TACTICS_CIVILIZATIONS.has(c?.n))&&
   (index===27||index===28||!['twoManSaw','fishingLines','gillnets'].includes(k))&&
   (index===27||!['careening','dryDock','clinkerConstruction','carvelHull','demolitionShip','heatedShot'].includes(k))&&!(index===27&&['galleon','fastFire','navalAtk','navalHull'].includes(k)));
  const allowed=c&&CIV_ARCHERY_RESEARCH[c.n];
@@ -963,7 +987,7 @@ const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civ
  const regional=finalList.filter(k=>k!=='savar'||index===4).filter(k=>(k!=='heavyBatele'||index!==37)&&(k!=='imperialCamel'||index===13)&&(k!=='houfniceUpgrade'||index===36)&&(k!=='legionaryUpgrade'||index===40)&&(index!==40||!['twohand','champ'].includes(k))).filter(k=>{
   // Regional upgrade research and production share the same legal roster for
   // solo commands, host-validated multiplayer, AI and the Xbox technology tree.
-  const upgradeUnit={warHulk:'hulk',carrack:'hulk',wingedHussar:'winged',hcamel:'camel',eliteEagle:'eagle',heavyCavArch:'cavarch',eliteTurtle:'turtle',eliteCaravel:'caravel',eliteLongship:'longship',heavyBatele:'batele'}[k];
+  const upgradeUnit={warHulk:'hulk',carrack:'hulk',wingedHussar:'winged',hcamel:'camel',eliteEagle:'eagle',heavyCavArch:'cavarch',eliteTurtle:'turtle',eliteCaravel:'caravel',eliteLongship:'longship',heavyBatele:'batele',eliteShrivamsha:'shrivamsha'}[k];
   return !upgradeUnit||REGIONAL_UNIT_ACCESS.some(rule=>rule.unit===upgradeUnit&&
    rule.buildings.includes(b.k)&&rule.civilizations.includes(index));
  });
@@ -971,6 +995,7 @@ const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civ
   (!regional.includes('elsk')||!world?.tech?.[b.t]?.imperialSkirmisher&&!alliedCivilizationIds(b.t,world).includes(28)))
   return regional.filter(k=>k!=='imperialSkirmisher');
  if(regional.includes('wingedHussar'))return regional.filter(k=>k!=='huss');
+ if(b.k==='krepost'&&index===29)return [...regional,c.elite.k];
  return b.k==='castle'&&c?[...new Set([...regional,c.ut.k,...(c.ut2?[c.ut2.k]:[]),...(c.elite?[c.elite.k]:[])])]:regional;
 };
 
@@ -987,9 +1012,9 @@ function technologyTreeModel(team=0,world=S){
  for(const kind of Object.keys(B)){
   if(!civilizationBuildingAllowed(kind,team,world.civ))continue;
   const building=B[kind],ref={k:kind,t:team},unlock=buildingUnlock(kind,team,world);
-  const units=trOf(ref,world.civ,world.tech,world.age,world.dip??null).filter(key=>!!U[key]).map(key=>{
-   const d=U[key],unlock=unitTrainingUnlock(ref,key,world);
-   return {id:key,name:burmeseWarshipProfile(key,team,world)?.name??(key==='hulk'?HULK_TIERS[burmeseWarshipTier(team,world)].name:key==='camel'&&imperialCamelActive(team,world)?TE.imperialCamel.n:d.n),age:unlock.age,pre:unlock.pre,
+  const units=trOf(ref,world.civ,world.tech,world.age,world.dip??null).filter(key=>!!U[trainingUnitKind(key)]).map(key=>{
+   const d=U[trainingUnitKind(key)],unlock=unitTrainingUnlock(ref,key,world);
+   return {id:key,name:key==='mercKipchak'?unitName(key,team,world):burmeseWarshipProfile(key,team,world)?.name??(key==='hulk'?HULK_TIERS[burmeseWarshipTier(team,world)].name:key==='camel'&&imperialCamelActive(team,world)?TE.imperialCamel.n:d.n),age:unlock.age,pre:unlock.pre,
     cost:{...(typeof unitTrainingCost==='function'?unitTrainingCost(team,key,world.civ,world.tech,world.age):d.cost||{})},
     state:unlock.state,reason:unlock.reason.replace(/^Requires /,'Needs ')};
   });

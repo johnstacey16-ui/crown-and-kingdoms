@@ -70,15 +70,29 @@ function retainedNomadCapacity(team){
  return S?.civ?.[team]===2&&S.tech?.[team]?.ut2&&
   Number.isInteger(value)&&value>=0&&value<=1000&&value%5===0?value:0;
 }
-const capOf=t=>Math.min(popLimit,10+retainedNomadCapacity(t)+5*S.bs.filter(b=>b&&b.t===t&&b.done&&b.hp>0&&(b.k==='house'||b.k==='folwark'&&S.civ?.[t]===35)).length+
+const capOf=t=>Math.min(popLimit,10+retainedNomadCapacity(t)+S.bs.reduce((n,b)=>{
+ if(!b||b.t!==t||!b.done||b.hp<=0)return n;
+ if(b.k==='krepost')return n+20;
+ return b.k==='house'||b.k==='folwark'&&S.civ?.[t]===35?n+5:n;
+},0)+
  (typeof alliedCivilizationIds==='function'&&typeof CIV!=='undefined'&&
   alliedCivilizationIds(t).some(id=>CIV[id]?.teamDockPopulation===5)?
   5*S.bs.filter(b=>b&&b.t===t&&b.done&&b.hp>0&&b.k==='dock').length:0));
-// Training reserves slots; spawning tests living units so its own reservation cannot block completion.
-const livePopulation=t=>S.us.reduce((n,u)=>n+(u&&u.t===t&&u.hp>0?(S.civ?.[t]===38&&S.tech?.[t]?.ut38p&&['vil','mon'].includes(u.k)?.9:S.civ?.[t]===42&&S.tech?.[t]?.ut42p&&U[u.k]?.mt?.8:1):0),0)+(S.bs?.reduce((n,b)=>n+(b&&b.t===t&&b.hp>0&&b.k==='feitoria'?20:0),0)||0);
-const popOf=t=>livePopulation(t)+queuedPopulation(t)-
- (S.civ?.[t]===38&&S.tech?.[t]?.ut38p?.1*S.bs.reduce((n,b)=>n+(b&&b.t===t&&b.hp>0&&Array.isArray(b.q)?b.q.filter(q=>q&&['vil','mon'].includes(q.k)).length:0),0):0)-
- (S.civ?.[t]===42&&S.tech?.[t]?.ut42p?.2*S.bs.reduce((n,b)=>n+
-  (b&&b.t===t&&b.hp>0&&Array.isArray(b.q)?b.q.filter(q=>q&&U[q.k]?.mt).length:0),0):0);
+function isMountedUnit(kind){return !!(U[kind]?.mt||CAVARM.has(kind))}
+function unitPopulationTenths(team,kind){
+ const civ=S.civ?.[team],tech=S.tech?.[team];
+ if(civ===38&&tech?.ut38p&&(kind==='vil'||kind==='mon'))return 9;
+ if(civ===42&&tech?.ut42p&&isMountedUnit(kind))return 8;
+ return 10;
+}
+// Training reserves slots. Spawning checks active units and pending
+// dismounts so a queue cannot block its own completion. Use exact tenths.
+const livePopulation=t=>S.us.reduce((n,u)=>n+(u&&u.t===t&&u.hp>0?unitPopulationTenths(t,u.k):0),0)/10+
+ (S.bs?.reduce((n,b)=>n+(b&&b.t===t&&b.hp>0&&b.k==='feitoria'?20:0),0)||0)+
+ (S.konnikDismounts?.reduce((n,u)=>n+Number(u.t===t),0)||0);
+const popOf=t=>Math.round((livePopulation(t)+queuedPopulation(t))*10)/10;
+function unitFitsPopulation(team,kind,used,capacity=capOf(team)){
+ return Math.round(used*10)+unitPopulationTenths(team,kind)<=capacity*10;
+}
 const can=(t,c)=>Object.keys(c).every(k=>S.res[t][k]>=c[k]),pay=(t,c,m=-1)=>{for(const k in c)S.res[t][k]+=m*c[k]};
 const cs=c=>Object.entries(c).map(([k,v])=>v+k.toUpperCase()).join(' ')||'free';

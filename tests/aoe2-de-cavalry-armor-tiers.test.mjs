@@ -1,8 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
-import {readFileSync} from 'node:fs';
-import {headlessGame} from './helpers/headless-game.mjs';
+import {blacksmithArmorFixture} from './helpers/headless-game.mjs';
 
 // Source: AoE2 DE 185872, SiegeEngineers/aoe2techtree data/data.json
 // blob c4f7da961e82a8231b1ba49459949c4d6e479bc8.
@@ -37,23 +35,7 @@ const EXPECTED=Object.freeze({
   "Magyars": "cp"
 });
 const BADGE_KEYS=Object.freeze({armC:'s',armC2:'c',armC3:'p'});
-function fixture(){
- const {source,sandbox}=headlessGame();
- const network=['network-sync','network-commands']
-  .map(n=>readFileSync(new URL('../js/'+n+'.js',import.meta.url),'utf8')).join('\n');
- const init=[
-  'seedOv=123456;msz=0;kingdoms=2;cmp=null;gameMode=0;',
-  'startAge=3;startRes=3;startArmy=0;start();snd=0;',
-  'S.civ=[8,2];S.us=[];S.bs=[];S.nodes=[];S.rel=[];',
-  'S.nd.fill(null);S.g.fill(0);S.gt.fill(0);S.wt.fill(0);',
-  'S.ex.fill(1);S.vs.fill(1);S.age=[3,3];S.tech=[{},{}];',
-  'S.res=S.res.map(()=>({f:10000,w:10000,g:10000,s:10000}));',
-  "globalThis.smiths=[addB(0,'smith',12,12,true),addB(1,'smith',32,12,true)];",
-  'globalThis.evalBarding=code=>eval(code);'
- ].join('\n');
- vm.runInNewContext(source+'\n'+network+'\n'+init,sandbox,{timeout:15000});
- return code=>sandbox.evalBarding(code);
-}
+const fixture=()=>blacksmithArmorFixture(2);
 test('26 DE civilization technology trees expose only their source-supported Scale, Chain and Plate Barding',()=>{
  const c=fixture();
  assert.deepEqual(JSON.parse(c('JSON.stringify(CIV.slice(0,26).map(x=>[x.n,CIV_CAVALRY_ARMOR_RESEARCH[x.n]]))')),

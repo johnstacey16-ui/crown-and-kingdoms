@@ -49,8 +49,7 @@ aiTrainTownVillagers(t,vil,bl,tc);
 if(S.age[t]>=1&&vil.length>=6&&!cnt('bar'))aiBuild(vil,'bar',t);
 
 if(S.age[t]>=1&&!cnt('market')&&vil.length>=14&&arm.length>=6)aiBuild(vil,'market',t);
-// Paid Castle/Imperial expansions stop at two/three live centres, including foundations.
-if(cnt('tc')<aiTownCentreLimit(S.age[t],S.t,vil.length,vm)&&can(t,B.tc.cost))aiBuild(vil,'tc',t);
+if(cnt('tc')<aiTownCentreLimit(S.age[t],S.t,vil.length,vm,S.civ?.[t]))aiBuild(vil,'tc',t);
 if(S.age[t]>=1&&S.civ?.[t]===34&&cnt('donjon')<2&&vil.length>=12&&can(t,B.donjon.cost))aiBuild(vil,'donjon',t);
 if(S.age[t]>=1&&vil.length>=12&&bl.filter(b=>b.k==='wall'&&b.hp>0).length<PERS[aip].wl&&(cnt('tower')>=Math.min(PERS[aip].tw,2)||R.s>=130))aiWall(vil,tc,t);
 if(S.age[t]>=1&&vil.length>=9&&!cnt('dock')&&(arm.length>=6||navalThreatCount>0)&&(navalThreatCount>0||S.nodes.some(n=>n.fi&&Math.hypot(n.x-tc.x,n.y-tc.y)<24)))aiDock(vil,tc,t);
@@ -67,7 +66,7 @@ if(vil.length>=7&&S.bs.filter(b=>b.t===t&&b.k==='bar'&&b.hp>0).length<1+(arm.len
   else if(vil.length>=11&&cnt('mine')<1+(S.t>600)+(S.t>1200)+(S.t>1800))aiNear(vil,'mine',['g','s'],t);
  }
  if(vil.length>=8&&cnt(S.civ?.[t]===35?'folwark':'mill')<1+(S.t>900)+(S.t>1800))aiNear(vil,S.civ?.[t]===35?'folwark':'mill',['f'],t);
-else if(cnt('rng')&&S.age[t]>=1&&vil.length>=12&&!cnt('stable')&&(arm.length>=4))aiBuild(vil,'stable',t);else if(cnt('bar')&&S.age[t]>=1&&vil.length>=12&&!cnt('smith')&&(arm.length>=4))aiBuild(vil,'smith',t);else if(S.age[t]>=1&&cnt('tower')<PERS[aip].tw&&vil.length>=12)aiBuild(vil,'tower',t);else if(S.age[t]>=2&&!cnt('castle')&&vil.length>=14)aiBuild(vil,'castle',t);else if(S.age[t]>=2&&!cnt([41,42].includes(S.civ?.[t])?'fchurch':'monastery')&&vil.length>=14)aiBuild(vil,[41,42].includes(S.civ?.[t])?'fchurch':'monastery',t);else if(S.age[t]>=2&&!cnt('siege')&&vil.length>=16)aiBuild(vil,'siege',t);else if(S.age[t]>=2&&!cnt('univ')&&cnt('smith')&&vil.length>=18)aiBuild(vil,'univ',t);else if(vm===1&&S.age[t]>=3&&!cnt('wonder')&&vil.length>=20)aiBuild(vil,'wonder',t);
+else if(cnt('rng')&&S.age[t]>=1&&vil.length>=12&&!cnt('stable')&&(arm.length>=4))aiBuild(vil,'stable',t);else if(cnt('bar')&&S.age[t]>=1&&vil.length>=12&&!cnt('smith')&&(arm.length>=4))aiBuild(vil,'smith',t);else if(S.age[t]>=1&&cnt('tower')<PERS[aip].tw&&vil.length>=12)aiBuild(vil,'tower',t);else if(S.age[t]>=2&&!cnt('castle')&&vil.length>=14)aiBuild(vil,'castle',t);else if(S.age[t]>=2&&!cnt([41,42].includes(S.civ?.[t])?'fchurch':'monastery')&&vil.length>=14)aiBuild(vil,[41,42].includes(S.civ?.[t])?'fchurch':'monastery',t);else if(!cnt('siege')&&buildingUnlock('siege',t,S).state==='available'&&vil.length>=16)aiBuild(vil,'siege',t);else if(S.age[t]>=2&&!cnt('univ')&&cnt('smith')&&vil.length>=18)aiBuild(vil,'univ',t);else if(vm===1&&S.age[t]>=3&&!cnt('wonder')&&vil.length>=20)aiBuild(vil,'wonder',t);
  else if(S.age[t]>=3&&S.civ?.[t]===26&&buildingUnlock('feitoria',t).state==='available'&&cnt('feitoria')<2&&vil.length>=18&&popOf(t)+20<=capOf(t)&&can(t,B.feitoria.cost))aiBuild(vil,'feitoria',t);else if(S.age[t]>=1&&!cnt('market')&&vil.length>=14)aiBuild(vil,'market',t);
 if(S.tech[t]?.bombardTower&&cnt('tower')&&!cnt('bombardTower')&&vil.length>=18)aiBuild(vil,'bombardTower',t);
 if(S.age[t]>=3&&civilizationBuildingAllowed('caravanserai',t)&&!cnt('caravanserai')&&can(t,B.caravanserai.cost)){
@@ -76,15 +75,17 @@ if(S.age[t]>=3&&civilizationBuildingAllowed('caravanserai',t)&&!cnt('caravansera
  if(market)aiBuild(vil,'caravanserai',t,market);
 }
 if(S.age[t]>=1&&S.t>420&&vil.length>=12&&cnt('tower')<PERS[aip].tw&&can(t,B.tower.cost))aiBuild(vil,'tower',t);
-if(PERS[aip].cv&&S.age[t]>=1&&cnt('bar')&&!cnt('stable')&&vil.length>=10&&(arm.length>=4||R.w>=B.stable.cost.w+100)&&can(t,B.stable.cost))aiBuild(vil,'stable',t);
-if(PERS[aip].rg&&cnt('bar')&&cnt('rng')<2&&vil.length>=10&&(arm.length>=4||R.w>=B.rng.cost.w+100)&&can(t,B.rng.cost))aiBuild(vil,'rng',t);
+const stableCost=civilizationBuildingCost('stable',t),rangeCost=civilizationBuildingCost('rng',t);
+if(PERS[aip].cv&&S.age[t]>=1&&cnt('bar')&&!cnt('stable')&&vil.length>=10&&(arm.length>=4||R.w>=stableCost.w+100)&&can(t,stableCost))aiBuild(vil,'stable',t);
+if(PERS[aip].rg&&cnt('bar')&&cnt('rng')<2&&vil.length>=10&&(arm.length>=4||R.w>=rangeCost.w+100)&&can(t,rangeCost))aiBuild(vil,'rng',t);
 {const g=AG[S.age[t]+1];if(g&&!tc.rs&&vil.length>=8){
- const gate=ageRequirements(t);
+ const gate=ageRequirements(t),needs=agePrerequisiteKinds(t);
  if(gate.ready){if(can(t,g.cost))research(tc,'age')}
- else if(vil.length>=10&&!bl.some(x=>!x.done&&x.hp>0&&g.needs.includes(x.k))){
+ else if(vil.length>=10&&!bl.some(x=>!x.done&&x.hp>0&&needs.includes(x.k))){
   // Finish the two distinct current-age buildings needed for advancement.
   // Do not keep adding duplicates while a prerequisite is under construction.
-  const options=[...new Set(g.needs)].filter(k=>B[k]&&(B[k].age||0)===S.age[t]&&!bl.some(x=>x.k===k&&x.hp>0)&&can(t,B[k].cost)).sort((a,b)=>Object.values(B[a].cost).reduce((n,v)=>n+v,0)-Object.values(B[b].cost).reduce((n,v)=>n+v,0));
+  const totalCost=k=>Object.values(civilizationBuildingCost(k,t)).reduce((n,v)=>n+v,0);
+  const options=[...new Set(needs)].filter(k=>buildingUnlock(k,t,S).state==='available'&&!cnt(k)&&can(t,civilizationBuildingCost(k,t))).sort((a,b)=>totalCost(a)-totalCost(b));
   if(options.length)aiBuild(vil,options[0],t)
  }
 }}

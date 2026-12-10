@@ -21,14 +21,14 @@ const DS={'Battle Elephant':'Heavy cavalry that tramples nearby enemies.','Elite
 'Centurion':'Roman mounted commander; nearby Militia and Legionaries attack and move faster.',
 'Legionary':'Roman armoured infantry replacing the late Militia line after research.',
 'Legionary Upgrade':'Turns Roman Militia into Legionaries and unlocks Barracks production.',
-'Ballistas':'Roman Scorpions attack faster and Galleys deal more damage.',
-'Comitatenses':'Roman infantry and cavalry train faster and charge for bonus damage.',
-'Elite Centurion':'Roman Centurions gain strength and a wider infantry aura.',
+'Ballistas':'Scorpions fire 33% faster and the Galley line gains 2 attack.',
+'Comitatenses':'Militia, Legionaries, Knights and Centurions train 50% faster and gain a +5 charge attack.',
+'Elite Centurion':'Centurions gain 45 HP, 2 attack and 1 melee armour. The infantry aura reaches 12 tiles and grants 15% movement speed.',
 'Composite Bowman':'Armenian archer. Ignores enemy unit armour when dealing ranged damage.',
 'Warrior Priest':'Armenian fighting healer. Fereters improves its healing.',
 'Monaspa':'Georgian cavalry. Nearby friendly Knights and Monaspas boost its melee damage.',
 'Cilician Fleet':'War Galleys and Dromons gain +1 range. Demolition Ships gain a 20% larger blast radius.',
-'Fereters':'Armenian infantry gains 30 hit points and Warrior Priests heal faster.',
+'Fereters':'Armenian infantry other than Spearmen gain 30 hit points. Warrior Priests heal twice as fast.',
 'Svan Towers':'Georgian defensive buildings gain +2 attack.',
 'Aznauri Cavalry':'Georgian mounted troops consume 20% less population capacity.',
 'Leitis':'Lithuanian heavy cavalry. Bypasses melee armour on units and gains attack from stored relics.',
@@ -47,8 +47,9 @@ function stt(a){
  if(a.k==='mon')return 'Conversion '+conversionRange(a,null)+'  Faith '+Math.floor(a.faith??100)+'%';
  const b=(d.rng<2?meleeResearchAttackBonus(t,a.k):arrowBonus(a))+
   (a.k==='scout'&&(S.age?.[a.t]||0)>=1?2:0)+researchedUnitAttackBonus(a.k,a.t,t)+
-  (typeof lithuanianRelicAttack==='function'?lithuanianRelicAttack(a):0);
- const baseAttack=burmeseWarshipProfile(a.k,a.t)?.damage??d.dmg;
+  (typeof lithuanianRelicAttack==='function'?lithuanianRelicAttack(a):0)+
+  (typeof georgianMonaspaFormationBonus==='function'?georgianMonaspaFormationBonus(a):0);
+ const baseAttack=unitBaseAttack(a.k,a.t);
  return 'Atk '+baseAttack+(b?'+'+b:'')+'  Armor '+combatArmor(a,'m')+'/'+combatArmor(a,'p')+
   (d.rng>2?'  Rng '+attackRange(a):'');
 }

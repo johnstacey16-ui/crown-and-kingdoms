@@ -78,7 +78,7 @@ test('real Konnik dismount and Flemish conversion select their new painted forms
  run("seedOv=123456;start();S.civ=[29,1];globalThis.mounted=addU(0,'konnik',22,28);globalThis.enemy=addU(1,'knight',22.5,28);mounted.hp=1");
  const mounted=pack.atlases.find(a=>a.id==='painted-motion-konnik').meta.anims['konnik/idle/0'];
  assert.equal(run('JSON.stringify(unitAssetFrame(mounted.k,mounted.t,unitVisualPose(mounted,S.t)).sourceFrame)'),JSON.stringify(mounted.frames[0]));
- run('dmgT(enemy,mounted);globalThis.foot=S.us[S.us.length-1]');
+ run('dmgT(enemy,mounted);S.t+=KONNIK_DISMOUNT_DELAY;tickKonnikDismounts();globalThis.foot=S.us[S.us.length-1]');
  assert.equal(run('foot.k'),'footkonnik');
  const foot=pack.atlases.find(a=>a.id==='painted-motion-footkonnik').meta.anims['footkonnik/idle/0'];
  assert.equal(run('JSON.stringify(unitAssetFrame(foot.k,foot.t,unitVisualPose(foot,S.t)).sourceFrame)'),JSON.stringify(foot.frames[0]));

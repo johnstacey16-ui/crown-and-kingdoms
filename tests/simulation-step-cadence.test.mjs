@@ -22,7 +22,7 @@ function fixture({width=20,height=20,campaign=null,victory=0}={}){
   retryAutomaticFarmWorkers:record('retry'),farmFood:()=>{calls.push('farm');return 80},
   note:record('note'),upU:record('units'),sep:record('separation'),
   WL:record('wildlife'),cmpTick:record('campaign'),vict:record('victory'),
-  elim:record('elimination'),upB:record('buildings'),pjs:record('projectiles'),
+  elim:record('elimination'),tickLivestockMills:record('livestock'),upB:record('buildings'),pjs:record('projectiles'),
   ai:record('ai'),compactPositive:()=>{},kingdomScore:t=>100+t,
   fog:record('fog'),mmUp:record('minimap')});
  vm.runInContext(stepSource+'\n;globalThis.tick=step;',ctx);
@@ -33,7 +33,7 @@ test('fixed-step preserves farms, orders, relics and passenger update order',()=
  f.tick(1/30);
  assert.deepEqual(f.calls,[
   'retry','farm','note','units','separation','wildlife','elimination',
-  'menu','buildings','projectiles','ai'
+  'menu','livestock','buildings','projectiles','ai'
  ]);
  assert.equal(f.S.vt,1);
  assert.ok(Math.abs(f.S.t-1/30)<1e-12);
@@ -57,6 +57,7 @@ test('score, fog, minimap, worker retry and menu retain the established cadence'
  assert.equal(f.calls.filter(x=>x==='rubble').length,1,'rubble cleanup runs once per 30 simulation ticks');
  assert.equal(f.calls.filter(x=>x==='fog').length,5);
  assert.equal(f.calls.filter(x=>x==='minimap').length,5);
+ assert.equal(f.calls.filter(x=>x==='livestock').length,30);
  assert.deepEqual(Array.from(f.S.scoreCache),[100,101]);
  f.tick(1/30);
  assert.equal(f.calls.filter(x=>x==='retry').length,2);

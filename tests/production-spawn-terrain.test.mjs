@@ -48,7 +48,7 @@ console.log('production-spawn-terrain: passed');
 const queues=readFileSync(new URL('../js/simulation-production-queues.js',import.meta.url),'utf8');
 let live=5,capacity=10,spawnChecks=0;
 S.tech=[{}];
-const waits={S,U:{vil:{}},popLimit:20,livePopulation:()=>live,capOf:()=>capacity,
+const waits={S,U:{vil:{}},popLimit:20,livePopulation:()=>live,unitFitsPopulation:(_team,_kind,used,limit=capacity)=>used+1<=limit,
  spawnPos:b=>{spawnChecks++;return spawnPos(b)}};
 vm.createContext(waits);vm.runInContext(queues.slice(queues.indexOf('function productionQueueWait(')),waits);
 const selected={...tc,t:0,hp:900,done:true,q:[{k:'vil',t:4}]};
