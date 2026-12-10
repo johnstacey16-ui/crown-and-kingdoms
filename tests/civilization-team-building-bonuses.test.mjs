@@ -319,3 +319,20 @@ test('Turkish mining, Scout armour and gunpowder training bonuses stay within th
  run("setDiplomacy(0,1,'neutral');setDiplomacy(0,2,'enemy');upB(gunRange,4)");
  assert.equal(run('gunRange.q[0].t'),31);
 });
+
+test('Lithuanian allies accelerate active Monastery queues once until the last alliance ends',()=>{
+ for(const queue of ['q','rs']){
+  const run=fixture();
+  run("S.civ=[0,32,32];globalThis.house=addB(0,'monastery',30,30,true)");
+  const remaining=queue==='q'?'house.q[0].t':'house.rs.t';
+  run(queue==='q'?"house.q=[{k:'mon',t:20}]":"house.rs={k:'sanctity',t:20}");
+  const tick=()=>run('upB(house,1);'+remaining);
+  close(tick(),19,'unallied');
+  run("setDiplomacy(0,1,'ally');setDiplomacy(0,2,'ally')");
+  close(tick(),17.8,'duplicate allies do not stack');
+  run("setDiplomacy(0,1,'neutral')");
+  close(tick(),16.6,'one ally remains');
+  run("setDiplomacy(0,2,'enemy')");
+  close(tick(),15.6,'normal rate resumes');
+ }
+});
