@@ -21,6 +21,10 @@ Several pre-November journals duplicated dated checkpoints or contained supersed
 - [Full Xbox delivery plan and CK evidence](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8b1cf4bec0a809b3024644a7a6f0eeb736081b51/XBOX_SERIES_X_FULL_PARITY_AND_MULTIPLAYER_PLAN.md).
 - [November graphics investigations](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8b1cf4bec0a809b3024644a7a6f0eeb736081b51/GRAPHICS_ACCEPTANCE.md), [hosting and transport investigations](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8b1cf4bec0a809b3024644a7a6f0eeb736081b51/FREE_HOSTING.md) and [17–30 November build journal](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8b1cf4bec0a809b3024644a7a6f0eeb736081b51/.github/skills/browser-rts-game-dev/references/journal.md#2026-11-17--graphics-integration-candidate).
 
+## Archived on 10 December 2026
+
+- [Complete 1–10 December build journal](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/d22c729afbd998c2b25dee6da306b8680c825fce/.github/skills/browser-rts-game-dev/references/journal.md) — feature implementation notes, source references and original commit identifiers. The live journal retains the reusable methods.
+
 ## Retained historical snapshots
 
 - [Full pre-slimming graphics acceptance journal](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/763caa425a2684f4d79de1b2c21f14639aefb6d8/GRAPHICS_ACCEPTANCE.md) — old measured renders, art-production increments, Chromebook/Chromium and Xbox observations; the **current short gate** remains at [GRAPHICS_ACCEPTANCE.md](../GRAPHICS_ACCEPTANCE.md).

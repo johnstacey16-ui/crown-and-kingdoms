@@ -58,7 +58,18 @@ const checks = [
   ['infantry armour upgrades use explicit unit classes', source.includes("const INFARM=new Set(['condottiero','mil','spear','tk','woad','bers','saml','huskarl','jaguar','kamayuk','shotel','axe','gbeto','eagle','footkonnik','flemish','serjeant','obuch','urumi','legionary','chakram','warpriest','ghulam'])")],
   ['archer armour upgrades use explicit unit classes', source.includes("const ARCHARM=new Set(['slinger','arc','xbow','lbow','skirm','genoa','plumed','chuko','jan','hcan','conq','wagon','eled','mgd','cavarch','arambai','rattan','kipchak','ratha','rathaM','composite'])")],
   ['Caucasus mounted class receives actual cavalry Blacksmith armour',/const CAVARM=new Set\(\[[^\]]*'monaspa'[^\]]*\]\)/.test(source)],
-   ['combat damage applies both armour class upgrades', source.includes("ib=(INFARM.has(t.k)?((ta.armI?1:0)+(ta.armI2?1:0)+(ta.armI3?(cls==='p'?2:1):0)):0)+(ARCHARM.has(t.k)?((ta.armR?1:0)+(ta.armR2?1:0)+(ta.armR3?(cls==='p'?2:1):0)):0)+(CAVARM.has(t.k)&&t.k!=='ratha'&&t.k!=='rathaM'?((ta.armC?1:0)+(ta.armC2?1:0)+(ta.armC3?(cls==='p'?2:1):0)):0)")],
+  ['combat damage applies all three Blacksmith armour classes and preserves Ratha eligibility', vm.runInNewContext(
+   scriptByPath.get('./js/config.js')+'\n'+
+   [...scriptByPath.get('./engine.js').matchAll(/^const (?:INFARM|ARCHARM|CAVARM)=new Set\([^\n]+\);$/gm)].map(m=>m[0]).join('\n')+'\n'+
+   scriptByPath.get('./js/simulation-combat-bonuses.js')+'\n;'+
+   '(()=>{const kinds=["mil","arc","knight","ratha","rathaM"],classes=["m","p","s"];'+
+   'for(const kind of kinds){for(const cls of classes){S.tech[0]={};const baseline=combatArmor({k:kind,t:0},cls);'+
+   'for(const [keys,eligible] of [[["armI","armI2","armI3"],kind==="mil"],'+
+   '[["armR","armR2","armR3"],kind==="arc"||kind==="ratha"||kind==="rathaM"],'+
+   '[["armC","armC2","armC3"],kind==="knight"]]){'+
+   'S.tech[0]=Object.fromEntries(keys.map(key=>[key,1]));'+
+   'if(combatArmor({k:kind,t:0},cls)-baseline!==(eligible?(cls==="p"?4:3):0))return false;'+
+   '}}}return true})()', {S:{tech:[{}],civ:[0],age:[3]},MA:{},PRA:{}})],
   ['siege splash damages hostile units only', source.includes('(e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&!e.ld&&(e.x-ix)*(e.x-ix)+(e.y-iy)*(e.y-iy)<splash2')],
   ['siege splash can damage nearby hostile buildings', source.includes('for(const e of S.bs)if((e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&(e.x+(e.s||0)/2-ix)**2+(e.y+(e.s||0)/2-iy)**2<splash2)dmgT(p.a,e)')],
   ['siege auto-targeting prioritises hostile buildings in range', (()=>{const start=source.indexOf('function foe(u,r,building){'),siege=source.indexOf('if(U[u.k]?.sg){',start),indexed=source.indexOf('b=nearestFoeUnit(u,r);if(b)return b;',start),fallback=source.indexOf('for(const q of S.bs)',indexed);return start>=0&&siege>start&&source.indexOf('if(b)return b',siege)<indexed&&indexed>siege&&fallback>indexed})()],
