@@ -1,7 +1,7 @@
 /* Crown & Kingdoms — AI placement and construction actions. */
 // Uses earlier-loaded ai-policy builder selection and world placement guards.
 // Optional placement anchors keep trade buildings near an active endpoint.
-function aiBuild(vs,k,t=1,anchor=null){if(typeof buildingUnlock==='function'&&buildingUnlock(k,t,S).state!=='available')return;if(typeof civilizationBuildingAllowed==='function'&&!civilizationBuildingAllowed(k,t))return;if(B[k]?.pop&&popOf(t)+B[k].pop>capOf(t))return;if(k==='tc'&&(vm===6||t===1&&typeof cmp!=='undefined'&&cmp?.i===14))return;const d=B[k],cost=typeof civilizationBuildingCost==='function'?civilizationBuildingCost(k,t):B[k].cost,tc=S.bs.find(b=>b.t===t&&b.k==='tc'&&b.hp>0&&b.done)||S.bs.find(b=>b.t===t&&b.k==='tc'&&b.hp>0);if(!tc||!vs.some(aiAvailableBuilder)||d.age>S.age[t]||!can(t,cost))return;
+function aiBuild(vs,k,t=1,anchor=null){const unlock=typeof buildingUnlock==='function'?buildingUnlock(k,t,S):null;if(unlock&&unlock.state!=='available')return;if(typeof civilizationBuildingAllowed==='function'&&!civilizationBuildingAllowed(k,t))return;if(B[k]?.pop&&popOf(t)+B[k].pop>capOf(t))return;if(k==='tc'&&(vm===6||t===1&&typeof cmp!=='undefined'&&cmp?.i===14))return;const d=B[k],cost=typeof civilizationBuildingCost==='function'?civilizationBuildingCost(k,t):B[k].cost,tc=S.bs.find(b=>b.t===t&&b.k==='tc'&&b.hp>0&&b.done)||S.bs.find(b=>b.t===t&&b.k==='tc'&&b.hp>0);if(!tc||!vs.some(aiAvailableBuilder)||(!unlock&&d.age>S.age[t])||!can(t,cost))return;
 const origin=anchor||tc,span=anchor?B.caravanserai.tradeAura.radius*2:26+Math.min(60,S.bs.length);
 for(let i=0;i<60;i++){
 const x=(origin.x+1+(S.r()-.5)*span)|0,y=(origin.y+1+(S.r()-.5)*span)|0;

@@ -4,6 +4,7 @@
 /* Canonical discounted unit costs, shared by AI, UI and authoritative host.
  * Unit catalogue remains immutable and cancellation refunds the paid amount. */
 function unitEffectiveAge(team,kind,civs=S?.civ){
+ if(civs?.[team]===31&&kind==='ram')return 1;
  if(civs?.[team]===27&&kind==='trn')return 0;
  if(civs?.[team]===27&&(kind==='demo'||Object.hasOwn(BURMESE_WARSHIPS,kind)))return 1;
  const age=Number.isInteger(U[kind]?.age)?U[kind].age:0;

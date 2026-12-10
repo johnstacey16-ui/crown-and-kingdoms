@@ -298,6 +298,7 @@ B.caravanserai={n:'Caravanserai',s:4,hp:2700,cost:{w:175,s:50},bt:60,age:3,
  onlyCivs:[4,13],armor:{m:3,p:10},tradeAura:{radius:8,speed:1.2,healPerSecond:1}};
 B.bombardTower={n:'Bombard Tower',s:1,hp:2220,cost:{g:100,s:125},bt:80,age:3,
  onlyCivs:BOMBARD_TOWER_CIVILIZATIONS,tech:'bombardTower',atk:'bta',sight:10,armor:{m:3,p:9}};
+const CUMAN_FEUDAL_TOWN_CENTRE_TIME=270;
 function buildingMasonryMultiplier(kind){return B[kind]?.masonryMultiplier??1.4}
 const NM={w:'Tree',f:'Food',g:'Gold',s:'Stone'},TASK={i:'Idle',m:'Moving',a:'Attacking',g:'Gathering',b:'Building',p:'Patrolling',v:'Converting',r:'Fetching relic',B:'Boarding',U:'Unloading'};
 const RN={f:'Food',w:'Wood',g:'Gold',s:'Stone'},TR=[['w',100,'g',70],['f',100,'g',70],['g',80,'w',100],['g',80,'f',100],['g',90,'s',100]];

@@ -31,7 +31,7 @@
     };
     const architecture=b=>Number.isInteger(world.age?.[b.t])&&world.age[b.t]>=0&&world.age[b.t]<4?{architectureAge:world.age[b.t]}:{};
     const construction=b=>({...architecture(b),...(b.k==='mule'&&typeof muleCartVisualPose==='function'?{pose:muleCartVisualPose(b,world.t)}:{}),complete:!!b.done,progress:b.done?1:
-      Math.max(0,Math.min(1,Number.isFinite(b.pr)&&B[b.k]?.bt>0?b.pr/B[b.k].bt:0))});
+      Math.max(0,Math.min(1,Number.isFinite(b.pr)&&B[b.k]?.bt>0?b.pr/(b.buildTime??B[b.k].bt):0))});
     function militaryCategory(u){
       const definition=U[u.k];
       if(definition.sh)return null;

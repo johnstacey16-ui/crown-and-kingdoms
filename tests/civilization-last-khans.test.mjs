@@ -447,6 +447,84 @@ test('Flaming Camels resolve each hostile blast victim once with the correct tar
  assert.equal(run('detonateFlamingCamel(bomber)'),false);
 });
 
+test('Cuman Feudal Town Centre foundations reserve the extra slot and preserve their build time',()=>{
+ const run=fixture(31);
+ run(`S.nodes=[];S.age[0]=1;S.age[1]=1;
+  addB(0,'tc',15,25,true);globalThis.worker=addU(0,'vil',33.5,32.5);
+  globalThis.buildAt=(kind,x,y)=>CK_GAME_COMMANDS.execute({type:'build',value:kind,
+   entities:[worker.netId],point:{x,y}},0,2)`);
+ assert.equal(run("buildingUnlock('tc',1,S).state"),'locked');
+ assert.equal(run("buildAt('tc',34,31)"),true);
+ assert.equal(run('worker.tg.buildTime'),270);
+ assert.equal(run("buildingUnlock('tc',0,S).reason"),'Feudal Town Centre limit reached');
+ assert.equal(run("okPlace(0,'tc',39,31)"),false);
+ assert.equal(run("buildAt('tc',39,31)"),false);
+ assert.equal(run('S.res[0].w'),9725);
+ assert.equal(run('S.res[0].s'),9900);
+ run('upU(worker,135)');
+ assert.equal(run('worker.tg.done'),false);
+ assert.equal(run('worker.tg.pr'),135);
+ assert.equal(run("saveG(false,'cuman-feudal-centre')&&loadG(false,'cuman-feudal-centre')"),true);
+ run("globalThis.builder=S.us.find(u=>u.k==='vil');S.age[0]=2");
+ assert.equal(run("buildingUnlock('tc',0,S).state"),'available');
+ run('upU(builder,134)');
+ assert.equal(run('builder.tg.done'),false);
+ run('upU(builder,1)');
+ assert.equal(run('builder.tg.done'),true);
+});
+test('Cuman Feudal siege and discounted military buildings use the same host and production rules',()=>{
+ const run=fixture(31);
+ run(`S.age=[1,1];globalThis.siege=addB(0,'siege',19,23,true);
+  globalThis.foreignSiege=addB(1,'siege',25,23,true)`);
+ assert.equal(run("buildingUnlock('siege',0,S).state"),'available');
+ assert.equal(run("buildingUnlock('siege',1,S).state"),'locked');
+ assert.equal(run("agePrerequisiteKinds(0).includes('siege')"),true);
+ assert.equal(run("agePrerequisiteKinds(1).includes('siege')"),false);
+ for(const k of ['rng','stable']){
+  assert.equal(run(`civilizationBuildingCost('${k}',0).w`),run(`B['${k}'].cost.w`)-75);
+  assert.equal(run(`civilizationBuildingCost('${k}',1).w`),run(`B['${k}'].cost.w`));
+ }
+ const option=kind=>json(run,`CK_GAME_COMMANDS.buildingOptions(S,0,siege).find(o=>o.value==='${kind}')`);
+ assert.equal(option('ram').locked,'');
+ assert.match(option('mang').locked,/Castle/);
+ assert.equal(run("train(foreignSiege,'ram')"),false);
+ assert.equal(run("train(siege,'mang')"),false);
+ assert.equal(run("train(siege,'ram')"),true);
+ run('upB(siege,U.ram.t)');
+ assert.equal(run("S.us.filter(u=>u.k==='ram').length"),1);
+ assert.equal(run("research(siege,'cappedRam')"),false);
+ run('S.age[0]=2');
+ assert.equal(run("agePrerequisiteKinds(0).includes('siege')"),true);
+ assert.equal(run("research(siege,'cappedRam')"),true);
+ run('upB(siege,TE.cappedRam.t)');
+ assert.equal(run('S.tech[0].cappedRam'),1);
+});
+test('Cuman mounted speed rises with age and allied palisade HP follows diplomacy',()=>{
+ const run=fixture(31);
+ run("globalThis.rider=addU(0,'cavarch',22,31);globalThis.foot=addU(0,'mil',23,31);S.tech[0].husb=1");
+ assert.equal(run("rsOf(stable).includes('husb')"),false);
+ for(let age=0;age<=3;age++){
+  run(`S.age[0]=${age}`);
+  assert.ok(Math.abs(run('unitSpeed(rider)')-run('U.cavarch.sp')*(1+age*.05))<1e-9);
+  assert.equal(run('unitSpeed(foot)'),run('U.mil.sp'));
+ }
+ run(`globalThis.own=addB(0,'palisade',21,32,true);
+  globalThis.wall=addB(1,'palisade',22,32,true);wall.hp-=10;
+  globalThis.foundation=addB(1,'palisade',23,32,false);
+  globalThis.stone=addB(1,'wall',24,32,true)`);
+ assert.equal(run('own.mh'),200);
+ assert.equal(run('wall.mh'),150);
+ run("setDiplomacy(0,1,'ally')");
+ assert.equal(run('wall.mh'),200);
+ assert.equal(run('wall.hp'),190);
+ assert.equal(run('foundation.mh'),200);
+ assert.equal(run('stone.mh'),run('B.wall.hp'));
+ assert.equal(run("addB(1,'palisade',25,32,true).mh"),200);
+ run("setDiplomacy(0,1,'neutral')");
+ assert.equal(run('wall.hp'),140);
+ assert.equal(run('own.mh'),200);
+});
+
 test('Cuman Kipchaks fire real multiple arrows and Steppe Husbandry trains cavalry faster',()=>{
  const run=fixture(31);
  run("globalThis.shooter=addU(0,'kipchak',22,28);globalThis.target=addU(1,'mil',25,28)");

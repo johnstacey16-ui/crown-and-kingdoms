@@ -323,3 +323,7 @@ After `00c2b215`, a newly completed Castle Age Town Centre uses the shared deter
 ### 2026-12-10 — Tatar cavalry and siege
 
 After `d25c0468`, Keshik income uses the active combat tick and both ranks share Castle and Elite research ledgers. Imperial Siege Workshops train Flaming Camels through regional availability. Save validation accepts paid legacy Castle queues so they can finish. Silk Armour uses mounted-archer eligibility and Timurid Siegecraft retains its separate Trebuchet range effect. [Keshik](https://aoe2civs.com/unit/keshik) · [Flaming Camel production](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-107882/).
+
+### 2026-12-10 — Construction duration across age changes
+
+Commit `49d068d9` captures a Cuman Feudal Town Centre's build duration on its foundation. The simulation, construction view, saves and network checksum use that same value. The civilization fixture advances age after a mid-build reload and checks that the original remaining work is still required.
