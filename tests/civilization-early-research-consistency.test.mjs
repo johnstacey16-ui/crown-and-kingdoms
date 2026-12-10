@@ -366,3 +366,114 @@ test('a Khmer House at 20% health evacuates around blocked exits and rejects new
  run('house.hp=house.mh*.2+1');
  assert.equal(run('board(arrival)'),true,'repairs make the shelter usable again');
 });
+
+
+test('advanced mining uses eligible depots, prerequisite research and shared controller/host prices',()=>{
+ const run=uiGame();
+ run("globalThis.mine=addB(0,'mine',12,31,true);globalThis.cartDepot=addB(0,'mule',25,31,true);S.sel=[mine];mode='play'");
+ for(const key of ['veinSurvey','quarryHaulage']){
+  const pre=run('TE.'+key+'.pre');
+  const entry=world=>snapshot(run,"technologyTreeModel(0,"+world+").buildings.find(b=>b.id==='mine').research.find(r=>r.id==='"+key+"')");
+  const host=()=>commandOption(run,'mine',key);
+  const tryOrder=(team=0,building='mine')=>run("CK_GAME_COMMANDS.execute({type:'research',entities:["+building+".netId],value:'"+key+"'},"+team+",1)");
+  run("S.civ[0]=0;S.age[0]=1;S.tech[0]={"+pre+":1};mine.rs=null;openMenu()");
+  assert.match(host().locked,/Castle Age/);
+  assert.match(entry('S').reason,/Castle Age/);
+  assert.equal(tryOrder(),false);
+  run("S.age[0]=2;S.tech[0]={};openMenu()");
+  assert.match(host().locked,/Requires /);
+  assert.match(run("menu.items.find(i=>i.l===TE."+key+".n).lk"),/Needs /);
+  assert.equal(tryOrder(),false);
+  run("S.tech[0]["+JSON.stringify(pre)+"]=1;openMenu()");
+  assert.equal(host().locked,'');
+  assert.equal(entry('S').state,'available');
+  assert.deepEqual(snapshot(run,"menu.items.find(i=>i.l===TE."+key+".n).c"),host().cost);
+  assert.equal(tryOrder(1),false);
+  assert.equal(tryOrder(0,'tc'),false);
+  const before=snapshot(run,'S.res[0]');
+  const cost=host().cost;
+  assert.equal(tryOrder(),true);
+  assert.equal(run('mine.rs.k'),key);
+  for(const [resource,amount] of Object.entries(cost))assert.equal(run('S.res[0].'+resource),before[resource]-amount);
+  assert.equal(tryOrder(),false);
+  run('upB(mine,TE.'+key+'.t+1)');
+  assert.equal(entry('S').state,'researched');
+  assert.equal(tryOrder(),false);
+ }
+ // An eligible mobile depot provides the same progression; inaccessible
+ // structures do not expose the new technologies through any research path.
+ for(let civId=0;civId<run('CIV.length');civId++){
+  run('S.civ[0]='+civId);
+  const mule=[41,42].includes(civId);
+  for(const key of ['veinSurvey','quarryHaulage']){
+   assert.equal(run("rsOf(mine).includes('"+key+"')"),!mule);
+   assert.equal(run("rsOf(cartDepot).includes('"+key+"')"),mule);
+   assert.equal(run("technologyTreeModel(0,S).buildings.find(b=>b.id==='"+
+    (mule?'mule':'mine')+"').research.some(r=>r.id==='"+key+"')"),true);
+  }
+ }
+ run("S.civ[0]=41;S.age[0]=2;S.tech[0]={gmine:1};mine.rs=null");
+ assert.equal(run("research(mine,'veinSurvey')"),false);
+ assert.equal(run("research(cartDepot,'veinSurvey')"),true);
+});
+
+test('advanced mining composes with existing economic discounts and supplied-world research timing',()=>{
+ const run=game();
+ run("globalThis.mine=addB(0,'mine',12,31,true);S.civ[0]=36;S.age[0]=2;grantCivilizationAgeResearch(0)");
+ for(const key of ['veinSurvey','quarryHaulage']){
+  const base=snapshot(run,'TE.'+key+'.cost');
+  assert.equal(run('!!S.tech[0].'+key),false,'basic free research is not an advanced grant');
+  assert.deepEqual(snapshot(run,"researchCost(mine,'"+key+"')"),base);
+  assert.equal(run("researchEffectiveAge(mine,'"+key+"',[33])"),1);
+  const preview=civ=>snapshot(run,"technologyTreeModel(0,{...S,civ:["+civ+",0]}).buildings.find(b=>b.id==='mine').research.find(r=>r.id==='"+key+"')");
+  assert.equal(preview(33).age,1);
+  assert.deepEqual(preview(33).cost,{...base,f:Math.ceil(base.f*.6)});
+  assert.deepEqual(preview(28).cost,{f:base.f});
+  assert.equal(preview(28).duration,run('TE.'+key+'.t/2'));
+  assert.equal(preview(36).duration,run('TE.'+key+'.t'));
+ }
+});
+
+test('advanced mining changes actual gathering and stone return thresholds without affecting other resources or teams',()=>{
+ const run=game();
+ run("S.nodes=[];S.tech=[{gmine:1,smine:1},{gmine:1,smine:1}];globalThis.mine=addB(0,'mine',12,31,true);globalThis.gold=addN('g',20,40,500);globalThis.stone=addN('s',30,40,500);globalThis.gworker=addU(0,'vil',19.5,40.5);globalThis.sworker=addU(0,'vil',29.5,40.5);Object.assign(gworker,{o:'g',tg:gold,ct:'g'});Object.assign(sworker,{o:'g',tg:stone,ct:'s'})");
+ const ordinary=run("(()=>{upU(gworker,1);const value=gworker.car;gworker.car=0;return value})()");
+ const baseStone=run('gatherCapacity(sworker)');
+ const other=Object.fromEntries(['g','s','w','f'].map(k=>[k,run("gm({k:'vil',t:1},{k:'"+k+"'})")]));
+ assert.equal(run("research(mine,'veinSurvey')"),true);
+ assert.equal(run("upB(mine,1);!!S.tech[0].veinSurvey"),false);
+ run('upB(mine,TE.veinSurvey.t+1);globalThis.beforeGold=gold.amt;upU(gworker,1)');
+ assert.ok(Math.abs(run('gworker.car')-ordinary*1.12)<1e-8);
+ assert.ok(Math.abs(run('beforeGold-gold.amt-gworker.car'))<1e-8,'gold extracted must equal gold gathered');
+ assert.equal(run("research(mine,'quarryHaulage')"),true);
+ run("sworker.car="+(baseStone-.1)+";upU(sworker,1)");
+ assert.equal(run('sworker.ret'),1);
+ run("sworker.ret=0;sworker.car="+(baseStone-.1)+";upB(mine,TE.quarryHaulage.t+1);upU(sworker,1)");
+ assert.equal(run('gatherCapacity(sworker)'),baseStone+4);
+ assert.equal(run('sworker.ret'),0);
+ assert.equal(run("gatherCapacity({k:'vil',t:0,tg:{k:'g'}})"),baseStone);
+ for(const [kind,value] of Object.entries(other))assert.equal(run("gm({k:'vil',t:1},{k:'"+kind+"'})"),value);
+ for(const kind of ['s','w','f'])assert.equal(run("gm({k:'vil',t:0},{k:'"+kind+"'})"),other[kind]);
+ run("globalThis.haul=sworker.car;globalThis.stoneBefore=S.res[0].s;sworker.x=mine.x+.5;sworker.y=mine.y+.5;sworker.ret=1;sworker.dropKey=dropoffKey(mine);upU(sworker,1)");
+ assert.ok(Math.abs(run('S.res[0].s-stoneBefore-haul'))<1e-8,'deposit pays exactly the carried stone');
+ assert.equal(run('sworker.car'),0);
+});
+
+test('AI buys advanced mining for a working economy and saves preserve completed and queued technology',()=>{
+ const run=game();
+ run("S.nodes=[];S.civ=[0,36];S.age[1]=2;grantCivilizationAgeResearch(1);globalThis.aiMine=addB(1,'mine',12,31,true);globalThis.aiTC=addB(1,'tc',25,31,true);globalThis.gold=addN('g',35,40,500);globalThis.stone=addN('s',45,40,500);for(let i=0;i<3;i++)Object.assign(addU(1,'vil',34+i,39),{o:'g',ct:'g',tg:gold});globalThis.plan=()=>{const roster=aiTeamRoster(1);aiPlanResearch(1,{...roster,bl:[aiMine],R:S.res[1],humanShips:[],composition:aiHostileComposition([])});return aiMine.rs?.k}");
+ assert.equal(run('plan()'),'veinSurvey');
+ run('upB(aiMine,TE.veinSurvey.t+1)');
+ assert.equal(run('plan()'),undefined,'idle stone economy must not buy the advanced stone upgrade');
+ run("S.us.filter(u=>u.t===1).forEach(u=>Object.assign(u,{o:'g',ct:'s',tg:stone}))");
+ assert.equal(run('plan()'),'quarryHaulage');
+ assert.equal(run("saveG(false,'advanced_mining')"),true);
+ assert.equal(run("loadG(false,'advanced_mining')"),true);
+ assert.equal(run('S.tech[1].veinSurvey'),1);
+ assert.equal(run('!!S.tech[1].quarryHaulage'),false);
+ run("globalThis.loadedMine=S.bs.find(b=>b.t===1&&b.k==='mine')");
+ assert.equal(run('loadedMine.rs.k'),'quarryHaulage');
+ run('upB(loadedMine,TE.quarryHaulage.t+1)');
+ assert.equal(run('S.tech[1].quarryHaulage'),1);
+ assert.equal(run("gatherCapacity({k:'vil',t:1,tg:{k:'s'}})"),run('CAP+4'));
+});

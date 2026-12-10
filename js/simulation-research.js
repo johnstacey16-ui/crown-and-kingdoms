@@ -18,9 +18,9 @@ function agePrerequisiteKinds(t,world=S){
  */
 // Source-current Burgundian discounts and earlier economic research apply
 // to actual payment AND the read-only tech tree. Keep TE costs immutable.
-const BURGUNDIAN_ECONOMIC_TECHS=new Set(['loom','wheel','handcart','gath','carry','axe','saw','gmine','smine','coll','plow','crop','guilds']);
+const BURGUNDIAN_ECONOMIC_TECHS=new Set(['loom','wheel','handcart','gath','carry','axe','saw','gmine','smine','veinSurvey','quarryHaulage','coll','plow','crop','guilds']);
 const VIETNAMESE_ECONOMIC_TECHS=new Set(['wheel','handcart','gath','carry','axe','saw','twoManSaw',
- 'gmine','smine','coll','plow','crop','caravan','guilds','fishingLines','gillnets']);
+ 'gmine','smine','veinSurvey','quarryHaulage','coll','plow','crop','caravan','guilds','fishingLines','gillnets']);
 function civilizationResearchRate(b,k,civs=S?.civ){
  return civs?.[b?.t]===28&&VIETNAMESE_ECONOMIC_TECHS.has(k)?2:1;
 }
