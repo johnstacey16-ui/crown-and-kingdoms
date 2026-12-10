@@ -33,11 +33,14 @@ test('public source counts and per-civilization checklist agree with the live ca
  const graphics=JSON.parse(read('docs/graphics-inventory.json'));
  const readme=read('README.md'),checklist=read('docs/FULL_GAME_COMPLETION_CHECKLIST.md');
  const civs=catalogue.civilizations,units=graphics.units;
- assert.ok(readme.includes('**Civilizations:** '+civs.length+' playable factions with partial rules coverage.'),
+ assert.ok(readme.includes('**Civilizations:** '+civs.length+' playable factions with partial rules coverage and '+catalogue.regionalUnitAccess.entries.length+' regional-unit access entries.'),
   'Refresh README civilization count from the validated catalogue');
  const motion=units.filter(u=>u.walkFrames>1&&u.attackFrames>1).length;
  assert.ok(readme.includes('**'+motion+' of '+units.length+' playable unit kinds**'),
   'Refresh README painted movement/attack count from the graphics inventory');
+ const paintedBuildings=graphics.buildings.filter(b=>b.paintedBase).length;
+ assert.ok(readme.includes('**'+paintedBuildings+' of '+graphics.buildings.length+' painted building bases**'),
+  'Refresh README painted building count from the graphics inventory');
  const rows=[...checklist.matchAll(/^\| (\d+) \| ([^|]+) \|/gm)];
  assert.equal(rows.length,civs.length,'The active checklist must include exactly one row per civilization');
  for(const [i,civ] of civs.entries()){
