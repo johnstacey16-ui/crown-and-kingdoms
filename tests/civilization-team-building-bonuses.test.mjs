@@ -319,3 +319,22 @@ test('Turkish mining, Scout armour and gunpowder training bonuses stay within th
  run("setDiplomacy(0,1,'neutral');setDiplomacy(0,2,'enemy');upB(gunRange,4)");
  assert.equal(run('gunRange.q[0].t'),31);
 });
+
+test('Lithuanian allies speed Monastery and Fortified Church work as diplomacy changes',()=>{
+ const run=fixture();
+ run(`S.civ=[0,32,41];
+  globalThis.monastery=addB(0,'monastery',22,26,true);
+  globalThis.church=addB(2,'fchurch',28,26,true)`);
+ assert.equal(run("train(monastery,'mon')"),true);
+ assert.equal(run("research(church,'sanctity')"),true);
+ const training=run('monastery.q[0].t'),research=run('church.rs.t');
+ close(run("trainRate(monastery,'mon')"),1,'neutral monastery rate');
+ close(run("civilizationTeamWorkRate(church,'research','sanctity')"),1,'neutral church rate');
+ run("setDiplomacy(0,1,'ally');setDiplomacy(2,1,'ally');upB(monastery,1);upB(church,1)");
+ close(run('monastery.q[0].t'),training-1.2,'allied monastery queues');
+ close(run('church.rs.t'),research-1.2,'allied church research');
+ close(run("trainRate(church,'warpriest')"),1.2,'allied church training rate');
+ close(run("trainRate(range,'arc')"),1,'other building work');
+ run("setDiplomacy(2,1,'neutral');upB(church,1)");
+ close(run('church.rs.t'),research-2.2,'diplomacy updates active research');
+});

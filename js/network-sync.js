@@ -375,6 +375,7 @@
       id:b.netId, team:b.t, kind:b.k, x:b.x, y:b.y,
       hp:b.hp, maxHealth:b.mh, complete:b.done, progress:b.pr,
       ...(b.mercKipchakClaims!==undefined?{mercKipchakClaims:b.mercKipchakClaims}:{}),
+      ...(b.lithFoodGranted===true?{lithFoodGranted:true}:{}),
       ...(b.buildTime!==undefined?{buildTime:b.buildTime}:{}),
       queue:b.q, researching:b.rs, cooldown:b.cd,
       ...(b.k==='mule'?{muleAuto:b.muleAuto!==false,mulePath:b.mulePath||[],

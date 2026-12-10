@@ -248,6 +248,7 @@ function unitMaxHealth(kind,team,world=S,mercenary=false){
  return base+transportBonus+mercenaryBonus+saracenCamelHealthBonus(kind,team,world)+(world?.tech?.[team]?.hpb?.[kind]||0);
 }
 const ELEPHANT_UNITS=new Set(['batele','ballistaEle','ele','eled']);
+const LITHUANIAN_MOBILE_KINDS=new Set(['spear','skirm']);
 const PAIKS_UNITS=new Set(['ratha','rathaM',...ELEPHANT_UNITS]);
 const DROMON_CIVILIZATIONS=Object.freeze([3,17,18,40,41]);
 const REGIONAL_UNIT_ACCESS=Object.freeze([

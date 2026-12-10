@@ -331,3 +331,7 @@ Commit `49d068d9` captures a Cuman Feudal Town Centre's build duration on its fo
 ### 2026-12-10 — Building-local recruit allowances
 
 Commit `e547dd4e` separates a limited free recruitment order from the paid unit it produces. The Castle owns the reservation count, and queue cancellation restores a slot only at that Castle. The test checks host ownership, independent Castles, completed recruits and a reload after diplomacy changes.
+
+### 2026-12-10 — One-time resources from completed buildings
+
+Commit `ba6733e2` pays the Lithuanian Town Centre grant after skirmish resource presets and when construction finishes. The completed building owns the recorded grant. Tests cover the opening, a foundation reloaded before completion and a finished Town Centre reloaded afterward.

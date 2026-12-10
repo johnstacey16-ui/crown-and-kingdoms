@@ -40,9 +40,7 @@ if(b.cg?.length){
   if(S.vt%15===0&&unload(b,true)&&b.t===0)note('Occupants leaving a badly damaged House');
  }else healGarrison(b,dt);
 }
- if(b.k==='tc'&&S.civ?.[b.t]===32&&!b.lithFoodGranted){
-  S.res[b.t].f+=100;b.lithFoodGranted=true;
- }
+ if(b.k==='tc'&&S.civ?.[b.t]===32&&!b.lithFoodGranted)grantLithuanianTownCentreFood(b);
 if(b.k==='feitoria'&&S.civ?.[b.t]===26){
  S.res[b.t].f+=1.6*dt;S.res[b.t].w+=.7*dt;
  S.res[b.t].g+=dt;S.res[b.t].s+=.3*dt;
