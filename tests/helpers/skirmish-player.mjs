@@ -9,7 +9,8 @@ function scriptedPlayerTick(){
  if(!tc)return;
  const count=k=>bs.filter(b=>b.k===k).length;
  const build=k=>{const before=S.bs.length;aiBuild(workers,k,0);if(S.bs.length>before)playerStats.buildOrders++};
- if(popOf(0)+4>=capOf(0)&&!bs.some(b=>b.k==='house'&&!b.done))build('house');
+ const support=populationSupportKind(0);
+ if(popOf(0)+4>=capOf(0)&&capOf(0)<popLimit&&!bs.some(b=>b.k===support&&!b.done))build(support);
  for(const k of ['lumber','mill','mine'])if(!count(k)){build(k);break}
  if(S.age[0]>=1){
   if(!count('bar'))build('bar');

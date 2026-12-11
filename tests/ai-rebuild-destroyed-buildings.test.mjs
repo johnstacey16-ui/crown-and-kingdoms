@@ -25,8 +25,8 @@ assert.match(ai, /bl\.filter\(b=>b\.k==='wall'&&b\.hp>0\)\.length/,
   'Destroyed walls must not count against the AI wall target');
 assert.match(ai, /S\.bs\.filter\(b=>b\.t===t&&b\.k==='bar'&&b\.hp>0\)\.length/,
   'Destroyed Barracks must not satisfy the AI minimum Barracks count');
-assert.match(ai, /bl\.filter\(b=>b\.k==='house'&&b\.hp>0&&!b\.done\)\.length/,
-  'Destroyed unfinished Houses must not suppress population-cap construction');
+assert.match(ai, /bl\.filter\(b=>b\.k===support&&b\.hp>0&&!b\.done\)\.length/,
+  'Destroyed unfinished population-support buildings must not suppress construction');
 assert.match(ai, /const queuedUnits=k=>aiQueuedUnits\(bl,k\)/,
   'AI production caps share a queue counter that handles destroyed buildings');
 assert.match(ai, /b&&b\.hp>0&&Array\.isArray\(b\.q\)/,
