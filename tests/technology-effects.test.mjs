@@ -150,7 +150,8 @@ const speedEnd=movement.indexOf('const mv=(u,dx,dy)=>',speedStart);
 assert.ok(speedStart>=0&&speedEnd>speedStart,'shared unit speed calculation must be present');
 const speedContext={S:{tech:[{husb:1}]},U:{knight:{sp:1},mil:{sp:1},vil:{sp:1}},
   CAVARM:new Set(['knight']),INFARM:new Set(['mil'])};
-const speed=vm.runInNewContext(movement.slice(speedStart,speedEnd)+'\n;unitSpeed;',speedContext);
+const mountedSource=readFileSync(new URL('../js/economy.js',import.meta.url),'utf8').match(/^function isMountedUnit.*$/m)[0];
+const speed=vm.runInNewContext(mountedSource+'\n'+movement.slice(speedStart,speedEnd)+'\n;unitSpeed;',speedContext);
 assert.equal(speed({t:0,k:'knight'}),1.1,'Husbandry grants ten percent speed to mounted units');
 assert.equal(speed({t:0,k:'mil'}),1,'Husbandry alone cannot accelerate infantry');
 assert.equal(speed({t:0,k:'vil'}),1,'Husbandry alone cannot accelerate villagers');
@@ -158,7 +159,7 @@ speedContext.S.tech[0].squires=1;
 assert.equal(speed({t:0,k:'mil'}),1.1,'Squires independently improves infantry mobility');
 for(const kind of ['scout','knight','camel','coust','centurion','monaspa','shrivamsha'])
  assert.ok(cavalryKinds.has(kind),'Mounted classification covers '+kind+' consistently');
-assert.match(researchPolicy, /if\(k==='husb'&&ownCav>=3\)score\+=22/,
+assert.match(researchPolicy, /if\(k==='husb'&&ownMounted>=3\)score\+=22/,
   'AI should value Husbandry when it has a meaningful mounted force');
 assert.match(html, /const rank=k==='mil'\?\(T\.champ\?'champ':T\.twohand\?'twohand':T\.longs\?'long':T\.man\?'man':''\)/,
   'The battlefield renderer must use the highest researched sword-line tier');

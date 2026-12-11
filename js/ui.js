@@ -84,7 +84,7 @@ function treeLines(){
  if(!c)return [['Civilization unavailable','No technology data for this kingdom']];
  const rows=[['Civilization: '+c.n,c.d]];
  for(const entry of model.buildings){
-  const tr=entry.units.map(u=>unitName(u.id,0));
+  const tr=entry.units.map(u=>u.name);
   const research=entry.research.map(t=>t.name);
   rows.push([entry.name+(entry.age?' ('+AG[entry.age].n+')':' (Founding Age)'),
    (entry.reason?'Unlock: '+entry.reason+'. ':'')+

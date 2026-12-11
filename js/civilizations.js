@@ -202,7 +202,11 @@ function eliteCaravelActive(team,world=S){
 function eliteLongshipActive(team,world=S){
  return world?.civ?.[team]===7&&!!world?.tech?.[team]?.eliteLongship;
 }
+function eliteTurtleActive(team,world=S){
+ return world?.civ?.[team]===24&&!!world.tech?.[team]?.eliteTurtle;
+}
 function eliteUniqueUnitAppearance(k,t,world=S){
+ if(k==='turtle')return eliteTurtleActive(t,world);
  if(k==='longship')return eliteLongshipActive(t,world);
  if(k==='camel')return imperialCamelActive(t,world);
  if(k==='batele')return !!world?.tech?.[t]?.heavyBatele;
