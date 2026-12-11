@@ -8,7 +8,7 @@ function fixture(){
  const {source,sandbox}=headlessGame();vm.createContext(sandbox);
  const network=['network-sync','network-commands'].map(n=>readFileSync(new URL('../js/'+n+'.js',import.meta.url),'utf8')).join('\n');
  vm.runInContext(source+'\n'+network+'\nglobalThis.run=code=>eval(code);',sandbox);
- sandbox.run(`start();S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.ex.fill(1);S.vs.fill(1);S.humanTeams=[0,1];S.age=[1,1];S.res[0]={f:2000,w:2000,g:2000,s:2000};S.res[1]={f:2000,w:2000,g:2000,s:2000};globalThis.builder=addU(0,'vil',8.5,10.5);globalThis.blocker=addU(0,'vil',10.5,10.5);`);
+ sandbox.run(`seedOv=261211;kingdoms=2;start();S.civ=[0,0];S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.ex.fill(1);S.vs.fill(1);S.humanTeams=[0,1];S.age=[1,1];S.res[0]={f:2000,w:2000,g:2000,s:2000};S.res[1]={f:2000,w:2000,g:2000,s:2000};globalThis.builder=addU(0,'vil',8.5,10.5);globalThis.blocker=addU(0,'vil',10.5,10.5);`);
  return sandbox.run;
 }
 test('solid foundations and farms cannot immobilize a living unit on their footprint',()=>{
@@ -50,4 +50,14 @@ test('authenticated construction rejects occupied tiles atomically for either ow
   assert.equal(run(`S.res[${team}].w`),1975);
   assert.equal(run('S.bs.length'),1);
  }
+});
+
+test('Hunnic Camp Outposts reject occupied ground and charge the faction price once clear',()=>{
+ const run=fixture();run('S.civ[0]=17;S.age[0]=0');
+ const order=()=>run("CK_GAME_COMMANDS.execute({type:'build',entities:[builder.netId],value:'outpost',point:{x:10,y:10}},0,1)");
+ const before=run('CK_SIM_SYNC.worldCheckpoint(S,1).hash');
+ assert.equal(order(),false);assert.equal(run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),before);
+ run('blocker.x=14.5');
+ assert.equal(order(),true);assert.equal(run('S.res[0].w'),1965);assert.equal(run('S.res[0].s'),2000);
+ assert.equal(run("S.bs[0].k"),'outpost');
 });

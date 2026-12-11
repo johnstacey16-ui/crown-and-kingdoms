@@ -31,6 +31,9 @@ function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?
  if(kind==='mercKipchak')return {};
  const cost=U[kind]?.cost||{};
  const unit=U[kind],age=ages?.[team];
+ // Hunnic mobile archers retain their wood cost; only gold falls with age.
+ if(civs?.[team]===17&&kind==='cavarch'&&age>=2)
+  return {...cost,g:Math.ceil(cost.g*(age>=3?.75:.8))};
  if(civs?.[team]===27){
   if(kind==='gal')return {...cost,g:30};
   if(kind==='demo')return {w:45,g:80};

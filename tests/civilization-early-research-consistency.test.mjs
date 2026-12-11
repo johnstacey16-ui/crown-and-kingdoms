@@ -624,3 +624,40 @@ test('Hunnic AI buys Camp Outposts under population pressure without exceeding t
  assert.equal(run("S.bs.filter(b=>b.t===1&&b.k==='outpost'&&b.hp>0).length"),0);
  assert.equal(run('S.res[1].w'),35);
 });
+
+test('Hunnic cavalry archer gold prices agree across controller, host, technology tree, payment and refunds',()=>{
+ const run=uiGame();
+ run("S.civ=[17,0];S.age=[2,2];S.sel=[range];S.res[0]={f:0,w:40,g:47,s:0}");
+ const expected={w:40,g:48},price=world=>snapshot(run,"CK_GAME_COMMANDS.buildingOptions("+world+",0,range).find(o=>o.value==='cavarch').cost");
+ assert.deepEqual(price('S'),expected);
+ assert.deepEqual(snapshot(run,"technologyTreeModel(0).buildings.find(b=>b.id==='rng').units.find(u=>u.id==='cavarch').cost"),expected);
+ run('openMenu()');
+ assert.deepEqual(snapshot(run,"menu.items.find(i=>i.l===U.cavarch.n).c"),expected);
+ const order=(team=0)=>run("CK_GAME_COMMANDS.execute({type:'train',value:'cavarch',entities:[range.netId]}, "+team+",1)");
+ assert.equal(order(),false);assert.equal(run('range.q.length'),0);
+ run('S.res[0].g=48');assert.equal(order(1),false);assert.equal(order(),true);
+ assert.deepEqual(snapshot(run,'range.q[0].paidCost'),expected);
+ assert.equal(run('S.res[0].g'),0);assert.equal(run('S.res[0].w'),0);
+ run('S.age[0]=3;globalThis.preview={...S,age:[2,2]}');
+ assert.deepEqual(price('S'),{w:40,g:45});assert.deepEqual(price('preview'),expected);
+ assert.deepEqual(snapshot(run,"unitTrainingCost(1,'cavarch')"),{w:40,g:60});
+ assert.deepEqual(snapshot(run,"unitTrainingCost(0,'cavarch',[17,0],S.tech,[1,2])"),{w:40,g:60});
+ assert.equal(run("saveG(false,'hunnic-archer-price')"),true);
+ assert.equal(run("loadG(false,'hunnic-archer-price')"),true);
+ run("globalThis.range=S.bs.find(b=>b.k==='rng')");
+ assert.equal(run('cancelQ(range)'),true);
+ assert.equal(run('S.res[0].g'),48);assert.equal(run('S.res[0].w'),40);
+ assert.equal(order(),true);assert.equal(run('S.res[0].g'),3);
+ assert.deepEqual(snapshot(run,'U.cavarch.cost'),{w:40,g:60});
+});
+
+test('Hunnic AI recruits discounted cavalry archers against infantry and values real mounted production',()=>{
+ const run=game();
+ run("S.civ=[0,17];S.age=[2,3];globalThis.aiRange=addB(1,'rng',40,40,true);globalThis.aiTC=addB(1,'tc',10,42,true);globalThis.aiStable=addB(1,'stable',20,42,true);globalThis.aiCastle=addB(1,'castle',30,42,true);S.res[1]={f:0,w:40,g:45,s:0};globalThis.enemies=Array.from({length:4},(_,i)=>addU(0,'mil',15+i,30));globalThis.aiPlan=()=>{const roster=aiTeamRoster(1);aiPlanMilitaryTraining(1,{...roster,bl:[aiRange],R:S.res[1],humanArmy:enemies,humanShips:[],navalThreatCount:0,composition:aiHostileComposition(enemies)})};globalThis.score=k=>{const roster=aiTeamRoster(1);return aiTechnologyPriority(k,{...roster,civId:17,humanShips:[],...aiHostileComposition(enemies)})}");
+ const low=run("score('heavyCavArch')");
+ run('aiPlan()');assert.equal(run('aiRange.q[0].k'),'cavarch');assert.equal(run('S.res[1].g'),0);
+ run("addU(1,'cavarch',35,40);addU(1,'cavarch',36,40)");
+ assert.ok(run("score('heavyCavArch')")>low+80);
+ const marauders=run("score('ut17')");run('aiStable.hp=0');
+ assert.ok(run("score('ut17')")<marauders-50);
+});

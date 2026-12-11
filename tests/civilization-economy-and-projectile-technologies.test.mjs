@@ -395,3 +395,32 @@ test('Grand Trunk Road applies its paid Castle effect to mining, relics and Mark
  assert.equal(quote('buy'),110);
  assert.ok(Math.abs(gather(0,'g')-1.265)<1e-9);
 });
+
+test('completed Hunnic Atheism slows only hostile victory progress and preserves the live countdown on reload',()=>{
+ const run=game(17);
+ run("S.age=[3,3];S.dip=createDiplomacy(2);vm=1;S.vc=[0,0];globalThis.wonder=addB(1,'wonder',35,35,true)");
+ run('vict(100)');assert.equal(run('S.vc[1]'),100);
+ assert.equal(run("research(castle,'ut17p')"),true);
+ run('vict(20)');assert.equal(run('S.vc[1]'),120,'queued research has no effect');
+ run('upB(castle,TE.ut17p.t+.1);vict(100)');assert.equal(run('S.vc[1]'),200);
+ assert.equal(run('victoryHoldRemaining(1,S.vc[1])'),125);
+ assert.equal(run('victoryHoldRate(0)'),1);
+ assert.equal(run('victoryHoldLeader([190,200])'),0,'HUD follows shortest ETA rather than greatest raw progress');
+ assert.equal(run("saveG(false,'hunnic-vigil')"),true);
+ assert.equal(run("loadG(false,'hunnic-vigil')"),true);
+ assert.equal(run('S.vc[1]'),200);assert.equal(run('victoryHoldRemaining(1,S.vc[1])'),125);
+ run('vict(124)');assert.equal(run('S.over||null'),null);
+ run('vict(1)');assert.equal(run('S.over'),'lose');
+});
+
+test('Atheism does not stack, respects live diplomacy and does not count destroyed victory buildings',()=>{
+ const run=game(17);
+ run("S.teamN=3;S.civ=[17,0,17];S.tech=[{ut17p:1},{},{ut17p:1}];S.dip=createDiplomacy(3);vm=2;S.vc=[0,0,0];globalThis.home=addB(1,'monastery',35,35,true);S.rel=[{rl:1,x:35,y:35,m:home,c:null}]");
+ run('vict(100)');assert.equal(run('S.vc[1]'),80,'two hostile Huns do not stack');
+ run("S.dip[0][1]=S.dip[1][0]='ally'");assert.equal(run('victoryHoldRate(1)'),.8);
+ run("S.dip[2][1]=S.dip[1][2]='neutral'");assert.equal(run('victoryHoldRate(1)'),1);
+ run("S.dip[0][1]=S.dip[1][0]='enemy';S.tech[0].ut17p=0;vict(20)");assert.equal(run('S.vc[1]'),100);
+ run('home.hp=0;vict(100)');assert.equal(run('S.vc[1]'),0);
+ run("vm=1;globalThis.wonder=addB(1,'wonder',45,45,true);wonder.hp=0;vict(500)");
+ assert.equal(run('S.vc[1]'),0);assert.equal(run('S.over||null'),null);
+});

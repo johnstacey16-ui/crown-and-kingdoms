@@ -228,6 +228,16 @@ function aiTechnologyPriority(k,{civId,arm,vil,bl,my,humanCav,humanRanged,humanS
   score+=ownRams>=3?40:ownRams>0?12:-45;
   if(humanSiege>=2)score+=15;
  }
+ // Hunnic cavalry investments are worthwhile once relevant forces or
+ // completed production sites exist, rather than from a bare civ ID.
+ if(civId===17&&k==='heavyCavArch'){
+  const n=my.filter(u=>u.k==='cavarch'&&u.hp>0&&!u.ld).length+aiQueuedUnits(bl,'cavarch');
+  score+=n>=3?60:n?15:-45;
+ }
+ if(civId===17&&k==='ut17'){
+  const stables=bl.filter(b=>b.k==='stable'&&b.done&&b.hp>0).length;
+  score+=stables>=2?75:stables?45:-20;
+ }
  if(k==='ut27'&&humanRanged>=3&&arm.some(u=>U[u.k]?.mt||CAVARM.has(u.k)||u.k==='arambai'))score+=65;
  if(k==='ut27p'&&arm.some(u=>u.k==='batele'))score+=35;
  if(k==='ut37'){
