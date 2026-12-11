@@ -336,3 +336,40 @@ test('Lithuanian allies accelerate active Monastery queues once until the last a
   close(tick(),15.6,'normal rate resumes');
  }
 });
+
+
+test('Korean stone mining increases live collection only for its own working villagers',()=>{
+ const run=fixture();
+ run("S.civ=[24,0,0];S.tech=[{smine:1},{smine:1},{}];S.nodes=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.ex.fill(1);S.vs.fill(1);globalThis.nodes=[addN('s',30,30,300),addN('s',40,30,300)];globalThis.workers=[addU(0,'vil',29.5,30.5),addU(1,'vil',39.5,30.5)];for(let i=0;i<2;i++)Object.assign(workers[i],{o:'g',ct:'s',tg:nodes[i]});setDiplomacy(0,1,'ally');for(const v of workers)upU(v,1)");
+ close(run('workers[0].car'),run('workers[1].car')*1.12,'personal stone rate');
+ for(let i=0;i<2;i++)close(run('300-nodes['+i+'].amt'),run('workers['+i+'].car'),'finite node extraction');
+ for(const kind of ['f','w','g'])close(run("gm({k:'vil',t:0},{k:'"+kind+"'})"),run("gm({k:'vil',t:1},{k:'"+kind+"'})"),kind);
+});
+
+test('allied Korean towers narrow their blind zone without stacking or affecting other defences',()=>{
+ const run=fixture();
+ run("S.civ=[0,24,24];S.tech=[{},{},{}];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.el.fill(0);S.ex.fill(1);S.vs.fill(1);globalThis.tower=addB(0,'tower',30,30,true);globalThis.raider=addU(2,'mil',32.8,31);globalThis.shooter={k:'tw',t:0,x:31,y:31}");
+ const selected=()=>run("defenceTarget(tower,shooter,attackRange(shooter))===raider");
+ assert.equal(selected(),false);
+ run('S.pj=[];tower.cd=0;upB(tower,1)');
+ assert.equal(run('S.pj.length'),0);
+ run("setDiplomacy(0,1,'ally')");
+ assert.equal(selected(),true);
+ run('tower.cd=0;upB(tower,1)');
+ assert.equal(run('S.pj.some(p=>p.t===raider)'),true);
+ const health=run('raider.hp');
+ run('pjs(10)');
+ assert.ok(run('raider.hp')<health,'the shared target rule affects actual defensive fire');
+ run("setDiplomacy(0,2,'ally')");
+ assert.equal(selected(),false,'allied units are not enemies');
+ run("setDiplomacy(0,2,'enemy');S.civ[2]=0;S.civ[0]=24;raider.x=32.6");
+ assert.equal(selected(),false,'two Korean kingdoms do not stack');
+ run('raider.x=32.8');
+ assert.equal(selected(),true);
+ run("globalThis.castle=addB(0,'castle',40,40,true);raider.x=44.8;raider.y=42;globalThis.castleShooter={k:'cs',t:0,x:42,y:42}");
+ assert.equal(run('defenceTarget(castle,castleShooter,attackRange(castleShooter))'),null);
+ run("S.civ[0]=0;setDiplomacy(0,1,'neutral');raider.x=32.8;raider.y=31");
+ assert.equal(selected(),false);
+ run('S.tech[0].murderHoles=1');
+ assert.equal(selected(),true,'existing research removes the remaining blind zone');
+});

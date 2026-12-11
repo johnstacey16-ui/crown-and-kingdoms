@@ -357,7 +357,7 @@ function buildingUnlock(kind,team,world=S){
     'Only Portuguese can construct a Feitoria'):
   age>(world?.age?.[team]??0)?'Requires '+(AG[age]?.n||'later age'):
   kind==='tc'&&cumanFeudalTownCentreLimit(team,world)?'Feudal Town Centre limit reached':
-  d.tech&&!world?.tech?.[team]?.[d.tech]?'Requires University research: '+TE[d.tech].n:
+  d.tech&&!researchIsCompleted(team,d.tech,world)?'Requires University research: '+TE[d.tech].n:
   pre&&!world?.bs?.some(b=>b&&b.t===team&&b.k===pre&&b.done&&b.hp>0)?
    'Requires '+(B[pre]?.n||pre):'';
  return {age,pre,state:reason?'locked':'available',reason};
@@ -410,6 +410,8 @@ function buildingGarrisonCanBoard(b,u,world=S){
 function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech){
  const cost=B[kind]?.cost||{};
  if(kind==='market'&&civs?.[team]===8)return {...cost,w:cost.w-100};
+ const fortification=civs?.[team]===24?CIV[24].fortificationEconomy:null;
+ if(fortification&&['tower','outpost'].includes(kind)&&cost.w)return {...cost,w:Math.ceil(cost.w*fortification.woodFactor)};
  if(civs?.[team]===31&&(kind==='rng'||kind==='stable'))return {...cost,w:cost.w-75};
  if(kind==='tc'&&civs?.[team]===29)return {...cost,s:cost.s*.5};
  if(kind==='farm'&&civs?.[team]===5)return {...cost,w:Math.round(cost.w*.6)};
@@ -1026,9 +1028,9 @@ function technologyTreeModel(team=0,world=S){
     pre&&!known[pre]?'Needs '+(TE[pre]?.n||pre):'';
    return {id:key,name:d.n,age:requiredAge,pre:pre||null,
     cost:{...(typeof researchCost==='function'?researchCost(ref,key,world.civ,world):d.cost||{})},
-    duration:typeof automaticAgeResearch==='function'&&automaticAgeResearch(id).includes(key)?0:
-     d.t/(typeof buildingResearchRate==='function'?buildingResearchRate(ref,key,world):1),state:known[key]?'researched':reason?'locked':'available',
-    reason:known[key]?'Completed':reason};
+    duration:researchAutomaticPrerequisite(id,key)||typeof automaticAgeResearch==='function'&&automaticAgeResearch(id).includes(key)?0:
+     d.t/(typeof buildingResearchRate==='function'?buildingResearchRate(ref,key,world):1),state:researchIsCompleted(team,key,world)?'researched':reason?'locked':'available',
+    reason:researchIsCompleted(team,key,world)?'Completed':reason};
   });
   buildings.push({id:kind,name:building.n,age:unlock.age,pre:unlock.pre,
    cost:{...civilizationBuildingCost(kind,team,world.civ,world.tech)},state:unlock.state,

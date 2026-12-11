@@ -87,7 +87,7 @@ function researchCost(b,k,civs=S?.civ,world=S){
   return {...cost,g:0};
  if(automaticAgeResearch(index).includes(k))return {};
  if(index===29&&cost.f&&(b.k==='smith'||b.k==='siege'))return {...cost,f:cost.f*.5};
- if(index===24&&k==='bombardTower')return {};
+ if(researchAutomaticPrerequisite(index,k))return {};
  if(index===28){
   if(k==='cons')return {};
   if(cost.w&&civilizationResearchRate(b,k,civs)===2){
@@ -119,7 +119,7 @@ function researchCost(b,k,civs=S?.civ,world=S){
 }
 function research(b,k){if(!b||b.hp<=0||!b.done||!S||!Number.isInteger(b.t)||!S.tech[b.t]||!B[b.k])return false;const t=b.t;if(b.q&&b.q.length){if(!t)note('Finish or cancel training before researching');return false}if(b.rs){if(!t)note('Already researching here');return false}if(S.bs.some(x=>x!==b&&x.t===t&&x.hp>0&&x.rs&&x.rs.k===k)){if(!t)note(k==='age'?'Age advance already in progress':'Technology already being researched');return false}let d;
 if(k==='age'){if(b.k!=='tc'){if(!t)note('Advance Age requires a Town Centre');return false}const g=AG[S.age[t]+1];if(!g){if(!t)note('Already Imperial Age');return false}const gate=ageRequirements(t);if(!gate.ready){if(!t)note('Needs 2 different current-age buildings ('+gate.count+'/2)'+(g.single?' or a completed Castle':''));return false}d=g}
-else{d=TE[k];if(!d||!Array.isArray(B[b.k].rs)||!rsOf(b).includes(k)){if(!t)note('Research unavailable at this building');return false}if(automaticAgeResearch(S.civ?.[t]).includes(k)||S.civ?.[t]===28&&k==='cons'){if(!t)note('Granted automatically on age advance');return false}
+else{d=TE[k];if(!d||!Array.isArray(B[b.k].rs)||!rsOf(b).includes(k)){if(!t)note('Research unavailable at this building');return false}const trigger=researchAutomaticPrerequisite(S.civ?.[t],k);if(trigger){if(!t)note('Granted automatically with '+TE[trigger].n);return false}if(automaticAgeResearch(S.civ?.[t]).includes(k)||S.civ?.[t]===28&&k==='cons'){if(!t)note('Granted automatically on age advance');return false}
 if(S.tech[t][k]||(typeof researchEffectiveAge==='function'?researchEffectiveAge(b,k):d.age)>S.age[t]||(d.pre&&!S.tech[t][d.pre])){if(!t)note('Locked');return false}}
 if(k!=='age'&&typeof researchCost==='function')d={...d,cost:researchCost(b,k)};
 if(k==='eliteCgal'&&S.civ?.[t]===27)d={...d,t:BURMESE_ELITE_CANNON_RESEARCH.time};
@@ -133,4 +133,14 @@ function automaticAgeResearch(civ){
  if(civ===30)return TATAR_AGE_RESEARCH;
  if(civ===36)return BOHEMIAN_AGE_RESEARCH;
  return [];
+}
+
+// An unlocked-by-research technology has no separate order, even when
+// inspecting a projected ledger before its derived flag is materialized.
+function researchAutomaticPrerequisite(civ,k){
+ return civ===24&&k==='bombardTower'?'chem':null;
+}
+function researchIsCompleted(team,k,world=S){
+ const tech=world?.tech?.[team],trigger=researchAutomaticPrerequisite(world?.civ?.[team],k);
+ return !!(tech?.[k]||trigger&&tech?.[trigger]);
 }
