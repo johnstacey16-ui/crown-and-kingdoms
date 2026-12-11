@@ -49,7 +49,7 @@ if(b.k==='feitoria'&&S.civ?.[b.t]===26){
 }
 if(b.k==='monastery'||b.k==='fchurch'){
  // Hunnic Atheism halves relic income of hostile kingdoms, not allies.
- const atheist=S.civ?.some((id,team)=>id===17&&S.tech?.[team]?.ut17p&&isHostile(team,b.t));
+ const atheist=hunnicAtheismAgainst(b.t);
  const relics=S.rel.filter(q=>q.m===b).length;
  const goldRate=grandTrunkRoadActive(b.t)?1.1:1;
  S.res[b.t].g+=relics*.5*goldRate*(atheist?.5:1)*(typeof civilizationTeamBonusFactor==='function'?civilizationTeamBonusFactor(b.t,'relicGold'):1)*dt;

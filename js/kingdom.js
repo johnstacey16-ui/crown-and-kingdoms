@@ -51,6 +51,10 @@ function setRathaMode(u,mode){
  return true;
 }
 function isHostile(a,b){return a!==b&&diplomacyRelation(a,b)==='enemy'}
+// Completed Hunnic doctrine pressures enemies only; multiple sources do not stack.
+function hunnicAtheismAgainst(team){
+ return !!S.civ?.some((id,other)=>id===17&&S.tech?.[other]?.ut17p===1&&isHostile(other,team));
+}
 function relationLabel(r){return r==='ally'?'Ally':r==='neutral'?'Neutral':r==='self'?'Self':'Enemy'}
 function setDiplomacy(a,b,rel){
  if(!S||!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>=S.teamN||b>=S.teamN||a===b||!DIPLOMACY_STATES.includes(rel))return false;
