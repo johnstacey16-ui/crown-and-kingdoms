@@ -13,7 +13,7 @@ function unitSpeed(u){
  }
  const cuman=S.civ?.[u.t]===31;
  const mountedSpeed=cuman?(isMountedUnit(u.k)?1+(S.age?.[u.t]||0)*.05:1):
-  tech.husb&&(CAVARM.has(u.k)||u.k==='arambai')?1.1:1;
+  tech.husb&&isMountedUnit(u.k)?1.1:1;
  const dryDock=u.k==='thirisadai'&&tech.dryDock?1.15:1;
  const baseSpeed=u.k==='camelscout'?(camelScoutFeudalProfile(u.k,u.t)?.speed??U[u.k].sp):U[u.k].sp;
  return dryDock*(u.k==='scout'&&tech.lcav?1.5:baseSpeed+(u.k==='ghulam'?eliteUniqueUnitUpgrade(u.k,u.t)?.speedBonus||0:0))*mountedSpeed*((tech.squires&&INFARM.has(u.k))?1.1:1)*((u.k==='mil'&&tech.man)?(.96/.9):1)*(u.k==='vil'?1+(tech.wheel?.1:0)+(tech.handcart?.1:0):1)*((tech.fervor&&(u.k==='mon'||u.k==='warpriest'))?1.15:1)*((tech.drill&&B.siege.tr.includes(u.k))?1.5:1)*

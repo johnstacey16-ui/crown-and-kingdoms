@@ -31,7 +31,7 @@ function unitName(k,t,world=S,mercenary=false){
  if(k==='camel'&&tech.hcamel)return 'Heavy Camel Rider';
  if(k==='eagle'&&tech.eliteEagle)return 'Elite Eagle Warrior';
  if(k==='cavarch'&&tech.heavyCavArch)return 'Heavy Cavalry Archer';
- if(k==='turtle'&&tech.eliteTurtle)return 'Elite Turtle Ship';
+ if(k==='turtle'&&eliteTurtleActive(t,world))return TE.eliteTurtle.n;
  if(k==='batele'&&tech.heavyBatele)return 'Elite Battle Elephant';
  if(k==='scor'&&tech.heavyScorp)return TE.heavyScorp.n;
  if(k==='mang'&&tech.siegeOnager)return 'Siege Onager';
