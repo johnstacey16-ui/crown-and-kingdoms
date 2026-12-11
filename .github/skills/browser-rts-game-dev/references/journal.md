@@ -36,3 +36,8 @@ The [complete December journal at the pre-consolidation revision](https://github
 - [Building-local recruitment allowances](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/d22c729afbd998c2b25dee6da306b8680c825fce/.github/skills/browser-rts-game-dev/references/journal.md#2026-12-10--building-local-recruit-allowances): reserve and refund limited recruitment at the building that owns the allowance; verify other buildings, completed recruits, reload and diplomacy changes.
 
 Keep future notes focused on new methods. Record ordinary implementation progress in the commit/PR and current checklist. When this journal exceeds 12,000 characters, consolidate dated entries into a commit-pinned archive with retained lessons and add the archive to the history index. Never discard source references or revision-specific evidence.
+
+### 2026-12-11 — Rate-adjusted objective progress
+- **Commit and test evidence:** `0220410e73c1` — 659 locally available Node regression cases passed, including actual research, diplomacy, rival objective timers, ETA ordering and save/load; hosted quick/focused validation required before integration.
+- **Reusable method:** Store accumulated objective progress in canonical units and derive future progress and remaining time from one live rate. Do not retroactively rewrite earned progress when research or diplomacy changes; rank visible countdowns by ETA rather than raw progress.
+- **Remaining limitations:** balance, original art, full campaign/browser and physical Xbox acceptance are separate gates.
