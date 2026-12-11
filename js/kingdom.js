@@ -324,6 +324,7 @@ const hpbF=(t,k,v)=>{const T0=S.tech[t];T0.hpb=T0.hpb||{};T0.hpb[k]=(T0.hpb[k]||
 function civilizationBuildingAllowed(kind,team,civs=S?.civ){
  const d=B[kind],id=civs?.[team];return !!d&&
   !(kind==='mill'&&id===35)&&
+  !(kind==='house'&&id===17)&&
   !(kind==='monastery'&&(id===41||id===42))&&
   !(('lumber'===kind||'mine'===kind)&&(id===41||id===42))&&
   (!Number.isInteger(d.onlyCiv)||id===d.onlyCiv)&&
@@ -339,13 +340,14 @@ function cumanFeudalTownCentreLimit(team,world=S){
 }
 function buildingUnlock(kind,team,world=S){
  const d=B[kind],civs=world?.civ,id=civs?.[team];
- const age=id===31&&(kind==='tc'||kind==='siege')?1:Number.isInteger(d?.age)?d.age:0;
+ const age=id===17&&kind==='outpost'?0:id===31&&(kind==='tc'||kind==='siege')?1:Number.isInteger(d?.age)?d.age:0;
  const donjonAccess=id===34&&['rng','stable'].includes(kind)&&
   world?.bs?.some(b=>b?.t===team&&b.k==='donjon'&&b.done&&b.hp>0);
  const pre=id===12||donjonAccess?null:kind==='farm'?(id===35?'folwark':'mill'):d?.req||null;
  const reason=!d?'Building unavailable':
   !civilizationBuildingAllowed(kind,team,civs)?
-   (kind==='donjon'?'Only Sicilians can construct a Donjon':
+   (kind==='house'&&id===17?'Build Camp Outposts instead of Houses':
+    kind==='donjon'?'Only Sicilians can construct a Donjon':
     kind==='folwark'?'Only Poles can construct a Folwark':
     kind==='mill'&&id===35?'Poles build Folwarks instead of Mills':
     kind==='monastery'?'Build a Fortified Church instead':
@@ -409,6 +411,7 @@ function buildingGarrisonCanBoard(b,u,world=S){
 /* Shared faction-adjusted construction prices for UI, AI and host commands. */
 function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech){
  const cost=B[kind]?.cost||{};
+ if(kind==='outpost'&&civs?.[team]===17)return {...HUNNIC_SETTLEMENT.cost};
  if(kind==='market'&&civs?.[team]===8)return {...cost,w:cost.w-100};
  const fortification=civs?.[team]===24?CIV[24].fortificationEconomy:null;
  if(fortification&&['tower','outpost'].includes(kind)&&cost.w)return {...cost,w:Math.ceil(cost.w*fortification.woodFactor)};
@@ -1032,7 +1035,7 @@ function technologyTreeModel(team=0,world=S){
      d.t/(typeof buildingResearchRate==='function'?buildingResearchRate(ref,key,world):1),state:researchIsCompleted(team,key,world)?'researched':reason?'locked':'available',
     reason:researchIsCompleted(team,key,world)?'Completed':reason};
   });
-  buildings.push({id:kind,name:building.n,age:unlock.age,pre:unlock.pre,
+  buildings.push({id:kind,name:populationSupportLabel(kind,team,world),age:unlock.age,pre:unlock.pre,
    cost:{...civilizationBuildingCost(kind,team,world.civ,world.tech)},state:unlock.state,
    reason:unlock.reason,units,research});
  }

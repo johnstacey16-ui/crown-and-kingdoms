@@ -86,8 +86,10 @@ function train(b,k){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech
    if(typeof popLimit==='number'&&Number.isFinite(popLimit)&&!unitFitsPopulation(t,kind,population,popLimit))
     note('Population limit reached ('+population+'/'+popLimit+')');
    else{
-    const houses=Math.ceil((Math.round(population*10)+unitPopulationTenths(t,kind)-capacity*10)/50);
-    note('Population full ('+population+'/'+capacity+'): build '+houses+' House'+(houses===1?'':'s'));
+    const room=populationSupportRoom(t),support=populationSupportKind(t);
+    const count=Math.ceil((Math.round(population*10)+unitPopulationTenths(t,kind)-capacity*10)/(room*10));
+    const name=support==='outpost'?'Camp Outpost':'House';
+    note('Population full ('+population+'/'+capacity+'): build '+count+' '+name+(count===1?'':'s'));
    }
   }
   return false;
@@ -127,6 +129,6 @@ function productionQueueWait(b){
  if(!b?.done||!(b.hp>0)||!Number.isInteger(b.t)||!S?.tech?.[b.t]||!q||!U[q.k]||!Number.isFinite(q.t)||q.t>0)return null;
  const live=livePopulation(b.t);
  if(typeof popLimit==='number'&&Number.isFinite(popLimit)&&!unitFitsPopulation(b.t,q.k,live,popLimit))return {label:'Population limit',hint:'The match population limit has been reached.'};
- if(!unitFitsPopulation(b.t,q.k,live))return {label:'Housing needed',hint:'Build Houses to continue training.'};
+ if(!unitFitsPopulation(b.t,q.k,live))return populationSupportKind(b.t)==='outpost'?{label:'Camp space needed',hint:'Build Camp Outposts to continue training.'}:{label:'Housing needed',hint:'Build Houses to continue training.'};
  return spawnPos(b)?null:{label:'Exit blocked',hint:'Clear space around this building to release trained units.'};
 }
