@@ -159,7 +159,7 @@ if(s.k==='mule')it.push(
   {l:'Follow nearby resources',c:{},lk:'',fn:()=>{if(resumeMuleCart(s))note('Mule Cart following nearby resources');menu=null}},
   {l:'Stop Mule Cart',c:{},lk:'',fn:()=>{if(stopMuleCart(s))note('Mule Cart stopped');menu=null}});
  if(s.k==='tc'){it.push({l:'Town Bell: Garrison villagers',c:{},lk:'',fn:()=>{townBell(s.t);menu=null}});const g=AG[S.age[0]+1];it.push({l:g?'Advance: '+g.n:'Imperial Age reached',c:g?g.cost:{},lk:g?(ageRequirements(0).ready?'':'Needs two different current-age buildings'+(g.single?' or one Castle':'')):'Done',fn:()=>{if(g&&research(s,'age'))note('Advancing to '+g.n+'...')}})}
-for(const k of rsOf(s)){const e=TE[k],age=researchEffectiveAge(s,k),lk=S.tech[0][k]?'Done':age>S.age[0]?'Needs '+AG[age].n:e.pre&&!S.tech[0][e.pre]?'Needs '+TE[e.pre].n:'';it.push({l:e.n,c:researchCost(s,k),lk,fn:()=>{if(lk)return note(lk);if(research(s,k))note('Researching '+e.n)}})}
+for(const k of rsOf(s)){const e=TE[k],age=researchEffectiveAge(s,k),lk=researchIsCompleted(s.t,k,S)?'Done':age>S.age[0]?'Needs '+AG[age].n:e.pre&&!S.tech[0][e.pre]?'Needs '+TE[e.pre].n:'';it.push({l:e.n,c:researchCost(s,k),lk,fn:()=>{if(lk)return note(lk);if(research(s,k))note('Researching '+e.n)}})}
 if(d.tx)for(const r of mkTrades())it.push(r);
 if(s.k==='mill'&&S.civ?.[s.t]===39)it.push({l:'Garrison nearby sheep',c:{},lk:'',
  fn:()=>{const ok=typeof garrisonLivestockMill==='function'&&garrisonLivestockMill(s);

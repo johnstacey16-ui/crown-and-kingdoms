@@ -66,7 +66,7 @@
       const entry = TE[key];
       const age=researchEffectiveAge(building,key,world.civ);
       options.push({type:'research',value:key,label:entry.n,cost:{...researchCost(building,key,world.civ,world)},
-        locked:tech[key] ? 'Researched' : age > world.age[team] ? 'Requires '+AG[age].n :
+        locked:researchIsCompleted(team,key,world) ? 'Researched' : age > world.age[team] ? 'Requires '+AG[age].n :
           entry.pre && !tech[entry.pre] ? 'Requires '+TE[entry.pre].n : ''});
     }
     if(building.k==='market'){

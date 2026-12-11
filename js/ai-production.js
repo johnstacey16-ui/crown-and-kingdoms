@@ -50,7 +50,7 @@ for(const b of bl)if(b.done&&b.hp>0&&rsOf(b).length&&!b.rs&&(!Array.isArray(b.q)
   if(k==='demolitionShip'&&!my.some(u=>u.k==='demo'&&u.hp>0&&!u.ld))return false;
   if((k==='fishingLines'||k==='gillnets')&&!my.some(u=>u.k==='fish'&&u.hp>0&&!u.ld))return false;
   if((k==='clinkerConstruction'||k==='carvelHull')&&!my.some(u=>u.hp>0&&!u.ld&&U[u.k]?.sh))return false;
-  if(!e||S.tech[t][k]||bl.some(other=>other.rs&&other.rs.k===k)||researchEffectiveAge(b,k,S.civ)>S.age[t]||(e.pre&&!S.tech[t][e.pre])||!can(t,researchCost(b,k)))return false;
+  if(!e||researchAutomaticPrerequisite(S.civ?.[t],k)||S.tech[t][k]||bl.some(other=>other.rs&&other.rs.k===k)||researchEffectiveAge(b,k,S.civ)>S.age[t]||(e.pre&&!S.tech[t][e.pre])||!can(t,researchCost(b,k)))return false;
  if(savingForAge&&k!=='loom'&&k!=='gath'&&k!=='wheel'&&k!=='axe'&&k!=='saw'){return aiCanResearchWhileSaving(R,researchCost(b,k),nextAge.cost)}
  return true});
  choices.sort((a,b)=>techPriority(b)-techPriority(a));

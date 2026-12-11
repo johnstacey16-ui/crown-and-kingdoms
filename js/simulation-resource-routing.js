@@ -154,6 +154,7 @@ function grantFolwarkFarmFood(farm,team){
 }
 /* Gathering multipliers and upgraded farm capacity, preserved from simulation.js. */
 function gm(u,tg){const t=S.tech[u.t];let m=(t.gath?1.25:1)*(typeof georgianChurchWorkRate==='function'?georgianChurchWorkRate(u):1);const k=tg.k,muleTech=S.civ?.[u.t]===41?CIV[41].muleCartTechnologyFactor:1;if(k==='w'){m*=1+.2*muleTech*(Number(!!t.axe)+Number(!!t.saw));if(t.wd)m*=1.15;if(t.twoManSaw)m*=1.1}else if(k==='g')m*=1+.15*muleTech*!!t.gmine+.15*!!t.mn;else if(k==='s')m*=1+.15*muleTech*!!t.smine+.15*!!t.mn;else if(k==='f'&&tg.fm)m*=1+.15*!!t.fa;
+ if(u.k==='vil'&&k==='s'&&S.civ?.[u.t]===24)m*=CIV[24].fortificationEconomy.stoneWorkRate;
  if(u.k==='vil'&&k==='g'&&t.veinSurvey===1&&t.gmine===1)m*=TE.veinSurvey.gatherFactor;
  if(u.k==='fish')m*=1.1**fishingResearchLevel(u.t);
  if(u.k==='vil'&&k==='g'&&grandTrunkRoadActive(u.t))m*=1.1;

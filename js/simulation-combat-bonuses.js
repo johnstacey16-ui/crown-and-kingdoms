@@ -1069,7 +1069,10 @@ function rebuildFoeGrid(){
 }
 // Defensive fire and combat-target selection shared by buildings, AI and simulation.
 function defenceTarget(building,shooter,range){
- const minimum=['tower','castle','bombardTower'].includes(building.k)&&!S.tech[building.t]?.murderHoles?1:0;
+ const baseMinimum=['tower','castle','bombardTower'].includes(building.k)&&!S.tech[building.t]?.murderHoles?1:0;
+ const teamReduction=building.k==='tower'&&typeof civilizationTeamBonusAdd==='function'?
+  civilizationTeamBonusAdd(building.t,'watchTowerMinimumRangeReduction'):0;
+ const minimum=Math.max(0,baseMinimum-teamReduction);
  let best=null,distance=range*range;
  for(const e of S.us){if(!e||e.hp<=0||e.ld||!isHostile(building.t,e.t))continue;
   const edgeX=Math.max(building.x-e.x,0,e.x-building.x-building.s),edgeY=Math.max(building.y-e.y,0,e.y-building.y-building.s);
