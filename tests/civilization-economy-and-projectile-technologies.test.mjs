@@ -434,3 +434,27 @@ test('Wonder finishes in one step follow the earliest ETA under Hunnic pressure'
   assert.equal(run('S.over'),result);
  }
 });
+
+test('Hunnic AI saves resources without a target and prioritises hostile Wonder progress over mounted research',()=>{
+ const run=game(17);
+ run(`S.dip=createDiplomacy(2);vm=1;S.vc=[0,0];S.tech[0].ut17=1;for(const k of rsOf(castle))if(k!=='ut17p')S.tech[0][k]=1;
+ globalThis.plan=()=>aiPlanResearch(0,{my:[],vil:[],arm:[],bl:[castle],tc:castle,R:S.res[0],humanShips:[],composition:{}});
+ S.res[0]={f:500,w:0,g:500,s:0};plan()`);
+ assert.equal(run('S.tech[0].ut17p||0'),0);
+ assert.equal(run('S.res[0].g'),500);
+ run("S.res[0].w=1000;S.res[0].f=2000;S.tech[0].ut17=0;addB(1,'wonder',45,45,true);vict(5);plan()");
+ assert.equal(run('castle.rs?.k'),'ut17p');
+ assert.equal(run('S.res[0].g'),0);
+});
+
+test('Hunnic AI checks live relic holders, diplomacy and existing suppression from its own perspective',()=>{
+ const run=game(0);
+ run(`S.teamN=3;S.civ=[0,17,17];S.tech=[{},{},{}];S.dip=createDiplomacy(3);vm=0;
+ globalThis.site={t:0,done:true,hp:100};S.rel=[{m:site},{m:null}]`);
+ assert.ok(run('aiAtheismPriority(1)')>0);
+ for(const change of ["site.hp=0","site.hp=100;site.done=false","site.done=true;S.dip[1][0]='ally'","S.dip[1][0]='neutral'","S.dip[1][0]='enemy';S.tech[2].ut17p=1","S.tech[2].ut17p=0;site.t=1"]){
+  assert.equal(run(change+';aiAtheismPriority(1)'),0,change);
+ }
+ run("site.t=0;vm=2;S.rel.pop();vict(10)");
+ assert.ok(run('aiAtheismPriority(1)')>run('vm=0;aiAtheismPriority(1)'));
+});

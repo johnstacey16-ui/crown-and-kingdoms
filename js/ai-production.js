@@ -35,6 +35,10 @@ const savingForAge=!!(nextAge&&agePrereqs&&vil.length>=10&&!tc.rs&&S.age[t]<3);
 for(const b of bl)if(b.done&&b.hp>0&&rsOf(b).length&&!b.rs&&(!Array.isArray(b.q)||!b.q.length)){
  const choices=rsOf(b).filter(k=>{
   const e=TE[k],cavalryRequirement={pala:['knight',4],savar:['knight',4],huss:['scout',4],wingedHussar:['scout',2]}[k];
+  if(k==='ut17p'){
+   techContext.atheismPriority??=aiAtheismPriority(t);
+   if(!techContext.atheismPriority)return false;
+  }
   if(cavalryRequirement){
    const [kind,minimum]=cavalryRequirement;
    const candidates=k==='wingedHussar'?my:arm;
