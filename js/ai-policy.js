@@ -167,6 +167,9 @@ function aiAtheismPriority(team){
  }
  return relics?55+Math.min(3,relics)*15:0;
 }
+function aiArmyDependentCastleTech(k){
+ return k==='ut19'||k==='ut19p'||k==='ut20'||k==='ut20p';
+}
 function aiWorkingBarracks(b){return b.k==='bar'&&b.done&&b.hp>0}
 function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips}){
  const base={loom:76,wheel:79,handcart:75,gath:86,axe:82,saw:78,gmine:74,smine:66,veinSurvey:68,quarryHaulage:64,coll:75,plow:70,crop:60,carry:58,forging:62,ironCasting:69,blastFurnace:72,atkR:62,atkR2:72,bodkin:69,ballistics:73,thumb:67,armI:60,armI2:64,armI3:66,armR:60,armR2:64,armR3:66,armC:60,armC2:64,armC3:66,man:65,longs:66,twohand:65,champ:64,cons:62,pike:63,halb:66,husb:64,blood:68,squires:64,arson:56,xbow:70,arb:65,elsk:64,imperialSkirmisher:64,lcav:62,cavl:65,pala:68,savar:68,imperialCamel:55,huss:65,siegeup:54,onager:60,siegeOnager:52,cappedRam:56,siegeRam:52,heavyScorp:56,houfniceUpgrade:56,galleon:59,fastFire:59,heavyBatele:62,eliteShrivamsha:52,eliteCaravel:60,eliteEagle:66,heavyCavArch:57,eliteTurtle:60,hoardings:48,arch:54,crane:50,mas:52,slit:45,fw:35,gtow:40,keep:36,navalAtk:55,navalHull:57,eliteCgal:54,eliteTurtle:54,eliteLongship:56,chem:58,bombardTower:49,devotion:40,faith:30,heresy:25,redemption:45,atonement:40,sanctity:55,fervor:48,blockPrinting:60,illumination:50,theocracy:42,herbalMedicine:36,murderHoles:38};
@@ -288,8 +291,17 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   score+=camels>=3?45:camels?10:-50;
   if(humanCav>=3)score+=20;
  }
- if(k==='ut20'||k==='ut13'){
-  const kind=k==='ut20'?'skirm':'hcan',n=my.filter(u=>u.k===kind&&!u.ld&&u.hp>0).length;
+ // Count the same unit classes as the combat and health effects, including paid orders.
+ if(aiArmyDependentCastleTech(k)){
+  const benefits=kind=>k==='ut19'?INFARM.has(kind):kind===(k==='ut20p'?'eagle':'skirm');
+  let count=my.filter(u=>u.hp>0&&!u.ld&&benefits(u.k)).length;
+  for(const b of bl)if(b.done&&b.hp>0&&Array.isArray(b.q)){
+   for(const order of b.q)if(order&&benefits(order.k))count++;
+  }
+  return count?45+Math.min(count,5)*15:0;
+ }
+ if(k==='ut13'){
+  const n=my.filter(u=>u.k==='hcan'&&!u.ld&&u.hp>0).length;
   score+=n>=3?55:n?18:-35;
  }
  const effects=typeof TE!=='undefined'?TE[k]:null;
