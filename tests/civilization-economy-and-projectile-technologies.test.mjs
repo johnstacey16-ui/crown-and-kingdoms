@@ -424,3 +424,13 @@ test('Atheism does not stack, respects live diplomacy and does not count destroy
  run("vm=1;globalThis.wonder=addB(1,'wonder',45,45,true);wonder.hp=0;vict(500)");
  assert.equal(run('S.vc[1]'),0);assert.equal(run('S.over||null'),null);
 });
+
+test('Wonder finishes in one step follow the earliest ETA under Hunnic pressure',()=>{
+ for(const [progress,result] of [[[299,299.6],'lose'],[[299.125,299.25],'win'],[[295,296],'win']]){
+  const run=game(17);
+  run("S.dip=createDiplomacy(2);S.tech[0].ut17p=1;vm=1;addB(0,'wonder',35,35,true);addB(1,'wonder',45,45,true);S.vc="+JSON.stringify(progress));
+  assert.equal(run('victoryHoldLeader(S.vc)'),result==='win'?0:1);
+  run('vict(5)');
+  assert.equal(run('S.over'),result);
+ }
+});

@@ -40,4 +40,22 @@ function victoryHoldLeader(progress,mode=vm){
  }
  return lead;
 }
-function vict(dt){if(vm===5){kingHillControl(dt);return}if(vm===3){if(!S.us.some(u=>u.t===0&&u.k==='king')){endGame('lose','Your King has fallen');return}if(!Array.from({length:S.teamN-1},(_,i)=>isHostile(0,i+1)&&S.us.some(u=>u.t===i+1&&u.k==='king')).some(Boolean))endGame('win','All hostile Kings have fallen');return}if(vm===4){const limit=scoreLimit;if(S.t<limit)return;if(!kingdomAlive(0)){endGame('lose','Your kingdom was eliminated before the score limit');return}const ranked=Array.from({length:S.teamN},(_,t)=>({t,score:kingdomScore(t)})).filter(q=>q.t===0||(isHostile(0,q.t)&&kingdomAlive(q.t))).sort((a,b)=>b.score-a.score);if(!ranked.length){endGame('lose','No kingdom survived the time limit');return}const leaders=ranked.filter(q=>q.score===ranked[0].score);if(leaders.length>1){endGame('draw','Draw at the '+Math.round(scoreLimit/60)+'-minute score limit: '+leaders.map(q=>CIV[S.civ[q.t]].n).join(' and ')+' tied on '+leaders[0].score+' points');return}const winner=ranked[0];endGame(winner.t===0?'win':'lose',CIV[S.civ[winner.t]].n+' wins on score at the '+Math.round(scoreLimit/60)+'-minute time limit ('+winner.score+' points)');return}const v=S.vc||(S.vc=Array(S.teamN).fill(0));for(let t=0;t<S.teamN;t++){if(t>0&&!isHostile(0,t)){v[t]=0;continue}let ok=false;if(vm===1)ok=S.bs.some(b=>b.t===t&&b.k==='wonder'&&b.done&&b.hp>0);else if(vm===2)ok=S.rel.length>0&&S.rel.every(r=>r.m&&r.m.t===t&&r.m.done&&r.m.hp>0);v[t]=ok?v[t]+dt*victoryHoldRate(t):0;if(victoryHoldTarget(vm)&&v[t]>=victoryHoldTarget(vm)){endGame(t===0?'win':'lose',(t===0?'You':'A hostile kingdom')+(vm===1?' completed the Wonder vigil':' completed the Relic vigil'));return}}}
+function vict(dt){if(vm===5){kingHillControl(dt);return}if(vm===3){if(!S.us.some(u=>u.t===0&&u.k==='king')){endGame('lose','Your King has fallen');return}if(!Array.from({length:S.teamN-1},(_,i)=>isHostile(0,i+1)&&S.us.some(u=>u.t===i+1&&u.k==='king')).some(Boolean))endGame('win','All hostile Kings have fallen');return}if(vm===4){const limit=scoreLimit;if(S.t<limit)return;if(!kingdomAlive(0)){endGame('lose','Your kingdom was eliminated before the score limit');return}const ranked=Array.from({length:S.teamN},(_,t)=>({t,score:kingdomScore(t)})).filter(q=>q.t===0||(isHostile(0,q.t)&&kingdomAlive(q.t))).sort((a,b)=>b.score-a.score);if(!ranked.length){endGame('lose','No kingdom survived the time limit');return}const leaders=ranked.filter(q=>q.score===ranked[0].score);if(leaders.length>1){endGame('draw','Draw at the '+Math.round(scoreLimit/60)+'-minute score limit: '+leaders.map(q=>CIV[S.civ[q.t]].n).join(' and ')+' tied on '+leaders[0].score+' points');return}const winner=ranked[0];endGame(winner.t===0?'win':'lose',CIV[S.civ[winner.t]].n+' wins on score at the '+Math.round(scoreLimit/60)+'-minute time limit ('+winner.score+' points)');return}advanceVictoryHolds(dt)}
+function advanceVictoryHolds(dt){
+ const v=S.vc||(S.vc=Array(S.teamN).fill(0)),target=victoryHoldTarget(vm);
+ let winner=-1,first=Infinity;
+ for(let t=0;t<S.teamN;t++){
+  if(!target||(t>0&&!isHostile(0,t))){v[t]=0;continue}
+  const holds=vm===1
+   ?S.bs.some(b=>b.t===t&&b.k==='wonder'&&b.done&&b.hp>0)
+   :S.rel.length>0&&S.rel.every(r=>r.m&&r.m.t===t&&r.m.done&&r.m.hp>0);
+  if(!holds){v[t]=0;continue}
+  const before=v[t]||0,rate=victoryHoldRate(t);
+  v[t]=before+dt*rate;
+  if(v[t]<target)continue;
+  // Compare crossing times within this tick. Exact ties retain HUD team order.
+  const eta=Math.max(0,target-before)/rate;
+  if(eta<first){first=eta;winner=t}
+ }
+ if(winner>=0)endGame(winner===0?'win':'lose',(winner===0?'You':'A hostile kingdom')+(vm===1?' completed the Wonder vigil':' completed the Relic vigil'));
+}
