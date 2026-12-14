@@ -732,3 +732,35 @@ test('Janissary training, aim, armour and projectile impacts use the current ran
  run("gunner=S.us.find(u=>u.k==='jan')");
  assert.deepEqual(values(),[50,2,0,8,.65,3.45,.96,10]);
 });
+
+test('Gothic AI unlocks and pays for Barracks Huskarls against ranged armies, then accelerates busy queues',()=>{
+ const {run}=fixture();
+ run(`S.civ[0]=18;S.age[0]=3;
+ globalThis.hall=addB(0,'bar',44,20,true);
+ globalThis.ctx={my:[],arm:[],vil:[],bl:[castles[0],hall],tc:castles[0],R:S.res[0],humanArmy:[],humanShips:[],navalThreatCount:0,composition:{humanRanged:6,humanSiege:1,humanCav:0,humanInf:0}};
+ aiPlanResearch(0,ctx)`);
+ assert.equal(run('castles[0].rs?.k'),'ut18');
+ run("upB(castles[0],TE.ut18.t);upB(hall,120);ctx.bl=[hall]");
+ const gold=run('S.res[0].g');
+ run('aiPlanMilitaryTraining(0,ctx)');
+ assert.equal(run('hall.q[0]?.k'),'huskarl');
+ assert.equal(run('S.res[0].g'),gold-run("unitTrainingCost(0,'huskarl').g"));
+ run("ctx.bl=[castles[0],hall];aiPlanResearch(0,ctx)");
+ assert.equal(run('castles[0].rs?.k'),'ut18p');
+});
+
+test('Gothic AI skips both Barracks investments without a working site and values ordinary infantry queues',()=>{
+ const {run}=fixture();
+ run(`S.civ[0]=18;S.age[0]=3;
+ globalThis.hall=addB(0,'bar',44,20,true);
+ globalThis.plan=()=>aiPlanResearch(0,{my:[],arm:[],vil:[],bl:[castles[0],hall],tc:castles[0],R:S.res[0],humanShips:[],composition:{humanRanged:5}});
+ for(const k of rsOf(castles[0]))if(!['ut18','ut18p'].includes(k))S.tech[0][k]=1`);
+ for(const state of ['hall.done=false','hall.done=true;hall.hp=0']){
+  run(state+';plan()');
+  assert.equal(run('castles[0].rs||null'),null);
+ }
+ run("hall.hp=500;S.tech[0].ut18=1;S.tech[0].cons=0");
+ assert.equal(run("train(hall,'mil')"),true);
+ run('plan()');
+ assert.equal(run('castles[0].rs?.k'),'ut18p');
+});
