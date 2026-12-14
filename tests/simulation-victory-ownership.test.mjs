@@ -52,8 +52,33 @@ test('elimination, result precedence and score calculations remain executable',(
  ctx.elim();assert.equal(ctx.S.over,'lose');
  ctx.S={over:null,res:[{f:100,w:200}],us:[{t:0,k:'mil',hp:30}],
   bs:[{t:0,k:'tc',hp:200,mh:200}],tech:[{wheel:1,hpb:{}}],
-  age:[1],rel:[{m:{t:0}}]};
+  age:[1],rel:[{m:{t:0,done:true,hp:100}}]};
  ctx.U={mil:{hp:30,cost:{f:40}}};
  ctx.B={tc:{hp:200,cost:{w:80}}};
  assert.equal(ctx.kingdomScore(0),475);
+});
+
+test('Regicide resolves fallen Kings before cleanup and respects diplomacy and defeat precedence',()=>{
+ const ctx={cmp:null,vm:3,mode:'play',sting(){},rumble(){},isHostile:(a,b)=>b===1||b===2};
+ vm.runInNewContext(victory,ctx);
+ for(const [home,enemy,other,result] of [[1,0,1,null],[1,0,-1,'win'],[0,1,1,'lose'],[0,0,0,'lose']]){
+  ctx.S={over:null,teamN:4,us:[home,enemy,other,1].map((hp,t)=>({k:'king',hp,t}))};
+  ctx.vict(1/30);
+  assert.equal(ctx.S.over,result);
+ }
+});
+
+test('a monastery destroyed on the score deadline cannot decide the match with stale relics',()=>{
+ const site={t:1,k:'monastery',done:true,hp:0};
+ const S={over:null,t:600,teamN:2,civ:[0,1],res:[{f:10},{}],tech:[{},{}],age:[0,0],
+  us:[{t:0,k:'vil',hp:1},{t:1,k:'vil',hp:1}],bs:[site],rel:[{m:site},{m:site}]};
+ const ctx={S,cmp:null,vm:4,scoreLimit:600,CIV:[{n:'Home'},{n:'Away'}],U:{},B:{},
+  mode:'play',sting(){},rumble(){},isHostile:(a,b)=>a!==b};
+ vm.runInNewContext(victory,ctx);
+ ctx.vict(1/30);
+ assert.equal(S.over,'win');
+ site.hp=100;
+ assert.equal(ctx.kingdomScore(1),500);
+ site.done=false;
+ assert.equal(ctx.kingdomScore(1),0);
 });
