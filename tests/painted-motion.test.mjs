@@ -223,3 +223,19 @@ test('elephant and siege sheets retain vehicle envelopes and reviewed impact sou
   assert.equal(a.meta.sourceActionFrame,kind==='ele'?10:11);
  }
 });
+
+test('villager cargo has distinct silhouettes, mirrors and simplifies at strategic zoom',()=>{
+ const source=readFileSync(new URL('../js/render-troops.js',import.meta.url),'utf8');
+ const draw=vm.runInNewContext(source.slice(source.indexOf('const cargoColours='),source.indexOf('function drawUnit('))+'\ndrawWorkerCargo');
+ function paint(kind,z=1,mirror=false,detail=true){
+  const calls=[],g=new Proxy({},{get:(_,key)=>(...args)=>calls.push([key,...args])});
+  draw(g,kind,10,20,z,detail,mirror,0);
+  return calls;
+ }
+ const shapes=['f','w','g','s'].map(k=>paint(k));
+ assert.equal(new Set(shapes.map(s=>JSON.stringify(s))).size,4);
+ for(const s of shapes){assert.equal(s[0][0],'save');assert.equal(s.at(-1)[0],'restore')}
+ assert.deepEqual(paint('w',1,true)[2],['scale',-1,1]);
+ assert.deepEqual(paint('g',.5),[['fillRect',8,20,4,3]]);
+ assert.deepEqual(paint('f',1,false,false),[['fillRect',6,20,8,6]]);
+});

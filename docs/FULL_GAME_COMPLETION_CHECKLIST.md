@@ -174,3 +174,7 @@ Reference lookup date: **14 November 2026**. Official patch/expansion sources ar
 - [Return of Rome official scope](https://www.ageofempires.com/games/aoeiide/return-of-rome/), [Battle for Greece release](https://www.ageofempires.com/news/new-dlc-available-now-chronicles-battle-for-greece/), [Alexander the Great official scope](https://www.ageofempires.com/games/aoeiide/chronicles-alexander-the-great/).
 
 Nomads reference: [developer balance changelog](https://www.forgottenempires.net/age-of-empires-ii-definitive-edition/balance-changelog) confirms destroyed foundations must not grant capacity; [current cost/effect listing](https://liquipedia.net/ageofempires/Nomads), checked 14 November 2026.
+
+### Villager cargo graphics · 15 December 2026
+
+Villagers carrying resources now show logs, fruit baskets, gold or stone at normal zoom. Check readability in a crowded forest and on Xbox Series S. Dedicated gathering body animations remain open.

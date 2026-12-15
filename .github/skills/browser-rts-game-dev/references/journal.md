@@ -63,3 +63,6 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 - All eight remaining base types now have original walk/travel and action frames. The catalogue covers 93 playable kinds with 90 painted base sheets, including the existing three Galley aliases.
 - Check transparency before packing, reject incomplete poses, align the activity event to the authored contact pose, then compare native anchors at game scale across teams. The solo and team-map renderers retain distinct upgraded hulls.
 - Eight native 16-pose source checks, a four-team canvas sample and 369 targeted checks passed locally. Independent directions, bespoke deaths, dedicated upgraded ship paintings, browser playback and console memory remain open.
+
+### 15 December 2026 — Villager loads
+- Draw carried resources after team tint. Keep mirrored detail outside the shared body cache and use the existing single rectangle below 0.8 zoom. Test geometry without colour to catch silhouettes that differ only by palette.
