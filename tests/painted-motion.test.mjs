@@ -260,3 +260,19 @@ test('work impacts follow the painted stroke, pause, resource, facing and qualit
  assert.deepEqual(sample({o:'b'}),sample({o:'rep'}));
  assert.equal(new Set([wood,sample({ct:'s'}),sample({ct:'g'}),sample({ct:'f',tg:{fm:1}}),sample({o:'b'})].map(a=>JSON.stringify(a))).size,5);
 });
+
+test('only active woodcutters use the axe cycle, with a shared work fallback',()=>{
+ const run=fixture(),a=pack.atlases.find(a=>a.id==='painted-motion-vil');
+ run(`regAtlas('worker',{},${JSON.stringify(a.meta)})`);
+ run("globalThis.worker={k:'vil',o:'g',ct:'w',x:1,y:1,tg:{x:1,y:1,s:1},p:[],t:0}");
+ assert.equal(run('unitVisualPose(worker,1).woodcutting'),true);
+ for(const change of [{ret:1},{ct:'s'},{o:'b'},{tg:{x:7,y:7}}])
+  assert.equal(run(`!!unitVisualPose({...worker,...${JSON.stringify(change)}},1).woodcutting`),false);
+ for(let team=0;team<4;team++){
+  const an=a.meta.anims['vil_wood/work/'+team];
+  assert.equal(new Set(an.frames.map(f=>f.x+','+f.y)).size,8);
+  for(let i=0;i<8;i++)assert.equal(run(`JSON.stringify(unitAssetFrame('vil',${team},{state:3,time:${(i+.5)*.13},woodcutting:true}).sourceFrame)`),JSON.stringify(an.frames[i]));
+ }
+ run("delete ASSET.atl.worker.meta.anims['vil_wood/work/0'];rebuildAssetAnimationIndex()");
+ assert.equal(run("JSON.stringify(unitAssetFrame('vil',0,{state:3,time:0,woodcutting:true}).sourceFrame)"),JSON.stringify(a.meta.anims['vil/work/0'].frames[0]));
+});

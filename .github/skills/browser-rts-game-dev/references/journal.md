@@ -69,3 +69,6 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 
 ### 15 December 2026 — Work contact effects
 - Check the actual motion sheet for the contact frame. Derive brief fragments from the same per-unit pose clock to avoid new simulation state or particle accumulation while paused.
+
+### 15 December 2026 — Specialised villager poses
+- Preserve the original 1536×1024 villager area and append two rows of four 256px cells. Keep the same work clock, select the job from the active pose, and move the chip origin only when the axe frame resolves.

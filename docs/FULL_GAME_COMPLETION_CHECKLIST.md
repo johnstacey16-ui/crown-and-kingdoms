@@ -182,3 +182,7 @@ Villagers carrying resources now show logs, fruit baskets, gold or stone at norm
 ### Villager work effects · 15 December 2026
 
 Local battlefield work poses show chips, mineral fragments, farm chaff or construction and repair dust on contact. Check at normal zoom with effects enabled. The painted body and pick remain shared.
+
+### Woodcutting · 15 December 2026
+
+Local villagers now switch to an eight-pose axe cycle when chopping trees. Check axe contact and team colours at normal zoom on console. Mining, construction and farming still share the pick cycle.

@@ -264,6 +264,10 @@ function loadAtlas(id,src,meta){const a={img:null,meta,ok:false};ASSET.atl[id]=a
 // global while rendering a multiplayer projection. Missing Elite art falls back.
 function unitAssetFrame(kind,team,pose,elite=false,predict=false,allowTransient=false){
  const frame=key=>assetFrame(key,team,pose.state||0,0,pose.time,pose.heading,pose.phase,predict,allowTransient);
+ if(kind==='vil'&&pose.state===3&&pose.woodcutting){
+  const chop=frame('vil_wood');
+  if(chop){chop.woodcutting=true;return chop}
+ }
  if(elite){const art=frame(kind+'_elite');if(art){art.elite=true;return art}}
  return frame(kind);
 }
