@@ -841,3 +841,30 @@ test('Portuguese AI recognises all Arquebus recipients including completed Bomba
  assert.equal(run("rate('gal',[{k:'bombardTower',done:false,hp:10}])"),0);
  assert.ok(run("rate('gal',[{k:'bombardTower',done:true,hp:10}])")>0);
 });
+
+test('Burmese, Vietnamese, Bulgarian and Tatar Castle choices track real beneficiaries',()=>{
+ const {run}=fixture();
+ run(`globalThis.rate=(k,kind,n=1,ranged=0,vil=[])=>aiTechnologyPriority(k,{
+  civId:Number(k.slice(2,4)),my:Array.from({length:n},()=>({k:kind,hp:30})),arm:[],vil,bl:[],humanShips:[],humanRanged:ranged})`);
+ for(const [key,kind,other] of [['ut27','knight','mil'],['ut27p','batele','arambai'],['ut28','batele','rattan'],['ut29','konnik','footkonnik'],['ut29p','mil','konnik'],['ut30','cavarch','rathaM']]){
+  assert.equal(run("rate('"+key+"','"+other+"')"),0,key);
+  assert.ok(run("rate('"+key+"','"+kind+"')")>0,key);
+ }
+ assert.ok(run("rate('ut27','knight',1,3)>rate('ut27','knight')"));
+ assert.ok(run("rate('ut28p','vil',1,0,[{o:'g',ct:'w',hp:20}])>rate('ut28p','rattan',5)"));
+ assert.ok(run("rate('ut30p','treb')>rate('ut30p','keshik',5)&&rate('ut30p','vil')>0"));
+});
+
+test('Bulgarian AI buys Bagains only once a Militia order is paid for',()=>{
+ const {run}=fixture();
+ run(`S.civ[1]=29;S.age[1]=3;globalThis.bar=addB(1,'bar',44,44,true);
+ for(const k of rsOf(castles[1]))if(k!=='ut29p')S.tech[1][k]=1;
+ globalThis.plan=()=>aiPlanResearch(1,{my:[],arm:[],vil:[],bl:[castles[1],bar],tc:castles[1],R:S.res[1],humanShips:[],composition:{}});
+ bar.done=false;plan()`);
+ assert.equal(run('castles[1].rs||null'),null);
+ assert.equal(run("bar.done=true;train(bar,'mil')"),true);
+ const gold=run('S.res[1].g');
+ run('plan()');
+ assert.equal(run('castles[1].rs?.k'),'ut29p');
+ assert.equal(run('S.res[1].g'),gold-run('TE.ut29p.cost.g'));
+});

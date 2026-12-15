@@ -179,7 +179,13 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['ut23p',kind=>['scout','knight','camel'].includes(kind)],
  ['ut24',kind=>kind==='turtle'],
  ['ut25p',kind=>kind==='cavarch'],
- ['ut26p',kind=>TE.ut26p.projectileSpeedBonus?.[kind]>0]
+ ['ut26p',kind=>TE.ut26p.projectileSpeedBonus?.[kind]>0],
+ ['ut27',kind=>U[kind]?.mt||CAVARM.has(kind)||kind==='arambai'],
+ ['ut27p',kind=>kind==='batele'],
+ ['ut28',kind=>kind==='batele'],
+ ['ut29',kind=>['scout','knight','konnik'].includes(kind)],
+ ['ut29p',kind=>kind==='mil'],
+ ['ut30',kind=>['scout','winged','steppe'].includes(kind)||(kind!=='rathaM'&&MOUNTED_ARCHER_KINDS.has(kind))]
 ]);
 function aiArmyDependentCastleTech(k){return AI_CASTLE_RECIPIENTS.has(k)}
 function aiWorkingBarracks(b){return b.k==='bar'&&b.done&&b.hp>0}
@@ -264,15 +270,11 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   const stables=bl.filter(b=>b.k==='stable'&&b.done&&b.hp>0).length;
   score+=stables>=2?75:stables?45:-20;
  }
- if(k==='ut27'&&humanRanged>=3&&arm.some(u=>U[u.k]?.mt||CAVARM.has(u.k)||u.k==='arambai'))score+=65;
- if(k==='ut27p'&&arm.some(u=>u.k==='batele'))score+=35;
  if(k==='ut37'){
   const elephants=arm.filter(u=>ELEPHANT_UNITS.has(u.k)).length;
   score+=elephants>=2?45:elephants?15:-30;
  }
  if(k==='ut37p')score+=arm.filter(u=>wootzSteelAttacker(u.k)).length>=4?40:-20;
- if(k==='ut28')score+=arm.some(u=>u.k==='batele')?48:-25;
- if(k==='ut28p')score+=vil.filter(u=>u.o==='g'&&u.ct==='w'&&u.hp>0&&!u.ld).length>=8?35:-25;
  if(k==='ut26'){
   const ships=my.filter(u=>!u.ld&&u.hp>0&&U[u.k]?.sh).length;
   score+=ships>=3?65:ships?28:0;
@@ -303,6 +305,14 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   score+=camels>=3?45:camels?10:-50;
   if(humanCav>=3)score+=20;
  }
+ if(k==='ut28p'){
+  const cutters=vil.filter(u=>u.o==='g'&&u.ct==='w'&&u.hp>0&&!u.ld).length;
+  return 15+Math.min(10,cutters)*9;
+ }
+ if(k==='ut30p'){
+  const trebs=my.filter(u=>u.k==='treb'&&u.hp>0&&!u.ld).length+aiQueuedUnits(bl,'treb');
+  return trebs?85+Math.min(trebs,3)*10:35;
+ }
  // Count the same unit classes as the combat and health effects, including paid orders.
  if(aiArmyDependentCastleTech(k)){
   const benefits=AI_CASTLE_RECIPIENTS.get(k);
@@ -312,7 +322,9 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   }
   if(k==='ut26p')count+=bl.filter(b=>b.done&&b.hp>0&&B[b.k]?.atk&&benefits(B[b.k].atk)).length;
   if(k==='ut24')return count>=2?100:count?54:0;
-  return count?45+Math.min(count,5)*15+(k==='ut22'&&humanCav>=2?20:0):0;
+  if(!count)return 0;
+  const pressure=k==='ut27'&&humanRanged>=3?35:k==='ut22'&&humanCav>=2?20:0;
+  return 45+Math.min(count,5)*15+pressure;
  }
  if(k==='ut13'){
   const n=my.filter(u=>u.k==='hcan'&&!u.ld&&u.hp>0).length;
