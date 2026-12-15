@@ -41,3 +41,9 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 - **Commit and test evidence:** `0220410e73c1` — 659 locally available Node regression cases passed, including actual research, diplomacy, rival objective timers, ETA ordering and save/load; hosted quick/focused validation required before integration.
 - **Reusable method:** Store accumulated objective progress in canonical units and derive future progress and remaining time from one live rate. Do not retroactively rewrite earned progress when research or diplomacy changes; rank visible countdowns by ETA rather than raw progress.
 - **Remaining limitations:** balance, original art, full campaign/browser and physical Xbox acceptance are separate gates.
+
+### 15 December 2026 — Seeded terrain relief ([5f8a3d7](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/5f8a3d794059de87f6325bc8e37dfc542ac47ab9))
+
+- **Reusable method** — Derive a separate random stream from the map generator state. Taper ridges around protected land and water with two distance sweeps. Bake slope lighting into the terrain cache and reuse the same painter at fallback zoom.
+- **Evidence** — Eleven headless elevation checks passed, including save validation, multiplayer checkpoint changes, opposing slope lighting and cache reuse at both densities.
+- **Open work** — Verify painted slopes in a browser and on physical Xbox. Vertical projection requires matching changes to picking, fog and object placement.
