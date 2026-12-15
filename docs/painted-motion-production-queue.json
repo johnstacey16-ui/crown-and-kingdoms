@@ -19,12 +19,10 @@
       "Validate four team tints, all eight walk/attack frames, cold/warm/offline fallback, actual Chromium render and game simulation invariance; physical Xbox acceptance separately"
     ]
   },
-  "items": [
+  "items": [],
+  "completedBaseSheets": [
     {
       "kind": "hulk",
-      "batch": 1,
-      "state": "pending-generation",
-      "artStatus": "Painted travel and close-combat sheets missing for the Hulk line. The original procedural hulls are playable.",
       "identity": "A broad timber vessel with raised fighting platforms. Keep the War Hulk reinforcements and the Carrack pennant visible at gameplay scale.",
       "equipment": "A short grappling spar, a woven sail and a blue stripe for the team tint. Use the same waterline anchor across the three hulls.",
       "motion": "Let the sail ease and the hull roll gently during travel. Extend the spar during the attack and keep the hook separate from the ship silhouette.",
@@ -32,9 +30,6 @@
     },
     {
       "kind": "petard",
-      "batch": 1,
-      "state": "pending-generation",
-      "artStatus": "Painted movement and attack sheet missing; original procedural carrier is playable.",
       "identity": "A medieval siege carrier with a low kettle helmet, chest-facing load and visible kingdom tabard. Keep the profile distinct from a Villager or Militia.",
       "equipment": "A compact wrapped siege load, leather straps, sturdy plain boots and a blue team-tint tabard over ochre cloth.",
       "motion": "A slow, weighted walk with both hands steadying the load. The attack poses lean into the target and preserve a common foot anchor. Keep the hit effect out of the frames.",
@@ -42,9 +37,6 @@
     },
     {
       "kind": "siegeTower",
-      "batch": 1,
-      "state": "pending-generation",
-      "artStatus": "Painted movement and wall deployment sheet missing; the procedural tower is playable.",
       "identity": "Tall square timber siege frame with a narrow bridge at its summit and distinct six-spoke wheels.",
       "equipment": "Wooden bracing, iron pins, contrasting slatted platforms, and a central team-colour banner.",
       "motion": "Wheels roll under the narrow timber frame. Maintain a consistent footprint and clear ramp silhouette.",
@@ -52,9 +44,6 @@
     },
     {
       "kind": "slinger",
-      "batch": 1,
-      "state": "pending-generation",
-      "artStatus": "Painted movement and sling release sheets missing; the original procedural Slinger is playable.",
       "identity": "An agile foot soldier with a flat woven headband and a visible hand sling, distinct from the Skirmisher.",
       "equipment": "Looped fibre sling with a stone pouch, a short patterned tunic, and a contrasting team-colour sash.",
       "motion": "Walk lightly with the sling held low, then circle the hand overhead and extend into the throw.",
@@ -62,9 +51,6 @@
     },
     {
       "kind": "ghulam",
-      "batch": 1,
-      "state": "pending-generation",
-      "artStatus": "Painted base and Elite sheets missing; original procedural spearman and Elite equipment are playable.",
       "identity": "South Asian foot soldier with a long spear, conical helmet, layered mail and round shield.",
       "equipment": "A fitted tunic, purple cape and team-coloured shield, with a brass brow plate for Elite.",
       "motion": "A forward spear thrust aimed at the enemy line, with distinct recovery frames and a shield-led walk.",
@@ -72,9 +58,6 @@
     },
     {
       "kind": "condottiero",
-      "batch": 1,
-      "state": "pending-generation",
-      "artStatus": "Painted movement and attack sheets missing; the original procedural Condottiero is playable.",
       "identity": "Italian mercenary foot soldier with a broad kettle hat, mail and a decorated small shield.",
       "equipment": "A short sword, ochre cloak, leather boots, and a contrast-rich shield with kingdom colour.",
       "motion": "A quick, purposeful stride with the shield leading, followed by a compact cut from the shoulder.",
@@ -82,9 +65,6 @@
     },
     {
       "kind": "longship",
-      "batch": 1,
-      "state": "pending-generation",
-      "artStatus": "Painted travel and attack sheets missing; original procedural base and Elite ships are playable.",
       "identity": "Long low clinker-built hull, high curling end posts, square striped sail and round side shields.",
       "equipment": "One mast, team-colour sail stripes and shields, with warm metal shield rims and a pennant at Elite.",
       "motion": "The sail shifts in travel and the deck archers release a staggered arrow volley.",
@@ -92,9 +72,6 @@
     },
     {
       "kind": "dromon",
-      "batch": 1,
-      "state": "pending-generation",
-      "artStatus": "Painted travel and volley sheets missing; the original procedural warship is playable.",
       "identity": "A low medieval coastal siege galley with a raised timber artillery mount and shield-lined sides.",
       "equipment": "A timber throwing arm, paired oars, bronze hull detail, and team-colour shield panels.",
       "motion": "Oars and wake move together, then a springing deck arm releases a volley from a fixed hull anchor.",

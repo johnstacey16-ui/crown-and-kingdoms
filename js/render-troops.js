@@ -296,7 +296,7 @@ const st=pose.state,fr=st===1?((gt*8+u.x*3+u.y*2)|0)&3:st===2?(u.cd<.2?1:0):st==
 const shipRank=k==='hulk'?burmeseWarshipTier(u.t):Number(k==='longship'&&eliteLongshipActive(u.t));
 let af=null,c=null;const tintScope=typeof beginUnitTintScope==='function'&&beginUnitTintScope();
 try{
-af=ASSET.n&&!pose.packed?unitAssetFrame(k,u.t,pose,!!(u.mercKipchak||(typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance(k,u.t):eliteUniqueUnitUpgrade(k,u.t))),true,true):null;
+af=ASSET.n&&!pose.packed&&!shipRank?unitAssetFrame(k,u.t,pose,!!(u.mercKipchak||(typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance(k,u.t):eliteUniqueUnitUpgrade(k,u.t))),true,true):null;
 c=af?null:spr((pose.packed?'treb-packed':k)+'|'+u.t+'|'+st+'|'+fr+(shipRank?'|rank'+shipRank:''),sz[0],sz[1],g=>{
  if(pose.packed)sgp(g,k,teamColor(u.t),st,fr,true);else paintUnit(g,k,teamColor(u.t),st,fr,shipRank);
 });

@@ -22,8 +22,6 @@ test('every effective unit kind and every sprite-backed building resolves an atl
   assert.equal(sandbox.checkMeta(atlas.meta,width,height),true,atlas.id);
   sandbox.register(atlas.id,{id:atlas.id},atlas.meta);
  }
- // Eight newly playable regional/faction units use original procedural art until
- // dedicated painted atlases are produced; a null lookup is intentional.
  for(const kind of sandbox.runtimeKinds.units)for(let team=0;team<4;team++)for(let state=0;state<4;state++){
   const image=sandbox.artFrame(kind,team,state,0,.21,Math.PI);
   if(kind==='dka'||kind==='bta')assert.equal(image,null,'Defensive shots use the shared projectile renderer');
