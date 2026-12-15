@@ -1,7 +1,7 @@
 {
   "scope": "All currently implemented graphics categories; future gameplay/DLC additions require new art coverage",
   "complete": false,
-  "atlases": 146,
+  "atlases": 154,
   "units": [
     {
       "kind": "vil",
@@ -114,27 +114,27 @@
     {
       "kind": "hulk",
       "name": "Hulk",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
     {
       "kind": "longship",
       "name": "Longship",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
     {
       "kind": "dromon",
       "name": "Dromon",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
@@ -168,9 +168,9 @@
     {
       "kind": "siegeTower",
       "name": "Siege Tower",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
@@ -339,36 +339,36 @@
     {
       "kind": "ghulam",
       "name": "Ghulam",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
     {
       "kind": "condottiero",
       "name": "Condottiero",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
     {
       "kind": "slinger",
       "name": "Slinger",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
     {
       "kind": "petard",
       "name": "Petard",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
@@ -1531,8 +1531,8 @@
     {
       "category": "Unit animation",
       "state": "partial",
-      "evidence": "85 of 93 kinds have painted multi-frame movement/activity art",
-      "remaining": "8 kinds, independent directions, work variants and dedicated death sheets"
+      "evidence": "93 of 93 kinds have painted multi-frame movement/activity art",
+      "remaining": "independent directions, work variants and dedicated death sheets"
     },
     {
       "category": "Elite unit visuals",

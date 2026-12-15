@@ -110,7 +110,9 @@
       let atlas;
       const packed=e.pose?.packed&&typeof sgp==='function';
       const procedural=['petard','siegeTower','slinger','condottiero','dromon','longship','hulk','ghulam'].includes(e.kind)&&typeof paintUnit==='function';
-      if(packed||procedural){
+      const rankedHull=(e.kind==='hulk'&&e.pose?.hulkTier>0)||(e.kind==='longship'&&e.pose?.elite);
+      if(!packed&&!rankedHull)atlas=drawAtlas(e,x,y,sx,sy);
+      if(!atlas&&(packed||procedural)){
         const scale=Math.max(20,Math.min(34,sx*3.4))/(packed?49:e.kind==='siegeTower'?53:36);
         context.save();
         try{
@@ -121,7 +123,7 @@
           if(packed)sgp(context,'treb',tint,state,frame,true);else paintUnit(context,e.kind,tint,state,frame,e.kind==='hulk'?e.pose?.hulkTier:e.pose?.elite===true);
           atlas=true;
         }catch(_){atlas=false;}finally{context.restore()}
-      }else if(size&&['caravanserai','bombardTower'].includes(e.kind)&&typeof paintBld==='function'){
+      }else if(!atlas&&size&&['caravanserai','bombardTower'].includes(e.kind)&&typeof paintBld==='function'){
         context.save();
         try{
           context.translate(x+size*sx/2,y+size*sy);
@@ -130,7 +132,7 @@
           paintBld(context,e.kind,size,typeof teamColor==='function'?teamColor(e.team):color,progress,0);
           atlas=true;
         }finally{context.restore()}
-      }else atlas=drawAtlas(e,x,y,sx,sy);
+      }
       if(chosen&&e.kind==='caravanserai'&&e.complete!==false){
         const radius=B.caravanserai.tradeAura.radius;
         context.save();context.strokeStyle='rgba(111,235,197,.82)';context.setLineDash([6,5]);

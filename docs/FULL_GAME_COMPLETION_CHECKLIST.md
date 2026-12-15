@@ -135,9 +135,9 @@ The named medieval-roster gaps below are checked against the active roster by `t
 
 ### Exact current art gaps
 
-The [graphics inventory](graphics-inventory.json) reports **85/93** painted bases and movement/attack sheets, **28/30** painted building bases, and **0** independently verified directional-art, dedicated-death-art or faction-architecture sets. Original procedural fallback covers the remainder.
+The [graphics inventory](graphics-inventory.json) reports **93/93** painted bases and movement/attack sheets, **30/30** painted building bases, and **0** independently verified directional-art, dedicated-death-art or faction-architecture sets. The procedural fallback remains available.
 
-**Missing dedicated painted base and motion:** Hulk, Longship, Dromon, Siege Tower, Ghulam, Condottiero, Slinger and Petard. **Building fallback:** Caravanserai. See the [live graphics checklist](GRAPHICS_OVERHAUL_CHECKLIST.md) and [art production queue](painted-motion-production-queue.json).
+**Base motion coverage.** The final eight base sheets have one facing plus reflection. The three specialised Galley variants share the Galley sheet. Upgraded Hulk and Longship silhouettes retain their distinct procedural art. See the [live graphics checklist](GRAPHICS_OVERHAUL_CHECKLIST.md) and [art production queue](painted-motion-production-queue.json).
 
 - [ ] Distinct original base/Elite appearances and independent facings; idle/walk/attack/work/death/boarding as applicable.
 - [ ] Faction/age architecture, readable construction/damage/destruction states and appropriate biomes.
