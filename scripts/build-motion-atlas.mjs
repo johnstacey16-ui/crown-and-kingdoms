@@ -44,7 +44,15 @@ const multipart=new Set(['conq','tarkan','konnik','keshik','leitis','centurion',
 const mounted=new Set(['knight','scout','camel','mamel','mgd','cata','conq','boyar','tarkan','huszar','cavarch','konnik','keshik','leitis','centurion','arambai','kipchak','steppe','flamecamel','coust','winged','shrivamsha','camelscout','monaspa']);
 // Source review locates the actual release/recoil/thrust pose in each sheet.
 const impactSource={ghulam:8,condottiero:8,petard:11,slinger:12,hulk:11,siegeTower:12,longship:12,dromon:11,ballistaEle:12,ele:10,eled:11,ram:11,bomb:11,treb:11,mang:11,scor:11,wagon:11,eagle:12,cavarch:12,rattan:12,composite:12,serjeant:12,obuch:12,legionary:12,footkonnik:12,flemish:12,warpriest:12,konnik:12,keshik:12,leitis:12,urumi:12,chakram:12,centurion:12,monaspa:12,coust:12,winged:12,kipchak:12,steppe:12,arambai:12,shrivamsha:12,camelscout:12,flamecamel:12,ratha:12,rathaM:12,batele:12,orgun:12,husswagon:12,houfnice:12,turtle:12,caravel:12,thirisadai:12};
+// The villager sheet has an additional two rows below the regular 4x4 grid.
+// Preserve that authored layout when rebuilding other units.
+const publishedVillager=JSON.parse(readFileSync(new URL('assets/motion-manifest.json',root))).atlases.find(a=>a.id==='painted-motion-vil');
 for(const kind of selectedKinds){
+ if(kind==='vil'&&publishedVillager?.meta.anims['vil_wood/work/0']){
+  if(sources.vil)throw Error('Villager replacement requires the combined work sheet and updated frame metadata');
+  atlases.push(publishedVillager);
+  continue;
+ }
  const src=assetSource(kind),path=new URL(src,root);
  let {data,info}=await sharp(sources[kind]||path.pathname).ensureAlpha().raw().toBuffer({resolveWithObject:true});
  if(sources[kind]&&(upcomingKinds.includes(kind)||baseAdditions.has(kind))&&(info.width!==1536||info.height!==1024))
