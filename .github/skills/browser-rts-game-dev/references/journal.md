@@ -52,3 +52,8 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 
 - **Reusable method** — Average adjacent elevation samples at shared corners. Split each textured diamond on the same diagonal used for object heights. Invert screen coordinates along the equal-X/Y axis and check tile boundaries through several zoom levels.
 - **Evidence** — 352 local targeted checks passed including slope transforms, cursor round trips, fog and cache suites. This validates geometry in the headless harness. Browser seams, Xbox memory and physical controller acceptance remain open.
+
+### 15 December 2026 — Imperial building cutouts ([e304310](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/e304310eaef20e0409088f041f31461d0a8de3c2))
+
+- The new Caravanserai and Bombard Tower complete 30 painted base buildings. Pack native transparent cutouts with margin, preserve footprint anchors and suppress redundant shared age flags on these Imperial-only paintings.
+- Checked game-scale rendering in two team colours on a local canvas and four-team frame resolution, fallback and geometry in the building suite. Dedicated construction and destruction sheets, regional architecture, live browser and physical Xbox review remain open.
