@@ -312,3 +312,21 @@ test('builders and repairers use the mallet only in work range and retain fallba
  run("delete ASSET.atl.worker.meta.anims['vil_build/work/0'];rebuildAssetAnimationIndex()");
  assert.equal(run("JSON.stringify(unitAssetFrame('vil',0,{state:3,time:0,hammering:true}).sourceFrame)"),JSON.stringify(a.meta.anims['vil/work/0'].frames[0]));
 });
+
+test('berry baskets are limited to active foragers and fall back to regular work',()=>{
+ const run=fixture(),a=pack.atlases.find(a=>a.id==='painted-motion-vil');
+ run(`regAtlas('worker',{},${JSON.stringify(a.meta)})`);
+ run("globalThis.picker={k:'vil',o:'g',ct:'f',x:1,y:1,tg:{k:'f',x:1,y:1,s:1},p:[],t:0}");
+ assert.equal(run('unitVisualPose(picker,1).foraging'),true);
+ for(const flag of ['an','herdable','fi','shoreFish','trap','fm'])
+  assert.equal(run(`!!unitVisualPose({...picker,tg:{...picker.tg,${flag}:1}},1).foraging`),false);
+ for(const change of [{ret:1},{o:'b'},{x:9},{k:'fish'}])
+  assert.equal(run(`!!unitVisualPose({...picker,...${JSON.stringify(change)}},1).foraging`),false);
+ for(let team=0;team<4;team++){
+  const an=a.meta.anims['vil_forage/work/'+team];
+  assert.equal(new Set(an.frames.map(f=>f.x+','+f.y)).size,8);
+  for(let i=0;i<8;i++)assert.equal(run(`JSON.stringify(unitAssetFrame('vil',${team},{state:3,time:${(i+.5)*.13},foraging:true}).sourceFrame)`),JSON.stringify(an.frames[i]));
+ }
+ run("delete ASSET.atl.worker.meta.anims['vil_forage/work/0'];rebuildAssetAnimationIndex()");
+ assert.equal(run("JSON.stringify(unitAssetFrame('vil',0,{state:3,time:0,foraging:true}).sourceFrame)"),JSON.stringify(a.meta.anims['vil/work/0'].frames[0]));
+});

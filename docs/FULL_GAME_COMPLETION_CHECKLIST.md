@@ -194,3 +194,7 @@ Local farm workers bend, gather and lift wheat over eight poses. Chaff follows t
 ### Construction and repairs · 15 December 2026
 
 Local villagers in range of construction or repair work use eight wooden mallet poses. Check visibility around building foundations, ships and siege on console. Wild food gathering still uses shared art.
+
+### Foraging · 15 December 2026
+
+Local berry pickers use eight basket poses. Verify basket visibility at bush edges and the transition to carrying food on console. Animals and fish retain shared gathering art.
