@@ -287,6 +287,38 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite){
 }
 
 /* In-match troop drawing and researched equipment cues. */
+// Cargo stays outside team tint and sprite caches. Shapes distinguish resources at normal zoom.
+const cargoColours={w:'#9a6b3a',f:'#e0554f',g:'#f2c14e',s:'#b0b8bf'};
+function drawWorkerCargo(g,kind,x,y,z,detail,mirror,stride){
+ const colour=cargoColours[kind];
+ if(!colour)return;
+ if(!detail||z<.8){g.fillStyle=colour;g.fillRect(x-4*z,y,8*z,6*z);return}
+ g.save();
+ g.translate(x+(mirror?5:-5)*z,y+(3-Math.abs(Math.sin(stride))*1.2)*z);
+ g.scale(mirror?-z:z,z);
+ g.fillStyle='#36261b';
+ if(kind==='w'){
+  // Bound logs with pale cut ends.
+  g.fillRect(-6,-3,12,7);g.fillRect(-4,-5,9,3);
+  g.fillStyle=colour;g.fillRect(-5,-2,10,2);g.fillRect(-5,1,10,2);g.fillRect(-3,-4,7,1);
+  g.fillStyle='#efd198';g.fillRect(-5,-2,2,2);g.fillRect(-5,1,2,2);g.fillRect(-3,-4,2,1);
+  g.fillStyle='#573818';g.fillRect(1,-4,1,8);
+ }else if(kind==='f'){
+  // Fruit above a woven basket.
+  g.fillRect(-5,-2,10,5);g.fillRect(-4,3,8,1);
+  g.fillStyle=colour;g.fillRect(-4,-4,3,3);g.fillRect(0,-3,4,2);
+  g.fillStyle='#b4d86b';g.fillRect(-1,-5,3,2);
+  g.fillStyle='#efbf70';g.fillRect(-5,-1,10,1);g.fillRect(-3,1,6,2);
+ }else{
+  const gold=kind==='g';
+  g.beginPath();g.moveTo(-6,2);g.lineTo(-3,gold?-2:-5);g.lineTo(2,-3);
+  g.lineTo(5,gold?0:-1);g.lineTo(5,3);g.lineTo(-3,4);g.closePath();
+  g.fillStyle=colour;g.fill();g.strokeStyle=gold?'#684013':'#293140';g.lineWidth=1;g.stroke();
+  g.fillStyle=gold?'#fff3a3':'#ecf1f4';g.fillRect(-3,-2,gold?5:2,2);
+  g.fillStyle=gold?'#af6914':'#687788';g.fillRect(0,1,4,2);
+ }
+ g.restore();
+}
 function drawUnit(u,selectedUnits,screenPosition){const k=u.k,d=U[k],T=S.tech[u.t]||{},P=screenPosition||w2s(u.x,u.y),sx=P[0]+((gt-(u.hit||-9))<.15?Math.sin(gt*90)*1.5*zm:0),sy=P[1];
  if(perfUnitPass===3)return;
  // Ground-only has zero atlas lookup or sprite painting.
@@ -380,6 +412,6 @@ if((k==='knight'&&T.pala)||(k==='scout'&&T.huss)){
  X.fillStyle='#f0c35e';X.strokeStyle='#302315';X.lineWidth=1;
  X.beginPath();X.moveTo(0,-4);X.lineTo(3,0);X.lineTo(0,4);X.lineTo(-3,0);X.closePath();X.fill();X.stroke();X.restore();
 }
-if(u.car>0&&u.ct){X.fillStyle={f:'#e0554f',w:'#9a6b3a',g:'#f2c14e',s:'#b0b8bf'}[u.ct];X.fillRect(sx-4*z,sy-(sz[1]-16)*z*.55,8*z,6*z)}
+if(u.car>0&&u.ct)drawWorkerCargo(X,u.ct,sx,sy-(sz[1]-16)*z*.55,z,k==='vil',mirror,st===1?pose.time*10:0);
 const mh=mhp(u);if(u.hp<mh)bar(sx-13*z,sy-(sz[1]-6)*z*.9,26*z,u.hp/mh,'#6e6')}
 
