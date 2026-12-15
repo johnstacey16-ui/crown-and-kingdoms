@@ -78,3 +78,6 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 
 ### 15 December 2026 — Builder contact
 - Store eight 128px cells at (1024,1280) in the villager sheet. Derive contact from the resolved art so fallback work still uses its own timing. The mallet reaches its lowest point on the sixth pose.
+
+### 15 December 2026 — Berry baskets
+- Pack eight 128px cells across one additional row. Hide the separate carried load only when the basket artwork resolves. Check each food source flag so farm, fish and animal jobs stay separate.
