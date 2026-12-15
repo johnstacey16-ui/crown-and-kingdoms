@@ -276,3 +276,19 @@ test('only active woodcutters use the axe cycle, with a shared work fallback',()
  run("delete ASSET.atl.worker.meta.anims['vil_wood/work/0'];rebuildAssetAnimationIndex()");
  assert.equal(run("JSON.stringify(unitAssetFrame('vil',0,{state:3,time:0,woodcutting:true}).sourceFrame)"),JSON.stringify(a.meta.anims['vil/work/0'].frames[0]));
 });
+
+test('only active farm workers gather wheat and missing farm art falls back to work',()=>{
+ const run=fixture(),a=pack.atlases.find(a=>a.id==='painted-motion-vil');
+ run(`regAtlas('worker',{},${JSON.stringify(a.meta)})`);
+ run("globalThis.farmer={k:'vil',o:'g',ct:'f',x:1,y:1,tg:{x:1,y:1,s:1,fm:1},p:[],t:0}");
+ assert.equal(run('unitVisualPose(farmer,1).harvesting'),true);
+ for(const change of [{ret:1},{ct:'w'},{o:'b'},{tg:{x:1,y:1,s:1}},{tg:{x:7,y:7,fm:1}}])
+  assert.equal(run(`!!unitVisualPose({...farmer,...${JSON.stringify(change)}},1).harvesting`),false);
+ for(let team=0;team<4;team++){
+  const an=a.meta.anims['vil_farm/work/'+team];
+  assert.equal(new Set(an.frames.map(f=>f.x+','+f.y)).size,8);
+  for(let i=0;i<8;i++)assert.equal(run(`JSON.stringify(unitAssetFrame('vil',${team},{state:3,time:${(i+.5)*.13},harvesting:true}).sourceFrame)`),JSON.stringify(an.frames[i]));
+ }
+ run("delete ASSET.atl.worker.meta.anims['vil_farm/work/0'];rebuildAssetAnimationIndex()");
+ assert.equal(run("JSON.stringify(unitAssetFrame('vil',0,{state:3,time:0,harvesting:true}).sourceFrame)"),JSON.stringify(a.meta.anims['vil/work/0'].frames[0]));
+});

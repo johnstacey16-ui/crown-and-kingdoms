@@ -72,3 +72,6 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 
 ### 15 December 2026 — Specialised villager poses
 - Preserve the original 1536×1024 villager area and append two rows of four 256px cells. Keep the same work clock, select the job from the active pose, and move the chip origin only when the axe frame resolves.
+
+### 15 December 2026 — Harvest poses
+- Place eight 128px cells in unused villager sheet space at (1024,1024). Select by the farm flag as well as food type so foraging stays distinct. Check the existing painted area pixel for pixel after packing.
