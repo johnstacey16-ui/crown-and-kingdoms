@@ -868,3 +868,36 @@ test('Bulgarian AI buys Bagains only once a Militia order is paid for',()=>{
  assert.equal(run('castles[1].rs?.k'),'ut29p');
  assert.equal(run('S.res[1].g'),gold-run('TE.ut29p.cost.g'));
 });
+
+test('Burgundian AI reserves Flemish Revolution for an outnumbered home defence with recovery food',()=>{
+ const {run}=fixture();
+ run(`S.civ[1]=33;S.age[1]=3;S.dip=createDiplomacy(2);
+ globalThis.home=addB(1,'tc',50,50,true);addB(1,'house',60,60,true);addB(1,'house',65,65,true);
+ globalThis.workers=Array.from({length:8},()=>({k:'vil',t:1,hp:25,x:48,y:48}));
+ globalThis.raiders=Array.from({length:6},()=>({k:'knight',t:0,hp:90,x:80,y:80}));
+ S.us=[...workers,...raiders];
+ for(const k of rsOf(castles[1]))if(k!=='ut33p')S.tech[1][k]=1;
+ globalThis.plan=(arm=[])=>aiPlanResearch(1,{my:workers,arm,vil:workers,bl:[castles[1],home],tc:home,R:S.res[1],humanShips:[],composition:{}});
+ plan()`);
+ assert.equal(run('castles[1].rs||null'),null,'distant army');
+ run("raiders.forEach(u=>u.x=u.y=51);S.res[1].f=280;plan()");
+ assert.equal(run('castles[1].rs||null'),null,'cannot afford replacement workers');
+ run("S.res[1].f=380;S.dip[1][0]='ally';plan()");
+ assert.equal(run('castles[1].rs||null'),null,'allied army');
+ run("S.dip[1][0]='enemy';plan(Array.from({length:5},()=>({t:1,k:'knight',hp:90,x:52,y:52})))");
+ assert.equal(run('castles[1].rs||null'),null,'home defenders can handle the raid');
+ run('plan()');
+ assert.equal(run('castles[1].rs?.k'),'ut33p');
+ assert.equal(run('S.res[1].f'),100);
+ run("upB(castles[1],TE.ut33p.t);upB(home,120);aiTrainTownVillagers(1,[],[home],home)");
+ assert.equal(run("workers.every(u=>u.k==='flemish')"),true);
+ assert.equal(run('home.q[0]?.k'),'vil');
+});
+
+test('Cuman and Lithuanian AI value eligible queues and Burgundian Vineyards follows farmers',()=>{
+ const {run}=fixture();
+ run(`globalThis.score=(key,kind,vil=[])=>aiTechnologyPriority(key,{civId:Number(key.slice(2,4)),my:[],arm:[],vil,bl:[{k:key==='ut31'?'stable':'bar',done:true,hp:50,q:[{k:kind}]}],humanShips:[]})`);
+ assert.ok(run("score('ut31','steppe')>score('ut31','knight')"));
+ assert.ok(run("score('ut32p','spear')>score('ut32p','leitis')"));
+ assert.ok(run("score('ut33','vil',[{hp:20,tg:{fm:true}}])>score('ut33','vil',[{hp:20,tg:{fm:false}}])"));
+});

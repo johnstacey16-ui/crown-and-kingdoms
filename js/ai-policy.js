@@ -167,7 +167,18 @@ function aiAtheismPriority(team){
  }
  return relics?55+Math.min(3,relics)*15:0;
 }
+// Revolution converts every exposed worker. Keep two replacement wages available.
+function aiNeedsRevolution(t,tc,vil,arm,food){
+ if(!tc?.done||tc.hp<=0||vil.filter(u=>u.hp>0&&!u.ld).length<6||
+    food<2*unitTrainingCost(t,'vil').f)return false;
+ const nearby=u=>u.hp>0&&!u.ld&&U[u.k]?.dmg>3&&Math.hypot(u.x-tc.x,u.y-tc.y)<12;
+ const defenders=arm.filter(nearby).length;
+ const attackers=S.us.filter(u=>nearby(u)&&Number.isInteger(u.t)&&isHostile(t,u.t)).length;
+ return attackers>=Math.max(5,defenders+3);
+}
 const AI_CASTLE_RECIPIENTS=new Map([
+ ['ut31',kind=>['scout','cavarch','steppe'].includes(kind)],
+ ['ut32p',kind=>kind==='spear'||kind==='skirm'],
  ['ut19',kind=>INFARM.has(kind)],
  ['ut19p',kind=>kind==='skirm'],
  ['ut20',kind=>kind==='skirm'],
@@ -305,6 +316,13 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   score+=camels>=3?45:camels?10:-50;
   if(humanCav>=3)score+=20;
  }
+ if(k==='ut33p')return 160;
+ if(k==='ut33')return 15+10*Math.min(10,vil.filter(u=>u.hp>0&&!u.ld&&u.tg?.fm).length);
+ if(k==='ut32'){
+  const centres=bl.filter(b=>b.k==='tc'&&b.done&&b.hp>0);
+  return centres.some(b=>b.hp<b.mh*.8)?95:25+15*centres.length;
+ }
+ if(k==='ut31p')return 35+25*bl.filter(b=>b.k==='castle'&&b.done&&b.hp>0&&(b.mercKipchakClaims||0)<5).length;
  if(k==='ut28p'){
   const cutters=vil.filter(u=>u.o==='g'&&u.ct==='w'&&u.hp>0&&!u.ld).length;
   return 15+Math.min(10,cutters)*9;
