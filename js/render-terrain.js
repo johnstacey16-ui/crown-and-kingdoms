@@ -158,6 +158,19 @@ function terrainChunkDensity(){
  const pixels=typeof DPR==='number'&&Number.isFinite(DPR)&&DPR>0?DPR:1;
  return zm*pixels<=.55?.5:1;
 }
+// Bake a northwest light and warm crest tint into the existing tile cache.
+// The uncached painter uses the same diamond and normal at camera scale.
+const RIDGE_LIGHT=Array.from({length:41},(_,i)=>i<20?
+ 'rgba(23,33,48,'+((20-i)*.022)+')':'rgba(255,235,169,'+((i-20)*.018)+')');
+function paintRelief(g,x,y,cx,cy,hw,hh){
+ const i=y*W+x,h=S.el?.[i];
+ if(!h)return;
+ const slope=(S.el[i+1]||0)-(S.el[i-1]||0)+2*((S.el[i+W]||0)-(S.el[i-W]||0));
+ const light=Math.max(-20,Math.min(20,h+3*slope));
+ g.fillStyle=RIDGE_LIGHT[20+light];
+ g.beginPath();g.moveTo(cx,cy-hh);g.lineTo(cx+hw,cy);
+ g.lineTo(cx,cy+hh);g.lineTo(cx-hw,cy);g.closePath();g.fill();
+}
 function chunkOf(cx,cy,density=terrainChunkDensity()){
  const key=cx*4096+cy,prior=TCH.get(key);
  let available=false;
@@ -182,6 +195,7 @@ function chunkOf(cx,cy,density=terrainChunkDensity()){
   for(let y=Y0;y<Math.min(H,Y0+CKS);y++)for(let x=X0;x<Math.min(W,X0+CKS);x++){
    paintTile(g,x,y,(x-y)*32-minx,(x+y+1)*16-miny);
    paintTileDetail(g,x,y,(x-y)*32-minx,(x+y+1)*16-miny);
+   paintRelief(g,x,y,(x-y)*32-minx,(x+y+1)*16-miny,32,16);
   }
   if(g.isContextLost?.())return available?prior:null;
   ready=true;

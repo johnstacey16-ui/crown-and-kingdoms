@@ -40,23 +40,36 @@ function prepareHillMap(starts){
  S.mapAudit={...auditGeneratedMap(starts),hillReachable:true};
 }
 
-/* Broad traversable elevated plateaus. No random-stream consumption or
- * pathing changes; sea and starting Town Centres remain at ground level. */
+/* Seeded rolling ridges use an independent stream. Elevation never changes
+ * walkability, water, resource placement or the gameplay random sequence. */
 function generateElevation(starts){
  if(!S?.el||S.el.length!==W*H)return;
- S.el.fill(0);
- const radius=Math.max(5,Math.floor(W/16)),hills=[
-  [Math.floor(W*.29),Math.floor(H*.29),radius],
-  [Math.floor(W*.70),Math.floor(H*.36),radius+1],
-  [Math.floor(W*.40),Math.floor(H*.72),radius+1],
-  [Math.floor(W*.75),Math.floor(H*.76),radius],
-  [Math.floor(W/2),Math.floor(H/2),vm===5?Math.max(9,radius+3):radius]
- ];
- for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
-  const i=y*W+x;
-  if(S.wt[i]!==0||starts.some(([sx,sy])=>(sx-x)**2+(sy-y)**2<64))continue;
-  if(hills.some(([cx,cy,rad])=>(cx-x)**2+(cy-y)**2<=rad*rad))S.el[i]=1;
+ const h=S.el,roll=mk(S.r.state()^0x71ce94ab),scale=Math.max(10,W/10);
+ h.fill(0);
+ function ridge(cx,cy,radius,peak,angle,length,flat=0){
+  const dx=Math.cos(angle),dy=Math.sin(angle),reach=Math.ceil(radius+length+flat);
+  for(let y=Math.max(1,Math.floor(cy-reach));y<=Math.min(H-2,cy+reach);y++)
+  for(let x=Math.max(1,Math.floor(cx-reach));x<=Math.min(W-2,cx+reach);x++){
+   const a=x-cx,b=y-cy,along=Math.max(-length,Math.min(length,a*dx+b*dy));
+   const d=Math.max(0,Math.hypot(a-along*dx,b-along*dy)-flat);
+   const i=y*W+x;
+   h[i]=Math.max(h[i],Math.round(peak*(1-d/radius)));
+  }
  }
+ // Stagger the crests within regions, leaving low corridors between them.
+ const rows=MT[mt].sea||MT[mt].arch?4:3;
+ for(let y=0;y<rows;y++)for(let x=0;x<rows;x++){
+  if(vm===5&&x===1&&y===1&&rows===3)continue;
+  const peak=(x+y)%3===0?7:3+Math.floor(roll()*4);
+  ridge((x+.3+roll()*.4)*W/rows,(y+.3+roll()*.4)*H/rows,
+   scale*(.8+roll()*.5),peak,roll()*Math.PI,roll()*scale*.85);
+ }
+ if(vm===5)ridge(W/2,H/2,Math.max(8,scale),7,0,0,6);
+ for(let i=0;i<h.length;i++)if(h[i]&&(S.wt[i]||starts.some(([x,y])=>
+  (i%W-x)**2+(Math.floor(i/W)-y)**2<64)))h[i]=0;
+ // Two distance sweeps taper every slope into coasts and flat starts.
+ for(let i=W+1;i<h.length;i++)h[i]=Math.min(h[i],h[i-W]+1,h[i-1]+1);
+ for(let i=h.length-W-2;i>=0;i--)h[i]=Math.min(h[i],h[i+W]+1,h[i+1]+1);
 }
 function applyMapLayout(){const p=[null,{mt:0,seed:202611},{mt:7,seed:202612},{mt:1,seed:202613},{mt:6,seed:202614},{mt:1,seed:202615},{mt:5,seed:202616},{mt:8,seed:202617},{mt:9,seed:202618},{mt:4,seed:202619},{mt:7,seed:202620},{mt:8,seed:202621},{mt:7,seed:202622},{mt:7,seed:202623}][mapLayout];if(p){mt=p.mt;seedOv=p.seed}else seedOv=null}
 

@@ -28,7 +28,7 @@
           tile.water===2?'#719b91':['#526b3d','#586f42','#5d7446'][grain];
         if(terrain&&(!full||!paintTerrain(context,rememberedKind(x,y),x,y,px,py,sx+.3,sy+.3,false,terrainNeighborKinds(x,y,rememberedKind,view.width,view.height),resolution)))context.fillRect(px,py,sx+.3,sy+.3);
         if(full&&tile.elevation){
-          context.fillStyle='rgba(239,208,134,.10)';context.fillRect(px,py,sx+.3,sy+.3);
+          context.fillStyle='rgba(239,208,134,'+(.05+tile.elevation*.045)+')';context.fillRect(px,py,sx+.3,sy+.3);
           context.strokeStyle='rgba(243,208,132,.6)';context.lineWidth=Math.max(.65,Math.min(1.6,sx*.08));
           context.beginPath();
           if(!terrainMemory.get(tile.index-1)?.elevation){context.moveTo(px,py);context.lineTo(px,py+sy)}

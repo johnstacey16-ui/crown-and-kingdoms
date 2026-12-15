@@ -136,12 +136,12 @@ function aiGeorgianRidgeDefence(t,A,arm,tc,nearbyRaiders){
  for(let y=Math.max(1,Math.floor(cy-17));y<Math.min(H-1,Math.ceil(cy+17));y++)
  for(let x=Math.max(1,Math.floor(cx-17));x<Math.min(W-1,Math.ceil(cx+17));x++){
   const i=y*W+x,dist=Math.hypot(x+.5-cx,y+.5-cy);
-  if(dist<5||dist>17||S.el[i]!==1||S.wt[i]!==0||S.g[i]||S.nd[i])continue;
+  if(dist<5||dist>17||!S.el[i]||S.wt[i]!==0||S.g[i]||S.nd[i])continue;
   let adjacent=0;
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])
-   if(S.el[(y+dy)*W+x+dx]===1&&S.wt[(y+dy)*W+x+dx]===0)adjacent++;
+   if(S.el[(y+dy)*W+x+dx]>0&&S.wt[(y+dy)*W+x+dx]===0)adjacent++;
   if(adjacent<2)continue;
-  spots.push({x,y,dist});
+  spots.push({x,y,dist:dist-S.el[i]*1.5});
  }
  spots.sort((a,b)=>a.dist-b.dist||a.y-b.y||a.x-b.x);
  let posted=0,probes=0,inspected=0;
