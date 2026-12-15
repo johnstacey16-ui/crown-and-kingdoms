@@ -8,7 +8,7 @@ import {updateArtRevisions} from './build-art-revisions.mjs';
 
 const sharp=createRequire(import.meta.url)('sharp');
 const root=new URL('../',import.meta.url);
-const kinds=['feitoria','krepost','donjon','folwark','fchurch','mule'];
+const kinds=['feitoria','krepost','donjon','folwark','fchurch','mule','caravanserai','bombardTower'];
 const sources={},args=process.argv.slice(2),atlases=[];
 while(args.length){
  const flag=args.shift(),kind=args.shift(),source=args.shift();
@@ -17,7 +17,7 @@ while(args.length){
  sources[kind]=source;
 }
 for(const kind of kinds){
- const src='./assets/painted-building-'+kind+'.webp',path=new URL(src,root);
+ const src='./assets/painted-building-'+kind.toLowerCase()+'.webp',path=new URL(src,root);
  if(!sources[kind]&&!existsSync(path))continue;
  const {data,info}=await sharp(sources[kind]||path.pathname).ensureAlpha().raw().toBuffer({resolveWithObject:true});
  if(info.width!==info.height||info.width<1024||info.width>2048)
