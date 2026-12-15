@@ -186,3 +186,7 @@ Local battlefield work poses show chips, mineral fragments, farm chaff or constr
 ### Woodcutting · 15 December 2026
 
 Local villagers now switch to an eight-pose axe cycle when chopping trees. Check axe contact and team colours at normal zoom on console. Mining, construction and farming still share the pick cycle.
+
+### Farm harvesting · 15 December 2026
+
+Local farm workers bend, gather and lift wheat over eight poses. Chaff follows the rising sheaf. Check normal zoom on console. Wild food and construction still use shared work art.

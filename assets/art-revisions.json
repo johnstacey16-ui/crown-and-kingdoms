@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "227eaf8024eddd284546c6229406021bdef6144e9d1130530df0d80a6e9da62e",
+  "revision": "1fa891de9c4b006458b00c86e8f1d561f07cfb73f7c099f37e5814a7bc9036a5",
   "files": {
     "./assets/painted-building-bombardtower.webp": "3f61f2951198947e26c5aaf0d4cad147527a2c1719cf93961ced221913600efa",
     "./assets/painted-building-caravanserai.webp": "87d2f5c42d90b12943f1aeb548d8aafba3914debe53d29deba4899bea264ab1b",
@@ -144,7 +144,7 @@
     "./assets/painted-motion-trn.webp": "5cc5939a146f84fecc6b93b820335ae4782142868880f3c145fc05665a67fe83",
     "./assets/painted-motion-turtle.webp": "770377dc60c4675c0f7716f6c16626bc32924ed8b29be1d863c0e185520e4e9d",
     "./assets/painted-motion-urumi.webp": "0e24f2662841cac83a2b1aefd56e2d6bc055df6a1a7543212300c46965fca9f3",
-    "./assets/painted-motion-vil.webp": "92d882d77b437ed68c9ba226a68d9ac029cbb2e256be664cdedcddf2bf1ecf78",
+    "./assets/painted-motion-vil.webp": "e9e6cefe6a40a7e24e012f904a16bb6dcb7a8efaf741e6f661330801a7b195bb",
     "./assets/painted-motion-wagon.webp": "8cbd2bf1624f87188be3aea4b835c6efd00ed8573bb86c60ec814afc76f8a333",
     "./assets/painted-motion-warpriest.webp": "80f56d05d83bea6adbd783f24ddee2d78d6272755d612f8a9aa82cd6096b250d",
     "./assets/painted-motion-winged.webp": "b9e05d8046fbc5c1dbaa90b7592cfd52adc996f2eef6abf8821296b29893ee65",
