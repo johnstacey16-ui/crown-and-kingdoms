@@ -10,6 +10,24 @@ const kinds=['mil','knight','vil','arc','xbow','spear','scout','skirm','mon','ax
 // The source-authored queue owns unit IDs; normal rebuilds preserve the exact
 // published sheets and do not fabricate missing assets.
 const upcomingKinds=JSON.parse(readFileSync(new URL('docs/painted-motion-production-queue.json',root),'utf8')).items.map(item=>item.kind);
+// Keep native pixels and the authored horizontal anchor. Large safety margins
+// are useful during extraction but pay a decoded texture cost on the console.
+function compactMotionGrid(grid,w,h){
+ const align=n=>Math.ceil(n/4)*4;
+ const cw=align(2*Math.max(...grid.frames.map(f=>Math.max(f.ax,f.w-f.ax)))+12);
+ const ch=align(Math.max(...grid.frames.map(f=>f.h))+12);
+ const width=cw*4,height=ch*4;
+ if(width*height>=w*h)return {data:grid.data,width:w,height:h};
+ const data=Buffer.alloc(width*height*4);
+ grid.frames.forEach((f,i)=>{
+  const x=(i%4)*cw+cw/2-f.ax,y=(i>>2)*ch+ch-6-f.h;
+  for(let row=0;row<f.h;row++){
+   const src=((f.y+row)*w+f.x)*4;
+   grid.data.copy(data,((y+row)*width+x)*4,src,src+f.w*4);
+  }
+ });
+ return {data,width,height};
+}
 const baseAdditions=new Set(["hulk","petard","siegeTower","slinger","ghulam","condottiero","longship","dromon"]);
 const availableKinds=new Set([...kinds,...upcomingKinds]);
 const assetSource=kind=>'./assets/painted-motion-'+(kind==='siegeTower'?'siege-tower':kind==='rathaM'?'ratha-melee':kind==='ballistaEle'?'ballista-ele':kind)+'.webp';
@@ -39,7 +57,13 @@ for(const kind of selectedKinds){
   // complete in-cell character; production projectiles remain a separate layer.
   if(['jan','genoa'].includes(kind))data=extractSpriteGrid(data,info.width,info.height,4,4,16).data;
   const padded=reflowSpriteGrid(data,info.width,info.height,4,4,16,multipart.has(kind),(vehicles.has(kind)||large.has(kind)||['mgd','cata','conq','boyar','tarkan','huszar','cavarch','konnik','keshik','leitis','centurion','monaspa','coust','winged','kipchak','steppe','arambai','shrivamsha','camelscout','flamecamel','ratha','rathaM','batele','orgun','husswagon','houfnice','turtle','caravel','thirisadai'].includes(kind))?128:['camel','mamel'].includes(kind)?96:64);data=padded.data;info={...info,width:padded.width,height:padded.height};}
- const isolated=extractSpriteGrid(data,info.width,info.height,4,4,16,null,multipart.has(kind)),frames=isolated.frames;
+ let isolated=extractSpriteGrid(data,info.width,info.height,4,4,16,null,multipart.has(kind));
+ if(sources[kind]&&baseAdditions.has(kind)){
+  const packed=compactMotionGrid(isolated,info.width,info.height);
+  info={...info,width:packed.width,height:packed.height};
+  isolated=extractSpriteGrid(packed.data,info.width,info.height,4,4,16,null,multipart.has(kind));
+ }
+ const frames=isolated.frames;
  if(sources[kind]||!isolated.data.equals(data)){
   const bytes=await sharp(isolated.data,{raw:{width:info.width,height:info.height,channels:4}}).webp({quality:94,alphaQuality:100,effort:6}).toBuffer();writeFileSync(path,bytes);
  }

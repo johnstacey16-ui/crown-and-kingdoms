@@ -68,3 +68,19 @@ test('the eight new base sheets preserve native poses for every team and offline
   }
  }
 });
+
+test('eight new base sheets retain full poses within a 40 MiB decoded RGBA budget',()=>{
+ const pack=JSON.parse(readFileSync(new URL('../assets/motion-manifest.json',import.meta.url),'utf8'));
+ const queue=JSON.parse(readFileSync(new URL('../docs/painted-motion-production-queue.json',import.meta.url),'utf8'));
+ let bytes=0;
+ for(const {kind} of queue.completedBaseSheets){
+  const {meta}=pack.atlases.find(a=>a.id==='painted-motion-'+kind);
+  bytes+=meta.width*meta.height*4;
+  for(const action of ['walk','attack']){
+   const anim=meta.anims[kind+'/'+action+'/0'];
+   assert.ok(anim.referenceHeight>=175,kind);
+   for(const f of anim.frames)assert.ok(f.ax>0&&f.ax<f.w&&f.ay===f.h-1,kind);
+  }
+ }
+ assert.ok(bytes<=40*1024*1024,'decoded base sheet size '+bytes);
+});

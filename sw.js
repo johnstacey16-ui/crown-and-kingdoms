@@ -4,7 +4,7 @@
    Cross-origin Supabase traffic and non-GET requests are never intercepted. */
 'use strict';
 
-const ART_REVISION = 'bc15b3fe562e233e6d42c8e18c1fdb1533bf59a332fa68e9486da8211b3deadf';
+const ART_REVISION = '9182c71a3345225ecc3ffb7c655686d33ba542f3e76c5e04b2ed1e4ff9e4d3d0';
 const CACHE_NAME = 'ck-shell-v355-shore-fishing-' + ART_REVISION;
 const CORE_ASSETS = [
   './assets/painted-motion-hulk.webp',
