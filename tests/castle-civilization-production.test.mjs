@@ -794,3 +794,24 @@ test('El Dorado waits for viable Eagles and counts a paid Barracks queue before 
  assert.equal(run('castles[1].rs?.k'),'ut20p');
  assert.equal(run('S.res[1].g'),gold-run('TE.ut20p.cost.g'));
 });
+
+test('Incan, Ethiopian and Malian research waits for eligible troops or working production queues',()=>{
+ const {run}=fixture();
+ run(`S.age[1]=3;
+ globalThis.site=addB(1,'bar',44,44,true);
+ globalThis.planWith=kind=>aiPlanResearch(1,{my:[{k:kind,hp:30}],arm:[],vil:[],bl:[castles[1],site],tc:castles[1],R:S.res[1],humanShips:[],composition:{}});
+ `);
+ for(const [civ,key,unrelated,building,kind] of [
+  [21,'ut21','kamayuk','rng','skirm'],[21,'ut21p','skirm','rng','slinger'],
+  [22,'ut22','knight','castle','shotel'],[22,'ut22p','shotel','siege','mang'],
+  [23,'ut23p','gbeto','stable','knight']
+ ]){
+  run(`S.civ[1]=${civ};S.tech[1]={};castles[1].rs=null;
+   for(const k of rsOf(castles[1]))if(k!=='${key}')S.tech[1][k]=1;
+   site.k='${building}';site.done=false;site.q=[{k:'${kind}'}];planWith('${unrelated}')`);
+  assert.equal(run('castles[1].rs||null'),null,key);
+  assert.equal(run("site.done=true;site.q=[];train(site,'"+kind+"')"),true,kind);
+  run("planWith('"+unrelated+"')");
+  assert.equal(run('castles[1].rs?.k'),key);
+ }
+});
