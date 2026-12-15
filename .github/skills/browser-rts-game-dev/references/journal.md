@@ -75,3 +75,6 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 
 ### 15 December 2026 — Harvest poses
 - Place eight 128px cells in unused villager sheet space at (1024,1024). Select by the farm flag as well as food type so foraging stays distinct. Check the existing painted area pixel for pixel after packing.
+
+### 15 December 2026 — Builder contact
+- Store eight 128px cells at (1024,1280) in the villager sheet. Derive contact from the resolved art so fallback work still uses its own timing. The mallet reaches its lowest point on the sixth pose.

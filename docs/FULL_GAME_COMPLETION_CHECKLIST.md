@@ -190,3 +190,7 @@ Local villagers now switch to an eight-pose axe cycle when chopping trees. Check
 ### Farm harvesting · 15 December 2026
 
 Local farm workers bend, gather and lift wheat over eight poses. Chaff follows the rising sheaf. Check normal zoom on console. Wild food and construction still use shared work art.
+
+### Construction and repairs · 15 December 2026
+
+Local villagers in range of construction or repair work use eight wooden mallet poses. Check visibility around building foundations, ships and siege on console. Wild food gathering still uses shared art.
