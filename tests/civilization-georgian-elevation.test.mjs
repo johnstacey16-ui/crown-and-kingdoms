@@ -122,3 +122,38 @@ test('Terrain cache reuses shaded chunks at native and reduced density',()=>{
   assert.equal(run(`(()=>{const c=chunkOf(1,1,${density});return !!c&&c.density===${density}&&c===chunkOf(1,1,${density})})()`),true);
  }
 });
+
+test('Elevated terrain round-trips camera, cursor and tile boundaries at every zoom preset',()=>{
+ const run=game();
+ run("S.r=mk(1123);vm=5;generateElevation([]);ctr(W/2,H/2)");
+ for(const zoom of [.8,1,1.4,2,3]){
+  run('setZoom('+zoom+')');
+  assert.ok(run('Math.abs(w2s(W/2,H/2)[1]-CH/2)<1e-8'));
+  assert.ok(run('Math.abs(w2s(W/2,H/2)[1]+cam.y-W*TH/2+28*zm)<1e-8'));
+  assert.equal(run(`(()=>{
+   const origin=[cam.x,cam.y];
+   for(let i=0;i<100;i++)clampCam();
+   if(cam.x!==origin[0]||cam.y!==origin[1])return 'camera drift';
+   for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){
+    for(const [dx,dy] of [[0,0],[.5,.5],[.1,.7],[.91,.65]]){
+     const [a,b]=s2w(...w2s(x+dx,y+dy));
+     if(Math.abs(a-x-dx)>1e-8||Math.abs(b-y-dy)>1e-8||Math.floor(a)!==x||Math.floor(b)!==y)return [x,y,a,b].join(',');
+    }
+   }
+   return true;
+  })()`),true);
+ }
+});
+
+test('Painted slope triangles and unit anchors share corners, diagonal and interior heights',()=>{
+ const run=game();
+ run(`S.el.fill(0);S.el[10*W+10]=1;S.el[11*W+11]=1;
+ globalThis.transforms=[];
+ const fake=new Proxy({transform(...args){transforms.push(args)}},{get:(o,k)=>o[k]||(()=>{})});
+ paintGroundTile(fake,10,10,32,44)`);
+ assert.equal(run('transforms.length'),2);
+ for(const [u,v] of [[0,0],[1,0],[0,1],[1,1],[.28,.39],[.8,.71],[.5,.5]]){
+  const py=run(`(()=>{const [,b,,d,,f]=transforms[${u+v<=1?0:1}];return b*32*(${u}-${v})+d*16*(${u}+${v}-1)+f})()`);
+  assert.ok(Math.abs(py-run(`44+16*(${u}+${v}-1)-groundLift(10+${u},10+${v})`))<1e-8);
+ }
+});
