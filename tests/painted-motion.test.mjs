@@ -239,3 +239,24 @@ test('villager cargo has distinct silhouettes, mirrors and simplifies at strateg
  assert.deepEqual(paint('g',.5),[['fillRect',8,20,4,3]]);
  assert.deepEqual(paint('f',1,false,false),[['fillRect',6,20,8,6]]);
 });
+
+test('work impacts follow the painted stroke, pause, resource, facing and quality limits',()=>{
+ const s=readFileSync(new URL('../js/render-troops.js',import.meta.url),'utf8');
+ const draw=vm.runInNewContext(s.slice(s.indexOf('function drawWorkImpact('),s.indexOf('// Cargo stays'))+'\ndrawWorkImpact');
+ const work=pack.atlases.find(a=>a.id==='painted-motion-vil').meta.anims['vil/work/0'];
+ assert.equal(work.frames.length,8);assert.equal(work.dur,.13);
+ function sample(props={},frame=5,z=1,flip=false){
+  const ops=[],g=new Proxy({globalAlpha:1},{get:(o,k)=>k in o?o[k]:(...args)=>ops.push([k,...args]),set:(o,k,v)=>{ops.push([k,v]);o[k]=v;return true}});
+  draw(g,Object.freeze({o:'g',ct:'w',...props}),0,0,z,flip,frame*work.dur);
+  return ops;
+ }
+ const wood=sample();
+ assert.deepEqual(wood,sample());assert.deepEqual(wood,sample({},13));
+ assert.equal(wood[1][1],-sample({},5,1,true)[1][1]);
+ assert.equal(wood.at(-1)[0],'restore');
+ for(const frame of [0,3,7])assert.deepEqual(sample({},frame),[]);
+ for(const props of [{ret:1},{o:'i'},{ct:'f'}])assert.deepEqual(sample(props),[]);
+ assert.deepEqual(sample({},5,.7),[]);
+ assert.deepEqual(sample({o:'b'}),sample({o:'rep'}));
+ assert.equal(new Set([wood,sample({ct:'s'}),sample({ct:'g'}),sample({ct:'f',tg:{fm:1}}),sample({o:'b'})].map(a=>JSON.stringify(a))).size,5);
+});
