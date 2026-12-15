@@ -815,3 +815,29 @@ test('Incan, Ethiopian and Malian research waits for eligible troops or working 
   assert.equal(run('castles[1].rs?.k'),key);
  }
 });
+
+test('Korean and Magyar AI wait for paid Turtle Ship and Cavalry Archer orders before buying their upgrades',()=>{
+ const {run}=fixture();
+ run(`S.age[1]=3;globalThis.planFor=(site,kind)=>aiPlanResearch(1,{my:[{k:kind,hp:40}],arm:[],vil:[],bl:[castles[1],site],tc:castles[1],R:S.res[1],humanShips:[],composition:{}})`);
+ for(const [civ,key,other,building,unit] of [[24,'ut24','wagon','dock','turtle'],[25,'ut25p','huszar','rng','cavarch']]){
+  run(`S.civ[1]=${civ};S.tech[1]={};castles[1].rs=null;
+   for(const k of rsOf(castles[1]))if(k!=='${key}')S.tech[1][k]=1;
+   globalThis.site=addB(1,'${building}',${(civ-24)*10+50},50,true);
+   site.done=false;planFor(site,'${other}')`);
+  assert.equal(run('castles[1].rs||null'),null,key);
+  run("site.done=true");
+  assert.equal(run("train(site,'"+unit+"')"),true,unit);
+  run("planFor(site,'"+other+"')");
+  assert.equal(run('castles[1].rs?.k'),key);
+ }
+});
+
+test('Portuguese AI recognises all Arquebus recipients including completed Bombard Towers',()=>{
+ const {run}=fixture();
+ run(`S.civ[1]=26;S.age[1]=3;
+ globalThis.rate=(k,bl=[])=>aiTechnologyPriority('ut26p',{civId:26,my:[{k,hp:30}],arm:[],vil:[],bl,humanShips:[]})`);
+ assert.equal(run("rate('gal')"),0);
+ for(const kind of ['orgun','hcan','bomb','cgal'])assert.ok(run("rate('"+kind+"')")>0,kind);
+ assert.equal(run("rate('gal',[{k:'bombardTower',done:false,hp:10}])"),0);
+ assert.ok(run("rate('gal',[{k:'bombardTower',done:true,hp:10}])")>0);
+});

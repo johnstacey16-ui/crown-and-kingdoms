@@ -176,7 +176,10 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['ut21p',kind=>kind==='kamayuk'||kind==='slinger'],
  ['ut22',kind=>TE?.ut22?.mountedDamageReduction?.[kind]>0],
  ['ut22p',kind=>['mang','treb','bomb','scor'].includes(kind)],
- ['ut23p',kind=>['scout','knight','camel'].includes(kind)]
+ ['ut23p',kind=>['scout','knight','camel'].includes(kind)],
+ ['ut24',kind=>kind==='turtle'],
+ ['ut25p',kind=>kind==='cavarch'],
+ ['ut26p',kind=>TE.ut26p.projectileSpeedBonus?.[kind]>0]
 ]);
 function aiArmyDependentCastleTech(k){return AI_CASTLE_RECIPIENTS.has(k)}
 function aiWorkingBarracks(b){return b.k==='bar'&&b.done&&b.hp>0}
@@ -307,6 +310,8 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   for(const b of bl)if(b.done&&b.hp>0&&Array.isArray(b.q)){
    for(const order of b.q)if(order&&benefits(order.k))count++;
   }
+  if(k==='ut26p')count+=bl.filter(b=>b.done&&b.hp>0&&B[b.k]?.atk&&benefits(B[b.k].atk)).length;
+  if(k==='ut24')return count>=2?100:count?54:0;
   return count?45+Math.min(count,5)*15+(k==='ut22'&&humanCav>=2?20:0):0;
  }
  if(k==='ut13'){
@@ -329,10 +334,6 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
  }
  // The Korean research in this game affects naval units and towers,
  // not the faction's Castle-trained wagon.
- if(civId===24&&k==='ut24'){
-  const n=my.filter(u=>u.k==='turtle'&&u.hp>0&&!u.ld).length;
-  score+=n>=2?80:n?34:-20;
- }
  if(civId===24&&k==='ut24p'){
   const n=bl.filter(b=>b.k==='tower'&&b.done&&b.hp>0).length;
   score+=n>=3?55:n?20:-35;
