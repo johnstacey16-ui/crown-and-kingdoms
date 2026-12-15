@@ -287,6 +287,38 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite){
 }
 
 /* In-match troop drawing and researched equipment cues. */
+// The painted villager's fifth work frame lands the stroke. Derive all
+// fragments from pose time so pause, mirroring and replay need no particle state.
+function drawWorkImpact(g,u,x,y,z,mirror,time){
+ if(z<.8||!Number.isFinite(time))return;
+ const phase=(time/.13%8-4)/3;
+ if(phase<0||phase>=1)return;
+ const build=u.o==='b'||u.o==='rep',kind=build?'build':u.o==='g'&&!u.ret?u.ct:null;
+ if(!build&&kind!=='w'&&kind!=='s'&&kind!=='g'&&!(kind==='f'&&u.tg?.fm))return;
+ const wood=kind==='w',crop=kind==='f';
+ g.save();
+ g.translate(x+(mirror?-1:1)*33*z,y-3*z);
+ g.scale(mirror?-z:z,z);
+ g.globalAlpha*=1-phase*phase;
+ const lift=4*phase*(1-phase);
+ if(build){
+  g.fillStyle='#dec7a4';g.globalAlpha*=.6;
+  g.beginPath();g.ellipse(3*phase,-5*phase,3+6*phase,2+4*phase,0,0,2*Math.PI);g.fill();
+ }else{
+  for(let i=-1;i<=1;i++){
+   g.save();
+   g.translate((i*10+2)*phase,-lift*(i===0?12:7)+phase*2);
+   g.rotate(i+phase*(i+2)*2);
+   g.fillStyle=wood?'#955023':crop?'#99722e':kind==='g'?'#ae691e':'#59616a';
+   const w=wood?5:crop?4:3;
+   g.fillRect(-w/2,-1,w,crop?1.5:2.5);
+   g.fillStyle=wood?'#ffda95':crop?'#ffe47b':kind==='g'?'#ffde64':'#dce2e9';
+   g.fillRect(-w/2,-1,w-1,1);
+   g.restore();
+  }
+ }
+ g.restore();
+}
 // Cargo stays outside team tint and sprite caches. Shapes distinguish resources at normal zoom.
 const cargoColours={w:'#9a6b3a',f:'#e0554f',g:'#f2c14e',s:'#b0b8bf'};
 function drawWorkerCargo(g,kind,x,y,z,detail,mirror,stride){
@@ -412,6 +444,7 @@ if((k==='knight'&&T.pala)||(k==='scout'&&T.huss)){
  X.fillStyle='#f0c35e';X.strokeStyle='#302315';X.lineWidth=1;
  X.beginPath();X.moveTo(0,-4);X.lineTo(3,0);X.lineTo(0,4);X.lineTo(-3,0);X.closePath();X.fill();X.stroke();X.restore();
 }
+if(k==='vil'&&st===3&&gq>0)drawWorkImpact(X,u,sx,sy,z,mirror,pose.time);
 if(u.car>0&&u.ct)drawWorkerCargo(X,u.ct,sx,sy-(sz[1]-16)*z*.55,z,k==='vil',mirror,st===1?pose.time*10:0);
 const mh=mhp(u);if(u.hp<mh)bar(sx-13*z,sy-(sz[1]-6)*z*.9,26*z,u.hp/mh,'#6e6')}
 

@@ -66,3 +66,6 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 
 ### 15 December 2026 — Villager loads
 - Draw carried resources after team tint. Keep mirrored detail outside the shared body cache and use the existing single rectangle below 0.8 zoom. Test geometry without colour to catch silhouettes that differ only by palette.
+
+### 15 December 2026 — Work contact effects
+- Check the actual motion sheet for the contact frame. Derive brief fragments from the same per-unit pose clock to avoid new simulation state or particle accumulation while paused.

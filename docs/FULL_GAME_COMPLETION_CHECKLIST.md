@@ -178,3 +178,7 @@ Nomads reference: [developer balance changelog](https://www.forgottenempires.net
 ### Villager cargo graphics · 15 December 2026
 
 Villagers carrying resources now show logs, fruit baskets, gold or stone at normal zoom. Check readability in a crowded forest and on Xbox Series S. Dedicated gathering body animations remain open.
+
+### Villager work effects · 15 December 2026
+
+Local battlefield work poses show chips, mineral fragments, farm chaff or construction and repair dust on contact. Check at normal zoom with effects enabled. The painted body and pick remain shared.
