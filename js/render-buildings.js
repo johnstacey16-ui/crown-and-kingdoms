@@ -171,7 +171,7 @@ function paintedBuildingFrame(kind,team,time,age,pose){
  const art=staged||assetFrame('bld_'+kind,team,3,0,time);
  // Mobile assembly needs its kind even when no kingdom age has been observed.
  if(kind==='mule'&&art)return {...art,architectureKind:kind,architectureAge:age,architectureTeam:team,ageDetail:false};
- return art&&Number.isInteger(age)&&age>=0&&age<4?{...art,architectureAge:age,architectureKind:kind,architectureTeam:team,ageDetail:!staged&&kind!=='mule'}:art;
+ return art&&Number.isInteger(age)&&age>=0&&age<4?{...art,architectureAge:age,architectureKind:kind,architectureTeam:team,ageDetail:!staged&&kind!=='mule'&&kind!=='caravanserai'&&kind!=='bombardTower'}:art;
 }
 // Construction reveals use current sight or the last observed visual stage.
 // Unknown hidden buildings keep the established complete-art fallback.

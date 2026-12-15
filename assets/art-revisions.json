@@ -1,7 +1,9 @@
 {
   "version": 1,
-  "revision": "054cca667486a05f3d6acc9847e3505b1b14da3bdf7577fef02222845b46c368",
+  "revision": "634dd4f1eb17af60c43208a3525a4dcd310d8ea0bcd6fdf2fa2758afd4076042",
   "files": {
+    "./assets/painted-building-bombardtower.webp": "3f61f2951198947e26c5aaf0d4cad147527a2c1719cf93961ced221913600efa",
+    "./assets/painted-building-caravanserai.webp": "87d2f5c42d90b12943f1aeb548d8aafba3914debe53d29deba4899bea264ab1b",
     "./assets/painted-building-donjon.webp": "5cf619683d1ea36a8a0e3770839a9879c4b12e1851c6bc113032242bb18b0d9d",
     "./assets/painted-building-fchurch.webp": "16cbff8ac6d378a11969ad0a387bf222cb609579af460f6ea8b12e1d6c3b55f3",
     "./assets/painted-building-feitoria.webp": "2097cee81d6b1c88549d9f5f5b162431e3ca59e8bb05db337597e48891a699ee",

@@ -1,7 +1,7 @@
 {
   "scope": "All currently implemented graphics categories; future gameplay/DLC additions require new art coverage",
   "complete": false,
-  "atlases": 144,
+  "atlases": 146,
   "units": [
     {
       "kind": "vil",
@@ -1505,7 +1505,7 @@
     {
       "kind": "caravanserai",
       "name": "Caravanserai",
-      "paintedBase": false,
+      "paintedBase": true,
       "factionArchitecture": "unfinished",
       "ageArt": "original procedural courtyard retained across ages",
       "constructionArt": "staged procedural construction",
@@ -1514,7 +1514,7 @@
     {
       "kind": "bombardTower",
       "name": "Bombard Tower",
-      "paintedBase": false,
+      "paintedBase": true,
       "factionArchitecture": "unfinished",
       "ageArt": "four shared original vector age fittings over native art",
       "constructionArt": "shared scaffolding overlay",
@@ -1543,7 +1543,7 @@
     {
       "category": "Building artwork",
       "state": "partial",
-      "evidence": "30 building kinds; 28 painted, 2 original procedural fallback; fog-safe age presentation",
+      "evidence": "30 building kinds; 30 painted, 0 original procedural fallback; fog-safe age presentation",
       "remaining": "faction architecture and dedicated age/construction/damage sheets (shared age fittings, staged reveals/scaffolds and native damage overlays now implemented)"
     },
     {
