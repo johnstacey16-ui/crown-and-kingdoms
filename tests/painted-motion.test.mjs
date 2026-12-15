@@ -292,3 +292,23 @@ test('only active farm workers gather wheat and missing farm art falls back to w
  run("delete ASSET.atl.worker.meta.anims['vil_farm/work/0'];rebuildAssetAnimationIndex()");
  assert.equal(run("JSON.stringify(unitAssetFrame('vil',0,{state:3,time:0,harvesting:true}).sourceFrame)"),JSON.stringify(a.meta.anims['vil/work/0'].frames[0]));
 });
+
+test('builders and repairers use the mallet only in work range and retain fallback art',()=>{
+ const run=fixture(),a=pack.atlases.find(a=>a.id==='painted-motion-vil');
+ run(`regAtlas('worker',{},${JSON.stringify(a.meta)})`);
+ run("globalThis.builder={k:'vil',x:1,y:1,tg:{x:1,y:1,s:1},p:[],t:0}");
+ for(const o of ['b','rep']){
+  assert.equal(run(`unitVisualPose({...builder,o:'${o}'},1).hammering`),true);
+  assert.equal(run(`!!unitVisualPose({...builder,o:'${o}',x:8},1).hammering`),false);
+ }
+ assert.equal(run("unitVisualPose({...builder,o:'rep',tg:{x:1,y:1,sh:true}},1).hammering"),true);
+ for(const change of [{o:'i'},{o:'g',ct:'w'},{o:'b',k:'serjeant'}])
+  assert.equal(run(`!!unitVisualPose({...builder,...${JSON.stringify(change)}},1).hammering`),false);
+ for(let team=0;team<4;team++){
+  const an=a.meta.anims['vil_build/work/'+team];
+  assert.equal(new Set(an.frames.map(f=>f.x+','+f.y)).size,8);
+  for(let i=0;i<8;i++)assert.equal(run(`JSON.stringify(unitAssetFrame('vil',${team},{state:3,time:${(i+.5)*.13},hammering:true}).sourceFrame)`),JSON.stringify(an.frames[i]));
+ }
+ run("delete ASSET.atl.worker.meta.anims['vil_build/work/0'];rebuildAssetAnimationIndex()");
+ assert.equal(run("JSON.stringify(unitAssetFrame('vil',0,{state:3,time:0,hammering:true}).sourceFrame)"),JSON.stringify(a.meta.anims['vil/work/0'].frames[0]));
+});
