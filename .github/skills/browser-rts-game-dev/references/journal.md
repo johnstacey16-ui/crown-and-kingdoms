@@ -47,3 +47,8 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 - **Reusable method** — Derive a separate random stream from the map generator state. Taper ridges around protected land and water with two distance sweeps. Bake slope lighting into the terrain cache and reuse the same painter at fallback zoom.
 - **Evidence** — Eleven headless elevation checks passed, including save validation, multiplayer checkpoint changes, opposing slope lighting and cache reuse at both densities.
 - **Open work** — Verify painted slopes in a browser and on physical Xbox. Vertical projection requires matching changes to picking, fog and object placement.
+
+### 15 December 2026 — Projected slopes ([935ec90](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/935ec903ffb91d13448f66afd9b675fe5cc830a9))
+
+- **Reusable method** — Average adjacent elevation samples at shared corners. Split each textured diamond on the same diagonal used for object heights. Invert screen coordinates along the equal-X/Y axis and check tile boundaries through several zoom levels.
+- **Evidence** — 352 local targeted checks passed including slope transforms, cursor round trips, fog and cache suites. This validates geometry in the headless harness. Browser seams, Xbox memory and physical controller acceptance remain open.
