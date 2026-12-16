@@ -73,3 +73,6 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 
 ### 16 December 2026 — Villager animation
 - Use projected screen Y for rear walks. Exclude herdables from wild game and clamp defeat time before the animation loops.
+
+### 16 December 2026 — Map projections
+- Quantise grid headings before vertical compression. Test all eight routes in both projections, including the unreflected vertical views and shared stride timing.

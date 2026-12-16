@@ -202,3 +202,7 @@ Local berry pickers use eight basket poses. Verify basket visibility at bush edg
 ### Villager movement, game gathering and defeat · 16 December 2026
 
 Villagers have a mirrored rear walk and a separate wild-game gathering cycle. Local defeats hold the last painted pose through the fade. Verify direction changes, crowded hunts and console memory in play. Independent eight-way movement remains open.
+
+### Eight-way villager walking · 16 December 2026
+
+Local and multiplayer maps select five painted walks across eight directions. West and both left diagonals use reflected artwork. Check leg timing and direction changes at normal zoom on console. Other unit types retain their current movement.

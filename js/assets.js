@@ -264,9 +264,20 @@ function loadAtlas(id,src,meta){const a={img:null,meta,ok:false};ASSET.atl[id]=a
 // global while rendering a multiplayer projection. Missing Elite art falls back.
 function unitAssetFrame(kind,team,pose,elite=false,predict=false,allowTransient=false){
  const frame=key=>assetFrame(key,team,pose.state||0,0,pose.time,pose.heading,pose.phase,predict,allowTransient);
- if(kind==='vil'&&pose.state===1&&pose.away){
-  const rear=frame('vil_away');
-  if(rear)return rear;
+ if(kind==='vil'&&pose.state===1){
+  const dir=pose.walkDir;
+  if(dir===2||dir===6){
+   const vertical=frame(dir===2?'vil_south':'vil_north');
+   if(vertical){vertical.cardinalVertical=true;return vertical}
+  }
+  if(dir===0||dir===4){
+   const side=frame('vil_east');
+   if(side)return side;
+  }
+  if(dir===5||dir===7||((dir===undefined||dir===6)&&pose.away)){
+   const rear=frame('vil_away');
+   if(rear)return rear;
+  }
  }
  if(kind==='vil'&&pose.state===3&&pose.hunting){
   const game=frame('vil_hunt');

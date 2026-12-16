@@ -4,6 +4,11 @@
 // Presentation pose shared by solo and team-relative multiplayer views.
 // Facing history stays in a weak cache, never on simulation entities.
 // Game time freezes stride/work cycles on pause; cooldown drives attack phase.
+// Clockwise from screen east. The isometric map rotates the eight grid
+// directions by one sector before compressing screen height.
+function villagerWalkDirection(heading,topDown=false){
+ return (Math.round(heading*4/Math.PI)+(topDown?0:1))&7;
+}
 function unitVisualPose(u,time){
  const now=Number.isFinite(time)?time:0;
  const point=Array.isArray(u.p)&&u.p.length?u.p[0]:null;
@@ -46,7 +51,7 @@ function unitVisualPose(u,time){
   ...(foodWork&&target.fm?{harvesting:true}:{}),
   ...(landFood?(target.an?{hunting:true}:{foraging:true}):{}),
   // Isometric screen Y follows world X + Y. Keep horizontal paths stable.
-  ...(walking&&u.k==='vil'&&Math.cos(heading)+Math.sin(heading)<-1e-6?{away:true}:{}),
+  ...(walking&&u.k==='vil'?{walkDir:villagerWalkDirection(heading),away:Math.cos(heading)+Math.sin(heading)<-1e-6}:{}),
   ...(work&&u.k==='vil'&&(u.o==='b'||u.o==='rep')?{hammering:true}:{}),...(packed?{packed:true}:{}),
   phase:state===2?Math.max(0,Math.min(1,1-u.cd/duration)):undefined};
 }
@@ -364,7 +369,7 @@ function drawUnit(u,selectedUnits,screenPosition){const k=u.k,d=U[k],T=S.tech[u.
  if(perfUnitPass===3)return;
  // Ground-only has zero atlas lookup or sprite painting.
  if(perfUnitPass===2){drawUnitGround(u,selectedUnits,sx,sy,zm,d.r);return}
- const pose=unitVisualPose(u,S.t),heading=pose.heading,mirror=Math.cos(heading)-Math.sin(heading)<0;
+ const pose=unitVisualPose(u,S.t),heading=pose.heading,mirror=pose.walkDir!==2&&pose.walkDir!==6&&Math.cos(heading)-Math.sin(heading)<0;
 const st=pose.state,fr=st===1?((gt*8+u.x*3+u.y*2)|0)&3:st===2?(u.cd<.2?1:0):st===3?((gt*5)|0)&1:0,sz=USZ(k),z=zm;
 const shipRank=k==='hulk'?burmeseWarshipTier(u.t):Number(k==='longship'&&eliteLongshipActive(u.t));
 let af=null,c=null;const tintScope=typeof beginUnitTintScope==='function'&&beginUnitTintScope();
