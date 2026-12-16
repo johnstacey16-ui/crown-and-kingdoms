@@ -66,7 +66,8 @@ function updateXboxPictureForFrame(){
  if(xboxPictureDefault&&mode==='play'&&S&&selectedXboxPicturePreset===-1&&
     !perfTestMatch&&!canvasBenchmark&&!window.CK_NET?.isRunning?.()){
   selectedXboxPicturePreset=3;
-  adaptivePictureScale=.75;
+  // Start at Smooth and let sustained fast windows earn the higher resolution.
+  adaptivePictureScale=.5;
   resetAdaptivePictureSampling();
  }
 if(mode==='play'||mode==='pause'){

@@ -427,7 +427,9 @@ test('Xbox defaults to adaptive world pixels, keeps manual control and native di
  const {run}=game(true,'Mozilla/5.0 (Windows NT 10.0; Xbox; Xbox One) Edg/130');
  run('start();updateXboxPictureForFrame()');
  assert.equal(snap(run).selected,3);
- assert.equal(snap(run).scale,.75);
+ assert.equal(snap(run).scale,.5);
+ assert.deepEqual(snap(run).canvas,[640,360]);
+ assert.deepEqual(snap(run).logical,[1280,720]);
  assert.equal(snap(run).sharp,1);
  run('setXboxPicturePreset(0);updateXboxPictureForFrame()');
  assert.equal(snap(run).scale,1);
