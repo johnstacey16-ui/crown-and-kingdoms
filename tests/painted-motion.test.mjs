@@ -330,3 +330,52 @@ test('berry baskets are limited to active foragers and fall back to regular work
  run("delete ASSET.atl.worker.meta.anims['vil_forage/work/0'];rebuildAssetAnimationIndex()");
  assert.equal(run("JSON.stringify(unitAssetFrame('vil',0,{state:3,time:0,foraging:true}).sourceFrame)"),JSON.stringify(a.meta.anims['vil/work/0'].frames[0]));
 });
+
+test('wild game excludes livestock, fish and farms and clears on return',()=>{
+ const run=fixture();
+ run("globalThis.gatherer={k:'vil',o:'g',ct:'f',x:1,y:1,tg:{k:'f',x:1,y:1,s:1,an:1},p:[],t:0}");
+ assert.equal(run('unitVisualPose(gatherer,1).hunting'),true);
+ for(const flag of ['herdable','fi','shoreFish','trap','fm'])
+  assert.equal(run(`!!unitVisualPose({...gatherer,tg:{...gatherer.tg,${flag}:1}},1).hunting`),false);
+ for(const change of [{ret:1},{o:'b'},{x:9},{k:'fish'}])
+  assert.equal(run(`!!unitVisualPose({...gatherer,...${JSON.stringify(change)}},1).hunting`),false);
+});
+test('villagers face away uphill on screen and keep the front walk on horizontal paths',()=>{
+ const run=fixture();
+ for(const [x,y,away] of [[-1,0,true],[0,-1,true],[-1,-1,true],[1,0,false],[0,1,false],[1,-1,false],[-1,1,false]])
+  assert.equal(run(`!!unitVisualPose({k:'vil',x:0,y:0,p:[[${x},${y}]]},1).away`),away);
+});
+test('all teams resolve the new villager poses and retain ordinary walk and work fallbacks',()=>{
+ const run=fixture(),a=pack.atlases.find(a=>a.id==='painted-motion-vil');
+ run(`regAtlas('worker',{},${JSON.stringify(a.meta)})`);
+ for(const [kind,state,flag] of [['vil_away',1,'away'],['vil_hunt',3,'hunting'],['vil_fall',3,null]]){
+  const key=kind+(state===1?'/walk/':'/work/');
+  for(let team=0;team<4;team++){
+   const an=a.meta.anims[key+team];
+   assert.equal(new Set(an.frames.map(f=>f.x+','+f.y)).size,8);
+   for(let i=0;i<8;i++){
+    const time=(i+.5)*an.dur;
+    const lookup=flag?`unitAssetFrame('vil',${team},{state:${state},time:${time},${flag}:true})`:`assetFrame('vil_fall',${team},3,0,${time})`;
+    assert.equal(run(`JSON.stringify(${lookup}.sourceFrame)`),JSON.stringify(an.frames[i]));
+   }
+  }
+  if(flag){
+   run(`delete ASSET.atl.worker.meta.anims['${key}0'];rebuildAssetAnimationIndex()`);
+   assert.equal(run(`JSON.stringify(unitAssetFrame('vil',0,{state:${state},time:0,${flag}:true}).sourceFrame)`),JSON.stringify(a.meta.anims[state===1?'vil/walk/0':'vil/work/0'].frames[0]));
+  }
+ }
+});
+
+test('top-down villagers face away only on northbound routes without changing simulation state',()=>{
+ const run=fixture();
+ for(const name of ['network-sync','network-commands','network-unit-projection','network-unit-render','network-unit-map'])run(readFileSync(new URL('../js/'+name+'.js',import.meta.url),'utf8'));
+ run("seedOv=123456;start();mode='title';globalThis.walker=addU(0,'vil',20,20);walker.o='m'");
+ for(const [x,y,north] of [[22,19,true],[18,19,true],[18,21,false],[22,21,false],[18,20,false],[22,20,false]]){
+  run(`walker.p=[[${x},${y}]]`);
+  const before=run('CK_SIM_SYNC.worldCheckpoint(S,1).hash');
+  const pose=run('CK_UNIT_MAP.project(S,0,W,H).units.find(u=>u.id===walker.netId).pose');
+  assert.equal(pose.state,1);
+  assert.equal(pose.away,north);
+  assert.equal(run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),before);
+ }
+});

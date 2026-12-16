@@ -70,3 +70,6 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 - Keep mirrored cargo outside the tint cache. Check silhouettes without colour and simplify below 0.8 zoom. Hide cargo only when painted basket art resolves.
 - Select jobs by active pose and food source flags. Drive contact effects from the resolved sheet and pose clock so pause and fallback timing stay correct.
 - Preserve the original 1536×1024 area pixel for pixel. Pack eight berry poses in one 128px-high row beneath wood, farm and builder cells.
+
+### 16 December 2026 — Villager animation
+- Use projected screen Y for rear walks. Exclude herdables from wild game and clamp defeat time before the animation loops.
