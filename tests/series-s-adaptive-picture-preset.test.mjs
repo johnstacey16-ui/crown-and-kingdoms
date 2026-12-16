@@ -103,3 +103,20 @@ test('adaptive invalid frame intervals and hidden tabs reset the window without 
  assert.equal(run('perfSharpHud'),1);
  assert.equal(run('CK_XBOX_PICTURE_PRESETS.length'),4);
 });
+
+test('repeated late frames trigger a cooldown even with a fast median',()=>{
+ const {run}=game();
+ run('start();mode="play";setXboxPicturePreset(3)');
+ phase(run,10000,17);phase(run,18002,17);
+ assert.equal(run('perfRenderScale'),.75);
+ // Four late frames in 34, with the other 30 at 17 ms.
+ for(let i=0;i<34;i++)run('sampleAdaptivePicture('+(28000+i*160)+','+(i<4?33:17)+')');
+ run('sampleAdaptivePicture(34006,17)');
+ assert.equal(run('perfRenderScale'),.5);
+ for(let i=1;i<=5;i++){
+  phase(run,34007+(i-1)*8002,17);
+  assert.equal(run('perfRenderScale'),i===5?.75:.5);
+ }
+ phase(run,74017,33);
+ assert.equal(run('perfRenderScale'),.5);
+});
