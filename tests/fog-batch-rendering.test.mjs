@@ -112,3 +112,32 @@ test('lost or unavailable retained fog contexts repaint directly without a stale
  s.setLost(false);s.draw();s.draw();const next=s.sandbox.cache.canvas;
  s.sandbox.cache.context=null;s.setFail(true);s.draw();assert.equal(next.width,1);assert.equal(s.sandbox.cache.canvas,null);
 });
+
+test('villager defeat holds the last frame through fade and retains missing-art and ship paths',()=>{
+ const start=source.indexOf('for(const c of corp)'),end=source.indexOf('X.restore()}X.globalAlpha=1',start);
+ assert.ok(start>=0&&end>start);
+ const script=new vm.Script(source.slice(start,end)+'X.restore()}');
+ function sample(age,k='vil',missing=false){
+  const ops=[],calls=[],X={save(){},restore(){},translate(){},scale(...a){ops.push(a)},rotate(a){ops.push(a)},drawImage(img){ops.push(img)}};
+  const c=Object.freeze({x:2,y:3,t:1,tm:2,k,fd:-1,sh:k==='gal'});
+  script.runInNewContext({X,corp:[c],gt:1+age,x0:0,x1:5,y0:0,y1:5,zm:1,w2s:()=>[1,2],USZ:()=>[1,1],ASSET:{n:1},
+   assetFrame(...args){
+    calls.push(args);
+    if(missing&&args[0]==='vil_fall')return null;
+    return {img:args[0],sc:1,f:{x:0,y:0,w:1,h:1,ax:0,ay:1}};
+   }});
+  return {ops,calls,alpha:X.globalAlpha};
+ }
+ for(let i=0;i<8;i++){
+  const a=sample((i+.5)/10);
+  assert.deepEqual(a.ops,[[-1,1],'vil_fall']);
+  assert.deepEqual(a.calls[0].slice(0,4),['vil_fall',2,3,0]);
+  assert.equal(Math.floor(a.calls[0][4]/.1),i);
+ }
+ assert.equal(sample(8).calls[0][4],.75);
+ assert.equal(sample(8).alpha,.5);
+ assert.equal(sample(11).calls.length,0);
+ assert.deepEqual(sample(1,'vil',true).ops,[[-1,1],1.45,'vil']);
+ assert.deepEqual(sample(1,'mil').ops,[[-1,1],1.45,'mil']);
+ assert.deepEqual(sample(2,'gal').ops,[[1,.5],'gal']);
+});

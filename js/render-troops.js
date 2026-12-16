@@ -39,11 +39,14 @@ function unitVisualPose(u,time){
  if(tx!==null)PAINT.facing.set(u,heading);
  const state=walking?1:casting?3:attacking?2:work?3:0;
  const foodWork=state===3&&u.k==='vil'&&u.o==='g'&&!u.ret&&u.ct==='f'&&target;
+ const landFood=foodWork&&target.k==='f'&&!target.fm&&!target.herdable&&!target.fi&&!target.shoreFish&&!target.trap;
  const duration=typeof U!=='undefined'&&U[u.k]?.cd>0?U[u.k].cd:1;
  return {state,heading,time:now+phaseHash/997,
   ...(state===3&&u.k==='vil'&&u.o==='g'&&!u.ret&&u.ct==='w'?{woodcutting:true}:{}),
   ...(foodWork&&target.fm?{harvesting:true}:{}),
-  ...(foodWork&&target.k==='f'&&!target.fm&&!target.an&&!target.herdable&&!target.fi&&!target.shoreFish&&!target.trap?{foraging:true}:{}),
+  ...(landFood?(target.an?{hunting:true}:{foraging:true}):{}),
+  // Isometric screen Y follows world X + Y. Keep horizontal paths stable.
+  ...(walking&&u.k==='vil'&&Math.cos(heading)+Math.sin(heading)<-1e-6?{away:true}:{}),
   ...(work&&u.k==='vil'&&(u.o==='b'||u.o==='rep')?{hammering:true}:{}),...(packed?{packed:true}:{}),
   phase:state===2?Math.max(0,Math.min(1,1-u.cd/duration)):undefined};
 }
@@ -451,6 +454,6 @@ if((k==='knight'&&T.pala)||(k==='scout'&&T.huss)){
  X.beginPath();X.moveTo(0,-4);X.lineTo(3,0);X.lineTo(0,4);X.lineTo(-3,0);X.closePath();X.fill();X.stroke();X.restore();
 }
 if(k==='vil'&&st===3&&gq>0)drawWorkImpact(X,u,sx,sy,z,mirror,pose.time,af);
-if(u.car>0&&u.ct&&!af?.foraging)drawWorkerCargo(X,u.ct,sx,sy-(sz[1]-16)*z*.55,z,k==='vil',mirror,st===1?pose.time*10:0);
+if(u.car>0&&u.ct&&!af?.foraging&&!af?.hunting)drawWorkerCargo(X,u.ct,sx,sy-(sz[1]-16)*z*.55,z,k==='vil',mirror,st===1?pose.time*10:0);
 const mh=mhp(u);if(u.hp<mh)bar(sx-13*z,sy-(sz[1]-6)*z*.9,26*z,u.hp/mh,'#6e6')}
 

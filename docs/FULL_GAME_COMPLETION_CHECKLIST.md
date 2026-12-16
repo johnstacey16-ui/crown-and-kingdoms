@@ -198,3 +198,7 @@ Local villagers in range of construction or repair work use eight wooden mallet 
 ### Foraging · 15 December 2026
 
 Local berry pickers use eight basket poses. Verify basket visibility at bush edges and the transition to carrying food on console. Animals and fish retain shared gathering art.
+
+### Villager movement, game gathering and defeat · 16 December 2026
+
+Villagers have a mirrored rear walk and a separate wild-game gathering cycle. Local defeats hold the last painted pose through the fade. Verify direction changes, crowded hunts and console memory in play. Independent eight-way movement remains open.

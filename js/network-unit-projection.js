@@ -24,6 +24,8 @@
     // animation fields into deterministic simulation entities.
     const pose=e=>{
       const visual=unitVisualPose(e,world.t);
+      // This map projects north directly up. Its horizontal mirror already follows cos(heading).
+      if(e.k==='vil'&&visual.state===1)visual.away=Math.sin(visual.heading)<-1e-6;
       const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
       if(e.mercKipchak||researched&&researched(e.k,e.t,world))visual.elite=true;
       if(e.k==='hulk')visual.hulkTier=burmeseWarshipTier(e.t,world);
