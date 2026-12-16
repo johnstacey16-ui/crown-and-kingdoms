@@ -40,4 +40,15 @@ S.wt.fill(0); S.g.fill(0);
 S.wt[2 * W + 2] = 2;
 assert.ok(path(soldier, gp(8.5, 8.5, 0.6)), 'land unit can begin on shallow ford terrain');
 assert.ok(path(ship, gp(8.5, 8.5, 0.6)) === null, 'ship on isolated shallow tile has no water route');
+// Equal-cost detours must choose the same side across searches for replay stability.
+S.wt.fill(0);
+S.g[2 * W + 4] = 1;
+const near = vm.runInContext('goalNear', context);
+const band = near({x:7.5,y:2.5,s:0},1,.5);
+assert.equal(band(7,2),false,'minimum range excludes the centre');
+assert.equal(band(6,2),true,'outer boundary remains inclusive');
+for(let i=0;i<3;i++){
+ const route=path(soldier,band);
+ assert.deepEqual(Array.from(route,point=>Array.from(point)),[[3.5,3.5],[4.5,3.5],[5.5,3.5],[6.5,2.5]]);
+}
 console.log('pathfinding-start-validation: passed');

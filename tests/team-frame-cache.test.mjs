@@ -304,3 +304,35 @@ test('equal-size tint readbacks clear stale alpha without repeated canvas resizi
  f.draw(atlas,0,{...first,x:130});
  assert.notEqual(f.cache.scratch,scratch,'a lost scratch is replaced before its pixels are sampled');
 });
+
+test('retired troop tints relinquish mirrored and reduced surfaces at the outer draw boundary',()=>{
+ const f=fixture(),create=f.document.createElement;
+ f.document.createElement=()=>{
+  const cv=create(),get=cv.getContext;
+  cv.getContext=(...args)=>Object.assign(get(...args),{translate(){},scale(){}});
+  return cv;
+ };
+ const stage={document:f.document,teamColor:f.teamColor};
+ vm.createContext(stage);
+ const api=vm.runInContext(graphicsSurfaceLifetimeSource()+readFileSync(new URL('../js/assets.js',import.meta.url),'utf8')+
+  '\n'+readFileSync(new URL('../js/render-troops.js',import.meta.url),'utf8')+
+  '\n;({paintedTeamFrame,troopFrameTexture,beginGraphicsSurfaceUse,endGraphicsSurfaceUse,clearTeamFrameCache,group:TEAM_FRAME_GROUPS.troop,pixels:()=>troopTexturePixels})',stage);
+ const atlas={img:{},meta:{painted:true}},frame={x:5,y:7,w:8,h:8,ax:4,ay:7};
+ const tint=team=>api.paintedTeamFrame(atlas,team,frame,'mil');
+ api.group.limit=128;
+ const first=tint(0),second=tint(1);
+ const copies=[api.troopFrameTexture(first,true),api.troopFrameTexture(first,true,.5),api.troopFrameTexture(first,false,.5)];
+ const survivor=api.troopFrameTexture(second,true);
+ assert.equal(api.pixels(),160);
+ api.beginGraphicsSurfaceUse();api.beginGraphicsSurfaceUse();
+ tint(2);
+ assert.equal(api.pixels(),64,'only the live team retains its reflected crop');
+ assert.equal(api.troopFrameTexture(second,true),survivor);
+ assert.equal(api.troopFrameTexture(first,true),null,'old batch descriptors cannot reinsert orphan crops');
+ api.endGraphicsSurfaceUse();assert.deepEqual(copies.map(c=>c.width),[8,4,4]);
+ api.endGraphicsSurfaceUse();assert.deepEqual(copies.map(c=>c.width),[1,1,1]);
+ copies[0].events.contextlost();assert.equal(api.pixels(),64);
+ second.img.events.contextlost();assert.equal(api.pixels(),0);assert.equal(survivor.width,1);
+ const rebuilt=api.troopFrameTexture(tint(1),true);
+ api.clearTeamFrameCache();assert.equal(api.pixels(),0);assert.equal(rebuilt.width,1);
+});

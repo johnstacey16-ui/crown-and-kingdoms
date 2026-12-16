@@ -71,6 +71,11 @@ The owner approves autonomous work on `development` with GitHub CI; merge accept
 
 ### P1 — measured Xbox rendering performance
 
+**16 December 2026.** Run `node --expose-gc scripts/profile-200.mjs --json` for the seeded 200-unit Node simulation. On Node 24.24.0, combat p99 fell from 117.0 to 32.7 ms versus edf41cb across 30 fresh 30-tick samples. 30/900 still exceeded 16 ms. The separate chokepoint test kept identical routes and outcomes but showed no wall-time improvement. Browser timing is available with `CK_PROFILE_200=1 node tests/browser/battlefield-art.mjs` when Playwright is installed.
+
+Xbox browser identification now starts ordinary offline play at Adaptive 75% with a native HUD. The pause-menu preset overrides it. Benchmark saves keep native scale for comparison. The offline performance HUD shows individual simulation ticks over 16 ms in a rolling 900-tick window. Record this alongside draw time, RAF gaps and context losses on hardware. Physical acceptance remains open.
+
+
 1. **Confirm the frozen-canvas/RAF pacing diagnostic is live**, then run Full → Frozen full → Flat field → Frozen flat → Full repeat on actual Series S Edge. Also run the layer-isolation benchmark and reproducible 50/100/200-unit test scenes, with comparable camera/scale/picture settings. Record SIM, DRAW, unit/world/fog/FX/UI times, LOOP and residual RAF GAP, FPS, visible/total object counts, pixel scale, assets/cache counters and controller latency.
 2. **Startup FPS OPEN:** Series S Original reportedly starts at ~5 FPS. `6950af6b` source sharing passed pixels/software but had zero reuse in the starting view; remove it. Hosted Chromium paused cold/warm draws: ~433/19 ms, not Xbox results. Paused FPS/DRAW/SIM/GAP now live above Resume; preserve picture quality and fixed ticks.
 3. **Optimize isolated measured bottlenecks:** eliminate redundant `w2s` for units, prefer explicit per-call output buffers over a globally aliased scratch array, pool/reuse world depth-sort entries where proven, avoid unnecessary descriptor spreads in `assetFrame` with correct invalidation, reuse selection membership for buildings, consider safe particle batching that retains alpha/colour/size, and review per-frame canvas state setting. Recheck visuals and FPS after each small patch.

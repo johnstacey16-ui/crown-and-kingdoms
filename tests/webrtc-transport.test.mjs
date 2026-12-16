@@ -1,3 +1,4 @@
+import {getEventListeners} from 'node:events';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -68,6 +69,13 @@ test('an already-open remote channel exchanges exactly one authenticated hello p
   assert.equal(count,1);assert.equal(p.helloCount(),2);
   assert.equal(p.host.diagnostics().stage,'connected');
   assert.equal(p.guest.diagnostics().failure,'');
+  const listeners=()=>p.pcs.flatMap(pc=>[
+    ...['connectionstatechange','datachannel'].map(type=>getEventListeners(pc,type).length),
+    ...['open','close','error','message'].map(type=>getEventListeners(pc.channel,type).length)
+  ]);
+  assert.ok(listeners().every(count=>count===1));
+  await Promise.all([p.host.close(),p.guest.close()]);
+  assert.ok(listeners().every(count=>count===0),'closed native peers and channels release session callbacks');
 });
 
 test('closing during negotiation cancels pending setup without publishing gameplay',async t=>{

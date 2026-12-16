@@ -71,11 +71,6 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 - Select jobs by active pose and food source flags. Drive contact effects from the resolved sheet and pose clock so pause and fallback timing stay correct.
 - Preserve the original 1536×1024 area pixel for pixel. Pack eight berry poses in one 128px-high row beneath wood, farm and builder cells.
 
-### 16 December 2026 — Villager animation
-- Use projected screen Y for rear walks. Exclude herdables from wild game and clamp defeat time before the animation loops.
-
-### 16 December 2026 — Map projections
-- Quantise grid headings before vertical compression. Test all eight routes in both projections, including the unreflected vertical views and shared stride timing.
-
-### 16 December 2026 — Militia walks
-- Keep direction keys relative to the unit kind. Preserve combined sheets during base-grid rebuilds and test both camera projections.
+### 16 December 2026 — Animation and profiling
+- [Animation notes](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/edf41cba8c7749715b8514949ee1eeb28fd6b7e7/.github/skills/browser-rts-game-dev/references/journal.md). Keep heading tests in both projections and preserve composite sheets on rebuild.
+- Separate fixed simulation ticks, browser RAF intervals and physical device FPS. Compare routes and replay outcomes before trusting faster timings. Retire derived image copies with their native source after outstanding draw batches.

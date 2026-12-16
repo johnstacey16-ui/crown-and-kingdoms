@@ -141,3 +141,27 @@ test('villager defeat holds the last frame through fade and retains missing-art 
  assert.deepEqual(sample(1,'mil').ops,[[-1,1],1.45,'mil']);
  assert.deepEqual(sample(2,'gal').ops,[[1,.5],'gal']);
 });
+
+test('cached visible ground skips height sampling while fog and fallback retain it with 200 units',()=>{
+ const run=game();
+ run(`
+  CHK=true;drawChunks=()=>true;S.ex.fill(1);S.vs.fill(1);
+  globalThis.cornerReads=0;globalThis.unitDraws=[];
+  groundCorner=()=>{cornerReads++;return 0};
+  const [cx,cy]=s2w(CW/2,CH/2);
+  S.us=Array.from({length:200},(_,id)=>({id,t:0,x:cx,y:cy,hp:1}));
+  drawUnit=u=>unitDraws.push(u.id);
+  cornerReads=0;
+  drawWorld()
+ `);
+ const reads=run('cornerReads');
+ assert.equal(run('unitDraws.length'),200);
+ assert.ok(run('unitDraws.every((id,i)=>id===i)'));
+ run('cornerReads=0;perfLayerMode=2;drawWorld()');
+ assert.equal(reads,run('cornerReads'),'cached terrain should cost no more corner reads than objects alone');
+ run('cornerReads=0;perfLayerMode=0;S.vs.fill(0);drawWorld()');
+ const fogReads=run('cornerReads');
+ assert.ok(fogReads>reads);
+ run('cornerReads=0;S.vs.fill(1);drawChunks=()=>false;drawWorld()');
+ assert.equal(run('cornerReads'),fogReads);
+});

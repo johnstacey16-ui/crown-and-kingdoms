@@ -147,8 +147,12 @@ function frame2(now){
   const simStart=performance.now();perfStepCount=0;
   if(mode==='play'){
    acc+=dt*gs;
+   const timeFixtureTicks=timing&&perfTestMatch&&!canvasBenchmark&&!document.hidden&&!window.CK_NET?.isRunning?.();
    while(acc>=DT&&mode==='play'){
-    step(DT);perfStepCount++;if(window.CK_NET&&typeof window.CK_NET.onSimulationStep==='function')window.CK_NET.onSimulationStep();acc-=DT;
+    const tickStart=timeFixtureTicks?performance.now():0;
+    step(DT);perfStepCount++;
+    if(timeFixtureTicks)sampleFixtureTick(performance.now()-tickStart);
+    if(window.CK_NET&&typeof window.CK_NET.onSimulationStep==='function')window.CK_NET.onSimulationStep();acc-=DT;
    }
    if(S&&!perfTestMatch&&!(window.CK_NET&&window.CK_NET.isRunning())&&now-lastAutoSaveAt>=60000){lastAutoSaveAt=now;saveG(true)}
   }

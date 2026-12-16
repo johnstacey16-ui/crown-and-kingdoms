@@ -101,11 +101,26 @@ function paintedSecondaryPose(kind,state,time,phase){
 const TROOP_TEXTURE_PIXEL_LIMIT=6*1024*1024,TROOP_TEXTURE_ENTRY_LIMIT=160;
 const TROOP_TEXTURE_IDS=new WeakMap(),TROOP_TEXTURE_CONTEXTS=new WeakMap(),TROOP_TEXTURE_LRU=new Map();
 let troopTextureSeq=0,troopTexturePixels=0;
+// A replacement tint gets a new image ID. The old ID's three possible copies
+// cannot be reused. Drop ownership now and release at the normal batch boundary.
+function retireTroopTintCopies(img,evicted){
+ img.paintedTintRetired=true;
+ const id=TROOP_TEXTURE_IDS.get(img);
+ if(!id)return;
+ const prefix=id+'/0/0/'+img.width+'/'+img.height+'/';
+ for(const suffix of ['1/true','0.5/true','0.5/false']){
+  const key=prefix+suffix,copy=TROOP_TEXTURE_LRU.get(key);
+  if(!copy)continue;
+  TROOP_TEXTURE_LRU.delete(key);troopTexturePixels-=copy.width*copy.height;
+  if(evicted&&typeof GRAPHICS_TRACE!=="undefined")GRAPHICS_TRACE.frame.cropEvictions++;
+  if(typeof retireGraphicsSurface==='function')retireGraphicsSurface(copy);
+ }
+}
 function troopFrameTexture(art,mirror=false,lod=1){
  // Chromium filters reflected transforms differently from a reflected source.
  // Keep baked facing copies inside the existing bounded crop cache.
  const img=art?.img,f=art?.f;
- if(!img||!f||typeof img!=='object')return null;
+ if(!img||!f||typeof img!=='object'||img.paintedTintRetired)return null;
  const {x,y,w,h}=f,ratio=lod===.5?.5:1;
  if(!mirror&&ratio===1&&img.paintedSourceFrame&&x===0&&y===0&&img.width===w&&img.height===h)return img;
  if(![x,y,w,h].every(Number.isFinite)||w<=0||h<=0||w*h>TROOP_TEXTURE_PIXEL_LIMIT)return null;
