@@ -76,3 +76,6 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 
 ### 16 December 2026 — Map projections
 - Quantise grid headings before vertical compression. Test all eight routes in both projections, including the unreflected vertical views and shared stride timing.
+
+### 16 December 2026 — Militia walks
+- Keep direction keys relative to the unit kind. Preserve combined sheets during base-grid rebuilds and test both camera projections.

@@ -380,13 +380,14 @@ test('top-down villagers face away only on northbound routes without changing si
  }
 });
 
-test('eight villager headings select the right walk frames on isometric and overhead maps',()=>{
- const run=fixture(),atlas=pack.atlases.find(a=>a.id==='painted-motion-vil');
+for(const kind of ['vil','mil']){
+test(kind+' eight headings select the right walk frames on isometric and overhead maps',()=>{
+ const run=fixture(),atlas=pack.atlases.find(a=>a.id==='painted-motion-'+kind);
  for(const name of ['network-sync','network-commands','network-unit-projection','network-unit-render','network-unit-map'])
   run(readFileSync(new URL('../js/'+name+'.js',import.meta.url),'utf8'));
- run("seedOv=123456;start();mode='title';globalThis.walker=addU(0,'vil',20,20);walker.o='m'");
+ run("seedOv=123456;start();mode='title';globalThis.walker=addU(0,'"+kind+"',20,20);walker.o='m'");
  run(`regAtlas('walking',{},${JSON.stringify(atlas.meta)})`);
- const keys=['vil_east','vil','vil_south','vil','vil_east','vil_away','vil_north','vil_away'];
+ const keys=['_east','','_south','','_east','_away','_north','_away'].map(suffix=>kind+suffix);
  const vectors=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
  for(const [i,[dx,dy]] of vectors.entries()){
   run(`walker.p=[[walker.x+(${dx}),walker.y+(${dy})]]`);
@@ -399,7 +400,7 @@ test('eight villager headings select the right walk frames on isometric and over
     const an=atlas.meta.anims[keys[dir]+'/walk/'+team];
     assert.equal(an.frames.length,8);
     for(let n=0;n<8;n++){
-     const frame=run(`JSON.stringify(unitAssetFrame('vil',${team},{...${pose},time:${(n+.5)*an.dur}}).sourceFrame)`);
+     const frame=run(`JSON.stringify(unitAssetFrame('${kind}',${team},{...${pose},time:${(n+.5)*an.dur}}).sourceFrame)`);
      assert.equal(frame,JSON.stringify(an.frames[n]),pose+' '+dir+' team '+team+' frame '+n);
     }
    }
@@ -408,15 +409,16 @@ test('eight villager headings select the right walk frames on isometric and over
  }
 });
 
-test('vertical walks stay unreflected and missing directions retain the nearest walk',()=>{
- const run=fixture(),a=pack.atlases.find(a=>a.id==='painted-motion-vil');
+test(kind+' vertical walks stay unreflected and missing directions retain the nearest walk',()=>{
+ const run=fixture(),a=pack.atlases.find(a=>a.id==='painted-motion-'+kind);
  run(`regAtlas('walk',{},${JSON.stringify(a.meta)})`);
- for(const [dir,key,fallback] of [[0,'east','vil'],[2,'south','vil'],[6,'north','vil_away']]){
+ for(const [dir,key,fallback] of [[0,'east',kind],[2,'south',kind],[6,'north',kind+'_away']]){
   const pose=`{state:1,walkDir:${dir},away:${dir===6},time:0}`;
-  const lookup=`unitAssetFrame('vil',0,${pose})`;
+  const lookup=`unitAssetFrame('${kind}',0,${pose})`;
   assert.equal(run(`!!${lookup}.cardinalVertical`),dir!==0);
-  assert.equal(a.meta.anims['vil_'+key+'/walk/0'].dur,a.meta.anims['vil/walk/0'].dur);
-  run(`delete ASSET.atl.walk.meta.anims['vil_${key}/walk/0'];rebuildAssetAnimationIndex()`);
+  assert.equal(a.meta.anims[kind+'_'+key+'/walk/0'].dur,a.meta.anims[kind+'/walk/0'].dur);
+  run(`delete ASSET.atl.walk.meta.anims['${kind}_${key}/walk/0'];rebuildAssetAnimationIndex()`);
   assert.equal(run(`JSON.stringify(${lookup}.sourceFrame)`),JSON.stringify(a.meta.anims[fallback+'/walk/0'].frames[0]));
  }
 });
+}

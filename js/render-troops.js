@@ -6,7 +6,7 @@
 // Game time freezes stride/work cycles on pause; cooldown drives attack phase.
 // Clockwise from screen east. The isometric map rotates the eight grid
 // directions by one sector before compressing screen height.
-function villagerWalkDirection(heading,topDown=false){
+function unitWalkDirection(heading,topDown=false){
  return (Math.round(heading*4/Math.PI)+(topDown?0:1))&7;
 }
 function unitVisualPose(u,time){
@@ -51,7 +51,7 @@ function unitVisualPose(u,time){
   ...(foodWork&&target.fm?{harvesting:true}:{}),
   ...(landFood?(target.an?{hunting:true}:{foraging:true}):{}),
   // Isometric screen Y follows world X + Y. Keep horizontal paths stable.
-  ...(walking&&u.k==='vil'?{walkDir:villagerWalkDirection(heading),away:Math.cos(heading)+Math.sin(heading)<-1e-6}:{}),
+  ...(walking&&(u.k==='vil'||u.k==='mil')?{walkDir:unitWalkDirection(heading),away:Math.cos(heading)+Math.sin(heading)<-1e-6}:{}),
   ...(work&&u.k==='vil'&&(u.o==='b'||u.o==='rep')?{hammering:true}:{}),...(packed?{packed:true}:{}),
   phase:state===2?Math.max(0,Math.min(1,1-u.cd/duration)):undefined};
 }
