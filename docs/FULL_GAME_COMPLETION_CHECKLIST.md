@@ -206,3 +206,7 @@ Villagers have a mirrored rear walk and a separate wild-game gathering cycle. Lo
 ### Eight-way villager walking · 16 December 2026
 
 Local and multiplayer maps select five painted walks across eight directions. West and both left diagonals use reflected artwork. Check leg timing and direction changes at normal zoom on console. Other unit types retain their current movement.
+
+### Militia movement · 16 December 2026
+
+Militia use eight walking headings in both map projections. Five painted views cover eight directions through reflection. Inspect stride and rank readability in mixed formations on console.
