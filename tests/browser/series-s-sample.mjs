@@ -17,7 +17,13 @@ export async function sampleBattlefield(browser,origin,expectedAtlases){
    if(!loadSeriesSPerformanceSave(200)||S.us.length!==200)throw Error('200-unit fixture failed');
    snd=mus=0;
    const batches=[];
-   for(let run=0;run<3;run++){
+   // Interleave controls on the same page so simulation, input and RAF stay live.
+   const render=draw;
+   try{
+   for(const stage of ['render','skip','render','skip','render']){
+    let calls=0;
+    draw=dt=>{calls++;if(stage==='render')return render(dt)};
+    const start=S.t;
     const raf=[],loop=[],draws=[],steps=[];
     for(let i=0;i<110;i++){
      await new Promise(requestAnimationFrame);
@@ -31,8 +37,10 @@ export async function sampleBattlefield(browser,origin,expectedAtlases){
      const p=q=>+values[Math.ceil(values.length*q)-1].toFixed(2);
      return {p50:p(.5),p95:p(.95),p99:p(.99),over16:values.filter(v=>v>16).length};
     }
-    batches.push({rafMs:stats(raf),loopMs:stats(loop),drawMs:stats(draws),simulationPerFrameMs:stats(steps),units:S.us.length});
+    if(S.t<=start||S.us.length!==200||calls<100)throw Error('Invalid pacing control '+stage);
+    batches.push({stage,renderedFrames:stage==='render'?calls:0,elapsedSimSeconds:+(S.t-start).toFixed(3),longFrames:raf.filter(v=>v>25).length,rafMs:stats(raf),loopMs:stats(loop),drawMs:stats(draws),simulationPerFrameMs:stats(steps),units:S.us.length});
    }
+   }finally{draw=render}
    if(!fixtureTickWindow?.n)throw Error('Missing fixture tick samples');
    return {canvas:[cv.width,cv.height],framesPerBatch:90,batches,ticks:fixtureTickWindow.n,over16Ticks:fixtureTickWindow.over};
   });
