@@ -1,0 +1,36 @@
+// A browser reference for the built-in Xbox scene. Never a hardware FPS result.
+export async function sampleBattlefield(browser,origin,expectedAtlases){
+ const page=await browser.newPage({viewport:{width:1920,height:1080},serviceWorkers:'block'});
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await page.goto(origin,{waitUntil:'networkidle'});
+  await page.waitForFunction(count=>ASSET.n===count&&PAINT.terrain,expectedAtlases);
+  const report=await page.evaluate(async()=>{
+   mode='title';
+   if(!loadSeriesSPerformanceSave(200)||S.us.length!==200)throw Error('200-unit fixture failed');
+   snd=mus=0;
+   const batches=[];
+   for(let run=0;run<3;run++){
+    const raf=[],loop=[],draws=[],steps=[];
+    for(let i=0;i<110;i++){
+     await new Promise(requestAnimationFrame);
+     if(mode!=='play'||GRAPHICS_RECOVERY.lost.size)throw Error('Unexpected interruption during browser profile');
+     if(i<20)continue;
+     raf.push(perfFrameIntervalMs);loop.push(perfLoopMs);draws.push(perfDrawMs);steps.push(perfStepMs);
+    }
+    function stats(values){
+     if(!values.every(Number.isFinite))throw Error('Invalid performance sample');
+     values.sort((a,b)=>a-b);
+     const p=q=>+values[Math.ceil(values.length*q)-1].toFixed(2);
+     return {p50:p(.5),p95:p(.95),p99:p(.99),over16:values.filter(v=>v>16).length};
+    }
+    batches.push({rafMs:stats(raf),loopMs:stats(loop),drawMs:stats(draws),simulationPerFrameMs:stats(steps),units:S.us.length});
+   }
+   if(!fixtureTickWindow?.n)throw Error('Missing fixture tick samples');
+   return {canvas:[cv.width,cv.height],framesPerBatch:90,batches,ticks:fixtureTickWindow.n,over16Ticks:fixtureTickWindow.over};
+  });
+  if(errors.length)throw Error(errors.join(', '));
+  console.log('chromium-200-unit-sample '+JSON.stringify(report));
+ }finally{await page.close()}
+}

@@ -18,9 +18,11 @@
     let closed=false,closing=null,heartbeat=null,polling=null,sent=0,received=0,queue=[];
     let rejectReady=null,ready=false,failure='',helloSent=false,helloReceived=false,helloAcknowledged=false,helloTimer=null,controlPackets=0;
     const check=()=>{if(closed)throw Error('Peer session ended');};
+    // Native peer and channel objects can outlive their closed session.
+    const lifetime=new AbortController();
     function close(){
       if(closing)return closing;
-      closed=true;ready=false;root.clearTimeout(heartbeat);root.clearTimeout(helloTimer);negotiation?.abort();
+      closed=true;ready=false;lifetime.abort();root.clearTimeout(heartbeat);root.clearTimeout(helloTimer);negotiation?.abort();
       rejectReady?.(Error('Peer connection unavailable'));queue=[];
       channel?.close();pc?.close();
       // core.close immediately prevents callbacks, then returns its revocation promise.
@@ -54,8 +56,8 @@
       if(candidate.label!=='ck-game-v1'||candidate.protocol!=='ck-live-preview-78'||!candidate.ordered||
         candidate.maxRetransmits!==null||candidate.maxPacketLifeTime!==null)throw Error('Invalid peer channel');
       channel=candidate;
-      channel.addEventListener('close',()=>{if(!closed)fail('channel-closed');});
-      channel.addEventListener('error',()=>{if(!closed)fail('channel-error');});
+      channel.addEventListener('close',()=>{if(!closed)fail('channel-closed');},{signal:lifetime.signal});
+      channel.addEventListener('error',()=>{if(!closed)fail('channel-error');},{signal:lifetime.signal});
       const sendHello=(retry=false)=>{
         try{
           check();if(channel.readyState!=='open'||helloSent&&!retry)return;
@@ -66,7 +68,7 @@
       const confirm=()=>{
         if(!ready&&helloReceived&&helloAcknowledged){ready=true;root.clearTimeout(helloTimer);helloTimer=null;resolveReady();}
       };
-      channel.addEventListener('open',()=>sendHello());
+      channel.addEventListener('open',()=>sendHello(),{signal:lifetime.signal});
       channel.addEventListener('message',event=>{
         try{
           check();
@@ -90,7 +92,7 @@
           received=wire.sequence;
           queue.push({matchId:room.matchId,senderSid:peer.sid,team:peer.team,sequence:received,kind:wire.kind,payload:wire.payload});
         }catch(_){fail('invalid-peer-packet');}
-      });
+      },{signal:lifetime.signal});
       // Attach the receiver before sending, including already-open announcements.
       sendHello();
     }
@@ -111,11 +113,11 @@
           pc=new root.RTCPeerConnection({iceServers:useStun?[{urls:'stun:stun.l.google.com:19302'}]:[]});
           pc.addEventListener('connectionstatechange',()=>{
             if(['failed','disconnected','closed'].includes(pc.connectionState)&&!closed)fail('connection-lost');
-          });
+          },{signal:lifetime.signal});
           pc.addEventListener('datachannel',event=>{
             try{if(room.team!==1||channel)throw Error('Unexpected channel');attach(event.channel,resolveReady);}
             catch(_){event.channel.close();fail('unexpected-channel');}
-          });
+          },{signal:lifetime.signal});
           const publish=async type=>{
             await pc.setLocalDescription(type==='offer'?await pc.createOffer():await pc.createAnswer());
             await waitFor(pc,'icegatheringstatechange',()=>pc.iceGatheringState==='complete',signal);

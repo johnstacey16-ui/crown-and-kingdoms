@@ -130,6 +130,10 @@ function removeTeamFrameEntry(key,canvas,group,evicted=false){
   TEAM_FRAME_CACHE.evictions++;group.evictions++;GRAPHICS_TRACE.frame.tintEvictions++;
   if(predicted){TEAM_FRAME_CACHE.predictionDiscards++;GRAPHICS_TRACE.frame.predictDiscards++}
  }
+ retireTeamFrame(canvas,evicted);
+}
+function retireTeamFrame(canvas,evicted=false){
+ if(typeof retireTroopTintCopies==='function')retireTroopTintCopies(canvas,evicted);
  if(typeof retireGraphicsSurface==='function')retireGraphicsSurface(canvas);
 }
 function clearTeamFrameCache(){
@@ -138,7 +142,7 @@ function clearTeamFrameCache(){
  const images=[...TEAM_FRAME_CACHE.entries.values()];
  TEAM_FRAME_CACHE.entries.clear();TEAM_FRAME_CACHE.pixels=0;
  for(const group of Object.values(TEAM_FRAME_GROUPS)){group.entries.clear();group.predicted.clear();group.predictedPixels=0;group.pixels=0}
- if(typeof retireGraphicsSurface==='function')for(const image of images)retireGraphicsSurface(image);
+ for(const image of images)retireTeamFrame(image);
 }
 function teamFrameCacheKey(atlas,team,f,category,color){
  let id=TEAM_FRAME_CACHE.ids.get(atlas.img);

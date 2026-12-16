@@ -94,6 +94,10 @@ async function scene(page,expectArt=true){
  });
 }
 try{
+ if(process.env.CK_PROFILE_200==='1'||process.env.GITHUB_JOB==='release-browser-xbox'){
+  const {sampleBattlefield}=await import('./series-s-sample.mjs');
+  await sampleBattlefield(browser,origin,EXPECTED_ATLASES);
+ }
  const musicScheduling=await checkAudioScheduling(browser);
  const page=await browser.newPage({viewport:{width:960,height:850}});
  page.on('pageerror',error=>errors.push(error.message));

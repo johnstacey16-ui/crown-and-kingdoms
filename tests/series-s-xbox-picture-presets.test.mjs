@@ -9,8 +9,9 @@ const gameStorage=storage=>JSON.stringify([...storage].filter(([key])=>!/^ck_gra
 const engine=readFileSync(new URL('../engine.js',import.meta.url),'utf8');
 const picture=readFileSync(new URL('../js/engine-picture.js',import.meta.url),'utf8');
 const ui=readFileSync(new URL('../js/ui.js',import.meta.url),'utf8');
-function game(sharpHud=false){
+function game(sharpHud=false,userAgent){
  const {source,sandbox,storage}=headlessGame();
+ if(userAgent)sandbox.navigator.userAgent=userAgent;
  const events=new Map();sandbox.document.getElementById('c').addEventListener=(name,fn)=>events.set(name,fn);
  const create=sandbox.document.createElement;sandbox.document.createElement=tag=>{
   if(tag==='div')return {style:{},setAttribute(){},remove(){}};
@@ -420,4 +421,19 @@ test('the real 372-unit Original-picture battle recovers without fitting every a
  assert.equal(run('mode'),'pause');assert.equal(state(),before);assert.equal(gameStorage(storage),saved);
  assert.equal(run('currentXboxPicturePreset()'),0);assert.equal(run('perfRenderScale'),1);
  run('pmItems()[0].a()');assert.equal(run('mode'),'play','Resume is usable once the bounded plan is ready');
+});
+
+test('Xbox defaults to adaptive world pixels, keeps manual control and native diagnostic scenes',()=>{
+ const {run}=game(true,'Mozilla/5.0 (Windows NT 10.0; Xbox; Xbox One) Edg/130');
+ run('start();updateXboxPictureForFrame()');
+ assert.equal(snap(run).selected,3);
+ assert.equal(snap(run).scale,.75);
+ assert.equal(snap(run).sharp,1);
+ run('setXboxPicturePreset(0);updateXboxPictureForFrame()');
+ assert.equal(snap(run).scale,1);
+ run('start();perfTestMatch=1;updateXboxPictureForFrame()');
+ assert.equal(snap(run).scale,1);
+ const desktop=game(true,'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edg/130');
+ desktop.run('start();updateXboxPictureForFrame()');
+ assert.equal(snap(desktop.run).scale,1);
 });
