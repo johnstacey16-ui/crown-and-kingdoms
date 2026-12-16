@@ -4,6 +4,12 @@ export async function sampleBattlefield(browser,origin,expectedAtlases){
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  try{
+  // Offline play pauses on disconnect. Provide a neutral controller only in this page.
+  await page.addInitScript(()=>{
+   const controller={id:'Profile pad',index:0,connected:true,mapping:'standard',
+    axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+   Object.defineProperty(navigator,'getGamepads',{value:()=>[controller]});
+  });
   await page.goto(origin,{waitUntil:'networkidle'});
   await page.waitForFunction(count=>ASSET.n===count&&PAINT.terrain,expectedAtlases);
   const report=await page.evaluate(async()=>{
@@ -15,7 +21,7 @@ export async function sampleBattlefield(browser,origin,expectedAtlases){
     const raf=[],loop=[],draws=[],steps=[];
     for(let i=0;i<110;i++){
      await new Promise(requestAnimationFrame);
-     if(mode!=='play'||GRAPHICS_RECOVERY.lost.size)throw Error('Unexpected interruption during browser profile');
+     if(mode!=='play'||GRAPHICS_RECOVERY.lost.size)throw Error('Browser profile interrupted '+JSON.stringify({mode,connected:!!pad,hidden:document.hidden,lost:GRAPHICS_RECOVERY.lost.size,error:CK_ERR}));
      if(i<20)continue;
      raf.push(perfFrameIntervalMs);loop.push(perfLoopMs);draws.push(perfDrawMs);steps.push(perfStepMs);
     }
