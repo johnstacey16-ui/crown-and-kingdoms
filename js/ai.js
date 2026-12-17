@@ -75,7 +75,7 @@ if(S.age[t]>=3&&civilizationBuildingAllowed('caravanserai',t)&&!cnt('caravansera
  const market=trader&&bl.find(b=>b.k==='market'&&b.done&&b.hp>0&&trader.tradeFromKey===[t,b.k,b.x,b.y].join(':'));
  if(market)aiBuild(vil,'caravanserai',t,market);
 }
-if(S.age[t]>=1&&S.t>420&&vil.length>=12&&cnt('tower')<PERS[aip].tw&&can(t,B.tower.cost))aiBuild(vil,'tower',t);
+if(S.age[t]>=1&&S.t>420&&vil.length>=12&&cnt('tower')<PERS[aip].tw&&can(t,civilizationBuildingCost('tower',t)))aiBuild(vil,'tower',t);
 const stableCost=civilizationBuildingCost('stable',t),rangeCost=civilizationBuildingCost('rng',t);
 if(PERS[aip].cv&&S.age[t]>=1&&cnt('bar')&&!cnt('stable')&&vil.length>=10&&(arm.length>=4||R.w>=stableCost.w+100)&&can(t,stableCost))aiBuild(vil,'stable',t);
 if(PERS[aip].rg&&cnt('bar')&&cnt('rng')<2&&vil.length>=10&&(arm.length>=4||R.w>=rangeCost.w+100)&&can(t,rangeCost))aiBuild(vil,'rng',t);

@@ -489,3 +489,33 @@ test('existing Korean naval research upgrades the live fleet, including in-fligh
  c("S.civ[0]=0;target.hp=200;launchProjectile(ship,target)");
  assert.equal(c('S.pj.length'),1,'the existing effect is restricted to its own faction');
 });
+
+test('Burmese AI buys only the warship tiers its live or queued fleet can use',()=>{
+ const c=fixture();
+ c(`S.civ[0]=27;
+ globalThis.plan=()=>aiPlanResearch(0,{my:S.us.filter(u=>u.t===0),vil:[],arm:[],bl:[dock,otherDock],tc:dock,R:S.res[0],humanShips:[],composition:{}});
+ for(const key of rsOf(dock))if(!['warHulk','carrack'].includes(key))S.tech[0][key]=1;
+ globalThis.fire=addU(0,'fire',28,30);plan()`);
+ assert.equal(c('dock.rs?.k'),'warHulk');
+ c("upB(dock,50);addU(1,'gal',33,30);globalThis.lost=addU(0,'hulk',37,30);lost.hp=0;plan()");
+ assert.equal(c('dock.rs?.k'),undefined,'Fire Ships have no Heavy tier');
+ assert.equal(c('S.res[0].w'),7850);
+ assert.equal(c("train(otherDock,'gal')"),true);
+ c('plan()');
+ assert.equal(c('dock.rs?.k'),'carrack');
+ assert.equal(c('S.res[0].w'),7850-90-400);
+});
+
+test('AI waits for each matching ship before funding single-line Dock research',()=>{
+ for(const [civ,key,kind] of [[0,'galleon','gal'],[0,'fastFire','fire'],[0,'eliteCgal','cgal'],
+  [24,'eliteTurtle','turtle'],[26,'eliteCaravel','caravel'],[7,'eliteLongship','longship']]){
+  const c=fixture();
+  c(`S.civ[0]=${civ};S.tech[0].chem=1;
+   for(const k of rsOf(dock))if(k!=='${key}')S.tech[0][k]=1;
+   globalThis.plan=()=>aiPlanResearch(0,{my:S.us,vil:[],arm:[],bl:[dock],tc:dock,R:S.res[0],humanShips:[],composition:{}});
+   addU(0,'fish',28,30);plan()`);
+  assert.equal(c('dock.rs?.k'),undefined,key+' cannot help fishing ships');
+  c("addU(0,'"+kind+"',29,30);plan()");
+  assert.equal(c('dock.rs?.k'),key);
+ }
+});

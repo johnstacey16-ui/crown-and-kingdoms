@@ -121,6 +121,61 @@ function treeCtl(){
  const count=1+b.units.length+b.research.length;
  treeSlot=(treeSlot+(E[15]?1:-1)+count)%count;
 }
+// Supplement command tooltips for effects applied by simulation rules.
+const TREE_EFFECTS={
+ sanctity:'Monks and Warrior Priests gain 15 HP.',gath:'Workers gather 25% faster.',carry:'Workers carry 5 more resources.',
+ demolitionShip:'Demolition Ships gain HP.',ut0p:'Throwing Axemen gain 1 range.',ut2p:'Siege Workshop units move 50% faster.',
+ ut13p:'Reduces the market fee to 10%.',ut15p:'Hand Cannoneer shots hit units behind the target.',
+ ut24:'Turtle Ships gain 1 range and fire extra rockets.',eliteKonnik:'Mounted and dismounted Konniks gain HP and attack.',
+ ut38p:'Villagers and Monks use 10% less population.',eliteRatha:'Both Ratha modes gain HP and attack.',
+ ut39p:'Camels and Elephant Archers gain 4 melee armour.',
+ wheel:'Villagers move faster and carry more.',handcart:'Villagers move faster and carry more.',
+ axe:'Lumberjacks gather wood faster.',saw:'Lumberjacks gather wood faster.',
+ gmine:'Miners gather gold faster.',smine:'Miners gather stone faster.',
+ coll:'New farms hold more food.',plow:'New farms hold more food.',crop:'New farms hold more food.',
+ crane:'Builders work 20% faster.',mas:'Increases building health and armour.',arch:'Increases building health and armour.',
+ hoardings:'Castles gain '+HOARDINGS_HEALTH+' HP.',fw:'Strengthens walls and gates.',
+ gtow:'Towers gain attack and range.',keep:'Towers gain attack and range.',slit:'Towers gain 2 attack.',
+ murderHoles:'Defences can fire at close targets.',ballistics:'Ranged attacks lead moving targets.',
+ devotion:'Increases conversion resistance.',faith:'Further increases conversion resistance.',
+ heresy:'Converted units die instead of joining the enemy.',redemption:'Monks can convert eligible buildings and siege.',
+ atonement:'Monks can convert enemy monks.',fervor:'Monks and Warrior Priests move 15% faster.',
+ blockPrinting:'Adds 3 conversion range.',illumination:'Monks recover faith faster.',
+ theocracy:'Only one monk spends faith on a group conversion.',herbalMedicine:'Garrisoned units heal faster.',
+ atkR:'Arrow weapons gain 1 attack.',bodkin:'Arrow weapons gain another 1 attack.',atkR2:'Arrow weapons gain another 1 attack.',
+ thumb:'Improves archer accuracy and firing speed.',parthianTactics:'Mounted archers gain armour.',
+ husb:'Mounted units move 10% faster.',cons:'Military buildings train troops faster.',
+ siegeEngineers:'Improves siege range and damage against buildings.',siegeup:'Adds health and attack to siege units.',
+ navalAtk:'Selected warships gain 3 attack.',navalHull:'Ships gain additional hit points.',
+ blood:'Eligible mounted units gain 20 HP.',chem:'Unlocks gunpowder units and boosts attack.',
+ ut1p:'Trebuchets deal area damage.',ut3:'Fire Ships gain range.',ut3p:'Cataphracts deal trample damage.',
+ ut4p:'Castles hit harder and take less damage.',ut5:'Castles gain 3 range.',ut5p:'Siege gains melee armour.',
+ ut6p:'Castles and towers fire faster.',ut7p:'Archers, Crossbowmen and Longships gain 1 attack.',
+ ut8:'Camels and Mamelukes gain 20 HP.',ut10:'Stone Walls, Gates and Watch Towers gain 50% HP.',ut10p:'Chu Ko Nu gain 2 attack and Scorpions gain 4.',
+ ut11:'Towers fire an additional arrow.',ut11p:'Trebuchets deploy and fire faster.',ut12:'Battle Elephants gain 3 attack.',
+ ut12p:'Ballista Elephants fire a second bolt.',ut14p:'Monks convert targets faster.',ut16p:'Infantry deal area damage.',
+ ut18:'Train Huskarls at Barracks.',ut18p:'Barracks work twice as fast.',ut19:'Infantry gain 4 attack.',
+ ut19p:'Skirmishers gain 1 attack and 1 range.',ut20p:'Eagle Warriors gain 40 HP.',ut21p:'Kamayuks and Slingers gain armour.',
+ ut22p:'Siege attacks cover a wider area.',ut23p:'Scouts, Knights and Camels gain 5 attack.',
+ ut24p:'Towers gain 2 range.',ut25p:'Cavalry Archers gain 1 attack and 1 range.',ut27:'Mounted troops deal extra damage to archers.',
+ ut27p:'Battle Elephants gain armour.',ut29:'Scouts, Knights and Konniks attack faster.',ut29p:'Militia gain 5 melee armour.',
+ ut30:'Light cavalry and mounted archers gain armour.',ut30p:'Trebuchets gain 2 range.',ut31:'Scouts, Cavalry Archers and Steppe Lancers train faster.',
+ ut31p:'Allies can claim Kipchaks at Castles.',ut32:'Town Centres gain 3 range.',ut32p:'Spearmen and Skirmishers gain 2 pierce armour.',
+ ut33:'Farmers generate gold as they gather food.',ut33p:'Turns villagers into militia when research completes.',
+ ut34:'Grants Serjeants at Town Centres.',ut34p:'Knights gain 1 melee and 2 pierce armour.',
+ ut38:'Rathas and elephants attack 20% faster.',ut39:'Reduces food costs for troops.'
+};
+function treeEffect(item){
+ const data=TE[item.id];
+ if(!data)return '';
+ if(TREE_EFFECTS[item.id])return TREE_EFFECTS[item.id];
+ const kinds=Object.keys({...data.hpb,...data.atkb});
+ if(kinds.length===1){
+  const key=kinds[0],hp=data.hpb?.[key],attack=data.atkb?.[key];
+  return [hp&&'+'+hp+' HP',attack&&'+'+attack+' attack'].filter(Boolean).join(' · ')+' for '+(U[key]?.n||item.name)+'.';
+ }
+ return DS[item.name]||item.name.match(/\(([^)]+)\)$/)?.[1]||'';
+}
 function treeDetail(b,slot){
  const count=1+b.units.length+b.research.length;
  if(slot<0||slot>=count)slot=0;
@@ -134,7 +189,7 @@ function treeDetail(b,slot){
  return [
   (slot+1)+'/'+count+'  '+item.name,
   kind+' · '+AG[item.age].n+' · '+treeCostLabel(item.cost)+timing,
-  status
+  status,kind==='Research'?treeEffect(item):''
  ];
 }
 function drawTree(){
@@ -145,7 +200,7 @@ function drawTree(){
  const model=technologyTreeModel(0,S),TL=treeRows(model),count=treePageRows(CH);
  const chosen=Math.min(Math.max(0,tsc),TL.length-1);
  const offset=Math.max(0,Math.min(chosen-Math.floor(count/2),TL.length-count));
- const listTop=margin+98,rowHeight=Math.min(44,(CH-300)/count);
+ const listTop=margin+98,rowHeight=Math.min(44,(CH-margin*2-252)/count);
  for(let i=0;i<count;i++){
   const index=offset+i,e=TL[index];if(!e)break;
   const y=listTop+i*rowHeight,selected=index===chosen;
@@ -155,13 +210,15 @@ function drawTree(){
   tx(treeFit(e[0],detailX-left-12,16),left,y,16,selected?'#f5d27b':'#e6d4a9');
   tx(treeFit(e[1],CW-detailX-margin-28,14),detailX,y,14,selected?'#f1f5f9':'#cbd5e1');
  }
- const selected=model.buildings[chosen-1],boxY=CH-margin-151;
- panel(left-8,boxY,CW-left-margin-10,107);
+ const selected=model.buildings[chosen-1],boxY=CH-margin-172;
+ panel(left-8,boxY,CW-left-margin-10,134);
  if(selected){
-  const [name,description,status]=treeDetail(selected,treeSlot);
-  tx(treeFit(name,CW-2*left,17),left,boxY+28,17,'#f5d27b');
-  tx(treeFit(description,CW-2*left,14),left,boxY+56,14,'#f1f5f9');
-  tx(treeFit(status,CW-2*left,14),left,boxY+81,14,'#cbd5e1');
+  const [name,description,status,effect]=treeDetail(selected,treeSlot);
+  tx(treeFit(name,CW-2*left,17),left,boxY+24,17,'#f5d27b');
+  tx(treeFit(description,CW-2*left,14),left,boxY+48,14,'#f1f5f9');
+  tx(treeFit(status,CW-2*left,14),left,boxY+70,14,'#cbd5e1');
+  if(effect)hudLowerLines(effect,CW-2*left,14,3).forEach((line,i)=>
+   tx(line,left,boxY+90+i*17,14,'#9ae6b4'));
  }else tx(treeFit(model.civilization||'No civilization',CW-2*left,18),left,boxY+49,18,'#f5d27b');
  tx(treeFit('↑↓ Buildings  ←→ Details  A/B Back   '+(chosen+1)+'/'+TL.length,CW-2*margin,Math.min(16,Math.max(11,CW/33))),
   CW/2,CH-margin-17,Math.min(16,Math.max(11,CW/33)),'#9ae6b4','center');

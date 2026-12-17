@@ -198,6 +198,17 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['ut29p',kind=>kind==='mil'],
  ['ut30',kind=>['scout','winged','steppe'].includes(kind)||(kind!=='rathaM'&&MOUNTED_ARCHER_KINDS.has(kind))]
 ]);
+// The Burmese Fire Galley reaches its last rank at Medium Warships.
+const AI_DOCK_LINES=new Map([
+ ['warHulk',['hulk','gal','fire']],['carrack',['hulk','gal']],
+ ['galleon',['gal']],['fastFire',['fire']],['eliteCgal',['cgal']],
+ ['eliteTurtle',['turtle']],['eliteCaravel',['caravel']],['eliteLongship',['longship']]
+]);
+function aiDockRecipients(k,my,bl){
+ const kinds=AI_DOCK_LINES.get(k);
+ return my.filter(u=>u.hp>0&&kinds.includes(u.k)).length+
+  kinds.reduce((n,kind)=>n+aiQueuedUnits(bl,kind),0);
+}
 function aiArmyDependentCastleTech(k){return AI_CASTLE_RECIPIENTS.has(k)}
 function aiWorkingBarracks(b){return b.k==='bar'&&b.done&&b.hp>0}
 function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips}){
@@ -297,9 +308,8 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
  if(k==='navalHull'&&humanShips.length)score+=95;
  if(['careening','dryDock','clinkerConstruction','carvelHull'].includes(k)&&humanShips.length)score+=55;
  if(k==='navalAtk'&&humanShips.length)score+=105;
- if(['eliteCgal','eliteTurtle','eliteLongship','warHulk','carrack'].includes(k)){
-  const kinds=k==='eliteCgal'?['cgal']:k==='eliteTurtle'?['turtle']:k==='eliteLongship'?['longship']:['hulk','gal','fire'];
-  const n=my.filter(u=>kinds.includes(u.k)&&!u.ld&&u.hp>0).length;
+ if(AI_DOCK_LINES.has(k)){
+  const n=aiDockRecipients(k,my,bl);
   score+=n>=2?60:n?12:-48;
  }
  if(eliteCiv){

@@ -32,7 +32,20 @@ function spawnHerdableSheep(center,count){
    }
  return placed;
 }
-function addB(t,k,x,y,done){const d=B[k],mh0=Math.round(d.hp*(S.civ?.[t]===4&&(k==='tc'||k==='dock')?2:1)*(S.tech[t].mas?buildingMasonryMultiplier(k):1)*(S.tech[t].bz?1.15:1)*(S.tech[t].fw&&(k==='wall'||k==='gate')?1.8:1)*(S.tech[t].arch?1.1:1))+(S.tech[t].hoardings&&k==='castle'?HOARDINGS_HEALTH:0),mh=k==='palisade'?Math.round(mh0*(1+civilizationTeamBonusAdd(t,'palisadeHealth'))):mh0,
+function greatWallApplies(t,k){
+ return S.civ?.[t]===10&&S.tech[t].ut10&&(k==='wall'||k==='gate'||k==='tower');
+}
+// Use the construction formula to round stacked bonuses once in any research order.
+function refreshGreatWallHealth(b){
+ const previous=b.mh||B[b.k].hp;
+ b.mh=buildingBaseMaximum(b.t,b.k);
+ b.hp=Math.min(b.mh,Math.round(b.hp*b.mh/previous));
+}
+function buildingBaseMaximum(t,k){
+ const d=B[k];
+ return Math.round(d.hp*(S.civ?.[t]===4&&(k==='tc'||k==='dock')?2:1)*(S.tech[t].mas?buildingMasonryMultiplier(k):1)*(S.tech[t].bz?1.15:1)*(S.tech[t].fw&&(k==='wall'||k==='gate')?1.8:1)*(S.tech[t].arch?1.1:1)*(greatWallApplies(t,k)?1.5:1))+(S.tech[t].hoardings&&k==='castle'?HOARDINGS_HEALTH:0);
+}
+function addB(t,k,x,y,done){const d=B[k],mh0=buildingBaseMaximum(t,k),mh=k==='palisade'?Math.round(mh0*(1+civilizationTeamBonusAdd(t,'palisadeHealth'))):mh0,
  b={netId:nextNetworkEntityId('b'),t,k,x,y,s:d.s,hp:done?mh:1,mh,pr:done?d.bt:0,done:!!done,q:[]};
  if(!done&&k==='tc'&&S.civ?.[t]===31&&S.age[t]===1)b.buildTime=CUMAN_FEUDAL_TOWN_CENTRE_TIME;
  S.bs.push(b);

@@ -221,3 +221,25 @@ test('D-pad details reach every upgrade and display live prerequisites, research
  run('treePress(1)');
  assert.equal(run('mode'),'pause');
 });
+
+test('research descriptions cover the live catalogue and fit the compact detail panel',()=>{
+ const run=fixture();
+ assert.equal(run("Object.entries(TE).filter(([id,t])=>!treeEffect({id,name:t.n})).map(([id])=>id).join(',')"),'');
+ assert.match(run("treeEffect({id:'arb',name:TE.arb.n})"),/\+5 HP.*\+1 attack/);
+ assert.match(run("treeEffect({id:'wheel',name:TE.wheel.n})"),/carry more/);
+ assert.equal(run("treeEffect({id:'veinSurvey',name:TE.veinSurvey.n})"),run('DS[TE.veinSurvey.n]'));
+ run(`S.civ[0]=1;S.age[0]=3;S.tech[0]={};
+  tsc=1+technologyTreeModel(0,S).buildings.findIndex(b=>b.id==='rng');
+  const range=technologyTreeModel(0,S).buildings[tsc-1];
+  treeSlot=1+range.units.length+range.research.findIndex(r=>r.id==='arb');
+  globalThis.drawLabels=[];tx=(label,x,y,size)=>drawLabels.push({label,x,y,size});
+  panel=()=>{};X={fillRect(){},strokeRect(){}};`);
+ for(const [w,h] of [[390,480],[1280,720]]){
+  const labels=JSON.parse(run('CW='+w+';CH='+h+';drawLabels=[];drawTree();JSON.stringify(drawLabels)'));
+  const line=labels.find(l=>l.label.includes('+5 HP'));
+  assert.ok(line);
+  assert.ok(line.y>labels.find(l=>l.label==='Needs Crossbowman').y+line.size);
+  assert.ok(line.y<h-40);
+  assert.ok(line.x+line.label.length*line.size*.6<=w);
+ }
+});

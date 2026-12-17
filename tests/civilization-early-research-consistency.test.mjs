@@ -661,3 +661,25 @@ test('Hunnic AI recruits discounted cavalry archers against infantry and values 
  const marauders=run("score('ut17')");run('aiStable.hp=0');
  assert.ok(run("score('ut17')")<marauders-50);
 });
+
+test('AI defensive tower budget follows Korean and researched Detinets prices after a competing Mill request',()=>{
+ for(const [civ,detinets,w,s,expected] of [
+  [24,false,40,100,true],[0,false,40,100,false],
+  [16,true,90,60,true],[16,false,90,60,false],[16,true,89,60,false]
+ ]){
+  const run=game();
+  // Missing Mill uses the regular construction slot. At 421s the separate
+  // defensive order can still afford a tower with the faction discount.
+  run(`
+   S.nodes=[];S.t=421;S.civ[1]=${civ};S.tech[1].ut16=${+detinets};
+   S.res[1]={f:0,g:0,w:${w},s:${s}};S.age[1]=${detinets?2:1};
+   addB(1,'tc',55,55,true);addB(1,'bar',48,55,true);
+   for(let i=0;i<4;i++)addB(1,'house',44+i*3,46,true);
+   for(let i=0;i<12;i++)addU(1,'vil',52+i,60);
+   S.ai[1].cd=0;aiTeam(1,1/30)
+  `);
+  assert.equal(run("S.bs.filter(b=>b.t===1&&b.k==='tower').length"),Number(expected),'tower count for '+civ+' at '+w+'/'+s);
+  assert.deepEqual(snapshot(run,'[S.res[1].w,S.res[1].s]'),expected?[0,0]:[w,s]);
+  if(expected)assert.ok(run("S.us.some(u=>u.t===1&&u.o==='b'&&u.tg?.k==='tower')"));
+ }
+});

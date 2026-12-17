@@ -157,3 +157,34 @@ test('Masonry preserves critically damaged Castles and fresh foundations after H
  assert.equal(run('castle.mh'),2960);
  assert.equal(run('foundation.mh'),2960);
 });
+
+test('Chinese Great Wall and Fortified Wall stack independently on existing and future defences',()=>{
+ for(const order of [['ut10','fw','mas','arch'],['fw','mas','arch','ut10'],['mas','arch','ut10','fw']]){
+  const run=game();
+  run(`S.civ=[10,1];S.age[0]=1;
+   globalThis.defences=['wall','gate','tower','palisade'].map((k,i)=>addB(0,k,35+i*3,35,true));
+   globalThis.foreign=addB(1,'gate',51,35,true);
+   defences[0].hp=150`);
+  assert.equal(run("research(castle,'ut10')"),false);
+  run('S.age[0]=3');
+  const health=()=>JSON.parse(run("JSON.stringify(defences.map(b=>b.mh))"));
+  for(const key of order){
+   const site=key==='ut10'?'castle':'university';
+   assert.equal(run(`research(${site},'${key}')`),true,key);
+   run(`upB(${site},TE.${key}.t)`);
+   assert.equal(run(`research(${site},'${key}')`),false);
+   if(key===order[0]&&key==='ut10'){
+    assert.deepEqual(health(),[450,450,600,150]);
+    assert.equal(run('defences[0].hp'),225);
+    assert.equal(run('!!S.tech[0].fw'),false);
+   }
+  }
+  assert.deepEqual(health(),[1247,1247,924,231],order.join(' → '));
+  assert.equal(run('foreign.mh'),300);
+  assert.equal(run('defences[1].hp'),1247);
+  assert.equal(run("saveG(false,'great-wall')&&loadG(false,'great-wall')"),true);
+  for(const [i,kind] of ['wall','gate','tower','palisade'].entries()){
+   assert.equal(run(`addB(0,'${kind}',35+${i}*3,44,false).mh`),run(`S.bs.find(b=>b.k==='${kind}'&&b.t===0).mh`),kind);
+  }
+ }
+});

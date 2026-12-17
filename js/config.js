@@ -312,6 +312,7 @@ const HOARDINGS_HEALTH=1000;
 function scaleBuildingHealth(b,multiplier){
  // Match addB: percentage upgrades never multiply the flat Hoardings bonus.
  // A heavily damaged Castle may have less health left than the bonus itself.
+ if(greatWallApplies(b.t,b.k))return refreshGreatWallHealth(b);
  const flat=b.k==='castle'&&S.tech[b.t].hoardings?HOARDINGS_HEALTH:0;
  const remaining=Math.min(flat,b.hp);
  b.mh=flat+Math.round(((b.mh||B[b.k].hp)-flat)*multiplier);
