@@ -58,6 +58,11 @@ export async function checkFrameTints(page,output){
  const result=await page.evaluate(()=>{
   const before=CK_SIM_SYNC.worldCheckpoint(S,1).hash,c=TEAM_FRAME_CACHE;clearTeamFrameCache();
   const start=c.creations;let frames=0,components=0,nativeDifferences=0,scaledDifferences=0,legacyPixels=0,peak=0,atlases=0;
+  // Canvas stores premultiplied colour. CPU and GPU readback can return
+  // different straight RGB for the same byte at low alpha. Require identical
+  // stored colour and alpha, and report every raw discrepancy separately.
+  let readbackDifferences=0;
+  const stored=(bytes,i)=>Math.round(bytes[i]*bytes[i|3]/255);
   const nativeSamples=[];let mirrorComparisons=0,mirrorMaxDelta=0,identityCopyMaxDelta=0;
   const checkMirror=(art,factor)=>{
    const f=art.f,frame=troopFrameTexture(art,false,1);
@@ -99,7 +104,10 @@ export async function checkFrameTints(page,output){
      const f=list[index],actual=paintedTeamFrame(a,team,f),old=ctx.getImageData(f.x,f.y,f.w,f.h).data,now=actual.img.getContext('2d').getImageData(actual.f.x,actual.f.y,f.w,f.h).data;
      if(a.meta.motion&&index===0)for(const factor of[.5,1,2.05])checkMirror(actual,factor);
      if(a.meta.motion&&(actual.f.x!==0||actual.f.y!==0||actual.f.ax!==f.ax||actual.f.ay!==f.ay||actual.img.width!==f.w||actual.img.height!==f.h))throw Error('Tint crop changed geometry');
-     let sample=null;for(let i=0;i<old.length;i++)if(old[i]!==now[i]){nativeDifferences++;if(!sample){sample={atlas:atlasId,team,frame:{x:f.x,y:f.y,w:f.w,h:f.h},pixel:Math.floor(i/4),channel:i%4,expected:[...old.slice(i-i%4,i-i%4+4)],actual:[...now.slice(i-i%4,i-i%4+4)]}}}if(sample&&nativeSamples.length<10)nativeSamples.push(sample);components+=old.length;frames++;
+     let sample=null;for(let i=0;i<old.length;i++)if(old[i]!==now[i]){
+      readbackDifferences++;
+      if((i&3)!==3&&old[i|3]===now[i|3]&&stored(old,i)===stored(now,i))continue;
+      nativeDifferences++;if(!sample){sample={atlas:atlasId,team,frame:{x:f.x,y:f.y,w:f.w,h:f.h},pixel:Math.floor(i/4),channel:i%4,expected:[...old.slice(i-i%4,i-i%4+4)],actual:[...now.slice(i-i%4,i-i%4+4)]}}}if(sample&&nativeSamples.length<10)nativeSamples.push(sample);components+=old.length;frames++;
      if(index===0||index===list.length-1)for(const factor of[1,2])for(const mirror of[false,true]){
       // Compare scaled pixels after isolating the same native source crop.
       // Sampling directly from a full atlas pulls neighboring frame colours
@@ -116,7 +124,7 @@ export async function checkFrameTints(page,output){
   // An ordinary repeat of a small active roster must allocate no new canvases.
   const warm=()=>{for(const kind of['mil','vil','knight','arc','bld_house_age_3','bld_tc_age_3'])for(let team=0;team<4;team++)assetFrame(kind,team,0,0,.1)};
   warm();const ready=c.creations;warm();const warmAllocations=c.creations-ready;
-  return {atlases,frames,components,nativeDifferences,scaledDifferences,mirrorComparisons,mirrorMaxDelta,identityCopyMaxDelta,legacyTotalCanvasPixels:legacyPixels,retainedPixelLimit:c.limit,peakRetainedPixels:peak,retainedPixels:c.pixels,newCanvases:c.creations-start,evictions:c.evictions,warmAllocations,legacyMotionCopiesRetained:Object.values(ASSET.atl).filter(a=>a.meta.motion).reduce((n,a)=>n+Object.keys(a.teams||{}).length,0),nativeSamples,before,after:CK_SIM_SYNC.worldCheckpoint(S,1).hash};
+  return {atlases,frames,components,readbackDifferences,nativeDifferences,scaledDifferences,mirrorComparisons,mirrorMaxDelta,identityCopyMaxDelta,legacyTotalCanvasPixels:legacyPixels,retainedPixelLimit:c.limit,peakRetainedPixels:peak,retainedPixels:c.pixels,newCanvases:c.creations-start,evictions:c.evictions,warmAllocations,legacyMotionCopiesRetained:Object.values(ASSET.atl).filter(a=>a.meta.motion).reduce((n,a)=>n+Object.keys(a.teams||{}).length,0),nativeSamples,before,after:CK_SIM_SYNC.worldCheckpoint(S,1).hash};
  });
  console.log('frame-tint-mismatch-diagnostic: '+JSON.stringify({nativeDifferences:result.nativeDifferences,samples:result.nativeSamples}));
  console.log('frame-mirror-diagnostic: '+JSON.stringify({comparisons:result.mirrorComparisons,mirrorMaxDelta:result.mirrorMaxDelta,identityCopyMaxDelta:result.identityCopyMaxDelta}));
