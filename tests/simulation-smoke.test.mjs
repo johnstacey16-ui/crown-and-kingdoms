@@ -647,7 +647,8 @@ globalThis.__CK_TEST__ = {
         resources:{...S.res[0]},
         armyOrders:S.us.filter(u=>u.t===0&&u.hp>0&&!u.ld&&['ram','knight','spear'].includes(u.k)).slice(0,12).map(u=>({k:u.k,o:u.o,t:u.tg?.k||null,x:Math.round(u.x),y:Math.round(u.y)}))
        });
-       if(index===17&&tick%(30*60)===0)crownProgress.push({
+       // The Castle and capital can fall between consecutive minute samples.
+       if(index===17&&(tick%(30*60)===0||S.over))crownProgress.push({
         time:Math.round(S.t),over:S.over||null,homeHp:tcOf(0)?.hp||0,enemyHp:tcOf(1)?.hp||0,
         ownCastles:cb('castle'),allOwnCastles:S.bs.filter(b=>b.t===0&&b.k==='castle'&&b.hp>0).map(b=>({done:b.done,hp:Math.round(b.hp),x:b.x,y:b.y,pr:b.pr})),
         enemyCastleHp:S.bs.find(b=>b.t===1&&b.k==='castle'&&b.hp>0)?.hp||0,
