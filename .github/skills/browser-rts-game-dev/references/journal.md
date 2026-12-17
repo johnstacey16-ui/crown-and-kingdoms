@@ -72,3 +72,4 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 
 ### 17 December 2026 — Fog and combat targeting
 - [f5b7cde](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/f5b7cde724ed65d29be1717c7d1491c4ca27fc84) restarts shared corners at gaps and rows. Compare every fog vertex and verify target identities across range boundaries, ties and allies.
+- [3bf710c](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/3bf710c112ed4a4af057af3306722d93c1f450d7) passes sampled heights to the fallback painter. Check zero and nonzero corners together. For sprite comparisons, sample through one readback canvas so repeated reads of cached images cannot change rounding between trials.
