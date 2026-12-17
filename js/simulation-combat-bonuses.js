@@ -729,7 +729,11 @@ const ARROW_WEAPONS=new Set(['thirisadai','longship','slinger','ratha','arc','xb
 // smaller firing-speed increase; Chu Ko Nu gains a larger one.
 const THUMB_FOOT_ARCHERS=new Set(['arc','xbow','lbow','genoa','plumed','eled','rattan','composite']);
 const THUMB_MOUNTED_ARCHERS=new Set(['mgd','wagon','cavarch','kipchak']);
+function warwolfActive(a,world=S){
+ return a.k==='treb'&&world.civ?.[a.t]===1&&world.tech?.[a.t]?.ut1p===1;
+}
 function rangedAccuracy(a){
+ if(warwolfActive(a))return 1;
  const d=U[a.k];if(!d)return 1;
  if(a.k==='arambai'||a.k==='jan')return eliteUniqueUnitUpgrade(a.k,a.t)?.accuracy??d.acc;
  if(S.tech[a.t]?.thumb&&(['arc','xbow','skirm','slinger','cavarch','rattan','ratha'].includes(a.k)))return 1;
@@ -853,7 +857,8 @@ function launchProjectile(a,t){
  // A miss never magically homes back towards its original target.
  // Building targets are fully accurate; projectile collision is still checked
  // at arrival, so Ballistics and target movement remain distinct mechanics.
- if(a.k!=='orgun'&&!t.s&&rangedAccuracy(a)<1&&S.r()>=rangedAccuracy(a)){
+ const accuracy=a.k==='orgun'||t.s?1:rangedAccuracy(a);
+ if(accuracy<1&&S.r()>=accuracy){
   const dx=aim.tx-a.x,dy=aim.ty-a.y,distance=Math.hypot(dx,dy)||1;
   const deviation=(.8+S.r()*.6)*(S.r()<.5?-1:1);
   aim.tx=Math.max(0,Math.min(W-.001,aim.tx-dy/distance*deviation));
@@ -861,6 +866,7 @@ function launchProjectile(a,t){
  }
  const shot={x:a.x,y:a.y,t,
   a:{k:a.k,t:a.t,x:a.x,y:a.y,...(a.svanPiercing===true?{svanPiercing:true}:{}),...(a.mercKipchak===true?{mercKipchak:true}:{})},...aim,...(speedBonus>0?{speedBonus}:{})};
+ if(warwolfActive(a))shot.a.warwolf=true;
  if(a.k==='dromon'){launchDromonVolley(shot);return}
  if(a.k==='orgun'){launchOrganGunVolley(shot);return}
  S.pj.push(shot);
@@ -1036,7 +1042,7 @@ function pjs(dt){
   // the ordinary Mangonel radius remains unchanged.
   const cannonBlast=p.a.k==='cgal'&&S.civ?.[p.a.t]===27?burmeseWarshipProfile(p.a.k,p.a.t).blast:null;
   const sp=cannonBlast??((U[p.a.k].spl||0)+(p.a.k==='dromon'&&S.civ?.[p.a.t]===3&&st.gf?.2:0)+(p.a.k==='mang'?(st.siegeOnager?.4:st.onager?.2:0):p.a.k==='cgal'&&st.eliteCgal?.35:0)+
-   (S.civ?.[p.a.t]===1&&st.ut1p&&p.a.k==='treb'?.8:0)+
+   (p.a.warwolf&&warwolfActive(p.a)?TE.ut1p.blast:0)+
    (S.civ?.[p.a.t]===22&&st.ut22p&&['mang','treb','bomb','scor'].includes(p.a.k)?.65:0));
   if(p.a.k==='bta'&&S.civ?.[p.a.t]===3&&st.gf){
    const splashDamage=Math.floor((U.bta.dmg+arrowBonus(p.a))/4);
@@ -1045,14 +1051,20 @@ function pjs(dt){
      projectileImpactDistanceSquared(e,p.tx,p.ty)<.25)
      dmgT({k:'bta',t:p.a.t,[CK_TRAMPLE_DAMAGE]:splashDamage},e);
   }
+  if(ground&&p.a.k==='treb'){
+   const tree=S.nd[Math.floor(p.ty)*W+Math.floor(p.tx)];
+   if(isStandingTree(tree)&&killNode(tree))sfx('chop',p.tx,p.ty);
+  }
+  // An ordinary stone hits at most one enemy at its landing point.
+  if(!sp&&!direct&&p.a.k==='treb'){
+   const struck=strayProjectileTarget(p);
+   if(struck)dmgT(p.a,struck);
+  }
   if(sp){const splash2=sp*sp,ix=p.tx,iy=p.ty,splash={...p.a,[CK_PROJECTILE_SPLASH]:true};
    if(onager&&cutTreesAtImpact(ix,iy,sp))sfx('chop',ix,iy);
-   if(ground&&p.a.k==='treb'){
-    const tree=S.nd[Math.floor(iy)*W+Math.floor(ix)];
-    if(isStandingTree(tree)&&killNode(tree))sfx('chop',ix,iy);
-   }
    for(const e of S.us)if((e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&!e.ld&&(e.x-ix)*(e.x-ix)+(e.y-iy)*(e.y-iy)<splash2)dmgT(splash,e);
-   for(const e of S.bs)if((e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&(e.x+(e.s||0)/2-ix)**2+(e.y+(e.s||0)/2-iy)**2<splash2)dmgT(p.a,e);
+   for(const e of S.bs)if((e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&
+    (p.a.warwolf?projectileImpactDistanceSquared(e,ix,iy):(e.x+(e.s||0)/2-ix)**2+(e.y+(e.s||0)/2-iy)**2)<splash2)dmgT(p.a,e);
   }
   p.dead=1;
  }

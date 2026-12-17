@@ -177,6 +177,8 @@ function aiNeedsRevolution(t,tc,vil,arm,food){
  return attackers>=Math.max(5,defenders+3);
 }
 const AI_CASTLE_RECIPIENTS=new Map([
+ ['ut1',kind=>SKIRM_ARCHER_KINDS.has(kind)],
+ ['ut1p',kind=>kind==='treb'],
  ['ut31',kind=>['scout','cavarch','steppe'].includes(kind)],
  ['ut32p',kind=>kind==='spear'||kind==='skirm'],
  ['ut19',kind=>INFARM.has(kind)],
@@ -348,6 +350,7 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   for(const b of bl)if(b.done&&b.hp>0&&Array.isArray(b.q)){
    for(const order of b.q)if(order&&benefits(order.k))count++;
   }
+  if(k==='ut1')count+=bl.filter(b=>b.done&&b.hp>0&&B[b.k]?.atk==='tw').length;
   if(k==='ut26p')count+=bl.filter(b=>b.done&&b.hp>0&&B[b.k]?.atk&&benefits(B[b.k].atk)).length;
   if(k==='ut24')return count>=2?100:count?54:0;
   if(!count)return 0;

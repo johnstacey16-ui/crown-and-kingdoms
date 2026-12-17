@@ -80,8 +80,9 @@ test('Counterweights follows Mangonel tiers and improves Trebuchet damage agains
  run(`siege=S.us.find(u=>u.k==='mang');enemy=S.us.find(u=>u.k==='mil');
   enemyHouse=S.bs.find(b=>b.k==='house');`);
  assert.match(run('stt(siege)'),/Atk 14\+42/);
- run("siege=addU(0,'treb',27.5,25.5);siege.trebPacked=false");
+ run("siege=addU(0,'treb',27.5,25.5);siege.trebPacked=false;S.r=()=>0");
  const building=hit('enemyHouse'),troop=hit();
+ assert.ok(troop>0,'compare direct impacts with the same accuracy roll');
  run('S.tech[0].ut8p=0');
  assert.equal(building-hit('enemyHouse'),6);
  assert.equal(troop,hit(),'Trebuchet damage against troops stays the same');
@@ -274,7 +275,7 @@ test('Warwolf and Torsion Engines extend live splash radii with strict faction c
   run('S.civ[0]=0');
   assert.equal(shot(),0,'wrong civ must not keep blast');
  };
- exercise('treb',1,'ut1p',1.7);
+ exercise('treb',1,'ut1p',.4);
  exercise('mang',22,'ut22p',1.95);
 });
 test('new siege and infantry research flags survive save/reload in the current build',()=>{
@@ -308,4 +309,102 @@ test('Castle completion applies each faction attack upgrade exactly once through
   run('S.civ[0]=0');
   assert.equal(strike(),baseline,'foreign civilization cannot inherit '+tech);
  }
+});
+
+function warwolfGame(){
+ const run=game(1);
+ run(`S.nodes=[];S.rel=[];S.el.fill(0);S.g.fill(0);S.nd.fill(null);S.wt.fill(0);S.bs=[];castle=addB(0,'castle',12,12,true);
+  globalThis.engine=addU(0,'treb',24,30);engine.trebPacked=false;engine.cd=0;
+  globalThis.mark=addU(1,'mil',30,30);globalThis.nearby=addU(1,'mil',30.4,30)`);
+ return run;
+}
+
+test('Warwolf changes aim only at completion and never homes in on moving targets',()=>{
+ const run=warwolfGame();
+ assert.equal(run('rangedAccuracy(engine)'),.15);
+ run('S.r=()=>.99;launchProjectile(engine,mark)');
+ assert.notEqual(run('S.pj[0].ty'),30);
+ run('pjs(2)');
+ assert.equal(run('mark.hp'),run('U.mil.hp'));
+ assert.equal(run("research(castle,'ut1p')"),true);
+ run('upB(castle,39);S.r=()=>0;launchProjectile(engine,mark);upB(castle,1);pjs(2)');
+ assert.ok(run('mark.hp<U.mil.hp'));
+ assert.equal(run('nearby.hp'),run('U.mil.hp'),'old shots keep single impact');
+ assert.equal(run('rangedAccuracy(engine)'),1);
+ run("S.r=()=>{throw Error('unexpected accuracy roll')};launchProjectile(engine,mark);mark.x+=2;globalThis.before=mark.hp;pjs(2)");
+ assert.equal(run('mark.hp'),run('before'));
+ assert.ok(run('nearby.hp<U.mil.hp'));
+ run('S.civ[0]=0');
+ assert.equal(run('rangedAccuracy(engine)'),.15);
+});
+
+test('Warwolf impacts spare allies, loaded troops and distant targets and never double hit',()=>{
+ const run=warwolfGame();
+ run(`S.tech[0].ut1p=1;
+  globalThis.friend=addU(0,'mil',30.1,30);
+  globalThis.loaded=addU(1,'mil',30.2,30);loaded.ld=castle;
+  globalThis.far=addU(1,'mil',30.51,30);
+  launchProjectile(engine,mark);pjs(2)`);
+ assert.equal(run('mark.hp'),run('nearby.hp'));
+ assert.ok(run('mark.hp<U.mil.hp'));
+ for(const k of ['friend','loaded','far'])assert.equal(run(k+'.hp'),run('U.mil.hp'));
+});
+
+test('ground stones hit one enemy until Warwolf, then clip building edges and survive reload',()=>{
+ const run=warwolfGame();
+ run(`engine.ag={x:30,y:30};engine.o='ag';updateGroundAttack(engine,.1);pjs(2)`);
+ assert.ok(run('mark.hp<U.mil.hp&&nearby.hp===U.mil.hp'));
+ run(`S.tech[0].ut1p=1;engine.cd=0;engine.ag.x=30.6;addB(1,'house',31,30,true);
+  updateGroundAttack(engine,.1)`);
+ assert.equal(run('S.pj[0].a.warwolf'),true);
+ assert.equal(run("saveG(false,'warwolf')"),true);
+ const hash=run('CK_SIM_SYNC.worldCheckpoint(S,1).hash');
+ run("delete S.pj[0].a.warwolf");
+ assert.notEqual(run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),hash);
+ assert.equal(run("loadG(false,'warwolf')"),true);
+ assert.equal(run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),hash);
+ run('pjs(2)');
+ assert.ok(run("S.bs[1].hp<S.bs[1].mh&&S.us[2].hp<U.mil.hp"));
+ for(const mutation of ["j.tech[0].ut1p=0","j.civ[0]=0","j.pj[0].a.k='mang'","j.pj[0].a.warwolf=1"]){
+  run("(()=>{const j=JSON.parse(localStorage.getItem('warwolf'));"+mutation+";localStorage.setItem('invalid',JSON.stringify(j))})()");
+  assert.equal(run("loadG(false,'invalid')"),false,mutation);
+ }
+});
+
+test('Warwolf AI waits for its own live or queued Trebuchets',()=>{
+ const run=warwolfGame();
+ run(`globalThis.score=()=>aiTechnologyPriority('ut1p',{civId:1,arm:[],vil:[],my:[engine],bl:[castle],humanShips:[]})`);
+ assert.ok(run('score()')>0);
+ run('engine.hp=0');
+ assert.equal(run('score()'),0);
+ run("castle.q=[{k:'treb',t:20}]");
+ assert.ok(run('score()')>0);
+ run('castle.hp=0');
+ assert.equal(run('score()'),0);
+});
+
+test('Yeomen AI counts archery orders and finished arrow towers independently of Warwolf',()=>{
+ const run=warwolfGame();
+ run(`globalThis.score=()=>aiTechnologyPriority('ut1',{civId:1,arm:[],vil:[],my:[engine],bl:[castle],humanShips:[]})`);
+ assert.equal(run('score()'),0);
+ run("castle.q=[{k:'lbow',t:12}]");
+ assert.ok(run('score()')>0);
+ run("castle.q=[];castle.k='tower';castle.done=false");
+ assert.equal(run('score()'),0);
+ run('castle.done=true');
+ assert.ok(run('score()')>0);
+ run("castle.k='castle';engine.k='cavarch'");
+ assert.equal(run('score()'),0);
+});
+
+test('ordinary stones use the 15 percent unit roll while building and tree aim stays fixed',()=>{
+ const run=warwolfGame();
+ run("S.r=()=>.149;launchProjectile(engine,mark)");
+ assert.equal(run('S.pj[0].ty'),30);
+ run("S.r=()=>.15;launchProjectile(engine,mark)");
+ assert.notEqual(run('S.pj[1].ty'),30);
+ run(`S.r=()=>{throw Error('unexpected structure roll')};
+  launchProjectile(engine,addB(1,'house',31,30,true));
+  launchProjectile(engine,addN('w',31,33,100))`);
+ assert.equal(run('S.pj[3].ty'),33.5);
 });

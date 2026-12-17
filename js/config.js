@@ -51,7 +51,7 @@ ghulam:{n:'Ghulam',hp:60,sp:1.15,dmg:9,rng:.9,cd:2,delay:.4,sight:6,arm:0,cost:{
 condottiero:{n:'Condottiero',hp:80,sp:1.2,dmg:10,bb:2,rng:.9,cd:1.9,sight:6,arm:1,cost:{f:50,g:35},t:18,c:'#9a7359',r:9,age:3},
 slinger:{n:'Slinger',hp:35,sp:.96,dmg:4,rng:5,minR:1,cd:2,delay:.795872,sight:7,acc:.9,arm:0,cost:{f:50,w:25},t:25,c:'#ae8350',r:8,age:2},
 petard:{n:'Petard',hp:50,sp:.8,dmg:25,bb:500,rng:.9,cd:0,sight:4,arm:0,cost:{f:65,g:20},t:25,c:'#9b7955',r:8,age:2},
-treb:{n:'Trebuchet',hp:60,sp:.8,dmg:20,bb:40,du:.25,rng:11,minR:3,cd:5,arm:0,cost:{w:200,g:150},t:30,c:'#8a6a3a',r:12,age:3,spl:1.2,sg:1},
+treb:{n:'Trebuchet',hp:60,sp:.8,dmg:20,bb:40,du:.25,rng:11,minR:3,cd:5,arm:0,cost:{w:200,g:150},t:30,c:'#8a6a3a',r:12,age:3,acc:.15,sg:1},
 camel:{n:'Camel Rider',hp:100,sp:1.45,dmg:6,rng:.9,cd:2,sight:5,arm:0,cost:{f:55,g:60},t:22,c:'#c9a46a',r:11,age:2,bn:{knight:9,scout:9}},
 king:{n:'King',hp:150,sp:1.2,dmg:1,rng:.9,cd:2,arm:0,cost:{},t:0,c:'#c9a0ff',r:9,age:0},
 skirm:{n:'Skirmisher',hp:30,sp:.96,dmg:2,rng:4,minR:1,cd:3,acc:.9,arm:0,cost:{f:25,w:35},t:26,c:'#9ccf7a',r:8,age:1,bn:{arc:3,xbow:3,lbow:3,skirm:3,spear:3,mamel:2}},
