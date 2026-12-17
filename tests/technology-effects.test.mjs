@@ -82,7 +82,7 @@ assert.match(html, /if\(cav\)\{[\s\S]*?X\.stroke\(\);[\s\S]*?X\.restore\(\)/,
   'Cavalry barding must be drawn inside the translated/scaled sprite context');
 assert.match(html, /const buildRate=\(S\.tech\[u\.t\]\.crane\?1\.2:1\)\*\(u\.k==='vil'&&S\.civ\?\.\[u\.t\]===40\?1\.05:1\)/,
   'Treadmill Crane must affect ongoing and future construction work rates');
-assert.match(html, /\(tk\.slit\?2:0\)\+\(tk\.gtow\?3:0\)\+\(tk\.keep\?3:0\)\+\(S\.civ\?\.\[a\.t\]===42&&tk\.ut42\?2:0\)/,
+assert.match(html, /a\.k==='tw'\?\(tk\.slit\?2:0\)\+\(tk\.gtow\?3:0\)\+\(tk\.keep\?3:0\):0/,
   'Arrowslits, Guard Tower and Keep must feed the defensive building damage calculation');
 assert.doesNotMatch(html, /tk\.gf\?4:0/,
   'Byzantine Greek Fire must not strengthen ordinary tower arrows');

@@ -449,7 +449,7 @@ test('Flaming Camels resolve each hostile blast victim once with the correct tar
 
 test('Cuman Feudal Town Centre foundations reserve the extra slot and preserve their build time',()=>{
  const run=fixture(31);
- run(`S.nodes=[];S.age[0]=1;S.age[1]=1;
+ run(`S.vp.autoFarms=false;S.nodes=[];S.age[0]=1;S.age[1]=1;
   addB(0,'tc',15,25,true);globalThis.worker=addU(0,'vil',33.5,32.5);
   globalThis.buildAt=(kind,x,y)=>CK_GAME_COMMANDS.execute({type:'build',value:kind,
    entities:[worker.netId],point:{x,y}},0,2)`);

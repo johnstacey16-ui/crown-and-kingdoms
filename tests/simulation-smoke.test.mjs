@@ -37,9 +37,9 @@ globalThis.__CK_TEST__ = {
     this.startCampaign(index);
     // These scripted openings use a dedicated builder and mining plan. Take manual
     // control of the founders before issuing those orders at time zero.
-    // Northern Watch starts with enough stone for its tower. Reserve wood
-    // for the range and skirmishers, using the same controls as a player.
-    if(index===6){
+    // Northern Watch and Tidewatch have stone for their scripted openings. Reserve wood
+    // for military production using the same controls as a player.
+    if(index===6||index===14){
       if(S.vp.autoFarms)toggleAutomaticFarms();
       for(const key of ['s','f','f','w','w'])changeVillagerTarget(key,-1);
     }
