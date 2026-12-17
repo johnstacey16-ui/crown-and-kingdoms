@@ -1031,13 +1031,15 @@ function technologyTreeModel(team=0,world=S){
  const id=world?.civ?.[team],c=Number.isInteger(id)?CIV[id]:null;
  if(!c||!Number.isInteger(team)||team<0||!world?.tech?.[team])return {civilization:null,age:0,buildings:[]};
  const age=Number.isInteger(world.age?.[team])?world.age[team]:0,known=world.tech[team];
- const buildings=[];
+ const buildings=[],active=new Map();
+ for(const b of world.bs||[])if(b.t===team&&b.hp>0&&b.done&&b.rs)active.set(b.rs.k,b);
  for(const kind of Object.keys(B)){
   if(!civilizationBuildingAllowed(kind,team,world.civ))continue;
   const building=B[kind],ref={k:kind,t:team},unlock=buildingUnlock(kind,team,world);
   const units=trOf(ref,world.civ,world.tech,world.age,world.dip??null).filter(key=>!!U[trainingUnitKind(key)]).map(key=>{
-   const d=U[trainingUnitKind(key)],unlock=unitTrainingUnlock(ref,key,world);
+   const unit=trainingUnitKind(key),d=U[unit],unlock=unitTrainingUnlock(ref,key,world);
    return {id:key,name:unitName(key,team,world),age:unlock.age,pre:unlock.pre,
+    duration:typeof unitTrainingWork==='function'&&typeof trainRate==='function'?unitTrainingWork(unit,team,world)/trainRate(ref,unit,world):d.t,
     cost:{...(typeof unitTrainingCost==='function'?unitTrainingCost(team,key,world.civ,world.tech,world.age,world.dip??null):d.cost||{})},
     state:unlock.state,reason:unlock.reason.replace(/^Requires /,'Needs ')};
   });
@@ -1045,11 +1047,15 @@ function technologyTreeModel(team=0,world=S){
    const d=TE[key],pre=d.pre,requiredAge=typeof researchEffectiveAge==='function'?researchEffectiveAge(ref,key,world.civ):(Number.isInteger(d.age)?d.age:0);
    const reason=requiredAge>age?'Needs '+AG[requiredAge].n:
     pre&&!known[pre]?'Needs '+(TE[pre]?.n||pre):'';
+   const producer=active.get(key),completed=researchIsCompleted(team,key,world);
+   const rate=typeof buildingResearchRate==='function'?buildingResearchRate(producer||ref,key,world):1;
    return {id:key,name:d.n,age:requiredAge,pre:pre||null,
+    remaining:producer&&!completed?producer.rs.t/rate:null,
     cost:{...(typeof researchCost==='function'?researchCost(ref,key,world.civ,world):d.cost||{})},
     duration:researchAutomaticPrerequisite(id,key)||typeof automaticAgeResearch==='function'&&automaticAgeResearch(id).includes(key)?0:
-     d.t/(typeof buildingResearchRate==='function'?buildingResearchRate(ref,key,world):1),state:researchIsCompleted(team,key,world)?'researched':reason?'locked':'available',
-    reason:researchIsCompleted(team,key,world)?'Completed':reason};
+     d.t/rate,
+    state:completed?'researched':producer?'researching':reason?'locked':'available',
+    reason:completed?'Completed':producer?'Research in progress':reason};
   });
   buildings.push({id:kind,name:populationSupportLabel(kind,team,world),age:unlock.age,pre:unlock.pre,
    cost:{...civilizationBuildingCost(kind,team,world.civ,world.tech)},state:unlock.state,
@@ -1058,3 +1064,10 @@ function technologyTreeModel(team=0,world=S){
  return {civilization:c.n,civilizationId:id,age,buildings};
 }
 
+
+function treeTimeLabel(item){
+ if(item.state==='researched')return '';
+ if(Number.isFinite(item.remaining))return Math.ceil(item.remaining)+'s left';
+ if(!Number.isFinite(item.duration))return '';
+ return item.duration>0?Math.ceil(item.duration)+'s':'Automatic';
+}

@@ -458,7 +458,7 @@ test('DOM preview runs after verification and routes the guest training button t
   guestGame.testControl(13);guestGame.testControl(0);
   assert.equal(gd.tree().hidden,false);assert.equal(gd.active(),gd.button('Next building'));
   const treeText=()=>gd.tree().children.filter(e=>e.tag!=='button').map(e=>e.textContent).join('\n');
-  assert.match(treeText(),/Poles/);assert.match(treeText(),/Town Centre/);assert.match(treeText(),/Villager/);
+  assert.match(treeText(),/Poles/);assert.match(treeText(),/Town Centre/);assert.match(treeText(),/Villager[^\n]* · \d+s/);
   hostGame.testControl(13);hostGame.testControl(13);hostGame.testControl(0);
   assert.equal(hd.tree().hidden,false);
   assert.doesNotMatch(hd.tree().children[0].textContent,/Poles/);

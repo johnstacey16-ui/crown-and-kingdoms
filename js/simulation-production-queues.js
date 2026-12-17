@@ -76,6 +76,15 @@ function queuedPopulation(t){
  }
  return tenths/10;
 }
+// Queue work stays unscaled so changes to alliances and upgrades affect active orders.
+function unitTrainingWork(kind,t,world=S){
+ if(kind==='hulk')return HULK_TIERS[burmeseWarshipTier(t,world)].trainTime;
+ const ship=world.civ?.[t]===27?burmeseWarshipProfile(kind,t,world):null;
+ const elite=typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade(kind,t,world):null;
+ return ship?.trainTime??elite?.trainingTime??(
+  kind==='camel'&&imperialCamelActive(t,world)?20:
+  kind==='skirm'&&world.tech[t]?.elsk?22:U[kind].t);
+}
 function train(b,k){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech[b.t]||!B[b.k]||!Array.isArray(B[b.k].tr)||!Array.isArray(b.q)||b.rs||!trOf(b).includes(k))return false;
  const kind=trainingUnitKind(k),d=U[kind];
  if(!d)return false;
@@ -101,8 +110,7 @@ function train(b,k){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech
  const merc=k==='mercKipchak';
  pay(t,cost);
  if(merc)b.mercKipchakClaims=(b.mercKipchakClaims||0)+1;
- const elite=typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade(kind,t):null;
- const duration=kind==='hulk'?HULK_TIERS[burmeseWarshipTier(t)].trainTime:(S.civ?.[t]===27?burmeseWarshipProfile(kind,t)?.trainTime:undefined)??elite?.trainingTime??(kind==='camel'&&imperialCamelActive(t)?20:kind==='skirm'&&S.tech[t]?.elsk?22:d.t);
+ const duration=unitTrainingWork(kind,t);
  b.q.push({k:kind,t:duration,paidCost:{...cost},...(merc?{mercKipchak:true}:{})});
  return true;
 }

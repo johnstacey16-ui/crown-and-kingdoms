@@ -243,3 +243,18 @@ test('research descriptions cover the live catalogue and fit the compact detail 
   assert.ok(line.x+line.label.length*line.size*.6<=w);
  }
 });
+
+test('training times follow actual orders and projected upgrades without leaking between teams',()=>{
+ const run=fixture();
+ run(`S.civ=[0,1];S.tech=[{ut0:1},{}];S.bs=[];
+  globalThis.stable=addB(0,'stable',16,16,true);
+  globalThis.knightTime=w=>technologyTreeModel(0,w).buildings.find(b=>b.id==='stable').units.find(u=>u.id==='knight').duration;
+  globalThis.preview={...S,tech:[{},{}]}`);
+ assert.equal(run("train(stable,'knight')"),true);
+ assert.equal(run('knightTime(S)'),run('stable.q[0].t/1.4'));
+ assert.equal(run('knightTime(preview)'),run('stable.q[0].t'));
+ run(`S.bs.push({t:1,k:'rng',done:true,hp:10,rs:{k:'arb',t:12}});
+  globalThis.upgrade=t=>technologyTreeModel(t,S).buildings.find(b=>b.id==='rng').research.find(r=>r.id==='arb')`);
+ assert.equal(run('treeTimeLabel(upgrade(1))'),'11s left');
+ assert.equal(run("technologyTreeModel(0,S).buildings.some(b=>b.research.some(r=>r.remaining!=null))"),false);
+});

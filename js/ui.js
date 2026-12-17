@@ -181,11 +181,8 @@ function treeDetail(b,slot){
  if(slot<0||slot>=count)slot=0;
  const item=slot===0?b:slot<=b.units.length?b.units[slot-1]:b.research[slot-1-b.units.length];
  const kind=slot===0?'Building':slot<=b.units.length?'Unit':'Research';
- const active=kind==='Research'&&S.bs?.find(a=>a.t===0&&a.hp>0&&a.rs?.k===item.id);
- const seconds=active?active.rs.t/buildingResearchRate(active,item.id):item.duration;
- const timing=kind==='Research'&&Number.isFinite(seconds)&&item.state!=='researched'?
-  (seconds>0?' · '+Math.ceil(seconds)+'s'+(active?' left':''):' · Automatic'):'';
- const status=active?'Research in progress':item.reason||(slot&&b.reason)||'Unlocked';
+ const time=treeTimeLabel(item),timing=time?' · '+time:'';
+ const status=item.reason||(slot&&b.reason)||'Unlocked';
  return [
   (slot+1)+'/'+count+'  '+item.name,
   kind+' · '+AG[item.age].n+' · '+treeCostLabel(item.cost)+timing,
@@ -573,7 +570,8 @@ if(s.length){
   if(a.k==='dock'&&a.done)l+=`  Sheltered ${Array.isArray(a.cg)?a.cg.filter(u=>u?.hp>0&&u.ld===a).length:0}/${civilizationGarrisonCapacity(a)}`;
   if(a.done&&queue.length){
    const names=queue.map(q=>q&&U[q.k]?(unitName(q.k,a.t,S,q.mercKipchak)?.[0]||'?'):'?').join('');
-   const remaining=queueWait?.label||(Number.isFinite(queue[0]?.t)?queue[0].t.toFixed(0)+'s':'time unknown');
+   const rate=U[queue[0]?.k]&&typeof trainRate==='function'?trainRate(a,queue[0].k):1;
+   const remaining=queueWait?.label||(Number.isFinite(queue[0]?.t)?Math.ceil(queue[0].t/rate)+'s':'time unknown');
    l+=`  Training ${names} (${remaining})`;
   }else if(!a.done)l+=def?.bt>0&&Number.isFinite(a.pr)?`  Building ${(a.pr/def.bt*100)|0}%`:'  Building (details unavailable)';
   else if(a.k==='caravanserai')l+=' · Speeds up and heals allied Trade Carts';
@@ -583,7 +581,7 @@ if(s.length){
 }
 const production=s.filter(b=>b&&b.t===0&&b.hp>0&&b.done&&Array.isArray(b.q)&&B[b.k]?.tr?.length);
 if(Array.isArray(s[0]?.q)&&production.length>1)l=production.length+' production buildings selected · '+production.reduce((n,b)=>n+b.q.length,0)+' units queued';
-const status=l+(s[0]?.rs?'  Researching '+researchNameForHud(s[0].rs)+' '+(s[0].rs.t|0)+'s':'');
+const status=l+(s[0]?.rs?'  Researching '+researchNameForHud(s[0].rs)+' '+Math.ceil(s[0].rs.t/(typeof buildingResearchRate==='function'?buildingResearchRate(s[0],s[0].rs.k):1))+'s':'');
 if(lower){
  const size=lower.short?15:16,lines=hudLowerLines(status,lower.w-24,size,lower.short?1:2);
  lines.forEach((line,i)=>tx(line,lower.x+12,lower.y+(lower.short?23:27)+i*17,size,CK_HUD_THEME.text));

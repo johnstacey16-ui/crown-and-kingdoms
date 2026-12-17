@@ -182,7 +182,8 @@
       const resourceNames={f:'food',w:'wood',g:'gold',s:'stone'};
       const line=(entry,name)=>{
         const cost=Object.entries(entry.cost).filter(([,amount])=>amount>0).map(([key,amount])=>amount+' '+resourceNames[key]).join(', ');
-        return name+' · '+(entry.reason||'Available')+' · '+(cost||'Free');
+        const timing=treeTimeLabel(entry);
+        return name+' · '+(entry.reason||'Available')+' · '+(cost||'Free')+(timing?' · '+timing:'');
       };
       const values=[
         [treeCivilization,tree.civilization+' · '+AG[tree.age].n],
