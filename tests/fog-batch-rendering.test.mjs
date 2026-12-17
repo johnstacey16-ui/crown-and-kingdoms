@@ -204,3 +204,27 @@ test('shared slope samples preserve both fog paths across row boundaries and gap
  assert.ok(result.runs>1&&result.tiles>result.runs);
  assert.equal(result.reads,2*(result.tiles+result.runs));
 });
+
+test('uncached slopes paint with the exact fog heights without resampling',()=>{
+ const run=game();
+ const result=run(`(()=>{
+  CHK=true;drawChunks=()=>false;S.ex.fill(1);S.vs.fill(0);
+  const height=(x,y)=>(x+2*y)%5;
+  let reads=0,paintReads=0,tiles=0,wrong=0;
+  groundCorner=(x,y)=>{reads++;return height(x,y)};
+  const paint=paintGroundTile;
+  paintGroundTile=(g,x,y,cx,cy,...corners)=>{
+   tiles++;
+   const expected=[height(x,y),height(x+1,y),height(x+1,y+1),height(x,y+1)];
+   if(corners.length!==4||expected.some((h,i)=>corners[i]!==h))wrong++;
+   const before=reads;
+   paint(g,x,y,cx,cy,...corners);
+   paintReads+=reads-before;
+  };
+  drawWorld();
+  return {tiles,wrong,paintReads};
+ })()`);
+ assert.ok(result.tiles>20);
+ assert.equal(result.wrong,0);
+ assert.equal(result.paintReads,0);
+});

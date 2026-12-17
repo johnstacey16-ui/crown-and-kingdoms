@@ -173,8 +173,9 @@ function paintRelief(g,x,y,cx,cy,hw,hh){
 }
 // Each half of an isometric diamond is affine. Keep its painted texture,
 // details and lighting together and paint coplanar halves in one pass.
-function paintGroundTile(g,x,y,cx,cy){
- const n=groundCorner(x,y),e=groundCorner(x+1,y),s=groundCorner(x+1,y+1),w=groundCorner(x,y+1);
+// Chunk builds sample the grid here. The fallback already has these heights for fog.
+function paintGroundTile(g,x,y,cx,cy,
+ n=groundCorner(x,y),e=groundCorner(x+1,y),s=groundCorner(x+1,y+1),w=groundCorner(x,y+1)){
  if(!(n||e||s||w)){
   paintTile(g,x,y,cx,cy);paintTileDetail(g,x,y,cx,cy);return;
  }

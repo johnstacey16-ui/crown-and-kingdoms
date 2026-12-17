@@ -5,7 +5,7 @@
 'use strict';
 
 const ART_REVISION = 'c09214b86c4291eb1bedb97f82bfc213e506a1c5aee391f39f74833cd1278a65';
-const CACHE_NAME = 'ck-shell-v356-fog-grid-' + ART_REVISION;
+const CACHE_NAME = 'ck-shell-v357-slope-reuse-' + ART_REVISION;
 const CORE_ASSETS = [
   './assets/painted-motion-hulk.webp',
   './assets/painted-motion-petard.webp',

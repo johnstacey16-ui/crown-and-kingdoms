@@ -152,6 +152,14 @@ export async function checkNextTintPrediction(page){
  const result=await page.evaluate(()=>{
   const before=CK_SIM_SYNC.worldCheckpoint(S,1).hash,savedMode=mode,savedLimit=TEAM_FRAME_GROUPS.troop.limit,expected=new Map(),runs=[];
   let different=0,comparedBytes=0;
+  // Repeated direct reads can switch a cached canvas from GPU to CPU and
+  // change alpha rounding. Use the same readback path for every comparison.
+  const scratch=document.createElement('canvas'),ctx=scratch.getContext('2d',{willReadFrequently:true});
+  function sample(img,{x=0,y=0,w,h}){
+   scratch.width=w;scratch.height=h;
+   ctx.drawImage(img,x,y,w,h,0,0,w,h);
+   return ctx.getImageData(0,0,w,h).data;
+  }
   try{
    mode='play';cancelRosterTintWarmup();
    for(const predict of[false,true]){
@@ -163,7 +171,7 @@ export async function checkNextTintPrediction(page){
      const drawn=TEAM_FRAME_CACHE.creations;
      for(let team=0;team<4;team++){
       const art=assetFrame('mil',team,1,0,0,0,(callback%8)/8,predict),f=art.f;
-      const bytes=art.img.getContext('2d').getImageData(f.x,f.y,f.w,f.h).data,key=team+'/'+(callback%8);
+      const bytes=sample(art.img,f),key=team+'/'+(callback%8);
       if(!predict)expected.set(key,bytes);
       else{
        const reference=expected.get(key);if(reference.length!==bytes.length)throw Error('Prediction changed source dimensions');
@@ -179,11 +187,11 @@ export async function checkNextTintPrediction(page){
    const atlas=ASSET_ANIM_INDEX.get('mil/walk/0').find(a=>a.ok),animation=atlas.meta.anims['mil/walk/0'];
    const frame=(animation.dirs?.[0]||animation.frames)[0];TEAM_FRAME_GROUPS.troop.limit=3*frame.w*frame.h;
    const first=paintedTeamFrame(atlas,0,frame,'mil');paintedTeamFrame(atlas,1,frame,'mil');
-   const reference=first.img.getContext('2d').getImageData(0,0,frame.w,frame.h).data;
+   const reference=sample(first.img,first.f);
    const hint=paintedTeamFrame(atlas,2,frame,'mil'),key=teamFrameCacheKey(atlas,2,frame,'troop',teamColor(2));
    if(!markTeamFramePrediction(key,hint.img))throw Error('Could not mark pressure-test prediction');
    const discarded=TEAM_FRAME_CACHE.predictionDiscards;paintedTeamFrame(atlas,1,frame,'mil');paintedTeamFrame(atlas,3,frame,'mil');
-   const reused=paintedTeamFrame(atlas,0,frame,'mil'),actual=reused.img.getContext('2d').getImageData(0,0,frame.w,frame.h).data;
+   const reused=paintedTeamFrame(atlas,0,frame,'mil'),actual=sample(reused.img,reused.f);
    comparedBytes+=actual.length;for(let i=0;i<actual.length;i++)if(actual[i]!==reference[i])different++;
    const priority={residentReused:reused.img===first.img,discards:TEAM_FRAME_CACHE.predictionDiscards-discarded,unused:TEAM_FRAME_GROUPS.troop.predicted.size};
    return {before,after:CK_SIM_SYNC.worldCheckpoint(S,1).hash,runs,priority,comparedBytes,different};
