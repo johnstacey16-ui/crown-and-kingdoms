@@ -72,3 +72,4 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 - [07d62a3](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/07d62a30f01049ce627e3b74a557460390f66df9) reserves siege wood through player controls while preserving objectives and deadlines.
 - [e9be3e3](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/e9be3e3a9c0f0b3d59490b44a841942b862548f7) uses live research rates, farm prices and weapon IDs.
 - [2749082](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/27490828916a8e6773477cf1affcaaccacae5b16) compares stacked upgrades to new buildings, checks naval recipients by tier and tests exact AI budgets.
+- [53ec90a](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/53ec90a5677f23a12b394604e9c4d855c4d230ae) keeps queue work unscaled. Preview times divide by the same rate as live orders. Test projected upgrades against a different active match and check both human teams independently.
