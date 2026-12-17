@@ -64,6 +64,29 @@ export async function checkFrameTints(page,output){
   let readbackDifferences=0;
   const stored=(bytes,i)=>Math.round(bytes[i]*bytes[i|3]/255);
   const nativeSamples=[];let mirrorComparisons=0,mirrorMaxDelta=0,identityCopyMaxDelta=0;
+  // Reuse test destinations. Clearing pixels and state between draws keeps
+  // the comparisons independent without creating thousands of new surfaces.
+  function destination(size){
+   const canvas=document.createElement('canvas');
+   canvas.width=canvas.height=size;
+   const ctx=canvas.getContext('2d');
+   return ()=>{
+    if(ctx.isContextLost())throw Error('Sprite comparison canvas lost');
+    ctx.reset();
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    return ctx;
+   };
+  }
+  const reference=destination(1024),rendered=destination(1024);
+  function maxDelta(a,b,delta){
+   const left=new Uint32Array(a.buffer,a.byteOffset,a.length/4);
+   const right=new Uint32Array(b.buffer,b.byteOffset,b.length/4);
+   for(let i=0;i<left.length;i++){
+    if(left[i]===right[i])continue;
+    for(let j=i*4;j<i*4+4;j++)delta=Math.max(delta,Math.abs(a[j]-b[j]));
+   }
+   return delta;
+  }
   const checkMirror=(art,factor)=>{
    const f=art.f,frame=troopFrameTexture(art,false,1);
    const flipped=document.createElement('canvas');flipped.width=frame.width;flipped.height=frame.height;
@@ -77,23 +100,26 @@ export async function checkFrameTints(page,output){
    const copiedPixels=identityContext.getImageData(0,0,frame.width,frame.height).data;
    for(let i=0;i<originalPixels.length;i++)identityCopyMaxDelta=Math.max(identityCopyMaxDelta,Math.abs(originalPixels[i]-copiedPixels[i]));
    identity.width=identity.height=1;
-   const expected=document.createElement('canvas'),actual=document.createElement('canvas');
-   expected.width=actual.width=1024;expected.height=actual.height=1024;
-   const old=expected.getContext('2d'),now=actual.getContext('2d');
-   for(const ctx of[old,now]){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'}
+   const old=reference(),now=rendered();
    const scale=Math.min(180/f.w,180/f.h)*factor,x=500.25,y=900.5;
    old.drawImage(flipped,x-(f.w-f.ax)*scale,y-f.ay*scale,f.w*scale,f.h*scale);
    const savedZoom=zm;
    try{zm=2.05;drawPaintedTroop(now,{...art,animated:true},x,y,scale,1,0,true,'mil')}
    finally{zm=savedZoom}
    const a=old.getImageData(0,0,1024,1024).data,b=now.getImageData(0,0,1024,1024).data;
-   for(let i=0;i<a.length;i++)mirrorMaxDelta=Math.max(mirrorMaxDelta,Math.abs(a[i]-b[i]));
-   mirrorComparisons++;flipped.width=flipped.height=expected.width=expected.height=actual.width=actual.height=1;
+   mirrorMaxDelta=maxDelta(a,b,mirrorMaxDelta);
+   mirrorComparisons++;flipped.width=flipped.height=1;
   };
   const scaled=(image,f,mirror,factor)=>{
-   const canvas=document.createElement('canvas');canvas.width=canvas.height=320;const g=canvas.getContext('2d');
+   // Use fresh targets for both sides so prior readbacks cannot change
+   // the filtering backend between the reference and candidate.
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=320;
+   const g=canvas.getContext('2d');
    const scale=Math.min(128/f.w,128/f.h)*factor;g.translate(160,310);g.scale(mirror?-scale:scale,scale);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-   g.drawImage(image,f.x,f.y,f.w,f.h,-f.ax,-f.ay,f.w,f.h);return g.getImageData(0,0,320,320).data;
+   g.drawImage(image,f.x,f.y,f.w,f.h,-f.ax,-f.ay,f.w,f.h);
+   const pixels=g.getImageData(0,0,320,320).data;
+   canvas.width=canvas.height=1;
+   return pixels;
   };
   for(const [atlasId,a] of Object.entries(ASSET.atl))if(a.ok&&a.meta.painted&&!a.meta.neutral){
    atlases++;const unique=new Map();for(const animation of Object.values(a.meta.anims))for(const list of animation.dirs||[animation.frames])for(const f of list)unique.set([f.x,f.y,f.w,f.h].join('/'),f);
@@ -118,7 +144,10 @@ export async function checkFrameTints(page,output){
      }
      peak=Math.max(peak,c.pixels);if(c.pixels>c.limit)throw Error('Tint cache exceeded retained-pixel budget');
     }
-    delete a.teams[team];
+    // The test owns this full-size reference sheet. Cropped game sprites
+    // and the source atlas remain under their normal cache ownership.
+    if(a.teams[team]===legacy)delete a.teams[team];
+    if(legacy!==a.img)retireGraphicsSurface(legacy);
    }
   }
   // An ordinary repeat of a small active roster must allocate no new canvases.

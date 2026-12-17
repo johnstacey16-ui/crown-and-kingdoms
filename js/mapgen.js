@@ -205,4 +205,8 @@ const tc=addB(t,'tc',bx-1,by-1,true),villagers=cmp?5:[3,5,10,15][startVillagers]
 S.civ=Array(S.teamN);S.civ[0]=civ;const usedCivs=new Set([civ]);for(let t=1;t<S.teamN;t++){let c=t===1&&aiCiv>=0?aiCiv:(civ+1+((S.r()*(CIV.length-1))|0))%CIV.length,guard=0;while(usedCivs.has(c)&&guard++<CIV.length)c=(c+1)%CIV.length;S.civ[t]=c;usedCivs.add(c)}for(let t=0;t<S.teamN;t++){CIV[S.civ[t]].fx(t);applyStartingCivilizationBonuses(t);if(!cmp)grantCivilizationAgeResearch(t)}
 S.startingTownCenters=S.bs.filter(b=>b.k==='tc'&&b.done).map(({t,x,y,s})=>({t,x:x+s/2,y:y+s/2}));
 S.startingRelics=S.rel.filter(relic=>!relic.c&&!relic.m).map(({x,y})=>({x,y}));
-S.mapAudit={...S.mapAudit,attempts:tries+1};ctr(10.5,H-9.5);cur={x:CW/2,y:CH/2};fog();mmUp()}
+S.mapAudit={...S.mapAudit,attempts:tries+1};ctr(10.5,H-9.5);cur={x:CW/2,y:CH/2};fog();mmUp();
+// Founders spawn before fog reveals any resources. Assign idle workers once
+// the starting view is known, without reapplying priorities on save restore.
+applyVillagerPriorities(0);
+}

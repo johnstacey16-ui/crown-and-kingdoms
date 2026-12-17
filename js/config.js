@@ -2,7 +2,14 @@ const DIFFICULTY_NAMES=['Easiest','Easy','Moderate','Hard','Hardest','Extreme'];
 const difficultyName=i=>DIFFICULTY_NAMES[i]||'Unknown';
 /* Crown & Kingdoms — game constants and balance data. Loaded before engine.js. */
 /* ===== CONFIG / BALANCE ===== */
-let TW=89.6,TH=44.8,zm=1.4;const T=32,DT=1/30,GR=.8,CAP=10,SZ=[72,96,128,176];let W=72,H=72;
+// Keep a wider opening view on compact screens. Resizing never resets camera input.
+function openingZoom(width,height){
+ const shortSide=Math.min(width,height);
+ return shortSide<600?1:shortSide<900?1.2:1.4;
+}
+let zm=typeof innerWidth==='number'&&typeof innerHeight==='number'?openingZoom(innerWidth,innerHeight):1.4;
+let TW=64*zm,TH=32*zm;
+const T=32,DT=1/30,GR=.8,CAP=10,SZ=[72,96,128,176];let W=72,H=72;
 const U={vil:{n:'Villager',hp:25,sp:.8,dmg:3,rng:.9,cd:1.5,arm:0,cost:{f:50},t:25,c:'#e8c07a',r:7},
 mil:{n:'Militia',hp:40,sp:.9,dmg:4,rng:.9,cd:2,arm:0,cost:{f:50,g:20},t:21,c:'#d5d9e2',r:9,age:0},
 arc:{n:'Archer',hp:30,sp:.96,dmg:4,rng:4,cd:2,delay:.35,ps:7,acc:.8,arm:0,cost:{w:25,g:45},t:35,c:'#8fd18a',r:8,age:1,bn:{spear:3}},

@@ -109,3 +109,27 @@ test('R3 wheel previews scaled headcounts instead of misleading fixed counts',()
  assert.ok(drawn.some(s=>s.includes('Targets: F 3 / W 3 / G 3 / S 2')));
  assert.ok(drawn.some(s=>s.includes('1 weight / 3 target')));
 });
+
+test('starting villagers gather after first sight without opening the pause menu',()=>{
+ const {source,sandbox}=headlessGame();
+ vm.createContext(sandbox);
+ vm.runInContext(source+'\n globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ run('seedOv=123456;msz=0;kingdoms=2;cmp=null;startVillagers=1;start()');
+ run("globalThis.workers=()=>S.us.filter(u=>u.t===0&&u.k==='vil')");
+ assert.equal(run('S.vp.enabled'),true);
+ assert.equal(run('workers().length'),5);
+ assert.ok(run("workers().every(u=>u.o==='g'&&u.autoWorker&&knownResource(u,u.tg)&&u.p.length)"));
+ assert.deepEqual(plain(run('WORKER_TARGETS.map(r=>villagerAssignedCount(0,r.k))')),[2,2,1,0]);
+ run('for(let i=0;i<1500;i++)step(1/30)');
+ assert.ok(run('S.pl.gath>0'),'workers return resources to storage');
+
+ run('S.sel=[workers()[0]];stopSel()');
+ assert.ok(run('saveG()&&loadG()'));
+ assert.ok(run("S.vp.enabled&&workers()[0].o==='i'&&!workers()[0].autoWorker"),'loading respects a manual stop');
+ run('toggleVillagerAutomation()');
+ assert.ok(run('saveG()&&loadG()'));
+ assert.ok(run("!S.vp.enabled&&addU(0,'vil',12,16).o==='i'"),'disabled automation survives load and new spawns');
+ run('start()');
+ assert.ok(run("S.vp.enabled&&workers().every(u=>u.o==='g')"),'a new match starts with its own defaults');
+});

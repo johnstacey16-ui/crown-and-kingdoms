@@ -1833,3 +1833,17 @@ test('authenticated Y build shortcut consumes the projected Hunnic camp option a
  assert.equal(c.run('S.res[0].s'),0);
  assert.equal(c.run('capOf(0)'),20,'unfinished construction cannot supply population');
 });
+
+test('multiplayer blueprint snaps to either outer edge without a one-tile margin',()=>{
+ const c=fixture(),before=c.worldHash();
+ for(const side of [0,1]){
+  const f=mapFixture(c);
+  f.map.choose({x:21.5,y:21.5});f.map.control({7:true},{7:true});
+  f.map.control({0:true},{7:true,0:true});f.map.control({},{});
+  const w=c.run('W'),h=c.run('H');
+  f.map.choose({x:side?w-.01:0,y:side?h-.01:0});
+  assert.equal(f.orders[0].value,'house');
+  assert.deepEqual({...f.orders[0].point},{x:side?w-2:0,y:side?h-2:0});
+  assert.equal(c.worldHash(),before);
+ }
+});

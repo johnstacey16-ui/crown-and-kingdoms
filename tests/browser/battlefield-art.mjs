@@ -98,6 +98,15 @@ try{
   const {sampleBattlefield}=await import('./series-s-sample.mjs');
   await sampleBattlefield(browser,origin,EXPECTED_ATLASES);
  }
+ // Keep the exhaustive pixel comparison independent of the warmup,
+ // context-loss and eviction fixtures. Release its caches before gameplay.
+ const tintPage=await browser.newPage({viewport:{width:960,height:850}});
+ tintPage.on('pageerror',error=>errors.push(error.message));
+ let frameTints;
+ try{
+  await scene(tintPage);
+  frameTints=await checkFrameTints(tintPage,output);
+ }finally{await tintPage.close()}
  const musicScheduling=await checkAudioScheduling(browser);
  const page=await browser.newPage({viewport:{width:960,height:850}});
  page.on('pageerror',error=>errors.push(error.message));
@@ -115,7 +124,6 @@ try{
  const spriteWarmup=await checkSpriteWarmup(page);
  const surfaceLifetime=await checkSurfaceLifetime(page);
  await writeFile(output+'/surface-lifetime.json',JSON.stringify(surfaceLifetime,null,2));
- const frameTints=await checkFrameTints(page,output);
  const eliteArtwork=await checkEliteArtwork(page,output);
  await writeFile(output+'/painted-elites.json',JSON.stringify(eliteArtwork,null,2));
  const tintFailurePolicy=await checkTintFailurePolicy(page);

@@ -342,3 +342,32 @@ test('setup and options controllers recover stale selections and empty models',(
   assert.equal(ctx.mode,'title');assert.deepEqual([actions,saves],before);
  }
 });
+
+test('title siege animates both armies and workers without needing a game or touching a save',()=>{
+ const code=readFileSync(new URL('../js/title-battle.js',import.meta.url),'utf8');
+ const ops=[];
+ let depth=0,fail=false;
+ const X={save(){depth++},restore(){depth--},translate(){},scale(){},rotate(){},fillRect(){},
+  beginPath(){},ellipse(){},fill(){},drawImage(){},globalAlpha:1};
+ class Image{complete=true;naturalWidth=1672}
+ const ctx=vm.createContext({Image,X,ASSET:{n:1},assetFrame:(kind,team,state,dir,time,heading,phase)=>{
+  if(fail)throw Object.assign(new Error('lost'),{code:'CK_TEAM_TINT_UNAVAILABLE'});
+  ops.push([kind,team,state,phase]);
+  return {img:{},f:{x:0,y:0,w:32,h:32,ax:16,ay:31}};
+ }});
+ const draw=vm.runInContext(code+';titleBattle',ctx);
+ const sample=(t,reduced=false,active=true)=>{
+  ops.length=0;
+  assert.equal(draw({dx:0,dy:0,w:960,h:540,sx:1,sy:1},t,reduced,active),true);
+  assert.equal(depth,0);
+  return ops.slice();
+ };
+ const still=sample(0,true);
+ assert.deepEqual(still,sample(20000,true));
+ assert.notDeepEqual(sample(100),sample(1700));
+ for(const t of [0,1])assert.ok(still.some(([k,team,state])=>k==='mil'&&team===t&&state===2));
+ assert.ok(still.some(([k,,state])=>k==='vil_farm'&&state===3));
+ assert.ok(still.some(([k])=>k==='knight'));
+ assert.deepEqual(sample(0,false,false),[]);
+ fail=true;assert.deepEqual(sample(100),[]);
+});

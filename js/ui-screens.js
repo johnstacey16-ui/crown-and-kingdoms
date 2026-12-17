@@ -219,12 +219,12 @@ const ckTitleReveal={screen:null,started:0,last:0};
 function titleLayout(width,height,index){
  const edge=Math.max(12,Math.min(64,width*.045,height*.055));
  const wide=width>=height*1.28;
- const w=wide?Math.min(580,width*.47-edge):width-2*edge;
- const brandSize=Math.max(22,Math.min(60,w/6.6,height*.095));
+ const w=wide?Math.min(520,width*.36,Math.max(300,width*.31)):width-2*edge;
+ const brandSize=Math.max(22,Math.min(76,w/6.65,height*.095));
  const top=edge+brandSize*1.82+38;
  const footer=height-edge-7,detailY=footer-52;
  const room=Math.max(22,detailY-top-15);
- const rh=Math.max(22,Math.min(46,Math.floor(room/9)));
+ const rh=Math.max(22,Math.min(62,Math.floor(room/9)));
  const visible=Math.min(9,Math.max(1,Math.floor(room/rh)));
  const selected=Math.max(0,Math.min(8,Number.isInteger(index)?index:0));
  const start=Math.max(0,Math.min(9-visible,selected-Math.floor(visible/2)));
@@ -393,12 +393,13 @@ function titleScene(){
   if(context&&context!==X){paintTitleValley(context);ckTitleScene=canvas}
  }
  let g=titleSceneGeometry(CW,CH);
- if(ckTitleScene)X.drawImage(ckTitleScene,g.dx,g.dy,g.w,g.h);
- else{g={sx:CW/960,sy:CH/540,dx:0,dy:0};X.save();X.scale(g.sx,g.sy);paintTitleValley(X);X.restore()}
  if(ckTitleMotionPreference===null)ckTitleMotionPreference=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):false;
  const now=typeof performance!=='undefined'?performance.now():0;
  const reduced=!!(ckTitleMotionPreference&&ckTitleMotionPreference.matches);
  const motion=titleSceneMotion(now,reduced);
+ if(typeof titleBattle==='function'&&titleBattle(g,now,reduced,mode==='title'))return;
+ if(ckTitleScene)X.drawImage(ckTitleScene,g.dx,g.dy,g.w,g.h);
+ else{g={sx:CW/960,sy:CH/540,dx:0,dy:0};X.save();X.scale(g.sx,g.sy);paintTitleValley(X);X.restore()}
  paintTitleLife(g,motion);
  const mistY=CH*(.66+motion.mist*.017),mist=X.createLinearGradient(0,mistY-CH*.07,0,mistY+CH*.07);
  mist.addColorStop(0,'rgba(164,190,184,0)');mist.addColorStop(.5,'rgba(164,190,184,.10)');mist.addColorStop(1,'rgba(164,190,184,0)');
@@ -428,25 +429,32 @@ function drawTitle(){
  titleScene();
  const l=titleLayout(CW,CH,ti),{x,w,edge,brandSize,top,footer,detailY,rh,visible,start,selected}=l;
  const shade=X.createLinearGradient(0,0,CW,0);
- shade.addColorStop(0,'rgba(5,12,19,.97)');shade.addColorStop(l.wide?.43:.76,'rgba(5,12,19,.85)');shade.addColorStop(1,l.wide?'rgba(5,12,19,.04)':'rgba(5,12,19,.72)');
+ shade.addColorStop(0,'rgba(6,13,23,.98)');
+ shade.addColorStop(l.wide?.31:.7,'rgba(6,16,24,.83)');
+ shade.addColorStop(l.wide?.54:1,l.wide?'rgba(6,16,24,0)':'rgba(6,16,24,.61)');
  X.fillStyle=shade;X.fillRect(0,0,CW,CH);
  // A stable, readable wordmark; no blocking splash screen or intro delay.
  X.save();X.textAlign='left';X.font='bold '+brandSize+'px Georgia, serif';
  const gold=X.createLinearGradient(0,edge,0,edge+brandSize*1.75);
  gold.addColorStop(0,'#fff0c7');gold.addColorStop(.45,'#f5d27b');gold.addColorStop(1,'#c8a66b');X.fillStyle=gold;
  X.fillText('CROWN &',x,edge+brandSize*.82);X.fillText('KINGDOMS',x,edge+brandSize*1.66);X.restore();
- tx(menuFit('BUILD YOUR REALM. CLAIM THE CROWN.',w,12),x,top-16,12,'#cbb68d');
- X.fillStyle='rgba(219,184,114,.40)';X.fillRect(x,top-8,w,1);
+ const markY=top-18;
+ X.fillStyle='#e6bf73';X.fillRect(x,markY,w*.42,1);X.fillRect(x+w*.58,markY,w*.42,1);
+ titleCrest(x+w*.5,markY,23);
+
  for(let row=0;row<visible;row++){
   const i=start+row,yy=top+row*rh,active=i===selected,disabled=i===2&&!hs;
   const name=titleOptionLabel(i,hs,selectedXboxPerformanceLoad);
   if(active){
    const band=X.createLinearGradient(x,yy,x+w,yy);
-   band.addColorStop(0,'#705430');band.addColorStop(1,'rgba(48,60,62,.92)');
+   band.addColorStop(0,'#8e5425');band.addColorStop(1,'rgba(81,42,20,.9)');
    X.fillStyle=band;X.fillRect(x,yy,w,rh-3);X.strokeStyle='#f5d27b';X.lineWidth=2;
    X.strokeRect(x+1,yy+1,w-2,rh-5);X.fillStyle='#f5d27b';X.fillRect(x+4,yy+4,4,rh-11);
-  }else{X.fillStyle='rgba(8,16,22,.47)';X.fillRect(x,yy,w,rh-3)}
-  const size=Math.max(13,Math.min(23,rh*.49|0));
+  }else{
+   X.fillStyle='rgba(8,16,22,.37)';X.fillRect(x,yy,w,rh-3);
+   X.fillStyle='rgba(216,185,119,.20)';X.fillRect(x,yy+rh-3,w,1);
+  }
+  const size=Math.max(13,Math.min(26,rh*.49|0,w/14|0));
   tx(menuFit(name,w-42,size),x+17,yy+rh*.67,size,disabled?'#a3abb0':active?'#fff0cb':i>=7?'#b7c2c5':'#edf2f5');
   if(active)tx('›',x+w-17,yy+rh*.67,size+3,'#f5d27b','center');
  }
@@ -462,12 +470,7 @@ function drawTitle(){
  const status=pad?'CONTROLLER CONNECTED':gpErr?'CONTROLLER ACCESS BLOCKED — OPEN AS A FULL PAGE':'CONNECT A CONTROLLER — PRESS ANY GAMEPAD BUTTON';
  const statusSize=Math.max(12,Math.min(17,Math.floor(CH/60)));
  tx(menuFit(status,CW-2*edge,statusSize),edge,footer+11,statusSize,pad?'#9ae6b4':'#e7b9a7');
- if(l.wide){
-  const right=CW-edge,crestSize=Math.min(70,Math.max(36,CH*.075));
-  titleCrest(right-crestSize*.5,edge+crestSize*.55,crestSize);
-  tx('A KINGDOM AWAITS',right-crestSize-13,edge+crestSize*.43,12,'#ead4a5','right');
-  tx('REAL-TIME STRATEGY',right-crestSize-13,edge+crestSize*.72,12,'#c6d2d3','right');
- }
+
 }
 function drawSetup(){titleBg();drawList('NEW GAME',setRows(),si,'D-pad Up/Down: choose    Left/Right: change    A: select    B: back')}
 function drawOpts(){titleBg();drawList('OPTIONS',optsItems(),oi,'D-pad Up/Down: choose    Left/Right: change    A: select    B: back')}

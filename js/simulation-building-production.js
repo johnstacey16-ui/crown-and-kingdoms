@@ -63,12 +63,15 @@ function applyProductionRally(u,rally,producer=null){
  else if(merchant)u.tradePaused=true;
 }
 
-/* Construction placement and occupied-ground protection, unchanged from simulation.js. */
+/* Construction placement and occupied-ground protection. */
 function okPlace(t,k,x,y){if(!S||!B[k]||!Number.isInteger(t)||!S.tech[t]||!Number.isInteger(x)||!Number.isInteger(y))return false;if(vm===6&&k==='tc')return false;
 if(k==='tc'&&typeof cumanFeudalTownCentreLimit==='function'&&cumanFeudalTownCentreLimit(t))return false;
 if(B[k].tech&&!S.tech[t][B[k].tech])return false;
 if(typeof civilizationBuildingAllowed==='function'&&!civilizationBuildingAllowed(k,t))return false;
-if(B[k].pop&&popOf(t)+B[k].pop>capOf(t))return false;const s=B[k].s;if(x<1||y<1||x+s>W-1||y+s>H-1)return false;
+if(B[k].pop&&popOf(t)+B[k].pop>capOf(t))return false;
+// Footprint ends are exclusive. A wall can close the last tile on any side.
+const s=B[k].s;
+if(!Number.isInteger(s)||s<1||x<0||y<0||x+s>W||y+s>H)return false;
 // A solid foundation or farm would strand any unit already on these tiles:
 // pathfinding and movement correctly reject a blocked starting tile.
 for(const u of S.us||[])if(u&&u.hp>0&&!u.ld&&u.x>=x&&u.x<x+s&&u.y>=y&&u.y<y+s)return false;

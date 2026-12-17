@@ -7,7 +7,16 @@ function nextNetworkEntityId(kind){
   if(S.netNext>=1000000000000)throw Error('Network entity ID capacity exhausted');
   return kind+(S.netNext++);
 }
-function addN(k,x,y,amt,fm){x|=0;y|=0;if(x<1||y<1||x>=W-1||y>=H-1||S.g[y*W+x]||S.wt[y*W+x])return null;const n={netId:nextNetworkEntityId('n'),k,x,y,s:1,amt,fm};S.nodes.push(n);S.nd[y*W+x]=n;S.g[y*W+x]=1;return n}
+function addN(k,x,y,amt,fm){
+ // Preserve the generated resource margin. Farms use exact construction tiles.
+ if(fm){
+  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=W||y>=H)return null;
+ }else{
+  x|=0;y|=0;
+  if(x<1||y<1||x>=W-1||y>=H-1)return null;
+ }
+ if(S.g[y*W+x]||S.wt[y*W+x])return null;
+ const n={netId:nextNetworkEntityId('n'),k,x,y,s:1,amt,fm};S.nodes.push(n);S.nd[y*W+x]=n;S.g[y*W+x]=1;return n}
 // Deterministic placement keeps all kingdoms' resource IDs and seed streams aligned.
 function spawnHerdableSheep(center,count){
  let placed=0;
