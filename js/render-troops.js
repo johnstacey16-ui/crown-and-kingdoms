@@ -4,6 +4,11 @@
 // Presentation pose shared by solo and team-relative multiplayer views.
 // Facing history stays in a weak cache, never on simulation entities.
 // Game time freezes stride/work cycles on pause; cooldown drives attack phase.
+// Clockwise from screen east. The isometric map rotates the eight grid
+// directions by one sector before compressing screen height.
+function unitWalkDirection(heading,topDown=false){
+ return (Math.round(heading*4/Math.PI)+(topDown?0:1))&7;
+}
 function unitVisualPose(u,time){
  const now=Number.isFinite(time)?time:0;
  const point=Array.isArray(u.p)&&u.p.length?u.p[0]:null;
@@ -38,8 +43,16 @@ function unitVisualPose(u,time){
  const heading=tx!==null?Math.atan2(ty-u.y,tx-u.x):PAINT.facing.get(u)??(Number.isFinite(u.dr)?u.dr*Math.PI/4:0);
  if(tx!==null)PAINT.facing.set(u,heading);
  const state=walking?1:casting?3:attacking?2:work?3:0;
+ const foodWork=state===3&&u.k==='vil'&&u.o==='g'&&!u.ret&&u.ct==='f'&&target;
+ const landFood=foodWork&&target.k==='f'&&!target.fm&&!target.herdable&&!target.fi&&!target.shoreFish&&!target.trap;
  const duration=typeof U!=='undefined'&&U[u.k]?.cd>0?U[u.k].cd:1;
- return {state,heading,time:now+phaseHash/997,...(packed?{packed:true}:{}),
+ return {state,heading,time:now+phaseHash/997,
+  ...(state===3&&u.k==='vil'&&u.o==='g'&&!u.ret&&u.ct==='w'?{woodcutting:true}:{}),
+  ...(foodWork&&target.fm?{harvesting:true}:{}),
+  ...(landFood?(target.an?{hunting:true}:{foraging:true}):{}),
+  // Isometric screen Y follows world X + Y. Keep horizontal paths stable.
+  ...(walking&&(u.k==='vil'||u.k==='mil')?{walkDir:unitWalkDirection(heading),away:Math.cos(heading)+Math.sin(heading)<-1e-6}:{}),
+  ...(work&&u.k==='vil'&&(u.o==='b'||u.o==='rep')?{hammering:true}:{}),...(packed?{packed:true}:{}),
   phase:state===2?Math.max(0,Math.min(1,1-u.cd/duration)):undefined};
 }
 // Base portraits retain light fallback movement/recoil when motion is missing.
@@ -88,11 +101,26 @@ function paintedSecondaryPose(kind,state,time,phase){
 const TROOP_TEXTURE_PIXEL_LIMIT=6*1024*1024,TROOP_TEXTURE_ENTRY_LIMIT=160;
 const TROOP_TEXTURE_IDS=new WeakMap(),TROOP_TEXTURE_CONTEXTS=new WeakMap(),TROOP_TEXTURE_LRU=new Map();
 let troopTextureSeq=0,troopTexturePixels=0;
+// A replacement tint gets a new image ID. The old ID's three possible copies
+// cannot be reused. Drop ownership now and release at the normal batch boundary.
+function retireTroopTintCopies(img,evicted){
+ img.paintedTintRetired=true;
+ const id=TROOP_TEXTURE_IDS.get(img);
+ if(!id)return;
+ const prefix=id+'/0/0/'+img.width+'/'+img.height+'/';
+ for(const suffix of ['1/true','0.5/true','0.5/false']){
+  const key=prefix+suffix,copy=TROOP_TEXTURE_LRU.get(key);
+  if(!copy)continue;
+  TROOP_TEXTURE_LRU.delete(key);troopTexturePixels-=copy.width*copy.height;
+  if(evicted&&typeof GRAPHICS_TRACE!=="undefined")GRAPHICS_TRACE.frame.cropEvictions++;
+  if(typeof retireGraphicsSurface==='function')retireGraphicsSurface(copy);
+ }
+}
 function troopFrameTexture(art,mirror=false,lod=1){
  // Chromium filters reflected transforms differently from a reflected source.
  // Keep baked facing copies inside the existing bounded crop cache.
  const img=art?.img,f=art?.f;
- if(!img||!f||typeof img!=='object')return null;
+ if(!img||!f||typeof img!=='object'||img.paintedTintRetired)return null;
  const {x,y,w,h}=f,ratio=lod===.5?.5:1;
  if(!mirror&&ratio===1&&img.paintedSourceFrame&&x===0&&y===0&&img.width===w&&img.height===h)return img;
  if(![x,y,w,h].every(Number.isFinite)||w<=0||h<=0||w*h>TROOP_TEXTURE_PIXEL_LIMIT)return null;
@@ -287,16 +315,81 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite){
 }
 
 /* In-match troop drawing and researched equipment cues. */
+// The painted villager's fifth work frame lands the stroke. Derive all
+// fragments from pose time so pause, mirroring and replay need no particle state.
+function drawWorkImpact(g,u,x,y,z,mirror,time,art){
+ if(z<.8||!Number.isFinite(time))return;
+ const hammer=art?.hammering,axe=art?.woodcutting,harvest=art?.harvesting;
+ const phase=hammer?(time/.13%8-5)/2:(time/.13%8-4)/3;
+ if(phase<0||phase>=1)return;
+ const build=u.o==='b'||u.o==='rep',kind=build?'build':u.o==='g'&&!u.ret?u.ct:null;
+ if(!build&&kind!=='w'&&kind!=='s'&&kind!=='g'&&!(kind==='f'&&u.tg?.fm))return;
+ const wood=kind==='w',crop=kind==='f';
+ g.save();
+ g.translate(x+(mirror?-1:1)*(hammer?26:harvest?16:axe?31:33)*z,y-(hammer?5:harvest?5+phase*15:axe?Math.max(7,16-phase*24):3)*z);
+ g.scale(mirror?-z:z,z);
+ g.globalAlpha*=1-phase*phase;
+ const lift=4*phase*(1-phase);
+ if(build){
+  g.fillStyle='#dec7a4';g.globalAlpha*=.6;
+  g.beginPath();g.ellipse(3*phase,-5*phase,3+6*phase,2+4*phase,0,0,2*Math.PI);g.fill();
+ }else{
+  for(let i=-1;i<=1;i++){
+   g.save();
+   g.translate((i*10+2)*phase,-lift*(i===0?12:7)+phase*2);
+   g.rotate(i+phase*(i+2)*2);
+   g.fillStyle=wood?'#955023':crop?'#99722e':kind==='g'?'#ae691e':'#59616a';
+   const w=wood?5:crop?4:3;
+   g.fillRect(-w/2,-1,w,crop?1.5:2.5);
+   g.fillStyle=wood?'#ffda95':crop?'#ffe47b':kind==='g'?'#ffde64':'#dce2e9';
+   g.fillRect(-w/2,-1,w-1,1);
+   g.restore();
+  }
+ }
+ g.restore();
+}
+// Cargo stays outside team tint and sprite caches. Shapes distinguish resources at normal zoom.
+const cargoColours={w:'#9a6b3a',f:'#e0554f',g:'#f2c14e',s:'#b0b8bf'};
+function drawWorkerCargo(g,kind,x,y,z,detail,mirror,stride){
+ const colour=cargoColours[kind];
+ if(!colour)return;
+ if(!detail||z<.8){g.fillStyle=colour;g.fillRect(x-4*z,y,8*z,6*z);return}
+ g.save();
+ g.translate(x+(mirror?5:-5)*z,y+(3-Math.abs(Math.sin(stride))*1.2)*z);
+ g.scale(mirror?-z:z,z);
+ g.fillStyle='#36261b';
+ if(kind==='w'){
+  // Bound logs with pale cut ends.
+  g.fillRect(-6,-3,12,7);g.fillRect(-4,-5,9,3);
+  g.fillStyle=colour;g.fillRect(-5,-2,10,2);g.fillRect(-5,1,10,2);g.fillRect(-3,-4,7,1);
+  g.fillStyle='#efd198';g.fillRect(-5,-2,2,2);g.fillRect(-5,1,2,2);g.fillRect(-3,-4,2,1);
+  g.fillStyle='#573818';g.fillRect(1,-4,1,8);
+ }else if(kind==='f'){
+  // Fruit above a woven basket.
+  g.fillRect(-5,-2,10,5);g.fillRect(-4,3,8,1);
+  g.fillStyle=colour;g.fillRect(-4,-4,3,3);g.fillRect(0,-3,4,2);
+  g.fillStyle='#b4d86b';g.fillRect(-1,-5,3,2);
+  g.fillStyle='#efbf70';g.fillRect(-5,-1,10,1);g.fillRect(-3,1,6,2);
+ }else{
+  const gold=kind==='g';
+  g.beginPath();g.moveTo(-6,2);g.lineTo(-3,gold?-2:-5);g.lineTo(2,-3);
+  g.lineTo(5,gold?0:-1);g.lineTo(5,3);g.lineTo(-3,4);g.closePath();
+  g.fillStyle=colour;g.fill();g.strokeStyle=gold?'#684013':'#293140';g.lineWidth=1;g.stroke();
+  g.fillStyle=gold?'#fff3a3':'#ecf1f4';g.fillRect(-3,-2,gold?5:2,2);
+  g.fillStyle=gold?'#af6914':'#687788';g.fillRect(0,1,4,2);
+ }
+ g.restore();
+}
 function drawUnit(u,selectedUnits,screenPosition){const k=u.k,d=U[k],T=S.tech[u.t]||{},P=screenPosition||w2s(u.x,u.y),sx=P[0]+((gt-(u.hit||-9))<.15?Math.sin(gt*90)*1.5*zm:0),sy=P[1];
  if(perfUnitPass===3)return;
  // Ground-only has zero atlas lookup or sprite painting.
  if(perfUnitPass===2){drawUnitGround(u,selectedUnits,sx,sy,zm,d.r);return}
- const pose=unitVisualPose(u,S.t),heading=pose.heading,mirror=Math.cos(heading)-Math.sin(heading)<0;
+ const pose=unitVisualPose(u,S.t),heading=pose.heading,mirror=pose.walkDir!==2&&pose.walkDir!==6&&Math.cos(heading)-Math.sin(heading)<0;
 const st=pose.state,fr=st===1?((gt*8+u.x*3+u.y*2)|0)&3:st===2?(u.cd<.2?1:0):st===3?((gt*5)|0)&1:0,sz=USZ(k),z=zm;
 const shipRank=k==='hulk'?burmeseWarshipTier(u.t):Number(k==='longship'&&eliteLongshipActive(u.t));
 let af=null,c=null;const tintScope=typeof beginUnitTintScope==='function'&&beginUnitTintScope();
 try{
-af=ASSET.n&&!pose.packed?unitAssetFrame(k,u.t,pose,!!(u.mercKipchak||(typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance(k,u.t):eliteUniqueUnitUpgrade(k,u.t))),true,true):null;
+af=ASSET.n&&!pose.packed&&!shipRank?unitAssetFrame(k,u.t,pose,!!(u.mercKipchak||(typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance(k,u.t):eliteUniqueUnitUpgrade(k,u.t))),true,true):null;
 c=af?null:spr((pose.packed?'treb-packed':k)+'|'+u.t+'|'+st+'|'+fr+(shipRank?'|rank'+shipRank:''),sz[0],sz[1],g=>{
  if(pose.packed)sgp(g,k,teamColor(u.t),st,fr,true);else paintUnit(g,k,teamColor(u.t),st,fr,shipRank);
 });
@@ -380,6 +473,7 @@ if((k==='knight'&&T.pala)||(k==='scout'&&T.huss)){
  X.fillStyle='#f0c35e';X.strokeStyle='#302315';X.lineWidth=1;
  X.beginPath();X.moveTo(0,-4);X.lineTo(3,0);X.lineTo(0,4);X.lineTo(-3,0);X.closePath();X.fill();X.stroke();X.restore();
 }
-if(u.car>0&&u.ct){X.fillStyle={f:'#e0554f',w:'#9a6b3a',g:'#f2c14e',s:'#b0b8bf'}[u.ct];X.fillRect(sx-4*z,sy-(sz[1]-16)*z*.55,8*z,6*z)}
+if(k==='vil'&&st===3&&gq>0)drawWorkImpact(X,u,sx,sy,z,mirror,pose.time,af);
+if(u.car>0&&u.ct&&!af?.foraging&&!af?.hunting)drawWorkerCargo(X,u.ct,sx,sy-(sz[1]-16)*z*.55,z,k==='vil',mirror,st===1?pose.time*10:0);
 const mh=mhp(u);if(u.hp<mh)bar(sx-13*z,sy-(sz[1]-6)*z*.9,26*z,u.hp/mh,'#6e6')}
 

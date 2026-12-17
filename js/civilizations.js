@@ -19,14 +19,14 @@ const CIV=[{n:'Franks',uu:'axe',d:'Knights +15 HP; Throwing Axemen',fx:t=>hpbF(t
 {n:'Spanish',teamEconomic:{tradeGold:1.25},uu:'conq',d:'Miners +15%, +100 gold; Conquistadors',fx:t=>{S.tech[t].mn=1;S.res[t].g+=100},ut:{k:'ut14',n:'Supremacy',cost:{f:300,g:250},t:50,age:2,hpb:{vil:40},atkb:{vil:6}},ut2:{k:'ut14p',n:'Inquisition',cost:{f:100,g:300},t:50,age:2,fx:t=>{S.tech[t].inquisition=1}},elite:{k:'eliteConquistador',n:'Elite Conquistador',cost:{f:1200,g:600},t:60,age:3,hpb:{conq:15},atkb:{conq:3},armor:{p:1}}},
 {n:'Italians',uu:'genoa',d:'Foot archers and Condottieri +1 melee/pierce armour; allied Barracks train Condottieri',fx:t=>{},ut:{k:'ut15',n:'Silk Road',cost:{f:250,g:250},t:50,age:2,fx:t=>{}},ut2:{k:'ut15p',n:'Pirotechnia',cost:{f:650,g:500},t:50,age:3,fx:t=>{S.tech[t].pirotechnia=1}},elite:{k:'eliteGenoeseCrossbowman',n:'Elite Genoese Crossbowman',cost:{f:900,g:750},t:45,age:3,hpb:{genoa:5},atkb:{genoa:2},armor:{p:1}}},
 {n:'Slavs',uu:'boyar',d:'Farms +15%, +100 wood; Boyars',fx:t=>{S.tech[t].fa=1;S.res[t].w+=100},ut:{k:'ut16',n:'Detinets',cost:{w:400,g:200},t:40,age:2,fx:t=>{}},ut2:{k:'ut16p',n:'Druzhina',cost:{f:1200,g:500},t:60,age:3,fx:t=>{S.tech[t].druzhina=1}},elite:{k:'eliteBoyar',n:'Elite Boyar',cost:{f:1000,g:600},t:50,age:3,hpb:{boyar:20},atkb:{boyar:3},armor:{m:2}}},
-{n:'Huns',teamWork:{stable:1.2},uu:'tarkan',d:'Cavalry +10 HP, +100 food; Tarkans',fx:t=>{hpbF(t,'scout',10);hpbF(t,'knight',10);hpbF(t,'camel',10);S.res[t].f+=100},ut:{k:'ut17',n:'Marauders',cost:{w:300,g:200},t:40,age:2,fx:t=>{}},ut2:{k:'ut17p',n:'Atheism',cost:{f:500,g:500},t:60,age:3,fx:t=>{S.tech[t].atheism=1}},elite:{k:'eliteTarkan',n:'Elite Tarkan',cost:{f:1000,g:500},t:40,age:3,hpb:{tarkan:20},atkb:{tarkan:3},bonus:{building:3}}},
+{n:'Huns',teamWork:{stable:1.2},uu:'tarkan',d:'Start with 20 population room; Camp Outposts cost 35 wood and add 8 room instead of Houses; cavalry +10 HP, +100 food; Cavalry Archers cost 20% less gold in Castle and 25% less in Imperial; Tarkans',fx:t=>{hpbF(t,'scout',10);hpbF(t,'knight',10);hpbF(t,'camel',10);S.res[t].f+=100},ut:{k:'ut17',n:'Marauders',cost:{w:300,g:200},t:40,age:2,fx:t=>{}},ut2:{k:'ut17p',n:'Atheism',cost:{f:500,g:500},t:60,age:3,fx:t=>{S.tech[t].atheism=1}},elite:{k:'eliteTarkan',n:'Elite Tarkan',cost:{f:1000,g:500},t:40,age:3,hpb:{tarkan:20},atkb:{tarkan:3},bonus:{building:3}}},
 {n:'Goths',teamWork:{bar:1.2},uu:'huskarl',d:'Infantry +15 HP, +100 food; Huskarls',fx:t=>{hpbF(t,'mil',15);hpbF(t,'spear',15);hpbF(t,'huskarl',15);S.res[t].f+=100},ut:{k:'ut18',n:'Anarchy',cost:{f:450,g:250},t:40,age:2,fx:t=>{S.tech[t].anarchy=1}},ut2:{k:'ut18p',n:'Perfusion',cost:{w:400,g:600},t:40,age:3,fx:t=>{S.tech[t].perfusion=1}},baseBonus:{archer:6},elite:{k:'eliteHuskarl',n:'Elite Huskarl',cost:{f:1200,g:550},t:40,age:3,hpb:{huskarl:10},atkb:{huskarl:2},armor:{p:2},bonus:{archer:4,building:2}}},
 {n:'Aztecs',teamEconomic:{relicGold:4/3},uu:'jaguar',d:'Villagers carry more, +100 gold; Jaguar Warriors',fx:t=>{S.tech[t].carry=1;S.res[t].g+=100},ut:{k:'ut19',n:'Garland Wars',cost:{f:450,g:750},t:60,age:3,fx:t=>{S.tech[t].garlandWars=1}},ut2:{k:'ut19p',n:'Atlatl',cost:{f:400,g:350},t:40,age:2,fx:t=>{S.tech[t].atlatl=1}},elite:{k:'eliteJaguarWarrior',n:'Elite Jaguar Warrior',cost:{f:1000,g:500},t:45,age:3,hpb:{jaguar:15},atkb:{jaguar:2},bonus:{infantry:2}}},
 {n:'Mayans',uu:'plumed',d:'Archers +15 HP, faster hunting; Plumed Archers',fx:t=>{hpbF(t,'arc',15);hpbF(t,'xbow',10);S.tech[t].hunt=1},ut:{k:'ut20',n:'Hulche Javelins',cost:{f:250,w:200},t:50,age:2,fx:t=>{}},ut2:{k:'ut20p',n:'El Dorado',cost:{f:750,g:450},t:70,age:3,fx:t=>{hpbF(t,'eagle',40);for(const u of S.us)if(u.t===t&&u.k==='eagle'&&u.hp>0)u.hp+=40}},elite:{k:'elitePlumedArcher',n:'Elite Plumed Archer',cost:{f:700,g:1000},t:50,age:3,hpb:{plumed:15},atkb:{plumed:1},armor:{p:1}}},
 {n:'Incas',uu:'kamayuk',d:'Miners +15%, spearmen +1 attack; Kamayuks',fx:t=>{S.tech[t].mn=1;atkbF(t,'spear',1)},ut:{k:'ut21',n:'Andean Sling',cost:{f:200,g:300},t:40,age:2,minimumRangeReduction:{skirm:1,slinger:1},atkb:{slinger:1}},ut2:{k:'ut21p',n:'Fabric Shields',cost:{f:600,g:600},t:60,age:3,fx:t=>{S.tech[t].fabricShields=1}},elite:{k:'eliteKamayuk',n:'Elite Kamayuk',cost:{f:900,g:500},t:40,age:3,hpb:{kamayuk:15},atkb:{kamayuk:2},armor:{m:1}}},
 {n:'Ethiopians',uu:'shotel',d:'Start +100 food and gold; Shotel Warriors',fx:t=>{S.res[t].f+=100;S.res[t].g+=100},ut:{k:'ut22',n:'Royal Heirs',cost:{f:300,g:200},t:50,age:2,mountedDamageReduction:{shotel:3,camel:3,mamel:3,camelscout:3,flamecamel:3}},ut2:{k:'ut22p',n:'Torsion Engines',cost:{f:1000,g:600},t:60,age:3,fx:t=>{S.tech[t].torsionEngines=1}},elite:{k:'eliteShotelWarrior',n:'Elite Shotel Warrior',cost:{f:1200,g:550},t:40,age:3,hpb:{shotel:10},atkb:{shotel:2},armor:{p:1}}},
 {n:'Malians',teamWork:{univ:1.8},uu:'gbeto',d:'Infantry +1 attack, farms +15%; Gbeto',fx:t=>{atkbF(t,'mil',1);atkbF(t,'spear',1);S.tech[t].fa=1},ut:{k:'ut23',n:'Tigui',cost:{f:250,g:200},t:50,age:2,fx:t=>{}},ut2:{k:'ut23p',n:'Farimba',cost:{f:650,g:400},t:60,age:3,fx:t=>{S.tech[t].farimba=1}},elite:{k:'eliteGbeto',n:'Elite Gbeto',cost:{f:900,g:600},t:40,age:3,hpb:{gbeto:10},atkb:{gbeto:3},armor:{p:1}}},
-{n:'Koreans',uu:'wagon',d:'Walls and gates +80% HP, siege +20 HP; War Wagons',fx:t=>{S.tech[t].fw=1;hpbF(t,'mang',20);hpbF(t,'ram',20)},ut:{k:'ut24',n:'Shinkichon',cost:{f:1100,g:800},t:60,age:3,fx:t=>{S.tech[t].shinkichon=1}},ut2:{k:'ut24p',n:'Eupseong',cost:{f:300,w:300},t:40,age:2,fx:t=>{S.tech[t].eupseong=1}},elite:{k:'eliteWarWagon',n:'Elite War Wagon',cost:{f:1000,g:600},t:75,age:3,hpb:{wagon:30},atkb:{wagon:4},armor:{p:1}}},
+{n:'Koreans',uu:'wagon',fortificationEconomy:{woodFactor:.8,stoneWorkRate:1.12},teamEconomic:{watchTowerMinimumRangeReduction:.25},d:'Walls and gates +80% HP, Rams and Mangonels +20 HP; stone mining +12%; towers and outposts cost 20% less wood; smaller allied Watch Tower blind zone; War Wagons',fx:t=>{S.tech[t].fw=1;hpbF(t,'mang',20);hpbF(t,'ram',20)},ut:{k:'ut24',n:'Shinkichon',cost:{f:1100,g:800},t:60,age:3,fx:t=>{S.tech[t].shinkichon=1}},ut2:{k:'ut24p',n:'Eupseong',cost:{f:300,w:300},t:40,age:2,fx:t=>{S.tech[t].eupseong=1}},elite:{k:'eliteWarWagon',n:'Elite War Wagon',cost:{f:1000,g:600},t:75,age:3,hpb:{wagon:30},atkb:{wagon:4},armor:{p:1}}},
 {n:'Magyars',uu:'huszar',d:'Cavalry +1 attack, +100 wood; Magyar Huszars',fx:t=>{atkbF(t,'scout',1);atkbF(t,'knight',1);S.res[t].w+=100},ut:{k:'ut25',n:'Corvinian Army',cost:{f:200,g:300},t:40,age:2,fx:t=>{}},ut2:{k:'ut25p',n:'Recurve Bow',cost:{w:600,g:400},t:40,age:3,fx:t=>{S.tech[t].recurveBow=1}},elite:{k:'eliteMagyarHuszar',n:'Elite Magyar Huszar',cost:{f:800,g:600},t:40,age:3,hpb:{huszar:15},atkb:{huszar:3},armor:{m:1}}},
 {n:'Portuguese',teamResearch:1.25,uu:'orgun',d:'Foragers generate wood, ships gain HP by age, and units cost less gold; Organ Guns and Caravels',
 fx:t=>applyPortugueseShipHitPoints(t,0),ut:{k:'ut26',n:'Circumnavigation',cost:{f:250,w:150},t:40,age:2,fx:t=>{S.tech[t].circumnavigation=1}},
@@ -68,7 +68,7 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
   }
  }},
  elite:{k:'eliteCoustillier',n:'Elite Coustillier',cost:{f:950,g:800},t:60,age:3,hpb:{coust:20},atkb:{coust:2},armor:{p:1}}},
-{n:'Sicilians',uu:'serjeant',d:'Fortified infantry can build Donjons; First Crusade and Hauberk',
+{n:'Sicilians',uu:'serjeant',teamEconomic:{transportSight:5,transportCost:.5},d:'Faster Town Centres and fortifications, larger farm upgrades, Serjeants build Donjons. Allied transports cost half and see 5 tiles farther.',
  fx:t=>{hpbF(t,'serjeant',5)},
  ut:{k:'ut34',n:'First Crusade',cost:{f:300,g:600},t:50,age:2,fx:t=>{
   // Grant up to five real Serjeants per owned Town Centre, at most 25,
@@ -85,7 +85,7 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  ut2:{k:'ut34p',n:'Hauberk',cost:{f:500,g:400},t:60,age:3,fx:t=>{S.tech[t].hauberk=1}},
  elite:{k:'eliteSerjeant',n:'Elite Serjeant',cost:{f:800,g:650},t:45,age:3,
   hpb:{serjeant:15},atkb:{serjeant:2},armor:{m:1,p:1}}},
-{n:'Poles',uu:'obuch',d:'Folwark farming, armour-stripping Obuch and discounted Knights',
+{n:'Poles',uu:'obuch',d:'Villagers heal from Feudal Age and earn gold from stone. Folwarks collect food early. Obuch strip armour.',
  fx:t=>{S.tech[t].polishFarms=1},
  teamCombat:{scoutVsArcher:1},
  ut:{k:'ut35',n:'Szlachta Privileges',cost:{f:500,g:300},t:45,age:2,
@@ -95,7 +95,7 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  elite:{k:'eliteObuch',n:'Elite Obuch',cost:{f:800,g:600},t:55,age:3,
   hpb:{obuch:15},atkb:{obuch:2},armor:{m:1,p:1}}},
 {n:'Bohemians',earlyResearch:{techs:['chem']},uu:'husswagon',teamWork:{market:1.8},
- d:'Hussite Wagon cover, early gunpowder, mining and monastery reforms',
+ d:'Free Feudal mining upgrades, cheaper Blacksmiths and Universities, early gunpowder and faster allied Markets',
  fx:t=>{S.tech[t].bohemianGunpowder=1},
  ut:{k:'ut36',n:'Wagenburg Tactics',cost:{f:300,g:450},t:45,age:2,
   fx:t=>{S.tech[t].wagenburg=1}},
@@ -202,7 +202,11 @@ function eliteCaravelActive(team,world=S){
 function eliteLongshipActive(team,world=S){
  return world?.civ?.[team]===7&&!!world?.tech?.[team]?.eliteLongship;
 }
+function eliteTurtleActive(team,world=S){
+ return world?.civ?.[team]===24&&!!world.tech?.[team]?.eliteTurtle;
+}
 function eliteUniqueUnitAppearance(k,t,world=S){
+ if(k==='turtle')return eliteTurtleActive(t,world);
  if(k==='longship')return eliteLongshipActive(t,world);
  if(k==='camel')return imperialCamelActive(t,world);
  if(k==='batele')return !!world?.tech?.[t]?.heavyBatele;

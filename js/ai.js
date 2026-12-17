@@ -44,7 +44,8 @@ aiRetreat(t,my,tc,bl);
 aiTradeEscorts(A,my,arm,galleys,hostileFleet,humanArmy);
 aiManageFleetRepairs(t,my);
 const cnt=k=>bl.filter(b=>b.k===k&&b.hp>0).length;
-if(popOf(t)+5>capOf(t)&&bl.filter(b=>b.k==='house'&&b.hp>0&&!b.done).length<1+(vil.length>=18)+(vil.length>=28))aiBuild(vil,'house',t);
+const support=populationSupportKind(t);
+if(popOf(t)+5>capOf(t)&&capOf(t)<popLimit&&bl.filter(b=>b.k===support&&b.hp>0&&!b.done).length<1+(vil.length>=18)+(vil.length>=28))aiBuild(vil,support,t);
 aiTrainTownVillagers(t,vil,bl,tc);
 if(S.age[t]>=1&&vil.length>=6&&!cnt('bar'))aiBuild(vil,'bar',t);
 

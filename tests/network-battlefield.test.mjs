@@ -1814,3 +1814,22 @@ test('minimap flares respect diplomacy, expire after three game seconds, and lea
  f.map.choose(point);f.map.control({12:true});
  assert.equal(f.orders[0].type,'flare');assert.equal(f.orders[0].entities.length,0);
 });
+
+test('authenticated Y build shortcut consumes the projected Hunnic camp option and host charges it once',()=>{
+ const c=fixture();
+ c.run("S.civ[0]=17;S.age[0]=0;S.res[0]={f:0,w:35,g:0,s:0}");
+ const f=mapFixture(c),before=c.worldHash();
+ f.map.choose({x:21.5,y:21.5});
+ f.map.control({3:true},{3:true});f.map.control({},{});
+ assert.match(f.description.textContent,/Camp Outpost/);
+ assert.equal(f.orders.length,0);
+ f.map.choose({x:24.5,y:24.5});
+ assert.equal(f.orders.length,1);
+ assert.equal(f.orders[0].type,'build');
+ assert.equal(f.orders[0].value,'outpost');
+ assert.equal(c.worldHash(),before,'a controller preview is read-only');
+ assert.equal(c.act(f.orders[0]),true);
+ assert.equal(c.run('S.res[0].w'),0);
+ assert.equal(c.run('S.res[0].s'),0);
+ assert.equal(c.run('capOf(0)'),20,'unfinished construction cannot supply population');
+});

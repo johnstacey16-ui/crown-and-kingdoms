@@ -186,7 +186,7 @@
         [treeCivilization,tree.civilization+' · '+AG[tree.age].n],
         [treeBuilding,building.name+' ('+(treeIndex+1)+' of '+count+')'],
         [treeUnlock,building.reason||'Available to build'],
-        [treeUnits,building.units.length?'Units\n'+building.units.map(u=>line(u,unitName(u.id,team))).join('\n'):''],
+        [treeUnits,building.units.length?'Units\n'+building.units.map(u=>line(u,u.name)).join('\n'):''],
         [treeResearch,building.research.length?'Research\n'+building.research.map(t=>line(t,t.name)).join('\n'):'']
       ];
       for(const [element,value] of values)if(element.textContent!==value)element.textContent=value;

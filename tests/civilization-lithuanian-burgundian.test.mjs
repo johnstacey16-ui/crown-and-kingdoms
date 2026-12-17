@@ -242,6 +242,25 @@ test('Flemish Revolution charges per villager, transforms actual units and prese
  assert.equal(run("research(castle,'ut33p')"),false,'no repeat revolution');
 });
 
+test('Town Centres finish queued villagers and rebuild the workforce after Flemish Revolution',()=>{
+ const run=game(33);
+ run("addU(0,'vil',20,28)");
+ assert.equal(run("train(tc,'vil')"),true);
+ assert.deepEqual(obj(run,"researchCost(castle,'ut33p')"),{f:210,g:155},'queued workers do not increase the price');
+ assert.equal(run("research(castle,'ut33p')"),true);
+ run('upB(tc,10);upB(castle,10)');
+ assert.match(run('notes.map(n=>n.s).join(" ")'),/turn villagers into militia.*Train villagers at Town Centres/);
+ const count=k=>run("S.us.filter(u=>u.t===0&&u.k==='"+k+"'&&u.hp>0).length");
+ assert.equal(count('vil'),0);
+ assert.equal(count('flemish'),1);
+ run('upB(tc,tc.q[0].t+0.1)');
+ assert.equal(count('vil'),1);
+ assert.equal(run("train(tc,'vil')"),true);
+ run('upB(tc,tc.q[0].t+0.1)');
+ assert.equal(count('vil'),2);
+ assert.equal(count('flemish'),1);
+});
+
 test('Burgundian Vineyards adds gold only on farm deliveries, not other resource types',()=>{
  const run=game(33);
  assert.equal(run("research(castle,'ut33')"),true);

@@ -84,3 +84,14 @@ test('civilization stat bonus helpers are kingdom-owned and preserve additive te
  assert.deepEqual(JSON.parse(JSON.stringify(S.tech[0])),{hpb:{vil:15},atkb:{mil:1}});
  assert.deepEqual(JSON.parse(JSON.stringify(S.tech[1])),{hpb:{vil:2},atkb:{mil:3}});
 });
+
+test('Hunnic starting camps grant room without changing seeded starting resources or the match ceiling',()=>{
+ const run=match(17,0);
+ assert.equal(run('capOf(0)'),20);
+ assert.equal(run('capOf(1)'),10);
+ assert.equal(run('S.bs.filter(b=>b.k==="house"||b.k==="outpost").length'),0);
+ assert.equal(run('S.res[0].f'),run('S.res[1].f+100'));
+ assert.equal(run('S.res[0].w'),run('S.res[1].w'));
+ run('popLimit=15');
+ assert.equal(run('capOf(0)'),15);
+});

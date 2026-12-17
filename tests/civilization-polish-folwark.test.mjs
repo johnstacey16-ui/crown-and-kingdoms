@@ -249,3 +249,62 @@ test('technology-tree cost preview reads supplied research state, not unrelated 
  assert.equal(preview.g,30);
  assert.equal(run('S.tech[0].ut35'),undefined,'preview cannot change real research state');
 });
+
+test('Polish and Lithuanian field upgrades match fresh Winged Hussars before and after Bloodlines',()=>{
+ for(const civ of [35,32]){
+  const run=game();
+  run("S.civ[0]="+civ+";S.tech[0]={lcav:1};globalThis.oldRider=addU(0,'scout',21,28);oldRider.hp-=11");
+  assert.equal(run("research(stable,'wingedHussar')"),true);
+  run('upB(stable,60)');
+  assert.equal(run("train(stable,'winged')"),true);
+  run("upB(stable,30);globalThis.fresh=S.us.find(u=>u.k==='winged'&&u!==oldRider)");
+  const stats=()=>copy(run,"[oldRider,fresh].map(u=>[u.k,u.hp,mhp(u),unitSpeed(u),combatArmor(u,'m'),combatArmor(u,'p')])");
+  assert.deepEqual(stats(),[['winged',69,80,1.5,1,2],['winged',80,80,1.5,1,2]]);
+  assert.equal(run("research(stable,'blood')"),true);
+  run('upB(stable,40)');
+  assert.deepEqual(stats(),[['winged',89,100,1.5,1,2],['winged',100,100,1.5,1,2]]);
+ }
+});
+
+test('Polish villager healing follows age changes, stops at full health and stays faction specific',()=>{
+ const run=game();
+ run("globalThis.worker=addU(0,'vil',22,29);worker.hp=5");
+ for(const [age,rate] of [0,10,15,20].entries()){
+  const before=run('worker.hp');
+  run(`S.age[0]=${age};upU(worker,6)`);
+  assert.equal(run('worker.hp'),before+rate/10);
+ }
+ run('worker.hp=mhp(worker)-0.1;upU(worker,6)');
+ assert.equal(run('worker.hp'),run('mhp(worker)'));
+ run('S.civ[0]=0;worker.hp=5;upU(worker,6)');
+ assert.equal(run('worker.hp'),5);
+});
+
+test('stone deliveries keep the full stone load and grant fractional Polish gold once',()=>{
+ const run=game();
+ run("globalThis.worker=addU(0,'vil',11,13)");
+ const deliver=kind=>run(`Object.assign(worker,{o:'g',ct:'${kind}',car:10,ret:1,dropKey:dropoffKey(tc)});upU(worker,.1)`);
+ const before=copy(run,'S.res[0]');
+ deliver('s');
+ assert.equal(run('S.res[0].s'),before.s+10);
+ assert.equal(run('S.res[0].g'),before.g+10/3);
+ assert.equal(run('worker.car'),0);
+ deliver('s');deliver('s');deliver('w');
+ run('S.civ[0]=0');
+ deliver('s');
+ assert.equal(run('S.res[0].s'),before.s+40);
+ assert.ok(Math.abs(run('S.res[0].g')-before.g-10)<1e-8);
+});
+
+test('overlapping Folwarks split one harvest without duplicating upgraded farm food',()=>{
+ const run=game();
+ run("addB(0,'folwark',42,24,true);addB(0,'folwark',48,24,true)");
+ for(const [i,key] of [null,'coll','plow','crop'].entries()){
+  if(key)run(`S.tech[0].${key}=1`);
+  const total=run('farmFood(0)'),before=run('S.res[0].f');
+  run(`globalThis.field=addN('f',46,${24+i},farmFood(0),1);field.t=0`);
+  assert.equal(run('grantFolwarkFarmFood(field,0)'),Math.round(total*.1));
+  assert.equal(run('grantFolwarkFarmFood(field,0)'),0);
+  assert.equal(run('field.amt+S.res[0].f')-before,total);
+ }
+});

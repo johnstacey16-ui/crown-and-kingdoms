@@ -16,7 +16,8 @@ assert.equal(
 
 // Runtime population, destroyed housing and queue completion are exercised by
 // population-completion.test.mjs and training-population-reservation.test.mjs.
-assert.ok(html.includes('const capOf=t=>Math.min(popLimit,'), 'configured population limit remains an upper cap');
+// Real support and match-limit checks are exercised by the population
+// completion suite and the Hunnic field-camp regression.
 assert.match(html, /if\(b\.q\.length>=5\)return false/, 'production queue limit remains intact');
 console.log('population-limits: setup limits and queue size passed');
 

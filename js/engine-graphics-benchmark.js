@@ -50,6 +50,18 @@ function setupCanvasBenchmarkStage(b){
  if(!pacing||b.phase===0)rs();
 }
 let canvasBenchmark=null,canvasBenchSummary=null;
+// Offline performance fixtures only. Count individual simulation steps, even
+// when a single RAF runs several. One byte per tick, never stored in a save.
+let fixtureTickWindow=null;
+function sampleFixtureTick(ms){
+ if(!Number.isFinite(ms)||ms<0)return;
+ const w=fixtureTickWindow||(fixtureTickWindow={flags:new Uint8Array(900),next:0,n:0,over:0});
+ w.over-=w.flags[w.next];
+ w.flags[w.next]=ms>16?1:0;
+ w.over+=w.flags[w.next];
+ w.next=(w.next+1)%w.flags.length;
+ if(w.n<w.flags.length)w.n++;
+}
 function canvasBenchmarkMedian(values){
  if(!values.length)return null;
  const v=values.slice().sort((a,b)=>a-b),m=v.length>>1;
@@ -167,7 +179,7 @@ function loadSeriesSPerformanceSave(unitLoad=selectedXboxPerformanceLoad){
   // Show the settlement and preserve normal fog-of-war authority.
   fog();mmUp();const home=S.bs.find(b=>b.t===0&&b.k==='tc');
   ctr(home.x+5,home.y+5);S.sel=[];
-  perfHud=1;resetGraphicsDiagnostics();
+  perfHud=1;resetGraphicsDiagnostics();fixtureTickWindow=null;
   const saved=saveG(false,CK_SERIES_S_SAMPLE_KEY);
   if(saved){if(!loadG(false,CK_SERIES_S_SAMPLE_KEY))throw Error('Fixture failed save validation')}
   // Xbox browser storage can be blocked; an in-memory sample remains playable.
@@ -277,7 +289,7 @@ function loadSeriesSLargeBattleSave(){
    }
   }
   fog();mmUp();ctr(W/2,H/2);S.sel=[];
-  perfHud=1;resetGraphicsDiagnostics();
+  perfHud=1;resetGraphicsDiagnostics();fixtureTickWindow=null;
   const saved=saveG(false,CK_SERIES_S_BATTLE_KEY);
   if(saved&&!loadG(false,CK_SERIES_S_BATTLE_KEY))throw Error('Battle test save failed validation');
   // Never resume the combat until the owner presses A/B on Resume.

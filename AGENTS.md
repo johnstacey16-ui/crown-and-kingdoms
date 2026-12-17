@@ -1,13 +1,13 @@
 # Crown & Kingdoms — contributor and agent workflow
 
-**For a fresh chat, START with [ROADMAP.md — Starting position, Implementation order and New-chat checklist](ROADMAP.md#starting-position--verify-again-when-beginning-new-work).** The roadmap records current priorities and evidence. This file supplies operating rules. Continue actual repository work rather than producing another planning-only reply.
+Start with the [current audit](ROADMAP.md#current-audit), implementation order and new-chat checklist. Report the branch and commit. Follow the operating rules below.
 
 ## Current source of truth
 
 - **Working branch:** `development` at [Crown & Kingdoms](https://github.com/johnstacey16-ui/crown-and-kingdoms/tree/development) for regular code, tests, art and docs. `main` remains the GitHub default and **Vercel Production branch**; touch it only for a reviewed, accepted release or critical hotfix. GitHub default-branch file tools read `main` unless supplied `ref: 'development'`: always supply that ref for ordinary work and use non-force expected-head updates.
 - **Active product backlog and new-chat handover:** [ROADMAP.md](ROADMAP.md) begins with current evidence and the ordered work, followed by the 48 audited `AUD-###` tasks and milestones. [archived historical register](docs/HISTORY.md#retired-implementation-journals) preserves the original `CK-###` identifiers in Git history; do not replace or silently renumber them.
 - **Architecture/cleanup status:** [docs/REFACTORING_INVENTORY.md](docs/REFACTORING_INVENTORY.md). Historical detail is available through Git history (including [the pre-consolidation snapshot](https://github.com/johnstacey16-ui/crown-and-kingdoms/tree/ef2a6356692626bd60900a60c9d3e42db94da694)) and existing dated audit files. Do not create more duplicate checkpoint logs in this file.
-- **Audits and reference scope:** [docs/audits/2026-10-31-consolidated-audit.md](docs/audits/2026-10-31-consolidated-audit.md), [XBOX_SERIES_X_FULL_PARITY_AND_MULTIPLAYER_PLAN.md](XBOX_SERIES_X_FULL_PARITY_AND_MULTIPLAYER_PLAN.md), [XBOX_CONTROLLER_PARITY.md](XBOX_CONTROLLER_PARITY.md), and [FREE_HOSTING.md](FREE_HOSTING.md).
+- **Historical October audit and scope:** [docs/audits/2026-10-31-consolidated-audit.md](docs/audits/2026-10-31-consolidated-audit.md), [XBOX_SERIES_X_FULL_PARITY_AND_MULTIPLAYER_PLAN.md](XBOX_SERIES_X_FULL_PARITY_AND_MULTIPLAYER_PLAN.md), [XBOX_CONTROLLER_PARITY.md](XBOX_CONTROLLER_PARITY.md), and [FREE_HOSTING.md](FREE_HOSTING.md).
 
 ## Cross-assistant memory (paused by owner, 15 November 2026)
 

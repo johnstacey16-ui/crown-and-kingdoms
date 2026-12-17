@@ -43,7 +43,13 @@ const PAINT={terrain:null,facing:new WeakMap(),motion:new WeakMap(),resourceAmou
 function paintFogLayer(points,halfWidth,halfHeight,colour){
  if(!points.length)return;
  X.beginPath();
- for(let i=0;i<points.length;i+=2){
+ if(points.slopes){
+  for(let i=0;i<points.length;i+=5){
+   const x=points[i];
+   X.moveTo(x,points[i+1]-halfHeight);X.lineTo(x+halfWidth,points[i+2]);
+   X.lineTo(x,points[i+3]+halfHeight);X.lineTo(x-halfWidth,points[i+4]);X.closePath();
+  }
+ }else for(let i=0;i<points.length;i+=2){
   const x=points[i],y=points[i+1];
   X.moveTo(x,y-halfHeight);X.lineTo(x+halfWidth,y);
   X.lineTo(x,y+halfHeight);X.lineTo(x-halfWidth,y);X.closePath();
@@ -68,7 +74,7 @@ function drawWorldFog(points,halfWidth,halfHeight,colour){
  if(points.length<128||points.length>16384||!w||!h||w*h>4000000||!transform||transform.a<=0||transform.a!==transform.d||transform.b||transform.c||transform.e||transform.f||X.globalAlpha!==1||X.globalCompositeOperation!=='source-over'||X.shadowBlur||X.shadowOffsetX||X.shadowOffsetY||X.filter&&X.filter!=='none'){
   clearFogMaskCache();paintFogLayer(points,halfWidth,halfHeight,colour);return;
  }
- const cache=FOG_MASK_CACHE,key=[w,h,transform.a,halfWidth,halfHeight].join('|');
+ const cache=FOG_MASK_CACHE,key=[w,h,transform.a,halfWidth,halfHeight,points.slopes?1:0].join('|');
  if(cache.key!==key||cache.points.length!==points.length||!cache.points.every((n,i)=>n===points[i])){
   // Do not build an additional surface on each camera/visibility change.
   // First paint directly; cache only after the exact mask repeats.
@@ -99,35 +105,28 @@ function drawWorldFog(points,halfWidth,halfHeight,colour){
  }catch(_){clearFogMaskCache();paintFogLayer(points,halfWidth,halfHeight,colour)}
 }
 
-/* Cached isometric artwork remains authoritative; this light contour pass
- * marks simulation-owned high-ground edges without altering terrain textures. */
-function drawElevationRidge(cx,cy,x,y,i,hw,hh,charted=false){
- if(!S?.el?.[i]||(!S.ex?.[i]&&!charted))return;
- const west=x===0||S.el[i-1]<S.el[i],east=x===W-1||S.el[i+1]<S.el[i],
-       north=y===0||S.el[i-W]<S.el[i],south=y===H-1||S.el[i+W]<S.el[i];
- if(!west&&!east&&!north&&!south)return;
- X.strokeStyle='rgba(246,215,145,.72)';X.lineWidth=Math.max(.8,1.25*zm);
- X.beginPath();
- if(west){X.moveTo(cx-hw,cy);X.lineTo(cx,cy-hh)}
- if(east){X.moveTo(cx+hw,cy);X.lineTo(cx,cy+hh)}
- if(north){X.moveTo(cx+hw,cy);X.lineTo(cx,cy-hh)}
- if(south){X.moveTo(cx-hw,cy);X.lineTo(cx,cy+hh)}
- X.stroke();
-}
 function drawWorld(){
 beginGraphicsSurfaceUse();try{
 const selectedUnits=new Set(S.sel);X.imageSmoothingEnabled=true;X.imageSmoothingQuality='high';const cs4=[[0,0],[CW,0],[0,CH],[CW,CH]].map(p=>s2w(p[0],p[1])),xs=cs4.map(p=>p[0]),ys=cs4.map(p=>p[1]),x0=Math.max(0,Math.floor(Math.min(...xs))-1),x1=Math.min(W-1,Math.ceil(Math.max(...xs))+1),y0=Math.max(0,Math.floor(Math.min(...ys))-1),y1=Math.min(H-1,Math.ceil(Math.max(...ys))+1),hw=TW/2,hh2=TH/2,L=[],fogHidden=[],fogExplored=[],timed=!!perfHud,startChunk=timed?performance.now():0;const charted=hasCircumnavigation(0),useChunks=CHK&&perfLayerMode!==2&&drawChunks(x0,x1,y0,y1,charted)!==false;
 if(timed)perfChunksMs=performance.now()-startChunk;
 const startTiles=timed?performance.now():0;
-for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x,cx=(x-y)*hw-cam.x,cy=(x+y+1)*hh2-cam.y;if(cx<-hw||cx>CW+hw||cy<-hh2-50||cy>CH+hh2+50)continue;const wv=S.wt[i],hv=useChunks?0:hsh(x,y);
-if(perfLayerMode!==2){if(useChunks){if((S.ex[i]||charted)&&wv===1&&((x+y)&1)&&Math.sin(gt*1.6+x*.8+y*.6)>.55){X.strokeStyle='rgba(255,255,255,.28)';X.beginPath();X.moveTo(cx-8*zm,cy);X.lineTo(cx+6*zm,cy);X.stroke()}}else if(wv){const sh=wv===2;X.fillStyle=sh?'#68b3cd':hv<.5?'#2a6aa3':'#2c70ab';dia(cx,cy,hw+1,hh2+1);X.fill();
+for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x,cx=(x-y)*hw-cam.x,cy=(x+y+1)*hh2-cam.y;if(cx<-hw||cx>CW+hw||cy<-hh2-50||cy>CH+hh2+50+28*zm)continue;const wv=S.wt[i],hv=useChunks?0:hsh(x,y);
+if(perfLayerMode!==2){
+ // Cached terrain already includes elevation. Only fog and uncached tiles need corners.
+ const fog=!S.ex[i]&&!charted?fogHidden:!S.vs[i]?fogExplored:null;
+ let north,east,south,west;
+ if(!useChunks||fog){
+  north=groundCorner(x,y);east=groundCorner(x+1,y);south=groundCorner(x+1,y+1);west=groundCorner(x,y+1);
+ }
+if(!useChunks&&(north||east||south||west)){
+ X.save();try{X.translate(cx,cy);X.scale(zm,zm);paintGroundTile(X,x,y,0,0)}finally{X.restore()}
+}else if(useChunks){if((S.ex[i]||charted)&&wv===1&&((x+y)&1)&&Math.sin(gt*1.6+x*.8+y*.6)>.55){X.strokeStyle='rgba(255,255,255,.28)';X.beginPath();X.moveTo(cx-8*zm,cy);X.lineTo(cx+6*zm,cy);X.stroke()}}else if(wv){const sh=wv===2;X.fillStyle=sh?'#68b3cd':hv<.5?'#2a6aa3':'#2c70ab';dia(cx,cy,hw+1,hh2+1);X.fill();
 if(!sh){if(Math.sin(gt*1.6+x*.8+y*.6)>.55){X.strokeStyle='rgba(255,255,255,.28)';X.beginPath();X.moveTo(cx-8,cy);X.lineTo(cx+6,cy);X.stroke()}
 if((x>0&&!S.wt[i-1])||(x<W-1&&!S.wt[i+1])||(y>0&&!S.wt[i-W])||(y<H-1&&!S.wt[i+W])){X.strokeStyle='rgba(235,248,255,.5)';X.lineWidth=2;dia(cx,cy,hw-2,hh2-1);X.stroke();X.lineWidth=1}}else{X.fillStyle='rgba(240,225,170,.4)';X.fillRect(cx-6+hv*10,cy-1,3,2)}}
 else{const coast=(x>0&&S.wt[i-1]===1)||(x<W-1&&S.wt[i+1]===1)||(y>0&&S.wt[i-W]===1)||(y<H-1&&S.wt[i+W]===1),dirt=hsh(x>>2,y>>2)<.1,pn=hsh((x>>3)+99,(y>>3)+7);X.fillStyle=coast?'#cdbd82':dirt?(hv<.5?'#8d7b4c':'#867449'):(pn<.25?GCd:pn>.8?GCl:GC)[(hv*6)|0];dia(cx,cy,hw+1,hh2+1);X.fill();
 if(!coast&&!dirt){if(hv>.8){X.strokeStyle='#3e7a30';X.lineWidth=1;X.beginPath();X.moveTo(cx-6,cy+2);X.lineTo(cx-4,cy-3);X.moveTo(cx-3,cy+2);X.lineTo(cx-2,cy-4);X.moveTo(cx+3,cy+3);X.lineTo(cx+4,cy-2);X.stroke()}else if(hv<.03){X.fillStyle=hv<.015?'#f4e04d':'#f2f2f2';X.fillRect(cx+hv*100-1,cy-1,3,3)}const tuft=hsh(x*13+7,y*19+3);if(tuft>.91){const tx=cx+(hsh(x+31,y+17)-.5)*14,ty=cy+(hsh(x+11,y+41)-.5)*6;X.strokeStyle=tuft>.97?'#577d35':'#426d2d';X.lineWidth=1;X.beginPath();X.moveTo(tx-3,ty+2);X.lineTo(tx-4,ty-2);X.moveTo(tx,ty+2);X.lineTo(tx,ty-4);X.moveTo(tx+3,ty+2);X.lineTo(tx+5,ty-1);X.stroke();if(tuft>.985){X.fillStyle='#d8c57b';X.beginPath();X.arc(tx+1,ty-4,1.2,0,7);X.fill()}}}else if(dirt&&!coast&&hv>.45){const peb=hsh(x*5+81,y*7+29);if(peb>.87){X.fillStyle=peb>.96?'rgba(205,190,151,.7)':'rgba(63,51,35,.45)';X.beginPath();X.ellipse(cx+(hv-.5)*12,cy+(peb-.9)*12,1.8,1,0,0,7);X.fill()}}}
+ if(fog){fog.slopes=true;fog.push(cx,cy-north*zm,cy-east*zm,cy-south*zm,cy-west*zm)}
 }
-if(perfLayerMode!==2&&S.el?.[i])drawElevationRidge(cx,cy,x,y,i,hw,hh2,charted);
-if(perfLayerMode!==2){if(!S.ex[i]&&!charted)fogHidden.push(cx,cy);else if(!S.vs[i])fogExplored.push(cx,cy)}
 if(S.ex[i]){const n=S.nd[i];if(n&&n.amt>0)L.push([x+y+1,0,n])}}
 const startFog=timed?performance.now():0;
 if(perfLayerMode!==2){
@@ -139,8 +138,11 @@ if(perfLayerMode===1){perfNodeMs=perfBuildingMs=perfUnitMs=perfOtherWorldMs=0;pe
 const startObjects=timed?performance.now():0;
 // Opt-in object isolation excludes corpses and rubble from category samples.
 if(!perfObjectPass){for(const q of rub){const age=gt-q.t;if(age>40||!Number.isFinite(q.x)||!Number.isFinite(q.y)||q.x+q.s<x0-2||q.x>x1+2||q.y+q.s<y0-2||q.y>y1+2||!S.ex[q.y*W+q.x])continue;const N=w2s(q.x,q.y),E=w2s(q.x+q.s,q.y),Sx=w2s(q.x+q.s,q.y+q.s),Wv=w2s(q.x,q.y+q.s);X.globalAlpha=Math.min(1,(40-age)/10);X.fillStyle='#5b4a38';poly([N,E,Sx,Wv]);X.fill();X.fillStyle='#8a8378';for(let k=0;k<q.s*3;k++){const a=hsh(q.x*7+k,q.y*5)*q.s,b=hsh(q.y*3+k,q.x*11)*q.s,P=w2s(q.x+a,q.y+b);X.fillRect(P[0]-3,P[1]-3,6,4)}if(age<4){X.fillStyle='rgba(120,110,100,'+(.5-age/8)+')';const C=w2s(q.x+q.s/2,q.y+q.s/2);X.beginPath();X.arc(C[0],C[1]-12-age*8,16+age*4,0,7);X.fill()}X.globalAlpha=1}
-for(const c of corp){const age=gt-c.t;if(age>10||!Number.isFinite(c.x)||!Number.isFinite(c.y)||c.x<x0-3||c.x>x1+3||c.y<y0-3||c.y>y1+3)continue;const P=w2s(c.x,c.y),sz=USZ(c.k),body=ASSET.n?assetFrame(c.k,c.tm,0,0,gt):null,sp=body?null:spr(c.k+'|'+c.tm+'|0|0',sz[0],sz[1],g=>paintUnit(g,c.k,teamColor(c.tm),0,0));X.save();X.translate(P[0],P[1]);X.globalAlpha=Math.min(1,(10-age)/4);
-if(c.sh){const k2=Math.min(1,age/1.2);X.translate(0,k2*18*zm);X.scale(1,1-k2*.5);X.globalAlpha*=1-k2*.6}else{const a=Math.min(1,age/.55);if(c.fd<0)X.scale(-1,1);X.rotate(a*1.45);X.translate(0,a*2*zm)}
+for(const c of corp){const age=gt-c.t;if(age>10||!Number.isFinite(c.x)||!Number.isFinite(c.y)||c.x<x0-3||c.x>x1+3||c.y<y0-3||c.y>y1+3)continue;const P=w2s(c.x,c.y),sz=USZ(c.k),
+// Hold the final painted pose through the existing ten-second fade.
+fall=c.k==='vil'&&!c.sh&&ASSET.n?assetFrame('vil_fall',c.tm,3,0,Math.max(0,Math.min(.75,age))):null,
+body=fall||(ASSET.n?assetFrame(c.k,c.tm,0,0,gt):null),sp=body?null:spr(c.k+'|'+c.tm+'|0|0',sz[0],sz[1],g=>paintUnit(g,c.k,teamColor(c.tm),0,0));X.save();X.translate(P[0],P[1]);X.globalAlpha=Math.min(1,(10-age)/4);
+if(c.sh){const k2=Math.min(1,age/1.2);X.translate(0,k2*18*zm);X.scale(1,1-k2*.5);X.globalAlpha*=1-k2*.6}else if(fall){if(c.fd<0)X.scale(-1,1)}else{const a=Math.min(1,age/.55);if(c.fd<0)X.scale(-1,1);X.rotate(a*1.45);X.translate(0,a*2*zm)}
 if(body){const f=body.f,sc=body.sc*zm;X.drawImage(body.img,f.x,f.y,f.w,f.h,-f.ax*sc,-f.ay*sc,f.w*sc,f.h*sc)}else X.drawImage(sp,-sz[0]/2*zm,-(sz[1]-8)*zm,sz[0]*zm,sz[1]*zm);X.restore()}X.globalAlpha=1
 }
 for(const b of S.bs){if(!Number.isFinite(b.x)||!Number.isFinite(b.y)||b.x+b.s<x0-5||b.x>x1+5||b.y+b.s<y0-5||b.y>y1+5)continue;if(b.t!==0&&!S.ex[b.y*W+b.x])continue;const P=w2s(b.x+b.s/2,b.y+b.s/2);if(P[0]<-160||P[0]>CW+160||P[1]<-180||P[1]>CH+180)continue;L.push([b.x+b.y+b.s,1,b])}

@@ -12,7 +12,7 @@ assert.match(html, /if\(k==='age'\)\{if\(b\.k!=='tc'\)\{if\(!t\)note\('Advance A
   'Age advancement must only start from a Town Centre');
 assert.match(html, /d=TE\[k\];if\(!d\|\|!Array\.isArray\(B\[b\.k\]\.rs\)\|\|!rsOf\(b\)\.includes\(k\)\)\{if\(!t\)note\('Research unavailable at this building'\);return false\}/,
   'Unknown research and upgrades from the wrong building must be rejected before spending resources');
-assert.match(html, /if\(!can\(t,d\.cost\)\)\{if\(!t\)note\('Not enough resources'\);return false\}pay\(t,d\.cost\);b\.rs=\{k,t:d\.t\};return true/,
+assert.match(html, /if\(!can\(t,d\.cost\)\)\{if\(!t\)note\('Not enough resources'\);return false\}pay\(t,d\.cost\);b\.rs=\{k,t:d\.t\};(?:\s*if\([^{};]+\)note\([^;]+\);)?\s*return true/,
   'Valid, affordable research must retain the normal payment and research-queue flow');
 
 const techStart = html.indexOf('const TE={');

@@ -27,14 +27,21 @@ function unitTrainingUnlock(b,kind,world=S){
   pre&&!techs?.[team]?.[pre]?'Requires '+TE[pre].n:'';
  return {age:requiredAge,pre,state:reason?'locked':'available',reason};
 }
-function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age){
+function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip){
  if(kind==='mercKipchak')return {};
  const cost=U[kind]?.cost||{};
  const unit=U[kind],age=ages?.[team];
+ // Hunnic mobile archers retain their wood cost; only gold falls with age.
+ if(civs?.[team]===17&&kind==='cavarch'&&age>=2)
+  return {...cost,g:Math.ceil(cost.g*(age>=3?.75:.8))};
  if(civs?.[team]===27){
   if(kind==='gal')return {...cost,g:30};
   if(kind==='demo')return {w:45,g:80};
-  if(kind==='trn')return BURMESE_TRANSPORT.cost;
+ }
+ if(kind==='trn'){
+  const price=civs?.[team]===27?BURMESE_TRANSPORT.cost:cost;
+  const factor=civilizationTeamBonusFactor(team,'transportCost',{civ:civs,dip});
+  return factor===1?price:Object.fromEntries(Object.entries(price).map(([r,n])=>[r,Math.ceil(n*factor)]));
  }
  if(kind==='vil'&&civs?.[team]===13){
   const discount=[8,13,18,23][age];
@@ -82,8 +89,10 @@ function train(b,k){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech
    if(typeof popLimit==='number'&&Number.isFinite(popLimit)&&!unitFitsPopulation(t,kind,population,popLimit))
     note('Population limit reached ('+population+'/'+popLimit+')');
    else{
-    const houses=Math.ceil((Math.round(population*10)+unitPopulationTenths(t,kind)-capacity*10)/50);
-    note('Population full ('+population+'/'+capacity+'): build '+houses+' House'+(houses===1?'':'s'));
+    const room=populationSupportRoom(t),support=populationSupportKind(t);
+    const count=Math.ceil((Math.round(population*10)+unitPopulationTenths(t,kind)-capacity*10)/(room*10));
+    const name=support==='outpost'?'Camp Outpost':'House';
+    note('Population full ('+population+'/'+capacity+'): build '+count+' '+name+(count===1?'':'s'));
    }
   }
   return false;
@@ -123,6 +132,6 @@ function productionQueueWait(b){
  if(!b?.done||!(b.hp>0)||!Number.isInteger(b.t)||!S?.tech?.[b.t]||!q||!U[q.k]||!Number.isFinite(q.t)||q.t>0)return null;
  const live=livePopulation(b.t);
  if(typeof popLimit==='number'&&Number.isFinite(popLimit)&&!unitFitsPopulation(b.t,q.k,live,popLimit))return {label:'Population limit',hint:'The match population limit has been reached.'};
- if(!unitFitsPopulation(b.t,q.k,live))return {label:'Housing needed',hint:'Build Houses to continue training.'};
+ if(!unitFitsPopulation(b.t,q.k,live))return populationSupportKind(b.t)==='outpost'?{label:'Camp space needed',hint:'Build Camp Outposts to continue training.'}:{label:'Housing needed',hint:'Build Houses to continue training.'};
  return spawnPos(b)?null:{label:'Exit blocked',hint:'Clear space around this building to release trained units.'};
 }

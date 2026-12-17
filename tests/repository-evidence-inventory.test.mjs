@@ -26,6 +26,9 @@ test('README source inventory is current and can be regenerated without changing
   .replace(/\*\*\d+ of \d+ playable unit kinds\*\*/,'**1 of 2 playable unit kinds**')
   .replace(/\*\*\d+ of \d+ painted building bases\*\*/,'**1 of 2 painted building bases**');
  assert.notEqual(stale,readme);
+ const changed=refreshReadmeInventory(readme,{...inventory,partial:2,pairedTechnologies:3,eliteEntries:4});
+ assert.ok(changed.includes('2 of '+inventory.civilizations+' factions are marked partial. 3 register two distinct unique technology IDs and 4 register an Elite upgrade.'));
+ assert.equal(refreshReadmeInventory(changed,inventory),readme);
  assert.equal(refreshReadmeInventory(stale,inventory),readme);
  assert.throws(()=>refreshReadmeInventory(readme.replace('**Campaigns:**','**Missions:**'),inventory),/exactly one README campaigns field/);
  assert.throws(()=>refreshReadmeInventory(readme+'\n'+readme,inventory),/exactly one README tree inventory field/);
@@ -112,4 +115,23 @@ test('development branch runs GitHub validation without automatic Vercel preview
  assert.match(read('docs/VERCEL_RELEASES.md'),/release\/YYYY-MM-DD/,
   'release instructions must name the disposable branch used instead of development');
  assert.match(read('docs/VERCEL_RELEASES.md'),/merge.*development.*main/i);
+});
+
+test('audit entry points distinguish archived findings, current work and sampled production',()=>{
+ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+ const roadmap=read('ROADMAP.md');
+ assert.match(roadmap,/^## Current audit$/m);
+ for(const path of ['README.md','AGENTS.md'])
+  assert.ok(read(path).includes('ROADMAP.md#current-audit'),path+' must point to the current audit');
+ const archive=read('docs/audits/2026-10-31-consolidated-audit.md').split('## 1.')[0];
+ assert.match(archive,/superseded for current status/i);
+ assert.ok(archive.includes('/development/ROADMAP.md#current-audit'));
+ for(const label of ['Production','Development']){
+  const row=roadmap.split('\n').find(line=>line.startsWith('| '+label+' |'));
+  assert.match(row||'',/\/commit\/[0-9a-f]{40}\)/,label+' evidence needs a pinned revision');
+ }
+ assert.equal(roadmap.split('**Next content batch:**').length,2);
+ assert.doesNotMatch(roadmap,/Immediate engineering order|26 playable entries|existing 26 partial civilizations/i);
+ for(const [,path] of roadmap.matchAll(/\]\((tests\/[^)]+\.mjs)\)/g))
+  assert.ok(read(path).length,'Missing regression evidence '+path);
 });

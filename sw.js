@@ -4,9 +4,17 @@
    Cross-origin Supabase traffic and non-GET requests are never intercepted. */
 'use strict';
 
-const ART_REVISION = '054cca667486a05f3d6acc9847e3505b1b14da3bdf7577fef02222845b46c368';
+const ART_REVISION = 'c09214b86c4291eb1bedb97f82bfc213e506a1c5aee391f39f74833cd1278a65';
 const CACHE_NAME = 'ck-shell-v355-shore-fishing-' + ART_REVISION;
 const CORE_ASSETS = [
+  './assets/painted-motion-hulk.webp',
+  './assets/painted-motion-petard.webp',
+  './assets/painted-motion-siege-tower.webp',
+  './assets/painted-motion-slinger.webp',
+  './assets/painted-motion-ghulam.webp',
+  './assets/painted-motion-condottiero.webp',
+  './assets/painted-motion-longship.webp',
+  './assets/painted-motion-dromon.webp',
   './assets/painted-elite-footkonnik.webp',
   './assets/painted-elite-orgun.webp',
   './assets/painted-elite-husswagon.webp',
@@ -52,6 +60,8 @@ const CORE_ASSETS = [
   './assets/painted-building-folwark.webp',
   './assets/painted-building-fchurch.webp',
   './assets/painted-building-mule.webp',
+  './assets/painted-building-caravanserai.webp',
+  './assets/painted-building-bombardtower.webp',
   './assets/painted-building-feitoria.webp',
   './assets/painted-building-krepost.webp',
   './assets/painted-building-donjon.webp',

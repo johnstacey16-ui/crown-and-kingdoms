@@ -130,6 +130,10 @@ function removeTeamFrameEntry(key,canvas,group,evicted=false){
   TEAM_FRAME_CACHE.evictions++;group.evictions++;GRAPHICS_TRACE.frame.tintEvictions++;
   if(predicted){TEAM_FRAME_CACHE.predictionDiscards++;GRAPHICS_TRACE.frame.predictDiscards++}
  }
+ retireTeamFrame(canvas,evicted);
+}
+function retireTeamFrame(canvas,evicted=false){
+ if(typeof retireTroopTintCopies==='function')retireTroopTintCopies(canvas,evicted);
  if(typeof retireGraphicsSurface==='function')retireGraphicsSurface(canvas);
 }
 function clearTeamFrameCache(){
@@ -138,7 +142,7 @@ function clearTeamFrameCache(){
  const images=[...TEAM_FRAME_CACHE.entries.values()];
  TEAM_FRAME_CACHE.entries.clear();TEAM_FRAME_CACHE.pixels=0;
  for(const group of Object.values(TEAM_FRAME_GROUPS)){group.entries.clear();group.predicted.clear();group.predictedPixels=0;group.pixels=0}
- if(typeof retireGraphicsSurface==='function')for(const image of images)retireGraphicsSurface(image);
+ for(const image of images)retireTeamFrame(image);
 }
 function teamFrameCacheKey(atlas,team,f,category,color){
  let id=TEAM_FRAME_CACHE.ids.get(atlas.img);
@@ -264,6 +268,41 @@ function loadAtlas(id,src,meta){const a={img:null,meta,ok:false};ASSET.atl[id]=a
 // global while rendering a multiplayer projection. Missing Elite art falls back.
 function unitAssetFrame(kind,team,pose,elite=false,predict=false,allowTransient=false){
  const frame=key=>assetFrame(key,team,pose.state||0,0,pose.time,pose.heading,pose.phase,predict,allowTransient);
+ if((kind==='vil'||kind==='mil')&&pose.state===1){
+  const dir=pose.walkDir;
+  if(dir===2||dir===6){
+   const vertical=frame(kind+(dir===2?'_south':'_north'));
+   if(vertical){vertical.cardinalVertical=true;return vertical}
+  }
+  if(dir===0||dir===4){
+   const side=frame(kind+'_east');
+   if(side)return side;
+  }
+  if(dir===5||dir===7||((dir===undefined||dir===6)&&pose.away)){
+   const rear=frame(kind+'_away');
+   if(rear)return rear;
+  }
+ }
+ if(kind==='vil'&&pose.state===3&&pose.hunting){
+  const game=frame('vil_hunt');
+  if(game){game.hunting=true;return game}
+ }
+ if(kind==='vil'&&pose.state===3&&pose.foraging){
+  const basket=frame('vil_forage');
+  if(basket){basket.foraging=true;return basket}
+ }
+ if(kind==='vil'&&pose.state===3&&pose.hammering){
+  const hammer=frame('vil_build');
+  if(hammer){hammer.hammering=true;return hammer}
+ }
+ if(kind==='vil'&&pose.state===3&&pose.harvesting){
+  const crop=frame('vil_farm');
+  if(crop){crop.harvesting=true;return crop}
+ }
+ if(kind==='vil'&&pose.state===3&&pose.woodcutting){
+  const chop=frame('vil_wood');
+  if(chop){chop.woodcutting=true;return chop}
+ }
  if(elite){const art=frame(kind+'_elite');if(art){art.elite=true;return art}}
  return frame(kind);
 }

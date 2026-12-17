@@ -7,8 +7,7 @@ const html = readFileSync(new URL('../js/config.js', import.meta.url), 'utf8') +
 const researchPolicy = readFileSync(new URL('../js/ai-policy.js', import.meta.url), 'utf8');
 
 // Source-level guards for technology effects on current and future game objects.
-assert.match(html, /function farmFood\(t\)\{const q=S\.tech\[t\]\|\|\{\};return 175\+\(q\.coll\?75:0\)\+\(q\.plow\?125:0\)\+\(q\.crop\?175:0\)\}/, 'farm capacity must reflect researched Horse Collar, Heavy Plow and Crop Rotation');
-assert.match(html, /if\(\['coll','plow','crop'\]\.includes\(k\)\)\{const add=k==='coll'\?75:k==='plow'\?125:175;for\(const n of S\.nodes\)if\(n\.k==='f'&&n\.fm&&n\.t===b\.t&&S\.nd\[n\.y\*W\+n\.x\]===n\)n\.amt\+=add\}/, 'farm capacity research must also extend existing farms');
+// Live farm capacity and research effects are exercised in civilization-sicilian-donjon.test.mjs.
 assert.match(html, /if\(e\.hpb\)\{\s*T0\.hpb=T0\.hpb\|\|\{\};\s*for\(const q in e\.hpb\)\{\s*T0\.hpb\[q\]=\(T0\.hpb\[q\]\|\|0\)\+e\.hpb\[q\];\s*for\(const x of S\.us\)\{[\s\S]*?if\(x\.t===b\.t&&x\.k===q&&x\.hp>0\)x\.hp\+=e\.hpb\[q\]/, 'unit hit-point upgrades must update existing units as well as the tech ledger');
 assert.match(html, /hp:unitMaxHealth\(k,t\)/, 'newly created units must inherit researched hit-point upgrades');
 assert.match(html, /if\(e\.atkb\)\{T0\.atkb=T0\.atkb\|\|\{\};for\(const q in e\.atkb\)T0\.atkb\[q\]=\(T0\.atkb\[q\]\|\|0\)\+e\.atkb\[q\]\}/, 'unit attack upgrades must update the shared tech ledger');
@@ -151,7 +150,8 @@ const speedEnd=movement.indexOf('const mv=(u,dx,dy)=>',speedStart);
 assert.ok(speedStart>=0&&speedEnd>speedStart,'shared unit speed calculation must be present');
 const speedContext={S:{tech:[{husb:1}]},U:{knight:{sp:1},mil:{sp:1},vil:{sp:1}},
   CAVARM:new Set(['knight']),INFARM:new Set(['mil'])};
-const speed=vm.runInNewContext(movement.slice(speedStart,speedEnd)+'\n;unitSpeed;',speedContext);
+const mountedSource=readFileSync(new URL('../js/economy.js',import.meta.url),'utf8').match(/^function isMountedUnit.*$/m)[0];
+const speed=vm.runInNewContext(mountedSource+'\n'+movement.slice(speedStart,speedEnd)+'\n;unitSpeed;',speedContext);
 assert.equal(speed({t:0,k:'knight'}),1.1,'Husbandry grants ten percent speed to mounted units');
 assert.equal(speed({t:0,k:'mil'}),1,'Husbandry alone cannot accelerate infantry');
 assert.equal(speed({t:0,k:'vil'}),1,'Husbandry alone cannot accelerate villagers');
@@ -159,7 +159,7 @@ speedContext.S.tech[0].squires=1;
 assert.equal(speed({t:0,k:'mil'}),1.1,'Squires independently improves infantry mobility');
 for(const kind of ['scout','knight','camel','coust','centurion','monaspa','shrivamsha'])
  assert.ok(cavalryKinds.has(kind),'Mounted classification covers '+kind+' consistently');
-assert.match(researchPolicy, /if\(k==='husb'&&ownCav>=3\)score\+=22/,
+assert.match(researchPolicy, /if\(k==='husb'&&ownMounted>=3\)score\+=22/,
   'AI should value Husbandry when it has a meaningful mounted force');
 assert.match(html, /const rank=k==='mil'\?\(T\.champ\?'champ':T\.twohand\?'twohand':T\.longs\?'long':T\.man\?'man':''\)/,
   'The battlefield renderer must use the highest researched sword-line tier');
@@ -195,7 +195,7 @@ const techEnd = html.indexOf('};', techStart);
 assert.ok(techStart >= 0 && techEnd > techStart, 'Technology table must remain identifiable');
 const techText = html.slice(techStart, techEnd + 1);
 const techMatches = [...techText.matchAll(/(?:const TE=\{|,)\s*([A-Za-z][A-Za-z0-9]*):\{n:/g)];
-const handledFlags = new Set(['gath','carry','wheel','handcart','squires','arson','parthianTactics','forging','ironCasting','blastFurnace','atkR','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3','cons','husb','fw','gtow','keep','crane','mas','slit','axe','saw','twoManSaw','gmine','smine','coll','plow','crop','atkR2','bodkin','ballistics','thumb','devotion','faith','heresy','redemption','atonement','fervor','blockPrinting','illumination','theocracy','herbalMedicine','murderHoles','siegeEngineers','careening','dryDock','clinkerConstruction','carvelHull','fishingLines','gillnets','heatedShot','caravan','guilds','bombardTower']);
+const handledFlags = new Set(['gath','carry','wheel','handcart','squires','arson','parthianTactics','forging','ironCasting','blastFurnace','atkR','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3','cons','husb','fw','gtow','keep','crane','mas','slit','axe','saw','twoManSaw','gmine','smine','veinSurvey','quarryHaulage','coll','plow','crop','atkR2','bodkin','ballistics','thumb','devotion','faith','heresy','redemption','atonement','fervor','blockPrinting','illumination','theocracy','herbalMedicine','murderHoles','siegeEngineers','careening','dryDock','clinkerConstruction','carvelHull','fishingLines','gillnets','heatedShot','caravan','guilds','bombardTower']);
 const techRows = techMatches.map((match,index)=>{
  const end=index+1<techMatches.length?techMatches[index+1].index:techText.length;
  const block=techText.slice(match.index,end);

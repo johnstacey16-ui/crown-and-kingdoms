@@ -82,3 +82,30 @@ test('benchmark visibility in Xbox menu, continuous overlay, stable median and c
  assert.equal(run('canvasBenchmarkMedian([100,10,500])'),100);
  assert.equal(run('canvasBenchmarkMedian([])'),null);
 });
+
+test('fixture tick diagnostics count only individual visible offline sample ticks and evict old overruns',()=>{
+ const {run}=fixture();
+ const from=engine.indexOf('const timeFixtureTicks='),to=engine.indexOf('if(S&&!perfTestMatch',from);
+ assert.ok(from>=0&&to>from);
+ const loop=new vm.Script(engine.slice(from,to));
+ function batch(changes){
+  let reads=0;
+  const stage={timing:true,perfTestMatch:1,canvasBenchmark:null,document:{hidden:false},window:{},
+   acc:2,DT:1,perfStepCount:0,mode:'play',performance:{now:()=>[0,16,16,33][reads++]},
+   step(){},sampleFixtureTick:ms=>run('sampleFixtureTick('+ms+')'),...changes};
+  loop.runInNewContext(stage);
+  assert.equal(stage.perfStepCount,2);
+  return reads;
+ }
+ for(const blocked of [{timing:false},{perfTestMatch:0},{canvasBenchmark:{}},{document:{hidden:true}},{window:{CK_NET:{isRunning:()=>true}}}])
+  assert.equal(batch(blocked),0);
+ assert.equal(run('fixtureTickWindow'),null);
+ assert.equal(batch({}),4);
+ assert.equal(run('fixtureTickWindow.over'),1);
+ run('for(let i=0;i<899;i++)sampleFixtureTick(2)');
+ assert.equal(run('fixtureTickWindow.n'),900);
+ assert.equal(run('fixtureTickWindow.over'),1);
+ run('sampleFixtureTick(3)');
+ assert.equal(run('fixtureTickWindow.over'),0);
+ assert.match(ui,/TICKS >16ms/);
+});

@@ -56,6 +56,9 @@ export function readPublicInventory(root=ROOT){
  return {
   ...reportRepositoryInventory(root),
   civilizations:catalogue.civilizations.length,
+  partial:catalogue.civilizations.filter(c=>c.status==='partial').length,
+  pairedTechnologies:catalogue.civilizations.filter(c=>c.uniqueTechnology&&c.secondUniqueTechnology&&c.uniqueTechnology!==c.secondUniqueTechnology).length,
+  eliteEntries:catalogue.civilizations.filter(c=>c.eliteUpgrade).length,
   regionalUnitEntries:catalogue.regionalUnitAccess.entries.length,
   campaignMissions,
   totalUnits:graphics.units.length,
@@ -82,6 +85,11 @@ export function refreshReadmeInventory(readme,m){
   '**'+m.motionUnits+' of '+m.totalUnits+' playable unit kinds**','unit art');
  replaceOnce(/\*\*\d+ of \d+ painted building bases\*\*/g,
   '**'+m.paintedBuildings+' of '+m.totalBuildings+' painted building bases**','building art');
+ replaceOnce(/^- \*\*Catalogue coverage\.\*\* .*$/gm,
+  '- **Catalogue coverage.** '+m.partial+' of '+m.civilizations+' factions are marked partial. '+
+  m.pairedTechnologies+' register two distinct unique technology IDs and '+m.eliteEntries+
+  ' register an Elite upgrade. These counts measure catalogue entries. Gameplay accuracy and console acceptance require separate checks.',
+  'catalogue coverage');
  return readme;
 }
 

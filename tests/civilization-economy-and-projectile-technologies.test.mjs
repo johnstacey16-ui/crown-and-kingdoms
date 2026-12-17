@@ -395,3 +395,66 @@ test('Grand Trunk Road applies its paid Castle effect to mining, relics and Mark
  assert.equal(quote('buy'),110);
  assert.ok(Math.abs(gather(0,'g')-1.265)<1e-9);
 });
+
+test('completed Hunnic Atheism slows only hostile victory progress and preserves the live countdown on reload',()=>{
+ const run=game(17);
+ run("S.age=[3,3];S.dip=createDiplomacy(2);vm=1;S.vc=[0,0];globalThis.wonder=addB(1,'wonder',35,35,true)");
+ run('vict(100)');assert.equal(run('S.vc[1]'),100);
+ assert.equal(run("research(castle,'ut17p')"),true);
+ run('vict(20)');assert.equal(run('S.vc[1]'),120,'queued research has no effect');
+ run('upB(castle,TE.ut17p.t+.1);vict(100)');assert.equal(run('S.vc[1]'),200);
+ assert.equal(run('victoryHoldRemaining(1,S.vc[1])'),125);
+ assert.equal(run('victoryHoldRate(0)'),1);
+ assert.equal(run('victoryHoldLeader([190,200])'),0,'HUD follows shortest ETA rather than greatest raw progress');
+ assert.equal(run("saveG(false,'hunnic-vigil')"),true);
+ assert.equal(run("loadG(false,'hunnic-vigil')"),true);
+ assert.equal(run('S.vc[1]'),200);assert.equal(run('victoryHoldRemaining(1,S.vc[1])'),125);
+ run('vict(124)');assert.equal(run('S.over||null'),null);
+ run('vict(1)');assert.equal(run('S.over'),'lose');
+});
+
+test('Atheism does not stack, respects live diplomacy and does not count destroyed victory buildings',()=>{
+ const run=game(17);
+ run("S.teamN=3;S.civ=[17,0,17];S.tech=[{ut17p:1},{},{ut17p:1}];S.dip=createDiplomacy(3);vm=2;S.vc=[0,0,0];globalThis.home=addB(1,'monastery',35,35,true);S.rel=[{rl:1,x:35,y:35,m:home,c:null}]");
+ run('vict(100)');assert.equal(run('S.vc[1]'),80,'two hostile Huns do not stack');
+ run("S.dip[0][1]=S.dip[1][0]='ally'");assert.equal(run('victoryHoldRate(1)'),.8);
+ run("S.dip[2][1]=S.dip[1][2]='neutral'");assert.equal(run('victoryHoldRate(1)'),1);
+ run("S.dip[0][1]=S.dip[1][0]='enemy';S.tech[0].ut17p=0;vict(20)");assert.equal(run('S.vc[1]'),100);
+ run('home.hp=0;vict(100)');assert.equal(run('S.vc[1]'),0);
+ run("vm=1;globalThis.wonder=addB(1,'wonder',45,45,true);wonder.hp=0;vict(500)");
+ assert.equal(run('S.vc[1]'),0);assert.equal(run('S.over||null'),null);
+});
+
+test('Wonder finishes in one step follow the earliest ETA under Hunnic pressure',()=>{
+ for(const [progress,result] of [[[299,299.6],'lose'],[[299.125,299.25],'win'],[[295,296],'win']]){
+  const run=game(17);
+  run("S.dip=createDiplomacy(2);S.tech[0].ut17p=1;vm=1;addB(0,'wonder',35,35,true);addB(1,'wonder',45,45,true);S.vc="+JSON.stringify(progress));
+  assert.equal(run('victoryHoldLeader(S.vc)'),result==='win'?0:1);
+  run('vict(5)');
+  assert.equal(run('S.over'),result);
+ }
+});
+
+test('Hunnic AI saves resources without a target and prioritises hostile Wonder progress over mounted research',()=>{
+ const run=game(17);
+ run(`S.dip=createDiplomacy(2);vm=1;S.vc=[0,0];S.tech[0].ut17=1;for(const k of rsOf(castle))if(k!=='ut17p')S.tech[0][k]=1;
+ globalThis.plan=()=>aiPlanResearch(0,{my:[],vil:[],arm:[],bl:[castle],tc:castle,R:S.res[0],humanShips:[],composition:{}});
+ S.res[0]={f:500,w:0,g:500,s:0};plan()`);
+ assert.equal(run('S.tech[0].ut17p||0'),0);
+ assert.equal(run('S.res[0].g'),500);
+ run("S.res[0].w=1000;S.res[0].f=2000;S.tech[0].ut17=0;addB(1,'wonder',45,45,true);vict(5);plan()");
+ assert.equal(run('castle.rs?.k'),'ut17p');
+ assert.equal(run('S.res[0].g'),0);
+});
+
+test('Hunnic AI checks live relic holders, diplomacy and existing suppression from its own perspective',()=>{
+ const run=game(0);
+ run(`S.teamN=3;S.civ=[0,17,17];S.tech=[{},{},{}];S.dip=createDiplomacy(3);vm=0;
+ globalThis.site={t:0,done:true,hp:100};S.rel=[{m:site},{m:null}]`);
+ assert.ok(run('aiAtheismPriority(1)')>0);
+ for(const change of ["site.hp=0","site.hp=100;site.done=false","site.done=true;S.dip[1][0]='ally'","S.dip[1][0]='neutral'","S.dip[1][0]='enemy';S.tech[2].ut17p=1","S.tech[2].ut17p=0;site.t=1"]){
+  assert.equal(run(change+';aiAtheismPriority(1)'),0,change);
+ }
+ run("site.t=0;vm=2;S.rel.pop();vict(10)");
+ assert.ok(run('aiAtheismPriority(1)')>run('vm=0;aiAtheismPriority(1)'));
+});

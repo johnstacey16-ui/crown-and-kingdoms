@@ -70,14 +70,23 @@ function retainedNomadCapacity(team){
  return S?.civ?.[team]===2&&S.tech?.[team]?.ut2&&
   Number.isInteger(value)&&value>=0&&value<=1000&&value%5===0?value:0;
 }
-const capOf=t=>Math.min(popLimit,10+retainedNomadCapacity(t)+S.bs.reduce((n,b)=>{
+// Crown's Hunnic field camps replace permanent housing. The match limit
+// still applies and only living, completed support buildings provide room.
+const HUNNIC_SETTLEMENT=Object.freeze({base:20,kind:'outpost',room:8,cost:Object.freeze({w:35})});
+function populationSupportKind(team,world=S){return world?.civ?.[team]===17?HUNNIC_SETTLEMENT.kind:'house'}
+function populationSupportRoom(team,world=S){return world?.civ?.[team]===17?HUNNIC_SETTLEMENT.room:5}
+function populationSupportLabel(kind,team,world=S){
+ return kind==='outpost'&&populationSupportKind(team,world)==='outpost'?'Camp Outpost (+'+populationSupportRoom(team,world)+' room)':B[kind].n;
+}
+const capOf=t=>{const support=populationSupportKind(t),room=populationSupportRoom(t);return Math.min(popLimit,(S.civ?.[t]===17?HUNNIC_SETTLEMENT.base:10)+retainedNomadCapacity(t)+S.bs.reduce((n,b)=>{
  if(!b||b.t!==t||!b.done||b.hp<=0)return n;
  if(b.k==='krepost')return n+20;
- return b.k==='house'||b.k==='folwark'&&S.civ?.[t]===35?n+5:n;
+ if(b.k===support)return n+room;
+ return b.k==='folwark'&&S.civ?.[t]===35?n+5:n;
 },0)+
  (typeof alliedCivilizationIds==='function'&&typeof CIV!=='undefined'&&
   alliedCivilizationIds(t).some(id=>CIV[id]?.teamDockPopulation===5)?
-  5*S.bs.filter(b=>b&&b.t===t&&b.done&&b.hp>0&&b.k==='dock').length:0));
+  5*S.bs.filter(b=>b&&b.t===t&&b.done&&b.hp>0&&b.k==='dock').length:0))};
 function isMountedUnit(kind){return !!(U[kind]?.mt||CAVARM.has(kind))}
 function unitPopulationTenths(team,kind){
  const civ=S.civ?.[team],tech=S.tech?.[team];

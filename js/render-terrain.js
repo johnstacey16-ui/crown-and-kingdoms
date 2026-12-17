@@ -158,6 +158,42 @@ function terrainChunkDensity(){
  const pixels=typeof DPR==='number'&&Number.isFinite(DPR)&&DPR>0?DPR:1;
  return zm*pixels<=.55?.5:1;
 }
+// Bake a northwest light and warm crest tint into the existing tile cache.
+// The uncached painter uses the same diamond and normal at camera scale.
+const RIDGE_LIGHT=Array.from({length:41},(_,i)=>i<20?
+ 'rgba(23,33,48,'+((20-i)*.022)+')':'rgba(255,235,169,'+((i-20)*.018)+')');
+function paintRelief(g,x,y,cx,cy,hw,hh){
+ const i=y*W+x,h=S.el?.[i];
+ if(!h)return;
+ const slope=(S.el[i+1]||0)-(S.el[i-1]||0)+2*((S.el[i+W]||0)-(S.el[i-W]||0));
+ const light=Math.max(-20,Math.min(20,h+3*slope));
+ g.fillStyle=RIDGE_LIGHT[20+light];
+ g.beginPath();g.moveTo(cx,cy-hh);g.lineTo(cx+hw,cy);
+ g.lineTo(cx,cy+hh);g.lineTo(cx-hw,cy);g.closePath();g.fill();
+}
+// Each half of an isometric diamond is affine. Keep its painted texture,
+// details and lighting together and paint coplanar halves in one pass.
+function paintGroundTile(g,x,y,cx,cy){
+ const n=groundCorner(x,y),e=groundCorner(x+1,y),s=groundCorner(x+1,y+1),w=groundCorner(x,y+1);
+ if(!(n||e||s||w)){
+  paintTile(g,x,y,cx,cy);paintTileDetail(g,x,y,cx,cy);return;
+ }
+ const middle=(e+w)/2,skew=(w-e)/64,upper=1+(n-middle)/16,lower=1+(middle-s)/16;
+ function face(scale,half){
+  g.save();
+  try{
+   g.transform(1,skew,0,scale,cx,cy-middle);
+   if(half){
+    g.beginPath();g.rect(-35,half<0?-19:-.5,70,19.5);g.clip();
+   }
+   paintTile(g,x,y,0,0);
+   paintTileDetail(g,x,y,0,0);
+   paintRelief(g,x,y,0,0,32,16);
+  }finally{g.restore()}
+ }
+ if(upper===lower)face(upper,0);
+ else{face(upper,-1);face(lower,1)}
+}
 function chunkOf(cx,cy,density=terrainChunkDensity()){
  const key=cx*4096+cy,prior=TCH.get(key);
  let available=false;
@@ -167,8 +203,9 @@ function chunkOf(cx,cy,density=terrainChunkDensity()){
    TCH.delete(key);TCH.set(key,prior);return prior;
   }
  }
- const X0=cx*CKS,Y0=cy*CKS,minx=(X0-Y0-CKS+1)*32-32,miny=(X0+Y0+1)*16-16,
-  w=CKS*64,h=(2*CKS-2)*16+32;
+ const lift=S?.el?28:0;
+ const X0=cx*CKS,Y0=cy*CKS,minx=(X0-Y0-CKS+1)*32-32,miny=(X0+Y0+1)*16-16-lift,
+  w=CKS*64,h=(2*CKS-2)*16+32+lift;
  let cv2,g,ready=false;
  try{
   cv2=document.createElement('canvas');
@@ -180,8 +217,9 @@ function chunkOf(cx,cy,density=terrainChunkDensity()){
    const current=TCH.get(key);if(current?.cv===cv2)discardTerrainChunk(key,current);
   });
   for(let y=Y0;y<Math.min(H,Y0+CKS);y++)for(let x=X0;x<Math.min(W,X0+CKS);x++){
-   paintTile(g,x,y,(x-y)*32-minx,(x+y+1)*16-miny);
-   paintTileDetail(g,x,y,(x-y)*32-minx,(x+y+1)*16-miny);
+   const px=(x-y)*32-minx,py=(x+y+1)*16-miny;
+   if(lift)paintGroundTile(g,x,y,px,py);
+   else{paintTile(g,x,y,px,py);paintTileDetail(g,x,y,px,py)}
   }
   if(g.isContextLost?.())return available?prior:null;
   ready=true;
@@ -215,10 +253,11 @@ function chunkHasExploredLand(cx,cy,charted=false){
 // Retain all visible chunks (even above 320 on unusually large screens),
 // plus a capped panning margin, then trim the least-recently-used canvases.
 function drawChunks(x0,x1,y0,y1,charted=false){
+ const lift=S?.el?28:0;
  let visible=0,ready=true;const chunks=[],density=terrainChunkDensity();
  for(let cy=y0>>3;cy<=y1>>3;cy++)for(let cx=x0>>3;cx<=x1>>3;cx++){
-  const x=cx*CKS,y=cy*CKS,ox=(x-y-CKS+1)*32-32,oy=(x+y+1)*16-16;
-  const sx=ox*zm-cam.x,sy=oy*zm-cam.y,sw=CKS*64*zm,sh=((2*CKS-2)*16+32)*zm;
+  const x=cx*CKS,y=cy*CKS,ox=(x-y-CKS+1)*32-32,oy=(x+y+1)*16-16-lift;
+  const sx=ox*zm-cam.x,sy=oy*zm-cam.y,sw=CKS*64*zm,sh=((2*CKS-2)*16+32+lift)*zm;
   if(sx>=CW||sy>=CH||sx+sw<=0||sy+sh<=0)continue;
   if(!chunkHasExploredLand(cx,cy,charted))continue;
   let c;try{c=chunkOf(cx,cy,density)}catch(_){c=null}

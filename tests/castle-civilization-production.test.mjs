@@ -732,3 +732,172 @@ test('Janissary training, aim, armour and projectile impacts use the current ran
  run("gunner=S.us.find(u=>u.k==='jan')");
  assert.deepEqual(values(),[50,2,0,8,.65,3.45,.96,10]);
 });
+
+test('Gothic AI unlocks and pays for Barracks Huskarls against ranged armies, then accelerates busy queues',()=>{
+ const {run}=fixture();
+ run(`S.civ[0]=18;S.age[0]=3;
+ globalThis.hall=addB(0,'bar',44,20,true);
+ globalThis.ctx={my:[],arm:[],vil:[],bl:[castles[0],hall],tc:castles[0],R:S.res[0],humanArmy:[],humanShips:[],navalThreatCount:0,composition:{humanRanged:6,humanSiege:1,humanCav:0,humanInf:0}};
+ aiPlanResearch(0,ctx)`);
+ assert.equal(run('castles[0].rs?.k'),'ut18');
+ run("upB(castles[0],TE.ut18.t);upB(hall,120);ctx.bl=[hall]");
+ const gold=run('S.res[0].g');
+ run('aiPlanMilitaryTraining(0,ctx)');
+ assert.equal(run('hall.q[0]?.k'),'huskarl');
+ assert.equal(run('S.res[0].g'),gold-run("unitTrainingCost(0,'huskarl').g"));
+ run("ctx.bl=[castles[0],hall];aiPlanResearch(0,ctx)");
+ assert.equal(run('castles[0].rs?.k'),'ut18p');
+});
+
+test('Gothic AI skips both Barracks investments without a working site and values ordinary infantry queues',()=>{
+ const {run}=fixture();
+ run(`S.civ[0]=18;S.age[0]=3;
+ globalThis.hall=addB(0,'bar',44,20,true);
+ globalThis.plan=()=>aiPlanResearch(0,{my:[],arm:[],vil:[],bl:[castles[0],hall],tc:castles[0],R:S.res[0],humanShips:[],composition:{humanRanged:5}});
+ for(const k of rsOf(castles[0]))if(!['ut18','ut18p'].includes(k))S.tech[0][k]=1`);
+ for(const state of ['hall.done=false','hall.done=true;hall.hp=0']){
+  run(state+';plan()');
+  assert.equal(run('castles[0].rs||null'),null);
+ }
+ run("hall.hp=500;S.tech[0].ut18=1;S.tech[0].cons=0");
+ assert.equal(run("train(hall,'mil')"),true);
+ run('plan()');
+ assert.equal(run('castles[0].rs?.k'),'ut18p');
+});
+
+test('Aztec and Mayan Castle research follows the troops receiving each upgrade',()=>{
+ const {run}=fixture();
+ run(`S.age[1]=3;
+ globalThis.chooseUpgrade=(civ,kind)=>{
+  S.civ[1]=civ;S.tech[1]={};castles[1].rs=null;
+  const my=Array.from({length:4},()=>({t:1,k:kind,hp:20}));
+  aiPlanResearch(1,{my,arm:my,vil:[],bl:[castles[1]],tc:castles[1],R:S.res[1],humanShips:[],composition:{}});
+  return castles[1].rs?.k;
+ }`);
+ for(const [civ,kind,key] of [[19,'mil','ut19'],[19,'skirm','ut19p'],[20,'skirm','ut20'],[20,'eagle','ut20p']]){
+  assert.equal(run("chooseUpgrade("+civ+",'"+kind+"')"),key);
+ }
+});
+
+test('El Dorado waits for viable Eagles and counts a paid Barracks queue before the first spawn',()=>{
+ const {run}=fixture();
+ run(`S.civ[1]=20;S.age[1]=3;
+ for(const k of rsOf(castles[1]))if(k!=='ut20p')S.tech[1][k]=1;
+ globalThis.hall=addB(1,'bar',44,44,true);
+ globalThis.plan=()=>aiPlanResearch(1,{my:[{k:'plumed',hp:20},{k:'eagle',hp:0},{k:'eagle',hp:20,ld:hall}],arm:[],vil:[],bl:[castles[1],hall],tc:castles[1],R:S.res[1],humanShips:[],composition:{}});
+ hall.q=[{k:'eagle'}];hall.hp=0;plan()`);
+ assert.equal(run('castles[1].rs||null'),null);
+ run("hall.hp=500;hall.q=[]");
+ assert.equal(run("train(hall,'eagle')"),true);
+ const gold=run('S.res[1].g');
+ run('plan()');
+ assert.equal(run('castles[1].rs?.k'),'ut20p');
+ assert.equal(run('S.res[1].g'),gold-run('TE.ut20p.cost.g'));
+});
+
+test('Incan, Ethiopian and Malian research waits for eligible troops or working production queues',()=>{
+ const {run}=fixture();
+ run(`S.age[1]=3;
+ globalThis.site=addB(1,'bar',44,44,true);
+ globalThis.planWith=kind=>aiPlanResearch(1,{my:[{k:kind,hp:30}],arm:[],vil:[],bl:[castles[1],site],tc:castles[1],R:S.res[1],humanShips:[],composition:{}});
+ `);
+ for(const [civ,key,unrelated,building,kind] of [
+  [21,'ut21','kamayuk','rng','skirm'],[21,'ut21p','skirm','rng','slinger'],
+  [22,'ut22','knight','castle','shotel'],[22,'ut22p','shotel','siege','mang'],
+  [23,'ut23p','gbeto','stable','knight']
+ ]){
+  run(`S.civ[1]=${civ};S.tech[1]={};castles[1].rs=null;
+   for(const k of rsOf(castles[1]))if(k!=='${key}')S.tech[1][k]=1;
+   site.k='${building}';site.done=false;site.q=[{k:'${kind}'}];planWith('${unrelated}')`);
+  assert.equal(run('castles[1].rs||null'),null,key);
+  assert.equal(run("site.done=true;site.q=[];train(site,'"+kind+"')"),true,kind);
+  run("planWith('"+unrelated+"')");
+  assert.equal(run('castles[1].rs?.k'),key);
+ }
+});
+
+test('Korean and Magyar AI wait for paid Turtle Ship and Cavalry Archer orders before buying their upgrades',()=>{
+ const {run}=fixture();
+ run(`S.age[1]=3;globalThis.planFor=(site,kind)=>aiPlanResearch(1,{my:[{k:kind,hp:40}],arm:[],vil:[],bl:[castles[1],site],tc:castles[1],R:S.res[1],humanShips:[],composition:{}})`);
+ for(const [civ,key,other,building,unit] of [[24,'ut24','wagon','dock','turtle'],[25,'ut25p','huszar','rng','cavarch']]){
+  run(`S.civ[1]=${civ};S.tech[1]={};castles[1].rs=null;
+   for(const k of rsOf(castles[1]))if(k!=='${key}')S.tech[1][k]=1;
+   globalThis.site=addB(1,'${building}',${(civ-24)*10+50},50,true);
+   site.done=false;planFor(site,'${other}')`);
+  assert.equal(run('castles[1].rs||null'),null,key);
+  run("site.done=true");
+  assert.equal(run("train(site,'"+unit+"')"),true,unit);
+  run("planFor(site,'"+other+"')");
+  assert.equal(run('castles[1].rs?.k'),key);
+ }
+});
+
+test('Portuguese AI recognises all Arquebus recipients including completed Bombard Towers',()=>{
+ const {run}=fixture();
+ run(`S.civ[1]=26;S.age[1]=3;
+ globalThis.rate=(k,bl=[])=>aiTechnologyPriority('ut26p',{civId:26,my:[{k,hp:30}],arm:[],vil:[],bl,humanShips:[]})`);
+ assert.equal(run("rate('gal')"),0);
+ for(const kind of ['orgun','hcan','bomb','cgal'])assert.ok(run("rate('"+kind+"')")>0,kind);
+ assert.equal(run("rate('gal',[{k:'bombardTower',done:false,hp:10}])"),0);
+ assert.ok(run("rate('gal',[{k:'bombardTower',done:true,hp:10}])")>0);
+});
+
+test('Burmese, Vietnamese, Bulgarian and Tatar Castle choices track real beneficiaries',()=>{
+ const {run}=fixture();
+ run(`globalThis.rate=(k,kind,n=1,ranged=0,vil=[])=>aiTechnologyPriority(k,{
+  civId:Number(k.slice(2,4)),my:Array.from({length:n},()=>({k:kind,hp:30})),arm:[],vil,bl:[],humanShips:[],humanRanged:ranged})`);
+ for(const [key,kind,other] of [['ut27','knight','mil'],['ut27p','batele','arambai'],['ut28','batele','rattan'],['ut29','konnik','footkonnik'],['ut29p','mil','konnik'],['ut30','cavarch','rathaM']]){
+  assert.equal(run("rate('"+key+"','"+other+"')"),0,key);
+  assert.ok(run("rate('"+key+"','"+kind+"')")>0,key);
+ }
+ assert.ok(run("rate('ut27','knight',1,3)>rate('ut27','knight')"));
+ assert.ok(run("rate('ut28p','vil',1,0,[{o:'g',ct:'w',hp:20}])>rate('ut28p','rattan',5)"));
+ assert.ok(run("rate('ut30p','treb')>rate('ut30p','keshik',5)&&rate('ut30p','vil')>0"));
+});
+
+test('Bulgarian AI buys Bagains only once a Militia order is paid for',()=>{
+ const {run}=fixture();
+ run(`S.civ[1]=29;S.age[1]=3;globalThis.bar=addB(1,'bar',44,44,true);
+ for(const k of rsOf(castles[1]))if(k!=='ut29p')S.tech[1][k]=1;
+ globalThis.plan=()=>aiPlanResearch(1,{my:[],arm:[],vil:[],bl:[castles[1],bar],tc:castles[1],R:S.res[1],humanShips:[],composition:{}});
+ bar.done=false;plan()`);
+ assert.equal(run('castles[1].rs||null'),null);
+ assert.equal(run("bar.done=true;train(bar,'mil')"),true);
+ const gold=run('S.res[1].g');
+ run('plan()');
+ assert.equal(run('castles[1].rs?.k'),'ut29p');
+ assert.equal(run('S.res[1].g'),gold-run('TE.ut29p.cost.g'));
+});
+
+test('Burgundian AI reserves Flemish Revolution for an outnumbered home defence with recovery food',()=>{
+ const {run}=fixture();
+ run(`S.civ[1]=33;S.age[1]=3;S.dip=createDiplomacy(2);
+ globalThis.home=addB(1,'tc',50,50,true);addB(1,'house',60,60,true);addB(1,'house',65,65,true);
+ globalThis.workers=Array.from({length:8},()=>({k:'vil',t:1,hp:25,x:48,y:48}));
+ globalThis.raiders=Array.from({length:6},()=>({k:'knight',t:0,hp:90,x:80,y:80}));
+ S.us=[...workers,...raiders];
+ for(const k of rsOf(castles[1]))if(k!=='ut33p')S.tech[1][k]=1;
+ globalThis.plan=(arm=[])=>aiPlanResearch(1,{my:workers,arm,vil:workers,bl:[castles[1],home],tc:home,R:S.res[1],humanShips:[],composition:{}});
+ plan()`);
+ assert.equal(run('castles[1].rs||null'),null,'distant army');
+ run("raiders.forEach(u=>u.x=u.y=51);S.res[1].f=280;plan()");
+ assert.equal(run('castles[1].rs||null'),null,'cannot afford replacement workers');
+ run("S.res[1].f=380;S.dip[1][0]='ally';plan()");
+ assert.equal(run('castles[1].rs||null'),null,'allied army');
+ run("S.dip[1][0]='enemy';plan(Array.from({length:5},()=>({t:1,k:'knight',hp:90,x:52,y:52})))");
+ assert.equal(run('castles[1].rs||null'),null,'home defenders can handle the raid');
+ run('plan()');
+ assert.equal(run('castles[1].rs?.k'),'ut33p');
+ assert.equal(run('S.res[1].f'),100);
+ run("upB(castles[1],TE.ut33p.t);upB(home,120);aiTrainTownVillagers(1,[],[home],home)");
+ assert.equal(run("workers.every(u=>u.k==='flemish')"),true);
+ assert.equal(run('home.q[0]?.k'),'vil');
+});
+
+test('Cuman and Lithuanian AI value eligible queues and Burgundian Vineyards follows farmers',()=>{
+ const {run}=fixture();
+ run(`globalThis.score=(key,kind,vil=[])=>aiTechnologyPriority(key,{civId:Number(key.slice(2,4)),my:[],arm:[],vil,bl:[{k:key==='ut31'?'stable':'bar',done:true,hp:50,q:[{k:kind}]}],humanShips:[]})`);
+ assert.ok(run("score('ut31','steppe')>score('ut31','knight')"));
+ assert.ok(run("score('ut32p','spear')>score('ut32p','leitis')"));
+ assert.ok(run("score('ut33','vil',[{hp:20,tg:{fm:true}}])>score('ut33','vil',[{hp:20,tg:{fm:false}}])"));
+});

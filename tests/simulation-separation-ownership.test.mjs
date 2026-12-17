@@ -36,7 +36,8 @@ for(const fn of ['walkAxisSlide','recoverMoveRoute','walk']){
 assert.doesNotMatch(simulation,/const mv=\(u,dx,dy\)=>/);
 assert.match(separation,/function unitSpeed\(u\)/,'movement owner defines upgrade-aware speed');
 assert.doesNotMatch(simulation,/function unitSpeed\(u\)/,'coordinator does not duplicate unit speed');
-const teamSpeed=vm.runInNewContext(separation+'\n;unitSpeed',{
+const mountedSource=readFileSync(new URL('../js/economy.js',import.meta.url),'utf8').match(/^function isMountedUnit.*$/m)[0];
+const teamSpeed=vm.runInNewContext(mountedSource+'\n'+separation+'\n;unitSpeed',{
  S:{tech:[{squires:1,husb:1,wheel:1,handcart:1,fervor:1},{},]},
  U:{mil:{sp:1},knight:{sp:1},vil:{sp:.8},mon:{sp:1}},
  CAVARM:new Set(['knight']),INFARM:new Set(['mil'])

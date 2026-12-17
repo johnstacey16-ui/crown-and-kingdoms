@@ -68,9 +68,12 @@ if(S.civ?.[u.t]===37&&S.tech?.[u.t]?.ut37&&
   const age=Math.max(0,Math.min(3,S.age?.[u.t]||0));
   u.hp=Math.min(mhp(u),u.hp+[0,2,8,14][age]*dt/60);
  }
- // Polish Villagers regenerate 5/10/15/20 HP per minute by current Age.
- if(u.k==='vil'&&S.civ?.[u.t]===35&&u.hp>0&&u.hp<mhp(u))
-  u.hp=Math.min(mhp(u),u.hp+(5+5*Math.max(0,Math.min(3,S.age?.[u.t]||0)))*dt/60);
+ // Polish Villagers begin regenerating in Feudal Age.
+ if(u.k==='vil'&&S.civ?.[u.t]===35&&u.hp>0){
+  const age=S.age?.[u.t]||0;
+  const perMinute=age>0?5*(1+Math.min(age,3)):0;
+  if(perMinute&&u.hp<mhp(u))u.hp=Math.min(mhp(u),u.hp+perMinute*dt/60);
+ }
 if(u.k==='warpriest'&&S.civ?.[u.t]===41)tickWarriorPriestHealing(u,dt);
 if(u.k==='mon'&&(u.hc=(u.hc||0)-dt)<=0){u.hc=1;for(const e of S.us)if(e!==u&&e.t===u.t&&e.hp>0&&!e.ld){const dx=e.x-u.x,dy=e.y-u.y;if(dx*dx+dy*dy>=(S.civ?.[u.t]===5?64:16))continue;const max=mhp(e);if(e.hp<max)e.hp=Math.min(max,e.hp+4)}}
 if(u.k==='mon'&&u.o==='a'){const target=u.tg;if(!beginConversion([u],target)){u.o='i';u.tg=null;u.p=[];}return;}
@@ -268,6 +271,9 @@ if(d2(u.x,u.y,tg)<=1.1){
 }
 else{if(!u.p.length||u.rp<=0){const p=path(u,goalNear(tg,1));u.rp=1;if(!p){if(u.t===0&&u.autoWorker)skipAutoNode(u,tg);u.o='i';if(u.t===0)note('No route to resource');return}u.p=p}walk(u,dt)}return}
 if(u.o==='b'){if(u.k!=='vil'&&!(u.k==='serjeant'&&tg?.k==='donjon'&&tg.t===u.t&&S.civ?.[u.t]===34)){u.o='i';u.tg=null;u.p=[];return}if(!tg||tg.hp<=0||(tg.t!==u.t&&diplomacyRelation(u.t,tg.t)!=='ally')||(tg.done&&tg.hp>=tg.mh)){u.o='i';u.tg=null;if(tg&&tg.done&&tg.hp>0){const ak={lumber:'w',mine:'g',mill:'f'}[tg.k],n=ak&&findNode(u,ak,16);if(n){u.o='g';u.tg=n;u.ct=n.k;u.p=[];u.ret=0}}return}
-if(d2(u.x,u.y,tg)<=1.1){u.p=[];u.rp=0;if(tg.done)repairBuildingWithResources(u,tg,dt);else{const buildRate=(S.tech[u.t].crane?1.2:1)*(u.k==='vil'&&S.civ?.[u.t]===40?1.05:1)*(typeof georgianChurchWorkRate==='function'?georgianChurchWorkRate(u):1);const buildTime=tg.buildTime??B[tg.k].bt;tg.pr+=dt*buildRate;if(gt>(u.sn||0)){u.sn=gt+.8+Math.random()*.4;sfx('hammer',u.x,u.y)}tg.hp=Math.min(tg.mh,tg.mh*tg.pr/buildTime+1);
+if(d2(u.x,u.y,tg)<=1.1){u.p=[];u.rp=0;if(tg.done)repairBuildingWithResources(u,tg,dt);else{const sicilian=S.civ?.[u.t]===34;
+ const construction=sicilian&&tg.k==='tc'?2:
+  sicilian&&['castle','donjon','tower','bombardTower','wall','gate','palisade'].includes(tg.k)?1.5:1;
+ const buildRate=(S.tech[u.t].crane?1.2:1)*(u.k==='vil'&&S.civ?.[u.t]===40?1.05:1)*(typeof georgianChurchWorkRate==='function'?georgianChurchWorkRate(u):1)*construction;const buildTime=tg.buildTime??B[tg.k].bt;tg.pr+=dt*buildRate;if(gt>(u.sn||0)){u.sn=gt+.8+Math.random()*.4;sfx('hammer',u.x,u.y)}tg.hp=Math.min(tg.mh,tg.mh*tg.pr/buildTime+1);
 if(tg.pr>=buildTime){tg.done=true;tg.hp=tg.mh;if(tg.k==='fchurch'&&typeof grantArmenianFirstChurchRelic==='function')grantArmenianFirstChurchRelic(tg);if(tg.k==='tc'&&S.civ?.[tg.t]===30&&S.age[tg.t]>=2)spawnHerdableSheep(tg,2);sfx('built',tg.x+tg.s/2,tg.y+tg.s/2);if(tg.t===0){S.pl.bl++;note(B[tg.k].n+' complete')}}}}
 else{if(!u.p.length||u.rp<=0){const p=path(u,goalNear(tg,1));u.rp=1;if(!p){u.o='i';return}u.p=p}walk(u,dt)}}}

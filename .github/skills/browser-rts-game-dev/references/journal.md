@@ -36,3 +36,41 @@ The [complete December journal at the pre-consolidation revision](https://github
 - [Building-local recruitment allowances](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/d22c729afbd998c2b25dee6da306b8680c825fce/.github/skills/browser-rts-game-dev/references/journal.md#2026-12-10--building-local-recruit-allowances): reserve and refund limited recruitment at the building that owns the allowance; verify other buildings, completed recruits, reload and diplomacy changes.
 
 Keep future notes focused on new methods. Record ordinary implementation progress in the commit/PR and current checklist. When this journal exceeds 12,000 characters, consolidate dated entries into a commit-pinned archive with retained lessons and add the archive to the history index. Never discard source references or revision-specific evidence.
+
+### 2026-12-11 — Rate-adjusted objective progress
+- **Commit and test evidence:** `0220410e73c1` — 659 locally available Node regression cases passed, including actual research, diplomacy, rival objective timers, ETA ordering and save/load; hosted quick/focused validation required before integration.
+- **Reusable method:** Store accumulated objective progress in canonical units and derive future progress and remaining time from one live rate. Do not retroactively rewrite earned progress when research or diplomacy changes; rank visible countdowns by ETA rather than raw progress.
+- **Remaining limitations:** balance, original art, full campaign/browser and physical Xbox acceptance are separate gates.
+
+### 15 December 2026 — Seeded terrain relief ([5f8a3d7](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/5f8a3d794059de87f6325bc8e37dfc542ac47ab9))
+
+- **Reusable method** — Derive a separate random stream from the map generator state. Taper ridges around protected land and water with two distance sweeps. Bake slope lighting into the terrain cache and reuse the same painter at fallback zoom.
+- **Evidence** — Eleven headless elevation checks passed, including save validation, multiplayer checkpoint changes, opposing slope lighting and cache reuse at both densities.
+- **Open work** — Verify painted slopes in a browser and on physical Xbox. Vertical projection requires matching changes to picking, fog and object placement.
+
+### 15 December 2026 — Projected slopes ([935ec90](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/935ec903ffb91d13448f66afd9b675fe5cc830a9))
+
+- **Reusable method** — Average adjacent elevation samples at shared corners. Split each textured diamond on the same diagonal used for object heights. Invert screen coordinates along the equal-X/Y axis and check tile boundaries through several zoom levels.
+- **Evidence** — 352 local targeted checks passed including slope transforms, cursor round trips, fog and cache suites. This validates geometry in the headless harness. Browser seams, Xbox memory and physical controller acceptance remain open.
+
+### 15 December 2026 — Imperial building cutouts ([e304310](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/e304310eaef20e0409088f041f31461d0a8de3c2))
+
+- The new Caravanserai and Bombard Tower complete 30 painted base buildings. Pack native transparent cutouts with margin, preserve footprint anchors and suppress redundant shared age flags on these Imperial-only paintings.
+- Checked game-scale rendering in two team colours on a local canvas and four-team frame resolution, fallback and geometry in the building suite. Dedicated construction and destruction sheets, regional architecture, live browser and physical Xbox review remain open.
+
+### 15 December 2026 — Movement and activity coverage ([d798630](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/d798630db7e05b81c1b75d545bd60f0d53bfbf3a))
+
+- All eight remaining base types now have original walk/travel and action frames. The catalogue covers 93 playable kinds with 90 painted base sheets, including the existing three Galley aliases.
+- Check transparency before packing, reject incomplete poses, align the activity event to the authored contact pose, then compare native anchors at game scale across teams. The solo and team-map renderers retain distinct upgraded hulls.
+- Eight native 16-pose source checks, a four-team canvas sample and 369 targeted checks passed locally. Independent directions, bespoke deaths, dedicated upgraded ship paintings, browser playback and console memory remain open.
+
+### 15 December 2026 — Villager jobs and berry baskets
+[Full work notes](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/11a19a097756ee52a5e8565d4e2100e33018ebf2/.github/skills/browser-rts-game-dev/references/journal.md)
+
+- Keep mirrored cargo outside the tint cache. Check silhouettes without colour and simplify below 0.8 zoom. Hide cargo only when painted basket art resolves.
+- Select jobs by active pose and food source flags. Drive contact effects from the resolved sheet and pose clock so pause and fallback timing stay correct.
+- Preserve the original 1536×1024 area pixel for pixel. Pack eight berry poses in one 128px-high row beneath wood, farm and builder cells.
+
+### 16 December 2026 — Animation and profiling
+- [Animation notes](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/edf41cba8c7749715b8514949ee1eeb28fd6b7e7/.github/skills/browser-rts-game-dev/references/journal.md). Keep heading tests in both projections and preserve composite sheets on rebuild.
+- Separate fixed simulation ticks, browser RAF intervals and physical device FPS. Compare routes and replay outcomes before trusting faster timings. Retire derived image copies with their native source after outstanding draw batches.

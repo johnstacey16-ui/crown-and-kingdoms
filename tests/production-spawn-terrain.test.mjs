@@ -50,10 +50,14 @@ let live=5,capacity=10,spawnChecks=0;
 S.tech=[{}];
 const waits={S,U:{vil:{}},popLimit:20,livePopulation:()=>live,unitFitsPopulation:(_team,_kind,used,limit=capacity)=>used+1<=limit,
  spawnPos:b=>{spawnChecks++;return spawnPos(b)}};
-vm.createContext(waits);vm.runInContext(queues.slice(queues.indexOf('function productionQueueWait(')),waits);
+const economy=readFileSync(new URL('../js/economy.js',import.meta.url),'utf8');
+vm.createContext(waits);
+vm.runInContext(economy.slice(economy.indexOf('const HUNNIC_SETTLEMENT='),economy.indexOf('const capOf=')),waits);
+vm.runInContext(queues.slice(queues.indexOf('function productionQueueWait(')),waits);
 const selected={...tc,t:0,hp:900,done:true,q:[{k:'vil',t:4}]};
 assert.equal(waits.productionQueueWait(selected),null);assert.equal(spawnChecks,0,'active training never scans exits');
 selected.q[0].t=0;live=10;assert.equal(waits.productionQueueWait(selected).label,'Housing needed');assert.equal(spawnChecks,0);
+S.civ=[17];assert.equal(waits.productionQueueWait(selected).label,'Camp space needed');assert.equal(spawnChecks,0);S.civ=[0];
 live=20;assert.equal(waits.productionQueueWait(selected).label,'Population limit');assert.equal(spawnChecks,0);
 live=5;S.g.fill(1);S.wt.fill(0);S.nd.fill(null);
 const before=JSON.stringify({S,selected});assert.equal(waits.productionQueueWait(selected).label,'Exit blocked');

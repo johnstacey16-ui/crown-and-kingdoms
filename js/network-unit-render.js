@@ -28,7 +28,7 @@
           tile.water===2?'#719b91':['#526b3d','#586f42','#5d7446'][grain];
         if(terrain&&(!full||!paintTerrain(context,rememberedKind(x,y),x,y,px,py,sx+.3,sy+.3,false,terrainNeighborKinds(x,y,rememberedKind,view.width,view.height),resolution)))context.fillRect(px,py,sx+.3,sy+.3);
         if(full&&tile.elevation){
-          context.fillStyle='rgba(239,208,134,.10)';context.fillRect(px,py,sx+.3,sy+.3);
+          context.fillStyle='rgba(239,208,134,'+(.05+tile.elevation*.045)+')';context.fillRect(px,py,sx+.3,sy+.3);
           context.strokeStyle='rgba(243,208,132,.6)';context.lineWidth=Math.max(.65,Math.min(1.6,sx*.08));
           context.beginPath();
           if(!terrainMemory.get(tile.index-1)?.elevation){context.moveTo(px,py);context.lineTo(px,py+sy)}
@@ -99,7 +99,7 @@
       const scale=height/(sprite.referenceHeight||f.h)*(sprite.painted?1:sprite.sc||1),footX=x+size*sx/2,footY=y+(size?size*sy:2);
       context.save();
       if(size&&e.complete===false&&!sprite.painted)context.globalAlpha=.4+.45*(e.progress||0);
-      try{if(sprite.painted&&!size)drawPaintedTroop(context,sprite,footX,footY,scale,e.pose?.state||0,e.pose?.time??time,Math.cos(e.pose?.heading||0)<0,e.kind,e.pose?.phase);else if(size&&typeof drawBuildingArtwork==='function')drawBuildingArtwork(context,sprite,footX,footY,scale,e.complete!==false,e.progress,false,typeof buildingDamageStage==='function'?buildingDamageStage(e.complete!==false,e.hp,e.maxHp):0,time);else context.drawImage(sprite.img,f.x,f.y,f.w,f.h,footX-f.ax*scale,footY-f.ay*scale,f.w*scale,f.h*scale);if(!size&&typeof drawNavalClassMark==='function')drawNavalClassMark(context,e.kind,footX,footY,scale,e.pose?.time??time);}
+      try{if(sprite.painted&&!size)drawPaintedTroop(context,sprite,footX,footY,scale,e.pose?.state||0,e.pose?.time??time,!sprite.cardinalVertical&&Math.cos(e.pose?.heading||0)<0,e.kind,e.pose?.phase);else if(size&&typeof drawBuildingArtwork==='function')drawBuildingArtwork(context,sprite,footX,footY,scale,e.complete!==false,e.progress,false,typeof buildingDamageStage==='function'?buildingDamageStage(e.complete!==false,e.hp,e.maxHp):0,time);else context.drawImage(sprite.img,f.x,f.y,f.w,f.h,footX-f.ax*scale,footY-f.ay*scale,f.w*scale,f.h*scale);if(!size&&typeof drawNavalClassMark==='function')drawNavalClassMark(context,e.kind,footX,footY,scale,e.pose?.time??time);}
       catch(_){context.restore();return false;}
       context.restore();return size&&sprite.painted?'painted-building':true;
     }
@@ -110,7 +110,9 @@
       let atlas;
       const packed=e.pose?.packed&&typeof sgp==='function';
       const procedural=['petard','siegeTower','slinger','condottiero','dromon','longship','hulk','ghulam'].includes(e.kind)&&typeof paintUnit==='function';
-      if(packed||procedural){
+      const rankedHull=(e.kind==='hulk'&&e.pose?.hulkTier>0)||(e.kind==='longship'&&e.pose?.elite);
+      if(!packed&&!rankedHull)atlas=drawAtlas(e,x,y,sx,sy);
+      if(!atlas&&(packed||procedural)){
         const scale=Math.max(20,Math.min(34,sx*3.4))/(packed?49:e.kind==='siegeTower'?53:36);
         context.save();
         try{
@@ -121,7 +123,7 @@
           if(packed)sgp(context,'treb',tint,state,frame,true);else paintUnit(context,e.kind,tint,state,frame,e.kind==='hulk'?e.pose?.hulkTier:e.pose?.elite===true);
           atlas=true;
         }catch(_){atlas=false;}finally{context.restore()}
-      }else if(size&&['caravanserai','bombardTower'].includes(e.kind)&&typeof paintBld==='function'){
+      }else if(!atlas&&size&&['caravanserai','bombardTower'].includes(e.kind)&&typeof paintBld==='function'){
         context.save();
         try{
           context.translate(x+size*sx/2,y+size*sy);
@@ -130,7 +132,7 @@
           paintBld(context,e.kind,size,typeof teamColor==='function'?teamColor(e.team):color,progress,0);
           atlas=true;
         }finally{context.restore()}
-      }else atlas=drawAtlas(e,x,y,sx,sy);
+      }
       if(chosen&&e.kind==='caravanserai'&&e.complete!==false){
         const radius=B.caravanserai.tradeAura.radius;
         context.save();context.strokeStyle='rgba(111,235,197,.82)';context.setLineDash([6,5]);

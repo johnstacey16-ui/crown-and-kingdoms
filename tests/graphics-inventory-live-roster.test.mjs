@@ -17,14 +17,14 @@ test('art inventory covers every playable unit and building without phantom comp
  assert.equal(new Set(built).size,built.length,'no duplicate building asset record');
  assert.deepEqual(built,buildings,'new buildings must be explicitly inventoried');
 });
-test('previously painted base sheets remain integrated alongside the Petard fallback',()=>{
- assert.deepEqual(graphics.units.filter(entry=>!entry.paintedBase).map(entry=>entry.kind),['hulk','longship','dromon','siegeTower','ghulam','condottiero','slinger','petard']);
+test('all current base sheets are registered with movement and activity frames',()=>{
+ assert.deepEqual(graphics.units.filter(entry=>!entry.paintedBase).map(entry=>entry.kind),[]);
  for(const entry of graphics.units.filter(entry=>entry.paintedBase)){
   assert.equal(entry.walkFrames,8);assert.equal(entry.attackFrames,8);
  }
  for(const kind of ['feitoria','krepost','donjon','folwark','fchurch','mule'])
   assert.equal(graphics.buildings.find(b=>b.kind===kind)?.paintedBase,true);
- assert.deepEqual(graphics.buildings.filter(b=>!b.paintedBase).map(b=>b.kind),['caravanserai','bombardTower']);
+ assert.deepEqual(graphics.buildings.filter(b=>!b.paintedBase).map(b=>b.kind),[]);
  assert.equal(graphics.complete,false,'base sheet coverage does not establish complete graphics acceptance');
 });
 
@@ -36,7 +36,7 @@ test('original painted art production queue tracks only the remaining genuinely 
  assert.deepEqual(promised,missing,'art briefs must not claim or omit an already painted sheet');
  assert.equal(new Set(promised).size,promised.length,'one authored brief per distinct unit kind');
  assert.deepEqual(queue.shared.sourceDimensions,[1536,1024]);
- assert.deepEqual(promised,['condottiero','dromon','ghulam','hulk','longship','petard','siegeTower','slinger'],'only these eight playable kinds await painted sheets');
+ assert.deepEqual(queue.completedBaseSheets.map(a=>a.kind).sort(),['condottiero','dromon','ghulam','hulk','longship','petard','siegeTower','slinger'],'preserve the original briefs for all eight delivered sheets');
  assert.ok(queue.items.every(item=>item.state==='pending-generation'&&item.artStatus.includes('missing')));
  assert.ok(queue.items.every(item=>item.identity.length>55&&item.equipment.length>45&&item.motion.length>48));
  assert.ok(queue.items.every(item=>item.reference.startsWith('assets/painted-motion-')&&item.reference.endsWith('.webp')));
@@ -46,4 +46,41 @@ test('original painted art production queue tracks only the remaining genuinely 
  assert.match(packer,/sources\[kind\]\|\|existsSync\(/,'approved new art is optional until it exists');
  assert.match(packer,/selectedKinds\.length\*16/,'rebuild reports actual original poses, not missing future art');
  assert.match(packer,/info\.width!==1536\|\|info\.height!==1024/,'new source has native sprite-sheet dimensions');
+});
+
+test('the eight new base sheets preserve native poses for every team and offline loading',()=>{
+ const catalog=JSON.parse(readFileSync(new URL('../assets/atlas-manifest.json',import.meta.url),'utf8'));
+ const offline=JSON.parse(readFileSync(new URL('../assets/art-revisions.json',import.meta.url),'utf8'));
+ const queue=JSON.parse(readFileSync(new URL('../docs/painted-motion-production-queue.json',import.meta.url),'utf8'));
+ for(const {kind} of queue.completedBaseSheets){
+  const a=catalog.atlases.find(x=>x.id==='painted-motion-'+kind);
+  assert.ok(a.meta.motion&&a.meta.painted,kind);
+  assert.match(offline.files[a.src],/^[a-f0-9]{64}$/);
+  for(let team=0;team<4;team++){
+   const frames=['walk','attack'].flatMap(action=>{
+    const f=a.meta.anims[kind+'/'+action+'/'+team].frames;
+    assert.equal(f.length,8);
+    assert.deepEqual(f,a.meta.anims[kind+'/'+action+'/0'].frames);
+    return f;
+   });
+   assert.equal(new Set(frames.map(f=>f.x+','+f.y)).size,16,kind);
+   for(const f of frames)assert.ok(f.x>=0&&f.y>=0&&f.w>0&&f.h>0&&f.x+f.w<=a.meta.width&&f.y+f.h<=a.meta.height);
+  }
+ }
+});
+
+test('eight new base sheets retain full poses within a 40 MiB decoded RGBA budget',()=>{
+ const pack=JSON.parse(readFileSync(new URL('../assets/motion-manifest.json',import.meta.url),'utf8'));
+ const queue=JSON.parse(readFileSync(new URL('../docs/painted-motion-production-queue.json',import.meta.url),'utf8'));
+ let bytes=0;
+ for(const {kind} of queue.completedBaseSheets){
+  const {meta}=pack.atlases.find(a=>a.id==='painted-motion-'+kind);
+  bytes+=meta.width*meta.height*4;
+  for(const action of ['walk','attack']){
+   const anim=meta.anims[kind+'/'+action+'/0'];
+   assert.ok(anim.referenceHeight>=175,kind);
+   for(const f of anim.frames)assert.ok(f.ax>0&&f.ax<f.w&&f.ay===f.h-1,kind);
+  }
+ }
+ assert.ok(bytes<=40*1024*1024,'decoded base sheet size '+bytes);
 });

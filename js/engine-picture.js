@@ -5,10 +5,13 @@
 // Neither the original graphics tier nor the save/command format is changed.
 let selectedXboxPicturePreset=-1,adaptivePictureScale=.5;
 const ADAPTIVE_WINDOW_MS=8000,ADAPTIVE_WARMUP_MS=1500;
+let adaptiveRetryAt=0;
 let adaptiveWindowStart=null,adaptiveSamples=[],adaptiveFastWindows=0;
 function outsideGameLoopMs(frameInterval,previousLoop){return Number.isFinite(frameInterval)&&Number.isFinite(previousLoop)?Math.max(0,frameInterval-previousLoop):0}
 function resetAdaptivePictureSampling(){adaptiveWindowStart=null;if(adaptiveSamples.length)adaptiveSamples=[];adaptiveFastWindows=0}
-// Optional conservative frame-pacing governor. Only when expressly selected.
+// Only use an explicit Xbox browser token. A connected pad alone is ambiguous.
+const xboxPictureDefault=typeof navigator!=='undefined'&&/\bXbox\b/i.test(navigator.userAgent||'');
+// Conservative frame-pacing governor for the Adaptive preset.
 // Warm up for 1.5s after each window, and resize at most once every 8s.
 function sampleAdaptivePicture(now,rafMs){
  if(selectedXboxPicturePreset!==3||mode!=='play'||!S||canvasBenchmark||perfFlatField||perfLayerMode||document.hidden){
@@ -21,12 +24,20 @@ function sampleAdaptivePicture(now,rafMs){
   const median=canvasBenchmarkMedian(adaptiveSamples);
   if(median!==null&&adaptiveSamples.length>=16){
    const levels=[.5,.75],index=levels.indexOf(adaptivePictureScale);
-   if(median>46&&index>0){adaptivePictureScale=levels[index-1];adaptiveFastWindows=0}
-   else if(median<24&&index<levels.length-1){
+   // A fast median can hide repeated missed refreshes. Use separate
+   // thresholds and delay retries after a failed higher-resolution window.
+   let late=0;
+   for(const ms of adaptiveSamples)if(ms>25)late++;
+   const fraction=late/adaptiveSamples.length;
+   if(fraction>=.10&&index>0){
+    adaptivePictureScale=levels[index-1];adaptiveFastWindows=0;
+    adaptiveRetryAt=now+4*ADAPTIVE_WINDOW_MS;
+   }
+   else if(median<24&&fraction<=.02&&now>=adaptiveRetryAt&&index<levels.length-1){
     if(++adaptiveFastWindows>=2){adaptivePictureScale=levels[index+1];adaptiveFastWindows=0}
    }else adaptiveFastWindows=0;
    if(perfRenderScale!==adaptivePictureScale){perfRenderScale=adaptivePictureScale;perfFps=0;rs()}
-  }
+  }else adaptiveFastWindows=0;
   adaptiveWindowStart=now;adaptiveSamples=[];return;
  }
  if(elapsed>=ADAPTIVE_WARMUP_MS&&adaptiveSamples.length<1000)adaptiveSamples.push(rafMs);
@@ -47,7 +58,7 @@ function setXboxPicturePreset(index){
  const p=CK_XBOX_PICTURE_PRESETS[index];
  if(!p)return false;
  selectedXboxPicturePreset=index;
- adaptivePictureScale=p.scale;resetAdaptivePictureSampling();
+ adaptiveRetryAt=0;adaptivePictureScale=p.scale;resetAdaptivePictureSampling();
  perfRenderScale=p.scale;perfSharpHud=p.sharp;
  perfFlatField=0;perfLayerMode=0;
  perfFps=0;rs();return true;
@@ -60,6 +71,14 @@ function cycleXboxPicturePreset(step){
 /* Reapply a session-only Xbox picture preset after full-screen menus, and
  * clear it when leaving the match. Keep drawing mode/resize order unchanged. */
 function updateXboxPictureForFrame(){
+ // Choose once per session. Comparisons need the same native starting scale.
+ if(xboxPictureDefault&&mode==='play'&&S&&selectedXboxPicturePreset===-1&&
+    !perfTestMatch&&!canvasBenchmark&&!window.CK_NET?.isRunning?.()){
+  selectedXboxPicturePreset=3;
+  // Start at Smooth and let sustained fast windows earn the higher resolution.
+  adaptiveRetryAt=0;adaptivePictureScale=.5;
+  resetAdaptivePictureSampling();
+ }
 if(mode==='play'||mode==='pause'){
  if(selectedXboxPicturePreset>=0&&!canvasBenchmark&&currentXboxPicturePreset()!==selectedXboxPicturePreset){
   const p=CK_XBOX_PICTURE_PRESETS[selectedXboxPicturePreset];

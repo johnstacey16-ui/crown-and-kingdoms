@@ -41,10 +41,41 @@ const rs=()=>{
    before placement, not temporary gameplay obstructions. */
 
 /* World construction is owned by js/mapgen.js. */
-const w2s=(x,y)=>[(x-y)*TW/2-cam.x,(x+y)*TH/2-cam.y];
-const s2w=(sx,sy)=>{const u=(sx+cam.x)/(TW/2),v=(sy+cam.y)/(TH/2);return[(u+v)/2,(v-u)/2]};
-function clampCam(){const[x,y]=s2w(CW/2,CH/2),cx=cl(x,1,W-1),cy=cl(y,1,H-1);cam.x=(cx-cy)*TW/2-CW/2;cam.y=(cx+cy)*TH/2-CH/2}
-const ctr=(x,y)=>{cam.x=(x-y)*TW/2-CW/2;cam.y=(x+y)*TH/2-CH/2;clampCam()};
+// Four native pixels per level. The sum of the four adjacent heights is
+// their average in pixels. Neighbouring tiles therefore share every edge.
+function groundCorner(x,y){
+ const el=S?.el;
+ if(!el||x<=0||y<=0||x>=W||y>=H)return 0;
+ const i=y*W+x;
+ return el[i]+el[i-1]+el[i-W]+el[i-W-1];
+}
+function groundLift(x,y){
+ if(!S?.el||x<0||y<0||x>=W||y>=H)return 0;
+ const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b;
+ const e=groundCorner(a+1,b),w=groundCorner(a,b+1);
+ return u+v<=1?groundCorner(a,b)*(1-u-v)+e*u+w*v:
+  groundCorner(a+1,b+1)*(u+v-1)+e*(1-v)+w*(1-u);
+}
+const w2s=(x,y)=>[(x-y)*TW/2-cam.x,(x+y)*TH/2-groundLift(x,y)*zm-cam.y];
+const s2w=(sx,sy)=>{
+ const u=(sx+cam.x)/(TW/2),v=(sy+cam.y)/(TH/2),x=(u+v)/2,y=(v-u)/2;
+ // A vertical displacement changes both map coordinates equally. Generated
+ // slopes contract by at least a factor of four on each inverse iteration.
+ let d=0;
+ for(let i=0;i<20;i++){
+  const next=groundLift(x+d,y+d)/32;
+  if(Math.abs(next-d)<1e-11){d=next;break}
+  d=next;
+ }
+ const snap=n=>Math.abs(n-Math.round(n))<1e-9?Math.round(n):n;
+ return [snap(x+d),snap(y+d)];
+};
+function clampCam(){
+ const [x,y]=s2w(CW/2,CH/2),cx=cl(x,1,W-1),cy=cl(y,1,H-1);
+ if(x===cx&&y===cy)return;
+ cam.x=(cx-cy)*TW/2-CW/2;cam.y=(cx+cy)*TH/2-groundLift(cx,cy)*zm-CH/2;
+}
+const ctr=(x,y)=>{cam.x=(x-y)*TW/2-CW/2;cam.y=(x+y)*TH/2-groundLift(x,y)*zm-CH/2;clampCam()};
 function start(){if(canvasBenchmark)stopCanvasBenchmark(true);canvasBenchSummary=null;selectedXboxPicturePreset=-1;resetAdaptivePictureSampling();
 if(perfRenderScale!==1||perfSharpHud){perfRenderScale=1;perfSharpHud=0;rs()}
 perfTestMatch=0;lastAutoSaveAt=-60000;resetSavePerformanceMetrics();newGame();if(!cmp&&gameMode===1){for(let t=0;t<S.teamN;t++){S.res[t]={f:2000,w:2000,g:2000,s:2000};S.age[t]=3;grantCivilizationAgeResearch(t);grp(t,'knight',6);grp(t,'arc',8);grp(t,'ram',2)}}else if(!cmp&&gameMode===2){for(let t=0;t<S.teamN;t++){S.res[t]={f:500,w:500,g:500,s:500};grp(t,'vil',5)}}if(!cmp&&startArmy>0){for(let t=0;t<S.teamN;t++){if(startArmy===1)grp(t,'scout',2);else if(startArmy===2){grp(t,'mil',3);grp(t,'arc',2)}else if(startArmy===3){grp(t,'mil',4);grp(t,'arc',4);grp(t,'ram',1)}}}if(vm===3)for(let t=0;t<S.teamN;t++){const tc=S.bs.find(b=>b.t===t&&b.k==='tc');if(!tc)continue;const p=spawnPos(tc);if(p)addU(t,'king',p[0],p[1])}mode='play';menu=place=null;fx=[];corp=[];rub=[];notes=[];idleI=0;queueWarm();PT.length=0;note('Left stick moves the cursor, A selects, hold RT for the command menu, D-pad quick-selects');note('You lead the '+CIV[S.civ[0]].n+(S.teamN>2?' against '+(S.teamN-1)+' rival kingdoms':' vs the '+CIV[S.civ[1]].n)+': '+CIV[S.civ[0]].d);if(vm===6)note('Sudden Death: protect your starting Town Centre; losing it eliminates your kingdom and extra Town Centres are disabled')}
@@ -116,8 +147,12 @@ function frame2(now){
   const simStart=performance.now();perfStepCount=0;
   if(mode==='play'){
    acc+=dt*gs;
+   const timeFixtureTicks=timing&&perfTestMatch&&!canvasBenchmark&&!document.hidden&&!window.CK_NET?.isRunning?.();
    while(acc>=DT&&mode==='play'){
-    step(DT);perfStepCount++;if(window.CK_NET&&typeof window.CK_NET.onSimulationStep==='function')window.CK_NET.onSimulationStep();acc-=DT;
+    const tickStart=timeFixtureTicks?performance.now():0;
+    step(DT);perfStepCount++;
+    if(timeFixtureTicks)sampleFixtureTick(performance.now()-tickStart);
+    if(window.CK_NET&&typeof window.CK_NET.onSimulationStep==='function')window.CK_NET.onSimulationStep();acc-=DT;
    }
    if(S&&!perfTestMatch&&!(window.CK_NET&&window.CK_NET.isRunning())&&now-lastAutoSaveAt>=60000){lastAutoSaveAt=now;saveG(true)}
   }

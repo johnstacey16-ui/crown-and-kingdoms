@@ -51,6 +51,10 @@ function setRathaMode(u,mode){
  return true;
 }
 function isHostile(a,b){return a!==b&&diplomacyRelation(a,b)==='enemy'}
+// Completed Hunnic doctrine pressures enemies only; multiple sources do not stack.
+function hunnicAtheismAgainst(team){
+ return !!S.civ?.some((id,other)=>id===17&&S.tech?.[other]?.ut17p===1&&isHostile(other,team));
+}
 function relationLabel(r){return r==='ally'?'Ally':r==='neutral'?'Neutral':r==='self'?'Self':'Enemy'}
 function setDiplomacy(a,b,rel){
  if(!S||!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>=S.teamN||b>=S.teamN||a===b||!DIPLOMACY_STATES.includes(rel))return false;
@@ -324,6 +328,7 @@ const hpbF=(t,k,v)=>{const T0=S.tech[t];T0.hpb=T0.hpb||{};T0.hpb[k]=(T0.hpb[k]||
 function civilizationBuildingAllowed(kind,team,civs=S?.civ){
  const d=B[kind],id=civs?.[team];return !!d&&
   !(kind==='mill'&&id===35)&&
+  !(kind==='house'&&id===17)&&
   !(kind==='monastery'&&(id===41||id===42))&&
   !(('lumber'===kind||'mine'===kind)&&(id===41||id===42))&&
   (!Number.isInteger(d.onlyCiv)||id===d.onlyCiv)&&
@@ -339,11 +344,14 @@ function cumanFeudalTownCentreLimit(team,world=S){
 }
 function buildingUnlock(kind,team,world=S){
  const d=B[kind],civs=world?.civ,id=civs?.[team];
- const age=id===31&&(kind==='tc'||kind==='siege')?1:Number.isInteger(d?.age)?d.age:0;
- const pre=id===12?null:kind==='farm'?(id===35?'folwark':'mill'):d?.req||null;
+ const age=id===17&&kind==='outpost'?0:id===31&&(kind==='tc'||kind==='siege')?1:Number.isInteger(d?.age)?d.age:0;
+ const donjonAccess=id===34&&['rng','stable'].includes(kind)&&
+  world?.bs?.some(b=>b?.t===team&&b.k==='donjon'&&b.done&&b.hp>0);
+ const pre=id===12||donjonAccess?null:kind==='farm'?(id===35?'folwark':'mill'):d?.req||null;
  const reason=!d?'Building unavailable':
   !civilizationBuildingAllowed(kind,team,civs)?
-   (kind==='donjon'?'Only Sicilians can construct a Donjon':
+   (kind==='house'&&id===17?'Build Camp Outposts instead of Houses':
+    kind==='donjon'?'Only Sicilians can construct a Donjon':
     kind==='folwark'?'Only Poles can construct a Folwark':
     kind==='mill'&&id===35?'Poles build Folwarks instead of Mills':
     kind==='monastery'?'Build a Fortified Church instead':
@@ -355,7 +363,7 @@ function buildingUnlock(kind,team,world=S){
     'Only Portuguese can construct a Feitoria'):
   age>(world?.age?.[team]??0)?'Requires '+(AG[age]?.n||'later age'):
   kind==='tc'&&cumanFeudalTownCentreLimit(team,world)?'Feudal Town Centre limit reached':
-  d.tech&&!world?.tech?.[team]?.[d.tech]?'Requires University research: '+TE[d.tech].n:
+  d.tech&&!researchIsCompleted(team,d.tech,world)?'Requires University research: '+TE[d.tech].n:
   pre&&!world?.bs?.some(b=>b&&b.t===team&&b.k===pre&&b.done&&b.hp>0)?
    'Requires '+(B[pre]?.n||pre):'';
  return {age,pre,state:reason?'locked':'available',reason};
@@ -407,7 +415,10 @@ function buildingGarrisonCanBoard(b,u,world=S){
 /* Shared faction-adjusted construction prices for UI, AI and host commands. */
 function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech){
  const cost=B[kind]?.cost||{};
+ if(kind==='outpost'&&civs?.[team]===17)return {...HUNNIC_SETTLEMENT.cost};
  if(kind==='market'&&civs?.[team]===8)return {...cost,w:cost.w-100};
+ const fortification=civs?.[team]===24?CIV[24].fortificationEconomy:null;
+ if(fortification&&['tower','outpost'].includes(kind)&&cost.w)return {...cost,w:Math.ceil(cost.w*fortification.woodFactor)};
  if(civs?.[team]===31&&(kind==='rng'||kind==='stable'))return {...cost,w:cost.w-75};
  if(kind==='tc'&&civs?.[team]===29)return {...cost,s:cost.s*.5};
  if(kind==='farm'&&civs?.[team]===5)return {...cost,w:Math.round(cost.w*.6)};
@@ -416,7 +427,7 @@ function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech){
   return {...cost,w:(cost.w||0)+replaced,s:cost.s-replaced};
  }
  return kind==='mule'&&civs?.[team]===41?{f:cost.f*CIV[41].muleCartCostFactor,w:cost.w*CIV[41].muleCartCostFactor}:
-  civs?.[team]===36&&['smith','univ','monastery'].includes(kind)&&cost.w?
+  civs?.[team]===36&&['smith','univ'].includes(kind)&&cost.w?
   {...cost,w:Math.max(0,cost.w-100)}:cost;
 }
 /* One trainability boundary for solo, authenticated peer commands and AI. */
@@ -951,7 +962,7 @@ const GUILDS_EXCLUSIONS=new Set(['Aztecs','Chinese','Franks','Gurjaras','Indians
  'Magyars','Malay','Mongols','Poles','Saracens','Slavs','Vikings']);
 const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civs})=>{
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
- const l=(B[b.k]?.rs||[]).filter(k=>(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index))&&
+ const l=(B[b.k]?.rs||[]).filter(k=>(!TE[k]?.miningResource||civilizationBuildingAllowed(b.k,b.t,civs))&&(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index))&&
   (k!=='bombardTower'||BOMBARD_TOWER_CIVILIZATIONS.includes(index))&&
   (k!=='parthianTactics'||PARTHIAN_TACTICS_CIVILIZATIONS.has(c?.n))&&
   (index===27||index===28||!['twoManSaw','fishingLines','gillnets'].includes(k))&&
@@ -1014,8 +1025,8 @@ function technologyTreeModel(team=0,world=S){
   const building=B[kind],ref={k:kind,t:team},unlock=buildingUnlock(kind,team,world);
   const units=trOf(ref,world.civ,world.tech,world.age,world.dip??null).filter(key=>!!U[trainingUnitKind(key)]).map(key=>{
    const d=U[trainingUnitKind(key)],unlock=unitTrainingUnlock(ref,key,world);
-   return {id:key,name:key==='mercKipchak'?unitName(key,team,world):burmeseWarshipProfile(key,team,world)?.name??(key==='hulk'?HULK_TIERS[burmeseWarshipTier(team,world)].name:key==='camel'&&imperialCamelActive(team,world)?TE.imperialCamel.n:d.n),age:unlock.age,pre:unlock.pre,
-    cost:{...(typeof unitTrainingCost==='function'?unitTrainingCost(team,key,world.civ,world.tech,world.age):d.cost||{})},
+   return {id:key,name:unitName(key,team,world),age:unlock.age,pre:unlock.pre,
+    cost:{...(typeof unitTrainingCost==='function'?unitTrainingCost(team,key,world.civ,world.tech,world.age,world.dip??null):d.cost||{})},
     state:unlock.state,reason:unlock.reason.replace(/^Requires /,'Needs ')};
   });
   const research=rsOf(ref,world.civ,world).filter(key=>!!TE[key]).map(key=>{
@@ -1024,10 +1035,11 @@ function technologyTreeModel(team=0,world=S){
     pre&&!known[pre]?'Needs '+(TE[pre]?.n||pre):'';
    return {id:key,name:d.n,age:requiredAge,pre:pre||null,
     cost:{...(typeof researchCost==='function'?researchCost(ref,key,world.civ,world):d.cost||{})},
-    duration:d.t/(typeof civilizationResearchRate==='function'?civilizationResearchRate(ref,key,world.civ):1),state:known[key]?'researched':reason?'locked':'available',
-    reason:known[key]?'Completed':reason};
+    duration:researchAutomaticPrerequisite(id,key)||typeof automaticAgeResearch==='function'&&automaticAgeResearch(id).includes(key)?0:
+     d.t/(typeof buildingResearchRate==='function'?buildingResearchRate(ref,key,world):1),state:researchIsCompleted(team,key,world)?'researched':reason?'locked':'available',
+    reason:researchIsCompleted(team,key,world)?'Completed':reason};
   });
-  buildings.push({id:kind,name:building.n,age:unlock.age,pre:unlock.pre,
+  buildings.push({id:kind,name:populationSupportLabel(kind,team,world),age:unlock.age,pre:unlock.pre,
    cost:{...civilizationBuildingCost(kind,team,world.civ,world.tech)},state:unlock.state,
    reason:unlock.reason,units,research});
  }

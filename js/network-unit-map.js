@@ -201,7 +201,8 @@
       if(!view?.battlefield||!selection.length)return null;
       if(selection.every(id=>view.battlefield.builders.includes(id))){
         const construction=view.battlefield.construction[0];
-        const entries=shortcutBuildings.map(kind=>construction.find(o=>o.value===kind));
+        const support=construction.find(o=>o.populationSupport)?.value||shortcutBuildings[0];
+        const entries=[support,...shortcutBuildings.slice(1)].map(kind=>construction.find(o=>o.value===kind));
         return {type:'build',entries,value:buildShortcut};
       }
       const building=view.buildings.find(b=>b.id===selected);

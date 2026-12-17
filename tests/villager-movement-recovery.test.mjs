@@ -22,7 +22,7 @@ const snippets=[
  section(movement,'const mv=(u,dx,dy)=>','/* Local spatial grid for unit separation.'),
  section(finding,'function d2(px,py,t){','const goalNear='),
  section(render,'const PAINT=','/* Painted terrain sampling and bounded edge blending:'),
- section(troops,'function unitVisualPose(u,time){','function drawPaintedTroop(')
+ section(troops,'function unitWalkDirection(','function drawPaintedTroop(')
 ].join('\n');
 
 function scenario(){

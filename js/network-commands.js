@@ -55,7 +55,7 @@
     for (const kind of training) if (U[trainingUnitKind(kind)]) {
       const unlock=unitTrainingUnlock(building,kind,world);
       options.push({type:'train',value:kind,label:unitName(kind,team,world),
-        cost:{...unitTrainingCost(team,kind,world.civ,world.tech,world.age)},locked:unlock.reason});
+        cost:{...unitTrainingCost(team,kind,world.civ,world.tech,world.age,world.dip??null)},locked:unlock.reason});
     }
     const research = rsOf(building,world.civ,world);
     if (building.k === 'tc' && AG[world.age[team]+1]) {
@@ -66,7 +66,7 @@
       const entry = TE[key];
       const age=researchEffectiveAge(building,key,world.civ);
       options.push({type:'research',value:key,label:entry.n,cost:{...researchCost(building,key,world.civ,world)},
-        locked:tech[key] ? 'Researched' : age > world.age[team] ? 'Requires '+AG[age].n :
+        locked:researchIsCompleted(team,key,world) ? 'Researched' : age > world.age[team] ? 'Requires '+AG[age].n :
           entry.pre && !tech[entry.pre] ? 'Requires '+TE[entry.pre].n : ''});
     }
     if(building.k==='market'){
@@ -135,7 +135,7 @@
         d.pop&&popOf(team)+d.pop>capOf(team)?'Requires 20 free population slots':
         kind==='tc'&&vm===6?'Extra Town Centres disabled in Sudden Death':
         kind==='wonder'&&vm!==1?'Wonder victory is off':unlock.reason;
-      return {type:'build',value:kind,label:d.n,cost:{...(typeof civilizationBuildingCost==='function'?civilizationBuildingCost(kind,team,world.civ,world.tech):d.cost)},size:d.s,locked};
+      return {type:'build',value:kind,label:populationSupportLabel(kind,team,world),...(kind==='outpost'&&populationSupportKind(team,world)==='outpost'?{populationSupport:true}:{}),cost:{...(typeof civilizationBuildingCost==='function'?civilizationBuildingCost(kind,team,world.civ,world.tech):d.cost)},size:d.s,locked};
     }));
   }
   function construct(units,order,team) {

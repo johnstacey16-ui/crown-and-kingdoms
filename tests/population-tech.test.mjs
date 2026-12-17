@@ -7,7 +7,8 @@ const sim=fs.readFileSync(new URL('../js/simulation-production-queues.js',import
 const runtime=fs.readFileSync(new URL('../js/simulation-unit-behaviour.js',import.meta.url),'utf8');
 const ai=fs.readFileSync(new URL('../js/ai.js',import.meta.url),'utf8');
 const economy=fs.readFileSync(new URL('../js/economy.js',import.meta.url),'utf8');
-const costs=economy.slice(economy.indexOf('function isMountedUnit('),economy.indexOf('// Training reserves slots.'))+
+const costs=economy.slice(economy.indexOf('const HUNNIC_SETTLEMENT='),economy.indexOf('const capOf='))+
+ economy.slice(economy.indexOf('function isMountedUnit('),economy.indexOf('// Training reserves slots.'))+
  economy.slice(economy.indexOf('function unitFitsPopulation('),economy.indexOf('const can='));
 
 test('queued population is counted once when training',()=>{

@@ -145,7 +145,7 @@ test('stopping retains visual facing while solo rendering leaves the entity unto
 });
 
 test('every motion kind has a single ready pose at the same body scale as its walk cycle',()=>{
- const kinds=['mil','knight','vil','arc','xbow','spear','scout','skirm','mon','axe','lbow','woad','bers','saml','tk','huskarl','jaguar','kamayuk','shotel','jan','genoa','plumed','gbeto','chuko','hcan','camel','mamel','mgd','cata','conq','boyar','tarkan','huszar','fish','gal','trn','cog','cart','king','eled','ele','ram','bomb','treb','mang','scor','wagon','eagle','cavarch','rattan','composite','serjeant','obuch','legionary','footkonnik','flemish','warpriest','konnik','keshik','leitis','urumi','chakram','centurion','monaspa','coust','winged','kipchak','steppe','arambai','shrivamsha','camelscout','flamecamel','ratha','rathaM','batele','orgun','husswagon','houfnice','turtle','caravel','thirisadai','ballistaEle'];
+ const kinds=['mil','knight','vil','arc','xbow','spear','scout','skirm','mon','axe','lbow','woad','bers','saml','tk','huskarl','jaguar','kamayuk','shotel','jan','genoa','plumed','gbeto','chuko','hcan','camel','mamel','mgd','cata','conq','boyar','tarkan','huszar','fish','gal','trn','cog','cart','king','eled','ele','ram','bomb','treb','mang','scor','wagon','eagle','cavarch','rattan','composite','serjeant','obuch','legionary','footkonnik','flemish','warpriest','konnik','keshik','leitis','urumi','chakram','centurion','monaspa','coust','winged','kipchak','steppe','arambai','shrivamsha','camelscout','flamecamel','ratha','rathaM','batele','orgun','husswagon','houfnice','turtle','caravel','thirisadai','ballistaEle','hulk','petard','siegeTower','slinger','ghulam','condottiero','longship','dromon'];
  assert.equal(pack.atlases.filter(a=>a.meta.motion&&!a.meta.elite).length,kinds.length);
  assert.equal(pack.atlases.filter(a=>a.meta.elite).length,45,'Elite sheets are inventoried separately from base units');
  for(const kind of kinds){const a=pack.atlases.find(a=>a.id==='painted-motion-'+kind);
@@ -223,3 +223,202 @@ test('elephant and siege sheets retain vehicle envelopes and reviewed impact sou
   assert.equal(a.meta.sourceActionFrame,kind==='ele'?10:11);
  }
 });
+
+test('villager cargo has distinct silhouettes, mirrors and simplifies at strategic zoom',()=>{
+ const source=readFileSync(new URL('../js/render-troops.js',import.meta.url),'utf8');
+ const draw=vm.runInNewContext(source.slice(source.indexOf('const cargoColours='),source.indexOf('function drawUnit('))+'\ndrawWorkerCargo');
+ function paint(kind,z=1,mirror=false,detail=true){
+  const calls=[],g=new Proxy({},{get:(_,key)=>(...args)=>calls.push([key,...args])});
+  draw(g,kind,10,20,z,detail,mirror,0);
+  return calls;
+ }
+ const shapes=['f','w','g','s'].map(k=>paint(k));
+ assert.equal(new Set(shapes.map(s=>JSON.stringify(s))).size,4);
+ for(const s of shapes){assert.equal(s[0][0],'save');assert.equal(s.at(-1)[0],'restore')}
+ assert.deepEqual(paint('w',1,true)[2],['scale',-1,1]);
+ assert.deepEqual(paint('g',.5),[['fillRect',8,20,4,3]]);
+ assert.deepEqual(paint('f',1,false,false),[['fillRect',6,20,8,6]]);
+});
+
+test('work impacts follow the painted stroke, pause, resource, facing and quality limits',()=>{
+ const s=readFileSync(new URL('../js/render-troops.js',import.meta.url),'utf8');
+ const draw=vm.runInNewContext(s.slice(s.indexOf('function drawWorkImpact('),s.indexOf('// Cargo stays'))+'\ndrawWorkImpact');
+ const work=pack.atlases.find(a=>a.id==='painted-motion-vil').meta.anims['vil/work/0'];
+ assert.equal(work.frames.length,8);assert.equal(work.dur,.13);
+ function sample(props={},frame=5,z=1,flip=false){
+  const ops=[],g=new Proxy({globalAlpha:1},{get:(o,k)=>k in o?o[k]:(...args)=>ops.push([k,...args]),set:(o,k,v)=>{ops.push([k,v]);o[k]=v;return true}});
+  draw(g,Object.freeze({o:'g',ct:'w',...props}),0,0,z,flip,frame*work.dur);
+  return ops;
+ }
+ const wood=sample();
+ assert.deepEqual(wood,sample());assert.deepEqual(wood,sample({},13));
+ assert.equal(wood[1][1],-sample({},5,1,true)[1][1]);
+ assert.equal(wood.at(-1)[0],'restore');
+ for(const frame of [0,3,7])assert.deepEqual(sample({},frame),[]);
+ for(const props of [{ret:1},{o:'i'},{ct:'f'}])assert.deepEqual(sample(props),[]);
+ assert.deepEqual(sample({},5,.7),[]);
+ assert.deepEqual(sample({o:'b'}),sample({o:'rep'}));
+ assert.equal(new Set([wood,sample({ct:'s'}),sample({ct:'g'}),sample({ct:'f',tg:{fm:1}}),sample({o:'b'})].map(a=>JSON.stringify(a))).size,5);
+});
+
+test('only active woodcutters use the axe cycle, with a shared work fallback',()=>{
+ const run=fixture(),a=pack.atlases.find(a=>a.id==='painted-motion-vil');
+ run(`regAtlas('worker',{},${JSON.stringify(a.meta)})`);
+ run("globalThis.worker={k:'vil',o:'g',ct:'w',x:1,y:1,tg:{x:1,y:1,s:1},p:[],t:0}");
+ assert.equal(run('unitVisualPose(worker,1).woodcutting'),true);
+ for(const change of [{ret:1},{ct:'s'},{o:'b'},{tg:{x:7,y:7}}])
+  assert.equal(run(`!!unitVisualPose({...worker,...${JSON.stringify(change)}},1).woodcutting`),false);
+ for(let team=0;team<4;team++){
+  const an=a.meta.anims['vil_wood/work/'+team];
+  assert.equal(new Set(an.frames.map(f=>f.x+','+f.y)).size,8);
+  for(let i=0;i<8;i++)assert.equal(run(`JSON.stringify(unitAssetFrame('vil',${team},{state:3,time:${(i+.5)*.13},woodcutting:true}).sourceFrame)`),JSON.stringify(an.frames[i]));
+ }
+ run("delete ASSET.atl.worker.meta.anims['vil_wood/work/0'];rebuildAssetAnimationIndex()");
+ assert.equal(run("JSON.stringify(unitAssetFrame('vil',0,{state:3,time:0,woodcutting:true}).sourceFrame)"),JSON.stringify(a.meta.anims['vil/work/0'].frames[0]));
+});
+
+test('only active farm workers gather wheat and missing farm art falls back to work',()=>{
+ const run=fixture(),a=pack.atlases.find(a=>a.id==='painted-motion-vil');
+ run(`regAtlas('worker',{},${JSON.stringify(a.meta)})`);
+ run("globalThis.farmer={k:'vil',o:'g',ct:'f',x:1,y:1,tg:{x:1,y:1,s:1,fm:1},p:[],t:0}");
+ assert.equal(run('unitVisualPose(farmer,1).harvesting'),true);
+ for(const change of [{ret:1},{ct:'w'},{o:'b'},{tg:{x:1,y:1,s:1}},{tg:{x:7,y:7,fm:1}}])
+  assert.equal(run(`!!unitVisualPose({...farmer,...${JSON.stringify(change)}},1).harvesting`),false);
+ for(let team=0;team<4;team++){
+  const an=a.meta.anims['vil_farm/work/'+team];
+  assert.equal(new Set(an.frames.map(f=>f.x+','+f.y)).size,8);
+  for(let i=0;i<8;i++)assert.equal(run(`JSON.stringify(unitAssetFrame('vil',${team},{state:3,time:${(i+.5)*.13},harvesting:true}).sourceFrame)`),JSON.stringify(an.frames[i]));
+ }
+ run("delete ASSET.atl.worker.meta.anims['vil_farm/work/0'];rebuildAssetAnimationIndex()");
+ assert.equal(run("JSON.stringify(unitAssetFrame('vil',0,{state:3,time:0,harvesting:true}).sourceFrame)"),JSON.stringify(a.meta.anims['vil/work/0'].frames[0]));
+});
+
+test('builders and repairers use the mallet only in work range and retain fallback art',()=>{
+ const run=fixture(),a=pack.atlases.find(a=>a.id==='painted-motion-vil');
+ run(`regAtlas('worker',{},${JSON.stringify(a.meta)})`);
+ run("globalThis.builder={k:'vil',x:1,y:1,tg:{x:1,y:1,s:1},p:[],t:0}");
+ for(const o of ['b','rep']){
+  assert.equal(run(`unitVisualPose({...builder,o:'${o}'},1).hammering`),true);
+  assert.equal(run(`!!unitVisualPose({...builder,o:'${o}',x:8},1).hammering`),false);
+ }
+ assert.equal(run("unitVisualPose({...builder,o:'rep',tg:{x:1,y:1,sh:true}},1).hammering"),true);
+ for(const change of [{o:'i'},{o:'g',ct:'w'},{o:'b',k:'serjeant'}])
+  assert.equal(run(`!!unitVisualPose({...builder,...${JSON.stringify(change)}},1).hammering`),false);
+ for(let team=0;team<4;team++){
+  const an=a.meta.anims['vil_build/work/'+team];
+  assert.equal(new Set(an.frames.map(f=>f.x+','+f.y)).size,8);
+  for(let i=0;i<8;i++)assert.equal(run(`JSON.stringify(unitAssetFrame('vil',${team},{state:3,time:${(i+.5)*.13},hammering:true}).sourceFrame)`),JSON.stringify(an.frames[i]));
+ }
+ run("delete ASSET.atl.worker.meta.anims['vil_build/work/0'];rebuildAssetAnimationIndex()");
+ assert.equal(run("JSON.stringify(unitAssetFrame('vil',0,{state:3,time:0,hammering:true}).sourceFrame)"),JSON.stringify(a.meta.anims['vil/work/0'].frames[0]));
+});
+
+test('berry baskets are limited to active foragers and fall back to regular work',()=>{
+ const run=fixture(),a=pack.atlases.find(a=>a.id==='painted-motion-vil');
+ run(`regAtlas('worker',{},${JSON.stringify(a.meta)})`);
+ run("globalThis.picker={k:'vil',o:'g',ct:'f',x:1,y:1,tg:{k:'f',x:1,y:1,s:1},p:[],t:0}");
+ assert.equal(run('unitVisualPose(picker,1).foraging'),true);
+ for(const flag of ['an','herdable','fi','shoreFish','trap','fm'])
+  assert.equal(run(`!!unitVisualPose({...picker,tg:{...picker.tg,${flag}:1}},1).foraging`),false);
+ for(const change of [{ret:1},{o:'b'},{x:9},{k:'fish'}])
+  assert.equal(run(`!!unitVisualPose({...picker,...${JSON.stringify(change)}},1).foraging`),false);
+ for(let team=0;team<4;team++){
+  const an=a.meta.anims['vil_forage/work/'+team];
+  assert.equal(new Set(an.frames.map(f=>f.x+','+f.y)).size,8);
+  for(let i=0;i<8;i++)assert.equal(run(`JSON.stringify(unitAssetFrame('vil',${team},{state:3,time:${(i+.5)*.13},foraging:true}).sourceFrame)`),JSON.stringify(an.frames[i]));
+ }
+ run("delete ASSET.atl.worker.meta.anims['vil_forage/work/0'];rebuildAssetAnimationIndex()");
+ assert.equal(run("JSON.stringify(unitAssetFrame('vil',0,{state:3,time:0,foraging:true}).sourceFrame)"),JSON.stringify(a.meta.anims['vil/work/0'].frames[0]));
+});
+
+test('wild game excludes livestock, fish and farms and clears on return',()=>{
+ const run=fixture();
+ run("globalThis.gatherer={k:'vil',o:'g',ct:'f',x:1,y:1,tg:{k:'f',x:1,y:1,s:1,an:1},p:[],t:0}");
+ assert.equal(run('unitVisualPose(gatherer,1).hunting'),true);
+ for(const flag of ['herdable','fi','shoreFish','trap','fm'])
+  assert.equal(run(`!!unitVisualPose({...gatherer,tg:{...gatherer.tg,${flag}:1}},1).hunting`),false);
+ for(const change of [{ret:1},{o:'b'},{x:9},{k:'fish'}])
+  assert.equal(run(`!!unitVisualPose({...gatherer,...${JSON.stringify(change)}},1).hunting`),false);
+});
+test('villagers face away uphill on screen and keep the front walk on horizontal paths',()=>{
+ const run=fixture();
+ for(const [x,y,away] of [[-1,0,true],[0,-1,true],[-1,-1,true],[1,0,false],[0,1,false],[1,-1,false],[-1,1,false]])
+  assert.equal(run(`!!unitVisualPose({k:'vil',x:0,y:0,p:[[${x},${y}]]},1).away`),away);
+});
+test('all teams resolve the new villager poses and retain ordinary walk and work fallbacks',()=>{
+ const run=fixture(),a=pack.atlases.find(a=>a.id==='painted-motion-vil');
+ run(`regAtlas('worker',{},${JSON.stringify(a.meta)})`);
+ for(const [kind,state,flag] of [['vil_away',1,'away'],['vil_hunt',3,'hunting'],['vil_fall',3,null]]){
+  const key=kind+(state===1?'/walk/':'/work/');
+  for(let team=0;team<4;team++){
+   const an=a.meta.anims[key+team];
+   assert.equal(new Set(an.frames.map(f=>f.x+','+f.y)).size,8);
+   for(let i=0;i<8;i++){
+    const time=(i+.5)*an.dur;
+    const lookup=flag?`unitAssetFrame('vil',${team},{state:${state},time:${time},${flag}:true})`:`assetFrame('vil_fall',${team},3,0,${time})`;
+    assert.equal(run(`JSON.stringify(${lookup}.sourceFrame)`),JSON.stringify(an.frames[i]));
+   }
+  }
+  if(flag){
+   run(`delete ASSET.atl.worker.meta.anims['${key}0'];rebuildAssetAnimationIndex()`);
+   assert.equal(run(`JSON.stringify(unitAssetFrame('vil',0,{state:${state},time:0,${flag}:true}).sourceFrame)`),JSON.stringify(a.meta.anims[state===1?'vil/walk/0':'vil/work/0'].frames[0]));
+  }
+ }
+});
+
+test('top-down villagers face away only on northbound routes without changing simulation state',()=>{
+ const run=fixture();
+ for(const name of ['network-sync','network-commands','network-unit-projection','network-unit-render','network-unit-map'])run(readFileSync(new URL('../js/'+name+'.js',import.meta.url),'utf8'));
+ run("seedOv=123456;start();mode='title';globalThis.walker=addU(0,'vil',20,20);walker.o='m'");
+ for(const [x,y,north] of [[22,19,true],[18,19,true],[18,21,false],[22,21,false],[18,20,false],[22,20,false]]){
+  run(`walker.p=[[${x},${y}]]`);
+  const before=run('CK_SIM_SYNC.worldCheckpoint(S,1).hash');
+  const pose=run('CK_UNIT_MAP.project(S,0,W,H).units.find(u=>u.id===walker.netId).pose');
+  assert.equal(pose.state,1);
+  assert.equal(pose.away,north);
+  assert.equal(run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),before);
+ }
+});
+
+for(const kind of ['vil','mil']){
+test(kind+' eight headings select the right walk frames on isometric and overhead maps',()=>{
+ const run=fixture(),atlas=pack.atlases.find(a=>a.id==='painted-motion-'+kind);
+ for(const name of ['network-sync','network-commands','network-unit-projection','network-unit-render','network-unit-map'])
+  run(readFileSync(new URL('../js/'+name+'.js',import.meta.url),'utf8'));
+ run("seedOv=123456;start();mode='title';globalThis.walker=addU(0,'"+kind+"',20,20);walker.o='m'");
+ run(`regAtlas('walking',{},${JSON.stringify(atlas.meta)})`);
+ const keys=['_east','','_south','','_east','_away','_north','_away'].map(suffix=>kind+suffix);
+ const vectors=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+ for(const [i,[dx,dy]] of vectors.entries()){
+  run(`walker.p=[[walker.x+(${dx}),walker.y+(${dy})]]`);
+  const before=run('JSON.stringify(walker)');
+  run('globalThis.localWalk=unitVisualPose(walker,S.t);globalThis.mapWalk=CK_UNIT_MAP.project(S,0,W,H).units.find(u=>u.id===walker.netId).pose');
+  for(const [pose,dir] of [['localWalk',(i+1)%8],['mapWalk',i]]){
+   assert.equal(run(pose+'.state'),1);
+   assert.equal(run(pose+'.walkDir'),dir,pose+' heading '+i);
+   for(let team=0;team<4;team++){
+    const an=atlas.meta.anims[keys[dir]+'/walk/'+team];
+    assert.equal(an.frames.length,8);
+    for(let n=0;n<8;n++){
+     const frame=run(`JSON.stringify(unitAssetFrame('${kind}',${team},{...${pose},time:${(n+.5)*an.dur}}).sourceFrame)`);
+     assert.equal(frame,JSON.stringify(an.frames[n]),pose+' '+dir+' team '+team+' frame '+n);
+    }
+   }
+  }
+  assert.equal(run('JSON.stringify(walker)'),before);
+ }
+});
+
+test(kind+' vertical walks stay unreflected and missing directions retain the nearest walk',()=>{
+ const run=fixture(),a=pack.atlases.find(a=>a.id==='painted-motion-'+kind);
+ run(`regAtlas('walk',{},${JSON.stringify(a.meta)})`);
+ for(const [dir,key,fallback] of [[0,'east',kind],[2,'south',kind],[6,'north',kind+'_away']]){
+  const pose=`{state:1,walkDir:${dir},away:${dir===6},time:0}`;
+  const lookup=`unitAssetFrame('${kind}',0,${pose})`;
+  assert.equal(run(`!!${lookup}.cardinalVertical`),dir!==0);
+  assert.equal(a.meta.anims[kind+'_'+key+'/walk/0'].dur,a.meta.anims[kind+'/walk/0'].dur);
+  run(`delete ASSET.atl.walk.meta.anims['${kind}_${key}/walk/0'];rebuildAssetAnimationIndex()`);
+  assert.equal(run(`JSON.stringify(${lookup}.sourceFrame)`),JSON.stringify(a.meta.anims[fallback+'/walk/0'].frames[0]));
+ }
+});
+}

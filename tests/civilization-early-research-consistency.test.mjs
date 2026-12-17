@@ -366,3 +366,298 @@ test('a Khmer House at 20% health evacuates around blocked exits and rejects new
  run('house.hp=house.mh*.2+1');
  assert.equal(run('board(arrival)'),true,'repairs make the shelter usable again');
 });
+
+
+test('advanced mining uses eligible depots, prerequisite research and shared controller/host prices',()=>{
+ const run=uiGame();
+ run("globalThis.mine=addB(0,'mine',12,31,true);globalThis.cartDepot=addB(0,'mule',25,31,true);S.sel=[mine];mode='play'");
+ for(const key of ['veinSurvey','quarryHaulage']){
+  const pre=run('TE.'+key+'.pre');
+  const entry=world=>snapshot(run,"technologyTreeModel(0,"+world+").buildings.find(b=>b.id==='mine').research.find(r=>r.id==='"+key+"')");
+  const host=()=>commandOption(run,'mine',key);
+  const tryOrder=(team=0,building='mine')=>run("CK_GAME_COMMANDS.execute({type:'research',entities:["+building+".netId],value:'"+key+"'},"+team+",1)");
+  run("S.civ[0]=0;S.age[0]=1;S.tech[0]={"+pre+":1};mine.rs=null;openMenu()");
+  assert.match(host().locked,/Castle Age/);
+  assert.match(entry('S').reason,/Castle Age/);
+  assert.equal(tryOrder(),false);
+  run("S.age[0]=2;S.tech[0]={};openMenu()");
+  assert.match(host().locked,/Requires /);
+  assert.match(run("menu.items.find(i=>i.l===TE."+key+".n).lk"),/Needs /);
+  assert.equal(tryOrder(),false);
+  run("S.tech[0]["+JSON.stringify(pre)+"]=1;openMenu()");
+  assert.equal(host().locked,'');
+  assert.equal(entry('S').state,'available');
+  assert.deepEqual(snapshot(run,"menu.items.find(i=>i.l===TE."+key+".n).c"),host().cost);
+  assert.equal(tryOrder(1),false);
+  assert.equal(tryOrder(0,'tc'),false);
+  const before=snapshot(run,'S.res[0]');
+  const cost=host().cost;
+  assert.equal(tryOrder(),true);
+  assert.equal(run('mine.rs.k'),key);
+  for(const [resource,amount] of Object.entries(cost))assert.equal(run('S.res[0].'+resource),before[resource]-amount);
+  assert.equal(tryOrder(),false);
+  run('upB(mine,TE.'+key+'.t+1)');
+  assert.equal(entry('S').state,'researched');
+  assert.equal(tryOrder(),false);
+ }
+ // An eligible mobile depot provides the same progression; inaccessible
+ // structures do not expose the new technologies through any research path.
+ for(let civId=0;civId<run('CIV.length');civId++){
+  run('S.civ[0]='+civId);
+  const mule=[41,42].includes(civId);
+  for(const key of ['veinSurvey','quarryHaulage']){
+   assert.equal(run("rsOf(mine).includes('"+key+"')"),!mule);
+   assert.equal(run("rsOf(cartDepot).includes('"+key+"')"),mule);
+   assert.equal(run("technologyTreeModel(0,S).buildings.find(b=>b.id==='"+
+    (mule?'mule':'mine')+"').research.some(r=>r.id==='"+key+"')"),true);
+  }
+ }
+ run("S.civ[0]=41;S.age[0]=2;S.tech[0]={gmine:1};mine.rs=null");
+ assert.equal(run("research(mine,'veinSurvey')"),false);
+ assert.equal(run("research(cartDepot,'veinSurvey')"),true);
+});
+
+test('advanced mining composes with existing economic discounts and supplied-world research timing',()=>{
+ const run=game();
+ run("globalThis.mine=addB(0,'mine',12,31,true);S.civ[0]=36;S.age[0]=2;grantCivilizationAgeResearch(0)");
+ for(const key of ['veinSurvey','quarryHaulage']){
+  const base=snapshot(run,'TE.'+key+'.cost');
+  assert.equal(run('!!S.tech[0].'+key),false,'basic free research is not an advanced grant');
+  assert.deepEqual(snapshot(run,"researchCost(mine,'"+key+"')"),base);
+  assert.equal(run("researchEffectiveAge(mine,'"+key+"',[33])"),1);
+  const preview=civ=>snapshot(run,"technologyTreeModel(0,{...S,civ:["+civ+",0]}).buildings.find(b=>b.id==='mine').research.find(r=>r.id==='"+key+"')");
+  assert.equal(preview(33).age,1);
+  assert.deepEqual(preview(33).cost,{...base,f:Math.ceil(base.f*.6)});
+  assert.deepEqual(preview(28).cost,{f:base.f});
+  assert.equal(preview(28).duration,run('TE.'+key+'.t/2'));
+  assert.equal(preview(36).duration,run('TE.'+key+'.t'));
+ }
+});
+
+test('advanced mining changes actual gathering and stone return thresholds without affecting other resources or teams',()=>{
+ const run=game();
+ run("S.nodes=[];S.tech=[{gmine:1,smine:1},{gmine:1,smine:1}];globalThis.mine=addB(0,'mine',12,31,true);globalThis.gold=addN('g',20,40,500);globalThis.stone=addN('s',30,40,500);globalThis.gworker=addU(0,'vil',19.5,40.5);globalThis.sworker=addU(0,'vil',29.5,40.5);Object.assign(gworker,{o:'g',tg:gold,ct:'g'});Object.assign(sworker,{o:'g',tg:stone,ct:'s'})");
+ const ordinary=run("(()=>{upU(gworker,1);const value=gworker.car;gworker.car=0;return value})()");
+ const baseStone=run('gatherCapacity(sworker)');
+ const other=Object.fromEntries(['g','s','w','f'].map(k=>[k,run("gm({k:'vil',t:1},{k:'"+k+"'})")]));
+ assert.equal(run("research(mine,'veinSurvey')"),true);
+ assert.equal(run("upB(mine,1);!!S.tech[0].veinSurvey"),false);
+ run('upB(mine,TE.veinSurvey.t+1);globalThis.beforeGold=gold.amt;upU(gworker,1)');
+ assert.ok(Math.abs(run('gworker.car')-ordinary*1.12)<1e-8);
+ assert.ok(Math.abs(run('beforeGold-gold.amt-gworker.car'))<1e-8,'gold extracted must equal gold gathered');
+ assert.equal(run("research(mine,'quarryHaulage')"),true);
+ run("sworker.car="+(baseStone-.1)+";upU(sworker,1)");
+ assert.equal(run('sworker.ret'),1);
+ run("sworker.ret=0;sworker.car="+(baseStone-.1)+";upB(mine,TE.quarryHaulage.t+1);upU(sworker,1)");
+ assert.equal(run('gatherCapacity(sworker)'),baseStone+4);
+ assert.equal(run('sworker.ret'),0);
+ assert.equal(run("gatherCapacity({k:'vil',t:0,tg:{k:'g'}})"),baseStone);
+ for(const [kind,value] of Object.entries(other))assert.equal(run("gm({k:'vil',t:1},{k:'"+kind+"'})"),value);
+ for(const kind of ['s','w','f'])assert.equal(run("gm({k:'vil',t:0},{k:'"+kind+"'})"),other[kind]);
+ run("globalThis.haul=sworker.car;globalThis.stoneBefore=S.res[0].s;sworker.x=mine.x+.5;sworker.y=mine.y+.5;sworker.ret=1;sworker.dropKey=dropoffKey(mine);upU(sworker,1)");
+ assert.ok(Math.abs(run('S.res[0].s-stoneBefore-haul'))<1e-8,'deposit pays exactly the carried stone');
+ assert.equal(run('sworker.car'),0);
+});
+
+test('AI buys advanced mining for a working economy and saves preserve completed and queued technology',()=>{
+ const run=game();
+ run("S.nodes=[];S.civ=[0,36];S.age[1]=2;grantCivilizationAgeResearch(1);globalThis.aiMine=addB(1,'mine',12,31,true);globalThis.aiTC=addB(1,'tc',25,31,true);globalThis.gold=addN('g',35,40,500);globalThis.stone=addN('s',45,40,500);for(let i=0;i<3;i++)Object.assign(addU(1,'vil',34+i,39),{o:'g',ct:'g',tg:gold});globalThis.plan=()=>{const roster=aiTeamRoster(1);aiPlanResearch(1,{...roster,bl:[aiMine],R:S.res[1],humanShips:[],composition:aiHostileComposition([])});return aiMine.rs?.k}");
+ assert.equal(run('plan()'),'veinSurvey');
+ run('upB(aiMine,TE.veinSurvey.t+1)');
+ assert.equal(run('plan()'),undefined,'idle stone economy must not buy the advanced stone upgrade');
+ run("S.us.filter(u=>u.t===1).forEach(u=>Object.assign(u,{o:'g',ct:'s',tg:stone}))");
+ assert.equal(run('plan()'),'quarryHaulage');
+ assert.equal(run("saveG(false,'advanced_mining')"),true);
+ assert.equal(run("loadG(false,'advanced_mining')"),true);
+ assert.equal(run('S.tech[1].veinSurvey'),1);
+ assert.equal(run('!!S.tech[1].quarryHaulage'),false);
+ run("globalThis.loadedMine=S.bs.find(b=>b.t===1&&b.k==='mine')");
+ assert.equal(run('loadedMine.rs.k'),'quarryHaulage');
+ run('upB(loadedMine,TE.quarryHaulage.t+1)');
+ assert.equal(run('S.tech[1].quarryHaulage'),1);
+ assert.equal(run("gatherCapacity({k:'vil',t:1,tg:{k:'s'}})"),run('CAP+4'));
+});
+
+test('Korean defensive construction prices agree in solo, host, previews, repairs and AI',()=>{
+ const run=uiGame();
+ run("S.bs=[tc];S.nodes=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.el.fill(0);S.ex.fill(1);S.civ[0]=24;S.age[0]=1;S.sel=[worker];mode='play';S.res[0]={f:0,w:40,g:0,s:100};globalThis.sendTower=(x,y)=>CK_GAME_COMMANDS.execute({type:'build',value:'tower',entities:[worker.netId],point:{x,y}},0,2)");
+ run('openMenu()');
+ assert.deepEqual(snapshot(run,"menu.items.find(i=>i.l===B.tower.n).c"),{w:40,s:100});
+ assert.deepEqual(snapshot(run,"CK_GAME_COMMANDS.buildOptions(S,0).flat().find(o=>o.value==='tower').cost"),{w:40,s:100});
+ assert.deepEqual(snapshot(run,"technologyTreeModel(0,S).buildings.find(b=>b.id==='outpost').cost"),{w:20,s:10});
+ assert.deepEqual(snapshot(run,"technologyTreeModel(0,{...S,civ:[0,0]}).buildings.find(b=>b.id==='tower').cost"),{w:50,s:100});
+ assert.deepEqual(snapshot(run,"civilizationBuildingCost('bar',0)"),snapshot(run,'B.bar.cost'));
+ run("menu.items.find(i=>i.l===B.tower.n).fn()");
+ assert.equal(run('place.k'),'tower');
+ run("place=null;S.civ[0]=0");
+ assert.equal(run('sendTower(17,24)'),false,'the ordinary kingdom cannot afford this build');
+ run('S.civ[0]=24');
+ assert.equal(run('sendTower(17,24)'),true);
+ assert.equal(run('S.res[0].w'),0);
+ assert.equal(run('S.res[0].s'),0);
+ run("globalThis.tower=worker.tg;tower.done=true;tower.hp=tower.mh/2;S.res[0].w=100;S.res[0].s=100;globalThis.repaired=repairBuildingWithResources(worker,tower,1000)");
+ assert.equal(run('repaired'),run('tower.mh/2'));
+ assert.ok(Math.abs(run('S.res[0].w')-90)<1e-8);
+ assert.ok(Math.abs(run('S.res[0].s')-75)<1e-8);
+ run("S.civ[1]=24;S.age[1]=1;S.res[1]={f:0,w:40,g:0,s:100};globalThis.aiTC=addB(1,'tc',55,55,true);globalThis.aiWorker=addU(1,'vil',59,59);aiBuild([aiWorker],'tower',1)");
+ assert.equal(run("S.bs.some(b=>b.t===1&&b.k==='tower')"),true);
+ assert.equal(run('S.res[1].w'),0);
+ assert.equal(run('S.res[1].s'),0);
+});
+
+test('Korean conditional defensive unlock is a free consequence of completed research, never a second queue',()=>{
+ const run=uiGame();
+ run("S.civ[0]=24;S.age[0]=3;S.tech[0]={};S.sel=[univ];mode='play';openMenu()");
+ const entry=world=>snapshot(run,"technologyTreeModel(0,"+world+").buildings.find(b=>b.id==='univ').research.find(r=>r.id==='bombardTower')");
+ const host=world=>snapshot(run,"CK_GAME_COMMANDS.buildingOptions("+world+",0,univ).find(o=>o.value==='bombardTower')");
+ const order=()=>run("CK_GAME_COMMANDS.execute({type:'research',value:'bombardTower',entities:[univ.netId]},0,1)");
+ assert.equal(entry('S').duration,0);
+ assert.equal(entry('S').state,'locked');
+ assert.deepEqual(entry('S').cost,{});
+ assert.match(host('S').locked,/Chemistry/);
+ assert.equal(order(),false);
+ assert.equal(run("buildingUnlock('bombardTower',0,S).state"),'locked');
+ const projected="{...S,tech:[{chem:1},{}]}";
+ assert.equal(entry(projected).state,'researched');
+ assert.equal(host(projected).locked,'Researched');
+ assert.equal(run("buildingUnlock('bombardTower',0,"+projected+").state"),'available');
+ assert.equal(run('S.tech[0].chem'),undefined);
+ run("S.tech[0]={chem:1};openMenu()");
+ assert.equal(run("menu.items.find(i=>i.l===TE.bombardTower.n).lk"),'Done');
+ assert.equal(order(),false);
+ run("globalThis.plan=()=>{const roster=aiTeamRoster(0);aiPlanResearch(0,{...roster,bl:[univ],R:S.res[0],humanShips:[],composition:aiHostileComposition([])});return univ.rs?.k}");
+ assert.notEqual(run('plan()'),'bombardTower');
+ run('univ.rs=null;S.tech[0]={}');
+ assert.equal(run("research(univ,'chem')"),true);
+ run("upB(univ,TE.chem.t+1);openMenu()");
+ assert.equal(run('S.tech[0].bombardTower'),1);
+ assert.equal(run("menu.items.find(i=>i.l===TE.bombardTower.n).lk"),'Done');
+ assert.equal(order(),false);
+ assert.equal(run("buildingUnlock('bombardTower',0,S).state"),'available');
+ assert.equal(run("saveG(false,'korean_defence')"),true);
+ assert.equal(run("loadG(false,'korean_defence')"),true);
+ assert.equal(run('S.tech[0].bombardTower'),1);
+ run("globalThis.loadedUniv=S.bs.find(b=>b.t===0&&b.k==='univ');S.civ[0]=5;S.tech[0]={chem:1}");
+ assert.equal(run("buildingUnlock('bombardTower',0,S).state"),'locked');
+ assert.equal(run("research(loadedUniv,'bombardTower')"),true,'ordinary eligible factions still pay for the separate research');
+});
+
+test('Hunnic field camps replace Houses with paid, completed population support',()=>{
+ const run=uiGame();
+ run("S.civ=[17,0];S.age=[0,0];S.bs=[tc];S.nodes=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.el.fill(0);S.ex.fill(1);S.vs.fill(1);S.res[0]={f:200,w:35,g:0,s:0};S.sel=[worker];mode='play';ysc.vb='house';popLimit=200");
+ assert.equal(run('capOf(0)'),20);
+ assert.equal(run('capOf(1)'),10);
+ assert.equal(run("civilizationBuildingAllowed('house',0)"),false);
+ assert.match(run("buildingUnlock('house',0,S).reason"),/Camp Outposts/);
+ assert.equal(run("okPlace(0,'house',17,24)"),false);
+ const options=world=>snapshot(run,"CK_GAME_COMMANDS.buildOptions("+world+",0).flat()");
+ const outpost=options('S').find(o=>o.value==='outpost');
+ assert.equal(outpost.populationSupport,true);
+ assert.deepEqual(outpost.cost,{w:35});
+ assert.match(options('S').find(o=>o.value==='house').locked,/Camp Outposts/);
+ assert.equal(options('{...S,civ:[0,0]}').find(o=>o.value==='outpost').populationSupport,undefined);
+ assert.deepEqual(options('{...S,civ:[0,0]}').find(o=>o.value==='outpost').cost,{w:25,s:10});
+ const tree=snapshot(run,'technologyTreeModel(0,S)');
+ assert.ok(!tree.buildings.some(b=>b.id==='house'));
+ assert.match(tree.buildings.find(b=>b.id==='outpost').name,/8 room/);
+ run('openMenu()');
+ assert.equal(run("menu.items.some(i=>i.l==='House')"),false);
+ assert.deepEqual(snapshot(run,"menu.items.find(i=>i.l.startsWith('Camp Outpost')).c"),{w:35});
+ run('yShort(false)');
+ assert.equal(run('place.k'),'outpost');
+ run("globalThis.send=(value,x,y)=>CK_GAME_COMMANDS.execute({type:'build',value,entities:[worker.netId],point:{x,y}},0,2);place=null");
+ assert.equal(run("send('house',17,24)"),false);
+ assert.equal(run('S.res[0].w'),35);
+ assert.equal(run("send('outpost',17,24)"),true);
+ assert.equal(run('S.res[0].w'),0);
+ assert.equal(run('S.res[0].s'),0);
+ assert.equal(run('capOf(0)'),20,'foundations provide no room');
+ run("globalThis.camp=worker.tg;worker.x=camp.x-.5;worker.y=camp.y+.5;upU(worker,B.outpost.bt+1)");
+ assert.equal(run('camp.done'),true);
+ assert.equal(run('capOf(0)'),28);
+ run("globalThis.ordinary=addB(1,'outpost',46,40,true);globalThis.oldHouse=addB(0,'house',54,42,true)");
+ assert.equal(run('capOf(0)'),28,'foreign or old scripted Houses do not supply Hunnic camps');
+ assert.equal(run('capOf(1)'),10);
+ run('popLimit=24');
+ assert.equal(run('capOf(0)'),24);
+ run('popLimit=200;camp.hp=0');
+ assert.equal(run('capOf(0)'),20);
+});
+
+test('Camp capacity reserves paid production, pauses at lost camps, and resumes after reload',()=>{
+ const run=game();
+ run("S.civ=[17,0];S.age=[0,0];S.tech=[{},{}];S.us=[];S.bs=[tc];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.nodes=[];S.ex.fill(1);S.vs.fill(1);popLimit=200;globalThis.camp=addB(0,'outpost',20,24,true);for(let i=0;i<20;i++)addU(0,'vil',32+i%10,35+Math.floor(i/10));globalThis.tcId=tc.netId");
+ assert.equal(run('capOf(0)'),28);
+ assert.equal(run("train(tc,'vil')"),true);
+ assert.equal(run('popOf(0)'),21);
+ run('camp.hp=0;upB(tc,U.vil.t+1)');
+ assert.equal(run('tc.q.length'),1);
+ assert.equal(run('livePopulation(0)'),20);
+ assert.equal(run('productionQueueWait(tc).label'),'Camp space needed');
+ assert.match(run('productionQueueWait(tc).hint'),/Camp Outposts/);
+ assert.equal(run("train(tc,'vil')"),false);
+ run("globalThis.camp2=addB(0,'outpost',25,24,false);camp2.hp=camp2.mh");
+ assert.equal(run('capOf(0)'),20);
+ assert.equal(run("saveG(false,'hunnic_camps')"),true);
+ assert.equal(run("loadG(false,'hunnic_camps')"),true);
+ run("tc=S.bs.find(b=>b.netId===tcId);camp2=S.bs.find(b=>b.k==='outpost'&&b.hp>0)");
+ assert.equal(run('capOf(0)'),20);
+ assert.equal(run('tc.q.length'),1);
+ run('camp2.done=true;upB(tc,1)');
+ assert.equal(run('capOf(0)'),28);
+ assert.equal(run('livePopulation(0)'),21);
+ assert.equal(run('tc.q.length'),0);
+});
+
+test('Hunnic AI buys Camp Outposts under population pressure without exceeding the match limit',()=>{
+ const run=game();
+ run("S.civ=[0,17];S.age=[0,0];S.us=[];S.bs=[];S.nodes=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.ex.fill(1);S.vs.fill(1);S.res[1]={f:0,w:35,g:0,s:0};globalThis.aiTC=addB(1,'tc',45,45,true);globalThis.enemyTC=addB(0,'tc',10,10,true);for(let i=0;i<16;i++)addU(1,'vil',40+i%8,50+Math.floor(i/8));S.ai[1].cd=0;popLimit=200");
+ assert.equal(run('capOf(1)'),20);
+ run('aiTeam(1,1)');
+ assert.equal(run("S.bs.filter(b=>b.t===1&&b.k==='outpost'&&b.hp>0).length"),1);
+ assert.equal(run("S.bs.some(b=>b.t===1&&b.k==='house')"),false);
+ assert.equal(run('S.res[1].w'),0);
+ run("globalThis.pending=S.bs.find(b=>b.t===1&&b.k==='outpost');S.res[1].w=35;S.ai[1].cd=0;aiTeam(1,1)");
+ assert.equal(run("S.bs.filter(b=>b.t===1&&b.k==='outpost'&&b.hp>0).length"),1);
+ assert.equal(run('S.res[1].w'),35);
+ run('pending.hp=0;S.ai[1].cd=0;popLimit=20;aiTeam(1,1)');
+ assert.equal(run("S.bs.filter(b=>b.t===1&&b.k==='outpost'&&b.hp>0).length"),0);
+ assert.equal(run('S.res[1].w'),35);
+});
+
+test('Hunnic cavalry archer gold prices agree across controller, host, technology tree, payment and refunds',()=>{
+ const run=uiGame();
+ run("S.civ=[17,0];S.age=[2,2];S.sel=[range];S.res[0]={f:0,w:40,g:47,s:0}");
+ const expected={w:40,g:48},price=world=>snapshot(run,"CK_GAME_COMMANDS.buildingOptions("+world+",0,range).find(o=>o.value==='cavarch').cost");
+ assert.deepEqual(price('S'),expected);
+ assert.deepEqual(snapshot(run,"technologyTreeModel(0).buildings.find(b=>b.id==='rng').units.find(u=>u.id==='cavarch').cost"),expected);
+ run('openMenu()');
+ assert.deepEqual(snapshot(run,"menu.items.find(i=>i.l===U.cavarch.n).c"),expected);
+ const order=(team=0)=>run("CK_GAME_COMMANDS.execute({type:'train',value:'cavarch',entities:[range.netId]}, "+team+",1)");
+ assert.equal(order(),false);assert.equal(run('range.q.length'),0);
+ run('S.res[0].g=48');assert.equal(order(1),false);assert.equal(order(),true);
+ assert.deepEqual(snapshot(run,'range.q[0].paidCost'),expected);
+ assert.equal(run('S.res[0].g'),0);assert.equal(run('S.res[0].w'),0);
+ run('S.age[0]=3;globalThis.preview={...S,age:[2,2]}');
+ assert.deepEqual(price('S'),{w:40,g:45});assert.deepEqual(price('preview'),expected);
+ assert.deepEqual(snapshot(run,"unitTrainingCost(1,'cavarch')"),{w:40,g:60});
+ assert.deepEqual(snapshot(run,"unitTrainingCost(0,'cavarch',[17,0],S.tech,[1,2])"),{w:40,g:60});
+ assert.equal(run("saveG(false,'hunnic-archer-price')"),true);
+ assert.equal(run("loadG(false,'hunnic-archer-price')"),true);
+ run("globalThis.range=S.bs.find(b=>b.k==='rng')");
+ assert.equal(run('cancelQ(range)'),true);
+ assert.equal(run('S.res[0].g'),48);assert.equal(run('S.res[0].w'),40);
+ assert.equal(order(),true);assert.equal(run('S.res[0].g'),3);
+ assert.deepEqual(snapshot(run,'U.cavarch.cost'),{w:40,g:60});
+});
+
+test('Hunnic AI recruits discounted cavalry archers against infantry and values real mounted production',()=>{
+ const run=game();
+ run("S.civ=[0,17];S.age=[2,3];globalThis.aiRange=addB(1,'rng',40,40,true);globalThis.aiTC=addB(1,'tc',10,42,true);globalThis.aiStable=addB(1,'stable',20,42,true);globalThis.aiCastle=addB(1,'castle',30,42,true);S.res[1]={f:0,w:40,g:45,s:0};globalThis.enemies=Array.from({length:4},(_,i)=>addU(0,'mil',15+i,30));globalThis.aiPlan=()=>{const roster=aiTeamRoster(1);aiPlanMilitaryTraining(1,{...roster,bl:[aiRange],R:S.res[1],humanArmy:enemies,humanShips:[],navalThreatCount:0,composition:aiHostileComposition(enemies)})};globalThis.score=k=>{const roster=aiTeamRoster(1);return aiTechnologyPriority(k,{...roster,civId:17,humanShips:[],...aiHostileComposition(enemies)})}");
+ const low=run("score('heavyCavArch')");
+ run('aiPlan()');assert.equal(run('aiRange.q[0].k'),'cavarch');assert.equal(run('S.res[1].g'),0);
+ run("addU(1,'cavarch',35,40);addU(1,'cavarch',36,40)");
+ assert.ok(run("score('heavyCavArch')")>low+80);
+ const marauders=run("score('ut17')");run('aiStable.hp=0');
+ assert.ok(run("score('ut17')")<marauders-50);
+});

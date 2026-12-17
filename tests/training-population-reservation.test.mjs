@@ -23,7 +23,9 @@ vm.createContext(context);
 const begin = simulation.indexOf('function unitEffectiveAge(');
 const end = simulation.length;
 assert.ok(begin >= 0 && end > begin);
-vm.runInContext(simulation.slice(begin, end), context);
+const economy = readFileSync(new URL('../js/economy.js', import.meta.url), 'utf8');
+const support = economy.slice(economy.indexOf('const HUNNIC_SETTLEMENT='), economy.indexOf('const capOf='));
+vm.runInContext(support + '\n' + simulation.slice(begin, end), context);
 const train = vm.runInContext('train', context);
 const cancel = vm.runInContext('cancelQ', context);
 
