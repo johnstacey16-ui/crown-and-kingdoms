@@ -198,13 +198,20 @@ for(const i of shoreCandidates){
  const n={k:'f',x:i%W,y:i/W|0,s:1,amt:200,fi:1,shoreFish:1};
  S.nodes.push(n);S.nd[i]=n;
 }
+// Preserve the resource budget, positions and RNG stream until factions are assigned.
+const startingFood=[];
 if(vm===5)prepareHillMap(bs);
 generateElevation(bs);
 bs.forEach(([bx,by],t)=>{const sx=bx<W/2?1:-1,sy=by<H/2?1:-1,Q=(k,dx,dy,n,a)=>{for(let i=0;i<n;i++)addN(k,bx+dx*sx+(r()-.5)*4,by+dy*sy+(r()-.5)*4,a)};
-Q('f',6,-3,7,120);Q('w',-7,-2,18,100);Q('w',3,-8,14,100);Q('g',9,3,7,300);Q('s',4,8,7,300);
+const foodStart=S.nodes.length;
+Q('f',6,-3,7,120);
+startingFood[t]=S.nodes.slice(foodStart,foodStart+2);
+Q('w',-7,-2,18,100);Q('w',3,-8,14,100);Q('g',9,3,7,300);Q('s',4,8,7,300);
 const tc=addB(t,'tc',bx-1,by-1,true),villagers=cmp?5:[3,5,10,15][startVillagers]||5;for(let i=0;i<Math.min(5,villagers);i++)addU(t,'vil',bx+(i-2)*.8,by+2.5);for(let i=5;i<villagers;i++){const p=spawnPos(tc);if(p)addU(t,'vil',p[0],p[1])}});
 {const p=S.bs.find(b=>b.t===0&&b.k==='tc');if(tries<8&&p&&S.us.some(u=>u.t>0&&u.k==='vil'&&!path(u,goalNear(p,1))))return newGame(tries+1,options)}
-S.civ=Array(S.teamN);S.civ[0]=civ;const usedCivs=new Set([civ]);for(let t=1;t<S.teamN;t++){let c=t===1&&aiCiv>=0?aiCiv:(civ+1+((S.r()*(CIV.length-1))|0))%CIV.length,guard=0;while(usedCivs.has(c)&&guard++<CIV.length)c=(c+1)%CIV.length;S.civ[t]=c;usedCivs.add(c)}for(let t=0;t<S.teamN;t++){CIV[S.civ[t]].fx(t);applyStartingCivilizationBonuses(t);if(!cmp)grantCivilizationAgeResearch(t)}
+S.civ=Array(S.teamN);S.civ[0]=civ;const usedCivs=new Set([civ]);for(let t=1;t<S.teamN;t++){let c=t===1&&aiCiv>=0?aiCiv:(civ+1+((S.r()*(CIV.length-1))|0))%CIV.length,guard=0;while(usedCivs.has(c)&&guard++<CIV.length)c=(c+1)%CIV.length;S.civ[t]=c;usedCivs.add(c)}for(let t=0;t<S.teamN;t++){CIV[S.civ[t]].fx(t);
+ if(S.civ[t]===1)for(const sheep of startingFood[t]){sheep.an=1;sheep.herdable=1}
+ applyStartingCivilizationBonuses(t);if(!cmp)grantCivilizationAgeResearch(t)}
 S.startingTownCenters=S.bs.filter(b=>b.k==='tc'&&b.done).map(({t,x,y,s})=>({t,x:x+s/2,y:y+s/2}));
 S.startingRelics=S.rel.filter(relic=>!relic.c&&!relic.m).map(({x,y})=>({x,y}));
 S.mapAudit={...S.mapAudit,attempts:tries+1};ctr(10.5,H-9.5);cur={x:CW/2,y:CH/2};fog();mmUp();

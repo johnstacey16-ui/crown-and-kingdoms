@@ -48,6 +48,8 @@
           context.fillStyle=resourceColors[n.kind];
           const size=Math.max(1,Math.min(5,sx*.65));
           context.fillRect(px+(sx-size)/2,py+(sy-size)/2,size,size);
+        }else if(n?.herdable&&sx>=3&&typeof drawHerdable==='function'){
+          drawHerdable(context,px+sx/2,py+sy,Math.max(10,sx*1.25),false);
         }else if(n&&sx>=3){
           const environmentArt=typeof paintedEnvironmentFrame==='function'?paintedEnvironmentFrame({k:n.kind,x,y,an:n.animal,fi:n.fish,fm:n.farm,trap:n.trap},field.time):null;
           const resourceArt=environmentArt||(typeof paintedResourceFrame==='function'?paintedResourceFrame(n.kind,x,y,n.animal||n.fish||n.farm||n.trap,n.amount):null);

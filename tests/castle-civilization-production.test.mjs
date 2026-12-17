@@ -486,10 +486,10 @@ test('Yeomen adds range without archer damage, and adds real Tower damage withou
  assert.equal(run("attackRange({k:'lbow',t:0})"),beforeRange);
  run('upB(castles[0],TE.ut1.t)');
  for(const kind of ['arc','xbow','lbow','skirm'])
-  assert.equal(run("attackRange({k:'"+kind+"',t:0})"),run('U.'+kind+'.rng')+1,kind);
+  assert.equal(run("attackRange({k:'"+kind+"',t:0})"),run('U.'+kind+'.rng')+(kind==='skirm'?1:2),kind);
  for(const kind of ['cavarch','hcan','jan','gal','tw','cs','tca'])
   assert.equal(run("attackRange({k:'"+kind+"',t:0})"),run('U.'+kind+'.rng'),kind+' excluded');
- assert.equal(run("attackRange({k:'lbow',t:1})"),beforeRange);
+ assert.equal(run("attackRange({k:'lbow',t:1})"),beforeRange-1);
  assert.equal(damage('lbow'),archerDamage);
  assert.equal(damage('tw'),towerDamage+2);
  assert.equal(damage('cs'),castleDamage);
@@ -900,4 +900,59 @@ test('Cuman and Lithuanian AI value eligible queues and Burgundian Vineyards fol
  assert.ok(run("score('ut31','steppe')>score('ut31','knight')"));
  assert.ok(run("score('ut32p','spear')>score('ut32p','leitis')"));
  assert.ok(run("score('ut33','vil',[{hp:20,tg:{fm:true}}])>score('ut33','vil',[{hp:20,tg:{fm:false}}])"));
+});
+
+test('Briton range follows age and stacks with Elite, Yeomen and blacksmith research',()=>{
+ const {run}=fixture();
+ run("S.civ=[1,0];CIV[1].fx(0);globalThis.bow=addU(0,'lbow',22,24)");
+ assert.equal(run('S.tech[0].atkb'),undefined);
+ for(const age of [0,1,2,3]){
+  run('S.age[0]='+age);
+  for(const k of ['arc','xbow','lbow','skirm','cavarch','hcan','gal']){
+   const extra=['arc','xbow','lbow'].includes(k)?Math.max(0,age-1):0;
+   assert.equal(run("attackRange({k:'"+k+"',t:0})-U."+k+".rng"),extra,k);
+  }
+ }
+ assert.equal(run("unitSight(bow)-unitSight(bow,{...S,age:[1,3]})"),2);
+ run('S.tech[0].atkR2=1;S.tech[0].ut1=1');
+ assert.equal(run('attackRange(bow)'),11);
+ assert.equal(run("research(castles[0],'eliteLongbowman')"),true);
+ run('upB(castles[0],TE.eliteLongbowman.t)');
+ assert.equal(run('attackRange(bow)'),12);
+ assert.equal(run('U.lbow.dmg+S.tech[0].atkb.lbow'),7);
+ assert.equal(run("attackRange(addU(0,'lbow',24,25))"),12);
+});
+
+test('Briton Town Centre price agrees across previews and actual host payment',()=>{
+ const {run}=fixture();
+ run("S.civ=[1,0];S.age=[2,2];globalThis.worker=addU(0,'vil',45,38);addB(0,'outpost',40,35,true);mode='play'");
+ for(const age of [1,2,3]){
+  run('globalThis.preview={...S,age:['+age+',3]}');
+  for(const entry of ["technologyTreeModel(0,preview).buildings.find(b=>b.id==='tc')","CK_GAME_COMMANDS.buildOptions(preview,0).flat().find(o=>o.value==='tc')"])
+   assert.deepEqual(JSON.parse(run('JSON.stringify('+entry+'.cost)')),{w:age<2?275:138,s:100});
+ }
+ assert.equal(run("civilizationBuildingCost('tc',1).w"),275);
+ const command="CK_GAME_COMMANDS.execute({type:'build',entities:[worker.netId],value:'tc',point:{x:44,y:40}},0,2)";
+ run("S.res[0]={w:137,s:100,f:0,g:0}");
+ assert.equal(run(command),false);
+ run('S.res[0].w++');
+ assert.equal(run(command),true);
+ assert.equal(run('S.res[0].w+S.res[0].s'),0);
+});
+
+test('Briton shepherds gather faster without adding food or moving resource tiles',()=>{
+ const {run}=fixture();
+ run("civ=0;aiCiv=3;seedOv=123456;startAge=0;newGame();globalThis.layout=()=>JSON.stringify(S.nodes.map(n=>[n.x,n.y,n.k,n.amt]))");
+ const baseline=run('layout()');
+ run("civ=1;newGame();globalThis.flock=S.nodes.filter(n=>n.herdable===1)");
+ assert.equal(run('layout()'),baseline);
+ assert.equal(run('flock.length'),2);
+ run("globalThis.v={k:'vil',t:0}");
+ assert.equal(run('gm(v,flock[0])'),1.25);
+ assert.equal(run("gm({...v,t:1},flock[0])"),1);
+ for(const resource of ['{an:1}','{fm:1}','{}','{fi:1}'])
+  assert.equal(run("gm(v,{k:'f',..."+resource+"})"),1);
+ assert.equal(run('saveG()'),true);
+ assert.equal(run('loadG()'),true);
+ assert.equal(run('S.nodes.filter(n=>n.herdable===1).length'),2);
 });

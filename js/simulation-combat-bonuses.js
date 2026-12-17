@@ -626,6 +626,12 @@ function detonatePetard(unit){
 // Unchanged source relocated from simulation.js; retain classic global names.
 function resetConversion(u){u.cv=0;u.cvNext=0;u.cvTargetId=null;u.cvTeam=null}
 function conversionRange(u,target){return target?.s||['ram','treb','siegeTower'].includes(target?.k)?1:9+(S.tech[u.t]?.blockPrinting?3:0)}
+// Age range excludes Skirmishers. Yeomen still benefits them independently.
+function britonArcherRange(u,world){
+ if(world.civ?.[u.t]!==1||u.k==='skirm'||!SKIRM_ARCHER_KINDS.has(u.k))return 0;
+ const age=world.age?.[u.t];
+ return age===3?2:age===2?1:0;
+}
 function unitSight(u,world=S){
  if(u.k==='centurion')return eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.centurion.sight;
  if(u.k==='shrivamsha')return eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.shrivamsha.sight;
@@ -634,7 +640,7 @@ function unitSight(u,world=S){
  const sightBonus=u.k==='trn'?'transportSight':INFARM.has(u.k)?'infantrySight':MOUNTED_ARCHER_KINDS.has(u.k)?'mountedArcherSight':null;
  const team=sightBonus&&typeof civilizationTeamBonusAdd==='function'?
   civilizationTeamBonusAdd(u.t,sightBonus,world):0;
- return base+team+(u.k==='longship'&&eliteLongshipActive(u.t,world)?1:0)+(u.k==='orgun'&&eliteUniqueUnitUpgrade(u.k,u.t,world)?1:0)+(u.k==='batele'&&world?.tech?.[u.t]?.heavyBatele?1:0);
+ return base+team+britonArcherRange(u,world)+(u.k==='longship'&&eliteLongshipActive(u.t,world)?1:0)+(u.k==='orgun'&&eliteUniqueUnitUpgrade(u.k,u.t,world)?1:0)+(u.k==='batele'&&world?.tech?.[u.t]?.heavyBatele?1:0);
 }
 const CONVERSION_SIEGE=new Set(['ram','mang','scor','treb','bomb','husswagon','houfnice']);
 function canConvert(u,target){
@@ -787,6 +793,7 @@ function buildingSight(b,world=S){
  return base+(b?arrowSightBonus(b,world):0);
 }
 function attackRange(a){const warship=S.civ?.[a.t]===27?burmeseWarshipProfile(a.k,a.t):null;if(warship?.range!==undefined)return warship.range+arrowBonus(a);return (U[a.k]?.rng||0)+(a.k==='tca'||a.k==='dka'?0:arrowBonus(a))+(a.k==='cs'&&S.civ?.[a.t]===5&&S.tech[a.t]?.ut5?3:0)+(a.k==='skirm'&&S.civ?.[a.t]===19&&S.tech[a.t]?.ut19p?1:0)+(a.k==='skirm'&&S.tech[a.t]?.elsk?1:0)+(a.k==='mang'&&S.tech[a.t]?.onager?1:0)+(a.k==='cgal'&&S.tech[a.t]?.eliteCgal?1:0)+(a.k==='longship'&&eliteLongshipActive(a.t)?1:0)+(a.k==='caravel'&&eliteCaravelActive(a.t)?1:0)+(a.k==='gal'&&S.tech[a.t]?.galleon?1:0)+(a.k==='fire'&&S.tech[a.t]?.fastFire?.5:0)+(a.k==='fire'&&S.civ?.[a.t]===3&&S.tech[a.t]?.gf?1:0)
+ +britonArcherRange(a,S)
  +(S.civ?.[a.t]===1&&S.tech?.[a.t]?.ut1&&SKIRM_ARCHER_KINDS.has(a.k)?1:0)
  +(typeof uniqueTechnologyRangeBonus==='function'?uniqueTechnologyRangeBonus(a.k,a.t):0)
  +(S.tech[a.t]?.siegeEngineers&&SIEGE_ENGINEER_RANGED.has(a.k)&&siegeEngineersActive(a.t)?1:0)

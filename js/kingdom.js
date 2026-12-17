@@ -425,13 +425,14 @@ function buildingGarrisonCanBoard(b,u,world=S){
  return buildingGarrisonAccepts(b,u,world)&&!khmerHouseNeedsEvacuation(b,world);
 }
 /* Shared faction-adjusted construction prices for UI, AI and host commands. */
-function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech){
+function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech,ages=S?.age){
  const cost=B[kind]?.cost||{};
  if(kind==='outpost'&&civs?.[team]===17)return {...HUNNIC_SETTLEMENT.cost};
  if(kind==='market'&&civs?.[team]===8)return {...cost,w:cost.w-100};
  const fortification=civs?.[team]===24?CIV[24].fortificationEconomy:null;
  if(fortification&&['tower','outpost'].includes(kind)&&cost.w)return {...cost,w:Math.ceil(cost.w*fortification.woodFactor)};
  if(civs?.[team]===31&&(kind==='rng'||kind==='stable'))return {...cost,w:cost.w-75};
+ if(kind==='tc'&&civs?.[team]===1&&ages?.[team]>=2)return {...cost,w:Math.ceil(cost.w/2)};
  if(kind==='tc'&&civs?.[team]===29)return {...cost,s:cost.s*.5};
  if(kind==='farm'&&civs?.[team]===5)return {...cost,w:Math.round(cost.w*.6)};
  if(civs?.[team]===16&&techs?.[team]?.ut16&&['castle','tower'].includes(kind)&&cost.s){
@@ -1058,7 +1059,7 @@ function technologyTreeModel(team=0,world=S){
     reason:completed?'Completed':producer?'Research in progress':reason};
   });
   buildings.push({id:kind,name:populationSupportLabel(kind,team,world),age:unlock.age,pre:unlock.pre,
-   cost:{...civilizationBuildingCost(kind,team,world.civ,world.tech)},state:unlock.state,
+   cost:{...civilizationBuildingCost(kind,team,world.civ,world.tech,world.age)},state:unlock.state,
    reason:unlock.reason,units,research});
  }
  return {civilization:c.n,civilizationId:id,age,buildings};

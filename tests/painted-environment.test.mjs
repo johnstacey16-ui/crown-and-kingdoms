@@ -80,3 +80,14 @@ test('wildlife idles use game time, constant reference width and neutral static 
   }
  }
 });
+
+test('sheep draw a distinct fleece without touching deer frames or changing the node',()=>{
+ const calls=[],source=read('js/render-resources.js');
+ const X={globalAlpha:1,save(){},restore(){},translate(){},scale(){},beginPath(){},ellipse(){},fillRect(){},fill(){calls.push(this.fillStyle)}};
+ const c=vm.createContext({X,W:1,S:{vs:[1]},zm:1,hsh:()=>.4,w2s:()=>[40,20]});
+ vm.runInContext(source,c);
+ const sheep=Object.freeze({k:'f',x:0,y:0,an:1,herdable:1,amt:120});
+ c.drawNode(sheep);
+ assert.ok(calls.includes('#fff7df'));
+ assert.equal(X.globalAlpha,1);
+});

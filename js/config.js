@@ -41,7 +41,7 @@ eled:{n:'Elephant Archer',hp:200,sp:1.3,dmg:9,rng:5.5,cd:2.2,arm:0,cost:{f:90,g:
 hcan:{n:'Hand Cannoneer',hp:35,sp:1.3,dmg:17,rng:5,cd:3.4,arm:0,cost:{f:45,g:50},t:16,c:'#b0a090',r:8,age:3},
 bomb:{n:'Bombard Cannon',hp:80,sp:.8,dmg:40,bb:30,du:.5,rng:9,cd:6,arm:0,cost:{w:225,g:225},t:30,c:'#6a6a70',r:12,age:3,spl:1,sg:1},
 axe:{n:'Throwing Axeman',hp:50,sp:1.5,dmg:7,rng:4,cd:1.8,arm:0,cost:{f:55,g:25},t:12,c:'#e0b080',r:9,age:2},
-lbow:{n:'Longbowman',hp:35,sp:1.3,dmg:7,rng:7,cd:1.6,arm:0,cost:{w:35,g:40},t:12,c:'#6fa05a',r:8,age:2},
+lbow:{n:'Longbowman',hp:35,sp:1.3,dmg:6,rng:5,cd:1.6,arm:0,cost:{w:35,g:40},t:12,c:'#6fa05a',r:8,age:2},
 mgd:{n:'Mangudai',hp:60,sp:2.2,dmg:6,rng:4,cd:1.5,arm:0,cost:{w:55,g:65},t:14,c:'#c9905a',r:11,age:2,bn:{arc:4,skirm:4}},
 cata:{n:'Cataphract',hp:130,sp:1.9,dmg:12,rng:.9,cd:1.8,arm:0,cavalryArmor:12,cost:{f:70,g:75},t:18,c:'#b8b8c4',r:12,age:2,bn:{spear:8,mil:4}},
 ele:{n:'War Elephant',hp:450,sp:.8,dmg:15,rng:.9,cd:2,arm:1,cost:{f:170,g:85},t:25,c:'#8a8a90',r:14,age:2},
