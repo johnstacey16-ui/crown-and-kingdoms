@@ -111,6 +111,9 @@ function tributeMenuItems(){
 }
 
 function createVillagerPriority(source=null){
+ // Only a new match omits the argument. A save from before priorities
+ // passes undefined and must not silently start spending the owner's wood.
+ if(arguments.length===0)return {enabled:true,autoFarms:true,f:4,w:4,g:1,s:1};
  const p={enabled:true,autoFarms:false,f:2,w:2,g:1,s:0};
  if(source&&typeof source==='object'){
   if(typeof source.enabled==='boolean')p.enabled=source.enabled;
@@ -131,7 +134,7 @@ const VILLAGER_PRIORITY_PRESETS=Object.freeze([
  Object.freeze({name:'Defensive',weights:Object.freeze([3,6,3,8])}),
  Object.freeze({name:'Naval',weights:Object.freeze([2,4,3,1])}),
 ]);
-/* Explicit opt-in to automated farm plots; safe default for all old saves. */
+/* Solo players can disable automatic plots without changing resource weights. */
 function toggleAutomaticFarms(){
  if(!S)return false;
  const p=S.vp||(S.vp=createVillagerPriority());
@@ -185,7 +188,9 @@ function findReachableAutoNode(u,k,r=18){
   if(!n||n.amt<=0||n.an||!canGatherResource('vil',n)||!Number.isInteger(n.x)||!Number.isInteger(n.y)||n.x<0||n.y<0||n.x>=W||n.y>=H||n.shoreFish!==1&&S.wt[n.y*W+n.x]===1)continue;
   if(!WORKER_TARGETS.some(target=>target.k===n.k))continue;
   live.add(autoNodeKey(n));
-  if(n.k===k&&knownResource(u,n)&&resourceHasWorksite(u,n))all.push(n);
+  // A new automatic order cannot displace an existing farmer, even when
+  // this villager comes first in the simulation's duplicate-claim order.
+  if(n.k===k&&knownResource(u,n)&&resourceHasWorksite(u,n)&&(!n.fm||!resourceClaimCount(n,u)))all.push(n);
  }
  u.autoSkipNodes=(Array.isArray(u.autoSkipNodes)?u.autoSkipNodes:[]).filter(e=>e&&typeof e==='object'&&typeof e.key==='string'&&Number.isFinite(e.until)&&e.until>now&&live.has(e.key)).slice(-64);
  const skipped=new Set(u.autoSkipNodes.map(e=>e.key));
@@ -245,6 +250,13 @@ function retryAutomaticFarmWorkers(){
  for(const u of S.us)if(u&&u.t===0&&u.k==='vil'&&u.hp>0&&!u.ld&&!u.retreating&&
   u.autoFarmWaiting&&u.autoWorker&&u.o==='g'&&u.ct==='w'&&!(u.car>0)){
   u.autoFarmWaiting=0;
+  // Orders and explored food may have changed while saving up for a plot.
+  if(villagerAssignedCount(0,'f')>=villagerPriorityTargets(0).f)continue;
+  const food=findReachableAutoNode(u,'f',30);
+  if(food){
+   u.tg=food.n;u.ct='f';u.p=food.route;u.pt=null;u.rp=1;u.ret=0;
+   return true;
+  }
   // Keep the existing assignment unless a fresh farm placement actually works.
   const order=u.o,target=u.tg,route=u.p;
   if(tryAutomaticFarm(u))return true;

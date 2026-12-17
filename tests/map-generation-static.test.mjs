@@ -5,7 +5,7 @@ const html = loadCoreGameSource({includeUI:true,includeAssets:true});
 assert.match(html, /function auditGeneratedMap\(starts\)/, 'real map generator must contain the terrain audit');
 assert.match(html, /S\.mapAudit=mapAudit/, 'generated audit result must be attached to the game state');
 assert.match(html, /startReach\[i\]===1/, 'starting positions must be tested against the same reachable component');
-assert.match(html, /tries<12\)return newGame\(tries\+1\)/, 'disconnected terrain must trigger bounded regeneration');
+assert.match(html, /tries<12\)return newGame\(tries\+1,options\)/, 'disconnected terrain must trigger bounded regeneration');
 assert.match(html, /n:'Scattered Lakes'.*arch:1/, 'scattered-lakes generator preset must exist');
 assert.match(html, /n:'Twin Lakes'.*lake:1/, 'twin-lakes generator preset must exist');
 assert.match(html, /function drawUnit\(u,selectedUnits(?:,screenPosition)?\)/, 'unit renderer must remain present');
@@ -30,7 +30,7 @@ assert.match(
 );
 assert.match(
   html,
-  /if\(!mapAudit\.ok&&tries<12\)return newGame\(tries\+1\)/,
+  /if\(!mapAudit\.ok&&tries<12\)return newGame\(tries\+1,options\)/,
   'Disconnected starting regions must continue to trigger bounded map regeneration'
 );
 

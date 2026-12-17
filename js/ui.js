@@ -472,6 +472,13 @@ if(lower)panel(lower.x,lower.y,lower.w,lower.h);
 else panel(0,CH-120,mm.x-8,120);
 quickBar();
 const s=Array.isArray(S.sel)?S.sel.filter(a=>a&&a.hp>0):[],queueWait=s.length===1&&Array.isArray(s[0].q)&&s[0].q.every(q=>q&&typeof q.k==='string'&&Number.isFinite(q.t))&&B[s[0].k]?.n?productionQueueWait(s[0]):null;let l='Nothing selected - left stick pans camera; A selects at centre';
+// Reuse the idle caption so the opening hint never covers a selected unit or the map.
+if(!s.length&&S.vp&&S.t<30&&!menu&&!place&&
+ !(typeof window!=='undefined'&&window.CK_NET?.isRunning?.())){
+ l=CW<440?'R3 · Villager priorities':
+  (lower?.short||CW<640||(!lower&&CW<1120))?'Press R3 to set villager priorities':
+  'Press the right stick (R3) to set villager priorities or use Pause → Worker target.';
+}
 if(s.length){
  const a=s[0],building=a.q!=null,queue=Array.isArray(a.q)?a.q:[],def=building&&typeof B[a.k]?.n==='string'?B[a.k]:null;
  if(building){

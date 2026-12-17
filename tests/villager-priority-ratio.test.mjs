@@ -133,3 +133,19 @@ test('starting villagers gather after first sight without opening the pause menu
  run('start()');
  assert.ok(run("S.vp.enabled&&workers().every(u=>u.o==='g')"),'a new match starts with its own defaults');
 });
+
+test('standard opening funds defences and the sixth worker deposits stone without a menu change',()=>{
+ const {source,sandbox}=headlessGame();
+ vm.createContext(sandbox);
+ vm.runInContext(source+'\n globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ run('seedOv=123456;msz=0;kingdoms=2;cmp=null;civ=0;aiCiv=0;startVillagers=1;startRes=0;start()');
+ assert.deepEqual(plain(run('S.res')),[0,1].map(()=>({f:200,w:200,g:100,s:100})));
+ assert.deepEqual(plain(run('villagerRatioTargets(S.vp,10)')),{f:4,w:4,g:1,s:1});
+ run("globalThis.sixth=addU(0,'vil',...spawnPos(S.bs.find(b=>b.k==='tc'&&b.t===0)))");
+ assert.ok(run("sixth.autoWorker&&sixth.ct==='s'&&knownResource(sixth,sixth.tg)"));
+ run('for(let i=0;i<1800&&S.res[0].s===100;i++)step(1/30)');
+ assert.ok(run('S.res[0].s>100'));
+ run('startRes=1;start()');
+ assert.deepEqual(plain(run('S.res[0]')),{f:100,w:100,g:100,s:100});
+});

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { pair, attachDOM, eventually } from './helpers/authenticated-game.mjs';
 
@@ -55,6 +56,24 @@ test('real HTTP startup overrides conflicting preferences and requires final con
   hp.restore(); gp.restore();
   assert.equal(JSON.stringify(hostGame.testSettings()),JSON.stringify(hostBefore));
   assert.equal(JSON.stringify(guestGame.testSettings()),JSON.stringify(guestBefore));
+});
+
+test('standard rooms give both kingdoms the same stock and manual workers without changing solo defaults', async t=>{
+  const {hostGame,guestGame}=await pair(t);
+  hostGame.testPreviewDefaults();
+  const config=hostGame.CK_AUTH_LOBBY.settings(123456);
+  const hp=hostGame.CK_AUTH_LOBBY.preparation(),gp=guestGame.CK_AUTH_LOBBY.preparation();
+  assert.equal(hp.prepare(config),gp.prepare(config));
+  for(const game of [hostGame,guestGame]){
+    for(const team of [0,1]){
+      assert.deepEqual({...game.testWorld().resources[team]},{f:200,w:200,g:100,s:100});
+      const workers=game.testUnits(team);
+      assert.ok(workers.length>0&&workers.every(u=>u.order==='i'));
+    }
+    assert.equal(vm.runInContext('!S.vp.enabled&&!S.vp.autoFarms',game),true);
+  }
+  hp.restore();gp.restore();
+  assert.equal(vm.runInContext('start();S.vp.enabled&&S.vp.autoFarms',hostGame),true);
 });
 
 test('settings validation covers every start field and all current difficulty/victory options', async t => {

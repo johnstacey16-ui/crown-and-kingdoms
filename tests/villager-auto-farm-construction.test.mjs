@@ -61,3 +61,57 @@ test('failed placement and active authenticated matches cannot spend wood',()=>{
  const h=fixture(120,true);
  assert.equal(h.work(),false);assert.equal(h.readFarm().wood,120);
 });
+
+test('new solo economy finishes nearby food before buying plots, then deposits farm food',()=>{
+ const {source,sandbox}=headlessGame();
+ vm.createContext(sandbox);
+ vm.runInContext(source+'\n globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ run('seedOv=123456;msz=0;kingdoms=2;cmp=null;startVillagers=1;start();snd=0;mode="play"');
+ run('globalThis.plots=()=>S.nodes.filter(n=>n.fm&&n.t===0)');
+ assert.equal(run('plots().length'),0);
+ assert.equal(run("villagerAssignedCount(0,'f')"),2);
+ // Accelerate depletion without removing nodes, changing orders or forcing a retry.
+ run("for(const n of S.nodes)if(n.k==='f'&&!n.an)n.amt=.1");
+ run('for(let i=0;i<1800;i++)step(1/30)');
+ assert.equal(run('plots().length'),2);
+ assert.ok(run('plots().every(n=>n.amt<farmFood(0))'));
+ assert.ok(run('S.res[0].f>215'),'both farm workers delivered food to storage');
+ run('toggleAutomaticFarms()');
+ assert.ok(run('saveG()&&loadG()'));
+ assert.equal(run('S.vp.autoFarms'),false);
+});
+
+test('an automatic woodcutter checks for fresh food and changed orders before buying a plot',()=>{
+ for(const change of ['new berries','zero food weight','stop']){
+  const g=fixture(30);
+  vm.runInContext("addN('w',22,17,300)",g);
+  assert.equal(g.work(),true);
+  assert.ok(g.readFarm().waiting);
+  vm.runInContext("S.res[0].w=90;worker.car=0",g);
+  if(change==='new berries')vm.runInContext("globalThis.berry=addN('f',21,18,100)",g);
+  if(change==='zero food weight')vm.runInContext('S.vp.f=0;S.vp.w=1',g);
+  if(change==='stop')vm.runInContext('S.sel=[worker];stopSel()',g);
+  assert.equal(g.retry(),change==='new berries');
+  assert.equal(g.readFarm().wood,90);
+  assert.equal(g.readFarm().count,0);
+  if(change==='new berries')assert.equal(g.worker.tg,g.berry);
+  if(change==='zero food weight')assert.equal(g.worker.ct,'w');
+  if(change==='stop')assert.equal(g.worker.o,'i');
+ }
+});
+
+test('an older automatic villager leaves a younger manual farmer on their own plot',()=>{
+ const g=fixture();
+ vm.runInContext(`
+  S.vp.enabled=false;
+  globalThis.manual=addU(0,'vil',22,17);
+  globalThis.plot=addN('f',22,18,175,1);plot.t=0;
+  manual.o='g';manual.ct='f';manual.tg=plot;manual.ret=1;
+  S.vp.enabled=true;
+ `,g);
+ assert.equal(g.work(),true);
+ assert.equal(g.manual.tg,g.plot);
+ assert.notEqual(g.worker.tg,g.plot);
+ assert.equal(g.readFarm().count,2);
+});

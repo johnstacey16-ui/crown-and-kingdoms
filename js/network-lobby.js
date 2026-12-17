@@ -42,7 +42,9 @@
         if (!validConfig(c)) throw Error('Invalid starting settings');
         apply(c); cmp = null; gs = 1;
         try {
-          start();ensureResourceIds();
+          // Priorities belong to the solo player (team 0). Both human teams
+          // must start with manual workers before the shared world is hashed.
+          start({manualEconomy:true});ensureResourceIds();
           return root.CK_SIM_SYNC.checksum({ config:c, width:W, height:H,
             world:root.CK_SIM_SYNC.worldCheckpoint(S,0).hash,
             terrain:Array.from(S.gt) });

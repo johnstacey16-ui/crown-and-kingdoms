@@ -161,3 +161,31 @@ test('old saves retain in-progress forbidden University research; new purchases 
  assert.equal(c("research(S.bs.find(b=>b.k==='univ'&&b.t===0),'fw')"),false);
  assert.equal(c('JSON.stringify(S.res[0])'),after);
 });
+test('University tower research strengthens tower arrows without upgrading Castle or Town Centre fire',()=>{
+ const c=fixture();
+ c(`addB(0,'tower',20,20,true);addB(0,'castle',25,20,true);addB(0,'tc',23,25,true);
+    addU(1,'mil',24,24);
+    globalThis.volley=()=>S.bs.filter(b=>b.t===0&&B[b.k].atk).map(b=>{
+     const target=S.us[0],hp=target.hp;
+     b.cd=0;upB(b,DT);
+     const shot=S.pj.pop();
+     dmgT(shot.a,target);
+     const damage=hp-target.hp;
+     target.hp=hp;
+     return damage;
+    })`);
+ const volley=()=>JSON.parse(c('JSON.stringify(volley())'));
+ const [tower,castle,centre]=volley();
+ assert.ok(tower>0&&castle>0&&centre>0);
+ let boost=0;
+ for(const [tech,gain] of [['slit',2],['gtow',3],['keep',3]]){
+  assert.equal(c("research(universities[0],'"+tech+"')"),true);
+  assert.deepEqual(volley(),[tower+boost,castle,centre],'no effect until research completes');
+  c("upB(universities[0],TE."+tech+".t)");
+  boost+=gain;
+  assert.deepEqual(volley(),[tower+boost,castle,centre],tech);
+ }
+ c("addB(0,'tower',20,25,true)");
+ assert.equal(c('saveG()&&loadG()'),true);
+ assert.deepEqual(volley(),[tower+boost,castle,centre,tower+boost]);
+});

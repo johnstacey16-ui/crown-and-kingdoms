@@ -278,7 +278,7 @@ function drawVillagerPriorityWheel(){
  tx(manual?'Left stick: resource   A: add   B: remove   Y: presets   R3: close':
     'Left stick: preset   A: apply   Y: manual   X: automation   B/R3: close',
     cx,CH-110,16,'#e2e8f0','center');
- tx('Auto Farms toggles farm construction; preset ratios from console reference.',cx,CH-82,13,'#f3c58b','center');
+ tx('Auto Farms spends wood to build farms when nearby food runs out.',cx,CH-82,13,'#f3c58b','center');
 }
 
 function drawCg(){const cx=CW/2,cy=CH/2,R=Math.min(CW,CH)*.26;X.fillStyle='rgba(0,0,0,.5)';X.fillRect(0,0,CW,CH);X.fillStyle='rgba(30,22,12,.92)';X.beginPath();X.arc(cx,cy,R+55,0,7);X.fill();X.strokeStyle='#c9a24a';X.lineWidth=3;X.stroke();

@@ -2,10 +2,29 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {headlessGame} from './helpers/headless-game.mjs';
 
 const persistence = fs.readFileSync(new URL('../persistence.js', import.meta.url), 'utf8');
 const save = fs.readFileSync(new URL('../js/save.js', import.meta.url), 'utf8');
 const engine = fs.readFileSync(new URL('../engine.js', import.meta.url), 'utf8');
+
+test('a loaded economy keeps its own stone and worker settings, including pre-automation saves',()=>{
+ const {source,sandbox}=headlessGame();
+ vm.createContext(sandbox);
+ const run=code=>vm.runInContext(code,sandbox);
+ run(source+'\nseedOv=123456;msz=0;kingdoms=2;cmp=null;startRes=0;start();');
+ assert.ok(run('saveG()'));
+ const raw=JSON.parse(run('localStorage.getItem(skey(slot))'));
+ const legacy={enabled:true,autoFarms:false,f:2,w:2,g:1,s:0};
+ for(const settings of [raw.vp,{enabled:false,autoFarms:false,f:1,w:5,g:0,s:2},undefined]){
+   raw.vp=settings;
+   raw.res[0].s=0;
+   sandbox.payload=JSON.stringify(raw);
+   assert.ok(run('localStorage.setItem(skey(slot),payload);loadG()'));
+   assert.deepEqual({...run('S.vp')},settings??legacy);
+   assert.equal(run('S.res[0].s'),0);
+ }
+});
 
 test('deleting a manual save preserves the autosave and other slots', async () => {
  const data = new Map([['ck_save','old'],['ck_save2','keep'],['ck_autosave','recovery']]);
@@ -42,7 +61,7 @@ test('deletion markers survive unavailable IndexedDB and clear on new saves', as
 test('autosave always uses its own rolling key, not the selected manual slot', () => {
  assert.match(save,/const key=auto\?'ck_autosave':skey\(slot\)/);
  assert.match(engine,/saveG\(true\)/);
- assert.match(engine,/lastAutoSaveAt=-60000;resetSavePerformanceMetrics\(\);newGame\(\)/,
+ assert.match(engine,/lastAutoSaveAt=-60000;resetSavePerformanceMetrics\(\);newGame\(0,options\)/,
   'new matches reset both the autosave clock and old performance readings');
  assert.match(save,/overwriteSlotTarget!==null/);
 });
