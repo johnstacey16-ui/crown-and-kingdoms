@@ -66,9 +66,9 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 [Terrain notes](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/ffc596b8e61b42a5c7721678f4f29f5ac21ae330/.github/skills/browser-rts-game-dev/references/journal.md) cover fog sampling, targeting and sprite readback.
 - [db7048b](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/db7048bebb032ed44bdf21dafb5e76804858dcd8) assigns workers after sight. Separate AI delivery lanes from player bounds. Test corner walls through the stick and pathfinder. Keep title choreography outside simulation and compare fog against matching compositing paths.
 
-### 17 December 2026 — Starting economies
+### 17 December 2026 — Economy and research
 
-- [1ab0e41](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/1ab0e41f7df57f33796229ed68225aedf8ce3acf) distinguishes a new world from an old save with missing settings. Test the sixth worker's stone deposit and the first farm payment. Check each human team's orders before hashing an online start because identical peer hashes alone can hide asymmetric automation.
-- [07d62a3](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/07d62a30f01049ce627e3b74a557460390f66df9) uses player controls to reserve wood for siege production. Preserve mission goals, deadlines and starting stock while testing alternate openings.
-
-- 17 December 2026 · [e9be3e3](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/e9be3e3a9c0f0b3d59490b44a841942b862548f7) · Test upgrade orders against new buildings. Use live work rates for timers, building costs for reseeds and weapon IDs for AI research.
+- [1ab0e41](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/1ab0e41f7df57f33796229ed68225aedf8ce3acf) tests new defaults separately from saves, worker deposits and peer fairness. Matching hashes can hide asymmetric automation.
+- [07d62a3](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/07d62a30f01049ce627e3b74a557460390f66df9) reserves siege wood through player controls while preserving objectives and deadlines.
+- [e9be3e3](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/e9be3e3a9c0f0b3d59490b44a841942b862548f7) uses live research rates, farm prices and weapon IDs.
+- [2749082](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/27490828916a8e6773477cf1affcaaccacae5b16) compares stacked upgrades to new buildings, checks naval recipients by tier and tests exact AI budgets.
