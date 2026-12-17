@@ -70,6 +70,6 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 - Preserve existing sheet pixels when adding jobs. Drive contact effects from the resolved pose clock and hide cargo only when basket art resolves. Check silhouettes in both projections.
 - Retire derived copies after draw batches. Compare routes and replay outcomes before timing. Separate simulation ticks, browser RAF intervals and device FPS.
 
-### 17 December 2026 — Fog and combat targeting
-- [f5b7cde](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/f5b7cde724ed65d29be1717c7d1491c4ca27fc84) restarts shared corners at gaps and rows. Compare every fog vertex and verify target identities across range boundaries, ties and allies.
-- [3bf710c](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/3bf710c112ed4a4af057af3306722d93c1f450d7) passes sampled heights to the fallback painter. Check zero and nonzero corners together. For sprite comparisons, sample through one readback canvas so repeated reads of cached images cannot change rounding between trials.
+### 17 December 2026 — Terrain, startup and title siege
+[Terrain notes](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/ffc596b8e61b42a5c7721678f4f29f5ac21ae330/.github/skills/browser-rts-game-dev/references/journal.md) cover fog sampling, targeting and sprite readback.
+- [db7048b](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/db7048bebb032ed44bdf21dafb5e76804858dcd8) assigns workers after sight. Separate AI delivery lanes from player bounds. Test corner walls through the stick and pathfinder. Keep title choreography outside simulation and compare fog against matching compositing paths.
