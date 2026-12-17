@@ -9,7 +9,7 @@ const unitTick = readFileSync(new URL('../js/simulation.js', import.meta.url), '
 test('hostile-unit target search uses a per-step spatial index rather than scanning the full army per query', () => {
   assert.match(simulation, /const FOE_CELL=8,FOE_BUCKETS=new Map\(\)/);
   assert.match(simulation, /function rebuildFoeGrid\(\)\{[\s\S]*?FOE_BUCKETS\.set\(key,bin\)/);
-  assert.match(simulation, /function nearestFoeUnit\(u,r\)\{[\s\S]*?FOE_BUCKETS\.get\(cx\+','\+cy\)/);
+  assert.match(simulation, /function nearestFoeUnit\(u,r\)\{[\s\S]*?FOE_BUCKETS\.get\(foeCellKey\(cx,cy\)\)/);
   const start = simulation.indexOf('function foe(u,r,building){');
   const end = simulation.length;
   assert.ok(start >= 0 && end > start);
@@ -40,3 +40,31 @@ test('indexed targeting preserves hostility, death/load filters, strict range an
   assert.equal(nearest(probe,1),null,'garrison after indexing is respected');
 });
 
+
+test('target grid uses distinct integer keys across map edges without wrapping outliers', () => {
+  const source = simulation.slice(simulation.indexOf('const FOE_CELL='), simulation.indexOf('function foe('));
+  const key = vm.runInNewContext(source + ';foeCellKey');
+  const keys = new Set();
+  for (let y=-4; y<=64; y++) for (let x=-4; x<=64; x++) {
+    const k = key(x,y);
+    assert.ok(Number.isInteger(k));
+    assert.ok(!keys.has(k));
+    keys.add(k);
+  }
+  assert.notEqual(key(65535,0),key(-1,0));
+  assert.notEqual(key(0,65536),key(0,0));
+});
+
+test('tower skips distant diplomacy checks and preserves dead zone and first tie', () => {
+  const tower={k:'tower',t:0,x:9,y:9,s:2}, shooter={x:10,y:10};
+  const unit=(x,t=1)=>({x,y:10,hp:10,t});
+  const S={tech:[{}],us:[unit(15),unit(11),unit(12,0),unit(13),unit(7),unit(14)]};
+  const source=simulation.slice(simulation.indexOf('function defenceTarget'),simulation.indexOf('function nearestFoeUnit'));
+  let checks=0;
+  const select=vm.runInNewContext(source+';defenceTarget',{S,isHostile:(a,b)=>{checks++;return a!==b}});
+  assert.equal(select(tower,shooter,5),S.us[3]);
+  assert.equal(checks,3);
+  assert.equal(select(tower,shooter,3),null);
+  S.tech[0].murderHoles=true;
+  assert.equal(select(tower,shooter,3),S.us[1]);
+});

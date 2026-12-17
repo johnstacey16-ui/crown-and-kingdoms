@@ -1055,12 +1055,18 @@ function pjs(dt){
  * bodies extracted from simulation.js; step() still invalidates this index. */
 const FOE_CELL=8,FOE_BUCKETS=new Map(),FOE_BUCKET_POOL=[];
 let foeGridDirty=true;
+// Signed cells include searches across map edges. Keep ordinary keys integer
+// and allocation-free without aliasing unusual out-of-bounds coordinates.
+function foeCellKey(x,y){
+ if(x>=-32768&&x<32768&&y>=-32768&&y<32768)return (y<<16)|(x&65535);
+ return x+','+y
+}
 function rebuildFoeGrid(){
  for(const bin of FOE_BUCKETS.values()){bin.length=0;FOE_BUCKET_POOL.push(bin)}
  FOE_BUCKETS.clear();
  for(let i=0;i<S.us.length;i++){
   const e=S.us[i];if(!e||e.hp<=0||e.ld||!Number.isFinite(e.x)||!Number.isFinite(e.y))continue;
-  const key=Math.floor(e.x/FOE_CELL)+','+Math.floor(e.y/FOE_CELL);
+  const key=foeCellKey(Math.floor(e.x/FOE_CELL),Math.floor(e.y/FOE_CELL));
   let bin=FOE_BUCKETS.get(key);
   if(!bin){bin=FOE_BUCKET_POOL.pop()||[];FOE_BUCKETS.set(key,bin)}
   bin.push(i)
@@ -1074,11 +1080,17 @@ function defenceTarget(building,shooter,range){
   civilizationTeamBonusAdd(building.t,'watchTowerMinimumRangeReduction'):0;
  const minimum=Math.max(0,baseMinimum-teamReduction);
  let best=null,distance=range*range;
- for(const e of S.us){if(!e||e.hp<=0||e.ld||!isHostile(building.t,e.t))continue;
-  const edgeX=Math.max(building.x-e.x,0,e.x-building.x-building.s),edgeY=Math.max(building.y-e.y,0,e.y-building.y-building.s);
-  if(minimum&&edgeX*edgeX+edgeY*edgeY<minimum*minimum)continue;
+ for(const e of S.us){
+  if(!e||e.hp<=0||e.ld)continue;
+  // Reject distant units and stable ties before diplomacy and footprint checks.
   const dx=e.x-shooter.x,dy=e.y-shooter.y,d=dx*dx+dy*dy;
-  if(d<distance){best=e;distance=d;}
+  if(!(d<distance)||!isHostile(building.t,e.t))continue;
+  if(minimum){
+   const edgeX=Math.max(building.x-e.x,0,e.x-building.x-building.s);
+   const edgeY=Math.max(building.y-e.y,0,e.y-building.y-building.s);
+   if(edgeX*edgeX+edgeY*edgeY<minimum*minimum)continue;
+  }
+  best=e;distance=d;
  }return best;
 }
 function nearestFoeUnit(u,r){
@@ -1091,7 +1103,7 @@ function nearestFoeUnit(u,r){
  /* Empty or wholly out-of-map search bounds cannot contain indexed units. */
  if(maxX<0||maxY<0||minX>=Math.ceil(W/FOE_CELL)||minY>=Math.ceil(H/FOE_CELL))return null;
  for(let cy=minY;cy<=maxY;cy++)for(let cx=minX;cx<=maxX;cx++){
-  const bin=FOE_BUCKETS.get(cx+','+cy);if(!bin)continue;
+  const bin=FOE_BUCKETS.get(foeCellKey(cx,cy));if(!bin)continue;
   for(const i of bin){
    const e=S.us[i];
    if(!e||!isHostile(u.t,e.t)||e.hp<=0||e.ld)continue;
