@@ -73,3 +73,8 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 ### 17 December 2026 — Terrain, startup and title siege
 [Terrain notes](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/ffc596b8e61b42a5c7721678f4f29f5ac21ae330/.github/skills/browser-rts-game-dev/references/journal.md) cover fog sampling, targeting and sprite readback.
 - [db7048b](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/db7048bebb032ed44bdf21dafb5e76804858dcd8) assigns workers after sight. Separate AI delivery lanes from player bounds. Test corner walls through the stick and pathfinder. Keep title choreography outside simulation and compare fog against matching compositing paths.
+
+### 17 December 2026 — Starting economies
+
+- [1ab0e41](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/1ab0e41f7df57f33796229ed68225aedf8ce3acf) distinguishes a new world from an old save with missing settings. Test the sixth worker's stone deposit and the first farm payment. Check each human team's orders before hashing an online start because identical peer hashes alone can hide asymmetric automation.
+- [07d62a3](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/07d62a30f01049ce627e3b74a557460390f66df9) uses player controls to reserve wood for siege production. Preserve mission goals, deadlines and starting stock while testing alternate openings.
