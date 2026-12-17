@@ -70,3 +70,5 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 
 - [1ab0e41](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/1ab0e41f7df57f33796229ed68225aedf8ce3acf) distinguishes a new world from an old save with missing settings. Test the sixth worker's stone deposit and the first farm payment. Check each human team's orders before hashing an online start because identical peer hashes alone can hide asymmetric automation.
 - [07d62a3](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/07d62a30f01049ce627e3b74a557460390f66df9) uses player controls to reserve wood for siege production. Preserve mission goals, deadlines and starting stock while testing alternate openings.
+
+- 17 December 2026 · [e9be3e3](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/e9be3e3a9c0f0b3d59490b44a841942b862548f7) · Test upgrade orders against new buildings. Use live work rates for timers, building costs for reseeds and weapon IDs for AI research.
