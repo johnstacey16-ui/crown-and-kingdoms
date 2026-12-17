@@ -58,17 +58,9 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 - The new Caravanserai and Bombard Tower complete 30 painted base buildings. Pack native transparent cutouts with margin, preserve footprint anchors and suppress redundant shared age flags on these Imperial-only paintings.
 - Checked game-scale rendering in two team colours on a local canvas and four-team frame resolution, fallback and geometry in the building suite. Dedicated construction and destruction sheets, regional architecture, live browser and physical Xbox review remain open.
 
-### 15 December 2026 — Movement and activity coverage ([d798630](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/d798630db7e05b81c1b75d545bd60f0d53bfbf3a))
+### 15–16 December 2026 — Animation and profiling
 
-- All eight remaining base types now have original walk/travel and action frames. The catalogue covers 93 playable kinds with 90 painted base sheets, including the existing three Galley aliases.
-- Check transparency before packing, reject incomplete poses, align the activity event to the authored contact pose, then compare native anchors at game scale across teams. The solo and team-map renderers retain distinct upgraded hulls.
-- Eight native 16-pose source checks, a four-team canvas sample and 369 targeted checks passed locally. Independent directions, bespoke deaths, dedicated upgraded ship paintings, browser playback and console memory remain open.
-
-### 15–16 December 2026 — Villager jobs, animation and profiling
-[Archived notes](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/05b501a34a39890b78ea59a3902d22f4987908eb/.github/skills/browser-rts-game-dev/references/journal.md)
-
-- Preserve existing sheet pixels when adding jobs. Drive contact effects from the resolved pose clock and hide cargo only when basket art resolves. Check silhouettes in both projections.
-- Retire derived copies after draw batches. Compare routes and replay outcomes before timing. Separate simulation ticks, browser RAF intervals and device FPS.
+[Archived notes](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/b38ff4d6f15a19aaf4ff311b0879d8993a278ce6/.github/skills/browser-rts-game-dev/references/journal.md) cover the 93 base types and villager jobs. Check transparency and pose completeness before packing. Preserve old sheet pixels, align contact effects to the pose clock and retire copies after drawing. Verify routes and replay outcomes before comparing frame times.
 
 ### 17 December 2026 — Terrain, startup and title siege
 [Terrain notes](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/ffc596b8e61b42a5c7721678f4f29f5ac21ae330/.github/skills/browser-rts-game-dev/references/journal.md) cover fog sampling, targeting and sprite readback.
