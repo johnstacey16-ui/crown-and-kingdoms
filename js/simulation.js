@@ -51,15 +51,17 @@ function step(dt){
   S.t+=dt;
   if(S.konnikDismounts?.length)tickKonnikDismounts();
   if(S.vt%30===0)retryAutomaticFarmWorkers();
-  for(const n of S.nodes)if(n&&n.fm&&n.amt<=0&&Number.isInteger(n.t)&&S.res[n.t]&&S.res[n.t].w>=60){
-    S.res[n.t].w-=60;
+  for(const n of S.nodes)if(n&&n.fm&&n.amt<=0&&Number.isInteger(n.t)&&S.res[n.t]){
+    const wood=civilizationBuildingCost('farm',n.t).w;
+    if(!(S.res[n.t].w>=wood))continue;
+    S.res[n.t].w-=wood;
     n.amt=farmFood(n.t);
     let collected=0;
     if(S.civ?.[n.t]===35){
       delete n.folwarkClaimed;
       collected=grantFolwarkFarmFood(n,n.t);
     }
-    if(n.t===0)note('Farm reseeded (-60 wood)'+(collected?' · Folwark collected '+collected+' food':''));
+    if(n.t===0)note('Farm reseeded (-'+wood+' wood)'+(collected?' · Folwark collected '+collected+' food':''));
   }
   for(const u of S.us)upU(u,dt);
   if(S.civ?.some((civ,team)=>civ===8&&S.tech[team]?.bimaristan))tickBimaristan(dt);

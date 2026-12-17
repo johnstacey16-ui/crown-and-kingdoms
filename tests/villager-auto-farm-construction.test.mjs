@@ -115,3 +115,27 @@ test('an older automatic villager leaves a younger manual farmer on their own pl
  assert.notEqual(g.worker.tg,g.plot);
  assert.equal(g.readFarm().count,2);
 });
+
+test('Teuton farm discount applies to planting and every reseed for the owner alone',()=>{
+ const g=fixture(36);
+ const run=code=>vm.runInContext(code,g);
+ run('S.civ=[5,0];S.humanTeams=[0,1]');
+ assert.ok(g.work());
+ assert.equal(g.readFarm().wood,0);
+ run(`
+  S.sel=[worker];stopSel();
+  globalThis.plot=S.nodes.find(n=>n.fm);plot.amt=0;
+  globalThis.other=addN('f',24,17,0,1);other.t=1;
+  S.res[0].w=35;S.res[1].w=59;step(1/30)
+ `);
+ assert.deepEqual([g.plot.amt,g.other.amt],[0,0]);
+ run('S.res[0].w++;S.tech[0].coll=1;step(1/30)');
+ assert.equal(g.plot.amt,250);
+ assert.equal(g.readFarm().wood,0);
+ assert.equal(g.other.amt,0);
+ assert.equal(run('S.res[1].w'),59);
+ run('plot.amt=0;S.res[0].w=40;S.res[1].w++;step(1/30);step(1/30)');
+ assert.deepEqual([g.plot.amt,g.other.amt],[250,175]);
+ assert.equal(g.readFarm().wood,4);
+ assert.equal(run('S.res[1].w'),0);
+});

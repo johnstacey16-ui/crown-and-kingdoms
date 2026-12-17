@@ -125,3 +125,35 @@ test('new building and naval upgrades survive a same-build save/load',()=>{
  assert.equal(run("attackRange({k:'gal',t:0})"),range);
  assert.equal(run("mhp({k:'scor',t:0})"),60);
 });
+
+test('Hoardings adds a flat 1,000 Castle HP in every legal Masonry and Architecture order',()=>{
+ for(const order of [['hoardings','mas','arch'],['mas','hoardings','arch'],['mas','arch','hoardings']]){
+  const run=game();
+  run("castle.hp=700;globalThis.other=addB(1,'castle',42,20,true)");
+  for(const key of order){
+   const site=key==='hoardings'?'castle':'university';
+   assert.equal(run(`research(${site},'${key}')`),true);
+   run(`upB(${site},TE.${key}.t)`);
+   assert.equal(run(`research(${site},'${key}')`),false);
+  }
+  assert.equal(run('castle.mh'),3156,order.join(' → '));
+  assert.equal(run('castle.hp'),2078,'scale the surviving 700 base HP and add the flat bonus once');
+  assert.equal(run('other.mh'),1400);
+  assert.equal(run("addB(0,'castle',42,42,true).mh"),3156);
+  assert.equal(run("saveG(false,'castle-hp')&&loadG(false,'castle-hp')"),true);
+  assert.equal(run("S.bs.filter(b=>b.k==='castle'&&b.t===0&&b.mh===3156).length"),2);
+  assert.equal(run("S.bs.find(b=>b.k==='castle'&&b.x===18).hp"),2078);
+ }
+});
+
+test('Masonry preserves critically damaged Castles and fresh foundations after Hoardings',()=>{
+ const run=game();
+ assert.equal(run("research(castle,'hoardings')"),true);
+ run("upB(castle,75);castle.hp=25;globalThis.foundation=addB(0,'castle',40,40,false)");
+ assert.equal(run("research(university,'mas')"),true);
+ run('upB(university,TE.mas.t)');
+ assert.equal(run('castle.hp'),25);
+ assert.equal(run('foundation.hp'),1);
+ assert.equal(run('castle.mh'),2960);
+ assert.equal(run('foundation.mh'),2960);
+});

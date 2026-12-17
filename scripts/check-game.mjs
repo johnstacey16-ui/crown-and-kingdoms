@@ -78,10 +78,12 @@ const checks = [
    const start=sim.indexOf('for(const n of S.nodes)if(');
    const end=sim.indexOf('for(const u of S.us)upU(',start);
    const farm=start>=0&&end>start?sim.slice(start,end):'';
-   return farm.includes('n.fm&&n.amt<=0&&Number.isInteger(n.t)&&S.res[n.t]&&S.res[n.t].w>=60') &&
-    farm.includes('S.res[n.t].w-=60') &&
+   return farm.includes('n.fm&&n.amt<=0&&Number.isInteger(n.t)&&S.res[n.t]') &&
+    farm.includes("const wood=civilizationBuildingCost('farm',n.t).w") &&
+    farm.includes('if(!(S.res[n.t].w>=wood))continue') &&
+    farm.includes('S.res[n.t].w-=wood') &&
     farm.includes('n.amt=farmFood(n.t)') &&
-    farm.includes("if(n.t===0)note('Farm reseeded (-60 wood)'") &&
+    farm.includes("if(n.t===0)note('Farm reseeded (-'+wood+' wood)'") &&
     !/tg\\.fm&&S\\.res\\[u\\.t\\]\\.w>=60/.test(source);
   })()],
 ];

@@ -51,6 +51,8 @@ for(const b of bl)if(b.done&&b.hp>0&&rsOf(b).length&&!b.rs&&(!Array.isArray(b.q)
   if((k==='careening'||k==='dryDock')&&!my.some(u=>u.hp>0&&!u.ld&&U[u.k]?.sh&&U[u.k].dmg>0))return false;
   if(k==='guilds'&&S.t-(S.ai?.[t]?.lastMarketTrade??-Infinity)>120)return false;
   if(k==='caravan'&&!my.some(u=>(u.k==='cart'||u.k==='cog')&&u.hp>0&&!u.ld&&u.tradeDestKey&&!u.tradePaused))return false;
+  // Match the weapon used in combat, including Donjons and Fortified Churches.
+  if((k==='slit'||k==='gtow'||k==='keep')&&!bl.some(d=>d.done&&d.hp>0&&B[d.k]?.atk==='tw'))return false;
   if(k==='heatedShot'&&(!humanShips.length||!bl.some(defence=>defence.done&&defence.hp>0&&(defence.k==='tower'||defence.k==='castle'))))return false;
   if(k==='bombardTower'&&(!bl.some(defence=>defence.done&&defence.hp>0&&defence.k==='tower')||R.g<B.bombardTower.cost.g||R.s<B.bombardTower.cost.s))return false;
   if(k==='demolitionShip'&&!my.some(u=>u.k==='demo'&&u.hp>0&&!u.ld))return false;

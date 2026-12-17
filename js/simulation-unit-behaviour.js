@@ -264,7 +264,7 @@ if(d2(u.x,u.y,tg)<=1.1){
  }
  if(tg.amt<=0){
   if(tg.trap){tg.amt=900;if(u.t===0)note('Fish trap replenished')}
-  else if(tg.fm){tg.amt=0;if(u.t===0)note('Farm exhausted; awaiting owner 60 wood to reseed')}
+  else if(tg.fm){tg.amt=0;if(u.t===0)note('Farm exhausted. Reseeding costs '+civilizationBuildingCost('farm',u.t).w+' wood.')}
   else{killNode(tg);if(u.t===0)note(NM[tg.k]+' depleted')}
  }
  if(u.car>=gatherCapacity(u)){u.ret=1;u.p=[]}

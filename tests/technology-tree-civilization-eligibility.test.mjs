@@ -186,3 +186,38 @@ test('Xbox technology tree lists building requirements from the live shared unlo
  run("addB(0,'bar',16,16,true)");
  assert.doesNotMatch(row(run,'Archery Range'),/Unlock:/);
 });
+
+test('D-pad details reach every upgrade and display live prerequisites, research and costs',()=>{
+ const run=fixture();
+ run(`S.civ[0]=1;S.age[0]=3;S.tech[0]={};S.bs=[];
+  globalThis.treeBuilding=()=>technologyTreeModel(0,S).buildings[tsc-1];
+  globalThis.treePress=button=>{E=[];E[button]=true;treeCtl()};
+  globalThis.detail=()=>treeDetail(treeBuilding(),treeSlot);
+  tsc=1+technologyTreeModel(0,S).buildings.findIndex(b=>b.id==='smith');
+  mode='tree'`);
+ const smith=JSON.parse(run('JSON.stringify(treeBuilding())'));
+ assert.ok(smith.research.length>3);
+ assert.match(run('detail()[0]'),/Blacksmith/);
+ run('treePress(14)');
+ assert.ok(run('detail()[0]').endsWith(smith.research.at(-1).name));
+ run('treePress(15)');
+ assert.equal(run('treeSlot'),0);
+ for(const option of [...smith.units,...smith.research]){
+  run('treePress(15)');
+  assert.ok(run('detail()[0]').endsWith(option.name));
+  assert.ok(run('detail()[1]').includes(run('treeCostLabel('+JSON.stringify(option.cost)+')')));
+ }
+ run('treePress(13)');
+ assert.equal(run('treeSlot'),0);
+ run(`tsc=1+technologyTreeModel(0,S).buildings.findIndex(b=>b.id==='rng');
+  treeSlot=1+treeBuilding().units.length+treeBuilding().research.findIndex(r=>r.id==='arb')`);
+ assert.equal(run('detail()[2]'),'Needs Crossbowman');
+ assert.match(run('detail()[1]'),/\d+s$/);
+ run("S.tech[0].xbow=1;addB(0,'rng',16,16,true).rs={k:'arb',t:12}");
+ assert.equal(run('detail()[2]'),'Research in progress');
+ assert.match(run('detail()[1]'),/11s left$/, 'Briton ranges research 10% faster');
+ run("S.bs[0].rs=null;S.tech[0].arb=1");
+ assert.equal(run('detail()[2]'),'Completed');
+ run('treePress(1)');
+ assert.equal(run('mode'),'pause');
+});

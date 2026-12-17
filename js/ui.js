@@ -81,8 +81,9 @@ function drawOv(){const o=ovr();X.fillStyle='rgba(0,0,0,.85)';X.fillRect(0,0,CW,
 /* Technology tree, objectives and controller help screens. Shared engine state is read when called. */
 /* Display the real civilization-eligible lines, not raw generic building data.
  * The same trOf / rsOf gates protect solo and authenticated multiplayer. */
-function treeLines(){
- const model=technologyTreeModel(0,S),c=CIV[model.civilizationId];
+function treeLines(){return treeRows(technologyTreeModel(0,S))}
+function treeRows(model){
+ const c=CIV[model.civilizationId];
  if(!c)return [['Civilization unavailable','No technology data for this kingdom']];
  const rows=[['Civilization: '+c.n,c.d]];
  for(const entry of model.buildings){
@@ -106,12 +107,42 @@ function treeFit(value,width,size){
  const str=String(value??''),cap=Math.max(1,Math.floor(width/(size*.58)));
  return str.length>cap?str.slice(0,Math.max(0,cap-1))+'…':str;
 }
+// Slot zero shows the building. Further slots follow its eligible roster.
+let treeSlot=0;
+function treeCtl(){
+ if(E[1]||E[0]||E[9]){mode='pause';return}
+ if(!E[12]&&!E[13]&&!E[14]&&!E[15])return;
+ const buildings=technologyTreeModel(0,S).buildings;
+ if(E[12]||E[13]){
+  tsc=Math.max(0,Math.min(buildings.length,tsc+(E[13]?1:-1)));
+  treeSlot=0;return;
+ }
+ const b=buildings[tsc-1];if(!b)return;
+ const count=1+b.units.length+b.research.length;
+ treeSlot=(treeSlot+(E[15]?1:-1)+count)%count;
+}
+function treeDetail(b,slot){
+ const count=1+b.units.length+b.research.length;
+ if(slot<0||slot>=count)slot=0;
+ const item=slot===0?b:slot<=b.units.length?b.units[slot-1]:b.research[slot-1-b.units.length];
+ const kind=slot===0?'Building':slot<=b.units.length?'Unit':'Research';
+ const active=kind==='Research'&&S.bs?.find(a=>a.t===0&&a.hp>0&&a.rs?.k===item.id);
+ const seconds=active?active.rs.t/buildingResearchRate(active,item.id):item.duration;
+ const timing=kind==='Research'&&Number.isFinite(seconds)&&item.state!=='researched'?
+  (seconds>0?' · '+Math.ceil(seconds)+'s'+(active?' left':''):' · Automatic'):'';
+ const status=active?'Research in progress':item.reason||(slot&&b.reason)||'Unlocked';
+ return [
+  (slot+1)+'/'+count+'  '+item.name,
+  kind+' · '+AG[item.age].n+' · '+treeCostLabel(item.cost)+timing,
+  status
+ ];
+}
 function drawTree(){
  X.fillStyle='#10131c';X.fillRect(0,0,CW,CH);
  const margin=Math.min(40,Math.max(10,CW*.04)),left=margin+18;
  panel(margin,margin,CW-margin*2,CH-margin*2);
  tx('TECHNOLOGY TREE',CW/2,margin+52,Math.min(32,Math.max(22,CW/33)),'#f2c14e','center');
- const model=technologyTreeModel(0,S),TL=treeLines(),count=treePageRows(CH);
+ const model=technologyTreeModel(0,S),TL=treeRows(model),count=treePageRows(CH);
  const chosen=Math.min(Math.max(0,tsc),TL.length-1);
  const offset=Math.max(0,Math.min(chosen-Math.floor(count/2),TL.length-count));
  const listTop=margin+98,rowHeight=Math.min(44,(CH-300)/count);
@@ -127,13 +158,12 @@ function drawTree(){
  const selected=model.buildings[chosen-1],boxY=CH-margin-151;
  panel(left-8,boxY,CW-left-margin-10,107);
  if(selected){
-  const available=selected.units.slice(0,3).map(u=>u.name+(u.reason?' ('+u.reason+')':'')+' '+treeCostLabel(u.cost));
-  const researched=selected.research.slice(0,3).map(t=>t.name+' ('+(t.reason||t.state)+') '+treeCostLabel(t.cost));
-  tx(treeFit(selected.name+' · '+AG[selected.age].n,CW-2*left,17),left,boxY+28,17,'#f5d27b');
-  tx(treeFit('Units: '+(available.join('  |  ')||'None'),CW-2*left,14),left,boxY+56,14,'#f1f5f9');
-  tx(treeFit('Research: '+(researched.join('  |  ')||'None'),CW-2*left,14),left,boxY+81,14,'#cbd5e1');
+  const [name,description,status]=treeDetail(selected,treeSlot);
+  tx(treeFit(name,CW-2*left,17),left,boxY+28,17,'#f5d27b');
+  tx(treeFit(description,CW-2*left,14),left,boxY+56,14,'#f1f5f9');
+  tx(treeFit(status,CW-2*left,14),left,boxY+81,14,'#cbd5e1');
  }else tx(treeFit(model.civilization||'No civilization',CW-2*left,18),left,boxY+49,18,'#f5d27b');
- tx('D-pad: select building    A/B: back    '+(chosen+1)+'/'+TL.length,
+ tx(treeFit('↑↓ Buildings  ←→ Details  A/B Back   '+(chosen+1)+'/'+TL.length,CW-2*margin,Math.min(16,Math.max(11,CW/33))),
   CW/2,CH-margin-17,Math.min(16,Math.max(11,CW/33)),'#9ae6b4','center');
 }
 let objectivePage=0;
@@ -282,7 +312,7 @@ function toggleSound(){
  aVol();
  if(!snd)albumPause();
 }
-function pmItems(){return[{n:'Resume',a:()=>{if(!retryGraphicsRestore())mode='play'}},{n:'Objectives',a:()=>openObjectives('pause')},{n:'Technology Tree',a:()=>{tsc=0;mode='tree'}},...diplomacyMenuItems(),...tributeMenuItems(),...villagerPriorityMenuItems(),
+function pmItems(){return[{n:'Resume',a:()=>{if(!retryGraphicsRestore())mode='play'}},{n:'Objectives',a:()=>openObjectives('pause')},{n:'Technology Tree',a:()=>{tsc=treeSlot=0;mode='tree'}},...diplomacyMenuItems(),...tributeMenuItems(),...villagerPriorityMenuItems(),
 {n:'Game speed',v:()=>gs+'x',l:()=>{gs=GSP[Math.max(0,GSP.indexOf(gs)-1)]},r:()=>{gs=GSP[Math.min(4,GSP.indexOf(gs)+1)]}},
 {n:'Minimap cursor speed',v:()=>cspd+'x',l:()=>{cspd=Math.max(.5,cspd-.25)},r:()=>{cspd=Math.min(2,cspd+.25)}},
 {n:'Brightness',v:()=>br.toFixed(1),l:()=>{br=Math.max(.6,+(br-.1).toFixed(1));rs()},r:()=>{br=Math.min(1.5,+(br+.1).toFixed(1));rs()}},

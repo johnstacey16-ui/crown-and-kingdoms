@@ -308,6 +308,15 @@ B.bombardTower={n:'Bombard Tower',s:1,hp:2220,cost:{g:100,s:125},bt:80,age:3,
  onlyCivs:BOMBARD_TOWER_CIVILIZATIONS,tech:'bombardTower',atk:'bta',sight:10,armor:{m:3,p:9}};
 const CUMAN_FEUDAL_TOWN_CENTRE_TIME=270;
 function buildingMasonryMultiplier(kind){return B[kind]?.masonryMultiplier??1.4}
+const HOARDINGS_HEALTH=1000;
+function scaleBuildingHealth(b,multiplier){
+ // Match addB: percentage upgrades never multiply the flat Hoardings bonus.
+ // A heavily damaged Castle may have less health left than the bonus itself.
+ const flat=b.k==='castle'&&S.tech[b.t].hoardings?HOARDINGS_HEALTH:0;
+ const remaining=Math.min(flat,b.hp);
+ b.mh=flat+Math.round(((b.mh||B[b.k].hp)-flat)*multiplier);
+ b.hp=Math.min(b.mh,remaining+Math.round((b.hp-remaining)*multiplier));
+}
 const NM={w:'Tree',f:'Food',g:'Gold',s:'Stone'},TASK={i:'Idle',m:'Moving',a:'Attacking',g:'Gathering',b:'Building',p:'Patrolling',v:'Converting',r:'Fetching relic',B:'Boarding',U:'Unloading'};
 const RN={f:'Food',w:'Wood',g:'Gold',s:'Stone'},TR=[['w',100,'g',70],['f',100,'g',70],['g',80,'w',100],['g',80,'f',100],['g',90,'s',100]];
 const AG=[{n:'Founding Age'},{n:'Feudal Age',cost:{f:500},t:130,needs:['lumber','mill','folwark','mine','mule','bar','dock']},{n:'Castle Age',cost:{f:800,g:200},t:160,needs:['rng','stable','smith','market','donjon']},{n:'Imperial Age',cost:{f:1000,g:800},t:190,needs:['siege','univ','monastery','fchurch'],single:'castle'}];
@@ -316,12 +325,12 @@ bombardTower:{n:'Bombard Tower',cost:{f:800,w:400},t:60,age:3,pre:'chem'},
 imperialSkirmisher:{n:'Imperial Skirmisher',cost:{w:300,g:300},t:50,age:3,pre:'elsk',atkb:{skirm:1}},
 arch:{n:'Architecture',cost:{f:300,w:200},t:70,age:3,pre:'mas',fx:t=>{
  for(const b of S.bs)if(b.t===t&&b.hp>0){
-  b.mh=Math.round(b.mh*1.1);b.hp=Math.min(b.mh,Math.round(b.hp*1.1));
+  scaleBuildingHealth(b,1.1);
  }
 }},
 hoardings:{n:'Hoardings',cost:{f:400,w:400},t:75,age:3,fx:t=>{
  for(const b of S.bs)if(b.t===t&&b.k==='castle'&&b.hp>0){
-  b.mh+=1000;b.hp+=1000;
+  b.mh+=HOARDINGS_HEALTH;b.hp+=HOARDINGS_HEALTH;
  }
 }},murderHoles:{n:'Murder Holes',cost:{f:200,s:100},t:35,age:2},bodkin:{n:'Bodkin Arrow',cost:{f:200,g:100},t:35,age:2,pre:'atkR'},ballistics:{n:'Ballistics',cost:{w:300,g:175},t:60,age:2},siegeEngineers:{n:'Siege Engineers',cost:{f:500,w:600},t:45,age:3},loom:{n:'Loom (Villager HP +15)',cost:{g:50},t:25,age:0,hpb:{vil:15}},wheel:{n:'Wheelbarrow',cost:{f:175,w:50},t:75,age:1},handcart:{n:'Hand Cart',cost:{f:300,w:200},t:55,age:2,pre:'wheel'},gath:{n:'Gather Rate +25%',cost:{f:200,w:100},t:30,age:1},carry:{n:'Carry Capacity +5',cost:{f:150,w:100},t:30,age:1},forging:{n:'Forging (+1 melee attack)',cost:{f:150},t:50,age:1},ironCasting:{n:'Iron Casting (+1 melee attack)',cost:{f:220,g:120},t:75,age:2,pre:'forging'},blastFurnace:{n:'Blast Furnace (+2 melee attack)',cost:{f:275,g:225},t:100,age:3,pre:'ironCasting'},atkR:{n:'Fletching',cost:{f:100,g:50},t:30,age:1},armI:{n:'Scale Mail Armor (+1/+1 infantry)',cost:{f:100},t:40,age:1},armI2:{n:'Chain Mail Armor (+1/+1 infantry)',cost:{f:200,g:100},t:55,age:2,pre:'armI'},armI3:{n:'Plate Mail Armor (+1/+2 infantry)',cost:{f:300,g:150},t:70,age:3,pre:'armI2'},armR:{n:'Padded Archer Armor (+1/+1 ranged)',cost:{f:100},t:40,age:1},armR2:{n:'Leather Archer Armor (+1/+1 ranged)',cost:{f:150,g:150},t:55,age:2,pre:'armR'},armR3:{n:'Ring Archer Armor (+1/+2 ranged)',cost:{f:250,g:250},t:70,age:3,pre:'armR2'},armC:{n:'Scale Barding Armor (+1/+1 cavalry)',cost:{f:150},t:45,age:1},armC2:{n:'Chain Barding Armor (+1/+1 cavalry)',cost:{f:250,g:150},t:60,age:2,pre:'armC'},armC3:{n:'Plate Barding Armor (+1/+2 cavalry)',cost:{f:350,g:200},t:75,age:3,pre:'armC2'},fw:{n:'Fortified Wall',cost:{f:200,w:100},t:50,age:2},gtow:{n:'Guard Tower',cost:{f:100,w:250},t:30,age:2},keep:{n:'Keep',cost:{f:500,w:350},t:75,age:3,pre:'gtow'},
 man:{n:'Man-at-Arms',cost:{f:100,g:40},t:40,age:1,hpb:{mil:5},atkb:{mil:2}},longs:{n:'Long Swordsman',cost:{f:150,g:65},t:40,age:2,pre:'man',hpb:{mil:15},atkb:{mil:3}},twohand:{n:'Two-Handed Swordsman',cost:{f:200,g:100},t:45,age:3,pre:'longs',hpb:{mil:5},atkb:{mil:3}},champ:{n:'Champion',cost:{f:650,g:350},t:70,age:3,pre:'twohand',hpb:{mil:5},atkb:{mil:2}},pike:{n:'Pikeman',cost:{f:160,g:90},t:35,age:2,hpb:{spear:10},atkb:{spear:1}},halb:{n:'Halberdier',cost:{f:300,g:600},t:50,age:3,pre:'pike',hpb:{spear:5},atkb:{spear:2}},xbow:{n:'Crossbowman',cost:{f:175,g:100},t:35,age:2,fx:t=>{

@@ -189,3 +189,22 @@ test('University tower research strengthens tower arrows without upgrading Castl
  assert.equal(c('saveG()&&loadG()'),true);
  assert.deepEqual(volley(),[tower+boost,castle,centre,tower+boost]);
 });
+
+test('AI saves tower research costs until a completed friendly weapon benefits',()=>{
+ for(const key of ['gtow','keep','slit']){
+  const c=fixture();
+  c(`globalThis.home=addB(0,'tc',20,20,true);
+    addB(0,'castle',26,20,true);addB(1,'tower',40,20,true);
+    globalThis.guard=addB(0,'tower',18,18,false);
+    for(const k of rsOf(universities[0]))if(k!=='${key}')S.tech[0][k]=1;
+    globalThis.plan=()=>aiPlanResearch(0,{...aiTeamRoster(0),R:S.res[0],humanShips:[],composition:{}});
+    home.q=[{k:'vil'}];S.bs.find(b=>b.k==='castle').q=[{k:'mamel'}];plan()`);
+  assert.equal(c('universities[0].rs?.k'),undefined,key+' must wait for the tower');
+  assert.equal(c('S.res[0].w'),10000);
+  c('guard.done=true;guard.hp=0;plan()');
+  assert.equal(c('universities[0].rs?.k'),undefined);
+  c('guard.hp=300;plan()');
+  assert.equal(c('universities[0].rs?.k'),key);
+  assert.equal(c('S.res[0].w'),10000-c('TE.'+key+'.cost.w'));
+ }
+});
