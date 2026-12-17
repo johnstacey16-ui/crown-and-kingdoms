@@ -37,26 +37,9 @@ The [complete December journal at the pre-consolidation revision](https://github
 
 Keep future notes focused on new methods. Record ordinary implementation progress in the commit/PR and current checklist. When this journal exceeds 12,000 characters, consolidate dated entries into a commit-pinned archive with retained lessons and add the archive to the history index. Never discard source references or revision-specific evidence.
 
-### 2026-12-11 — Rate-adjusted objective progress
-- **Commit and test evidence:** `0220410e73c1` — 659 locally available Node regression cases passed, including actual research, diplomacy, rival objective timers, ETA ordering and save/load; hosted quick/focused validation required before integration.
-- **Reusable method:** Store accumulated objective progress in canonical units and derive future progress and remaining time from one live rate. Do not retroactively rewrite earned progress when research or diplomacy changes; rank visible countdowns by ETA rather than raw progress.
-- **Remaining limitations:** balance, original art, full campaign/browser and physical Xbox acceptance are separate gates.
+### 11–15 December 2026 — Objectives and terrain
 
-### 15 December 2026 — Seeded terrain relief ([5f8a3d7](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/5f8a3d794059de87f6325bc8e37dfc542ac47ab9))
-
-- **Reusable method** — Derive a separate random stream from the map generator state. Taper ridges around protected land and water with two distance sweeps. Bake slope lighting into the terrain cache and reuse the same painter at fallback zoom.
-- **Evidence** — Eleven headless elevation checks passed, including save validation, multiplayer checkpoint changes, opposing slope lighting and cache reuse at both densities.
-- **Open work** — Verify painted slopes in a browser and on physical Xbox. Vertical projection requires matching changes to picking, fog and object placement.
-
-### 15 December 2026 — Projected slopes ([935ec90](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/935ec903ffb91d13448f66afd9b675fe5cc830a9))
-
-- **Reusable method** — Average adjacent elevation samples at shared corners. Split each textured diamond on the same diagonal used for object heights. Invert screen coordinates along the equal-X/Y axis and check tile boundaries through several zoom levels.
-- **Evidence** — 352 local targeted checks passed including slope transforms, cursor round trips, fog and cache suites. This validates geometry in the headless harness. Browser seams, Xbox memory and physical controller acceptance remain open.
-
-### 15 December 2026 — Imperial building cutouts ([e304310](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/e304310eaef20e0409088f041f31461d0a8de3c2))
-
-- The new Caravanserai and Bombard Tower complete 30 painted base buildings. Pack native transparent cutouts with margin, preserve footprint anchors and suppress redundant shared age flags on these Imperial-only paintings.
-- Checked game-scale rendering in two team colours on a local canvas and four-team frame resolution, fallback and geometry in the building suite. Dedicated construction and destruction sheets, regional architecture, live browser and physical Xbox review remain open.
+[Archived tests and revisions](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/66b38a5b25f42582cbe98aa4e39558bff57fc7f4/.github/skills/browser-rts-game-dev/references/journal.md) cover canonical objective progress, independent terrain randomness, shared slope corners and painted building cutouts. Keep projection separate from simulation coordinates and test cursor round trips.
 
 ### 15–16 December 2026 — Animation and profiling
 
@@ -73,3 +56,4 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 - [e9be3e3](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/e9be3e3a9c0f0b3d59490b44a841942b862548f7) uses live research rates, farm prices and weapon IDs.
 - [2749082](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/27490828916a8e6773477cf1affcaaccacae5b16) compares stacked upgrades to new buildings, checks naval recipients by tier and tests exact AI budgets.
 - [53ec90a](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/53ec90a5677f23a12b394604e9c4d855c4d230ae) keeps queue work unscaled. Preview times divide by the same rate as live orders. Test projected upgrades against a different active match and check both human teams independently.
+- [818ab72](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/818ab72c6daa85616ece156fb6acb6942e798d9f) preserves the seed stream and food budget when assigning herdables. Compare resource coordinates and quantities, then check survivors at the deadline as well as completed objectives.
