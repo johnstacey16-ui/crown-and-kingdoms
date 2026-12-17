@@ -149,3 +149,19 @@ test('standard opening funds defences and the sixth worker deposits stone withou
  run('startRes=1;start()');
  assert.deepEqual(plain(run('S.res[0]')),{f:100,w:100,g:100,s:100});
 });
+
+test('varied starting layouts keep construction wood while reachable food is available',()=>{
+ const {source,sandbox}=headlessGame();
+ vm.createContext(sandbox);
+ vm.runInContext(source+'\n globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ run('msz=0;kingdoms=2;cmp=null;civ=0;startRes=0;gameMode=0');
+ for(const seed of [1,7,12,15]){
+  for(const setting of [0,1,2,3]){
+   run('seedOv='+seed+';startVillagers='+setting+';start()');
+   assert.equal(run('S.res[0].w'),200,'unexpected opening farm cost on seed '+seed+' setting '+setting);
+   assert.ok(run("S.us.filter(u=>u.t===0&&u.k==='vil').every(u=>u.autoWorker&&u.o==='g')"));
+   if(setting===2)assert.deepEqual(plain(run('WORKER_TARGETS.map(r=>villagerAssignedCount(0,r.k))')),[4,4,1,1]);
+  }
+ }
+});
