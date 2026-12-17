@@ -64,13 +64,11 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 - Check transparency before packing, reject incomplete poses, align the activity event to the authored contact pose, then compare native anchors at game scale across teams. The solo and team-map renderers retain distinct upgraded hulls.
 - Eight native 16-pose source checks, a four-team canvas sample and 369 targeted checks passed locally. Independent directions, bespoke deaths, dedicated upgraded ship paintings, browser playback and console memory remain open.
 
-### 15 December 2026 — Villager jobs and berry baskets
-[Full work notes](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/11a19a097756ee52a5e8565d4e2100e33018ebf2/.github/skills/browser-rts-game-dev/references/journal.md)
+### 15–16 December 2026 — Villager jobs, animation and profiling
+[Archived notes](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/05b501a34a39890b78ea59a3902d22f4987908eb/.github/skills/browser-rts-game-dev/references/journal.md)
 
-- Keep mirrored cargo outside the tint cache. Check silhouettes without colour and simplify below 0.8 zoom. Hide cargo only when painted basket art resolves.
-- Select jobs by active pose and food source flags. Drive contact effects from the resolved sheet and pose clock so pause and fallback timing stay correct.
-- Preserve the original 1536×1024 area pixel for pixel. Pack eight berry poses in one 128px-high row beneath wood, farm and builder cells.
+- Preserve existing sheet pixels when adding jobs. Drive contact effects from the resolved pose clock and hide cargo only when basket art resolves. Check silhouettes in both projections.
+- Retire derived copies after draw batches. Compare routes and replay outcomes before timing. Separate simulation ticks, browser RAF intervals and device FPS.
 
-### 16 December 2026 — Animation and profiling
-- [Animation notes](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/edf41cba8c7749715b8514949ee1eeb28fd6b7e7/.github/skills/browser-rts-game-dev/references/journal.md). Keep heading tests in both projections and preserve composite sheets on rebuild.
-- Separate fixed simulation ticks, browser RAF intervals and physical device FPS. Compare routes and replay outcomes before trusting faster timings. Retire derived image copies with their native source after outstanding draw batches.
+### 17 December 2026 — Fog and combat targeting
+- [f5b7cde](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/f5b7cde724ed65d29be1717c7d1491c4ca27fc84) restarts shared corners at gaps and rows. Compare every fog vertex and verify target identities across range boundaries, ties and allies.
