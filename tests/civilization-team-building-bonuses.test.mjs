@@ -373,3 +373,27 @@ test('allied Korean towers narrow their blind zone without stacking or affecting
  run('S.tech[0].murderHoles=1');
  assert.equal(selected(),true,'existing research removes the remaining blind zone');
 });
+
+test('Persian Caravanserai speeds a researched allied trade round trip without multiplying cargo',()=>{
+ const run=fixture();
+ run(`S.civ=[4,0,0];S.tech[2].caravan=1;setDiplomacy(0,2,'ally');setDiplomacy(1,2,'ally');
+  for(let y=10;y<40;y++)for(let x=10;x<50;x++){const i=y*W+x;S.g[i]=0;S.gt[i]=0;S.wt[i]=0;S.nd[i]=null}
+  const home=addB(2,'market',16,22,true),partner=addB(1,'market',40,22,true);
+  const inn=addB(0,'caravanserai',27,17,true);
+  globalThis.trip=enabled=>{
+   inn.done=enabled;
+   const cart=addU(2,'cart',19.5,23.5),balance=S.res[2].g;
+   cart.hp=10;
+   if(!assignTradeRoute(cart,partner,home))throw Error('unreachable partner');
+   let ticks=0;
+   while(S.res[2].g===balance&&ticks<1800){upU(cart,1/30);ticks++}
+   S.us.splice(S.us.indexOf(cart),1);
+   return {ticks,hp:cart.hp,gold:S.res[2].g-balance};
+  }`);
+ const control=run('trip(false)'),supported=run('trip(true)');
+ assert.ok(control.gold>0);
+ assert.equal(supported.gold,control.gold);
+ assert.equal(control.hp,10);
+ assert.ok(supported.hp>control.hp);
+ assert.ok(supported.ticks<control.ticks);
+});

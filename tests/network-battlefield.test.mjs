@@ -1847,3 +1847,26 @@ test('multiplayer blueprint snaps to either outer edge without a one-tile margin
   assert.equal(c.worldHash(),before);
  }
 });
+
+test('Savar research updates local, owned, visible enemy and Stable labels only on completion',()=>{
+ const c=fixture();
+ c.run(`S.civ=[4,0];S.age[0]=3;S.tech[0].cavl=1;
+  globalThis.stable=addB(0,'stable',32,30,true);
+  globalThis.rider=addU(0,'knight',26.5,22.5);
+  globalThis.foreign=addU(1,'knight',27.5,23.5);`);
+ const id=c.run('rider.netId'),stable=c.run('stable.netId');
+ const check=name=>{
+  const before=c.worldHash(),owner=c.view(0),peer=c.view(1);
+  assert.equal(c.run("unitName('knight',0)"),name);
+  assert.equal(owner.units.find(u=>u.id===id).label,name);
+  assert.equal(peer.battlefield.enemies.find(u=>u.id===id).label,name);
+  assert.equal(owner.buildings.find(b=>b.id===stable).commands.find(o=>o.value==='knight').label,name);
+  assert.equal(peer.units.find(u=>u.id===c.run('foreign.netId')).label,'Knight');
+  assert.equal(c.worldHash(),before);
+ };
+ assert.equal(c.act({type:'research',entities:[stable],value:'savar'}),true);
+ c.run('upB(stable,TE.savar.t-1)');
+ check('Cavalier');
+ c.run('upB(stable,1)');
+ check('Savar');
+});

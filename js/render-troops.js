@@ -240,7 +240,7 @@ function drawNavalClassMark(ctx,kind,x,y,scale,time=0){
 function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=false,procedural=false){
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
  if(!(projectedElite??researched?.(kind,team)))return false;
- const z=(kind==='steppe'||kind==='cata')?scale:Math.max(.45,Math.min(2.4,scale));
+ const z=(kind==='steppe'||kind==='cata'||kind==='ele')?scale:Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
  if(kind==='huskarl'){
@@ -306,6 +306,19 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   ctx.beginPath();ctx.moveTo(-6,-29);ctx.lineTo(0,-39);ctx.lineTo(6,-29);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.strokeStyle='#efd384';ctx.lineWidth=2;ctx.beginPath();
   ctx.moveTo(-6,-25);ctx.lineTo(0,-22);ctx.lineTo(6,-25);ctx.stroke();
+ }else if(kind==='ele'){
+  // Gilt scalloped saddlecloth and lozenge below the howdah.
+  if(mirror)ctx.scale(-1,1);
+  ctx.translate(procedural?0:-11,procedural?-30:-26);
+  if(procedural)ctx.scale(1.25,1.25);
+  ctx.fillStyle=teamColor(team);ctx.strokeStyle='#422312';ctx.lineWidth=2.6;
+  ctx.beginPath();ctx.moveTo(-9,0);ctx.lineTo(9,0);ctx.lineTo(8,7);
+  ctx.lineTo(5,10);ctx.lineTo(3,8);ctx.lineTo(0,12);ctx.lineTo(-3,8);
+  ctx.lineTo(-5,10);ctx.lineTo(-8,7);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#f7c568';ctx.lineWidth=1.4;ctx.stroke();
+  ctx.fillStyle='#ffdf86';ctx.beginPath();ctx.moveTo(0,1);ctx.lineTo(4,5);
+  ctx.lineTo(0,9);ctx.lineTo(-4,5);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#812733';ctx.fillRect(-1.5,3.5,3,3);
  }else if(kind==='batele'){
   ctx.fillStyle='#8d6845';ctx.strokeStyle='#402f22';ctx.lineWidth=1.2;
   ctx.beginPath();ctx.moveTo(-12,-24);ctx.lineTo(12,-24);ctx.lineTo(9,-15);

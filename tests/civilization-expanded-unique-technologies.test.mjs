@@ -408,3 +408,27 @@ test('ordinary stones use the 15 percent unit roll while building and tree aim s
   launchProjectile(engine,addN('w',31,33,100))`);
  assert.equal(run('S.pj[3].ty'),33.5);
 });
+
+test('Citadels resolves ram-class counters independently of pierce armour and respects ram upgrades',()=>{
+ const run=game(4);
+ run(`S.el.fill(0);globalThis.ram=addU(1,'ram',24,20);
+  globalThis.shoot=()=>{ram.hp=500;dmgT({k:'cs',t:0,x:20,y:20},ram);return 500-ram.hp}`);
+ const arrow=run("Math.max(0,U.cs.dmg+4-combatArmor(ram,'p'))");
+ const normal=run('shoot()');
+ run('S.tech[0].ut4p=1');
+ assert.equal(run('shoot()'),arrow+3);
+ assert.equal(run('S.tech[1].cappedRam=1;shoot()'),arrow+2);
+ assert.equal(run('S.tech[1].siegeRam=1;shoot()'),arrow+1);
+ assert.equal(run('S.civ[0]=1;shoot()'),normal);
+});
+
+test('Citadels also resists the Elite Tarkan building bonus without reducing its regular attack',()=>{
+ const run=game(4);
+ run(`S.el.fill(0);S.civ[1]=17;S.tech[1].eliteTarkan=1;
+  globalThis.raider=addU(1,'tarkan',24,20);
+  globalThis.strike=()=>{castle.hp=1400;dmgT(raider,castle);return 1400-castle.hp}`);
+ const normal=run('strike()');
+ assert.equal(run('civilizationUniqueUnitTargetBonus(raider,castle)'),3);
+ assert.equal(run('S.tech[0].ut4p=1;strike()'),normal-((run('U.tarkan.bb')||0)+3)/4);
+ assert.equal(run('S.civ[0]=1;strike()'),normal);
+});
