@@ -192,6 +192,14 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['ut7',kind=>INFARM.has(kind)],
  ['ut7p',kind=>kind==='arc'||kind==='xbow'||kind==='longship'],
  ['eliteBerserk',kind=>kind==='bers'],
+ ['bimaristan',kind=>kind==='mon'],
+ ['ut8p',kind=>kind==='mang'||kind==='treb'],
+ ['eliteMameluke',kind=>kind==='mamel'],
+ ['ut9',kind=>TE.ut9.hpb[kind]>0],
+ ['ut9p',kind=>TE.ut9p.rangeBonus[kind]>0],
+ ['eliteJanissary',kind=>kind==='jan'],
+ ['ut10p',kind=>kind==='chuko'||kind==='scor'],
+ ['eliteChuKoNu',kind=>kind==='chuko'],
  ['ut31',kind=>['scout','cavarch','steppe'].includes(kind)],
  ['ut32p',kind=>kind==='spear'||kind==='skirm'],
  ['ut19',kind=>INFARM.has(kind)],
@@ -224,7 +232,13 @@ function aiDockRecipients(k,my,bl){
  return my.filter(u=>u.hp>0&&kinds.includes(u.k)).length+
   kinds.reduce((n,kind)=>n+aiQueuedUnits(bl,kind),0);
 }
-function aiArmyDependentCastleTech(k){return k==='ut4p'||k==='ut5'||k==='ut6p'||AI_CASTLE_RECIPIENTS.has(k)}
+const AI_DEFENSIVE_TECHS=new Map([
+ ['ut4p',kind=>kind==='castle'],
+ ['ut5',kind=>kind==='castle'],
+ ['ut6p',kind=>kind==='castle'||kind==='tower'],
+ ['ut10',kind=>kind==='wall'||kind==='gate'||kind==='tower']
+]);
+function aiArmyDependentCastleTech(k){return AI_DEFENSIVE_TECHS.has(k)||AI_CASTLE_RECIPIENTS.has(k)}
 function aiWorkingBarracks(b){return b.k==='bar'&&b.done&&b.hp>0}
 function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips}){
  const base={loom:76,wheel:79,handcart:75,gath:86,axe:82,saw:78,gmine:74,smine:66,veinSurvey:68,quarryHaulage:64,coll:75,plow:70,crop:60,carry:58,forging:62,ironCasting:69,blastFurnace:72,atkR:62,atkR2:72,bodkin:69,ballistics:73,thumb:67,armI:60,armI2:64,armI3:66,armR:60,armR2:64,armR3:66,armC:60,armC2:64,armC3:66,man:65,longs:66,twohand:65,champ:64,cons:62,pike:63,halb:66,husb:64,blood:68,squires:64,arson:56,xbow:70,arb:65,elsk:64,imperialSkirmisher:64,lcav:62,cavl:65,pala:68,savar:68,imperialCamel:55,huss:65,siegeup:54,onager:60,siegeOnager:52,cappedRam:56,siegeRam:52,heavyScorp:56,houfniceUpgrade:56,galleon:59,fastFire:59,heavyBatele:62,eliteShrivamsha:52,eliteCaravel:60,eliteEagle:66,heavyCavArch:57,eliteTurtle:60,hoardings:48,arch:54,crane:50,mas:52,slit:45,fw:35,gtow:40,keep:36,navalAtk:55,navalHull:57,eliteCgal:54,eliteTurtle:54,eliteLongship:56,chem:58,bombardTower:49,devotion:40,faith:30,heresy:25,redemption:45,atonement:40,sanctity:55,fervor:48,blockPrinting:60,illumination:50,theocracy:42,herbalMedicine:36,murderHoles:38};
@@ -367,10 +381,11 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   const trebs=my.filter(u=>u.k==='treb'&&u.hp>0&&!u.ld).length+aiQueuedUnits(bl,'treb');
   return trebs?85+Math.min(trebs,3)*10:35;
  }
- // Only Stronghold also protects Towers. A threatened defence takes precedence
+ // A threatened defence takes precedence
  // over field upgrades. Two eligible buildings justify a peacetime investment.
- if(k==='ut4p'||k==='ut5'||k==='ut6p'){
-  const defences=bl.filter(b=>b.done&&b.hp>0&&(b.k==='castle'||k==='ut6p'&&b.k==='tower'));
+ if(AI_DEFENSIVE_TECHS.has(k)){
+  const protects=AI_DEFENSIVE_TECHS.get(k);
+  const defences=bl.filter(b=>b.done&&b.hp>0&&protects(b.k));
   if(!defences.length)return 0;
   if(humanSiege>0||defences.some(b=>b.hp<b.mh))return 135;
   return defences.length>=2?70:0;
@@ -383,7 +398,7 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
    for(const order of b.q)if(order&&benefits(order.k))count++;
   }
   if(k==='ut1')count+=bl.filter(b=>b.done&&b.hp>0&&B[b.k]?.atk==='tw').length;
-  if(k==='ut26p')count+=bl.filter(b=>b.done&&b.hp>0&&B[b.k]?.atk&&benefits(B[b.k].atk)).length;
+  if(k==='ut26p'||k==='ut9p')count+=bl.filter(b=>b.done&&b.hp>0&&B[b.k]?.atk&&benefits(B[b.k].atk)).length;
   if(k==='ut3')count+=bl.filter(b=>b.done&&b.hp>0&&B[b.k]?.atk==='bta').length;
   // Commit to heavy cavalry before buying either expensive upgrade.
   // Prefer trample against massed infantry, otherwise improve survivability.
@@ -395,7 +410,7 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   // Kamandaran changes future purchases only. Require an active Range and
   // a sustained Archer line before converting its gold expense to wood.
   if(k==='ut4')return count>=4&&bl.some(b=>b.k==='rng'&&b.done&&b.hp>0)?80+Math.min(count,10):0;
-  if(['eliteWarElephant','eliteTeutonicKnight','eliteWoadRaider','eliteBerserk'].includes(k))return count>=3?100+Math.min(count,10):0;
+  if(eliteCiv)return count>=3?100+Math.min(count,10):0;
   if(k==='ut24')return count>=2?100:count?54:0;
   if(!count)return 0;
   const pressure=k==='ut7'&&humanCav>=2?25:k==='ut27'&&humanRanged>=3?35:k==='ut22'&&humanCav>=2?20:0;

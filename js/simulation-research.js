@@ -96,6 +96,13 @@ function researchCost(b,k,civs=S?.civ,world=S){
  if(b?.k==='smith'&&Number.isInteger(index)&&CIV[index]?.n==='Spanish'&&cost.g)
   return {...cost,g:0};
  if(automaticAgeResearch(index).includes(k))return {};
+ // Use the buyer's current age, even for technologies unlocked in an earlier age.
+ // Age advancement is quoted separately by ageAdvanceOffer.
+ if(index===10){
+  const age=world?.age?.[b.t];
+  if(Number.isInteger(age)&&age>=1&&age<=3)
+   return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*(100-5*age)/100)]));
+ }
  if(index===29&&cost.f&&(b.k==='smith'||b.k==='siege'))return {...cost,f:cost.f*.5};
  if(researchAutomaticPrerequisite(index,k))return {};
  if(index===28){

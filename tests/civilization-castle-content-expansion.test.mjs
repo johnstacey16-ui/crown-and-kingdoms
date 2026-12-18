@@ -73,8 +73,8 @@ test('three additional Imperial Elite unit lines are Castle-only, researched and
   run("globalThis.hero={k:'"+unit+"',t:0,x:5,y:5,hp:U['"+unit+"'].hp};S.us=[hero]");
   const base=run('mhp(hero)');
   assert.equal(run("research(castle,'"+key+"')"),true);
-  assert.equal(run('S.res[0].f'),10000-(tech.cost.f||0));
-  assert.equal(run('S.res[0].g'),10000-(tech.cost.g||0));
+  assert.equal(run('S.res[0].f'),10000-(id===10?646:tech.cost.f||0));
+  assert.equal(run('S.res[0].g'),10000-(id===10?646:tech.cost.g||0));
   assert.equal(run('mhp(hero)'),base,'Elite cannot apply before research completes');
   run('upB(castle,'+(tech.t+.1)+')');
   assert.equal(run('mhp(hero)'),base+tech.hpb[unit]);
@@ -135,8 +135,8 @@ test('Chinese Rocketry adds +2 Chu Ko Nu and +4 Scorpion hit damage only after c
  const hit=()=>run('(()=>{victim.hp=500;dmgT(attacker,victim);return 500-victim.hp})()');
  const chuko=hit();
  assert.equal(run("research(castle,'ut10p')"),true);
- assert.equal(run('S.res[0].w'),9400);
- assert.equal(run('S.res[0].g'),9400);
+ assert.equal(run('S.res[0].w'),9490);
+ assert.equal(run('S.res[0].g'),9490);
  assert.equal(hit(),chuko);
  run('upB(castle,60.1)');
  assert.equal(hit(),chuko+2);

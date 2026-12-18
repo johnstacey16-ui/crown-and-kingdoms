@@ -152,9 +152,8 @@
     goal.hx=near.hx;goal.hy=near.hy;goal.hr=near.hr;
     const routes=units.map(u=>path(u,goal));
     if(routes.some(p=>!p||p.some(([x,y])=>inside(x,y))))return false;
-    const entity=option.value==='farm'?addN('f',point.x,point.y,farmFood(team),1):addB(team,option.value,point.x,point.y,false);
+    const entity=option.value==='farm'?plantFarm(team,point.x,point.y):addB(team,option.value,point.x,point.y,false);
     if(!entity)return false;
-    if(option.value==='farm')entity.t=team;
     pay(team,option.cost);
     if(option.value==='farm'&&typeof grantFolwarkFarmFood==='function')grantFolwarkFarmFood(entity,team);
     units.forEach((u,i)=>{

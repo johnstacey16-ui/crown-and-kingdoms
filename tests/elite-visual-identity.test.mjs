@@ -108,7 +108,10 @@ for(const [kind,civ,upgrade,name,height,paintedHeight=60] of [
  ['ele',4,'eliteWarElephant','War Elephant',60],
  ['tk',5,'eliteTeutonicKnight','Teutonic Knight',39,46],
  ['woad',6,'eliteWoadRaider','Woad Raider',39,46],
- ['bers',7,'eliteBerserk','Berserk',39,46]
+ ['bers',7,'eliteBerserk','Berserk',39,46],
+ ['mamel',8,'eliteMameluke','Mameluke',42],
+ ['jan',9,'eliteJanissary','Janissary',39,46],
+ ['chuko',10,'eliteChuKoNu','Chu Ko Nu',39,46]
 ])test(name+' fallback follows projected rank and yields to dedicated Elite art',()=>{
  const run=rankFixture();
  run(`S.civ=[${civ},1];S.us=[];rider=addU(0,'${kind}',20,20);

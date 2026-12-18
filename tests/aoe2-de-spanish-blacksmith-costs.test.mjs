@@ -35,8 +35,9 @@ test('Spanish discount zeros only Blacksmith gold in all 26 civilization variant
   for(const key of keys){
    const raw=JSON.parse(c("JSON.stringify(TE['"+key+"'].cost)"));
    const displayed=JSON.parse(c("JSON.stringify(researchCost(smiths[0],'"+key+"'))"));
-   assert.deepEqual(displayed,{...raw,...(spanish&&raw.g?{g:0}:{})},
-    'team '+i+' '+key+' discount only if Spanish');
+   const expected=i===10?Object.fromEntries(Object.entries(raw).map(([r,n])=>[r,Math.round(n*.85)])):{...raw,...(spanish&&raw.g?{g:0}:{})};
+   assert.deepEqual(displayed,expected,
+    'team '+i+' '+key+' Imperial Blacksmith cost');
   }
  }
  assert.equal(c('JSON.stringify(TE)'),original,'no global tech catalogue mutation or cross-team leak');

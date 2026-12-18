@@ -397,3 +397,27 @@ test('Persian Caravanserai speeds a researched allied trade round trip without m
  assert.ok(supported.hp>control.hp);
  assert.ok(supported.ticks<control.ticks);
 });
+
+test('Chinese farm food is fixed at planting and reseeding, separate from allied farm research',()=>{
+ const run=fixture();
+ run(`S.civ=[34,10,10];S.nodes=[];S.nd.fill(null);S.g.fill(0);S.wt.fill(0);
+  globalThis.mill=addB(0,'mill',36,40,true);
+  globalThis.plant=x=>plantFarm(0,x,44);
+  globalThis.oldFarm=plant(40)`);
+ assert.equal(run('farmFood(1)'),193);
+ assert.equal(run('oldFarm.amt'),175);
+ run("setDiplomacy(0,1,'ally');setDiplomacy(0,2,'ally');globalThis.newFarm=plant(41)");
+ assert.equal(run('newFarm.amt'),193,'two Chinese allies supply one bonus');
+ assert.equal(run("newFarm.amt-=20;research(mill,'coll')"),true);
+ run('upB(mill,mill.rs.t+.1)');
+ assert.equal(run('oldFarm.amt'),344,'research does not grant food from a later alliance');
+ assert.equal(run('newFarm.amt'),378-20,'research scales the planted capacity once');
+ run("setDiplomacy(0,1,'neutral');setDiplomacy(0,2,'enemy')");
+ assert.equal(run('newFarm.amt'),358);
+ assert.equal(run('farmFood(0)'),344);
+ run('newFarm.amt=0;S.res[0].w=60;step(1/30)');
+ assert.equal(run('newFarm.amt'),344);
+ assert.equal(run('S.res[0].w'),0);
+ run("setDiplomacy(0,1,'ally');newFarm.amt=0;S.res[0].w=60;step(1/30)");
+ assert.equal(run('newFarm.amt'),378);
+});

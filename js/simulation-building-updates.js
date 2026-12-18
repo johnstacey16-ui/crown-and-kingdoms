@@ -113,13 +113,15 @@ if(b.rs){b.rs.t-=dt*(typeof buildingResearchRate==='function'?buildingResearchRa
  const previousMongolBonus=mongolTier?mongolCavalryHealthBonus(mongolTier,b.t):0;
  const previousCamelBonus=camelTier?saracenCamelHealthBonus(camelTier,b.t):0;
  if(k==='eliteShrivamsha')upgradeShrivamshaShields(b.t);
- const previousFarm=['coll','plow','crop'].includes(k)?farmFood(b.t):null;
+ const previousFarm=['coll','plow','crop'].includes(k)?farmCapacity(b.t,false):null;
  T0[k]=1;
  if(k==='chem'&&S.civ?.[b.t]===24)T0.bombardTower=1;
  if(previousFarm!==null){
   // Apply only the capacity gained, preserving food already gathered.
-  const added=farmFood(b.t)-previousFarm;
-  for(const n of S.nodes)if(n.k==='f'&&n.fm&&n.t===b.t&&S.nd[n.y*W+n.x]===n)n.amt+=added;
+  const current=farmCapacity(b.t,false),added=current-previousFarm;
+  const factor=CIV[10].teamEconomic.farmFood;
+  const boosted=Math.round(current*factor)-Math.round(previousFarm*factor);
+  for(const n of S.nodes)if(n.k==='f'&&n.fm&&n.t===b.t&&S.nd[n.y*W+n.x]===n)n.amt+=n.farmBonus===true?boosted:added;
  }
  applyTechnologyUnitStats(b,e);
  if(mongolTier)updateMongolCavalryHealth(b.t,mongolTier,previousMongolBonus);

@@ -280,3 +280,31 @@ test('Teuton monks heal at seven tiles but stay inside the eight-tile boundary',
  c.run('S.civ[0]=8;upU(monk,1)');
  assert.equal(c.run('near.hp'),14);
 });
+
+test('ordinary Monk pulses and Bimaristan consistently exclude ships and mechanical siege',()=>{
+ const c=fixture([8,0]);
+ c.run(`S.tech[0].bimaristan=1;
+  globalThis.patientKinds=['ram','treb','scor','gal','trn','ballistaEle','mil'];
+  globalThis.patients=patientKinds.map(k=>addU(0,k,21,21));
+  for(const u of patients)u.hp=10;
+  monk.hc=0;upU(monk,DT);tickBimaristan(1)`);
+ assert.deepEqual(Array.from(c.run('patients.map(u=>u.hp)')),[10,10,10,10,10,15.25,15.25]);
+ c.run('monk.hp=0;monk.hc=0;upU(monk,DT);tickBimaristan(1)');
+ assert.equal(c.run('patients.at(-1).hp'),15.25);
+});
+
+test('Bimaristan follows a converted Monk and current alliances on the next pulse',()=>{
+ const c=fixture([8,8,0]);
+ c.run(`S.dip=createDiplomacy(3);S.tech[0].bimaristan=1;
+  globalThis.converter=addU(1,'mon',21,21);
+  globalThis.pupil=addU(2,'arc',21,21);pupil.hp=10;
+  setDiplomacy(0,2,'ally');tickBimaristan(.4)`);
+ assert.equal(c.run('pupil.hp'),10.5);
+ c.run('completeConversion(converter,monk);tickBimaristan(.4)');
+ assert.equal(c.run('monk.t'),1);
+ assert.equal(c.run('pupil.hp'),10.5);
+ c.run("setDiplomacy(1,2,'ally');tickBimaristan(.4)");
+ assert.equal(c.run('pupil.hp'),10.5,'former owner research does not transfer');
+ c.run('S.tech[1].bimaristan=1;tickBimaristan(.4)');
+ assert.equal(c.run('pupil.hp'),11,'two eligible Monks heal only once');
+});
