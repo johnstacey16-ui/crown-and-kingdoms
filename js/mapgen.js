@@ -88,10 +88,6 @@ function applyStartingCivilizationBonuses(team){
  if(applied.has(team))return;
  const tech=S.tech[team]||{},hp=tech.hpb||{};
  for(const u of S.us)if(u.t===team&&u.hp>0)u.hp+=hp[u.k]||0;
- if(tech.bz)for(const b of S.bs)if(b.t===team&&b.hp>0){
-  const previous=b.mh,next=Math.round(previous*1.15);
-  b.mh=next;b.hp=Math.min(next,b.hp+next-previous);
- }
  if(S.civ?.[team]===39){
   const tc=S.bs.find(b=>b&&b.t===team&&b.k==='tc'&&b.done&&b.hp>0);
   if(tc){

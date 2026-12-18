@@ -683,3 +683,32 @@ test('AI defensive tower budget follows Korean and researched Detinets prices af
   if(expected)assert.ok(run("S.us.some(u=>u.t===1&&u.o==='b'&&u.tg?.k==='tower')"));
  }
 });
+
+test('Byzantine Imperial pricing agrees across the wheel, projected worlds and host payment',()=>{
+ const run=uiGame();
+ run(`S.civ[0]=3;mode='play';S.sel=[tc];openMenu();
+  globalThis.sendAge=()=>CK_GAME_COMMANDS.execute({type:'research',value:'age',entities:[tc.netId]},0,2)`);
+ const price={f:667,g:533};
+ assert.deepEqual(snapshot(run,"menu.items.find(i=>i.l==='Advance: Imperial Age').c"),price);
+ assert.deepEqual(commandOption(run,'tc','age').cost,price);
+ assert.deepEqual(snapshot(run,"CK_GAME_COMMANDS.buildingOptions({...S,civ:[0,3]},0,tc).find(o=>o.value==='age').cost"),{f:1000,g:800});
+ for(const age of [0,1])assert.deepEqual(snapshot(run,`ageAdvanceOffer(0,{...S,age:[${age}]}).cost`),snapshot(run,`AG[${age+1}].cost`));
+ run('S.res[0]={f:666,g:533,w:0,s:0}');
+ assert.equal(run('sendAge()'),false);
+ assert.equal(run('S.res[0].f++;S.res[0].g--;sendAge()'),false);
+ assert.equal(run('S.res[0].g++;sendAge()'),true);
+ assert.equal(run('S.res[0].f+S.res[0].g'),0);
+ assert.equal(run('tc.rs.t'),run('AG[3].t'));
+ assert.equal(run('upB(tc,AG[3].t+1);S.age[0]'),3);
+});
+
+test('Byzantine AI advances with exactly its discounted Imperial budget',()=>{
+ const run=game();
+ run(`S.civ[1]=3;diff=2;S.ai[1].cd=0;S.el.fill(0);
+  globalThis.aiCentre=addB(1,'tc',32,32,true);addB(1,'castle',40,40,true);
+  for(let i=0;i<24;i++)addU(1,'vil',29+i%4,36+Math.floor(i/4));
+  S.res[1]={f:667,w:0,g:533,s:0};
+  aiTeam(1,1)`);
+ assert.equal(run('aiCentre.rs?.k'),'age');
+ assert.equal(run('S.res[1].f+S.res[1].g'),0);
+});

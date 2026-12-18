@@ -12,6 +12,13 @@ function agePrerequisiteKinds(t,world=S){
  const age=world.age[t],needs=AG[age+1]?.needs||[];
  return age===1&&world.civ?.[t]===31?[...needs,'siege']:needs;
 }
+// Use the requesting team's world for both projected menus and actual payment.
+function ageAdvanceOffer(team,world=S){
+ const target=world.age[team]+1,entry=AG[target];
+ if(target!==3||world.civ?.[team]!==3)return entry;
+ const {f,g}=entry.cost;
+ return {...entry,cost:{f:Math.round(f*2/3),g:Math.round(g*2/3)}};
+}
 /* Spanish civilization bonus (DE): Blacksmith technologies cost no gold.
  * Keep the base TE catalogue immutable and calculate costs separately for each
  * owning team, so player, AI, synchronized command menus and payment agree.
@@ -36,6 +43,7 @@ const TATAR_AGE_RESEARCH=Object.freeze(['thumb','parthianTactics']);
 const BOHEMIAN_AGE_RESEARCH=Object.freeze(['gmine','smine']);
 function grantCivilizationAgeResearch(team){
  const civ=S.civ?.[team];
+ if(civ===3&&S.tech[team].bz)refreshByzantineBuildings(team);
  if(civ===27)grantBurmeseLumberResearch(team);
  if(civ===28&&S.age[team]>=TE.cons.age)S.tech[team].cons=1;
  const tech=S.tech[team];
@@ -118,7 +126,7 @@ function researchCost(b,k,civs=S?.civ,world=S){
  return cost;
 }
 function research(b,k){if(!b||b.hp<=0||!b.done||!S||!Number.isInteger(b.t)||!S.tech[b.t]||!B[b.k])return false;const t=b.t;if(b.q&&b.q.length){if(!t)note('Finish or cancel training before researching');return false}if(b.rs){if(!t)note('Already researching here');return false}if(S.bs.some(x=>x!==b&&x.t===t&&x.hp>0&&x.rs&&x.rs.k===k)){if(!t)note(k==='age'?'Age advance already in progress':'Technology already being researched');return false}let d;
-if(k==='age'){if(b.k!=='tc'){if(!t)note('Advance Age requires a Town Centre');return false}const g=AG[S.age[t]+1];if(!g){if(!t)note('Already Imperial Age');return false}const gate=ageRequirements(t);if(!gate.ready){if(!t)note('Needs 2 different current-age buildings ('+gate.count+'/2)'+(g.single?' or a completed Castle':''));return false}d=g}
+if(k==='age'){if(b.k!=='tc'){if(!t)note('Advance Age requires a Town Centre');return false}const g=ageAdvanceOffer(t);if(!g){if(!t)note('Already Imperial Age');return false}const gate=ageRequirements(t);if(!gate.ready){if(!t)note('Needs 2 different current-age buildings ('+gate.count+'/2)'+(g.single?' or a completed Castle':''));return false}d=g}
 else{d=TE[k];if(!d||!Array.isArray(B[b.k].rs)||!rsOf(b).includes(k)){if(!t)note('Research unavailable at this building');return false}const trigger=researchAutomaticPrerequisite(S.civ?.[t],k);if(trigger){if(!t)note('Granted automatically with '+TE[trigger].n);return false}if(automaticAgeResearch(S.civ?.[t]).includes(k)||S.civ?.[t]===28&&k==='cons'){if(!t)note('Granted automatically on age advance');return false}
 if(S.tech[t][k]||(typeof researchEffectiveAge==='function'?researchEffectiveAge(b,k):d.age)>S.age[t]||(d.pre&&!S.tech[t][d.pre])){if(!t)note('Locked');return false}}
 if(k!=='age'&&typeof researchCost==='function')d={...d,cost:researchCost(b,k)};

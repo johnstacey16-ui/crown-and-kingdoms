@@ -103,7 +103,9 @@
       if(size&&e.complete===false&&!sprite.painted)context.globalAlpha=.4+.45*(e.progress||0);
       try{if(sprite.painted&&!size)drawPaintedTroop(context,sprite,footX,footY,scale,e.pose?.state||0,e.pose?.time??time,!sprite.cardinalVertical&&Math.cos(e.pose?.heading||0)<0,e.kind,e.pose?.phase);else if(size&&typeof drawBuildingArtwork==='function')drawBuildingArtwork(context,sprite,footX,footY,scale,e.complete!==false,e.progress,false,typeof buildingDamageStage==='function'?buildingDamageStage(e.complete!==false,e.hp,e.maxHp):0,time);else context.drawImage(sprite.img,f.x,f.y,f.w,f.h,footX-f.ax*scale,footY-f.ay*scale,f.w*scale,f.h*scale);if(!size&&typeof drawNavalClassMark==='function')drawNavalClassMark(context,e.kind,footX,footY,scale,e.pose?.time??time);}
       catch(_){context.restore();return false;}
-      context.restore();return size&&sprite.painted?'painted-building':true;
+      context.restore();
+      if(!size&&sprite.elite)return 'elite-unit';
+      return size&&sprite.painted?'painted-building':true;
     }
     function drawEntity(e,sx,sy,color,chosen){
       const view=getView();
@@ -111,11 +113,11 @@
       context.fillStyle='rgba(0,0,0,.35)';
       let atlas,proceduralScale;
       const packed=e.pose?.packed&&typeof sgp==='function';
-      const procedural=['petard','siegeTower','slinger','condottiero','dromon','longship','hulk','ghulam','steppe'].includes(e.kind)&&typeof paintUnit==='function';
+      const procedural=['petard','siegeTower','slinger','condottiero','dromon','longship','hulk','ghulam','steppe','cata'].includes(e.kind)&&typeof paintUnit==='function';
       const rankedHull=(e.kind==='hulk'&&e.pose?.hulkTier>0)||(e.kind==='longship'&&e.pose?.elite);
       if(!packed&&!rankedHull)atlas=drawAtlas(e,x,y,sx,sy);
       if(!atlas&&(packed||procedural)){
-        const scale=Math.max(20,Math.min(34,sx*3.4))/(packed?49:e.kind==='siegeTower'?53:e.kind==='steppe'?42:36);
+        const scale=Math.max(20,Math.min(34,sx*3.4))/(packed?49:e.kind==='siegeTower'?53:(e.kind==='steppe'||e.kind==='cata')?42:36);
         context.save();
         try{
           context.translate(x,y+2);
@@ -160,7 +162,7 @@
         }
       }
       if(e.pose?.elite===true&&typeof drawEliteUniqueUnitMark==='function'){
-        if(e.kind==='steppe'&&atlas){
+        if((e.kind==='steppe'||e.kind==='cata')&&atlas&&atlas!=='elite-unit'){
           const scale=proceduralScale??Math.max(22,Math.min(40,sx*3.4))/60;
           drawEliteUniqueUnitMark(context,e.kind,e.team,x,y+2,scale,true,Math.cos(e.pose.heading||0)<0,!!proceduralScale);
         }else if(['camel','ghulam','batele'].includes(e.kind))

@@ -180,6 +180,9 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['ut1',kind=>SKIRM_ARCHER_KINDS.has(kind)],
  ['ut1p',kind=>kind==='treb'],
  ['ut2p',kind=>B.siege.tr.includes(kind)],
+ ['ut3',kind=>kind==='fire'||kind==='dromon'],
+ ['ut3p',kind=>kind==='cata'],
+ ['eliteCataphract',kind=>kind==='cata'],
  ['ut31',kind=>['scout','cavarch','steppe'].includes(kind)],
  ['ut32p',kind=>kind==='spear'||kind==='skirm'],
  ['ut19',kind=>INFARM.has(kind)],
@@ -315,7 +318,7 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   const n=aiDockRecipients(k,my,bl);
   score+=n>=2?60:n?12:-48;
  }
- if(eliteCiv){
+ if(eliteCiv&&!aiArmyDependentCastleTech(k)){
   const n=my.filter(u=>!u.ld&&u.hp>0&&(u.k===eliteCiv.uu||k==='eliteRatha'&&u.k==='rathaM')).length;
   score+=n>=3?55:n?18:-35;
  }
@@ -365,6 +368,14 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   }
   if(k==='ut1')count+=bl.filter(b=>b.done&&b.hp>0&&B[b.k]?.atk==='tw').length;
   if(k==='ut26p')count+=bl.filter(b=>b.done&&b.hp>0&&B[b.k]?.atk&&benefits(B[b.k].atk)).length;
+  if(k==='ut3')count+=bl.filter(b=>b.done&&b.hp>0&&B[b.k]?.atk==='bta').length;
+  // Commit to heavy cavalry before buying either expensive upgrade.
+  // Prefer trample against massed infantry, otherwise improve survivability.
+  if(k==='ut3p'||k==='eliteCataphract'){
+   if(count<3)return 0;
+   const priority=k==='eliteCataphract'?100:humanInf>=4?115:85;
+   return priority+5*Math.min(count-3,5);
+  }
   if(k==='ut24')return count>=2?100:count?54:0;
   if(!count)return 0;
   const pressure=k==='ut27'&&humanRanged>=3?35:k==='ut22'&&humanCav>=2?20:0;

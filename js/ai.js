@@ -79,7 +79,7 @@ if(S.age[t]>=1&&S.t>420&&vil.length>=12&&cnt('tower')<PERS[aip].tw&&can(t,civili
 const stableCost=civilizationBuildingCost('stable',t),rangeCost=civilizationBuildingCost('rng',t);
 if(PERS[aip].cv&&S.age[t]>=1&&cnt('bar')&&!cnt('stable')&&vil.length>=10&&(arm.length>=4||R.w>=stableCost.w+100)&&can(t,stableCost))aiBuild(vil,'stable',t);
 if(PERS[aip].rg&&cnt('bar')&&cnt('rng')<2&&vil.length>=10&&(arm.length>=4||R.w>=rangeCost.w+100)&&can(t,rangeCost))aiBuild(vil,'rng',t);
-{const g=AG[S.age[t]+1];if(g&&!tc.rs&&vil.length>=8){
+{const g=ageAdvanceOffer(t);if(g&&!tc.rs&&vil.length>=8){
  const gate=ageRequirements(t),needs=agePrerequisiteKinds(t);
  if(gate.ready){if(can(t,g.cost))research(tc,'age')}
  else if(vil.length>=10&&!bl.some(x=>!x.done&&x.hp>0&&needs.includes(x.k))){

@@ -227,6 +227,8 @@ test('research descriptions cover the live catalogue and fit the compact detail 
  assert.equal(run("Object.entries(TE).filter(([id,t])=>!treeEffect({id,name:t.n})).map(([id])=>id).join(',')"),'');
  assert.match(run("treeEffect({id:'arb',name:TE.arb.n})"),/\+5 HP.*\+1 attack/);
  assert.match(run("treeEffect({id:'wheel',name:TE.wheel.n})"),/carry more/);
+ assert.match(run("treeEffect({id:'ut3'})"),/Fire Ships .*Dromon.*Bombard Towers/);
+ assert.match(run("treeEffect({id:'ut3p'})"),/5 damage/);
  assert.equal(run("treeEffect({id:'veinSurvey',name:TE.veinSurvey.n})"),run('DS[TE.veinSurvey.n]'));
  run(`S.civ[0]=1;S.age[0]=3;S.tech[0]={};
   tsc=1+technologyTreeModel(0,S).buildings.findIndex(b=>b.id==='rng');
@@ -270,7 +272,7 @@ test('civilization bonus pages preserve every word and share the building D-pad 
  for(const [w,h] of [[320,360],[390,480],[1280,720]]){
   run('CW='+w+';CH='+h+';tsc=treeSlot=0');
   const longest=run("CIV.reduce((a,c,i)=>c.d.length>CIV[a].d.length?i:a,0)");
-  for(const id of [1,2,longest]){
+  for(const id of new Set([1,2,3,longest])){
    run('S.civ[0]='+id);
    const expected=run('CIV[S.civ[0]].d');
    const pages=run('treeBonuses(technologyTreeModel(0,S)).count'),text=[];
