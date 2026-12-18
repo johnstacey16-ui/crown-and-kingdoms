@@ -62,3 +62,7 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 ### 18 December 2026 — Cavalry health and rank
 
 - [48f6752](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/48f67526a12afe71c2ead29f99b615af20c56e54) scales tier health separately from flat research. Verify a wounded rider, a fresh recruit and an older save at each age. Check the enemy's unmodified HP in the same host frame. The Elite helmet and plume use the existing rider animation.
+
+### 18 December 2026 — Byzantine defences and siege tactics
+
+- [cd549ad](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/cd549ad9a1befc1b590dffe841fcfc755599df19) recalculates building HP at each age while preserving damage and foundation progress. Test exact payments and cancellation from the guest seat. When stronger fortifications stopped the Kronburg assault, targeting both flank towers first let two rams survive without changing the scenario or victory checks.
