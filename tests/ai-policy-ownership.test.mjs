@@ -636,7 +636,7 @@ function idleVillagerFixture({canFarm=false,route=()=>true,nodes=[]}={}){
   can:()=>canFarm,cor:()=>false,okPlace:()=>true,
   gp:(x,y,r)=>({x,y,r,kind:'place'}),goalNear:(target,r)=>target,
   path:(v,target)=>{checked.push(target);return route(v,target)?[{x:target.x,y:target.y}]:null},
-  farmFood:()=>175,addN:(k,x,y,amt)=>{const n={k,x,y,amt,fm:true};built.push(n);return n},
+  plantFarm:(t,x,y)=>{const n={k:'f',t,x,y,amt:175,fm:true};built.push(n);return n},
   pay:(team,cost)=>paid.push({team,cost})});
  const kingdom=readFileSync(new URL('../js/kingdom.js',import.meta.url),'utf8');
  const start=kingdom.indexOf('function civilizationBuildingCost('),end=kingdom.indexOf('\n}',start)+2;

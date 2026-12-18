@@ -28,6 +28,10 @@ function orderTrebuchetMode(units,mode,team){
 function trebuchetModeLabel(unit){
  return unit.trebSwitch?(unit.trebSwitch.packed?'Packing':'Unpacking'):trebuchetPacked(unit)?'Packed':'Deployed';
 }
+// Repairable siege and ships cannot receive field healing. Ballista Elephants can.
+function canReceiveFieldHealing(unit){
+ return unit.hp>0&&!unit.ld&&!U[unit.k]?.sh&&!mechanicalSiege(unit.k);
+}
 function tickWarriorPriestHealing(priest,dt){
  if(priest.hp<=0||priest.o!=='i'||!(dt>0))return;
  priest.hc=(priest.hc||0)-dt;
@@ -36,7 +40,7 @@ function tickWarriorPriestHealing(priest,dt){
  const {healRange,healPerSecond}=U.warpriest;
  let target=null,nearest=healRange*healRange;
  for(const unit of S.us){
-  if(unit===priest||unit.hp<=0||unit.ld||U[unit.k]?.sh||mechanicalSiege(unit.k)||
+  if(unit===priest||!canReceiveFieldHealing(unit)||
     (unit.t!==priest.t&&diplomacyRelation(priest.t,unit.t)!=='ally')||unit.hp>=mhp(unit))continue;
   const distance=(unit.x-priest.x)**2+(unit.y-priest.y)**2;
   if(distance<=nearest&&(!target||distance<nearest)){target=unit;nearest=distance;}
@@ -75,13 +79,13 @@ if(S.civ?.[u.t]===37&&S.tech?.[u.t]?.ut37&&
   if(perMinute&&u.hp<mhp(u))u.hp=Math.min(mhp(u),u.hp+perMinute*dt/60);
  }
 if(u.k==='warpriest'&&S.civ?.[u.t]===41)tickWarriorPriestHealing(u,dt);
-if(u.k==='mon'&&(u.hc=(u.hc||0)-dt)<=0){
+if(u.k==='mon'&&u.hp>0&&(u.hc=(u.hc||0)-dt)<=0){
  u.hc=1;
  const healing=4*civilizationTeamBonusFactor(u.t,'monkHealing');
  const radiusSquared=S.civ?.[u.t]===5?64:16;
- for(const e of S.us)if(e!==u&&e.t===u.t&&e.hp>0&&!e.ld){
+ for(const e of S.us)if(e!==u&&e.t===u.t){
   const dx=e.x-u.x,dy=e.y-u.y;
-  if(dx*dx+dy*dy>=radiusSquared)continue;
+  if(dx*dx+dy*dy>=radiusSquared||!canReceiveFieldHealing(e))continue;
   const max=mhp(e);
   if(e.hp<max)e.hp=Math.min(max,e.hp+healing);
  }

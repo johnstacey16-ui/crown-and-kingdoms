@@ -432,3 +432,37 @@ test('Citadels also resists the Elite Tarkan building bonus without reducing its
  assert.equal(run('S.tech[0].ut4p=1;strike()'),normal-((run('U.tarkan.bb')||0)+3)/4);
  assert.equal(run('S.civ[0]=1;strike()'),normal);
 });
+
+test('Stand Ground Cannon Galleons acquire legal Artillery targets past a blocked firing arc',()=>{
+ const run=game(9);
+ run(`S.wt.fill(1);S.el.fill(0);S.g.fill(0);
+  globalThis.ship=addU(0,'cgal',30.5,30.5);ship.st=2;
+  globalThis.nearby=addU(1,'gal',31.5,30.5);
+  globalThis.fleet=addU(1,'gal',42,30.5);
+  globalThis.wall=addB(1,'wall',32,30,true);
+  globalThis.findTarget=()=>{rebuildFoeGrid();return foe(ship,attackRange(ship))}`);
+ assert.equal(run('findTarget()===null'),true,'neither the wall nor the ship can be shot at this distance');
+ run("research(castle,'ut9p');upB(castle,TE.ut9p.t)");
+ assert.equal(run('findTarget()===fleet'),true);
+ assert.equal(run('nearby.x=33.5;findTarget()===nearby'),true,'minimum range is inclusive');
+ run(`nearby.x=31.5;globalThis.harbour=addB(1,'dock',42,30,true);
+  ship.o='p';rebuildFoeGrid();upU(ship,DT)`);
+ assert.equal(run('ship.tg===harbour'),true,'siege prioritises a legal structure');
+ run(`wall.hp=0;for(let i=0;i<60&&!S.pj.length;i++)upU(ship,DT)`);
+ assert.equal(run('S.pj.length===1&&S.pj[0].t===harbour'),true,'close ships cannot interrupt the wind-up');
+ assert.equal(run('ship.x'),30.5);
+ assert.equal(run('ship.st=0;findTarget()===harbour'),true);
+ assert.equal(run('harbour.hp=0;findTarget()===nearby'),true,'mobile ships may back away to fire');
+});
+
+test('Turkish ground bombardment uses completed Artillery range on Stand Ground',()=>{
+ const run=game(9);
+ run(`S.el.fill(0);globalThis.cannon=addU(0,'bomb',32,32);cannon.st=2;
+  globalThis.aim=x=>orderGroundAttack([cannon],{x,y:32},0)`);
+ assert.equal(run("research(castle,'ut9p')"),true);
+ assert.equal(run("upB(castle,TE.ut9p.t-1);aim(43)"),false);
+ assert.equal(run('upB(castle,1);aim(43.01)'),false);
+ assert.equal(run('aim(43)'),true);
+ run('upU(cannon,DT)');
+ assert.equal(run('S.pj.length===1&&S.pj[0].ground&&S.pj[0].tx===43&&cannon.x===32'),true);
+});

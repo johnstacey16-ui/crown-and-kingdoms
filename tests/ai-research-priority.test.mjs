@@ -215,14 +215,45 @@ test('Viking AI weighs Chieftains against Bogsveigar using queued Longships and 
  }
 });
 
-test('Teuton, Celt and Viking Elite orders require three fielded or queued unique units',()=>{
- for(const [civ,kind,key] of [[5,'tk','eliteTeutonicKnight'],[6,'woad','eliteWoadRaider'],[7,'bers','eliteBerserk']]){
+test('Elite orders require three fielded or queued unique units',()=>{
+ for(const [civ,kind,key] of [[5,'tk','eliteTeutonicKnight'],[6,'woad','eliteWoadRaider'],[7,'bers','eliteBerserk'],
+  [8,'mamel','eliteMameluke'],[9,'jan','eliteJanissary'],[10,'chuko','eliteChuKoNu']]){
   const run=researchScenario('castle',[key],civ);
   run(`addU(1,'${kind}',23,20);addU(1,'${kind}',23,21);
    addU(1,'${kind}',24,22).ld=producer;plan()`);
   assert.equal(run('producer.rs?.k'),undefined);
   run(`addB(1,'castle',21,18,true).q=[{k:'${kind}',t:20}];plan()`);
   assert.equal(run('producer.rs?.k'),key);
-  assert.equal(run('S.res[1].g'),run('3000-TE.'+key+'.cost.g'));
+  assert.equal(run('S.res[1].g'),run('3000-researchCost(producer,'+JSON.stringify(key)+').g'));
  }
+});
+
+test('Saracen, Turkish and Chinese AI requires actual research recipients',()=>{
+ for(const [civ,key,miss,kind,building] of [
+  [8,'bimaristan','camel','mon','monastery'],[8,'ut8p','ram','mang','siege'],
+  [9,'ut9','scout','cavarch','rng'],[9,'ut9p','jan','cgal','dock'],
+  [10,'ut10p','arc','scor','siege']
+ ]){
+  const run=researchScenario('castle',[key],civ);
+  run(`addU(1,'${miss}',21,19);addU(1,'${kind}',20,19).hp=0;addU(0,'${kind}',22,20);
+   globalThis.shop=addB(1,'${building}',24,21,true);shop.q=[{k:'${kind}',t:20}];shop.hp=0;plan()`);
+  assert.equal(run('producer.rs?.k'),undefined,key);
+  run('shop.hp=shop.mh;plan()');
+  assert.equal(run('producer.rs?.k'),key);
+ }
+});
+
+test('Artillery counts working Bombard Towers and Great Wall protects only eligible defences',()=>{
+ const turk=researchScenario('castle',['ut9p'],9);
+ turk("globalThis.tower=addB(1,'bombardTower',23,21,false);plan()");
+ assert.equal(turk('producer.rs?.k'),undefined);
+ turk('tower.done=true;plan()');
+ assert.equal(turk('producer.rs?.k'),'ut9p');
+ const china=researchScenario('castle',['ut10','ut10p'],10);
+ china("addB(1,'palisade',23,21,true);addB(1,'bombardTower',24,20,true);plan({humanSiege:1})");
+ assert.equal(china('producer.rs?.k'),undefined);
+ china("addB(1,'gate',23,22,true).hp-=10;addU(1,'chuko',20,20);plan()");
+ assert.equal(china('producer.rs?.k'),'ut10');
+ china('upB(producer,61);plan()');
+ assert.equal(china('producer.rs?.k'),'ut10p');
 });

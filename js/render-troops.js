@@ -240,17 +240,30 @@ function drawNavalClassMark(ctx,kind,x,y,scale,time=0){
 function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=false,procedural=false){
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
  if(!(projectedElite??researched?.(kind,team)))return false;
- const rankedFoot=kind==='tk'||kind==='woad'||kind==='bers';
- const z=(rankedFoot||kind==='steppe'||kind==='cata'||kind==='ele')?scale:Math.max(.45,Math.min(2.4,scale));
+ const rankedFoot=kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko';
+ const z=(rankedFoot||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele')?scale:Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
  if(rankedFoot){
   // Fasten each accent at the near shoulder. Painted figures lean forward
   // while the smaller procedural infantry stand upright.
   if(mirror)ctx.scale(-1,1);
-  ctx.translate(procedural?-5:kind==='woad'?-6:kind==='tk'?1:-8,procedural?-24:-30);
+  ctx.translate(procedural?-5:kind==='woad'?-6:kind==='tk'?1:kind==='jan'||kind==='chuko'?-4:-8,procedural?-24:-30);
   ctx.strokeStyle='#392712';ctx.lineWidth=1;
-  if(kind==='tk'){
+  if(kind==='jan'){
+   // White cord and gold clasp across the gunner's shoulder.
+   ctx.fillStyle='#f8e9cc';ctx.beginPath();ctx.moveTo(-4,-2);ctx.lineTo(0,-3);
+   ctx.lineTo(7,9);ctx.lineTo(4,10);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.fillStyle='#ffc852';ctx.beginPath();ctx.arc(-1,0,2.8,0,Math.PI*2);ctx.fill();ctx.stroke();
+   ctx.fillStyle=teamColor(team);ctx.fillRect(-2,-1,2,2);
+  }else if(kind==='chuko'){
+   // Staggered lacquered shoulder plates with brass edging.
+   for(let i=2;i>=0;i--){
+    ctx.fillStyle=i===1?teamColor(team):'#a52620';
+    ctx.fillRect(-4-i,i*2.5-2,8,3);
+    ctx.fillStyle='#ffda77';ctx.fillRect(-4-i,i*2.5,8,1);
+   }
+  }else if(kind==='tk'){
    // Fluted gold pauldron with a dark lower rim.
    ctx.fillStyle='#e5ad47';ctx.beginPath();ctx.moveTo(-5,2);
    ctx.quadraticCurveTo(-3,-6,5,-1);ctx.lineTo(4,3);ctx.lineTo(-4,5);
@@ -297,6 +310,16 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   ctx.strokeStyle='#dfb45e';ctx.lineWidth=2.5;ctx.beginPath();
   ctx.moveTo(-14,-22);ctx.lineTo(14,-22);ctx.stroke();
   ctx.fillStyle='#a93635';ctx.fillRect(-3,-25,6,6);
+ }else if(kind==='mamel'){
+  // Gilt saddle pendant on the camel's near flank.
+  if(mirror)ctx.scale(-1,1);
+  ctx.translate(procedural?-7:-10,procedural?-17:-24);
+  ctx.fillStyle=teamColor(team);ctx.strokeStyle='#462a17';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(-6,-3);ctx.lineTo(5,-2);
+  ctx.lineTo(0,7);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#ffdb7f';ctx.lineWidth=1.5;ctx.beginPath();
+  ctx.moveTo(-4,-1);ctx.lineTo(0,5);ctx.lineTo(3,0);ctx.stroke();
+  ctx.fillStyle='#ffda77';ctx.fillRect(-1,7,2,3);
  }else if(kind==='cata'){
   // Match the painted Elite's team-colour saddlecloth and gilt star when
   // only a base sheet or the smaller procedural mount is available.

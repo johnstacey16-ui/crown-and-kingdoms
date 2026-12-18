@@ -807,7 +807,7 @@ function arrowBonus(a,world=S){const t=world?.tech?.[a.t]||{};return ARROW_WEAPO
 function arrowSightBonus(e,world=S){return arrowBonus({k:B[e.k]?.atk||e.k,t:e.t},world)}
 function buildingSight(b,world=S){
  const base=B[b?.k]?.sight??(b?.k==='tc'?11:b?.k==='outpost'?14:8);
- return base+(b?arrowSightBonus(b,world):0);
+ return base+(b?.k==='tc'&&world?.civ?.[b.t]===10?7:0)+(b?arrowSightBonus(b,world):0);
 }
 function attackRange(a){const warship=S.civ?.[a.t]===27?burmeseWarshipProfile(a.k,a.t):null;if(warship?.range!==undefined)return warship.range+arrowBonus(a);return (U[a.k]?.rng||0)+(a.k==='tca'||a.k==='dka'?0:arrowBonus(a))+(a.k==='cs'&&S.civ?.[a.t]===5&&S.tech[a.t]?.ut5?3:0)+(a.k==='skirm'&&S.civ?.[a.t]===19&&S.tech[a.t]?.ut19p?1:0)+(a.k==='skirm'&&S.tech[a.t]?.elsk?1:0)+(a.k==='mang'&&S.tech[a.t]?.onager?1:0)+(a.k==='cgal'&&S.tech[a.t]?.eliteCgal?1:0)+(a.k==='longship'&&eliteLongshipActive(a.t)?1:0)+(a.k==='caravel'&&eliteCaravelActive(a.t)?1:0)+(a.k==='gal'&&S.tech[a.t]?.galleon?1:0)+(a.k==='fire'&&S.tech[a.t]?.fastFire?.5:0)+(a.k==='fire'&&S.civ?.[a.t]===3&&S.tech[a.t]?.gf?1:0)
  +britonArcherRange(a,S)
@@ -1126,9 +1126,17 @@ function defenceTarget(building,shooter,range){
   best=e;distance=d;
  }return best;
 }
+// A stationary weapon cannot back away to fire. Filter automatic choices only,
+// leaving explicit attack orders intact until the target returns to range.
+function acquisitionMinimumSquared(u){
+ if(u.st!==2)return 0;
+ const minimum=attackMinimumRange(u);
+ return minimum*minimum;
+}
 function nearestFoeUnit(u,r){
  if(!Number.isFinite(u.x)||!Number.isFinite(u.y)||!Number.isFinite(r)||r<=0)return null;
  if(foeGridDirty)rebuildFoeGrid();
+ const minimum2=acquisitionMinimumSquared(u);
  let b=null,bd2=r*r,bestIndex=Infinity;
  /* Compare squared distances: thousands of nearby combat checks need no square roots. */
  const minX=Math.floor((u.x-r)/FOE_CELL),maxX=Math.floor((u.x+r)/FOE_CELL);
@@ -1141,6 +1149,7 @@ function nearestFoeUnit(u,r){
    const e=S.us[i];
    if(!e||!isHostile(u.t,e.t)||e.hp<=0||e.ld)continue;
    const dx=e.x-u.x,dy=e.y-u.y,d2=dx*dx+dy*dy;
+   if(d2<minimum2)continue;
    if(d2<bd2||(b&&d2===bd2&&i<bestIndex)){bd2=d2;b=e;bestIndex=i}
   }
  }
@@ -1156,19 +1165,20 @@ function guardThreatensTarget(u,enemy,target){
 }
 function foe(u,r,building){
  if(building)return defenceTarget(building,u,r);
+ const minimum2=acquisitionMinimumSquared(u);
  let b=null,bd2=r*r;
  /* Siege still prioritises hostile buildings before searching for units. */
  if(U[u.k]?.sg){
   for(const q of S.bs)if(isHostile(u.t,q.t)&&q.hp>0){
    const sz=q.s||0,dx=Math.max(q.x-u.x,0,u.x-(q.x+sz)),dy=Math.max(q.y-u.y,0,u.y-(q.y+sz)),d=dx*dx+dy*dy;
-   if(d<bd2){bd2=d;b=q}
+   if(d>=minimum2&&d<bd2){bd2=d;b=q}
   }
   if(b)return b
  }
  b=nearestFoeUnit(u,r);if(b)return b;
  for(const q of S.bs)if(isHostile(u.t,q.t)&&q.hp>0){
   const sz=q.s||0,dx=Math.max(q.x-u.x,0,u.x-(q.x+sz)),dy=Math.max(q.y-u.y,0,u.y-(q.y+sz)),d=dx*dx+dy*dy;
-  if(d<bd2){bd2=d;b=q}
+  if(d>=minimum2&&d<bd2){bd2=d;b=q}
  }
  return b
 }

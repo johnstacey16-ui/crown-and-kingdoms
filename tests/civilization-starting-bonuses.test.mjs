@@ -131,3 +131,50 @@ test('Byzantine advanced starts and current saves agree with new construction',(
   assert.equal(run("addB(0,'tc',21,21,true).hp"),expected);
  }
 });
+
+test('Chinese founders trade opening stock for workers only once and respect fixed modes',()=>{
+ const run=match(10,1);
+ run("globalThis.workers=t=>S.us.filter(u=>u.t===t&&u.k==='vil').length");
+ assert.equal(run('workers(0)'),8);
+ assert.equal(run('workers(1)'),5);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(S.res[0])')),{f:0,w:150,g:100,s:100});
+ assert.equal(run('applyStartingCivilizationBonuses(0);workers(0)'),8);
+ assert.equal(run('S.res[0].w'),150);
+ run('civ=1;aiCiv=10;startRes=1;startVillagers=3;start()');
+ assert.equal(run('workers(1)-workers(0)'),3);
+ assert.equal(run('S.res[1].f'),0);
+ assert.equal(run('S.res[1].w'),50);
+ for(const mode of [1,2]){
+  run('gameMode='+mode+';startVillagers=1;start()');
+  assert.equal(run('workers(0)'),run('workers(1)'));
+  assert.equal(run('S.res[1].f'),run('S.res[0].f'));
+ }
+});
+
+test('Chinese Town Centre vision and housing follow the owning team and maximum sight stays cached',()=>{
+ const run=match(10,1);
+ run("globalThis.home=S.bs.find(b=>b.t===0&&b.k==='tc');popLimit=200");
+ assert.equal(run('capOf(0)-capOf(1)'),15);
+ assert.equal(run('buildingSight(home)'),18);
+ assert.equal(run('buildingSight(home,{...S,civ:[1,10]})'),11);
+ assert.equal(run('S.tech[0].atkR2=1;fog();buildingSight(home)'),21);
+ assert.ok(run('FOG_OFFSETS[21].some(([x,y])=>x===21&&y===0)'));
+ run("globalThis.site=addB(0,'tc',33,33,false)");
+ assert.equal(run('capOf(0)'),25);
+ assert.equal(run('site.done=true;capOf(0)'),40);
+ assert.equal(run('site.hp=0;capOf(0)'),25);
+ assert.equal(run('popLimit=20;capOf(0)'),20);
+});
+
+test('Chinese farm research retains the planted bonus across a save and a broken alliance',()=>{
+ const run=match(1,10);
+ run("setDiplomacy(0,1,'ally');globalThis.plot=S.g.findIndex((g,i)=>!g&&!S.wt[i]&&i>W*2);plantFarm(0,plot%W,Math.floor(plot/W));S.nd[plot].amt-=25;setDiplomacy(0,1,'enemy')");
+ assert.equal(run('S.nd[plot].amt'),168);
+ assert.equal(run("saveG(false,'ck_crop')&&loadG(false,'ck_crop')"),true);
+ assert.equal(run('S.nd[plot].farmBonus'),true);
+ run("S.age[0]=1;S.res[0].w=S.res[0].f=500;globalThis.mill=addB(0,'mill',35,35,true)");
+ assert.equal(run("research(mill,'coll')"),true);
+ run('upB(mill,mill.rs.t+.1)');
+ assert.equal(run('S.nd[plot].amt'),250);
+ assert.equal(run('farmFood(0)'),250);
+});

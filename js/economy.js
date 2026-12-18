@@ -81,6 +81,7 @@ function populationSupportLabel(kind,team,world=S){
 const capOf=t=>{const support=populationSupportKind(t),room=populationSupportRoom(t);return Math.min(popLimit,(S.civ?.[t]===17?HUNNIC_SETTLEMENT.base:10)+retainedNomadCapacity(t)+S.bs.reduce((n,b)=>{
  if(!b||b.t!==t||!b.done||b.hp<=0)return n;
  if(b.k==='krepost')return n+20;
+ if(b.k==='tc'&&S.civ?.[t]===10)return n+15;
  if(b.k===support)return n+room;
  return b.k==='folwark'&&S.civ?.[t]===35?n+5:n;
 },0)+

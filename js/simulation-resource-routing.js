@@ -165,12 +165,24 @@ function gm(u,tg){const t=S.tech[u.t];let m=(t.gath?1.25:1)*(typeof georgianChur
  if(u.k==='vil'&&S.civ?.[u.t]===40)m*=1.05;
  return m}
 /* AoE-style farm capacity upgrades add food, rather than incorrectly increasing the harvest rate. */
-function farmFood(t){
+function farmCapacity(t,bonus){
  const q=S.tech[t]||{};
  const extra=(q.coll?75:0)+(q.plow?125:0)+(q.crop?175:0);
- return 175+Math.round(extra*(S.civ?.[t]===34?2.25:1));
+ const base=175+Math.round(extra*(S.civ?.[t]===34?2.25:1));
+ return bonus?Math.round(base*CIV[10].teamEconomic.farmFood):base;
 }
-
+// Only planting and paid reseeds consult live diplomacy. Research retains
+// the current crop's multiplier even if its owner changes allies.
+function farmFood(t,field=null){
+ const bonus=!!S.civ&&civilizationTeamBonusFactor(t,'farmFood')>1;
+ if(field)field.farmBonus=bonus;
+ return farmCapacity(t,bonus);
+}
+function plantFarm(t,x,y){
+ const field=addN('f',x,y,0,1);
+ if(field){field.t=t;field.amt=farmFood(t,field)}
+ return field;
+}
 /* Mountain Royals Mule Cart: genuine mobile 1×1 building, not Trade Cart.
  * Grid occupancy and deterministic movement travel with the saved building ID.
  * Research pauses movement; manual orders override automatic resource chasing. */

@@ -749,3 +749,34 @@ test('Viking advanced starts and saves apply only the economy technologies earne
   assert.equal(run('!!(S.tech[1].wheel||S.tech[1].handcart)'),false);
  }
 });
+
+test('Chinese research uses the current age in the tree, wheel and host without discounting age advancement',()=>{
+ const run=uiGame();
+ run("S.civ[0]=10;S.sel=[tc];mode='play';globalThis.keep=addB(0,'castle',28,25,true)");
+ for(const [age,price] of [{f:175,w:50},{f:166,w:48},{f:158,w:45},{f:149,w:43}].entries()){
+  run('S.age[0]='+age+';openMenu()');
+  assert.deepEqual(snapshot(run,'menu.items.find(i=>i.l===TE.wheel.n).c'),price);
+  assert.deepEqual(commandOption(run,'tc','wheel').cost,price);
+  assert.deepEqual(snapshot(run,"technologyTreeModel(0,S).buildings.find(b=>b.id==='tc').research.find(r=>r.id==='wheel').cost"),price);
+  if(age<3)assert.deepEqual(commandOption(run,'tc','age').cost,snapshot(run,'AG[S.age[0]+1].cost'));
+ }
+ assert.deepEqual(snapshot(run,"CK_GAME_COMMANDS.buildingOptions({...S,age:[2,2]},0,keep).find(r=>r.value==='ut10').cost"),{f:270,w:270,s:180});
+ assert.deepEqual(snapshot(run,"researchCost(tc,'wheel',[0,10])"),{f:175,w:50});
+ assert.deepEqual(snapshot(run,'TE.wheel.cost'),{f:175,w:50});
+ run(`S.res[0]={f:255,w:255,s:169,g:0};
+  globalThis.purchase=()=>CK_GAME_COMMANDS.execute({type:'research',value:'ut10',entities:[keep.netId]},0,2)`);
+ assert.equal(run('purchase()'),false);
+ assert.deepEqual(snapshot(run,'S.res[0]'),{f:255,w:255,s:169,g:0});
+ assert.equal(run('S.res[0].s++;purchase()'),true);
+ assert.deepEqual(snapshot(run,'S.res[0]'),{f:0,w:0,s:0,g:0});
+ assert.equal(run('keep.rs.t'),run('TE.ut10.t'));
+});
+
+test('Chinese AI can pay exactly the discounted Feudal research cost',()=>{
+ const run=game();
+ run(`S.civ[0]=10;S.age[0]=1;S.res[0]={f:166,w:48,g:0,s:0};
+  for(const k of rsOf(tc))if(k!=='wheel')S.tech[0][k]=1;
+  aiPlanResearch(0,{my:[],vil:[],arm:[],bl:[tc],tc,R:S.res[0],humanShips:[],composition:{}})`);
+ assert.equal(run('tc.rs?.k'),'wheel');
+ assert.equal(run('S.res[0].f+S.res[0].w'),0);
+});
