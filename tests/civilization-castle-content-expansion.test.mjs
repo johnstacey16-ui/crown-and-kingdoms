@@ -220,3 +220,29 @@ test('Royal Heirs reduces mounted secondary damage while leaving buildings and u
  run("attacker.k='knight';delete attacker[CK_TRAMPLE_DAMAGE];globalThis.target=addB(0,'tc',35,35,true);target.hp=1000;dmgT(attacker,target);globalThis.protectedBuildingHit=1000-target.hp;S.tech[0].ut22=0;target.hp=1000;dmgT(attacker,target)");
  assert.equal(run('1000-target.hp'),run('protectedBuildingHit'));
 });
+
+test('Crenellations separates real garrison arrows and shares the cap with archers',()=>{
+ const run=game(5);
+ run(`S.g.fill(0);S.wt.fill(0);S.el.fill(0);S.nd.fill(null);S.ex.fill(1);S.vs.fill(1);
+  S.bs=[];castle=addB(0,'castle',20,20,true);castle.cg=[];
+  globalThis.enemy=addU(1,'mil',27,22);enemy.hp=1000;
+  globalThis.board=(k,t=0)=>{const u=addU(t,k,22,22);u.ld=castle;castle.cg.push(u);return u};
+  board('tk');board('mil');board('spear');board('knight');board('vil');board('arc');
+  globalThis.fireVolley=()=>{S.pj=[];castle.cd=0;upB(castle,.1);return S.pj.length}`);
+ assert.equal(run('fireVolley()'),2);
+ assert.equal(run("research(castle,'ut5')"),true);
+ assert.equal(run('fireVolley()'),2);
+ run('upB(castle,TE.ut5.t+.1)');
+ assert.equal(run('fireVolley()'),5);
+ assert.equal(run('new Set(S.pj.map(p=>p.x+"/"+p.y)).size'),5);
+ assert.equal(run('upB(castle,.1);S.pj.length'),5);
+ assert.equal(run("saveG(false,'crenellation-volley')"),true);
+ assert.equal(run("loadG(false,'crenellation-volley')"),true);
+ assert.equal(run('S.pj.length'),5);
+ run("castle=S.bs.find(b=>b.k==='castle');enemy=S.pj[0].t;pjs(2)");
+ assert.equal(run('enemy.hp'),run("1000-5*(U.cs.dmg-combatArmor(enemy,'p'))"));
+ assert.equal(run('fireVolley()'),5);
+ assert.equal(run("board('tk',1);board('mil').hp=0;board('tk').ld=null;fireVolley()"),5);
+ assert.equal(run("for(let i=0;i<6;i++)board('spear');fireVolley()"),9);
+ assert.equal(run('S.civ[0]=0;fireVolley()'),2);
+});

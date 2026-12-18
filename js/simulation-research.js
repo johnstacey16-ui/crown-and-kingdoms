@@ -37,6 +37,8 @@ function grantBurmeseLumberResearch(team){
  for(const [key,age] of Object.entries(BURMESE_LUMBER_AGES))
   if(S.age[team]>=age)S.tech[team][key]=1;
 }
+const TEUTON_AGE_RESEARCH=Object.freeze(['murderHoles','herbalMedicine']);
+const VIKING_AGE_RESEARCH=Object.freeze(['wheel','handcart']);
 const TURKISH_AGE_RESEARCH=Object.freeze(['lcav','huss','chem']);
 const BULGARIAN_AGE_RESEARCH=Object.freeze(['man','longs','twohand']);
 const TATAR_AGE_RESEARCH=Object.freeze(['thumb','parthianTactics']);
@@ -136,6 +138,8 @@ if(t===0&&k==='ut33p')note('Flemish Revolution will turn villagers into militia 
 return true}
 
 function automaticAgeResearch(civ){
+ if(civ===5)return TEUTON_AGE_RESEARCH;
+ if(civ===7)return VIKING_AGE_RESEARCH;
  if(civ===9)return TURKISH_AGE_RESEARCH;
  if(civ===29)return BULGARIAN_AGE_RESEARCH;
  if(civ===30)return TATAR_AGE_RESEARCH;

@@ -257,11 +257,17 @@ function mongolCavalryHealthBonus(kind,team,world=S,age=world?.age?.[team]){
   (tech?.eliteSteppe?TE.eliteSteppe.hpb.steppe:0);
  return Math.round((U[kind].hp+tier)*(age===2?.2:.3));
 }
+// Scale the current infantry tier without writing the percentage back into research.
+function vikingInfantryBonus(kind,team,world=S,age=world?.age?.[team]){
+ if(world?.civ?.[team]!==7||!age||!INFARM.has(kind))return 0;
+ const hp=U[kind].hp+(world.tech?.[team]?.hpb?.[kind]||0);
+ return Math.round(hp*(age+1)/20);
+}
 function unitMaxHealth(kind,team,world=S,mercenary=false){
  const base=burmeseWarshipProfile(kind,team,world)?.hp??U[kind]?.hp??0;
  const transportBonus=kind==='trn'&&world?.civ?.[team]===8?base:0;
  const mercenaryBonus=mercenary&&kind==='kipchak'&&!(world?.civ?.[team]===31&&world.tech?.[team]?.eliteKipchak)?5:0;
- return base+transportBonus+mercenaryBonus+saracenCamelHealthBonus(kind,team,world)+mongolCavalryHealthBonus(kind,team,world)+(world?.tech?.[team]?.hpb?.[kind]||0);
+ return base+vikingInfantryBonus(kind,team,world)+transportBonus+mercenaryBonus+saracenCamelHealthBonus(kind,team,world)+mongolCavalryHealthBonus(kind,team,world)+(world?.tech?.[team]?.hpb?.[kind]||0);
 }
 const ELEPHANT_UNITS=new Set(['batele','ballistaEle','ele','eled']);
 const PAIKS_UNITS=new Set(['ratha','rathaM',...ELEPHANT_UNITS]);

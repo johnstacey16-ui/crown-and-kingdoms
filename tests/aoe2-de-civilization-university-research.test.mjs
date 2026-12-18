@@ -93,7 +93,7 @@ test('each University research menu and direct payment respects source civilizat
    assert.equal(menu.some(o=>o.type==='research'&&o.value===key),allowed,name+' '+key+' authoritative menu');
    c('S.tech[0]='+(key==='keep'?'{gtow:1}':'{}')+
      ';universities[0].rs=null;universities[0].q=[];S.res[0]={f:10000,w:10000,g:10000,s:10000}');
-   const purchased=allowed&&!(name==='Turks'&&key==='chem');
+   const purchased=allowed&&!(name==='Turks'&&key==='chem')&&!(name==='Teutons'&&key==='murderHoles');
    const balance=c('JSON.stringify(S.res[0])');
    assert.equal(c("research(universities[0],'"+key+"')"),purchased,name+' '+key+' research');
    assert.equal(c('universities[0].rs?.k||null'),purchased?key:null,name+' queue');

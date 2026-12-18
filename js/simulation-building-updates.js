@@ -1,7 +1,7 @@
 /* Building ticks: garrison healing, defensive fire, research and training.
  * Rally dispatch is owned by simulation-building-production.js. */
-// Fixed firing positions separate Tigui's extra arrows without additional RNG.
-const TIGUI_ARROW_OFFSETS=[[-.2,0],[.2,0],[0,-.2],[0,.2],[-.2,-.2],[-.2,.2],[.2,-.2],[.2,.2]];
+// Fixed firing positions separate Tigui and Crenellations arrows without additional RNG.
+const VOLLEY_OFFSETS=[[-.2,0],[.2,0],[0,-.2],[0,.2],[-.2,-.2],[-.2,.2],[.2,-.2],[.2,.2]];
 // Start applies the full bonus through the existing spawn ledger. Age-up
 // applies only the difference, preserving damage on already fielded ships.
 const PORTUGUESE_SHIP_HP_FRACTIONS=[0,.10,.15,.20];
@@ -74,13 +74,24 @@ const ak=b.k==='donjon'&&S.age[b.t]<1?null:B[b.k].atk;
  if(ak&&(b.k!=='dock'||dockShips>0)&&(b.k!=='fchurch'||churchVillagers+churchRelics>0)){b.cd=(b.cd||0)-dt;if(b.cd<=0){const o={k:ak,t:b.t,x:b.x+b.s/2,y:b.y+b.s/2},e=foe(o,attackRange(o),b);if(e&&!e.q){const teutonInfantry=b.k==='castle'&&S.civ?.[b.t]===5&&S.tech[b.t]?.ut5;const na=ak==='bta'?1:b.k==='dock'?dockShips:b.k==='fchurch'?(churchVillagers?1:0)+Math.min(5,churchRelics):
   1+(S.tech[b.t].ys?1:0)+Math.min(8,(b.cg||[]).filter(c=>c&&c.hp>0&&c.ld===b&&c.t===b.t&&U[c.k]&&((U[c.k].rng>2&&U[c.k].dmg>3)||(teutonInfantry&&INFARM.has(c.k)))).length);
  if(b.k==='tower'&&S.civ?.[b.t]===42&&S.tech[b.t].ut42)o.svanPiercing=true;
- for(let q=0;q<na;q++)launchProjectile(o,e);
+ for(let q=0;q<na;q++){
+  // Fan the bonus arrows out from the battlements. Target selection and
+  // the shared garrison cap stay the same for archers and infantry.
+  if(teutonInfantry&&q>0&&q<=VOLLEY_OFFSETS.length){
+   const [dx,dy]=VOLLEY_OFFSETS[q-1];
+   launchProjectile({...o,x:o.x+dx,y:o.y+dy},e);
+  }else launchProjectile(o,e);
+ }
  if(b.k==='tc'&&S.civ?.[b.t]===23&&S.tech[b.t]?.ut23)
-  for(const [dx,dy]of TIGUI_ARROW_OFFSETS)launchProjectile({k:ak,t:b.t,x:o.x+dx,y:o.y+dy},e);
+  for(const [dx,dy]of VOLLEY_OFFSETS)launchProjectile({k:ak,t:b.t,x:o.x+dx,y:o.y+dy},e);
  sfx(ak==='bta'?'launch':'bow',o.x,o.y);b.cd=U[ak].cd/(S.civ?.[b.t]===6&&S.tech[b.t]?.ut6p&&(b.k==='castle'||b.k==='tower')?1.33:1)}}}
-if(b.rs){b.rs.t-=dt*(typeof buildingResearchRate==='function'?buildingResearchRate(b,b.rs.k):1);if(b.rs.t<=0){const k=b.rs.k;b.rs=null;if(k==='age'){S.age[b.t]++;if(S.civ?.[b.t]===5&&S.age[b.t]>=2){S.tech[b.t].murderHoles=1;S.tech[b.t].herbalMedicine=1;}
- if(S.civ?.[b.t]===3||S.civ?.[b.t]===9||S.civ?.[b.t]===27||S.civ?.[b.t]===28||S.civ?.[b.t]===29||S.civ?.[b.t]===30||S.civ?.[b.t]===36)grantCivilizationAgeResearch(b.t);
+if(b.rs){b.rs.t-=dt*(typeof buildingResearchRate==='function'?buildingResearchRate(b,b.rs.k):1);if(b.rs.t<=0){const k=b.rs.k;b.rs=null;if(k==='age'){S.age[b.t]++;
+ if(typeof grantCivilizationAgeResearch==='function')grantCivilizationAgeResearch(b.t);
  if(S.civ?.[b.t]===39&&S.age[b.t]===2)promoteGurjaraCamelScouts(b.t);
+ if(S.civ?.[b.t]===7){
+  for(const u of S.us)if(u.t===b.t&&u.hp>0&&INFARM.has(u.k))
+   u.hp+=vikingInfantryBonus(u.k,b.t)-vikingInfantryBonus(u.k,b.t,S,S.age[b.t]-1);
+ }
  if(S.civ?.[b.t]===2&&S.age[b.t]>=2){
   for(const kind of ['scout','steppe'])
    updateMongolCavalryHealth(b.t,kind,mongolCavalryHealthBonus(kind,b.t,S,S.age[b.t]-1));
@@ -159,10 +170,13 @@ function applyTechnologyUnitStats(b,e){
  if(e.hpb){
   T0.hpb=T0.hpb||{};
   for(const q in e.hpb){
+   const viking=S.civ?.[b.t]===7;
+   const prior=viking?vikingInfantryBonus(q,b.t):0;
    T0.hpb[q]=(T0.hpb[q]||0)+e.hpb[q];
+   const gain=e.hpb[q]+(viking?vikingInfantryBonus(q,b.t)-prior:0);
    for(const x of S.us){
     if(q==='kipchak'&&x.mercKipchak&&e===TE.eliteKipchak)continue;
-    if(x.t===b.t&&x.k===q&&x.hp>0)x.hp+=e.hpb[q];
+    if(x.t===b.t&&x.k===q&&x.hp>0)x.hp+=gain;
    }
   }
  }

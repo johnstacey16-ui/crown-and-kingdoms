@@ -113,11 +113,12 @@
       context.fillStyle='rgba(0,0,0,.35)';
       let atlas,proceduralScale;
       const packed=e.pose?.packed&&typeof sgp==='function';
-      const procedural=['petard','siegeTower','slinger','condottiero','dromon','longship','hulk','ghulam','steppe','cata','ele'].includes(e.kind)&&typeof paintUnit==='function';
+      const rankedFoot=e.kind==='tk'||e.kind==='woad'||e.kind==='bers';
+      const procedural=(rankedFoot||['petard','siegeTower','slinger','condottiero','dromon','longship','hulk','ghulam','steppe','cata','ele'].includes(e.kind))&&typeof paintUnit==='function';
       const rankedHull=(e.kind==='hulk'&&e.pose?.hulkTier>0)||(e.kind==='longship'&&e.pose?.elite);
       if(!packed&&!rankedHull)atlas=drawAtlas(e,x,y,sx,sy);
       if(!atlas&&(packed||procedural)){
-        const scale=Math.max(20,Math.min(34,sx*3.4))/(packed?49:e.kind==='siegeTower'?53:e.kind==='ele'?60:(e.kind==='steppe'||e.kind==='cata')?42:36);
+        const scale=Math.max(20,Math.min(34,sx*3.4))/(packed?49:rankedFoot?39:e.kind==='siegeTower'?53:e.kind==='ele'?60:(e.kind==='steppe'||e.kind==='cata')?42:36);
         context.save();
         try{
           context.translate(x,y+2);
@@ -162,8 +163,8 @@
         }
       }
       if(e.pose?.elite===true&&typeof drawEliteUniqueUnitMark==='function'){
-        if((e.kind==='steppe'||e.kind==='cata'||e.kind==='ele')&&atlas&&atlas!=='elite-unit'){
-          const scale=proceduralScale??Math.max(22,Math.min(40,sx*3.4))/60;
+        if((rankedFoot||e.kind==='steppe'||e.kind==='cata'||e.kind==='ele')&&atlas&&atlas!=='elite-unit'){
+          const scale=proceduralScale??Math.max(22,Math.min(40,sx*3.4))/(rankedFoot?46:60);
           drawEliteUniqueUnitMark(context,e.kind,e.team,x,y+2,scale,true,Math.cos(e.pose.heading||0)<0,!!proceduralScale);
         }else if(['camel','ghulam','batele'].includes(e.kind))
           drawEliteUniqueUnitMark(context,e.kind,e.team,x,y+2,Math.max(.45,Math.min(1,sx/8)),true);

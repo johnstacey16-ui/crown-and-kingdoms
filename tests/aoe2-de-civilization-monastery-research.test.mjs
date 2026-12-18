@@ -90,17 +90,17 @@ test('shared catalogue and authenticated menu omit unavailable Monastery technol
  }
 });
 
-test('new forbidden research cannot spend resources; allowed research remains payable and queued',()=>{
+test('new forbidden research cannot spend resources; paid research queues and free grants cannot be bought',()=>{
  const c=fixture();
  for(const [i,[name,available]] of Object.entries(EXPECTED).entries()){
   c('S.civ[0]='+i+';S.age[0]=3');
   for(const [tech,flag] of Object.entries(TECHS)){
    c('S.tech[0]='+ (tech==='faith'?'{devotion:1}':'{}')+
      ';monasteries[0].rs=null;monasteries[0].q=[];S.res[0]={f:10000,w:10000,g:10000,s:10000}');
-   const before=c('JSON.stringify(S.res[0])'),allowed=available.includes(flag);
-   assert.equal(c("research(monasteries[0],'"+tech+"')"),allowed,name+' '+tech);
-   assert.equal(c('monasteries[0].rs?.k||null'),allowed?tech:null,name+' queue');
-   assert.equal(c('JSON.stringify(S.res[0])')===before,!allowed,name+' budget');
+   const before=c('JSON.stringify(S.res[0])'),purchased=available.includes(flag)&&!(name==='Teutons'&&tech==='herbalMedicine');
+   assert.equal(c("research(monasteries[0],'"+tech+"')"),purchased,name+' '+tech);
+   assert.equal(c('monasteries[0].rs?.k||null'),purchased?tech:null,name+' queue');
+   assert.equal(c('JSON.stringify(S.res[0])')===before,!purchased,name+' budget');
   }
  }
 });
