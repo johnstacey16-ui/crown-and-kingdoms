@@ -59,3 +59,42 @@ test('every current civilization has a visible researched Elite cue with team is
   assert.equal(run("drawEliteUniqueUnitMark(X,'vil',0,10,10,1)"),false,'normal units remain non-Elite');
  }
 });
+
+test('Elite Steppe helmet follows eligible owners, projected rank, facing and map scale',()=>{
+ const {source,sandbox}=headlessGame();
+ vm.createContext(sandbox);
+ const modules=['assets','network-sync','network-commands','network-unit-projection','network-unit-render','network-unit-map'];
+ vm.runInContext(source+'\n'+modules.map(n=>readFileSync(new URL('../js/'+n+'.js',import.meta.url),'utf8')).join('\n')+`
+  seedOv=123456;msz=0;kingdoms=2;start();S.civ=[2,30];S.us=[];S.bs=[];S.tech=[{},{}];
+  globalThis.rider=addU(0,'steppe',20,20);
+  globalThis.getMap=()=>CK_UNIT_MAP.project(S,0,W,H);
+  globalThis.renderPeer=CK_NETWORK_MAP_RENDER.create({context:X,getView:getMap});
+  globalThis.calls=[];
+  const mark=drawEliteUniqueUnitMark;
+  drawEliteUniqueUnitMark=(...args)=>{
+   const drawn=mark(...args);
+   if(drawn)calls.push([args[1],args[5],args[7],args[8]]);
+   return drawn;
+  };
+  globalThis.run=code=>eval(code);`,sandbox);
+ const run=sandbox.run;
+ run('drawUnit(rider,new Set());renderPeer.drawEntity(getMap().units[0],8,8,"#fff",false)');
+ assert.equal(run('calls.length'),0);
+ run('S.tech[0].eliteSteppe=1');
+ for(const id of [2,30,31,0]){
+  run('S.civ[0]='+id);
+  assert.equal(run('!!getMap().units[0].pose.elite'),id!==0);
+  assert.equal(run('getMap().units[0].label'),id===0?'Steppe Lancer':'Elite Steppe Lancer');
+ }
+ run('S.civ[0]=2;drawUnit(rider,new Set());globalThis.peer=getMap().units[0]');
+ assert.equal(run('calls.length'),1);
+ run('S.tech[0]={};peer.pose.heading=Math.PI;renderPeer.drawEntity(peer,8,8,"#fff",false)');
+ assert.equal(run('calls.length'),2,'peer uses projected research even if local team lacks the upgrade');
+ assert.equal(run('calls[1][0]'),'steppe');
+ assert.equal(run('calls[1][2]'),true);
+ assert.equal(run('calls[1][3]'),true);
+ assert.equal(run('calls[1][1]'),8*3.4/42);
+ run(`unitAssetFrame=()=>({painted:true,f:{w:60,h:60},referenceHeight:60});drawPaintedTroop=()=>{};
+  peer.pose.heading=0;renderPeer.drawEntity(peer,12,12,"#fff",false)`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(calls[2])')),['steppe',40/60,false,false]);
+});

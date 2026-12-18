@@ -237,10 +237,10 @@ function drawNavalClassMark(ctx,kind,x,y,scale,time=0){
 /* Original interim Elite equipment accents for painted/fallback units.
  * Dedicated illustrated Elite sprites remain a separate unfinished art gate.
  * Only the owning team's completed technology enables these visual details. */
-function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite){
+function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=false,procedural=false){
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
  if(!(projectedElite??researched?.(kind,team)))return false;
- const z=Math.max(.45,Math.min(2.4,scale));
+ const z=kind==='steppe'?scale:Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
  if(kind==='huskarl'){
@@ -270,6 +270,19 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite){
   ctx.strokeStyle='#dfb45e';ctx.lineWidth=2.5;ctx.beginPath();
   ctx.moveTo(-14,-22);ctx.lineTo(14,-22);ctx.stroke();
   ctx.fillStyle='#a93635';ctx.fillRect(-3,-25,6,6);
+ }else if(kind==='steppe'){
+  // Gilt helmet and a split horsehair plume, anchored to the rider's head.
+  if(mirror)ctx.scale(-1,1);
+  if(procedural)ctx.translate(-1,16);
+  ctx.strokeStyle='#432814';ctx.lineWidth=.85;
+  ctx.fillStyle='#b82c29';
+  ctx.beginPath();ctx.moveTo(-1,-58);ctx.lineTo(-4,-61);ctx.lineTo(-9,-61);
+  ctx.lineTo(-6,-64);ctx.lineTo(-10,-65);ctx.lineTo(-4,-66);
+  ctx.lineTo(0,-63);ctx.lineTo(1,-58);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#dfaa43';
+  ctx.beginPath();ctx.moveTo(-4,-54);ctx.lineTo(-3,-57);ctx.lineTo(0,-61);
+  ctx.lineTo(3,-57);ctx.lineTo(4,-54);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ffe6a1';ctx.fillRect(-1,-59,1.5,4);ctx.fillRect(-3.5,-55.5,7,1);
  }else if(kind==='ghulam'){
   ctx.fillStyle='#d0a653';ctx.strokeStyle='#482d27';ctx.lineWidth=1.2;
   ctx.beginPath();ctx.moveTo(-6,-29);ctx.lineTo(0,-39);ctx.lineTo(6,-29);ctx.closePath();ctx.fill();ctx.stroke();
@@ -398,7 +411,7 @@ if(perfUnitPass!==1)drawUnitGround(u,selectedUnits,sx,sy,z,d.r);
 /* Validated motion frames take priority; generate procedural art only if every atlas misses. */if(af?.painted){drawPaintedTroop(X,af,sx,sy,af.sc*z,st,pose.time,mirror,k,pose.phase)}else if(af){const f=af.f,sc=af.sc,yb=sy-(d.sh?Math.sin(gt*2+u.x)*1.5*z:0);X.drawImage(af.img,f.x,f.y,f.w,f.h,sx-f.ax*sc*z,yb-f.ay*sc*z,f.w*sc*z,f.h*sc*z)}else blit(c,sx,sy-(d.sh?Math.sin(gt*2+u.x)*1.5*z:0),sz[0],sz[1],mirror);
 }finally{if(tintScope)endUnitTintScope()}
 drawNavalClassMark(X,k,sx,sy,z,pose.time);
-if(!af?.elite)drawEliteUniqueUnitMark(X,k,u.t,sx,sy,z,u.mercKipchak);
+if(!af?.elite)drawEliteUniqueUnitMark(X,k,u.t,sx,sy,z,u.mercKipchak,mirror,!af);
 if(perfUnitPass===1)return;
 /* At strategic zoom, preserve team readability with a tiny outlined ground marker. */
 if(z<.8){const my=sy+z+1;X.fillStyle='#17130f';X.beginPath();X.moveTo(sx,my-3);X.lineTo(sx+3,my);X.lineTo(sx,my+3);X.lineTo(sx-3,my);X.closePath();X.fill();X.fillStyle=teamColor(u.t);X.beginPath();X.moveTo(sx,my-2);X.lineTo(sx+2,my);X.lineTo(sx,my+2);X.lineTo(sx-2,my);X.closePath();X.fill()}

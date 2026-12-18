@@ -81,6 +81,10 @@ const ak=b.k==='donjon'&&S.age[b.t]<1?null:B[b.k].atk;
 if(b.rs){b.rs.t-=dt*(typeof buildingResearchRate==='function'?buildingResearchRate(b,b.rs.k):1);if(b.rs.t<=0){const k=b.rs.k;b.rs=null;if(k==='age'){S.age[b.t]++;if(S.civ?.[b.t]===5&&S.age[b.t]>=2){S.tech[b.t].murderHoles=1;S.tech[b.t].herbalMedicine=1;}
  if(S.civ?.[b.t]===9||S.civ?.[b.t]===27||S.civ?.[b.t]===28||S.civ?.[b.t]===29||S.civ?.[b.t]===30||S.civ?.[b.t]===36)grantCivilizationAgeResearch(b.t);
  if(S.civ?.[b.t]===39&&S.age[b.t]===2)promoteGurjaraCamelScouts(b.t);
+ if(S.civ?.[b.t]===2&&S.age[b.t]>=2){
+  for(const kind of ['scout','steppe'])
+   updateMongolCavalryHealth(b.t,kind,mongolCavalryHealthBonus(kind,b.t,S,S.age[b.t]-1));
+ }
  if(S.civ?.[b.t]===26)applyPortugueseShipHitPoints(b.t,S.age[b.t]-1,true);
  if(S.civ?.[b.t]===37)S.res[b.t].w+=200;
  if(S.civ?.[b.t]===38&&typeof spawnPos==='function'&&typeof addU==='function'&&
@@ -94,6 +98,8 @@ if(b.rs){b.rs.t-=dt*(typeof buildingResearchRate==='function'?buildingResearchRa
  }if(b.t===0){note(AG[S.age[0]].n+' reached!');rumble(500,.7,.7);{const tc0=S.bs.find(x=>x.t===0&&x.k==='tc');if(tc0)emit('spark',tc0.x+1.5,tc0.y+1.5,40,{s:4,vz:5,l:1.2,c:'#f2c14e',r:2.4})}if(b.t===0)sfx('age')}}else{
  const T0=S.tech[b.t],e=TE[k];
  const camelTier=S.civ?.[b.t]===8?(k==='hcamel'?'camel':k==='eliteMameluke'?'mamel':null):null;
+ const mongolTier=S.civ?.[b.t]===2?(k==='lcav'||k==='huss'?'scout':k==='eliteSteppe'?'steppe':null):null;
+ const previousMongolBonus=mongolTier?mongolCavalryHealthBonus(mongolTier,b.t):0;
  const previousCamelBonus=camelTier?saracenCamelHealthBonus(camelTier,b.t):0;
  if(k==='eliteShrivamsha')upgradeShrivamshaShields(b.t);
  const previousFarm=['coll','plow','crop'].includes(k)?farmFood(b.t):null;
@@ -105,6 +111,7 @@ if(b.rs){b.rs.t-=dt*(typeof buildingResearchRate==='function'?buildingResearchRa
   for(const n of S.nodes)if(n.k==='f'&&n.fm&&n.t===b.t&&S.nd[n.y*W+n.x]===n)n.amt+=added;
  }
  applyTechnologyUnitStats(b,e);
+ if(mongolTier)updateMongolCavalryHealth(b.t,mongolTier,previousMongolBonus);
 if(camelTier){
  const bonusGain=saracenCamelHealthBonus(camelTier,b.t)-previousCamelBonus;
  for(const unit of S.us)if(unit.t===b.t&&unit.k===camelTier&&unit.hp>0)unit.hp+=bonusGain;
@@ -120,6 +127,11 @@ if(k==='fw')for(const x of S.bs)if(x.t===b.t&&(x.k==='wall'||x.k==='gate')){scal
 if(!b.q.length)return;const q=b.q[0];if(!q||!U[q.k]||!Number.isFinite(q.t)){b.q.shift();return}if(!Number.isFinite(dt)||dt<=0)return;q.t-=dt*trainRate(b,q.k);if(q.t<=0){if(!unitFitsPopulation(b.t,q.k,livePopulation(b.t))){q.t=0;return}const p=spawnPos(b);if(!p){q.t=0;return}b.q.shift();if(b.t===0)sfx('train',b.x+b.s/2,b.y+b.s/2);const nu=addU(b.t,q.k,p[0],p[1],q.mercKipchak===true);if(q.k==='cart'||q.k==='cog')nu.tradeFromKey=[b.t,b.k,b.x,b.y].join(':');if(b.rally)applyProductionRally(nu,b.rally,b);if(b.t===0){S.pl.tr++;note(unitName(nu.k,b.t,S,nu.mercKipchak)+' trained')}}}
 
 
+// Preserve damage and leave the research ledger free of age bonuses.
+function updateMongolCavalryHealth(team,kind,previous){
+ const gain=mongolCavalryHealthBonus(kind,team)-previous;
+ if(gain>0)for(const unit of S.us)if(unit.t===team&&unit.k===kind&&unit.hp>0)unit.hp+=gain;
+}
 // Paid research and automatic age grants share the same stat ledger.
 function applyTechnologyUnitStats(b,e){
  const T0=S.tech[b.t];

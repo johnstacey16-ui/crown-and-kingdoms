@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import test from 'node:test';
+import vm from 'node:vm';
+import {headlessGame} from './helpers/headless-game.mjs';
 import { readFileSync } from 'node:fs';
 
 const ai = readFileSync(new URL('../js/ai-production.js', import.meta.url), 'utf8')+'\n'+
@@ -33,3 +36,69 @@ assert.match(aiDefence, /if\(u\.tg===safe\)\{u\.o='i';u\.tg=null;u\.p=\[\];u\.rp
   'Ending a retreat must clear the obsolete movement order so the unit can receive new commands');
 console.log('ai-research-priority: military upgrades respond to own army composition and naval threats');
 
+
+function mongolResearch(kind,keys){
+ const {source,sandbox}=headlessGame();
+ vm.createContext(sandbox);
+ vm.runInContext(source+`
+  seedOv=123456;kingdoms=2;msz=0;cmp=null;start();snd=0;S.us=[];S.bs=[];
+  S.civ=[0,2];S.age[1]=3;S.tech[1]={};S.res[1]={w:3000,f:3000,g:3000,s:500};
+  const producer=addB(1,'${kind}',12,12,true);
+  for(const k of rsOf(producer))if(!${JSON.stringify(keys)}.includes(k))S.tech[1][k]=1;
+  const plan=()=>aiPlanResearch(1,{...aiTeamRoster(1),R:S.res[1],humanShips:[],composition:{}});
+  globalThis.readResearch=code=>eval(code);`,sandbox);
+ return sandbox.readResearch;
+}
+
+test('Elite Steppe Lancer AI requires four fielded or paid riders and the whole budget',()=>{
+ const run=mongolResearch('stable',['eliteSteppe']);
+ run(`for(let i=0;i<3;i++)addU(1,'steppe',25+i,20);
+  addU(0,'steppe',26,21);addU(1,'steppe',27,21).hp=0;
+  addU(1,'steppe',28,21).ld=producer;
+  globalThis.second=addB(1,'stable',18,18,true);second.q=[{k:'knight',t:15}];
+  plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("second.q=[{k:'steppe',t:15}];second.done=false;plan()");
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("second.done=true;S.res[1].f=899;S.res[1].g=550;plan()");
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("S.res[1].f++;plan()");
+ assert.equal(run('producer.rs?.k'),'eliteSteppe');
+ assert.equal(run('S.res[1].f+S.res[1].g'),0);
+});
+
+test('Drill AI distinguishes Siege Workshop orders from Trebuchets and dead units',()=>{
+ const run=mongolResearch('castle',['ut2p']);
+ run(`globalThis.shop=addB(1,'siege',18,18,true);
+  shop.q=[{k:'ram',t:20}];shop.hp=0;
+  addU(1,'treb',25,20);addU(1,'mang',26,20).hp=0;plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run('shop.hp=shop.mh;plan()');
+ assert.equal(run('producer.rs?.k'),'ut2p');
+ assert.equal(run('S.res[1].w'),2500);
+ assert.equal(run('S.res[1].g'),2550);
+});
+
+test('Nomads AI protects a threatened House before Drill, ignoring foundations and earlier losses',()=>{
+ const run=mongolResearch('castle',['ut2','ut2p']);
+ run(`globalThis.home=addB(1,'house',18,18,false);
+  addB(1,'house',23,18,true).hp=0;addB(0,'house',26,18,true).hp=1;
+  plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("home.done=true;home.hp=home.mh;plan()");
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("home.hp-=20;addU(1,'scor',28,23);plan()");
+ assert.equal(run('producer.rs?.k'),'ut2');
+ run('upB(producer,40);plan()');
+ assert.equal(run('producer.rs?.k'),'ut2p');
+});
+
+test('Nomads becomes worthwhile at four completed Houses without a raid',()=>{
+ const run=mongolResearch('castle',['ut2']);
+ run("for(let i=0;i<3;i++)addB(1,'house',18+3*i,18,true);plan()");
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("addB(1,'house',27,18,true);plan()");
+ assert.equal(run('producer.rs?.k'),'ut2');
+ assert.equal(run('S.res[1].w'),2700);
+ assert.equal(run('S.res[1].g'),2850);
+});

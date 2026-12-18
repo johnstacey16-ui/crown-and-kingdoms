@@ -109,13 +109,13 @@
       const view=getView();
       const x=e.x*sx,y=e.y*sy,size=e.size||0,unitRadius=Math.max(2.5,Math.min(5,sx*.45));
       context.fillStyle='rgba(0,0,0,.35)';
-      let atlas;
+      let atlas,proceduralScale;
       const packed=e.pose?.packed&&typeof sgp==='function';
-      const procedural=['petard','siegeTower','slinger','condottiero','dromon','longship','hulk','ghulam'].includes(e.kind)&&typeof paintUnit==='function';
+      const procedural=['petard','siegeTower','slinger','condottiero','dromon','longship','hulk','ghulam','steppe'].includes(e.kind)&&typeof paintUnit==='function';
       const rankedHull=(e.kind==='hulk'&&e.pose?.hulkTier>0)||(e.kind==='longship'&&e.pose?.elite);
       if(!packed&&!rankedHull)atlas=drawAtlas(e,x,y,sx,sy);
       if(!atlas&&(packed||procedural)){
-        const scale=Math.max(20,Math.min(34,sx*3.4))/(packed?49:e.kind==='siegeTower'?53:36);
+        const scale=Math.max(20,Math.min(34,sx*3.4))/(packed?49:e.kind==='siegeTower'?53:e.kind==='steppe'?42:36);
         context.save();
         try{
           context.translate(x,y+2);
@@ -123,7 +123,7 @@
           const tint=typeof teamColor==='function'?teamColor(e.team):color;
           const state=e.pose?.state||0,frame=Math.floor((e.pose?.time||0)*8)&3;
           if(packed)sgp(context,'treb',tint,state,frame,true);else paintUnit(context,e.kind,tint,state,frame,e.kind==='hulk'?e.pose?.hulkTier:e.pose?.elite===true);
-          atlas=true;
+          atlas=true;proceduralScale=scale;
         }catch(_){atlas=false;}finally{context.restore()}
       }else if(!atlas&&size&&['caravanserai','bombardTower'].includes(e.kind)&&typeof paintBld==='function'){
         context.save();
@@ -159,8 +159,13 @@
           context.beginPath();context.arc(x,y-unitRadius*.7,unitRadius*.43,0,Math.PI*2);context.fill();
         }
       }
-      if(['camel','ghulam','batele'].includes(e.kind)&&e.pose?.elite===true&&typeof drawEliteUniqueUnitMark==='function')
-        drawEliteUniqueUnitMark(context,e.kind,e.team,x,y+2,Math.max(.45,Math.min(1,sx/8)),true);
+      if(e.pose?.elite===true&&typeof drawEliteUniqueUnitMark==='function'){
+        if(e.kind==='steppe'&&atlas){
+          const scale=proceduralScale??Math.max(22,Math.min(40,sx*3.4))/60;
+          drawEliteUniqueUnitMark(context,e.kind,e.team,x,y+2,scale,true,Math.cos(e.pose.heading||0)<0,!!proceduralScale);
+        }else if(['camel','ghulam','batele'].includes(e.kind))
+          drawEliteUniqueUnitMark(context,e.kind,e.team,x,y+2,Math.max(.45,Math.min(1,sx/8)),true);
+      }
       // Relation markers remain legible at strategic scale and for absent art.
       context.fillStyle=color;context.strokeStyle='#15212b';context.lineWidth=1;
       context.beginPath();context.ellipse(x+size*sx/2,y+(size?size*sy:3),Math.max(2,size?size*sx*.24:unitRadius*.7),2,0,0,Math.PI*2);context.fill();context.stroke();

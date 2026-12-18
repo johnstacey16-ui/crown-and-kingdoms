@@ -241,7 +241,7 @@ if(d2(u.x,u.y,tg)<=1.1){
   tg.amt*=1.5;
   tg.tatarFoodBonus=1;
  }
- const rate=baseGatherRate(u,tg)*gm(u,tg)*(tg.an&&S.tech[u.t]?.hunt?1.4:1);
+ const rate=baseGatherRate(u,tg)*gm(u,tg);
  const gathered=Math.min(tg.amt,rate*(directFarm?.95:1)*dt);
  tg.amt-=gathered;
  if(u.k==='vil'&&tg.k==='w'&&S.civ?.[u.t]===28&&S.tech[u.t]?.ut28p)

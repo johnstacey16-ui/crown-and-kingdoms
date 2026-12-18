@@ -179,6 +179,7 @@ function aiNeedsRevolution(t,tc,vil,arm,food){
 const AI_CASTLE_RECIPIENTS=new Map([
  ['ut1',kind=>SKIRM_ARCHER_KINDS.has(kind)],
  ['ut1p',kind=>kind==='treb'],
+ ['ut2p',kind=>B.siege.tr.includes(kind)],
  ['ut31',kind=>['scout','cavarch','steppe'].includes(kind)],
  ['ut32p',kind=>kind==='spear'||kind==='skirm'],
  ['ut19',kind=>INFARM.has(kind)],
@@ -327,6 +328,18 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   const camels=arm.filter(u=>u.k==='camel'&&u.hp>0&&!u.ld).length;
   score+=camels>=3?45:camels?10:-50;
   if(humanCav>=3)score+=20;
+ }
+ if(k==='eliteSteppe'){
+  // Match the four-rider investment threshold for Paladin and Hussar.
+  const riders=my.filter(u=>u.k==='steppe'&&u.hp>0&&!u.ld).length;
+  const paid=aiQueuedUnits(bl.filter(b=>b.k==='stable'&&b.done),'steppe');
+  return riders+paid>=4?85+5*Math.min(riders+paid-4,5):0;
+ }
+ if(k==='ut2'){
+  // Nomads protects completed Houses against future losses only.
+  const houses=bl.filter(b=>b.k==='house'&&b.done&&b.hp>0);
+  if(houses.some(b=>b.hp<b.mh))return 95;
+  return houses.length>=4?30+5*Math.min(houses.length,10):0;
  }
  if(k==='ut33p')return 160;
  if(k==='ut33')return 15+10*Math.min(10,vil.filter(u=>u.hp>0&&!u.ld&&u.tg?.fm).length);

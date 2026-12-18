@@ -258,3 +258,53 @@ test('training times follow actual orders and projected upgrades without leaking
  assert.equal(run('treeTimeLabel(upgrade(1))'),'11s left');
  assert.equal(run("technologyTreeModel(0,S).buildings.some(b=>b.research.some(r=>r.remaining!=null))"),false);
 });
+
+test('civilization bonus pages preserve every word and share the building D-pad controls',()=>{
+ const run=fixture();
+ run(`globalThis.drawLabels=[];tx=(label,x,y,size,color)=>drawLabels.push({label,x,y,size,color});
+  panel=()=>{};X={fillRect(){},strokeRect(){}};
+  globalThis.pressTree=button=>{E=[];E[button]=true;treeCtl()};
+  globalThis.bonusFrame=()=>{drawLabels=[];drawTree();
+   const boxY=CH-treeLayout().margin-172;
+   return drawLabels.filter(l=>l.y>=boxY&&l.y<boxY+134)};`);
+ for(const [w,h] of [[320,360],[390,480],[1280,720]]){
+  run('CW='+w+';CH='+h+';tsc=treeSlot=0');
+  const longest=run("CIV.reduce((a,c,i)=>c.d.length>CIV[a].d.length?i:a,0)");
+  for(const id of [1,2,longest]){
+   run('S.civ[0]='+id);
+   const expected=run('CIV[S.civ[0]].d');
+   const pages=run('treeBonuses(technologyTreeModel(0,S)).count'),text=[];
+   if(w===320&&id===longest)assert.ok(pages>1);
+   for(let page=0;page<pages;page++){
+    const [title,...lines]=JSON.parse(run('JSON.stringify(bonusFrame())'));
+    assert.ok(title.label.includes(run('CIV[S.civ[0]].n')));
+    if(pages>1)assert.ok(title.label.includes((page+1)+'/'+pages));
+    for(const {label,x,size} of lines){
+     assert.ok(x+label.length*size*.6<=w-x+1,label);
+     text.push(label);
+    }
+    run('pressTree(15)');
+   }
+   assert.equal(text.join(' '),expected);
+   assert.equal(run('treeSlot'),0);
+   run('pressTree(14)');
+   assert.equal(run('treeSlot'),pages-1);
+   run('pressTree(13)');
+   assert.equal(run('tsc'),1);assert.equal(run('treeSlot'),0);
+   run('pressTree(12)');
+  }
+ }
+});
+
+test('the compact Stable panel shows the full Elite Steppe Lancer effect',()=>{
+ const run=fixture();
+ const rendered=run(`S.civ[0]=2;S.age[0]=3;CW=320;CH=360;
+  const buildings=technologyTreeModel(0,S).buildings;
+  tsc=1+buildings.findIndex(b=>b.id==='stable');
+  const stable=buildings[tsc-1];
+  treeSlot=1+stable.units.length+stable.research.findIndex(r=>r.id==='eliteSteppe');
+  const labels=[];tx=(label,x,y,size,color)=>{if(color==='#9ae6b4'&&y<CH-treeLayout().margin-38)labels.push(label)};
+  panel=()=>{};X={fillRect(){},strokeRect(){}};
+  drawTree();labels.join(' ')`);
+ assert.equal(rendered,'+15 base HP, +3 attack, +1 pierce armour. Trains in 20s before bonuses.');
+});
