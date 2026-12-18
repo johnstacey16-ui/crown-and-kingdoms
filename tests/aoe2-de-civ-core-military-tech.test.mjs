@@ -17,7 +17,7 @@ const EXPECTED=Object.freeze({
  Byzantines:'mltcphvaeskdu',Persians:'mlphvaesku',Teutons:'mltcphaeskd',
  Celts:'mltcphvaeskdu',Vikings:'mltcpvaesk',Saracens:'mltcpvesku',
  Turks:'mltcvasku',Chinese:'mltcphvaesk',Japanese:'mltcphvaesk',
- Khmer:'mltphvaesku',Indians:'mltcpvesu',Spanish:'mltcphvaeskdu',
+ Khmer:'mltphvaesku',Hindustanis:'mltcpvesu',Spanish:'mltcphvaeskdu',
  Italians:'mltcpvaesku',Slavs:'mltcphvaesku',Huns:'mltphvaeskdu',
  Goths:'mltcphvaesku',Aztecs:'mltcpe',Mayans:'mltphe',
  Incas:'mltcphe',Ethiopians:'mltphvaesku',Malians:'mltcpvaesk',
@@ -66,7 +66,7 @@ test('all 26 civilizations have source-pinned infantry, skirmisher and cavalry t
  }
  assert.ok(!EXPECTED.Aztecs.includes('k')&&!EXPECTED.Mayans.includes('s')&&!EXPECTED.Incas.includes('k'),
   'American civilizations cannot recruit ordinary cavalry');
- assert.ok(!EXPECTED.Indians.includes('k'),'the C&K legacy Indians faction follows Hindustani no-Knight rule');
+ assert.ok(!EXPECTED.Hindustanis.includes('k'),'Hindustanis lack Knights');
  assert.ok(!EXPECTED.Teutons.includes('v'),'Teutons have no Light Cavalry upgrade');
  assert.ok(!EXPECTED.Turks.includes('p')&&!EXPECTED.Turks.includes('e'),
   'Turks lack Pikeman and Elite Skirmisher');
@@ -92,7 +92,7 @@ test('barracks, archery range and stable technology lists hide forbidden upgrade
 
 function EXPLICIT_ARCHERY(name){
  return {Franks:'x',Britons:'xa',Mongols:'xat',Byzantines:'xat',Persians:'xt',Teutons:'x',Celts:'x',
- Vikings:'xa',Saracens:'xat',Turks:'xt',Chinese:'xat',Japanese:'xat',Khmer:'xa',Indians:'xt',
+ Vikings:'xa',Saracens:'xat',Turks:'xt',Chinese:'xat',Japanese:'xat',Khmer:'xa',Hindustanis:'xt',
  Spanish:'t',Italians:'xat',Slavs:'x',Huns:'xt',Goths:'x',Aztecs:'xa',Mayans:'xat',
  Incas:'xat',Ethiopians:'xat',Malians:'xat',Koreans:'xat',Magyars:'xat'}[name];
 }

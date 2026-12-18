@@ -159,7 +159,10 @@ function gm(u,tg){const t=S.tech[u.t];let m=(t.gath?1.25:1)*(typeof georgianChur
  if(u.k==='vil'&&k==='f'&&tg.herdable===1&&S.civ?.[u.t]===1)m*=1.25;
  if(u.k==='vil'&&k==='s'&&S.civ?.[u.t]===24)m*=CIV[24].fortificationEconomy.stoneWorkRate;
  if(u.k==='vil'&&k==='g'&&t.veinSurvey===1&&t.gmine===1)m*=TE.veinSurvey.gatherFactor;
- if(u.k==='fish')m*=1.1**fishingResearchLevel(u.t);
+ if(u.k==='fish'){
+  m*=1.1**fishingResearchLevel(u.t);
+  if(S.civ?.[u.t]===11)m*=(105+5*(S.age?.[u.t]??0))/100;
+ }
  if(u.k==='vil'&&k==='g'&&grandTrunkRoadActive(u.t))m*=1.1;
  if(u.k==='vil'&&k==='g'&&S.civ?.[u.t]===9)m*=1.25;
  if(u.k==='vil'&&S.civ?.[u.t]===40)m*=1.05;

@@ -7,7 +7,7 @@ import {headlessGame} from './helpers/headless-game.mjs';
 const EXPECTED=Object.freeze({
  Franks:'x',Britons:'xa',Mongols:'xat',Byzantines:'xat',Persians:'xt',
  Teutons:'x',Celts:'x',Vikings:'xa',Saracens:'xat',Turks:'xt',
- Chinese:'xat',Japanese:'xat',Khmer:'xa',Indians:'xt',Spanish:'t',
+ Chinese:'xat',Japanese:'xat',Khmer:'xa',Hindustanis:'xt',Spanish:'t',
  Italians:'xat',Slavs:'x',Huns:'xt',Goths:'x',Aztecs:'xa',
  Mayans:'xat',Incas:'xat',Ethiopians:'xat',Malians:'xat',
  Koreans:'xat',Magyars:'xat'
@@ -15,7 +15,6 @@ const EXPECTED=Object.freeze({
 // Verified from SiegeEngineers/aoe2techtree data/data.json at
 // 3bb43b1439eef88dfe7fe892d7f7dc41ac9dd76f (22 Sep 2026).
 // Source keys: Crossbowman unit 24, Arbalester unit 492, Thumb Ring tech 437.
-// Our legacy game name "Indians" corresponds to source "Hindustanis".
 // The Archer-only inventory test must not assume every faction has Elite
 // Skirmisher. Full 26-faction cavalry/infantry/skirmisher values are pinned
 // separately in aoe2-de-civ-core-military-tech.test.mjs.
@@ -53,7 +52,7 @@ test('all 26 civilization archery tech-tree entries match sourced availability',
  assert.equal(EXPECTED.Britons,'xa','Britons lack Thumb Ring but obtain Arbalester');
  assert.equal(EXPECTED.Spanish,'t','Spanish get Thumb Ring but no Crossbow/Arbalester');
  assert.equal(EXPECTED.Franks,'x','Franks stop at Crossbowman');
- assert.equal(EXPECTED.Indians,'xt','legacy Indians uses contemporary Hindustanis availability');
+ assert.equal(EXPECTED.Hindustanis,'xt','Hindustani archery availability');
 });
 
 test('research catalog, production menu and direct research enforce all 26 civ restrictions without charging forbidden research',()=>{

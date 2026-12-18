@@ -71,13 +71,15 @@ const ak=b.k==='donjon'&&S.age[b.t]<1?null:B[b.k].atk;
  const dockShips=b.k==='dock'?(b.cg||[]).filter(u=>u?.hp>0&&u.ld===b&&buildingGarrisonAccepts(b,u)).length:0;
  const churchVillagers=b.k==='fchurch'?(b.cg||[]).filter(u=>u?.hp>0&&u.k==='vil'&&u.ld===b).length:0;
  const churchRelics=b.k==='fchurch'?(S.rel||[]).filter(q=>q?.m===b).length:0;
- if(ak&&(b.k!=='dock'||dockShips>0)&&(b.k!=='fchurch'||churchVillagers+churchRelics>0)){b.cd=(b.cd||0)-dt;if(b.cd<=0){const o={k:ak,t:b.t,x:b.x+b.s/2,y:b.y+b.s/2},e=foe(o,attackRange(o),b);if(e&&!e.q){const teutonInfantry=b.k==='castle'&&S.civ?.[b.t]===5&&S.tech[b.t]?.ut5;const na=ak==='bta'?1:b.k==='dock'?dockShips:b.k==='fchurch'?(churchVillagers?1:0)+Math.min(5,churchRelics):
-  1+(S.tech[b.t].ys?1:0)+Math.min(8,(b.cg||[]).filter(c=>c&&c.hp>0&&c.ld===b&&c.t===b.t&&U[c.k]&&((U[c.k].rng>2&&U[c.k].dmg>3)||(teutonInfantry&&INFARM.has(c.k)))).length);
+ if(ak&&(b.k!=='dock'||dockShips>0)&&(b.k!=='fchurch'||churchVillagers+churchRelics>0)){b.cd=(b.cd||0)-dt;if(b.cd<=0){const o={k:ak,t:b.t,x:b.x+b.s/2,y:b.y+b.s/2},e=foe(o,attackRange(o),b);if(e&&!e.q){const teutonInfantry=b.k==='castle'&&S.civ?.[b.t]===5&&S.tech[b.t]?.ut5;
+ const yasama=b.k==='tower'&&S.civ?.[b.t]===11&&S.tech[b.t]?.ut11;
+ const na=ak==='bta'?1:b.k==='dock'?dockShips:b.k==='fchurch'?(churchVillagers?1:0)+Math.min(5,churchRelics):
+  1+(yasama?2:0)+Math.min(8,(b.cg||[]).filter(c=>c&&c.hp>0&&c.ld===b&&c.t===b.t&&U[c.k]&&((U[c.k].rng>2&&U[c.k].dmg>3)||(teutonInfantry&&INFARM.has(c.k)))).length);
  if(b.k==='tower'&&S.civ?.[b.t]===42&&S.tech[b.t].ut42)o.svanPiercing=true;
  for(let q=0;q<na;q++){
   // Fan the bonus arrows out from the battlements. Target selection and
   // the shared garrison cap stay the same for archers and infantry.
-  if(teutonInfantry&&q>0&&q<=VOLLEY_OFFSETS.length){
+  if((teutonInfantry||yasama)&&q>0&&q<=VOLLEY_OFFSETS.length){
    const [dx,dy]=VOLLEY_OFFSETS[q-1];
    launchProjectile({...o,x:o.x+dx,y:o.y+dy},e);
   }else launchProjectile(o,e);

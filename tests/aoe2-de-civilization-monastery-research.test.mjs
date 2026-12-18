@@ -9,7 +9,6 @@ import {headlessGame} from './helpers/headless-game.mjs';
 // d=Devotion 46, f=Faith 45, h=Heresy 439, r=Redemption 316,
 // a=Atonement 319, s=Sanctity 231, v=Fervor 252, b=Block Printing 230,
 // i=Illumination 233, t=Theocracy 438, m=Herbal Medicine 441.
-// Indians is the legacy C&K name for the source's Hindustanis.
 const EXPECTED=Object.freeze({
   "Franks": "dfhsvbitm",
   "Britons": "dfsvbitm",
@@ -24,7 +23,7 @@ const EXPECTED=Object.freeze({
   "Chinese": "dfasvbitm",
   "Japanese": "dfrasvbitm",
   "Khmer": "dfrsvitm",
-  "Indians": "dfrsvbitm",
+  "Hindustanis": "dfrsvbitm",
   "Spanish": "dfhrasvbitm",
   "Italians": "dfrasvbitm",
   "Slavs": "dfrasbitm",

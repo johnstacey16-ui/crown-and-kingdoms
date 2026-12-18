@@ -1626,7 +1626,7 @@ test('Caravanserai construction is paid and checked on the host for both eligibl
   const c=fixture(),builder=team?c.ids.guest:c.ids.worker,point={x:team?30:23,y:25};
   c.run((team?'guest':'worker')+'.y=24.5;S.civ['+team+']=0;S.age['+team+']=3;addB('+team+',"house",'+point.x+',21,true)');
   const order={type:'build',entities:[builder],value:'caravanserai',point};
-  assert.match(c.view(team).battlefield.construction[1].find(option=>option.value==='caravanserai').locked,/Only Persians and Indians/);
+  assert.match(c.view(team).battlefield.construction[1].find(option=>option.value==='caravanserai').locked,/Only Persians and Hindustanis/);
   assert.equal(c.act(order,team),false);
   c.run('S.civ['+team+']='+civ+';S.age['+team+']=2');
   assert.equal(c.act(order,team),false);

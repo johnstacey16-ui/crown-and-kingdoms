@@ -111,7 +111,10 @@ for(const [kind,civ,upgrade,name,height,paintedHeight=60] of [
  ['bers',7,'eliteBerserk','Berserk',39,46],
  ['mamel',8,'eliteMameluke','Mameluke',42],
  ['jan',9,'eliteJanissary','Janissary',39,46],
- ['chuko',10,'eliteChuKoNu','Chu Ko Nu',39,46]
+ ['chuko',10,'eliteChuKoNu','Chu Ko Nu',39,46],
+ ['saml',11,'eliteSamurai','Samurai',39,46],
+ ['ballistaEle',12,'eliteBallistaElephant','Ballista Elephant',60],
+ ['ghulam',13,'eliteGhulam','Ghulam',39,46]
 ])test(name+' fallback follows projected rank and yields to dedicated Elite art',()=>{
  const run=rankFixture();
  run(`S.civ=[${civ},1];S.us=[];rider=addU(0,'${kind}',20,20);
@@ -134,4 +137,20 @@ for(const [kind,civ,upgrade,name,height,paintedHeight=60] of [
   renderPeer.drawEntity(peer,8,8,"#fff",false);
   S.tech[0].${upgrade}=1;ASSET.n=1;drawUnit(rider,new Set())`);
  assert.equal(run('calls.length'),3,'no overlay on the dedicated sheet in either renderer');
+});
+
+test('procedural Ballista Elephant uses an elephant mount and releases its bolt',()=>{
+ const run=create();
+ run(`globalThis.shots=[];globalThis.mounts=[];
+  globalThis.canvas=new Proxy(X,{get(ctx,key){
+   if(key==='scale')return (x,y)=>mounts.push([x,y]);
+   if(key==='fillRect')return (...a)=>shots.push(a);
+   return ctx[key];
+  }});
+  paintUnit(canvas,'ballistaEle','#246',0,0)`);
+ assert.equal(run("String(USZ('ballistaEle'))===String(USZ('ele'))"),true);
+ assert.equal(run('mounts[0][0]'),1.5);
+ assert.equal(run('shots.some(rect=>rect[2]===24)'),true);
+ run("shots=[];paintUnit(canvas,'ballistaEle','#246',2,1)");
+ assert.equal(run('shots.some(rect=>rect[2]===24)'),false);
 });

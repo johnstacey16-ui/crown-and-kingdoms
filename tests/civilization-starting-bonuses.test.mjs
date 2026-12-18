@@ -15,7 +15,7 @@ function match(player,opponent,seed=123456){
  return expr=>vm.runInContext(expr,sandbox);
 }
 
-test('initial Indian Villagers have standard health and a discounted price from game start',()=>{
+test('initial Hindustani Villagers have standard health and a discounted price from game start',()=>{
  const run=match(13,3);
  assert.equal(run('S.civ[0]'),13);
  assert.equal(run('S.civ[1]'),3);
@@ -177,4 +177,25 @@ test('Chinese farm research retains the planted bonus across a save and a broken
  run('upB(mill,mill.rs.t+.1)');
  assert.equal(run('S.nd[plot].amt'),250);
  assert.equal(run('farmFood(0)'),250);
+});
+
+test('older saves keep Hindustanis at ID 13 and exchange Japanese attack for ship health once',()=>{
+ const run=match(13,11);
+ run(`S.tech[1].hpb.fish=0;
+  S.tech[1].atkb={mil:2,spear:1,saml:1};
+  addU(1,'fish',18,18).hp=U.fish.hp-7;
+  saveG(false,'legacy-japan');
+  const saved=JSON.parse(localStorage.getItem('legacy-japan'));
+  delete saved.japaneseBalance;
+  localStorage.setItem('legacy-japan',JSON.stringify(saved));`);
+ for(const slot of ['legacy-japan','current-japan']){
+  assert.equal(run("loadG(false,'"+slot+"')"),true);
+  assert.equal(run("S.civ[0]"),13);
+  assert.equal(run("CIV[S.civ[0]].n"),'Hindustanis');
+  assert.equal(run("unitTrainingCost(0,'vil').f"),46);
+  assert.equal(run("['mil','spear','saml'].map(k=>S.tech[1].atkb[k]).join(',')"),'1,0,0');
+  assert.equal(run("S.us.find(u=>u.t===1&&u.k==='fish').hp"),run("2*U.fish.hp-7"));
+  assert.equal(run("addU(1,'fish',19,19).hp"),run("2*U.fish.hp"));
+  assert.equal(run("saveG(false,'current-japan')"),true);
+ }
 });

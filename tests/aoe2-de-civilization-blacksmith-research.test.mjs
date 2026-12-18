@@ -8,7 +8,6 @@ import {headlessGame} from './helpers/headless-game.mjs';
 // data/data.json blob c4f7da961e82a8231b1ba49459949c4d6e479bc8.
 // IDs: Scale Mail 74, Padded Archer Armor 211, Scale Barding Armor 81.
 // Forging/Iron Casting/Blast Furnace are tested in the separate melee tier suite.
-// Legacy "Indians" resolves the source's Hindustanis tree.
 const EXPECTED=Object.freeze({
   "Franks": "irc",
   "Britons": "irc",
@@ -23,7 +22,7 @@ const EXPECTED=Object.freeze({
   "Chinese": "irc",
   "Japanese": "irc",
   "Khmer": "irc",
-  "Indians": "irc",
+  "Hindustanis": "irc",
   "Spanish": "irc",
   "Italians": "irc",
   "Slavs": "irc",

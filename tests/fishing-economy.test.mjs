@@ -68,6 +68,33 @@ function rallyFixture(kind='fish',target={}){
  return {run};
 }
 
+test('Japanese fishing ships train with double HP and gather faster each age without extra armour',()=>{
+ const {run}=rallyFixture();
+ run('S.civ=[11,1];S.tech=[{},{}];CIV[11].fx(0);produce()');
+ assert.equal(run('worker.hp'),2*U.fish.hp);
+ assert.equal(run("combatArmor(worker,'p')"),run("combatArmor({...worker,t:1},'p')"));
+ for(const [age,rate] of [1.05,1.10,1.15,1.20].entries()){
+  run(`S.age[0]=${age}`);
+  assert.equal(run('gm(worker,deposit)'),rate);
+  assert.equal(run('gm(worker,{...deposit,trap:1,t:0})'),rate);
+  assert.equal(run("gm({t:0,k:'vil'},deposit)"),1);
+  assert.equal(run("gm({t:1,k:'fish'},deposit)"),1);
+ }
+});
+
+test('Japanese Galley sight applies once to current allies and stacks with arrow upgrades',()=>{
+ const {run}=rallyFixture();
+ run("S.civ=[11,1];S.tech=[{},{}];globalThis.galley={t:0,k:'gal'}");
+ assert.equal(run('unitSight(galley)'),12);
+ assert.equal(run("unitSight({t:0,k:'fish'})"),8);
+ assert.equal(run("unitSight({t:0,k:'cgal'})"),8);
+ run("globalThis.host={civ:[1,11,11],tech:[{atkR2:1},{},{}],dip:[['self','ally','ally']]}");
+ assert.equal(run('unitSight(galley,host)'),15);
+ assert.ok(run('FOG_OFFSETS[unitSight(galley,host)]?.length>0'));
+ run("host.dip[0]=['self','neutral','enemy']");
+ assert.equal(run('unitSight(galley,host)'),11);
+});
+
 test('a paid fishing ship follows its Dock resource rally, harvests and delivers to the Dock',()=>{
  const f=rallyFixture();f.run('produce()');
  assert.equal(f.run("worker.o==='g'&&worker.tg===deposit&&worker.ct==='f'"),true);

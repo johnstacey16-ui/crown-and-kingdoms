@@ -165,7 +165,7 @@ const TREE_EFFECTS={
  ut4p:'Castles +4 attack, +3 vs infantry and basic rams. Take 25% less bonus damage.',ut5:'Castles gain 3 range. Garrisoned infantry fire extra arrows.',ut5p:'Siege gains melee armour.',
  ut6p:'Castles and towers fire faster. Castles heal nearby allied infantry.',ut7p:'Archers, Crossbowmen and Longships gain 1 attack.',
  ut8:'Camels and Mamelukes gain 20 HP.',ut10:'Stone Walls, Gates and Watch Towers gain 50% HP.',ut10p:'Chu Ko Nu gain 2 attack and Scorpions gain 4.',
- ut11:'Towers fire an additional arrow.',ut11p:'Trebuchets deploy and fire faster.',ut12:'Battle Elephants gain 3 attack.',
+ ut11:'Watch Towers fire two extra arrows.',ut11p:'Trebuchets pack and deploy 4x faster. Reload time falls 25%.',ut12:'Battle Elephants gain 3 attack.',
  ut12p:'Ballista Elephants fire a second bolt.',ut14p:'Monks convert targets faster.',ut16p:'Infantry deal area damage.',
  ut18:'Train Huskarls at Barracks.',ut18p:'Barracks work twice as fast.',ut19:'Infantry gain 4 attack.',
  ut19p:'Skirmishers gain 1 attack and 1 range.',ut20p:'Eagle Warriors gain 40 HP.',ut21p:'Kamayuks and Slingers gain armour.',
