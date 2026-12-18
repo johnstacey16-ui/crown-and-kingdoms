@@ -70,3 +70,7 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 ### 18 December 2026 — Siege contact and defence
 
 - [0081904](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/00819040456fc410f01a4fab2acead626efa4524) anchors trample to the nearest point on a building. Test both walls, a nearby unit and a secondary footprint. Separate pierce armour from ram class resistance. Compare ordinary and Elite attacks on a defended Castle.
+
+### 18 December 2026 — Age grants
+
+- [189cd63](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/189cd63a8c60de3fa7549edb442fae453f997fd9) grants free research after scenario setup. Check an Imperial lobby entering an early mission. Compare wounded and fresh infantry after age, tier and ownership changes.
