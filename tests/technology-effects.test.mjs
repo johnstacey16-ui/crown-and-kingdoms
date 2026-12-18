@@ -8,7 +8,7 @@ const researchPolicy = readFileSync(new URL('../js/ai-policy.js', import.meta.ur
 
 // Source-level guards for technology effects on current and future game objects.
 // Live farm capacity and research effects are exercised in civilization-sicilian-donjon.test.mjs.
-assert.match(html, /if\(e\.hpb\)\{\s*T0\.hpb=T0\.hpb\|\|\{\};\s*for\(const q in e\.hpb\)\{\s*T0\.hpb\[q\]=\(T0\.hpb\[q\]\|\|0\)\+e\.hpb\[q\];\s*for\(const x of S\.us\)\{[\s\S]*?if\(x\.t===b\.t&&x\.k===q&&x\.hp>0\)x\.hp\+=e\.hpb\[q\]/, 'unit hit-point upgrades must update existing units as well as the tech ledger');
+assert.match(html, /if\(e\.hpb\)\{\s*T0\.hpb=T0\.hpb\|\|\{\};\s*for\(const q in e\.hpb\)\{[^{}]*?T0\.hpb\[q\]=\(T0\.hpb\[q\]\|\|0\)\+e\.hpb\[q\];\s*const gain=e\.hpb\[q\][^;]*;\s*for\(const x of S\.us\)\{[\s\S]*?if\(x\.t===b\.t&&x\.k===q&&x\.hp>0\)x\.hp\+=gain/, 'unit hit-point upgrades must update existing units as well as the tech ledger');
 assert.match(html, /hp:unitMaxHealth\(k,t\)/, 'newly created units must inherit researched hit-point upgrades');
 assert.match(html, /if\(e\.atkb\)\{T0\.atkb=T0\.atkb\|\|\{\};for\(const q in e\.atkb\)T0\.atkb\[q\]=\(T0\.atkb\[q\]\|\|0\)\+e\.atkb\[q\]\}/, 'unit attack upgrades must update the shared tech ledger');
 assert.match(html, /researchedUnitAttackBonus\(a\.k,a\.t,tk\)/, 'combat damage must apply researched unit-specific attack bonuses');
