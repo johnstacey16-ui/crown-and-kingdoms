@@ -37,27 +37,9 @@ The [complete December journal at the pre-consolidation revision](https://github
 
 Keep future notes focused on new methods. Record ordinary implementation progress in the commit/PR and current checklist. When this journal exceeds 12,000 characters, consolidate dated entries into a commit-pinned archive with retained lessons and add the archive to the history index. Never discard source references or revision-specific evidence.
 
-### 11–15 December 2026 — Objectives and terrain
+### 11–17 December 2026 — Archived implementation notes
 
-[Archived tests and revisions](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/66b38a5b25f42582cbe98aa4e39558bff57fc7f4/.github/skills/browser-rts-game-dev/references/journal.md) cover canonical objective progress, independent terrain randomness, shared slope corners and painted building cutouts. Keep projection separate from simulation coordinates and test cursor round trips.
-
-### 15–16 December 2026 — Animation and profiling
-
-[Archived notes](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/b38ff4d6f15a19aaf4ff311b0879d8993a278ce6/.github/skills/browser-rts-game-dev/references/journal.md) cover the 93 base types and villager jobs. Check transparency and pose completeness before packing. Preserve old sheet pixels, align contact effects to the pose clock and retire copies after drawing. Verify routes and replay outcomes before comparing frame times.
-
-### 17 December 2026 — Terrain, startup and title siege
-[Terrain notes](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/ffc596b8e61b42a5c7721678f4f29f5ac21ae330/.github/skills/browser-rts-game-dev/references/journal.md) cover fog sampling, targeting and sprite readback.
-- [db7048b](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/db7048bebb032ed44bdf21dafb5e76804858dcd8) assigns workers after sight. Separate AI delivery lanes from player bounds. Test corner walls through the stick and pathfinder. Keep title choreography outside simulation and compare fog against matching compositing paths.
-
-### 17 December 2026 — Economy and research
-
-- [1ab0e41](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/1ab0e41f7df57f33796229ed68225aedf8ce3acf) tests new defaults separately from saves, worker deposits and peer fairness. Matching hashes can hide asymmetric automation.
-- [07d62a3](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/07d62a30f01049ce627e3b74a557460390f66df9) reserves siege wood through player controls while preserving objectives and deadlines.
-- [e9be3e3](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/e9be3e3a9c0f0b3d59490b44a841942b862548f7) uses live research rates, farm prices and weapon IDs.
-- [2749082](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/27490828916a8e6773477cf1affcaaccacae5b16) compares stacked upgrades to new buildings, checks naval recipients by tier and tests exact AI budgets.
-- [53ec90a](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/53ec90a5677f23a12b394604e9c4d855c4d230ae) keeps queue work unscaled. Preview times divide by the same rate as live orders. Test projected upgrades against a different active match and check both human teams independently.
-- [818ab72](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/818ab72c6daa85616ece156fb6acb6942e798d9f) preserves the seed stream and food budget when assigning herdables. Compare resource coordinates and quantities, then check survivors at the deadline as well as completed objectives.
-- [78660f1](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/78660f1eb80706066250363e5ee13924aec768cc) records Warwolf at launch for direct and ground shots. Compare saved and restored hashes mid-flight. Fix the accuracy roll when testing damage separately from aim.
+[Objective, terrain, animation, startup and economy evidence](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/84de4cc79b659f24c76e99abfd406a4e05a4d88e/.github/skills/browser-rts-game-dev/references/journal.md) includes the original revision links and profiling procedures. Check live play at normal zoom as well as isolated sprites. Test prices against actual queue deductions.
 
 ### 18 December 2026 — Cavalry health and rank
 
@@ -74,3 +56,7 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 ### 18 December 2026 — Age grants
 
 - [189cd63](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/189cd63a8c60de3fa7549edb442fae453f997fd9) grants free research after scenario setup. Check an Imperial lobby entering an early mission. Compare wounded and fresh infantry after age, tier and ownership changes.
+
+### 18 December 2026 — Crop ownership and diplomacy
+
+- [17f9053](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/17f90537bb8b96bcca2d6236d068f722e41108a1) records farm eligibility at planting and in multiplayer checkpoints. Break the alliance and reload before research, then verify that the harvested amount stays deducted. Recheck eligibility on paid reseeding.
