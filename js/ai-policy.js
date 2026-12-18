@@ -200,6 +200,13 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['eliteJanissary',kind=>kind==='jan'],
  ['ut10p',kind=>kind==='chuko'||kind==='scor'],
  ['eliteChuKoNu',kind=>kind==='chuko'],
+ ['ut11p',kind=>kind==='treb'],
+ ['eliteSamurai',kind=>kind==='saml'],
+ ['ut12',kind=>kind==='batele'],
+ ['ut12p',kind=>kind==='scor'||kind==='ballistaEle'],
+ ['eliteBallistaElephant',kind=>kind==='ballistaEle'],
+ ['ut13',kind=>kind==='hcan'],
+ ['eliteGhulam',kind=>kind==='ghulam'],
  ['ut31',kind=>['scout','cavarch','steppe'].includes(kind)],
  ['ut32p',kind=>kind==='spear'||kind==='skirm'],
  ['ut19',kind=>INFARM.has(kind)],
@@ -236,9 +243,10 @@ const AI_DEFENSIVE_TECHS=new Map([
  ['ut4p',kind=>kind==='castle'],
  ['ut5',kind=>kind==='castle'],
  ['ut6p',kind=>kind==='castle'||kind==='tower'],
- ['ut10',kind=>kind==='wall'||kind==='gate'||kind==='tower']
+ ['ut10',kind=>kind==='wall'||kind==='gate'||kind==='tower'],
+ ['ut11',kind=>kind==='tower']
 ]);
-function aiArmyDependentCastleTech(k){return AI_DEFENSIVE_TECHS.has(k)||AI_CASTLE_RECIPIENTS.has(k)}
+function aiArmyDependentCastleTech(k){return k==='ut13p'||AI_DEFENSIVE_TECHS.has(k)||AI_CASTLE_RECIPIENTS.has(k)}
 function aiWorkingBarracks(b){return b.k==='bar'&&b.done&&b.hp>0}
 function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips}){
  const base={loom:76,wheel:79,handcart:75,gath:86,axe:82,saw:78,gmine:74,smine:66,veinSurvey:68,quarryHaulage:64,coll:75,plow:70,crop:60,carry:58,forging:62,ironCasting:69,blastFurnace:72,atkR:62,atkR2:72,bodkin:69,ballistics:73,thumb:67,armI:60,armI2:64,armI3:66,armR:60,armR2:64,armR3:66,armC:60,armC2:64,armC3:66,man:65,longs:66,twohand:65,champ:64,cons:62,pike:63,halb:66,husb:64,blood:68,squires:64,arson:56,xbow:70,arb:65,elsk:64,imperialSkirmisher:64,lcav:62,cavl:65,pala:68,savar:68,imperialCamel:55,huss:65,siegeup:54,onager:60,siegeOnager:52,cappedRam:56,siegeRam:52,heavyScorp:56,houfniceUpgrade:56,galleon:59,fastFire:59,heavyBatele:62,eliteShrivamsha:52,eliteCaravel:60,eliteEagle:66,heavyCavArch:57,eliteTurtle:60,hoardings:48,arch:54,crane:50,mas:52,slit:45,fw:35,gtow:40,keep:36,navalAtk:55,navalHull:57,eliteCgal:54,eliteTurtle:54,eliteLongship:56,chem:58,bombardTower:49,devotion:40,faith:30,heresy:25,redemption:45,atonement:40,sanctity:55,fervor:48,blockPrinting:60,illumination:50,theocracy:42,herbalMedicine:36,murderHoles:38};
@@ -381,6 +389,15 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   const trebs=my.filter(u=>u.k==='treb'&&u.hp>0&&!u.ld).length+aiQueuedUnits(bl,'treb');
   return trebs?85+Math.min(trebs,3)*10:35;
  }
+ // Grand Trunk Road rewards existing gold income and recent market use.
+ if(k==='ut13p'){
+  const miners=vil.filter(u=>u.hp>0&&!u.ld&&u.o==='g'&&u.ct==='g').length;
+  const traders=my.filter(u=>u.hp>0&&!u.ld&&(u.k==='cart'||u.k==='cog')&&u.tradeDestKey&&!u.tradePaused).length;
+  const relics=S.rel.filter(r=>r.m?.done&&r.m.hp>0&&bl.includes(r.m)).length;
+  const trading=bl.some(b=>b.k==='market'&&b.done&&b.hp>0&&S.t-(S.ai?.[b.t]?.lastMarketTrade??-Infinity)<=120);
+  if(miners<3&&!traders&&!relics&&!trading)return 0;
+  return 65+Math.min(40,miners*3+(traders+relics)*8+(trading?10:0));
+ }
  // A threatened defence takes precedence
  // over field upgrades. Two eligible buildings justify a peacetime investment.
  if(AI_DEFENSIVE_TECHS.has(k)){
@@ -415,10 +432,6 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   if(!count)return 0;
   const pressure=k==='ut7'&&humanCav>=2?25:k==='ut27'&&humanRanged>=3?35:k==='ut22'&&humanCav>=2?20:0;
   return 45+Math.min(count,5)*15+pressure;
- }
- if(k==='ut13'){
-  const n=my.filter(u=>u.k==='hcan'&&!u.ld&&u.hp>0).length;
-  score+=n>=3?55:n?18:-35;
  }
  if(k==='ut15'){
   const n=my.filter(u=>(u.k==='cart'||u.k==='cog')&&!u.ld&&u.hp>0).length;

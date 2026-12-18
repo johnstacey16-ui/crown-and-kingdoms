@@ -5,7 +5,6 @@ import {blacksmithArmorFixture} from './helpers/headless-game.mjs';
 // Source: AoE2 DE 185872, SiegeEngineers/aoe2techtree data/data.json
 // blob c4f7da961e82a8231b1ba49459949c4d6e479bc8.
 // DE technology IDs: Scale Barding 81; Chain Barding 82; Plate Barding 80.
-// Historical local 'Indians' means the Hindustanis technology tree.
 const EXPECTED=Object.freeze({
   "Franks": "cp",
   "Britons": "cp",
@@ -20,7 +19,7 @@ const EXPECTED=Object.freeze({
   "Chinese": "cp",
   "Japanese": "c",
   "Khmer": "cp",
-  "Indians": "cp",
+  "Hindustanis": "cp",
   "Spanish": "cp",
   "Italians": "cp",
   "Slavs": "cp",

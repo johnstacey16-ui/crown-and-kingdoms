@@ -371,7 +371,7 @@ function buildingUnlock(kind,team,world=S){
     kind==='mule'?'Only Armenians and Georgians build Mule Carts':
     (kind==='lumber'||kind==='mine')?'Build a Mule Cart instead':
     kind==='bombardTower'?'This civilization cannot construct Bombard Towers':
-    kind==='caravanserai'?'Only Persians and Indians can construct a Caravanserai':
+    kind==='caravanserai'?'Only Persians and Hindustanis can construct a Caravanserai':
     'Only Portuguese can construct a Feitoria'):
   age>(world?.age?.[team]??0)?'Requires '+(AG[age]?.n||'later age'):
   kind==='tc'&&cumanFeudalTownCentreLimit(team,world)?'Feudal Town Centre limit reached':
@@ -433,6 +433,7 @@ function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech,ages=S?.ag
  }
  if(kind==='outpost'&&civs?.[team]===17)return {...HUNNIC_SETTLEMENT.cost};
  if(kind==='market'&&civs?.[team]===8)return {...cost,w:cost.w-100};
+ if(civs?.[team]===11&&['mill','lumber','mine'].includes(kind))return {...cost,w:Math.ceil(cost.w/2)};
  const fortification=civs?.[team]===24?CIV[24].fortificationEconomy:null;
  if(fortification&&['tower','outpost'].includes(kind)&&cost.w)return {...cost,w:Math.ceil(cost.w*fortification.woodFactor)};
  if(civs?.[team]===31&&(kind==='rng'||kind==='stable'))return {...cost,w:cost.w-75};
@@ -519,7 +520,6 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
 /* Archer research availability for our 26 civilizations, source-pinned to
  * SiegeEngineers/aoe2techtree data/data.json @ 3bb43b1439eef88dfe7fe892d7f7dc41ac9dd76f
  * x: Crossbowman unit ID 24; a: Arbalester unit ID 492; t: Thumb Ring tech ID 437.
- * Our historical "Indians" label uses the source Hindustanis tech tree.
  * This controls only these three verified techs; other faction parity is open. */
 const CIV_ARCHERY_RESEARCH=Object.freeze({
  'Franks':'x',
@@ -535,7 +535,7 @@ const CIV_ARCHERY_RESEARCH=Object.freeze({
  'Chinese':'xat',
  'Japanese':'xat',
  'Khmer':'xa',
- 'Indians':'xt',
+ 'Hindustanis':'xt',
  'Spanish':'t',
  'Italians':'xat',
  'Slavs':'x',
@@ -564,7 +564,7 @@ const CIV_ARCHERY_RESEARCH=Object.freeze({
  * Research unit IDs: Man-at-Arms 75, Long Swordsman 77, Two-Handed 473,
  * Champion 567, Pikeman 358, Halberdier 359, Light Cavalry 546,
  * Cavalier 283, Elite Skirmisher 6; trained Scout Cavalry 448, Knight 38.
- * "Indians" maps to Hindustanis. Incas have a different new regional
+ * Incas have a different new regional
  * infantry line; preserve C&K's legacy Militia progression until the
  * regional replacement is implemented so campaigns/saves remain playable.
  * This matrix does not cover all cavalry/unique-unit/tech exceptions. */
@@ -585,7 +585,7 @@ const CIV_CORE_MILITARY=Object.freeze({
  'Chinese':'mltcphvaesk',
  'Japanese':'mltcphvaesk',
  'Khmer':'mltphvaesku',
- 'Indians':'mltcpvesu',
+ 'Hindustanis':'mltcpvesu',
  'Spanish':'mltcphvaeskdu',
  'Italians':'mltcpvaesku',
  'Slavs':'mltcphvaesku',
@@ -614,14 +614,14 @@ const CIV_CORE_MILITARY=Object.freeze({
  * Tech IDs: Bracer 201, Bloodlines 435, Husbandry 39.
  * r = Bracer, b = Bloodlines, h = Husbandry. All represented civs have
  * Fletching, Bodkin Arrow and Ballistics in the source snapshot.
- * "Indians" maps to Hindustanis. Existing queued research in old saves
+ * Existing queued research in old saves
  * completes; newly requested forbidden research is rejected.
  */
 const CIV_FIELD_RESEARCH=Object.freeze({
  'Franks':'h','Britons':'rh','Mongols':'rbh','Byzantines':'rh',
  'Persians':'bh','Teutons':'b','Celts':'h','Vikings':'r',
  'Saracens':'rbh','Turks':'rbh','Chinese':'rbh','Japanese':'rbh',
- 'Khmer':'rbh','Indians':'rbh','Spanish':'rbh','Italians':'rbh',
+ 'Khmer':'rbh','Hindustanis':'rbh','Spanish':'rbh','Italians':'rbh',
  'Slavs':'bh','Huns':'rbh','Goths':'rbh','Aztecs':'r',
  'Mayans':'r','Incas':'r','Ethiopians':'rh','Malians':'bh',
  'Koreans':'rh','Magyars':'rbh',
@@ -643,7 +643,6 @@ const FIELD_RESEARCH_KEYS=Object.freeze({atkR2:'r',blood:'b',husb:'h'});
  * Tech IDs: Devotion 46, Faith 45, Heresy 439, Redemption 316,
  * Atonement 319, Sanctity 231, Fervor 252, Block Printing 230,
  * Illumination 233, Theocracy 438, Herbal Medicine 441.
- * Historical 'Indians' game key maps to modern Hindustanis.
  * Only new research is filtered; legacy in-flight work remains loadable.
  */
 const CIV_MONASTERY_RESEARCH=Object.freeze({
@@ -660,7 +659,7 @@ const CIV_MONASTERY_RESEARCH=Object.freeze({
  'Chinese':'dfasvbitm',
  'Japanese':'dfrasvbitm',
  'Khmer':'dfrsvitm',
- 'Indians':'dfrsvbitm',
+ 'Hindustanis':'dfrsvbitm',
  'Spanish':'dfhrasvbitm',
  'Italians':'dfrasvbitm',
  'Slavs':'dfrasbitm',
@@ -689,7 +688,6 @@ const MONASTERY_RESEARCH_KEYS=Object.freeze({devotion:'d',faith:'f',heresy:'h',r
  * SiegeEngineers/aoe2techtree data/data.json blob c4f7da961e82a8231b1ba49459949c4d6e479bc8.
  * IDs: Masonry 50, Arrowslits 608, Guard Tower 140, Keep 63,
  * Fortified Wall 194, Chemistry 47, Ballistics 93, Murder Holes 322.
- * Historical 'Indians' maps to the Hindustanis base technology tree.
  * Treadmill Crane is intentionally NOT in this mask: its reference metadata
  * needs an independent verification before changing legacy saved research.
  */
@@ -707,7 +705,7 @@ const CIV_UNIVERSITY_RESEARCH=Object.freeze({
  'Chinese':'msgkfcbh',
  'Japanese':'msgkfcbh',
  'Khmer':'mgkfcbh',
- 'Indians':'mgfcbh',
+ 'Hindustanis':'mgfcbh',
  'Spanish':'msgkfcbh',
  'Italians':'msgkfcbh',
  'Slavs':'mgfcbh',
@@ -731,10 +729,10 @@ const CIV_UNIVERSITY_RESEARCH=Object.freeze({
  'Armenians':'msgfcbh',
  'Georgians':'msgkfcbh'
 });
-// Update 188329, University tech 377. Indians use the Hindustani tree.
+// Update 188329, University tech 377.
 const SIEGE_ENGINEERS_CIVS=new Set([
  'Franks','Britons','Mongols','Teutons','Celts','Vikings','Saracens','Japanese','Khmer',
- 'Indians','Slavs','Aztecs','Incas','Ethiopians','Koreans','Magyars','Portuguese','Burmese',
+ 'Hindustanis','Slavs','Aztecs','Incas','Ethiopians','Koreans','Magyars','Portuguese','Burmese',
  'Vietnamese','Bulgarians','Tatars','Sicilians','Poles','Bohemians','Bengalis','Romans','Georgians'
 ]);
 const UNIVERSITY_RESEARCH_KEYS=Object.freeze({mas:'m',slit:'s',gtow:'g',keep:'k',fw:'f',chem:'c',ballistics:'b',murderHoles:'h'});
@@ -759,7 +757,7 @@ const CIV_BLACKSMITH_RESEARCH=Object.freeze({
  'Chinese':'irc',
  'Japanese':'irc',
  'Khmer':'irc',
- 'Indians':'irc',
+ 'Hindustanis':'irc',
  'Spanish':'irc',
  'Italians':'irc',
  'Slavs':'irc',
@@ -805,7 +803,7 @@ const CIV_INFANTRY_ARMOR_RESEARCH=Object.freeze({
  'Chinese':'cp',
  'Japanese':'cp',
  'Khmer':'c',
- 'Indians':'c',
+ 'Hindustanis':'c',
  'Spanish':'cp',
  'Italians':'cp',
  'Slavs':'cp',
@@ -835,7 +833,6 @@ const INFANTRY_ARMOR_RESEARCH_KEYS=Object.freeze({armI2:'c',armI3:'p'});
  * Leather Archer Armor 212 (l), Ring Archer Armor 219 (r).
  * All represented civilizations have Leather. Franks, Mongols, Huns and
  * Aztecs lack Ring. Padded Archer Armor 211 is already in BLACKSMITH.
- * 'Indians' maps to source Hindustanis, which HAS Ring in this snapshot.
  * Only new purchases are gated; old queued saves remain loadable.
  */
 const CIV_ARCHER_ARMOR_RESEARCH=Object.freeze({
@@ -852,7 +849,7 @@ const CIV_ARCHER_ARMOR_RESEARCH=Object.freeze({
  'Chinese':'lr',
  'Japanese':'lr',
  'Khmer':'lr',
- 'Indians':'lr',
+ 'Hindustanis':'lr',
  'Spanish':'lr',
  'Italians':'lr',
  'Slavs':'lr',
@@ -884,7 +881,6 @@ const ARCHER_ARMOR_RESEARCH_KEYS=Object.freeze({armR2:'l',armR3:'r'});
  * Plate is additionally absent for Mongols, Celts, Vikings, Japanese,
  * Goths, Ethiopians and Koreans. Existing Scale Barding Armor 81
  * remains covered by CIV_BLACKSMITH_RESEARCH (armC).
- * 'Indians' maps to historical Hindustanis; paid old saves remain valid.
  */
 const CIV_CAVALRY_ARMOR_RESEARCH=Object.freeze({
  'Franks':'cp',
@@ -900,7 +896,7 @@ const CIV_CAVALRY_ARMOR_RESEARCH=Object.freeze({
  'Chinese':'cp',
  'Japanese':'c',
  'Khmer':'cp',
- 'Indians':'cp',
+ 'Hindustanis':'cp',
  'Spanish':'cp',
  'Italians':'cp',
  'Slavs':'cp',
@@ -928,7 +924,6 @@ const CAVALRY_ARMOR_RESEARCH_KEYS=Object.freeze({armC2:'c',armC3:'p'});
 /* AoE2 DE 185872, SiegeEngineers tech tree blob c4f7da9.
  * Forging 67 (f), Iron Casting 68 (i), Blast Furnace 75 (b).
  * Byzantines, Malians and Koreans lack Blast Furnace.
- * Historic 'Indians' maps to Hindustanis.
  */
 const CIV_MELEE_RESEARCH=Object.freeze({
  'Franks':'fib',
@@ -944,7 +939,7 @@ const CIV_MELEE_RESEARCH=Object.freeze({
  'Chinese':'fib',
  'Japanese':'fib',
  'Khmer':'fib',
- 'Indians':'fib',
+ 'Hindustanis':'fib',
  'Spanish':'fib',
  'Italians':'fib',
  'Slavs':'fib',
@@ -974,8 +969,8 @@ const CORE_MILITARY_UNIT_KEYS=Object.freeze({scout:'s',knight:'k'});
 const ARCHERY_RESEARCH_KEYS=new Set(['xbow','arb','thumb']);
 const PARTHIAN_TACTICS_CIVILIZATIONS=new Set(['Bulgarians','Burmese','Cumans','Georgians','Huns','Japanese',
  'Khmer','Magyars','Mongols','Persians','Saracens','Tatars','Turks']);
-// Update 188329 technology 15. Crown's Indians use the Hindustani catalogue.
-const GUILDS_EXCLUSIONS=new Set(['Aztecs','Chinese','Franks','Gurjaras','Indians','Khmer',
+// Update 188329 technology 15.
+const GUILDS_EXCLUSIONS=new Set(['Aztecs','Chinese','Franks','Gurjaras','Hindustanis','Khmer',
  'Magyars','Malay','Mongols','Poles','Saracens','Slavs','Vikings']);
 const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civs})=>{
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;

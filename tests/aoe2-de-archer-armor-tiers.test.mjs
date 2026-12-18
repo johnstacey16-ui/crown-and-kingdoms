@@ -5,7 +5,6 @@ import {blacksmithArmorFixture} from './helpers/headless-game.mjs';
 // AoE2:DE 185872, SiegeEngineers/aoe2techtree data/data.json
 // blob c4f7da961e82a8231b1ba49459949c4d6e479bc8.
 // Tech IDs: Padded 211, Leather 212, Ring 219.
-// Old game faction key 'Indians' is modern Hindustanis.
 const EXPECTED=Object.freeze({
   "Franks": "l",
   "Britons": "lr",
@@ -20,7 +19,7 @@ const EXPECTED=Object.freeze({
   "Chinese": "lr",
   "Japanese": "lr",
   "Khmer": "lr",
-  "Indians": "lr",
+  "Hindustanis": "lr",
   "Spanish": "lr",
   "Italians": "lr",
   "Slavs": "lr",

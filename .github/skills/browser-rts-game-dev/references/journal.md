@@ -60,3 +60,7 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 ### 18 December 2026 — Crop ownership and diplomacy
 
 - [17f9053](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/17f90537bb8b96bcca2d6236d068f722e41108a1) records farm eligibility at planting and in multiplayer checkpoints. Break the alliance and reload before research, then verify that the harvested amount stays deducted. Recheck eligibility on paid reseeding.
+
+### 18 December 2026 — Roster names and saved bonuses
+
+- [a2d3f56](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/a2d3f56da1b739215f5a6952a9e2581420d017f6) retains numeric IDs when renaming a kingdom. Check name-based technology lists too. For a changed bonus, load a wounded unit alongside researched upgrades, save and reload, then compare against fresh production to catch double application.

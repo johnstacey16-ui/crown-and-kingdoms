@@ -8,7 +8,6 @@ import {headlessGame} from './helpers/headless-game.mjs';
 // blob c4f7da961e82a8231b1ba49459949c4d6e479bc8.
 // Golden source tech IDs: Masonry 50, Arrowslits 608, Guard Tower 140,
 // Keep 63, Fortified Wall 194, Chemistry 47, Ballistics 93, Murder Holes 322.
-// Older game label Indians uses source Hindustanis.
 const EXPECTED=Object.freeze({
   "Franks": "msgfcbh",
   "Britons": "msgkfcbh",
@@ -23,7 +22,7 @@ const EXPECTED=Object.freeze({
   "Chinese": "msgkfcbh",
   "Japanese": "msgkfcbh",
   "Khmer": "mgkfcbh",
-  "Indians": "mgfcbh",
+  "Hindustanis": "mgfcbh",
   "Spanish": "msgkfcbh",
   "Italians": "msgkfcbh",
   "Slavs": "mgfcbh",

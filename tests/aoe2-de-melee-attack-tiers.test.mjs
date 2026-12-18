@@ -22,7 +22,7 @@ const EXPECTED=Object.freeze({
   "Chinese": "fib",
   "Japanese": "fib",
   "Khmer": "fib",
-  "Indians": "fib",
+  "Hindustanis": "fib",
   "Spanish": "fib",
   "Italians": "fib",
   "Slavs": "fib",

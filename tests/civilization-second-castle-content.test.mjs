@@ -115,6 +115,38 @@ test('Viking Bogsveigar adds one damage to Archer and Crossbowman attacks only',
  assert.equal(hit(),before,'foreign civ cannot forge Bogsveigar');
 });
 
+test('Japanese infantry attack faster from Feudal Age onward',()=>{
+ const run=game(11);
+ for(const age of [0,1,2,3]){
+  run('S.age[0]='+age);
+  for(const k of ['mil','spear','saml','arc','knight','treb','vil']){
+   const base=run("U['"+k+"'].cd");
+   const bonus=age>=1&&['mil','spear','saml'].includes(k);
+   assert.equal(run("attackReload({k:'"+k+"',t:0})"),bonus?base*.75:base,k+' age '+age);
+   assert.equal(run("attackReload({k:'"+k+"',t:1})"),base);
+  }
+ }
+});
+
+test('Yasama adds two arrows to Japanese towers only after research',()=>{
+ const run=game(11);
+ run(`S.g.fill(0);S.wt.fill(0);S.el.fill(0);S.nd.fill(null);S.ex.fill(1);S.vs.fill(1);
+  globalThis.tower=addB(0,'tower',25,18,true);
+  globalThis.enemy=addU(1,'mil',27,22);enemy.hp=1000;
+  globalThis.volley=b=>{S.pj=[];b.cd=0;upB(b,.1);return S.pj.length}`);
+ assert.equal(run('volley(tower)'),1);
+ assert.equal(run("research(castle,'ut11')"),true);
+ assert.equal(run('volley(tower)'),1);
+ run('upB(castle,TE.ut11.t+.1)');
+ assert.equal(run('volley(tower)'),3);
+ assert.equal(run('new Set(S.pj.map(p=>p.x+"/"+p.y)).size'),3);
+ assert.equal(run('S.pj.every(p=>p.t===enemy)'),true);
+ assert.equal(run('volley(castle)'),1);
+ assert.equal(run("volley(addB(0,'tc',25,23,true))"),1);
+ assert.equal(run("tower.cg=[addU(0,'arc',26,19)];tower.cg[0].ld=tower;volley(tower)"),4);
+ assert.equal(run('S.civ[0]=1;volley(tower)'),2);
+});
+
 test('Japanese Kataparuto speeds up actual Trebuchet attacks without affecting other siege',()=>{
  const run=game(11);
  const base=run("attackReload({k:'treb',t:0})");
@@ -122,7 +154,7 @@ test('Japanese Kataparuto speeds up actual Trebuchet attacks without affecting o
  assert.equal(run('S.res[0].w'),9450);
  assert.equal(run('S.res[0].g'),9700);
  run('upB(castle,60.1)');
- assert.ok(Math.abs(run("attackReload({k:'treb',t:0})")-base/1.33)<1e-9);
+ assert.ok(Math.abs(run("attackReload({k:'treb',t:0})")-base*.75)<1e-9);
  assert.equal(run("attackReload({k:'treb',t:1})"),base);
  assert.equal(run("attackReload({k:'ram',t:0})"),run("attackReload({k:'ram',t:1})"));
  run('S.civ[0]=1');

@@ -217,7 +217,8 @@ test('Viking AI weighs Chieftains against Bogsveigar using queued Longships and 
 
 test('Elite orders require three fielded or queued unique units',()=>{
  for(const [civ,kind,key] of [[5,'tk','eliteTeutonicKnight'],[6,'woad','eliteWoadRaider'],[7,'bers','eliteBerserk'],
-  [8,'mamel','eliteMameluke'],[9,'jan','eliteJanissary'],[10,'chuko','eliteChuKoNu']]){
+  [8,'mamel','eliteMameluke'],[9,'jan','eliteJanissary'],[10,'chuko','eliteChuKoNu'],
+  [11,'saml','eliteSamurai'],[12,'ballistaEle','eliteBallistaElephant'],[13,'ghulam','eliteGhulam']]){
   const run=researchScenario('castle',[key],civ);
   run(`addU(1,'${kind}',23,20);addU(1,'${kind}',23,21);
    addU(1,'${kind}',24,22).ld=producer;plan()`);
@@ -228,11 +229,13 @@ test('Elite orders require three fielded or queued unique units',()=>{
  }
 });
 
-test('Saracen, Turkish and Chinese AI requires actual research recipients',()=>{
+test('Castle research AI requires actual recipients in the field or in working queues',()=>{
  for(const [civ,key,miss,kind,building] of [
   [8,'bimaristan','camel','mon','monastery'],[8,'ut8p','ram','mang','siege'],
   [9,'ut9','scout','cavarch','rng'],[9,'ut9p','jan','cgal','dock'],
-  [10,'ut10p','arc','scor','siege']
+  [10,'ut10p','arc','scor','siege'],[11,'ut11p','mang','treb','castle'],
+  [12,'ut12','ballistaEle','batele','stable'],[12,'ut12p','batele','ballistaEle','castle'],
+  [12,'ut12p','batele','scor','siege'],[13,'ut13','arc','hcan','rng']
  ]){
   const run=researchScenario('castle',[key],civ);
   run(`addU(1,'${miss}',21,19);addU(1,'${kind}',20,19).hp=0;addU(0,'${kind}',22,20);
@@ -256,4 +259,27 @@ test('Artillery counts working Bombard Towers and Great Wall protects only eligi
  assert.equal(china('producer.rs?.k'),'ut10');
  china('upB(producer,61);plan()');
  assert.equal(china('producer.rs?.k'),'ut10p');
+});
+
+test('Yasama waits for working arrow towers and prioritises damaged ones',()=>{
+ const run=researchScenario('castle',['ut11'],11);
+ run("addB(1,'bombardTower',20,21,true);globalThis.watch=addB(1,'tower',24,21,false);plan({humanSiege:1})");
+ assert.equal(run('producer.rs?.k'),undefined);
+ run('watch.done=true;watch.hp=watch.mh-10;plan()');
+ assert.equal(run('producer.rs?.k'),'ut11');
+});
+
+test('Grand Trunk Road requires active gold income or recent market use',()=>{
+ for(const source of ["worker.o='g'","cart.tradePaused=false","relic.m=home","S.ai[1].lastMarketTrade=S.t"]){
+  const run=researchScenario('castle',['ut13p'],13);
+  run(`for(let i=0;i<3;i++)globalThis.worker=Object.assign(addU(1,'vil',20+i,19),{o:'g',ct:'g'});
+   worker.o='i';
+   globalThis.cart=Object.assign(addU(1,'cart',19,20),{tradeDestKey:'route',tradePaused:true});
+   globalThis.home=addB(1,'monastery',19,24,true);
+   globalThis.relic={m:addB(0,'monastery',29,22,true)};S.rel=[relic];
+   addB(1,'market',25,23,true);S.ai[1].lastMarketTrade=S.t-121;plan()`);
+  assert.equal(run('producer.rs?.k'),undefined);
+  run(source+';plan()');
+  assert.equal(run('producer.rs?.k'),'ut13p',source);
+ }
 });

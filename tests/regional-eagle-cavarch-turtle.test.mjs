@@ -164,3 +164,25 @@ test('regional unit production research and civ state survive same-build save/lo
  assert.equal(run("mhp({k:'turtle',t:0})"),350);
  assert.equal(run("trOf({k:'dock',t:0}).includes('turtle')"),true);
 });
+
+test('Japanese Cavalry Archers counter ranged soldiers at both tiers without hitting Skirmishers harder',()=>{
+ const run=game(11);
+ run(`globalThis.shoot=(civ,target,attacker='cavarch')=>{
+   S.civ[0]=civ;
+   const victim={k:target,t:1,x:22,y:23,hp:500,...(target==='house'?{s:2}:{})};
+   dmgT({k:attacker,t:0,x:20,y:23},victim);
+   return 500-victim.hp;
+  }`);
+ for(const heavy of [false,true]){
+  run('S.tech[0]='+ (heavy?'{heavyCavArch:1,atkb:{cavarch:1}}':'{}'));
+  for(const k of ['arc','xbow','lbow','chuko','cavarch','mgd','jan','hcan','conq','eled']){
+   assert.equal(run(`shoot(11,'${k}')-shoot(0,'${k}')`),2,k);
+  }
+  for(const k of ['skirm','mil','spear','vil','house','mang','gal','axe','mamel']){
+   assert.equal(run(`shoot(11,'${k}')-shoot(0,'${k}')`),0,k);
+  }
+  assert.equal(run("shoot(11,'arc','arc')-shoot(0,'arc','arc')"),0);
+ }
+ run("S.civ[1]=34");
+ assert.ok(Math.abs(run("shoot(11,'arc')-shoot(0,'arc')")-1.2)<1e-9);
+});

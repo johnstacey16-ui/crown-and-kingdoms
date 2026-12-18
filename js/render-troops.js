@@ -240,8 +240,8 @@ function drawNavalClassMark(ctx,kind,x,y,scale,time=0){
 function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=false,procedural=false){
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
  if(!(projectedElite??researched?.(kind,team)))return false;
- const rankedFoot=kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko';
- const z=(rankedFoot||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele')?scale:Math.max(.45,Math.min(2.4,scale));
+ const rankedFoot=kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam';
+ const z=(rankedFoot||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
  if(rankedFoot){
@@ -250,7 +250,22 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   if(mirror)ctx.scale(-1,1);
   ctx.translate(procedural?-5:kind==='woad'?-6:kind==='tk'?1:kind==='jan'||kind==='chuko'?-4:-8,procedural?-24:-30);
   ctx.strokeStyle='#392712';ctx.lineWidth=1;
-  if(kind==='jan'){
+  if(kind==='saml'){
+   // Flared lacquer shoulder guard with gold lacing.
+   for(let i=2;i>=0;i--){
+    const w=4+i,y=i*3-3;
+    ctx.fillStyle=i===0?teamColor(team):'#ab3027';
+    ctx.beginPath();ctx.moveTo(-w+1,y);ctx.lineTo(w-1,y);
+    ctx.lineTo(w,y+4);ctx.lineTo(-w,y+4);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#ffe28c';ctx.fillRect(-3,y+1,1.5,2);ctx.fillRect(1.5,y+1,1.5,2);
+   }
+  }else if(kind==='ghulam'){
+   // Gilt rim and raised boss on the near shield.
+   ctx.translate(0,5);
+   for(const [r,color] of [[6,'#f2ba57'],[4.5,teamColor(team)],[2,'#ffe69b']]){
+    ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+   }
+  }else if(kind==='jan'){
    // White cord and gold clasp across the gunner's shoulder.
    ctx.fillStyle='#f8e9cc';ctx.beginPath();ctx.moveTo(-4,-2);ctx.lineTo(0,-3);
    ctx.lineTo(7,9);ctx.lineTo(4,10);ctx.closePath();ctx.fill();ctx.stroke();
@@ -351,11 +366,18 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   ctx.beginPath();ctx.moveTo(-4,-54);ctx.lineTo(-3,-57);ctx.lineTo(0,-61);
   ctx.lineTo(3,-57);ctx.lineTo(4,-54);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle='#ffe6a1';ctx.fillRect(-1,-59,1.5,4);ctx.fillRect(-3.5,-55.5,7,1);
- }else if(kind==='ghulam'){
-  ctx.fillStyle='#d0a653';ctx.strokeStyle='#482d27';ctx.lineWidth=1.2;
-  ctx.beginPath();ctx.moveTo(-6,-29);ctx.lineTo(0,-39);ctx.lineTo(6,-29);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.strokeStyle='#efd384';ctx.lineWidth=2;ctx.beginPath();
-  ctx.moveTo(-6,-25);ctx.lineTo(0,-22);ctx.lineTo(6,-25);ctx.stroke();
+ }else if(kind==='ballistaEle'){
+  // Three gold-edged pennants hang below the bolt thrower.
+  if(mirror)ctx.scale(-1,1);
+  ctx.translate(procedural?0:-11,procedural?-30:-26);
+  if(procedural)ctx.scale(1.25,1.25);
+  ctx.strokeStyle='#452816';ctx.lineWidth=1.5;
+  for(const x of [-7,0,7]){
+   const h=x===0?13:9;
+   ctx.fillStyle='#f5ca6b';ctx.beginPath();ctx.moveTo(x-3.5,0);ctx.lineTo(x+3.5,0);
+   ctx.lineTo(x+3,h-3);ctx.lineTo(x,h);ctx.lineTo(x-3,h-3);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.fillStyle=teamColor(team);ctx.fillRect(x-2,1,4,h-4);
+  }
  }else if(kind==='ele'){
   // Gilt scalloped saddlecloth and lozenge below the howdah.
   if(mirror)ctx.scale(-1,1);

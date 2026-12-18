@@ -642,7 +642,7 @@ test('Teutonic Knight base and elite melee armour stack with age and blacksmith 
  assert.equal(run("combatArmor(tk,'p')"),3);
 });
 
-test('the Indians Castle trains Ghulams and applies paid Elite research to current and future units',()=>{
+test('the Hindustanis Castle trains Ghulams and applies paid Elite research to current and future units',()=>{
  const {run}=fixture();
  run("S.civ=[13,0];S.age[0]=1");
  assert.equal(run("train(castles[0],'ghulam')"),false);
@@ -694,7 +694,7 @@ test('Ghulam thrust damages one hostile unit in line behind its target',()=>{
  assert.equal(run('farther.hp'),run('U.arc.hp'),'secondary thrust cannot chain');
 });
 
-test('the Indians AI selects the Ghulam from an eligible Castle against ranged units',()=>{
+test('the Hindustanis AI selects the Ghulam from an eligible Castle against ranged units',()=>{
  const {run}=fixture();
  run("S.civ[0]=13;S.age[0]=2;aiPlanMilitaryTraining(0,{my:[],arm:[],vil:[],bl:[castles[0]],tc:castles[0],R:S.res[0],humanArmy:[],humanShips:[],navalThreatCount:0,composition:{humanCav:0,humanRanged:4,humanSiege:0,humanInf:0}})");
  assert.equal(run('castles[0].q[0]?.k'),'ghulam');
@@ -1055,4 +1055,37 @@ test('AI Dock selection and payment share the Viking team price',()=>{
  run('S.res[1].w++;aiDock([builder],town,1)');
  assert.equal(run("builder.tg?.k"),'dock');
  assert.equal(run('S.res[1].w'),0);
+});
+
+test('Japanese resource buildings share half-price quotes and payments without discounting allies',()=>{
+ for(const kind of ['mill','lumber','mine']){
+  const {run}=fixture();
+  run(`S.civ=[11,0];S.age=[0,0];S.dip=createDiplomacy(2);setDiplomacy(0,1,'ally');
+   globalThis.kind='${kind}';globalThis.worker=addU(0,'vil',45,38);mode='play';
+   globalThis.quote=(world,team)=>CK_GAME_COMMANDS.buildOptions(world,team).flat().find(o=>o.value===kind).cost.w;
+   globalThis.placeSite=()=>CK_GAME_COMMANDS.execute({type:'build',entities:[worker.netId],value:kind,point:{x:44,y:40}},0,2)`);
+  assert.equal(run('quote(S,0)'),50);
+  assert.equal(run('quote(S,1)'),100);
+  assert.equal(run('quote({...S,civ:[0,11]},1)'),50);
+  assert.equal(run('technologyTreeModel(0,S).buildings.find(b=>b.id===kind).cost.w'),50);
+  assert.equal(run("civilizationBuildingCost('farm',0).w"),run('B.farm.cost.w'));
+  assert.equal(run('S.res[0].w=49;placeSite()'),false);
+  assert.equal(run('S.res[0].w++;placeSite()'),true);
+  assert.equal(run('S.res[0].w'),0);
+  assert.equal(run('B[kind].cost.w'),100);
+ }
+});
+
+test('Japanese AI places a reachable camp at exactly the discounted budget',()=>{
+ for(const [kind,resource] of [['mill','f'],['lumber','w'],['mine','g']]){
+  const {run}=fixture();
+  run(`S.civ=[0,11];S.age=[0,0];addB(1,'tc',40,30,true);
+   globalThis.builder=addU(1,'vil',43,34);addN('${resource}',53,41,200);
+   globalThis.attempt=()=>aiNear([builder],'${kind}',['${resource}'],1);
+   S.res[1].w=49;attempt()`);
+  assert.equal(run("builder.o==='b'"),false);
+  run('S.res[1].w++;attempt()');
+  assert.equal(run('builder.tg?.k'),kind);
+  assert.equal(run('S.res[1].w'),0);
+ }
 });
