@@ -58,3 +58,7 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 - [53ec90a](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/53ec90a5677f23a12b394604e9c4d855c4d230ae) keeps queue work unscaled. Preview times divide by the same rate as live orders. Test projected upgrades against a different active match and check both human teams independently.
 - [818ab72](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/818ab72c6daa85616ece156fb6acb6942e798d9f) preserves the seed stream and food budget when assigning herdables. Compare resource coordinates and quantities, then check survivors at the deadline as well as completed objectives.
 - [78660f1](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/78660f1eb80706066250363e5ee13924aec768cc) records Warwolf at launch for direct and ground shots. Compare saved and restored hashes mid-flight. Fix the accuracy roll when testing damage separately from aim.
+
+### 18 December 2026 — Cavalry health and rank
+
+- [48f6752](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/48f67526a12afe71c2ead29f99b615af20c56e54) scales tier health separately from flat research. Verify a wounded rider, a fresh recruit and an older save at each age. Check the enemy's unmodified HP in the same host frame. The Elite helmet and plume use the existing rider animation.
