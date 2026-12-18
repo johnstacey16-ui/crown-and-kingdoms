@@ -59,7 +59,7 @@
     }
     const research = rsOf(building,world.civ,world);
     if (building.k === 'tc' && AG[world.age[team]+1]) {
-      const age = AG[world.age[team]+1];
+      const age = ageAdvanceOffer(team,world);
       options.push({type:'research',value:'age',label:'Advance: '+age.n,cost:{...age.cost},locked:ageRequirements(team,world).ready?'':'Requires two different current-age buildings'+(age.single?' or one Castle':'')});
     }
     for (const key of research) if (TE[key]) {

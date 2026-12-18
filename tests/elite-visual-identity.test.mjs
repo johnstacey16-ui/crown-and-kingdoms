@@ -60,7 +60,7 @@ test('every current civilization has a visible researched Elite cue with team is
  }
 });
 
-test('Elite Steppe helmet follows eligible owners, projected rank, facing and map scale',()=>{
+function mountedFixture(){
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
  const modules=['assets','network-sync','network-commands','network-unit-projection','network-unit-render','network-unit-map'];
@@ -77,7 +77,11 @@ test('Elite Steppe helmet follows eligible owners, projected rank, facing and ma
    return drawn;
   };
   globalThis.run=code=>eval(code);`,sandbox);
- const run=sandbox.run;
+ return sandbox.run;
+}
+
+test('Elite Steppe helmet follows eligible owners, projected rank, facing and map scale',()=>{
+ const run=mountedFixture();
  run('drawUnit(rider,new Set());renderPeer.drawEntity(getMap().units[0],8,8,"#fff",false)');
  assert.equal(run('calls.length'),0);
  run('S.tech[0].eliteSteppe=1');
@@ -97,4 +101,28 @@ test('Elite Steppe helmet follows eligible owners, projected rank, facing and ma
  run(`unitAssetFrame=()=>({painted:true,f:{w:60,h:60},referenceHeight:60});drawPaintedTroop=()=>{};
   peer.pose.heading=0;renderPeer.drawEntity(peer,12,12,"#fff",false)`);
  assert.deepEqual(JSON.parse(run('JSON.stringify(calls[2])')),['steppe',40/60,false,false]);
+});
+
+test('Cataphract fallback follows projected rank and yields to dedicated Elite art',()=>{
+ const run=mountedFixture();
+ run(`S.civ=[3,1];S.us=[];rider=addU(0,'cata',20,20);
+  globalThis.foe=addU(1,'cata',21,20);S.tech[1].eliteCataphract=1;
+  drawUnit(rider,new Set());renderPeer.drawEntity(getMap().units[0],8,8,"#fff",false)`);
+ assert.equal(run('calls.length'),0);
+ assert.equal(run('getMap().units[0].label'),'Cataphract');
+ assert.equal(run('getMap().battlefield.enemies[0].label'),'Cataphract','wrong civilization');
+ run('S.civ[1]=3;S.tech[0].eliteCataphract=1;globalThis.peer=getMap().units[0]');
+ assert.equal(run('peer.label'),'Elite Cataphract');
+ assert.equal(run('getMap().battlefield.enemies[0].label'),'Elite Cataphract');
+ run(`drawUnit(rider,new Set());S.tech[0]={};peer.pose.heading=Math.PI;
+  renderPeer.drawEntity(peer,8,8,"#fff",false)`);
+ assert.equal(run('calls[0][3]'),true,'local procedural rider');
+ assert.deepEqual(JSON.parse(run('JSON.stringify(calls[1])')),['cata',8*3.4/42,true,true]);
+ run(`unitAssetFrame=()=>({painted:true,f:{w:60,h:60},referenceHeight:60});drawPaintedTroop=()=>{};
+  peer.pose.heading=0;renderPeer.drawEntity(peer,12,12,"#fff",false)`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(calls[2])')),['cata',40/60,false,false]);
+ run(`unitAssetFrame=()=>({painted:true,elite:true,f:{w:60,h:60},referenceHeight:60,sc:1});
+  renderPeer.drawEntity(peer,8,8,"#fff",false);
+  S.tech[0].eliteCataphract=1;ASSET.n=1;drawUnit(rider,new Set())`);
+ assert.equal(run('calls.length'),3,'no overlay on the dedicated sheet in either renderer');
 });

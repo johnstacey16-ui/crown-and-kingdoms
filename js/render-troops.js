@@ -240,7 +240,7 @@ function drawNavalClassMark(ctx,kind,x,y,scale,time=0){
 function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=false,procedural=false){
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
  if(!(projectedElite??researched?.(kind,team)))return false;
- const z=kind==='steppe'?scale:Math.max(.45,Math.min(2.4,scale));
+ const z=(kind==='steppe'||kind==='cata')?scale:Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
  if(kind==='huskarl'){
@@ -270,6 +270,24 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   ctx.strokeStyle='#dfb45e';ctx.lineWidth=2.5;ctx.beginPath();
   ctx.moveTo(-14,-22);ctx.lineTo(14,-22);ctx.stroke();
   ctx.fillStyle='#a93635';ctx.fillRect(-3,-25,6,6);
+ }else if(kind==='cata'){
+  // Match the painted Elite's team-colour saddlecloth and gilt star when
+  // only a base sheet or the smaller procedural mount is available.
+  if(mirror)ctx.scale(-1,1);
+  ctx.fillStyle=teamColor(team);ctx.strokeStyle='#412b1a';ctx.lineWidth=.9;
+  if(procedural){
+   ctx.beginPath();ctx.moveTo(-1,-46);ctx.quadraticCurveTo(-6,-52,-11,-45);
+   ctx.quadraticCurveTo(-7,-55,0,-51);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.fillStyle='#e2ae48';ctx.fillRect(-5,-47,8,2);
+   ctx.fillStyle=teamColor(team);ctx.translate(-7,-15);ctx.scale(.68,.68);
+  }else ctx.translate(-17,-21.5);
+  ctx.beginPath();ctx.moveTo(-4,-5);ctx.lineTo(6,-3);ctx.lineTo(5,7);
+  ctx.lineTo(-7,4);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(11,9,26,.33)';ctx.fill();
+  ctx.lineWidth=1.1;ctx.strokeStyle='#e3b14e';ctx.stroke();
+  ctx.fillStyle='#ffea9a';ctx.beginPath();ctx.moveTo(0,-3.5);ctx.lineTo(1,-.5);
+  ctx.lineTo(4,.5);ctx.lineTo(1,1.5);ctx.lineTo(0,4.5);ctx.lineTo(-1,1.5);
+  ctx.lineTo(-4,.5);ctx.lineTo(-1,-.5);ctx.closePath();ctx.fill();
  }else if(kind==='steppe'){
   // Gilt helmet and a split horsehair plume, anchored to the rider's head.
   if(mirror)ctx.scale(-1,1);

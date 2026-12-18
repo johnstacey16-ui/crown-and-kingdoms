@@ -75,7 +75,17 @@ if(S.civ?.[u.t]===37&&S.tech?.[u.t]?.ut37&&
   if(perMinute&&u.hp<mhp(u))u.hp=Math.min(mhp(u),u.hp+perMinute*dt/60);
  }
 if(u.k==='warpriest'&&S.civ?.[u.t]===41)tickWarriorPriestHealing(u,dt);
-if(u.k==='mon'&&(u.hc=(u.hc||0)-dt)<=0){u.hc=1;for(const e of S.us)if(e!==u&&e.t===u.t&&e.hp>0&&!e.ld){const dx=e.x-u.x,dy=e.y-u.y;if(dx*dx+dy*dy>=(S.civ?.[u.t]===5?64:16))continue;const max=mhp(e);if(e.hp<max)e.hp=Math.min(max,e.hp+4)}}
+if(u.k==='mon'&&(u.hc=(u.hc||0)-dt)<=0){
+ u.hc=1;
+ const healing=4*civilizationTeamBonusFactor(u.t,'monkHealing');
+ const radiusSquared=S.civ?.[u.t]===5?64:16;
+ for(const e of S.us)if(e!==u&&e.t===u.t&&e.hp>0&&!e.ld){
+  const dx=e.x-u.x,dy=e.y-u.y;
+  if(dx*dx+dy*dy>=radiusSquared)continue;
+  const max=mhp(e);
+  if(e.hp<max)e.hp=Math.min(max,e.hp+healing);
+ }
+}
 if(u.k==='mon'&&u.o==='a'){const target=u.tg;if(!beginConversion([u],target)){u.o='i';u.tg=null;u.p=[];}return;}
 // An automatic interception stays local or covers a nearby shooter firing at
 // the protected target. Resume Guard when that threat leaves its boundary.

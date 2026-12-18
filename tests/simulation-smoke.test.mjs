@@ -453,6 +453,8 @@ globalThis.__CK_TEST__ = {
         if(index===13)straitAssaultStarted=true; // Secure relics, then keep the land siege active even if the opening fleet sinks. // Paid replacements and survivors continue the Tidewatch siege.
         if(index===9){if(!greywatchAssaultStarted)greywatchAssaultTime=S.t;greywatchAssaultStarted=true} // Persist after siege casualties.
         const enemyCastle = S.bs.find(building => building.t === 1 && building.k === 'castle' && building.hp > 0);
+        // Silence Kronburg’s two flank towers before breaching the stronger Castle.
+        const flank=index===4&&S.bs.find(b=>b.t===1&&b.campaignFlank==='kronburg'&&b.hp>0);
         const enemyTC = tcOf(1);
         if(index===12&&enemyTC&&enemyTC.hp<enemyTC.mh*.9)goldenCoastCapitalBreach=true;
         const enemyKing = index === 5 ? S.us.find(unit => unit && unit.t === 1 && unit.k === 'king' && unit.hp > 0) : null;
@@ -560,7 +562,7 @@ globalThis.__CK_TEST__ = {
                 (coastalBreach&&['arc','xbow','mil','knight'].includes(unit.k)?
                   (coastalRepairer||coastalLocalDefender||enemyTC)
                   :nearCapital?(coastalLocalDefender||coastalRepairer||enemyTC):enemyTC)
-                :(defender||(enemyCastle||enemyTC))));
+                :(defender||flank||enemyCastle||enemyTC)));
           if (target && (unit.o !== 'a' || unit.tg !== target)) { unit.o = 'a'; unit.tg = target; unit.p = []; unit.rp = 0;
             if(index===9){greywatchOrders++;if(!S.us.some(u=>u&&u.t===0&&u.k==='ram'&&u.hp>0))greywatchOrdersAfterRamLoss++}
           }

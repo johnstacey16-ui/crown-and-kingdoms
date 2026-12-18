@@ -161,7 +161,7 @@ const TREE_EFFECTS={
  siegeEngineers:'Improves siege range and damage against buildings.',siegeup:'Adds health and attack to siege units.',
  navalAtk:'Selected warships gain 3 attack.',navalHull:'Ships gain additional hit points.',
  blood:'Eligible mounted units gain 20 HP.',chem:'Unlocks gunpowder units and boosts attack.',
- ut3:'Fire Ships gain range.',ut3p:'Cataphracts deal trample damage.',
+ ut3:'Fire Ships +1 range. Wider Dromon blast. Bombard Towers gain splash.',ut3p:'Cataphracts deal 5 damage to enemies near the target.',
  ut4p:'Castles hit harder and take less damage.',ut5:'Castles gain 3 range.',ut5p:'Siege gains melee armour.',
  ut6p:'Castles and towers fire faster.',ut7p:'Archers, Crossbowmen and Longships gain 1 attack.',
  ut8:'Camels and Mamelukes gain 20 HP.',ut10:'Stone Walls, Gates and Watch Towers gain 50% HP.',ut10p:'Chu Ko Nu gain 2 attack and Scorpions gain 4.',

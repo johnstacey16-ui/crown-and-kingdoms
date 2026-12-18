@@ -23,8 +23,8 @@ test('initial Indian Villagers have standard health and a discounted price from 
  assert.equal(run("unitTrainingCost(0,'vil').f"),46);
  assert.equal(run("unitTrainingCost(1,'vil').f"),50);
  assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='vil').every(u=>u.hp===U.vil.hp)"),true);
- assert.equal(run("S.bs.find(b=>b.t===1&&b.k==='tc').mh"),Math.round(run('B.tc.hp')*1.15));
- assert.equal(run("S.bs.find(b=>b.t===1&&b.k==='tc').hp"),Math.round(run('B.tc.hp')*1.15));
+ assert.equal(run("S.bs.find(b=>b.t===1&&b.k==='tc').mh"),Math.round(run('B.tc.hp')*1.10));
+ assert.equal(run("S.bs.find(b=>b.t===1&&b.k==='tc').hp"),Math.round(run('B.tc.hp')*1.10));
  assert.equal(run("S.bs.find(b=>b.t===0&&b.k==='tc').hp"),run('B.tc.hp'));
 });
 
@@ -33,8 +33,8 @@ test('new production inherits bonuses once; initial entities are not doubled',()
  const before=run("S.us.filter(u=>u.t===0&&u.k==='vil').map(u=>u.hp).join(',')");
  assert.equal(run("addU(0,'vil',12,12).hp"),run('U.vil.hp'));
  assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='vil').slice(0,-1).map(u=>u.hp).join(',')"),before);
- assert.equal(run("addB(1,'house',40,40,true).hp"),Math.round(run('B.house.hp')*1.15));
- assert.equal(run("S.bs.find(b=>b.t===1&&b.k==='tc').mh"),Math.round(run('B.tc.hp')*1.15));
+ assert.equal(run("addB(1,'house',40,40,true).hp"),Math.round(run('B.house.hp')*1.10));
+ assert.equal(run("S.bs.find(b=>b.t===1&&b.k==='tc').mh"),Math.round(run('B.tc.hp')*1.10));
 });
 
 test('civilizations without starting HP modifiers keep baseline health and seeded creation is repeatable',()=>{
@@ -52,7 +52,7 @@ test('starting reconciliation is idempotent per team and does not alter subseque
  const after=run("JSON.stringify({units:S.us.map(u=>[u.netId,u.t,u.k,u.hp]),buildings:S.bs.map(b=>[b.netId,b.t,b.k,b.hp,b.mh]),rng:S.r.state(),next:S.netNext})");
  assert.equal(after,before,'retrying startup reconciliation must not double HP or change seeded creation');
  assert.equal(run("addU(0,'vil',14,14).hp"),run("U.vil.hp"));
- assert.equal(run("addB(1,'house',30,30,true).hp"),Math.round(run('B.house.hp')*1.15));
+ assert.equal(run("addB(1,'house',30,30,true).hp"),Math.round(run('B.house.hp')*1.10));
  const afterSpawn=run("JSON.stringify({units:S.us.map(u=>u.hp),buildings:S.bs.map(b=>[b.hp,b.mh])})");
  run("applyStartingCivilizationBonuses(0);applyStartingCivilizationBonuses(1)");
  assert.equal(run("JSON.stringify({units:S.us.map(u=>u.hp),buildings:S.bs.map(b=>[b.hp,b.mh])})"),afterSpawn,
@@ -66,7 +66,7 @@ test('starting reconciliation is independently tracked for successive new worlds
  const after=run("JSON.stringify({hp:S.us.filter(u=>u.t===0&&u.k==='vil').map(u=>u.hp),tc:S.bs.find(b=>b.t===1&&b.k==='tc').hp})");
  assert.equal(after,before);
  assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='vil').every(u=>u.hp===U.vil.hp)"),true);
- assert.equal(run("S.bs.find(b=>b.t===1&&b.k==='tc').hp"),Math.round(run("B.tc.hp")*1.15));
+ assert.equal(run("S.bs.find(b=>b.t===1&&b.k==='tc').hp"),Math.round(run("B.tc.hp")*1.10));
 });
 
 test('civilization stat bonus helpers are kingdom-owned and preserve additive team isolation',()=>{
@@ -94,4 +94,40 @@ test('Hunnic starting camps grant room without changing seeded starting resource
  assert.equal(run('S.res[0].w'),run('S.res[1].w'));
  run('popLimit=15');
  assert.equal(run('capOf(0)'),15);
+});
+
+test('Byzantine age advances preserve damage, construction, allied palisades and destroyed buildings',()=>{
+ const run=match(3,31);
+ run(`const town=S.bs.find(b=>b.t===0&&b.k==='tc'),other=S.bs.find(b=>b.t===1&&b.k==='tc');
+  town.hp-=57;
+  const wall=addB(0,'palisade',16,14,true),lost=addB(0,'house',12,12,true),site=addB(0,'house',18,18,false);
+  lost.hp=0;site.pr=B.house.bt/2;site.hp=1+site.mh/2;
+  setDiplomacy(0,1,'ally')`);
+ for(const [age,factor] of [1.1,1.2,1.3,1.4].entries()){
+  if(age)run("town.rs={k:'age',t:1};upB(town,1)");
+  run('grantCivilizationAgeResearch(0)');
+  assert.equal(run('S.age[0]'),age);
+  assert.equal(run('town.mh'),Math.round(run('B.tc.hp')*factor));
+  assert.equal(run('town.hp'),run('town.mh-57'));
+  assert.equal(run('other.hp'),run('B.tc.hp'));
+  assert.equal(run('lost.hp'),0);
+  assert.equal(run('site.pr'),run('B.house.bt/2'));
+  assert.equal(run('site.hp'),run('1+site.mh/2'));
+  assert.equal(run('site.mh'),Math.round(run('B.house.hp')*factor));
+  assert.equal(run('wall.mh'),Math.round(run('B.palisade.hp')*factor*4/3));
+  assert.equal(run("addB(0,'palisade',24+S.age[0],23,true).hp"),run('wall.mh'));
+ }
+});
+
+test('Byzantine advanced starts and current saves agree with new construction',()=>{
+ const run=match(3,1);
+ for(const [mode,age] of [[0,2],[1,3]]){
+  run(`startAge=${mode?0:age};gameMode=${mode};start()`);
+  const expected=Math.round(run('B.tc.hp')*(age===2?1.3:1.4));
+  assert.equal(run("S.bs.find(b=>b.t===0&&b.k==='tc').hp"),expected);
+  assert.equal(run("saveG(false,'ck_byz_building')"),true);
+  assert.equal(run("loadG(false,'ck_byz_building')"),true);
+  assert.equal(run("S.bs.find(b=>b.t===0&&b.k==='tc').mh"),expected);
+  assert.equal(run("addB(0,'tc',21,21,true).hp"),expected);
+ }
 });

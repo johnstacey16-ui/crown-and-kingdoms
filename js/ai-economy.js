@@ -38,7 +38,7 @@ function aiRebal(vil,R,t=1){
  }
  // Fund Castle and Imperial advancement with sufficient food gatherers. Only
  // one reachable, empty-handed worker changes jobs per AI decision tick.
- if((S.age[t]===1||S.age[t]===2)&&nv>=(S.age[t]===1?22:24)&&ageRequirements(t).ready&&R.f<AG[S.age[t]+1].cost.f&&assigned.f<Math.ceil(nv*.55)){
+ if((S.age[t]===1||S.age[t]===2)&&nv>=(S.age[t]===1?22:24)&&ageRequirements(t).ready&&R.f<ageAdvanceOffer(t).cost.f&&assigned.f<Math.ceil(nv*.55)){
   if(move('f',['g','w']))return;
  }
  if(R.w>800){

@@ -37,21 +37,21 @@ assert.match(aiDefence, /if\(u\.tg===safe\)\{u\.o='i';u\.tg=null;u\.p=\[\];u\.rp
 console.log('ai-research-priority: military upgrades respond to own army composition and naval threats');
 
 
-function mongolResearch(kind,keys){
+function researchScenario(kind,keys,civ=2){
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
  vm.runInContext(source+`
   seedOv=123456;kingdoms=2;msz=0;cmp=null;start();snd=0;S.us=[];S.bs=[];
-  S.civ=[0,2];S.age[1]=3;S.tech[1]={};S.res[1]={w:3000,f:3000,g:3000,s:500};
+  S.civ=[0,${civ}];S.age[1]=3;S.tech[1]={};S.res[1]={w:3000,f:3000,g:3000,s:500};
   const producer=addB(1,'${kind}',12,12,true);
   for(const k of rsOf(producer))if(!${JSON.stringify(keys)}.includes(k))S.tech[1][k]=1;
-  const plan=()=>aiPlanResearch(1,{...aiTeamRoster(1),R:S.res[1],humanShips:[],composition:{}});
+  const plan=(composition={})=>aiPlanResearch(1,{...aiTeamRoster(1),R:S.res[1],humanShips:[],composition});
   globalThis.readResearch=code=>eval(code);`,sandbox);
  return sandbox.readResearch;
 }
 
 test('Elite Steppe Lancer AI requires four fielded or paid riders and the whole budget',()=>{
- const run=mongolResearch('stable',['eliteSteppe']);
+ const run=researchScenario('stable',['eliteSteppe']);
  run(`for(let i=0;i<3;i++)addU(1,'steppe',25+i,20);
   addU(0,'steppe',26,21);addU(1,'steppe',27,21).hp=0;
   addU(1,'steppe',28,21).ld=producer;
@@ -68,7 +68,7 @@ test('Elite Steppe Lancer AI requires four fielded or paid riders and the whole 
 });
 
 test('Drill AI distinguishes Siege Workshop orders from Trebuchets and dead units',()=>{
- const run=mongolResearch('castle',['ut2p']);
+ const run=researchScenario('castle',['ut2p']);
  run(`globalThis.shop=addB(1,'siege',18,18,true);
   shop.q=[{k:'ram',t:20}];shop.hp=0;
   addU(1,'treb',25,20);addU(1,'mang',26,20).hp=0;plan()`);
@@ -80,7 +80,7 @@ test('Drill AI distinguishes Siege Workshop orders from Trebuchets and dead unit
 });
 
 test('Nomads AI protects a threatened House before Drill, ignoring foundations and earlier losses',()=>{
- const run=mongolResearch('castle',['ut2','ut2p']);
+ const run=researchScenario('castle',['ut2','ut2p']);
  run(`globalThis.home=addB(1,'house',18,18,false);
   addB(1,'house',23,18,true).hp=0;addB(0,'house',26,18,true).hp=1;
   plan()`);
@@ -94,11 +94,42 @@ test('Nomads AI protects a threatened House before Drill, ignoring foundations a
 });
 
 test('Nomads becomes worthwhile at four completed Houses without a raid',()=>{
- const run=mongolResearch('castle',['ut2']);
+ const run=researchScenario('castle',['ut2']);
  run("for(let i=0;i<3;i++)addB(1,'house',18+3*i,18,true);plan()");
  assert.equal(run('producer.rs?.k'),undefined);
  run("addB(1,'house',27,18,true);plan()");
  assert.equal(run('producer.rs?.k'),'ut2');
  assert.equal(run('S.res[1].w'),2700);
  assert.equal(run('S.res[1].g'),2850);
+});
+
+test('Greek Fire AI invests only in active defences or fielded and paid ships that benefit',()=>{
+ for(const recipient of ["addU(1,'fire',20,22)","dock.q=[{k:'dromon',t:20}]","tower.done=true"]){
+  const run=researchScenario('castle',['ut3'],3);
+  run(`globalThis.dock=addB(1,'dock',18,18,true);dock.q=[{k:'gal',t:20}];
+   globalThis.tower=addB(1,'bombardTower',22,18,false);
+   addU(0,'dromon',25,20);addU(1,'fire',26,20).hp=0;
+   addB(1,'tower',27,18,true);plan()`);
+  assert.equal(run('producer.rs?.k'),undefined);
+  run(recipient+';plan()');
+  assert.equal(run('producer.rs?.k'),'ut3');
+  assert.equal(run('S.res[1].f'),2750);
+  assert.equal(run('S.res[1].g'),2700);
+ }
+});
+
+test('Byzantine AI commits to three Cataphracts and chooses trample first against infantry masses',()=>{
+ for(const [humanInf,first,second] of [[3,'eliteCataphract','ut3p'],[4,'ut3p','eliteCataphract']]){
+  const run=researchScenario('castle',['ut3','ut3p','eliteCataphract'],3);
+  run(`addU(1,'cata',25,20);addU(1,'cata',26,20);addU(1,'cata',27,20).ld=producer;
+   addU(0,'cata',25,21);addU(1,'cata',26,21).hp=0;
+   globalThis.other=addB(1,'castle',18,18,true);other.q=[{k:'treb',t:20}];plan()`);
+  assert.equal(run('producer.rs?.k'),undefined);
+  run(`other.q=[{k:'cata',t:20}];plan({humanInf:${humanInf}})`);
+  assert.equal(run('producer.rs?.k'),first);
+  run('upB(producer,50);plan()');
+  assert.equal(run('producer.rs?.k'),second);
+  assert.equal(run('S.res[1].f'),1000);
+  assert.equal(run('S.res[1].g'),1600);
+ }
 });

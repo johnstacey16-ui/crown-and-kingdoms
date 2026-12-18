@@ -956,3 +956,37 @@ test('Briton shepherds gather faster without adding food or moving resource tile
  assert.equal(run('loadG()'),true);
  assert.equal(run('S.nodes.filter(n=>n.herdable===1).length'),2);
 });
+
+test('Byzantine counter prices agree across the tree, peer menu, payment and refunds after upgrades',()=>{
+ const {run}=fixture(),copy=code=>JSON.parse(run('JSON.stringify('+code+')'));
+ run('S.civ=[0,3];S.tech[1]={pike:1,halb:1,hcamel:1,elsk:1}');
+ for(const [building,unit,price,x] of [['bar','spear',{f:26,w:19},10],['rng','skirm',{f:19,w:26},16],['stable','camel',{f:41,g:45},22]]){
+  run(`globalThis.trainer=addB(1,'${building}',${x},10,true);globalThis.kind='${unit}'`);
+  assert.deepEqual(copy('unitTrainingCost(0,kind)'),copy('U[kind].cost'));
+  assert.deepEqual(copy('technologyTreeModel(1).buildings.find(b=>b.id===trainer.k).units.find(u=>u.id===kind).cost'),price);
+  assert.deepEqual(copy('CK_GAME_COMMANDS.buildingOptions(S,1,trainer).find(o=>o.value===kind).cost'),price);
+  const budget={w:0,g:0,s:0,...price};
+  run(`S.res[1]=${JSON.stringify(budget)};S.res[1].f--`);
+  assert.equal(run('train(trainer,kind)'),false);
+  assert.equal(run('S.res[1].f++;train(trainer,kind)'),true);
+  assert.deepEqual(copy('S.res[1]'),{f:0,w:0,g:0,s:0});
+  assert.deepEqual(copy('trainer.q[0].paidCost'),price);
+  assert.equal(run('cancelQ(trainer)'),true);
+  assert.deepEqual(copy('S.res[1]'),budget);
+ }
+ for(const k of ['knight','cata','camelscout','flamecamel','arc'])
+  assert.deepEqual(copy(`unitTrainingCost(1,'${k}')`),copy(`U.${k}.cost`));
+});
+
+test('Byzantine AI can spend exactly the discounted spear price above its Castle Age reserve',()=>{
+ const {run}=fixture();
+ run(`S.civ[1]=3;S.age[1]=1;S.res[1]={f:825,w:19,g:200,s:0};
+  addB(1,'rng',10,10,true);addB(1,'stable',16,10,true);
+  globalThis.bar=addB(1,'bar',22,10,true);
+  globalThis.plan=()=>aiPlanMilitaryTraining(1,{my:[],arm:Array(8).fill({k:'mil'}),vil:Array(22),bl:[bar],tc:castles[1],
+   R:S.res[1],humanArmy:[],humanShips:[],navalThreatCount:0,composition:{humanCav:3,humanRanged:0,humanSiege:0,humanInf:0}})`);
+ assert.equal(run('ageRequirements(1).ready'),true);
+ assert.equal(run('plan();bar.q.length'),0);
+ assert.equal(run('S.res[1].f++;plan();bar.q[0]?.k'),'spear');
+ assert.equal(run('S.res[1].f===800&&S.res[1].g===200&&S.res[1].w===0'),true);
+});
