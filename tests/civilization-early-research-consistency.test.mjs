@@ -712,3 +712,40 @@ test('Byzantine AI advances with exactly its discounted Imperial budget',()=>{
  assert.equal(run('aiCentre.rs?.k'),'age');
  assert.equal(run('S.res[1].f+S.res[1].g'),0);
 });
+
+test('Viking age advances grant Town Centre economy research once without spending or occupying the queue',()=>{
+ const run=game();
+ run(`S.civ=[7,0];S.age=[0,0];globalThis.worker=addU(0,'vil',12,13);
+  globalThis.foreign=addU(1,'vil',13,13);globalThis.advance=()=>{tc.rs={k:'age',t:1};upB(tc,1)}`);
+ const budget=snapshot(run,'S.res[0]');
+ for(const [age,capacity] of [0,3,10,10].entries()){
+  if(age)run('advance()');
+  assert.equal(run('S.age[0]'),age);
+  assert.equal(run('gatherCapacity(worker)'),run('CAP')+capacity);
+  assert.ok(Math.abs(run('unitSpeed(worker)/U.vil.sp')-(1+Math.min(age,2)*.1))<1e-8);
+  assert.equal(run('gatherCapacity(foreign)'),run('CAP'));
+  for(const [key,unlock] of [['wheel',1],['handcart',2]]){
+   const item=snapshot(run,`technologyTreeModel(0,S).buildings.find(b=>b.id==='tc').research.find(r=>r.id==='${key}')`);
+   assert.equal(item.duration,0);
+   assert.deepEqual(item.cost,{});
+   assert.equal(item.state,age>=unlock?'researched':'locked');
+   assert.deepEqual(commandOption(run,'tc',key).cost,{});
+   assert.equal(run(`CK_GAME_COMMANDS.execute({type:'research',entities:[tc.netId],value:'${key}'},0,2)`),false);
+  }
+  run('grantCivilizationAgeResearch(0)');
+  assert.deepEqual(snapshot(run,'S.res[0]'),budget);
+  assert.equal(run('!!tc.rs'),false);
+ }
+});
+
+test('Viking advanced starts and saves apply only the economy technologies earned at that age',()=>{
+ const run=game();
+ for(const age of [0,1,2,3]){
+  run(`civ=7;aiCiv=0;startAge=${age};start()`);
+  assert.equal(run('saveG(false,"ck_viking_economy")'),true);
+  assert.equal(run('loadG(false,"ck_viking_economy")'),true);
+  assert.equal(run('!!S.tech[0].wheel'),age>=1);
+  assert.equal(run('!!S.tech[0].handcart'),age>=2);
+  assert.equal(run('!!(S.tech[1].wheel||S.tech[1].handcart)'),false);
+ }
+});

@@ -176,3 +176,53 @@ test('enemy Cataphracts register as cavalry and only actual siege triggers Citad
  run("foes.push(addU(0,'ram',26,20));plan(aiHostileComposition(foes))");
  assert.equal(run('producer.rs?.k'),'ut4p');
 });
+
+test('Ironclad covers Siege Towers while Furor Celtica requires a health recipient',()=>{
+ for(const [civ,key] of [[5,'ut5p'],[6,'ut6']]){
+  const run=researchScenario('castle',[key],civ);
+  run(`globalThis.shop=addB(1,'siege',22,18,true);
+   shop.q=[{k:'siegeTower',t:20}];addU(0,'treb',22,24);addU(1,'ram',22,21).hp=0;plan()`);
+  if(civ===6){
+   assert.equal(run('producer.rs?.k'),undefined);
+   run("addU(1,'treb',26,22);plan()");
+  }
+  assert.equal(run('producer.rs?.k'),key);
+ }
+});
+
+test('Stronghold counts completed Towers and Crenellations protects Castles only',()=>{
+ for(const [civ,key] of [[5,'ut5'],[6,'ut6p']]){
+  const run=researchScenario('castle',[key],civ);
+  run("globalThis.tower=addB(1,'tower',21,18,false);plan()");
+  assert.equal(run('producer.rs?.k'),undefined);
+  run('tower.done=true;tower.hp=tower.mh;plan()');
+  if(civ===5){
+   assert.equal(run('producer.rs?.k'),undefined);
+   run('producer.hp-=10;plan()');
+  }
+  assert.equal(run('producer.rs?.k'),key);
+ }
+});
+
+test('Viking AI weighs Chieftains against Bogsveigar using queued Longships and enemy cavalry',()=>{
+ for(const [humanCav,key] of [[0,'ut7p'],[2,'ut7']]){
+  const run=researchScenario('castle',['ut7','ut7p'],7);
+  run("addU(1,'skirm',26,18);addU(1,'gal',23,18);plan({humanCav:3})");
+  assert.equal(run('producer.rs?.k'),undefined);
+  run(`addU(1,'mil',23,20);addU(1,'xbow',23,21);
+   addB(1,'dock',20,26,true).q=[{k:'longship',t:25}];plan({humanCav:${humanCav}})`);
+  assert.equal(run('producer.rs?.k'),key);
+ }
+});
+
+test('Teuton, Celt and Viking Elite orders require three fielded or queued unique units',()=>{
+ for(const [civ,kind,key] of [[5,'tk','eliteTeutonicKnight'],[6,'woad','eliteWoadRaider'],[7,'bers','eliteBerserk']]){
+  const run=researchScenario('castle',[key],civ);
+  run(`addU(1,'${kind}',23,20);addU(1,'${kind}',23,21);
+   addU(1,'${kind}',24,22).ld=producer;plan()`);
+  assert.equal(run('producer.rs?.k'),undefined);
+  run(`addB(1,'castle',21,18,true).q=[{k:'${kind}',t:20}];plan()`);
+  assert.equal(run('producer.rs?.k'),key);
+  assert.equal(run('S.res[1].g'),run('3000-TE.'+key+'.cost.g'));
+ }
+});

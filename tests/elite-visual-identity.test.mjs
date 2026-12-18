@@ -60,7 +60,7 @@ test('every current civilization has a visible researched Elite cue with team is
  }
 });
 
-function mountedFixture(){
+function rankFixture(){
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
  const modules=['assets','network-sync','network-commands','network-unit-projection','network-unit-render','network-unit-map'];
@@ -81,7 +81,7 @@ function mountedFixture(){
 }
 
 test('Elite Steppe helmet follows eligible owners, projected rank, facing and map scale',()=>{
- const run=mountedFixture();
+ const run=rankFixture();
  run('drawUnit(rider,new Set());renderPeer.drawEntity(getMap().units[0],8,8,"#fff",false)');
  assert.equal(run('calls.length'),0);
  run('S.tech[0].eliteSteppe=1');
@@ -103,11 +103,14 @@ test('Elite Steppe helmet follows eligible owners, projected rank, facing and ma
  assert.deepEqual(JSON.parse(run('JSON.stringify(calls[2])')),['steppe',40/60,false,false]);
 });
 
-for(const [kind,civ,upgrade,name,height] of [
+for(const [kind,civ,upgrade,name,height,paintedHeight=60] of [
  ['cata',3,'eliteCataphract','Cataphract',42],
- ['ele',4,'eliteWarElephant','War Elephant',60]
+ ['ele',4,'eliteWarElephant','War Elephant',60],
+ ['tk',5,'eliteTeutonicKnight','Teutonic Knight',39,46],
+ ['woad',6,'eliteWoadRaider','Woad Raider',39,46],
+ ['bers',7,'eliteBerserk','Berserk',39,46]
 ])test(name+' fallback follows projected rank and yields to dedicated Elite art',()=>{
- const run=mountedFixture();
+ const run=rankFixture();
  run(`S.civ=[${civ},1];S.us=[];rider=addU(0,'${kind}',20,20);
   globalThis.foe=addU(1,'${kind}',21,20);S.tech[1].${upgrade}=1;
   drawUnit(rider,new Set());renderPeer.drawEntity(getMap().units[0],8,8,"#fff",false)`);
@@ -119,11 +122,11 @@ for(const [kind,civ,upgrade,name,height] of [
  assert.equal(run('getMap().battlefield.enemies[0].label'),'Elite '+name);
  run(`drawUnit(rider,new Set());S.tech[0]={};peer.pose.heading=Math.PI;
   renderPeer.drawEntity(peer,8,8,"#fff",false)`);
- assert.equal(run('calls[0][3]'),true,'local procedural rider');
+ assert.equal(run('calls[0][3]'),true,'local procedural unit');
  assert.deepEqual(JSON.parse(run('JSON.stringify(calls[1])')),[kind,8*3.4/height,true,true]);
  run(`unitAssetFrame=()=>({painted:true,f:{w:60,h:60},referenceHeight:60});drawPaintedTroop=()=>{};
   peer.pose.heading=0;renderPeer.drawEntity(peer,12,12,"#fff",false)`);
- assert.deepEqual(JSON.parse(run('JSON.stringify(calls[2])')),[kind,40/60,false,false]);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(calls[2])')),[kind,40/paintedHeight,false,false]);
  run(`unitAssetFrame=()=>({painted:true,elite:true,f:{w:60,h:60},referenceHeight:60,sc:1});
   renderPeer.drawEntity(peer,8,8,"#fff",false);
   S.tech[0].${upgrade}=1;ASSET.n=1;drawUnit(rider,new Set())`);

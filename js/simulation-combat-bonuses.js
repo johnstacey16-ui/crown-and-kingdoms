@@ -695,12 +695,11 @@ function completeConversion(u,target){
   target.hp=0;target.dead=1;target.o='i';target.tg=null;target.p=[];target.pt=null;resetConversion(target);
   return true;
  }
- const factionHealth=!target.s&&(target.k==='kipchak'||
-  (S.civ?.[team]===8||S.civ?.[oldTeam]===8)&&CAMEL_HEALTH_KINDS.has(target.k)||
-  GUNPOWDER_UNITS.has(target.k)&&(S.civ?.[team]===9||S.civ?.[oldTeam]===9));
- if(factionHealth){
-  const hp=unitMaxHealth(target.k,team,S,target.mercKipchak),previous=unitMaxHealth(target.k,oldTeam,S,target.mercKipchak);
-  target.hp=Math.max(1,Math.min(hp,target.hp+hp-previous));
+ // A transfer changes the entire health profile, including Elite and age bonuses.
+ // Keep existing wounds without killing a survivor or rounding fractional HP up.
+ if(!target.s){
+  const previous=mhp(target),next=unitMaxHealth(target.k,team,S,target.mercKipchak);
+  if(next!==previous)target.hp=Math.max(Math.min(1,target.hp),next-Math.max(0,previous-target.hp));
  }
  target.t=team;target.p=[];target.tg=null;target.pt=null;target.o='i';target.autoWorker=0;target.as=0;
  target.guardTarget=null;target.retreating=false;target.retreatTarget=null;target.ut=null;target.unloadBeach=null;
@@ -782,6 +781,8 @@ function attackReload(u){
  const warship=S.civ?.[u.t]===27?burmeseWarshipProfile(u.k,u.t):null;if(warship?.reload!==undefined)return warship.reload;
  if(u.k==='camel'&&S.civ?.[u.t]===13)return U.camel.cd/1.2;
  const base=u.k==='skirm'&&S.tech[u.t]?.imperialSkirmisher?3.05:(u.k==='knight'&&S.tech[u.t]?.pala)||(u.k==='scout'&&S.tech[u.t]?.huss)?1.9:u.k==='fire'&&S.tech[u.t]?.fastFire?.25:U[u.k]?.cd||2;
+ // Celtic cadence uses the Furor Celtica roster even before research.
+ if(S.civ?.[u.t]===6&&TE.ut6.hpb[u.k])return base/1.25;
  if(u.k==='gal'&&S.civ?.[u.t]===8)return base/1.25;
  if(u.k==='scor'&&S.civ?.[u.t]===40&&S.tech?.[u.t]?.ut40)return base/TE.ut40.attackRate.scor;
  const aura=romanCenturionAura(u);

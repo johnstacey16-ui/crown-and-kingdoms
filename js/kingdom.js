@@ -425,8 +425,12 @@ function buildingGarrisonCanBoard(b,u,world=S){
  return buildingGarrisonAccepts(b,u,world)&&!khmerHouseNeedsEvacuation(b,world);
 }
 /* Shared faction-adjusted construction prices for UI, AI and host commands. */
-function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech,ages=S?.age){
+function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip){
  const cost=B[kind]?.cost||{};
+ if(kind==='dock'){
+  const factor=civilizationTeamBonusFactor(team,'dockCost',{civ:civs,dip});
+  return {...cost,w:Math.round(cost.w*factor)};
+ }
  if(kind==='outpost'&&civs?.[team]===17)return {...HUNNIC_SETTLEMENT.cost};
  if(kind==='market'&&civs?.[team]===8)return {...cost,w:cost.w-100};
  const fortification=civs?.[team]===24?CIV[24].fortificationEconomy:null;
@@ -977,6 +981,7 @@ const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civ
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
  const l=(B[b.k]?.rs||[]).filter(k=>(!TE[k]?.miningResource||civilizationBuildingAllowed(b.k,b.t,civs))&&(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index))&&
   (k!=='bombardTower'||BOMBARD_TOWER_CIVILIZATIONS.includes(index))&&
+  (k!=='squires'||index!==6)&&
   (k!=='parthianTactics'||PARTHIAN_TACTICS_CIVILIZATIONS.has(c?.n))&&
   (index===27||index===28||!['twoManSaw','fishingLines','gillnets'].includes(k))&&
   (index===27||!['careening','dryDock','clinkerConstruction','carvelHull','demolitionShip','heatedShot'].includes(k))&&!(index===27&&['galleon','fastFire','navalAtk','navalHull'].includes(k)));
@@ -1059,7 +1064,7 @@ function technologyTreeModel(team=0,world=S){
     reason:completed?'Completed':producer?'Research in progress':reason};
   });
   buildings.push({id:kind,name:populationSupportLabel(kind,team,world),age:unlock.age,pre:unlock.pre,
-   cost:{...civilizationBuildingCost(kind,team,world.civ,world.tech,world.age)},state:unlock.state,
+   cost:{...civilizationBuildingCost(kind,team,world.civ,world.tech,world.age,world.dip??null)},state:unlock.state,
    reason:unlock.reason,units,research});
  }
  return {civilization:c.n,civilizationId:id,age,buildings};

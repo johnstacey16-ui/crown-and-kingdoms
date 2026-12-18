@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {headlessGame} from './helpers/headless-game.mjs';
-function fixture(){
+function fixture(civs=[8,8]){
  const {source,sandbox}=headlessGame();vm.createContext(sandbox);
  const modules=['network-sync','network-commands','network-unit-projection','network-unit-render','network-unit-map'].map(n=>readFileSync(new URL('../js/'+n+'.js',import.meta.url),'utf8')).join('\n');
- vm.runInContext(source+'\n'+modules+`\nseedOv=123456;msz=0;kingdoms=2;cmp=null;gameMode=0;vm=0;startAge=3;startRes=3;start();snd=0;S.civ=[8,8];S.humanTeams=[0,1];S.us=[];S.bs=[];S.nodes=[];S.rel=[];S.pj=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.res.forEach(r=>{r.f=r.w=r.g=r.s=20000});
+ vm.runInContext(source+'\n'+modules+`\nseedOv=123456;msz=0;kingdoms=${civs.length};cmp=null;gameMode=0;vm=0;startAge=3;startRes=3;start();snd=0;S.civ=${JSON.stringify(civs)};S.humanTeams=[0,1];S.us=[];S.bs=[];S.nodes=[];S.rel=[];S.pj=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.res.forEach(r=>{r.f=r.w=r.g=r.s=20000});
  globalThis.monk=addU(0,'mon',20.5,20.5);globalThis.target=addU(1,'mil',23.5,20.5);target.st=4;
  globalThis.run=code=>eval(code);globalThis.hash=()=>CK_SIM_SYNC.worldCheckpoint(S,1).hash;
  globalThis.act=(order,team=0)=>CK_GAME_COMMANDS.execute(order,team,1);`,sandbox);return sandbox;
@@ -224,4 +224,59 @@ test('Byzantine allies double monk healing once per pulse, following live diplom
  assert.equal(c.run("S.dip[0][1]=S.dip[1][0]='ally';upU(monk,1);patient.hp"),26,'two Byzantines do not stack');
  assert.equal(c.run('patient.hp=mhp(patient)-1;upU(monk,1);patient.hp'),c.run('mhp(patient)'));
  assert.equal(c.run('target.hp'),10,'healing keeps its existing ownership rules');
+});
+
+test('Teuton alliances delay live conversions once and changing alliances affects the next roll',()=>{
+ for(const [roll,seconds] of [[0,8],[.99,10]]){
+  const c=fixture([8,8,5,5]);
+  c.run("S.dip=createDiplomacy(4);setDiplomacy(1,2,'ally');setDiplomacy(1,3,'ally');S.r=()=>"+roll);
+  assert.equal(c.act({type:'convert',entities:[c.run('monk.netId')],target:c.run('target.netId')}),true);
+  c.run(`for(let i=0;i<${seconds*30-1};i++)upU(monk,DT)`);
+  assert.equal(c.run('target.t'),1);
+  assert.equal(c.run('upU(monk,DT);target.t'),0);
+  assert.equal(c.run('monk.faith'),0);
+ }
+ const c=fixture([8,8,5]);
+ c.run("S.dip=createDiplomacy(3);S.r=()=>0;beginConversion([monk],target);upU(monk,4);setDiplomacy(1,2,'ally');upU(monk,1)");
+ assert.equal(c.run('target.t'),1);
+ c.run("setDiplomacy(1,2,'neutral');upU(monk,DT)");
+ assert.equal(c.run('target.t'),0);
+});
+
+test('a converted Elite Teutonic Knight retains wounds under the new owner’s health limit',()=>{
+ const c=fixture();
+ c.run(`S.civ=[8,5];S.tech=[{},{eliteTeutonicKnight:1,hpb:{tk:20}}];
+  globalThis.knight=addU(1,'tk',22,20);knight.hp-=13;knight.st=4;
+  S.r=()=>0;beginConversion([monk],knight);upU(monk,8)`);
+ assert.equal(c.run('knight.t'),0);
+ assert.equal(c.run('knight.hp'),c.run('U.tk.hp-13'));
+ c.run("globalThis.other=addU(1,'mon',23,20);completeConversion(other,knight)");
+ assert.equal(c.run('mhp(knight)-knight.hp'),13);
+ c.run('knight.hp=3;completeConversion(monk,knight)');
+ assert.equal(c.run('knight.hp'),1);
+});
+
+test('Teuton free defences follow the scripted age and restore garrison healing at Kronburg',()=>{
+ const c=fixture();
+ // Start the Northern Watch from an Imperial skirmish preference, then Kronburg from Founding.
+ c.run('startAge=3;startScenario(6)');
+ assert.equal(c.run('S.civ[0]'),5);
+ assert.equal(c.run('S.age[0]'),1);
+ assert.equal(c.run('!!(S.tech[0].herbalMedicine||S.tech[0].murderHoles)'),false);
+ c.run('startAge=0;startScenario(4)');
+ assert.equal(c.run('S.age[0]'),2);
+ assert.equal(c.run('S.tech[0].herbalMedicine'),1);
+ assert.equal(c.run('S.tech[0].murderHoles'),1);
+ c.run("globalThis.keep=tcOf(0);globalThis.patient=addU(0,'spear',12,20);patient.hp=10;patient.ld=keep;keep.cg=[patient];upB(keep,10)");
+ assert.equal(c.run('patient.hp'),16);
+});
+
+test('Teuton monks heal at seven tiles but stay inside the eight-tile boundary',()=>{
+ const c=fixture();
+ c.run(`S.civ=[5,8];monk.st=4;
+  globalThis.near=addU(0,'mil',27.5,20.5);globalThis.edge=addU(0,'mil',28.5,20.5);
+  near.hp=edge.hp=10;upU(monk,DT)`);
+ assert.deepEqual(Array.from(c.run('[near.hp,edge.hp]')),[14,10]);
+ c.run('S.civ[0]=8;upU(monk,1)');
+ assert.equal(c.run('near.hp'),14);
 });

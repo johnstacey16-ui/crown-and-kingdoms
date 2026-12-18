@@ -240,10 +240,37 @@ function drawNavalClassMark(ctx,kind,x,y,scale,time=0){
 function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=false,procedural=false){
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
  if(!(projectedElite??researched?.(kind,team)))return false;
- const z=(kind==='steppe'||kind==='cata'||kind==='ele')?scale:Math.max(.45,Math.min(2.4,scale));
+ const rankedFoot=kind==='tk'||kind==='woad'||kind==='bers';
+ const z=(rankedFoot||kind==='steppe'||kind==='cata'||kind==='ele')?scale:Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
- if(kind==='huskarl'){
+ if(rankedFoot){
+  // Fasten each accent at the near shoulder. Painted figures lean forward
+  // while the smaller procedural infantry stand upright.
+  if(mirror)ctx.scale(-1,1);
+  ctx.translate(procedural?-5:kind==='woad'?-6:kind==='tk'?1:-8,procedural?-24:-30);
+  ctx.strokeStyle='#392712';ctx.lineWidth=1;
+  if(kind==='tk'){
+   // Fluted gold pauldron with a dark lower rim.
+   ctx.fillStyle='#e5ad47';ctx.beginPath();ctx.moveTo(-5,2);
+   ctx.quadraticCurveTo(-3,-6,5,-1);ctx.lineTo(4,3);ctx.lineTo(-4,5);
+   ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.strokeStyle='#fff3c6';ctx.beginPath();ctx.moveTo(-3,1);ctx.lineTo(3,0);ctx.stroke();
+  }else if(kind==='woad'){
+   // Two trailing ribbons held by a bronze cloak pin.
+   ctx.fillStyle=teamColor(team);ctx.beginPath();ctx.moveTo(2,0);
+   ctx.lineTo(-10,8);ctx.lineTo(-8,4);ctx.lineTo(-13,4);ctx.lineTo(-1,-2);
+   ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.fillStyle='#ffda76';ctx.beginPath();ctx.arc(0,0,2.7,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }else{
+   // A fur mantle edged with fang pendants and fastened by a garnet.
+   ctx.fillStyle='#fff0cd';ctx.beginPath();ctx.moveTo(-5,-1);
+   ctx.lineTo(-3,6);ctx.lineTo(-1,2);ctx.lineTo(1,7);ctx.lineTo(4,-2);
+   ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.fillStyle='#9f271b';ctx.strokeStyle='#f9c768';ctx.lineWidth=1.5;
+   ctx.beginPath();ctx.arc(0,0,2.8,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }
+ }else if(kind==='huskarl'){
   ctx.fillStyle='#c6d3dd';ctx.strokeStyle='#363d44';ctx.lineWidth=1.3;
   ctx.beginPath();ctx.moveTo(-6,-37);ctx.lineTo(-6,-44);ctx.lineTo(0,-48);
   ctx.lineTo(6,-44);ctx.lineTo(6,-37);ctx.closePath();ctx.fill();ctx.stroke();

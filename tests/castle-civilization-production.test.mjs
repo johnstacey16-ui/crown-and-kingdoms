@@ -588,7 +588,7 @@ test('Teutonic age-dependent melee armour and farm discount are scoped to their 
    assert.equal(run("combatArmor("+kinds[i]+",'p')"),base[i][1]);
   }
  }
- run('CIV[5].fx(0)');
+ run('grantCivilizationAgeResearch(0)');
  assert.equal(run('S.tech[0].armI||0'),0);
  assert.equal(run("civilizationBuildingCost('farm',0).w"),Math.round(run('B.farm.cost.w')*.6));
  assert.equal(run("civilizationBuildingCost('farm',1).w"),run('B.farm.cost.w'));
@@ -614,7 +614,7 @@ test('Teutonic defensive bonuses apply to the owner and conversion resistance fo
   assert.equal(run("civilizationGarrisonCapacity({k:'"+kind+"',t:0})"),run("GAR['"+kind+"']")+extra);
   assert.equal(run("civilizationGarrisonCapacity({k:'"+kind+"',t:1})"),run("GAR['"+kind+"']"));
  }
- run('CIV[5].fx(0)');
+ run('grantCivilizationAgeResearch(0)');
  assert.equal(run('S.tech[0].murderHoles||0'),0);
  assert.equal(run('S.tech[0].herbalMedicine||0'),0);
  run("globalThis.tc=addB(0,'tc',44,20,true);tc.rs={k:'age',t:1};upB(tc,2)");
@@ -622,7 +622,7 @@ test('Teutonic defensive bonuses apply to the owner and conversion resistance fo
  assert.equal(run('S.tech[0].murderHoles'),1);
  assert.equal(run('S.tech[0].herbalMedicine'),1);
  assert.equal(run('S.tech[1].murderHoles||0'),0);
- run('S.tech[0]={};S.age[0]=3;CIV[5].fx(0)');
+ run('S.tech[0]={};S.age[0]=3;grantCivilizationAgeResearch(0)');
  assert.equal(run('S.tech[0].murderHoles'),1);
  assert.equal(run('S.tech[0].herbalMedicine'),1);
 });
@@ -1019,4 +1019,40 @@ test('War Elephants retain their building attack at both ranks and respect defen
  assert.equal(run('S.tech[1].ut4p=1;strike()'),20+30*.75);
  run("castles[1]=addB(1,'feitoria',35,20,true);S.tech[1].mas=1");
  assert.equal(run('strike()'),47);
+});
+
+test('Viking allies discount Dock menus and construction once, using the supplied diplomacy',()=>{
+ const {run}=fixture();
+ run(`S.civ=[0,7];S.dip=createDiplomacy(2);setDiplomacy(0,1,'ally');
+  globalThis.worker=addU(0,'vil',45,38);mode='play';
+  for(let y=42;y<48;y++)for(let x=40;x<52;x++)S.wt[y*W+x]=1`);
+ assert.equal(run("civilizationBuildingCost('dock',1).w"),128);
+ assert.equal(run("civilizationBuildingCost('dock',0,[0,7,7],S.tech,S.age,[['self','ally','ally']]).w"),128);
+ for(const expr of ["technologyTreeModel(0,preview).buildings.find(b=>b.id==='dock')","CK_GAME_COMMANDS.buildOptions(preview,0).flat().find(o=>o.value==='dock')"]){
+  run('globalThis.preview={...S,dip:createDiplomacy(2)}');
+  assert.equal(run(expr+'.cost.w'),150);
+  run('preview=S');
+  assert.equal(run(expr+'.cost.w'),128);
+ }
+ const command="CK_GAME_COMMANDS.execute({type:'build',entities:[worker.netId],value:'dock',point:{x:44,y:40}},0,2)";
+ run('S.res[0].w=127');
+ assert.equal(run(command),false);
+ run("S.res[0].w++;setDiplomacy(0,1,'neutral')");
+ assert.equal(run(command),false);
+ run("setDiplomacy(0,1,'ally')");
+ assert.equal(run(command),true);
+ assert.equal(run('S.res[0].w'),0);
+ assert.equal(run('B.dock.cost.w'),150);
+});
+
+test('AI Dock selection and payment share the Viking team price',()=>{
+ const {run}=fixture();
+ run(`S.civ=[7,0];S.dip=createDiplomacy(2);setDiplomacy(0,1,'ally');
+  globalThis.town=addB(1,'tc',40,30,true);globalThis.builder=addU(1,'vil',43,34);
+  for(let y=42;y<48;y++)for(let x=40;x<52;x++)S.wt[y*W+x]=1;
+  S.res[1].w=127;aiDock([builder],town,1)`);
+ assert.equal(run("S.bs.some(b=>b.k==='dock')"),false);
+ run('S.res[1].w++;aiDock([builder],town,1)');
+ assert.equal(run("builder.tg?.k"),'dock');
+ assert.equal(run('S.res[1].w'),0);
 });
