@@ -211,19 +211,19 @@ test('AI waits for four Knights before buying the expensive Paladin upgrade',()=
 });
 
 test('paid Light Cavalry to Hussar preserves damage, costs and the scout identity for all soldiers',()=>{
- const c=fixture();c("S.civ[0]=2;globalThis.rider=addU(0,'scout',16.5,30.5);rider.hp=30;globalThis.dead=addU(0,'scout',18.5,30.5);dead.hp=0;globalThis.foreign=addU(1,'scout',20.5,30.5)");
+ const c=fixture();c("S.civ[0]=2;globalThis.rider=addU(0,'scout',16.5,30.5);rider.hp-=15;globalThis.dead=addU(0,'scout',18.5,30.5);dead.hp=0;globalThis.foreign=addU(1,'scout',20.5,30.5)");
  assert.equal(c("research(structures.stable,'huss')"),false,'Light Cavalry is required');
  assert.equal(c("research(structures.stable,'lcav')"),true);c('upB(structures.stable,45)');
- assert.equal(c('rider.hp'),45);assert.equal(c('mhp(rider)'),60);
+ assert.equal(c('rider.hp'),63);assert.equal(c('mhp(rider)'),78);
  assert.equal(c("research(structures.stable,'huss')"),true);c('upB(structures.stable,49)');
  assert.equal(c("unitName('scout',0)"),'Light Cavalry');c('upB(structures.stable,1)');
- assert.equal(c("unitName('scout',0)"),'Hussar');assert.equal(c('rider.hp'),60);assert.equal(c('mhp(rider)'),75);
+ assert.equal(c("unitName('scout',0)"),'Hussar');assert.equal(c('rider.hp'),83);assert.equal(c('mhp(rider)'),98);
  assert.equal(c('dead.hp'),0);assert.equal(c('foreign.hp'),45);assert.equal(c('attackReload(rider)'),1.9);assert.equal(c('attackReload(foreign)'),2);assert.equal(c('unitSpeed(rider)'),1.5);
  assert.equal(c('S.res[0].f'),9350);assert.equal(c('S.res[0].g'),9350);
  c("globalThis.monk=addU(1,'mon',24.5,30.5);monk.hp=1000;dmgT(rider,monk)");assert.equal(c('1000-monk.hp'),19,'seven base attack plus twelve anti-Monk bonus');
  c("globalThis.victim=addU(1,'vil',26.5,30.5);victim.hp=1000;dmgT(rider,victim)");assert.equal(c('1000-victim.hp'),7,'Hussar retains Light Cavalry attack against other units');
- c("globalThis.newRider=addU(0,'scout',28.5,30.5)");assert.equal(c('newRider.hp'),75);
- assert.equal(c("research(structures.stable,'blood')"),true);c('upB(structures.stable,40)');assert.equal(c('mhp(rider)'),95);assert.equal(c("addU(0,'scout',30.5,30.5).hp"),95,'Bloodlines stacks for future Hussars');
+ c("globalThis.newRider=addU(0,'scout',28.5,30.5)");assert.equal(c('newRider.hp'),98);
+ assert.equal(c("research(structures.stable,'blood')"),true);c('upB(structures.stable,40)');assert.equal(c('mhp(rider)'),118);assert.equal(c("addU(0,'scout',30.5,30.5).hp"),118,'Bloodlines stacks for future Hussars');
  assert.equal(c('rider.k'),'scout');assert.equal(c('foreign.k'),'scout');
 });
 
@@ -241,7 +241,7 @@ test('active Hussar research and completed stats survive current-build save/load
  const c=fixture();c("S.civ[0]=2;S.tech[0]={lcav:1,hpb:{scout:15},atkb:{scout:2}};globalThis.rider=addU(0,'scout',16.5,30.5);globalThis.stableId=structures.stable.netId;globalThis.riderId=rider.netId;research(structures.stable,'huss');upB(structures.stable,20)");
  assert.equal(c('saveG()'),true);assert.equal(c('loadG()'),true);
  c('structures.stable=S.bs.find(b=>b.netId===stableId);rider=S.us.find(u=>u.netId===riderId)');assert.equal(c('structures.stable.rs.t'),30);
- c('upB(structures.stable,30)');assert.equal(c('mhp(rider)'),75);assert.equal(c("unitName('scout',0)"),'Hussar');assert.equal(c('attackReload(rider)'),1.9);
+ c('upB(structures.stable,30)');assert.equal(c('mhp(rider)'),98);assert.equal(c("unitName('scout',0)"),'Hussar');assert.equal(c('attackReload(rider)'),1.9);
  assert.equal(c('saveG()'),true);assert.equal(c('loadG()'),true);assert.equal(c('S.tech[0].hpb.scout'),30);assert.equal(c('S.tech[0].atkb.scout'),2);
 });
 

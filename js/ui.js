@@ -107,22 +107,34 @@ function treeFit(value,width,size){
  const str=String(value??''),cap=Math.max(1,Math.floor(width/(size*.58)));
  return str.length>cap?str.slice(0,Math.max(0,cap-1))+'…':str;
 }
+// The opening row uses the same left/right controls to page through bonuses.
+function treeLayout(){
+ const margin=Math.min(40,Math.max(10,CW*.04),Math.max(10,(CH-330)/2)),left=margin+18;
+ return {margin,left,width:CW-2*left};
+}
+function treeBonuses(model){
+ const {width}=treeLayout(),size=CW>=850?17:14;
+ const lines=infoWrap(CIV[model.civilizationId]?.d||'',width,size);
+ const perPage=Math.floor(100/(size+3));
+ return {lines,perPage,size,count:Math.max(1,Math.ceil(lines.length/perPage))};
+}
 // Slot zero shows the building. Further slots follow its eligible roster.
 let treeSlot=0;
 function treeCtl(){
  if(E[1]||E[0]||E[9]){mode='pause';return}
  if(!E[12]&&!E[13]&&!E[14]&&!E[15])return;
- const buildings=technologyTreeModel(0,S).buildings;
+ const model=technologyTreeModel(0,S),buildings=model.buildings;
  if(E[12]||E[13]){
   tsc=Math.max(0,Math.min(buildings.length,tsc+(E[13]?1:-1)));
   treeSlot=0;return;
  }
- const b=buildings[tsc-1];if(!b)return;
- const count=1+b.units.length+b.research.length;
+ const b=buildings[tsc-1];
+ const count=b?1+b.units.length+b.research.length:treeBonuses(model).count;
  treeSlot=(treeSlot+(E[15]?1:-1)+count)%count;
 }
 // Supplement command tooltips for effects applied by simulation rules.
 const TREE_EFFECTS={
+ eliteSteppe:'+15 base HP, +3 attack, +1 pierce armour. Trains in 20s before bonuses.',
  eliteLongbowman:'+5 HP, +1 attack, +1 range and +1 pierce armour.',
  sanctity:'Monks and Warrior Priests gain 15 HP.',gath:'Workers gather 25% faster.',carry:'Workers carry 5 more resources.',
  demolitionShip:'Demolition Ships gain HP.',ut0p:'Throwing Axemen gain 1 range.',ut2p:'Siege Workshop units move 50% faster.',
@@ -192,10 +204,11 @@ function treeDetail(b,slot){
 }
 function drawTree(){
  X.fillStyle='#10131c';X.fillRect(0,0,CW,CH);
- const margin=Math.min(40,Math.max(10,CW*.04)),left=margin+18;
+ const {margin,left,width}=treeLayout();
  panel(margin,margin,CW-margin*2,CH-margin*2);
  tx('TECHNOLOGY TREE',CW/2,margin+52,Math.min(32,Math.max(22,CW/33)),'#f2c14e','center');
- const model=technologyTreeModel(0,S),TL=treeRows(model),count=treePageRows(CH);
+ const model=technologyTreeModel(0,S),TL=treeRows(model);
+ const count=Math.max(1,Math.min(treePageRows(CH),Math.floor((CH-margin*2-252)/26)));
  const chosen=Math.min(Math.max(0,tsc),TL.length-1);
  const offset=Math.max(0,Math.min(chosen-Math.floor(count/2),TL.length-count));
  const listTop=margin+98,rowHeight=Math.min(44,(CH-margin*2-252)/count);
@@ -217,7 +230,13 @@ function drawTree(){
   tx(treeFit(status,CW-2*left,14),left,boxY+70,14,'#cbd5e1');
   if(effect)hudLowerLines(effect,CW-2*left,14,3).forEach((line,i)=>
    tx(line,left,boxY+90+i*17,14,'#9ae6b4'));
- }else tx(treeFit(model.civilization||'No civilization',CW-2*left,18),left,boxY+49,18,'#f5d27b');
+ }else{
+  const {lines,perPage,size,count:pages}=treeBonuses(model),page=treeSlot%pages;
+  const pageHint=pages>1?'  ← '+(page+1)+'/'+pages+' →':'';
+  tx(menuFit(model.civilization||'No civilization',width-menuMeasure(pageHint,18),18)+pageHint,left,boxY+24,18,'#f5d27b');
+  lines.slice(page*perPage,(page+1)*perPage).forEach((line,i)=>
+   tx(line,left,boxY+46+i*(size+3),size,'#f1f5f9'));
+ }
  tx(treeFit('↑↓ Buildings  ←→ Details  A/B Back   '+(chosen+1)+'/'+TL.length,CW-2*margin,Math.min(16,Math.max(11,CW/33))),
   CW/2,CH-margin-17,Math.min(16,Math.max(11,CW/33)),'#9ae6b4','center');
 }

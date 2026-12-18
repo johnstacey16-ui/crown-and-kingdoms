@@ -35,7 +35,7 @@ const savingForAge=!!(nextAge&&agePrereqs&&vil.length>=10&&!tc.rs&&S.age[t]<3);
 for(const b of bl)if(b.done&&b.hp>0&&rsOf(b).length&&!b.rs&&(!Array.isArray(b.q)||!b.q.length)){
  const choices=rsOf(b).filter(k=>{
   const e=TE[k],cavalryRequirement={pala:['knight',4],savar:['knight',4],huss:['scout',4],wingedHussar:['scout',2]}[k];
-  if(aiArmyDependentCastleTech(k)&&!techPriority(k))return false;
+  if((aiArmyDependentCastleTech(k)||k==='ut2'||k==='eliteSteppe')&&!techPriority(k))return false;
   if((k==='ut18'||k==='ut18p')&&!bl.some(aiWorkingBarracks))return false;
   if(k==='ut17p'){
    techContext.atheismPriority??=aiAtheismPriority(t);

@@ -73,3 +73,21 @@ test('gold deposits reserve only actual open approach spaces, never arbitrary pe
  run("a.o='i';a.tg=null");
  assert.equal(run('resourceHasWorksite(b,gold)'),true,'worker leaving frees the deposit approach');
 });
+
+test('Mongol hunting multiplies actual wild game harvest once and excludes sheep',()=>{
+ const run=fixture();
+ run(`seedOv=546;kingdoms=2;civ=2;aiCiv=0;start();S.us=[];S.bs=[];S.nodes=[];
+  S.g.fill(0);S.nd.fill(null);S.wt.fill(0);S.tech=[{},{}];
+  globalThis.deer=addN('f',24,24,100);deer.an=1;
+  globalThis.hunter=addU(0,'vil',23.5,24.5);
+  Object.assign(hunter,{o:'g',tg:deer,ct:'f',ret:0,car:0,autoWorker:0});
+  upU(hunter,1)`);
+ assert.ok(Math.abs(run('hunter.car')-.41*1.4)<1e-8);
+ assert.ok(Math.abs(run('deer.amt+hunter.car')-100)<1e-8);
+ assert.equal(run('gm({...hunter,t:1},deer)'),1);
+ run('S.tech[0].hunt=1;S.tech[0].gath=1');
+ assert.equal(run('gm(hunter,deer)'),1.4*1.25);
+ run('deer.herdable=1;hunter.car=0;upU(hunter,1)');
+ assert.ok(Math.abs(run('hunter.car')-.41*1.25)<1e-8);
+ assert.equal(run("gm(hunter,{k:'f',fm:1})"),1.25);
+});

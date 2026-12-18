@@ -464,7 +464,7 @@ test('both authenticated players research Hussar only at the host frame and pay 
   return {accepted,deferred,results:results.map(r=>r.ok),paid:S.res.map(r=>[r.f,r.g]),hp:riders.map(u=>u.hp),names:riders.map(u=>unitName(u.k,u.t))};
  `);
  assert.deepEqual(Array.from(out.accepted),[true,true]);assert.equal(out.deferred,true);assert.deepEqual(Array.from(out.results),[true,true]);
- assert.deepEqual(JSON.parse(JSON.stringify(out.paid)),[[1500,400],[1500,400]]);assert.deepEqual(Array.from(out.hp),[75,75]);assert.deepEqual(Array.from(out.names),['Hussar','Hussar']);
+ assert.deepEqual(JSON.parse(JSON.stringify(out.paid)),[[1500,400],[1500,400]]);assert.deepEqual(Array.from(out.hp),[98,75],'only the Mongol host gains the Imperial 30% cavalry bonus');assert.deepEqual(Array.from(out.names),['Hussar','Hussar']);
 });
 
 test('authenticated group resource rally stays deferred and newly trained guest Villager gathers at its live target',()=>{
