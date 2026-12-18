@@ -393,9 +393,15 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  const urumiBuildingBonus=t.s&&urumiProfile?1+Number(!!eliteUrumi):0;
  const parthianCounter=!t.s&&t.k==='spear'&&parthianTacticsApplies(a.k,tk)?2:0;
  const infantryCounter=!t.s&&ak.infantryBonus&&t.k!=='warpriest'&&INFARM.has(t.k)?ak.infantryBonus:0;
+ // Citadels' extra pierce attack and target-class damage use different armour.
+ const citadelArrow=a.k==='cs'&&S.civ?.[a.t]===4&&tk.ut4p;
  let siegeClassBonus=0;
  if(!t.s){
-  if(a.k==='flamecamel'){
+  if(citadelArrow){
+   if(t.k==='ram')siegeClassBonus=3-(targetTech?.siegeRam?2:targetTech?.cappedRam?1:0);
+   else if(INFARM.has(t.k))siegeClassBonus=3;
+  }
+  else if(a.k==='flamecamel'){
    if(ELEPHANT_UNITS.has(t.k))siegeClassBonus+=130;
    else if(CAMEL_CLASS.has(t.k)||t.k==='flamecamel'||CAMEL_CAVALRY.has(t.k)||CAVARM.has(t.k))siegeClassBonus+=50;
    if(LAND_SIEGE_WEAPONS.has(t.k))siegeClassBonus+=25;
@@ -453,7 +459,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  const sicilianSoldier=!t.s&&S.civ?.[t.t]===34&&!U[t.k]?.sh&&!LAND_SIEGE_WEAPONS.has(t.k)&&
   (INFARM.has(t.k)||ARCHARM.has(t.k)||CAVARM.has(t.k));
  const counterFactor=sicilianSoldier ? 0.6 : 1;
- const uniqueOrdinaryBonus=a.k==='mgd'&&!t.s?0:uniqueBonus;
+ const uniqueOrdinaryBonus=t.s?uniqueBonus*buildingCounterFactor:a.k==='mgd'?0:uniqueBonus;
  const baseCounter=t.s?0:a.k==='spear'?spearLineBonus(a,t):a.k==='skirm'?skirmisherBonus(a,t):
   ['scout','winged'].includes(a.k)?scoutLineBonus(a,t):
   ['camel','camelscout'].includes(a.k)?camelLineBonus(a,t):
@@ -470,7 +476,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
   (SKIRM_ARCHER_KINDS.has(t.k)||SKIRM_CAV_ARCHER_KINDS.has(t.k))&&
   typeof alliedCivilizationIds==='function'&&alliedCivilizationIds(a.t).includes(35)?counterFactor:0)+
  (S.civ?.[a.t]===33&&['hcan','bomb','cgal'].includes(a.k)?Math.round(ak.dmg*.25):0)+
- (S.civ?.[a.t]===4&&tk.ut4p&&a.k==='cs'?(4+(!t.s&&INFARM.has(t.k)?3*counterFactor:0)+(t.k==='ram'?3:0)):0)+
+ (citadelArrow?4:0)+
  (S.civ?.[a.t]===23&&tk.ut23p&&['scout','knight','camel'].includes(a.k)?5:0)+
  (S.civ?.[a.t]===1&&tk.ut1&&a.k==='tw'?2:0)+
  (a.k==='tw'?(tk.slit?2:0)+(tk.gtow?3:0)+(tk.keep?3:0):0)+
@@ -532,12 +538,13 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  // Persian War Elephants splash adjacent hostile targets, including buildings.
  // Use the existing secondary-hit path; never trigger another trample from it.
  if(a.k==='ele'&&S.civ?.[a.t]===4&&!a[CK_TRAMPLE_DAMAGE]&&S.us.includes(a)){
-  const attack=ak.dmg+meleeResearchAttackBonus(tk)+(tk.atkb?.ele||0);
-  const x=t.x+(t.s||0)/2,y=t.y+(t.s||0)/2;
-  for(const victim of S.us.concat(S.bs)){
+  const attack=ak.dmg+meleeResearchAttackBonus(tk,a.k)+researchedUnitAttackBonus(a.k,a.t,tk);
+  // Strike the nearest point on a building, not its inaccessible centre.
+  const x=t.s?Math.max(t.x,Math.min(t.x+t.s,a.x)):t.x;
+  const y=t.s?Math.max(t.y,Math.min(t.y+t.s,a.y)):t.y;
+  for(const group of [S.us,S.bs])for(const victim of group){
    if(victim===t||victim===a||victim.hp<=0||victim.ld||!isHostile(a.t,victim.t))continue;
-   const distance=victim.s?Math.hypot(Math.max(victim.x-x,0,x-victim.x-victim.s),Math.max(victim.y-y,0,y-victim.y-victim.s)):Math.hypot(victim.x-x,victim.y-y);
-   if(distance>.5)continue;
+   if(projectileImpactDistanceSquared(victim,x,y)>.25)continue;
    const damage=Math.max(1,attack*.5-combatArmor(victim,'m'));
    dmgT({k:'ele',t:a.t,x:a.x,y:a.y,[CK_TRAMPLE_DAMAGE]:damage},victim);
   }

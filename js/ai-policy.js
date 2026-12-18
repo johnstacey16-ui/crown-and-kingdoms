@@ -183,6 +183,8 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['ut3',kind=>kind==='fire'||kind==='dromon'],
  ['ut3p',kind=>kind==='cata'],
  ['eliteCataphract',kind=>kind==='cata'],
+ ['ut4',kind=>kind==='arc'||kind==='xbow'],
+ ['eliteWarElephant',kind=>kind==='ele'],
  ['ut31',kind=>['scout','cavarch','steppe'].includes(kind)],
  ['ut32p',kind=>kind==='spear'||kind==='skirm'],
  ['ut19',kind=>INFARM.has(kind)],
@@ -215,7 +217,7 @@ function aiDockRecipients(k,my,bl){
  return my.filter(u=>u.hp>0&&kinds.includes(u.k)).length+
   kinds.reduce((n,kind)=>n+aiQueuedUnits(bl,kind),0);
 }
-function aiArmyDependentCastleTech(k){return AI_CASTLE_RECIPIENTS.has(k)}
+function aiArmyDependentCastleTech(k){return k==='ut4p'||AI_CASTLE_RECIPIENTS.has(k)}
 function aiWorkingBarracks(b){return b.k==='bar'&&b.done&&b.hp>0}
 function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips}){
  const base={loom:76,wheel:79,handcart:75,gath:86,axe:82,saw:78,gmine:74,smine:66,veinSurvey:68,quarryHaulage:64,coll:75,plow:70,crop:60,carry:58,forging:62,ironCasting:69,blastFurnace:72,atkR:62,atkR2:72,bodkin:69,ballistics:73,thumb:67,armI:60,armI2:64,armI3:66,armR:60,armR2:64,armR3:66,armC:60,armC2:64,armC3:66,man:65,longs:66,twohand:65,champ:64,cons:62,pike:63,halb:66,husb:64,blood:68,squires:64,arson:56,xbow:70,arb:65,elsk:64,imperialSkirmisher:64,lcav:62,cavl:65,pala:68,savar:68,imperialCamel:55,huss:65,siegeup:54,onager:60,siegeOnager:52,cappedRam:56,siegeRam:52,heavyScorp:56,houfniceUpgrade:56,galleon:59,fastFire:59,heavyBatele:62,eliteShrivamsha:52,eliteCaravel:60,eliteEagle:66,heavyCavArch:57,eliteTurtle:60,hoardings:48,arch:54,crane:50,mas:52,slit:45,fw:35,gtow:40,keep:36,navalAtk:55,navalHull:57,eliteCgal:54,eliteTurtle:54,eliteLongship:56,chem:58,bombardTower:49,devotion:40,faith:30,heresy:25,redemption:45,atonement:40,sanctity:55,fervor:48,blockPrinting:60,illumination:50,theocracy:42,herbalMedicine:36,murderHoles:38};
@@ -359,6 +361,14 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   const trebs=my.filter(u=>u.k==='treb'&&u.hp>0&&!u.ld).length+aiQueuedUnits(bl,'treb');
   return trebs?85+Math.min(trebs,3)*10:35;
  }
+ // Citadels protects completed Castles. A threatened keep takes precedence
+ // over field upgrades, while a second keep justifies a peacetime investment.
+ if(k==='ut4p'){
+  const castles=bl.filter(b=>b.k==='castle'&&b.done&&b.hp>0);
+  if(!castles.length)return 0;
+  if(humanSiege>0||castles.some(b=>b.hp<b.mh))return 135;
+  return castles.length>=2?70:0;
+ }
  // Count the same unit classes as the combat and health effects, including paid orders.
  if(aiArmyDependentCastleTech(k)){
   const benefits=AI_CASTLE_RECIPIENTS.get(k);
@@ -376,6 +386,10 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
    const priority=k==='eliteCataphract'?100:humanInf>=4?115:85;
    return priority+5*Math.min(count-3,5);
   }
+  // Kamandaran changes future purchases only. Require an active Range and
+  // a sustained Archer line before converting its gold expense to wood.
+  if(k==='ut4')return count>=4&&bl.some(b=>b.k==='rng'&&b.done&&b.hp>0)?80+Math.min(count,10):0;
+  if(k==='eliteWarElephant')return count>=3?100+Math.min(count,10):0;
   if(k==='ut24')return count>=2?100:count?54:0;
   if(!count)return 0;
   const pressure=k==='ut27'&&humanRanged>=3?35:k==='ut22'&&humanCav>=2?20:0;

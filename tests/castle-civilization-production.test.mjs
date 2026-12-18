@@ -990,3 +990,33 @@ test('Byzantine AI can spend exactly the discounted spear price above its Castle
  assert.equal(run('S.res[1].f++;plan();bar.q[0]?.k'),'spear');
  assert.equal(run('S.res[1].f===800&&S.res[1].g===200&&S.res[1].w===0'),true);
 });
+
+test('War Elephant trample follows the struck Castle edge and respects secondary footprints',()=>{
+ const {run}=fixture();
+ run(`S.civ=[4,1];S.dip=createDiplomacy(2);
+  globalThis.ele=addU(0,'ele',29.3,20.4);
+  globalThis.guard=addU(1,'mil',29.5,20.4);
+  globalThis.distant=addU(1,'mil',29.49,20.4);
+  globalThis.hidden=addU(1,'mil',29.8,20.4);hidden.ld=castles[1];
+  globalThis.wall=addB(1,'wall',30,19,true);
+  globalThis.farWall=addB(1,'wall',30+castles[1].s,20,true);
+  for(const e of [guard,distant,hidden,wall,farWall])e.hp=1000;
+  research(castles[0],'eliteWarElephant');upB(castles[0],TE.eliteWarElephant.t);
+  S.tech[0].forging=1;dmgT(ele,castles[1])`);
+ assert.equal(run("1000-guard.hp"),run("10.5-combatArmor(guard,'m')"));
+ assert.equal(run("1000-wall.hp"),run("Math.max(1,10.5-combatArmor(wall,'m'))"));
+ for(const k of ['distant','hidden','farWall'])assert.equal(run(k+'.hp'),1000,k);
+});
+
+test('War Elephants retain their building attack at both ranks and respect defensive research',()=>{
+ const {run}=fixture();
+ run(`S.civ=[4,4];globalThis.attacker=addU(0,'ele',29.4,21);
+  globalThis.strike=()=>{const target=castles[1],before=target.hp;
+   dmgT(attacker,target);return before-target.hp+combatArmor(target,'m')}`);
+ assert.equal(run('strike()'),45);
+ run("research(castles[0],'eliteWarElephant');upB(castles[0],TE.eliteWarElephant.t)");
+ assert.equal(run('strike()'),50);
+ assert.equal(run('S.tech[1].ut4p=1;strike()'),20+30*.75);
+ run("castles[1]=addB(1,'feitoria',35,20,true);S.tech[1].mas=1");
+ assert.equal(run('strike()'),47);
+});

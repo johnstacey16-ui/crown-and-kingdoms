@@ -133,3 +133,46 @@ test('Byzantine AI commits to three Cataphracts and chooses trample first agains
   assert.equal(run('S.res[1].g'),1600);
  }
 });
+
+test('Kamandaran AI requires a working Range and four fielded or paid archers',()=>{
+ const run=researchScenario('castle',['ut4'],4);
+ run(`globalThis.range=addB(1,'rng',18,18,false);
+  addU(1,'arc',23,20);addU(1,'xbow',24,20);addU(1,'xbow',25,20);
+  addU(1,'skirm',26,20);addU(1,'cavarch',27,20);addU(0,'arc',28,21);
+  addU(1,'arc',29,20).hp=0;addU(1,'arc',30,20).ld=producer;
+  range.q=[{k:'xbow',t:20}];plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run('range.done=true;range.q=[];for(const k of rsOf(range))S.tech[1][k]=1;plan()');
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("range.q=[{k:'xbow',t:20}];plan()");
+ assert.equal(run('producer.rs?.k'),'ut4');
+ assert.equal(run('S.res[1].f'),2600);
+ assert.equal(run('S.res[1].g'),2700);
+});
+
+test('Persian AI weighs three War Elephants against Castle damage and siege pressure',()=>{
+ for(const [pressure,first] of [['plan()','eliteWarElephant'],['producer.hp-=50;plan()','ut4p'],['plan({humanSiege:1})','ut4p']]){
+  const run=researchScenario('castle',['ut4p','eliteWarElephant'],4);
+  run(`addU(1,'ele',25,20);addU(1,'ele',26,20);addU(1,'ele',27,20).ld=producer;
+   addU(1,'batele',28,20);addU(1,'ele',29,20).hp=0;
+   globalThis.other=addB(1,'castle',18,18,false);plan()`);
+  assert.equal(run('producer.rs?.k'),undefined);
+  run("other.done=true;other.hp=other.mh;other.q=[{k:'ele',t:20}];"+pressure);
+  assert.equal(run('producer.rs?.k'),first);
+  run('upB(producer,75);plan()');
+  assert.equal(run('producer.rs?.k'),first==='ut4p'?'eliteWarElephant':'ut4p');
+  assert.equal(run('S.res[1].f'),1650);
+  assert.equal(run('S.res[1].g'),1900);
+  assert.equal(run('S.res[1].w'),2400);
+ }
+});
+
+test('enemy Cataphracts register as cavalry and only actual siege triggers Citadels',()=>{
+ const run=researchScenario('castle',['ut4p'],4);
+ run("globalThis.foes=[addU(0,'cata',24,20)];plan(aiHostileComposition(foes))");
+ assert.equal(run('aiHostileComposition(foes).humanCav'),1);
+ assert.equal(run('aiHostileComposition(foes).humanSiege'),0);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("foes.push(addU(0,'ram',26,20));plan(aiHostileComposition(foes))");
+ assert.equal(run('producer.rs?.k'),'ut4p');
+});
