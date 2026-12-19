@@ -64,3 +64,7 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 ### 18 December 2026 — Roster names and saved bonuses
 
 - [a2d3f56](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/a2d3f56da1b739215f5a6952a9e2581420d017f6) retains numeric IDs when renaming a kingdom. Check name-based technology lists too. For a changed bonus, load a wounded unit alongside researched upgrades, save and reload, then compare against fresh production to catch double application.
+
+### 19 December 2026 — Paying for upgrades
+
+- [e5e7803](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/e5e780315176b324793d88be2e7f4e5ce4e670e6) uses the same age price for AI savings and player orders. Test stock before queuing, while waiting, on completion and after reloading. When paid research becomes automatic, refund a pending order once and clear it before granting the upgrade.
