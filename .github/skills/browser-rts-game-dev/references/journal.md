@@ -72,3 +72,7 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 ### 19 December 2026 — Shared hunting grounds and research bonuses
 
 - [4c863b3](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/4c863b39985ef8f0138ff52f1cc07c8b07861520) scales depletion per hunter so two kingdoms sharing an animal keep distinct yields. For research-based HP, test a wounded unit, a new recruit and a second reload. Include an upgrade that already adds HP to ensure both bonuses survive.
+
+### 19 December 2026 — Alliance pricing and vision
+
+- [339ecee](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/339ecee855f9f19f79a0346a6efac1c292203098) checks an Outpost against both a live alliance and an independent projected world. Test a nearby building type as a control. Apply personal and team discounts before rounding and charge AI construction through the same price helper.
