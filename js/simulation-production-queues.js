@@ -34,6 +34,10 @@ function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?
  // Upgrades retain these training keys. Round each resource independently.
  if(civs?.[team]===3&&(kind==='spear'||kind==='skirm'||kind==='camel'))
   return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*.75)]));
+ if(civs?.[team]===18&&INFARM.has(kind)&&Number.isInteger(age)&&age>=0&&age<=3){
+  const percent=85-5*age;
+  return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*percent/100)]));
+ }
  // Hunnic mobile archers retain their wood cost; only gold falls with age.
  if(civs?.[team]===17&&kind==='cavarch'&&age>=2)
   return {...cost,g:Math.ceil(cost.g*(age>=3?.75:.8))};

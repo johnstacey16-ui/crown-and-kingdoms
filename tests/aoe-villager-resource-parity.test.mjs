@@ -91,3 +91,24 @@ test('Mongol hunting multiplies actual wild game harvest once and excludes sheep
  assert.ok(Math.abs(run('hunter.car')-.41*1.25)<1e-8);
  assert.equal(run("gm(hunter,{k:'f',fm:1})"),1.25);
 });
+
+test('Goth hunters carry 15 extra food and stretch only their share of wild game by 20%',()=>{
+ const run=fixture();
+ run(`seedOv=546;kingdoms=2;civ=18;aiCiv=0;start();S.us=[];S.bs=[];S.nodes=[];
+  S.g.fill(0);S.nd.fill(null);S.wt.fill(0);S.tech=[{},{}];
+  globalThis.deer=addN('f',24,24,100);deer.an=1;
+  globalThis.hunters=[0,1].map(t=>Object.assign(addU(t,'vil',23.5,24.5),
+   {o:'g',tg:deer,ct:'f',ret:0,car:0,autoWorker:0}));`);
+ assert.equal(run('hunters.map(gatherCapacity).join()'),'50,35');
+ run('upU(hunters[0],1);upU(hunters[1],1)');
+ assert.ok(Math.abs(run('deer.amt')-(100-.41/1.2-.41))<1e-8);
+ for(const t of [0,1])assert.ok(Math.abs(run('hunters['+t+'].car')-.41)<1e-8);
+ run('deer.herdable=1;deer.amt=100;upU(hunters[0],1)');
+ assert.equal(run('gatherCapacity(hunters[0])'),35);
+ assert.ok(Math.abs(run('deer.amt')-99.59)<1e-8);
+ run('deer.herdable=0;S.tech[0].wheel=S.tech[0].handcart=1');
+ assert.equal(run('gatherCapacity(hunters[0])'),81);
+ run('deer.amt=.1;hunters[0].car=0;upU(hunters[0],1)');
+ assert.ok(Math.abs(run('hunters[0].car')-.12)<1e-8);
+ assert.equal(run('S.nodes.includes(deer)'),false);
+});

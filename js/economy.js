@@ -88,6 +88,7 @@ const capOf=t=>{
   militaryRoom+=CIV[id]?.teamEconomic?.militaryPopulation||0;
  }
  let capacity=(S.civ?.[t]===17?HUNNIC_SETTLEMENT.base:10)+retainedNomadCapacity(t);
+ if(S.civ?.[t]===18&&S.age?.[t]===3)capacity+=10;
  for(const b of S.bs){
   if(!b||b.t!==t||!b.done||!(b.hp>0))continue;
   if(b.k==='krepost')capacity+=20;

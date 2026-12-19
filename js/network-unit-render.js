@@ -113,8 +113,8 @@
       context.fillStyle='rgba(0,0,0,.35)';
       let atlas,proceduralScale;
       const packed=e.pose?.packed&&typeof sgp==='function';
-      const rankedFoot=e.kind==='tk'||e.kind==='woad'||e.kind==='bers'||e.kind==='jan'||e.kind==='chuko'||e.kind==='saml'||e.kind==='ghulam'||e.kind==='genoa';
-      const rankedRider=e.kind==='mamel'||e.kind==='steppe'||e.kind==='cata'||e.kind==='conq'||e.kind==='boyar';
+      const rankedFoot=e.kind==='tk'||e.kind==='woad'||e.kind==='bers'||e.kind==='jan'||e.kind==='chuko'||e.kind==='saml'||e.kind==='ghulam'||e.kind==='genoa'||e.kind==='huskarl'||e.kind==='jaguar';
+      const rankedRider=e.kind==='mamel'||e.kind==='steppe'||e.kind==='cata'||e.kind==='conq'||e.kind==='boyar'||e.kind==='tarkan';
       const procedural=(rankedFoot||rankedRider||['petard','siegeTower','slinger','condottiero','dromon','longship','hulk','ballistaEle','ele'].includes(e.kind))&&typeof paintUnit==='function';
       const rankedHull=(e.kind==='hulk'&&e.pose?.hulkTier>0)||(e.kind==='longship'&&e.pose?.elite);
       if(!packed&&!rankedHull)atlas=drawAtlas(e,x,y,sx,sy);

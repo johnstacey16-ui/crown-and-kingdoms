@@ -36,6 +36,20 @@ case'kit':{
  g.strokeStyle='#d6c29d';g.lineWidth=1;g.beginPath();g.moveTo(x-3,y-6);g.lineTo(x-2,y+5);g.moveTo(x+4,y-6);g.lineTo(x+3,y+5);g.stroke();
  break;
 }
+case'torch':{
+ const reach=st===2&&sw?12:4,rise=st===2&&sw?3:12;
+ g.save();g.translate(hx,hyv);g.strokeStyle='#663515';g.lineWidth=2.5;
+ g.beginPath();g.moveTo(0,0);g.lineTo(reach,-rise);g.stroke();g.translate(reach,-rise);
+ pg(g,[[-3,0],[-4,-5],[0,-3],[1+Math.sin(ph)*2,-10],[4,-4],[3,0]],'#f05618',E,.65);
+ pg(g,[[-2,0],[0,-5],[2,0]],'#ffea72',null);
+ g.restore();break}
+case'macuahuitl':{
+ g.save();g.translate(hx,hyv);g.rotate(st===2?(sw?.35:-1.45):-.65);
+ pg(g,[[-1,-1],[4,-1],[5,-2.6],[16,-2.6],[16,2.6],[5,2.6],[4,1],[-1,1]],'#b67036',E,.9);
+ g.fillStyle='#182129';
+ for(let i=5;i<16;i+=3){g.fillRect(i,-3.6,2.5,2);g.fillRect(i,1.6,2.5,2)}
+ g.fillStyle='#4dd1b5';g.fillRect(6,-.7,8,1.4);
+ g.restore();break}
 case'sword':{const a=st===2?(sw?.4:-1.5):-.45;g.save();g.translate(hx,hyv);g.rotate(a);pg(g,[[0,-1.1],[14,-.8],[16.5,0],[14,.8],[0,1.1]],lin(g,0,-1,0,1,'#f4f4f8','#9a9aa6'),E,.5);g.fillStyle='#c9a24a';g.fillRect(-1.2,-3.2,2.4,6.4);g.restore();break}
 case'axe':{const a=st===2?(sw?.6:-1.6):-.5;g.save();g.translate(hx,hyv);g.rotate(a);g.strokeStyle='#6a4a2a';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(12,0);g.stroke();pg(g,[[9,-1],[14,-5],[15,4],[9,1]],'#aab0ba',E,.6);g.restore();break}
 case'spear':{const t=st===2&&sw?7:0;g.strokeStyle='#8a6a3a';g.lineWidth=1.8;g.beginPath();g.moveTo(hx-2-t*.2,hyv+9);g.lineTo(hx+2+t,hyv-24);g.stroke();pg(g,[[hx+1+t,hyv-24],[hx+3+t,hyv-24],[hx+2+t,hyv-31]],'#d8dae0',E,.6);break}
@@ -116,7 +130,7 @@ if(sourceKind==='flamecamel'){
  pg(g,[[-6,-20-bob],[-2,-29-bob-flicker*.5],[1,-21-bob],[4,-30-bob],[6,-19-bob]],
   '#ffd16c',null);
 }
-g.restore();const rk=sourceKind==='conq'?'conq':k==='arambai'?'arambai':k==='cavarch'?'cavarch':k==='mgd'||k==='eled'?'arc':k==='cata'?'tk':k==='ele'?'arc':k==='camel'||k==='mamel'?'spear':k==='knight'?'tk':'spear';g.save();g.translate(-1,(ele?-33:-12));g.scale(.88,.88);man(g,rk,tc,st===2?2:0,fr,true);g.restore()}
+g.restore();const rk=sourceKind==='conq'||sourceKind==='tarkan'?sourceKind:k==='arambai'?'arambai':k==='cavarch'?'cavarch':k==='mgd'||k==='eled'?'arc':k==='cata'?'tk':k==='ele'?'arc':k==='camel'||k==='mamel'?'spear':k==='knight'?'tk':'spear';g.save();g.translate(-1,(ele?-33:-12));g.scale(.88,.88);man(g,rk,tc,st===2?2:0,fr,true);g.restore()}
 function sgp(g,k,tc,st,fr,packed=false){const E='#1a1410',ph=fr/4*6.2832,mv=st===1,wood=lin(g,0,-16,0,-6,'#8a6232','#4a3018'),at=st===2&&fr;const wheel=(x,y,r)=>{g.fillStyle='#3a2a18';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='#7a5a2a';g.lineWidth=1.2;for(let i=0;i<4;i++){const a=i*1.57+(mv?ph:0);g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*r*.9,y+Math.sin(a)*r*.9);g.stroke()}g.beginPath();g.arc(x,y,r,0,7);g.stroke()};
 if(k==='orgun'){
  pg(g,[[-18,-11],[18,-11],[16,-5],[-16,-5]],wood,E,1);
@@ -264,6 +278,7 @@ function paintUnit(g,k,tc,st,fr,elite=false){
  if(k==='ratha'||k==='rathaM'){paintRatha(g,k,tc,st,fr);return}
  if(U[k].sh)shp(g,k,tc,st,fr,elite);else if(k==='ram'||k==='mang'||k==='scor'||k==='treb'||k==='bomb'||k==='cart'||k==='wagon'||k==='orgun'||k==='husswagon'||k==='houfnice')sgp(g,k,tc,st,fr);else if(U[k].mt||k==='scout'||k==='knight'||k==='camel'||k==='mgd'||k==='cata'||k==='ele'||k==='mamel'||k==='eled'||k==='conq')mnt(g,k,tc,st,fr);else man(g,k,tc,st,fr)}
 Object.assign(MP,{
+ tarkan:{cloth:'#754121',pant:'#502f1a',helm:'cone',wpn:'torch',shield:'round',tab:1},
  ghulam:{cloth:'#a76045',pant:'#493c52',helm:'cone',wpn:'spear',shield:'round',mail:1,tab:1,cape:'#553d68'},
  condottiero:{cloth:'#975b46',pant:'#554540',helm:'kettle',wpn:'sword',shield:'kite',mail:1,tab:1,cape:'#a07944'},
  slinger:{cloth:'#b18957',pant:'#65543a',helm:'band',wpn:'sling',tab:1},
@@ -292,6 +307,6 @@ Object.assign(MP,{
  orgun:{cloth:'#826f5d',pant:'#484540',helm:'kettle',wpn:'gun'},
  eagle:{cloth:'#87663b',pant:'#4a3628',helm:'feather',wpn:'spear',shield:'round',cape:'#9b6730',tab:1},
  cavarch:{cloth:'#77563d',pant:'#5e4632',helm:'hood',wpn:'bow',quiv:1},
- conq:{cloth:'#8a3a2a',pant:'#2a2a30',helm:'kettle',wpn:'gun',mail:1,tab:1},genoa:{cloth:'#3a6a9a',pant:'#2a3a4a',helm:'kettle',wpn:'xbow',mail:1,tab:1,shield:'kite'},huskarl:{cloth:'#5a5a6a',pant:'#3a3a40',helm:'great',wpn:'axe',shield:'round',mail:1},jaguar:{cloth:'#b08a2a',pant:'#6a4a2a',helm:'feather',wpn:'axe',shield:'round'},plumed:{cloth:'#2a8a6a',pant:'#4a3a24',helm:'feather',wpn:'bow',quiv:1},kamayuk:{cloth:'#a0603a',pant:'#5a4030',helm:'band',wpn:'spear',shield:'kite'},shotel:{cloth:'#3a8a3a',pant:'#2a2a30',helm:'band',wpn:'sword'},gbeto:{cloth:'#8a6a2a',pant:'#4a3a24',helm:'band',wpn:'jav'}});
+ conq:{cloth:'#8a3a2a',pant:'#2a2a30',helm:'kettle',wpn:'gun',mail:1,tab:1},genoa:{cloth:'#3a6a9a',pant:'#2a3a4a',helm:'kettle',wpn:'xbow',mail:1,tab:1,shield:'kite'},huskarl:{cloth:'#5a5a6a',pant:'#3a3a40',helm:'great',wpn:'axe',shield:'round',mail:1},jaguar:{cloth:'#b08a2a',pant:'#6a4a2a',helm:'feather',wpn:'macuahuitl',shield:'round'},plumed:{cloth:'#2a8a6a',pant:'#4a3a24',helm:'feather',wpn:'bow',quiv:1},kamayuk:{cloth:'#a0603a',pant:'#5a4030',helm:'band',wpn:'spear',shield:'kite'},shotel:{cloth:'#3a8a3a',pant:'#2a2a30',helm:'band',wpn:'sword'},gbeto:{cloth:'#8a6a2a',pant:'#4a3a24',helm:'band',wpn:'jav'}});
 const USZ=k=>k==='siegeTower'?[100,110]:U[k].sh?[110,90]:k==='ele'||k==='eled'||k==='ballistaEle'?[130,120]:(k==='ram'||k==='mang'||k==='scor'||k==='treb'||k==='bomb'||k==='cart'||k==='wagon')?[100,90]:(U[k].mt||k==='scout'||k==='knight'||k==='camel'||k==='mgd'||k==='cata'||k==='mamel'||k==='conq')?[90,86]:[56,72];
 

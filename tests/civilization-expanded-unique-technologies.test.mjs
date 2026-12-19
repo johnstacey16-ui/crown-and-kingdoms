@@ -428,8 +428,8 @@ test('Citadels also resists the Elite Tarkan building bonus without reducing its
   globalThis.raider=addU(1,'tarkan',24,20);
   globalThis.strike=()=>{castle.hp=1400;dmgT(raider,castle);return 1400-castle.hp}`);
  const normal=run('strike()');
- assert.equal(run('civilizationUniqueUnitTargetBonus(raider,castle)'),3);
- assert.equal(run('S.tech[0].ut4p=1;strike()'),normal-((run('U.tarkan.bb')||0)+3)/4);
+ assert.equal(run('civilizationUniqueUnitTargetBonus(raider,castle)'),2);
+ assert.equal(run('S.tech[0].ut4p=1;strike()'),normal-(8+2+10)/4);
  assert.equal(run('S.civ[0]=1;strike()'),normal);
 });
 
@@ -518,5 +518,43 @@ test('legacy Slav Barracks refund pending Arson once and retain free Castle Age 
   assert.equal(run('S.res[0].f'),10000);
   assert.equal(run('S.res[0].g'),10000);
   assert.equal(run("saveG(false,'slav-current')"),true);
+ }
+});
+
+
+test('Hunnic Trebuchets use the higher unit hit threshold without changing building shots or Warwolf',()=>{
+ const run=warwolfGame();
+ run(`S.civ=[17,1];S.tech[0].ut1p=1;
+  globalThis.aimAt=(roll,target)=>{S.r=()=>roll;S.pj=[];launchProjectile(engine,target);return S.pj[0]}`);
+ assert.equal(run("rangedAccuracy(engine)"),.5);
+ assert.equal(run("rangedAccuracy({k:'treb',t:1})"),.15);
+ assert.equal(run("aimAt(.499,mark).ty"),30);
+ assert.equal(run("S.pj[0].a.warwolf"),undefined);
+ run("pjs(2)");
+ assert.ok(run("mark.hp<U.mil.hp"));
+ assert.equal(run("nearby.hp"),run("U.mil.hp"));
+ assert.notEqual(run("aimAt(.5,mark).ty"),30);
+ run("S.r=()=>{throw Error('unexpected building accuracy roll')};launchProjectile(engine,castle)");
+ assert.equal(run("S.pj.at(-1).ty"),run("castle.y+castle.s/2"));
+});
+
+test('Tarkan melee damage and fortification counters scale independently on Elite completion',()=>{
+ const run=game(17);
+ run(`S.el.fill(0);globalThis.rider=addU(0,'tarkan',24,20);
+  globalThis.tarkanStrike=kind=>{
+   const target={k:kind,t:1,hp:1000,mh:1000,x:25,y:20,...(kind==='mil'?{}:{s:2,done:true,q:[]})};
+   const armour=combatArmor(target,'m');
+   dmgT(rider,target);
+   return 1000-target.hp+armour;
+  }`);
+ assert.equal(run("U.tarkan.cd"),1.9);
+ assert.equal(run("research(castle,'eliteTarkan')"),true);
+ for(const elite of [false,true]){
+  if(elite)run("upB(castle,TE.eliteTarkan.t)");
+  const attack=elite?11:8,building=elite?10:8;
+  for(const [kind,bonus] of Object.entries({mil:0,house:building,castle:building+10,krepost:building+10,
+   tower:building+12,palisade:building*2,wall:building*2+12,gate:building*2+12})){
+   assert.equal(run("tarkanStrike('"+kind+"')"),attack+bonus,kind);
+  }
  }
 });

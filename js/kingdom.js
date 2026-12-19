@@ -1051,10 +1051,11 @@ function technologyTreeModel(team=0,world=S){
     pre&&!known[pre]?'Needs '+(TE[pre]?.n||pre):'';
    const producer=active.get(key),completed=researchIsCompleted(team,key,world);
    const rate=typeof buildingResearchRate==='function'?buildingResearchRate(producer||ref,key,world):1;
-   return {id:key,name:d.n,age:requiredAge,pre:pre||null,
+   const instant=instantResearch(id,key);
+   return {id:key,name:d.n,age:requiredAge,pre:pre||null,instant,
     remaining:producer&&!completed?producer.rs.t/rate:null,
     cost:{...(typeof researchCost==='function'?researchCost(ref,key,world.civ,world):d.cost||{})},
-    duration:researchAutomaticPrerequisite(id,key)||typeof automaticAgeResearch==='function'&&automaticAgeResearch(id).includes(key)?0:
+    duration:instant||researchAutomaticPrerequisite(id,key)||typeof automaticAgeResearch==='function'&&automaticAgeResearch(id).includes(key)?0:
      d.t/rate,
     state:completed?'researched':producer?'researching':reason?'locked':'available',
     reason:completed?'Completed':producer?'Research in progress':reason};
@@ -1070,6 +1071,7 @@ function technologyTreeModel(team=0,world=S){
 function treeTimeLabel(item){
  if(item.state==='researched')return '';
  if(Number.isFinite(item.remaining))return Math.ceil(item.remaining)+'s left';
+ if(item.instant)return 'Instant';
  if(!Number.isFinite(item.duration))return '';
  return item.duration>0?Math.ceil(item.duration)+'s':'Automatic';
 }

@@ -219,7 +219,8 @@ test('Elite orders require three fielded or queued unique units',()=>{
  for(const [civ,kind,key] of [[5,'tk','eliteTeutonicKnight'],[6,'woad','eliteWoadRaider'],[7,'bers','eliteBerserk'],
   [8,'mamel','eliteMameluke'],[9,'jan','eliteJanissary'],[10,'chuko','eliteChuKoNu'],
   [11,'saml','eliteSamurai'],[12,'ballistaEle','eliteBallistaElephant'],[13,'ghulam','eliteGhulam'],
-  [14,'conq','eliteConquistador'],[15,'genoa','eliteGenoeseCrossbowman'],[16,'boyar','eliteBoyar']]){
+  [14,'conq','eliteConquistador'],[15,'genoa','eliteGenoeseCrossbowman'],[16,'boyar','eliteBoyar'],
+  [17,'tarkan','eliteTarkan'],[18,'huskarl','eliteHuskarl'],[19,'jaguar','eliteJaguarWarrior']]){
   const run=researchScenario('castle',[key],civ);
   run(`addU(1,'${kind}',23,20);addU(1,'${kind}',23,21);
    addU(1,'${kind}',24,22).ld=producer;plan()`);
@@ -319,4 +320,43 @@ test('Detinets targets repairable fortifications and Druzhina requires infantry 
  assert.equal(run('producer.rs?.k'),'ut16');
  run("upB(producer,TE.ut16.t+1);addB(1,'bar',25,20,true).q=[{k:'spear',t:5}];plan()");
  assert.equal(run('producer.rs?.k'),'ut16p');
+});
+
+test('Marauders needs an operational Stable and yields to hostile victory progress',()=>{
+ const run=researchScenario('castle',['ut17','ut17p'],17);
+ run(`S.rel=[];vm=1;S.vc=[0,0];S.dip=createDiplomacy(2);
+  addB(0,'stable',19,20,true);addB(1,'stable',23,20,true).hp=0;
+  globalThis.site=addB(1,'stable',28,20,false);plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("site.done=true;site.hp=site.mh;addB(0,'wonder',34,34,true);vict(5);plan()");
+ assert.equal(run('producer.rs?.k'),'ut17p');
+ run('upB(producer,TE.ut17p.t);plan()');
+ assert.equal(run('producer.rs?.k'),'ut17');
+});
+
+test('Anarchy waits for ranged pressure or Huskarl demand and Perfusion for Barracks production',()=>{
+ const run=researchScenario('castle',['ut18','ut18p'],18);
+ run(`globalThis.hall=addB(1,'bar',24,21,true);
+  addB(1,'bar',29,21,true).hp=0;
+  addU(1,'huskarl',22,20).ld=producer;plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run('plan({humanRanged:3})');
+ assert.equal(run('producer.rs?.k'),'ut18');
+ run('upB(producer,TE.ut18.t);hall.q=[null,{}];plan()');
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("hall.q=[{k:'spear',t:20}];plan()");
+ assert.equal(run('producer.rs?.k'),'ut18p');
+});
+
+test('Garland Wars waits for four infantry and Atlatl answers ranged pressure first',()=>{
+ const run=researchScenario('castle',['ut19','ut19p'],19);
+ run(`for(const k of ['mil','jaguar','eagle'])addU(1,k,19,21);
+  addU(1,'mil',22,20).hp=0;addU(1,'skirm',24,20).ld=producer;
+  addU(0,'skirm',25,20);plan({humanRanged:4})`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run(`addB(1,'bar',24,21,true).q=[{k:'mil',t:20}];
+  addB(1,'rng',29,21,true).q=[{k:'skirm',t:20}];plan({humanRanged:4})`);
+ assert.equal(run('producer.rs?.k'),'ut19p');
+ run('upB(producer,TE.ut19p.t);plan()');
+ assert.equal(run('producer.rs?.k'),'ut19');
 });
