@@ -294,6 +294,14 @@ function longRangeWarshipBonus(target,bonus){
  return Math.max(0,bonus-(target.k==='thirisadai'?5:0));
 }
 const STONE_DEFENSE_TARGETS=new Set(['wall','gate','tower','donjon','fchurch','bombardTower']);
+// Tarkans stack fortification counters with their ordinary building attack.
+function tarkanFortificationBonus(attacker,kind){
+ const stone=STONE_DEFENSE_TARGETS.has(kind)?12:0;
+ if(kind==='castle'||kind==='krepost')return 10;
+ if(kind==='wall'||kind==='gate'||kind==='palisade')
+  return stone+U.tarkan.bb+(eliteUniqueUnitUpgrade('tarkan',attacker.t)?.bonus?.building||0);
+ return stone;
+}
 const DROMON_FORTIFICATION_BONUS=Object.freeze({palisade:15,wall:15,gate:15,castle:9,krepost:9});
 const CAVALRY_BUILDING_ATTACK_KINDS=new Set(['scout','winged','camel','camelscout','mamel','flamecamel']);
 const CAVALRY_BUILDING_ATTACK_RESISTANCE=new Set(['castle','krepost','wall','gate']);
@@ -376,7 +384,9 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
   }
  }
  const baseBuildingCounter=(t.s&&(warship?(warship.buildingBonus??6):ak.bb)||0)+(t.s&&a.k==='ram'?((tk.siegeRam?65:tk.cappedRam?25:0)+(a.cg?.length?ramInfantryCount(a)*10:0)):0)+(t.s&&a.k==='scor'&&tk.heavyScorp?3:0)+(t.s&&ak.rng<2&&INFARM.has(a.k)&&tk.arson?2:0)
+  +(t.s&&S.civ?.[a.t]===18&&INFARM.has(a.k)?S.age?.[a.t]||0:0)
   +(t.s&&a.k==='petard'?(PETARD_FORTIFICATION_BONUS[t.k]||0):0)
+  +(t.s&&a.k==='tarkan'?tarkanFortificationBonus(a,t.k):0)
   +(t.s&&a.k==='dromon'?(DROMON_FORTIFICATION_BONUS[t.k]||0):0)
   +(t.s&&a.k==='batele'?(tk.heavyBatele?3:0)+
    (STONE_DEFENSE_TARGETS.has(t.k)?(tk.heavyBatele?7:4):0):0)
@@ -748,6 +758,7 @@ function warwolfActive(a,world=S){
 function rangedAccuracy(a){
  if(warwolfActive(a))return 1;
  const d=U[a.k];if(!d)return 1;
+ if(a.k==='treb'&&S.civ?.[a.t]===17)return d.acc+.35;
  if(a.k==='arambai'||a.k==='jan')return eliteUniqueUnitUpgrade(a.k,a.t)?.accuracy??d.acc;
  if(S.tech[a.t]?.thumb&&(['arc','xbow','skirm','slinger','cavarch','rattan','ratha'].includes(a.k)))return 1;
  if(a.k==='rattan'||a.k==='ratha')return eliteUniqueUnitUpgrade(a.k,a.t)?.accuracy??d.acc;

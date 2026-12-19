@@ -12,8 +12,15 @@ assert.match(html, /if\(k==='age'\)\{if\(b\.k!=='tc'\)\{if\(!t\)note\('Advance A
   'Age advancement must only start from a Town Centre');
 assert.match(html, /d=TE\[k\];if\(!d\|\|!Array\.isArray\(B\[b\.k\]\.rs\)\|\|!rsOf\(b\)\.includes\(k\)\)\{if\(!t\)note\('Research unavailable at this building'\);return false\}/,
   'Unknown research and upgrades from the wrong building must be rejected before spending resources');
-assert.match(html, /if\(!can\(t,d\.cost\)\)\{if\(!t\)note\('Not enough resources'\);return false\}pay\(t,d\.cost\);b\.rs=\{k,t:d\.t\};(?:\s*if\([^{};]+\)note\([^;]+\);)?\s*return true/,
-  'Valid, affordable research must retain the normal payment and research-queue flow');
+const orderSource=html.slice(html.indexOf('function research(b,k)'),html.indexOf('function instantResearch('));
+const flow=['if(!can(t,d.cost))','pay(t,d.cost)','if(instantResearch(','b.rs={k,t:d.t}'];
+let position=-1;
+for(const step of flow){
+ const next=orderSource.indexOf(step);
+ assert.ok(next>position,'Research must check affordability and charge before instant or timed research: '+step);
+ position=next;
+}
+assert.equal(orderSource.split('pay(t,d.cost)').length,2,'Both research paths share one payment');
 
 const techStart = html.indexOf('const TE={');
 const techEnd = html.indexOf('};', techStart);

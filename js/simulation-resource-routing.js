@@ -17,9 +17,15 @@ function fishingResearchLevel(team,world=S){
  return (id===27||id===28)&&tech?.fishingLines?(tech.gillnets?2:1):0;
 }
 function gatherCapacity(u){const tech=S.tech[u.t]||{},hunt=u.k==='vil'&&!!u.tg?.an;return (hunt?35:CAP)+(tech.carry?5:0)+(u.k==='vil'&&tech.wheel?(hunt?9:3):0)+(u.k==='vil'&&tech.handcart?(hunt?22:7):0)+
+ (gothHunter(u,u.tg)?15:0)+
+ (S.civ?.[u.t]===19&&u.k==='vil'?3:0)+
  (S.civ?.[u.t]===37&&(u.k==='fish'||u.k==='vil'&&u.tg?.shoreFish===1)?15:0)+
  (u.k==='fish'?5*fishingResearchLevel(u.t):0)+
  (u.k==='vil'&&u.tg?.k==='s'&&tech.quarryHaulage===1&&tech.smine===1?TE.quarryHaulage.carryBonus:0)}
+
+function gothHunter(u,n){
+ return u.k==='vil'&&S.civ?.[u.t]===18&&n?.k==='f'&&n.an&&!n.herdable;
+}
 
 function farmAvailableTo(u,n){
  if(!n?.fm)return true;

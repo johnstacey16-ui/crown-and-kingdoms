@@ -441,12 +441,14 @@ test('Hunnic AI saves resources without a target and prioritises hostile Wonder 
  const run=game(17);
  run(`S.dip=createDiplomacy(2);vm=1;S.vc=[0,0];S.tech[0].ut17=1;for(const k of rsOf(castle))if(k!=='ut17p')S.tech[0][k]=1;
  globalThis.plan=()=>aiPlanResearch(0,{my:[],vil:[],arm:[],bl:[castle],tc:castle,R:S.res[0],humanShips:[],composition:{}});
- S.res[0]={f:500,w:0,g:500,s:0};plan()`);
+ S.res[0]={f:500,w:300,g:500,s:0};plan()`);
  assert.equal(run('S.tech[0].ut17p||0'),0);
  assert.equal(run('S.res[0].g'),500);
+ assert.equal(run('castle.rs'),null);
+ assert.equal(run('S.res[0].w'),300);
  run("S.res[0].w=1000;S.res[0].f=2000;S.tech[0].ut17=0;addB(1,'wonder',45,45,true);vict(5);plan()");
  assert.equal(run('castle.rs?.k'),'ut17p');
- assert.equal(run('S.res[0].g'),0);
+ assert.deepEqual(Array.from(run('[S.res[0].f,S.res[0].w,S.res[0].g]')),[1500,700,500]);
 });
 
 test('Hunnic AI checks live relic holders, diplomacy and existing suppression from its own perspective',()=>{

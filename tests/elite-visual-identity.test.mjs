@@ -117,7 +117,10 @@ for(const [kind,civ,upgrade,name,height,paintedHeight=60] of [
  ['ghulam',13,'eliteGhulam','Ghulam',39,46],
  ['conq',14,'eliteConquistador','Conquistador',42],
  ['genoa',15,'eliteGenoeseCrossbowman','Genoese Crossbowman',39,46],
- ['boyar',16,'eliteBoyar','Boyar',42]
+ ['boyar',16,'eliteBoyar','Boyar',42],
+ ['tarkan',17,'eliteTarkan','Tarkan',42],
+ ['huskarl',18,'eliteHuskarl','Huskarl',39,46],
+ ['jaguar',19,'eliteJaguarWarrior','Jaguar Warrior',39,46]
 ])test(name+' fallback follows projected rank and yields to dedicated Elite art',()=>{
  const run=rankFixture();
  run(`S.civ=[${civ},1];S.us=[];rider=addU(0,'${kind}',20,20);
@@ -166,4 +169,14 @@ test('procedural Conquistador fires from horseback',()=>{
   paintUnit(X,'conq','#246',2,1)`);
  assert.deepEqual(JSON.parse(run('JSON.stringify(riders)')),[['conq',2,1,true]]);
  assert.equal(run("MP.conq.wpn"),'gun');
+});
+
+test('procedural Tarkan swings a mounted torch and Jaguar Warrior uses an obsidian blade',()=>{
+ const run=create();
+ run(`globalThis.poses=[];globalThis.paintMan=man;
+  man=(g,k,tc,st,fr,sit)=>{poses.push([k,!!sit,MP[k].wpn]);paintMan(g,k,tc,st,fr,sit)};
+  for(const k of ['tarkan','jaguar'])for(const fr of [0,1])paintUnit(X,k,'#246',2,fr)`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(poses)')),[
+  ['tarkan',true,'torch'],['tarkan',true,'torch'],
+  ['jaguar',false,'macuahuitl'],['jaguar',false,'macuahuitl']]);
 });

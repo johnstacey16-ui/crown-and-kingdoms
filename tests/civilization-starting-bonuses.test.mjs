@@ -228,3 +228,57 @@ test('legacy Spanish mines lose the old multiplier without touching Inca miners 
   assert.equal(run("gm({t:1,k:'vil'},{k:'"+kind+"'})"),1.15);
  }
 });
+
+test('Goth and Aztec starts remove placeholder stock, infantry HP and the free carry technology',()=>{
+ const run=match(18,19);
+ assert.equal(run('S.res[0].f'),run('S.res[1].f'));
+ assert.equal(run('S.res[1].g-S.res[0].g'),50);
+ assert.equal(run('!!S.tech[1].carry'),false);
+ for(const kind of ['mil','spear','huskarl'])
+  assert.equal(run("addU(0,'"+kind+"',18,18).hp"),run("U."+kind+".hp"));
+});
+
+test('Aztec Monastery research stacks with Sanctity for existing and future Monks only on completion',()=>{
+ const run=match(19,0);
+ run(`S.age=[3,3];S.res[0].g=5000;
+  globalThis.church=addB(0,'monastery',30,30,true);
+  globalThis.monk=addU(0,'mon',21,19);monk.hp-=6;
+  globalThis.otherMonk=addU(1,'mon',22,19)`);
+ let hp=run('U.mon.hp');
+ for(const key of ['fervor','sanctity']){
+  assert.equal(run("research(church,'"+key+"')"),true);
+  run('upB(church,church.rs.t-1)');
+  assert.equal(run('monk.hp'),hp-6);
+  run('upB(church,1)');
+  hp+=key==='sanctity'?20:5;
+  assert.equal(run('monk.hp'),hp-6);
+  assert.equal(run('mhp(monk)'),hp);
+  assert.equal(run("addU(0,'mon',23,19).hp"),hp);
+  assert.equal(run('otherMonk.hp'),run('U.mon.hp'));
+  assert.equal(run("research(church,'"+key+"')"),false);
+ }
+ assert.equal(run("saveG(false,'aztec-current')&&loadG(false,'aztec-current')"),true);
+ assert.equal(run("addU(0,'mon',25,19).hp"),hp);
+});
+
+test('old Goth and Aztec saves preserve damage, Elite upgrades and stock through repeated loads',()=>{
+ const run=match(18,19);
+ run(`S.tech[0]={eliteHuskarl:1,hpb:{mil:15,spear:15,huskarl:25}};
+  S.tech[1]={carry:1,sanctity:1,fervor:1,hpb:{mon:15}};
+  addU(0,'huskarl',18,18).hp-=4;addU(0,'mil',18,19).hp=3;
+  addU(1,'mon',19,18).hp-=6;S.res[1].g=111;
+  saveG(false,'goth-old');
+  const saved=JSON.parse(localStorage.getItem('goth-old'));
+  delete saved.gothAztecBalance;
+  localStorage.setItem('goth-old',JSON.stringify(saved));`);
+ for(const slot of ['goth-old','goth-new']){
+  assert.equal(run("loadG(false,'"+slot+"')"),true);
+  assert.equal(run("S.us.find(u=>u.t===0&&u.k==='huskarl').hp"),run('U.huskarl.hp+6'));
+  assert.equal(run("S.us.find(u=>u.t===0&&u.k==='mil').hp"),1);
+  assert.equal(run("S.us.find(u=>u.t===1&&u.k==='mon').hp"),run('U.mon.hp+19'));
+  assert.equal(run("addU(1,'mon',21,21).hp"),run('U.mon.hp+25'));
+  assert.equal(run('S.res[1].g'),111);
+  assert.equal(run('!!S.tech[1].carry'),false);
+  assert.equal(run("saveG(false,'goth-new')"),true);
+ }
+});

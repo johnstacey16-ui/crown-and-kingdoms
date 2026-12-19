@@ -256,8 +256,12 @@ if(d2(u.x,u.y,tg)<=1.1){
   tg.tatarFoodBonus=1;
  }
  const rate=baseGatherRate(u,tg)*gm(u,tg);
- const gathered=Math.min(tg.amt,rate*(directFarm?.95:1)*dt);
- tg.amt-=gathered;
+ // Goth hunting stretches the worker's share without changing gather speed
+ // or giving other hunters extra food when they use the same animal.
+ const yieldFactor=gothHunter(u,tg)?1.2:1;
+ const consumed=Math.min(tg.amt,rate*(directFarm?.95:1)*dt/yieldFactor);
+ const gathered=consumed*yieldFactor;
+ tg.amt-=consumed;
  if(u.k==='vil'&&tg.k==='w'&&S.civ?.[u.t]===28&&S.tech[u.t]?.ut28p)
   S.res[u.t].g+=gathered*TE.ut28p.woodGoldRate;
  if(S.civ?.[u.t]===26&&u.k==='vil'&&tg.k==='f'&&!tg.an&&!tg.fm&&!tg.fi)

@@ -240,8 +240,8 @@ function drawNavalClassMark(ctx,kind,x,y,scale,time=0){
 function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=false,procedural=false){
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
  if(!(projectedElite??researched?.(kind,team)))return false;
- const rankedFoot=kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa';
- const z=(rankedFoot||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
+ const rankedFoot=kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa'||kind==='huskarl'||kind==='jaguar';
+ const z=(rankedFoot||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
  if(rankedFoot){
@@ -258,6 +258,27 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
     ctx.beginPath();ctx.moveTo(-w+1,y);ctx.lineTo(w-1,y);
     ctx.lineTo(w,y+4);ctx.lineTo(-w,y+4);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle='#ffe28c';ctx.fillRect(-3,y+1,1.5,2);ctx.fillRect(1.5,y+1,1.5,2);
+   }
+  }else if(kind==='huskarl'){
+   // Iron-bound round shield with a gilded raven wing on each side of the boss.
+   ctx.translate(-1,5);
+   ctx.fillStyle=teamColor(team);ctx.strokeStyle='#cedbe4';ctx.lineWidth=1.6;
+   ctx.beginPath();ctx.arc(0,0,6.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#ffdc77';ctx.strokeStyle='#412817';ctx.lineWidth=.7;
+   ctx.beginPath();ctx.moveTo(-5,-3);ctx.lineTo(0,-1);ctx.lineTo(5,-3);
+   ctx.lineTo(3,1);ctx.lineTo(0,4);ctx.lineTo(-3,1);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.fillStyle='#eff7fc';ctx.beginPath();ctx.arc(0,0,2,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }else if(kind==='jaguar'){
+   // Spotted pelt with a jade collar and twin ivory fangs.
+   ctx.fillStyle='#f6ae40';ctx.beginPath();ctx.moveTo(-6,1);
+   ctx.quadraticCurveTo(-4,-9,4,-4);ctx.lineTo(6,4);ctx.lineTo(-5,6);
+   ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.fillStyle='#432318';ctx.fillRect(-3,-2,2,2);ctx.fillRect(1,-3,2,2);ctx.fillRect(0,1,2,2);
+   ctx.fillStyle='#2bc9ad';ctx.fillRect(-5,3,11,2);
+   ctx.fillStyle='#fff5d4';
+   for(const i of [-3,2]){
+    ctx.beginPath();ctx.moveTo(i,5);ctx.lineTo(i+1,10);ctx.lineTo(i+3,5);
+    ctx.closePath();ctx.fill();ctx.stroke();
    }
   }else if(kind==='genoa'){
    // White pavise with a vermilion cross and brass ridge.
@@ -305,15 +326,6 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
    ctx.fillStyle='#9f271b';ctx.strokeStyle='#f9c768';ctx.lineWidth=1.5;
    ctx.beginPath();ctx.arc(0,0,2.8,0,Math.PI*2);ctx.fill();ctx.stroke();
   }
- }else if(kind==='huskarl'){
-  ctx.fillStyle='#c6d3dd';ctx.strokeStyle='#363d44';ctx.lineWidth=1.3;
-  ctx.beginPath();ctx.moveTo(-6,-37);ctx.lineTo(-6,-44);ctx.lineTo(0,-48);
-  ctx.lineTo(6,-44);ctx.lineTo(6,-37);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle='#d3ae59';ctx.fillRect(-1.5,-49,3,10);
-  ctx.fillStyle='#8c3030';ctx.beginPath();ctx.moveTo(-8,-45);
-  ctx.lineTo(0,-54);ctx.lineTo(8,-45);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='#dfbd65';ctx.lineWidth=2;ctx.beginPath();
-  ctx.moveTo(-12,-31);ctx.lineTo(-18,-28);ctx.lineTo(-16,-19);ctx.lineTo(-11,-25);ctx.stroke();
  }else if(kind==='lbow'){
   ctx.fillStyle='#ccd6de';ctx.strokeStyle='#474e54';ctx.lineWidth=1.25;
   ctx.beginPath();ctx.moveTo(-6,-40);ctx.lineTo(0,-47);ctx.lineTo(6,-40);
@@ -382,6 +394,16 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   ctx.lineTo(-11,9);ctx.lineTo(2,3);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle='#ffdb72';ctx.beginPath();ctx.arc(0,0,3,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.fillStyle=teamColor(team);ctx.fillRect(-1,-1,2,2);
+ }else if(kind==='tarkan'){
+  // Split saddle cloth with a stepped gold border and bronze medallion.
+  if(mirror)ctx.scale(-1,1);
+  ctx.translate(procedural?-8:-12,procedural?-21:-26);
+  ctx.fillStyle=teamColor(team);ctx.strokeStyle='#472b18';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(-7,-3);ctx.lineTo(6,-3);ctx.lineTo(5,7);
+  ctx.lineTo(0,4);ctx.lineTo(-6,9);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#ffda78';ctx.lineWidth=1.5;ctx.beginPath();
+  ctx.moveTo(-5,5);ctx.lineTo(-1,1);ctx.lineTo(4,4);ctx.stroke();
+  ctx.fillStyle='#ba6426';ctx.beginPath();ctx.arc(-1,-2,2.5,0,Math.PI*2);ctx.fill();ctx.stroke();
  }else if(kind==='boyar'){
   // Riveted steel lamellae hanging from the horse's breastplate.
   if(mirror)ctx.scale(-1,1);

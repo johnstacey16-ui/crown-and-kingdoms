@@ -222,6 +222,9 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['eliteGenoeseCrossbowman',kind=>kind==='genoa'],
  ['ut16p',kind=>INFARM.has(kind)],
  ['eliteBoyar',kind=>kind==='boyar'],
+ ['eliteTarkan',kind=>kind==='tarkan'],
+ ['eliteHuskarl',kind=>kind==='huskarl'],
+ ['eliteJaguarWarrior',kind=>kind==='jaguar'],
  ['ut31',kind=>['scout','cavarch','steppe'].includes(kind)],
  ['ut32p',kind=>kind==='spear'||kind==='skirm'],
  ['ut19',kind=>INFARM.has(kind)],
@@ -340,9 +343,9 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   const n=my.filter(u=>u.k==='cavarch'&&u.hp>0&&!u.ld).length+aiQueuedUnits(bl,'cavarch');
   score+=n>=3?60:n?15:-45;
  }
- if(civId===17&&k==='ut17'){
+ if(k==='ut17'){
   const stables=bl.filter(b=>b.k==='stable'&&b.done&&b.hp>0).length;
-  score+=stables>=2?75:stables?45:-20;
+  return stables>=2?95:stables?65:0;
  }
  if(k==='ut37'){
   const elephants=arm.filter(u=>ELEPHANT_UNITS.has(u.k)).length;
@@ -450,7 +453,8 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   // a sustained Archer line before converting its gold expense to wood.
   if(k==='ut4')return count>=4&&bl.some(b=>b.k==='rng'&&b.done&&b.hp>0)?80+Math.min(count,10):0;
   if(k==='ut14')return count>=6?55+Math.min(45,count*2):0;
-  if(k==='ut16p')return count>=4?70+Math.min(45,count*5):0;
+  if(k==='ut16p'||k==='ut19')return count>=4?70+Math.min(45,count*5):0;
+  if(k==='ut19p'&&count&&humanRanged>=3)return 100+Math.min(15,count*5);
   if(eliteCiv)return count>=3?100+Math.min(count,10):0;
   if(k==='ut24')return count>=2?100:count?54:0;
   if(!count)return 0;
@@ -473,11 +477,15 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   score+=n>=3?55:n?20:-35;
  }
  // Anarchy opens a counter to ranged armies. Perfusion speeds every Barracks queue.
- if(civId===18&&(k==='ut18'||k==='ut18p')){
+ if(k==='ut18'||k==='ut18p'){
   const halls=bl.filter(aiWorkingBarracks);
   if(!halls.length)return 0;
-  if(k==='ut18')return humanRanged>=3?115:halls.length>=2?70:40;
-  return halls.some(b=>b.q?.length)?100:halls.length>=2?65:30;
+  if(k==='ut18'){
+   if(humanRanged>=3)return 115;
+   return halls.length>=2||my.some(u=>u.k==='huskarl'&&u.hp>0&&!u.ld)?70:0;
+  }
+  if(halls.some(b=>Array.isArray(b.q)&&b.q.some(order=>INFARM.has(order?.k))))return 100;
+  return halls.length>=2&&ownInf>=4?65:0;
  }
  if(k==='ut17p')return atheismPriority;
  if(secondCiv&&k!=='ut24p'){const n=my.filter(u=>u.k===secondCiv.uu&&!u.ld&&u.hp>0).length;score+=n>=3?40:n?14:-30;}
