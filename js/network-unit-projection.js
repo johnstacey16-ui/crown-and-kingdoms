@@ -6,7 +6,7 @@
   'use strict';
   const economicUnits=new Set(['vil','fish','cart','cog']);
   const rankLabels=new Set(['tk','woad','bers','mamel','jan','chuko','saml','ghulam','ballistaEle',
-    'conq','genoa','boyar','tarkan','huskarl','jaguar','plumed','kamayuk','shotel','ele','cata','knight','kipchak','konnik','footkonnik']);
+    'conq','genoa','boyar','tarkan','huskarl','jaguar','plumed','kamayuk','shotel','gbeto','wagon','huszar','ele','cata','knight','kipchak','konnik','footkonnik']);
   function overviewRole(entity,isBuilding){
     if(!isBuilding)return economicUnits.has(entity.k)?'economy':
       root.CK_GAME_COMMANDS.militaryUnit?.(entity)?'military':null;

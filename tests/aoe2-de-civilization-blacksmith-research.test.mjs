@@ -96,7 +96,7 @@ test('allowed Blacksmith purchases queue and spend; forbidden purchases do neith
   for(const [key,flag] of Object.entries(TECHS)){
    c('S.tech[0]={}'+
     ';smiths[0].rs=null;smiths[0].q=[];S.res[0]={f:10000,w:10000,g:10000,s:10000}');
-   const before=c('JSON.stringify(S.res[0])'),permitted=mask.includes(flag);
+   const before=c('JSON.stringify(S.res[0])'),permitted=mask.includes(flag)&&!(name==='Koreans'&&key==='armR');
    assert.equal(c("research(smiths[0],'"+key+"')"),permitted,name+' '+key);
    assert.equal(c('smiths[0].rs?.k||null'),permitted?key:null,name+' research queue');
    assert.equal(c('JSON.stringify(S.res[0])')===before,!permitted,

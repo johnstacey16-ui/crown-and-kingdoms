@@ -123,7 +123,10 @@ for(const [kind,civ,upgrade,name,height,paintedHeight=60] of [
  ['jaguar',19,'eliteJaguarWarrior','Jaguar Warrior',39,46],
  ['plumed',20,'elitePlumedArcher','Plumed Archer',39,46],
  ['kamayuk',21,'eliteKamayuk','Kamayuk',39,46],
- ['shotel',22,'eliteShotelWarrior','Shotel Warrior',39,46]
+ ['shotel',22,'eliteShotelWarrior','Shotel Warrior',39,46],
+ ['gbeto',23,'eliteGbeto','Gbeto',39,46],
+ ['wagon',24,'eliteWarWagon','War Wagon',49],
+ ['huszar',25,'eliteMagyarHuszar','Magyar Huszar',42]
 ])test(name+' fallback follows projected rank and yields to dedicated Elite art',()=>{
  const run=rankFixture();
  run(`S.civ=[${civ},1];S.us=[];rider=addU(0,'${kind}',20,20);
@@ -195,4 +198,19 @@ test('Shotel Warriors swing a recurved blade in both procedural attack frames',(
   for(const fr of [0,1])paintUnit(bladeCanvas,'shotel','#246',2,fr)`);
  assert.equal(run("blades.filter(a=>a[2]===14&&a[3]===-12).length"),2);
  assert.equal(run("swings.some(a=>a<0)&&swings.some(a=>a>0)"),true);
+});
+
+test('procedural War Wagons release their bolt and Gbetos release their blade',()=>{
+ const run=create();
+ run(`globalThis.parts=[];
+  globalThis.canvas=new Proxy(X,{get(ctx,key){
+   if(key==='fillRect')return (...args)=>parts.push(args.join(','));
+   return ctx[key];
+  }})`);
+ for(const [kind,part] of [['wagon','16,-21,13,2'],['gbeto','-3,-1,9,2']]){
+  for(const frame of [0,1]){
+   run("parts=[];paintUnit(canvas,'"+kind+"','#246',2,"+frame+")");
+   assert.equal(run("parts.includes('"+part+"')"),frame===0,kind);
+  }
+ }
 });

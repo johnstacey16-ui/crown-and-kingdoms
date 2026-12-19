@@ -41,6 +41,8 @@ function grantBurmeseLumberResearch(team){
 }
 const TEUTON_AGE_RESEARCH=Object.freeze(['murderHoles','herbalMedicine']);
 const VIKING_AGE_RESEARCH=Object.freeze(['wheel','handcart']);
+const KOREAN_AGE_RESEARCH=Object.freeze(['armR','armR2','gtow','armR3','keep']);
+const MAGYAR_AGE_RESEARCH=Object.freeze(['forging','ironCasting','blastFurnace']);
 const ETHIOPIAN_AGE_RESEARCH=Object.freeze(['pike']);
 const SLAV_AGE_RESEARCH=Object.freeze(['arson','gambesons']);
 const TURKISH_AGE_RESEARCH=Object.freeze(['lcav','huss','chem']);
@@ -160,11 +162,13 @@ return true}
 function instantResearch(civ,k){return civ===18&&k==='loom'}
 
 function automaticAgeResearch(civ){
+ if(civ===24)return KOREAN_AGE_RESEARCH;
  if(civ===5)return TEUTON_AGE_RESEARCH;
  if(civ===7)return VIKING_AGE_RESEARCH;
  if(civ===9)return TURKISH_AGE_RESEARCH;
  if(civ===16)return SLAV_AGE_RESEARCH;
  if(civ===22)return ETHIOPIAN_AGE_RESEARCH;
+ if(civ===25)return MAGYAR_AGE_RESEARCH;
  if(civ===29)return BULGARIAN_AGE_RESEARCH;
  if(civ===30)return TATAR_AGE_RESEARCH;
  if(civ===36)return BOHEMIAN_AGE_RESEARCH;

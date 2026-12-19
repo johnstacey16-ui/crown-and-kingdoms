@@ -397,6 +397,9 @@ test('Turks retain gunpowder HP after upgrading, pay half for Elite Cannon Galle
 test('Korean land and naval ranks retain paid upgrades and expose the correct names in supplied-world previews',()=>{
  const c=fixture();
  c("S.civ[0]=24;S.wt.fill(0);globalThis.castle=addB(0,'castle',36,30,true);globalThis.stable=addB(0,'stable',45,30,true);globalThis.wagon=addU(0,'wagon',40,40);globalThis.turtle=addU(0,'turtle',50,40);wagon.hp-=15;turtle.hp-=25");
+ assert.deepEqual(asJSON(c("[U.wagon.hp,U.wagon.sp,U.wagon.dmg,U.wagon.bb,U.wagon.cd,U.wagon.delay,U.wagon.t,U.wagon.cost]")),[150,1.2,9,2,2.5,.996,21,{w:200,g:60}]);
+ assert.deepEqual(asJSON(c("[attackRange(wagon),unitSight(wagon),combatArmor(wagon,'m'),combatArmor(wagon,'p')]")),[4,7,0,2]);
+ assert.deepEqual(asJSON(c("TE.eliteWarWagon.cost")),{w:1000,g:800});
  const speeds=asJSON(c("['wagon','cavarch','kipchak','mil','turtle'].map(k=>unitSpeed({k,t:0}))"));
  assert.equal(c("research(stable,'husb')"),true);
  c('upB(stable,TE.husb.t+1)');
@@ -410,6 +413,9 @@ test('Korean land and naval ranks retain paid upgrades and expose the correct na
  assert.equal(c("unitName('turtle',0)"),'Turtle Ship');
  c('upB(castle,TE.eliteWarWagon.t+1);upB(dock,TE.eliteTurtle.t+1)');
  assert.equal(c('wagon.hp'),c("mhp(wagon)-15"));
+ assert.deepEqual(asJSON(c("[mhp(wagon),attackRange(wagon),unitSight(wagon),combatArmor(wagon,'p'),S.tech[0].atkb?.wagon||0]")),[200,5,8,4,0]);
+ assert.equal(c("unitSight(wagon,{...S,tech:[{atkR:1},{}]})"),8);
+ assert.equal(c("unitSight(wagon,{...S,tech:[{eliteWarWagon:1,atkR:1},{}]})"),9);
  assert.equal(c('turtle.hp'),c("mhp(turtle)-25"));
  assert.equal(c("combatArmor(wagon,'p')"),wagonArmor+c('TE.eliteWarWagon.armor.p'));
  assert.equal(c("combatArmor(turtle,'p')"),turtleArmor+5);
@@ -461,7 +467,7 @@ test('Korean AI bounds expensive naval recruitment using living and paid queued 
  c("S.us.find(u=>u.k==='turtle').hp=0;planFleet()");
  assert.equal(c('dock.q.length+otherDock.q.length'),1);
  assert.equal(c('dock.q[0].k'),'turtle');
- assert.equal(c('S.res[0].w'),before.w-c('U.turtle.cost.w'));
+ assert.equal(c('S.res[0].w'),before.w-152);
  c('planFleet()');
  assert.equal(c('dock.q.length+otherDock.q.length'),1,'paid queued ships count against the limit');
 });
@@ -518,4 +524,19 @@ test('AI waits for each matching ship before funding single-line Dock research',
   c("addU(0,'"+kind+"',29,30);plan()");
   assert.equal(c('dock.rs?.k'),key);
  }
+});
+
+test('Korean Villager sight follows allied and projected worlds without stacking',()=>{
+ const c=fixture();
+ c("S.civ=[0,24,24];S.dip=createDiplomacy(3);globalThis.worker={k:'vil',t:0}");
+ assert.equal(c("unitSight(worker)"),4);
+ assert.equal(c("unitSight({k:'vil',t:1})"),7);
+ const scout=c("unitSight({k:'scout',t:0})");
+ c("S.dip[0][1]=S.dip[1][0]='ally'");
+ assert.equal(c("unitSight(worker)"),7);
+ c("S.dip[0][2]=S.dip[2][0]='ally'");
+ assert.equal(c("unitSight(worker)"),7);
+ assert.equal(c("unitSight({k:'scout',t:0})"),scout);
+ assert.equal(c("unitSight(worker,{...S,dip:createDiplomacy(3)})"),4);
+ assert.equal(c("unitSight(worker)"),7);
 });

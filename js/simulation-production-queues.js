@@ -58,6 +58,12 @@ function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?
   const discount=[8,13,18,23][age];
   if(discount!==undefined)return {f:Math.round(cost.f*(100-discount)/100)};
  }
+ if(civs?.[team]===25&&kind==='scout')return {...cost,f:Math.round(cost.f*.85)};
+ if(civs?.[team]===24&&cost.w){
+  // Only wood is discounted, including on the two Korean unique unit lines.
+  if(unit.sh&&kind!=='fish'&&kind!=='trn'&&kind!=='cog')return {...cost,w:Math.round(cost.w*.8)};
+  if(INFARM.has(kind)||ARCHARM.has(kind))return {...cost,w:Math.ceil(cost.w/2)};
+ }
  if(civs?.[team]===7&&unit?.sh&&kind!=='fish'&&kind!=='trn'&&kind!=='cog'&&age>=1){
   const rate=age>=3?0.8:age===2?0.85:0.9;
   return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,Math.ceil(amount*rate)]));

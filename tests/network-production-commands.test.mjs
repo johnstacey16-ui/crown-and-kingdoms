@@ -396,11 +396,11 @@ test('host-authorized Tigui research grants only the owning Malian Town Centre i
   const after=JSON.stringify(S.res);
   host.receive(packet('host-session',0,2,10,order(0)),'host-session',6);const duplicate=host.applyFrame(10)[0].ok;
   return {accepted,deferred,applied,shots:[0,1].map(t=>S.pj.filter(p=>p.a.t===t).length),
-   paid:S.res.map(r=>({f:10000-r.f,g:10000-r.g})),cost:TE.ut23.cost,duplicate,unchanged:JSON.stringify(S.res)===after};
+   paid:S.res.map(r=>({f:10000-r.f,w:10000-r.w})),cost:TE.ut23.cost,duplicate,unchanged:JSON.stringify(S.res)===after};
  `);
  assert.deepEqual(Array.from(out.accepted),[true,true]);assert.equal(out.deferred,true);assert.deepEqual(Array.from(out.applied),[true,false]);
  assert.deepEqual(Array.from(out.shots),[9,1]);
- assert.deepEqual(JSON.parse(JSON.stringify(out.paid)),[{f:out.cost.f,g:out.cost.g},{f:0,g:0}]);
+ assert.deepEqual(JSON.parse(JSON.stringify(out.paid)),[{f:out.cost.f,w:out.cost.w},{f:0,w:0}]);
  assert.equal(out.duplicate,false);assert.equal(out.unchanged,true);
 });
 

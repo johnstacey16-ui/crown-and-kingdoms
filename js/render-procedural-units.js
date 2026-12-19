@@ -50,6 +50,14 @@ case'macuahuitl':{
  for(let i=5;i<16;i+=3){g.fillRect(i,-3.6,2.5,2);g.fillRect(i,1.6,2.5,2)}
  g.fillStyle='#4dd1b5';g.fillRect(6,-.7,8,1.4);
  g.restore();break}
+case'blade':{
+ if(!sw){
+  g.save();g.translate(hx,hyv);g.rotate(st===2?-1.8:-.6);
+  g.fillStyle='#60361f';g.fillRect(-3,-1,9,2);
+  pg(g,[[4,-1],[7,-6],[8,-2],[15,-4],[11,1],[12,5],[4,1]],'#c8e5e9',E,.9);
+  g.restore();
+ }
+ break}
 case'shotel':{
  g.save();g.translate(hx,hyv);g.rotate(st===2?(sw?.35:-1.25):-.6);
  g.fillStyle=lin(g,3,-8,15,2,'#fff9de','#8897a4');g.strokeStyle=E;g.lineWidth=.8;
@@ -136,7 +144,7 @@ if(sourceKind==='flamecamel'){
  pg(g,[[-6,-20-bob],[-2,-29-bob-flicker*.5],[1,-21-bob],[4,-30-bob],[6,-19-bob]],
   '#ffd16c',null);
 }
-g.restore();const rk=sourceKind==='conq'||sourceKind==='tarkan'?sourceKind:k==='arambai'?'arambai':k==='cavarch'?'cavarch':k==='mgd'||k==='eled'?'arc':k==='cata'?'tk':k==='ele'?'arc':k==='camel'||k==='mamel'?'spear':k==='knight'?'tk':'spear';g.save();g.translate(-1,(ele?-33:-12));g.scale(.88,.88);man(g,rk,tc,st===2?2:0,fr,true);g.restore()}
+g.restore();const rk=sourceKind==='conq'||sourceKind==='tarkan'||sourceKind==='huszar'?sourceKind:k==='arambai'?'arambai':k==='cavarch'?'cavarch':k==='mgd'||k==='eled'?'arc':k==='cata'?'tk':k==='ele'?'arc':k==='camel'||k==='mamel'?'spear':k==='knight'?'tk':'spear';g.save();g.translate(-1,(ele?-33:-12));g.scale(.88,.88);man(g,rk,tc,st===2?2:0,fr,true);g.restore()}
 function sgp(g,k,tc,st,fr,packed=false){const E='#1a1410',ph=fr/4*6.2832,mv=st===1,wood=lin(g,0,-16,0,-6,'#8a6232','#4a3018'),at=st===2&&fr;const wheel=(x,y,r)=>{g.fillStyle='#3a2a18';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='#7a5a2a';g.lineWidth=1.2;for(let i=0;i<4;i++){const a=i*1.57+(mv?ph:0);g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*r*.9,y+Math.sin(a)*r*.9);g.stroke()}g.beginPath();g.arc(x,y,r,0,7);g.stroke()};
 if(k==='orgun'){
  pg(g,[[-18,-11],[18,-11],[16,-5],[-16,-5]],wood,E,1);
@@ -161,6 +169,21 @@ else if(k==='treb'&&packed){
  wheel(-14,-4,5.4);wheel(14,-4,5.4);
 }
 else if(k==='treb'){pg(g,[[-22,-8],[22,-8],[20,-3],[-20,-3]],wood,E,.9);g.strokeStyle='#6a4a22';g.lineWidth=3;g.beginPath();g.moveTo(-8,-8);g.lineTo(-2,-36);g.moveTo(8,-8);g.lineTo(2,-36);g.stroke();const a=at?-2.4:-1.2;g.lineWidth=3.4;g.beginPath();g.moveTo(0,-34);g.lineTo(Math.cos(a)*30,-34+Math.sin(a)*30);g.stroke();g.fillStyle='#555';g.beginPath();g.arc(Math.cos(a)*30,-34+Math.sin(a)*30,4.6,0,7);g.fill();g.fillStyle='#3a3a40';g.fillRect(-9,-28,8,10);g.fillStyle=tc;g.fillRect(-18,-16,6,5);wheel(-14,-3,4.6);wheel(14,-3,4.6)}
+else if(k==='wagon'){
+ // Enclosed wooden fighting platform with a roof and three bolt ports.
+ pg(g,[[-19,-27],[18,-27],[20,-7],[-20,-7]],wood,E,1);
+ pg(g,[[-23,-27],[-15,-34],[13,-34],[22,-27]],'#41585d',E,1);
+ g.fillStyle=tc;g.fillRect(-19,-27,37,3);
+ for(const x of [-10,0,10]){
+  g.fillStyle='#1b2022';g.fillRect(x-3,-22,6,4);
+  g.fillStyle='#b99961';g.fillRect(x-4,-15,8,1.5);
+ }
+ if(!at){
+  g.fillStyle='#e7cc8a';g.fillRect(16,-21,13,2);
+  pg(g,[[27,-23],[33,-20],[27,-17]],'#d6e4e9',E,.8);
+ }
+ wheel(-13,-5,6);wheel(13,-5,6);
+}
 else if(k==='husswagon'){
  pg(g,[[-20,-10],[20,-10],[18,-3],[-18,-3]],wood,E,1);
  pg(g,[[-20,-11],[-17,-29],[-9,-36],[10,-36],[18,-29],[20,-11]],
@@ -313,6 +336,6 @@ Object.assign(MP,{
  orgun:{cloth:'#826f5d',pant:'#484540',helm:'kettle',wpn:'gun'},
  eagle:{cloth:'#87663b',pant:'#4a3628',helm:'feather',wpn:'spear',shield:'round',cape:'#9b6730',tab:1},
  cavarch:{cloth:'#77563d',pant:'#5e4632',helm:'hood',wpn:'bow',quiv:1},
- conq:{cloth:'#8a3a2a',pant:'#2a2a30',helm:'kettle',wpn:'gun',mail:1,tab:1},genoa:{cloth:'#3a6a9a',pant:'#2a3a4a',helm:'kettle',wpn:'xbow',mail:1,tab:1,shield:'kite'},huskarl:{cloth:'#5a5a6a',pant:'#3a3a40',helm:'great',wpn:'axe',shield:'round',mail:1},jaguar:{cloth:'#b08a2a',pant:'#6a4a2a',helm:'feather',wpn:'macuahuitl',shield:'round'},plumed:{cloth:'#2a8a6a',pant:'#4a3a24',helm:'feather',wpn:'bow',quiv:1},kamayuk:{cloth:'#a0603a',pant:'#5a4030',helm:'band',wpn:'spear',shield:'kite'},shotel:{cloth:'#3a8a3a',pant:'#2a2a30',helm:'band',wpn:'shotel'},gbeto:{cloth:'#8a6a2a',pant:'#4a3a24',helm:'band',wpn:'jav'}});
+ conq:{cloth:'#8a3a2a',pant:'#2a2a30',helm:'kettle',wpn:'gun',mail:1,tab:1},genoa:{cloth:'#3a6a9a',pant:'#2a3a4a',helm:'kettle',wpn:'xbow',mail:1,tab:1,shield:'kite'},huskarl:{cloth:'#5a5a6a',pant:'#3a3a40',helm:'great',wpn:'axe',shield:'round',mail:1},jaguar:{cloth:'#b08a2a',pant:'#6a4a2a',helm:'feather',wpn:'macuahuitl',shield:'round'},plumed:{cloth:'#2a8a6a',pant:'#4a3a24',helm:'feather',wpn:'bow',quiv:1},kamayuk:{cloth:'#a0603a',pant:'#5a4030',helm:'band',wpn:'spear',shield:'kite'},shotel:{cloth:'#3a8a3a',pant:'#2a2a30',helm:'band',wpn:'shotel'},gbeto:{cloth:'#8a6a2a',pant:'#4a3a24',helm:'band',wpn:'blade'},huszar:{cloth:'#a0302a',pant:'#372b28',helm:'cone',wpn:'sword',shield:'round',mail:1}});
 const USZ=k=>k==='siegeTower'?[100,110]:U[k].sh?[110,90]:k==='ele'||k==='eled'||k==='ballistaEle'?[130,120]:(k==='ram'||k==='mang'||k==='scor'||k==='treb'||k==='bomb'||k==='cart'||k==='wagon')?[100,90]:(U[k].mt||k==='scout'||k==='knight'||k==='camel'||k==='mgd'||k==='cata'||k==='mamel'||k==='conq')?[90,86]:[56,72];
 
