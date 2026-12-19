@@ -125,11 +125,13 @@ function combatArmor(t,cls){
  const parthianArmor=!t.s&&parthianTacticsApplies(t.k,ta)?(cls==='p'?2:1):0;
  const longshipArmor=!t.s&&t.k==='longship'&&eliteLongshipActive(t.t)?(cls==='p'?3:1):0;
  const strip=!t.s&&Number.isInteger(t.obuchArmorShred)?Math.max(0,Math.min(10,t.obuchArmorShred)):0;
+ const supremacyArmor=t.k==='vil'&&S.civ?.[t.t]===14&&ta.ut14?TE.ut14.armor[cls==='p'?'p':'m']:0;
  const gunpowderArmor=!t.s&&S.civ?.[t.t]===13&&GUNPOWDER_UNITS.has(t.k)?1:0;
  const turkishScoutArmor=cls==='p'&&!t.s&&t.k==='scout'&&S.civ?.[t.t]===9?1:0;
  const navalArmor=cls==='p'&&!t.s&&U[t.k]?.sh&&ta.careening?
   (S.civ?.[t.t]===27?1+Number(!!ta.dryDock):Number(t.k==='thirisadai')):0;
- const total=armor+bengaliMonk+navalArmor+romanInfantryArmor+romanNavalArmor+italianArmor+longshipArmor+parthianArmor+gunpowderArmor+turkishScoutArmor;
+ const gambesons=cls==='p'&&t.k==='mil'&&ta.gambesons?1:0;
+ const total=armor+gambesons+bengaliMonk+navalArmor+romanInfantryArmor+romanNavalArmor+italianArmor+longshipArmor+parthianArmor+gunpowderArmor+turkishScoutArmor+supremacyArmor;
  return t.s?armor:total-Math.min(Math.max(0,total),strip);
 }
 
@@ -800,7 +802,8 @@ function attackReload(u){
  // 25% faster attack rate means a cooldown of 1 / 1.25 (not -25%).
  if((u.k==='fire'||u.k==='dromon')&&S.civ?.[u.t]===3)return base/1.25;
  // Apply rate bonuses before Thumb Ring. Melee Ratha retain their normal cadence.
- const rate=S.civ?.[u.t]===2&&u.k!=='rathaM'&&MOUNTED_ARCHER_KINDS.has(u.k)?1.25:
+ const rate=S.civ?.[u.t]===14&&GUNPOWDER_UNITS.has(u.k)?1.18:
+  S.civ?.[u.t]===2&&u.k!=='rathaM'&&MOUNTED_ARCHER_KINDS.has(u.k)?1.25:
   S.civ?.[u.t]===38&&S.tech?.[u.t]?.ut38&&PAIKS_UNITS.has(u.k)?1.2:1;
  const cooldown=base/rate;
  if(!S.tech[u.t]?.thumb)return cooldown;

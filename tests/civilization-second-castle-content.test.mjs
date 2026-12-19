@@ -316,3 +316,42 @@ test('Viking infantry keep wounds across ages, tier upgrades and a save',()=>{
  assert.equal(run("S.us.find(u=>u.k==='bers').hp"),85);
  assert.equal(run("unitMaxHealth('bers',0)"),90);
 });
+
+// https://liquipedia.net/ageofempires/Spanish/Age_of_Empires_II
+test('Spanish Villagers build faster, with separate Wonder progress and stacking Treadmill Crane',()=>{
+ const run=game(14);
+ run(`S.g.fill(0);S.wt.fill(0);S.nd.fill(null);
+  globalThis.progress=(team,kind,x)=>{
+   const site=addB(team,kind,x,24,false),worker=addU(team,'vil',x-.5,24.5);
+   worker.o='b';worker.tg=site;upU(worker,1);
+   return site.pr;
+  }`);
+ assert.equal(run("progress(1,'house',12)"),1);
+ assert.equal(run("progress(0,'house',18)"),1.3);
+ assert.equal(run("progress(0,'wonder',26)"),1.2);
+ assert.equal(run("S.tech[0].crane=1;progress(0,'house',34)"),1.3*1.2);
+});
+
+test('Spanish gunpowder units reload at 118% of normal rate without speeding up archers or siege generally',()=>{
+ const run=game(14);
+ for(const k of ['conq','hcan','bomb','cgal','arc','treb','gal']){
+  const rate=['arc','treb','gal'].includes(k)?1:1.18;
+  assert.equal(run(`attackReload({k:'${k}',t:0})`),run(`attackReload({k:'${k}',t:1})`)/rate,k);
+ }
+});
+
+test('Supremacy gives only Spanish Villagers both armour bonuses after completion and reload',()=>{
+ const run=game(14);
+ run(`globalThis.protection=(t,k)=>['m','p'].map(cls=>combatArmor({t,k},cls)).join(',');
+  S.tech[1].ut14=1`);
+ const initial=run("protection(0,'vil')"),soldier=run("protection(0,'mil')");
+ const expected=initial.split(',').map(n=>Number(n)+2).join(',');
+ assert.equal(run("research(castle,'ut14')"),true);
+ assert.equal(run("protection(0,'vil')"),initial);
+ run('upB(castle,60.1)');
+ assert.equal(run("protection(0,'vil')"),expected);
+ assert.equal(run("protection(0,'mil')"),soldier);
+ assert.equal(run("protection(1,'vil')"),initial);
+ assert.equal(run("saveG(false,'supremacy')&&loadG(false,'supremacy')"),true);
+ assert.equal(run("protection(0,'vil')"),expected);
+});

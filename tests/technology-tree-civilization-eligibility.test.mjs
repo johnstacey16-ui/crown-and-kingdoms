@@ -272,7 +272,7 @@ test('civilization bonus pages preserve every word and share the building D-pad 
  for(const [w,h] of [[320,360],[390,480],[1280,720]]){
   run('CW='+w+';CH='+h+';tsc=treeSlot=0');
   const longest=run("CIV.reduce((a,c,i)=>c.d.length>CIV[a].d.length?i:a,0)");
-  for(const id of new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,longest])){
+  for(const id of new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,longest])){
    run('S.civ[0]='+id);
    const expected=run('CIV[S.civ[0]].d');
    const pages=run('treeBonuses(technologyTreeModel(0,S)).count'),text=[];

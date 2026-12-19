@@ -13,8 +13,10 @@ test('critical balance regressions from the parity audit stay corrected', () => 
   assert.match(simulation, /const dist=d2\(u\.x,u\.y,tg\),minR=attackMinimumRange\(u\)/);
   assert.match(simulation, /if\(minR&&dist<minR\)/);
   const supremacy=currentCivilizationRuntime().civilizations[14].ut;
-  assert.deepEqual({...supremacy.cost},{f:300,g:250});
-  assert.equal(supremacy.t,50);assert.equal(supremacy.age,2);
+  // Update 188329, https://aoe2civs.com/tech/supremacy
+  assert.deepEqual({...supremacy.cost},{f:400,g:250});
+  assert.equal(supremacy.t,60);assert.equal(supremacy.age,3);
+  assert.deepEqual({...supremacy.armor},{m:2,p:2});
   assert.equal(supremacy.hpb.vil,40);assert.equal(supremacy.atkb.vil,6);
 });
 

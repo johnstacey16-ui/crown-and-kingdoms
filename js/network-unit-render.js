@@ -113,12 +113,13 @@
       context.fillStyle='rgba(0,0,0,.35)';
       let atlas,proceduralScale;
       const packed=e.pose?.packed&&typeof sgp==='function';
-      const rankedFoot=e.kind==='tk'||e.kind==='woad'||e.kind==='bers'||e.kind==='jan'||e.kind==='chuko'||e.kind==='saml'||e.kind==='ghulam';
-      const procedural=(rankedFoot||['petard','siegeTower','slinger','condottiero','dromon','longship','hulk','ballistaEle','steppe','cata','ele','mamel'].includes(e.kind))&&typeof paintUnit==='function';
+      const rankedFoot=e.kind==='tk'||e.kind==='woad'||e.kind==='bers'||e.kind==='jan'||e.kind==='chuko'||e.kind==='saml'||e.kind==='ghulam'||e.kind==='genoa';
+      const rankedRider=e.kind==='mamel'||e.kind==='steppe'||e.kind==='cata'||e.kind==='conq'||e.kind==='boyar';
+      const procedural=(rankedFoot||rankedRider||['petard','siegeTower','slinger','condottiero','dromon','longship','hulk','ballistaEle','ele'].includes(e.kind))&&typeof paintUnit==='function';
       const rankedHull=(e.kind==='hulk'&&e.pose?.hulkTier>0)||(e.kind==='longship'&&e.pose?.elite);
       if(!packed&&!rankedHull)atlas=drawAtlas(e,x,y,sx,sy);
       if(!atlas&&(packed||procedural)){
-        const scale=Math.max(20,Math.min(34,sx*3.4))/(packed?49:rankedFoot?39:e.kind==='siegeTower'?53:(e.kind==='ele'||e.kind==='ballistaEle')?60:(e.kind==='mamel'||e.kind==='steppe'||e.kind==='cata')?42:36);
+        const scale=Math.max(20,Math.min(34,sx*3.4))/(packed?49:rankedFoot?39:e.kind==='siegeTower'?53:(e.kind==='ele'||e.kind==='ballistaEle')?60:rankedRider?42:36);
         context.save();
         try{
           context.translate(x,y+2);
@@ -163,7 +164,7 @@
         }
       }
       if(e.pose?.elite===true&&typeof drawEliteUniqueUnitMark==='function'){
-        if((rankedFoot||e.kind==='mamel'||e.kind==='steppe'||e.kind==='cata'||e.kind==='ele'||e.kind==='ballistaEle')&&atlas&&atlas!=='elite-unit'){
+        if((rankedFoot||rankedRider||e.kind==='ele'||e.kind==='ballistaEle')&&atlas&&atlas!=='elite-unit'){
           const scale=proceduralScale??Math.max(22,Math.min(40,sx*3.4))/(rankedFoot?46:60);
           drawEliteUniqueUnitMark(context,e.kind,e.team,x,y+2,scale,true,Math.cos(e.pose.heading||0)<0,!!proceduralScale);
         }else if(['camel','batele'].includes(e.kind))

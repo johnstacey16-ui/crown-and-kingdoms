@@ -15,6 +15,8 @@ function agePrerequisiteKinds(t,world=S){
 // Use the requesting team's world for both projected menus and actual payment.
 function ageAdvanceOffer(team,world=S){
  const target=world.age[team]+1,entry=AG[target];
+ if(entry?.cost&&world.civ?.[team]===15)
+  return {...entry,cost:Object.fromEntries(Object.entries(entry.cost).map(([r,n])=>[r,Math.round(n*.85)]))};
  if(target!==3||world.civ?.[team]!==3)return entry;
  const {f,g}=entry.cost;
  return {...entry,cost:{f:Math.round(f*2/3),g:Math.round(g*2/3)}};
@@ -39,6 +41,7 @@ function grantBurmeseLumberResearch(team){
 }
 const TEUTON_AGE_RESEARCH=Object.freeze(['murderHoles','herbalMedicine']);
 const VIKING_AGE_RESEARCH=Object.freeze(['wheel','handcart']);
+const SLAV_AGE_RESEARCH=Object.freeze(['arson','gambesons']);
 const TURKISH_AGE_RESEARCH=Object.freeze(['lcav','huss','chem']);
 const BULGARIAN_AGE_RESEARCH=Object.freeze(['man','longs','twohand']);
 const TATAR_AGE_RESEARCH=Object.freeze(['thumb','parthianTactics']);
@@ -103,6 +106,8 @@ function researchCost(b,k,civs=S?.civ,world=S){
   if(Number.isInteger(age)&&age>=1&&age<=3)
    return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*(100-5*age)/100)]));
  }
+ if(index===15&&(b.k==='dock'||b.k==='univ'))
+  return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*.75)]));
  if(index===29&&cost.f&&(b.k==='smith'||b.k==='siege'))return {...cost,f:cost.f*.5};
  if(researchAutomaticPrerequisite(index,k))return {};
  if(index===28){
@@ -148,6 +153,7 @@ function automaticAgeResearch(civ){
  if(civ===5)return TEUTON_AGE_RESEARCH;
  if(civ===7)return VIKING_AGE_RESEARCH;
  if(civ===9)return TURKISH_AGE_RESEARCH;
+ if(civ===16)return SLAV_AGE_RESEARCH;
  if(civ===29)return BULGARIAN_AGE_RESEARCH;
  if(civ===30)return TATAR_AGE_RESEARCH;
  if(civ===36)return BOHEMIAN_AGE_RESEARCH;

@@ -240,8 +240,8 @@ function drawNavalClassMark(ctx,kind,x,y,scale,time=0){
 function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=false,procedural=false){
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
  if(!(projectedElite??researched?.(kind,team)))return false;
- const rankedFoot=kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam';
- const z=(rankedFoot||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
+ const rankedFoot=kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa';
+ const z=(rankedFoot||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
  if(rankedFoot){
@@ -259,6 +259,13 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
     ctx.lineTo(w,y+4);ctx.lineTo(-w,y+4);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle='#ffe28c';ctx.fillRect(-3,y+1,1.5,2);ctx.fillRect(1.5,y+1,1.5,2);
    }
+  }else if(kind==='genoa'){
+   // White pavise with a vermilion cross and brass ridge.
+   ctx.translate(-1,5);
+   ctx.fillStyle='#ffefc2';ctx.beginPath();ctx.moveTo(-5,-7);ctx.lineTo(4,-7);
+   ctx.lineTo(5,5);ctx.lineTo(0,8);ctx.lineTo(-5,5);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.fillStyle='#ae2b23';ctx.fillRect(-1.5,-6.5,3,13);ctx.fillRect(-4,-3,8,3);
+   ctx.fillStyle='#ffce6a';ctx.fillRect(-.5,-6,1,12);
   }else if(kind==='ghulam'){
    // Gilt rim and raised boss on the near shield.
    ctx.translate(0,5);
@@ -366,6 +373,27 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   ctx.beginPath();ctx.moveTo(-4,-54);ctx.lineTo(-3,-57);ctx.lineTo(0,-61);
   ctx.lineTo(3,-57);ctx.lineTo(4,-54);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle='#ffe6a1';ctx.fillRect(-1,-59,1.5,4);ctx.fillRect(-3.5,-55.5,7,1);
+ }else if(kind==='conq'){
+  // A split crimson sash and brass rosette below the rider's gun.
+  if(mirror)ctx.scale(-1,1);
+  ctx.translate(procedural?-5:-9,procedural?-28:-34);
+  ctx.fillStyle='#c62e27';ctx.strokeStyle='#542316';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(1,-2);ctx.lineTo(-13,3);ctx.lineTo(-8,4);
+  ctx.lineTo(-11,9);ctx.lineTo(2,3);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ffdb72';ctx.beginPath();ctx.arc(0,0,3,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle=teamColor(team);ctx.fillRect(-1,-1,2,2);
+ }else if(kind==='boyar'){
+  // Riveted steel lamellae hanging from the horse's breastplate.
+  if(mirror)ctx.scale(-1,1);
+  ctx.translate(procedural?6:9,procedural?-20:-26);
+  ctx.strokeStyle='#352614';ctx.lineWidth=1;
+  for(let i=2;i>=0;i--){
+   const y=i*3;
+   ctx.fillStyle=i===0?teamColor(team):'#afc7d7';
+   ctx.beginPath();ctx.moveTo(-6,y);ctx.lineTo(6,y);ctx.lineTo(4,y+4);
+   ctx.lineTo(0,y+6);ctx.lineTo(-5,y+4);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.fillStyle='#ffe394';ctx.fillRect(-4,y+1,2,2);ctx.fillRect(2,y+1,2,2);
+  }
  }else if(kind==='ballistaEle'){
   // Three gold-edged pennants hang below the bolt thrower.
   if(mirror)ctx.scale(-1,1);

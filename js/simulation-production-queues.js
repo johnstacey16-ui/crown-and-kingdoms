@@ -57,12 +57,20 @@ function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?
  if(kind==='slinger'&&civs?.[team]===21)
   return {...cost,f:Math.round(cost.f*(ages?.[team]>=3?.7:.75))};
  if(civs?.[team]===4&&techs?.[team]?.ut4&&(kind==='arc'||kind==='xbow'))return {w:50};
+ if(civs?.[team]===15){
+  if(kind==='fish')return {...cost,w:Math.round(cost.w*.85)};
+  if(kind==='hcan'||kind==='bomb'||kind==='cgal')
+   return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*.8)]));
+ }
  if(civs?.[team]===15&&techs?.[team]?.ut15&&(kind==='cart'||kind==='cog'))
   return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,Math.ceil(amount/2)]));
  if(civs?.[team]===39&&techs?.[team]?.ut39&&cost.f&&
   kind!=='vil'&&kind!=='cart'&&kind!=='cog'&&kind!=='fish'&&kind!=='trn')
   return {...cost,f:Math.ceil(cost.f*.75)};
  if(civs?.[team]===40&&kind==='scor'&&cost.g)return {...cost,g:Math.ceil(cost.g*CIV[40].scorpionGoldFactor)};
+ // Workshop production only. Castle siege such as Trebuchets keeps its full price.
+ if(civs?.[team]===16&&B.siege.tr.includes(kind))
+  return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*.85)]));
  if(civs?.[team]===37&&LAND_SIEGE_WEAPONS.has(kind)&&cost.w)return {...cost,w:Math.ceil(cost.w*2/3)};
  if((civs?.[team]===36&&kind==='mon'&&techs?.[team]?.ut36p||
      civs?.[team]===25&&kind==='huszar'&&techs?.[team]?.ut25)&&cost.g){

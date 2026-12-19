@@ -33,7 +33,7 @@ test('AI production queues are object records and skirmish upgrade durations rem
 });
 test('AI unit caps use shared queued-unit counter for naval and land orders',()=>{
  assert.match(ai,/const queuedUnits=k=>aiQueuedUnits\(bl,k\)/);
- for(const kind of ['gal','fish','scout','cart','cog'])
+ for(const kind of ['gal','fish','scout'])
   assert.ok(ai.includes("queuedUnits('"+kind+"')"),'unit cap checks '+kind);
  assert.ok(!ai.includes("q=>q==='gal'"),'AI must not compare queue records directly to strings');
  const d=[
@@ -53,3 +53,18 @@ test('malformed queues, destroyed buildings and repeated reads are safely ignore
  assert.equal(aiQueuedUnits([dock],'gal'),2,'calling the counter never mutates production queues');
 });
 console.log('ai-queued-unit-limits: consolidated queue contracts passed');
+
+test('trade production and Silk Road share a two-merchant limit per transport type',()=>{
+ assert.ok(ai.includes('aiCanExpandTrade(t,b,my,bl)')&&ai.includes('aiCanExpandTrade(t,site,my,bl)'));
+ for(const [site,kind,other] of [['market','cart','cog'],['dock','cog','cart']]){
+  const home={k:site,hp:500,done:true,x:3,y:3,t:1,q:[{k:other}]};
+  const partner={...home,x:12,t:2,q:[]};
+  const canExpand=vm.runInNewContext(ai+'\n;aiCanExpandTrade',{S:{bs:[home,partner]},isHostile:()=>false});
+  const merchants=[{k:kind,hp:10}];
+  assert.equal(canExpand(1,home,merchants,[home]),false,'short trade');
+  partner.x=13;
+  assert.equal(canExpand(1,home,merchants,[home]),true,'different queue type');
+  home.q.push({k:kind});
+  assert.equal(canExpand(1,home,merchants,[home]),false,'one paid and one living');
+ }
+});
