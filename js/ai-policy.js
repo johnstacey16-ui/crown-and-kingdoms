@@ -228,6 +228,9 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['elitePlumedArcher',kind=>kind==='plumed'],
  ['eliteKamayuk',kind=>kind==='kamayuk'],
  ['eliteShotelWarrior',kind=>kind==='shotel'],
+ ['eliteGbeto',kind=>kind==='gbeto'],
+ ['eliteWarWagon',kind=>kind==='wagon'],
+ ['eliteMagyarHuszar',kind=>kind==='huszar'],
  ['ut31',kind=>['scout','cavarch','steppe'].includes(kind)],
  ['ut32p',kind=>kind==='spear'||kind==='skirm'],
  ['ut19',kind=>INFARM.has(kind)],
@@ -240,6 +243,7 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['ut22p',kind=>['mang','treb','bomb','scor'].includes(kind)],
  ['ut23p',kind=>['scout','knight','camel'].includes(kind)],
  ['ut24',kind=>kind==='turtle'],
+ ['ut25',kind=>kind==='huszar'],
  ['ut25p',kind=>kind==='cavarch'],
  ['ut26p',kind=>TE.ut26p.projectileSpeedBonus?.[kind]>0],
  ['ut27',kind=>U[kind]?.mt||CAVARM.has(kind)||kind==='arambai'],
@@ -265,7 +269,9 @@ const AI_DEFENSIVE_TECHS=new Map([
  ['ut5',kind=>kind==='castle'],
  ['ut6p',kind=>kind==='castle'||kind==='tower'],
  ['ut10',kind=>kind==='wall'||kind==='gate'||kind==='tower'],
- ['ut11',kind=>kind==='tower']
+ ['ut11',kind=>kind==='tower'],
+ ['ut23',kind=>kind==='tc'],
+ ['ut24p',kind=>kind==='tower']
 ]);
 function aiArmyDependentCastleTech(k){return k==='ut13p'||k==='ut16'||AI_DEFENSIVE_TECHS.has(k)||AI_CASTLE_RECIPIENTS.has(k)}
 function aiWorkingBarracks(b){return b.k==='bar'&&b.done&&b.hp>0}
@@ -433,6 +439,8 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   const defences=bl.filter(b=>b.done&&b.hp>0&&protects(b.k));
   if(!defences.length)return 0;
   if(humanSiege>0||defences.some(b=>b.hp<b.mh))return 135;
+  // Tigui and Eupseong can protect even a single working site.
+  if(k==='ut23'||k==='ut24p')return 45+Math.min(defences.length,3)*15;
   return defences.length>=2?70:0;
  }
  // Count the same unit classes as the combat and health effects, including paid orders.
@@ -460,10 +468,14 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   if(k==='ut19p'&&count&&humanRanged>=3)return 100+Math.min(15,count*5);
   if(eliteCiv)return count>=3?100+Math.min(count,10):0;
   if(k==='ut24')return count>=2?100:count?54:0;
+  // Corvinian Army converts the gold cost of future Huszars. Wait for sustained recruitment.
+  if(k==='ut25')return count>=3?75+Math.min(count,10):0;
   if(!count)return 0;
   // Prefer counters to the observed army only when someone can use the upgrade.
   const value=45+Math.min(count,5)*15;
   if(k==='ut7'&&humanCav>=2)return value+25;
+  if(k==='ut23p'&&humanRanged>=3)return value+25;
+  if(k==='ut25p'&&humanInf>=4)return value+25;
   if(k==='ut27'&&humanRanged>=3)return value+35;
   if(k==='ut22'&&humanCav>=2)return value+20;
   if((k==='ut20'||k==='ut21p')&&humanRanged>=3)return value+25;
@@ -474,17 +486,6 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
  if(k==='ut15'){
   const n=my.filter(u=>(u.k==='cart'||u.k==='cog')&&!u.ld&&u.hp>0).length;
   score+=n>=3?55:n?18:-35;
- }
- if(k==='ut23'){
-  const centres=bl.filter(b=>b.k==='tc'&&b.done&&b.hp>0);
-  score+=centres.length>=3?55:centres.length?25:-35;
-  if(centres.some(b=>b.hp<b.mh*.8))score+=20;
- }
- // The Korean research in this game affects naval units and towers,
- // not the faction's Castle-trained wagon.
- if(civId===24&&k==='ut24p'){
-  const n=bl.filter(b=>b.k==='tower'&&b.done&&b.hp>0).length;
-  score+=n>=3?55:n?20:-35;
  }
  // Anarchy opens a counter to ranged armies. Perfusion speeds every Barracks queue.
  if(k==='ut18'||k==='ut18p'){
@@ -498,7 +499,7 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   return halls.length>=2&&ownInf>=4?65:0;
  }
  if(k==='ut17p')return atheismPriority;
- if(secondCiv&&k!=='ut24p'){const n=my.filter(u=>u.k===secondCiv.uu&&!u.ld&&u.hp>0).length;score+=n>=3?40:n?14:-30;}
+ if(secondCiv){const n=my.filter(u=>u.k===secondCiv.uu&&!u.ld&&u.hp>0).length;score+=n>=3?40:n?14:-30;}
  if(k==='chem'&&my.some(u=>['gal','fire','cgal'].includes(u.k)))score+=16;
  if(k==='atkR'&&humanRanged>=4)score+=18;
  if(k==='loom'&&vil.length>=5)score+=16;

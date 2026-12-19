@@ -344,3 +344,56 @@ test('legacy Ethiopian Pike refund and Mayan Archer wounds survive a second relo
   assert.equal(run("saveG(false,'post-pike')"),true);
  }
 });
+
+test('Malian Barracks armour scales only against pierce damage and Magyar openings keep standard wood',()=>{
+ const run=match(23,25);
+ assert.equal(run('S.res[0].w'),run('S.res[1].w'));
+ assert.equal(run('!!S.tech[0].fa'),false);
+ for(let age=0;age<=3;age++){
+  run('S.age.fill('+age+')');
+  for(const k of ['mil','spear','gbeto','arc'])for(const cls of ['p','m']){
+   const armor=t=>run("combatArmor({k:'"+k+"',t:"+t+"},'"+cls+"')");
+   assert.equal(armor(0)-armor(1),cls==='p'&&['mil','spear'].includes(k)?age:0,k);
+  }
+ }
+});
+
+test('Korean free upgrades follow age gates, unit discounts keep gold prices and Magyar Scouts cost 68',()=>{
+ const run=match(24,25);
+ for(let age=0;age<=3;age++){
+  run('S.age[0]='+age+';grantCivilizationAgeResearch(0)');
+  for(const key of ['armR','armR2','armR3','gtow','keep'])
+   assert.equal(run("!!S.tech[0]."+key),age>=run('TE.'+key+'.age'),key);
+ }
+ for(const [kind,wood,gold] of [['wagon',100,60],['turtle',152,130],['arc',13,45]]){
+  assert.equal(run("unitTrainingCost(0,'"+kind+"').w"),wood);
+  assert.equal(run("unitTrainingCost(0,'"+kind+"').g"),gold);
+ }
+ assert.equal(run("unitTrainingCost(1,'scout').f"),68);
+ assert.equal(run("unitTrainingCost(0,'scout').f"),80);
+});
+
+test('legacy free upgrades refund pending orders once and Elite War Wagons retain wounds',()=>{
+ const run=match(24,25);
+ run(`S.age=[3,3];S.tech[0]={eliteWarWagon:1,hpb:{wagon:30},atkb:{wagon:4}};
+  S.tech[1]={forging:1,atkb:{knight:1,scout:1}};
+  addU(0,'wagon',16,16).hp-=9;
+  addB(0,'univ',25,25,true).rs={k:'gtow',t:2};
+  addB(1,'smith',35,35,true).rs={k:'ironCasting',t:2};
+  S.res[0].w=S.res[1].g=100;
+  saveG(false,'old-wagon');
+  const saved=JSON.parse(localStorage.getItem('old-wagon'));
+  delete saved.maliKoreaMagyarBalance;
+  localStorage.setItem('old-wagon',JSON.stringify(saved));`);
+ for(const slot of ['old-wagon','new-wagon']){
+  assert.equal(run("loadG(false,'"+slot+"')"),true);
+  assert.equal(run("S.us.find(u=>u.k==='wagon').hp"),191);
+  assert.equal(run('S.tech[0].atkb.wagon'),0);
+  assert.equal(run('S.tech[1].atkb.knight'),0);
+  assert.equal(run('S.tech[0].keep&&S.tech[1].blastFurnace'),1);
+  assert.equal(run('S.res[0].w'),350);
+  assert.equal(run('S.res[1].g'),100+run('TE.ironCasting.cost.g'));
+  assert.equal(run('S.bs.some(b=>b.rs)'),false);
+  assert.equal(run("saveG(false,'new-wagon')"),true);
+ }
+});

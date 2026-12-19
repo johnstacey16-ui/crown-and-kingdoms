@@ -98,12 +98,12 @@ test('research cannot skip an age or predecessor, and only charges for valid ord
   }else assert.equal(c('smiths[0].rs??null'),null,'blocked research not queued');
  }
 });
-test('all 26 civilizations are charged exactly once for allowed Ring, never for denied Ring',()=>{
+test('all 26 civilizations are charged exactly once for purchasable Ring, never for denied Ring',()=>{
  const c=fixture();
  for(const [i,[civ,mask]] of Object.entries(EXPECTED).entries()){
   c('S.civ[0]='+i+';S.age[0]=3;S.tech[0]={armR:1,armR2:1};'+
    'smiths[0].rs=null;S.res[0]={f:10000,w:10000,g:10000,s:10000}');
-  const previous=c('JSON.stringify(S.res[0])'),permitted=mask.includes('r');
+  const previous=c('JSON.stringify(S.res[0])'),permitted=mask.includes('r')&&civ!=='Koreans';
   assert.equal(c("research(smiths[0],'armR3')"),permitted,civ+' Ring');
   assert.equal(c('smiths[0].rs?.k||null'),permitted?'armR3':null,civ+' queue');
   assert.equal(c('JSON.stringify(S.res[0])')===previous,!permitted,civ+' budget');

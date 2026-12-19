@@ -240,8 +240,8 @@ function drawNavalClassMark(ctx,kind,x,y,scale,time=0){
 function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=false,procedural=false){
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
  if(!(projectedElite??researched?.(kind,team)))return false;
- const rankedFoot=kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa'||kind==='huskarl'||kind==='jaguar'||kind==='plumed'||kind==='kamayuk'||kind==='shotel';
- const z=(rankedFoot||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
+ const rankedFoot=kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa'||kind==='huskarl'||kind==='jaguar'||kind==='plumed'||kind==='kamayuk'||kind==='shotel'||kind==='gbeto';
+ const z=(rankedFoot||kind==='wagon'||kind==='huszar'||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
  if(rankedFoot){
@@ -287,6 +287,16 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
     ctx.fillStyle=i%2?'#372928':'#fff1b7';
     ctx.fillRect(-4.5+i%3*3,-5.25+Math.floor(i/3)*3.5,3,3.5);
    }
+  }else if(kind==='gbeto'){
+   // Spare throwing blades strapped behind the near shoulder.
+   for(const angle of [-.9,-.3]){
+    ctx.save();ctx.rotate(angle);
+    ctx.fillStyle='#ffda70';ctx.fillRect(-1,-7,2,13);
+    ctx.fillStyle='#e6faff';ctx.beginPath();ctx.moveTo(-1,-6);
+    ctx.lineTo(-5,-12);ctx.lineTo(0,-10);ctx.lineTo(3,-16);
+    ctx.lineTo(3,-7);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+   }
+   ctx.fillStyle=teamColor(team);ctx.fillRect(-4,-1,7,5);ctx.strokeRect(-4,-1,7,5);
   }else if(kind==='shotel'){
    // A raised leather buckler with radiating brass studs and a bright centre.
    ctx.translate(-1,5);
@@ -434,6 +444,26 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   ctx.strokeStyle='#ffda78';ctx.lineWidth=1.5;ctx.beginPath();
   ctx.moveTo(-5,5);ctx.lineTo(-1,1);ctx.lineTo(4,4);ctx.stroke();
   ctx.fillStyle='#ba6426';ctx.beginPath();ctx.arc(-1,-2,2.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+ }else if(kind==='wagon'){
+  // Brass edging, three hinged firing shutters and a team-coloured pennant.
+  if(mirror)ctx.scale(-1,1);
+  ctx.translate(0,procedural?-23:-30);
+  ctx.strokeStyle='#462518';ctx.lineWidth=1;
+  ctx.fillStyle='#ffd97a';ctx.fillRect(-15,-6,30,3);
+  for(const x of [-10,0,10]){
+   ctx.fillRect(x-3,1,6,6);ctx.strokeRect(x-3,1,6,6);
+  }
+  ctx.fillRect(-13,-21,2,16);ctx.fillStyle=teamColor(team);
+  ctx.beginPath();ctx.moveTo(-12,-21);ctx.lineTo(-25,-17);ctx.lineTo(-12,-13);
+  ctx.closePath();ctx.fill();ctx.stroke();
+ }else if(kind==='huszar'){
+  // Scalloped saddle blanket with gold braid and a split tail.
+  if(mirror)ctx.scale(-1,1);
+  ctx.translate(procedural?-8:-10,procedural?-17:-22);
+  ctx.fillStyle=teamColor(team);ctx.strokeStyle='#ffce59';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(-9,-3);ctx.lineTo(7,-3);ctx.lineTo(6,4);
+  ctx.lineTo(2,9);ctx.lineTo(-2,5);ctx.lineTo(-6,9);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#fff5c9';ctx.fillRect(-5,0,9,2);
  }else if(kind==='boyar'){
   // Riveted steel lamellae hanging from the horse's breastplate.
   if(mirror)ctx.scale(-1,1);

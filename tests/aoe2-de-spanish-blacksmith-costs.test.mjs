@@ -35,7 +35,10 @@ test('Spanish discount zeros only Blacksmith gold in all 26 civilization variant
   for(const key of keys){
    const raw=JSON.parse(c("JSON.stringify(TE['"+key+"'].cost)"));
    const displayed=JSON.parse(c("JSON.stringify(researchCost(smiths[0],'"+key+"'))"));
-   const expected=i===10?Object.fromEntries(Object.entries(raw).map(([r,n])=>[r,Math.round(n*.85)])):{...raw,...(spanish&&raw.g?{g:0}:{})};
+   const automatic=(i===24&&['armR','armR2','armR3'].includes(key))||
+    (i===25&&['forging','ironCasting','blastFurnace'].includes(key));
+   const expected=automatic?{}:
+    i===10?Object.fromEntries(Object.entries(raw).map(([r,n])=>[r,Math.round(n*.85)])):{...raw,...(spanish&&raw.g?{g:0}:{})};
    assert.deepEqual(displayed,expected,
     'team '+i+' '+key+' Imperial Blacksmith cost');
   }

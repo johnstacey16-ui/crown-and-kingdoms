@@ -221,7 +221,8 @@ test('Elite orders require three fielded or queued unique units',()=>{
   [11,'saml','eliteSamurai'],[12,'ballistaEle','eliteBallistaElephant'],[13,'ghulam','eliteGhulam'],
   [14,'conq','eliteConquistador'],[15,'genoa','eliteGenoeseCrossbowman'],[16,'boyar','eliteBoyar'],
   [17,'tarkan','eliteTarkan'],[18,'huskarl','eliteHuskarl'],[19,'jaguar','eliteJaguarWarrior'],
-  [20,'plumed','elitePlumedArcher'],[21,'kamayuk','eliteKamayuk'],[22,'shotel','eliteShotelWarrior']]){
+  [20,'plumed','elitePlumedArcher'],[21,'kamayuk','eliteKamayuk'],[22,'shotel','eliteShotelWarrior'],
+  [23,'gbeto','eliteGbeto'],[24,'wagon','eliteWarWagon'],[25,'huszar','eliteMagyarHuszar']]){
   const run=researchScenario('castle',[key],civ);
   run(`addU(1,'${kind}',23,20);addU(1,'${kind}',23,21);
    addU(1,'${kind}',24,22).ld=producer;plan()`);
@@ -239,7 +240,9 @@ test('Castle research AI requires actual recipients in the field or in working q
   [10,'ut10p','arc','scor','siege'],[11,'ut11p','mang','treb','castle'],
   [12,'ut12','ballistaEle','batele','stable'],[12,'ut12p','batele','ballistaEle','castle'],
   [12,'ut12p','batele','scor','siege'],[13,'ut13','arc','hcan','rng'],
-  [14,'ut14p','conq','mon','monastery'],[15,'ut15p','genoa','hcan','rng']
+  [14,'ut14p','conq','mon','monastery'],[15,'ut15p','genoa','hcan','rng'],
+  [23,'ut23p','gbeto','camel','stable'],[24,'ut24','wagon','turtle','dock'],
+  [25,'ut25p','huszar','cavarch','rng']
  ]){
   const run=researchScenario('castle',[key],civ);
   run(`addU(1,'${miss}',21,19);addU(1,'${kind}',20,19).hp=0;addU(0,'${kind}',22,20);
@@ -380,4 +383,32 @@ test('Mayan, Inca and Ethiopian Castles match counter research to live recipient
    assert.equal(run('producer.rs?.k'),next);
   }
  }
+});
+
+test('Tigui and Eupseong require working defences and take precedence under siege',()=>{
+ for(const [id,defence,site,attack,kind] of [
+  [23,'ut23','tc','ut23p','knight'],[24,'ut24p','tower','ut24','turtle']
+ ]){
+  const run=researchScenario('castle',[defence,attack],id);
+  run(`globalThis.site=addB(1,'${site}',20,20,false);
+   addB(1,'${site}',27,20,true).hp=0;
+   addB(0,'${site}',33,20,true);plan({humanSiege:1})`);
+  assert.equal(run('producer.rs?.k'),undefined);
+  run(`site.done=true;for(let i=0;i<4;i++)addU(1,'${kind}',25+i,23);plan({humanSiege:1})`);
+  assert.equal(run('producer.rs?.k'),defence);
+  run('upB(producer,producer.rs.t+1);plan()');
+  assert.equal(run('producer.rs?.k'),attack);
+ }
+});
+
+test('Magyar AI waits for Huszar investment and prefers Recurve Bow against infantry',()=>{
+ const run=researchScenario('castle',['ut25','ut25p'],25);
+ run(`addU(1,'huszar',20,20);addU(1,'huszar',21,20);
+  addU(1,'huszar',22,20).ld=producer;addU(0,'huszar',23,20);plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run(`addB(1,'castle',25,25,true).q=[{k:'huszar',t:12}];
+  addU(1,'cavarch',24,20);plan({humanInf:4})`);
+ assert.equal(run('producer.rs?.k'),'ut25p');
+ run('upB(producer,producer.rs.t+1);plan()');
+ assert.equal(run('producer.rs?.k'),'ut25');
 });
