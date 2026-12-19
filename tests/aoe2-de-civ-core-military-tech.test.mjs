@@ -109,7 +109,7 @@ test('research() never charges for forbidden tier; allowed tiers still cost and 
    if(key==='twohand')c('S.tech[0].longs=1');
    if(key==='champ')c('S.tech[0].twohand=1');
    if(key==='halb')c('S.tech[0].pike=1');
-   const balance=c('JSON.stringify(S.res[0])'),ok=flags.includes(flag)&&!(civ==='Turks'&&['lcav','huss'].includes(key));
+   const balance=c('JSON.stringify(S.res[0])'),ok=flags.includes(flag)&&!(civ==='Turks'&&['lcav','huss'].includes(key))&&!(civ==='Ethiopians'&&key==='pike');
    assert.equal(c(`research(structures.${building},'${key}')`),ok,civ+' '+key+' research');
    if(ok){
     assert.equal(c(`structures.${building}.rs.k`),key,civ+' research queue');
@@ -353,5 +353,52 @@ test('Turkish advanced starts and Deathmatch receive the appropriate free resear
   assert.deepEqual(status(0),expected);
   assert.deepEqual(status(1),[0,0,0]);
   assert.equal(c("S.us.filter(u=>u.t===0&&u.k==='scout').every(u=>u.hp===mhp(u))"),true);
+ }
+});
+
+test('Ethiopian age completions pay once and Castle Age upgrades existing and future Spearmen for free',()=>{
+ const c=fixture();
+ c(`S.civ=[22,0];S.age=[0,0];
+  globalThis.tc=addB(0,'tc',16,26,true);
+  globalThis.injured=addU(0,'spear',26,26);injured.hp-=6;
+  globalThis.enemy=addU(1,'spear',27,27)`);
+ assert.equal(c("research(structures.bar,'pike')"),false);
+ for(const age of [1,2,3]){
+  c("tc.rs={k:'age',t:2};upB(tc,1)");
+  assert.equal(c("S.res[0].g"),10000+100*(age-1));
+  c("upB(tc,1);upB(tc,1);grantCivilizationAgeResearch(0)");
+  for(const resource of ['f','g']){
+   assert.equal(c('S.res[0].'+resource),10000+100*age);
+   assert.equal(c('S.res[1].'+resource),10000);
+  }
+  assert.equal(c('!!S.tech[0].pike'),age>=2);
+  assert.equal(c('injured.hp'),c('U.spear.hp')-6+(age>=2?10:0));
+  assert.equal(c('enemy.hp'),c('U.spear.hp'));
+ }
+ assert.equal(c("research(structures.bar,'pike')"),false);
+ assert.equal(c("addU(0,'spear',25,25).hp"),c('U.spear.hp+10'));
+ assert.equal(c("research(structures.bar,'halb')"),true);
+});
+
+test('Ethiopian Archer-line cadence stacks with Thumb Ring and excludes other ranged troops',()=>{
+ const c=fixture();
+ c('S.civ=[22,0]');
+ for(const thumb of [0,1]){
+  c('S.tech[0].thumb=S.tech[1].thumb='+thumb);
+  for(const k of ['arc','xbow','cavarch','skirm','shotel','scor']){
+   const ratio=c("attackReload({t:1,k:'"+k+"'})/attackReload({t:0,k:'"+k+"'})");
+   assert.ok(Math.abs(ratio-(['arc','xbow'].includes(k)?1.18:1))<1e-9,k);
+  }
+ }
+});
+
+test('Ethiopian advanced starts grant Pikeman without crediting skipped age advances',()=>{
+ const c=fixture();
+ for(const [age,mode] of [[0,0],[2,0],[3,0],[0,1]]){
+  c(`seedOv=123456;civ=22;aiCiv=1;startAge=${age};gameMode=${mode};startArmy=1;start()`);
+  assert.equal(c('!!S.tech[0].pike'),age>=2||mode===1);
+  assert.equal(c('!!S.tech[1].pike'),false);
+  assert.equal(c('S.res[0].f'),c('S.res[1].f'));
+  assert.equal(c('S.res[0].g'),c('S.res[1].g'));
  }
 });

@@ -240,7 +240,7 @@ function drawNavalClassMark(ctx,kind,x,y,scale,time=0){
 function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=false,procedural=false){
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
  if(!(projectedElite??researched?.(kind,team)))return false;
- const rankedFoot=kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa'||kind==='huskarl'||kind==='jaguar';
+ const rankedFoot=kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa'||kind==='huskarl'||kind==='jaguar'||kind==='plumed'||kind==='kamayuk'||kind==='shotel';
  const z=(rankedFoot||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
@@ -268,6 +268,36 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
    ctx.beginPath();ctx.moveTo(-5,-3);ctx.lineTo(0,-1);ctx.lineTo(5,-3);
    ctx.lineTo(3,1);ctx.lineTo(0,4);ctx.lineTo(-3,1);ctx.closePath();ctx.fill();ctx.stroke();
    ctx.fillStyle='#eff7fc';ctx.beginPath();ctx.arc(0,0,2,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }else if(kind==='plumed'){
+   // A fan of long jade feathers tied to the quiver with a gold clasp.
+   for(let i=-1;i<=1;i++){
+    const tip=-8+5*i,rise=i===0?-19:-13;
+    ctx.fillStyle=i===0?'#2ce3b8':'#098f83';
+    ctx.beginPath();ctx.moveTo(0,1);ctx.quadraticCurveTo(tip-3,-6,tip,rise);
+    ctx.quadraticCurveTo(tip+4,rise+2,0,1);ctx.fill();ctx.stroke();
+   }
+   ctx.fillStyle='#ffdb68';ctx.beginPath();ctx.arc(-1,1,2.8,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }else if(kind==='kamayuk'){
+   // Woven checkerboard face and split red fringe under a bronze shield rim.
+   ctx.translate(-1,4);
+   ctx.fillStyle='#b42723';
+   for(const left of [-5,-1,3])ctx.fillRect(left,5,2.5,5);
+   ctx.fillStyle='#e2ac54';ctx.fillRect(-6,-7,12,14);ctx.strokeRect(-6,-7,12,14);
+   for(let i=0;i<9;i++){
+    ctx.fillStyle=i%2?'#372928':'#fff1b7';
+    ctx.fillRect(-4.5+i%3*3,-5.25+Math.floor(i/3)*3.5,3,3.5);
+   }
+  }else if(kind==='shotel'){
+   // A raised leather buckler with radiating brass studs and a bright centre.
+   ctx.translate(-1,5);
+   ctx.fillStyle='#542b21';ctx.strokeStyle='#ffcf62';ctx.lineWidth=1.5;
+   ctx.beginPath();ctx.arc(0,0,6.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#ffd879';
+   for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    ctx.fillRect(4.3*Math.cos(a)-.8,4.3*Math.sin(a)-.8,1.6,1.6);
+   }
+   ctx.fillStyle=teamColor(team);ctx.beginPath();ctx.arc(0,0,2.2,0,Math.PI*2);ctx.fill();ctx.stroke();
   }else if(kind==='jaguar'){
    // Spotted pelt with a jade collar and twin ivory fangs.
    ctx.fillStyle='#f6ae40';ctx.beginPath();ctx.moveTo(-6,1);

@@ -102,6 +102,7 @@ if(b.rs){b.rs.t-=dt*(typeof buildingResearchRate==='function'?buildingResearchRa
    updateMongolCavalryHealth(b.t,kind,mongolCavalryHealthBonus(kind,b.t,S,S.age[b.t]-1));
  }
  if(S.civ?.[b.t]===26)applyPortugueseShipHitPoints(b.t,S.age[b.t]-1,true);
+ if(S.civ?.[b.t]===22){S.res[b.t].f+=100;S.res[b.t].g+=100}
  if(S.civ?.[b.t]===37)S.res[b.t].w+=200;
  if(S.civ?.[b.t]===38&&typeof spawnPos==='function'&&typeof addU==='function'&&
    typeof livePopulation==='function'&&typeof capOf==='function'){

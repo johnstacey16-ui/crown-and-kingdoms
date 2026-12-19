@@ -220,7 +220,8 @@ test('Elite orders require three fielded or queued unique units',()=>{
   [8,'mamel','eliteMameluke'],[9,'jan','eliteJanissary'],[10,'chuko','eliteChuKoNu'],
   [11,'saml','eliteSamurai'],[12,'ballistaEle','eliteBallistaElephant'],[13,'ghulam','eliteGhulam'],
   [14,'conq','eliteConquistador'],[15,'genoa','eliteGenoeseCrossbowman'],[16,'boyar','eliteBoyar'],
-  [17,'tarkan','eliteTarkan'],[18,'huskarl','eliteHuskarl'],[19,'jaguar','eliteJaguarWarrior']]){
+  [17,'tarkan','eliteTarkan'],[18,'huskarl','eliteHuskarl'],[19,'jaguar','eliteJaguarWarrior'],
+  [20,'plumed','elitePlumedArcher'],[21,'kamayuk','eliteKamayuk'],[22,'shotel','eliteShotelWarrior']]){
   const run=researchScenario('castle',[key],civ);
   run(`addU(1,'${kind}',23,20);addU(1,'${kind}',23,21);
    addU(1,'${kind}',24,22).ld=producer;plan()`);
@@ -359,4 +360,24 @@ test('Garland Wars waits for four infantry and Atlatl answers ranged pressure fi
  assert.equal(run('producer.rs?.k'),'ut19p');
  run('upB(producer,TE.ut19p.t);plan()');
  assert.equal(run('producer.rs?.k'),'ut19');
+});
+
+test('Mayan, Inca and Ethiopian Castles match counter research to live recipients and hostile composition',()=>{
+ for(const [id,first,second,a,b,pressureA,pressureB] of [
+  [20,'ut20','ut20p','skirm','eagle',{humanRanged:3},{humanSiege:1}],
+  [21,'ut21','ut21p','skirm','kamayuk',{humanInf:4},{humanRanged:3}],
+  [22,'ut22','ut22p','shotel','mang',{humanCav:2},{humanInf:4}]
+ ]){
+  for(const [pressure,key,next] of [[pressureA,first,second],[pressureB,second,first]]){
+   const run=researchScenario('castle',[first,second],id);
+   run(`addU(1,'${a}',20,18).hp=0;addU(1,'${b}',20,19).ld=producer;
+    addU(0,'${a}',22,18);addU(0,'${b}',22,19);
+    globalThis.respond=()=>plan(${JSON.stringify(pressure)});respond()`);
+   assert.equal(run('producer.rs?.k'),undefined,key);
+   run(`addU(1,'${a}',23,18);addU(1,'${b}',23,19);respond()`);
+   assert.equal(run('producer.rs?.k'),key);
+   run('upB(producer,producer.rs.t+1);respond()');
+   assert.equal(run('producer.rs?.k'),next);
+  }
+ }
 });

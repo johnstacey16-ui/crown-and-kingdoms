@@ -120,7 +120,10 @@ for(const [kind,civ,upgrade,name,height,paintedHeight=60] of [
  ['boyar',16,'eliteBoyar','Boyar',42],
  ['tarkan',17,'eliteTarkan','Tarkan',42],
  ['huskarl',18,'eliteHuskarl','Huskarl',39,46],
- ['jaguar',19,'eliteJaguarWarrior','Jaguar Warrior',39,46]
+ ['jaguar',19,'eliteJaguarWarrior','Jaguar Warrior',39,46],
+ ['plumed',20,'elitePlumedArcher','Plumed Archer',39,46],
+ ['kamayuk',21,'eliteKamayuk','Kamayuk',39,46],
+ ['shotel',22,'eliteShotelWarrior','Shotel Warrior',39,46]
 ])test(name+' fallback follows projected rank and yields to dedicated Elite art',()=>{
  const run=rankFixture();
  run(`S.civ=[${civ},1];S.us=[];rider=addU(0,'${kind}',20,20);
@@ -179,4 +182,17 @@ test('procedural Tarkan swings a mounted torch and Jaguar Warrior uses an obsidi
  assert.deepEqual(JSON.parse(run('JSON.stringify(poses)')),[
   ['tarkan',true,'torch'],['tarkan',true,'torch'],
   ['jaguar',false,'macuahuitl'],['jaguar',false,'macuahuitl']]);
+});
+
+test('Shotel Warriors swing a recurved blade in both procedural attack frames',()=>{
+ const run=create();
+ run(`globalThis.blades=[];globalThis.swings=[];
+  globalThis.bladeCanvas=new Proxy(X,{get(ctx,key){
+   if(key==='quadraticCurveTo')return (...a)=>blades.push(a);
+   if(key==='rotate')return angle=>swings.push(angle);
+   return ctx[key];
+  }});
+  for(const fr of [0,1])paintUnit(bladeCanvas,'shotel','#246',2,fr)`);
+ assert.equal(run("blades.filter(a=>a[2]===14&&a[3]===-12).length"),2);
+ assert.equal(run("swings.some(a=>a<0)&&swings.some(a=>a>0)"),true);
 });

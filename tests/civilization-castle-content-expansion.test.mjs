@@ -172,7 +172,7 @@ test('Royal Heirs requires paid completed Castle-age research and removes Shotel
  run('S.age[0]=1');assert.equal(run("research(castle,'ut22')"),false);
  run('S.age[0]=2;S.res[0].g=0');assert.equal(run("research(castle,'ut22')"),false);
  run('S.res[0].g=10000');assert.equal(run("research(castle,'ut22')"),true);
- assert.equal(run('S.res[0].f'),9700);assert.equal(run('S.res[0].g'),9800);
+ assert.equal(run('S.res[0].f'),9700);assert.equal(run('S.res[0].g'),9700);
  assert.equal(royalHit(run),base,'queued research cannot protect units');
  run('upB(castle,TE.ut22.t+.1)');assert.equal(royalHit(run),base-3);
  assert.equal(run('mhp(defender)'),hp);assert.equal(run('S.tech[0].atkb?.shotel||0'),0);
