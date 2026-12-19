@@ -225,6 +225,9 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['eliteTarkan',kind=>kind==='tarkan'],
  ['eliteHuskarl',kind=>kind==='huskarl'],
  ['eliteJaguarWarrior',kind=>kind==='jaguar'],
+ ['elitePlumedArcher',kind=>kind==='plumed'],
+ ['eliteKamayuk',kind=>kind==='kamayuk'],
+ ['eliteShotelWarrior',kind=>kind==='shotel'],
  ['ut31',kind=>['scout','cavarch','steppe'].includes(kind)],
  ['ut32p',kind=>kind==='spear'||kind==='skirm'],
  ['ut19',kind=>INFARM.has(kind)],
@@ -458,8 +461,15 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   if(eliteCiv)return count>=3?100+Math.min(count,10):0;
   if(k==='ut24')return count>=2?100:count?54:0;
   if(!count)return 0;
-  const pressure=k==='ut7'&&humanCav>=2?25:k==='ut27'&&humanRanged>=3?35:k==='ut22'&&humanCav>=2?20:0;
-  return 45+Math.min(count,5)*15+pressure;
+  // Prefer counters to the observed army only when someone can use the upgrade.
+  const value=45+Math.min(count,5)*15;
+  if(k==='ut7'&&humanCav>=2)return value+25;
+  if(k==='ut27'&&humanRanged>=3)return value+35;
+  if(k==='ut22'&&humanCav>=2)return value+20;
+  if((k==='ut20'||k==='ut21p')&&humanRanged>=3)return value+25;
+  if(k==='ut20p'&&humanSiege>=1)return value+25;
+  if((k==='ut21'||k==='ut22p')&&humanInf>=4)return value+25;
+  return value;
  }
  if(k==='ut15'){
   const n=my.filter(u=>(u.k==='cart'||u.k==='cog')&&!u.ld&&u.hp>0).length;

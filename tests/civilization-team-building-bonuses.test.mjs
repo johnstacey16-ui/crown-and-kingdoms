@@ -551,3 +551,31 @@ test('Aztec military training speeds up eligible queues and their previews witho
  close(run('range.q[0].t'),work-2*1.15*1.1-3*1.15*4/3,'live queue reflects diplomacy and Conscription');
  close(preview(),work/(1.15*4/3),'updated preview');
 });
+
+test('Mayan Archer and Plumed Archer prices follow age and cancellation restores the actual purchase',()=>{
+ const run=fixture();
+ run("S.civ=[20,1,0];globalThis.fort=addB(0,'castle',26,26,true)");
+ for(const [age,w,g] of [[1,23,41],[2,20,36],[3,18,32]]){
+  run('S.age[0]='+age);
+  for(const k of ['arc','xbow']){
+   assert.deepEqual(JSON.parse(run("JSON.stringify(unitTrainingCost(0,'"+k+"'))")),{w,g});
+   assert.equal(run("unitTrainingCost(1,'"+k+"').w"),25);
+  }
+  for(const k of ['skirm','cavarch','eagle'])
+   assert.equal(run("unitTrainingCost(0,'"+k+"')===U."+k+".cost"),true);
+ }
+ run("S.age[0]=2");
+ assert.equal(run("train(fort,'plumed')"),true);
+ assert.equal(run('S.res[0].w'),9956);
+ assert.equal(run('S.res[0].g'),9956);
+ run("S.age[0]=3");
+ assert.deepEqual(JSON.parse(run("JSON.stringify(unitTrainingCost(0,'plumed'))")),{w:39,g:39});
+ assert.equal(run('cancelQ(fort)'),true);
+ assert.equal(run('S.res[0].w'),10000);
+ assert.equal(run('S.res[0].g'),10000);
+ run("fort.q.push({k:'plumed',t:7,paidCost:{f:55,w:40}});pay(0,{f:55,w:40})");
+ assert.equal(run('cancelQ(fort)'),true);
+ assert.equal(run('S.res[0].f'),10000);
+ assert.equal(run('S.res[0].w'),10000);
+ assert.equal(run('S.res[0].g'),10000);
+});

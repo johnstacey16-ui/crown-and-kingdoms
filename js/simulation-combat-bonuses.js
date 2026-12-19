@@ -67,9 +67,14 @@ function skirmisherBonus(a,t){
 }
 // Source-backed Blacksmith melee bonuses: Forging +1, Iron Casting +1,
 // Blast Furnace +2. Saved games from the current rules keep these flags.
-function meleeResearchAttackBonus(tech,kind){
- if(kind==='petard')return 0;
+function meleeResearchAttackBonus(tech,kind,team){
+ if(kind==='petard'||kind==='vil'&&!incaVillagerBlacksmith(team))return 0;
  return (tech.forging?1:0)+(tech.ironCasting?1:0)+(tech.blastFurnace?2:0);
+}
+
+// Villagers inherit the Blacksmith tiers without becoming infantry for counters.
+function incaVillagerBlacksmith(team){
+ return S.civ?.[team]===21&&S.age?.[team]>=2;
 }
 
 const MOUNTED_ARCHER_KINDS=new Set(['cavarch','eled','kipchak','mgd','ratha','rathaM','wagon']);
@@ -89,7 +94,7 @@ function combatArmor(t,cls){
  // Combat helpers are also run in isolated deterministic damage tests.
  const elite=typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade(t.k,t.t):null;
  const ta=S.tech[t.t]||{};
- const infantry=INFARM.has(t.k)?blacksmithArmorTierBonus(ta.armI,ta.armI2,ta.armI3,cls):0;
+ const infantry=(INFARM.has(t.k)||t.k==='vil'&&incaVillagerBlacksmith(t.t))?blacksmithArmorTierBonus(ta.armI,ta.armI2,ta.armI3,cls):0;
  const archer=ARCHARM.has(t.k)?blacksmithArmorTierBonus(ta.armR,ta.armR2,ta.armR3,cls):0;
  const cavalry=CAVARM.has(t.k)&&t.k!=='ratha'&&t.k!=='rathaM'?
   blacksmithArmorTierBonus(ta.armC,ta.armC2,ta.armC3,cls):0;
@@ -101,7 +106,7 @@ function combatArmor(t,cls){
  const bengaliMonk=S.civ?.[t.t]===38&&t.k==='mon'?3:0;
  const gurjaraGuard=S.civ?.[t.t]===39&&ta.ut39p&&cls==='m'&&
   ['camel','camelscout','eled'].includes(t.k)?4:0;
- const incaShield=S.civ?.[t.t]===21&&ta.ut21p?(t.k==='kamayuk'?(cls==='p'?2:1):t.k==='slinger'?1:0):0;
+ const incaShield=S.civ?.[t.t]===21&&ta.ut21p&&(t.k==='kamayuk'||t.k==='slinger')?1:0;
  const lastKhansArmor=(S.civ?.[t.t]===29&&ta.ut29p&&t.k==='mil'&&cls!=='p'?5:0)+
   (S.civ?.[t.t]===30&&ta.ut30&&(['scout','winged','steppe'].includes(t.k)||t.k!=='rathaM'&&MOUNTED_ARCHER_KINDS.has(t.k))?1:0);
  const regionalArmor=
@@ -482,7 +487,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  const counter=!t.s&&typeof factionCounterBonus==='function'?factionCounterBonus(a,t,baseCounter):baseCounter;
  const classAttack=counter+(a.k==='slinger'&&!t.s?slingerCounter(t):0)+
   (a.k==='condottiero'&&!t.s&&GUNPOWDER_UNITS.has(t.k)?10:0)+uniqueOrdinaryBonus;
- const charge=burgundianChargeDamage(a),romanCharge=romanChargeDamage(a),bd=(ak.rng<2?meleeResearchAttackBonus(tk,a.k):arrowBonus(a))+(a.k==='scout'&&(S.age?.[a.t]||0)>=1?2:0)+(classAttack>0?classAttack*counterFactor:classAttack)+(buildingCounter+siegeBonus+counterweightsBuilding)*buildingCounterFactor+researchedUnitAttackBonus(a.k,a.t,tk)+(S.civ?.[a.t]===19&&tk.ut19&&INFARM.has(a.k)?4:0)+(S.civ?.[a.t]===19&&tk.ut19p&&a.k==='skirm'?1:0)+(S.civ?.[a.t]===10&&tk.ut10p?(a.k==='chuko'?2:a.k==='scor'?4:0):0)+(S.civ?.[a.t]===7&&tk.ut7p&&(a.k==='arc'||a.k==='xbow'||a.k==='longship')?1:0)+
+ const charge=burgundianChargeDamage(a),romanCharge=romanChargeDamage(a),bd=(ak.rng<2?meleeResearchAttackBonus(tk,a.k,a.t):arrowBonus(a))+(a.k==='scout'&&(S.age?.[a.t]||0)>=1?2:0)+(classAttack>0?classAttack*counterFactor:classAttack)+(buildingCounter+siegeBonus+counterweightsBuilding)*buildingCounterFactor+researchedUnitAttackBonus(a.k,a.t,tk)+(S.civ?.[a.t]===19&&tk.ut19&&INFARM.has(a.k)?4:0)+(S.civ?.[a.t]===19&&tk.ut19p&&a.k==='skirm'?1:0)+(S.civ?.[a.t]===10&&tk.ut10p?(a.k==='chuko'?2:a.k==='scor'?4:0):0)+(S.civ?.[a.t]===7&&tk.ut7p&&(a.k==='arc'||a.k==='xbow'||a.k==='longship')?1:0)+
  (S.civ?.[a.t]===25&&tk.ut25p&&a.k==='cavarch'?1:0)+
  (S.civ?.[a.t]===27&&tk.burmeseInfantry&&INFARM.has(a.k)?Math.max(0,Math.min(3,S.age?.[a.t]||0)):0)+
  (S.civ?.[a.t]===27&&tk.ut27&&!t.s&&ARCHARM.has(t.k)&&(U[a.k]?.mt||CAVARM.has(a.k)||a.k==='arambai')?4*counterFactor:0)+
@@ -553,7 +558,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  // Persian War Elephants splash adjacent hostile targets, including buildings.
  // Use the existing secondary-hit path; never trigger another trample from it.
  if(a.k==='ele'&&S.civ?.[a.t]===4&&!a[CK_TRAMPLE_DAMAGE]&&S.us.includes(a)){
-  const attack=ak.dmg+meleeResearchAttackBonus(tk,a.k)+researchedUnitAttackBonus(a.k,a.t,tk);
+  const attack=ak.dmg+meleeResearchAttackBonus(tk,a.k,a.t)+researchedUnitAttackBonus(a.k,a.t,tk);
   // Strike the nearest point on a building, not its inaccessible centre.
   const x=t.s?Math.max(t.x,Math.min(t.x+t.s,a.x)):t.x;
   const y=t.s?Math.max(t.y,Math.min(t.y+t.s,a.y)):t.y;
@@ -814,6 +819,7 @@ function attackReload(u){
  if((u.k==='fire'||u.k==='dromon')&&S.civ?.[u.t]===3)return base/1.25;
  // Apply rate bonuses before Thumb Ring. Melee Ratha retain their normal cadence.
  const rate=S.civ?.[u.t]===14&&GUNPOWDER_UNITS.has(u.k)?1.18:
+  S.civ?.[u.t]===22&&(u.k==='arc'||u.k==='xbow')?1.18:
   S.civ?.[u.t]===2&&u.k!=='rathaM'&&MOUNTED_ARCHER_KINDS.has(u.k)?1.25:
   S.civ?.[u.t]===38&&S.tech?.[u.t]?.ut38&&PAIKS_UNITS.has(u.k)?1.2:1;
  const cooldown=base/rate;
@@ -827,7 +833,8 @@ function arrowBonus(a,world=S){const t=world?.tech?.[a.t]||{};return ARROW_WEAPO
 function arrowSightBonus(e,world=S){return arrowBonus({k:B[e.k]?.atk||e.k,t:e.t},world)}
 function buildingSight(b,world=S){
  const base=B[b?.k]?.sight??(b?.k==='tc'?11:b?.k==='outpost'?14:8);
- return base+(b?.k==='tc'&&world?.civ?.[b.t]===10?7:0)+(b?arrowSightBonus(b,world):0);
+ const teamSight=b?.k==='outpost'?civilizationTeamBonusAdd(b.t,'outpostSight',world):0;
+ return base+teamSight+(b?.k==='tc'&&world?.civ?.[b.t]===10?7:0)+(b?arrowSightBonus(b,world):0);
 }
 function attackRange(a){const warship=S.civ?.[a.t]===27?burmeseWarshipProfile(a.k,a.t):null;if(warship?.range!==undefined)return warship.range+arrowBonus(a);return (U[a.k]?.rng||0)+(a.k==='tca'||a.k==='dka'?0:arrowBonus(a))+(a.k==='cs'&&S.civ?.[a.t]===5&&S.tech[a.t]?.ut5?3:0)+(a.k==='skirm'&&S.civ?.[a.t]===19&&S.tech[a.t]?.ut19p?1:0)+(a.k==='skirm'&&S.tech[a.t]?.elsk?1:0)+(a.k==='mang'&&S.tech[a.t]?.onager?1:0)+(a.k==='cgal'&&S.tech[a.t]?.eliteCgal?1:0)+(a.k==='longship'&&eliteLongshipActive(a.t)?1:0)+(a.k==='caravel'&&eliteCaravelActive(a.t)?1:0)+(a.k==='gal'&&S.tech[a.t]?.galleon?1:0)+(a.k==='fire'&&S.tech[a.t]?.fastFire?.5:0)+(a.k==='fire'&&S.civ?.[a.t]===3&&S.tech[a.t]?.gf?1:0)
  +britonArcherRange(a,S)

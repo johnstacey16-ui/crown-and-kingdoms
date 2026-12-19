@@ -112,3 +112,19 @@ test('Goth hunters carry 15 extra food and stretch only their share of wild game
  assert.ok(Math.abs(run('hunters[0].car')-.12)<1e-8);
  assert.equal(run('S.nodes.includes(deer)'),false);
 });
+
+test('Mayan longevity stretches only the owner’s share and caps the last harvest at remaining stock',()=>{
+ const run=fixture();
+ run(`seedOv=546;kingdoms=2;civ=20;aiCiv=0;start();S.us=[];S.bs=[];S.nodes=[];
+  S.g.fill(0);S.nd.fill(null);S.wt.fill(0);S.tech=[{},{}];
+  globalThis.ore=addN('g',24,24,100);
+  globalThis.miners=[0,1].map(t=>Object.assign(addU(t,'vil',23.5,24.5),
+   {o:'g',tg:ore,ct:'g',ret:0,car:0,autoWorker:0}));
+  upU(miners[0],1);upU(miners[1],1)`);
+ const rate=run('baseGatherRate(miners[0],ore)');
+ assert.ok(Math.abs(run('ore.amt')-(100-rate/1.15-rate))<1e-8);
+ for(const t of [0,1])assert.ok(Math.abs(run('miners['+t+'].car')-rate)<1e-8);
+ run('ore.amt=.1;miners[0].car=0;upU(miners[0],1)');
+ assert.ok(Math.abs(run('miners[0].car')-.115)<1e-8);
+ assert.equal(run('S.nodes.includes(ore)'),false);
+});

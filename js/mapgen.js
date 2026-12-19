@@ -89,13 +89,15 @@ function applyStartingCivilizationBonuses(team){
  const tech=S.tech[team]||{},hp=tech.hpb||{};
  for(const u of S.us)if(u.t===team&&u.hp>0)u.hp+=hp[u.k]||0;
  // Scripted scenarios and fixed-resource modes own their opening armies.
- if(S.civ?.[team]===10&&!cmp&&gameMode===0){
+ const chinese=S.civ?.[team]===10,mayans=S.civ?.[team]===20;
+ if((chinese||mayans)&&!cmp&&gameMode===0){
   const tc=S.bs.find(b=>b.t===team&&b.k==='tc'&&b.done&&b.hp>0);
   if(tc){
    const stock=S.res[team];
-   stock.f=Math.max(0,stock.f-200);stock.w=Math.max(0,stock.w-50);
+   stock.f=Math.max(0,stock.f-(mayans?50:200));
+   if(chinese)stock.w=Math.max(0,stock.w-50);
    // Larger starting armies can already occupy the whole first ring.
-   for(let i=0;i<3;i++){
+   for(let i=0;i<(mayans?1:3);i++){
     let p=spawnPos(tc);
     for(let r=1;!p&&r<=3;r++)p=spawnPos({...tc,x:tc.x-r,y:tc.y-r,s:tc.s+r*2});
     if(p)addU(team,'vil',p[0],p[1]);
@@ -136,6 +138,13 @@ function applyStartingCivilizationBonuses(team){
        S.us.some(u=>u.hp>0&&!u.ld&&Math.floor(u.x)===x&&Math.floor(u.y)===y))continue;
      addB(team,'mule',x,y,true);placed=true;
     }
+ }
+ if(!cmp&&gameMode===0){
+  const extra=civilizationTeamBonusAdd(team,'startingHerdables');
+  if(extra){
+   const center=S.bs.find(b=>b.t===team&&b.k==='tc'&&b.done&&b.hp>0);
+   if(center)spawnHerdableSheep(center,extra);
+  }
  }
  applied.add(team);
 }

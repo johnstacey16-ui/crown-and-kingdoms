@@ -254,14 +254,39 @@ test('Slavic Druzhina triggers a bounded hostile-only melee splash through live 
  run('S.civ[0]=0;near.hp=200;primary.hp=200;hit(attacker,primary)');
  assert.equal(run('near.hp'),200,'foreign team cannot fake technology');
 });
-test('Inca Fabric Shields adds melee/pierce armour exclusively to Kamayuks',()=>{
+test('Inca Fabric Shields adds one armour of each type to Kamayuks and Slingers only',()=>{
  const run=game(21);
- const beforeM=run("combatArmor({k:'kamayuk',t:0},'m')"),beforeP=run("combatArmor({k:'kamayuk',t:0},'p')");
- run('S.tech[0].ut21p=1');
- assert.equal(run("combatArmor({k:'kamayuk',t:0},'m')"),beforeM+1);
- assert.equal(run("combatArmor({k:'kamayuk',t:0},'p')"),beforeP+2);
- assert.equal(run("combatArmor({k:'kamayuk',t:1},'p')"),beforeP);
- assert.equal(run("combatArmor({k:'mil',t:0},'p')"),run("combatArmor({k:'mil',t:1},'p')"));
+ run('S.tech[0].ut21p=S.tech[1].ut21p=1');
+ for(const k of ['kamayuk','slinger','mil','eagle','vil','skirm']){
+  for(const cls of ['m','p']){
+   const delta=run("combatArmor({k:'"+k+"',t:0},'"+cls+"')-combatArmor({k:'"+k+"',t:1},'"+cls+"')");
+   assert.equal(delta,['kamayuk','slinger'].includes(k)?1:0,k+' '+cls);
+  }
+ }
+});
+
+test('Inca workers gain Blacksmith damage and armour at Castle Age in combat and inspection',()=>{
+ const run=game(21);
+ run(`S.el.fill(0);S.age=[1,3];S.tech=[{forging:1,armI:1},{forging:1,armI:1}];
+  globalThis.workers=[addU(0,'vil',18,18),addU(1,'vil',19,18)];
+  globalThis.strike=t=>{
+   const victim={k:'vil',t:1-t,x:18,y:18,hp:100};
+   dmgT(workers[t],victim);return 100-victim.hp;
+  }`);
+ const base=run('U.vil.dmg');
+ assert.equal(run('strike(0)'),base);
+ assert.equal(run('strike(1)'),base);
+ run('S.age[0]=2');
+ assert.equal(run('strike(0)'),base+1);
+ assert.equal(run('strike(1)'),base-1);
+ assert.equal(run("combatArmor(workers[0],'p')"),run("combatArmor(workers[1],'p')")+1);
+ run('S.age[0]=3;Object.assign(S.tech[0],{ironCasting:1,blastFurnace:1,armI2:1,armI3:1})');
+ assert.equal(run('strike(0)'),base+4);
+ assert.equal(run('strike(1)'),1);
+ assert.equal(run('stt(workers[0])'),'Atk '+base+'+4  Armor 3/4');
+ assert.equal(run("stt(addU(0,'vil',20,18))"),run('stt(workers[0])'));
+ assert.equal(run('stt(workers[1])'),'Atk '+base+'  Armor 0/0');
+ assert.equal(run("INFARM.has('vil')"),false);
 });
 test('Warwolf and Torsion Engines extend live splash radii with strict faction checks',()=>{
  const run=game(1);

@@ -44,6 +44,8 @@ async function battlefieldPair(t,terminal=false,shelter=false,formation=false,ba
    globalThis.fixtureWall=addB(0,'wall',36,29,true);
   }
   if(${ballistics}){
+   // Thumb Ring removes random shot spread so this tests Ballistics leading a moving target.
+   S.tech[1].thumb=1;
    globalThis.fixtureBow=addU(1,'arc',25.5,24.5);fixtureBow.st=2;
    globalThis.fixtureMovingTarget=addU(0,'scout',23.5,24.5);fixtureMovingTarget.st=4;fixtureMovingTarget.hp=200;
    globalThis.fixtureUniversity=addB(1,'univ',33,25,true);TE.ballistics.t=.1;S.age[1]=2;
@@ -358,10 +360,11 @@ test('authenticated Ballistics research and moving-target fire replay fixed aims
  assert.equal(p.hostLive.submit({type:'move',entities:[targetId],point:{x:23.5,y:20.5}}).ok,true);
  for(let i=0;i<4;i++)await p.cycle();
  assert.equal(p.guestLive.submit({type:'attack',entities:[bowId],target:targetId}).ok,true);
- let shot=false,damage=false;
+ let shot=false,damage=false,led=false;
  for(let i=0;i<40;i++){
   await p.cycle();
   if(p.eval(p.hostGame,'S.pj.some(p=>Number.isFinite(p.tx)&&Number.isFinite(p.ty)&&p.a.t===1)'))shot=true;
+  if(p.eval(p.hostGame,'S.pj.some(p=>p.a.t===1&&p.t===fixtureMovingTarget&&p.ty<fixtureMovingTarget.y)'))led=true;
   if(p.eval(p.hostGame,'fixtureMovingTarget.hp<200'))damage=true;
  }
  if(!shot&&!damage){
@@ -373,6 +376,7 @@ test('authenticated Ballistics research and moving-target fire replay fixed aims
  // snapshots. A real ranged hit is stronger proof than sampling it in flight;
  // per-frame host/guest hashes above still enforce deterministic replay.
  assert.ok(shot||damage,'a ranged projectile must be observed in flight or land on the target');
+ assert.equal(led,true,'Ballistics aims ahead of the northbound Scout');
  assert.equal(damage,true,'Ballistics must deal actual damage to the moving target');
 });
 

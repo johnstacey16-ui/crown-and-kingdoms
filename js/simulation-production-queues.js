@@ -38,6 +38,10 @@ function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?
   const percent=85-5*age;
   return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*percent/100)]));
  }
+ if(civs?.[team]===20&&(kind==='arc'||kind==='xbow'||kind==='plumed')&&age>=1&&age<=3){
+  const percent=100-10*age;
+  return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*percent/100)]));
+ }
  // Hunnic mobile archers retain their wood cost; only gold falls with age.
  if(civs?.[team]===17&&kind==='cavarch'&&age>=2)
   return {...cost,g:Math.ceil(cost.g*(age>=3?.75:.8))};
@@ -58,8 +62,9 @@ function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?
   const rate=age>=3?0.8:age===2?0.85:0.9;
   return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,Math.ceil(amount*rate)]));
  }
- if(kind==='slinger'&&civs?.[team]===21)
-  return {...cost,f:Math.round(cost.f*(ages?.[team]>=3?.7:.75))};
+ if(civs?.[team]===21&&cost.f&&Number.isInteger(age)&&age>=0&&age<=3&&
+    !['vil','fish','cart','trn','cog','mon'].includes(kind))
+  return {...cost,f:Math.round(cost.f*(85-5*age)/100)};
  if(civs?.[team]===4&&techs?.[team]?.ut4&&(kind==='arc'||kind==='xbow'))return {w:50};
  if(civs?.[team]===15){
   if(kind==='fish')return {...cost,w:Math.round(cost.w*.85)};
@@ -142,7 +147,8 @@ function cancelQ(b){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech
    Object.entries(paid).every(([resource,amount])=>resources.includes(resource)&&
     Number.isFinite(amount)&&amount>=0);
   const legacyElephant=q.k==='batele'&&paid?.f===120&&paid.g===70&&!paid.w&&!paid.s;
-  const valid=finite&&(legacyElephant||resources.every(r=>(paid[r]||0)<=(base[r]||0))||
+  const legacyPlumed=q.k==='plumed'&&paid?.f===55&&paid.w===40&&!paid.g&&!paid.s;
+  const valid=finite&&(legacyElephant||legacyPlumed||resources.every(r=>(paid[r]||0)<=(base[r]||0))||
    resources.every(r=>(paid[r]||0)===(current[r]||0)));
   pay(b.t,valid?paid:typeof unitTrainingCost==='function'?unitTrainingCost(b.t,q.k):base,1);
  }

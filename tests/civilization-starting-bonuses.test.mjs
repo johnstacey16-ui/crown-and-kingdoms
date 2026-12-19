@@ -216,7 +216,7 @@ test('Spanish and Slav openings keep baseline stock and only completed Spanish a
 
 test('legacy Spanish mines lose the old multiplier without touching Inca miners or saved stock',()=>{
  const run=match(14,21);
- run(`S.tech[0].mn=1;S.res[0].g=321;
+ run(`S.tech[0].mn=1;S.tech[1].mn=1;S.res[0].g=321;
   saveG(false,'legacy-iberia');
   const saved=JSON.parse(localStorage.getItem('legacy-iberia'));
   delete saved.spanishResearchGold;
@@ -280,5 +280,67 @@ test('old Goth and Aztec saves preserve damage, Elite upgrades and stock through
   assert.equal(run('S.res[1].g'),111);
   assert.equal(run('!!S.tech[1].carry'),false);
   assert.equal(run("saveG(false,'goth-new')"),true);
+ }
+});
+
+test('Mayan standard starts trade 50 food for one extra Villager only once per player',()=>{
+ const run=match(20,1);
+ run("globalThis.workers=t=>S.us.filter(u=>u.t===t&&u.k==='vil').length");
+ for(const team of [0,1]){
+  if(team)run('civ=1;aiCiv=20;startVillagers=3;start()');
+  run('applyStartingCivilizationBonuses('+team+')');
+  assert.equal(run('workers('+team+')-workers('+(1-team)+')'),1);
+  assert.deepEqual(JSON.parse(run('JSON.stringify(S.res['+team+'])')),{f:150,w:200,g:100,s:100});
+ }
+ for(const mode of [1,2]){
+  run('gameMode='+mode+';start()');
+  assert.equal(run('workers(0)'),run('workers(1)'));
+  assert.equal(run('S.res[0].f'),run('S.res[1].f'));
+ }
+});
+
+test('Inca herdable and military food prices stay separate from civilian and enemy prices',()=>{
+ const run=match(21,0);
+ assert.equal(run('S.nodes.filter(n=>n.herdable).length'),1);
+ for(let age=0;age<=3;age++){
+  run('S.age[0]='+age);
+  for(const k of ['mil','spear','skirm','kamayuk','slinger']){
+   assert.equal(run("unitTrainingCost(0,'"+k+"').f"),Math.round(run("U."+k+".cost.f")*(85-5*age)/100));
+   assert.equal(run("unitTrainingCost(1,'"+k+"').f"),run("U."+k+".cost.f"));
+  }
+  assert.equal(run("unitTrainingCost(0,'vil').f"),50);
+ }
+});
+
+test('Ethiopian Outpost sight tracks alliance and projected world without changing Towers',()=>{
+ const run=match(22,0);
+ run("globalThis.post={t:1,k:'outpost'};globalThis.watch={t:1,k:'tower'}");
+ const before=run('buildingSight(post)'),tower=run('buildingSight(watch)');
+ assert.equal(run("buildingSight({...post,t:0})"),before+3);
+ run("S.dip[0][1]=S.dip[1][0]='ally'");
+ assert.equal(run("buildingSight(post)"),before+3);
+ assert.equal(run("buildingSight(watch)"),tower);
+ assert.equal(run("buildingSight(post,{...S,dip:createDiplomacy(2)})"),before);
+});
+
+test('legacy Ethiopian Pike refund and Mayan Archer wounds survive a second reload',()=>{
+ const run=match(20,22);
+ run(`S.age=[2,2];S.tech[0]={hunt:1,hpb:{arc:15,xbow:10}};
+  addU(0,'arc',18,18).hp-=6;
+  addU(1,'spear',19,19).hp-=4;
+  addB(1,'bar',30,30,true).rs={k:'pike',t:12};
+  S.res[1].f=100;S.res[1].g=120;
+  saveG(false,'pre-pike');
+  const saved=JSON.parse(localStorage.getItem('pre-pike'));
+  delete saved.mayanIncaEthiopianBalance;
+  localStorage.setItem('pre-pike',JSON.stringify(saved));`);
+ for(const slot of ['pre-pike','post-pike']){
+  assert.equal(run("loadG(false,'"+slot+"')"),true);
+  assert.equal(run("S.us.find(u=>u.t===0&&u.k==='arc').hp"),run('U.arc.hp-6'));
+  assert.equal(run("S.us.find(u=>u.t===1&&u.k==='spear').hp"),run('U.spear.hp+6'));
+  assert.equal(run("S.bs.find(b=>b.t===1&&b.k==='bar').rs"),null);
+  assert.equal(run('S.res[1].f'),260);
+  assert.equal(run('S.res[1].g'),210);
+  assert.equal(run("saveG(false,'post-pike')"),true);
  }
 });

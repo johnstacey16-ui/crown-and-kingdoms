@@ -256,9 +256,9 @@ if(d2(u.x,u.y,tg)<=1.1){
   tg.tatarFoodBonus=1;
  }
  const rate=baseGatherRate(u,tg)*gm(u,tg);
- // Goth hunting stretches the worker's share without changing gather speed
- // or giving other hunters extra food when they use the same animal.
- const yieldFactor=gothHunter(u,tg)?1.2:1;
+ // Scale depletion per gatherer. Shared sources keep their original stock
+ // and other kingdoms still harvest their own share at normal efficiency.
+ const yieldFactor=S.civ?.[u.t]===20?1.15:gothHunter(u,tg)?1.2:1;
  const consumed=Math.min(tg.amt,rate*(directFarm?.95:1)*dt/yieldFactor);
  const gathered=consumed*yieldFactor;
  tg.amt-=consumed;

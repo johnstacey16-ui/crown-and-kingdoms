@@ -435,7 +435,16 @@ function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech,ages=S?.ag
  if(kind==='market'&&civs?.[team]===8)return {...cost,w:cost.w-100};
  if(civs?.[team]===11&&['mill','lumber','mine'].includes(kind))return {...cost,w:Math.ceil(cost.w/2)};
  const fortification=civs?.[team]===24?CIV[24].fortificationEconomy:null;
+ if(kind==='outpost'&&alliedCivilizationIds(team,{civ:civs,dip}).some(id=>CIV[id].teamEconomic?.freeOutpostStone))
+  return {w:fortification?Math.ceil(cost.w*fortification.woodFactor):cost.w};
  if(fortification&&['tower','outpost'].includes(kind)&&cost.w)return {...cost,w:Math.ceil(cost.w*fortification.woodFactor)};
+ // Apply live wall and personal stone discounts together before rounding.
+ const wall=['palisade','wall','gate'].includes(kind)?
+  civilizationTeamBonusFactor(team,'wallCost',{civ:civs,dip}):1;
+ const stone=civs?.[team]===21?.85:1;
+ if(wall!==1||stone!==1&&cost.s)
+  return Object.fromEntries(Object.entries(cost).map(([resource,value])=>
+   [resource,Math.round(value*wall*(resource==='s'?stone:1))]));
  if(civs?.[team]===31&&(kind==='rng'||kind==='stable'))return {...cost,w:cost.w-75};
  if(kind==='tc'&&civs?.[team]===1&&ages?.[team]>=2)return {...cost,w:Math.ceil(cost.w/2)};
  if(kind==='tc'&&civs?.[team]===29)return {...cost,s:cost.s*.5};

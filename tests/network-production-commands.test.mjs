@@ -444,12 +444,12 @@ test('two authorized Mayan players research Hulche and fire weak second javelins
   const attacks=host.applyFrame(10);
   for(let i=0;i<60&&S.pj.length<4;i++){S.t+=DT;for(const u of troops)upU(u,DT)}
   return {accepted,deferred,research:research.map(r=>r.ok),orders,attacks:attacks.map(r=>r.ok),
-   paid:S.res.map(r=>({f:10000-r.f,w:10000-r.w})),cost:TE.ut20.cost,
+   paid:S.res.map(r=>({f:10000-r.f,g:10000-r.g})),cost:TE.ut20.cost,
    shots:[0,1].map(t=>S.pj.filter(p=>p.a.t===t).length),weak:[0,1].map(t=>S.pj.filter(p=>p.a.t===t&&p.a.skirmisherSecondary===true).length)};
  `);
  for(const key of['accepted','research','orders','attacks'])assert.deepEqual(Array.from(out[key]),[true,true],key);
  assert.equal(out.deferred,true);assert.deepEqual(Array.from(out.shots),[2,2]);assert.deepEqual(Array.from(out.weak),[1,1]);
- assert.deepEqual(JSON.parse(JSON.stringify(out.paid)),Array(2).fill({f:out.cost.f,w:out.cost.w}));
+ assert.deepEqual(JSON.parse(JSON.stringify(out.paid)),Array(2).fill({f:out.cost.f,g:out.cost.g}));
 });
 
 test('both authenticated players research Hussar only at the host frame and pay their own budgets',()=>{
@@ -546,7 +546,7 @@ test('authenticated Royal Heirs research protects only its paid Ethiopian owner 
  assert.equal(out.forged,'unauthorized-order');assert.equal(out.accepted,true);assert.equal(out.deferred,true);
  assert.deepEqual(Array.from(out.applied),[true,false]);assert.equal(out.during,out.base[0]);
  assert.deepEqual(Array.from(out.after),[Math.max(1,out.base[0]-3),out.base[1]]);
- assert.deepEqual(JSON.parse(JSON.stringify(out.paid)),[{f:300,g:200},{f:0,g:0}]);
+ assert.deepEqual(JSON.parse(JSON.stringify(out.paid)),[{f:300,g:300},{f:0,g:0}]);
  assert.equal(out.duplicate,false);assert.equal(out.unchanged,true);
 });
 

@@ -74,7 +74,10 @@ function retainedNomadCapacity(team){
 // still applies and only living, completed support buildings provide room.
 const HUNNIC_SETTLEMENT=Object.freeze({base:20,kind:'outpost',room:8,cost:Object.freeze({w:35})});
 function populationSupportKind(team,world=S){return world?.civ?.[team]===17?HUNNIC_SETTLEMENT.kind:'house'}
-function populationSupportRoom(team,world=S){return world?.civ?.[team]===17?HUNNIC_SETTLEMENT.room:5}
+function populationSupportRoom(team,world=S){
+ const civ=world?.civ?.[team];
+ return civ===17?HUNNIC_SETTLEMENT.room:civ===21?10:5;
+}
 function populationSupportLabel(kind,team,world=S){
  return kind==='outpost'&&populationSupportKind(team,world)==='outpost'?'Camp Outpost (+'+populationSupportRoom(team,world)+' room)':B[kind].n;
 }

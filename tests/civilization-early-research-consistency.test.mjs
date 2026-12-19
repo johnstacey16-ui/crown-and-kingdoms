@@ -780,3 +780,48 @@ test('Chinese AI can pay exactly the discounted Feudal research cost',()=>{
  assert.equal(run('tc.rs?.k'),'wheel');
  assert.equal(run('S.res[0].f+S.res[0].w'),0);
 });
+
+test('Inca Houses provide ten spaces and stone discounts apply to host construction and paid repairs',()=>{
+ const run=uiGame();
+ run(`S.civ=[21,0];S.age=[3,3];S.bs=[tc];S.nodes=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);
+  S.nd.fill(null);S.el.fill(0);S.ex.fill(1);S.vs.fill(1);popLimit=200;
+  S.res[0]={f:0,w:50,g:0,s:84};mode='play';
+  globalThis.site=addB(0,'house',39,39,false);
+  globalThis.buildTower=()=>CK_GAME_COMMANDS.execute({type:'build',value:'tower',entities:[worker.netId],point:{x:17,y:24}},0,2)`);
+ assert.equal(run('capOf(0)'),10);
+ assert.equal(run('site.done=true;capOf(0)'),20);
+ assert.equal(run('popLimit=18;capOf(0)'),18);
+ assert.equal(run('site.hp=0;capOf(0)'),10);
+ assert.deepEqual(snapshot(run,"civilizationBuildingCost('castle',0)"),{w:200,s:298});
+ assert.deepEqual(snapshot(run,"civilizationBuildingCost('tc',0)"),{w:275,s:85});
+ assert.deepEqual(snapshot(run,"civilizationBuildingCost('tower',1)"),{w:50,s:100});
+ assert.equal(run('buildTower()'),false);
+ assert.equal(run('S.res[0].s'),84);
+ assert.equal(run('S.res[0].s++;buildTower()'),true);
+ assert.deepEqual(snapshot(run,'S.res[0]'),{f:0,w:0,g:0,s:0});
+ run(`globalThis.twr=worker.tg;twr.done=true;twr.hp=twr.mh/2;
+  S.res[0].w=50;S.res[0].s=85;repairBuildingWithResources(worker,twr,40)`);
+ assert.equal(run('twr.hp'),run('twr.mh'));
+ assert.equal(run('S.res[0].s'),63.75);
+ assert.equal(run('S.res[0].w'),37.5);
+});
+
+test('Mayan fortifications and Ethiopian Outposts use the projected alliance without stacking or leaking discounts',()=>{
+ const run=uiGame();
+ run(`S.civ=[0,20];S.dip=createDiplomacy(2);setDiplomacy(0,1,'ally');
+  globalThis.offer=(kind,civ=S.civ,dip=S.dip)=>CK_GAME_COMMANDS.buildOptions({...S,civ,dip},0).flat().find(o=>o.value===kind).cost`);
+ assert.deepEqual(snapshot(run,"offer('palisade')"),{w:2});
+ assert.deepEqual(snapshot(run,"offer('wall')"),{s:3});
+ assert.deepEqual(snapshot(run,"offer('gate')"),{s:10});
+ assert.deepEqual(snapshot(run,"offer('gate',[20,20])"),{s:10});
+ assert.deepEqual(snapshot(run,"offer('gate',[21,20])"),{s:9});
+ assert.deepEqual(snapshot(run,"offer('tower')"),{w:50,s:100});
+ assert.deepEqual(snapshot(run,"offer('outpost',[22,0])"),{w:25});
+ assert.deepEqual(snapshot(run,"offer('outpost',[24,22])"),{w:20});
+ assert.deepEqual(snapshot(run,"offer('outpost',[17,22])"),{w:35});
+ assert.deepEqual(snapshot(run,"offer('outpost',[21,22])"),{w:25});
+ assert.deepEqual(snapshot(run,"offer('outpost',[0,22],createDiplomacy(2))"),{w:25,s:10});
+ assert.deepEqual(snapshot(run,"offer('wall',[0,20],null)"),{s:5});
+ run("setDiplomacy(0,1,'neutral')");
+ assert.deepEqual(snapshot(run,"offer('wall')"),{s:5});
+});
