@@ -36,7 +36,7 @@ test('AI redirects miners to food when Dark Age prerequisites are ready',()=>{
 });
 
 test('AI does not steal economy workers without prerequisites or when aging is affordable',()=>{
- for(const inputs of [{ready:false},{food:500},{age:1}]){
+ for(const inputs of [{ready:false},{food:500},{civ:15,food:425},{age:1}]){
   const {villagers}=scenario(inputs);
   assert.equal(villagers.filter(u=>u.ct==='f').length,6);
  }

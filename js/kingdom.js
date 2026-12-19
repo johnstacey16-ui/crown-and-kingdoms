@@ -977,6 +977,7 @@ const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civ
  const l=(B[b.k]?.rs||[]).filter(k=>(!TE[k]?.miningResource||civilizationBuildingAllowed(b.k,b.t,civs))&&(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index))&&
   (k!=='bombardTower'||BOMBARD_TOWER_CIVILIZATIONS.includes(index))&&
   (k!=='squires'||index!==6)&&
+  (k!=='gambesons'||index===16)&&
   (k!=='parthianTactics'||PARTHIAN_TACTICS_CIVILIZATIONS.has(c?.n))&&
   (index===27||index===28||!['twoManSaw','fishingLines','gillnets'].includes(k))&&
   (index===27||!['careening','dryDock','clinkerConstruction','carvelHull','demolitionShip','heatedShot'].includes(k))&&!(index===27&&['galleon','fastFire','navalAtk','navalHull'].includes(k)));

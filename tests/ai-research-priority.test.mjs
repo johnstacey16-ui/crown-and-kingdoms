@@ -218,7 +218,8 @@ test('Viking AI weighs Chieftains against Bogsveigar using queued Longships and 
 test('Elite orders require three fielded or queued unique units',()=>{
  for(const [civ,kind,key] of [[5,'tk','eliteTeutonicKnight'],[6,'woad','eliteWoadRaider'],[7,'bers','eliteBerserk'],
   [8,'mamel','eliteMameluke'],[9,'jan','eliteJanissary'],[10,'chuko','eliteChuKoNu'],
-  [11,'saml','eliteSamurai'],[12,'ballistaEle','eliteBallistaElephant'],[13,'ghulam','eliteGhulam']]){
+  [11,'saml','eliteSamurai'],[12,'ballistaEle','eliteBallistaElephant'],[13,'ghulam','eliteGhulam'],
+  [14,'conq','eliteConquistador'],[15,'genoa','eliteGenoeseCrossbowman'],[16,'boyar','eliteBoyar']]){
   const run=researchScenario('castle',[key],civ);
   run(`addU(1,'${kind}',23,20);addU(1,'${kind}',23,21);
    addU(1,'${kind}',24,22).ld=producer;plan()`);
@@ -235,7 +236,8 @@ test('Castle research AI requires actual recipients in the field or in working q
   [9,'ut9','scout','cavarch','rng'],[9,'ut9p','jan','cgal','dock'],
   [10,'ut10p','arc','scor','siege'],[11,'ut11p','mang','treb','castle'],
   [12,'ut12','ballistaEle','batele','stable'],[12,'ut12p','batele','ballistaEle','castle'],
-  [12,'ut12p','batele','scor','siege'],[13,'ut13','arc','hcan','rng']
+  [12,'ut12p','batele','scor','siege'],[13,'ut13','arc','hcan','rng'],
+  [14,'ut14p','conq','mon','monastery'],[15,'ut15p','genoa','hcan','rng']
  ]){
   const run=researchScenario('castle',[key],civ);
   run(`addU(1,'${miss}',21,19);addU(1,'${kind}',20,19).hp=0;addU(0,'${kind}',22,20);
@@ -282,4 +284,39 @@ test('Grand Trunk Road requires active gold income or recent market use',()=>{
   run(source+';plan()');
   assert.equal(run('producer.rs?.k'),'ut13p',source);
  }
+});
+
+test('Spanish research waits for eligible converters or a workforce worth protecting',()=>{
+ const run=researchScenario('castle',['ut14','ut14p'],14);
+ run(`for(let i=0;i<5;i++)addU(1,'vil',18+i,20);
+  globalThis.monk=addU(1,'mon',20,21);monk.rel={};plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run('monk.rel=null;plan()');
+ assert.equal(run('producer.rs?.k'),'ut14p');
+ run("upB(producer,TE.ut14p.t+1);addU(1,'vil',23,20);plan()");
+ assert.equal(run('producer.rs?.k'),'ut14');
+});
+
+test('Silk Road requires room for a future merchant and a viable partner',()=>{
+ for(const [site,unit] of [['market','cart'],['dock','cog']]){
+  const run=researchScenario('castle',['ut15'],15);
+  run(`globalThis.home=addB(1,'${site}',19,20,true);
+   globalThis.partner=addB(0,'${site}',39,20,true);addU(1,'${unit}',20,22);plan()`);
+  assert.equal(run('producer.rs?.k'),undefined);
+  run(`S.dip[1][0]=S.dip[0][1]='ally';home.q=[{k:'${unit}',t:5}];plan()`);
+  assert.equal(run('producer.rs?.k'),undefined);
+  run('home.q=[];plan()');
+  assert.equal(run('producer.rs?.k'),'ut15');
+ }
+});
+
+test('Detinets targets repairable fortifications and Druzhina requires infantry commitment',()=>{
+ const run=researchScenario('castle',['ut16','ut16p'],16);
+ run(`addU(1,'vil',23,20);addB(1,'wall',18,20,true).hp-=5;
+  addU(1,'boyar',23,23);for(let i=0;i<3;i++)addU(1,'mil',18+i,22);plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("addB(1,'tower',20,19,true).hp-=10;plan()");
+ assert.equal(run('producer.rs?.k'),'ut16');
+ run("upB(producer,TE.ut16.t+1);addB(1,'bar',25,20,true).q=[{k:'spear',t:5}];plan()");
+ assert.equal(run('producer.rs?.k'),'ut16p');
 });

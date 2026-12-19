@@ -199,3 +199,32 @@ test('older saves keep Hindustanis at ID 13 and exchange Japanese attack for shi
   assert.equal(run("saveG(false,'current-japan')"),true);
  }
 });
+
+test('Spanish and Slav openings keep baseline stock and only completed Spanish ages award gold',()=>{
+ const run=match(14,16);
+ assert.equal(run("S.res[0].g"),run("S.res[1].g"));
+ assert.equal(run("S.res[1].w"),run("S.res[0].w"));
+ assert.equal(run("gm({t:0,k:'vil'},{k:'g'})"),1);
+ assert.equal(run("gm({t:1,k:'vil'},{k:'f',fm:true})"),1.15);
+ const before=run('S.res[0].g');
+ run(`for(const b of S.bs)if(b.k==='tc'){b.rs={k:'age',t:2};upB(b,1)}`);
+ assert.equal(run('S.res[0].g'),before);
+ run(`for(const b of S.bs)if(b.k==='tc'){upB(b,1);upB(b,1)}`);
+ assert.equal(run('S.res[0].g'),before+20);
+ assert.equal(run('S.res[1].g'),before);
+});
+
+test('legacy Spanish mines lose the old multiplier without touching Inca miners or saved stock',()=>{
+ const run=match(14,21);
+ run(`S.tech[0].mn=1;S.res[0].g=321;
+  saveG(false,'legacy-iberia');
+  const saved=JSON.parse(localStorage.getItem('legacy-iberia'));
+  delete saved.spanishResearchGold;
+  localStorage.setItem('legacy-iberia',JSON.stringify(saved));`);
+ assert.equal(run("loadG(false,'legacy-iberia')"),true);
+ assert.equal(run('S.res[0].g'),321);
+ for(const kind of ['g','s']){
+  assert.equal(run("gm({t:0,k:'vil'},{k:'"+kind+"'})"),1);
+  assert.equal(run("gm({t:1,k:'vil'},{k:'"+kind+"'})"),1.15);
+ }
+});

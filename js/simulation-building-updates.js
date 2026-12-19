@@ -87,7 +87,10 @@ const ak=b.k==='donjon'&&S.age[b.t]<1?null:B[b.k].atk;
  if(b.k==='tc'&&S.civ?.[b.t]===23&&S.tech[b.t]?.ut23)
   for(const [dx,dy]of VOLLEY_OFFSETS)launchProjectile({k:ak,t:b.t,x:o.x+dx,y:o.y+dy},e);
  sfx(ak==='bta'?'launch':'bow',o.x,o.y);b.cd=U[ak].cd/(S.civ?.[b.t]===6&&S.tech[b.t]?.ut6p&&(b.k==='castle'||b.k==='tower')?1.33:1)}}}
-if(b.rs){b.rs.t-=dt*(typeof buildingResearchRate==='function'?buildingResearchRate(b,b.rs.k):1);if(b.rs.t<=0){const k=b.rs.k;b.rs=null;if(k==='age'){S.age[b.t]++;
+if(b.rs){b.rs.t-=dt*(typeof buildingResearchRate==='function'?buildingResearchRate(b,b.rs.k):1);if(b.rs.t<=0){const k=b.rs.k;b.rs=null;
+ // Reward only a completed order, never automatic grants or queue refunds.
+ if(S.civ?.[b.t]===14)S.res[b.t].g+=20;
+ if(k==='age'){S.age[b.t]++;
  if(typeof grantCivilizationAgeResearch==='function')grantCivilizationAgeResearch(b.t);
  if(S.civ?.[b.t]===39&&S.age[b.t]===2)promoteGurjaraCamelScouts(b.t);
  if(S.civ?.[b.t]===7){

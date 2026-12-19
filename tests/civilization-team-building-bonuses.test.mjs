@@ -421,3 +421,40 @@ test('Chinese farm food is fixed at planting and reseeding, separate from allied
  run("setDiplomacy(0,1,'ally');newFarm.amt=0;S.res[0].w=60;step(1/30)");
  assert.equal(run('newFarm.amt'),378);
 });
+
+test('Slavic housing follows live barracks, ranges, stables and workshops only while allied',()=>{
+ const run=fixture();
+ run(`S.civ=[0,16,16];popLimit=200;
+  for(const k of ['bar','stable','siege','castle','dock','tower','monastery'])S.bs.push({...range,k});
+  S.bs.push({...range,hp:0},{...range,done:false},{...range,t:1})`);
+ assert.equal(run('capOf(0)'),10);
+ assert.equal(run('capOf(1)'),15);
+ run("setDiplomacy(0,1,'ally');setDiplomacy(0,2,'ally')");
+ assert.equal(run('capOf(0)'),30);
+ run("setDiplomacy(0,1,'neutral');range.hp=0");
+ assert.equal(run('capOf(0)'),25);
+ run("S.civ[1]=37;setDiplomacy(0,1,'ally')");
+ assert.equal(run('capOf(0)'),30,'Dravidian dock housing stacks independently');
+ run('popLimit=23');
+ assert.equal(run('capOf(0)'),23);
+ run("setDiplomacy(0,2,'enemy')");
+ assert.equal(run('capOf(0)'),15);
+});
+
+test('Slavic Workshop discount is personal, preserves the catalogue and refunds the exact price',()=>{
+ const run=fixture();
+ run("S.civ=[16,0,0];setDiplomacy(0,1,'ally');range.k='siege';S.tech[0].chem=1");
+ for(const [kind,w,g] of [['ram',136,64],['mang',136,115],['scor',64,64],['siegeTower',85,102],['bomb',191,191]]){
+  const price=JSON.parse(run("JSON.stringify(unitTrainingCost(1,'"+kind+"',[0,16]))"));
+  assert.deepEqual(price,{w,g});
+  assert.equal(run("unitTrainingCost(1,'"+kind+"')===U."+kind+".cost"),true);
+  run('S.res[0]={w:'+w+',g:'+(g-1)+'}');
+  assert.equal(run("train(range,'"+kind+"')"),false);
+  assert.equal(run("S.res[0].g++;train(range,'"+kind+"')"),true);
+  assert.deepEqual(JSON.parse(run('JSON.stringify(S.res[0])')),{w:0,g:0});
+  assert.equal(run('cancelQ(range)'),true);
+  assert.deepEqual(JSON.parse(run('JSON.stringify(S.res[0])')),{w,g});
+ }
+ assert.equal(run("unitTrainingCost(0,'treb')===U.treb.cost"),true);
+ assert.equal(run("U.ram.cost.w"),160);
+});

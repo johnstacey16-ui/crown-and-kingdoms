@@ -9,6 +9,14 @@ function aiQueuedUnits(buildings,k){
  return buildings.reduce((count,b)=>count+(b&&b.hp>0&&Array.isArray(b.q)?
    b.q.filter(q=>q&&q.k===k).length:0),0);
 }
+// Silk Road discounts only future orders. Use the same route and capacity
+// checks as training so an isolated Market or full merchant fleet cannot trigger it.
+function aiCanExpandTrade(t,b,my,bl){
+ const kind=b.k==='market'?'cart':b.k==='dock'?'cog':null;
+ return kind&&b.done&&b.hp>0&&my.filter(u=>u.k===kind).length+aiQueuedUnits(bl,kind)<2&&
+  S.bs.some(other=>other.t!==t&&other.k===b.k&&other.done&&other.hp>0&&!isHostile(t,other.t)&&
+   Math.hypot(other.x-b.x,other.y-b.y)>=10);
+}
 /* Relic orders use only the kingdom's current sight and ordinary Monk paths.
  * The existing order target doubles as a reservation and survives saving. */
 function aiCollectRelics(team,my,buildings,wave=[]){
@@ -207,6 +215,13 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['eliteBallistaElephant',kind=>kind==='ballistaEle'],
  ['ut13',kind=>kind==='hcan'],
  ['eliteGhulam',kind=>kind==='ghulam'],
+ ['ut14',kind=>kind==='vil'],
+ ['ut14p',(kind,u)=>kind==='mon'&&!u?.rel&&u?.st!==4],
+ ['eliteConquistador',kind=>kind==='conq'],
+ ['ut15p',kind=>kind==='hcan'],
+ ['eliteGenoeseCrossbowman',kind=>kind==='genoa'],
+ ['ut16p',kind=>INFARM.has(kind)],
+ ['eliteBoyar',kind=>kind==='boyar'],
  ['ut31',kind=>['scout','cavarch','steppe'].includes(kind)],
  ['ut32p',kind=>kind==='spear'||kind==='skirm'],
  ['ut19',kind=>INFARM.has(kind)],
@@ -246,7 +261,7 @@ const AI_DEFENSIVE_TECHS=new Map([
  ['ut10',kind=>kind==='wall'||kind==='gate'||kind==='tower'],
  ['ut11',kind=>kind==='tower']
 ]);
-function aiArmyDependentCastleTech(k){return k==='ut13p'||AI_DEFENSIVE_TECHS.has(k)||AI_CASTLE_RECIPIENTS.has(k)}
+function aiArmyDependentCastleTech(k){return k==='ut13p'||k==='ut16'||AI_DEFENSIVE_TECHS.has(k)||AI_CASTLE_RECIPIENTS.has(k)}
 function aiWorkingBarracks(b){return b.k==='bar'&&b.done&&b.hp>0}
 function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips}){
  const base={loom:76,wheel:79,handcart:75,gath:86,axe:82,saw:78,gmine:74,smine:66,veinSurvey:68,quarryHaulage:64,coll:75,plow:70,crop:60,carry:58,forging:62,ironCasting:69,blastFurnace:72,atkR:62,atkR2:72,bodkin:69,ballistics:73,thumb:67,armI:60,armI2:64,armI3:66,armR:60,armR2:64,armR3:66,armC:60,armC2:64,armC3:66,man:65,longs:66,twohand:65,champ:64,cons:62,pike:63,halb:66,husb:64,blood:68,squires:64,arson:56,xbow:70,arb:65,elsk:64,imperialSkirmisher:64,lcav:62,cavl:65,pala:68,savar:68,imperialCamel:55,huss:65,siegeup:54,onager:60,siegeOnager:52,cappedRam:56,siegeRam:52,heavyScorp:56,houfniceUpgrade:56,galleon:59,fastFire:59,heavyBatele:62,eliteShrivamsha:52,eliteCaravel:60,eliteEagle:66,heavyCavArch:57,eliteTurtle:60,hoardings:48,arch:54,crane:50,mas:52,slit:45,fw:35,gtow:40,keep:36,navalAtk:55,navalHull:57,eliteCgal:54,eliteTurtle:54,eliteLongship:56,chem:58,bombardTower:49,devotion:40,faith:30,heresy:25,redemption:45,atonement:40,sanctity:55,fervor:48,blockPrinting:60,illumination:50,theocracy:42,herbalMedicine:36,murderHoles:38};
@@ -398,6 +413,13 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   if(miners<3&&!traders&&!relics&&!trading)return 0;
   return 65+Math.min(40,miners*3+(traders+relics)*8+(trading?10:0));
  }
+ // Detinets changes repair and future construction bills, not existing HP.
+ if(k==='ut16'){
+  const forts=bl.filter(b=>b.done&&b.hp>0&&(b.k==='castle'||b.k==='tower'));
+  if(!vil.length||!forts.length)return 0;
+  if(forts.some(b=>b.hp<b.mh))return 95;
+  return vil.length>=12&&bl.filter(b=>b.k==='tower').length<PERS[aip].tw?55:0;
+ }
  // A threatened defence takes precedence
  // over field upgrades. Two eligible buildings justify a peacetime investment.
  if(AI_DEFENSIVE_TECHS.has(k)){
@@ -410,7 +432,7 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
  // Count the same unit classes as the combat and health effects, including paid orders.
  if(aiArmyDependentCastleTech(k)){
   const benefits=AI_CASTLE_RECIPIENTS.get(k);
-  let count=my.filter(u=>u.hp>0&&!u.ld&&benefits(u.k)).length;
+  let count=my.filter(u=>u.hp>0&&!u.ld&&benefits(u.k,u)).length;
   for(const b of bl)if(b.done&&b.hp>0&&Array.isArray(b.q)){
    for(const order of b.q)if(order&&benefits(order.k))count++;
   }
@@ -427,6 +449,8 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   // Kamandaran changes future purchases only. Require an active Range and
   // a sustained Archer line before converting its gold expense to wood.
   if(k==='ut4')return count>=4&&bl.some(b=>b.k==='rng'&&b.done&&b.hp>0)?80+Math.min(count,10):0;
+  if(k==='ut14')return count>=6?55+Math.min(45,count*2):0;
+  if(k==='ut16p')return count>=4?70+Math.min(45,count*5):0;
   if(eliteCiv)return count>=3?100+Math.min(count,10):0;
   if(k==='ut24')return count>=2?100:count?54:0;
   if(!count)return 0;

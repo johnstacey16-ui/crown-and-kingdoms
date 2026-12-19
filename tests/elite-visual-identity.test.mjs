@@ -114,7 +114,10 @@ for(const [kind,civ,upgrade,name,height,paintedHeight=60] of [
  ['chuko',10,'eliteChuKoNu','Chu Ko Nu',39,46],
  ['saml',11,'eliteSamurai','Samurai',39,46],
  ['ballistaEle',12,'eliteBallistaElephant','Ballista Elephant',60],
- ['ghulam',13,'eliteGhulam','Ghulam',39,46]
+ ['ghulam',13,'eliteGhulam','Ghulam',39,46],
+ ['conq',14,'eliteConquistador','Conquistador',42],
+ ['genoa',15,'eliteGenoeseCrossbowman','Genoese Crossbowman',39,46],
+ ['boyar',16,'eliteBoyar','Boyar',42]
 ])test(name+' fallback follows projected rank and yields to dedicated Elite art',()=>{
  const run=rankFixture();
  run(`S.civ=[${civ},1];S.us=[];rider=addU(0,'${kind}',20,20);
@@ -153,4 +156,14 @@ test('procedural Ballista Elephant uses an elephant mount and releases its bolt'
  assert.equal(run('shots.some(rect=>rect[2]===24)'),true);
  run("shots=[];paintUnit(canvas,'ballistaEle','#246',2,1)");
  assert.equal(run('shots.some(rect=>rect[2]===24)'),false);
+});
+
+
+test('procedural Conquistador fires from horseback',()=>{
+ const run=create();
+ run(`globalThis.riders=[];globalThis.riderPaint=man;
+  man=(g,k,tc,st,fr,sit)=>{riders.push([k,st,fr,sit]);riderPaint(g,k,tc,st,fr,sit)};
+  paintUnit(X,'conq','#246',2,1)`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(riders)')),[['conq',2,1,true]]);
+ assert.equal(run("MP.conq.wpn"),'gun');
 });

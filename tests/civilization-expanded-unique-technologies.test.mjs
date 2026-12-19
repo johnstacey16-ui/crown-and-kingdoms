@@ -466,3 +466,57 @@ test('Turkish ground bombardment uses completed Artillery range on Stand Ground'
  run('upU(cannon,DT)');
  assert.equal(run('S.pj.length===1&&S.pj[0].ground&&S.pj[0].tx===43&&cannon.x===32'),true);
 });
+
+test('Slav Monks move 20% faster, stacking with Fervor only for their owner',()=>{
+ const run=game(16);
+ for(const fervor of [0,1]){
+  run('S.tech[0].fervor=S.tech[1].fervor='+fervor);
+  for(const k of ['mon','vil','mil']){
+   const ratio=run("unitSpeed({k:'"+k+"',t:0})/unitSpeed({k:'"+k+"',t:1})");
+   assert.ok(Math.abs(ratio-(k==='mon'?1.2:1))<1e-9,k);
+  }
+ }
+});
+
+test('Slav Castle Age grants Arson and Gambesons once with free, automatic Barracks entries',()=>{
+ const run=game(16);
+ run(`S.age[0]=1;globalThis.bar=addB(0,'bar',34,34,true);
+  globalThis.tc=addB(0,'tc',12,8,true);
+  globalThis.stock=JSON.stringify(S.res[0]);
+  globalThis.armours=()=>['mil','spear'].flatMap(k=>['p','m'].map(cls=>combatArmor({k,t:0},cls)));
+  globalThis.baseArmours=armours();
+  grantCivilizationAgeResearch(0)`);
+ assert.equal(run('!!(S.tech[0].arson||S.tech[0].gambesons)'),false);
+ assert.equal(run("rsOf({k:'bar',t:1}).includes('gambesons')"),false);
+ for(const key of ['arson','gambesons']){
+  const entry=JSON.parse(run("JSON.stringify(technologyTreeModel(0,S).buildings.find(b=>b.id==='bar').research.find(r=>r.id==='"+key+"'))"));
+  assert.deepEqual([entry.age,entry.duration,entry.state,entry.cost],[2,0,'locked',{}]);
+ }
+ run("tc.rs={k:'age',t:1};upB(tc,2);grantCivilizationAgeResearch(0)");
+ assert.equal(run('S.age[0]'),2);
+ for(const key of ['arson','gambesons']){
+  assert.equal(run('S.tech[0].'+key),1);
+  assert.equal(run("research(bar,'"+key+"')"),false);
+  assert.equal(run('S.tech[1].'+key),undefined);
+ }
+ assert.equal(run('armours().map((n,i)=>n-baseArmours[i]).join()'),'1,0,0,0');
+ assert.equal(run('JSON.stringify(S.res[0])===stock'),true);
+});
+
+test('legacy Slav Barracks refund pending Arson once and retain free Castle Age research on reload',()=>{
+ const run=game(16);
+ run(`globalThis.bar=addB(0,'bar',34,34,true);
+  bar.rs={k:'arson',t:5};pay(0,TE.arson.cost);
+  saveG(false,'slav-old');
+  const old=JSON.parse(localStorage.getItem('slav-old'));
+  delete old.slavInfantry;
+  localStorage.setItem('slav-old',JSON.stringify(old))`);
+ for(const slot of ['slav-old','slav-current']){
+  assert.equal(run("loadG(false,'"+slot+"')"),true);
+  assert.equal(run("S.bs.find(b=>b.k==='bar').rs"),null);
+  assert.equal(run('S.tech[0].arson&&S.tech[0].gambesons'),1);
+  assert.equal(run('S.res[0].f'),10000);
+  assert.equal(run('S.res[0].g'),10000);
+  assert.equal(run("saveG(false,'slav-current')"),true);
+ }
+});

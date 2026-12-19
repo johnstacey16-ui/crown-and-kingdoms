@@ -340,11 +340,14 @@ test('both authenticated players research Paladin only at the host frame and pay
   accepted.push(host.receive(packet('host-session',0,1,6,{type:'research',entities:[stables[0].netId],value:'pala'}),'host-session',2).ok);
   accepted.push(host.receive(packet('guest-session',1,1,6,{type:'research',entities:[stables[1].netId],value:'pala'}),'guest-session',2).ok);
   const deferred=JSON.stringify(S.res)===before&&stables.every(b=>!b.rs),results=host.applyFrame(6);
+  const paid=S.res.map(r=>[r.f,r.g]);
   for(const b of stables)upB(b,170);
-  return {accepted,deferred,results:results.map(r=>r.ok),paid:S.res.map(r=>[r.f,r.g]),hp:riders.map(u=>u.hp),names:riders.map(u=>unitName(u.k,u.t))};
+  return {accepted,deferred,results:results.map(r=>r.ok),paid,gold:S.res.map(r=>r.g),hp:riders.map(u=>u.hp),names:riders.map(u=>unitName(u.k,u.t))};
  `);
  assert.deepEqual(Array.from(out.accepted),[true,true]);assert.equal(out.deferred,true);assert.deepEqual(Array.from(out.results),[true,true]);
- assert.deepEqual(JSON.parse(JSON.stringify(out.paid)),[[700,250],[700,250]]);assert.deepEqual(Array.from(out.hp),[160,160]);assert.deepEqual(Array.from(out.names),['Paladin','Paladin']);
+ assert.deepEqual(JSON.parse(JSON.stringify(out.paid)),[[700,250],[700,250]]);
+ assert.deepEqual(Array.from(out.gold),[250,270],'only the Spanish guest receives gold on completion');
+ assert.deepEqual(Array.from(out.hp),[160,160]);assert.deepEqual(Array.from(out.names),['Paladin','Paladin']);
 });
 
 for(const [civ,key,kind]of [[6,'ut6','ram'],[14,'ut14','vil']]){
@@ -372,7 +375,7 @@ for(const [civ,key,kind]of [[6,'ut6','ram'],[14,'ut14','vil']]){
   assert.equal(out.deferred,true);assert.deepEqual(Array.from(out.applied),[true,false]);
   assert.deepEqual(Array.from(out.hpBeforeCompletion),Array.from(out.hp));
   assert.equal(out.afterHp[0],out.hp[0]+out.bonus);assert.equal(out.afterHp[1],out.hp[1]);
-  assert.deepEqual(JSON.parse(JSON.stringify(out.paid)),[{f:out.cost.f||0,g:out.cost.g||0},{f:0,g:0}]);
+  assert.deepEqual(JSON.parse(JSON.stringify(out.paid)),[{f:out.cost.f||0,g:(out.cost.g||0)-(civ===14?20:0)},{f:0,g:0}]);
   assert.equal(out.duplicate,false);assert.equal(out.unchanged,true);
  });
 }

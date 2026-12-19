@@ -33,7 +33,7 @@ function aiRebal(vil,R,t=1){
  // As the Dark Age closes, redirect excess loggers/miners into food
  // instead of spending the Feudal-age budget on additional villagers.
  // Keep enough workers on other resources to maintain construction.
- if(S.age[t]===0&&nv>=12&&ageRequirements(t).ready&&R.f<AG[1].cost.f&&assigned.f<Math.ceil(nv*.7)){
+ if(S.age[t]===0&&nv>=12&&ageRequirements(t).ready&&R.f<ageAdvanceOffer(t).cost.f&&assigned.f<Math.ceil(nv*.7)){
   if(move('f',['g','w']))return;
  }
  // Fund Castle and Imperial advancement with sufficient food gatherers. Only
