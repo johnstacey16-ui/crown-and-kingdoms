@@ -68,3 +68,7 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 ### 19 December 2026 — Paying for upgrades
 
 - [e5e7803](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/e5e780315176b324793d88be2e7f4e5ce4e670e6) uses the same age price for AI savings and player orders. Test stock before queuing, while waiting, on completion and after reloading. When paid research becomes automatic, refund a pending order once and clear it before granting the upgrade.
+
+### 19 December 2026 — Shared hunting grounds and research bonuses
+
+- [4c863b3](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/4c863b39985ef8f0138ff52f1cc07c8b07861520) scales depletion per hunter so two kingdoms sharing an animal keep distinct yields. For research-based HP, test a wounded unit, a new recruit and a second reload. Include an upgrade that already adds HP to ensure both bonuses survive.
