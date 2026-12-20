@@ -1,3 +1,4 @@
+import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -63,8 +64,17 @@ assert.deepEqual(invalidPrereqs, [], 'Every technology prerequisite must point t
 const unreachablePrereqs = records.filter((record) => record.prerequisite && !exposed.has(record.prerequisite));
 assert.deepEqual(unreachablePrereqs, [], 'Every technology prerequisite must itself be researchable');
 
-assert.match(html, /if\(e\.hpb\)\{\s*T0\.hpb=T0\.hpb\|\|\{\};\s*for\(const q in e\.hpb\)\{[^{}]*?T0\.hpb\[q\]=\(T0\.hpb\[q\]\|\|0\)\+e\.hpb\[q\];\s*const gain=e\.hpb\[q\][^;]*;\s*for\(const x of S\.us\)\{[\s\S]*?if\(x\.t===b\.t&&x\.k===q&&x\.hp>0\)x\.hp\+=gain/,
-  'Hit-point technologies must update existing units and the persistent technology ledger');
+// Exercise the ledger and unit updates so a rank-specific adjustment can share this path.
+{
+ const S={civ:[0,1],tech:[{hpb:{mil:3}},{}],us:[
+  {t:0,k:'mil',hp:17},{t:0,k:'mil',hp:0},{t:1,k:'mil',hp:17},{t:0,k:'vil',hp:17}
+ ]};
+ const source=readFileSync(new URL('../js/simulation-building-updates.js',import.meta.url),'utf8');
+ vm.runInNewContext(source+"\napplyTechnologyUnitStats({t:0},{hpb:{mil:10}})",{S});
+ assert.equal(S.tech[0].hpb.mil,13);
+ assert.equal(S.tech[1].hpb,undefined);
+ assert.deepEqual(S.us.map(u=>u.hp),[27,0,17,17]);
+}
 assert.match(html, /hp:unitMaxHealth\(k,t\)/,
   'Newly trained units must inherit researched hit-point upgrades');
 assert.match(html, /if\(e\.atkb\)\{T0\.atkb=T0\.atkb\|\|\{\};for\(const q in e\.atkb\)T0\.atkb\[q\]=\(T0\.atkb\[q\]\|\|0\)\+e\.atkb\[q\]\}/,
