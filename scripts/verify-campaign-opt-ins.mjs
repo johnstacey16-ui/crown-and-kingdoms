@@ -1,6 +1,7 @@
 /* Opt-in campaign diagnostics for the GitHub validation workflow.
  * Keep exact historic mission IDs and victory policies; no normal push starts a mission.
  * Full release acceptance uses the separate campaign matrix and seeded skirmish gates.
+ * Release verification also includes standalone regressions and browser/Xbox software contracts.
  */
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
