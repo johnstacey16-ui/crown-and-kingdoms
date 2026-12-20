@@ -348,7 +348,7 @@ export async function checkCampaignNavies(browser,origin,output){
    return {deferred,applied,waiting,name:unitName('scout',0),hp:rider.hp,maxHP:mhp(rider),reload:attackReload(rider),stats:stt(rider),food:S.res[0].f,gold:S.res[0].g,painted:!!ASSET.n};
   });
   for(const key of ['deferred','applied','waiting','painted'])assert.equal(hussar[key],true,'Hussar '+key);
-  assert.match(hussar.stats,/Armor 0\/2/);assert.equal(hussar.name,'Hussar');assert.equal(hussar.hp,75);assert.equal(hussar.maxHP,75);assert.equal(hussar.reload,1.9);assert.equal(hussar.food,9350);assert.equal(hussar.gold,9350);
+  assert.match(hussar.stats,/Armor 0\/2/);assert.equal(hussar.name,'Hussar');assert.equal(hussar.hp,98,'Imperial Mongol Hussar receives the 30% health bonus');assert.equal(hussar.maxHP,98);assert.equal(hussar.reload,1.9);assert.equal(hussar.food,9350);assert.equal(hussar.gold,9350);
   await page.locator('#hussar-preview').screenshot({path:output+'/hussar.png'});
   const resourceRally=await page.evaluate(()=>{
    startScenario(0);mode='pause';S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.ex.fill(1);S.vs.fill(1);S.res[0]={f:1000,w:1000,g:1000,s:1000};
