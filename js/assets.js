@@ -35,7 +35,9 @@ function rebuildAssetAnimationIndex(){
   for(const key in atlas.meta.anims){
    let candidates=ASSET_ANIM_INDEX.get(key);
    if(!candidates){candidates=[];ASSET_ANIM_INDEX.set(key,candidates)}
-   candidates.push(atlas);
+   // A late villager motion pack must supersede the single-frame base art.
+   if(atlas.meta.motion&&(key.startsWith('vil/walk/')||key.startsWith('vil/work/')))candidates.unshift(atlas);
+   else candidates.push(atlas);
   }
  }
  if(typeof queueRosterTintWarmup==='function'&&typeof S!=='undefined'&&S)queueRosterTintWarmup(S);

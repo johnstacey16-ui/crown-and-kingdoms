@@ -645,11 +645,18 @@ function drawUnit(u,selectedUnits,screenPosition){const k=u.k,d=U[k],T=S.tech[u.
  // Ground-only has zero atlas lookup or sprite painting.
  if(perfUnitPass===2){drawUnitGround(u,selectedUnits,sx,sy,zm,d.r);return}
  const pose=unitVisualPose(u,S.t),heading=pose.heading,mirror=pose.walkDir!==2&&pose.walkDir!==6&&Math.cos(heading)-Math.sin(heading)<0;
-const st=pose.state,fr=st===1?((gt*8+u.x*3+u.y*2)|0)&3:st===2?(u.cd<.2?1:0):st===3?((gt*5)|0)&1:0,sz=USZ(k),z=zm;
+const st=pose.state,workerMotion=k==='vil'&&(st===1||st===3);
+// Use simulation time for fallback strides and swings. Position-based offsets
+// can cancel the animation on a return trip, and wall time runs during pause.
+const fr=workerMotion?(Math.floor(pose.time*(st===1?8:5))&(st===1?3:1)):
+ st===1?((gt*8+u.x*3+u.y*2)|0)&3:st===2?(u.cd<.2?1:0):st===3?((gt*5)|0)&1:0,sz=USZ(k),z=zm;
 const shipRank=k==='hulk'?burmeseWarshipTier(u.t):Number(k==='longship'&&eliteLongshipActive(u.t));
 let af=null,c=null;const tintScope=typeof beginUnitTintScope==='function'&&beginUnitTintScope();
 try{
 af=ASSET.n&&!pose.packed&&!shipRank?unitAssetFrame(k,u.t,pose,!!(u.mercKipchak||(typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance(k,u.t):eliteUniqueUnitUpgrade(k,u.t))),true,true):null;
+// The base atlas has one still per action while the motion sheet is loading
+// or unavailable. Let the procedural legs and tool animate in that case.
+if(workerMotion&&!af?.animated)af=null;
 c=af?null:spr((pose.packed?'treb-packed':k)+'|'+u.t+'|'+st+'|'+fr+(shipRank?'|rank'+shipRank:''),sz[0],sz[1],g=>{
  if(pose.packed)sgp(g,k,teamColor(u.t),st,fr,true);else paintUnit(g,k,teamColor(u.t),st,fr,shipRank);
 });
@@ -734,6 +741,6 @@ if((k==='knight'&&T.pala)||(k==='scout'&&T.huss)){
  X.beginPath();X.moveTo(0,-4);X.lineTo(3,0);X.lineTo(0,4);X.lineTo(-3,0);X.closePath();X.fill();X.stroke();X.restore();
 }
 if(k==='vil'&&st===3&&gq>0)drawWorkImpact(X,u,sx,sy,z,mirror,pose.time,af);
-if(u.car>0&&u.ct&&!af?.foraging&&!af?.hunting)drawWorkerCargo(X,u.ct,sx,sy-(sz[1]-16)*z*.55,z,k==='vil',mirror,st===1?pose.time*10:0);
+if(u.car>0&&u.ct&&(k!=='vil'||st!==3))drawWorkerCargo(X,u.ct,sx,sy-(sz[1]-16)*z*.55,z,k==='vil',mirror,st===1?pose.time*10:0);
 const mh=mhp(u);if(u.hp<mh)bar(sx-13*z,sy-(sz[1]-6)*z*.9,26*z,u.hp/mh,'#6e6')}
 
