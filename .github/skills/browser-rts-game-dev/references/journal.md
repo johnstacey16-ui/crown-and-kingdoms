@@ -80,3 +80,7 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 ### 19 December 2026 — Automatic upgrades and queues
 
 - [8e15860](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/8e1586010b66ed0835deb09bd11cfb9191cc624e) separates technology availability from purchase permission. Test age grants and original payments independently. Reload twice with pending research and a wounded Elite unit to catch duplicate refunds and health increases.
+
+### 20 December 2026 — Hull upgrades
+
+- [41433a5](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/41433a50397dc1076a3ed9209e2e30979c270413) calculates age HP from the promoted hull. Check a damaged ship after promotion, conversion and two reloads. Keep flat research bonuses separate.

@@ -1056,7 +1056,12 @@ function technologyTreeModel(team=0,world=S){
     cost:{...(typeof unitTrainingCost==='function'?unitTrainingCost(team,key,world.civ,world.tech,world.age,world.dip??null):d.cost||{})},
     state:unlock.state,reason:unlock.reason.replace(/^Requires /,'Needs ')};
   });
-  const research=rsOf(ref,world.civ,world).filter(key=>!!TE[key]).map(key=>{
+  const researchKeys=rsOf(ref,world.civ,world).filter(key=>!!TE[key]);
+  // An allied upgrade already paid for keeps its timer after diplomacy changes.
+  // Keep the order catalogue closed to new requests until the alliance returns.
+  if(kind==='rng'&&active.get('imperialSkirmisher')?.k===kind&&!researchKeys.includes('imperialSkirmisher'))
+   researchKeys.push('imperialSkirmisher');
+  const research=researchKeys.map(key=>{
    const d=TE[key],pre=d.pre,requiredAge=typeof researchEffectiveAge==='function'?researchEffectiveAge(ref,key,world.civ):(Number.isInteger(d.age)?d.age:0);
    const reason=requiredAge>age?'Needs '+AG[requiredAge].n:
     pre&&!known[pre]?'Needs '+(TE[pre]?.n||pre):'';

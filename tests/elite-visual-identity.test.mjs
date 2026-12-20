@@ -126,7 +126,10 @@ for(const [kind,civ,upgrade,name,height,paintedHeight=60] of [
  ['shotel',22,'eliteShotelWarrior','Shotel Warrior',39,46],
  ['gbeto',23,'eliteGbeto','Gbeto',39,46],
  ['wagon',24,'eliteWarWagon','War Wagon',49],
- ['huszar',25,'eliteMagyarHuszar','Magyar Huszar',42]
+ ['huszar',25,'eliteMagyarHuszar','Magyar Huszar',42],
+ ['orgun',26,'eliteOrganGun','Organ Gun',49],
+ ['arambai',27,'eliteArambai','Arambai',42],
+ ['rattan',28,'eliteRattanArcher','Rattan Archer',39,46]
 ])test(name+' fallback follows projected rank and yields to dedicated Elite art',()=>{
  const run=rankFixture();
  run(`S.civ=[${civ},1];S.us=[];rider=addU(0,'${kind}',20,20);
@@ -213,4 +216,23 @@ test('procedural War Wagons release their bolt and Gbetos release their blade',(
    assert.equal(run("parts.includes('"+part+"')"),frame===0,kind);
   }
  }
+});
+
+test('Arambai throws from horseback and Organ Gun recoils within its siege sprite',()=>{
+ const run=create();
+ run(`globalThis.riders=[];globalThis.paintRider=man;
+  man=(g,k,tc,st,fr,sit)=>{riders.push([k,MP[k].wpn,sit]);paintRider(g,k,tc,st,fr,sit)};
+  paintUnit(X,'arambai','#246',2,1);
+  globalThis.bands=frame=>{
+   const xs=[];
+   const g=new Proxy(X,{get(ctx,key){
+    if(key==='fillRect')return (x,y,w,h)=>{if(w===2&&h===3)xs.push(x)};
+    return ctx[key];
+   }});
+   paintUnit(g,'orgun','#246',2,frame);return xs;
+  }`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(riders)')),[['arambai','jav',true]]);
+ assert.equal(run("String(USZ('orgun'))===String(USZ('wagon'))"),true);
+ assert.equal(run('bands(0).length'),5);
+ assert.equal(run('bands(1).every((x,i)=>x===bands(0)[i]-3)'),true);
 });

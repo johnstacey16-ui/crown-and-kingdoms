@@ -240,8 +240,8 @@ function drawNavalClassMark(ctx,kind,x,y,scale,time=0){
 function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=false,procedural=false){
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
  if(!(projectedElite??researched?.(kind,team)))return false;
- const rankedFoot=kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa'||kind==='huskarl'||kind==='jaguar'||kind==='plumed'||kind==='kamayuk'||kind==='shotel'||kind==='gbeto';
- const z=(rankedFoot||kind==='wagon'||kind==='huszar'||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
+ const rankedFoot=kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa'||kind==='huskarl'||kind==='jaguar'||kind==='plumed'||kind==='kamayuk'||kind==='shotel'||kind==='gbeto'||kind==='rattan';
+ const z=(rankedFoot||kind==='orgun'||kind==='arambai'||kind==='wagon'||kind==='huszar'||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
  if(rankedFoot){
@@ -287,6 +287,20 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
     ctx.fillStyle=i%2?'#372928':'#fff1b7';
     ctx.fillRect(-4.5+i%3*3,-5.25+Math.floor(i/3)*3.5,3,3.5);
    }
+  }else if(kind==='rattan'){
+   // Split bamboo quiver with a woven gold lattice and coloured fletching.
+   ctx.rotate(-.36);
+   for(const x of [-3,0,3]){
+    ctx.fillStyle='#e8b96a';ctx.fillRect(x,-12,1,10);
+    ctx.fillStyle=teamColor(team);ctx.fillRect(x-1,-13,3,4);
+   }
+   ctx.fillStyle='#714522';ctx.fillRect(-4,-5,9,14);ctx.strokeRect(-4,-5,9,14);
+   ctx.strokeStyle='#ffdc84';ctx.beginPath();
+   for(const y of [-5,1]){
+    ctx.moveTo(-4,y);ctx.lineTo(5,y+6);ctx.moveTo(5,y);ctx.lineTo(-4,y+6);
+   }
+   ctx.stroke();
+   ctx.fillStyle='#ffe193';ctx.fillRect(-5,-6,11,2);ctx.fillRect(-4,7,9,2);
   }else if(kind==='gbeto'){
    // Spare throwing blades strapped behind the near shoulder.
    for(const angle of [-.9,-.3]){
@@ -444,6 +458,26 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   ctx.strokeStyle='#ffda78';ctx.lineWidth=1.5;ctx.beginPath();
   ctx.moveTo(-5,5);ctx.lineTo(-1,1);ctx.lineTo(4,4);ctx.stroke();
   ctx.fillStyle='#ba6426';ctx.beginPath();ctx.arc(-1,-2,2.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+ }else if(kind==='orgun'){
+  // Brass shield with a raised boss between the carriage wheels.
+  if(mirror)ctx.scale(-1,1);
+  ctx.translate(0,procedural?-15:-21);
+  ctx.fillStyle=teamColor(team);ctx.strokeStyle='#ffda70';ctx.lineWidth=1.7;
+  ctx.beginPath();ctx.moveTo(-8,-4);ctx.lineTo(8,-4);ctx.lineTo(7,2);
+  ctx.lineTo(0,7);ctx.lineTo(-7,2);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#fff2b4';ctx.beginPath();ctx.arc(0,0,2.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ffda70';ctx.fillRect(-15,-5,6,3);ctx.fillRect(9,-5,6,3);
+ }else if(kind==='arambai'){
+  // Fan of spare feathered darts in a saddle holster.
+  if(mirror)ctx.scale(-1,1);
+  ctx.translate(procedural?-10:-13,procedural?-18:-24);
+  for(const angle of [-.95,-.62,-.29]){
+   ctx.save();ctx.rotate(angle);ctx.fillStyle='#ffd471';ctx.fillRect(-1,-15,2,16);
+   ctx.fillStyle='#fff2bc';ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(-2,-17);
+   ctx.lineTo(0,-15);ctx.lineTo(2,-17);ctx.closePath();ctx.fill();ctx.restore();
+  }
+  ctx.fillStyle=teamColor(team);ctx.strokeStyle='#ffd471';ctx.lineWidth=1.5;
+  ctx.fillRect(-5,-3,9,8);ctx.strokeRect(-5,-3,9,8);
  }else if(kind==='wagon'){
   // Brass edging, three hinged firing shutters and a team-coloured pennant.
   if(mirror)ctx.scale(-1,1);

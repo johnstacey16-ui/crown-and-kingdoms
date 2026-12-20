@@ -222,7 +222,8 @@ test('Elite orders require three fielded or queued unique units',()=>{
   [14,'conq','eliteConquistador'],[15,'genoa','eliteGenoeseCrossbowman'],[16,'boyar','eliteBoyar'],
   [17,'tarkan','eliteTarkan'],[18,'huskarl','eliteHuskarl'],[19,'jaguar','eliteJaguarWarrior'],
   [20,'plumed','elitePlumedArcher'],[21,'kamayuk','eliteKamayuk'],[22,'shotel','eliteShotelWarrior'],
-  [23,'gbeto','eliteGbeto'],[24,'wagon','eliteWarWagon'],[25,'huszar','eliteMagyarHuszar']]){
+  [23,'gbeto','eliteGbeto'],[24,'wagon','eliteWarWagon'],[25,'huszar','eliteMagyarHuszar'],
+  [26,'orgun','eliteOrganGun'],[27,'arambai','eliteArambai'],[28,'rattan','eliteRattanArcher']]){
   const run=researchScenario('castle',[key],civ);
   run(`addU(1,'${kind}',23,20);addU(1,'${kind}',23,21);
    addU(1,'${kind}',24,22).ld=producer;plan()`);
@@ -242,7 +243,9 @@ test('Castle research AI requires actual recipients in the field or in working q
   [12,'ut12p','batele','scor','siege'],[13,'ut13','arc','hcan','rng'],
   [14,'ut14p','conq','mon','monastery'],[15,'ut15p','genoa','hcan','rng'],
   [23,'ut23p','gbeto','camel','stable'],[24,'ut24','wagon','turtle','dock'],
-  [25,'ut25p','huszar','cavarch','rng']
+  [25,'ut25p','huszar','cavarch','rng'],[26,'ut26p','caravel','orgun','castle'],
+  [27,'ut27','mil','arambai','castle'],[27,'ut27p','arambai','batele','stable'],
+  [28,'ut28','rattan','batele','stable']
  ]){
   const run=researchScenario('castle',[key],civ);
   run(`addU(1,'${miss}',21,19);addU(1,'${kind}',20,19).hp=0;addU(0,'${kind}',22,20);
@@ -411,4 +414,47 @@ test('Magyar AI waits for Huszar investment and prefers Recurve Bow against infa
  assert.equal(run('producer.rs?.k'),'ut25p');
  run('upB(producer,producer.rs.t+1);plan()');
  assert.equal(run('producer.rs?.k'),'ut25');
+});
+
+test('Portuguese AI reserves Circumnavigation for active shipbuilding or a fleet with a working Dock',()=>{
+ const run=researchScenario('castle',['ut26'],26);
+ run(`globalThis.yard=addB(1,'dock',24,22,false);
+  yard.q=[{k:'gal',t:10}];addU(0,'gal',26,24);plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("yard.done=true;yard.q=[];plan()");
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("yard.q=[{k:'fish',t:10}];plan()");
+ assert.equal(run('producer.rs?.k'),'ut26');
+});
+
+test('Elite Caravel considers a second working Dock queue but ignores lost and unfinished Docks',()=>{
+ const run=researchScenario('dock',['eliteCaravel'],26);
+ run(`globalThis.yard=addB(1,'dock',24,22,false);
+  yard.q=[{k:'caravel',t:10}];addU(1,'gal',26,24);plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run('yard.done=true;yard.hp=0;plan()');
+ assert.equal(run('producer.rs?.k'),undefined);
+ run('yard.hp=yard.mh;plan()');
+ assert.equal(run('producer.rs?.k'),'eliteCaravel');
+});
+
+test('Vietnamese Paper Money waits for three active lumberjacks',()=>{
+ const run=researchScenario('castle',['ut28p'],28);
+ run(`globalThis.cutters=[20,21,22].map(x=>Object.assign(addU(1,'vil',x,20),{o:'g',ct:'w'}));
+  cutters[2].ld=producer;plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("cutters[2].ld=null;cutters[2].ct='g';plan()");
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("cutters[2].ct='w';plan()");
+ assert.equal(run('producer.rs?.k'),'ut28p');
+});
+
+test('Burmese and Vietnamese elephant upgrades gain priority under pressure only with Battle Elephants',()=>{
+ for(const [id,key,pressure] of [[27,'ut27p','humanRanged'],[28,'ut28','humanCav']]){
+  const run=researchScenario('castle',[key],id);
+  run(`globalThis.rate=n=>aiTechnologyPriority('${key}',{...aiTeamRoster(1),civId:${id},humanShips:[],${pressure}:n})`);
+  assert.equal(run('rate(3)'),0);
+  run("addU(1,'batele',21,20)");
+  assert.ok(run('rate(3)>rate(0)'));
+ }
 });

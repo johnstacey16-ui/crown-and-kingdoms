@@ -5,14 +5,21 @@ const VOLLEY_OFFSETS=[[-.2,0],[.2,0],[0,-.2],[0,.2],[-.2,-.2],[-.2,.2],[.2,-.2],
 // Start applies the full bonus through the existing spawn ledger. Age-up
 // applies only the difference, preserving damage on already fielded ships.
 const PORTUGUESE_SHIP_HP_FRACTIONS=[0,.10,.15,.20];
+// Age bonuses scale with the current hull rank. Reinforced Hulls stays additive.
+const PORTUGUESE_SHIP_RANKS=Object.freeze({gal:'galleon',fire:'fastFire',cgal:'eliteCgal',caravel:'eliteCaravel'});
+function portugueseShipHealthBonus(kind,age,tech){
+ const key=PORTUGUESE_SHIP_RANKS[kind];
+ const rankHealth=key&&tech[key]?TE[key].hpb[kind]:0;
+ return Math.round((U[kind].hp+rankHealth)*PORTUGUESE_SHIP_HP_FRACTIONS[age]);
+}
 function applyPortugueseShipHitPoints(team,previousAge,updateExisting=false){
  const current=PORTUGUESE_SHIP_HP_FRACTIONS[S.age[team]],previous=PORTUGUESE_SHIP_HP_FRACTIONS[previousAge];
  if(!(current>previous))return;
  const increases={};
  for(const [kind,unit] of Object.entries(U)){
   if(!unit.sh)continue;
-  const base=unit.hp+(kind==='caravel'&&eliteCaravelActive(team)?TE.eliteCaravel.hpb.caravel:0);
-  const extra=Math.round(base*current)-Math.round(base*previous);
+  const extra=portugueseShipHealthBonus(kind,S.age[team],S.tech[team])-
+   portugueseShipHealthBonus(kind,previousAge,S.tech[team]);
   hpbF(team,kind,extra);increases[kind]=extra;
  }
  if(updateExisting)for(const ship of S.us)
@@ -172,18 +179,18 @@ function applyTechnologyUnitStats(b,e){
    e={...e,hpb:{...e.hpb,[kind]:gain+bonus}};
   }
  }
- if(S.civ?.[b.t]===26&&e===TE.eliteCaravel){
-  const base=U.caravel.hp,upgrade=e.hpb.caravel,fraction=PORTUGUESE_SHIP_HP_FRACTIONS[S.age[b.t]];
-  const ageBonusGain=Math.round((base+upgrade)*fraction)-Math.round(base*fraction);
-  e={...e,hpb:{caravel:upgrade+ageBonusGain}};
- }
  if(e.hpb){
   T0.hpb=T0.hpb||{};
   for(const q in e.hpb){
    const viking=S.civ?.[b.t]===7;
    const prior=viking?vikingInfantryBonus(q,b.t):0;
-   T0.hpb[q]=(T0.hpb[q]||0)+e.hpb[q];
-   const gain=e.hpb[q]+(viking?vikingInfantryBonus(q,b.t)-prior:0);
+   let amount=e.hpb[q];
+   if(S.civ?.[b.t]===26&&PORTUGUESE_SHIP_RANKS[q]&&e===TE[PORTUGUESE_SHIP_RANKS[q]]){
+    const age=S.age[b.t];
+    amount+=portugueseShipHealthBonus(q,age,T0)-portugueseShipHealthBonus(q,age,{});
+   }
+   T0.hpb[q]=(T0.hpb[q]||0)+amount;
+   const gain=amount+(viking?vikingInfantryBonus(q,b.t)-prior:0);
    for(const x of S.us){
     if(q==='kipchak'&&x.mercKipchak&&e===TE.eliteKipchak)continue;
     if(x.t===b.t&&x.k===q&&x.hp>0)x.hp+=gain;

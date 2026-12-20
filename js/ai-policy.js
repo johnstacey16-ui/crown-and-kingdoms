@@ -231,6 +231,9 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['eliteGbeto',kind=>kind==='gbeto'],
  ['eliteWarWagon',kind=>kind==='wagon'],
  ['eliteMagyarHuszar',kind=>kind==='huszar'],
+ ['eliteOrganGun',kind=>kind==='orgun'],
+ ['eliteArambai',kind=>kind==='arambai'],
+ ['eliteRattanArcher',kind=>kind==='rattan'],
  ['ut31',kind=>['scout','cavarch','steppe'].includes(kind)],
  ['ut32p',kind=>kind==='spear'||kind==='skirm'],
  ['ut19',kind=>INFARM.has(kind)],
@@ -261,8 +264,9 @@ const AI_DOCK_LINES=new Map([
 ]);
 function aiDockRecipients(k,my,bl){
  const kinds=AI_DOCK_LINES.get(k);
- return my.filter(u=>u.hp>0&&kinds.includes(u.k)).length+
-  kinds.reduce((n,kind)=>n+aiQueuedUnits(bl,kind),0);
+ const docks=bl.filter(b=>b.k==='dock'&&b.done&&b.hp>0);
+ return my.filter(u=>u.hp>0&&!u.ld&&kinds.includes(u.k)).length+
+  kinds.reduce((n,kind)=>n+aiQueuedUnits(docks,kind),0);
 }
 const AI_DEFENSIVE_TECHS=new Map([
  ['ut4p',kind=>kind==='castle'],
@@ -362,8 +366,12 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
  }
  if(k==='ut37p')score+=arm.filter(u=>wootzSteelAttacker(u.k)).length>=4?40:-20;
  if(k==='ut26'){
-  const ships=my.filter(u=>!u.ld&&u.hp>0&&U[u.k]?.sh).length;
-  score+=ships>=3?65:ships?28:0;
+  // Circumnavigation accelerates shipbuilding, including orders already under way.
+  let ships=my.filter(u=>!u.ld&&u.hp>0&&U[u.k]?.sh).length;
+  for(const b of bl)if(b.k==='dock'&&b.done&&b.hp>0&&Array.isArray(b.q))
+   ships+=b.q.filter(order=>U[order?.k]?.sh).length;
+  if(!ships)return 0;
+  score+=ships>=3?65:28;
  }
  if(k==='fishingLines'||k==='gillnets')score+=15*my.filter(u=>u.k==='fish'&&u.hp>0&&!u.ld).length;
  if(k==='caravan')score+=20*my.filter(u=>(u.k==='cart'||u.k==='cog')&&u.hp>0&&!u.ld&&u.tradeDestKey&&!u.tradePaused).length;
@@ -477,6 +485,8 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,
   if(k==='ut23p'&&humanRanged>=3)return value+25;
   if(k==='ut25p'&&humanInf>=4)return value+25;
   if(k==='ut27'&&humanRanged>=3)return value+35;
+  if(k==='ut27p'&&humanRanged>=3)return value+20;
+  if(k==='ut28'&&humanCav>=3)return value+20;
   if(k==='ut22'&&humanCav>=2)return value+20;
   if((k==='ut20'||k==='ut21p')&&humanRanged>=3)return value+25;
   if(k==='ut20p'&&humanSiege>=1)return value+25;
