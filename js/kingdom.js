@@ -111,6 +111,9 @@ function tributeMenuItems(){
 }
 
 function createVillagerPriority(source=null){
+ // Only a new match omits the argument. A save from before priorities
+ // passes undefined and must not silently start spending the owner's wood.
+ if(arguments.length===0)return {enabled:true,autoFarms:true,f:4,w:4,g:1,s:1};
  const p={enabled:true,autoFarms:false,f:2,w:2,g:1,s:0};
  if(source&&typeof source==='object'){
   if(typeof source.enabled==='boolean')p.enabled=source.enabled;
@@ -131,7 +134,7 @@ const VILLAGER_PRIORITY_PRESETS=Object.freeze([
  Object.freeze({name:'Defensive',weights:Object.freeze([3,6,3,8])}),
  Object.freeze({name:'Naval',weights:Object.freeze([2,4,3,1])}),
 ]);
-/* Explicit opt-in to automated farm plots; safe default for all old saves. */
+/* Solo players can disable automatic plots without changing resource weights. */
 function toggleAutomaticFarms(){
  if(!S)return false;
  const p=S.vp||(S.vp=createVillagerPriority());
@@ -185,7 +188,9 @@ function findReachableAutoNode(u,k,r=18){
   if(!n||n.amt<=0||n.an||!canGatherResource('vil',n)||!Number.isInteger(n.x)||!Number.isInteger(n.y)||n.x<0||n.y<0||n.x>=W||n.y>=H||n.shoreFish!==1&&S.wt[n.y*W+n.x]===1)continue;
   if(!WORKER_TARGETS.some(target=>target.k===n.k))continue;
   live.add(autoNodeKey(n));
-  if(n.k===k&&knownResource(u,n)&&resourceHasWorksite(u,n))all.push(n);
+  // A new automatic order cannot displace an existing farmer, even when
+  // this villager comes first in the simulation's duplicate-claim order.
+  if(n.k===k&&knownResource(u,n)&&resourceHasWorksite(u,n)&&(!n.fm||!resourceClaimCount(n,u)))all.push(n);
  }
  u.autoSkipNodes=(Array.isArray(u.autoSkipNodes)?u.autoSkipNodes:[]).filter(e=>e&&typeof e==='object'&&typeof e.key==='string'&&Number.isFinite(e.until)&&e.until>now&&live.has(e.key)).slice(-64);
  const skipped=new Set(u.autoSkipNodes.map(e=>e.key));
@@ -229,9 +234,9 @@ function tryAutomaticFarm(u){
    if(!okPlace(0,'farm',x,y))continue;
    const route=path(u,gp(x+.5,y+.5,1.5));
    if(!route||!route.length)continue;
-   const farm=addN('f',x,y,farmFood(0),1);
+   const farm=plantFarm(0,x,y);
    if(!farm)continue;
-   farm.t=0;pay(0,civilizationBuildingCost('farm',0));if(typeof grantFolwarkFarmFood==='function')grantFolwarkFarmFood(farm,0);
+   pay(0,civilizationBuildingCost('farm',0));if(typeof grantFolwarkFarmFood==='function')grantFolwarkFarmFood(farm,0);
    u.o='g';u.tg=farm;u.ct='f';u.p=route;u.pt=null;u.rp=1;u.ret=0;
    u.autoWorker=1;u.autoFarmWaiting=0;
    note('Automatic farm built (-'+civilizationBuildingCost('farm',0).w+' wood)');
@@ -245,6 +250,13 @@ function retryAutomaticFarmWorkers(){
  for(const u of S.us)if(u&&u.t===0&&u.k==='vil'&&u.hp>0&&!u.ld&&!u.retreating&&
   u.autoFarmWaiting&&u.autoWorker&&u.o==='g'&&u.ct==='w'&&!(u.car>0)){
   u.autoFarmWaiting=0;
+  // Orders and explored food may have changed while saving up for a plot.
+  if(villagerAssignedCount(0,'f')>=villagerPriorityTargets(0).f)continue;
+  const food=findReachableAutoNode(u,'f',30);
+  if(food){
+   u.tg=food.n;u.ct='f';u.p=food.route;u.pt=null;u.rp=1;u.ret=0;
+   return true;
+  }
   // Keep the existing assignment unless a fresh farm placement actually works.
   const order=u.o,target=u.tg,route=u.p;
   if(tryAutomaticFarm(u))return true;
@@ -359,7 +371,7 @@ function buildingUnlock(kind,team,world=S){
     kind==='mule'?'Only Armenians and Georgians build Mule Carts':
     (kind==='lumber'||kind==='mine')?'Build a Mule Cart instead':
     kind==='bombardTower'?'This civilization cannot construct Bombard Towers':
-    kind==='caravanserai'?'Only Persians and Indians can construct a Caravanserai':
+    kind==='caravanserai'?'Only Persians and Hindustanis can construct a Caravanserai':
     'Only Portuguese can construct a Feitoria'):
   age>(world?.age?.[team]??0)?'Requires '+(AG[age]?.n||'later age'):
   kind==='tc'&&cumanFeudalTownCentreLimit(team,world)?'Feudal Town Centre limit reached':
@@ -413,13 +425,30 @@ function buildingGarrisonCanBoard(b,u,world=S){
  return buildingGarrisonAccepts(b,u,world)&&!khmerHouseNeedsEvacuation(b,world);
 }
 /* Shared faction-adjusted construction prices for UI, AI and host commands. */
-function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech){
+function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip){
  const cost=B[kind]?.cost||{};
+ // Malian construction excludes farms. Combine allied discounts before rounding.
+ const wood=civs?.[team]===23&&kind!=='farm'?.85:1;
+ if(kind==='dock'){
+  const factor=civilizationTeamBonusFactor(team,'dockCost',{civ:civs,dip});
+  return {...cost,w:Math.round(cost.w*factor*wood)};
+ }
  if(kind==='outpost'&&civs?.[team]===17)return {...HUNNIC_SETTLEMENT.cost};
  if(kind==='market'&&civs?.[team]===8)return {...cost,w:cost.w-100};
+ if(civs?.[team]===11&&['mill','lumber','mine'].includes(kind))return {...cost,w:Math.ceil(cost.w/2)};
  const fortification=civs?.[team]===24?CIV[24].fortificationEconomy:null;
+ if(kind==='outpost'&&alliedCivilizationIds(team,{civ:civs,dip}).some(id=>CIV[id].teamEconomic?.freeOutpostStone))
+  return {w:fortification?Math.ceil(cost.w*fortification.woodFactor):Math.round(cost.w*wood)};
  if(fortification&&['tower','outpost'].includes(kind)&&cost.w)return {...cost,w:Math.ceil(cost.w*fortification.woodFactor)};
+ // Apply live wall and personal stone discounts together before rounding.
+ const wall=['palisade','wall','gate'].includes(kind)?
+  civilizationTeamBonusFactor(team,'wallCost',{civ:civs,dip}):1;
+ const stone=civs?.[team]===21?.85:1;
+ if(wall!==1||stone!==1&&cost.s||wood!==1&&cost.w)
+  return Object.fromEntries(Object.entries(cost).map(([resource,value])=>
+   [resource,Math.round(value*wall*(resource==='s'?stone:resource==='w'?wood:1))]));
  if(civs?.[team]===31&&(kind==='rng'||kind==='stable'))return {...cost,w:cost.w-75};
+ if(kind==='tc'&&civs?.[team]===1&&ages?.[team]>=2)return {...cost,w:Math.ceil(cost.w/2)};
  if(kind==='tc'&&civs?.[team]===29)return {...cost,s:cost.s*.5};
  if(kind==='farm'&&civs?.[team]===5)return {...cost,w:Math.round(cost.w*.6)};
  if(civs?.[team]===16&&techs?.[team]?.ut16&&['castle','tower'].includes(kind)&&cost.s){
@@ -502,7 +531,6 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
 /* Archer research availability for our 26 civilizations, source-pinned to
  * SiegeEngineers/aoe2techtree data/data.json @ 3bb43b1439eef88dfe7fe892d7f7dc41ac9dd76f
  * x: Crossbowman unit ID 24; a: Arbalester unit ID 492; t: Thumb Ring tech ID 437.
- * Our historical "Indians" label uses the source Hindustanis tech tree.
  * This controls only these three verified techs; other faction parity is open. */
 const CIV_ARCHERY_RESEARCH=Object.freeze({
  'Franks':'x',
@@ -518,7 +546,7 @@ const CIV_ARCHERY_RESEARCH=Object.freeze({
  'Chinese':'xat',
  'Japanese':'xat',
  'Khmer':'xa',
- 'Indians':'xt',
+ 'Hindustanis':'xt',
  'Spanish':'t',
  'Italians':'xat',
  'Slavs':'x',
@@ -547,7 +575,7 @@ const CIV_ARCHERY_RESEARCH=Object.freeze({
  * Research unit IDs: Man-at-Arms 75, Long Swordsman 77, Two-Handed 473,
  * Champion 567, Pikeman 358, Halberdier 359, Light Cavalry 546,
  * Cavalier 283, Elite Skirmisher 6; trained Scout Cavalry 448, Knight 38.
- * "Indians" maps to Hindustanis. Incas have a different new regional
+ * Incas have a different new regional
  * infantry line; preserve C&K's legacy Militia progression until the
  * regional replacement is implemented so campaigns/saves remain playable.
  * This matrix does not cover all cavalry/unique-unit/tech exceptions. */
@@ -568,7 +596,7 @@ const CIV_CORE_MILITARY=Object.freeze({
  'Chinese':'mltcphvaesk',
  'Japanese':'mltcphvaesk',
  'Khmer':'mltphvaesku',
- 'Indians':'mltcpvesu',
+ 'Hindustanis':'mltcpvesu',
  'Spanish':'mltcphvaeskdu',
  'Italians':'mltcpvaesku',
  'Slavs':'mltcphvaesku',
@@ -597,14 +625,14 @@ const CIV_CORE_MILITARY=Object.freeze({
  * Tech IDs: Bracer 201, Bloodlines 435, Husbandry 39.
  * r = Bracer, b = Bloodlines, h = Husbandry. All represented civs have
  * Fletching, Bodkin Arrow and Ballistics in the source snapshot.
- * "Indians" maps to Hindustanis. Existing queued research in old saves
+ * Existing queued research in old saves
  * completes; newly requested forbidden research is rejected.
  */
 const CIV_FIELD_RESEARCH=Object.freeze({
  'Franks':'h','Britons':'rh','Mongols':'rbh','Byzantines':'rh',
  'Persians':'bh','Teutons':'b','Celts':'h','Vikings':'r',
  'Saracens':'rbh','Turks':'rbh','Chinese':'rbh','Japanese':'rbh',
- 'Khmer':'rbh','Indians':'rbh','Spanish':'rbh','Italians':'rbh',
+ 'Khmer':'rbh','Hindustanis':'rbh','Spanish':'rbh','Italians':'rbh',
  'Slavs':'bh','Huns':'rbh','Goths':'rbh','Aztecs':'r',
  'Mayans':'r','Incas':'r','Ethiopians':'rh','Malians':'bh',
  'Koreans':'rh','Magyars':'rbh',
@@ -626,7 +654,6 @@ const FIELD_RESEARCH_KEYS=Object.freeze({atkR2:'r',blood:'b',husb:'h'});
  * Tech IDs: Devotion 46, Faith 45, Heresy 439, Redemption 316,
  * Atonement 319, Sanctity 231, Fervor 252, Block Printing 230,
  * Illumination 233, Theocracy 438, Herbal Medicine 441.
- * Historical 'Indians' game key maps to modern Hindustanis.
  * Only new research is filtered; legacy in-flight work remains loadable.
  */
 const CIV_MONASTERY_RESEARCH=Object.freeze({
@@ -643,7 +670,7 @@ const CIV_MONASTERY_RESEARCH=Object.freeze({
  'Chinese':'dfasvbitm',
  'Japanese':'dfrasvbitm',
  'Khmer':'dfrsvitm',
- 'Indians':'dfrsvbitm',
+ 'Hindustanis':'dfrsvbitm',
  'Spanish':'dfhrasvbitm',
  'Italians':'dfrasvbitm',
  'Slavs':'dfrasbitm',
@@ -672,7 +699,6 @@ const MONASTERY_RESEARCH_KEYS=Object.freeze({devotion:'d',faith:'f',heresy:'h',r
  * SiegeEngineers/aoe2techtree data/data.json blob c4f7da961e82a8231b1ba49459949c4d6e479bc8.
  * IDs: Masonry 50, Arrowslits 608, Guard Tower 140, Keep 63,
  * Fortified Wall 194, Chemistry 47, Ballistics 93, Murder Holes 322.
- * Historical 'Indians' maps to the Hindustanis base technology tree.
  * Treadmill Crane is intentionally NOT in this mask: its reference metadata
  * needs an independent verification before changing legacy saved research.
  */
@@ -690,7 +716,7 @@ const CIV_UNIVERSITY_RESEARCH=Object.freeze({
  'Chinese':'msgkfcbh',
  'Japanese':'msgkfcbh',
  'Khmer':'mgkfcbh',
- 'Indians':'mgfcbh',
+ 'Hindustanis':'mgfcbh',
  'Spanish':'msgkfcbh',
  'Italians':'msgkfcbh',
  'Slavs':'mgfcbh',
@@ -714,10 +740,10 @@ const CIV_UNIVERSITY_RESEARCH=Object.freeze({
  'Armenians':'msgfcbh',
  'Georgians':'msgkfcbh'
 });
-// Update 188329, University tech 377. Indians use the Hindustani tree.
+// Update 188329, University tech 377.
 const SIEGE_ENGINEERS_CIVS=new Set([
  'Franks','Britons','Mongols','Teutons','Celts','Vikings','Saracens','Japanese','Khmer',
- 'Indians','Slavs','Aztecs','Incas','Ethiopians','Koreans','Magyars','Portuguese','Burmese',
+ 'Hindustanis','Slavs','Aztecs','Incas','Ethiopians','Koreans','Magyars','Portuguese','Burmese',
  'Vietnamese','Bulgarians','Tatars','Sicilians','Poles','Bohemians','Bengalis','Romans','Georgians'
 ]);
 const UNIVERSITY_RESEARCH_KEYS=Object.freeze({mas:'m',slit:'s',gtow:'g',keep:'k',fw:'f',chem:'c',ballistics:'b',murderHoles:'h'});
@@ -742,7 +768,7 @@ const CIV_BLACKSMITH_RESEARCH=Object.freeze({
  'Chinese':'irc',
  'Japanese':'irc',
  'Khmer':'irc',
- 'Indians':'irc',
+ 'Hindustanis':'irc',
  'Spanish':'irc',
  'Italians':'irc',
  'Slavs':'irc',
@@ -788,7 +814,7 @@ const CIV_INFANTRY_ARMOR_RESEARCH=Object.freeze({
  'Chinese':'cp',
  'Japanese':'cp',
  'Khmer':'c',
- 'Indians':'c',
+ 'Hindustanis':'c',
  'Spanish':'cp',
  'Italians':'cp',
  'Slavs':'cp',
@@ -818,7 +844,6 @@ const INFANTRY_ARMOR_RESEARCH_KEYS=Object.freeze({armI2:'c',armI3:'p'});
  * Leather Archer Armor 212 (l), Ring Archer Armor 219 (r).
  * All represented civilizations have Leather. Franks, Mongols, Huns and
  * Aztecs lack Ring. Padded Archer Armor 211 is already in BLACKSMITH.
- * 'Indians' maps to source Hindustanis, which HAS Ring in this snapshot.
  * Only new purchases are gated; old queued saves remain loadable.
  */
 const CIV_ARCHER_ARMOR_RESEARCH=Object.freeze({
@@ -835,7 +860,7 @@ const CIV_ARCHER_ARMOR_RESEARCH=Object.freeze({
  'Chinese':'lr',
  'Japanese':'lr',
  'Khmer':'lr',
- 'Indians':'lr',
+ 'Hindustanis':'lr',
  'Spanish':'lr',
  'Italians':'lr',
  'Slavs':'lr',
@@ -867,7 +892,6 @@ const ARCHER_ARMOR_RESEARCH_KEYS=Object.freeze({armR2:'l',armR3:'r'});
  * Plate is additionally absent for Mongols, Celts, Vikings, Japanese,
  * Goths, Ethiopians and Koreans. Existing Scale Barding Armor 81
  * remains covered by CIV_BLACKSMITH_RESEARCH (armC).
- * 'Indians' maps to historical Hindustanis; paid old saves remain valid.
  */
 const CIV_CAVALRY_ARMOR_RESEARCH=Object.freeze({
  'Franks':'cp',
@@ -883,7 +907,7 @@ const CIV_CAVALRY_ARMOR_RESEARCH=Object.freeze({
  'Chinese':'cp',
  'Japanese':'c',
  'Khmer':'cp',
- 'Indians':'cp',
+ 'Hindustanis':'cp',
  'Spanish':'cp',
  'Italians':'cp',
  'Slavs':'cp',
@@ -911,7 +935,6 @@ const CAVALRY_ARMOR_RESEARCH_KEYS=Object.freeze({armC2:'c',armC3:'p'});
 /* AoE2 DE 185872, SiegeEngineers tech tree blob c4f7da9.
  * Forging 67 (f), Iron Casting 68 (i), Blast Furnace 75 (b).
  * Byzantines, Malians and Koreans lack Blast Furnace.
- * Historic 'Indians' maps to Hindustanis.
  */
 const CIV_MELEE_RESEARCH=Object.freeze({
  'Franks':'fib',
@@ -927,7 +950,7 @@ const CIV_MELEE_RESEARCH=Object.freeze({
  'Chinese':'fib',
  'Japanese':'fib',
  'Khmer':'fib',
- 'Indians':'fib',
+ 'Hindustanis':'fib',
  'Spanish':'fib',
  'Italians':'fib',
  'Slavs':'fib',
@@ -957,13 +980,15 @@ const CORE_MILITARY_UNIT_KEYS=Object.freeze({scout:'s',knight:'k'});
 const ARCHERY_RESEARCH_KEYS=new Set(['xbow','arb','thumb']);
 const PARTHIAN_TACTICS_CIVILIZATIONS=new Set(['Bulgarians','Burmese','Cumans','Georgians','Huns','Japanese',
  'Khmer','Magyars','Mongols','Persians','Saracens','Tatars','Turks']);
-// Update 188329 technology 15. Crown's Indians use the Hindustani catalogue.
-const GUILDS_EXCLUSIONS=new Set(['Aztecs','Chinese','Franks','Gurjaras','Indians','Khmer',
+// Update 188329 technology 15.
+const GUILDS_EXCLUSIONS=new Set(['Aztecs','Chinese','Franks','Gurjaras','Hindustanis','Khmer',
  'Magyars','Malay','Mongols','Poles','Saracens','Slavs','Vikings']);
 const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civs})=>{
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
  const l=(B[b.k]?.rs||[]).filter(k=>(!TE[k]?.miningResource||civilizationBuildingAllowed(b.k,b.t,civs))&&(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index))&&
   (k!=='bombardTower'||BOMBARD_TOWER_CIVILIZATIONS.includes(index))&&
+  (k!=='squires'||index!==6)&&
+  (k!=='gambesons'||index===16)&&
   (k!=='parthianTactics'||PARTHIAN_TACTICS_CIVILIZATIONS.has(c?.n))&&
   (index===27||index===28||!['twoManSaw','fishingLines','gillnets'].includes(k))&&
   (index===27||!['careening','dryDock','clinkerConstruction','carvelHull','demolitionShip','heatedShot'].includes(k))&&!(index===27&&['galleon','fastFire','navalAtk','navalHull'].includes(k)));
@@ -998,7 +1023,7 @@ const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civ
  const regional=finalList.filter(k=>k!=='savar'||index===4).filter(k=>(k!=='heavyBatele'||index!==37)&&(k!=='imperialCamel'||index===13)&&(k!=='houfniceUpgrade'||index===36)&&(k!=='legionaryUpgrade'||index===40)&&(index!==40||!['twohand','champ'].includes(k))).filter(k=>{
   // Regional upgrade research and production share the same legal roster for
   // solo commands, host-validated multiplayer, AI and the Xbox technology tree.
-  const upgradeUnit={warHulk:'hulk',carrack:'hulk',wingedHussar:'winged',hcamel:'camel',eliteEagle:'eagle',heavyCavArch:'cavarch',eliteTurtle:'turtle',eliteCaravel:'caravel',eliteLongship:'longship',heavyBatele:'batele',eliteShrivamsha:'shrivamsha'}[k];
+  const upgradeUnit={warHulk:'hulk',carrack:'hulk',wingedHussar:'winged',hcamel:'camel',eliteEagle:'eagle',heavyCavArch:'cavarch',eliteTurtle:'turtle',eliteCaravel:'caravel',eliteLongship:'longship',heavyBatele:'batele',eliteShrivamsha:'shrivamsha',eliteSteppe:'steppe'}[k];
   return !upgradeUnit||REGIONAL_UNIT_ACCESS.some(rule=>rule.unit===upgradeUnit&&
    rule.buildings.includes(b.k)&&rule.civilizations.includes(index));
  });
@@ -1019,30 +1044,50 @@ function technologyTreeModel(team=0,world=S){
  const id=world?.civ?.[team],c=Number.isInteger(id)?CIV[id]:null;
  if(!c||!Number.isInteger(team)||team<0||!world?.tech?.[team])return {civilization:null,age:0,buildings:[]};
  const age=Number.isInteger(world.age?.[team])?world.age[team]:0,known=world.tech[team];
- const buildings=[];
+ const buildings=[],active=new Map();
+ for(const b of world.bs||[])if(b.t===team&&b.hp>0&&b.done&&b.rs)active.set(b.rs.k,b);
  for(const kind of Object.keys(B)){
   if(!civilizationBuildingAllowed(kind,team,world.civ))continue;
   const building=B[kind],ref={k:kind,t:team},unlock=buildingUnlock(kind,team,world);
   const units=trOf(ref,world.civ,world.tech,world.age,world.dip??null).filter(key=>!!U[trainingUnitKind(key)]).map(key=>{
-   const d=U[trainingUnitKind(key)],unlock=unitTrainingUnlock(ref,key,world);
+   const unit=trainingUnitKind(key),d=U[unit],unlock=unitTrainingUnlock(ref,key,world);
    return {id:key,name:unitName(key,team,world),age:unlock.age,pre:unlock.pre,
+    duration:typeof unitTrainingWork==='function'&&typeof trainRate==='function'?unitTrainingWork(unit,team,world)/trainRate(ref,unit,world):d.t,
     cost:{...(typeof unitTrainingCost==='function'?unitTrainingCost(team,key,world.civ,world.tech,world.age,world.dip??null):d.cost||{})},
     state:unlock.state,reason:unlock.reason.replace(/^Requires /,'Needs ')};
   });
-  const research=rsOf(ref,world.civ,world).filter(key=>!!TE[key]).map(key=>{
+  const researchKeys=rsOf(ref,world.civ,world).filter(key=>!!TE[key]);
+  // An allied upgrade already paid for keeps its timer after diplomacy changes.
+  // Keep the order catalogue closed to new requests until the alliance returns.
+  if(kind==='rng'&&active.get('imperialSkirmisher')?.k===kind&&!researchKeys.includes('imperialSkirmisher'))
+   researchKeys.push('imperialSkirmisher');
+  const research=researchKeys.map(key=>{
    const d=TE[key],pre=d.pre,requiredAge=typeof researchEffectiveAge==='function'?researchEffectiveAge(ref,key,world.civ):(Number.isInteger(d.age)?d.age:0);
    const reason=requiredAge>age?'Needs '+AG[requiredAge].n:
     pre&&!known[pre]?'Needs '+(TE[pre]?.n||pre):'';
-   return {id:key,name:d.n,age:requiredAge,pre:pre||null,
+   const producer=active.get(key),completed=researchIsCompleted(team,key,world);
+   const rate=typeof buildingResearchRate==='function'?buildingResearchRate(producer||ref,key,world):1;
+   const instant=instantResearch(id,key);
+   return {id:key,name:d.n,age:requiredAge,pre:pre||null,instant,
+    remaining:producer&&!completed?producer.rs.t/rate:null,
     cost:{...(typeof researchCost==='function'?researchCost(ref,key,world.civ,world):d.cost||{})},
-    duration:researchAutomaticPrerequisite(id,key)||typeof automaticAgeResearch==='function'&&automaticAgeResearch(id).includes(key)?0:
-     d.t/(typeof buildingResearchRate==='function'?buildingResearchRate(ref,key,world):1),state:researchIsCompleted(team,key,world)?'researched':reason?'locked':'available',
-    reason:researchIsCompleted(team,key,world)?'Completed':reason};
+    duration:instant||researchAutomaticPrerequisite(id,key)||typeof automaticAgeResearch==='function'&&automaticAgeResearch(id).includes(key)?0:
+     d.t/rate,
+    state:completed?'researched':producer?'researching':reason?'locked':'available',
+    reason:completed?'Completed':producer?'Research in progress':reason};
   });
   buildings.push({id:kind,name:populationSupportLabel(kind,team,world),age:unlock.age,pre:unlock.pre,
-   cost:{...civilizationBuildingCost(kind,team,world.civ,world.tech)},state:unlock.state,
+   cost:{...civilizationBuildingCost(kind,team,world.civ,world.tech,world.age,world.dip??null)},state:unlock.state,
    reason:unlock.reason,units,research});
  }
  return {civilization:c.n,civilizationId:id,age,buildings};
 }
 
+
+function treeTimeLabel(item){
+ if(item.state==='researched')return '';
+ if(Number.isFinite(item.remaining))return Math.ceil(item.remaining)+'s left';
+ if(item.instant)return 'Instant';
+ if(!Number.isFinite(item.duration))return '';
+ return item.duration>0?Math.ceil(item.duration)+'s':'Automatic';
+}

@@ -386,6 +386,7 @@
     const projection = {
       v:VERSION, t:world.t, rng:world.r.state(), netNext:world.netNext,
       ...(world.startingTownCenters?.length?{startingTownCenters:world.startingTownCenters}:{}),
+      ...(world.startingRelics?.length?{startingRelics:world.startingRelics.map(({x,y})=>({x,y}))}:{}),
       resources:world.res, marketPrices:world.px, age:world.age, tech:world.tech,
       civ:world.civ, diplomacy:world.dip, priorities:world.vp,
       victory:world.vc || [0,0], hill:world.kh, victoryTimer:world.vt,
@@ -395,14 +396,14 @@
        elevationGrid:world.el ? world.el.join('') : null,
       nodes:world.nodes.map(n => ({
         id:n.netId || null, kind:n.k, x:n.x, y:n.y, amount:n.amt, owner:n.t,
-        farm:n.fm, animal:n.an, fish:n.fi, ...(n.shoreFish===1?{shoreFish:true}:{}), trap:n.trap,
+        farm:n.fm, ...(n.farmBonus===true?{farmBonus:true}:{}), animal:n.an, fish:n.fi, ...(n.shoreFish===1?{shoreFish:true}:{}), trap:n.trap,
         ...(n.herdable===1?{herdable:true}:{}),...(n.tatarFoodBonus===1?{tatarFoodBonus:true}:{}),
         ...(n.folwarkClaimed===1?{folwarkClaimed:true}:{})
       })),
       units, buildings, flares:activeFlares(world),
       ...(world.konnikDismounts?.length?{konnikDismounts:world.konnikDismounts}:{}),
       projectiles:(world.pj || []).map(p => ({
-        x:p.x,y:p.y,aimX:p.tx,aimY:p.ty,target:ref(p.t),...(p.ground===true?{ground:true}:{}),...(p.speedBonus>0?{speedBonus:p.speedBonus}:{}),attacker:p.a ? {kind:p.a.k,team:p.a.t,...(p.a.mercKipchak===true?{mercKipchak:true}:{}),...(p.a.kipchakSecondary===true?{kipchakSecondary:true}:{}),secondaryGalleyArrow:p.a.galleySecondary===true,secondarySkirmisherJavelin:p.a.skirmisherSecondary===true,...(p.a.doubleCrossbowSecondary===true?{secondaryDoubleCrossbowBolt:true}:{}),...(p.a.longshipSecondary===true?{secondaryLongshipArrow:true}:{}),...(p.a.thirisadaiSecondary===true?{secondaryThirisadaiArrow:true}:{}),...(p.a.svanPiercing===true?{svanPiercing:true}:{}),sourceX:p.a.x,sourceY:p.a.y} : null
+        x:p.x,y:p.y,aimX:p.tx,aimY:p.ty,target:ref(p.t),...(p.ground===true?{ground:true}:{}),...(p.speedBonus>0?{speedBonus:p.speedBonus}:{}),attacker:p.a ? {kind:p.a.k,team:p.a.t,...(p.a.mercKipchak===true?{mercKipchak:true}:{}),...(p.a.kipchakSecondary===true?{kipchakSecondary:true}:{}),secondaryGalleyArrow:p.a.galleySecondary===true,secondarySkirmisherJavelin:p.a.skirmisherSecondary===true,...(p.a.doubleCrossbowSecondary===true?{secondaryDoubleCrossbowBolt:true}:{}),...(p.a.longshipSecondary===true?{secondaryLongshipArrow:true}:{}),...(p.a.thirisadaiSecondary===true?{secondaryThirisadaiArrow:true}:{}),...(p.a.warwolf===true?{warwolf:true}:{}),...(p.a.svanPiercing===true?{svanPiercing:true}:{}),sourceX:p.a.x,sourceY:p.a.y} : null
       })),
       relics:(world.rel || []).map(r => ({x:r.x,y:r.y,carrier:ref(r.c),monastery:ref(r.m)})),
       ai:(world.ai || []).map(a => ({

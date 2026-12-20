@@ -110,16 +110,24 @@ beginGraphicsSurfaceUse();try{
 const selectedUnits=new Set(S.sel);X.imageSmoothingEnabled=true;X.imageSmoothingQuality='high';const cs4=[[0,0],[CW,0],[0,CH],[CW,CH]].map(p=>s2w(p[0],p[1])),xs=cs4.map(p=>p[0]),ys=cs4.map(p=>p[1]),x0=Math.max(0,Math.floor(Math.min(...xs))-1),x1=Math.min(W-1,Math.ceil(Math.max(...xs))+1),y0=Math.max(0,Math.floor(Math.min(...ys))-1),y1=Math.min(H-1,Math.ceil(Math.max(...ys))+1),hw=TW/2,hh2=TH/2,L=[],fogHidden=[],fogExplored=[],timed=!!perfHud,startChunk=timed?performance.now():0;const charted=hasCircumnavigation(0),useChunks=CHK&&perfLayerMode!==2&&drawChunks(x0,x1,y0,y1,charted)!==false;
 if(timed)perfChunksMs=performance.now()-startChunk;
 const startTiles=timed?performance.now():0;
-for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x,cx=(x-y)*hw-cam.x,cy=(x+y+1)*hh2-cam.y;if(cx<-hw||cx>CW+hw||cy<-hh2-50||cy>CH+hh2+50+28*zm)continue;const wv=S.wt[i],hv=useChunks?0:hsh(x,y);
+for(let y=y0;y<=y1;y++){
+ // Adjacent diamonds share an edge. A clipped or fully visible cached tile
+ // breaks the run, so only reuse samples from the immediate left neighbour.
+ let previousX=x0-2,previousEast,previousSouth;
+ for(let x=x0;x<=x1;x++){const i=y*W+x,cx=(x-y)*hw-cam.x,cy=(x+y+1)*hh2-cam.y;if(cx<-hw||cx>CW+hw||cy<-hh2-50||cy>CH+hh2+50+28*zm)continue;const wv=S.wt[i],hv=useChunks?0:hsh(x,y);
 if(perfLayerMode!==2){
  // Cached terrain already includes elevation. Only fog and uncached tiles need corners.
  const fog=!S.ex[i]&&!charted?fogHidden:!S.vs[i]?fogExplored:null;
  let north,east,south,west;
  if(!useChunks||fog){
-  north=groundCorner(x,y);east=groundCorner(x+1,y);south=groundCorner(x+1,y+1);west=groundCorner(x,y+1);
+  const adjacent=previousX===x-1;
+  north=adjacent?previousEast:groundCorner(x,y);
+  west=adjacent?previousSouth:groundCorner(x,y+1);
+  east=groundCorner(x+1,y);south=groundCorner(x+1,y+1);
+  previousX=x;previousEast=east;previousSouth=south;
  }
 if(!useChunks&&(north||east||south||west)){
- X.save();try{X.translate(cx,cy);X.scale(zm,zm);paintGroundTile(X,x,y,0,0)}finally{X.restore()}
+ X.save();try{X.translate(cx,cy);X.scale(zm,zm);paintGroundTile(X,x,y,0,0,north,east,south,west)}finally{X.restore()}
 }else if(useChunks){if((S.ex[i]||charted)&&wv===1&&((x+y)&1)&&Math.sin(gt*1.6+x*.8+y*.6)>.55){X.strokeStyle='rgba(255,255,255,.28)';X.beginPath();X.moveTo(cx-8*zm,cy);X.lineTo(cx+6*zm,cy);X.stroke()}}else if(wv){const sh=wv===2;X.fillStyle=sh?'#68b3cd':hv<.5?'#2a6aa3':'#2c70ab';dia(cx,cy,hw+1,hh2+1);X.fill();
 if(!sh){if(Math.sin(gt*1.6+x*.8+y*.6)>.55){X.strokeStyle='rgba(255,255,255,.28)';X.beginPath();X.moveTo(cx-8,cy);X.lineTo(cx+6,cy);X.stroke()}
 if((x>0&&!S.wt[i-1])||(x<W-1&&!S.wt[i+1])||(y>0&&!S.wt[i-W])||(y<H-1&&!S.wt[i+W])){X.strokeStyle='rgba(235,248,255,.5)';X.lineWidth=2;dia(cx,cy,hw-2,hh2-1);X.stroke();X.lineWidth=1}}else{X.fillStyle='rgba(240,225,170,.4)';X.fillRect(cx-6+hv*10,cy-1,3,2)}}
@@ -128,6 +136,7 @@ if(!coast&&!dirt){if(hv>.8){X.strokeStyle='#3e7a30';X.lineWidth=1;X.beginPath();
  if(fog){fog.slopes=true;fog.push(cx,cy-north*zm,cy-east*zm,cy-south*zm,cy-west*zm)}
 }
 if(S.ex[i]){const n=S.nd[i];if(n&&n.amt>0)L.push([x+y+1,0,n])}}
+}
 const startFog=timed?performance.now():0;
 if(perfLayerMode!==2){
  drawWorldFog(fogHidden,hw+1.5,hh2+1.5,'#000');

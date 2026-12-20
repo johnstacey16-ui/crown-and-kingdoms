@@ -8,7 +8,6 @@ import {headlessGame} from './helpers/headless-game.mjs';
 // data/data.json blob c4f7da961e82a8231b1ba49459949c4d6e479bc8.
 // IDs: Scale Mail 74, Padded Archer Armor 211, Scale Barding Armor 81.
 // Forging/Iron Casting/Blast Furnace are tested in the separate melee tier suite.
-// Legacy "Indians" resolves the source's Hindustanis tree.
 const EXPECTED=Object.freeze({
   "Franks": "irc",
   "Britons": "irc",
@@ -23,7 +22,7 @@ const EXPECTED=Object.freeze({
   "Chinese": "irc",
   "Japanese": "irc",
   "Khmer": "irc",
-  "Indians": "irc",
+  "Hindustanis": "irc",
   "Spanish": "irc",
   "Italians": "irc",
   "Slavs": "irc",
@@ -97,7 +96,7 @@ test('allowed Blacksmith purchases queue and spend; forbidden purchases do neith
   for(const [key,flag] of Object.entries(TECHS)){
    c('S.tech[0]={}'+
     ';smiths[0].rs=null;smiths[0].q=[];S.res[0]={f:10000,w:10000,g:10000,s:10000}');
-   const before=c('JSON.stringify(S.res[0])'),permitted=mask.includes(flag);
+   const before=c('JSON.stringify(S.res[0])'),permitted=mask.includes(flag)&&!(name==='Koreans'&&key==='armR');
    assert.equal(c("research(smiths[0],'"+key+"')"),permitted,name+' '+key);
    assert.equal(c('smiths[0].rs?.k||null'),permitted?key:null,name+' research queue');
    assert.equal(c('JSON.stringify(S.res[0])')===before,!permitted,

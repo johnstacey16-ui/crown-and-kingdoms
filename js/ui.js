@@ -81,8 +81,9 @@ function drawOv(){const o=ovr();X.fillStyle='rgba(0,0,0,.85)';X.fillRect(0,0,CW,
 /* Technology tree, objectives and controller help screens. Shared engine state is read when called. */
 /* Display the real civilization-eligible lines, not raw generic building data.
  * The same trOf / rsOf gates protect solo and authenticated multiplayer. */
-function treeLines(){
- const model=technologyTreeModel(0,S),c=CIV[model.civilizationId];
+function treeLines(){return treeRows(technologyTreeModel(0,S))}
+function treeRows(model){
+ const c=CIV[model.civilizationId];
  if(!c)return [['Civilization unavailable','No technology data for this kingdom']];
  const rows=[['Civilization: '+c.n,c.d]];
  for(const entry of model.buildings){
@@ -106,15 +107,115 @@ function treeFit(value,width,size){
  const str=String(value??''),cap=Math.max(1,Math.floor(width/(size*.58)));
  return str.length>cap?str.slice(0,Math.max(0,cap-1))+'…':str;
 }
+// The opening row uses the same left/right controls to page through bonuses.
+function treeLayout(){
+ const margin=Math.min(40,Math.max(10,CW*.04),Math.max(10,(CH-330)/2)),left=margin+18;
+ return {margin,left,width:CW-2*left};
+}
+function treeBonuses(model){
+ const {width}=treeLayout(),size=CW>=850?17:14;
+ const lines=infoWrap(CIV[model.civilizationId]?.d||'',width,size);
+ const perPage=Math.floor(100/(size+3));
+ return {lines,perPage,size,count:Math.max(1,Math.ceil(lines.length/perPage))};
+}
+// Slot zero shows the building. Further slots follow its eligible roster.
+let treeSlot=0;
+function treeCtl(){
+ if(E[1]||E[0]||E[9]){mode='pause';return}
+ if(!E[12]&&!E[13]&&!E[14]&&!E[15])return;
+ const model=technologyTreeModel(0,S),buildings=model.buildings;
+ if(E[12]||E[13]){
+  tsc=Math.max(0,Math.min(buildings.length,tsc+(E[13]?1:-1)));
+  treeSlot=0;return;
+ }
+ const b=buildings[tsc-1];
+ const count=b?1+b.units.length+b.research.length:treeBonuses(model).count;
+ treeSlot=(treeSlot+(E[15]?1:-1)+count)%count;
+}
+// Supplement command tooltips for effects applied by simulation rules.
+const TREE_EFFECTS={
+ eliteSteppe:'+15 base HP, +3 attack, +1 pierce armour. Trains in 20s before bonuses.',
+ eliteLongbowman:'+5 HP, +1 attack, +1 range and +1 pierce armour.',
+ sanctity:'Monks and Warrior Priests gain 15 HP.',gath:'Workers gather 25% faster.',carry:'Workers carry 5 more resources.',
+ demolitionShip:'Demolition Ships gain HP.',ut0p:'Throwing Axemen gain 1 range.',ut2p:'Siege Workshop units move 50% faster.',
+ ut13p:'Reduces the market fee to 10%.',ut15p:'Hand Cannoneer shots hit units behind the target.',
+ ut24:'Turtle Ships gain 1 range and fire extra rockets.',eliteKonnik:'Mounted and dismounted Konniks gain HP and attack.',
+ ut38p:'Villagers and Monks use 10% less population.',eliteRatha:'Both Ratha modes gain HP and attack.',
+ ut39p:'Camels and Elephant Archers gain 4 melee armour.',
+ wheel:'Villagers move faster and carry more.',handcart:'Villagers move faster and carry more.',
+ axe:'Lumberjacks gather wood faster.',saw:'Lumberjacks gather wood faster.',
+ gmine:'Miners gather gold faster.',smine:'Miners gather stone faster.',
+ coll:'New farms hold more food.',plow:'New farms hold more food.',crop:'New farms hold more food.',
+ crane:'Builders work 20% faster.',mas:'Increases building health and armour.',arch:'Increases building health and armour.',
+ hoardings:'Castles gain '+HOARDINGS_HEALTH+' HP.',fw:'Strengthens walls and gates.',
+ gtow:'Towers gain attack and range.',keep:'Towers gain attack and range.',slit:'Towers gain 2 attack.',
+ murderHoles:'Defences can fire at close targets.',ballistics:'Ranged attacks lead moving targets.',
+ devotion:'Increases conversion resistance.',faith:'Further increases conversion resistance.',
+ heresy:'Converted units die instead of joining the enemy.',redemption:'Monks can convert eligible buildings and siege.',
+ atonement:'Monks can convert enemy monks.',fervor:'Monks and Warrior Priests move 15% faster.',
+ blockPrinting:'Adds 3 conversion range.',illumination:'Monks recover faith faster.',
+ theocracy:'Only one monk spends faith on a group conversion.',herbalMedicine:'Garrisoned units heal faster.',
+ atkR:'Arrow weapons gain 1 attack.',bodkin:'Arrow weapons gain another 1 attack.',atkR2:'Arrow weapons gain another 1 attack.',
+ thumb:'Improves archer accuracy and firing speed.',parthianTactics:'Mounted archers gain armour.',
+ husb:'Mounted units move 10% faster.',cons:'Military buildings train troops faster.',
+ siegeEngineers:'Improves siege range and damage against buildings.',siegeup:'Adds health and attack to siege units.',
+ navalAtk:'Selected warships gain 3 attack.',navalHull:'Ships gain additional hit points.',
+ blood:'Eligible mounted units gain 20 HP.',chem:'Unlocks gunpowder units and boosts attack.',
+ ut3:'Fire Ships +1 range. Wider Dromon blast. Bombard Towers gain splash.',ut3p:'Cataphracts deal 5 damage to enemies near the target.',
+ ut4p:'Castles +4 attack, +3 vs infantry and basic rams. Take 25% less bonus damage.',ut5:'Castles gain 3 range. Garrisoned infantry fire extra arrows.',ut5p:'Siege gains melee armour.',
+ ut6p:'Castles and towers fire faster. Castles heal nearby allied infantry.',ut7p:'Archers, Crossbowmen and Longships gain 1 attack.',
+ ut8:'Camels and Mamelukes gain 20 HP.',ut10:'Stone Walls, Gates and Watch Towers gain 50% HP.',ut10p:'Chu Ko Nu gain 2 attack and Scorpions gain 4.',
+ ut11:'Watch Towers fire two extra arrows.',ut11p:'Trebuchets pack and deploy 4x faster. Reload time falls 25%.',ut12:'Battle Elephants gain 3 attack.',
+ ut12p:'Ballista Elephants fire a second bolt.',ut14p:'Monks convert targets faster.',ut16p:'Infantry deal area damage.',
+ ut18:'Train Huskarls at Barracks.',ut18p:'Barracks work twice as fast.',ut19:'Infantry gain 4 attack.',
+ ut19p:'Skirmishers gain 1 attack and 1 range.',ut20p:'Eagle Warriors gain 40 HP.',ut21p:'Kamayuks and Slingers gain armour.',
+ ut22p:'Siege attacks cover a wider area.',ut23p:'Scouts, Knights and Camels gain 5 attack.',
+ ut24p:'Towers gain 2 range.',ut25p:'Cavalry Archers gain 1 attack and 1 range.',ut26:'Chart terrain under fog. Ship training is 33% faster.',
+ ut26p:'Gunpowder shots travel faster and lead moving targets.',
+ ut27:'Mounted troops gain +4 damage against archers.',
+ ut27p:'Battle Elephants gain +1 melee and +1 pierce armour.',
+ ut28p:'Lumberjacks earn 3.8 gold per 100 wood gathered.',
+ ut29:'Scouts, Knights and Konniks attack faster.',ut29p:'Militia gain 5 melee armour.',
+ ut30:'Light cavalry and mounted archers gain armour.',ut30p:'Trebuchets gain 2 range.',ut31:'Scouts, Cavalry Archers and Steppe Lancers train faster.',
+ ut31p:'Allies can claim Kipchaks at Castles.',ut32:'Town Centres gain 3 range.',ut32p:'Spearmen and Skirmishers gain 2 pierce armour.',
+ ut33:'Farmers generate gold as they gather food.',ut33p:'Turns villagers into militia when research completes.',
+ ut34:'Grants Serjeants at Town Centres.',ut34p:'Knights gain 1 melee and 2 pierce armour.',
+ ut38:'Rathas and elephants attack 20% faster.',ut39:'Reduces food costs for troops.'
+};
+function treeEffect(item){
+ const data=TE[item.id];
+ if(!data)return '';
+ if(TREE_EFFECTS[item.id])return TREE_EFFECTS[item.id];
+ const kinds=Object.keys({...data.hpb,...data.atkb});
+ if(kinds.length===1){
+  const key=kinds[0],hp=data.hpb?.[key],attack=data.atkb?.[key];
+  return [hp&&'+'+hp+' HP',attack&&'+'+attack+' attack'].filter(Boolean).join(' · ')+' for '+(U[key]?.n||item.name)+'.';
+ }
+ return DS[item.name]||item.name.match(/\(([^)]+)\)$/)?.[1]||'';
+}
+function treeDetail(b,slot){
+ const count=1+b.units.length+b.research.length;
+ if(slot<0||slot>=count)slot=0;
+ const item=slot===0?b:slot<=b.units.length?b.units[slot-1]:b.research[slot-1-b.units.length];
+ const kind=slot===0?'Building':slot<=b.units.length?'Unit':'Research';
+ const time=treeTimeLabel(item),timing=time?' · '+time:'';
+ const status=item.reason||(slot&&b.reason)||'Unlocked';
+ return [
+  (slot+1)+'/'+count+'  '+item.name,
+  kind+' · '+AG[item.age].n+' · '+treeCostLabel(item.cost)+timing,
+  status,kind==='Research'?treeEffect(item):''
+ ];
+}
 function drawTree(){
  X.fillStyle='#10131c';X.fillRect(0,0,CW,CH);
- const margin=Math.min(40,Math.max(10,CW*.04)),left=margin+18;
+ const {margin,left,width}=treeLayout();
  panel(margin,margin,CW-margin*2,CH-margin*2);
  tx('TECHNOLOGY TREE',CW/2,margin+52,Math.min(32,Math.max(22,CW/33)),'#f2c14e','center');
- const model=technologyTreeModel(0,S),TL=treeLines(),count=treePageRows(CH);
+ const model=technologyTreeModel(0,S),TL=treeRows(model);
+ const count=Math.max(1,Math.min(treePageRows(CH),Math.floor((CH-margin*2-252)/26)));
  const chosen=Math.min(Math.max(0,tsc),TL.length-1);
  const offset=Math.max(0,Math.min(chosen-Math.floor(count/2),TL.length-count));
- const listTop=margin+98,rowHeight=Math.min(44,(CH-300)/count);
+ const listTop=margin+98,rowHeight=Math.min(44,(CH-margin*2-252)/count);
  for(let i=0;i<count;i++){
   const index=offset+i,e=TL[index];if(!e)break;
   const y=listTop+i*rowHeight,selected=index===chosen;
@@ -124,16 +225,23 @@ function drawTree(){
   tx(treeFit(e[0],detailX-left-12,16),left,y,16,selected?'#f5d27b':'#e6d4a9');
   tx(treeFit(e[1],CW-detailX-margin-28,14),detailX,y,14,selected?'#f1f5f9':'#cbd5e1');
  }
- const selected=model.buildings[chosen-1],boxY=CH-margin-151;
- panel(left-8,boxY,CW-left-margin-10,107);
+ const selected=model.buildings[chosen-1],boxY=CH-margin-172;
+ panel(left-8,boxY,CW-left-margin-10,134);
  if(selected){
-  const available=selected.units.slice(0,3).map(u=>u.name+(u.reason?' ('+u.reason+')':'')+' '+treeCostLabel(u.cost));
-  const researched=selected.research.slice(0,3).map(t=>t.name+' ('+(t.reason||t.state)+') '+treeCostLabel(t.cost));
-  tx(treeFit(selected.name+' · '+AG[selected.age].n,CW-2*left,17),left,boxY+28,17,'#f5d27b');
-  tx(treeFit('Units: '+(available.join('  |  ')||'None'),CW-2*left,14),left,boxY+56,14,'#f1f5f9');
-  tx(treeFit('Research: '+(researched.join('  |  ')||'None'),CW-2*left,14),left,boxY+81,14,'#cbd5e1');
- }else tx(treeFit(model.civilization||'No civilization',CW-2*left,18),left,boxY+49,18,'#f5d27b');
- tx('D-pad: select building    A/B: back    '+(chosen+1)+'/'+TL.length,
+  const [name,description,status,effect]=treeDetail(selected,treeSlot);
+  tx(treeFit(name,CW-2*left,17),left,boxY+24,17,'#f5d27b');
+  tx(treeFit(description,CW-2*left,14),left,boxY+48,14,'#f1f5f9');
+  tx(treeFit(status,CW-2*left,14),left,boxY+70,14,'#cbd5e1');
+  if(effect)hudLowerLines(effect,CW-2*left,14,3).forEach((line,i)=>
+   tx(line,left,boxY+90+i*17,14,'#9ae6b4'));
+ }else{
+  const {lines,perPage,size,count:pages}=treeBonuses(model),page=treeSlot%pages;
+  const pageHint=pages>1?'  ← '+(page+1)+'/'+pages+' →':'';
+  tx(menuFit(model.civilization||'No civilization',width-menuMeasure(pageHint,18),18)+pageHint,left,boxY+24,18,'#f5d27b');
+  lines.slice(page*perPage,(page+1)*perPage).forEach((line,i)=>
+   tx(line,left,boxY+46+i*(size+3),size,'#f1f5f9'));
+ }
+ tx(treeFit('↑↓ Buildings  ←→ Details  A/B Back   '+(chosen+1)+'/'+TL.length,CW-2*margin,Math.min(16,Math.max(11,CW/33))),
   CW/2,CH-margin-17,Math.min(16,Math.max(11,CW/33)),'#9ae6b4','center');
 }
 let objectivePage=0;
@@ -277,7 +385,12 @@ function infoCtl(){
 
 /* Pause-menu model and drawing. Controller navigation remains in js/input.js. */
 const GSP=[.5,1,1.5,2,3];
-function pmItems(){return[{n:'Resume',a:()=>{if(!retryGraphicsRestore())mode='play'}},{n:'Objectives',a:()=>openObjectives('pause')},{n:'Technology Tree',a:()=>{tsc=0;mode='tree'}},...diplomacyMenuItems(),...tributeMenuItems(),...villagerPriorityMenuItems(),
+function toggleSound(){
+ snd^=1;
+ aVol();
+ if(!snd)albumPause();
+}
+function pmItems(){return[{n:'Resume',a:()=>{if(!retryGraphicsRestore())mode='play'}},{n:'Objectives',a:()=>openObjectives('pause')},{n:'Technology Tree',a:()=>{tsc=treeSlot=0;mode='tree'}},...diplomacyMenuItems(),...tributeMenuItems(),...villagerPriorityMenuItems(),
 {n:'Game speed',v:()=>gs+'x',l:()=>{gs=GSP[Math.max(0,GSP.indexOf(gs)-1)]},r:()=>{gs=GSP[Math.min(4,GSP.indexOf(gs)+1)]}},
 {n:'Minimap cursor speed',v:()=>cspd+'x',l:()=>{cspd=Math.max(.5,cspd-.25)},r:()=>{cspd=Math.min(2,cspd+.25)}},
 {n:'Brightness',v:()=>br.toFixed(1),l:()=>{br=Math.max(.6,+(br-.1).toFixed(1));rs()},r:()=>{br=Math.min(1.5,+(br+.1).toFixed(1));rs()}},
@@ -286,7 +399,7 @@ function pmItems(){return[{n:'Resume',a:()=>{if(!retryGraphicsRestore())mode='pl
 {n:'Camera speed',v:()=>camspd+'x',l:()=>{camspd=Math.max(.5,camspd-.25)},r:()=>{camspd=Math.min(2,camspd+.25)}},
 {n:'Left stick dead zone',v:()=>dz.toFixed(2),l:()=>{dz=Math.max(.05,dz-.05)},r:()=>{dz=Math.min(.4,dz+.05)}},
 {n:'Right stick dead zone',v:()=>dzr.toFixed(2),l:()=>{dzr=Math.max(.05,dzr-.05)},r:()=>{dzr=Math.min(.4,dzr+.05)}},
-{n:'Sound',v:()=>snd?'On':'Off',l:()=>{snd^=1},r:()=>{snd^=1},a:()=>{snd^=1}},{n:'Music',v:()=>mus?'On':'Off',l:()=>{mus^=1},r:()=>{mus^=1},a:()=>{mus^=1}},
+{n:'Sound',v:()=>snd?'On':'Off',l:toggleSound,r:toggleSound,a:toggleSound},{n:'Music',v:()=>mus?'On':'Off',l:()=>{mus^=1},r:()=>{mus^=1},a:()=>{mus^=1}},
 {n:'Master volume',v:()=>(VOL.m*100|0)+'%',l:()=>{VOL.m=Math.max(0,+(VOL.m-.1).toFixed(1))},r:()=>{VOL.m=Math.min(1,+(VOL.m+.1).toFixed(1))}},
 {n:'Music volume',v:()=>(VOL.mu*100|0)+'%',l:()=>{VOL.mu=Math.max(0,+(VOL.mu-.1).toFixed(1))},r:()=>{VOL.mu=Math.min(1,+(VOL.mu+.1).toFixed(1))}},
 {n:'Effects volume',v:()=>(VOL.sf*100|0)+'%',l:()=>{VOL.sf=Math.max(0,+(VOL.sf-.1).toFixed(1))},r:()=>{VOL.sf=Math.min(1,+(VOL.sf+.1).toFixed(1))}},
@@ -467,6 +580,13 @@ if(lower)panel(lower.x,lower.y,lower.w,lower.h);
 else panel(0,CH-120,mm.x-8,120);
 quickBar();
 const s=Array.isArray(S.sel)?S.sel.filter(a=>a&&a.hp>0):[],queueWait=s.length===1&&Array.isArray(s[0].q)&&s[0].q.every(q=>q&&typeof q.k==='string'&&Number.isFinite(q.t))&&B[s[0].k]?.n?productionQueueWait(s[0]):null;let l='Nothing selected - left stick pans camera; A selects at centre';
+// Reuse the idle caption so the opening hint never covers a selected unit or the map.
+if(!s.length&&S.vp&&S.t<30&&!menu&&!place&&
+ !(typeof window!=='undefined'&&window.CK_NET?.isRunning?.())){
+ l=CW<440?'R3 · Villager priorities':
+  (lower?.short||CW<640||(!lower&&CW<1120))?'Press R3 to set villager priorities':
+  'Press the right stick (R3) to set villager priorities or use Pause → Worker target.';
+}
 if(s.length){
  const a=s[0],building=a.q!=null,queue=Array.isArray(a.q)?a.q:[],def=building&&typeof B[a.k]?.n==='string'?B[a.k]:null;
  if(building){
@@ -474,7 +594,8 @@ if(s.length){
   if(a.k==='dock'&&a.done)l+=`  Sheltered ${Array.isArray(a.cg)?a.cg.filter(u=>u?.hp>0&&u.ld===a).length:0}/${civilizationGarrisonCapacity(a)}`;
   if(a.done&&queue.length){
    const names=queue.map(q=>q&&U[q.k]?(unitName(q.k,a.t,S,q.mercKipchak)?.[0]||'?'):'?').join('');
-   const remaining=queueWait?.label||(Number.isFinite(queue[0]?.t)?queue[0].t.toFixed(0)+'s':'time unknown');
+   const rate=U[queue[0]?.k]&&typeof trainRate==='function'?trainRate(a,queue[0].k):1;
+   const remaining=queueWait?.label||(Number.isFinite(queue[0]?.t)?Math.ceil(queue[0].t/rate)+'s':'time unknown');
    l+=`  Training ${names} (${remaining})`;
   }else if(!a.done)l+=def?.bt>0&&Number.isFinite(a.pr)?`  Building ${(a.pr/def.bt*100)|0}%`:'  Building (details unavailable)';
   else if(a.k==='caravanserai')l+=' · Speeds up and heals allied Trade Carts';
@@ -484,7 +605,7 @@ if(s.length){
 }
 const production=s.filter(b=>b&&b.t===0&&b.hp>0&&b.done&&Array.isArray(b.q)&&B[b.k]?.tr?.length);
 if(Array.isArray(s[0]?.q)&&production.length>1)l=production.length+' production buildings selected · '+production.reduce((n,b)=>n+b.q.length,0)+' units queued';
-const status=l+(s[0]?.rs?'  Researching '+researchNameForHud(s[0].rs)+' '+(s[0].rs.t|0)+'s':'');
+const status=l+(s[0]?.rs?'  Researching '+researchNameForHud(s[0].rs)+' '+Math.ceil(s[0].rs.t/(typeof buildingResearchRate==='function'?buildingResearchRate(s[0],s[0].rs.k):1))+'s':'');
 if(lower){
  const size=lower.short?15:16,lines=hudLowerLines(status,lower.w-24,size,lower.short?1:2);
  lines.forEach((line,i)=>tx(line,lower.x+12,lower.y+(lower.short?23:27)+i*17,size,CK_HUD_THEME.text));

@@ -8,7 +8,15 @@ const researchPolicy = readFileSync(new URL('../js/ai-policy.js', import.meta.ur
 
 // Source-level guards for technology effects on current and future game objects.
 // Live farm capacity and research effects are exercised in civilization-sicilian-donjon.test.mjs.
-assert.match(html, /if\(e\.hpb\)\{\s*T0\.hpb=T0\.hpb\|\|\{\};\s*for\(const q in e\.hpb\)\{\s*T0\.hpb\[q\]=\(T0\.hpb\[q\]\|\|0\)\+e\.hpb\[q\];\s*for\(const x of S\.us\)\{[\s\S]*?if\(x\.t===b\.t&&x\.k===q&&x\.hp>0\)x\.hp\+=e\.hpb\[q\]/, 'unit hit-point upgrades must update existing units as well as the tech ledger');
+for(const [civ,gain] of [[26,36],[0,30]]){
+ const S={civ:[civ],age:[3],tech:[{galleon:1,hpb:{gal:10}}],us:[{k:'gal',t:0,hp:41}]};
+ const TE={galleon:{hpb:{gal:30}}};
+ const source=readFileSync(new URL('../js/simulation-building-updates.js',import.meta.url),'utf8');
+ vm.runInNewContext(source+"\napplyTechnologyUnitStats({t:0},TE.galleon)",{S,TE,U:{gal:{hp:100}}});
+ assert.equal(S.tech[0].hpb.gal,10+gain);
+ assert.equal(S.us[0].hp,41+gain);
+ assert.equal(TE.galleon.hpb.gal,30);
+}
 assert.match(html, /hp:unitMaxHealth\(k,t\)/, 'newly created units must inherit researched hit-point upgrades');
 assert.match(html, /if\(e\.atkb\)\{T0\.atkb=T0\.atkb\|\|\{\};for\(const q in e\.atkb\)T0\.atkb\[q\]=\(T0\.atkb\[q\]\|\|0\)\+e\.atkb\[q\]\}/, 'unit attack upgrades must update the shared tech ledger');
 assert.match(html, /researchedUnitAttackBonus\(a\.k,a\.t,tk\)/, 'combat damage must apply researched unit-specific attack bonuses');
@@ -82,7 +90,7 @@ assert.match(html, /if\(cav\)\{[\s\S]*?X\.stroke\(\);[\s\S]*?X\.restore\(\)/,
   'Cavalry barding must be drawn inside the translated/scaled sprite context');
 assert.match(html, /const buildRate=\(S\.tech\[u\.t\]\.crane\?1\.2:1\)\*\(u\.k==='vil'&&S\.civ\?\.\[u\.t\]===40\?1\.05:1\)/,
   'Treadmill Crane must affect ongoing and future construction work rates');
-assert.match(html, /\(tk\.slit\?2:0\)\+\(tk\.gtow\?3:0\)\+\(tk\.keep\?3:0\)\+\(S\.civ\?\.\[a\.t\]===42&&tk\.ut42\?2:0\)/,
+assert.match(html, /a\.k==='tw'\?\(tk\.slit\?2:0\)\+\(tk\.gtow\?3:0\)\+\(tk\.keep\?3:0\):0/,
   'Arrowslits, Guard Tower and Keep must feed the defensive building damage calculation');
 assert.doesNotMatch(html, /tk\.gf\?4:0/,
   'Byzantine Greek Fire must not strengthen ordinary tower arrows');
@@ -195,7 +203,7 @@ const techEnd = html.indexOf('};', techStart);
 assert.ok(techStart >= 0 && techEnd > techStart, 'Technology table must remain identifiable');
 const techText = html.slice(techStart, techEnd + 1);
 const techMatches = [...techText.matchAll(/(?:const TE=\{|,)\s*([A-Za-z][A-Za-z0-9]*):\{n:/g)];
-const handledFlags = new Set(['gath','carry','wheel','handcart','squires','arson','parthianTactics','forging','ironCasting','blastFurnace','atkR','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3','cons','husb','fw','gtow','keep','crane','mas','slit','axe','saw','twoManSaw','gmine','smine','veinSurvey','quarryHaulage','coll','plow','crop','atkR2','bodkin','ballistics','thumb','devotion','faith','heresy','redemption','atonement','fervor','blockPrinting','illumination','theocracy','herbalMedicine','murderHoles','siegeEngineers','careening','dryDock','clinkerConstruction','carvelHull','fishingLines','gillnets','heatedShot','caravan','guilds','bombardTower']);
+const handledFlags = new Set(['gath','carry','wheel','handcart','squires','arson','gambesons','parthianTactics','forging','ironCasting','blastFurnace','atkR','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3','cons','husb','fw','gtow','keep','crane','mas','slit','axe','saw','twoManSaw','gmine','smine','veinSurvey','quarryHaulage','coll','plow','crop','atkR2','bodkin','ballistics','thumb','devotion','faith','heresy','redemption','atonement','fervor','blockPrinting','illumination','theocracy','herbalMedicine','murderHoles','siegeEngineers','careening','dryDock','clinkerConstruction','carvelHull','fishingLines','gillnets','heatedShot','caravan','guilds','bombardTower']);
 const techRows = techMatches.map((match,index)=>{
  const end=index+1<techMatches.length?techMatches[index+1].index:techText.length;
  const block=techText.slice(match.index,end);

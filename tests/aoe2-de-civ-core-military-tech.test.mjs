@@ -17,7 +17,7 @@ const EXPECTED=Object.freeze({
  Byzantines:'mltcphvaeskdu',Persians:'mlphvaesku',Teutons:'mltcphaeskd',
  Celts:'mltcphvaeskdu',Vikings:'mltcpvaesk',Saracens:'mltcpvesku',
  Turks:'mltcvasku',Chinese:'mltcphvaesk',Japanese:'mltcphvaesk',
- Khmer:'mltphvaesku',Indians:'mltcpvesu',Spanish:'mltcphvaeskdu',
+ Khmer:'mltphvaesku',Hindustanis:'mltcpvesu',Spanish:'mltcphvaeskdu',
  Italians:'mltcpvaesku',Slavs:'mltcphvaesku',Huns:'mltphvaeskdu',
  Goths:'mltcphvaesku',Aztecs:'mltcpe',Mayans:'mltphe',
  Incas:'mltcphe',Ethiopians:'mltphvaesku',Malians:'mltcpvaesk',
@@ -66,7 +66,7 @@ test('all 26 civilizations have source-pinned infantry, skirmisher and cavalry t
  }
  assert.ok(!EXPECTED.Aztecs.includes('k')&&!EXPECTED.Mayans.includes('s')&&!EXPECTED.Incas.includes('k'),
   'American civilizations cannot recruit ordinary cavalry');
- assert.ok(!EXPECTED.Indians.includes('k'),'the C&K legacy Indians faction follows Hindustani no-Knight rule');
+ assert.ok(!EXPECTED.Hindustanis.includes('k'),'Hindustanis lack Knights');
  assert.ok(!EXPECTED.Teutons.includes('v'),'Teutons have no Light Cavalry upgrade');
  assert.ok(!EXPECTED.Turks.includes('p')&&!EXPECTED.Turks.includes('e'),
   'Turks lack Pikeman and Elite Skirmisher');
@@ -92,7 +92,7 @@ test('barracks, archery range and stable technology lists hide forbidden upgrade
 
 function EXPLICIT_ARCHERY(name){
  return {Franks:'x',Britons:'xa',Mongols:'xat',Byzantines:'xat',Persians:'xt',Teutons:'x',Celts:'x',
- Vikings:'xa',Saracens:'xat',Turks:'xt',Chinese:'xat',Japanese:'xat',Khmer:'xa',Indians:'xt',
+ Vikings:'xa',Saracens:'xat',Turks:'xt',Chinese:'xat',Japanese:'xat',Khmer:'xa',Hindustanis:'xt',
  Spanish:'t',Italians:'xat',Slavs:'x',Huns:'xt',Goths:'x',Aztecs:'xa',Mayans:'xat',
  Incas:'xat',Ethiopians:'xat',Malians:'xat',Koreans:'xat',Magyars:'xat'}[name];
 }
@@ -109,7 +109,7 @@ test('research() never charges for forbidden tier; allowed tiers still cost and 
    if(key==='twohand')c('S.tech[0].longs=1');
    if(key==='champ')c('S.tech[0].twohand=1');
    if(key==='halb')c('S.tech[0].pike=1');
-   const balance=c('JSON.stringify(S.res[0])'),ok=flags.includes(flag)&&!(civ==='Turks'&&['lcav','huss'].includes(key));
+   const balance=c('JSON.stringify(S.res[0])'),ok=flags.includes(flag)&&!(civ==='Turks'&&['lcav','huss'].includes(key))&&!(civ==='Ethiopians'&&key==='pike');
    assert.equal(c(`research(structures.${building},'${key}')`),ok,civ+' '+key+' research');
    if(ok){
     assert.equal(c(`structures.${building}.rs.k`),key,civ+' research queue');
@@ -211,19 +211,19 @@ test('AI waits for four Knights before buying the expensive Paladin upgrade',()=
 });
 
 test('paid Light Cavalry to Hussar preserves damage, costs and the scout identity for all soldiers',()=>{
- const c=fixture();c("S.civ[0]=2;globalThis.rider=addU(0,'scout',16.5,30.5);rider.hp=30;globalThis.dead=addU(0,'scout',18.5,30.5);dead.hp=0;globalThis.foreign=addU(1,'scout',20.5,30.5)");
+ const c=fixture();c("S.civ[0]=2;globalThis.rider=addU(0,'scout',16.5,30.5);rider.hp-=15;globalThis.dead=addU(0,'scout',18.5,30.5);dead.hp=0;globalThis.foreign=addU(1,'scout',20.5,30.5)");
  assert.equal(c("research(structures.stable,'huss')"),false,'Light Cavalry is required');
  assert.equal(c("research(structures.stable,'lcav')"),true);c('upB(structures.stable,45)');
- assert.equal(c('rider.hp'),45);assert.equal(c('mhp(rider)'),60);
+ assert.equal(c('rider.hp'),63);assert.equal(c('mhp(rider)'),78);
  assert.equal(c("research(structures.stable,'huss')"),true);c('upB(structures.stable,49)');
  assert.equal(c("unitName('scout',0)"),'Light Cavalry');c('upB(structures.stable,1)');
- assert.equal(c("unitName('scout',0)"),'Hussar');assert.equal(c('rider.hp'),60);assert.equal(c('mhp(rider)'),75);
+ assert.equal(c("unitName('scout',0)"),'Hussar');assert.equal(c('rider.hp'),83);assert.equal(c('mhp(rider)'),98);
  assert.equal(c('dead.hp'),0);assert.equal(c('foreign.hp'),45);assert.equal(c('attackReload(rider)'),1.9);assert.equal(c('attackReload(foreign)'),2);assert.equal(c('unitSpeed(rider)'),1.5);
  assert.equal(c('S.res[0].f'),9350);assert.equal(c('S.res[0].g'),9350);
  c("globalThis.monk=addU(1,'mon',24.5,30.5);monk.hp=1000;dmgT(rider,monk)");assert.equal(c('1000-monk.hp'),19,'seven base attack plus twelve anti-Monk bonus');
  c("globalThis.victim=addU(1,'vil',26.5,30.5);victim.hp=1000;dmgT(rider,victim)");assert.equal(c('1000-victim.hp'),7,'Hussar retains Light Cavalry attack against other units');
- c("globalThis.newRider=addU(0,'scout',28.5,30.5)");assert.equal(c('newRider.hp'),75);
- assert.equal(c("research(structures.stable,'blood')"),true);c('upB(structures.stable,40)');assert.equal(c('mhp(rider)'),95);assert.equal(c("addU(0,'scout',30.5,30.5).hp"),95,'Bloodlines stacks for future Hussars');
+ c("globalThis.newRider=addU(0,'scout',28.5,30.5)");assert.equal(c('newRider.hp'),98);
+ assert.equal(c("research(structures.stable,'blood')"),true);c('upB(structures.stable,40)');assert.equal(c('mhp(rider)'),118);assert.equal(c("addU(0,'scout',30.5,30.5).hp"),118,'Bloodlines stacks for future Hussars');
  assert.equal(c('rider.k'),'scout');assert.equal(c('foreign.k'),'scout');
 });
 
@@ -241,7 +241,7 @@ test('active Hussar research and completed stats survive current-build save/load
  const c=fixture();c("S.civ[0]=2;S.tech[0]={lcav:1,hpb:{scout:15},atkb:{scout:2}};globalThis.rider=addU(0,'scout',16.5,30.5);globalThis.stableId=structures.stable.netId;globalThis.riderId=rider.netId;research(structures.stable,'huss');upB(structures.stable,20)");
  assert.equal(c('saveG()'),true);assert.equal(c('loadG()'),true);
  c('structures.stable=S.bs.find(b=>b.netId===stableId);rider=S.us.find(u=>u.netId===riderId)');assert.equal(c('structures.stable.rs.t'),30);
- c('upB(structures.stable,30)');assert.equal(c('mhp(rider)'),75);assert.equal(c("unitName('scout',0)"),'Hussar');assert.equal(c('attackReload(rider)'),1.9);
+ c('upB(structures.stable,30)');assert.equal(c('mhp(rider)'),98);assert.equal(c("unitName('scout',0)"),'Hussar');assert.equal(c('attackReload(rider)'),1.9);
  assert.equal(c('saveG()'),true);assert.equal(c('loadG()'),true);assert.equal(c('S.tech[0].hpb.scout'),30);assert.equal(c('S.tech[0].atkb.scout'),2);
 });
 
@@ -353,5 +353,52 @@ test('Turkish advanced starts and Deathmatch receive the appropriate free resear
   assert.deepEqual(status(0),expected);
   assert.deepEqual(status(1),[0,0,0]);
   assert.equal(c("S.us.filter(u=>u.t===0&&u.k==='scout').every(u=>u.hp===mhp(u))"),true);
+ }
+});
+
+test('Ethiopian age completions pay once and Castle Age upgrades existing and future Spearmen for free',()=>{
+ const c=fixture();
+ c(`S.civ=[22,0];S.age=[0,0];
+  globalThis.tc=addB(0,'tc',16,26,true);
+  globalThis.injured=addU(0,'spear',26,26);injured.hp-=6;
+  globalThis.enemy=addU(1,'spear',27,27)`);
+ assert.equal(c("research(structures.bar,'pike')"),false);
+ for(const age of [1,2,3]){
+  c("tc.rs={k:'age',t:2};upB(tc,1)");
+  assert.equal(c("S.res[0].g"),10000+100*(age-1));
+  c("upB(tc,1);upB(tc,1);grantCivilizationAgeResearch(0)");
+  for(const resource of ['f','g']){
+   assert.equal(c('S.res[0].'+resource),10000+100*age);
+   assert.equal(c('S.res[1].'+resource),10000);
+  }
+  assert.equal(c('!!S.tech[0].pike'),age>=2);
+  assert.equal(c('injured.hp'),c('U.spear.hp')-6+(age>=2?10:0));
+  assert.equal(c('enemy.hp'),c('U.spear.hp'));
+ }
+ assert.equal(c("research(structures.bar,'pike')"),false);
+ assert.equal(c("addU(0,'spear',25,25).hp"),c('U.spear.hp+10'));
+ assert.equal(c("research(structures.bar,'halb')"),true);
+});
+
+test('Ethiopian Archer-line cadence stacks with Thumb Ring and excludes other ranged troops',()=>{
+ const c=fixture();
+ c('S.civ=[22,0]');
+ for(const thumb of [0,1]){
+  c('S.tech[0].thumb=S.tech[1].thumb='+thumb);
+  for(const k of ['arc','xbow','cavarch','skirm','shotel','scor']){
+   const ratio=c("attackReload({t:1,k:'"+k+"'})/attackReload({t:0,k:'"+k+"'})");
+   assert.ok(Math.abs(ratio-(['arc','xbow'].includes(k)?1.18:1))<1e-9,k);
+  }
+ }
+});
+
+test('Ethiopian advanced starts grant Pikeman without crediting skipped age advances',()=>{
+ const c=fixture();
+ for(const [age,mode] of [[0,0],[2,0],[3,0],[0,1]]){
+  c(`seedOv=123456;civ=22;aiCiv=1;startAge=${age};gameMode=${mode};startArmy=1;start()`);
+  assert.equal(c('!!S.tech[0].pike'),age>=2||mode===1);
+  assert.equal(c('!!S.tech[1].pike'),false);
+  assert.equal(c('S.res[0].f'),c('S.res[1].f'));
+  assert.equal(c('S.res[0].g'),c('S.res[1].g'));
  }
 });

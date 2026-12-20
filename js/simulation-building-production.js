@@ -31,15 +31,22 @@ function buildingResearchRate(b,key,world=S){
  const barracks=b.k==='bar'&&world.tech[b.t]?.perfusion?2:1;
  return personal*barracks*civilizationTeamWorkRate(b,'research',key,world);
 }
-function trainRate(b,k){const tech=S.tech[b.t]||{},conscription=tech.cons&&MILITARY_PRODUCTION_BUILDINGS.has(b.k)&&!['vil','cart','fish','trn','cog'].includes(k)?4/3:1;const cuman=S.civ?.[b.t]===31&&tech.ut31&&['scout','cavarch','steppe'].includes(k)?2:1;
- const allyGurjara=typeof alliedCivilizationIds==='function'&&alliedCivilizationIds(b.t).includes(39);
+function trainRate(b,k,world=S){
+ const tech=world.tech[b.t]||{};
+ const military=MILITARY_PRODUCTION_BUILDINGS.has(b.k)&&!['vil','cart','fish','trn','cog'].includes(k);
+ const conscription=tech.cons&&military?4/3:1;
+ const aztec=world.civ?.[b.t]===19&&military&&k!=='mon'?1.15:1;
+ const cuman=world.civ?.[b.t]===31&&tech.ut31&&['scout','cavarch','steppe'].includes(k)?2:1;
+ const allyGurjara=typeof alliedCivilizationIds==='function'&&alliedCivilizationIds(b.t,world).includes(39);
  const gurjara=allyGurjara?(CAMEL_HEALTH_KINDS.has(k)?CIV[39].teamTraining.camel:ELEPHANT_UNITS.has(k)?CIV[39].teamTraining.elephant:1):1;
- const roman=S.civ?.[b.t]===40&&tech.ut40p&&COMITATENSES_UNITS.has(k)?TE.ut40p.trainingRate:1;
- const circumnavigation=tech.circumnavigation&&hasCircumnavigation(b.t)&&U[k]?.sh?4/3:1;
+ const roman=world.civ?.[b.t]===40&&tech.ut40p&&COMITATENSES_UNITS.has(k)?TE.ut40p.trainingRate:1;
+ const circumnavigation=tech.circumnavigation&&hasCircumnavigation(b.t,world)&&U[k]?.sh?4/3:1;
+ const mountedArcher=typeof MOUNTED_ARCHER_KINDS!=='undefined'&&MOUNTED_ARCHER_KINDS.has(k)&&typeof civilizationTeamBonusFactor==='function'?
+  civilizationTeamBonusFactor(b.t,'mountedArcherTraining',world):1;
  const gunpowder=typeof GUNPOWDER_UNITS!=='undefined'&&GUNPOWDER_UNITS.has(k)&&typeof civilizationTeamBonusFactor==='function'?
-  civilizationTeamBonusFactor(b.t,'gunpowderTraining'):1;
- return civilizationOwnWorkRate(b)*circumnavigation*roman*conscription*cuman*gunpowder*(b.k==='bar'&&tech.perfusion?2:1)*
-   gurjara*civilizationTeamWorkRate(b,'train',k)}
+  civilizationTeamBonusFactor(b.t,'gunpowderTraining',world):1;
+ return civilizationOwnWorkRate(b,world)*circumnavigation*roman*conscription*aztec*cuman*mountedArcher*gunpowder*(b.k==='bar'&&tech.perfusion?2:1)*
+   gurjara*civilizationTeamWorkRate(b,'train',k,world)}
 
 /* Shared rally dispatch for newly trained workers, merchants and military.
  * Resource work and explicit trade keep their normal route/retry policies. */
@@ -63,12 +70,15 @@ function applyProductionRally(u,rally,producer=null){
  else if(merchant)u.tradePaused=true;
 }
 
-/* Construction placement and occupied-ground protection, unchanged from simulation.js. */
+/* Construction placement and occupied-ground protection. */
 function okPlace(t,k,x,y){if(!S||!B[k]||!Number.isInteger(t)||!S.tech[t]||!Number.isInteger(x)||!Number.isInteger(y))return false;if(vm===6&&k==='tc')return false;
 if(k==='tc'&&typeof cumanFeudalTownCentreLimit==='function'&&cumanFeudalTownCentreLimit(t))return false;
 if(B[k].tech&&!S.tech[t][B[k].tech])return false;
 if(typeof civilizationBuildingAllowed==='function'&&!civilizationBuildingAllowed(k,t))return false;
-if(B[k].pop&&popOf(t)+B[k].pop>capOf(t))return false;const s=B[k].s;if(x<1||y<1||x+s>W-1||y+s>H-1)return false;
+if(B[k].pop&&popOf(t)+B[k].pop>capOf(t))return false;
+// Footprint ends are exclusive. A wall can close the last tile on any side.
+const s=B[k].s;
+if(!Number.isInteger(s)||s<1||x<0||y<0||x+s>W||y+s>H)return false;
 // A solid foundation or farm would strand any unit already on these tiles:
 // pathfinding and movement correctly reject a blocked starting tile.
 for(const u of S.us||[])if(u&&u.hp>0&&!u.ld&&u.x>=x&&u.x<x+s&&u.y>=y&&u.y<y+s)return false;

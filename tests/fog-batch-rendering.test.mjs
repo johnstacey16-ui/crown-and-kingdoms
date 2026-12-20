@@ -165,3 +165,66 @@ test('cached visible ground skips height sampling while fog and fallback retain 
  run('cornerReads=0;S.vs.fill(1);drawChunks=()=>false;drawWorld()');
  assert.equal(run('cornerReads'),fogReads);
 });
+
+test('shared slope samples preserve both fog paths across row boundaries and gaps',()=>{
+ const run=game();
+ const result=run(`(()=>{
+  CHK=true;drawChunks=()=>true;perfLayerMode=1;
+  const height=(x,y)=>(3*x+5*y)%17;
+  groundCorner=height;
+  const expected=[[],[]],actual=[[],[]];
+  drawWorldFog=(points,w,h,colour)=>actual[colour==='#000'?0:1]=Array.from(points);
+  for(let i=0;i<S.ex.length;i++){
+   S.ex[i]=i%5!==0;
+   S.vs[i]=i%5===2;
+  }
+  let reads=0,tiles=0,runs=0;
+  groundCorner=(x,y)=>{reads++;return height(x,y)};
+  drawWorld();
+  // Compute the reference with independent corner reads, excluding inverse projection.
+  const tileReads=reads;reads=0;
+  const corners=[s2w(0,0),s2w(CW,0),s2w(0,CH),s2w(CW,CH)];
+  const bounds=axis=>[Math.max(0,Math.floor(Math.min(...corners.map(p=>p[axis])))-1),
+   Math.min((axis?H:W)-1,Math.ceil(Math.max(...corners.map(p=>p[axis])))+1)];
+  const [x0,x1]=bounds(0),[y0,y1]=bounds(1),hw=TW/2,hh=TH/2;
+  for(let y=y0;y<=y1;y++){
+   let last=-2;
+   for(let x=x0;x<=x1;x++){
+    const i=y*W+x,cx=(x-y)*hw-cam.x,cy=(x+y+1)*hh-cam.y;
+    if(cx<-hw||cx>CW+hw||cy<-hh-50||cy>CH+hh+50+28*zm||S.vs[i])continue;
+    if(x!==last+1)runs++;
+    last=x;tiles++;
+    expected[S.ex[i]?1:0].push(cx,cy-height(x,y)*zm,cy-height(x+1,y)*zm,
+     cy-height(x+1,y+1)*zm,cy-height(x,y+1)*zm);
+   }
+  }
+  return {actual,expected,tiles,runs,reads:tileReads-reads};
+ })()`);
+ assert.deepEqual(result.actual,result.expected);
+ assert.ok(result.runs>1&&result.tiles>result.runs);
+ assert.equal(result.reads,2*(result.tiles+result.runs));
+});
+
+test('uncached slopes paint with the exact fog heights without resampling',()=>{
+ const run=game();
+ const result=run(`(()=>{
+  CHK=true;drawChunks=()=>false;S.ex.fill(1);S.vs.fill(0);
+  const height=(x,y)=>(x+2*y)%5;
+  let reads=0,paintReads=0,tiles=0,wrong=0;
+  groundCorner=(x,y)=>{reads++;return height(x,y)};
+  const paint=paintGroundTile;
+  paintGroundTile=(g,x,y,cx,cy,...corners)=>{
+   tiles++;
+   const expected=[height(x,y),height(x+1,y),height(x+1,y+1),height(x,y+1)];
+   if(corners.length!==4||expected.some((h,i)=>corners[i]!==h))wrong++;
+   const before=reads;
+   paint(g,x,y,cx,cy,...corners);
+   paintReads+=reads-before;
+  };
+  drawWorld();
+  return {tiles,wrong,paintReads};
+ })()`);
+ assert.ok(result.tiles>20);
+ assert.equal(result.wrong,0);
+ assert.equal(result.paintReads,0);
+});

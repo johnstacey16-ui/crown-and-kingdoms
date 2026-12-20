@@ -58,7 +58,35 @@ export async function checkFrameTints(page,output){
  const result=await page.evaluate(()=>{
   const before=CK_SIM_SYNC.worldCheckpoint(S,1).hash,c=TEAM_FRAME_CACHE;clearTeamFrameCache();
   const start=c.creations;let frames=0,components=0,nativeDifferences=0,scaledDifferences=0,legacyPixels=0,peak=0,atlases=0;
+  // Canvas stores premultiplied colour. CPU and GPU readback can return
+  // different straight RGB for the same byte at low alpha. Require identical
+  // stored colour and alpha, and report every raw discrepancy separately.
+  let readbackDifferences=0;
+  const stored=(bytes,i)=>Math.round(bytes[i]*bytes[i|3]/255);
   const nativeSamples=[];let mirrorComparisons=0,mirrorMaxDelta=0,identityCopyMaxDelta=0;
+  // Reuse test destinations. Clearing pixels and state between draws keeps
+  // the comparisons independent without creating thousands of new surfaces.
+  function destination(size){
+   const canvas=document.createElement('canvas');
+   canvas.width=canvas.height=size;
+   const ctx=canvas.getContext('2d');
+   return ()=>{
+    if(ctx.isContextLost())throw Error('Sprite comparison canvas lost');
+    ctx.reset();
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    return ctx;
+   };
+  }
+  const reference=destination(1024),rendered=destination(1024);
+  function maxDelta(a,b,delta){
+   const left=new Uint32Array(a.buffer,a.byteOffset,a.length/4);
+   const right=new Uint32Array(b.buffer,b.byteOffset,b.length/4);
+   for(let i=0;i<left.length;i++){
+    if(left[i]===right[i])continue;
+    for(let j=i*4;j<i*4+4;j++)delta=Math.max(delta,Math.abs(a[j]-b[j]));
+   }
+   return delta;
+  }
   const checkMirror=(art,factor)=>{
    const f=art.f,frame=troopFrameTexture(art,false,1);
    const flipped=document.createElement('canvas');flipped.width=frame.width;flipped.height=frame.height;
@@ -72,23 +100,26 @@ export async function checkFrameTints(page,output){
    const copiedPixels=identityContext.getImageData(0,0,frame.width,frame.height).data;
    for(let i=0;i<originalPixels.length;i++)identityCopyMaxDelta=Math.max(identityCopyMaxDelta,Math.abs(originalPixels[i]-copiedPixels[i]));
    identity.width=identity.height=1;
-   const expected=document.createElement('canvas'),actual=document.createElement('canvas');
-   expected.width=actual.width=1024;expected.height=actual.height=1024;
-   const old=expected.getContext('2d'),now=actual.getContext('2d');
-   for(const ctx of[old,now]){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'}
+   const old=reference(),now=rendered();
    const scale=Math.min(180/f.w,180/f.h)*factor,x=500.25,y=900.5;
    old.drawImage(flipped,x-(f.w-f.ax)*scale,y-f.ay*scale,f.w*scale,f.h*scale);
    const savedZoom=zm;
    try{zm=2.05;drawPaintedTroop(now,{...art,animated:true},x,y,scale,1,0,true,'mil')}
    finally{zm=savedZoom}
    const a=old.getImageData(0,0,1024,1024).data,b=now.getImageData(0,0,1024,1024).data;
-   for(let i=0;i<a.length;i++)mirrorMaxDelta=Math.max(mirrorMaxDelta,Math.abs(a[i]-b[i]));
-   mirrorComparisons++;flipped.width=flipped.height=expected.width=expected.height=actual.width=actual.height=1;
+   mirrorMaxDelta=maxDelta(a,b,mirrorMaxDelta);
+   mirrorComparisons++;flipped.width=flipped.height=1;
   };
   const scaled=(image,f,mirror,factor)=>{
-   const canvas=document.createElement('canvas');canvas.width=canvas.height=320;const g=canvas.getContext('2d');
+   // Use fresh targets for both sides so prior readbacks cannot change
+   // the filtering backend between the reference and candidate.
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=320;
+   const g=canvas.getContext('2d');
    const scale=Math.min(128/f.w,128/f.h)*factor;g.translate(160,310);g.scale(mirror?-scale:scale,scale);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-   g.drawImage(image,f.x,f.y,f.w,f.h,-f.ax,-f.ay,f.w,f.h);return g.getImageData(0,0,320,320).data;
+   g.drawImage(image,f.x,f.y,f.w,f.h,-f.ax,-f.ay,f.w,f.h);
+   const pixels=g.getImageData(0,0,320,320).data;
+   canvas.width=canvas.height=1;
+   return pixels;
   };
   for(const [atlasId,a] of Object.entries(ASSET.atl))if(a.ok&&a.meta.painted&&!a.meta.neutral){
    atlases++;const unique=new Map();for(const animation of Object.values(a.meta.anims))for(const list of animation.dirs||[animation.frames])for(const f of list)unique.set([f.x,f.y,f.w,f.h].join('/'),f);
@@ -99,7 +130,10 @@ export async function checkFrameTints(page,output){
      const f=list[index],actual=paintedTeamFrame(a,team,f),old=ctx.getImageData(f.x,f.y,f.w,f.h).data,now=actual.img.getContext('2d').getImageData(actual.f.x,actual.f.y,f.w,f.h).data;
      if(a.meta.motion&&index===0)for(const factor of[.5,1,2.05])checkMirror(actual,factor);
      if(a.meta.motion&&(actual.f.x!==0||actual.f.y!==0||actual.f.ax!==f.ax||actual.f.ay!==f.ay||actual.img.width!==f.w||actual.img.height!==f.h))throw Error('Tint crop changed geometry');
-     let sample=null;for(let i=0;i<old.length;i++)if(old[i]!==now[i]){nativeDifferences++;if(!sample){sample={atlas:atlasId,team,frame:{x:f.x,y:f.y,w:f.w,h:f.h},pixel:Math.floor(i/4),channel:i%4,expected:[...old.slice(i-i%4,i-i%4+4)],actual:[...now.slice(i-i%4,i-i%4+4)]}}}if(sample&&nativeSamples.length<10)nativeSamples.push(sample);components+=old.length;frames++;
+     let sample=null;for(let i=0;i<old.length;i++)if(old[i]!==now[i]){
+      readbackDifferences++;
+      if((i&3)!==3&&old[i|3]===now[i|3]&&stored(old,i)===stored(now,i))continue;
+      nativeDifferences++;if(!sample){sample={atlas:atlasId,team,frame:{x:f.x,y:f.y,w:f.w,h:f.h},pixel:Math.floor(i/4),channel:i%4,expected:[...old.slice(i-i%4,i-i%4+4)],actual:[...now.slice(i-i%4,i-i%4+4)]}}}if(sample&&nativeSamples.length<10)nativeSamples.push(sample);components+=old.length;frames++;
      if(index===0||index===list.length-1)for(const factor of[1,2])for(const mirror of[false,true]){
       // Compare scaled pixels after isolating the same native source crop.
       // Sampling directly from a full atlas pulls neighboring frame colours
@@ -110,13 +144,16 @@ export async function checkFrameTints(page,output){
      }
      peak=Math.max(peak,c.pixels);if(c.pixels>c.limit)throw Error('Tint cache exceeded retained-pixel budget');
     }
-    delete a.teams[team];
+    // The test owns this full-size reference sheet. Cropped game sprites
+    // and the source atlas remain under their normal cache ownership.
+    if(a.teams[team]===legacy)delete a.teams[team];
+    if(legacy!==a.img)retireGraphicsSurface(legacy);
    }
   }
   // An ordinary repeat of a small active roster must allocate no new canvases.
   const warm=()=>{for(const kind of['mil','vil','knight','arc','bld_house_age_3','bld_tc_age_3'])for(let team=0;team<4;team++)assetFrame(kind,team,0,0,.1)};
   warm();const ready=c.creations;warm();const warmAllocations=c.creations-ready;
-  return {atlases,frames,components,nativeDifferences,scaledDifferences,mirrorComparisons,mirrorMaxDelta,identityCopyMaxDelta,legacyTotalCanvasPixels:legacyPixels,retainedPixelLimit:c.limit,peakRetainedPixels:peak,retainedPixels:c.pixels,newCanvases:c.creations-start,evictions:c.evictions,warmAllocations,legacyMotionCopiesRetained:Object.values(ASSET.atl).filter(a=>a.meta.motion).reduce((n,a)=>n+Object.keys(a.teams||{}).length,0),nativeSamples,before,after:CK_SIM_SYNC.worldCheckpoint(S,1).hash};
+  return {atlases,frames,components,readbackDifferences,nativeDifferences,scaledDifferences,mirrorComparisons,mirrorMaxDelta,identityCopyMaxDelta,legacyTotalCanvasPixels:legacyPixels,retainedPixelLimit:c.limit,peakRetainedPixels:peak,retainedPixels:c.pixels,newCanvases:c.creations-start,evictions:c.evictions,warmAllocations,legacyMotionCopiesRetained:Object.values(ASSET.atl).filter(a=>a.meta.motion).reduce((n,a)=>n+Object.keys(a.teams||{}).length,0),nativeSamples,before,after:CK_SIM_SYNC.worldCheckpoint(S,1).hash};
  });
  console.log('frame-tint-mismatch-diagnostic: '+JSON.stringify({nativeDifferences:result.nativeDifferences,samples:result.nativeSamples}));
  console.log('frame-mirror-diagnostic: '+JSON.stringify({comparisons:result.mirrorComparisons,mirrorMaxDelta:result.mirrorMaxDelta,identityCopyMaxDelta:result.identityCopyMaxDelta}));
@@ -152,6 +189,14 @@ export async function checkNextTintPrediction(page){
  const result=await page.evaluate(()=>{
   const before=CK_SIM_SYNC.worldCheckpoint(S,1).hash,savedMode=mode,savedLimit=TEAM_FRAME_GROUPS.troop.limit,expected=new Map(),runs=[];
   let different=0,comparedBytes=0;
+  // Repeated direct reads can switch a cached canvas from GPU to CPU and
+  // change alpha rounding. Use the same readback path for every comparison.
+  const scratch=document.createElement('canvas'),ctx=scratch.getContext('2d',{willReadFrequently:true});
+  function sample(img,{x=0,y=0,w,h}){
+   scratch.width=w;scratch.height=h;
+   ctx.drawImage(img,x,y,w,h,0,0,w,h);
+   return ctx.getImageData(0,0,w,h).data;
+  }
   try{
    mode='play';cancelRosterTintWarmup();
    for(const predict of[false,true]){
@@ -163,7 +208,7 @@ export async function checkNextTintPrediction(page){
      const drawn=TEAM_FRAME_CACHE.creations;
      for(let team=0;team<4;team++){
       const art=assetFrame('mil',team,1,0,0,0,(callback%8)/8,predict),f=art.f;
-      const bytes=art.img.getContext('2d').getImageData(f.x,f.y,f.w,f.h).data,key=team+'/'+(callback%8);
+      const bytes=sample(art.img,f),key=team+'/'+(callback%8);
       if(!predict)expected.set(key,bytes);
       else{
        const reference=expected.get(key);if(reference.length!==bytes.length)throw Error('Prediction changed source dimensions');
@@ -179,11 +224,11 @@ export async function checkNextTintPrediction(page){
    const atlas=ASSET_ANIM_INDEX.get('mil/walk/0').find(a=>a.ok),animation=atlas.meta.anims['mil/walk/0'];
    const frame=(animation.dirs?.[0]||animation.frames)[0];TEAM_FRAME_GROUPS.troop.limit=3*frame.w*frame.h;
    const first=paintedTeamFrame(atlas,0,frame,'mil');paintedTeamFrame(atlas,1,frame,'mil');
-   const reference=first.img.getContext('2d').getImageData(0,0,frame.w,frame.h).data;
+   const reference=sample(first.img,first.f);
    const hint=paintedTeamFrame(atlas,2,frame,'mil'),key=teamFrameCacheKey(atlas,2,frame,'troop',teamColor(2));
    if(!markTeamFramePrediction(key,hint.img))throw Error('Could not mark pressure-test prediction');
    const discarded=TEAM_FRAME_CACHE.predictionDiscards;paintedTeamFrame(atlas,1,frame,'mil');paintedTeamFrame(atlas,3,frame,'mil');
-   const reused=paintedTeamFrame(atlas,0,frame,'mil'),actual=reused.img.getContext('2d').getImageData(0,0,frame.w,frame.h).data;
+   const reused=paintedTeamFrame(atlas,0,frame,'mil'),actual=sample(reused.img,reused.f);
    comparedBytes+=actual.length;for(let i=0;i<actual.length;i++)if(actual[i]!==reference[i])different++;
    const priority={residentReused:reused.img===first.img,discards:TEAM_FRAME_CACHE.predictionDiscards-discarded,unused:TEAM_FRAME_GROUPS.troop.predicted.size};
    return {before,after:CK_SIM_SYNC.worldCheckpoint(S,1).hash,runs,priority,comparedBytes,different};

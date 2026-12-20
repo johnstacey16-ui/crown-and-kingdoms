@@ -1,3 +1,4 @@
+import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -12,8 +13,15 @@ assert.match(html, /if\(k==='age'\)\{if\(b\.k!=='tc'\)\{if\(!t\)note\('Advance A
   'Age advancement must only start from a Town Centre');
 assert.match(html, /d=TE\[k\];if\(!d\|\|!Array\.isArray\(B\[b\.k\]\.rs\)\|\|!rsOf\(b\)\.includes\(k\)\)\{if\(!t\)note\('Research unavailable at this building'\);return false\}/,
   'Unknown research and upgrades from the wrong building must be rejected before spending resources');
-assert.match(html, /if\(!can\(t,d\.cost\)\)\{if\(!t\)note\('Not enough resources'\);return false\}pay\(t,d\.cost\);b\.rs=\{k,t:d\.t\};(?:\s*if\([^{};]+\)note\([^;]+\);)?\s*return true/,
-  'Valid, affordable research must retain the normal payment and research-queue flow');
+const orderSource=html.slice(html.indexOf('function research(b,k)'),html.indexOf('function instantResearch('));
+const flow=['if(!can(t,d.cost))','pay(t,d.cost)','if(instantResearch(','b.rs={k,t:d.t}'];
+let position=-1;
+for(const step of flow){
+ const next=orderSource.indexOf(step);
+ assert.ok(next>position,'Research must check affordability and charge before instant or timed research: '+step);
+ position=next;
+}
+assert.equal(orderSource.split('pay(t,d.cost)').length,2,'Both research paths share one payment');
 
 const techStart = html.indexOf('const TE={');
 const techEnd = html.indexOf('};', techStart);
@@ -56,8 +64,17 @@ assert.deepEqual(invalidPrereqs, [], 'Every technology prerequisite must point t
 const unreachablePrereqs = records.filter((record) => record.prerequisite && !exposed.has(record.prerequisite));
 assert.deepEqual(unreachablePrereqs, [], 'Every technology prerequisite must itself be researchable');
 
-assert.match(html, /if\(e\.hpb\)\{\s*T0\.hpb=T0\.hpb\|\|\{\};\s*for\(const q in e\.hpb\)\{\s*T0\.hpb\[q\]=\(T0\.hpb\[q\]\|\|0\)\+e\.hpb\[q\];\s*for\(const x of S\.us\)\{[\s\S]*?if\(x\.t===b\.t&&x\.k===q&&x\.hp>0\)x\.hp\+=e\.hpb\[q\]/,
-  'Hit-point technologies must update existing units and the persistent technology ledger');
+// Exercise the ledger and unit updates so a rank-specific adjustment can share this path.
+{
+ const S={civ:[0,1],tech:[{hpb:{mil:3}},{}],us:[
+  {t:0,k:'mil',hp:17},{t:0,k:'mil',hp:0},{t:1,k:'mil',hp:17},{t:0,k:'vil',hp:17}
+ ]};
+ const source=readFileSync(new URL('../js/simulation-building-updates.js',import.meta.url),'utf8');
+ vm.runInNewContext(source+"\napplyTechnologyUnitStats({t:0},{hpb:{mil:10}})",{S});
+ assert.equal(S.tech[0].hpb.mil,13);
+ assert.equal(S.tech[1].hpb,undefined);
+ assert.deepEqual(S.us.map(u=>u.hp),[27,0,17,17]);
+}
 assert.match(html, /hp:unitMaxHealth\(k,t\)/,
   'Newly trained units must inherit researched hit-point upgrades');
 assert.match(html, /if\(e\.atkb\)\{T0\.atkb=T0\.atkb\|\|\{\};for\(const q in e\.atkb\)T0\.atkb\[q\]=\(T0\.atkb\[q\]\|\|0\)\+e\.atkb\[q\]\}/,
@@ -66,7 +83,7 @@ assert.match(html, /researchedUnitAttackBonus\(a\.k,a\.t,tk\)/,
   'Existing and newly trained attackers must use the researched damage bonus');
 assert.match(html, /S\.tech\[u\.t\]\.crane\?1\.2:1/,
   'Treadmill Crane must affect construction rate for existing workers');
-assert.match(html, /bd=\(ak\.rng<2\?meleeResearchAttackBonus\(tk,a\.k\):arrowBonus\(a\)\)/,
+assert.match(html, /bd=\(ak\.rng<2\?meleeResearchAttackBonus\(tk,a\.k,a\.t\):arrowBonus\(a\)\)/,
   'Blacksmith attack upgrades must be included in combat damage');
 assert.match(html, /tk\.slit\?2:0/,
   'Arrowslits must affect defensive building attack damage');

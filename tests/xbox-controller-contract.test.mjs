@@ -782,3 +782,51 @@ test('on-screen controller help matches centre-reticle, minimap and close contro
   assert.match(uiSource,/\{n:'Minimap cursor speed'/,'options must distinguish the overview pointer from camera speed');
   assert.doesNotMatch(uiSource,/Nothing selected - left stick moves the cursor/);
 });
+
+function optionFixture(width,height,stored){
+ const {source,sandbox,storage}=headlessGame();
+ Object.assign(sandbox,{innerWidth:width,innerHeight:height});
+ if(stored)storage.set('ck_set',JSON.stringify(stored));
+ vm.createContext(sandbox);
+ vm.runInContext(source+'\n'+readFileSync(new URL('../js/ui.js',import.meta.url),'utf8'),sandbox);
+ const run=code=>vm.runInContext(code,sandbox);
+ return {run,storage,values:()=>JSON.parse(run('JSON.stringify({zm,TW,TH,VOL,ui,br,camspd,cspd,dz,dzr,gs,gq,perfRenderScale,msz,diff,snd,mus})'))};
+}
+test('fresh settings keep the opening view readable and effects above music without writing preferences',()=>{
+ for(const [w,h,z] of [[800,450,1],[1280,720,1.2],[1920,1080,1.4],[3840,2160,1.4]]){
+  const {run,values,storage}=optionFixture(w,h);
+  assert.deepEqual(values(),{zm:z,TW:64*z,TH:32*z,VOL:{m:.8,mu:.4,sf:.8,am:.5},ui:1,br:1,camspd:1,cspd:1,dz:.18,dzr:.18,gs:1,gq:1,perfRenderScale:1,msz:2,diff:1,snd:1,mus:1});
+  assert.equal(storage.has('ck_set'),false);
+  run('innerWidth=1920;innerHeight=1080;rs()');
+  assert.equal(values().zm,z);
+ }
+});
+test('saved preferences survive resize and relaunch, including silent channels and controller tuning',()=>{
+ const {run,storage,values}=optionFixture(800,450,{zm:2.2,vol:{m:1,sf:0,mu:0,am:.3},snd:0,mus:0});
+ const before=values();
+ assert.equal(before.zm,2.2);
+ assert.deepEqual(before.VOL,{m:1,sf:0,mu:0,am:.3});
+ run("for(const name of ['Camera speed','Minimap cursor speed','Left stick dead zone','Right stick dead zone'])pmItems().find(item=>item.n===name).r();sset()");
+ assert.equal(values().camspd,1.25);
+ assert.ok(values().dz>.18);
+ const restored=optionFixture(1920,1080,JSON.parse(storage.get('ck_set')));
+ assert.deepEqual(restored.values(),values());
+});
+test('partial settings use startup defaults per missing or invalid channel',()=>{
+ const {values}=optionFixture(1280,720,{vol:{m:null,mu:0,sf:42},zm:0,dz:-1});
+ const s=values();
+ assert.deepEqual(s.VOL,{m:.8,mu:0,sf:.8,am:.5});
+ assert.equal(s.zm,1.2);assert.equal(s.dz,.18);assert.equal(s.msz,2);
+});
+test('turning off sound silences already playing ambience and music without waiting for another tick',()=>{
+ const {run}=optionFixture(1280,720);
+ run(`globalThis.targets=[];globalThis.pauses=0;
+   AC={currentTime:1};AUD.ok=1;
+   AUD.m={gain:{setTargetAtTime:v=>targets.push(v)}};
+   for(const k of ['sf','ui','vo','mu','am'])(AUD.b??={})[k]={gain:{setTargetAtTime(){}}};
+   albumPause=()=>pauses++;
+   const sound=pmItems().find(item=>item.n==='Sound');
+   sound.a();sound.r();`);
+ assert.deepEqual(Array.from(run('targets')),[0,.8]);
+ assert.equal(run('pauses'),1);
+});

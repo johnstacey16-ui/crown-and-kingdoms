@@ -486,10 +486,10 @@ test('Yeomen adds range without archer damage, and adds real Tower damage withou
  assert.equal(run("attackRange({k:'lbow',t:0})"),beforeRange);
  run('upB(castles[0],TE.ut1.t)');
  for(const kind of ['arc','xbow','lbow','skirm'])
-  assert.equal(run("attackRange({k:'"+kind+"',t:0})"),run('U.'+kind+'.rng')+1,kind);
+  assert.equal(run("attackRange({k:'"+kind+"',t:0})"),run('U.'+kind+'.rng')+(kind==='skirm'?1:2),kind);
  for(const kind of ['cavarch','hcan','jan','gal','tw','cs','tca'])
   assert.equal(run("attackRange({k:'"+kind+"',t:0})"),run('U.'+kind+'.rng'),kind+' excluded');
- assert.equal(run("attackRange({k:'lbow',t:1})"),beforeRange);
+ assert.equal(run("attackRange({k:'lbow',t:1})"),beforeRange-1);
  assert.equal(damage('lbow'),archerDamage);
  assert.equal(damage('tw'),towerDamage+2);
  assert.equal(damage('cs'),castleDamage);
@@ -588,7 +588,7 @@ test('Teutonic age-dependent melee armour and farm discount are scoped to their 
    assert.equal(run("combatArmor("+kinds[i]+",'p')"),base[i][1]);
   }
  }
- run('CIV[5].fx(0)');
+ run('grantCivilizationAgeResearch(0)');
  assert.equal(run('S.tech[0].armI||0'),0);
  assert.equal(run("civilizationBuildingCost('farm',0).w"),Math.round(run('B.farm.cost.w')*.6));
  assert.equal(run("civilizationBuildingCost('farm',1).w"),run('B.farm.cost.w'));
@@ -614,7 +614,7 @@ test('Teutonic defensive bonuses apply to the owner and conversion resistance fo
   assert.equal(run("civilizationGarrisonCapacity({k:'"+kind+"',t:0})"),run("GAR['"+kind+"']")+extra);
   assert.equal(run("civilizationGarrisonCapacity({k:'"+kind+"',t:1})"),run("GAR['"+kind+"']"));
  }
- run('CIV[5].fx(0)');
+ run('grantCivilizationAgeResearch(0)');
  assert.equal(run('S.tech[0].murderHoles||0'),0);
  assert.equal(run('S.tech[0].herbalMedicine||0'),0);
  run("globalThis.tc=addB(0,'tc',44,20,true);tc.rs={k:'age',t:1};upB(tc,2)");
@@ -622,7 +622,7 @@ test('Teutonic defensive bonuses apply to the owner and conversion resistance fo
  assert.equal(run('S.tech[0].murderHoles'),1);
  assert.equal(run('S.tech[0].herbalMedicine'),1);
  assert.equal(run('S.tech[1].murderHoles||0'),0);
- run('S.tech[0]={};S.age[0]=3;CIV[5].fx(0)');
+ run('S.tech[0]={};S.age[0]=3;grantCivilizationAgeResearch(0)');
  assert.equal(run('S.tech[0].murderHoles'),1);
  assert.equal(run('S.tech[0].herbalMedicine'),1);
 });
@@ -642,7 +642,7 @@ test('Teutonic Knight base and elite melee armour stack with age and blacksmith 
  assert.equal(run("combatArmor(tk,'p')"),3);
 });
 
-test('the Indians Castle trains Ghulams and applies paid Elite research to current and future units',()=>{
+test('the Hindustanis Castle trains Ghulams and applies paid Elite research to current and future units',()=>{
  const {run}=fixture();
  run("S.civ=[13,0];S.age[0]=1");
  assert.equal(run("train(castles[0],'ghulam')"),false);
@@ -694,7 +694,7 @@ test('Ghulam thrust damages one hostile unit in line behind its target',()=>{
  assert.equal(run('farther.hp'),run('U.arc.hp'),'secondary thrust cannot chain');
 });
 
-test('the Indians AI selects the Ghulam from an eligible Castle against ranged units',()=>{
+test('the Hindustanis AI selects the Ghulam from an eligible Castle against ranged units',()=>{
  const {run}=fixture();
  run("S.civ[0]=13;S.age[0]=2;aiPlanMilitaryTraining(0,{my:[],arm:[],vil:[],bl:[castles[0]],tc:castles[0],R:S.res[0],humanArmy:[],humanShips:[],navalThreatCount:0,composition:{humanCav:0,humanRanged:4,humanSiege:0,humanInf:0}})");
  assert.equal(run('castles[0].q[0]?.k'),'ghulam');
@@ -900,4 +900,192 @@ test('Cuman and Lithuanian AI value eligible queues and Burgundian Vineyards fol
  assert.ok(run("score('ut31','steppe')>score('ut31','knight')"));
  assert.ok(run("score('ut32p','spear')>score('ut32p','leitis')"));
  assert.ok(run("score('ut33','vil',[{hp:20,tg:{fm:true}}])>score('ut33','vil',[{hp:20,tg:{fm:false}}])"));
+});
+
+test('Briton range follows age and stacks with Elite, Yeomen and blacksmith research',()=>{
+ const {run}=fixture();
+ run("S.civ=[1,0];CIV[1].fx(0);globalThis.bow=addU(0,'lbow',22,24)");
+ assert.equal(run('S.tech[0].atkb'),undefined);
+ for(const age of [0,1,2,3]){
+  run('S.age[0]='+age);
+  for(const k of ['arc','xbow','lbow','skirm','cavarch','hcan','gal']){
+   const extra=['arc','xbow','lbow'].includes(k)?Math.max(0,age-1):0;
+   assert.equal(run("attackRange({k:'"+k+"',t:0})-U."+k+".rng"),extra,k);
+  }
+ }
+ assert.equal(run("unitSight(bow)-unitSight(bow,{...S,age:[1,3]})"),2);
+ run('S.tech[0].atkR2=1;S.tech[0].ut1=1');
+ assert.equal(run('attackRange(bow)'),11);
+ assert.equal(run("research(castles[0],'eliteLongbowman')"),true);
+ run('upB(castles[0],TE.eliteLongbowman.t)');
+ assert.equal(run('attackRange(bow)'),12);
+ assert.equal(run('U.lbow.dmg+S.tech[0].atkb.lbow'),7);
+ assert.equal(run("attackRange(addU(0,'lbow',24,25))"),12);
+});
+
+test('Briton Town Centre price agrees across previews and actual host payment',()=>{
+ const {run}=fixture();
+ run("S.civ=[1,0];S.age=[2,2];globalThis.worker=addU(0,'vil',45,38);addB(0,'outpost',40,35,true);mode='play'");
+ for(const age of [1,2,3]){
+  run('globalThis.preview={...S,age:['+age+',3]}');
+  for(const entry of ["technologyTreeModel(0,preview).buildings.find(b=>b.id==='tc')","CK_GAME_COMMANDS.buildOptions(preview,0).flat().find(o=>o.value==='tc')"])
+   assert.deepEqual(JSON.parse(run('JSON.stringify('+entry+'.cost)')),{w:age<2?275:138,s:100});
+ }
+ assert.equal(run("civilizationBuildingCost('tc',1).w"),275);
+ const command="CK_GAME_COMMANDS.execute({type:'build',entities:[worker.netId],value:'tc',point:{x:44,y:40}},0,2)";
+ run("S.res[0]={w:137,s:100,f:0,g:0}");
+ assert.equal(run(command),false);
+ run('S.res[0].w++');
+ assert.equal(run(command),true);
+ assert.equal(run('S.res[0].w+S.res[0].s'),0);
+});
+
+test('Briton shepherds gather faster without adding food or moving resource tiles',()=>{
+ const {run}=fixture();
+ run("civ=0;aiCiv=3;seedOv=123456;startAge=0;newGame();globalThis.layout=()=>JSON.stringify(S.nodes.map(n=>[n.x,n.y,n.k,n.amt]))");
+ const baseline=run('layout()');
+ run("civ=1;newGame();globalThis.flock=S.nodes.filter(n=>n.herdable===1)");
+ assert.equal(run('layout()'),baseline);
+ assert.equal(run('flock.length'),2);
+ run("globalThis.v={k:'vil',t:0}");
+ assert.equal(run('gm(v,flock[0])'),1.25);
+ assert.equal(run("gm({...v,t:1},flock[0])"),1);
+ for(const resource of ['{an:1}','{fm:1}','{}','{fi:1}'])
+  assert.equal(run("gm(v,{k:'f',..."+resource+"})"),1);
+ assert.equal(run('saveG()'),true);
+ assert.equal(run('loadG()'),true);
+ assert.equal(run('S.nodes.filter(n=>n.herdable===1).length'),2);
+});
+
+test('Byzantine counter prices agree across the tree, peer menu, payment and refunds after upgrades',()=>{
+ const {run}=fixture(),copy=code=>JSON.parse(run('JSON.stringify('+code+')'));
+ run('S.civ=[0,3];S.tech[1]={pike:1,halb:1,hcamel:1,elsk:1}');
+ for(const [building,unit,price,x] of [['bar','spear',{f:26,w:19},10],['rng','skirm',{f:19,w:26},16],['stable','camel',{f:41,g:45},22]]){
+  run(`globalThis.trainer=addB(1,'${building}',${x},10,true);globalThis.kind='${unit}'`);
+  assert.deepEqual(copy('unitTrainingCost(0,kind)'),copy('U[kind].cost'));
+  assert.deepEqual(copy('technologyTreeModel(1).buildings.find(b=>b.id===trainer.k).units.find(u=>u.id===kind).cost'),price);
+  assert.deepEqual(copy('CK_GAME_COMMANDS.buildingOptions(S,1,trainer).find(o=>o.value===kind).cost'),price);
+  const budget={w:0,g:0,s:0,...price};
+  run(`S.res[1]=${JSON.stringify(budget)};S.res[1].f--`);
+  assert.equal(run('train(trainer,kind)'),false);
+  assert.equal(run('S.res[1].f++;train(trainer,kind)'),true);
+  assert.deepEqual(copy('S.res[1]'),{f:0,w:0,g:0,s:0});
+  assert.deepEqual(copy('trainer.q[0].paidCost'),price);
+  assert.equal(run('cancelQ(trainer)'),true);
+  assert.deepEqual(copy('S.res[1]'),budget);
+ }
+ for(const k of ['knight','cata','camelscout','flamecamel','arc'])
+  assert.deepEqual(copy(`unitTrainingCost(1,'${k}')`),copy(`U.${k}.cost`));
+});
+
+test('Byzantine AI can spend exactly the discounted spear price above its Castle Age reserve',()=>{
+ const {run}=fixture();
+ run(`S.civ[1]=3;S.age[1]=1;S.res[1]={f:825,w:19,g:200,s:0};
+  addB(1,'rng',10,10,true);addB(1,'stable',16,10,true);
+  globalThis.bar=addB(1,'bar',22,10,true);
+  globalThis.plan=()=>aiPlanMilitaryTraining(1,{my:[],arm:Array(8).fill({k:'mil'}),vil:Array(22),bl:[bar],tc:castles[1],
+   R:S.res[1],humanArmy:[],humanShips:[],navalThreatCount:0,composition:{humanCav:3,humanRanged:0,humanSiege:0,humanInf:0}})`);
+ assert.equal(run('ageRequirements(1).ready'),true);
+ assert.equal(run('plan();bar.q.length'),0);
+ assert.equal(run('S.res[1].f++;plan();bar.q[0]?.k'),'spear');
+ assert.equal(run('S.res[1].f===800&&S.res[1].g===200&&S.res[1].w===0'),true);
+});
+
+test('War Elephant trample follows the struck Castle edge and respects secondary footprints',()=>{
+ const {run}=fixture();
+ run(`S.civ=[4,1];S.dip=createDiplomacy(2);
+  globalThis.ele=addU(0,'ele',29.3,20.4);
+  globalThis.guard=addU(1,'mil',29.5,20.4);
+  globalThis.distant=addU(1,'mil',29.49,20.4);
+  globalThis.hidden=addU(1,'mil',29.8,20.4);hidden.ld=castles[1];
+  globalThis.wall=addB(1,'wall',30,19,true);
+  globalThis.farWall=addB(1,'wall',30+castles[1].s,20,true);
+  for(const e of [guard,distant,hidden,wall,farWall])e.hp=1000;
+  research(castles[0],'eliteWarElephant');upB(castles[0],TE.eliteWarElephant.t);
+  S.tech[0].forging=1;dmgT(ele,castles[1])`);
+ assert.equal(run("1000-guard.hp"),run("10.5-combatArmor(guard,'m')"));
+ assert.equal(run("1000-wall.hp"),run("Math.max(1,10.5-combatArmor(wall,'m'))"));
+ for(const k of ['distant','hidden','farWall'])assert.equal(run(k+'.hp'),1000,k);
+});
+
+test('War Elephants retain their building attack at both ranks and respect defensive research',()=>{
+ const {run}=fixture();
+ run(`S.civ=[4,4];globalThis.attacker=addU(0,'ele',29.4,21);
+  globalThis.strike=()=>{const target=castles[1],before=target.hp;
+   dmgT(attacker,target);return before-target.hp+combatArmor(target,'m')}`);
+ assert.equal(run('strike()'),45);
+ run("research(castles[0],'eliteWarElephant');upB(castles[0],TE.eliteWarElephant.t)");
+ assert.equal(run('strike()'),50);
+ assert.equal(run('S.tech[1].ut4p=1;strike()'),20+30*.75);
+ run("castles[1]=addB(1,'feitoria',35,20,true);S.tech[1].mas=1");
+ assert.equal(run('strike()'),47);
+});
+
+test('Viking allies discount Dock menus and construction once, using the supplied diplomacy',()=>{
+ const {run}=fixture();
+ run(`S.civ=[0,7];S.dip=createDiplomacy(2);setDiplomacy(0,1,'ally');
+  globalThis.worker=addU(0,'vil',45,38);mode='play';
+  for(let y=42;y<48;y++)for(let x=40;x<52;x++)S.wt[y*W+x]=1`);
+ assert.equal(run("civilizationBuildingCost('dock',1).w"),128);
+ assert.equal(run("civilizationBuildingCost('dock',0,[0,7,7],S.tech,S.age,[['self','ally','ally']]).w"),128);
+ for(const expr of ["technologyTreeModel(0,preview).buildings.find(b=>b.id==='dock')","CK_GAME_COMMANDS.buildOptions(preview,0).flat().find(o=>o.value==='dock')"]){
+  run('globalThis.preview={...S,dip:createDiplomacy(2)}');
+  assert.equal(run(expr+'.cost.w'),150);
+  run('preview=S');
+  assert.equal(run(expr+'.cost.w'),128);
+ }
+ const command="CK_GAME_COMMANDS.execute({type:'build',entities:[worker.netId],value:'dock',point:{x:44,y:40}},0,2)";
+ run('S.res[0].w=127');
+ assert.equal(run(command),false);
+ run("S.res[0].w++;setDiplomacy(0,1,'neutral')");
+ assert.equal(run(command),false);
+ run("setDiplomacy(0,1,'ally')");
+ assert.equal(run(command),true);
+ assert.equal(run('S.res[0].w'),0);
+ assert.equal(run('B.dock.cost.w'),150);
+});
+
+test('AI Dock selection and payment share the Viking team price',()=>{
+ const {run}=fixture();
+ run(`S.civ=[7,0];S.dip=createDiplomacy(2);setDiplomacy(0,1,'ally');
+  globalThis.town=addB(1,'tc',40,30,true);globalThis.builder=addU(1,'vil',43,34);
+  for(let y=42;y<48;y++)for(let x=40;x<52;x++)S.wt[y*W+x]=1;
+  S.res[1].w=127;aiDock([builder],town,1)`);
+ assert.equal(run("S.bs.some(b=>b.k==='dock')"),false);
+ run('S.res[1].w++;aiDock([builder],town,1)');
+ assert.equal(run("builder.tg?.k"),'dock');
+ assert.equal(run('S.res[1].w'),0);
+});
+
+test('Japanese resource buildings share half-price quotes and payments without discounting allies',()=>{
+ for(const kind of ['mill','lumber','mine']){
+  const {run}=fixture();
+  run(`S.civ=[11,0];S.age=[0,0];S.dip=createDiplomacy(2);setDiplomacy(0,1,'ally');
+   globalThis.kind='${kind}';globalThis.worker=addU(0,'vil',45,38);mode='play';
+   globalThis.quote=(world,team)=>CK_GAME_COMMANDS.buildOptions(world,team).flat().find(o=>o.value===kind).cost.w;
+   globalThis.placeSite=()=>CK_GAME_COMMANDS.execute({type:'build',entities:[worker.netId],value:kind,point:{x:44,y:40}},0,2)`);
+  assert.equal(run('quote(S,0)'),50);
+  assert.equal(run('quote(S,1)'),100);
+  assert.equal(run('quote({...S,civ:[0,11]},1)'),50);
+  assert.equal(run('technologyTreeModel(0,S).buildings.find(b=>b.id===kind).cost.w'),50);
+  assert.equal(run("civilizationBuildingCost('farm',0).w"),run('B.farm.cost.w'));
+  assert.equal(run('S.res[0].w=49;placeSite()'),false);
+  assert.equal(run('S.res[0].w++;placeSite()'),true);
+  assert.equal(run('S.res[0].w'),0);
+  assert.equal(run('B[kind].cost.w'),100);
+ }
+});
+
+test('Japanese AI places a reachable camp at exactly the discounted budget',()=>{
+ for(const [kind,resource] of [['mill','f'],['lumber','w'],['mine','g']]){
+  const {run}=fixture();
+  run(`S.civ=[0,11];S.age=[0,0];addB(1,'tc',40,30,true);
+   globalThis.builder=addU(1,'vil',43,34);addN('${resource}',53,41,200);
+   globalThis.attempt=()=>aiNear([builder],'${kind}',['${resource}'],1);
+   S.res[1].w=49;attempt()`);
+  assert.equal(run("builder.o==='b'"),false);
+  run('S.res[1].w++;attempt()');
+  assert.equal(run('builder.tg?.k'),kind);
+  assert.equal(run('S.res[1].w'),0);
+ }
 });

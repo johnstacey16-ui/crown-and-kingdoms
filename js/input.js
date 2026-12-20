@@ -70,9 +70,9 @@ if(!d||!Number.isInteger(d.s)||d.s<1||d.s>W||d.s>H){place=null;note('Building pl
 const s=d.s,lock=bLock(place.k);place.x=cl(Math.round(wx-s/2),0,W-s);place.y=cl(Math.round(wy-s/2),0,H-s);place.ok=!lock&&okPlace(0,place.k,place.x,place.y)&&can(0,civilizationBuildingCost(place.k,0));
 if(E[0]){const k=place.k,d=B[k];if(lock)return note(lock);if(!okPlace(0,k,place.x,place.y))return note('Cannot build there');if(!can(0,civilizationBuildingCost(k,0)))return note('Not enough resources');let vs=selectedBuilders(k);if(!vs.length){const v=nearV(place.x,place.y);if(v)vs=[v]}if(!vs.length)return note(k==='donjon'?'No available Sicilian Serjeants or villagers':'No available villagers');
 let collected=0;
-if(k==='farm'){const n=addN('f',place.x,place.y,farmFood(0),1);
+if(k==='farm'){const n=plantFarm(0,place.x,place.y);
 if(!n)return note('Cannot build there');
-n.t=0;pay(0,d.cost);if(typeof grantFolwarkFarmFood==='function')collected=grantFolwarkFarmFood(n,0);for(const u of vs){
+pay(0,civilizationBuildingCost(k,0));if(typeof grantFolwarkFarmFood==='function')collected=grantFolwarkFarmFood(n,0);for(const u of vs){
  const own=farmAvailableTo(u,n),other=!own?findReachableAutoNode(u,'f',36):null;
  if(own||other){u.o='g';u.tg=own?n:other.n;u.ct='f';u.p=own?[]:other.route;u.rp=own?0:1;u.ret=0;u.car=0}
  else{u.o='i';u.tg=null;u.p=[];u.rp=0}
@@ -96,7 +96,7 @@ function ctl(dt){if(mode!=='play')cancelShortcutGesture();if(E.some(Boolean)&&aI
 if(mode==='remap'){if(rw){const b=ER.findIndex((v,i)=>v&&i!==9);if(b>=0){BM[RA[ri][0]]=b;rw=0;sv()}return}
 if(ER[12])ri=(ri+RA.length-1)%RA.length;if(ER[13])ri=(ri+1)%RA.length;if(ER[0])rw=1;if(ER[2]){BM={};sv()}if(ER[9]||ER[1])mode=rbk;return}
 if(mode==='obj'){objectiveCtl();return}
-if(mode==='tree'){const TL=treeLines();if(E[13])tsc=Math.min(Math.max(0,TL.length-1),tsc+1);if(E[12])tsc=Math.max(0,tsc-1);if(E[1]||E[0]||E[9])mode='pause';return}
+if(mode==='tree'){treeCtl();return}
 if(mode==='info'){infoCtl();return}
 if(mode==='title'){titleCtl();return}
 if(mode==='multiplayer'){if(window.CK_NET)window.CK_NET.control(dt);else mode='title';return}

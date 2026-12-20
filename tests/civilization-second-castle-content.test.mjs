@@ -115,6 +115,38 @@ test('Viking Bogsveigar adds one damage to Archer and Crossbowman attacks only',
  assert.equal(hit(),before,'foreign civ cannot forge Bogsveigar');
 });
 
+test('Japanese infantry attack faster from Feudal Age onward',()=>{
+ const run=game(11);
+ for(const age of [0,1,2,3]){
+  run('S.age[0]='+age);
+  for(const k of ['mil','spear','saml','arc','knight','treb','vil']){
+   const base=run("U['"+k+"'].cd");
+   const bonus=age>=1&&['mil','spear','saml'].includes(k);
+   assert.equal(run("attackReload({k:'"+k+"',t:0})"),bonus?base*.75:base,k+' age '+age);
+   assert.equal(run("attackReload({k:'"+k+"',t:1})"),base);
+  }
+ }
+});
+
+test('Yasama adds two arrows to Japanese towers only after research',()=>{
+ const run=game(11);
+ run(`S.g.fill(0);S.wt.fill(0);S.el.fill(0);S.nd.fill(null);S.ex.fill(1);S.vs.fill(1);
+  globalThis.tower=addB(0,'tower',25,18,true);
+  globalThis.enemy=addU(1,'mil',27,22);enemy.hp=1000;
+  globalThis.volley=b=>{S.pj=[];b.cd=0;upB(b,.1);return S.pj.length}`);
+ assert.equal(run('volley(tower)'),1);
+ assert.equal(run("research(castle,'ut11')"),true);
+ assert.equal(run('volley(tower)'),1);
+ run('upB(castle,TE.ut11.t+.1)');
+ assert.equal(run('volley(tower)'),3);
+ assert.equal(run('new Set(S.pj.map(p=>p.x+"/"+p.y)).size'),3);
+ assert.equal(run('S.pj.every(p=>p.t===enemy)'),true);
+ assert.equal(run('volley(castle)'),1);
+ assert.equal(run("volley(addB(0,'tc',25,23,true))"),1);
+ assert.equal(run("tower.cg=[addU(0,'arc',26,19)];tower.cg[0].ld=tower;volley(tower)"),4);
+ assert.equal(run('S.civ[0]=1;volley(tower)'),2);
+});
+
 test('Japanese Kataparuto speeds up actual Trebuchet attacks without affecting other siege',()=>{
  const run=game(11);
  const base=run("attackReload({k:'treb',t:0})");
@@ -122,7 +154,7 @@ test('Japanese Kataparuto speeds up actual Trebuchet attacks without affecting o
  assert.equal(run('S.res[0].w'),9450);
  assert.equal(run('S.res[0].g'),9700);
  run('upB(castle,60.1)');
- assert.ok(Math.abs(run("attackReload({k:'treb',t:0})")-base/1.33)<1e-9);
+ assert.ok(Math.abs(run("attackReload({k:'treb',t:0})")-base*.75)<1e-9);
  assert.equal(run("attackReload({k:'treb',t:1})"),base);
  assert.equal(run("attackReload({k:'ram',t:0})"),run("attackReload({k:'ram',t:1})"));
  run('S.civ[0]=1');
@@ -134,7 +166,7 @@ test('four new Elite upgrades are properly priced, paid and apply to new and exi
  for(const [id,key] of [[4,'eliteWarElephant'],[6,'eliteWoadRaider'],[7,'eliteBerserk'],[11,'eliteSamurai']]){
   run('S.civ[0]='+id+';S.tech[0]={};S.age[0]=3;castle.rs=null;castle.q=[];S.res[0]={f:10000,w:10000,g:10000,s:10000}');
   const unit=run('CIV['+id+'].uu'),tech=JSON.parse(run('JSON.stringify(TE.'+key+')'));
-  run("globalThis.hero={k:'"+unit+"',t:0,hp:U['"+unit+"'].hp,x:10,y:10};S.us=[hero]");
+  run("globalThis.hero={k:'"+unit+"',t:0,hp:unitMaxHealth('"+unit+"',0),x:10,y:10};S.us=[hero]");
   assert.equal(tech.age,3);
   assert.ok(run("rsOf(castle).includes('"+key+"')"));
   assert.ok(!run("rsOf({k:'castle',t:1}).includes('"+key+"')"));
@@ -143,8 +175,8 @@ test('four new Elite upgrades are properly priced, paid and apply to new and exi
   assert.equal(run('S.res[0].f'),10000-(tech.cost.f||0));
   assert.equal(run('S.res[0].g'),10000-(tech.cost.g||0));
   run('upB(castle,'+(tech.t+.1)+')');
-  assert.equal(run('hero.hp'),before+tech.hpb[unit]);
-  assert.equal(run("mhp({k:'"+unit+"',t:0})"),before+tech.hpb[unit]);
+  assert.equal(run('hero.hp'),id===7?90:before+tech.hpb[unit]);
+  assert.equal(run("mhp({k:'"+unit+"',t:0})"),id===7?90:before+tech.hpb[unit]);
   assert.equal(run("eliteUniqueUnitUpgrade('"+unit+"',1)"),null);
  }
 });
@@ -214,4 +246,112 @@ test('Chieftains follows ranged-infantry projectile snapshots through reload and
  assert.equal(run('1000-victim.hp'),run("Math.max(1,U.gbeto.dmg+5-combatArmor(victim,'p'))"));
  run("attacker=addU(0,'bers',30,30);victim=addU(1,'knight',30.5,30)");
  const upgraded=chieftainsHit(run);run('S.tech[0].ut7=0');assert.equal(chieftainsHit(run),upgraded-5);
+});
+
+test('Celtic infantry speed tracks age while lumberjacks retain their separate work bonus',()=>{
+ const run=game(6);
+ run("CIV[6].fx(0);globalThis.raider=addU(0,'woad',26,26)");
+ for(const [age,rate] of [1.05,1.1,1.15,1.2].entries()){
+  run('S.age[0]='+age);
+  assert.equal(run('unitSpeed(raider)'),run('U.woad.sp')*rate);
+  for(const k of ['mil','spear','knight','ram','arc','vil']){
+   const base=run('U.'+k+'.sp');
+   assert.equal(run(`unitSpeed({k:'${k}',t:0})`),base*(['mil','spear'].includes(k)?rate:1));
+   assert.equal(run(`unitSpeed({k:'${k}',t:1})`),base);
+  }
+ }
+ assert.equal(run("gm({k:'vil',t:0},{k:'w'})"),1.15);
+ assert.equal(run("gm({k:'vil',t:0},{k:'s'})"),1);
+ assert.equal(run("gm({k:'vil',t:1},{k:'w'})"),1);
+});
+
+test('Celtic siege attacks 25% faster before and after Furor Celtica, including ground fire',()=>{
+ const run=game(6);
+ for(const researched of [0,1]){
+  run('S.tech[0].ut6='+researched);
+  for(const k of ['ram','mang','scor','treb','bomb','gal','woad','cs','knight']){
+   const base=run('U.'+k+'.cd');
+   const siege=['ram','mang','scor','treb','bomb'].includes(k);
+   assert.equal(run(`attackReload({k:'${k}',t:0})`),siege?base/1.25:base,k);
+   assert.equal(run(`attackReload({k:'${k}',t:1})`),base,k);
+  }
+ }
+ run("globalThis.engineUnit=addU(0,'mang',26,26);engineUnit.ag={x:31,y:26};engineUnit.cd=0;updateGroundAttack(engineUnit,.1)");
+ assert.equal(run('S.pj.length'),1);
+ assert.equal(run('engineUnit.cd'),run('U.mang.cd')/1.25);
+});
+
+test('Celtic age speed replaces Squires in Barracks, projected rosters and restored movement',()=>{
+ const run=game(6);
+ run("globalThis.barracks=addB(0,'bar',32,32,true)");
+ assert.equal(run("rsOf(barracks).includes('squires')"),false);
+ assert.equal(run("rsOf(barracks,[1,6]).includes('squires')"),true);
+ assert.equal(run("research(barracks,'squires')"),false);
+ assert.equal(run('barracks.rs'),undefined);
+ run('S.tech[0].squires=1');
+ assert.equal(run("unitSpeed({k:'mil',t:0})"),run('U.mil.sp')*1.2);
+});
+
+test('Viking infantry keep wounds across ages, tier upgrades and a save',()=>{
+ const run=game(7);
+ run(`S.age[0]=0;CIV[7].fx(0);
+  globalThis.town=addB(0,'tc',12,12,true);
+  globalThis.infantry=addU(0,'mil',18,18);infantry.hp-=7;
+  globalThis.lost=addU(0,'mil',18,19);lost.hp=0`);
+ for(const [age,max] of [40,44,46,48].entries()){
+  if(age)run("town.rs={k:'age',t:1};upB(town,1)");
+  assert.equal(run("infantry.hp"),max-7);
+  assert.equal(run("addU(0,'mil',18,20).hp"),max);
+  assert.equal(run('lost.hp'),0);
+  assert.equal(run("unitMaxHealth('mil',1)"),40);
+  assert.equal(run("unitMaxHealth('arc',0)"),run('U.arc.hp'));
+ }
+ run("globalThis.berserk=addU(0,'bers',23,20);berserk.hp-=5;globalThis.fallen=addU(0,'bers',22,19);fallen.hp=0");
+ assert.equal(run("research(castle,'eliteBerserk')"),true);
+ run("upB(castle,TE.eliteBerserk.t+.1)");
+ assert.equal(run('berserk.hp'),85);
+ assert.equal(run('fallen.hp'),0);
+ assert.equal(run("addU(0,'bers',24,21).hp"),90);
+ assert.equal(run("saveG(false,'ck_infantry')&&loadG(false,'ck_infantry')"),true);
+ assert.equal(run("S.us.find(u=>u.k==='bers').hp"),85);
+ assert.equal(run("unitMaxHealth('bers',0)"),90);
+});
+
+// https://liquipedia.net/ageofempires/Spanish/Age_of_Empires_II
+test('Spanish Villagers build faster, with separate Wonder progress and stacking Treadmill Crane',()=>{
+ const run=game(14);
+ run(`S.g.fill(0);S.wt.fill(0);S.nd.fill(null);
+  globalThis.progress=(team,kind,x)=>{
+   const site=addB(team,kind,x,24,false),worker=addU(team,'vil',x-.5,24.5);
+   worker.o='b';worker.tg=site;upU(worker,1);
+   return site.pr;
+  }`);
+ assert.equal(run("progress(1,'house',12)"),1);
+ assert.equal(run("progress(0,'house',18)"),1.3);
+ assert.equal(run("progress(0,'wonder',26)"),1.2);
+ assert.equal(run("S.tech[0].crane=1;progress(0,'house',34)"),1.3*1.2);
+});
+
+test('Spanish gunpowder units reload at 118% of normal rate without speeding up archers or siege generally',()=>{
+ const run=game(14);
+ for(const k of ['conq','hcan','bomb','cgal','arc','treb','gal']){
+  const rate=['arc','treb','gal'].includes(k)?1:1.18;
+  assert.equal(run(`attackReload({k:'${k}',t:0})`),run(`attackReload({k:'${k}',t:1})`)/rate,k);
+ }
+});
+
+test('Supremacy gives only Spanish Villagers both armour bonuses after completion and reload',()=>{
+ const run=game(14);
+ run(`globalThis.protection=(t,k)=>['m','p'].map(cls=>combatArmor({t,k},cls)).join(',');
+  S.tech[1].ut14=1`);
+ const initial=run("protection(0,'vil')"),soldier=run("protection(0,'mil')");
+ const expected=initial.split(',').map(n=>Number(n)+2).join(',');
+ assert.equal(run("research(castle,'ut14')"),true);
+ assert.equal(run("protection(0,'vil')"),initial);
+ run('upB(castle,60.1)');
+ assert.equal(run("protection(0,'vil')"),expected);
+ assert.equal(run("protection(0,'mil')"),soldier);
+ assert.equal(run("protection(1,'vil')"),initial);
+ assert.equal(run("saveG(false,'supremacy')&&loadG(false,'supremacy')"),true);
+ assert.equal(run("protection(0,'vil')"),expected);
 });

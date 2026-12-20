@@ -71,7 +71,7 @@
           "stable"
         ],
         "source": "https://ageofempires.fandom.com/wiki/Camel_Rider_(Age_of_Empires_II)",
-        "note": "C&K Indians maps to reference Hindustanis; Chinese no longer have Camel Riders."
+        "note": "Hindustanis retain civilization ID 13. Chinese lack Camel Riders."
       },
       {
         "unit": "eagle",
@@ -551,7 +551,7 @@
     },
     {
       "id": 13,
-      "name": "Indians",
+      "name": "Hindustanis",
       "uniqueUnit": "ghulam",
       "uniqueTechnology": "ut13",
       "rulepack": "medieval",

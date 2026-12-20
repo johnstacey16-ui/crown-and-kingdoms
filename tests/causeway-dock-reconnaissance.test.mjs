@@ -87,15 +87,16 @@ test('discovered Causeway shoreline allows a paid Dock foundation and finished s
   globalThis.causewayRun=code=>eval(code);
  `,sandbox,{timeout:15000});
  const c=sandbox.causewayRun;
- const initialWood=c('S.res[0].w'),initialTech=c('JSON.stringify(S.tech[0])');
+ const initialTech=c('JSON.stringify(S.tech[0])');
  const outcome=JSON.parse(c(`(()=>{
   let founded=null,completed=null,paid=null;
   for(let i=0;i<270*30&&!S.over;i++){
    if(i%30===0){
     campaignScoutCauseway(recon);
+    const before=S.res[0].w;
     builder.place('dock',1);
     const dock=S.bs.find(b=>b.t===0&&b.k==='dock'&&b.hp>0);
-    if(dock&&!founded){founded=S.t;paid=S.res[0].w}
+    if(dock&&!founded){founded=S.t;paid=before-S.res[0].w}
     if(dock?.done){completed=S.t;break}
    }
    step(1/30);
@@ -109,7 +110,7 @@ test('discovered Causeway shoreline allows a paid Dock foundation and finished s
  assert.ok(outcome.scoutOrders>0,'the scouting mission uses a live Knight');
  assert.ok(outcome.founded!==null,'normal player-side construction starts a Dock foundation');
  assert.equal(outcome.orders.filter(x=>x.kind==='dock').length,1,'Dock must be ordered and paid only once');
- assert.equal(outcome.paid,initialWood-c('B.dock.cost.w'),'no free foundation may be granted');
+ assert.equal(outcome.paid,c('B.dock.cost.w'),'no free foundation may be granted');
  assert.equal(outcome.activeDock,true,'a real Villager must finish the Dock');
  assert.equal(outcome.waterAccess,true,'completed Dock borders the main navigable sea');
  assert.equal(outcome.shipSpawn,true,'ship production must have an unobstructed water exit');

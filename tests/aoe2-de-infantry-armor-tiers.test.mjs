@@ -5,7 +5,6 @@ import {blacksmithArmorFixture} from './helpers/headless-game.mjs';
 // AoE2: DE 185872, SiegeEngineers/aoe2techtree data/data.json
 // c4f7da961e82a8231b1ba49459949c4d6e479bc8:
 // Scale Mail 74 (universal), Chain Mail 76, Plate Mail 77.
-// Legacy C&K "Indians" is modern Hindustanis.
 const EXPECTED=Object.freeze({
   "Franks": "cp",
   "Britons": "cp",
@@ -20,7 +19,7 @@ const EXPECTED=Object.freeze({
   "Chinese": "cp",
   "Japanese": "cp",
   "Khmer": "c",
-  "Indians": "c",
+  "Hindustanis": "c",
   "Spanish": "cp",
   "Italians": "cp",
   "Slavs": "cp",

@@ -10,8 +10,6 @@ const okPlace = simulation.slice(start, end);
 
 assert.match(okPlace, /^function okPlace\(t,k,x,y\)\{if\(!S\|\|!B\[k\]\|\|!Number\.isInteger\(t\)\|\|!S\.tech\[t\]\|\|!Number\.isInteger\(x\)\|\|!Number\.isInteger\(y\)\)return false/,
   'Reject missing game state, invalid building/team and non-integer coordinates before reading dimensions');
-assert.match(okPlace, /if\(x<1\|\|y<1\|\|x\+s>W-1\|\|y\+s>H-1\)return false/,
-  'Keep map boundary checks');
 assert.match(okPlace, /if\(S\.g\[n\]\|\|S\.wt\[n\]\|\|\(t===0&&!S\.ex\[n\]\)\)return false/,
   'Keep terrain, water and player exploration placement restrictions');
 
@@ -24,8 +22,9 @@ vm.runInContext(okPlace,ctx);
 const place=(team,kind,x,y)=>vm.runInContext('okPlace('+JSON.stringify(team)+','+JSON.stringify(kind)+','+JSON.stringify(x)+','+JSON.stringify(y)+')',ctx);
 assert.equal(place(0,'house',5,5),true,'clear explored foundations permit construction');
 for(const args of [[-1,'house',5,5],[2,'house',5,5],[0,'missing',5,5],[0,'house',5.5,5],
- [0,'house',5,NaN],[0,'house',0,5],[0,'house',15,5]])
+ [0,'house',5,NaN],[0,'house',-1,5],[0,'house',5,-1],[0,'house',5,15],[0,'house',15,5]])
  assert.equal(place(...args),false,'invalid placement safely rejected: '+args);
+for(const x of [0,W-2])for(const y of [0,H-2])assert.equal(place(0,'house',x,y),true,'flush corner permitted');
 S.us.push({hp:25,ld:null,x:5.5,y:5.5,t:1});
 assert.equal(place(0,'house',5,5),false,'even enemy troops cannot be trapped under a foundation');
 S.us[0].ld={};

@@ -1626,7 +1626,7 @@ test('Caravanserai construction is paid and checked on the host for both eligibl
   const c=fixture(),builder=team?c.ids.guest:c.ids.worker,point={x:team?30:23,y:25};
   c.run((team?'guest':'worker')+'.y=24.5;S.civ['+team+']=0;S.age['+team+']=3;addB('+team+',"house",'+point.x+',21,true)');
   const order={type:'build',entities:[builder],value:'caravanserai',point};
-  assert.match(c.view(team).battlefield.construction[1].find(option=>option.value==='caravanserai').locked,/Only Persians and Indians/);
+  assert.match(c.view(team).battlefield.construction[1].find(option=>option.value==='caravanserai').locked,/Only Persians and Hindustanis/);
   assert.equal(c.act(order,team),false);
   c.run('S.civ['+team+']='+civ+';S.age['+team+']=2');
   assert.equal(c.act(order,team),false);
@@ -1832,4 +1832,41 @@ test('authenticated Y build shortcut consumes the projected Hunnic camp option a
  assert.equal(c.run('S.res[0].w'),0);
  assert.equal(c.run('S.res[0].s'),0);
  assert.equal(c.run('capOf(0)'),20,'unfinished construction cannot supply population');
+});
+
+test('multiplayer blueprint snaps to either outer edge without a one-tile margin',()=>{
+ const c=fixture(),before=c.worldHash();
+ for(const side of [0,1]){
+  const f=mapFixture(c);
+  f.map.choose({x:21.5,y:21.5});f.map.control({7:true},{7:true});
+  f.map.control({0:true},{7:true,0:true});f.map.control({},{});
+  const w=c.run('W'),h=c.run('H');
+  f.map.choose({x:side?w-.01:0,y:side?h-.01:0});
+  assert.equal(f.orders[0].value,'house');
+  assert.deepEqual({...f.orders[0].point},{x:side?w-2:0,y:side?h-2:0});
+  assert.equal(c.worldHash(),before);
+ }
+});
+
+test('Savar research updates local, owned, visible enemy and Stable labels only on completion',()=>{
+ const c=fixture();
+ c.run(`S.civ=[4,0];S.age[0]=3;S.tech[0].cavl=1;
+  globalThis.stable=addB(0,'stable',32,30,true);
+  globalThis.rider=addU(0,'knight',26.5,22.5);
+  globalThis.foreign=addU(1,'knight',27.5,23.5);`);
+ const id=c.run('rider.netId'),stable=c.run('stable.netId');
+ const check=name=>{
+  const before=c.worldHash(),owner=c.view(0),peer=c.view(1);
+  assert.equal(c.run("unitName('knight',0)"),name);
+  assert.equal(owner.units.find(u=>u.id===id).label,name);
+  assert.equal(peer.battlefield.enemies.find(u=>u.id===id).label,name);
+  assert.equal(owner.buildings.find(b=>b.id===stable).commands.find(o=>o.value==='knight').label,name);
+  assert.equal(peer.units.find(u=>u.id===c.run('foreign.netId')).label,'Knight');
+  assert.equal(c.worldHash(),before);
+ };
+ assert.equal(c.act({type:'research',entities:[stable],value:'savar'}),true);
+ c.run('upB(stable,TE.savar.t-1)');
+ check('Cavalier');
+ c.run('upB(stable,1)');
+ check('Savar');
 });

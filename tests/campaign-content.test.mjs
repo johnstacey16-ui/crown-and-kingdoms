@@ -361,6 +361,8 @@ function constructionFixture(){
  const {source,sandbox}=headlessGame();vm.createContext(sandbox);
  vm.runInContext(source+'\n'+campaignConstruction+`
   startScenario(0);S.age[0]=2;
+  // Isolate construction costs from income while these foundations complete.
+  S.sel=S.us.filter(u=>u.t===0&&u.k==='vil');stopSel();S.sel=[];
   globalThis.builder=createCampaignBuilder(tcOf(0));
   globalThis.observed=[];
   const originalAddB=addB;

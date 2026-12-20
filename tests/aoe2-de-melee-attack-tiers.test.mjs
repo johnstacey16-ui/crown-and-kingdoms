@@ -22,7 +22,7 @@ const EXPECTED=Object.freeze({
   "Chinese": "fib",
   "Japanese": "fib",
   "Khmer": "fib",
-  "Indians": "fib",
+  "Hindustanis": "fib",
   "Spanish": "fib",
   "Italians": "fib",
   "Slavs": "fib",
@@ -178,4 +178,48 @@ test('current-game researched melee upgrades survive ordinary save/load',()=>{
  assert.equal(c('saveG()'),true);
  assert.equal(c('loadG()'),true);
  assert.equal(c('meleeResearchAttackBonus(S.tech[0])'),4);
+});
+
+test('Magyar age advances grant melee attack once per age without charging a Blacksmith order',()=>{
+ const c=fixture();
+ c(`S.civ=[25,0];S.age=[0,0];globalThis.tc=addB(0,'tc',20,20,true);
+    globalThis.budget=JSON.stringify(S.res)`);
+ const keys=['forging','ironCasting','blastFurnace'];
+ for(let age=0;age<=3;age++){
+  if(age)c("tc.rs={k:'age',t:1};upB(tc,1)");
+  c('grantCivilizationAgeResearch(0)');
+  assert.equal(c('S.age[0]'),age);
+  assert.equal(c("meleeResearchAttackBonus(S.tech[0],'scout',0)"),[0,1,2,4][age]);
+  for(const [index,key] of keys.entries()){
+   assert.equal(c('!!S.tech[0].'+key),index<age);
+   assert.equal(c('!!S.tech[1].'+key),false);
+   assert.equal(c("research(smiths[0],'"+key+"')"),false);
+   assert.equal(c("JSON.stringify(researchCost(smiths[0],'"+key+"'))"),'{}');
+   assert.ok(c("researchCost(smiths[1],'"+key+"').f")>0);
+  }
+  assert.equal(c('JSON.stringify(S.res)===budget'),true);
+ }
+ assert.equal(c("research(smiths[0],'armI')"),true);
+ assert.equal(c('smiths[0].rs.k'),'armI');
+});
+
+test('Magyar mounted archer training follows current allies, queue ticks and projected durations',()=>{
+ const c=fixture();
+ c(`S.civ=[0,25,25];S.dip=createDiplomacy(3);
+    globalThis.range=addB(0,'rng',19,22,true);range.q=[{k:'cavarch',t:30}];
+    globalThis.preview=w=>technologyTreeModel(0,w).buildings.find(b=>b.id==='rng').units.find(u=>u.id==='cavarch').duration`);
+ assert.equal(c('preview(S)'),c('U.cavarch.t'));
+ c("S.dip[0][1]=S.dip[1][0]=S.dip[0][2]=S.dip[2][0]='ally'");
+ assert.equal(c('preview(S)'),c('U.cavarch.t/1.25'));
+ assert.equal(c('preview({...S,dip:createDiplomacy(3)})'),c('U.cavarch.t'));
+ for(const kind of ['cavarch','mgd','kipchak','wagon','ratha','eled'])
+  assert.equal(c("trainRate(range,'"+kind+"')"),1.25,kind);
+ for(const kind of ['arc','xbow','hcan','skirm','huszar','knight','conq'])
+  assert.equal(c("trainRate(range,'"+kind+"')"),1,kind);
+ assert.equal(c("trainRate({t:1,k:'rng'},'cavarch')"),1.25);
+ assert.equal(c("buildingResearchRate(range,'heavyCavArch')"),1);
+ assert.equal(c("upB(range,4);range.q[0].t"),25);
+ c("S.tech[0].cons=1;S.tech[0].heavyCavArch=1");
+ assert.ok(Math.abs(c("trainRate(range,'cavarch')")-5/3)<1e-8);
+ assert.equal(c("S.dip=createDiplomacy(3);upB(range,3);range.q[0].t"),21);
 });

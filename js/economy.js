@@ -74,19 +74,35 @@ function retainedNomadCapacity(team){
 // still applies and only living, completed support buildings provide room.
 const HUNNIC_SETTLEMENT=Object.freeze({base:20,kind:'outpost',room:8,cost:Object.freeze({w:35})});
 function populationSupportKind(team,world=S){return world?.civ?.[team]===17?HUNNIC_SETTLEMENT.kind:'house'}
-function populationSupportRoom(team,world=S){return world?.civ?.[team]===17?HUNNIC_SETTLEMENT.room:5}
+function populationSupportRoom(team,world=S){
+ const civ=world?.civ?.[team];
+ return civ===17?HUNNIC_SETTLEMENT.room:civ===21?10:5;
+}
 function populationSupportLabel(kind,team,world=S){
  return kind==='outpost'&&populationSupportKind(team,world)==='outpost'?'Camp Outpost (+'+populationSupportRoom(team,world)+' room)':B[kind].n;
 }
-const capOf=t=>{const support=populationSupportKind(t),room=populationSupportRoom(t);return Math.min(popLimit,(S.civ?.[t]===17?HUNNIC_SETTLEMENT.base:10)+retainedNomadCapacity(t)+S.bs.reduce((n,b)=>{
- if(!b||b.t!==t||!b.done||b.hp<=0)return n;
- if(b.k==='krepost')return n+20;
- if(b.k===support)return n+room;
- return b.k==='folwark'&&S.civ?.[t]===35?n+5:n;
-},0)+
- (typeof alliedCivilizationIds==='function'&&typeof CIV!=='undefined'&&
-  alliedCivilizationIds(t).some(id=>CIV[id]?.teamDockPopulation===5)?
-  5*S.bs.filter(b=>b&&b.t===t&&b.done&&b.hp>0&&b.k==='dock').length:0))};
+const MILITARY_HOUSING=new Set(['bar','rng','stable','siege']);
+const capOf=t=>{
+ const support=populationSupportKind(t),room=populationSupportRoom(t);
+ const allies=typeof alliedCivilizationIds==='function'&&typeof CIV!=='undefined'?alliedCivilizationIds(t):[];
+ let dockRoom=0,militaryRoom=0;
+ for(const id of allies){
+  dockRoom+=CIV[id]?.teamDockPopulation||0;
+  militaryRoom+=CIV[id]?.teamEconomic?.militaryPopulation||0;
+ }
+ let capacity=(S.civ?.[t]===17?HUNNIC_SETTLEMENT.base:10)+retainedNomadCapacity(t);
+ if(S.civ?.[t]===18&&S.age?.[t]===3)capacity+=10;
+ for(const b of S.bs){
+  if(!b||b.t!==t||!b.done||!(b.hp>0))continue;
+  if(b.k==='krepost')capacity+=20;
+  else if(b.k==='tc'&&S.civ?.[t]===10)capacity+=15;
+  else if(b.k===support)capacity+=room;
+  else if(b.k==='folwark'&&S.civ?.[t]===35)capacity+=5;
+  else if(b.k==='dock')capacity+=dockRoom;
+  else if(militaryRoom&&MILITARY_HOUSING.has(b.k))capacity+=militaryRoom;
+ }
+ return Math.min(popLimit,capacity);
+};
 function isMountedUnit(kind){return !!(U[kind]?.mt||CAVARM.has(kind))}
 function unitPopulationTenths(team,kind){
  const civ=S.civ?.[team],tech=S.tech?.[team];

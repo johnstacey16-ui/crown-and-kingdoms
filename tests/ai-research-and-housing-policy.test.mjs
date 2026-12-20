@@ -14,6 +14,6 @@ assert.ok(policy.includes("if(k==='blood'&&ownCav>=3)score+=26"),
   'Bloodlines priority rises when fielding cavalry');
 assert.ok(policy.includes("if(k==='blood'&&ownCav<2)score-=26"),
   'Bloodlines priority falls when cavalry are absent');
-assert.ok(buildingUpdates.includes('x.k===q&&x.hp>0)x.hp+=e.hpb[q]'),
+assert.ok(buildingUpdates.includes('x.k===q&&x.hp>0)x.hp+=gain'),
   'HP upgrades must not revive dead units');
 console.log('ai-research-and-housing-policy: passed');

@@ -26,7 +26,7 @@ function aiHostileComposition(humanArmy){
  return {
   humanCav:humanArmy.filter(u=>CAVARM.has(u.k)).length,
   humanRanged:humanArmy.filter(u=>['arc','xbow','lbow','skirm','mgd','genoa','jan','hcan','conq'].includes(u.k)).length,
-  humanSiege:humanArmy.filter(u=>['ram','mang','scor','treb','bomb','cata'].includes(u.k)).length,
+  humanSiege:humanArmy.filter(u=>['ram','mang','scor','treb','bomb'].includes(u.k)).length,
   humanInf:humanArmy.filter(u=>['mil','spear','woad','bers','huskarl','jaguar','saml','tk','axe','gbeto','condottiero','ghulam'].includes(u.k)).length
  }
 }
@@ -75,11 +75,11 @@ if(S.age[t]>=3&&civilizationBuildingAllowed('caravanserai',t)&&!cnt('caravansera
  const market=trader&&bl.find(b=>b.k==='market'&&b.done&&b.hp>0&&trader.tradeFromKey===[t,b.k,b.x,b.y].join(':'));
  if(market)aiBuild(vil,'caravanserai',t,market);
 }
-if(S.age[t]>=1&&S.t>420&&vil.length>=12&&cnt('tower')<PERS[aip].tw&&can(t,B.tower.cost))aiBuild(vil,'tower',t);
+if(S.age[t]>=1&&S.t>420&&vil.length>=12&&cnt('tower')<PERS[aip].tw&&can(t,civilizationBuildingCost('tower',t)))aiBuild(vil,'tower',t);
 const stableCost=civilizationBuildingCost('stable',t),rangeCost=civilizationBuildingCost('rng',t);
 if(PERS[aip].cv&&S.age[t]>=1&&cnt('bar')&&!cnt('stable')&&vil.length>=10&&(arm.length>=4||R.w>=stableCost.w+100)&&can(t,stableCost))aiBuild(vil,'stable',t);
 if(PERS[aip].rg&&cnt('bar')&&cnt('rng')<2&&vil.length>=10&&(arm.length>=4||R.w>=rangeCost.w+100)&&can(t,rangeCost))aiBuild(vil,'rng',t);
-{const g=AG[S.age[t]+1];if(g&&!tc.rs&&vil.length>=8){
+{const g=ageAdvanceOffer(t);if(g&&!tc.rs&&vil.length>=8){
  const gate=ageRequirements(t),needs=agePrerequisiteKinds(t);
  if(gate.ready){if(can(t,g.cost))research(tc,'age')}
  else if(vil.length>=10&&!bl.some(x=>!x.done&&x.hp>0&&needs.includes(x.k))){

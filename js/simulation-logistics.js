@@ -34,12 +34,14 @@ function transportLandingRoute(u,x,y){
 function caravanseraiAuraActive(u){
  if(u.k!=='cart'||u.ld||u.hp<=0)return false;
  const radius=B.caravanserai.tradeAura.radius;
- return S.bs.some(b=>{
-  if(b?.k!=='caravanserai'||!b.done||b.hp<=0||
-     (b.t!==u.t&&diplomacyRelation(u.t,b.t)!=='ally'))return false;
+ // Moving, damaged carts can query coverage twice per tick. Check range
+ // before diplomacy and stop at the first eligible inn, even in overlaps.
+ for(const b of S.bs){
+  if(b?.k!=='caravanserai'||!b.done||!(b.hp>0))continue;
   const dx=u.x-b.x-b.s/2,dy=u.y-b.y-b.s/2;
-  return dx*dx+dy*dy<=radius*radius;
- });
+  if(dx*dx+dy*dy<=radius*radius&&(b.t===u.t||diplomacyRelation(u.t,b.t)==='ally'))return true;
+ }
+ return false;
 }
 /* Direct orders and production rallies share route admission and initialization. */
 function validTradePartner(team,target,endpoint=null){
@@ -445,6 +447,7 @@ function updateGroundAttack(unit,dt){
   if(unit.cd<=0){
    sfx('launch',unit.x,unit.y);
    const shot={x:unit.x,y:unit.y,tx:point.x,ty:point.y,t:null,ground:true,a:{k:unit.k,t:unit.t,x:unit.x,y:unit.y}};
+   if(unit.k==='treb'&&warwolfActive(unit))shot.a.warwolf=true;
    const speedBonus=projectileSpeedBonus(unit);
    if(speedBonus>0)shot.speedBonus=speedBonus;
    if(unit.k==='dromon')launchDromonVolley(shot);else S.pj.push(shot);

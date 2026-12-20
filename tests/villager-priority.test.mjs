@@ -5,7 +5,7 @@ const html = loadCoreGameSource({includeUI:true,includeAssets:true});
 
 assert.match(html, /function createVillagerPriority\(source=null\)\{/,
   'Villager priorities need defaults and backward-compatible save normalization');
-assert.match(html, /f:2,w:2,g:1,s:0/,
+assert.match(html, /f:4,w:4,g:1,s:1/,
   'New games need a sensible starting villager distribution');
 assert.match(html, /function assignAutoVillager\(u,force=false\)\{/,
   'Auto assignment must use one central worker-assignment function');

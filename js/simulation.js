@@ -30,17 +30,27 @@ function compactRubble(now){
 
 
 function tickBimaristan(dt){
- const monks=S.us.filter(u=>u.k==='mon'&&u.hp>0&&!u.ld&&S.civ[u.t]===8&&S.tech[u.t]?.bimaristan);
- if(!monks.length)return;
+ if(!(dt>0))return;
  const {radius,hpPerSecond}=TE.bimaristan.healingAura;
+ // Skip distant units before computing health or testing overlapping auras.
+ const monks=[];
+ let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+ for(const m of S.us)if(m.k==='mon'&&m.hp>0&&!m.ld&&S.civ[m.t]===8&&S.tech[m.t]?.bimaristan){
+  monks.push(m);
+  left=Math.min(left,m.x-radius);right=Math.max(right,m.x+radius);
+  top=Math.min(top,m.y-radius);bottom=Math.max(bottom,m.y+radius);
+ }
+ if(!monks.length)return;
  for(const unit of S.us){
-  if(unit.hp<=0||unit.ld||U[unit.k]?.sh||mechanicalSiege(unit.k))continue;
+  if(unit.x<left||unit.x>right||unit.y<top||unit.y>bottom||!canReceiveFieldHealing(unit))continue;
   const max=mhp(unit);
   if(unit.hp>=max)continue;
-  const covered=monks.some(monk=>monk!==unit&&
-   (monk.x-unit.x)**2+(monk.y-unit.y)**2<=radius*radius&&
-   (monk.t===unit.t||diplomacyRelation(monk.t,unit.t)==='ally'));
-  if(covered)unit.hp=Math.min(max,unit.hp+hpPerSecond*dt);
+  for(const monk of monks){
+   if(monk===unit||(monk.x-unit.x)**2+(monk.y-unit.y)**2>radius*radius)continue;
+   if(monk.t!==unit.t&&diplomacyRelation(monk.t,unit.t)!=='ally')continue;
+   unit.hp=Math.min(max,unit.hp+hpPerSecond*dt);
+   break;
+  }
  }
 }
 
@@ -51,15 +61,17 @@ function step(dt){
   S.t+=dt;
   if(S.konnikDismounts?.length)tickKonnikDismounts();
   if(S.vt%30===0)retryAutomaticFarmWorkers();
-  for(const n of S.nodes)if(n&&n.fm&&n.amt<=0&&Number.isInteger(n.t)&&S.res[n.t]&&S.res[n.t].w>=60){
-    S.res[n.t].w-=60;
-    n.amt=farmFood(n.t);
+  for(const n of S.nodes)if(n&&n.fm&&n.amt<=0&&Number.isInteger(n.t)&&S.res[n.t]){
+    const wood=civilizationBuildingCost('farm',n.t).w;
+    if(!(S.res[n.t].w>=wood))continue;
+    S.res[n.t].w-=wood;
+    n.amt=farmFood(n.t,n);
     let collected=0;
     if(S.civ?.[n.t]===35){
       delete n.folwarkClaimed;
       collected=grantFolwarkFarmFood(n,n.t);
     }
-    if(n.t===0)note('Farm reseeded (-60 wood)'+(collected?' · Folwark collected '+collected+' food':''));
+    if(n.t===0)note('Farm reseeded (-'+wood+' wood)'+(collected?' · Folwark collected '+collected+' food':''));
   }
   for(const u of S.us)upU(u,dt);
   if(S.civ?.some((civ,team)=>civ===8&&S.tech[team]?.bimaristan))tickBimaristan(dt);

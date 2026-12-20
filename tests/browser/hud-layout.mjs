@@ -201,6 +201,9 @@ try{
     start();snd=mus=0;mode='pause';
     const town=S.bs.find(b=>b&&b.t===0&&b.k==='tc'&&b.hp>0);
     if(!town)throw Error('Missing playable Town Centre for visual HUD proof');
+    S.sel=S.us.filter(u=>u.t===0&&u.k==='vil');
+    if(S.sel.length!==5||S.sel.some(u=>u.o!=='g'))throw Error('Founders did not start gathering');
+    stopSel(); // Exercise the nonzero idle label after an explicit player order.
     S.sel=[town];S.age[0]=2;S.t=94;
     Object.assign(S.res[0],{f:840,w:1125,g:325,s:100});
     notes.length=0;menu=null;place=null;

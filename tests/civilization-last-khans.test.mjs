@@ -449,7 +449,7 @@ test('Flaming Camels resolve each hostile blast victim once with the correct tar
 
 test('Cuman Feudal Town Centre foundations reserve the extra slot and preserve their build time',()=>{
  const run=fixture(31);
- run(`S.nodes=[];S.age[0]=1;S.age[1]=1;
+ run(`S.vp.autoFarms=false;S.nodes=[];S.age[0]=1;S.age[1]=1;
   addB(0,'tc',15,25,true);globalThis.worker=addU(0,'vil',33.5,32.5);
   globalThis.buildAt=(kind,x,y)=>CK_GAME_COMMANDS.execute({type:'build',value:kind,
    entities:[worker.netId],point:{x,y}},0,2)`);
@@ -616,4 +616,58 @@ test('foreign technology spoofing cannot unlock Mercenaries, Flaming Camels or K
  assert.equal(run("trOf(krepost).includes('konnik')"),false);
  assert.equal(run("combatArmor({k:'mil',t:0},'m')"),run("combatArmor({k:'mil',t:1},'m')"));
  assert.equal(run("trOf(allyCastle).includes('mercKipchak')"),false);
+});
+
+test('Stable research and host orders restrict Elite Steppe Lancers to their regional line',()=>{
+ const run=fixture(30);
+ run(`globalThis.rankOrder=()=>CK_GAME_COMMANDS.execute({type:'research',entities:[stable.netId],value:'eliteSteppe'},0,2);
+  globalThis.rankOption=()=>CK_GAME_COMMANDS.buildingOptions(S,0,stable).find(o=>o.value==='eliteSteppe')`);
+ for(let id=0;id<run('CIV.length');id++){
+  const allowed=[2,30,31].includes(id);
+  run('S.civ[0]='+id);
+  assert.equal(run("rsOf(stable).includes('eliteSteppe')"),allowed,'Stable for civ '+id);
+  assert.equal(run("!!rankOption()"),allowed,'host for civ '+id);
+  assert.equal(run("rsOf(castle).includes('eliteSteppe')"),false);
+  if(!allowed)assert.equal(run('rankOrder()'),false);
+ }
+ run('S.civ[0]=30;S.age[0]=2');
+ assert.match(run('rankOption().locked'),/Imperial/);
+ assert.equal(run('rankOrder()'),false);
+ run('S.age[0]=3;S.res[0].g=549;S.res[0].f=900');
+ assert.equal(run('rankOrder()'),false);
+ assert.equal(run('S.res[0].f'),900);
+ run('S.res[0].g=550');
+ assert.deepEqual(json(run,'rankOption().cost'),{f:900,g:550});
+ assert.equal(run('rankOrder()'),true);
+ assert.equal(run('S.res[0].f+S.res[0].g'),0);
+ assert.equal(run('stable.rs.t'),55);
+});
+
+test('Elite Steppe Lancers keep wounds, rank, armour and training time through reload',()=>{
+ for(const id of [30,31,2]){
+  const run=fixture(id),hp=id===2?104:80;
+  run(`S.nodes=[];S.rel=[];globalThis.lancer=addU(0,'steppe',22,23);
+   lancer.hp-=7;globalThis.armour=combatArmor(lancer,'p');
+   globalThis.line=()=>technologyTreeModel(0,S).buildings.find(b=>b.id==='stable').units.find(u=>u.id==='steppe')`);
+  assert.equal(run('armour'),1);
+  assert.equal(run('line().duration'),24);
+  assert.equal(run("research(stable,'eliteSteppe')"),true);
+  run('upB(stable,54)');
+  assert.equal(run('line().name'),'Steppe Lancer');
+  run('upB(stable,1)');
+  assert.equal(run('line().name'),'Elite Steppe Lancer');
+  assert.equal(run('line().duration'),20);
+  assert.equal(run("research(stable,'eliteSteppe')"),false);
+  assert.equal(run('mhp(lancer)'),hp);
+  assert.equal(run('lancer.hp'),hp-7);
+  assert.equal(run("combatArmor(lancer,'p')"),2);
+  assert.equal(run('U.steppe.dmg+S.tech[0].atkb.steppe'),11);
+  assert.equal(run("train(stable,'steppe')"),true);
+  assert.equal(run('stable.q[0].t'),20);
+  assert.equal(run("saveG(false,'steppe-rank')&&loadG(false,'steppe-rank')"),true);
+  assert.equal(run('S.us[0].hp'),hp-7);
+  assert.equal(run("unitName('steppe',0)"),'Elite Steppe Lancer');
+  assert.equal(run("addU(0,'steppe',25,22).hp"),hp);
+  assert.equal(run("unitName('steppe',1)"),'Steppe Lancer');
+ }
 });

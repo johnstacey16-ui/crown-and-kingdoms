@@ -5,6 +5,8 @@
 (function(root){
   'use strict';
   const economicUnits=new Set(['vil','fish','cart','cog']);
+  const rankLabels=new Set(['tk','woad','bers','mamel','jan','chuko','saml','ghulam','ballistaEle',
+    'conq','genoa','boyar','tarkan','huskarl','jaguar','plumed','kamayuk','shotel','gbeto','wagon','huszar','orgun','arambai','rattan','ele','cata','knight','kipchak','konnik','footkonnik']);
   function overviewRole(entity,isBuilding){
     if(!isBuilding)return economicUnits.has(entity.k)?'economy':
       root.CK_GAME_COMMANDS.militaryUnit?.(entity)?'military':null;
@@ -49,7 +51,7 @@
       const basic={id:u.netId,kind:u.k,x:u.x,y:u.y,idle:u.o==='i'};
       if(!sight)return basic;
       const military=!!root.CK_GAME_COMMANDS.militaryUnit?.(u);
-      return {...basic,...(u.k==='kipchak'||u.k==='konnik'||u.k==='footkonnik'||u.k==='mil'&&world.tech?.[u.t]?.man||u.k==='hulk'||burmeseWarshipProfile(u.k,u.t,world)||u.k==='skirm'&&world.tech?.[u.t]?.imperialSkirmisher||u.k==='batele'&&world.tech?.[u.t]?.heavyBatele?{label:unitName(u.k,u.t,world,u.mercKipchak)}:{}),team:u.t,military,category:military?militaryCategory(u):null,overviewRole:overviewRole(u,false),
+      return {...basic,...(rankLabels.has(u.k)||u.k==='mil'&&world.tech?.[u.t]?.man||u.k==='hulk'||burmeseWarshipProfile(u.k,u.t,world)||u.k==='skirm'&&world.tech?.[u.t]?.imperialSkirmisher||u.k==='batele'&&world.tech?.[u.t]?.heavyBatele||u.k==='steppe'&&world.tech?.[u.t]?.eliteSteppe?{label:unitName(u.k,u.t,world,u.mercKipchak)}:{}),team:u.t,military,category:military?militaryCategory(u):null,overviewRole:overviewRole(u,false),
         formation:u.netFormation==='split'?'split':'line',pose:pose(u),
         ...(u.k==='mon'?{faith:Math.max(0,Math.min(100,u.faith??100))}:{}),
         ...(canCarryRelics(u,world)?{carryingRelic:!!u.rel}:{}),
@@ -67,7 +69,7 @@
       const tradePartner=e=>e.done&&['market','dock'].includes(e.k);
       const details=e=>({...(tradePartner(e)?{tradePartner:true}:{}),id:e.netId,kind:e.k,team:e.t,x:e.x,y:e.y,size:e.s||0,...(e.s?construction(e):{pose:pose(e)}),
         overviewRole:overviewRole(e,!!e.s),hp:e.hp,maxHp:e.mh||Math.max(e.hp,unitMaxHealth(e.k,e.t,world,e.mercKipchak)),
-        label:e.s?(B[e.k]?.n||e.k):((e.k==='kipchak'||e.k==='konnik'||e.k==='footkonnik'||e.k==='mil'||e.k==='hulk'||burmeseWarshipProfile(e.k,e.t,world)||e.k==='longship'||e.k==='camel'||e.k==='ghulam'||e.k==='leitis'||e.k==='skirm'&&world.tech?.[e.t]?.imperialSkirmisher||e.k==='batele'&&world.tech?.[e.t]?.heavyBatele)&&typeof unitName==='function'?unitName(e.k,e.t,world,e.mercKipchak):U[e.k]?.n||e.k),hostile:world.dip?.[team]?.[e.t]!=='neutral'&&world.dip?.[team]?.[e.t]!=='ally'});
+        label:e.s?(B[e.k]?.n||e.k):((rankLabels.has(e.k)||e.k==='mil'||e.k==='hulk'||burmeseWarshipProfile(e.k,e.t,world)||e.k==='longship'||e.k==='camel'||e.k==='leitis'||e.k==='skirm'&&world.tech?.[e.t]?.imperialSkirmisher||e.k==='batele'&&world.tech?.[e.t]?.heavyBatele||e.k==='steppe'&&world.tech?.[e.t]?.eliteSteppe)&&typeof unitName==='function'?unitName(e.k,e.t,world,e.mercKipchak):U[e.k]?.n||e.k),hostile:world.dip?.[team]?.[e.t]!=='neutral'&&world.dip?.[team]?.[e.t]!=='ally'});
       view.battlefield={time:Number.isFinite(world.t)?world.t:0,resources:{...world.res?.[team]},visible:[],tiles:[],enemies:[],allies:[],health:{},attackers:[],treeCutters:[],builders:[],gatherers:{},construction:root.CK_GAME_COMMANDS.buildOptions(world,team),paths:{},projectiles:[],relics:[]};
       const field=view.battlefield;
       field.terrainCharted=hasCircumnavigation(team,world);
@@ -77,7 +79,7 @@
         if(sight[i])field.visible.push(i);
         const node=sight[i]?world.nd?.[i]:null;
         field.tiles.push({index:i,water:world.wt?.[i]===1?1:world.wt?.[i]===2?2:0,elevation:world.el?.[i]||0,
-          node:node&&node.amt>0&&['w','f','g','s'].includes(node.k)?{id:node.netId,owner:node.t,kind:node.k,amount:node.amt,fish:!!node.fi,...(node.shoreFish===1?{shoreFish:true}:{}),farm:!!node.fm,animal:!!node.an,trap:!!node.trap}:null});
+          node:node&&node.amt>0&&['w','f','g','s'].includes(node.k)?{id:node.netId,owner:node.t,kind:node.k,amount:node.amt,fish:!!node.fi,...(node.shoreFish===1?{shoreFish:true}:{}),farm:!!node.fm,animal:!!node.an,...(node.herdable===1?{herdable:true}:{}),trap:!!node.trap}:null});
       }
       for(const e of [...world.us,...world.bs])if(e&&e.hp>0&&position(e)&&!e.ld){
         if(e.t===team){field.health[e.netId]={hp:e.hp,maxHp:e.mh||Math.max(e.hp,unitMaxHealth(e.k,e.t,world,e.mercKipchak))};

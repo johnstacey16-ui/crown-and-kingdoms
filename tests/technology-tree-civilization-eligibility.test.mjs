@@ -84,7 +84,7 @@ test('a single read-only tree model describes each existing civilization unique 
   const regionalBuildings=['feitoria','krepost','donjon','folwark','fchurch','mule','caravanserai'];
   const availableRegional=model.buildings.filter(b=>regionalBuildings.includes(b.id));
   assert.deepEqual(availableRegional.map(b=>b.id),[4,13].includes(id)?['caravanserai']:[],
-   'only Persians and Indians have a regional building among these civilizations');
+   'only Persians and Hindustanis have a regional building among these civilizations');
   if(availableRegional.length)assert.equal(availableRegional[0].state,'locked','Caravanserai requires Imperial Age');
   const castle=model.buildings.find(b=>b.id==='castle');
   const unique=JSON.parse(run('JSON.stringify(CIV['+id+'])'));
@@ -185,4 +185,130 @@ test('Xbox technology tree lists building requirements from the live shared unlo
  assert.match(row(run,'Archery Range'),/Unlock: Requires Barracks/);
  run("addB(0,'bar',16,16,true)");
  assert.doesNotMatch(row(run,'Archery Range'),/Unlock:/);
+});
+
+test('D-pad details reach every upgrade and display live prerequisites, research and costs',()=>{
+ const run=fixture();
+ run(`S.civ[0]=1;S.age[0]=3;S.tech[0]={};S.bs=[];
+  globalThis.treeBuilding=()=>technologyTreeModel(0,S).buildings[tsc-1];
+  globalThis.treePress=button=>{E=[];E[button]=true;treeCtl()};
+  globalThis.detail=()=>treeDetail(treeBuilding(),treeSlot);
+  tsc=1+technologyTreeModel(0,S).buildings.findIndex(b=>b.id==='smith');
+  mode='tree'`);
+ const smith=JSON.parse(run('JSON.stringify(treeBuilding())'));
+ assert.ok(smith.research.length>3);
+ assert.match(run('detail()[0]'),/Blacksmith/);
+ run('treePress(14)');
+ assert.ok(run('detail()[0]').endsWith(smith.research.at(-1).name));
+ run('treePress(15)');
+ assert.equal(run('treeSlot'),0);
+ for(const option of [...smith.units,...smith.research]){
+  run('treePress(15)');
+  assert.ok(run('detail()[0]').endsWith(option.name));
+  assert.ok(run('detail()[1]').includes(run('treeCostLabel('+JSON.stringify(option.cost)+')')));
+ }
+ run('treePress(13)');
+ assert.equal(run('treeSlot'),0);
+ run(`tsc=1+technologyTreeModel(0,S).buildings.findIndex(b=>b.id==='rng');
+  treeSlot=1+treeBuilding().units.length+treeBuilding().research.findIndex(r=>r.id==='arb')`);
+ assert.equal(run('detail()[2]'),'Needs Crossbowman');
+ assert.match(run('detail()[1]'),/\d+s$/);
+ run("S.tech[0].xbow=1;addB(0,'rng',16,16,true).rs={k:'arb',t:12}");
+ assert.equal(run('detail()[2]'),'Research in progress');
+ assert.match(run('detail()[1]'),/11s left$/, 'Briton ranges research 10% faster');
+ run("S.bs[0].rs=null;S.tech[0].arb=1");
+ assert.equal(run('detail()[2]'),'Completed');
+ run('treePress(1)');
+ assert.equal(run('mode'),'pause');
+});
+
+test('research descriptions cover the live catalogue and fit the compact detail panel',()=>{
+ const run=fixture();
+ assert.equal(run("Object.entries(TE).filter(([id,t])=>!treeEffect({id,name:t.n})).map(([id])=>id).join(',')"),'');
+ assert.match(run("treeEffect({id:'arb',name:TE.arb.n})"),/\+5 HP.*\+1 attack/);
+ assert.match(run("treeEffect({id:'wheel',name:TE.wheel.n})"),/carry more/);
+ assert.match(run("treeEffect({id:'ut3'})"),/Fire Ships .*Dromon.*Bombard Towers/);
+ assert.match(run("treeEffect({id:'ut3p'})"),/5 damage/);
+ assert.match(run("treeEffect({id:'ut27'})"),/\+4 damage/);
+ assert.match(run("treeEffect({id:'ut28p'})"),/3.8 gold per 100 wood/);
+ assert.equal(run("treeEffect({id:'veinSurvey',name:TE.veinSurvey.n})"),run('DS[TE.veinSurvey.n]'));
+ run(`S.civ[0]=1;S.age[0]=3;S.tech[0]={};
+  tsc=1+technologyTreeModel(0,S).buildings.findIndex(b=>b.id==='rng');
+  const range=technologyTreeModel(0,S).buildings[tsc-1];
+  treeSlot=1+range.units.length+range.research.findIndex(r=>r.id==='arb');
+  globalThis.drawLabels=[];tx=(label,x,y,size)=>drawLabels.push({label,x,y,size});
+  panel=()=>{};X={fillRect(){},strokeRect(){}};`);
+ for(const [w,h] of [[390,480],[1280,720]]){
+  const labels=JSON.parse(run('CW='+w+';CH='+h+';drawLabels=[];drawTree();JSON.stringify(drawLabels)'));
+  const line=labels.find(l=>l.label.includes('+5 HP'));
+  assert.ok(line);
+  assert.ok(line.y>labels.find(l=>l.label==='Needs Crossbowman').y+line.size);
+  assert.ok(line.y<h-40);
+  assert.ok(line.x+line.label.length*line.size*.6<=w);
+ }
+});
+
+test('training times follow actual orders and projected upgrades without leaking between teams',()=>{
+ const run=fixture();
+ run(`S.civ=[0,1];S.tech=[{ut0:1},{}];S.bs=[];
+  globalThis.stable=addB(0,'stable',16,16,true);
+  globalThis.knightTime=w=>technologyTreeModel(0,w).buildings.find(b=>b.id==='stable').units.find(u=>u.id==='knight').duration;
+  globalThis.preview={...S,tech:[{},{}]}`);
+ assert.equal(run("train(stable,'knight')"),true);
+ assert.equal(run('knightTime(S)'),run('stable.q[0].t/1.4'));
+ assert.equal(run('knightTime(preview)'),run('stable.q[0].t'));
+ run(`S.bs.push({t:1,k:'rng',done:true,hp:10,rs:{k:'arb',t:12}});
+  globalThis.upgrade=t=>technologyTreeModel(t,S).buildings.find(b=>b.id==='rng').research.find(r=>r.id==='arb')`);
+ assert.equal(run('treeTimeLabel(upgrade(1))'),'11s left');
+ assert.equal(run("technologyTreeModel(0,S).buildings.some(b=>b.research.some(r=>r.remaining!=null))"),false);
+});
+
+test('civilization bonus pages preserve every word and share the building D-pad controls',()=>{
+ const run=fixture();
+ run(`globalThis.drawLabels=[];tx=(label,x,y,size,color)=>drawLabels.push({label,x,y,size,color});
+  panel=()=>{};X={fillRect(){},strokeRect(){}};
+  globalThis.pressTree=button=>{E=[];E[button]=true;treeCtl()};
+  globalThis.bonusFrame=()=>{drawLabels=[];drawTree();
+   const boxY=CH-treeLayout().margin-172;
+   return drawLabels.filter(l=>l.y>=boxY&&l.y<boxY+134)};`);
+ for(const [w,h] of [[320,360],[390,480],[1280,720]]){
+  run('CW='+w+';CH='+h+';tsc=treeSlot=0');
+  const longest=run("CIV.reduce((a,c,i)=>c.d.length>CIV[a].d.length?i:a,0)");
+  for(const id of new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,longest])){
+   run('S.civ[0]='+id);
+   const expected=run('CIV[S.civ[0]].d');
+   const pages=run('treeBonuses(technologyTreeModel(0,S)).count'),text=[];
+   if(w===320&&id===longest)assert.ok(pages>1);
+   for(let page=0;page<pages;page++){
+    const [title,...lines]=JSON.parse(run('JSON.stringify(bonusFrame())'));
+    assert.ok(title.label.includes(run('CIV[S.civ[0]].n')));
+    if(pages>1)assert.ok(title.label.includes((page+1)+'/'+pages));
+    for(const {label,x,size} of lines){
+     assert.ok(x+label.length*size*.6<=w-x+1,label);
+     text.push(label);
+    }
+    run('pressTree(15)');
+   }
+   assert.equal(text.join(' '),expected);
+   assert.equal(run('treeSlot'),0);
+   run('pressTree(14)');
+   assert.equal(run('treeSlot'),pages-1);
+   run('pressTree(13)');
+   assert.equal(run('tsc'),1);assert.equal(run('treeSlot'),0);
+   run('pressTree(12)');
+  }
+ }
+});
+
+test('the compact Stable panel shows the full Elite Steppe Lancer effect',()=>{
+ const run=fixture();
+ const rendered=run(`S.civ[0]=2;S.age[0]=3;CW=320;CH=360;
+  const buildings=technologyTreeModel(0,S).buildings;
+  tsc=1+buildings.findIndex(b=>b.id==='stable');
+  const stable=buildings[tsc-1];
+  treeSlot=1+stable.units.length+stable.research.findIndex(r=>r.id==='eliteSteppe');
+  const labels=[];tx=(label,x,y,size,color)=>{if(color==='#9ae6b4'&&y<CH-treeLayout().margin-38)labels.push(label)};
+  panel=()=>{};X={fillRect(){},strokeRect(){}};
+  drawTree();labels.join(' ')`);
+ assert.equal(rendered,'+15 base HP, +3 attack, +1 pierce armour. Trains in 20s before bonuses.');
 });

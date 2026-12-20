@@ -7,7 +7,16 @@ function nextNetworkEntityId(kind){
   if(S.netNext>=1000000000000)throw Error('Network entity ID capacity exhausted');
   return kind+(S.netNext++);
 }
-function addN(k,x,y,amt,fm){x|=0;y|=0;if(x<1||y<1||x>=W-1||y>=H-1||S.g[y*W+x]||S.wt[y*W+x])return null;const n={netId:nextNetworkEntityId('n'),k,x,y,s:1,amt,fm};S.nodes.push(n);S.nd[y*W+x]=n;S.g[y*W+x]=1;return n}
+function addN(k,x,y,amt,fm){
+ // Preserve the generated resource margin. Farms use exact construction tiles.
+ if(fm){
+  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=W||y>=H)return null;
+ }else{
+  x|=0;y|=0;
+  if(x<1||y<1||x>=W-1||y>=H-1)return null;
+ }
+ if(S.g[y*W+x]||S.wt[y*W+x])return null;
+ const n={netId:nextNetworkEntityId('n'),k,x,y,s:1,amt,fm};S.nodes.push(n);S.nd[y*W+x]=n;S.g[y*W+x]=1;return n}
 // Deterministic placement keeps all kingdoms' resource IDs and seed streams aligned.
 function spawnHerdableSheep(center,count){
  let placed=0;
@@ -23,7 +32,34 @@ function spawnHerdableSheep(center,count){
    }
  return placed;
 }
-function addB(t,k,x,y,done){const d=B[k],mh0=Math.round(d.hp*(S.civ?.[t]===4&&(k==='tc'||k==='dock')?2:1)*(S.tech[t].mas?buildingMasonryMultiplier(k):1)*(S.tech[t].bz?1.15:1)*(S.tech[t].fw&&(k==='wall'||k==='gate')?1.8:1)*(S.tech[t].arch?1.1:1))+(S.tech[t].hoardings&&k==='castle'?1000:0),mh=k==='palisade'?Math.round(mh0*(1+civilizationTeamBonusAdd(t,'palisadeHealth'))):mh0,
+function greatWallApplies(t,k){
+ return S.civ?.[t]===10&&S.tech[t].ut10&&(k==='wall'||k==='gate'||k==='tower');
+}
+// Use the construction formula to round stacked bonuses once in any research order.
+function refreshGreatWallHealth(b){
+ const previous=b.mh||B[b.k].hp;
+ b.mh=buildingBaseMaximum(b.t,b.k);
+ b.hp=Math.min(b.mh,Math.round(b.hp*b.mh/previous));
+}
+function buildingBaseMaximum(t,k){
+ const d=B[k];
+ return Math.round(d.hp*(S.civ?.[t]===4&&(k==='tc'||k==='dock')?2:1)*(S.tech[t].mas?buildingMasonryMultiplier(k):1)*(S.civ?.[t]===3&&S.tech[t].bz?(11+S.age[t])/10:1)*(S.tech[t].fw&&(k==='wall'||k==='gate')?1.8:1)*(S.tech[t].arch?1.1:1)*(greatWallApplies(t,k)?1.5:1))+(S.tech[t].hoardings&&k==='castle'?HOARDINGS_HEALTH:0);
+}
+function buildingMaximum(t,k){
+ const base=buildingBaseMaximum(t,k);
+ return k==='palisade'?Math.round(base*(1+civilizationTeamBonusAdd(t,'palisadeHealth'))):base;
+}
+// Recompute from the catalogue so repeated grants and advanced starts never stack.
+// Finished structures keep missing HP. Foundations keep their completion fraction.
+function refreshByzantineBuildings(team){
+ for(const b of S.bs)if(b.t===team&&b.hp>0){
+  const previous=b.mh,next=buildingMaximum(team,b.k);
+  if(next===previous)continue;
+  b.mh=next;
+  b.hp=Math.max(1,Math.min(next,b.done?b.hp+next-previous:1+(b.hp-1)*next/previous));
+ }
+}
+function addB(t,k,x,y,done){const d=B[k],mh=buildingMaximum(t,k),
  b={netId:nextNetworkEntityId('b'),t,k,x,y,s:d.s,hp:done?mh:1,mh,pr:done?d.bt:0,done:!!done,q:[]};
  if(!done&&k==='tc'&&S.civ?.[t]===31&&S.age[t]===1)b.buildTime=CUMAN_FEUDAL_TOWN_CENTRE_TIME;
  S.bs.push(b);

@@ -80,8 +80,9 @@ test('Counterweights follows Mangonel tiers and improves Trebuchet damage agains
  run(`siege=S.us.find(u=>u.k==='mang');enemy=S.us.find(u=>u.k==='mil');
   enemyHouse=S.bs.find(b=>b.k==='house');`);
  assert.match(run('stt(siege)'),/Atk 14\+42/);
- run("siege=addU(0,'treb',27.5,25.5);siege.trebPacked=false");
+ run("siege=addU(0,'treb',27.5,25.5);siege.trebPacked=false;S.r=()=>0");
  const building=hit('enemyHouse'),troop=hit();
+ assert.ok(troop>0,'compare direct impacts with the same accuracy roll');
  run('S.tech[0].ut8p=0');
  assert.equal(building-hit('enemyHouse'),6);
  assert.equal(troop,hit(),'Trebuchet damage against troops stays the same');
@@ -253,14 +254,39 @@ test('Slavic Druzhina triggers a bounded hostile-only melee splash through live 
  run('S.civ[0]=0;near.hp=200;primary.hp=200;hit(attacker,primary)');
  assert.equal(run('near.hp'),200,'foreign team cannot fake technology');
 });
-test('Inca Fabric Shields adds melee/pierce armour exclusively to Kamayuks',()=>{
+test('Inca Fabric Shields adds one armour of each type to Kamayuks and Slingers only',()=>{
  const run=game(21);
- const beforeM=run("combatArmor({k:'kamayuk',t:0},'m')"),beforeP=run("combatArmor({k:'kamayuk',t:0},'p')");
- run('S.tech[0].ut21p=1');
- assert.equal(run("combatArmor({k:'kamayuk',t:0},'m')"),beforeM+1);
- assert.equal(run("combatArmor({k:'kamayuk',t:0},'p')"),beforeP+2);
- assert.equal(run("combatArmor({k:'kamayuk',t:1},'p')"),beforeP);
- assert.equal(run("combatArmor({k:'mil',t:0},'p')"),run("combatArmor({k:'mil',t:1},'p')"));
+ run('S.tech[0].ut21p=S.tech[1].ut21p=1');
+ for(const k of ['kamayuk','slinger','mil','eagle','vil','skirm']){
+  for(const cls of ['m','p']){
+   const delta=run("combatArmor({k:'"+k+"',t:0},'"+cls+"')-combatArmor({k:'"+k+"',t:1},'"+cls+"')");
+   assert.equal(delta,['kamayuk','slinger'].includes(k)?1:0,k+' '+cls);
+  }
+ }
+});
+
+test('Inca workers gain Blacksmith damage and armour at Castle Age in combat and inspection',()=>{
+ const run=game(21);
+ run(`S.el.fill(0);S.age=[1,3];S.tech=[{forging:1,armI:1},{forging:1,armI:1}];
+  globalThis.workers=[addU(0,'vil',18,18),addU(1,'vil',19,18)];
+  globalThis.strike=t=>{
+   const victim={k:'vil',t:1-t,x:18,y:18,hp:100};
+   dmgT(workers[t],victim);return 100-victim.hp;
+  }`);
+ const base=run('U.vil.dmg');
+ assert.equal(run('strike(0)'),base);
+ assert.equal(run('strike(1)'),base);
+ run('S.age[0]=2');
+ assert.equal(run('strike(0)'),base+1);
+ assert.equal(run('strike(1)'),base-1);
+ assert.equal(run("combatArmor(workers[0],'p')"),run("combatArmor(workers[1],'p')")+1);
+ run('S.age[0]=3;Object.assign(S.tech[0],{ironCasting:1,blastFurnace:1,armI2:1,armI3:1})');
+ assert.equal(run('strike(0)'),base+4);
+ assert.equal(run('strike(1)'),1);
+ assert.equal(run('stt(workers[0])'),'Atk '+base+'+4  Armor 3/4');
+ assert.equal(run("stt(addU(0,'vil',20,18))"),run('stt(workers[0])'));
+ assert.equal(run('stt(workers[1])'),'Atk '+base+'  Armor 0/0');
+ assert.equal(run("INFARM.has('vil')"),false);
 });
 test('Warwolf and Torsion Engines extend live splash radii with strict faction checks',()=>{
  const run=game(1);
@@ -274,7 +300,7 @@ test('Warwolf and Torsion Engines extend live splash radii with strict faction c
   run('S.civ[0]=0');
   assert.equal(shot(),0,'wrong civ must not keep blast');
  };
- exercise('treb',1,'ut1p',1.7);
+ exercise('treb',1,'ut1p',.4);
  exercise('mang',22,'ut22p',1.95);
 });
 test('new siege and infantry research flags survive save/reload in the current build',()=>{
@@ -307,5 +333,253 @@ test('Castle completion applies each faction attack upgrade exactly once through
   assert.equal(strike(),baseline+expected,tech+' applies the intended bonus once');
   run('S.civ[0]=0');
   assert.equal(strike(),baseline,'foreign civilization cannot inherit '+tech);
+ }
+});
+
+function warwolfGame(){
+ const run=game(1);
+ run(`S.nodes=[];S.rel=[];S.el.fill(0);S.g.fill(0);S.nd.fill(null);S.wt.fill(0);S.bs=[];castle=addB(0,'castle',12,12,true);
+  globalThis.engine=addU(0,'treb',24,30);engine.trebPacked=false;engine.cd=0;
+  globalThis.mark=addU(1,'mil',30,30);globalThis.nearby=addU(1,'mil',30.4,30)`);
+ return run;
+}
+
+test('Warwolf changes aim only at completion and never homes in on moving targets',()=>{
+ const run=warwolfGame();
+ assert.equal(run('rangedAccuracy(engine)'),.15);
+ run('S.r=()=>.99;launchProjectile(engine,mark)');
+ assert.notEqual(run('S.pj[0].ty'),30);
+ run('pjs(2)');
+ assert.equal(run('mark.hp'),run('U.mil.hp'));
+ assert.equal(run("research(castle,'ut1p')"),true);
+ run('upB(castle,39);S.r=()=>0;launchProjectile(engine,mark);upB(castle,1);pjs(2)');
+ assert.ok(run('mark.hp<U.mil.hp'));
+ assert.equal(run('nearby.hp'),run('U.mil.hp'),'old shots keep single impact');
+ assert.equal(run('rangedAccuracy(engine)'),1);
+ run("S.r=()=>{throw Error('unexpected accuracy roll')};launchProjectile(engine,mark);mark.x+=2;globalThis.before=mark.hp;pjs(2)");
+ assert.equal(run('mark.hp'),run('before'));
+ assert.ok(run('nearby.hp<U.mil.hp'));
+ run('S.civ[0]=0');
+ assert.equal(run('rangedAccuracy(engine)'),.15);
+});
+
+test('Warwolf impacts spare allies, loaded troops and distant targets and never double hit',()=>{
+ const run=warwolfGame();
+ run(`S.tech[0].ut1p=1;
+  globalThis.friend=addU(0,'mil',30.1,30);
+  globalThis.loaded=addU(1,'mil',30.2,30);loaded.ld=castle;
+  globalThis.far=addU(1,'mil',30.51,30);
+  launchProjectile(engine,mark);pjs(2)`);
+ assert.equal(run('mark.hp'),run('nearby.hp'));
+ assert.ok(run('mark.hp<U.mil.hp'));
+ for(const k of ['friend','loaded','far'])assert.equal(run(k+'.hp'),run('U.mil.hp'));
+});
+
+test('ground stones hit one enemy until Warwolf, then clip building edges and survive reload',()=>{
+ const run=warwolfGame();
+ run(`engine.ag={x:30,y:30};engine.o='ag';updateGroundAttack(engine,.1);pjs(2)`);
+ assert.ok(run('mark.hp<U.mil.hp&&nearby.hp===U.mil.hp'));
+ run(`S.tech[0].ut1p=1;engine.cd=0;engine.ag.x=30.6;addB(1,'house',31,30,true);
+  updateGroundAttack(engine,.1)`);
+ assert.equal(run('S.pj[0].a.warwolf'),true);
+ assert.equal(run("saveG(false,'warwolf')"),true);
+ const hash=run('CK_SIM_SYNC.worldCheckpoint(S,1).hash');
+ run("delete S.pj[0].a.warwolf");
+ assert.notEqual(run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),hash);
+ assert.equal(run("loadG(false,'warwolf')"),true);
+ assert.equal(run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),hash);
+ run('pjs(2)');
+ assert.ok(run("S.bs[1].hp<S.bs[1].mh&&S.us[2].hp<U.mil.hp"));
+ for(const mutation of ["j.tech[0].ut1p=0","j.civ[0]=0","j.pj[0].a.k='mang'","j.pj[0].a.warwolf=1"]){
+  run("(()=>{const j=JSON.parse(localStorage.getItem('warwolf'));"+mutation+";localStorage.setItem('invalid',JSON.stringify(j))})()");
+  assert.equal(run("loadG(false,'invalid')"),false,mutation);
+ }
+});
+
+test('Warwolf AI waits for its own live or queued Trebuchets',()=>{
+ const run=warwolfGame();
+ run(`globalThis.score=()=>aiTechnologyPriority('ut1p',{civId:1,arm:[],vil:[],my:[engine],bl:[castle],humanShips:[]})`);
+ assert.ok(run('score()')>0);
+ run('engine.hp=0');
+ assert.equal(run('score()'),0);
+ run("castle.q=[{k:'treb',t:20}]");
+ assert.ok(run('score()')>0);
+ run('castle.hp=0');
+ assert.equal(run('score()'),0);
+});
+
+test('Yeomen AI counts archery orders and finished arrow towers independently of Warwolf',()=>{
+ const run=warwolfGame();
+ run(`globalThis.score=()=>aiTechnologyPriority('ut1',{civId:1,arm:[],vil:[],my:[engine],bl:[castle],humanShips:[]})`);
+ assert.equal(run('score()'),0);
+ run("castle.q=[{k:'lbow',t:12}]");
+ assert.ok(run('score()')>0);
+ run("castle.q=[];castle.k='tower';castle.done=false");
+ assert.equal(run('score()'),0);
+ run('castle.done=true');
+ assert.ok(run('score()')>0);
+ run("castle.k='castle';engine.k='cavarch'");
+ assert.equal(run('score()'),0);
+});
+
+test('ordinary stones use the 15 percent unit roll while building and tree aim stays fixed',()=>{
+ const run=warwolfGame();
+ run("S.r=()=>.149;launchProjectile(engine,mark)");
+ assert.equal(run('S.pj[0].ty'),30);
+ run("S.r=()=>.15;launchProjectile(engine,mark)");
+ assert.notEqual(run('S.pj[1].ty'),30);
+ run(`S.r=()=>{throw Error('unexpected structure roll')};
+  launchProjectile(engine,addB(1,'house',31,30,true));
+  launchProjectile(engine,addN('w',31,33,100))`);
+ assert.equal(run('S.pj[3].ty'),33.5);
+});
+
+test('Citadels resolves ram-class counters independently of pierce armour and respects ram upgrades',()=>{
+ const run=game(4);
+ run(`S.el.fill(0);globalThis.ram=addU(1,'ram',24,20);
+  globalThis.shoot=()=>{ram.hp=500;dmgT({k:'cs',t:0,x:20,y:20},ram);return 500-ram.hp}`);
+ const arrow=run("Math.max(0,U.cs.dmg+4-combatArmor(ram,'p'))");
+ const normal=run('shoot()');
+ run('S.tech[0].ut4p=1');
+ assert.equal(run('shoot()'),arrow+3);
+ assert.equal(run('S.tech[1].cappedRam=1;shoot()'),arrow+2);
+ assert.equal(run('S.tech[1].siegeRam=1;shoot()'),arrow+1);
+ assert.equal(run('S.civ[0]=1;shoot()'),normal);
+});
+
+test('Citadels also resists the Elite Tarkan building bonus without reducing its regular attack',()=>{
+ const run=game(4);
+ run(`S.el.fill(0);S.civ[1]=17;S.tech[1].eliteTarkan=1;
+  globalThis.raider=addU(1,'tarkan',24,20);
+  globalThis.strike=()=>{castle.hp=1400;dmgT(raider,castle);return 1400-castle.hp}`);
+ const normal=run('strike()');
+ assert.equal(run('civilizationUniqueUnitTargetBonus(raider,castle)'),2);
+ assert.equal(run('S.tech[0].ut4p=1;strike()'),normal-(8+2+10)/4);
+ assert.equal(run('S.civ[0]=1;strike()'),normal);
+});
+
+test('Stand Ground Cannon Galleons acquire legal Artillery targets past a blocked firing arc',()=>{
+ const run=game(9);
+ run(`S.wt.fill(1);S.el.fill(0);S.g.fill(0);
+  globalThis.ship=addU(0,'cgal',30.5,30.5);ship.st=2;
+  globalThis.nearby=addU(1,'gal',31.5,30.5);
+  globalThis.fleet=addU(1,'gal',42,30.5);
+  globalThis.wall=addB(1,'wall',32,30,true);
+  globalThis.findTarget=()=>{rebuildFoeGrid();return foe(ship,attackRange(ship))}`);
+ assert.equal(run('findTarget()===null'),true,'neither the wall nor the ship can be shot at this distance');
+ run("research(castle,'ut9p');upB(castle,TE.ut9p.t)");
+ assert.equal(run('findTarget()===fleet'),true);
+ assert.equal(run('nearby.x=33.5;findTarget()===nearby'),true,'minimum range is inclusive');
+ run(`nearby.x=31.5;globalThis.harbour=addB(1,'dock',42,30,true);
+  ship.o='p';rebuildFoeGrid();upU(ship,DT)`);
+ assert.equal(run('ship.tg===harbour'),true,'siege prioritises a legal structure');
+ run(`wall.hp=0;for(let i=0;i<60&&!S.pj.length;i++)upU(ship,DT)`);
+ assert.equal(run('S.pj.length===1&&S.pj[0].t===harbour'),true,'close ships cannot interrupt the wind-up');
+ assert.equal(run('ship.x'),30.5);
+ assert.equal(run('ship.st=0;findTarget()===harbour'),true);
+ assert.equal(run('harbour.hp=0;findTarget()===nearby'),true,'mobile ships may back away to fire');
+});
+
+test('Turkish ground bombardment uses completed Artillery range on Stand Ground',()=>{
+ const run=game(9);
+ run(`S.el.fill(0);globalThis.cannon=addU(0,'bomb',32,32);cannon.st=2;
+  globalThis.aim=x=>orderGroundAttack([cannon],{x,y:32},0)`);
+ assert.equal(run("research(castle,'ut9p')"),true);
+ assert.equal(run("upB(castle,TE.ut9p.t-1);aim(43)"),false);
+ assert.equal(run('upB(castle,1);aim(43.01)'),false);
+ assert.equal(run('aim(43)'),true);
+ run('upU(cannon,DT)');
+ assert.equal(run('S.pj.length===1&&S.pj[0].ground&&S.pj[0].tx===43&&cannon.x===32'),true);
+});
+
+test('Slav Monks move 20% faster, stacking with Fervor only for their owner',()=>{
+ const run=game(16);
+ for(const fervor of [0,1]){
+  run('S.tech[0].fervor=S.tech[1].fervor='+fervor);
+  for(const k of ['mon','vil','mil']){
+   const ratio=run("unitSpeed({k:'"+k+"',t:0})/unitSpeed({k:'"+k+"',t:1})");
+   assert.ok(Math.abs(ratio-(k==='mon'?1.2:1))<1e-9,k);
+  }
+ }
+});
+
+test('Slav Castle Age grants Arson and Gambesons once with free, automatic Barracks entries',()=>{
+ const run=game(16);
+ run(`S.age[0]=1;globalThis.bar=addB(0,'bar',34,34,true);
+  globalThis.tc=addB(0,'tc',12,8,true);
+  globalThis.stock=JSON.stringify(S.res[0]);
+  globalThis.armours=()=>['mil','spear'].flatMap(k=>['p','m'].map(cls=>combatArmor({k,t:0},cls)));
+  globalThis.baseArmours=armours();
+  grantCivilizationAgeResearch(0)`);
+ assert.equal(run('!!(S.tech[0].arson||S.tech[0].gambesons)'),false);
+ assert.equal(run("rsOf({k:'bar',t:1}).includes('gambesons')"),false);
+ for(const key of ['arson','gambesons']){
+  const entry=JSON.parse(run("JSON.stringify(technologyTreeModel(0,S).buildings.find(b=>b.id==='bar').research.find(r=>r.id==='"+key+"'))"));
+  assert.deepEqual([entry.age,entry.duration,entry.state,entry.cost],[2,0,'locked',{}]);
+ }
+ run("tc.rs={k:'age',t:1};upB(tc,2);grantCivilizationAgeResearch(0)");
+ assert.equal(run('S.age[0]'),2);
+ for(const key of ['arson','gambesons']){
+  assert.equal(run('S.tech[0].'+key),1);
+  assert.equal(run("research(bar,'"+key+"')"),false);
+  assert.equal(run('S.tech[1].'+key),undefined);
+ }
+ assert.equal(run('armours().map((n,i)=>n-baseArmours[i]).join()'),'1,0,0,0');
+ assert.equal(run('JSON.stringify(S.res[0])===stock'),true);
+});
+
+test('legacy Slav Barracks refund pending Arson once and retain free Castle Age research on reload',()=>{
+ const run=game(16);
+ run(`globalThis.bar=addB(0,'bar',34,34,true);
+  bar.rs={k:'arson',t:5};pay(0,TE.arson.cost);
+  saveG(false,'slav-old');
+  const old=JSON.parse(localStorage.getItem('slav-old'));
+  delete old.slavInfantry;
+  localStorage.setItem('slav-old',JSON.stringify(old))`);
+ for(const slot of ['slav-old','slav-current']){
+  assert.equal(run("loadG(false,'"+slot+"')"),true);
+  assert.equal(run("S.bs.find(b=>b.k==='bar').rs"),null);
+  assert.equal(run('S.tech[0].arson&&S.tech[0].gambesons'),1);
+  assert.equal(run('S.res[0].f'),10000);
+  assert.equal(run('S.res[0].g'),10000);
+  assert.equal(run("saveG(false,'slav-current')"),true);
+ }
+});
+
+
+test('Hunnic Trebuchets use the higher unit hit threshold without changing building shots or Warwolf',()=>{
+ const run=warwolfGame();
+ run(`S.civ=[17,1];S.tech[0].ut1p=1;
+  globalThis.aimAt=(roll,target)=>{S.r=()=>roll;S.pj=[];launchProjectile(engine,target);return S.pj[0]}`);
+ assert.equal(run("rangedAccuracy(engine)"),.5);
+ assert.equal(run("rangedAccuracy({k:'treb',t:1})"),.15);
+ assert.equal(run("aimAt(.499,mark).ty"),30);
+ assert.equal(run("S.pj[0].a.warwolf"),undefined);
+ run("pjs(2)");
+ assert.ok(run("mark.hp<U.mil.hp"));
+ assert.equal(run("nearby.hp"),run("U.mil.hp"));
+ assert.notEqual(run("aimAt(.5,mark).ty"),30);
+ run("S.r=()=>{throw Error('unexpected building accuracy roll')};launchProjectile(engine,castle)");
+ assert.equal(run("S.pj.at(-1).ty"),run("castle.y+castle.s/2"));
+});
+
+test('Tarkan melee damage and fortification counters scale independently on Elite completion',()=>{
+ const run=game(17);
+ run(`S.el.fill(0);globalThis.rider=addU(0,'tarkan',24,20);
+  globalThis.tarkanStrike=kind=>{
+   const target={k:kind,t:1,hp:1000,mh:1000,x:25,y:20,...(kind==='mil'?{}:{s:2,done:true,q:[]})};
+   const armour=combatArmor(target,'m');
+   dmgT(rider,target);
+   return 1000-target.hp+armour;
+  }`);
+ assert.equal(run("U.tarkan.cd"),1.9);
+ assert.equal(run("research(castle,'eliteTarkan')"),true);
+ for(const elite of [false,true]){
+  if(elite)run("upB(castle,TE.eliteTarkan.t)");
+  const attack=elite?11:8,building=elite?10:8;
+  for(const [kind,bonus] of Object.entries({mil:0,house:building,castle:building+10,krepost:building+10,
+   tower:building+12,palisade:building*2,wall:building*2+12,gate:building*2+12})){
+   assert.equal(run("tarkanStrike('"+kind+"')"),attack+bonus,kind);
+  }
  }
 });

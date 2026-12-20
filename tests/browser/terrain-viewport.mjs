@@ -134,21 +134,59 @@ export async function checkFogMask(page){
     const canvas=()=>{const c=document.createElement('canvas');c.width=Math.round(384*dpr);c.height=Math.round(256*dpr);return c};
     const reference=canvas(),actual=canvas();
     const paint=fn=>{X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,X.canvas.width,X.canvas.height);X.setTransform(dpr,0,0,dpr,0,0);const gradient=X.createLinearGradient(0,0,384,256);gradient.addColorStop(0,'#548ec9');gradient.addColorStop(1,'#9d8047');X.fillStyle=gradient;X.fillRect(0,0,384,256);fn(unknown,32*zoom+1.5,16*zoom+1.5,'#000');fn(dim,32*zoom+1,16*zoom+1,'rgba(0,0,0,.42)')};
-    X=reference.getContext('2d');paint(paintFogLayer);const expected=X.getImageData(0,0,reference.width,reference.height).data;
-    X=actual.getContext('2d');paint(drawWorldFog);paint(drawWorldFog);
+    // Direct fills and transparent intermediate layers can round coverage
+    // differently. Compare each path with a fresh reference using the same
+    // operations, including a separate exact check of the cached alpha mask.
+    const read=c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+    const differences=(a,b)=>{
+     if(a.length!==b.length)throw Error('Fog output dimensions changed');
+     let count=0;
+     for(let i=0;i<a.length;i++)if(a[i]!==b[i])count++;
+     return count;
+    };
+    X=reference.getContext('2d');paint(paintFogLayer);
+    const direct=read(reference);
+    const layer=canvas(),g=layer.getContext('2d');
+    g.setTransform(dpr,0,0,dpr,0,0);
+    X=g;paintFogLayer(unknown,32*zoom+1.5,16*zoom+1.5,'#000');
+    X=reference.getContext('2d');
+    paint((points,w,h,colour)=>{
+     if(points===dim)return paintFogLayer(points,w,h,colour);
+     X.save();X.resetTransform();X.imageSmoothingEnabled=false;
+     X.drawImage(layer,0,0);X.restore();
+    });
+    const expected=read(reference);
+    // Read each destination only once. Repeated readback may switch the
+    // destination to software rasterization before the cache-hit draw.
+    const first=canvas(),built=canvas();
+    X=first.getContext('2d');paint(drawWorldFog);
+    X=built.getContext('2d');paint(drawWorldFog);
+    X=actual.getContext('2d');
+    let maskChanged;
     let ready,maskPixels,preserved,mask;beginGraphicsSurfaceUse();
     try{
      paint(drawWorldFog);mask=FOG_MASK_CACHE.canvas;ready=FOG_MASK_CACHE.ready;maskPixels=mask?.width*mask?.height;
+     maskChanged=differences(read(layer),read(mask));
      clearFogMaskCache();preserved=!!mask&&mask.width>1;
     }finally{endGraphicsSurfaceUse()}
     const released=!!mask&&mask.width===1&&mask.height===1;
-    const pixels=X.getImageData(0,0,actual.width,actual.height).data;let changed=0;
-    for(let i=0;i<pixels.length;i++)if(pixels[i]!==expected[i])changed++;
-    cases.push({dpr,zoom,pan,changed,ready,maskPixels,preserved,released});
+    const directChanged=differences(direct,read(first));
+    const builtChanged=differences(expected,read(built));
+    const changed=differences(expected,read(actual));
+    let maxChannelDelta=0;
+    for(let i=0;i<direct.length;i++)maxChannelDelta=Math.max(maxChannelDelta,Math.abs(direct[i]-expected[i]));
+    cases.push({dpr,zoom,pan,changed,directChanged,builtChanged,maskChanged,
+     maxChannelDelta,compositeRounding:differences(direct,expected),ready,maskPixels,preserved,released});
    }
   }finally{X=savedX;clearFogMaskCache()}
   return {cases,before,after:CK_SIM_SYNC.worldCheckpoint(S,1).hash};
  });
- assert.equal(result.before,result.after);for(const c of result.cases){assert.equal(c.changed,0,'fog mask changed pixels: '+JSON.stringify(c));assert.equal(c.ready,true);assert.ok(c.maskPixels<=4000000);assert.equal(c.preserved,true);assert.equal(c.released,true)}
+ assert.equal(result.before,result.after);
+ for(const c of result.cases){
+  assert.equal(c.changed+c.directChanged+c.builtChanged+c.maskChanged,0,'fog mask changed pixels: '+JSON.stringify(c));
+  assert.ok(c.maxChannelDelta<=2,'reference paths diverged: '+JSON.stringify(c));
+  assert.equal(c.ready,true);assert.ok(c.maskPixels<=4000000);
+  assert.equal(c.preserved,true);assert.equal(c.released,true);
+ }
  return result;
 }

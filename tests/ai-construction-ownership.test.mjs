@@ -9,7 +9,7 @@ const ai=readFileSync(new URL('../js/ai.js',import.meta.url),'utf8');
 const policy=readFileSync(new URL('../js/ai-policy.js',import.meta.url),'utf8');
 const economy=readFileSync(new URL('../js/ai-economy.js',import.meta.url),'utf8');
 
-function makeWorld({reachable=true,unlockState=null}={}){
+function makeWorld({reachable=true,unlockState=null,wallCost=null}={}){
  const tc={t:1,k:'tc',hp:100,done:true,x:16,y:16};
  const builder={t:1,k:'vil',hp:40,o:'i',x:18,y:18};
  const S={bs:[tc],nodes:[],wt:new Uint8Array(64*64),nd:Array(64*64).fill(null),
@@ -26,6 +26,10 @@ function makeWorld({reachable=true,unlockState=null}={}){
   okPlace:(_team,k,x,y)=>k==='dock'?x===25&&y===25:true,
   addB:(t,k,x,y,done)=>{const b={t,k,x,y,done,hp:1};placed.push(b);S.bs.push(b);return b},
   pay:(t,cost)=>charges.push({t,cost})});
+ if(wallCost!==null){
+  ctx.civilizationBuildingCost=(kind,t)=>kind==='wall'&&t===1?{s:wallCost}:B[kind].cost;
+  ctx.can=(t,cost)=>cost.s<=wallCost;
+ }
  if(unlockState!==null)ctx.buildingUnlock=()=>({state:unlockState});
  vm.runInContext(construction+'\n;globalThis.actions={aiBuild,aiWall,aiDock,aiNear};',ctx);
  return {S,B,tc,builder,placed,charges,setMode:mode=>{ctx.vm=mode},...ctx.actions};
@@ -160,4 +164,13 @@ test('AI structure and farm production both honor the shared per-team unlock pol
   assert.ok(construction.includes(call),'AI construction must consult '+call);
  assert.ok(economy.includes("buildingUnlock('farm',t,S).state==='available'"),
   'AI farmers must not place farms without the completed faction-eligible dropoff prerequisite');
+});
+
+test('AI can afford and pays the adjusted wall price even below the catalogue cost',()=>{
+ const h=makeWorld({wallCost:3});
+ h.aiWall([h.builder],h.tc,1);
+ assert.equal(h.placed.length,1);
+ assert.equal(h.charges.length,1);
+ assert.equal(h.charges[0].cost.s,3);
+ assert.equal(h.B.wall.cost.s,5);
 });

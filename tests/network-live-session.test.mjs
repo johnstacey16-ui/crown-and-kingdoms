@@ -14,6 +14,13 @@ async function livePair(t, defaults = true, extraTown = false) {
   const hp=hostGame.CK_AUTH_LOBBY.preparation(),gp=guestGame.CK_AUTH_LOBBY.preparation();
   const prepare=(game,preparation)=>config=>{
     const initial=preparation.prepare(config);
+    if(extraTown==='byzantine-range'){
+      vm.runInContext(`S.civ[1]=3;S.age[1]=1;S.us=[];
+        globalThis.range=addB(1,'rng',20,20,true);
+        S.res[1].f=19;S.res[1].w=26;
+        globalThis.rangeState=()=>[range.q.length,S.res[1].f,S.res[1].w];`,game);
+      return game.CK_SIM_SYNC.checksum({initial,expanded:game.testHash()});
+    }
     if(extraTown==='merchant-rally'){
       vm.runInContext(`S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.ex.fill(1);S.vs.fill(1);S.age.fill(3);S.res.forEach(r=>{r.f=r.w=r.g=r.s=1000});U.cart.t=.1;
        for(const team of [0,1]){const x=team?W-24:20;addB(team,'tc',x,10,true);addB(team,'market',x,20,true)}
@@ -91,7 +98,7 @@ test('population-blocked training reports rejection to the guest without chargin
   assert.equal(p.hostGame.testTeam(1).food,before.food);
 });
 
-for(const version of ['ck-live-preview-4','ck-live-preview-5','ck-live-preview-6','ck-live-preview-7','ck-live-preview-8','ck-live-preview-9','ck-live-preview-10','ck-live-preview-11','ck-live-preview-12','ck-live-preview-13','ck-live-preview-14','ck-live-preview-15','ck-live-preview-16','ck-live-preview-17','ck-live-preview-18','ck-live-preview-19','ck-live-preview-20','ck-live-preview-21','ck-live-preview-22'])test(version+' run is rejected even with the correct verified opening hash',async t=>{
+for(const version of ['ck-live-preview-4','ck-live-preview-5','ck-live-preview-6','ck-live-preview-7','ck-live-preview-8','ck-live-preview-9','ck-live-preview-10','ck-live-preview-11','ck-live-preview-12','ck-live-preview-13','ck-live-preview-14','ck-live-preview-15','ck-live-preview-16','ck-live-preview-17','ck-live-preview-18','ck-live-preview-19','ck-live-preview-20','ck-live-preview-21','ck-live-preview-22','ck-live-preview-78','ck-live-preview-79','ck-live-preview-80','ck-live-preview-81','ck-live-preview-82','ck-live-preview-83','ck-live-preview-84','ck-live-preview-85','ck-live-preview-86','ck-live-preview-87','ck-live-preview-88','ck-live-preview-89','ck-live-preview-90'])test(version+' run is rejected even with the correct verified opening hash',async t=>{
   const p=await livePair(t);
   await p.host.send('run',{v:version,hash:p.openingHash});
   await assert.rejects(p.guestLive.pump(),/Wrong preview start/);
@@ -458,7 +465,7 @@ test('DOM preview runs after verification and routes the guest training button t
   guestGame.testControl(13);guestGame.testControl(0);
   assert.equal(gd.tree().hidden,false);assert.equal(gd.active(),gd.button('Next building'));
   const treeText=()=>gd.tree().children.filter(e=>e.tag!=='button').map(e=>e.textContent).join('\n');
-  assert.match(treeText(),/Poles/);assert.match(treeText(),/Town Centre/);assert.match(treeText(),/Villager/);
+  assert.match(treeText(),/Poles/);assert.match(treeText(),/Town Centre/);assert.match(treeText(),/Villager[^\n]* · \d+s/);
   hostGame.testControl(13);hostGame.testControl(13);hostGame.testControl(0);
   assert.equal(hd.tree().hidden,false);
   assert.doesNotMatch(hd.tree().children[0].textContent,/Poles/);
@@ -568,5 +575,16 @@ test('both peers apply a guest Market purchase over the authenticated live sessi
   assert.equal(vm.runInContext('S.res[1].w',game),1100);
   assert.equal(vm.runInContext('S.px[1].w',game),103);
   assert.equal(vm.runInContext('S.res[0].g',game),1000);
+ }
+});
+
+test('Byzantine guest trains one affordable Skirmisher in a batch and gets the exact cost back',async t=>{
+ const p=await livePair(t,true,'byzantine-range');
+ await p.hostLive.begin();await p.cycle();await p.cycle();
+ const entities=[p.guestGame.range.netId];
+ for(const [order,expected] of [[{type:'train',value:'skirm',count:5},[1,0,0]],[{type:'cancel'},[0,19,26]]]){
+  assert.equal(p.guestLive.submit({...order,entities}).ok,true);
+  for(let i=0;i<8;i++)await p.cycle();
+  for(const game of [p.hostGame,p.guestGame])assert.deepEqual([...game.rangeState()],expected);
  }
 });

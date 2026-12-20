@@ -12,7 +12,7 @@ An original, controller-first medieval real-time strategy game built for **Micro
 
 **Project references.** The [roadmap](ROADMAP.md) owns priorities and acceptance. The [completion checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) expands the civilization and system backlog. The [architecture inventory](docs/REFACTORING_INVENTORY.md) names runtime owners. The [graphics inventory](docs/graphics-inventory.json), [building and unit art checklist](docs/GRAPHICS_OVERHAUL_CHECKLIST.md) and [build journal](.github/skills/browser-rts-game-dev/references/journal.md) track original assets and implementation evidence.
 
-**Current tree inventory:** 293 standalone regression files, 65 production browser scripts, 50 core scripts, 46 headless scripts and 43 Markdown documents.
+**Current tree inventory:** 293 standalone regression files, 66 production browser scripts, 50 core scripts, 46 headless scripts and 43 Markdown documents.
 
 **Xbox Series S test scene:** From the title screen, highlight **Xbox FPS Test**, use **D-pad Left/Right** to choose **50, 100 or 200 total units**, and press **A**. The same two-settlement scene uses original painted artwork, displays unit count/FPS and supports the pause-menu pixel and layer benchmarks. Only a separate reserved test-save key is used; normal manual/autosaves are untouched. Record actual Series S Edge FPS and frame time for all three loads; desktop Chromium or simulated Node results are not console evidence.
 
@@ -30,6 +30,8 @@ An original, controller-first medieval real-time strategy game built for **Micro
 - **Campaigns:** 19 original missions. The [roadmap](ROADMAP.md#starting-position--verify-again-when-beginning-new-work) links the last verified scripted results. Human Xbox playthroughs remain open.
 - **Graphics:** original painted terrain, resources (including **stone, gold and berries**), buildings, construction/damage/fire/projectiles and painted movement/attack art for **93 of 93 playable unit kinds** and **30 of 30 painted building bases**. Independent directional/death/work frames, regional architecture and DLC art remain open. See [graphics checklist](docs/GRAPHICS_OVERHAUL_CHECKLIST.md).
 - **Audio:** original procedural Web Audio sound/music with spatial effects. Complete audio quality and event coverage have not been accepted.
+- **New solo games** start with Balanced gathering and Auto Farms enabled. Standard resources are 200 food, 200 wood, 100 gold and 100 stone before faction bonuses. The first five villagers aim for two on food, two on wood and one on gold. The sixth looks for stone. Press R3 to adjust priorities or turn off automatic farm spending. Online rooms start both teams with manual orders.
+- **Technology Tree** in the pause menu lets you choose a building with D-pad up or down. Press left or right to browse every unit and upgrade, including prices, age requirements, research time and upgrade effects.
 - **Controller:** solo and the preview support the shared selection and map gestures listed in the [Xbox controller contract](XBOX_CONTROLLER_PARITY.md). Solo has the R3 villager-priority wheel. The preview adds contextual Y production shortcuts, Find, the Technology Tree, local navigation waypoints, and minimap filters and flares. Physical Xbox control and performance coverage remains open.
 - **Multiplayer:** authenticated **two-human battlefield preview** with direct WebRTC and guarded commands. Reconnect, restrictive NAT fallback, independent-network full-match acceptance and more seats remain open.
 

@@ -31,6 +31,17 @@ function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?
  if(kind==='mercKipchak')return {};
  const cost=U[kind]?.cost||{};
  const unit=U[kind],age=ages?.[team];
+ // Upgrades retain these training keys. Round each resource independently.
+ if(civs?.[team]===3&&(kind==='spear'||kind==='skirm'||kind==='camel'))
+  return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*.75)]));
+ if(civs?.[team]===18&&INFARM.has(kind)&&Number.isInteger(age)&&age>=0&&age<=3){
+  const percent=85-5*age;
+  return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*percent/100)]));
+ }
+ if(civs?.[team]===20&&(kind==='arc'||kind==='xbow'||kind==='plumed')&&age>=1&&age<=3){
+  const percent=100-10*age;
+  return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*percent/100)]));
+ }
  // Hunnic mobile archers retain their wood cost; only gold falls with age.
  if(civs?.[team]===17&&kind==='cavarch'&&age>=2)
   return {...cost,g:Math.ceil(cost.g*(age>=3?.75:.8))};
@@ -47,19 +58,34 @@ function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?
   const discount=[8,13,18,23][age];
   if(discount!==undefined)return {f:Math.round(cost.f*(100-discount)/100)};
  }
+ if(civs?.[team]===25&&kind==='scout')return {...cost,f:Math.round(cost.f*.85)};
+ if(civs?.[team]===24&&cost.w){
+  // Only wood is discounted, including on the two Korean unique unit lines.
+  if(unit.sh&&kind!=='fish'&&kind!=='trn'&&kind!=='cog')return {...cost,w:Math.round(cost.w*.8)};
+  if(INFARM.has(kind)||ARCHARM.has(kind))return {...cost,w:Math.ceil(cost.w/2)};
+ }
  if(civs?.[team]===7&&unit?.sh&&kind!=='fish'&&kind!=='trn'&&kind!=='cog'&&age>=1){
   const rate=age>=3?0.8:age===2?0.85:0.9;
   return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,Math.ceil(amount*rate)]));
  }
- if(kind==='slinger'&&civs?.[team]===21)
-  return {...cost,f:Math.round(cost.f*(ages?.[team]>=3?.7:.75))};
+ if(civs?.[team]===21&&cost.f&&Number.isInteger(age)&&age>=0&&age<=3&&
+    !['vil','fish','cart','trn','cog','mon'].includes(kind))
+  return {...cost,f:Math.round(cost.f*(85-5*age)/100)};
  if(civs?.[team]===4&&techs?.[team]?.ut4&&(kind==='arc'||kind==='xbow'))return {w:50};
+ if(civs?.[team]===15){
+  if(kind==='fish')return {...cost,w:Math.round(cost.w*.85)};
+  if(kind==='hcan'||kind==='bomb'||kind==='cgal')
+   return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*.8)]));
+ }
  if(civs?.[team]===15&&techs?.[team]?.ut15&&(kind==='cart'||kind==='cog'))
   return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,Math.ceil(amount/2)]));
  if(civs?.[team]===39&&techs?.[team]?.ut39&&cost.f&&
   kind!=='vil'&&kind!=='cart'&&kind!=='cog'&&kind!=='fish'&&kind!=='trn')
   return {...cost,f:Math.ceil(cost.f*.75)};
  if(civs?.[team]===40&&kind==='scor'&&cost.g)return {...cost,g:Math.ceil(cost.g*CIV[40].scorpionGoldFactor)};
+ // Workshop production only. Castle siege such as Trebuchets keeps its full price.
+ if(civs?.[team]===16&&B.siege.tr.includes(kind))
+  return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*.85)]));
  if(civs?.[team]===37&&LAND_SIEGE_WEAPONS.has(kind)&&cost.w)return {...cost,w:Math.ceil(cost.w*2/3)};
  if((civs?.[team]===36&&kind==='mon'&&techs?.[team]?.ut36p||
      civs?.[team]===25&&kind==='huszar'&&techs?.[team]?.ut25)&&cost.g){
@@ -75,6 +101,15 @@ function queuedPopulation(t){
   for(const q of b.q)if(q)tenths+=unitPopulationTenths(t,q.k);
  }
  return tenths/10;
+}
+// Queue work stays unscaled so changes to alliances and upgrades affect active orders.
+function unitTrainingWork(kind,t,world=S){
+ if(kind==='hulk')return HULK_TIERS[burmeseWarshipTier(t,world)].trainTime;
+ const ship=world.civ?.[t]===27?burmeseWarshipProfile(kind,t,world):null;
+ const elite=typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade(kind,t,world):null;
+ return ship?.trainTime??elite?.trainingTime??(
+  kind==='camel'&&imperialCamelActive(t,world)?20:
+  kind==='skirm'&&world.tech[t]?.elsk?22:U[kind].t);
 }
 function train(b,k){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech[b.t]||!B[b.k]||!Array.isArray(B[b.k].tr)||!Array.isArray(b.q)||b.rs||!trOf(b).includes(k))return false;
  const kind=trainingUnitKind(k),d=U[kind];
@@ -101,8 +136,7 @@ function train(b,k){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech
  const merc=k==='mercKipchak';
  pay(t,cost);
  if(merc)b.mercKipchakClaims=(b.mercKipchakClaims||0)+1;
- const elite=typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade(kind,t):null;
- const duration=kind==='hulk'?HULK_TIERS[burmeseWarshipTier(t)].trainTime:(S.civ?.[t]===27?burmeseWarshipProfile(kind,t)?.trainTime:undefined)??elite?.trainingTime??(kind==='camel'&&imperialCamelActive(t)?20:kind==='skirm'&&S.tech[t]?.elsk?22:d.t);
+ const duration=unitTrainingWork(kind,t);
  b.q.push({k:kind,t:duration,paidCost:{...cost},...(merc?{mercKipchak:true}:{})});
  return true;
 }
@@ -119,7 +153,8 @@ function cancelQ(b){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech
    Object.entries(paid).every(([resource,amount])=>resources.includes(resource)&&
     Number.isFinite(amount)&&amount>=0);
   const legacyElephant=q.k==='batele'&&paid?.f===120&&paid.g===70&&!paid.w&&!paid.s;
-  const valid=finite&&(legacyElephant||resources.every(r=>(paid[r]||0)<=(base[r]||0))||
+  const legacyPlumed=q.k==='plumed'&&paid?.f===55&&paid.w===40&&!paid.g&&!paid.s;
+  const valid=finite&&(legacyElephant||legacyPlumed||resources.every(r=>(paid[r]||0)<=(base[r]||0))||
    resources.every(r=>(paid[r]||0)===(current[r]||0)));
   pay(b.t,valid?paid:typeof unitTrainingCost==='function'?unitTrainingCost(b.t,q.k):base,1);
  }

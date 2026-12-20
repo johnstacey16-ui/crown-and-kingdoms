@@ -10,10 +10,10 @@ const {U,TE,B}=vm.runInNewContext(config+'\n;({U,TE,B})');
 const clean=x=>JSON.parse(JSON.stringify(x));
 // Data source: SiegeEngineers/aoe2techtree data/data.json
 // at c4f7da961e82a8231b1ba49459949c4d6e479bc8; base Camel 329,
-// Heavy Camel 330, upgrade 236. Hindustanis = game's historical "Indians".
-const CAMEL_CIVS=['Mongols','Byzantines','Persians','Saracens','Turks','Indians','Ethiopians','Malians'];
+// Heavy Camel 330, upgrade 236.
+const CAMEL_CIVS=['Mongols','Byzantines','Persians','Saracens','Turks','Hindustanis','Ethiopians','Malians'];
 const CIV_NAMES=['Franks','Britons','Mongols','Byzantines','Persians','Teutons','Celts',
- 'Vikings','Saracens','Turks','Chinese','Japanese','Khmer','Indians','Spanish',
+ 'Vikings','Saracens','Turks','Chinese','Japanese','Khmer','Hindustanis','Spanish',
  'Italians','Slavs','Huns','Goths','Aztecs','Mayans','Incas','Ethiopians','Malians',
  'Koreans','Magyars'];
 

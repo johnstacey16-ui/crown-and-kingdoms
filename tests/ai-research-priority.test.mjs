@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import test from 'node:test';
+import vm from 'node:vm';
+import {headlessGame} from './helpers/headless-game.mjs';
 import { readFileSync } from 'node:fs';
 
 const ai = readFileSync(new URL('../js/ai-production.js', import.meta.url), 'utf8')+'\n'+
@@ -33,3 +36,425 @@ assert.match(aiDefence, /if\(u\.tg===safe\)\{u\.o='i';u\.tg=null;u\.p=\[\];u\.rp
   'Ending a retreat must clear the obsolete movement order so the unit can receive new commands');
 console.log('ai-research-priority: military upgrades respond to own army composition and naval threats');
 
+
+function researchScenario(kind,keys,civ=2){
+ const {source,sandbox}=headlessGame();
+ vm.createContext(sandbox);
+ vm.runInContext(source+`
+  seedOv=123456;kingdoms=2;msz=0;cmp=null;start();snd=0;S.us=[];S.bs=[];
+  S.civ=[0,${civ}];S.age[1]=3;S.tech[1]={};S.res[1]={w:3000,f:3000,g:3000,s:500};
+  const producer=addB(1,'${kind}',12,12,true);
+  for(const k of rsOf(producer))if(!${JSON.stringify(keys)}.includes(k))S.tech[1][k]=1;
+  const plan=(composition={})=>aiPlanResearch(1,{...aiTeamRoster(1),R:S.res[1],humanShips:[],composition});
+  globalThis.readResearch=code=>eval(code);`,sandbox);
+ return sandbox.readResearch;
+}
+
+test('Elite Steppe Lancer AI requires four fielded or paid riders and the whole budget',()=>{
+ const run=researchScenario('stable',['eliteSteppe']);
+ run(`for(let i=0;i<3;i++)addU(1,'steppe',25+i,20);
+  addU(0,'steppe',26,21);addU(1,'steppe',27,21).hp=0;
+  addU(1,'steppe',28,21).ld=producer;
+  globalThis.second=addB(1,'stable',18,18,true);second.q=[{k:'knight',t:15}];
+  plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("second.q=[{k:'steppe',t:15}];second.done=false;plan()");
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("second.done=true;S.res[1].f=899;S.res[1].g=550;plan()");
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("S.res[1].f++;plan()");
+ assert.equal(run('producer.rs?.k'),'eliteSteppe');
+ assert.equal(run('S.res[1].f+S.res[1].g'),0);
+});
+
+test('Drill AI distinguishes Siege Workshop orders from Trebuchets and dead units',()=>{
+ const run=researchScenario('castle',['ut2p']);
+ run(`globalThis.shop=addB(1,'siege',18,18,true);
+  shop.q=[{k:'ram',t:20}];shop.hp=0;
+  addU(1,'treb',25,20);addU(1,'mang',26,20).hp=0;plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run('shop.hp=shop.mh;plan()');
+ assert.equal(run('producer.rs?.k'),'ut2p');
+ assert.equal(run('S.res[1].w'),2500);
+ assert.equal(run('S.res[1].g'),2550);
+});
+
+test('Nomads AI protects a threatened House before Drill, ignoring foundations and earlier losses',()=>{
+ const run=researchScenario('castle',['ut2','ut2p']);
+ run(`globalThis.home=addB(1,'house',18,18,false);
+  addB(1,'house',23,18,true).hp=0;addB(0,'house',26,18,true).hp=1;
+  plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("home.done=true;home.hp=home.mh;plan()");
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("home.hp-=20;addU(1,'scor',28,23);plan()");
+ assert.equal(run('producer.rs?.k'),'ut2');
+ run('upB(producer,40);plan()');
+ assert.equal(run('producer.rs?.k'),'ut2p');
+});
+
+test('Nomads becomes worthwhile at four completed Houses without a raid',()=>{
+ const run=researchScenario('castle',['ut2']);
+ run("for(let i=0;i<3;i++)addB(1,'house',18+3*i,18,true);plan()");
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("addB(1,'house',27,18,true);plan()");
+ assert.equal(run('producer.rs?.k'),'ut2');
+ assert.equal(run('S.res[1].w'),2700);
+ assert.equal(run('S.res[1].g'),2850);
+});
+
+test('Greek Fire AI invests only in active defences or fielded and paid ships that benefit',()=>{
+ for(const recipient of ["addU(1,'fire',20,22)","dock.q=[{k:'dromon',t:20}]","tower.done=true"]){
+  const run=researchScenario('castle',['ut3'],3);
+  run(`globalThis.dock=addB(1,'dock',18,18,true);dock.q=[{k:'gal',t:20}];
+   globalThis.tower=addB(1,'bombardTower',22,18,false);
+   addU(0,'dromon',25,20);addU(1,'fire',26,20).hp=0;
+   addB(1,'tower',27,18,true);plan()`);
+  assert.equal(run('producer.rs?.k'),undefined);
+  run(recipient+';plan()');
+  assert.equal(run('producer.rs?.k'),'ut3');
+  assert.equal(run('S.res[1].f'),2750);
+  assert.equal(run('S.res[1].g'),2700);
+ }
+});
+
+test('Byzantine AI commits to three Cataphracts and chooses trample first against infantry masses',()=>{
+ for(const [humanInf,first,second] of [[3,'eliteCataphract','ut3p'],[4,'ut3p','eliteCataphract']]){
+  const run=researchScenario('castle',['ut3','ut3p','eliteCataphract'],3);
+  run(`addU(1,'cata',25,20);addU(1,'cata',26,20);addU(1,'cata',27,20).ld=producer;
+   addU(0,'cata',25,21);addU(1,'cata',26,21).hp=0;
+   globalThis.other=addB(1,'castle',18,18,true);other.q=[{k:'treb',t:20}];plan()`);
+  assert.equal(run('producer.rs?.k'),undefined);
+  run(`other.q=[{k:'cata',t:20}];plan({humanInf:${humanInf}})`);
+  assert.equal(run('producer.rs?.k'),first);
+  run('upB(producer,50);plan()');
+  assert.equal(run('producer.rs?.k'),second);
+  assert.equal(run('S.res[1].f'),1000);
+  assert.equal(run('S.res[1].g'),1600);
+ }
+});
+
+test('Kamandaran AI requires a working Range and four fielded or paid archers',()=>{
+ const run=researchScenario('castle',['ut4'],4);
+ run(`globalThis.range=addB(1,'rng',18,18,false);
+  addU(1,'arc',23,20);addU(1,'xbow',24,20);addU(1,'xbow',25,20);
+  addU(1,'skirm',26,20);addU(1,'cavarch',27,20);addU(0,'arc',28,21);
+  addU(1,'arc',29,20).hp=0;addU(1,'arc',30,20).ld=producer;
+  range.q=[{k:'xbow',t:20}];plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run('range.done=true;range.q=[];for(const k of rsOf(range))S.tech[1][k]=1;plan()');
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("range.q=[{k:'xbow',t:20}];plan()");
+ assert.equal(run('producer.rs?.k'),'ut4');
+ assert.equal(run('S.res[1].f'),2600);
+ assert.equal(run('S.res[1].g'),2700);
+});
+
+test('Persian AI weighs three War Elephants against Castle damage and siege pressure',()=>{
+ for(const [pressure,first] of [['plan()','eliteWarElephant'],['producer.hp-=50;plan()','ut4p'],['plan({humanSiege:1})','ut4p']]){
+  const run=researchScenario('castle',['ut4p','eliteWarElephant'],4);
+  run(`addU(1,'ele',25,20);addU(1,'ele',26,20);addU(1,'ele',27,20).ld=producer;
+   addU(1,'batele',28,20);addU(1,'ele',29,20).hp=0;
+   globalThis.other=addB(1,'castle',18,18,false);plan()`);
+  assert.equal(run('producer.rs?.k'),undefined);
+  run("other.done=true;other.hp=other.mh;other.q=[{k:'ele',t:20}];"+pressure);
+  assert.equal(run('producer.rs?.k'),first);
+  run('upB(producer,75);plan()');
+  assert.equal(run('producer.rs?.k'),first==='ut4p'?'eliteWarElephant':'ut4p');
+  assert.equal(run('S.res[1].f'),1650);
+  assert.equal(run('S.res[1].g'),1900);
+  assert.equal(run('S.res[1].w'),2400);
+ }
+});
+
+test('enemy Cataphracts register as cavalry and only actual siege triggers Citadels',()=>{
+ const run=researchScenario('castle',['ut4p'],4);
+ run("globalThis.foes=[addU(0,'cata',24,20)];plan(aiHostileComposition(foes))");
+ assert.equal(run('aiHostileComposition(foes).humanCav'),1);
+ assert.equal(run('aiHostileComposition(foes).humanSiege'),0);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("foes.push(addU(0,'ram',26,20));plan(aiHostileComposition(foes))");
+ assert.equal(run('producer.rs?.k'),'ut4p');
+});
+
+test('Ironclad covers Siege Towers while Furor Celtica requires a health recipient',()=>{
+ for(const [civ,key] of [[5,'ut5p'],[6,'ut6']]){
+  const run=researchScenario('castle',[key],civ);
+  run(`globalThis.shop=addB(1,'siege',22,18,true);
+   shop.q=[{k:'siegeTower',t:20}];addU(0,'treb',22,24);addU(1,'ram',22,21).hp=0;plan()`);
+  if(civ===6){
+   assert.equal(run('producer.rs?.k'),undefined);
+   run("addU(1,'treb',26,22);plan()");
+  }
+  assert.equal(run('producer.rs?.k'),key);
+ }
+});
+
+test('Stronghold counts completed Towers and Crenellations protects Castles only',()=>{
+ for(const [civ,key] of [[5,'ut5'],[6,'ut6p']]){
+  const run=researchScenario('castle',[key],civ);
+  run("globalThis.tower=addB(1,'tower',21,18,false);plan()");
+  assert.equal(run('producer.rs?.k'),undefined);
+  run('tower.done=true;tower.hp=tower.mh;plan()');
+  if(civ===5){
+   assert.equal(run('producer.rs?.k'),undefined);
+   run('producer.hp-=10;plan()');
+  }
+  assert.equal(run('producer.rs?.k'),key);
+ }
+});
+
+test('Viking AI weighs Chieftains against Bogsveigar using queued Longships and enemy cavalry',()=>{
+ for(const [humanCav,key] of [[0,'ut7p'],[2,'ut7']]){
+  const run=researchScenario('castle',['ut7','ut7p'],7);
+  run("addU(1,'skirm',26,18);addU(1,'gal',23,18);plan({humanCav:3})");
+  assert.equal(run('producer.rs?.k'),undefined);
+  run(`addU(1,'mil',23,20);addU(1,'xbow',23,21);
+   addB(1,'dock',20,26,true).q=[{k:'longship',t:25}];plan({humanCav:${humanCav}})`);
+  assert.equal(run('producer.rs?.k'),key);
+ }
+});
+
+test('Elite orders require three fielded or queued unique units',()=>{
+ for(const [civ,kind,key] of [[5,'tk','eliteTeutonicKnight'],[6,'woad','eliteWoadRaider'],[7,'bers','eliteBerserk'],
+  [8,'mamel','eliteMameluke'],[9,'jan','eliteJanissary'],[10,'chuko','eliteChuKoNu'],
+  [11,'saml','eliteSamurai'],[12,'ballistaEle','eliteBallistaElephant'],[13,'ghulam','eliteGhulam'],
+  [14,'conq','eliteConquistador'],[15,'genoa','eliteGenoeseCrossbowman'],[16,'boyar','eliteBoyar'],
+  [17,'tarkan','eliteTarkan'],[18,'huskarl','eliteHuskarl'],[19,'jaguar','eliteJaguarWarrior'],
+  [20,'plumed','elitePlumedArcher'],[21,'kamayuk','eliteKamayuk'],[22,'shotel','eliteShotelWarrior'],
+  [23,'gbeto','eliteGbeto'],[24,'wagon','eliteWarWagon'],[25,'huszar','eliteMagyarHuszar'],
+  [26,'orgun','eliteOrganGun'],[27,'arambai','eliteArambai'],[28,'rattan','eliteRattanArcher']]){
+  const run=researchScenario('castle',[key],civ);
+  run(`addU(1,'${kind}',23,20);addU(1,'${kind}',23,21);
+   addU(1,'${kind}',24,22).ld=producer;plan()`);
+  assert.equal(run('producer.rs?.k'),undefined);
+  run(`addB(1,'castle',21,18,true).q=[{k:'${kind}',t:20}];plan()`);
+  assert.equal(run('producer.rs?.k'),key);
+  assert.equal(run('S.res[1].g'),run('3000-researchCost(producer,'+JSON.stringify(key)+').g'));
+ }
+});
+
+test('Castle research AI requires actual recipients in the field or in working queues',()=>{
+ for(const [civ,key,miss,kind,building] of [
+  [8,'bimaristan','camel','mon','monastery'],[8,'ut8p','ram','mang','siege'],
+  [9,'ut9','scout','cavarch','rng'],[9,'ut9p','jan','cgal','dock'],
+  [10,'ut10p','arc','scor','siege'],[11,'ut11p','mang','treb','castle'],
+  [12,'ut12','ballistaEle','batele','stable'],[12,'ut12p','batele','ballistaEle','castle'],
+  [12,'ut12p','batele','scor','siege'],[13,'ut13','arc','hcan','rng'],
+  [14,'ut14p','conq','mon','monastery'],[15,'ut15p','genoa','hcan','rng'],
+  [23,'ut23p','gbeto','camel','stable'],[24,'ut24','wagon','turtle','dock'],
+  [25,'ut25p','huszar','cavarch','rng'],[26,'ut26p','caravel','orgun','castle'],
+  [27,'ut27','mil','arambai','castle'],[27,'ut27p','arambai','batele','stable'],
+  [28,'ut28','rattan','batele','stable']
+ ]){
+  const run=researchScenario('castle',[key],civ);
+  run(`addU(1,'${miss}',21,19);addU(1,'${kind}',20,19).hp=0;addU(0,'${kind}',22,20);
+   globalThis.shop=addB(1,'${building}',24,21,true);shop.q=[{k:'${kind}',t:20}];shop.hp=0;plan()`);
+  assert.equal(run('producer.rs?.k'),undefined,key);
+  run('shop.hp=shop.mh;plan()');
+  assert.equal(run('producer.rs?.k'),key);
+ }
+});
+
+test('Artillery counts working Bombard Towers and Great Wall protects only eligible defences',()=>{
+ const turk=researchScenario('castle',['ut9p'],9);
+ turk("globalThis.tower=addB(1,'bombardTower',23,21,false);plan()");
+ assert.equal(turk('producer.rs?.k'),undefined);
+ turk('tower.done=true;plan()');
+ assert.equal(turk('producer.rs?.k'),'ut9p');
+ const china=researchScenario('castle',['ut10','ut10p'],10);
+ china("addB(1,'palisade',23,21,true);addB(1,'bombardTower',24,20,true);plan({humanSiege:1})");
+ assert.equal(china('producer.rs?.k'),undefined);
+ china("addB(1,'gate',23,22,true).hp-=10;addU(1,'chuko',20,20);plan()");
+ assert.equal(china('producer.rs?.k'),'ut10');
+ china('upB(producer,61);plan()');
+ assert.equal(china('producer.rs?.k'),'ut10p');
+});
+
+test('Yasama waits for working arrow towers and prioritises damaged ones',()=>{
+ const run=researchScenario('castle',['ut11'],11);
+ run("addB(1,'bombardTower',20,21,true);globalThis.watch=addB(1,'tower',24,21,false);plan({humanSiege:1})");
+ assert.equal(run('producer.rs?.k'),undefined);
+ run('watch.done=true;watch.hp=watch.mh-10;plan()');
+ assert.equal(run('producer.rs?.k'),'ut11');
+});
+
+test('Grand Trunk Road requires active gold income or recent market use',()=>{
+ for(const source of ["worker.o='g'","cart.tradePaused=false","relic.m=home","S.ai[1].lastMarketTrade=S.t"]){
+  const run=researchScenario('castle',['ut13p'],13);
+  run(`for(let i=0;i<3;i++)globalThis.worker=Object.assign(addU(1,'vil',20+i,19),{o:'g',ct:'g'});
+   worker.o='i';
+   globalThis.cart=Object.assign(addU(1,'cart',19,20),{tradeDestKey:'route',tradePaused:true});
+   globalThis.home=addB(1,'monastery',19,24,true);
+   globalThis.relic={m:addB(0,'monastery',29,22,true)};S.rel=[relic];
+   addB(1,'market',25,23,true);S.ai[1].lastMarketTrade=S.t-121;plan()`);
+  assert.equal(run('producer.rs?.k'),undefined);
+  run(source+';plan()');
+  assert.equal(run('producer.rs?.k'),'ut13p',source);
+ }
+});
+
+test('Spanish research waits for eligible converters or a workforce worth protecting',()=>{
+ const run=researchScenario('castle',['ut14','ut14p'],14);
+ run(`for(let i=0;i<5;i++)addU(1,'vil',18+i,20);
+  globalThis.monk=addU(1,'mon',20,21);monk.rel={};plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run('monk.rel=null;plan()');
+ assert.equal(run('producer.rs?.k'),'ut14p');
+ run("upB(producer,TE.ut14p.t+1);addU(1,'vil',23,20);plan()");
+ assert.equal(run('producer.rs?.k'),'ut14');
+});
+
+test('Silk Road requires room for a future merchant and a viable partner',()=>{
+ for(const [site,unit] of [['market','cart'],['dock','cog']]){
+  const run=researchScenario('castle',['ut15'],15);
+  run(`globalThis.home=addB(1,'${site}',19,20,true);
+   globalThis.partner=addB(0,'${site}',39,20,true);addU(1,'${unit}',20,22);plan()`);
+  assert.equal(run('producer.rs?.k'),undefined);
+  run(`S.dip[1][0]=S.dip[0][1]='ally';home.q=[{k:'${unit}',t:5}];plan()`);
+  assert.equal(run('producer.rs?.k'),undefined);
+  run('home.q=[];plan()');
+  assert.equal(run('producer.rs?.k'),'ut15');
+ }
+});
+
+test('Detinets targets repairable fortifications and Druzhina requires infantry commitment',()=>{
+ const run=researchScenario('castle',['ut16','ut16p'],16);
+ run(`addU(1,'vil',23,20);addB(1,'wall',18,20,true).hp-=5;
+  addU(1,'boyar',23,23);for(let i=0;i<3;i++)addU(1,'mil',18+i,22);plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("addB(1,'tower',20,19,true).hp-=10;plan()");
+ assert.equal(run('producer.rs?.k'),'ut16');
+ run("upB(producer,TE.ut16.t+1);addB(1,'bar',25,20,true).q=[{k:'spear',t:5}];plan()");
+ assert.equal(run('producer.rs?.k'),'ut16p');
+});
+
+test('Marauders needs an operational Stable and yields to hostile victory progress',()=>{
+ const run=researchScenario('castle',['ut17','ut17p'],17);
+ run(`S.rel=[];vm=1;S.vc=[0,0];S.dip=createDiplomacy(2);
+  addB(0,'stable',19,20,true);addB(1,'stable',23,20,true).hp=0;
+  globalThis.site=addB(1,'stable',28,20,false);plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("site.done=true;site.hp=site.mh;addB(0,'wonder',34,34,true);vict(5);plan()");
+ assert.equal(run('producer.rs?.k'),'ut17p');
+ run('upB(producer,TE.ut17p.t);plan()');
+ assert.equal(run('producer.rs?.k'),'ut17');
+});
+
+test('Anarchy waits for ranged pressure or Huskarl demand and Perfusion for Barracks production',()=>{
+ const run=researchScenario('castle',['ut18','ut18p'],18);
+ run(`globalThis.hall=addB(1,'bar',24,21,true);
+  addB(1,'bar',29,21,true).hp=0;
+  addU(1,'huskarl',22,20).ld=producer;plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run('plan({humanRanged:3})');
+ assert.equal(run('producer.rs?.k'),'ut18');
+ run('upB(producer,TE.ut18.t);hall.q=[null,{}];plan()');
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("hall.q=[{k:'spear',t:20}];plan()");
+ assert.equal(run('producer.rs?.k'),'ut18p');
+});
+
+test('Garland Wars waits for four infantry and Atlatl answers ranged pressure first',()=>{
+ const run=researchScenario('castle',['ut19','ut19p'],19);
+ run(`for(const k of ['mil','jaguar','eagle'])addU(1,k,19,21);
+  addU(1,'mil',22,20).hp=0;addU(1,'skirm',24,20).ld=producer;
+  addU(0,'skirm',25,20);plan({humanRanged:4})`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run(`addB(1,'bar',24,21,true).q=[{k:'mil',t:20}];
+  addB(1,'rng',29,21,true).q=[{k:'skirm',t:20}];plan({humanRanged:4})`);
+ assert.equal(run('producer.rs?.k'),'ut19p');
+ run('upB(producer,TE.ut19p.t);plan()');
+ assert.equal(run('producer.rs?.k'),'ut19');
+});
+
+test('Mayan, Inca and Ethiopian Castles match counter research to live recipients and hostile composition',()=>{
+ for(const [id,first,second,a,b,pressureA,pressureB] of [
+  [20,'ut20','ut20p','skirm','eagle',{humanRanged:3},{humanSiege:1}],
+  [21,'ut21','ut21p','skirm','kamayuk',{humanInf:4},{humanRanged:3}],
+  [22,'ut22','ut22p','shotel','mang',{humanCav:2},{humanInf:4}]
+ ]){
+  for(const [pressure,key,next] of [[pressureA,first,second],[pressureB,second,first]]){
+   const run=researchScenario('castle',[first,second],id);
+   run(`addU(1,'${a}',20,18).hp=0;addU(1,'${b}',20,19).ld=producer;
+    addU(0,'${a}',22,18);addU(0,'${b}',22,19);
+    globalThis.respond=()=>plan(${JSON.stringify(pressure)});respond()`);
+   assert.equal(run('producer.rs?.k'),undefined,key);
+   run(`addU(1,'${a}',23,18);addU(1,'${b}',23,19);respond()`);
+   assert.equal(run('producer.rs?.k'),key);
+   run('upB(producer,producer.rs.t+1);respond()');
+   assert.equal(run('producer.rs?.k'),next);
+  }
+ }
+});
+
+test('Tigui and Eupseong require working defences and take precedence under siege',()=>{
+ for(const [id,defence,site,attack,kind] of [
+  [23,'ut23','tc','ut23p','knight'],[24,'ut24p','tower','ut24','turtle']
+ ]){
+  const run=researchScenario('castle',[defence,attack],id);
+  run(`globalThis.site=addB(1,'${site}',20,20,false);
+   addB(1,'${site}',27,20,true).hp=0;
+   addB(0,'${site}',33,20,true);plan({humanSiege:1})`);
+  assert.equal(run('producer.rs?.k'),undefined);
+  run(`site.done=true;for(let i=0;i<4;i++)addU(1,'${kind}',25+i,23);plan({humanSiege:1})`);
+  assert.equal(run('producer.rs?.k'),defence);
+  run('upB(producer,producer.rs.t+1);plan()');
+  assert.equal(run('producer.rs?.k'),attack);
+ }
+});
+
+test('Magyar AI waits for Huszar investment and prefers Recurve Bow against infantry',()=>{
+ const run=researchScenario('castle',['ut25','ut25p'],25);
+ run(`addU(1,'huszar',20,20);addU(1,'huszar',21,20);
+  addU(1,'huszar',22,20).ld=producer;addU(0,'huszar',23,20);plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run(`addB(1,'castle',25,25,true).q=[{k:'huszar',t:12}];
+  addU(1,'cavarch',24,20);plan({humanInf:4})`);
+ assert.equal(run('producer.rs?.k'),'ut25p');
+ run('upB(producer,producer.rs.t+1);plan()');
+ assert.equal(run('producer.rs?.k'),'ut25');
+});
+
+test('Portuguese AI reserves Circumnavigation for active shipbuilding or a fleet with a working Dock',()=>{
+ const run=researchScenario('castle',['ut26'],26);
+ run(`globalThis.yard=addB(1,'dock',24,22,false);
+  yard.q=[{k:'gal',t:10}];addU(0,'gal',26,24);plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("yard.done=true;yard.q=[];plan()");
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("yard.q=[{k:'fish',t:10}];plan()");
+ assert.equal(run('producer.rs?.k'),'ut26');
+});
+
+test('Elite Caravel considers a second working Dock queue but ignores lost and unfinished Docks',()=>{
+ const run=researchScenario('dock',['eliteCaravel'],26);
+ run(`globalThis.yard=addB(1,'dock',24,22,false);
+  yard.q=[{k:'caravel',t:10}];addU(1,'gal',26,24);plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run('yard.done=true;yard.hp=0;plan()');
+ assert.equal(run('producer.rs?.k'),undefined);
+ run('yard.hp=yard.mh;plan()');
+ assert.equal(run('producer.rs?.k'),'eliteCaravel');
+});
+
+test('Vietnamese Paper Money waits for three active lumberjacks',()=>{
+ const run=researchScenario('castle',['ut28p'],28);
+ run(`globalThis.cutters=[20,21,22].map(x=>Object.assign(addU(1,'vil',x,20),{o:'g',ct:'w'}));
+  cutters[2].ld=producer;plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("cutters[2].ld=null;cutters[2].ct='g';plan()");
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("cutters[2].ct='w';plan()");
+ assert.equal(run('producer.rs?.k'),'ut28p');
+});
+
+test('Burmese and Vietnamese elephant upgrades gain priority under pressure only with Battle Elephants',()=>{
+ for(const [id,key,pressure] of [[27,'ut27p','humanRanged'],[28,'ut28','humanCav']]){
+  const run=researchScenario('castle',[key],id);
+  run(`globalThis.rate=n=>aiTechnologyPriority('${key}',{...aiTeamRoster(1),civId:${id},humanShips:[],${pressure}:n})`);
+  assert.equal(run('rate(3)'),0);
+  run("addU(1,'batele',21,20)");
+  assert.ok(run('rate(3)>rate(0)'));
+ }
+});

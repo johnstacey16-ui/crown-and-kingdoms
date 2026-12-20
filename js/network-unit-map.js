@@ -414,7 +414,7 @@
       if(!selected)description.textContent='D-pad: Up idle villager, Right support, Down town centre, Left military. Left stick pans; right stick up/down zooms. Tap A to select or order; hold A and drag to box-select units. LT adds units or boxes; hold RT for commands. '+(view.battlefield?'Explore to reveal terrain, resources and opponents. A on a visible enemy attacks with selected units.':'Enemy positions and terrain are not shown.')+'';
       draw();
     }
-    function buildPoint(point){return {x:Math.max(1,Math.min(view.width-placement.size-1,Math.round(point.x-placement.size/2))),y:Math.max(1,Math.min(view.height-placement.size-1,Math.round(point.y-placement.size/2)))}}
+    function buildPoint(point){return {x:Math.max(0,Math.min(view.width-placement.size,Math.round(point.x-placement.size/2))),y:Math.max(0,Math.min(view.height-placement.size,Math.round(point.y-placement.size/2)))}}
     function resourceAt(point){
       const index=Math.floor(point.y)*view.width+Math.floor(point.x);
       return view.battlefield?.tiles.find(tile=>tile.index===index)?.node;

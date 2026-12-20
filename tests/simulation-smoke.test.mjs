@@ -35,8 +35,21 @@ globalThis.__CK_TEST__ = {
   startCampaign(index) { startScenario(index); return this.state(); },
   playCampaignScenario(index = 0, maxSeconds = 240) {
     this.startCampaign(index);
+    // These scripted openings use a dedicated builder and mining plan. Take manual
+    // control of the founders before issuing those orders at time zero.
+    // Northern Watch and Tidewatch have stone for their scripted openings. Reserve wood
+    // for military production using the same controls as a player.
+    if(index===6||index===14){
+      if(S.vp.autoFarms)toggleAutomaticFarms();
+      for(const key of ['s','f','f','w','w'])changeVillagerTarget(key,-1);
+    }
+    if([1,8,13,14,16,17].includes(index)){
+      S.sel=S.us.filter(u=>u.t===0&&u.k==='vil'&&u.autoWorker&&!u.ld&&u.hp>0);
+      stopSel();S.sel=[];
+    }
     const causewayRecon={waypoint:0,orders:0};
-    const plan = index === 0 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'lumber', count: 1 }, { kind: 'bar', count: 1 }], villagers: 10, soldiers: 4, ages: 1 } : index === 1 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 8, ages: 1 } : index === 2 ? { buildings: [{ kind: 'lumber', count: 1 }, { kind: 'mill', count: 1 }, { kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }], villagers: 0, soldiers: 4, ages: 2 } : index === 3 ? { buildings: [{ kind: 'monastery', count: 1 }], villagers: 0, soldiers: 0, ages: 2 } : index === 11 ? { buildings: [{ kind: 'monastery', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }], villagers: 8, soldiers: 0, ages: 2, units: { mon: 2, mil: 8, arc: 8 } } : index === 4 ? { buildings: [], villagers: 0, soldiers: 0, ages: 2, units: { ram: 1 }, attack: true } : index === 8 ? { buildings: [{ kind: 'house', count: 4 }, { kind: 'bar', count: 1 }, { kind: 'siege', count: 1 }], villagers: 0, soldiers: 0, ages: 2, units: { ram: 4 }, attack: true } : index === 9 ? { buildings: [{ kind: 'house', count: 5 }, { kind: 'bar', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'market', count: 1 }, { kind: 'stable', count: 1 }], villagers: 12, soldiers: 0, ages: 2, units: { ram: 4, xbow: 10, knight: 5 }, attack: true } : index === 5 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'house', count: 4 }], villagers: 10, soldiers: 0, ages: 2, units: { ram: 3, spear: 8, skirm: 6 }, attack: true } : index === 6 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'tower', count: 1 }, { kind: 'house', count: 3 }], villagers: 8, soldiers: 0, ages: 1, units: { spear: 6, skirm: 10 } } : index === 7 ? { buildings: [{ kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 4, ages: 1 } : index === 12 ? { buildings: [{ kind: 'dock', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }], villagers: 10, soldiers: 0, ages: 2, units: { fire: 2, gal: 4, ram: 2, spear: 8, skirm: 5 }, attack: true } : index === 10 ? { buildings: [{ kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 4, ages: 1 } : index === 13 ? { buildings: [{ kind: 'monastery', count: 1 }, { kind: 'siege', count: 1 }], villagers: 0, soldiers: 0, ages: 2, units: { ram: 2, gal: 3 }, attack: true } : index === 14 ? { buildings: [{ kind: 'siege', count: 1 }, { kind: 'univ', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'stable', count: 1 }], villagers: 8, soldiers: 0, ages: 3, units: { bomb: 2, ram: 2, knight: 5, xbow: 8, spear: 6 }, attack: true } : index === 15 ? { buildings: [{ kind: 'tower', count: 2 }, { kind: 'wall', count: 6 }], villagers: 0, soldiers: 0, ages: 2 } : index === 16 ? { buildings: [{ kind: 'dock', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }, { kind: 'market', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }], villagers: 10, soldiers: 0, ages: 2, units: { gal: 3, ram: 3, spear: 8, skirm: 5 }, attack: true } : index === 17 ? { buildings: [{ kind: 'castle', count: 2 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'stable', count: 1 }], villagers: 12, soldiers: 0, ages: 3, units: { treb: 3, bomb: 2, knight: 8, xbow: 12, spear: 10 }, attack: true } : index === 18 ? { buildings: [{ kind: 'house', count: 3 }, { kind: 'bar', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'house', count: 4 }], villagers: 0, soldiers: 24, ages: 1 } : null;
+    // Budget a paid reserve for casualties during the final ford raid.
+    const plan = index === 0 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'lumber', count: 1 }, { kind: 'bar', count: 1 }], villagers: 10, soldiers: 4, ages: 1 } : index === 1 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 10, ages: 1 } : index === 2 ? { buildings: [{ kind: 'lumber', count: 1 }, { kind: 'mill', count: 1 }, { kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }], villagers: 0, soldiers: 4, ages: 2 } : index === 3 ? { buildings: [{ kind: 'monastery', count: 1 }], villagers: 0, soldiers: 0, ages: 2 } : index === 11 ? { buildings: [{ kind: 'monastery', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }], villagers: 8, soldiers: 0, ages: 2, units: { mon: 2, mil: 8, arc: 8 } } : index === 4 ? { buildings: [], villagers: 0, soldiers: 0, ages: 2, units: { ram: 1 }, attack: true } : index === 8 ? { buildings: [{ kind: 'house', count: 4 }, { kind: 'bar', count: 1 }, { kind: 'siege', count: 1 }], villagers: 0, soldiers: 0, ages: 2, units: { ram: 4 }, attack: true } : index === 9 ? { buildings: [{ kind: 'house', count: 5 }, { kind: 'bar', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'market', count: 1 }, { kind: 'stable', count: 1 }], villagers: 12, soldiers: 0, ages: 2, units: { ram: 4, xbow: 10, knight: 5 }, attack: true } : index === 5 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'house', count: 4 }], villagers: 10, soldiers: 0, ages: 2, units: { ram: 3, spear: 8, skirm: 6 }, attack: true } : index === 6 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'tower', count: 1 }, { kind: 'house', count: 3 }], villagers: 8, soldiers: 0, ages: 1, units: { spear: 6, skirm: 10 } } : index === 7 ? { buildings: [{ kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 4, ages: 1 } : index === 12 ? { buildings: [{ kind: 'dock', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }], villagers: 10, soldiers: 0, ages: 2, units: { fire: 2, gal: 4, ram: 2, spear: 8, skirm: 5 }, attack: true } : index === 10 ? { buildings: [{ kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 4, ages: 1 } : index === 13 ? { buildings: [{ kind: 'monastery', count: 1 }, { kind: 'siege', count: 1 }], villagers: 0, soldiers: 0, ages: 2, units: { ram: 2, gal: 3 }, attack: true } : index === 14 ? { buildings: [{ kind: 'siege', count: 1 }, { kind: 'univ', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'stable', count: 1 }], villagers: 8, soldiers: 0, ages: 3, units: { bomb: 2, ram: 2, knight: 5, xbow: 8, spear: 6 }, attack: true } : index === 15 ? { buildings: [{ kind: 'tower', count: 2 }, { kind: 'wall', count: 6 }], villagers: 0, soldiers: 0, ages: 2 } : index === 16 ? { buildings: [{ kind: 'dock', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }, { kind: 'market', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }], villagers: 10, soldiers: 0, ages: 2, units: { gal: 3, ram: 3, spear: 8, skirm: 5 }, attack: true } : index === 17 ? { buildings: [{ kind: 'castle', count: 2 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'stable', count: 1 }], villagers: 12, soldiers: 0, ages: 3, units: { treb: 3, bomb: 2, knight: 8, xbow: 12, spear: 10 }, attack: true } : index === 18 ? { buildings: [{ kind: 'house', count: 3 }, { kind: 'bar', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'house', count: 4 }], villagers: 0, soldiers: 24, ages: 1 } : null;
     if (!plan) throw new Error('No scripted-player plan exists for campaign mission ' + (index + 1));
     const tc = S.bs.find(building => building.t === 0 && building.k === 'tc' && building.done && building.hp > 0);
     if (!tc) throw new Error('Campaign bot requires a live Town Centre');
@@ -225,9 +238,11 @@ globalThis.__CK_TEST__ = {
         });
       }
       const barracks = S.bs.find(building => building.t === 0 && building.k === 'bar' && building.done && building.hp > 0);
+      // Upgrade the spear escort before facing cavalry on the three Celtic crossings.
+      if([13,16,17].includes(index)&&barracks&&!barracks.rs&&!S.tech[0].pike)research(barracks,'pike');
       // Iron Pass is a defensive cavalry-counter mission: reinforce with paid
       // Feudal Spearmen, not gold-hungry generic Militia that cannot stop Knights.
-      const defenderKind = index === 18 ? 'spear' : 'mil';
+      const defenderKind = index === 18 || (index === 1 && cmil(0)>=5) ? 'spear' : 'mil';
       const queuedDefenders = barracks ? barracks.q.filter(queue => queue.k === defenderKind).length : 0;
       if (barracks && cmil(0) + queuedDefenders < plan.soldiers && barracks.q.length < 5 &&
           !(index===2&&S.age[0]===1&&cb('market')>=1&&cb('tower')>=2)) {
@@ -403,7 +418,8 @@ globalThis.__CK_TEST__ = {
           }
         }
       }
-      if (plan.attack && (index===8&&ashfordAssaultStarted||index===12&&(goldenCoastAssaultStarted||cb('dock')>=1&&cmil(0)>=12&&(aliveUnits(0,'ram').length>=2||cmp.d.blockade&&aliveUnits(0,'ram').length>=1)&&(aliveUnits(0,'gal').length>=3||S.t>=270))||index===9&&(greywatchAssaultStarted||S.t>=25&&aliveUnits(0,'ram').length>=2)||index===16&&(causewayAssaultStarted||cb('dock')>=1&&cb('tower')>=2&&S.us.some(u=>u&&u.t===0&&u.k==='ram'&&u.hp>0))||index===14&&(tidewatchAssaultStarted||cb('siege')>=1&&aliveUnits(0,'bomb').length>=1&&aliveUnits(0,'ram').length>=1)||index===13&&(straitAssaultStarted||!!cmp.d.relics&&S.us.some(u=>u&&u.t===0&&u.k==='ram'&&u.hp>0))||index===17&&(crownAssaultStarted||cb('castle')>=2&&cb('siege')>=1&&aliveUnits(0,'bomb').length>=2&&aliveUnits(0,'treb').length>=2)||index!==12&&index!==17&&Object.entries(plan.units || {}).every(([unitKind, targetCount]) => S.us.filter(unit => unit && unit.t === 0 && unit.k === unitKind && unit.hp > 0).length >= targetCount))) {
+      // Keep the Causeway rams together until the paid third ram arrives. The Dock may already have fallen.
+      if (plan.attack && (index===8&&ashfordAssaultStarted||index===12&&(goldenCoastAssaultStarted||cb('dock')>=1&&cmil(0)>=12&&(aliveUnits(0,'ram').length>=2||cmp.d.blockade&&aliveUnits(0,'ram').length>=1)&&(aliveUnits(0,'gal').length>=3||S.t>=270))||index===9&&(greywatchAssaultStarted||S.t>=25&&aliveUnits(0,'ram').length>=2)||index===16&&(causewayAssaultStarted||cb('tower')>=2&&aliveUnits(0,'ram').length>=3)||index===14&&(tidewatchAssaultStarted||cb('siege')>=1&&aliveUnits(0,'bomb').length>=1&&aliveUnits(0,'ram').length>=1)||index===13&&(straitAssaultStarted||!!cmp.d.relics&&S.us.some(u=>u&&u.t===0&&u.k==='ram'&&u.hp>0))||index===17&&(crownAssaultStarted||cb('castle')>=2&&cb('siege')>=1&&aliveUnits(0,'bomb').length>=2&&aliveUnits(0,'treb').length>=2)||index!==12&&index!==17&&Object.entries(plan.units || {}).every(([unitKind, targetCount]) => S.us.filter(unit => unit && unit.t === 0 && unit.k === unitKind && unit.hp > 0).length >= targetCount))) {
         if(index===8)ashfordAssaultStarted=true;
         if(index===12){
           goldenCoastAssaultStarted=true;
@@ -440,6 +456,8 @@ globalThis.__CK_TEST__ = {
         if(index===13)straitAssaultStarted=true; // Secure relics, then keep the land siege active even if the opening fleet sinks. // Paid replacements and survivors continue the Tidewatch siege.
         if(index===9){if(!greywatchAssaultStarted)greywatchAssaultTime=S.t;greywatchAssaultStarted=true} // Persist after siege casualties.
         const enemyCastle = S.bs.find(building => building.t === 1 && building.k === 'castle' && building.hp > 0);
+        // Silence Kronburg’s two flank towers before breaching the stronger Castle.
+        const flank=index===4&&S.bs.find(b=>b.t===1&&b.campaignFlank==='kronburg'&&b.hp>0);
         const enemyTC = tcOf(1);
         if(index===12&&enemyTC&&enemyTC.hp<enemyTC.mh*.9)goldenCoastCapitalBreach=true;
         const enemyKing = index === 5 ? S.us.find(unit => unit && unit.t === 1 && unit.k === 'king' && unit.hp > 0) : null;
@@ -547,7 +565,7 @@ globalThis.__CK_TEST__ = {
                 (coastalBreach&&['arc','xbow','mil','knight'].includes(unit.k)?
                   (coastalRepairer||coastalLocalDefender||enemyTC)
                   :nearCapital?(coastalLocalDefender||coastalRepairer||enemyTC):enemyTC)
-                :(defender||(enemyCastle||enemyTC))));
+                :(defender||flank||enemyCastle||enemyTC)));
           if (target && (unit.o !== 'a' || unit.tg !== target)) { unit.o = 'a'; unit.tg = target; unit.p = []; unit.rp = 0;
             if(index===9){greywatchOrders++;if(!S.us.some(u=>u&&u.t===0&&u.k==='ram'&&u.hp>0))greywatchOrdersAfterRamLoss++}
           }
@@ -575,7 +593,12 @@ globalThis.__CK_TEST__ = {
         escorts:aliveUnits(0).filter(u=>['spear','skirm'].includes(u.k)).map(u=>({k:u.k,order:u.o,target:u.tg?.k||null})),
         shrineSites:S.rel.map(q=>({x:q.x,y:q.y,home:q.m?.t??null}))
       });
-      if(index===11&&tick%(30*30)===0)reliquaryProgress.push({
+      // A return trip can finish between 30-second samples. Capture changes
+      // in relic custody so the real two-stage delivery remains observable.
+      if(index===11&&(tick%(30*30)===0||S.rel.some((q,i)=>{
+        const previous=reliquaryProgress.at(-1)?.relics[i];
+        return previous?.carried!==(q.c?.netId||null)||previous?.home!==(q.m?.t??null);
+      })))reliquaryProgress.push({
         second:Math.round(S.t),townHp:Math.round(tcOf(0)?.hp||0),
         monks:aliveUnits(0,'mon').map(u=>({id:u.netId,x:+u.x.toFixed(1),y:+u.y.toFixed(1),hp:Math.round(u.hp),order:u.o,target:u.tg?.rl?'relic':u.tg?.k||null,carrying:!!u.rel,route:u.p?.length||0})),
         relics:S.rel.map(q=>({x:+q.x.toFixed(1),y:+q.y.toFixed(1),carried:q.c?.netId||null,home:q.m?.t??null})),
@@ -629,7 +652,8 @@ globalThis.__CK_TEST__ = {
         resources:{...S.res[0]},
         armyOrders:S.us.filter(u=>u.t===0&&u.hp>0&&!u.ld&&['ram','knight','spear'].includes(u.k)).slice(0,12).map(u=>({k:u.k,o:u.o,t:u.tg?.k||null,x:Math.round(u.x),y:Math.round(u.y)}))
        });
-       if(index===17&&tick%(30*60)===0)crownProgress.push({
+       // The Castle and capital can fall between consecutive minute samples.
+       if(index===17&&(tick%(30*60)===0||S.over))crownProgress.push({
         time:Math.round(S.t),over:S.over||null,homeHp:tcOf(0)?.hp||0,enemyHp:tcOf(1)?.hp||0,
         ownCastles:cb('castle'),allOwnCastles:S.bs.filter(b=>b.t===0&&b.k==='castle'&&b.hp>0).map(b=>({done:b.done,hp:Math.round(b.hp),x:b.x,y:b.y,pr:b.pr})),
         enemyCastleHp:S.bs.find(b=>b.t===1&&b.k==='castle'&&b.hp>0)?.hp||0,

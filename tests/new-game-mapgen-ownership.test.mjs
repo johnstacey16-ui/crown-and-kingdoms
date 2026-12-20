@@ -12,13 +12,13 @@ const smoke = readFileSync(new URL('./simulation-smoke.test.mjs', import.meta.ur
 test('new-game map and initial-state construction has one owner in js/mapgen.js', () => {
   assert.equal((mapgen.match(/function newGame\s*\(/g) || []).length, 1);
   assert.equal((engine.match(/function newGame\s*\(/g) || []).length, 0);
-  assert.match(mapgen, /function newGame\(tries\)\{'use strict';if\(tries===undefined\)tries=0;/,
+  assert.match(mapgen, /function newGame\(tries,options\)\{'use strict';if\(tries===undefined\)tries=0;/,
     'The extracted setup routine must preserve the engine strict-mode semantics');
 });
 
 test('map regeneration, connectivity validation and runtime startup wiring are retained', () => {
   assert.ok(mapgen.includes('const mapAudit=auditGeneratedMap(bs);S.mapAudit=mapAudit'));
-  assert.ok(mapgen.includes('if(!mapAudit.ok&&tries<12)return newGame(tries+1)'));
+  assert.ok(mapgen.includes('if(!mapAudit.ok&&tries<12)return newGame(tries+1,options)'));
   assert.ok(mapgen.includes("addB(t,'tc',bx-1,by-1,true)"));
   assert.ok(mapgen.includes('ctr(10.5,H-9.5);cur={x:CW/2,y:CH/2};fog();mmUp()'));
   const generator = html.indexOf('./js/mapgen.js');
@@ -29,6 +29,6 @@ test('map regeneration, connectivity validation and runtime startup wiring are r
   assert.ok(smoke.includes("from './helpers/headless-game.mjs'") && smoke.includes('headlessGame()') &&
     headlessPaths.includes('./js/mapgen.js') &&
     headlessPaths.indexOf('./js/mapgen.js') < headlessPaths.indexOf('./engine.js') &&
-    headlessGame().source.includes('function newGame(tries)'),
+    headlessGame().source.includes('function newGame(tries,options)'),
     'Simulation smoke test must load the real map generator through the canonical browser script roster');
 });

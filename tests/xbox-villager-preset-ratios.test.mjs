@@ -22,19 +22,22 @@ test('R3 farm toggle is an eighth sector and changes only the existing save-comp
   'globalThis.control=(keys=[],direction=[0,0])=>{E=keys;P=[];pad.axes=direction;ctl(1/30)};',
   'globalThis.farmSetting=()=>S.vp.autoFarms;globalThis.wheel=()=>vpWheel?.sel;'
  ].join('\n'),sandbox);
- assert.equal(sandbox.farmSetting(),false);
+ assert.equal(sandbox.farmSetting(),true);
  const press=i=>Object.assign([],{[i]:true});
  sandbox.control(press(11));
  sandbox.control([],[-.70,-.71]);
  assert.equal(sandbox.wheel(),7);
  sandbox.control(press(0));
- assert.equal(sandbox.farmSetting(),true);
- sandbox.control(press(11));sandbox.control([],[-.70,-.71]);sandbox.control(press(0));
  assert.equal(sandbox.farmSetting(),false);
+ sandbox.control(press(11));sandbox.control([],[-.70,-.71]);sandbox.control(press(0));
+ assert.equal(sandbox.farmSetting(),true);
 });
 test('old saves without autoFarms remain disabled, explicit settings remain stable',()=>{
  const from=kingdom.indexOf('function createVillagerPriority('),to=kingdom.indexOf('const WORKER_TARGETS=',from);
  const normalize=vm.runInNewContext(kingdom.slice(from,to)+'\n;createVillagerPriority');
+ assert.equal(normalize().autoFarms,true);
+ assert.equal(normalize(undefined).autoFarms,false);
+ assert.equal(normalize({autoFarms:false}).autoFarms,false);
  assert.equal(normalize({f:5,w:1,enabled:true}).autoFarms,false);
  assert.equal(normalize({f:5,autoFarms:true}).autoFarms,true);
  assert.equal(normalize({autoFarms:'true'}).autoFarms,false);

@@ -373,3 +373,209 @@ test('allied Korean towers narrow their blind zone without stacking or affecting
  run('S.tech[0].murderHoles=1');
  assert.equal(selected(),true,'existing research removes the remaining blind zone');
 });
+
+test('Persian Caravanserai speeds a researched allied trade round trip without multiplying cargo',()=>{
+ const run=fixture();
+ run(`S.civ=[4,0,0];S.tech[2].caravan=1;setDiplomacy(0,2,'ally');setDiplomacy(1,2,'ally');
+  for(let y=10;y<40;y++)for(let x=10;x<50;x++){const i=y*W+x;S.g[i]=0;S.gt[i]=0;S.wt[i]=0;S.nd[i]=null}
+  const home=addB(2,'market',16,22,true),partner=addB(1,'market',40,22,true);
+  const inn=addB(0,'caravanserai',27,17,true);
+  globalThis.trip=enabled=>{
+   inn.done=enabled;
+   const cart=addU(2,'cart',19.5,23.5),balance=S.res[2].g;
+   cart.hp=10;
+   if(!assignTradeRoute(cart,partner,home))throw Error('unreachable partner');
+   let ticks=0;
+   while(S.res[2].g===balance&&ticks<1800){upU(cart,1/30);ticks++}
+   S.us.splice(S.us.indexOf(cart),1);
+   return {ticks,hp:cart.hp,gold:S.res[2].g-balance};
+  }`);
+ const control=run('trip(false)'),supported=run('trip(true)');
+ assert.ok(control.gold>0);
+ assert.equal(supported.gold,control.gold);
+ assert.equal(control.hp,10);
+ assert.ok(supported.hp>control.hp);
+ assert.ok(supported.ticks<control.ticks);
+});
+
+test('Chinese farm food is fixed at planting and reseeding, separate from allied farm research',()=>{
+ const run=fixture();
+ run(`S.civ=[34,10,10];S.nodes=[];S.nd.fill(null);S.g.fill(0);S.wt.fill(0);
+  globalThis.mill=addB(0,'mill',36,40,true);
+  globalThis.plant=x=>plantFarm(0,x,44);
+  globalThis.oldFarm=plant(40)`);
+ assert.equal(run('farmFood(1)'),193);
+ assert.equal(run('oldFarm.amt'),175);
+ run("setDiplomacy(0,1,'ally');setDiplomacy(0,2,'ally');globalThis.newFarm=plant(41)");
+ assert.equal(run('newFarm.amt'),193,'two Chinese allies supply one bonus');
+ assert.equal(run("newFarm.amt-=20;research(mill,'coll')"),true);
+ run('upB(mill,mill.rs.t+.1)');
+ assert.equal(run('oldFarm.amt'),344,'research does not grant food from a later alliance');
+ assert.equal(run('newFarm.amt'),378-20,'research scales the planted capacity once');
+ run("setDiplomacy(0,1,'neutral');setDiplomacy(0,2,'enemy')");
+ assert.equal(run('newFarm.amt'),358);
+ assert.equal(run('farmFood(0)'),344);
+ run('newFarm.amt=0;S.res[0].w=60;step(1/30)');
+ assert.equal(run('newFarm.amt'),344);
+ assert.equal(run('S.res[0].w'),0);
+ run("setDiplomacy(0,1,'ally');newFarm.amt=0;S.res[0].w=60;step(1/30)");
+ assert.equal(run('newFarm.amt'),378);
+});
+
+test('Slavic housing follows live barracks, ranges, stables and workshops only while allied',()=>{
+ const run=fixture();
+ run(`S.civ=[0,16,16];popLimit=200;
+  for(const k of ['bar','stable','siege','castle','dock','tower','monastery'])S.bs.push({...range,k});
+  S.bs.push({...range,hp:0},{...range,done:false},{...range,t:1})`);
+ assert.equal(run('capOf(0)'),10);
+ assert.equal(run('capOf(1)'),15);
+ run("setDiplomacy(0,1,'ally');setDiplomacy(0,2,'ally')");
+ assert.equal(run('capOf(0)'),30);
+ run("setDiplomacy(0,1,'neutral');range.hp=0");
+ assert.equal(run('capOf(0)'),25);
+ run("S.civ[1]=37;setDiplomacy(0,1,'ally')");
+ assert.equal(run('capOf(0)'),30,'Dravidian dock housing stacks independently');
+ run('popLimit=23');
+ assert.equal(run('capOf(0)'),23);
+ run("setDiplomacy(0,2,'enemy')");
+ assert.equal(run('capOf(0)'),15);
+});
+
+test('Slavic Workshop discount is personal, preserves the catalogue and refunds the exact price',()=>{
+ const run=fixture();
+ run("S.civ=[16,0,0];setDiplomacy(0,1,'ally');range.k='siege';S.tech[0].chem=1");
+ for(const [kind,w,g] of [['ram',136,64],['mang',136,115],['scor',64,64],['siegeTower',85,102],['bomb',191,191]]){
+  const price=JSON.parse(run("JSON.stringify(unitTrainingCost(1,'"+kind+"',[0,16]))"));
+  assert.deepEqual(price,{w,g});
+  assert.equal(run("unitTrainingCost(1,'"+kind+"')===U."+kind+".cost"),true);
+  run('S.res[0]={w:'+w+',g:'+(g-1)+'}');
+  assert.equal(run("train(range,'"+kind+"')"),false);
+  assert.equal(run("S.res[0].g++;train(range,'"+kind+"')"),true);
+  assert.deepEqual(JSON.parse(run('JSON.stringify(S.res[0])')),{w:0,g:0});
+  assert.equal(run('cancelQ(range)'),true);
+  assert.deepEqual(JSON.parse(run('JSON.stringify(S.res[0])')),{w,g});
+ }
+ assert.equal(run("unitTrainingCost(0,'treb')===U.treb.cost"),true);
+ assert.equal(run("U.ram.cost.w"),160);
+});
+
+test('Goth infantry discount follows age, preserves previous queue payments and applies at both Huskarl producers',()=>{
+ const run=fixture();
+ run(`S.civ=[18,0,15];S.tech[0].ut18=1;setDiplomacy(0,2,'ally');
+  globalThis.bar=addB(0,'bar',12,12,true);
+  globalThis.fort=addB(0,'castle',23,23,true);
+  globalThis.startingStock=JSON.stringify(S.res[0])`);
+ for(const [age,food,gold] of [[0,43,17],[1,40,16],[2,38,15],[3,35,14]]){
+  run('S.age[0]='+age);
+  assert.deepEqual(JSON.parse(run("JSON.stringify(unitTrainingCost(0,'mil'))")),{f:food,g:gold});
+  assert.equal(run("unitTrainingCost(1,'mil').f"),50);
+  assert.equal(run("unitTrainingCost(0,'arc').w"),run('U.arc.cost.w'));
+ }
+ run('S.age[0]=2');
+ assert.equal(run("train(bar,'spear')"),true);
+ assert.equal(run('S.res[0].f'),10000-26);
+ assert.equal(run('S.res[0].w'),10000-19);
+ run('S.age[0]=3');
+ assert.equal(run('cancelQ(bar)'),true);
+ assert.equal(run('JSON.stringify(S.res[0])===startingStock'),true);
+ assert.equal(run("unitTrainingCost(0,'condottiero').f"),Math.round(run('U.condottiero.cost.f')*.7));
+ for(const producer of ['bar','fort']){
+  assert.equal(run("train("+producer+",'huskarl')"),true);
+  assert.equal(run('S.res[0].f'),10000-35);
+  assert.equal(run('S.res[0].g'),10000-21);
+  assert.equal(run("cancelQ("+producer+")"),true);
+ }
+});
+
+test('Goth Loom is an instant paid order with a distinct tree label and one health grant',()=>{
+ const run=fixture();
+ run(`S.civ=[18,0,0];S.age=[0,0,0];S.res[0].g=49;
+  globalThis.tc=addB(0,'tc',12,12,true);
+  globalThis.worker=addU(0,'vil',15,15);worker.hp-=6;
+  globalThis.loomOffer=t=>technologyTreeModel(t,S).buildings.find(b=>b.id==='tc').research.find(r=>r.id==='loom')`);
+ assert.equal(run("treeTimeLabel(loomOffer(0))"),'Instant');
+ assert.equal(run("loomOffer(0).duration"),0);
+ assert.equal(run("loomOffer(0).cost.g"),50);
+ assert.equal(run("loomOffer(1).duration"),25);
+ assert.equal(run("research(tc,'loom')"),false);
+ run('S.res[0].g=100');
+ assert.equal(run("research(tc,'loom')"),true);
+ assert.equal(run("tc.rs==null&&S.tech[0].loom===1"),true);
+ assert.equal(run("research(tc,'loom')"),false);
+ assert.equal(run('S.res[0].g'),50);
+ assert.equal(run('worker.hp'),run('U.vil.hp+15-6'));
+ assert.equal(run("addU(0,'vil',17,17).hp"),run('U.vil.hp+15'));
+ assert.equal(run('loomOffer(0).state'),'researched');
+ assert.equal(run("train(tc,'vil')"),true);
+});
+
+test('Imperial Goth housing adds ten owner spaces and respects the match ceiling',()=>{
+ const run=fixture();
+ run("S.civ=[18,0,0];S.age[0]=2;setDiplomacy(0,1,'ally');popLimit=100");
+ assert.equal(run('capOf(0)'),10);
+ run('S.age[0]=3');
+ assert.equal(run('capOf(0)'),20);
+ assert.equal(run('capOf(1)'),10);
+ run('popLimit=15');
+ assert.equal(run('capOf(0)'),15);
+});
+
+test('Aztec Villagers carry three extra resources independently of research, allies and Fishing Ships',()=>{
+ const run=fixture();
+ run("S.civ=[19,0,0];setDiplomacy(0,1,'ally')");
+ for(const tech of [{},{wheel:1,handcart:1,carry:1,quarryHaulage:1,smine:1}]){
+  run(`S.tech[0]=${JSON.stringify(tech)};S.tech[1]=${JSON.stringify(tech)}`);
+  for(const [kind,node] of [['vil',{k:'s'}],['vil',{k:'w'}],['vil',{k:'g'}],
+    ['vil',{k:'f',an:1}],['vil',{k:'f',fm:1}],['fish',{k:'f',fi:1}]]){
+   const capacity=t=>run(`gatherCapacity({t:${t},k:'${kind}',tg:${JSON.stringify(node)}})`);
+   assert.equal(capacity(0)-capacity(1),kind==='vil'?3:0);
+  }
+ }
+});
+
+test('Aztec military training speeds up eligible queues and their previews without accelerating research or Monks',()=>{
+ const run=fixture();
+ run("S.civ=[19,1,0];setDiplomacy(0,1,'ally')");
+ for(const [site,unit] of [['bar','eagle'],['siege','ram'],['dock','gal'],['castle','jaguar']])
+  close(run(`trainRate({k:'${site}',t:0},'${unit}')`),1.15,unit);
+ for(const [site,unit] of [['tc','vil'],['monastery','mon'],['dock','fish'],['dock','trn'],['dock','cog'],['market','cart']])
+  close(run(`trainRate({k:'${site}',t:0},'${unit}')`),1,unit);
+ close(run("trainRate({k:'bar',t:1},'mil')"),1,'allies retain normal speed');
+ close(run("buildingResearchRate(range,'xbow')"),1.1,'only allied Britons affect research');
+ assert.equal(run("train(range,'arc')"),true);
+ const work=run('U.arc.t');
+ close(run('range.q[0].t'),work,'initial unscaled work');
+ const preview=()=>run("technologyTreeModel(0,S).buildings.find(b=>b.id==='rng').units.find(u=>u.id==='arc').duration");
+ close(preview(),work/(1.15*1.1),'preview with an ally');
+ run("upB(range,2);setDiplomacy(0,1,'neutral');S.tech[0].cons=1;upB(range,3)");
+ close(run('range.q[0].t'),work-2*1.15*1.1-3*1.15*4/3,'live queue reflects diplomacy and Conscription');
+ close(preview(),work/(1.15*4/3),'updated preview');
+});
+
+test('Mayan Archer and Plumed Archer prices follow age and cancellation restores the actual purchase',()=>{
+ const run=fixture();
+ run("S.civ=[20,1,0];globalThis.fort=addB(0,'castle',26,26,true)");
+ for(const [age,w,g] of [[1,23,41],[2,20,36],[3,18,32]]){
+  run('S.age[0]='+age);
+  for(const k of ['arc','xbow']){
+   assert.deepEqual(JSON.parse(run("JSON.stringify(unitTrainingCost(0,'"+k+"'))")),{w,g});
+   assert.equal(run("unitTrainingCost(1,'"+k+"').w"),25);
+  }
+  for(const k of ['skirm','cavarch','eagle'])
+   assert.equal(run("unitTrainingCost(0,'"+k+"')===U."+k+".cost"),true);
+ }
+ run("S.age[0]=2");
+ assert.equal(run("train(fort,'plumed')"),true);
+ assert.equal(run('S.res[0].w'),9956);
+ assert.equal(run('S.res[0].g'),9956);
+ run("S.age[0]=3");
+ assert.deepEqual(JSON.parse(run("JSON.stringify(unitTrainingCost(0,'plumed'))")),{w:39,g:39});
+ assert.equal(run('cancelQ(fort)'),true);
+ assert.equal(run('S.res[0].w'),10000);
+ assert.equal(run('S.res[0].g'),10000);
+ run("fort.q.push({k:'plumed',t:7,paidCost:{f:55,w:40}});pay(0,{f:55,w:40})");
+ assert.equal(run('cancelQ(fort)'),true);
+ assert.equal(run('S.res[0].f'),10000);
+ assert.equal(run('S.res[0].w'),10000);
+ assert.equal(run('S.res[0].g'),10000);
+});

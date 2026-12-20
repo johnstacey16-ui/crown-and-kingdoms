@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+const commands=readFileSync(new URL('../js/network-commands.js',import.meta.url),'utf8');
 import {headlessGame} from './helpers/headless-game.mjs';
 function game(civ=13){
  const {source,sandbox}=headlessGame();
@@ -211,7 +213,7 @@ test('Silk Road replaces Pavise with paid Castle-age trade discounts and no Geno
  assert.equal(run('mhp(genoese)'),run('U.genoa.hp'));assert.equal(run('genoese.hp'),run('U.genoa.hp'));
  assert.equal(run('S.tech[0].atkb?.genoa||0'),0);assert.equal(run('S.tech[0].hpb?.genoa||0'),0);
  assert.equal(run("research(castle,'ut15')"),false);assert.equal(run("rsOf({k:'castle',t:1}).includes('ut15')"),false);
- for(const kind of ['fish','trn','gal','orgun','genoa','vil'])assert.equal(run(`unitTrainingCost(0,'${kind}').w||0`),run(`U.${kind}.cost.w||0`));
+ for(const kind of ['fish','trn','gal','orgun','genoa','vil'])assert.equal(run(`unitTrainingCost(0,'${kind}').w||0`),run(`unitTrainingCost(0,'${kind}',[15],[{}]).w||0`));
  run('S.civ[0]=0');assert.equal(run("unitTrainingCost(0,'cart').w"),100,'foreign flags give no discount');
  assert.equal(run("unitTrainingCost(0,'cart',[15],[{ut15:1}]).w"),50,'supplied-world cost consumers use the same rule');
 });
@@ -439,12 +441,14 @@ test('Hunnic AI saves resources without a target and prioritises hostile Wonder 
  const run=game(17);
  run(`S.dip=createDiplomacy(2);vm=1;S.vc=[0,0];S.tech[0].ut17=1;for(const k of rsOf(castle))if(k!=='ut17p')S.tech[0][k]=1;
  globalThis.plan=()=>aiPlanResearch(0,{my:[],vil:[],arm:[],bl:[castle],tc:castle,R:S.res[0],humanShips:[],composition:{}});
- S.res[0]={f:500,w:0,g:500,s:0};plan()`);
+ S.res[0]={f:500,w:300,g:500,s:0};plan()`);
  assert.equal(run('S.tech[0].ut17p||0'),0);
  assert.equal(run('S.res[0].g'),500);
+ assert.equal(run('castle.rs'),null);
+ assert.equal(run('S.res[0].w'),300);
  run("S.res[0].w=1000;S.res[0].f=2000;S.tech[0].ut17=0;addB(1,'wonder',45,45,true);vict(5);plan()");
  assert.equal(run('castle.rs?.k'),'ut17p');
- assert.equal(run('S.res[0].g'),0);
+ assert.deepEqual(Array.from(run('[S.res[0].f,S.res[0].w,S.res[0].g]')),[1500,700,500]);
 });
 
 test('Hunnic AI checks live relic holders, diplomacy and existing suppression from its own perspective',()=>{
@@ -457,4 +461,37 @@ test('Hunnic AI checks live relic holders, diplomacy and existing suppression fr
  }
  run("site.t=0;vm=2;S.rel.pop();vict(10)");
  assert.ok(run('aiAtheismPriority(1)')>run('vm=0;aiAtheismPriority(1)'));
+});
+
+test('Italian age offers charge the discounted price once and keep foreign offers independent',()=>{
+ const run=game(15);run(commands);
+ run("globalThis.tc=addB(0,'tc',40,40,true);addB(0,'mill',30,30,true);addB(0,'lumber',32,32,true);addB(0,'smith',35,35,true);addB(0,'market',38,38,true)");
+ for(const [age,f,g] of [[0,425,0],[1,680,170],[2,850,680]]){
+  run(`tc.rs=null;S.age[0]=${age};S.res[0].f=${f-1};S.res[0].g=${g}`);
+  assert.equal(run("ageAdvanceOffer(0,{age:S.age,civ:[0]}).cost.f"),run('AG[S.age[0]+1].cost.f'));
+  assert.equal(run("window.CK_GAME_COMMANDS.buildingOptions(S,0,tc).find(o=>o.value==='age').cost.f"),f);
+  assert.equal(run("research(tc,'age')"),false);
+  assert.equal(run("S.res[0].f++;research(tc,'age')"),true);
+  assert.equal(run("S.res[0].f+S.res[0].g"),0);
+ }
+ assert.equal(run('S.age[0]=3;ageAdvanceOffer(0)'),undefined);
+});
+
+test('Italian Dock and University research and unit queues pay the displayed price and refund trained orders exactly',()=>{
+ const run=game(15);run(commands);
+ run("addB(0,'house',10,10,true);S.tech[0].chem=1");
+ for(const [kind,key,cost] of [['dock','navalAtk',{w:188,g:150}],['univ','ballistics',{w:225,g:131}],
+  ['dock','fish',{w:64}],['rng','hcan',{f:36,g:40}],['siege','bomb',{w:180,g:180}],['dock','cgal',{w:160,g:120}]]){
+  const action=['navalAtk','ballistics'].includes(key)?'research':'train';
+  run(`globalThis.site=addB(0,'${kind}',20+S.bs.length*4,25,true);S.res[0]={f:0,w:0,g:0,s:0,...${JSON.stringify(cost)}}`);
+  assert.deepEqual(JSON.parse(run(`JSON.stringify(window.CK_GAME_COMMANDS.buildingOptions(S,0,site).find(o=>o.value==='${key}').cost)`)),cost,key);
+  assert.equal(run(`${action}(site,'${key}')`),true,key);
+  assert.equal(run("Object.values(S.res[0]).every(n=>n===0)"),true,key);
+  if(action==='train'){
+   assert.equal(run('cancelQ(site)'),true);
+   assert.deepEqual(JSON.parse(run('JSON.stringify(S.res[0])')),{f:0,w:0,g:0,s:0,...cost});
+  }
+ }
+ assert.equal(run("researchCost({k:'univ',t:0},'ballistics',[0]).w"),300);
+ assert.equal(run("unitTrainingCost(0,'fish',[0]).w"),75);
 });

@@ -2,7 +2,14 @@ const DIFFICULTY_NAMES=['Easiest','Easy','Moderate','Hard','Hardest','Extreme'];
 const difficultyName=i=>DIFFICULTY_NAMES[i]||'Unknown';
 /* Crown & Kingdoms — game constants and balance data. Loaded before engine.js. */
 /* ===== CONFIG / BALANCE ===== */
-let TW=89.6,TH=44.8,zm=1.4;const T=32,DT=1/30,GR=.8,CAP=10,SZ=[72,96,128,176];let W=72,H=72;
+// Keep a wider opening view on compact screens. Resizing never resets camera input.
+function openingZoom(width,height){
+ const shortSide=Math.min(width,height);
+ return shortSide<600?1:shortSide<900?1.2:1.4;
+}
+let zm=typeof innerWidth==='number'&&typeof innerHeight==='number'?openingZoom(innerWidth,innerHeight):1.4;
+let TW=64*zm,TH=32*zm;
+const T=32,DT=1/30,GR=.8,CAP=10,SZ=[72,96,128,176];let W=72,H=72;
 const U={vil:{n:'Villager',hp:25,sp:.8,dmg:3,rng:.9,cd:1.5,arm:0,cost:{f:50},t:25,c:'#e8c07a',r:7},
 mil:{n:'Militia',hp:40,sp:.9,dmg:4,rng:.9,cd:2,arm:0,cost:{f:50,g:20},t:21,c:'#d5d9e2',r:9,age:0},
 arc:{n:'Archer',hp:30,sp:.96,dmg:4,rng:4,cd:2,delay:.35,ps:7,acc:.8,arm:0,cost:{w:25,g:45},t:35,c:'#8fd18a',r:8,age:1,bn:{spear:3}},
@@ -34,17 +41,17 @@ eled:{n:'Elephant Archer',hp:200,sp:1.3,dmg:9,rng:5.5,cd:2.2,arm:0,cost:{f:90,g:
 hcan:{n:'Hand Cannoneer',hp:35,sp:1.3,dmg:17,rng:5,cd:3.4,arm:0,cost:{f:45,g:50},t:16,c:'#b0a090',r:8,age:3},
 bomb:{n:'Bombard Cannon',hp:80,sp:.8,dmg:40,bb:30,du:.5,rng:9,cd:6,arm:0,cost:{w:225,g:225},t:30,c:'#6a6a70',r:12,age:3,spl:1,sg:1},
 axe:{n:'Throwing Axeman',hp:50,sp:1.5,dmg:7,rng:4,cd:1.8,arm:0,cost:{f:55,g:25},t:12,c:'#e0b080',r:9,age:2},
-lbow:{n:'Longbowman',hp:35,sp:1.3,dmg:7,rng:7,cd:1.6,arm:0,cost:{w:35,g:40},t:12,c:'#6fa05a',r:8,age:2},
+lbow:{n:'Longbowman',hp:35,sp:1.3,dmg:6,rng:5,cd:1.6,arm:0,cost:{w:35,g:40},t:12,c:'#6fa05a',r:8,age:2},
 mgd:{n:'Mangudai',hp:60,sp:2.2,dmg:6,rng:4,cd:1.5,arm:0,cost:{w:55,g:65},t:14,c:'#c9905a',r:11,age:2,bn:{arc:4,skirm:4}},
 cata:{n:'Cataphract',hp:130,sp:1.9,dmg:12,rng:.9,cd:1.8,arm:0,cavalryArmor:12,cost:{f:70,g:75},t:18,c:'#b8b8c4',r:12,age:2,bn:{spear:8,mil:4}},
-ele:{n:'War Elephant',hp:450,sp:.8,dmg:15,rng:.9,cd:2,arm:1,cost:{f:170,g:85},t:25,c:'#8a8a90',r:14,age:2},
+ele:{n:'War Elephant',hp:450,sp:.8,dmg:15,bb:30,rng:.9,cd:2,arm:1,cost:{f:170,g:85},t:25,c:'#8a8a90',r:14,age:2},
 ballistaEle:{n:'Ballista Elephant',hp:250,sp:.8,dmg:9,rng:5,cd:2.5,delay:.394,sight:7,arm:0,bb:3,shipBonus:8,cost:{f:100,g:80},t:25,c:'#8a8a90',r:14,age:2,mt:1},
 tk:{n:'Teutonic Knight',hp:90,sp:.8,dmg:14,rng:.9,cd:2,arm:7,cost:{f:85,g:30},t:12,c:'#d0d0d8',r:10,age:2},
 ghulam:{n:'Ghulam',hp:60,sp:1.15,dmg:9,rng:.9,cd:2,delay:.4,sight:6,arm:0,cost:{f:30,g:45},t:12,c:'#995940',r:9,age:2},
 condottiero:{n:'Condottiero',hp:80,sp:1.2,dmg:10,bb:2,rng:.9,cd:1.9,sight:6,arm:1,cost:{f:50,g:35},t:18,c:'#9a7359',r:9,age:3},
 slinger:{n:'Slinger',hp:35,sp:.96,dmg:4,rng:5,minR:1,cd:2,delay:.795872,sight:7,acc:.9,arm:0,cost:{f:50,w:25},t:25,c:'#ae8350',r:8,age:2},
 petard:{n:'Petard',hp:50,sp:.8,dmg:25,bb:500,rng:.9,cd:0,sight:4,arm:0,cost:{f:65,g:20},t:25,c:'#9b7955',r:8,age:2},
-treb:{n:'Trebuchet',hp:60,sp:.8,dmg:20,bb:40,du:.25,rng:11,minR:3,cd:5,arm:0,cost:{w:200,g:150},t:30,c:'#8a6a3a',r:12,age:3,spl:1.2,sg:1},
+treb:{n:'Trebuchet',hp:60,sp:.8,dmg:20,bb:40,du:.25,rng:11,minR:3,cd:5,arm:0,cost:{w:200,g:150},t:30,c:'#8a6a3a',r:12,age:3,acc:.15,sg:1},
 camel:{n:'Camel Rider',hp:100,sp:1.45,dmg:6,rng:.9,cd:2,sight:5,arm:0,cost:{f:55,g:60},t:22,c:'#c9a46a',r:11,age:2,bn:{knight:9,scout:9}},
 king:{n:'King',hp:150,sp:1.2,dmg:1,rng:.9,cd:2,arm:0,cost:{},t:0,c:'#c9a0ff',r:9,age:0},
 skirm:{n:'Skirmisher',hp:30,sp:.96,dmg:2,rng:4,minR:1,cd:3,acc:.9,arm:0,cost:{f:25,w:35},t:26,c:'#9ccf7a',r:8,age:1,bn:{arc:3,xbow:3,lbow:3,skirm:3,spear:3,mamel:2}},
@@ -55,14 +62,14 @@ dka:{n:'Dock Volley',hp:1,sp:0,dmg:3,rng:6,cd:3,arm:0,cost:{},t:0,c:'#fff',r:0,a
 tca:{n:'Town Centre',hp:1,sp:0,dmg:5,rng:7,cd:2.2,arm:0,cost:{},t:0,c:'#fff',r:0,age:0},
 tw:{n:'Tower',hp:1,sp:0,dmg:7,rng:7,cd:2,arm:0,cost:{},t:0,c:'#fff',r:0,age:0},cs:{n:'Castle',hp:1,sp:0,dmg:12,rng:9,cd:1.5,arm:0,cost:{},t:0,c:'#fff',r:0,age:0}};
 /* Original unique-unit definitions are followed below by regional troops. */
-Object.assign(U,{conq:{n:'Conquistador',hp:55,sp:1.3,dmg:16,rng:5.5,cd:3.2,arm:0,cost:{f:60,g:70},t:18,c:'#8a3a2a',r:8,age:2},genoa:{n:'Genoese Crossbowman',hp:45,sp:1.4,dmg:6,rng:5.5,cd:1.6,arm:0,cost:{w:45,g:35},t:15,c:'#3a6a9a',r:8,age:2,bn:{knight:4,scout:4}},boyar:{n:'Boyar',hp:130,sp:1.7,dmg:9,rng:.9,cd:1.8,arm:0,cost:{f:70,g:60},t:18,c:'#a05a2a',r:11,age:2,mt:1,lk:'knight'},tarkan:{n:'Tarkan',hp:110,sp:1.8,dmg:10,rng:.9,cd:1.7,arm:0,cost:{f:60,g:50},t:16,c:'#7a4a2a',r:11,age:2,mt:1,lk:'scout'},huskarl:{n:'Huskarl',hp:60,sp:1.4,dmg:10,rng:.9,cd:1.5,arm:0,bb:4,cost:{f:50,g:30},t:14,c:'#5a5a6a',r:9,age:2},jaguar:{n:'Jaguar Warrior',hp:60,sp:1.5,dmg:10,rng:.9,cd:1.4,arm:0,cost:{f:60,g:30},t:15,c:'#b08a2a',r:9,age:2,bn:{mil:6,spear:6,axe:6}},plumed:{n:'Plumed Archer',hp:50,sp:1.6,dmg:5,rng:5.5,cd:1.5,arm:0,cost:{f:55,w:40},t:15,c:'#2a8a6a',r:8,age:2},kamayuk:{n:'Kamayuk',hp:65,sp:1.3,dmg:7,rng:.9,cd:1.6,arm:0,cost:{f:55,w:40},t:15,c:'#a0603a',r:9,age:2,bn:{knight:10,scout:10,camel:10,cata:8}},shotel:{n:'Shotel Warrior',hp:45,sp:2,dmg:12,rng:.9,cd:1.6,arm:0,cost:{f:50,g:30},t:13,c:'#3a8a3a',r:9,age:2},gbeto:{n:'Gbeto',hp:40,sp:1.8,dmg:4,rng:5,cd:1.5,arm:0,cost:{f:40,g:30},t:11,c:'#8a6a2a',r:8,age:2,bn:{arc:3,xbow:3}},wagon:{n:'War Wagon',hp:150,sp:1.5,dmg:5,rng:5.5,cd:1.2,arm:0,cost:{w:90,g:60},t:20,c:'#8a7a4a',r:11,age:2,mt:1,lk:'mgd'},huszar:{n:'Magyar Huszar',hp:85,sp:2,dmg:7,rng:.9,cd:1.7,arm:0,cost:{f:35,g:45},t:14,c:'#a0302a',r:10,age:2,mt:1,lk:'scout'}});
+Object.assign(U,{conq:{n:'Conquistador',hp:55,sp:1.3,dmg:16,rng:5.5,cd:3.2,arm:0,cost:{f:60,g:70},t:18,c:'#8a3a2a',r:8,age:2},genoa:{n:'Genoese Crossbowman',hp:45,sp:1.4,dmg:6,rng:5.5,cd:1.6,arm:0,cost:{w:45,g:35},t:15,c:'#3a6a9a',r:8,age:2,bn:{knight:4,scout:4}},boyar:{n:'Boyar',hp:130,sp:1.7,dmg:9,rng:.9,cd:1.8,arm:0,cost:{f:70,g:60},t:18,c:'#a05a2a',r:11,age:2,mt:1,lk:'knight'},tarkan:{n:'Tarkan',hp:110,sp:1.8,dmg:8,bb:8,rng:.9,cd:1.9,arm:0,cost:{f:60,g:50},t:16,c:'#7a4a2a',r:11,age:2,mt:1,lk:'scout'},huskarl:{n:'Huskarl',hp:60,sp:1.4,dmg:10,rng:.9,cd:1.5,arm:0,bb:4,cost:{f:50,g:30},t:14,c:'#5a5a6a',r:9,age:2},jaguar:{n:'Jaguar Warrior',hp:60,sp:1.5,dmg:10,rng:.9,cd:1.4,arm:0,cost:{f:60,g:30},t:15,c:'#b08a2a',r:9,age:2,bn:{mil:6,spear:6,axe:6}},plumed:{n:'Plumed Archer',hp:50,sp:1.6,dmg:5,rng:5.5,cd:1.5,arm:0,cost:{w:55,g:55},t:15,c:'#2a8a6a',r:8,age:2},kamayuk:{n:'Kamayuk',hp:65,sp:1.3,dmg:7,rng:.9,cd:1.6,arm:0,cost:{f:55,w:40},t:15,c:'#a0603a',r:9,age:2,bn:{knight:10,scout:10,camel:10,cata:8}},shotel:{n:'Shotel Warrior',hp:45,sp:2,dmg:12,rng:.9,cd:1.6,arm:0,cost:{f:50,g:30},t:13,c:'#3a8a3a',r:9,age:2},gbeto:{n:'Gbeto',hp:40,sp:1.8,dmg:4,rng:5,cd:1.5,arm:0,cost:{f:40,g:30},t:11,c:'#8a6a2a',r:8,age:2,bn:{arc:3,xbow:3}},wagon:{n:'War Wagon',hp:150,sp:1.2,dmg:9,bb:2,rng:4,cd:2.5,delay:.996,sight:7,acc:1,arm:0,cost:{w:200,g:60},t:21,c:'#8a7a4a',r:11,age:2,mt:1,lk:'mgd'},huszar:{n:'Magyar Huszar',hp:85,sp:2,dmg:7,rng:.9,cd:1.7,arm:0,cost:{f:35,g:45},t:14,c:'#a0302a',r:10,age:2,mt:1,lk:'scout'}});
 
 /* Regional units use real authoritative unit kinds, not visual substitutions.
  * Painted atlases remain optional; procedural originals serve as fallback. */
 Object.assign(U,{
  eagle:{n:'Eagle Warrior',hp:55,sp:1.35,dmg:7,rng:.9,cd:2,arm:0,cost:{f:20,g:50},t:35,c:'#8f7846',r:9,age:2,bn:{mon:8,ram:3,mang:3,scor:3,bomb:3,treb:3,arc:2,xbow:2,skirm:2}},
  cavarch:{n:'Cavalry Archer',hp:50,sp:1.6,dmg:6,rng:4,cd:2,delay:.35,ps:7,acc:.65,arm:0,cost:{w:40,g:60},t:34,c:'#96744d',r:10,age:2,mt:1},
- turtle:{n:'Turtle Ship',hp:275,sp:1,dmg:11,bb:15,rng:6,cd:2,delay:.45,ps:7.5,acc:1,arm:0,cost:{w:152,g:130},t:45,c:'#667f79',r:14,age:2,sh:1,sg:1}
+ turtle:{n:'Turtle Ship',hp:275,sp:1,dmg:11,bb:15,rng:6,cd:2,delay:.45,ps:7.5,acc:1,arm:0,cost:{w:190,g:130},t:45,c:'#667f79',r:14,age:2,sh:1,sg:1}
 });
 /* Additional medieval factions; original procedural artwork is the fallback. */
 Object.assign(U,{
@@ -241,11 +248,26 @@ function saracenCamelHealthBonus(kind,team,world=S){
   kind==='mamel'&&tech?.eliteMameluke?TE.eliteMameluke.hpb.mamel:0;
  return Math.round((U[kind].hp+tier)*.25);
 }
+// Only the line's base and tier upgrades scale. Bloodlines stays a flat gain.
+function mongolCavalryHealthBonus(kind,team,world=S,age=world?.age?.[team]){
+ if(world?.civ?.[team]!==2||(kind!=='scout'&&kind!=='steppe')||(age!==2&&age!==3))return 0;
+ const tech=world.tech?.[team];
+ const tier=kind==='scout'?
+  (tech?.lcav?TE.lcav.hpb.scout:0)+(tech?.huss?TE.huss.hpb.scout:0):
+  (tech?.eliteSteppe?TE.eliteSteppe.hpb.steppe:0);
+ return Math.round((U[kind].hp+tier)*(age===2?.2:.3));
+}
+// Scale the current infantry tier without writing the percentage back into research.
+function vikingInfantryBonus(kind,team,world=S,age=world?.age?.[team]){
+ if(world?.civ?.[team]!==7||!age||!INFARM.has(kind))return 0;
+ const hp=U[kind].hp+(world.tech?.[team]?.hpb?.[kind]||0);
+ return Math.round(hp*(age+1)/20);
+}
 function unitMaxHealth(kind,team,world=S,mercenary=false){
  const base=burmeseWarshipProfile(kind,team,world)?.hp??U[kind]?.hp??0;
  const transportBonus=kind==='trn'&&world?.civ?.[team]===8?base:0;
  const mercenaryBonus=mercenary&&kind==='kipchak'&&!(world?.civ?.[team]===31&&world.tech?.[team]?.eliteKipchak)?5:0;
- return base+transportBonus+mercenaryBonus+saracenCamelHealthBonus(kind,team,world)+(world?.tech?.[team]?.hpb?.[kind]||0);
+ return base+vikingInfantryBonus(kind,team,world)+transportBonus+mercenaryBonus+saracenCamelHealthBonus(kind,team,world)+mongolCavalryHealthBonus(kind,team,world)+(world?.tech?.[team]?.hpb?.[kind]||0);
 }
 const ELEPHANT_UNITS=new Set(['batele','ballistaEle','ele','eled']);
 const PAIKS_UNITS=new Set(['ratha','rathaM',...ELEPHANT_UNITS]);
@@ -279,8 +301,8 @@ const BOMBARD_TOWER_CIVILIZATIONS=Object.freeze([3,5,9,10,14,15,24,26,28,30,32,3
 // must be purchased by builders after Castle Age, on both solo and online paths.
 const B={tc:{n:'Town Centre',s:3,hp:900,cost:{w:275,s:100},bt:1,age:2,tr:['vil'],rs:['loom','wheel','handcart','gath','carry'],atk:'tca'},house:{n:'House',s:2,hp:200,cost:{w:25},bt:12},
 lumber:{n:'Lumber Camp',s:2,hp:250,cost:{w:100},bt:15,rs:['axe','saw','twoManSaw']},mine:{n:'Mining Camp',s:2,hp:250,cost:{w:100},bt:15,rs:['gmine','smine','veinSurvey','quarryHaulage']},mill:{n:'Mill',s:2,hp:250,cost:{w:100},bt:15,rs:['coll','plow','crop']},farm:{n:'Farm',s:1,hp:480,cost:{w:60},bt:15},
-bar:{n:'Barracks',s:3,hp:500,cost:{w:150},bt:25,tr:['mil','spear','eagle','flemish','legionary','condottiero'],rs:['man','longs','twohand','champ','legionaryUpgrade','pike','halb','squires','arson','eliteEagle'],age:0},rng:{n:'Archery Range',s:3,hp:500,cost:{w:150},bt:25,tr:['arc','skirm','xbow','hcan','cavarch','eled','slinger'],rs:['xbow','elsk','imperialSkirmisher','thumb','arb','heavyCavArch','parthianTactics'],req:'bar',age:1},
-stable:{n:'Stable',s:3,hp:500,cost:{w:150},bt:25,tr:['scout','camel','knight','batele','steppe','winged','shrivamsha','camelscout'],rs:['lcav','cavl','hcamel','imperialCamel','blood','husb','pala','savar','huss','wingedHussar','heavyBatele','eliteShrivamsha'],req:'bar',age:1},smith:{n:'Blacksmith',s:3,hp:400,cost:{w:150},bt:25,rs:['forging','ironCasting','blastFurnace','atkR','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3','atkR2','bodkin'],req:'bar',age:1},
+bar:{n:'Barracks',s:3,hp:500,cost:{w:150},bt:25,tr:['mil','spear','eagle','flemish','legionary','condottiero'],rs:['man','longs','twohand','champ','legionaryUpgrade','pike','halb','squires','arson','gambesons','eliteEagle'],age:0},rng:{n:'Archery Range',s:3,hp:500,cost:{w:150},bt:25,tr:['arc','skirm','xbow','hcan','cavarch','eled','slinger'],rs:['xbow','elsk','imperialSkirmisher','thumb','arb','heavyCavArch','parthianTactics'],req:'bar',age:1},
+stable:{n:'Stable',s:3,hp:500,cost:{w:150},bt:25,tr:['scout','camel','knight','batele','steppe','winged','shrivamsha','camelscout'],rs:['lcav','cavl','hcamel','imperialCamel','blood','husb','pala','savar','huss','wingedHussar','heavyBatele','eliteShrivamsha','eliteSteppe'],req:'bar',age:1},smith:{n:'Blacksmith',s:3,hp:400,cost:{w:150},bt:25,rs:['forging','ironCasting','blastFurnace','atkR','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3','atkR2','bodkin'],req:'bar',age:1},
 market:{n:'Market',s:3,hp:400,cost:{w:175},bt:25,tr:['cart'],rs:['caravan','guilds'],tx:1,age:1},palisade:{n:'Palisade Wall',s:1,hp:150,cost:{w:3},bt:3,age:0},wall:{n:'Stone Wall',s:1,hp:300,cost:{s:5},bt:3,age:1},dock:{n:'Dock',s:2,hp:600,cost:{w:150},bt:25,tr:['fish','gal','fire','demo','cgal','trn','cog','turtle','caravel','thirisadai','dromon','longship','hulk'],rs:['navalAtk','navalHull','galleon','fastFire','eliteCgal','eliteTurtle','eliteCaravel','eliteLongship','warHulk','carrack','fishingLines','gillnets','demolitionShip'],age:0,wat:1,atk:'dka'},siege:{n:'Siege Workshop',s:3,hp:500,cost:{w:200},bt:30,tr:['ram','mang','scor','bomb','houfnice','siegeTower'],rs:['siegeup','onager','siegeOnager','cappedRam','siegeRam','heavyScorp','houfniceUpgrade'],req:'bar',age:2},univ:{n:'University',s:3,hp:550,cost:{w:200,s:50},bt:35,rs:['crane','mas','arch','slit','gtow','keep','fw','chem','bombardTower','ballistics','siegeEngineers','murderHoles','careening','dryDock','clinkerConstruction','carvelHull','heatedShot'],req:'smith',age:2},gate:{n:'Gate',s:1,hp:300,cost:{s:20},bt:6,age:1},outpost:{n:'Outpost',s:1,hp:150,cost:{w:25,s:10},bt:8,age:1},wonder:{n:'Wonder',s:4,hp:2400,cost:{f:400,w:600,g:600,s:600},bt:120,age:3},monastery:{n:'Monastery',s:3,hp:500,cost:{w:175,g:50},bt:30,tr:['mon'],rs:['devotion','faith','heresy','redemption','atonement','sanctity','fervor','blockPrinting','illumination','theocracy','herbalMedicine'],req:'bar',age:2},tower:{n:'Watch Tower',s:2,hp:400,cost:{w:50,s:100},bt:20,age:1,atk:'tw'},castle:{n:'Castle',s:4,hp:1400,cost:{w:200,s:350},bt:60,age:2,atk:'cs',tr:['knight','xbow','treb','petard'],rs:['cons','hoardings']}};
 B.feitoria={n:'Feitoria',s:3,hp:2700,cost:{g:350,s:300},bt:120,age:3,req:'market',pop:20,onlyCiv:26,
  sight:6,armor:{m:3,p:10},masonryMultiplier:1.1,structureTechArmor:true,repairRate:12.5};
@@ -301,6 +323,16 @@ B.bombardTower={n:'Bombard Tower',s:1,hp:2220,cost:{g:100,s:125},bt:80,age:3,
  onlyCivs:BOMBARD_TOWER_CIVILIZATIONS,tech:'bombardTower',atk:'bta',sight:10,armor:{m:3,p:9}};
 const CUMAN_FEUDAL_TOWN_CENTRE_TIME=270;
 function buildingMasonryMultiplier(kind){return B[kind]?.masonryMultiplier??1.4}
+const HOARDINGS_HEALTH=1000;
+function scaleBuildingHealth(b,multiplier){
+ // Match addB: percentage upgrades never multiply the flat Hoardings bonus.
+ // A heavily damaged Castle may have less health left than the bonus itself.
+ if(greatWallApplies(b.t,b.k))return refreshGreatWallHealth(b);
+ const flat=b.k==='castle'&&S.tech[b.t].hoardings?HOARDINGS_HEALTH:0;
+ const remaining=Math.min(flat,b.hp);
+ b.mh=flat+Math.round(((b.mh||B[b.k].hp)-flat)*multiplier);
+ b.hp=Math.min(b.mh,remaining+Math.round((b.hp-remaining)*multiplier));
+}
 const NM={w:'Tree',f:'Food',g:'Gold',s:'Stone'},TASK={i:'Idle',m:'Moving',a:'Attacking',g:'Gathering',b:'Building',p:'Patrolling',v:'Converting',r:'Fetching relic',B:'Boarding',U:'Unloading'};
 const RN={f:'Food',w:'Wood',g:'Gold',s:'Stone'},TR=[['w',100,'g',70],['f',100,'g',70],['g',80,'w',100],['g',80,'f',100],['g',90,'s',100]];
 const AG=[{n:'Founding Age'},{n:'Feudal Age',cost:{f:500},t:130,needs:['lumber','mill','folwark','mine','mule','bar','dock']},{n:'Castle Age',cost:{f:800,g:200},t:160,needs:['rng','stable','smith','market','donjon']},{n:'Imperial Age',cost:{f:1000,g:800},t:190,needs:['siege','univ','monastery','fchurch'],single:'castle'}];
@@ -309,12 +341,12 @@ bombardTower:{n:'Bombard Tower',cost:{f:800,w:400},t:60,age:3,pre:'chem'},
 imperialSkirmisher:{n:'Imperial Skirmisher',cost:{w:300,g:300},t:50,age:3,pre:'elsk',atkb:{skirm:1}},
 arch:{n:'Architecture',cost:{f:300,w:200},t:70,age:3,pre:'mas',fx:t=>{
  for(const b of S.bs)if(b.t===t&&b.hp>0){
-  b.mh=Math.round(b.mh*1.1);b.hp=Math.min(b.mh,Math.round(b.hp*1.1));
+  scaleBuildingHealth(b,1.1);
  }
 }},
 hoardings:{n:'Hoardings',cost:{f:400,w:400},t:75,age:3,fx:t=>{
  for(const b of S.bs)if(b.t===t&&b.k==='castle'&&b.hp>0){
-  b.mh+=1000;b.hp+=1000;
+  b.mh+=HOARDINGS_HEALTH;b.hp+=HOARDINGS_HEALTH;
  }
 }},murderHoles:{n:'Murder Holes',cost:{f:200,s:100},t:35,age:2},bodkin:{n:'Bodkin Arrow',cost:{f:200,g:100},t:35,age:2,pre:'atkR'},ballistics:{n:'Ballistics',cost:{w:300,g:175},t:60,age:2},siegeEngineers:{n:'Siege Engineers',cost:{f:500,w:600},t:45,age:3},loom:{n:'Loom (Villager HP +15)',cost:{g:50},t:25,age:0,hpb:{vil:15}},wheel:{n:'Wheelbarrow',cost:{f:175,w:50},t:75,age:1},handcart:{n:'Hand Cart',cost:{f:300,w:200},t:55,age:2,pre:'wheel'},gath:{n:'Gather Rate +25%',cost:{f:200,w:100},t:30,age:1},carry:{n:'Carry Capacity +5',cost:{f:150,w:100},t:30,age:1},forging:{n:'Forging (+1 melee attack)',cost:{f:150},t:50,age:1},ironCasting:{n:'Iron Casting (+1 melee attack)',cost:{f:220,g:120},t:75,age:2,pre:'forging'},blastFurnace:{n:'Blast Furnace (+2 melee attack)',cost:{f:275,g:225},t:100,age:3,pre:'ironCasting'},atkR:{n:'Fletching',cost:{f:100,g:50},t:30,age:1},armI:{n:'Scale Mail Armor (+1/+1 infantry)',cost:{f:100},t:40,age:1},armI2:{n:'Chain Mail Armor (+1/+1 infantry)',cost:{f:200,g:100},t:55,age:2,pre:'armI'},armI3:{n:'Plate Mail Armor (+1/+2 infantry)',cost:{f:300,g:150},t:70,age:3,pre:'armI2'},armR:{n:'Padded Archer Armor (+1/+1 ranged)',cost:{f:100},t:40,age:1},armR2:{n:'Leather Archer Armor (+1/+1 ranged)',cost:{f:150,g:150},t:55,age:2,pre:'armR'},armR3:{n:'Ring Archer Armor (+1/+2 ranged)',cost:{f:250,g:250},t:70,age:3,pre:'armR2'},armC:{n:'Scale Barding Armor (+1/+1 cavalry)',cost:{f:150},t:45,age:1},armC2:{n:'Chain Barding Armor (+1/+1 cavalry)',cost:{f:250,g:150},t:60,age:2,pre:'armC'},armC3:{n:'Plate Barding Armor (+1/+2 cavalry)',cost:{f:350,g:200},t:75,age:3,pre:'armC2'},fw:{n:'Fortified Wall',cost:{f:200,w:100},t:50,age:2},gtow:{n:'Guard Tower',cost:{f:100,w:250},t:30,age:2},keep:{n:'Keep',cost:{f:500,w:350},t:75,age:3,pre:'gtow'},
 man:{n:'Man-at-Arms',cost:{f:100,g:40},t:40,age:1,hpb:{mil:5},atkb:{mil:2}},longs:{n:'Long Swordsman',cost:{f:150,g:65},t:40,age:2,pre:'man',hpb:{mil:15},atkb:{mil:3}},twohand:{n:'Two-Handed Swordsman',cost:{f:200,g:100},t:45,age:3,pre:'longs',hpb:{mil:5},atkb:{mil:3}},champ:{n:'Champion',cost:{f:650,g:350},t:70,age:3,pre:'twohand',hpb:{mil:5},atkb:{mil:2}},pike:{n:'Pikeman',cost:{f:160,g:90},t:35,age:2,hpb:{spear:10},atkb:{spear:1}},halb:{n:'Halberdier',cost:{f:300,g:600},t:50,age:3,pre:'pike',hpb:{spear:5},atkb:{spear:2}},xbow:{n:'Crossbowman',cost:{f:175,g:100},t:35,age:2,fx:t=>{
@@ -328,7 +360,7 @@ man:{n:'Man-at-Arms',cost:{f:100,g:40},t:40,age:1,hpb:{mil:5},atkb:{mil:2}},long
 }},thumb:{n:'Thumb Ring',cost:{f:300,w:250},t:45,age:2},parthianTactics:{n:'Parthian Tactics',cost:{f:200,g:250},t:65,age:3},arb:{n:'Arbalester',cost:{f:450,g:350},t:50,age:3,pre:'xbow',hpb:{xbow:5},atkb:{xbow:1}},elsk:{n:'Elite Skirmisher',cost:{w:230,g:130},t:50,age:2,hpb:{skirm:5},atkb:{skirm:1}},lcav:{n:'Light Cavalry',cost:{f:150,g:50},t:45,age:2,hpb:{scout:15},atkb:{scout:2}},cavl:{n:'Cavalier',cost:{f:300,g:300},t:80,age:3,hpb:{knight:20},atkb:{knight:2}},pala:{n:'Paladin',cost:{f:1300,g:750},t:170,age:3,pre:'cavl',hpb:{knight:40},atkb:{knight:2}},savar:{n:'Savar',cost:{f:1200,g:600},t:160,age:3,pre:'cavl',hpb:{knight:25},atkb:{knight:2}},huss:{n:'Hussar',cost:{f:500,g:600},t:50,age:3,pre:'lcav',hpb:{scout:15}},hcamel:{n:'Heavy Camel Rider',cost:{f:325,g:360},t:105,age:3,hpb:{camel:20},atkb:{camel:1}},onager:{n:'Onager',cost:{f:800,g:500},t:75,age:3,hpb:{mang:10},atkb:{mang:10}},siegeOnager:{n:'Siege Onager',cost:{f:1450,g:1000},t:150,age:3,pre:'onager',hpb:{mang:10},atkb:{mang:25}},cappedRam:{n:'Capped Ram',cost:{f:300},t:50,age:3,hpb:{ram:25},atkb:{ram:1}},siegeRam:{n:'Siege Ram',cost:{f:1000},t:75,age:3,pre:'cappedRam',hpb:{ram:70},atkb:{ram:1}},siegeup:{n:'Siege Engineers',cost:{w:300,g:200},t:45,age:3,atkb:{ram:8,mang:5,scor:3,treb:5,bomb:8},hpb:{ram:50,treb:15,bomb:20}},crane:{n:'Treadmill Crane',cost:{f:150,w:150},t:35,age:2},mas:{n:'Masonry',cost:{f:150,w:175},t:50,age:2},slit:{n:'Arrowslits',cost:{f:250,w:250},t:25,age:3},
 axe:{n:'Double-bit Axe',cost:{f:100,w:50},t:25,age:0},saw:{n:'Bow Saw',cost:{f:150,w:100},t:35,age:1,pre:'axe'},twoManSaw:{n:'Two-Man Saw',cost:{f:300,w:200},t:100,age:3,pre:'saw'},gmine:{n:'Gold Mining',cost:{f:100,w:75},t:25,age:1},smine:{n:'Stone Mining',cost:{f:100,w:75},t:25,age:1},
  veinSurvey:{n:'Deep Vein Survey',cost:{f:160,w:110},t:55,age:2,pre:'gmine',miningResource:'g',gatherFactor:1.12},
- quarryHaulage:{n:'Quarry Haulage',cost:{f:125,w:140},t:45,age:2,pre:'smine',miningResource:'s',carryBonus:4},coll:{n:'Horse Collar',cost:{f:75,w:75},t:25,age:0},plow:{n:'Heavy Plow',cost:{f:125,w:125},t:35,age:1,pre:'coll'},crop:{n:'Crop Rotation',cost:{f:300,w:200},t:50,age:3,pre:'plow'},atkR2:{n:'Bracer',cost:{f:300,g:200},t:40,age:3,pre:'bodkin'},navalAtk:{n:'Ship Weapons +3',cost:{w:250,g:200},t:40,age:2,atkb:{gal:3,fire:3,demo:3,turtle:3}},navalHull:{n:'Reinforced Hulls',cost:{w:200,g:150},t:40,age:2,hpb:{fish:20,gal:35,fire:35,demo:20,cgal:35,trn:30,cog:25,turtle:35}},heavyScorp:{n:'Heavy Scorpion',cost:{f:800,w:900},t:50,age:3,hpb:{scor:10},atkb:{scor:4}},galleon:{n:'Galleon',cost:{w:400,g:315},t:65,age:3,hpb:{gal:30},atkb:{gal:2}},fastFire:{n:'Fast Fire Ship',cost:{f:280,g:250},t:50,age:3,hpb:{fire:20},atkb:{fire:1}},eliteCgal:{n:'Elite Cannon Galleon',cost:{w:400,g:500},t:65,age:3,pre:'chem',hpb:{cgal:30},atkb:{cgal:15}},blood:{n:'Bloodlines',cost:{f:150,g:100},t:40,age:2,hpb:{scout:20,winged:20,knight:20,camel:20,mamel:20,cata:20,ele:20,mgd:20,eled:20,cavarch:20,arambai:20,ballistaEle:20,leitis:20}},chem:{n:'Chemistry',cost:{f:300,g:200},t:100,age:3,atkb:{hcan:1,bomb:1,houfnice:1,orgun:1,rattan:1,gal:1,fire:1,demo:1,cgal:1,arambai:1,ballistaEle:1,longship:1,thirisadai:1}},cons:{n:'Conscription',cost:{f:150,g:150},t:60,age:3},husb:{n:'Husbandry',cost:{f:150,g:150},t:40,age:2},squires:{n:'Squires (Infantry Speed +10%)',cost:{f:100},t:40,age:2},arson:{n:'Arson (Infantry +2 vs Buildings)',cost:{f:150,g:50},t:40,age:2},
+ quarryHaulage:{n:'Quarry Haulage',cost:{f:125,w:140},t:45,age:2,pre:'smine',miningResource:'s',carryBonus:4},coll:{n:'Horse Collar',cost:{f:75,w:75},t:25,age:0},plow:{n:'Heavy Plow',cost:{f:125,w:125},t:35,age:1,pre:'coll'},crop:{n:'Crop Rotation',cost:{f:300,w:200},t:50,age:3,pre:'plow'},atkR2:{n:'Bracer',cost:{f:300,g:200},t:40,age:3,pre:'bodkin'},navalAtk:{n:'Ship Weapons +3',cost:{w:250,g:200},t:40,age:2,atkb:{gal:3,fire:3,demo:3,turtle:3}},navalHull:{n:'Reinforced Hulls',cost:{w:200,g:150},t:40,age:2,hpb:{fish:20,gal:35,fire:35,demo:20,cgal:35,trn:30,cog:25,turtle:35}},heavyScorp:{n:'Heavy Scorpion',cost:{f:800,w:900},t:50,age:3,hpb:{scor:10},atkb:{scor:4}},galleon:{n:'Galleon',cost:{w:400,g:315},t:65,age:3,hpb:{gal:30},atkb:{gal:2}},fastFire:{n:'Fast Fire Ship',cost:{f:280,g:250},t:50,age:3,hpb:{fire:20},atkb:{fire:1}},eliteCgal:{n:'Elite Cannon Galleon',cost:{w:400,g:500},t:65,age:3,pre:'chem',hpb:{cgal:30},atkb:{cgal:15}},blood:{n:'Bloodlines',cost:{f:150,g:100},t:40,age:2,hpb:{scout:20,steppe:20,winged:20,knight:20,camel:20,mamel:20,cata:20,ele:20,mgd:20,eled:20,cavarch:20,arambai:20,ballistaEle:20,leitis:20}},chem:{n:'Chemistry',cost:{f:300,g:200},t:100,age:3,atkb:{hcan:1,bomb:1,houfnice:1,orgun:1,rattan:1,gal:1,fire:1,demo:1,cgal:1,arambai:1,ballistaEle:1,longship:1,thirisadai:1}},cons:{n:'Conscription',cost:{f:150,g:150},t:60,age:3},husb:{n:'Husbandry',cost:{f:150,g:150},t:40,age:2},squires:{n:'Squires (Infantry Speed +10%)',cost:{f:100},t:40,age:2},gambesons:{n:'Gambesons (Militia +1 Pierce Armour)',cost:{f:50,g:100},t:25,age:2},arson:{n:'Arson (Infantry +2 vs Buildings)',cost:{f:150,g:50},t:40,age:2},
 eliteEagle:{n:'Elite Eagle Warrior',cost:{f:800,g:500},t:40,age:3,hpb:{eagle:5},atkb:{eagle:2}},
 imperialCamel:{n:'Imperial Camel Rider',cost:{f:1000,g:500},t:125,age:3,pre:'hcamel',hpb:{camel:20},atkb:{camel:1}},
 heavyCavArch:{n:'Heavy Cavalry Archer',cost:{f:900,g:500},t:50,age:3,hpb:{cavarch:10},atkb:{cavarch:1}},
@@ -347,6 +379,8 @@ carrack:{n:'Heavy Warships',cost:{w:400,g:315},t:65,age:3,pre:'warHulk',hpb:{hul
 eliteLongship:{n:'Elite Longship',cost:{f:750,g:475},t:60,age:3,hpb:{longship:5},atkb:{longship:2}},
 eliteTurtle:{n:'Elite Turtle Ship',cost:{f:1000,g:500},t:65,age:3,hpb:{turtle:75},atkb:{turtle:2}},
 eliteCaravel:{n:'Elite Caravel',cost:{f:700,g:525},t:60,age:3,hpb:{caravel:20},atkb:{caravel:3}},
+eliteSteppe:{n:'Elite Steppe Lancer',cost:{f:900,g:550},t:55,age:3,
+ hpb:{steppe:15},atkb:{steppe:3},armor:{p:1},trainingTime:20},
 eliteShrivamsha:{n:'Elite Shrivamsha Rider',cost:{f:850,g:500},t:50,age:3,
  hpb:{shrivamsha:15},atkb:{shrivamsha:3},reload:1.9,sight:6,dodgeCapacity:7},
 heavyBatele:{n:'Elite Battle Elephant',cost:{f:1100,g:700},t:100,age:3,hpb:{batele:50},atkb:{batele:2}}};

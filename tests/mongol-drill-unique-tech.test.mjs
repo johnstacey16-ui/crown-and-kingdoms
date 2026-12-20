@@ -124,3 +124,64 @@ test('Nomads does not restore houses lost before research and rejects forged sav
  run('localStorage.setItem(skey(0),'+JSON.stringify(JSON.stringify(bad))+')');
  assert.equal(run('loadG()'),false,'foreign civilization cannot restore retained housing');
 });
+
+test('Mongol cavalry gain only the new age bonus and keep wounds, Bloodlines and tier health across reload',()=>{
+ const run=game();
+ run(`S.age[0]=1;S.us=[];S.bs=[];S.nodes=[];S.rel=[];
+  S.g.fill(0);S.nd.fill(null);S.wt.fill(0);
+  globalThis.home=addB(0,'tc',16,16,true);
+  globalThis.stable=addB(0,'stable',24,16,true);
+  globalThis.advance=()=>{home.rs={k:'age',t:1};upB(home,1)};
+  globalThis.rider=addU(0,'scout',18,22);rider.hp-=7;
+  globalThis.dead=addU(0,'scout',20,22);dead.hp=0;
+  globalThis.enemy=addU(1,'scout',22,22);
+  globalThis.knight=addU(0,'knight',24,22)`);
+ const values=expr=>JSON.parse(run('JSON.stringify('+expr+')'));
+ assert.deepEqual(values('[rider.hp,mhp(rider)]'),[38,45]);
+ run('advance()');
+ assert.deepEqual(values('[rider.hp,mhp(rider),dead.hp,enemy.hp,knight.hp]'),[47,54,0,45,run('U.knight.hp')]);
+ run("globalThis.lancer=addU(0,'steppe',26,22);lancer.hp-=9");
+ assert.deepEqual(values('[lancer.hp,mhp(lancer)]'),[69,78]);
+ for(const key of ['blood','lcav']){
+  assert.equal(run("research(stable,'"+key+"')"),true);
+  run('upB(stable,stable.rs.t)');
+ }
+ assert.deepEqual(values('[rider.hp,mhp(rider),lancer.hp,mhp(lancer)]'),[85,92,89,98]);
+ run('advance()');
+ assert.deepEqual(values('[rider.hp,mhp(rider),lancer.hp,mhp(lancer)]'),[91,98,96,105]);
+ assert.equal(run("research(stable,'eliteSteppe')"),true);
+ run('upB(stable,stable.rs.t)');
+ assert.deepEqual(values('[lancer.hp,mhp(lancer),dead.hp,enemy.hp]'),[115,124,0,45]);
+ assert.equal(run("unitMaxHealth('steppe',0,{...S,civ:[30,1]})"),100);
+ assert.equal(run("unitMaxHealth('scout',0,{...S,age:[2,3]})"),92);
+ run("S.us=S.us.filter(u=>u.hp>0)");
+ assert.equal(run('saveG()&&loadG()'),true);
+ run("lancer=S.us.find(u=>u.k==='steppe');rider=S.us.find(u=>u.t===0&&u.k==='scout')");
+ assert.deepEqual(values('[rider.hp,mhp(rider),lancer.hp,mhp(lancer)]'),[91,98,115,124]);
+ assert.equal(run("addU(0,'steppe',28,22).hp"),124);
+ assert.equal(run("addU(0,'scout',30,22).hp"),98);
+});
+
+test('Mongol Scout patrols receive the starting age bonus once',()=>{
+ const run=game();
+ run('seedOv=34251;msz=0;civ=2;aiCiv=1;startArmy=1;gameMode=0');
+ for(const [age,expected] of [[1,45],[2,54],[3,59]]){
+  run('startAge='+age+';start()');
+  assert.deepEqual(JSON.parse(run("JSON.stringify(S.us.filter(u=>u.k==='scout'&&u.t===0).map(u=>u.hp))")),[expected,expected]);
+  assert.deepEqual(JSON.parse(run("JSON.stringify(S.us.filter(u=>u.k==='scout'&&u.t===1).map(u=>u.hp))")),[45,45]);
+ }
+});
+
+test('older patrols lose the flat grant once and wounded Lancers receive Bloodlines',()=>{
+ const run=game();
+ run(`S.us=[];S.tech[0]={blood:1,hpb:{scout:50},hunt:1};
+  addU(0,'scout',22,22).hp=89;addU(0,'scout',23,22).hp=4;
+  addU(0,'steppe',24,22).hp=60;
+  saveG(false,'prior');const prior=JSON.parse(localStorage.getItem('prior'));
+  delete prior.steppeBalance;localStorage.setItem('prior',JSON.stringify(prior))`);
+ assert.equal(run("loadG(false,'prior')"),true);
+ const health=()=>JSON.parse(run('JSON.stringify(S.us.map(u=>[u.hp,mhp(u)]))'));
+ assert.deepEqual(health(),[[73,79],[1,79],[100,105]]);
+ assert.equal(run("saveG(false,'updated')&&loadG(false,'updated')"),true);
+ assert.deepEqual(health(),[[73,79],[1,79],[100,105]]);
+});

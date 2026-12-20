@@ -72,6 +72,21 @@ test('selected HUD safely renders stale buildings, corrupted queues and null/dea
  expect([{k:'deleted',t:0,hp:5,mh:200,q:[],done:false,pr:20}], 'Building (details unavailable)');
  expect([{k:'tc',t:0,hp:5,mh:200,q:[null,{k:'vil',t:'bad'}],done:true}], 'time unknown');
  expect([null,{k:'tc',t:0,hp:0,mh:200,q:[]},{k:'mil',t:0,hp:22,o:'unknown',car:3,ct:null}], 'carrying 3 resource');
+ ctx.trainRate=()=>1.4;
+ ctx.buildingResearchRate=()=>2;
+ expect([{k:'tc',t:0,hp:100,mh:200,q:[{k:'vil',t:15}],done:true}], 'Training V (11s)');
+ expect([{k:'tc',t:0,hp:100,mh:200,q:[],done:true,rs:{k:'steel',t:15}}], 'Researching Steelwork 8s');
+ state.vp={enabled:true};state.t=5;
+ expect([],'right stick (R3)');
+ assert.match(labels.join(' '),/Pause → Worker target/);
+ expect([{k:'tc',t:0,hp:100,mh:200,q:[],done:true}], 'Town Centre');
+ assert.doesNotMatch(labels.join(' '),/villager priorities/i);
+ ctx.CW=360;ctx.CH=640;
+ expect([],'R3 · Villager priorities');
+ ctx.CW=1280;ctx.CH=720;
+ ctx.window={CK_NET:{isRunning:()=>true}};
+ expect([],'Nothing selected');
+ ctx.window={};state.t=30;
  expect(null,'Nothing selected');
  expect([{k:'tc',t:0,hp:100,mh:200,q:[],done:true},{k:'tc',t:0,hp:100,mh:200,q:[],done:true}], '2 production buildings selected');
 

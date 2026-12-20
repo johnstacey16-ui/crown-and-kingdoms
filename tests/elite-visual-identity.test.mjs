@@ -59,3 +59,180 @@ test('every current civilization has a visible researched Elite cue with team is
   assert.equal(run("drawEliteUniqueUnitMark(X,'vil',0,10,10,1)"),false,'normal units remain non-Elite');
  }
 });
+
+function rankFixture(){
+ const {source,sandbox}=headlessGame();
+ vm.createContext(sandbox);
+ const modules=['assets','network-sync','network-commands','network-unit-projection','network-unit-render','network-unit-map'];
+ vm.runInContext(source+'\n'+modules.map(n=>readFileSync(new URL('../js/'+n+'.js',import.meta.url),'utf8')).join('\n')+`
+  seedOv=123456;msz=0;kingdoms=2;start();S.civ=[2,30];S.us=[];S.bs=[];S.tech=[{},{}];
+  globalThis.rider=addU(0,'steppe',20,20);
+  globalThis.getMap=()=>CK_UNIT_MAP.project(S,0,W,H);
+  globalThis.renderPeer=CK_NETWORK_MAP_RENDER.create({context:X,getView:getMap});
+  globalThis.calls=[];
+  const mark=drawEliteUniqueUnitMark;
+  drawEliteUniqueUnitMark=(...args)=>{
+   const drawn=mark(...args);
+   if(drawn)calls.push([args[1],args[5],args[7],args[8]]);
+   return drawn;
+  };
+  globalThis.run=code=>eval(code);`,sandbox);
+ return sandbox.run;
+}
+
+test('Elite Steppe helmet follows eligible owners, projected rank, facing and map scale',()=>{
+ const run=rankFixture();
+ run('drawUnit(rider,new Set());renderPeer.drawEntity(getMap().units[0],8,8,"#fff",false)');
+ assert.equal(run('calls.length'),0);
+ run('S.tech[0].eliteSteppe=1');
+ for(const id of [2,30,31,0]){
+  run('S.civ[0]='+id);
+  assert.equal(run('!!getMap().units[0].pose.elite'),id!==0);
+  assert.equal(run('getMap().units[0].label'),id===0?'Steppe Lancer':'Elite Steppe Lancer');
+ }
+ run('S.civ[0]=2;drawUnit(rider,new Set());globalThis.peer=getMap().units[0]');
+ assert.equal(run('calls.length'),1);
+ run('S.tech[0]={};peer.pose.heading=Math.PI;renderPeer.drawEntity(peer,8,8,"#fff",false)');
+ assert.equal(run('calls.length'),2,'peer uses projected research even if local team lacks the upgrade');
+ assert.equal(run('calls[1][0]'),'steppe');
+ assert.equal(run('calls[1][2]'),true);
+ assert.equal(run('calls[1][3]'),true);
+ assert.equal(run('calls[1][1]'),8*3.4/42);
+ run(`unitAssetFrame=()=>({painted:true,f:{w:60,h:60},referenceHeight:60});drawPaintedTroop=()=>{};
+  peer.pose.heading=0;renderPeer.drawEntity(peer,12,12,"#fff",false)`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(calls[2])')),['steppe',40/60,false,false]);
+});
+
+for(const [kind,civ,upgrade,name,height,paintedHeight=60] of [
+ ['cata',3,'eliteCataphract','Cataphract',42],
+ ['ele',4,'eliteWarElephant','War Elephant',60],
+ ['tk',5,'eliteTeutonicKnight','Teutonic Knight',39,46],
+ ['woad',6,'eliteWoadRaider','Woad Raider',39,46],
+ ['bers',7,'eliteBerserk','Berserk',39,46],
+ ['mamel',8,'eliteMameluke','Mameluke',42],
+ ['jan',9,'eliteJanissary','Janissary',39,46],
+ ['chuko',10,'eliteChuKoNu','Chu Ko Nu',39,46],
+ ['saml',11,'eliteSamurai','Samurai',39,46],
+ ['ballistaEle',12,'eliteBallistaElephant','Ballista Elephant',60],
+ ['ghulam',13,'eliteGhulam','Ghulam',39,46],
+ ['conq',14,'eliteConquistador','Conquistador',42],
+ ['genoa',15,'eliteGenoeseCrossbowman','Genoese Crossbowman',39,46],
+ ['boyar',16,'eliteBoyar','Boyar',42],
+ ['tarkan',17,'eliteTarkan','Tarkan',42],
+ ['huskarl',18,'eliteHuskarl','Huskarl',39,46],
+ ['jaguar',19,'eliteJaguarWarrior','Jaguar Warrior',39,46],
+ ['plumed',20,'elitePlumedArcher','Plumed Archer',39,46],
+ ['kamayuk',21,'eliteKamayuk','Kamayuk',39,46],
+ ['shotel',22,'eliteShotelWarrior','Shotel Warrior',39,46],
+ ['gbeto',23,'eliteGbeto','Gbeto',39,46],
+ ['wagon',24,'eliteWarWagon','War Wagon',49],
+ ['huszar',25,'eliteMagyarHuszar','Magyar Huszar',42],
+ ['orgun',26,'eliteOrganGun','Organ Gun',49],
+ ['arambai',27,'eliteArambai','Arambai',42],
+ ['rattan',28,'eliteRattanArcher','Rattan Archer',39,46]
+])test(name+' fallback follows projected rank and yields to dedicated Elite art',()=>{
+ const run=rankFixture();
+ run(`S.civ=[${civ},1];S.us=[];rider=addU(0,'${kind}',20,20);
+  globalThis.foe=addU(1,'${kind}',21,20);S.tech[1].${upgrade}=1;
+  drawUnit(rider,new Set());renderPeer.drawEntity(getMap().units[0],8,8,"#fff",false)`);
+ assert.equal(run('calls.length'),0);
+ assert.equal(run('getMap().units[0].label'),name);
+ assert.equal(run('getMap().battlefield.enemies[0].label'),name,'wrong civilization');
+ run(`S.civ[1]=${civ};S.tech[0].${upgrade}=1;globalThis.peer=getMap().units[0]`);
+ assert.equal(run('peer.label'),'Elite '+name);
+ assert.equal(run('getMap().battlefield.enemies[0].label'),'Elite '+name);
+ run(`drawUnit(rider,new Set());S.tech[0]={};peer.pose.heading=Math.PI;
+  renderPeer.drawEntity(peer,8,8,"#fff",false)`);
+ assert.equal(run('calls[0][3]'),true,'local procedural unit');
+ assert.deepEqual(JSON.parse(run('JSON.stringify(calls[1])')),[kind,8*3.4/height,true,true]);
+ run(`unitAssetFrame=()=>({painted:true,f:{w:60,h:60},referenceHeight:60});drawPaintedTroop=()=>{};
+  peer.pose.heading=0;renderPeer.drawEntity(peer,12,12,"#fff",false)`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(calls[2])')),[kind,40/paintedHeight,false,false]);
+ run(`unitAssetFrame=()=>({painted:true,elite:true,f:{w:60,h:60},referenceHeight:60,sc:1});
+  renderPeer.drawEntity(peer,8,8,"#fff",false);
+  S.tech[0].${upgrade}=1;ASSET.n=1;drawUnit(rider,new Set())`);
+ assert.equal(run('calls.length'),3,'no overlay on the dedicated sheet in either renderer');
+});
+
+test('procedural Ballista Elephant uses an elephant mount and releases its bolt',()=>{
+ const run=create();
+ run(`globalThis.shots=[];globalThis.mounts=[];
+  globalThis.canvas=new Proxy(X,{get(ctx,key){
+   if(key==='scale')return (x,y)=>mounts.push([x,y]);
+   if(key==='fillRect')return (...a)=>shots.push(a);
+   return ctx[key];
+  }});
+  paintUnit(canvas,'ballistaEle','#246',0,0)`);
+ assert.equal(run("String(USZ('ballistaEle'))===String(USZ('ele'))"),true);
+ assert.equal(run('mounts[0][0]'),1.5);
+ assert.equal(run('shots.some(rect=>rect[2]===24)'),true);
+ run("shots=[];paintUnit(canvas,'ballistaEle','#246',2,1)");
+ assert.equal(run('shots.some(rect=>rect[2]===24)'),false);
+});
+
+
+test('procedural Conquistador fires from horseback',()=>{
+ const run=create();
+ run(`globalThis.riders=[];globalThis.riderPaint=man;
+  man=(g,k,tc,st,fr,sit)=>{riders.push([k,st,fr,sit]);riderPaint(g,k,tc,st,fr,sit)};
+  paintUnit(X,'conq','#246',2,1)`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(riders)')),[['conq',2,1,true]]);
+ assert.equal(run("MP.conq.wpn"),'gun');
+});
+
+test('procedural Tarkan swings a mounted torch and Jaguar Warrior uses an obsidian blade',()=>{
+ const run=create();
+ run(`globalThis.poses=[];globalThis.paintMan=man;
+  man=(g,k,tc,st,fr,sit)=>{poses.push([k,!!sit,MP[k].wpn]);paintMan(g,k,tc,st,fr,sit)};
+  for(const k of ['tarkan','jaguar'])for(const fr of [0,1])paintUnit(X,k,'#246',2,fr)`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(poses)')),[
+  ['tarkan',true,'torch'],['tarkan',true,'torch'],
+  ['jaguar',false,'macuahuitl'],['jaguar',false,'macuahuitl']]);
+});
+
+test('Shotel Warriors swing a recurved blade in both procedural attack frames',()=>{
+ const run=create();
+ run(`globalThis.blades=[];globalThis.swings=[];
+  globalThis.bladeCanvas=new Proxy(X,{get(ctx,key){
+   if(key==='quadraticCurveTo')return (...a)=>blades.push(a);
+   if(key==='rotate')return angle=>swings.push(angle);
+   return ctx[key];
+  }});
+  for(const fr of [0,1])paintUnit(bladeCanvas,'shotel','#246',2,fr)`);
+ assert.equal(run("blades.filter(a=>a[2]===14&&a[3]===-12).length"),2);
+ assert.equal(run("swings.some(a=>a<0)&&swings.some(a=>a>0)"),true);
+});
+
+test('procedural War Wagons release their bolt and Gbetos release their blade',()=>{
+ const run=create();
+ run(`globalThis.parts=[];
+  globalThis.canvas=new Proxy(X,{get(ctx,key){
+   if(key==='fillRect')return (...args)=>parts.push(args.join(','));
+   return ctx[key];
+  }})`);
+ for(const [kind,part] of [['wagon','16,-21,13,2'],['gbeto','-3,-1,9,2']]){
+  for(const frame of [0,1]){
+   run("parts=[];paintUnit(canvas,'"+kind+"','#246',2,"+frame+")");
+   assert.equal(run("parts.includes('"+part+"')"),frame===0,kind);
+  }
+ }
+});
+
+test('Arambai throws from horseback and Organ Gun recoils within its siege sprite',()=>{
+ const run=create();
+ run(`globalThis.riders=[];globalThis.paintRider=man;
+  man=(g,k,tc,st,fr,sit)=>{riders.push([k,MP[k].wpn,sit]);paintRider(g,k,tc,st,fr,sit)};
+  paintUnit(X,'arambai','#246',2,1);
+  globalThis.bands=frame=>{
+   const xs=[];
+   const g=new Proxy(X,{get(ctx,key){
+    if(key==='fillRect')return (x,y,w,h)=>{if(w===2&&h===3)xs.push(x)};
+    return ctx[key];
+   }});
+   paintUnit(g,'orgun','#246',2,frame);return xs;
+  }`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(riders)')),[['arambai','jav',true]]);
+ assert.equal(run("String(USZ('orgun'))===String(USZ('wagon'))"),true);
+ assert.equal(run('bands(0).length'),5);
+ assert.equal(run('bands(1).every((x,i)=>x===bands(0)[i]-3)'),true);
+});

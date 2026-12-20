@@ -400,6 +400,11 @@ test('Burmese teams chart starting relic locations without revealing current obj
   globalThis.relic=S.rel[0]; globalThis.origin={x:relic.x,y:relic.y};
   globalThis.relicView=team=>CK_UNIT_PROJECTION.project(S,team,W,H).battlefield;`);
  const starting=json(run,'S.startingRelics');
+ const originalHash=run('CK_SIM_SYNC.worldCheckpoint(S,1).hash');
+ run('S.startingRelics[0].x+=1');
+ assert.notEqual(run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),originalHash);
+ run('S.startingRelics[0].x-=1');
+ assert.equal(run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),originalHash);
  assert.ok(starting.length>0);
  assert.deepEqual(json(run,'relicView(0).startingRelics'),starting);
  assert.deepEqual(json(run,'relicView(1).startingRelics'),[]);
@@ -442,6 +447,8 @@ test('Burmese lumber upgrades appear automatically by age without a camp, cost o
  assert.deepEqual(woodTechs().map(o=>[o.id,o.age,o.cost,o.state]),[
   ['axe',1,{},'locked'],['saw',2,{},'locked'],['twoManSaw',3,{},'locked']
  ]);
+ assert.deepEqual(woodTechs().map(o=>o.duration),[0,0,0]);
+ assert.equal(run("S.tech[0].axe"),undefined);
  const initial=json(run,'S.res[0]');
  for(let age=1;age<=3;age++){
   run("ageCentre.rs={k:'age',t:.1};upB(ageCentre,.1)");
@@ -635,7 +642,14 @@ test('Imperial Skirmisher uses paid allied access and retains completed rank aft
  assert.equal(run('viet.hp'),42);
  assert.equal(run("send(range,0,'imperialSkirmisher')"),true);
  assert.deepEqual(json(run,'[S.res[0].w,S.res[0].g,range.rs.t]'),[9470,9570,50]);
- run("S.dip[0][1]=S.dip[1][0]='enemy';upB(range,50)");
+ run(`S.dip[0][1]=S.dip[1][0]='enemy';upB(range,15);
+  globalThis.rankEntry=world=>technologyTreeModel(0,world).buildings.find(b=>b.id==='rng').research.find(r=>r.id==='imperialSkirmisher')`);
+ assert.deepEqual(json(run,'[rankEntry(S).state,rankEntry(S).remaining]'),['researching',35]);
+ assert.equal(run('rankEntry({...S,bs:[]})'),undefined);
+ assert.equal(run('access(range,0)'),undefined);
+ assert.equal(run("send(range,0,'imperialSkirmisher')"),false);
+ run('upB(range,35)');
+ assert.equal(run('rankEntry(S).state'),'researched');
  assert.deepEqual(json(run,"[unitName('skirm',0),skirm.hp,attackRange(skirm),attackMinimumRange(skirm),combatArmor(skirm,'p'),skirmisherBonus(skirm,archer)]"),['Imperial Skirmisher',35,5,1,5,5]);
  assert.equal(run("access(range,0).locked"),'Researched');
  assert.equal(run("const hp=archer.hp;dmgT(skirm,archer);hp-archer.hp"),run("9-combatArmor(archer,'p')"));
@@ -645,6 +659,24 @@ test('Imperial Skirmisher uses paid allied access and retains completed rank aft
  assert.equal(run("unitName('skirm',0)"),'Imperial Skirmisher');
  assert.equal(run("mhp(S.us.find(u=>u.t===1&&u.k==='skirm'))"),42);
  assert.equal(run("rsOf({k:'rng',t:0},[9,28],{civ:[9,28],dip:[['self','ally']]}).includes('imperialSkirmisher')"),false);
+});
+
+test('Vietnamese Conscription displays an automatic grant and never queues or charges a Castle',()=>{
+ const run=game(28);
+ run(`S.age[0]=2;
+  globalThis.consEntry=world=>technologyTreeModel(0,world).buildings.find(b=>b.id==='castle').research.find(t=>t.id==='cons');
+  globalThis.consOrder=()=>CK_GAME_COMMANDS.execute({type:'research',entities:[castle.netId],value:'cons'},0,0);
+  globalThis.stock=JSON.stringify(S.res[0]);
+  grantCivilizationAgeResearch(0)`);
+ assert.deepEqual(json(run,'[consEntry(S).cost,consEntry(S).duration,treeTimeLabel(consEntry(S)),consEntry(S).state]'),[{},0,'Automatic','locked']);
+ assert.equal(run('consOrder()'),false);
+ assert.equal(run('S.tech[0].cons'),undefined);
+ assert.equal(run('consEntry({...S,civ:[0,28]}).duration'),run('TE.cons.t'));
+ run('S.age[0]=3;grantCivilizationAgeResearch(0);grantCivilizationAgeResearch(0)');
+ assert.equal(run('consEntry(S).state'),'researched');
+ assert.equal(run('consOrder()'),false);
+ assert.equal(run('castle.rs??null'),null);
+ assert.equal(run('JSON.stringify(S.res[0])===stock'),true);
 });
 
 test('Vietnamese economic research uses the discounted host quote and twice the work rate',()=>{
@@ -787,4 +819,76 @@ test('Portuguese unique building, unit rank and paid research survive same-build
  assert.equal(run("mhp({k:'orgun',t:0})"),health);
  assert.equal(run("S.bs.filter(b=>b.t===0&&b.k==='feitoria'&&b.hp>0).length"),1);
  assert.equal(run("popOf(0)")>=20,true);
+});
+
+test('Manipur Cavalry survives high pierce armour, respects bonus resistance and requires completed research',()=>{
+ const run=game(27);
+ run(`S.tech[1]={armR:1,armR2:1,armR3:1};
+  globalThis.volley=(kind='cavarch',target='rattan')=>{
+   const victim={k:target,t:1,x:21,y:25,hp:500,p:[]};
+   dmgT({k:kind,t:0,x:20,y:25},victim);
+   return 500-victim.hp;
+  }`);
+ assert.ok(run("combatArmor({k:'rattan',t:1},'p')>U.cavarch.dmg"));
+ const unchanged=json(run,"[volley('arc'),volley('cavarch','spear')]");
+ const dart=run("volley('arambai')");
+ assert.equal(run("research(castle,'ut27')"),true);
+ run('upB(castle,TE.ut27.t-1)');
+ assert.equal(run('volley()'),1);
+ run('upB(castle,1)');
+ assert.equal(run('volley()'),4);
+ assert.equal(run("volley('arambai')"),dart+4);
+ assert.deepEqual(json(run,"[volley('arc'),volley('cavarch','spear')]"),unchanged);
+ run('S.civ[1]=34');
+ assert.ok(Math.abs(run('volley()')-2.4)<1e-8);
+ run('S.civ[0]=0');
+ assert.equal(run('volley()'),1);
+});
+
+test('Burmese infantry benefits follow the current age even with a fresh scenario research ledger',()=>{
+ const run=game(27);
+ run(`globalThis.strike=kind=>{
+  const target={k:'vil',t:1,x:21,y:20,hp:500,p:[]};
+  dmgT({k:kind,t:0,x:20,y:20},target);
+  return 500-target.hp;
+ }`);
+ for(const kind of ['mil','spear','knight']){
+  const base=run("S.age[0]=0;strike('"+kind+"')");
+  for(let age=1;age<=3;age++){
+   assert.equal(run("S.age[0]="+age+";strike('"+kind+"')"),base+(kind==='knight'?0:age));
+  }
+ }
+});
+
+test('Portuguese age HP follows promoted hulls, preserves wounds on conversion and leaves Reinforced Hulls flat',()=>{
+ const run=game();
+ run(`S.tech[0].chem=1;CIV[26].fx(0);
+  globalThis.shipResearch=k=>{if(!research(dock,k))throw Error(k);upB(dock,TE[k].t)};
+  shipResearch('navalHull');
+  globalThis.ours=addU(0,'mon',30,30);globalThis.theirs=addU(1,'mon',31,30)`);
+ for(const [kind,key] of [['gal','galleon'],['fire','fastFire'],['cgal','eliteCgal']]){
+  const base=run('U.'+kind+'.hp'),flat=run('TE.navalHull.hpb.'+kind);
+  const ranked=base+run('TE.'+key+'.hpb.'+kind),expected=ranked+Math.round(ranked*.2)+flat;
+  run("globalThis.boat=addU(0,'"+kind+"',24,25);boat.hp-=8;shipResearch('"+key+"')");
+  assert.deepEqual(json(run,'[boat.hp,mhp(boat)]'),[expected-8,expected]);
+  assert.equal(run("addU(0,'"+kind+"',24,26).hp"),expected);
+  run('completeConversion(theirs,boat)');
+  assert.deepEqual(json(run,'[boat.hp,mhp(boat)]'),[base-8,base]);
+  run('completeConversion(ours,boat)');
+  assert.deepEqual(json(run,'[boat.hp,mhp(boat)]'),[expected-8,expected]);
+ }
+});
+
+test('Portuguese naval promotion migration applies only the missing percentage once',()=>{
+ const run=game();
+ run(`S.tech[0]={galleon:1,fastFire:1,eliteCgal:1,eliteCaravel:1,hpb:{gal:48,fire:42,cgal:54,caravel:50}};
+  for(const k of ['gal','fire','cgal','caravel'])addU(0,k,30,31).hp-=7;
+  saveG(false,'old-ships');
+  const old=JSON.parse(localStorage.getItem('old-ships'));
+  delete old.portugueseShipRanks;localStorage.setItem('old-ships',JSON.stringify(old))`);
+ for(const slot of ['old-ships','new-ships']){
+  assert.equal(run("loadG(false,'"+slot+"')"),true);
+  assert.deepEqual(json(run,"S.us.map(u=>[u.hp,mhp(u)])"),[[137,144],[149,156],[173,180],[173,180]]);
+  assert.equal(run("saveG(false,'new-ships')"),true);
+ }
 });

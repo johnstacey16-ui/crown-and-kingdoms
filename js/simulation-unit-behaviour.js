@@ -28,6 +28,10 @@ function orderTrebuchetMode(units,mode,team){
 function trebuchetModeLabel(unit){
  return unit.trebSwitch?(unit.trebSwitch.packed?'Packing':'Unpacking'):trebuchetPacked(unit)?'Packed':'Deployed';
 }
+// Repairable siege and ships cannot receive field healing. Ballista Elephants can.
+function canReceiveFieldHealing(unit){
+ return unit.hp>0&&!unit.ld&&!U[unit.k]?.sh&&!mechanicalSiege(unit.k);
+}
 function tickWarriorPriestHealing(priest,dt){
  if(priest.hp<=0||priest.o!=='i'||!(dt>0))return;
  priest.hc=(priest.hc||0)-dt;
@@ -36,7 +40,7 @@ function tickWarriorPriestHealing(priest,dt){
  const {healRange,healPerSecond}=U.warpriest;
  let target=null,nearest=healRange*healRange;
  for(const unit of S.us){
-  if(unit===priest||unit.hp<=0||unit.ld||U[unit.k]?.sh||mechanicalSiege(unit.k)||
+  if(unit===priest||!canReceiveFieldHealing(unit)||
     (unit.t!==priest.t&&diplomacyRelation(priest.t,unit.t)!=='ally')||unit.hp>=mhp(unit))continue;
   const distance=(unit.x-priest.x)**2+(unit.y-priest.y)**2;
   if(distance<=nearest&&(!target||distance<nearest)){target=unit;nearest=distance;}
@@ -75,7 +79,17 @@ if(S.civ?.[u.t]===37&&S.tech?.[u.t]?.ut37&&
   if(perMinute&&u.hp<mhp(u))u.hp=Math.min(mhp(u),u.hp+perMinute*dt/60);
  }
 if(u.k==='warpriest'&&S.civ?.[u.t]===41)tickWarriorPriestHealing(u,dt);
-if(u.k==='mon'&&(u.hc=(u.hc||0)-dt)<=0){u.hc=1;for(const e of S.us)if(e!==u&&e.t===u.t&&e.hp>0&&!e.ld){const dx=e.x-u.x,dy=e.y-u.y;if(dx*dx+dy*dy>=(S.civ?.[u.t]===5?64:16))continue;const max=mhp(e);if(e.hp<max)e.hp=Math.min(max,e.hp+4)}}
+if(u.k==='mon'&&u.hp>0&&(u.hc=(u.hc||0)-dt)<=0){
+ u.hc=1;
+ const healing=4*civilizationTeamBonusFactor(u.t,'monkHealing');
+ const radiusSquared=S.civ?.[u.t]===5?64:16;
+ for(const e of S.us)if(e!==u&&e.t===u.t){
+  const dx=e.x-u.x,dy=e.y-u.y;
+  if(dx*dx+dy*dy>=radiusSquared||!canReceiveFieldHealing(e))continue;
+  const max=mhp(e);
+  if(e.hp<max)e.hp=Math.min(max,e.hp+healing);
+ }
+}
 if(u.k==='mon'&&u.o==='a'){const target=u.tg;if(!beginConversion([u],target)){u.o='i';u.tg=null;u.p=[];}return;}
 // An automatic interception stays local or covers a nearby shooter firing at
 // the protected target. Resume Guard when that threat leaves its boundary.
@@ -220,6 +234,8 @@ if(u.o==='g'){
 if(u.ret){
  const b=S.bs.find(q=>dropoffKey(q)===u.dropKey&&dropoffCompatible(u,q));
  if(b&&d2(u.x,u.y,b)<=1.1){S.res[u.t][u.ct]+=u.car;
+ if(u.k==='vil'&&u.ct==='g'&&S.civ?.[u.t]===23)
+  S.res[u.t].g+=u.car*.1;
  if(u.k==='vil'&&u.ct==='f'&&u.tg?.fm&&S.civ?.[u.t]===33&&S.tech[u.t]?.ut33)
   S.res[u.t].g+=u.car*.15;
  if(u.k==='vil'&&u.ct==='s'&&S.civ?.[u.t]===35)
@@ -241,9 +257,13 @@ if(d2(u.x,u.y,tg)<=1.1){
   tg.amt*=1.5;
   tg.tatarFoodBonus=1;
  }
- const rate=baseGatherRate(u,tg)*gm(u,tg)*(tg.an&&S.tech[u.t]?.hunt?1.4:1);
- const gathered=Math.min(tg.amt,rate*(directFarm?.95:1)*dt);
- tg.amt-=gathered;
+ const rate=baseGatherRate(u,tg)*gm(u,tg);
+ // Scale depletion per gatherer. Shared sources keep their original stock
+ // and other kingdoms still harvest their own share at normal efficiency.
+ const yieldFactor=S.civ?.[u.t]===20?1.15:gothHunter(u,tg)?1.2:1;
+ const consumed=Math.min(tg.amt,rate*(directFarm?.95:1)*dt/yieldFactor);
+ const gathered=consumed*yieldFactor;
+ tg.amt-=consumed;
  if(u.k==='vil'&&tg.k==='w'&&S.civ?.[u.t]===28&&S.tech[u.t]?.ut28p)
   S.res[u.t].g+=gathered*TE.ut28p.woodGoldRate;
  if(S.civ?.[u.t]===26&&u.k==='vil'&&tg.k==='f'&&!tg.an&&!tg.fm&&!tg.fi)
@@ -264,7 +284,7 @@ if(d2(u.x,u.y,tg)<=1.1){
  }
  if(tg.amt<=0){
   if(tg.trap){tg.amt=900;if(u.t===0)note('Fish trap replenished')}
-  else if(tg.fm){tg.amt=0;if(u.t===0)note('Farm exhausted; awaiting owner 60 wood to reseed')}
+  else if(tg.fm){tg.amt=0;if(u.t===0)note('Farm exhausted. Reseeding costs '+civilizationBuildingCost('farm',u.t).w+' wood.')}
   else{killNode(tg);if(u.t===0)note(NM[tg.k]+' depleted')}
  }
  if(u.car>=gatherCapacity(u)){u.ret=1;u.p=[]}
@@ -272,7 +292,8 @@ if(d2(u.x,u.y,tg)<=1.1){
 else{if(!u.p.length||u.rp<=0){const p=path(u,goalNear(tg,1));u.rp=1;if(!p){if(u.t===0&&u.autoWorker)skipAutoNode(u,tg);u.o='i';if(u.t===0)note('No route to resource');return}u.p=p}walk(u,dt)}return}
 if(u.o==='b'){if(u.k!=='vil'&&!(u.k==='serjeant'&&tg?.k==='donjon'&&tg.t===u.t&&S.civ?.[u.t]===34)){u.o='i';u.tg=null;u.p=[];return}if(!tg||tg.hp<=0||(tg.t!==u.t&&diplomacyRelation(u.t,tg.t)!=='ally')||(tg.done&&tg.hp>=tg.mh)){u.o='i';u.tg=null;if(tg&&tg.done&&tg.hp>0){const ak={lumber:'w',mine:'g',mill:'f'}[tg.k],n=ak&&findNode(u,ak,16);if(n){u.o='g';u.tg=n;u.ct=n.k;u.p=[];u.ret=0}}return}
 if(d2(u.x,u.y,tg)<=1.1){u.p=[];u.rp=0;if(tg.done)repairBuildingWithResources(u,tg,dt);else{const sicilian=S.civ?.[u.t]===34;
- const construction=sicilian&&tg.k==='tc'?2:
+ const construction=S.civ?.[u.t]===14&&u.k==='vil'?(tg.k==='wonder'?1.2:1.3):
+  sicilian&&tg.k==='tc'?2:
   sicilian&&['castle','donjon','tower','bombardTower','wall','gate','palisade'].includes(tg.k)?1.5:1;
  const buildRate=(S.tech[u.t].crane?1.2:1)*(u.k==='vil'&&S.civ?.[u.t]===40?1.05:1)*(typeof georgianChurchWorkRate==='function'?georgianChurchWorkRate(u):1)*construction;const buildTime=tg.buildTime??B[tg.k].bt;tg.pr+=dt*buildRate;if(gt>(u.sn||0)){u.sn=gt+.8+Math.random()*.4;sfx('hammer',u.x,u.y)}tg.hp=Math.min(tg.mh,tg.mh*tg.pr/buildTime+1);
 if(tg.pr>=buildTime){tg.done=true;tg.hp=tg.mh;if(tg.k==='fchurch'&&typeof grantArmenianFirstChurchRelic==='function')grantArmenianFirstChurchRelic(tg);if(tg.k==='tc'&&S.civ?.[tg.t]===30&&S.age[tg.t]>=2)spawnHerdableSheep(tg,2);sfx('built',tg.x+tg.s/2,tg.y+tg.s/2);if(tg.t===0){S.pl.bl++;note(B[tg.k].n+' complete')}}}}

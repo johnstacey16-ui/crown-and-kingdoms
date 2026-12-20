@@ -661,3 +661,247 @@ test('Hunnic AI recruits discounted cavalry archers against infantry and values 
  const marauders=run("score('ut17')");run('aiStable.hp=0');
  assert.ok(run("score('ut17')")<marauders-50);
 });
+
+test('AI defensive tower budget follows Korean and researched Detinets prices after a competing Mill request',()=>{
+ for(const [civ,detinets,w,s,expected] of [
+  [24,false,40,100,true],[0,false,40,100,false],
+  [16,true,90,60,true],[16,false,90,60,false],[16,true,89,60,false]
+ ]){
+  const run=game();
+  // Missing Mill uses the regular construction slot. At 421s the separate
+  // defensive order can still afford a tower with the faction discount.
+  run(`
+   S.nodes=[];S.t=421;S.civ[1]=${civ};S.tech[1].ut16=${+detinets};
+   S.res[1]={f:0,g:0,w:${w},s:${s}};S.age[1]=${detinets?2:1};
+   addB(1,'tc',55,55,true);addB(1,'bar',48,55,true);
+   for(let i=0;i<4;i++)addB(1,'house',44+i*3,46,true);
+   for(let i=0;i<12;i++)addU(1,'vil',52+i,60);
+   S.ai[1].cd=0;aiTeam(1,1/30)
+  `);
+  assert.equal(run("S.bs.filter(b=>b.t===1&&b.k==='tower').length"),Number(expected),'tower count for '+civ+' at '+w+'/'+s);
+  assert.deepEqual(snapshot(run,'[S.res[1].w,S.res[1].s]'),expected?[0,0]:[w,s]);
+  if(expected)assert.ok(run("S.us.some(u=>u.t===1&&u.o==='b'&&u.tg?.k==='tower')"));
+ }
+});
+
+test('Byzantine Imperial pricing agrees across the wheel, projected worlds and host payment',()=>{
+ const run=uiGame();
+ run(`S.civ[0]=3;mode='play';S.sel=[tc];openMenu();
+  globalThis.sendAge=()=>CK_GAME_COMMANDS.execute({type:'research',value:'age',entities:[tc.netId]},0,2)`);
+ const price={f:667,g:533};
+ assert.deepEqual(snapshot(run,"menu.items.find(i=>i.l==='Advance: Imperial Age').c"),price);
+ assert.deepEqual(commandOption(run,'tc','age').cost,price);
+ assert.deepEqual(snapshot(run,"CK_GAME_COMMANDS.buildingOptions({...S,civ:[0,3]},0,tc).find(o=>o.value==='age').cost"),{f:1000,g:800});
+ for(const age of [0,1])assert.deepEqual(snapshot(run,`ageAdvanceOffer(0,{...S,age:[${age}]}).cost`),snapshot(run,`AG[${age+1}].cost`));
+ run('S.res[0]={f:666,g:533,w:0,s:0}');
+ assert.equal(run('sendAge()'),false);
+ assert.equal(run('S.res[0].f++;S.res[0].g--;sendAge()'),false);
+ assert.equal(run('S.res[0].g++;sendAge()'),true);
+ assert.equal(run('S.res[0].f+S.res[0].g'),0);
+ assert.equal(run('tc.rs.t'),run('AG[3].t'));
+ assert.equal(run('upB(tc,AG[3].t+1);S.age[0]'),3);
+});
+
+test('Byzantine AI advances with exactly its discounted Imperial budget',()=>{
+ const run=game();
+ run(`S.civ[1]=3;diff=2;S.ai[1].cd=0;S.el.fill(0);
+  globalThis.aiCentre=addB(1,'tc',32,32,true);addB(1,'castle',40,40,true);
+  for(let i=0;i<24;i++)addU(1,'vil',29+i%4,36+Math.floor(i/4));
+  S.res[1]={f:667,w:0,g:533,s:0};
+  aiTeam(1,1)`);
+ assert.equal(run('aiCentre.rs?.k'),'age');
+ assert.equal(run('S.res[1].f+S.res[1].g'),0);
+});
+
+test('Viking age advances grant Town Centre economy research once without spending or occupying the queue',()=>{
+ const run=game();
+ run(`S.civ=[7,0];S.age=[0,0];globalThis.worker=addU(0,'vil',12,13);
+  globalThis.foreign=addU(1,'vil',13,13);globalThis.advance=()=>{tc.rs={k:'age',t:1};upB(tc,1)}`);
+ const budget=snapshot(run,'S.res[0]');
+ for(const [age,capacity] of [0,3,10,10].entries()){
+  if(age)run('advance()');
+  assert.equal(run('S.age[0]'),age);
+  assert.equal(run('gatherCapacity(worker)'),run('CAP')+capacity);
+  assert.ok(Math.abs(run('unitSpeed(worker)/U.vil.sp')-(1+Math.min(age,2)*.1))<1e-8);
+  assert.equal(run('gatherCapacity(foreign)'),run('CAP'));
+  for(const [key,unlock] of [['wheel',1],['handcart',2]]){
+   const item=snapshot(run,`technologyTreeModel(0,S).buildings.find(b=>b.id==='tc').research.find(r=>r.id==='${key}')`);
+   assert.equal(item.duration,0);
+   assert.deepEqual(item.cost,{});
+   assert.equal(item.state,age>=unlock?'researched':'locked');
+   assert.deepEqual(commandOption(run,'tc',key).cost,{});
+   assert.equal(run(`CK_GAME_COMMANDS.execute({type:'research',entities:[tc.netId],value:'${key}'},0,2)`),false);
+  }
+  run('grantCivilizationAgeResearch(0)');
+  assert.deepEqual(snapshot(run,'S.res[0]'),budget);
+  assert.equal(run('!!tc.rs'),false);
+ }
+});
+
+test('Viking advanced starts and saves apply only the economy technologies earned at that age',()=>{
+ const run=game();
+ for(const age of [0,1,2,3]){
+  run(`civ=7;aiCiv=0;startAge=${age};start()`);
+  assert.equal(run('saveG(false,"ck_viking_economy")'),true);
+  assert.equal(run('loadG(false,"ck_viking_economy")'),true);
+  assert.equal(run('!!S.tech[0].wheel'),age>=1);
+  assert.equal(run('!!S.tech[0].handcart'),age>=2);
+  assert.equal(run('!!(S.tech[1].wheel||S.tech[1].handcart)'),false);
+ }
+});
+
+test('Chinese research uses the current age in the tree, wheel and host without discounting age advancement',()=>{
+ const run=uiGame();
+ run("S.civ[0]=10;S.sel=[tc];mode='play';globalThis.keep=addB(0,'castle',28,25,true)");
+ for(const [age,price] of [{f:175,w:50},{f:166,w:48},{f:158,w:45},{f:149,w:43}].entries()){
+  run('S.age[0]='+age+';openMenu()');
+  assert.deepEqual(snapshot(run,'menu.items.find(i=>i.l===TE.wheel.n).c'),price);
+  assert.deepEqual(commandOption(run,'tc','wheel').cost,price);
+  assert.deepEqual(snapshot(run,"technologyTreeModel(0,S).buildings.find(b=>b.id==='tc').research.find(r=>r.id==='wheel').cost"),price);
+  if(age<3)assert.deepEqual(commandOption(run,'tc','age').cost,snapshot(run,'AG[S.age[0]+1].cost'));
+ }
+ assert.deepEqual(snapshot(run,"CK_GAME_COMMANDS.buildingOptions({...S,age:[2,2]},0,keep).find(r=>r.value==='ut10').cost"),{f:270,w:270,s:180});
+ assert.deepEqual(snapshot(run,"researchCost(tc,'wheel',[0,10])"),{f:175,w:50});
+ assert.deepEqual(snapshot(run,'TE.wheel.cost'),{f:175,w:50});
+ run(`S.res[0]={f:255,w:255,s:169,g:0};
+  globalThis.purchase=()=>CK_GAME_COMMANDS.execute({type:'research',value:'ut10',entities:[keep.netId]},0,2)`);
+ assert.equal(run('purchase()'),false);
+ assert.deepEqual(snapshot(run,'S.res[0]'),{f:255,w:255,s:169,g:0});
+ assert.equal(run('S.res[0].s++;purchase()'),true);
+ assert.deepEqual(snapshot(run,'S.res[0]'),{f:0,w:0,s:0,g:0});
+ assert.equal(run('keep.rs.t'),run('TE.ut10.t'));
+});
+
+test('Chinese AI can pay exactly the discounted Feudal research cost',()=>{
+ const run=game();
+ run(`S.civ[0]=10;S.age[0]=1;S.res[0]={f:166,w:48,g:0,s:0};
+  for(const k of rsOf(tc))if(k!=='wheel')S.tech[0][k]=1;
+  aiPlanResearch(0,{my:[],vil:[],arm:[],bl:[tc],tc,R:S.res[0],humanShips:[],composition:{}})`);
+ assert.equal(run('tc.rs?.k'),'wheel');
+ assert.equal(run('S.res[0].f+S.res[0].w'),0);
+});
+
+test('Inca Houses provide ten spaces and stone discounts apply to host construction and paid repairs',()=>{
+ const run=uiGame();
+ run(`S.civ=[21,0];S.age=[3,3];S.bs=[tc];S.nodes=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);
+  S.nd.fill(null);S.el.fill(0);S.ex.fill(1);S.vs.fill(1);popLimit=200;
+  S.res[0]={f:0,w:50,g:0,s:84};mode='play';
+  globalThis.site=addB(0,'house',39,39,false);
+  globalThis.buildTower=()=>CK_GAME_COMMANDS.execute({type:'build',value:'tower',entities:[worker.netId],point:{x:17,y:24}},0,2)`);
+ assert.equal(run('capOf(0)'),10);
+ assert.equal(run('site.done=true;capOf(0)'),20);
+ assert.equal(run('popLimit=18;capOf(0)'),18);
+ assert.equal(run('site.hp=0;capOf(0)'),10);
+ assert.deepEqual(snapshot(run,"civilizationBuildingCost('castle',0)"),{w:200,s:298});
+ assert.deepEqual(snapshot(run,"civilizationBuildingCost('tc',0)"),{w:275,s:85});
+ assert.deepEqual(snapshot(run,"civilizationBuildingCost('tower',1)"),{w:50,s:100});
+ assert.equal(run('buildTower()'),false);
+ assert.equal(run('S.res[0].s'),84);
+ assert.equal(run('S.res[0].s++;buildTower()'),true);
+ assert.deepEqual(snapshot(run,'S.res[0]'),{f:0,w:0,g:0,s:0});
+ run(`globalThis.twr=worker.tg;twr.done=true;twr.hp=twr.mh/2;
+  S.res[0].w=50;S.res[0].s=85;repairBuildingWithResources(worker,twr,40)`);
+ assert.equal(run('twr.hp'),run('twr.mh'));
+ assert.equal(run('S.res[0].s'),63.75);
+ assert.equal(run('S.res[0].w'),37.5);
+});
+
+test('Mayan fortifications and Ethiopian Outposts use the projected alliance without stacking or leaking discounts',()=>{
+ const run=uiGame();
+ run(`S.civ=[0,20];S.dip=createDiplomacy(2);setDiplomacy(0,1,'ally');
+  globalThis.offer=(kind,civ=S.civ,dip=S.dip)=>CK_GAME_COMMANDS.buildOptions({...S,civ,dip},0).flat().find(o=>o.value===kind).cost`);
+ assert.deepEqual(snapshot(run,"offer('palisade')"),{w:2});
+ assert.deepEqual(snapshot(run,"offer('wall')"),{s:3});
+ assert.deepEqual(snapshot(run,"offer('gate')"),{s:10});
+ assert.deepEqual(snapshot(run,"offer('gate',[20,20])"),{s:10});
+ assert.deepEqual(snapshot(run,"offer('gate',[21,20])"),{s:9});
+ assert.deepEqual(snapshot(run,"offer('tower')"),{w:50,s:100});
+ assert.deepEqual(snapshot(run,"offer('outpost',[22,0])"),{w:25});
+ assert.deepEqual(snapshot(run,"offer('outpost',[24,22])"),{w:20});
+ assert.deepEqual(snapshot(run,"offer('outpost',[17,22])"),{w:35});
+ assert.deepEqual(snapshot(run,"offer('outpost',[21,22])"),{w:25});
+ assert.deepEqual(snapshot(run,"offer('outpost',[0,22],createDiplomacy(2))"),{w:25,s:10});
+ assert.deepEqual(snapshot(run,"offer('wall',[0,20],null)"),{s:5});
+ run("setDiplomacy(0,1,'neutral')");
+ assert.deepEqual(snapshot(run,"offer('wall')"),{s:5});
+});
+
+test('Malian construction prices follow personal wood and allied discounts, host payment and repairs',()=>{
+ const run=uiGame();
+ run(`S.civ=[23,0];S.dip=createDiplomacy(2);setDiplomacy(0,1,'ally');
+  globalThis.quote=(kind,civ=S.civ)=>CK_GAME_COMMANDS.buildOptions({...S,civ},0).flat().find(o=>o.value===kind).cost`);
+ assert.deepEqual(snapshot(run,"quote('house')"),{w:21});
+ assert.deepEqual(snapshot(run,"quote('farm')"),{w:60});
+ assert.deepEqual(snapshot(run,"quote('bar')"),{w:128});
+ assert.deepEqual(snapshot(run,"quote('tc')"),{w:234,s:100});
+ assert.deepEqual(snapshot(run,"quote('univ')"),{w:170,s:50});
+ assert.deepEqual(snapshot(run,"quote('outpost',[23,22])"),{w:21});
+ assert.deepEqual(snapshot(run,"quote('dock',[23,7])"),{w:108});
+ assert.deepEqual(snapshot(run,"quote('palisade',[23,20])"),{w:1});
+ assert.deepEqual(snapshot(run,"quote('house',[0,23])"),{w:25});
+ run(`S.bs=[tc];S.nodes=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);
+  S.nd.fill(null);S.el.fill(0);S.ex.fill(1);S.vs.fill(1);mode='play';
+  S.res[0]={f:0,w:20,g:0,s:0};
+  globalThis.buildHouse=()=>CK_GAME_COMMANDS.execute({type:'build',value:'house',entities:[worker.netId],point:{x:17,y:24}},0,2)`);
+ assert.equal(run('buildHouse()'),false);
+ assert.equal(run('S.res[0].w'),20);
+ assert.equal(run('S.res[0].w++;buildHouse()'),true);
+ assert.equal(run('S.res[0].w'),0);
+ run(`globalThis.home=worker.tg;home.done=true;home.hp=home.mh/2;
+  S.res[0].w=21;repairBuildingWithResources(worker,home,40)`);
+ assert.equal(run('home.hp'),run('home.mh'));
+ assert.equal(run('S.res[0].w'),15.75);
+});
+
+test('Malian miners deposit ten percent extra gold once on successful return without altering other cargo',()=>{
+ const run=game();
+ run(`S.civ=[23,0];globalThis.miner=addU(0,'vil',11,12.5);
+  globalThis.deliver=(kind,b,amount)=>{Object.assign(miner,{o:'g',ct:kind,car:amount,ret:1,dropKey:dropoffKey(b)});upU(miner,.1)}`);
+ run("deliver('g',bar,12.5)");
+ assert.equal(run('S.res[0].g'),10000);
+ assert.equal(run('miner.car'),12.5);
+ run("deliver('g',tc,12.5)");
+ assert.equal(run('miner.car'),0);
+ assert.equal(run('S.res[0].g'),10013.75);
+ run("deliver('s',tc,10);deliver('w',tc,10)");
+ assert.deepEqual(snapshot(run,'[S.res[0].s,S.res[0].w,S.res[0].g]'),[10010,10010,10013.75]);
+ run("S.civ=[0,23];setDiplomacy(0,1,'ally');deliver('g',tc,10)");
+ assert.equal(run('S.res[0].g'),10023.75);
+});
+
+test('Korean soldiers and warships discount only wood while Magyar Scouts retain the food discount across upgrades',()=>{
+ const run=uiGame();
+ run("S.civ=[24,25];S.age=[3,3];S.tech[1]={lcav:1,huss:1}");
+ for(const [kind,wood] of Object.entries({spear:13,arc:13,xbow:13,skirm:18,cavarch:20,wagon:100,gal:72,fire:60,demo:56,cgal:160,turtle:152})){
+  const base=snapshot(run,"U."+kind+".cost");
+  assert.deepEqual(snapshot(run,"unitTrainingCost(0,'"+kind+"')"),{...base,w:wood},kind);
+  assert.deepEqual(snapshot(run,"unitTrainingCost(1,'"+kind+"')"),base);
+ }
+ for(const kind of ['trn','cart','fish','cog','mang','ram','scor','treb'])
+  assert.deepEqual(snapshot(run,"unitTrainingCost(0,'"+kind+"')"),snapshot(run,"U."+kind+".cost"),kind);
+ assert.deepEqual(snapshot(run,"unitTrainingCost(1,'scout')"),{f:68});
+ assert.deepEqual(snapshot(run,"unitTrainingCost(0,'scout')"),{f:80});
+ assert.deepEqual(snapshot(run,"unitTrainingCost(1,'knight')"),snapshot(run,'U.knight.cost'));
+});
+
+test('Korean and Magyar prices agree in projections, actual orders and cancellation after a price change',()=>{
+ const run=uiGame();
+ for(const [civ,building,kind,expected] of [[24,'range','arc',{w:13,g:45}],[24,'bar','spear',{f:35,w:13}],[25,'stable','scout',{f:68}]]){
+  run('S.civ[0]='+civ+';S.sel=['+building+'];globalThis.producer='+building);
+  const offer=world=>snapshot(run,"CK_GAME_COMMANDS.buildingOptions("+world+",0,producer).find(o=>o.type==='train'&&o.value==='"+kind+"').cost");
+  assert.deepEqual(offer('S'),expected);
+  assert.deepEqual(offer('{...S,civ:[0,0]}'),snapshot(run,'U.'+kind+'.cost'));
+  assert.deepEqual(snapshot(run,"technologyTreeModel(0).buildings.find(b=>b.id===producer.k).units.find(u=>u.id==='"+kind+"').cost"),expected);
+  const order=()=>run("CK_GAME_COMMANDS.execute({type:'train',value:'"+kind+"',entities:[producer.netId]},0,1)");
+  const resource=civ===24?'w':'f',stock={f:0,w:0,g:0,s:0,...expected};
+  run("S.res[0]="+JSON.stringify(stock)+";S.res[0]."+resource+"--");
+  assert.equal(order(),false);
+  run("S.res[0]."+resource+"++");
+  assert.equal(order(),true);
+  assert.deepEqual(snapshot(run,'producer.q[0].paidCost'),expected);
+  assert.deepEqual(snapshot(run,'S.res[0]'),{f:0,w:0,g:0,s:0});
+  run('S.civ[0]=0');
+  assert.equal(run('cancelQ(producer)'),true);
+  assert.deepEqual(snapshot(run,'S.res[0]'),stock);
+ }
+});

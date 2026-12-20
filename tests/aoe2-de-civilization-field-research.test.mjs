@@ -12,7 +12,7 @@ const EXPECTED=Object.freeze({
  Franks:'h',Britons:'rh',Mongols:'rbh',Byzantines:'rh',
  Persians:'bh',Teutons:'b',Celts:'h',Vikings:'r',
  Saracens:'rbh',Turks:'rbh',Chinese:'rbh',Japanese:'rbh',
- Khmer:'rbh',Indians:'rbh',Spanish:'rbh',Italians:'rbh',
+ Khmer:'rbh',Hindustanis:'rbh',Spanish:'rbh',Italians:'rbh',
  Slavs:'bh',Huns:'rbh',Goths:'rbh',Aztecs:'r',
  Mayans:'r',Incas:'r',Ethiopians:'rh',Malians:'bh',
  Koreans:'rh',Magyars:'rbh'
@@ -51,7 +51,7 @@ test('the source-backed Bracer/Bloodlines/Husbandry matrix covers each implement
  assert.equal(EXPECTED.Teutons,'b','Teutons lack Bracer and Husbandry');
  assert.equal(EXPECTED.Malians,'bh','Malians lack Bracer');
  assert.equal(EXPECTED.Vikings,'r','Vikings lack both stable technologies');
- assert.equal(EXPECTED.Indians,'rbh','legacy Indians maps to modern Hindustanis');
+ assert.equal(EXPECTED.Hindustanis,'rbh','Hindustani field research');
 });
 
 test('Blacksmith and Stable menus, direct research and AI catalog honor all 26 source tech trees',()=>{

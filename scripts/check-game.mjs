@@ -51,9 +51,9 @@ if(!scriptPaths.includes('./js/network-supabase.js')||!scriptPaths.includes('./j
 const checks = [
   ['age advancement uses reference resource costs and research times', /cost:\{f:500\},t:130/.test(source)&&/cost:\{f:800,g:200\},t:160/.test(source)&&/cost:\{f:1000,g:800\},t:190/.test(source)],
   ['age advancement shares distinct-building and single-Castle eligibility', source.includes('function ageRequirements(t,world=S)')&&source.includes('const gate=ageRequirements(t);if(!gate.ready)')],
-  ['farm capacity uses researched technologies', /function farmFood\(t\)[\s\S]{0,180}q\.coll\?75[\s\S]{0,80}q\.plow\?125[\s\S]{0,80}q\.crop\?175/.test(source)],
-  ['player-built farms record ownership and charge only after creation', /addN\('f',place\.x,place\.y,farmFood\(0\),1\);\s*if\(!n\)return note\('Cannot build there'\);\s*n\.t=0;pay\(0,d\.cost\)/.test(source)],
-  ['AI-built farms record ownership', /const farm=addN\('f',x,y,farmFood\(t\),1\);if\(!farm\)continue;pay\(t,civilizationBuildingCost\('farm',t\)\);farm\.t=t/.test(source)],
+  ['farm capacity uses researched technologies', /function farmCapacity\(t,bonus\)[\s\S]{0,180}q\.coll\?75[\s\S]{0,80}q\.plow\?125[\s\S]{0,80}q\.crop\?175/.test(source)],
+  ['player-built farms record ownership and charge only after creation', /plantFarm\(0,place\.x,place\.y\);\s*if\(!n\)return note\('Cannot build there'\);\s*pay\(0,civilizationBuildingCost\(k,0\)\)/.test(source)],
+  ['AI-built farms record ownership', /const farm=plantFarm\(t,x,y\);if\(!farm\)continue;pay\(t,civilizationBuildingCost\('farm',t\)\);/.test(source) && source.includes('field.t=t;field.amt=farmFood(t,field)')],
   ['farm technology only affects the researching kingdom', /n\.k==='f'&&n\.fm&&n\.t===b\.t&&S\.nd\[n\.y\*W\+n\.x\]===n/.test(source)],
   ['infantry armour upgrades use explicit unit classes', source.includes("const INFARM=new Set(['condottiero','mil','spear','tk','woad','bers','saml','huskarl','jaguar','kamayuk','shotel','axe','gbeto','eagle','footkonnik','flemish','serjeant','obuch','urumi','legionary','chakram','warpriest','ghulam'])")],
   ['archer armour upgrades use explicit unit classes', source.includes("const ARCHARM=new Set(['slinger','arc','xbow','lbow','skirm','genoa','plumed','chuko','jan','hcan','conq','wagon','eled','mgd','cavarch','arambai','rattan','kipchak','ratha','rathaM','composite'])")],
@@ -71,17 +71,20 @@ const checks = [
    'if(combatArmor({k:kind,t:0},cls)-baseline!==(eligible?(cls==="p"?4:3):0))return false;'+
    '}}}return true})()', {S:{tech:[{}],civ:[0],age:[3]},MA:{},PRA:{}})],
   ['siege splash damages hostile units only', source.includes('(e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&!e.ld&&(e.x-ix)*(e.x-ix)+(e.y-iy)*(e.y-iy)<splash2')],
-  ['siege splash can damage nearby hostile buildings', source.includes('for(const e of S.bs)if((e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&(e.x+(e.s||0)/2-ix)**2+(e.y+(e.s||0)/2-iy)**2<splash2)dmgT(p.a,e)')],
+  ['siege splash can damage nearby hostile buildings', source.includes('for(const e of S.bs)if((e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&')&&
+    source.includes('p.a.warwolf?projectileImpactDistanceSquared(e,ix,iy)')&&source.includes(')<splash2)dmgT(p.a,e)')],
   ['siege auto-targeting prioritises hostile buildings in range', (()=>{const start=source.indexOf('function foe(u,r,building){'),siege=source.indexOf('if(U[u.k]?.sg){',start),indexed=source.indexOf('b=nearestFoeUnit(u,r);if(b)return b;',start),fallback=source.indexOf('for(const q of S.bs)',indexed);return start>=0&&siege>start&&source.indexOf('if(b)return b',siege)<indexed&&indexed>siege&&fallback>indexed})()],
   ['farm reseeding charges the owning kingdom and reports accurately', (()=>{
    const sim=scriptByPath.get('./js/simulation.js')||'';
    const start=sim.indexOf('for(const n of S.nodes)if(');
    const end=sim.indexOf('for(const u of S.us)upU(',start);
    const farm=start>=0&&end>start?sim.slice(start,end):'';
-   return farm.includes('n.fm&&n.amt<=0&&Number.isInteger(n.t)&&S.res[n.t]&&S.res[n.t].w>=60') &&
-    farm.includes('S.res[n.t].w-=60') &&
-    farm.includes('n.amt=farmFood(n.t)') &&
-    farm.includes("if(n.t===0)note('Farm reseeded (-60 wood)'") &&
+   return farm.includes('n.fm&&n.amt<=0&&Number.isInteger(n.t)&&S.res[n.t]') &&
+    farm.includes("const wood=civilizationBuildingCost('farm',n.t).w") &&
+    farm.includes('if(!(S.res[n.t].w>=wood))continue') &&
+    farm.includes('S.res[n.t].w-=wood') &&
+    farm.includes('n.amt=farmFood(n.t,n)') &&
+    farm.includes("if(n.t===0)note('Farm reseeded (-'+wood+' wood)'") &&
     !/tg\\.fm&&S\\.res\\[u\\.t\\]\\.w>=60/.test(source);
   })()],
 ];

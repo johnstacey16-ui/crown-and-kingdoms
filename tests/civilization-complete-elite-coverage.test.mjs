@@ -64,7 +64,7 @@ test('Persian and Khmer Elite elephant upgrades affect distinct units and owners
 });
 test('new Elite research remains live after save/reload of the same build',()=>{
  const run=game();
- run("S.civ=[24,1];S.tech[0]={eliteWarWagon:1,hpb:{wagon:30},atkb:{wagon:4}}");
+ run("S.civ=[24,1];S.tech[0]={eliteWarWagon:1,hpb:{wagon:50}}");
  const hp=run("mhp({k:'wagon',t:0})");
  assert.equal(run("saveG(false,'ck_all_elite_test')"),true);
  run('S.tech[0]={};S.civ[0]=1');

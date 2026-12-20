@@ -17,9 +17,15 @@ function fishingResearchLevel(team,world=S){
  return (id===27||id===28)&&tech?.fishingLines?(tech.gillnets?2:1):0;
 }
 function gatherCapacity(u){const tech=S.tech[u.t]||{},hunt=u.k==='vil'&&!!u.tg?.an;return (hunt?35:CAP)+(tech.carry?5:0)+(u.k==='vil'&&tech.wheel?(hunt?9:3):0)+(u.k==='vil'&&tech.handcart?(hunt?22:7):0)+
+ (gothHunter(u,u.tg)?15:0)+
+ (S.civ?.[u.t]===19&&u.k==='vil'?3:0)+
  (S.civ?.[u.t]===37&&(u.k==='fish'||u.k==='vil'&&u.tg?.shoreFish===1)?15:0)+
  (u.k==='fish'?5*fishingResearchLevel(u.t):0)+
  (u.k==='vil'&&u.tg?.k==='s'&&tech.quarryHaulage===1&&tech.smine===1?TE.quarryHaulage.carryBonus:0)}
+
+function gothHunter(u,n){
+ return u.k==='vil'&&S.civ?.[u.t]===18&&n?.k==='f'&&n.an&&!n.herdable;
+}
 
 function farmAvailableTo(u,n){
  if(!n?.fm)return true;
@@ -154,20 +160,38 @@ function grantFolwarkFarmFood(farm,team){
 }
 /* Gathering multipliers and upgraded farm capacity, preserved from simulation.js. */
 function gm(u,tg){const t=S.tech[u.t];let m=(t.gath?1.25:1)*(typeof georgianChurchWorkRate==='function'?georgianChurchWorkRate(u):1);const k=tg.k,muleTech=S.civ?.[u.t]===41?CIV[41].muleCartTechnologyFactor:1;if(k==='w'){m*=1+.2*muleTech*(Number(!!t.axe)+Number(!!t.saw));if(t.wd)m*=1.15;if(t.twoManSaw)m*=1.1}else if(k==='g')m*=1+.15*muleTech*!!t.gmine+.15*!!t.mn;else if(k==='s')m*=1+.15*muleTech*!!t.smine+.15*!!t.mn;else if(k==='f'&&tg.fm)m*=1+.15*!!t.fa;
+ // Sheep use the animal renderer but only wild game benefits from hunting.
+ if(u.k==='vil'&&k==='f'&&tg.an&&!tg.herdable&&(S.civ?.[u.t]===2||t.hunt))m*=1.4;
+ if(u.k==='vil'&&k==='f'&&tg.herdable===1&&S.civ?.[u.t]===1)m*=1.25;
  if(u.k==='vil'&&k==='s'&&S.civ?.[u.t]===24)m*=CIV[24].fortificationEconomy.stoneWorkRate;
  if(u.k==='vil'&&k==='g'&&t.veinSurvey===1&&t.gmine===1)m*=TE.veinSurvey.gatherFactor;
- if(u.k==='fish')m*=1.1**fishingResearchLevel(u.t);
+ if(u.k==='fish'){
+  m*=1.1**fishingResearchLevel(u.t);
+  if(S.civ?.[u.t]===11)m*=(105+5*(S.age?.[u.t]??0))/100;
+ }
  if(u.k==='vil'&&k==='g'&&grandTrunkRoadActive(u.t))m*=1.1;
  if(u.k==='vil'&&k==='g'&&S.civ?.[u.t]===9)m*=1.25;
  if(u.k==='vil'&&S.civ?.[u.t]===40)m*=1.05;
  return m}
 /* AoE-style farm capacity upgrades add food, rather than incorrectly increasing the harvest rate. */
-function farmFood(t){
+function farmCapacity(t,bonus){
  const q=S.tech[t]||{};
  const extra=(q.coll?75:0)+(q.plow?125:0)+(q.crop?175:0);
- return 175+Math.round(extra*(S.civ?.[t]===34?2.25:1));
+ const base=175+Math.round(extra*(S.civ?.[t]===34?2.25:1));
+ return bonus?Math.round(base*CIV[10].teamEconomic.farmFood):base;
 }
-
+// Only planting and paid reseeds consult live diplomacy. Research retains
+// the current crop's multiplier even if its owner changes allies.
+function farmFood(t,field=null){
+ const bonus=!!S.civ&&civilizationTeamBonusFactor(t,'farmFood')>1;
+ if(field)field.farmBonus=bonus;
+ return farmCapacity(t,bonus);
+}
+function plantFarm(t,x,y){
+ const field=addN('f',x,y,0,1);
+ if(field){field.t=t;field.amt=farmFood(t,field)}
+ return field;
+}
 /* Mountain Royals Mule Cart: genuine mobile 1×1 building, not Trade Cart.
  * Grid occupancy and deterministic movement travel with the saved building ID.
  * Research pauses movement; manual orders override automatic resource chasing. */

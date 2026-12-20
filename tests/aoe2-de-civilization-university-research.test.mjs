@@ -8,7 +8,6 @@ import {headlessGame} from './helpers/headless-game.mjs';
 // blob c4f7da961e82a8231b1ba49459949c4d6e479bc8.
 // Golden source tech IDs: Masonry 50, Arrowslits 608, Guard Tower 140,
 // Keep 63, Fortified Wall 194, Chemistry 47, Ballistics 93, Murder Holes 322.
-// Older game label Indians uses source Hindustanis.
 const EXPECTED=Object.freeze({
   "Franks": "msgfcbh",
   "Britons": "msgkfcbh",
@@ -23,7 +22,7 @@ const EXPECTED=Object.freeze({
   "Chinese": "msgkfcbh",
   "Japanese": "msgkfcbh",
   "Khmer": "mgkfcbh",
-  "Indians": "mgfcbh",
+  "Hindustanis": "mgfcbh",
   "Spanish": "msgkfcbh",
   "Italians": "msgkfcbh",
   "Slavs": "mgfcbh",
@@ -93,7 +92,7 @@ test('each University research menu and direct payment respects source civilizat
    assert.equal(menu.some(o=>o.type==='research'&&o.value===key),allowed,name+' '+key+' authoritative menu');
    c('S.tech[0]='+(key==='keep'?'{gtow:1}':'{}')+
      ';universities[0].rs=null;universities[0].q=[];S.res[0]={f:10000,w:10000,g:10000,s:10000}');
-   const purchased=allowed&&!(name==='Turks'&&key==='chem');
+   const purchased=allowed&&!(name==='Turks'&&key==='chem')&&!(name==='Teutons'&&key==='murderHoles')&&!(name==='Koreans'&&['gtow','keep'].includes(key));
    const balance=c('JSON.stringify(S.res[0])');
    assert.equal(c("research(universities[0],'"+key+"')"),purchased,name+' '+key+' research');
    assert.equal(c('universities[0].rs?.k||null'),purchased?key:null,name+' queue');
@@ -160,4 +159,51 @@ test('old saves retain in-progress forbidden University research; new purchases 
  const after=c('JSON.stringify(S.res[0])');
  assert.equal(c("research(S.bs.find(b=>b.k==='univ'&&b.t===0),'fw')"),false);
  assert.equal(c('JSON.stringify(S.res[0])'),after);
+});
+test('University tower research strengthens tower arrows without upgrading Castle or Town Centre fire',()=>{
+ const c=fixture();
+ c(`addB(0,'tower',20,20,true);addB(0,'castle',25,20,true);addB(0,'tc',23,25,true);
+    addU(1,'mil',24,24);
+    globalThis.volley=()=>S.bs.filter(b=>b.t===0&&B[b.k].atk).map(b=>{
+     const target=S.us[0],hp=target.hp;
+     b.cd=0;upB(b,DT);
+     const shot=S.pj.pop();
+     dmgT(shot.a,target);
+     const damage=hp-target.hp;
+     target.hp=hp;
+     return damage;
+    })`);
+ const volley=()=>JSON.parse(c('JSON.stringify(volley())'));
+ const [tower,castle,centre]=volley();
+ assert.ok(tower>0&&castle>0&&centre>0);
+ let boost=0;
+ for(const [tech,gain] of [['slit',2],['gtow',3],['keep',3]]){
+  assert.equal(c("research(universities[0],'"+tech+"')"),true);
+  assert.deepEqual(volley(),[tower+boost,castle,centre],'no effect until research completes');
+  c("upB(universities[0],TE."+tech+".t)");
+  boost+=gain;
+  assert.deepEqual(volley(),[tower+boost,castle,centre],tech);
+ }
+ c("addB(0,'tower',20,25,true)");
+ assert.equal(c('saveG()&&loadG()'),true);
+ assert.deepEqual(volley(),[tower+boost,castle,centre,tower+boost]);
+});
+
+test('AI saves tower research costs until a completed friendly weapon benefits',()=>{
+ for(const key of ['gtow','keep','slit']){
+  const c=fixture();
+  c(`globalThis.home=addB(0,'tc',20,20,true);
+    addB(0,'castle',26,20,true);addB(1,'tower',40,20,true);
+    globalThis.guard=addB(0,'tower',18,18,false);
+    for(const k of rsOf(universities[0]))if(k!=='${key}')S.tech[0][k]=1;
+    globalThis.plan=()=>aiPlanResearch(0,{...aiTeamRoster(0),R:S.res[0],humanShips:[],composition:{}});
+    home.q=[{k:'vil'}];S.bs.find(b=>b.k==='castle').q=[{k:'mamel'}];plan()`);
+  assert.equal(c('universities[0].rs?.k'),undefined,key+' must wait for the tower');
+  assert.equal(c('S.res[0].w'),10000);
+  c('guard.done=true;guard.hp=0;plan()');
+  assert.equal(c('universities[0].rs?.k'),undefined);
+  c('guard.hp=300;plan()');
+  assert.equal(c('universities[0].rs?.k'),key);
+  assert.equal(c('S.res[0].w'),10000-c('TE.'+key+'.cost.w'));
+ }
 });

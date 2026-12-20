@@ -42,7 +42,9 @@
         if (!validConfig(c)) throw Error('Invalid starting settings');
         apply(c); cmp = null; gs = 1;
         try {
-          start();ensureResourceIds();
+          // Priorities belong to the solo player (team 0). Both human teams
+          // must start with manual workers before the shared world is hashed.
+          start({manualEconomy:true});ensureResourceIds();
           return root.CK_SIM_SYNC.checksum({ config:c, width:W, height:H,
             world:root.CK_SIM_SYNC.worldCheckpoint(S,0).hash,
             terrain:Array.from(S.gt) });
@@ -180,7 +182,8 @@
       const resourceNames={f:'food',w:'wood',g:'gold',s:'stone'};
       const line=(entry,name)=>{
         const cost=Object.entries(entry.cost).filter(([,amount])=>amount>0).map(([key,amount])=>amount+' '+resourceNames[key]).join(', ');
-        return name+' · '+(entry.reason||'Available')+' · '+(cost||'Free');
+        const timing=treeTimeLabel(entry);
+        return name+' · '+(entry.reason||'Available')+' · '+(cost||'Free')+(timing?' · '+timing:'');
       };
       const values=[
         [treeCivilization,tree.civilization+' · '+AG[tree.age].n],

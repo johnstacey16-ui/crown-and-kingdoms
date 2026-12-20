@@ -3,22 +3,23 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
+const research=readFileSync(new URL('../js/simulation-research.js',import.meta.url),'utf8');
 const policy=readFileSync(new URL('../js/ai-economy.js',import.meta.url),'utf8');
 const start=policy.indexOf('function aiRebal(vil,R,t=1){');
 assert.ok(start>=0,'production AI rebalancing can be evaluated');
 
-function scenario({age=0,ready=true,food=100,wood=400,foragers=6,workers=16}={}){
- const S={age:[age,age],nodes:[{k:'f',x:12,y:12,amt:200,an:0,fi:0},{k:'w',x:12,y:13,amt:100,an:0,fi:0}],
+function scenario({civ=0,age=0,ready=true,food=100,wood=400,foragers=6,workers=16}={}){
+ const S={civ:[0,civ],age:[age,age],nodes:[{k:'f',x:12,y:12,amt:200,an:0,fi:0},{k:'w',x:12,y:13,amt:100,an:0,fi:0}],
   wt:new Uint8Array(40*40)};
  const villagers=Array.from({length:workers},(_,i)=>({
   k:'vil',hp:25,t:1,x:10+i*.12,y:10,o:'g',ct:i<foragers?'f':i<11?'g':'w',
   car:0,ret:0,ld:false,aiEvac:false,retreating:false
  }));
  let attempted=0;
- const h=vm.runInNewContext(policy.slice(start)+'\n;aiRebal;',{
+ const h=vm.runInNewContext(research+'\n'+policy.slice(start)+'\n;ageRequirements=()=>({ready});aiRebal;',{
   S,AG:[{}, {cost:{f:500}},{cost:{f:800,g:200}},{cost:{f:1000,g:800}}],W:40,H:40,
   PERS:[{tw:0,wl:0}],aip:0,
-  ageRequirements:()=>({ready}),
+  ready,
   resourceHasWorksite:()=>true,
   goalNear:n=>n,
   path:()=>{attempted++;return [[11.5,11.5],[12.5,12.5]]}
@@ -35,7 +36,7 @@ test('AI redirects miners to food when Dark Age prerequisites are ready',()=>{
 });
 
 test('AI does not steal economy workers without prerequisites or when aging is affordable',()=>{
- for(const inputs of [{ready:false},{food:500},{age:1}]){
+ for(const inputs of [{ready:false},{food:500},{civ:15,food:425},{age:1}]){
   const {villagers}=scenario(inputs);
   assert.equal(villagers.filter(u=>u.ct==='f').length,6);
  }
@@ -75,7 +76,7 @@ test('a Castle economy harvests the Imperial food budget and completes paid adva
  const {headlessGame}=await import('./helpers/headless-game.mjs');
  const {source,sandbox}=headlessGame();vm.createContext(sandbox);
  vm.runInContext(source+`;globalThis.run=code=>eval(code);
- kingdoms=2;start();S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.ex.fill(1);S.vs.fill(1);S.age[1]=2;S.res[1]={f:250,w:400,g:800,s:0};
+ kingdoms=2;start();S.civ[1]=0;S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.ex.fill(1);S.vs.fill(1);S.age[1]=2;S.res[1]={f:250,w:400,g:800,s:0};
  globalThis.home=addB(1,'tc',20,20,true);addB(1,'castle',25,25,true);
  globalThis.workers=[];globalThis.food=[];
  for(let i=0;i<24;i++){
@@ -98,4 +99,11 @@ test('a Castle economy harvests the Imperial food budget and completes paid adva
  assert.equal(sandbox.run('ordered'),true);assert.ok(sandbox.run('foodAfter')<10);
  assert.equal(sandbox.run('goldBefore-goldAfter'),800,'Imperial advancement pays its real gold cost');
  assert.equal(sandbox.run('S.age[1]'),3);
+});
+
+test('Byzantine Imperial food reservation stops at the discounted threshold',()=>{
+ const options={civ:3,age:2,workers:24};
+ assert.equal(scenario({...options,food:666}).attempted,1);
+ assert.equal(scenario({...options,food:667}).attempted,0);
+ assert.equal(scenario({...options,civ:0,food:667}).attempted,1);
 });

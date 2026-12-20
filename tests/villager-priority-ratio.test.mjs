@@ -109,3 +109,59 @@ test('R3 wheel previews scaled headcounts instead of misleading fixed counts',()
  assert.ok(drawn.some(s=>s.includes('Targets: F 3 / W 3 / G 3 / S 2')));
  assert.ok(drawn.some(s=>s.includes('1 weight / 3 target')));
 });
+
+test('starting villagers gather after first sight without opening the pause menu',()=>{
+ const {source,sandbox}=headlessGame();
+ vm.createContext(sandbox);
+ vm.runInContext(source+'\n globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ run('seedOv=123456;msz=0;kingdoms=2;cmp=null;startVillagers=1;start()');
+ run("globalThis.workers=()=>S.us.filter(u=>u.t===0&&u.k==='vil')");
+ assert.equal(run('S.vp.enabled'),true);
+ assert.equal(run('workers().length'),5);
+ assert.ok(run("workers().every(u=>u.o==='g'&&u.autoWorker&&knownResource(u,u.tg)&&u.p.length)"));
+ assert.deepEqual(plain(run('WORKER_TARGETS.map(r=>villagerAssignedCount(0,r.k))')),[2,2,1,0]);
+ run('for(let i=0;i<1500;i++)step(1/30)');
+ assert.ok(run('S.pl.gath>0'),'workers return resources to storage');
+
+ run('S.sel=[workers()[0]];stopSel()');
+ assert.ok(run('saveG()&&loadG()'));
+ assert.ok(run("S.vp.enabled&&workers()[0].o==='i'&&!workers()[0].autoWorker"),'loading respects a manual stop');
+ run('toggleVillagerAutomation()');
+ assert.ok(run('saveG()&&loadG()'));
+ assert.ok(run("!S.vp.enabled&&addU(0,'vil',12,16).o==='i'"),'disabled automation survives load and new spawns');
+ run('start()');
+ assert.ok(run("S.vp.enabled&&workers().every(u=>u.o==='g')"),'a new match starts with its own defaults');
+});
+
+test('standard opening funds defences and the sixth worker deposits stone without a menu change',()=>{
+ const {source,sandbox}=headlessGame();
+ vm.createContext(sandbox);
+ vm.runInContext(source+'\n globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ run('seedOv=123456;msz=0;kingdoms=2;cmp=null;civ=0;aiCiv=0;startVillagers=1;startRes=0;start()');
+ assert.deepEqual(plain(run('S.res')),[0,1].map(()=>({f:200,w:200,g:100,s:100})));
+ assert.deepEqual(plain(run('villagerRatioTargets(S.vp,10)')),{f:4,w:4,g:1,s:1});
+ run("globalThis.sixth=addU(0,'vil',...spawnPos(S.bs.find(b=>b.k==='tc'&&b.t===0)))");
+ assert.ok(run("sixth.autoWorker&&sixth.ct==='s'&&knownResource(sixth,sixth.tg)"));
+ run('for(let i=0;i<1800&&S.res[0].s===100;i++)step(1/30)');
+ assert.ok(run('S.res[0].s>100'));
+ run('startRes=1;start()');
+ assert.deepEqual(plain(run('S.res[0]')),{f:100,w:100,g:100,s:100});
+});
+
+test('varied starting layouts keep construction wood while reachable food is available',()=>{
+ const {source,sandbox}=headlessGame();
+ vm.createContext(sandbox);
+ vm.runInContext(source+'\n globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ run('msz=0;kingdoms=2;cmp=null;civ=0;startRes=0;gameMode=0');
+ for(const seed of [1,7,12,15]){
+  for(const setting of [0,1,2,3]){
+   run('seedOv='+seed+';startVillagers='+setting+';start()');
+   assert.equal(run('S.res[0].w'),200,'unexpected opening farm cost on seed '+seed+' setting '+setting);
+   assert.ok(run("S.us.filter(u=>u.t===0&&u.k==='vil').every(u=>u.autoWorker&&u.o==='g')"));
+   if(setting===2)assert.deepEqual(plain(run('WORKER_TARGETS.map(r=>villagerAssignedCount(0,r.k))')),[4,4,1,1]);
+  }
+ }
+});

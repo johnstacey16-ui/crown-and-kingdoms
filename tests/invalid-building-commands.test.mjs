@@ -29,7 +29,30 @@ for(const building of [null,{hp:0,done:true,t:0,k:'tc',q:[]},
 const research = body(researchRules, 'research');
 assert.match(research, /^function research\(b,k\)\{if\(!b\|\|b\.hp<=0\|\|!b\.done\|\|!S\|\|!Number\.isInteger\(b\.t\)\|\|!S\.tech\[b\.t\]\|\|!B\[b\.k\]\)return false;/,
   'Research must reject dead or unfinished buildings before charging resources');
-assert.match(research, /pay\(t,d\.cost\);b\.rs=\{k,t:d\.t\}/,
-  'Valid research must still charge resources and start');
+for(const civ of [0,18]){
+ const tc={k:'tc',t:0,hp:100,done:true,q:[],rs:null};
+ const S={bs:[tc],civ:[civ],age:[0],tech:[{}]};
+ let gold=49,applied=0;
+ const order=vm.runInNewContext(research+'\nresearch;',{
+  S,B:{tc:{rs:['loom']}},TE:{loom:{cost:{g:50},age:0,t:25}},rsOf:()=>['loom'],
+  can:(t,cost)=>gold>=cost.g,pay:(t,cost)=>{gold-=cost.g},
+  applyTechnologyUnitStats:()=>{applied++},note(){},sfx(){}
+ });
+ assert.equal(order(tc,'loom'),false);
+ assert.equal(gold,49);
+ gold=50;
+ for(const invalid of [null,{...tc,hp:0},{...tc,done:false},{...tc,q:[{k:'vil'}]}])
+  assert.equal(order(invalid,'loom'),false);
+ assert.equal(gold,50);
+ assert.equal(order(tc,'loom'),true);
+ assert.equal(gold,0);
+ if(civ===18)assert.equal(tc.rs,null);
+ else assert.deepEqual([tc.rs.k,tc.rs.t],['loom',25]);
+ gold=50;
+ assert.equal(order(tc,'loom'),false);
+ assert.equal(gold,50);
+ assert.equal(applied,civ===18?1:0);
+ assert.equal(!!S.tech[0].loom,civ===18);
+}
 
 console.log('invalid-building-commands: dead, unfinished and incompatible production/research rejected');

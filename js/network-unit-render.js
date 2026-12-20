@@ -48,6 +48,8 @@
           context.fillStyle=resourceColors[n.kind];
           const size=Math.max(1,Math.min(5,sx*.65));
           context.fillRect(px+(sx-size)/2,py+(sy-size)/2,size,size);
+        }else if(n?.herdable&&sx>=3&&typeof drawHerdable==='function'){
+          drawHerdable(context,px+sx/2,py+sy,Math.max(10,sx*1.25),false);
         }else if(n&&sx>=3){
           const environmentArt=typeof paintedEnvironmentFrame==='function'?paintedEnvironmentFrame({k:n.kind,x,y,an:n.animal,fi:n.fish,fm:n.farm,trap:n.trap},field.time):null;
           const resourceArt=environmentArt||(typeof paintedResourceFrame==='function'?paintedResourceFrame(n.kind,x,y,n.animal||n.fish||n.farm||n.trap,n.amount):null);
@@ -101,19 +103,24 @@
       if(size&&e.complete===false&&!sprite.painted)context.globalAlpha=.4+.45*(e.progress||0);
       try{if(sprite.painted&&!size)drawPaintedTroop(context,sprite,footX,footY,scale,e.pose?.state||0,e.pose?.time??time,!sprite.cardinalVertical&&Math.cos(e.pose?.heading||0)<0,e.kind,e.pose?.phase);else if(size&&typeof drawBuildingArtwork==='function')drawBuildingArtwork(context,sprite,footX,footY,scale,e.complete!==false,e.progress,false,typeof buildingDamageStage==='function'?buildingDamageStage(e.complete!==false,e.hp,e.maxHp):0,time);else context.drawImage(sprite.img,f.x,f.y,f.w,f.h,footX-f.ax*scale,footY-f.ay*scale,f.w*scale,f.h*scale);if(!size&&typeof drawNavalClassMark==='function')drawNavalClassMark(context,e.kind,footX,footY,scale,e.pose?.time??time);}
       catch(_){context.restore();return false;}
-      context.restore();return size&&sprite.painted?'painted-building':true;
+      context.restore();
+      if(!size&&sprite.elite)return 'elite-unit';
+      return size&&sprite.painted?'painted-building':true;
     }
     function drawEntity(e,sx,sy,color,chosen){
       const view=getView();
       const x=e.x*sx,y=e.y*sy,size=e.size||0,unitRadius=Math.max(2.5,Math.min(5,sx*.45));
       context.fillStyle='rgba(0,0,0,.35)';
-      let atlas;
+      let atlas,proceduralScale;
       const packed=e.pose?.packed&&typeof sgp==='function';
-      const procedural=['petard','siegeTower','slinger','condottiero','dromon','longship','hulk','ghulam'].includes(e.kind)&&typeof paintUnit==='function';
+      const rankedFoot=e.kind==='tk'||e.kind==='woad'||e.kind==='bers'||e.kind==='jan'||e.kind==='chuko'||e.kind==='saml'||e.kind==='ghulam'||e.kind==='genoa'||e.kind==='huskarl'||e.kind==='jaguar'||e.kind==='plumed'||e.kind==='kamayuk'||e.kind==='shotel'||e.kind==='gbeto'||e.kind==='rattan';
+      const rankedRider=e.kind==='mamel'||e.kind==='steppe'||e.kind==='cata'||e.kind==='conq'||e.kind==='boyar'||e.kind==='tarkan'||e.kind==='huszar'||e.kind==='arambai';
+      const rankedSiege=e.kind==='wagon'||e.kind==='orgun';
+      const procedural=(rankedFoot||rankedRider||rankedSiege||['petard','siegeTower','slinger','condottiero','dromon','longship','hulk','ballistaEle','ele'].includes(e.kind))&&typeof paintUnit==='function';
       const rankedHull=(e.kind==='hulk'&&e.pose?.hulkTier>0)||(e.kind==='longship'&&e.pose?.elite);
       if(!packed&&!rankedHull)atlas=drawAtlas(e,x,y,sx,sy);
       if(!atlas&&(packed||procedural)){
-        const scale=Math.max(20,Math.min(34,sx*3.4))/(packed?49:e.kind==='siegeTower'?53:36);
+        const scale=Math.max(20,Math.min(34,sx*3.4))/(packed||rankedSiege?49:rankedFoot?39:e.kind==='siegeTower'?53:(e.kind==='ele'||e.kind==='ballistaEle')?60:rankedRider?42:36);
         context.save();
         try{
           context.translate(x,y+2);
@@ -121,7 +128,7 @@
           const tint=typeof teamColor==='function'?teamColor(e.team):color;
           const state=e.pose?.state||0,frame=Math.floor((e.pose?.time||0)*8)&3;
           if(packed)sgp(context,'treb',tint,state,frame,true);else paintUnit(context,e.kind,tint,state,frame,e.kind==='hulk'?e.pose?.hulkTier:e.pose?.elite===true);
-          atlas=true;
+          atlas=true;proceduralScale=scale;
         }catch(_){atlas=false;}finally{context.restore()}
       }else if(!atlas&&size&&['caravanserai','bombardTower'].includes(e.kind)&&typeof paintBld==='function'){
         context.save();
@@ -157,8 +164,13 @@
           context.beginPath();context.arc(x,y-unitRadius*.7,unitRadius*.43,0,Math.PI*2);context.fill();
         }
       }
-      if(['camel','ghulam','batele'].includes(e.kind)&&e.pose?.elite===true&&typeof drawEliteUniqueUnitMark==='function')
-        drawEliteUniqueUnitMark(context,e.kind,e.team,x,y+2,Math.max(.45,Math.min(1,sx/8)),true);
+      if(e.pose?.elite===true&&typeof drawEliteUniqueUnitMark==='function'){
+        if((rankedFoot||rankedRider||rankedSiege||e.kind==='ele'||e.kind==='ballistaEle')&&atlas&&atlas!=='elite-unit'){
+          const scale=proceduralScale??Math.max(22,Math.min(40,sx*3.4))/(rankedFoot?46:60);
+          drawEliteUniqueUnitMark(context,e.kind,e.team,x,y+2,scale,true,Math.cos(e.pose.heading||0)<0,!!proceduralScale);
+        }else if(['camel','batele'].includes(e.kind))
+          drawEliteUniqueUnitMark(context,e.kind,e.team,x,y+2,Math.max(.45,Math.min(1,sx/8)),true);
+      }
       // Relation markers remain legible at strategic scale and for absent art.
       context.fillStyle=color;context.strokeStyle='#15212b';context.lineWidth=1;
       context.beginPath();context.ellipse(x+size*sx/2,y+(size?size*sy:3),Math.max(2,size?size*sx*.24:unitRadius*.7),2,0,0,Math.PI*2);context.fill();context.stroke();

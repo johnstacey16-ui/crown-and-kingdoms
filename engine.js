@@ -71,14 +71,14 @@ const s2w=(sx,sy)=>{
  return [snap(x+d),snap(y+d)];
 };
 function clampCam(){
- const [x,y]=s2w(CW/2,CH/2),cx=cl(x,1,W-1),cy=cl(y,1,H-1);
+ const [x,y]=s2w(CW/2,CH/2),cx=cl(x,.5,W-.5),cy=cl(y,.5,H-.5);
  if(x===cx&&y===cy)return;
  cam.x=(cx-cy)*TW/2-CW/2;cam.y=(cx+cy)*TH/2-groundLift(cx,cy)*zm-CH/2;
 }
 const ctr=(x,y)=>{cam.x=(x-y)*TW/2-CW/2;cam.y=(x+y)*TH/2-groundLift(x,y)*zm-CH/2;clampCam()};
-function start(){if(canvasBenchmark)stopCanvasBenchmark(true);canvasBenchSummary=null;selectedXboxPicturePreset=-1;resetAdaptivePictureSampling();
+function start(options){if(canvasBenchmark)stopCanvasBenchmark(true);canvasBenchSummary=null;selectedXboxPicturePreset=-1;resetAdaptivePictureSampling();
 if(perfRenderScale!==1||perfSharpHud){perfRenderScale=1;perfSharpHud=0;rs()}
-perfTestMatch=0;lastAutoSaveAt=-60000;resetSavePerformanceMetrics();newGame();if(!cmp&&gameMode===1){for(let t=0;t<S.teamN;t++){S.res[t]={f:2000,w:2000,g:2000,s:2000};S.age[t]=3;grantCivilizationAgeResearch(t);grp(t,'knight',6);grp(t,'arc',8);grp(t,'ram',2)}}else if(!cmp&&gameMode===2){for(let t=0;t<S.teamN;t++){S.res[t]={f:500,w:500,g:500,s:500};grp(t,'vil',5)}}if(!cmp&&startArmy>0){for(let t=0;t<S.teamN;t++){if(startArmy===1)grp(t,'scout',2);else if(startArmy===2){grp(t,'mil',3);grp(t,'arc',2)}else if(startArmy===3){grp(t,'mil',4);grp(t,'arc',4);grp(t,'ram',1)}}}if(vm===3)for(let t=0;t<S.teamN;t++){const tc=S.bs.find(b=>b.t===t&&b.k==='tc');if(!tc)continue;const p=spawnPos(tc);if(p)addU(t,'king',p[0],p[1])}mode='play';menu=place=null;fx=[];corp=[];rub=[];notes=[];idleI=0;queueWarm();PT.length=0;note('Left stick moves the cursor, A selects, hold RT for the command menu, D-pad quick-selects');note('You lead the '+CIV[S.civ[0]].n+(S.teamN>2?' against '+(S.teamN-1)+' rival kingdoms':' vs the '+CIV[S.civ[1]].n)+': '+CIV[S.civ[0]].d);if(vm===6)note('Sudden Death: protect your starting Town Centre; losing it eliminates your kingdom and extra Town Centres are disabled')}
+perfTestMatch=0;lastAutoSaveAt=-60000;resetSavePerformanceMetrics();newGame(0,options);if(!cmp&&gameMode===1){for(let t=0;t<S.teamN;t++){S.res[t]={f:2000,w:2000,g:2000,s:2000};S.age[t]=3;grantCivilizationAgeResearch(t);grp(t,'knight',6);grp(t,'arc',8);grp(t,'ram',2)}}else if(!cmp&&gameMode===2){for(let t=0;t<S.teamN;t++){S.res[t]={f:500,w:500,g:500,s:500};grp(t,'vil',5)}}if(!cmp&&startArmy>0){for(let t=0;t<S.teamN;t++){if(startArmy===1)grp(t,'scout',2);else if(startArmy===2){grp(t,'mil',3);grp(t,'arc',2)}else if(startArmy===3){grp(t,'mil',4);grp(t,'arc',4);grp(t,'ram',1)}}}if(vm===3)for(let t=0;t<S.teamN;t++){const tc=S.bs.find(b=>b.t===t&&b.k==='tc');if(!tc)continue;const p=spawnPos(tc);if(p)addU(t,'king',p[0],p[1])}mode='play';menu=place=null;fx=[];corp=[];rub=[];notes=[];idleI=0;queueWarm();PT.length=0;note('Left stick moves the cursor, A selects, hold RT for the command menu, D-pad quick-selects');note('You lead the '+CIV[S.civ[0]].n+(S.teamN>2?' against '+(S.teamN-1)+' rival kingdoms':' vs the '+CIV[S.civ[1]].n)+': '+CIV[S.civ[0]].d);if(vm===6)note('Sudden Death: protect your starting Town Centre; losing it eliminates your kingdom and extra Town Centres are disabled')}
 const vis=e=>e.t===0||S.vs[(e.y|0)*W+(e.x|0)];
 /* Civilization roster/unique technologies: js/civilizations.js. */
 /* Xbox picture presets and adaptive frame sampling: js/engine-picture.js. */
@@ -91,7 +91,7 @@ const MA={jan:1,winged:1,dromon:1,condottiero:1,siegeTower:-2,mil:0,spear:0,knig
 const INFARM=new Set(['condottiero','mil','spear','tk','woad','bers','saml','huskarl','jaguar','kamayuk','shotel','axe','gbeto','eagle','footkonnik','flemish','serjeant','obuch','urumi','legionary','chakram','warpriest','ghulam']);
 const ARCHARM=new Set(['slinger','arc','xbow','lbow','skirm','genoa','plumed','chuko','jan','hcan','conq','wagon','eled','mgd','cavarch','arambai','rattan','kipchak','ratha','rathaM','composite']);
 const CAVARM=new Set(['scout','knight','camel','mamel','cata','ele','mgd','eled','conq','boyar','tarkan','batele','ballistaEle','konnik','keshik','steppe','flamecamel','leitis','coust','winged','centurion','ratha','rathaM','shrivamsha','camelscout','monaspa']);
-Object.assign(MA,{boyar:3,tarkan:2,huskarl:1,kamayuk:1,huszar:1,wagon:1,serjeant:1,obuch:2,husswagon:1,houfnice:0,urumi:1,composite:1,centurion:2,legionary:2,thirisadai:2,ratha:3,rathaM:3,chakram:0,shrivamsha:0,camelscout:0,monaspa:3,warpriest:1});Object.assign(PRA,{boyar:3,tarkan:2,huskarl:6,kamayuk:2,huszar:2,wagon:3,jaguar:1,gbeto:1,serjeant:2,obuch:2,husswagon:6,houfnice:0,urumi:0,centurion:3,legionary:2,thirisadai:11,ratha:1,rathaM:1,chakram:1,shrivamsha:1,camelscout:0,monaspa:2,warpriest:1});
+Object.assign(MA,{boyar:3,tarkan:2,huskarl:1,kamayuk:1,huszar:1,wagon:0,serjeant:1,obuch:2,husswagon:1,houfnice:0,urumi:1,composite:1,centurion:2,legionary:2,thirisadai:2,ratha:3,rathaM:3,chakram:0,shrivamsha:0,camelscout:0,monaspa:3,warpriest:1});Object.assign(PRA,{boyar:3,tarkan:2,huskarl:6,kamayuk:2,huszar:2,wagon:2,jaguar:1,gbeto:1,serjeant:2,obuch:2,husswagon:6,houfnice:0,urumi:0,centurion:3,legionary:2,thirisadai:11,ratha:1,rathaM:1,chakram:1,shrivamsha:1,camelscout:0,monaspa:2,warpriest:1});
 
 /* ===== MAIN LOOP (fixed 30Hz step, clamped delta for tab suspension) ===== */
 /* Runtime exceptions used to be painted as a thin red strip while the same failing simulation kept running every frame. Halt immediately and expose useful diagnostics instead of repeatedly executing a broken step. */
@@ -169,8 +169,44 @@ function frame2(now){
   if(typeof GRAPHICS_TRACE!=='undefined')captureGraphicsTraceFrame(now,rafMs);
  }
 }
-function sset(){try{localStorage.setItem('ck_set',JSON.stringify({ui,br,msz,diff,aiDifficultyVersion:2,vm,scoreLimit,mt,mapLayout,civ,zm,gq,aip,kingdoms,startRes,startArmy,startAge,startVillagers,gameMode,perfHud,vol:VOL,rmb,snd,mus}))}catch(e){}}
-try{hs=[0,1,2].some(n=>!!localStorage.getItem(skey(n)))||!!localStorage.getItem('ck_autosave');BM=JSON.parse(localStorage.getItem('ck_map'))||{};const st=JSON.parse(localStorage.getItem('ck_set')||'null');if(st){ui=[.8,1,1.25,1.5].includes(st.ui)?st.ui:1;br=cl(+st.br||1,.6,1.5);msz=cl(st.msz|0,0,3);diff=cl(st.aiDifficultyVersion===2?(st.diff|0):[1,2,4][cl(st.diff|0,0,2)],0,5);vm=cl(st.vm|0,0,6);scoreLimit=SCORE_LIMITS.includes(st.scoreLimit)?st.scoreLimit:1200;mt=cl(st.mt|0,0,MT.length-1);mapLayout=cl(st.mapLayout|0,0,13);if(mapLayout)applyMapLayout();civ=cl(st.civ|0,0,CIV.length-1);zm=cl(+st.zm||1.4,.8,3);TW=64*zm;TH=32*zm;gq=cl(st.gq===undefined?1:st.gq|0,0,2);if(st.vol){const v01=x=>{x=+x;return x>=0&&x<=1?x:1};VOL={m:v01(st.vol.m),mu:v01(st.vol.mu),sf:v01(st.vol.sf),am:v01(st.vol.am)}}aip=cl(st.aip|0,0,6);kingdoms=[2,3,4].includes(st.kingdoms)?st.kingdoms:4;startRes=cl(st.startRes|0,0,5);startArmy=cl(st.startArmy|0,0,3);startAge=cl(st.startAge|0,0,3);startVillagers=st.startVillagers===undefined?1:cl(st.startVillagers|0,0,3);gameMode=cl(st.gameMode|0,0,2);perfHud=st.perfHud?1:0;rmb=st.rmb===0?0:1;snd=st.snd===0?0:1;mus=st.mus===0?0:1;}}catch(e){}
+function sset(){try{localStorage.setItem('ck_set',JSON.stringify({ui,br,msz,diff,aiDifficultyVersion:2,vm,scoreLimit,mt,mapLayout,civ,zm,gq,aip,kingdoms,startRes,startArmy,startAge,startVillagers,gameMode,perfHud,vol:VOL,rmb,snd,mus,camspd,cspd,dz,dzr}))}catch(e){}}
+try{hs=[0,1,2].some(n=>!!localStorage.getItem(skey(n)))||!!localStorage.getItem('ck_autosave')}catch(e){}
+try{BM=JSON.parse(localStorage.getItem('ck_map'))||{}}catch(e){}
+try{
+ const st=JSON.parse(localStorage.getItem('ck_set')||'null');
+ if(st&&typeof st==='object'&&!Array.isArray(st)){
+  const setting=(value,min,max,fallback)=>Number.isFinite(value)&&value>=min&&value<=max?value:fallback;
+  ui=[.8,1,1.25,1.5].includes(st.ui)?st.ui:ui;
+  br=setting(st.br,.6,1.5,br);
+  msz=Number.isInteger(st.msz)?cl(st.msz,0,3):msz;
+  if(Number.isInteger(st.diff))diff=cl(st.aiDifficultyVersion===2?st.diff:[1,2,4][cl(st.diff,0,2)],0,5);
+  vm=cl(st.vm|0,0,6);
+  scoreLimit=SCORE_LIMITS.includes(st.scoreLimit)?st.scoreLimit:1200;
+  mt=cl(st.mt|0,0,MT.length-1);
+  mapLayout=cl(st.mapLayout|0,0,13);
+  if(mapLayout)applyMapLayout();
+  civ=cl(st.civ|0,0,CIV.length-1);
+  zm=setting(st.zm,.8,3,zm);
+  TW=64*zm;TH=32*zm;
+  gq=Number.isInteger(st.gq)?cl(st.gq,0,2):gq;
+  for(const key of Object.keys(VOL))VOL[key]=setting(st.vol?.[key],0,1,VOL[key]);
+  camspd=setting(st.camspd,.5,2,camspd);
+  cspd=setting(st.cspd,.5,2,cspd);
+  dz=setting(st.dz,.05,.4,dz);
+  dzr=setting(st.dzr,.05,.4,dzr);
+  aip=cl(st.aip|0,0,6);
+  kingdoms=[2,3,4].includes(st.kingdoms)?st.kingdoms:4;
+  startRes=cl(st.startRes|0,0,5);
+  startArmy=cl(st.startArmy|0,0,3);
+  startAge=cl(st.startAge|0,0,3);
+  startVillagers=st.startVillagers===undefined?1:cl(st.startVillagers|0,0,3);
+  gameMode=cl(st.gameMode|0,0,2);
+  perfHud=st.perfHud?1:0;
+  rmb=st.rmb===0?0:1;
+  snd=st.snd===0?0:1;
+  mus=st.mus===0?0:1;
+ }
+}catch(e){}
 rs();
 if(window.CK_STORAGE)window.CK_STORAGE.restoreMissing().then(()=>refreshSlots()).catch(()=>{});
 try{if('serviceWorker' in navigator&&window.location&&window.location.protocol==='https:')navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})}catch(e){}

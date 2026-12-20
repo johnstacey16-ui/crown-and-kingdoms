@@ -35,8 +35,12 @@ test('Spanish discount zeros only Blacksmith gold in all 26 civilization variant
   for(const key of keys){
    const raw=JSON.parse(c("JSON.stringify(TE['"+key+"'].cost)"));
    const displayed=JSON.parse(c("JSON.stringify(researchCost(smiths[0],'"+key+"'))"));
-   assert.deepEqual(displayed,{...raw,...(spanish&&raw.g?{g:0}:{})},
-    'team '+i+' '+key+' discount only if Spanish');
+   const automatic=(i===24&&['armR','armR2','armR3'].includes(key))||
+    (i===25&&['forging','ironCasting','blastFurnace'].includes(key));
+   const expected=automatic?{}:
+    i===10?Object.fromEntries(Object.entries(raw).map(([r,n])=>[r,Math.round(n*.85)])):{...raw,...(spanish&&raw.g?{g:0}:{})};
+   assert.deepEqual(displayed,expected,
+    'team '+i+' '+key+' Imperial Blacksmith cost');
   }
  }
  assert.equal(c('JSON.stringify(TE)'),original,'no global tech catalogue mutation or cross-team leak');
@@ -69,6 +73,7 @@ test('real Spanish research succeeds with zero gold, charges only food, and fini
  c('upB(smiths[0],74)');
  assert.equal(c('S.tech[0].ironCasting||0'),0);
  c('upB(smiths[0],1)');
+ assert.equal(c('S.res[0].g'),20,'the completed upgrade awards gold despite its gold discount');
  assert.equal(c('S.tech[0].ironCasting'),1);
  assert.equal(c("research(smiths[1],'ironCasting')"),false,'Franks cannot purchase without gold');
  assert.equal(c('S.res[1].f'),400,'non-Spanish rejected purchase does not charge');
@@ -116,7 +121,7 @@ test('discounted completed research and in-flight queues persist in current-vers
  assert.equal(c('saveG()'),true);
  assert.equal(c('loadG()'),true);
  assert.equal(c('S.tech[0].ironCasting'),1);
- assert.equal(c('S.res[0].g'),0);
+ assert.equal(c('S.res[0].g'),20);
 });
 test('controller menu and AI research policy use shared actual research cost',()=>{
  const input=readFileSync(new URL('../js/input-selection.js',import.meta.url),'utf8');

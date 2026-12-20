@@ -19,7 +19,7 @@ function fixture({width=20,height=20,campaign=null,victory=0}={}){
   bs:[{hp:100}],sel:[worker],rel:relics,px:[{f:99}],teamN:2};
  const ctx=vm.createContext({S,W:width,H:height,cmp:campaign,vm:victory,rub:[],gt:0,compactRubble:record('rubble'),
   CAMP:[{noai:true}],fx:[{l:100}],menu:{items:[{up:record('menu')}]},
-  retryAutomaticFarmWorkers:record('retry'),farmFood:()=>{calls.push('farm');return 80},
+  civilizationBuildingCost:()=>({w:60}),retryAutomaticFarmWorkers:record('retry'),farmFood:()=>{calls.push('farm');return 80},
   note:record('note'),upU:record('units'),sep:record('separation'),
   WL:record('wildlife'),cmpTick:record('campaign'),vict:record('victory'),
   elim:record('elimination'),tickLivestockMills:record('livestock'),upB:record('buildings'),pjs:record('projectiles'),

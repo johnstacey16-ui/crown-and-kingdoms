@@ -91,3 +91,17 @@ test('hill victory launches a centre objective without drafting non-combat monks
  assert.equal(monk.p.length,0);
  assert.ok(!f.routeChecks.some(c=>c.unit===monk&&c.target.range===7));
 });
+
+test('follow-up waves keep pressure on a known damaged capital without bypassing regrouping',()=>{
+ const f=launchFixture(),tc={...f.objective(),hp:40,mh:100};
+ f.S.bs=[tc];f.A.wave=1;f.A.kn=new Set();
+ const army=f.army();
+ f.run(army);assert.equal(f.A.wave,1,'unscouted damage gives no advantage');
+ f.A.kn.add(tc);tc.hp=41;
+ f.run(army);assert.equal(f.A.wave,1,'repaired capital needs the larger force');
+ tc.hp=40;f.A.nx=f.S.t+1;
+ f.run(army);assert.equal(f.A.wave,1);
+ f.S.t++;f.run(army.slice(1));assert.equal(f.A.wave,1);
+ f.run(army);assert.equal(f.A.wave,2);
+ assert.equal(f.A.stg.tg,tc);
+});
