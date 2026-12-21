@@ -905,3 +905,47 @@ test('Korean and Magyar prices agree in projections, actual orders and cancellat
   assert.deepEqual(snapshot(run,'S.res[0]'),stock);
  }
 });
+
+test('wheel, tree and host agree on age before prerequisite, then completion',()=>{
+ const run=uiGame();
+ run("S.sel=[bar];S.civ[0]=0;mode='play'");
+ for(const [age,tech,solo,host,state] of [
+  [1,{},'Needs Castle Age','Requires Castle Age','locked'],
+  [2,{},'Needs Man-at-Arms','Requires Man-at-Arms','locked'],
+  [2,{man:1},'','','available'],
+  [2,{man:1,longs:1},'Done','Researched','researched']
+ ]){
+  run('S.age[0]='+age+';S.tech[0]='+JSON.stringify(tech)+';openMenu()');
+  const wheel=snapshot(run,"menu.items.findLast(i=>i.l===TE.longs.n)");
+  const option=commandOption(run,'bar','longs');
+  const tree=snapshot(run,"technologyTreeModel().buildings.find(b=>b.id==='bar').research.find(r=>r.id==='longs')");
+  assert.equal(wheel.lk,solo);
+  assert.equal(option.locked,host);
+  assert.equal(tree.state,state);
+  assert.equal(tree.reason,state==='researched'?'Completed':solo);
+  assert.deepEqual(wheel.c,option.cost);
+  assert.deepEqual(tree.cost,option.cost);
+ }
+});
+
+test('a stale wheel or projected guest unlock cannot authorize paid research',()=>{
+ const run=uiGame();
+ run(`S.age=[2,1];S.tech=[{man:1},{}];S.sel=[bar];mode='play';openMenu();
+  globalThis.guestBar=addB(1,'bar',27,26,true);
+  globalThis.preview={...S,age:[2,2],tech:[{}, {man:1}]};
+  globalThis.order=()=>CK_GAME_COMMANDS.execute({type:'research',value:'longs',entities:[guestBar.netId]},1,1);
+  globalThis.pick=menu.items.findLast(i=>i.l===TE.longs.n)`);
+ assert.equal(run('pick.lk'),'');
+ assert.equal(run("CK_GAME_COMMANDS.buildingOptions(preview,1,guestBar).find(o=>o.value==='longs').locked"),'');
+ assert.equal(run("technologyTreeModel(1,preview).buildings.find(b=>b.id==='bar').research.find(r=>r.id==='longs').state"),'available');
+ const before=run('JSON.stringify(S.res)');
+ run('S.tech[0]={};pick.fn()');
+ assert.equal(run('bar.rs??null'),null);
+ assert.equal(run('order()'),false);
+ assert.equal(run('guestBar.rs??null'),null);
+ assert.equal(run('JSON.stringify(S.res)'),before);
+ run('S.age[1]=2;S.tech[1]={man:1}');
+ assert.equal(run('order()'),true);
+ assert.equal(run('guestBar.rs.k'),'longs');
+ assert.equal(run('S.res[1].f'),10000-run('TE.longs.cost.f'));
+});

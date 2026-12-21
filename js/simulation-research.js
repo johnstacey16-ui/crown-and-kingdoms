@@ -142,22 +142,55 @@ function researchCost(b,k,civs=S?.civ,world=S){
  if(BURGUNDIAN_ECONOMIC_TECHS.has(k)&&cost.f)return {...cost,f:Math.ceil(cost.f*.6)};
  return cost;
 }
-function research(b,k){if(!b||b.hp<=0||!b.done||!S||!Number.isInteger(b.t)||!S.tech[b.t]||!B[b.k])return false;const t=b.t;if(b.q&&b.q.length){if(!t)note('Finish or cancel training before researching');return false}if(b.rs){if(!t)note('Already researching here');return false}if(S.bs.some(x=>x!==b&&x.t===t&&x.hp>0&&x.rs&&x.rs.k===k)){if(!t)note(k==='age'?'Age advance already in progress':'Technology already being researched');return false}let d;
-if(k==='age'){if(b.k!=='tc'){if(!t)note('Advance Age requires a Town Centre');return false}const g=ageAdvanceOffer(t);if(!g){if(!t)note('Already Imperial Age');return false}const gate=ageRequirements(t);if(!gate.ready){if(!t)note('Needs 2 different current-age buildings ('+gate.count+'/2)'+(g.single?' or a completed Castle':''));return false}d=g}
-else{d=TE[k];if(!d||!Array.isArray(B[b.k].rs)||!rsOf(b).includes(k)){if(!t)note('Research unavailable at this building');return false}const trigger=researchAutomaticPrerequisite(S.civ?.[t],k);if(trigger){if(!t)note('Granted automatically with '+TE[trigger].n);return false}if(automaticAgeResearch(S.civ?.[t]).includes(k)){if(!t)note('Granted automatically on age advance');return false}
-if(S.tech[t][k]||(typeof researchEffectiveAge==='function'?researchEffectiveAge(b,k):d.age)>S.age[t]||(d.pre&&!S.tech[t][d.pre])){if(!t)note('Locked');return false}}
-if(k!=='age'&&typeof researchCost==='function')d={...d,cost:researchCost(b,k)};
-if(k==='eliteCgal'&&S.civ?.[t]===27)d={...d,t:BURMESE_ELITE_CANNON_RESEARCH.time};
-if(!can(t,d.cost)){if(!t)note('Not enough resources');return false}pay(t,d.cost);
-if(instantResearch(S.civ?.[t],k)){
- S.tech[t][k]=1;
- applyTechnologyUnitStats(b,d);
- if(t===0){note(d.n+' researched');sfx('tech')}
+function research(b,k){
+ if(!b||b.hp<=0||!b.done||!S||!Number.isInteger(b.t)||!S.tech[b.t]||!B[b.k])return false;
+ const t=b.t,civ=S.civ?.[t];
+ function reject(message){
+  if(t===0)note(message);
+  return false;
+ }
+ if(b.q?.length)return reject('Finish or cancel training before researching');
+ if(b.rs)return reject('Already researching here');
+ if(S.bs.some(x=>x!==b&&x.t===t&&x.hp>0&&x.rs&&x.rs.k===k)){
+  return reject(k==='age'?'Age advance already in progress':'Technology already being researched');
+ }
+
+ let d;
+ if(k==='age'){
+  if(b.k!=='tc')return reject('Advance Age requires a Town Centre');
+  d=ageAdvanceOffer(t);
+  if(!d)return reject('Already Imperial Age');
+  const gate=ageRequirements(t);
+  if(!gate.ready){
+   const alternative=d.single?' or a completed Castle':'';
+   return reject('Needs 2 different current-age buildings ('+gate.count+'/2)'+alternative);
+  }
+ }else{
+  // Recheck the live catalogue even if a menu or AI previously offered the key.
+  d=TE[k];
+  if(!d||!Array.isArray(B[b.k].rs)||!rsOf(b).includes(k)){
+   return reject('Research unavailable at this building');
+  }
+  const trigger=researchAutomaticPrerequisite(civ,k);
+  if(trigger)return reject('Granted automatically with '+TE[trigger].n);
+  if(automaticAgeResearch(civ).includes(k))return reject('Granted automatically on age advance');
+  if(researchProgress(b,k,S).state!=='available')return reject('Locked');
+  if(typeof researchCost==='function')d={...d,cost:researchCost(b,k)};
+  if(k==='eliteCgal'&&civ===27)d={...d,t:BURMESE_ELITE_CANNON_RESEARCH.time};
+ }
+
+ if(!can(t,d.cost))return reject('Not enough resources');
+ pay(t,d.cost);
+ if(instantResearch(civ,k)){
+  S.tech[t][k]=1;
+  applyTechnologyUnitStats(b,d);
+  if(t===0){note(d.n+' researched');sfx('tech')}
+ }else{
+  b.rs={k,t:d.t};
+  if(t===0&&k==='ut33p')note('Flemish Revolution will turn villagers into militia when research finishes');
+ }
  return true;
 }
-b.rs={k,t:d.t};
-if(t===0&&k==='ut33p')note('Flemish Revolution will turn villagers into militia when research finishes');
-return true}
 
 function instantResearch(civ,k){return civ===18&&k==='loom'}
 
@@ -185,4 +218,18 @@ function researchAutomaticPrerequisite(civ,k){
 function researchIsCompleted(team,k,world=S){
  const tech=world?.tech?.[team],trigger=researchAutomaticPrerequisite(world?.civ?.[team],k);
  return !!(tech?.[k]||trigger&&tech?.[trigger]);
+}
+
+// Read-only progression for a technology already listed by rsOf. A preview
+// can supply a different world. Site ownership, automatic grants, queues
+// and spending are checked separately when the simulation accepts an order.
+function researchProgress(b,k,world=S){
+ const team=b.t,entry=TE[k],pre=entry.pre||null;
+ const age=typeof researchEffectiveAge==='function'
+  ?researchEffectiveAge(b,k,world.civ):entry.age??0;
+ if(researchIsCompleted(team,k,world))return {age,pre,state:'researched',requirement:''};
+ const currentAge=world.age?.[team]??0;
+ if(age>currentAge)return {age,pre,state:'locked',requirement:AG[age].n};
+ if(pre&&!world.tech?.[team]?.[pre])return {age,pre,state:'locked',requirement:TE[pre]?.n||pre};
+ return {age,pre,state:'available',requirement:''};
 }

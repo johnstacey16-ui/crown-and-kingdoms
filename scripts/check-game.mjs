@@ -48,9 +48,29 @@ for(const [a,b] of [
 if(!scriptPaths.includes('./js/network-supabase.js')||!scriptPaths.includes('./js/network-webrtc.js'))
  throw Error('Missing expected multiplayer transport scripts');
 
+// Exercise real age orders, including payment, independently of source formatting.
+function checkAgeOrders(){
+ const tc={k:'tc',t:0,hp:100,done:true,q:[]};
+ const S={tech:[{}],civ:[0],age:[2],bs:[]};
+ let payments=0;
+ const research=vm.runInNewContext(
+  scriptByPath.get('./js/config.js')+'\n'+scriptByPath.get('./js/simulation-research.js')+'\n;research',
+  {S,note(){},can:()=>true,pay(){payments++}}
+ );
+ function accepts(...kinds){
+  S.bs=[tc,...kinds.map(k=>({k,t:0,hp:100,done:true}))];
+  tc.rs=null;
+  payments=0;
+  const ok=research(tc,'age');
+  if(ok!==!!tc.rs||payments!==Number(ok))throw Error('Invalid age queue or charge');
+  return ok;
+ }
+ return !accepts('siege','siege')&&accepts('siege','univ')&&accepts('castle');
+}
+
 const checks = [
   ['age advancement uses reference resource costs and research times', /cost:\{f:500\},t:130/.test(source)&&/cost:\{f:800,g:200\},t:160/.test(source)&&/cost:\{f:1000,g:800\},t:190/.test(source)],
-  ['age advancement shares distinct-building and single-Castle eligibility', source.includes('function ageRequirements(t,world=S)')&&source.includes('const gate=ageRequirements(t);if(!gate.ready)')],
+  ['age advancement shares distinct-building and single-Castle eligibility', checkAgeOrders()],
   ['farm capacity uses researched technologies', /function farmCapacity\(t,bonus\)[\s\S]{0,180}q\.coll\?75[\s\S]{0,80}q\.plow\?125[\s\S]{0,80}q\.crop\?175/.test(source)],
   ['player-built farms record ownership and charge only after creation', /plantFarm\(0,place\.x,place\.y\);\s*if\(!n\)return note\('Cannot build there'\);\s*pay\(0,civilizationBuildingCost\(k,0\)\)/.test(source)],
   ['AI-built farms record ownership', /const farm=plantFarm\(t,x,y\);if\(!farm\)continue;pay\(t,civilizationBuildingCost\('farm',t\)\);/.test(source) && source.includes('field.t=t;field.amt=farmFood(t,field)')],
