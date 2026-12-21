@@ -422,3 +422,35 @@ test(kind+' vertical walks stay unreflected and missing directions retain the ne
  }
 });
 }
+
+test('villagers keep moving and swinging tools while the motion sheet loads, then use painted frames',()=>{
+ const run=fixture();
+ run(`seedOv=123456;start();mode='title';globalThis.worker=addU(0,'vil',20,20);
+ Object.assign(worker,{o:'g',ct:'w',car:4,ret:1,p:[[24,20]],tg:{x:20,y:21,s:1}});
+ globalThis.frames=[];globalThis.loads=0;
+ drawWorkerCargo=()=>loads++;
+ drawPaintedTroop=(g,a)=>frames.push('painted:'+a.sourceFrame.x+','+a.sourceFrame.y);
+ spr=key=>{frames.push(key);return {}};blit=()=>{};drawUnitGround=()=>{};
+ globalThis.sample=()=>{
+  frames.length=0;loads=0;
+  for(let i=0;i<32;i++){
+   S.t=i/30;
+   if(worker.p.length)worker.x+=.8/30;
+   drawUnit(worker,new Set(),[100,100]);
+  }
+  return new Set(frames).size;
+ }`);
+ for(const [id,walk,work] of [['painted-forces',4,2],['painted-motion-vil',8,8]]){
+  const a=pack.atlases.find(a=>a.id===id);
+  run(`regAtlas('${id}',{},${JSON.stringify(a.meta)})`);
+  run("Object.assign(worker,{x:20,o:'g',ret:1,p:[[24,20]]})");
+  assert.equal(run('sample()'),walk,id+' loaded walk');
+  assert.equal(run('loads'),32);
+  for(const order of ['g','b','rep']){
+   run(`Object.assign(worker,{x:20,o:'${order}',ret:0,p:[]})`);
+   assert.equal(run('sample()'),work,id+' '+order);
+   assert.equal(run('loads'),0,'cargo stays out of the tool swing');
+   assert.equal(run('worker.car'),4);
+  }
+ }
+});

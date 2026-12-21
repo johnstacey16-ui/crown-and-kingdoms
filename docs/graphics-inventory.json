@@ -1,7 +1,7 @@
 {
   "scope": "All currently implemented graphics categories; future gameplay/DLC additions require new art coverage",
   "complete": false,
-  "atlases": 154,
+  "atlases": 155,
   "units": [
     {
       "kind": "vil",

@@ -101,7 +101,7 @@ function albumLoad(){
 }
 function albumAllowed(){
  return snd&&mus&&VOL.m>0&&VOL.mu>0&&
-  ['play','pause','title','setup','opts','info','obj','tree','remap','camp','brief','slots'].includes(mode)&&
+  ['play','pause','title','setup','civilizations','opts','info','obj','tree','remap','camp','brief','slots'].includes(mode)&&
   !(typeof document!=='undefined'&&document.hidden);
 }
 function albumTick(gesture=false){
@@ -144,7 +144,7 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
   document.addEventListener(event,()=>albumTick(true),{passive:true});
 }
 
-function aMus(){if(AUD.ok<1||AC.state!=='running')return;const ok=snd&&mus&&['play','pause','title','setup','opts','info','obj','tree','remap','camp','brief','slots'].includes(mode),st=ok?aSt():'peace',T=MST[st];AUD.st=st;for(const k in AUD.lv)AUD.lv[k]+=((ok?T[k]:0)-AUD.lv[k])*.12;if(!ok){AUD.nt=0;return}
+function aMus(){if(AUD.ok<1||AC.state!=='running')return;const ok=snd&&mus&&['play','pause','title','setup','civilizations','opts','info','obj','tree','remap','camp','brief','slots'].includes(mode),st=ok?aSt():'peace',T=MST[st];AUD.st=st;for(const k in AUD.lv)AUD.lv[k]+=((ok?T[k]:0)-AUD.lv[k])*.12;if(!ok){AUD.nt=0;return}
 const now=AC.currentTime,sd=60/T.bpm/2;if(!AUD.nt)AUD.nt=now+.1;
 // A late callback must not replay notes whose start times have already passed.
 // Advance phase on the existing beat grid, then schedule only future notes.

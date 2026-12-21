@@ -235,7 +235,7 @@ function handleGraphicsTintFailure(error){
 function graphicsRestorePending(){
  const r=GRAPHICS_RECOVERY;
  if(!r.preparing)return false;
- if(r.world!==S||window.CK_NET?.isRunning?.()||['title','end','error','multiplayer','setup','camp','brief'].includes(mode)){
+ if(r.world!==S||window.CK_NET?.isRunning?.()||['title','end','error','multiplayer','setup','civilizations','camp','brief'].includes(mode)){
   // Drop only this gate's jobs: start/load may already have planned a new world.
   if(TINT_WARMUP.world===r.world)cancelRosterTintWarmup();
   if(TINT_PREDICTION.world===r.world)cancelTintPredictions();

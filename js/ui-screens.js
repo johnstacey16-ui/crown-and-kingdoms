@@ -203,7 +203,7 @@ function drawBrief(){
 /* Cinematic main menu: original, deterministic valley artwork cached once.
  * The controller's existing nine action indices remain unchanged. */
 const CK_TITLE_OPTIONS=Object.freeze([
- ['New Game','Found a kingdom and choose your own battlefield.'],
+ ['New Game','Choose a civilization and explore its tech tree.'],
  ['Campaign','Follow the stories of kingdoms across nineteen missions.'],
  ['Continue','Return to a saved kingdom.'],
  ['Options','Adjust your game, graphics and audio settings.'],
@@ -464,7 +464,7 @@ function drawTitle(){
  if(visible<9)tx((selected+1)+' / 9'+(start?'  ▲':'')+(start+visible<9?'  ▼':''),x+w,detailY+17,12,'#b9c5cb','right');
  X.fillStyle='rgba(5,12,19,.90)';X.fillRect(0,footer-26,CW,CH-footer+26);
  X.fillStyle='rgba(219,184,114,.32)';X.fillRect(edge,footer-26,CW-2*edge,1);
- const hint=selected===7?'D-PAD UP / DOWN  NAVIGATE   •   LEFT / RIGHT  UNITS   •   A  LOAD':'D-PAD  NAVIGATE    •    A  SELECT';
+ const hint=!pad?'ARROWS  NAVIGATE    •    ENTER  SELECT    •    ESC  BACK':selected===7?'D-PAD UP / DOWN  NAVIGATE   •   LEFT / RIGHT  UNITS   •   A  LOAD':'D-PAD  NAVIGATE    •    A  SELECT';
  const hintSize=Math.max(11,Math.min(20,CW/65,CH/45));
  tx(menuFit(hint,CW-2*edge,hintSize),edge,footer-7,hintSize,'#f5d27b');
  const status=pad?'CONTROLLER CONNECTED':gpErr?'CONTROLLER ACCESS BLOCKED — OPEN AS A FULL PAGE':'CONNECT A CONTROLLER — PRESS ANY GAMEPAD BUTTON';
@@ -472,6 +472,6 @@ function drawTitle(){
  tx(menuFit(status,CW-2*edge,statusSize),edge,footer+11,statusSize,pad?'#9ae6b4':'#e7b9a7');
 
 }
-function drawSetup(){titleBg();drawList('NEW GAME',setRows(),si,'D-pad Up/Down: choose    Left/Right: change    A: select    B: back')}
+function drawSetup(){titleBg();drawList('NEW GAME',setRows(),si,si===2||si===3?'A  Choose civilization & view tech tree    ‹ ›  Cycle    B  Back':'↑↓  Choose    ‹ ›  Change    A  Select    B  Back')}
 function drawOpts(){titleBg();drawList('OPTIONS',optsItems(),oi,'D-pad Up/Down: choose    Left/Right: change    A: select    B: back')}
 

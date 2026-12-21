@@ -4,9 +4,10 @@
    Cross-origin Supabase traffic and non-GET requests are never intercepted. */
 'use strict';
 
-const ART_REVISION = 'c09214b86c4291eb1bedb97f82bfc213e506a1c5aee391f39f74833cd1278a65';
-const CACHE_NAME = 'ck-shell-v361-fortifications-' + ART_REVISION;
+const ART_REVISION = 'fedeb3f67333b8803598c33e048584374f5a22afd1b7566c8589f1982d43d656';
+const CACHE_NAME = 'ck-shell-v363-portraits-' + ART_REVISION;
 const CORE_ASSETS = [
+  './assets/menu-portraits.webp',
   './assets/painted-motion-hulk.webp',
   './assets/painted-motion-petard.webp',
   './assets/painted-motion-siege-tower.webp',
@@ -185,6 +186,8 @@ const CORE_ASSETS = [
   './js/ui.js',
   './js/ui-commands.js',
   './js/ui-screens.js',
+  './js/ui-civilizations.js',
+  './js/ui-tech-tree.js',
   './js/simulation-combat-bonuses.js',
   './js/simulation-victory.js',
   './js/simulation-logistics.js',
