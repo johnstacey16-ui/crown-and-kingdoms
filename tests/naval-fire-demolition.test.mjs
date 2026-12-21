@@ -1,3 +1,4 @@
+import {planTraining} from './helpers/ai-training.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -97,10 +98,12 @@ test('AI classifies new combat ships and uses capped Fire/Demolition naval count
  assert.equal(c('aiTeamRoster(1).galleys.length'),2);
  assert.equal(c('aiClassifyHostileForces(1).humanShips.length'),1);
  assert.equal(c('aiClassifyHostileForces(1).hostileFleet.length'),1);
- const src=readFileSync(new URL('../js/ai-production.js',import.meta.url),'utf8');
- assert.match(src,/fireCounter=isDock&&enemyShips>0/);
- assert.match(src,/demoCounter=isDock&&enemyShips>=4/);
- assert.match(src,/queuedUnits\('demo'\)<3/);
+ const dock={site:'dock',options:['gal','fire','demo'],owned:['fire']};
+ assert.deepEqual(planTraining({...dock,ships:['gal']}).orders,['fire']);
+ assert.deepEqual(planTraining({...dock,ships:['gal'],queued:['fire']}).orders,['gal']);
+ assert.deepEqual(planTraining({...dock,ships:Array(3).fill('gal')}).orders,['fire']);
+ assert.deepEqual(planTraining({...dock,ships:Array(4).fill('gal')}).orders,['demo']);
+ assert.deepEqual(planTraining({...dock,options:['demo'],queued:Array(3).fill('demo')}).orders,[]);
 });
 
 test('both new ships resolve all four team-state painted poses through explicit Galley aliases',()=>{

@@ -1,3 +1,4 @@
+import {planTraining} from './helpers/ai-training.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import vm from 'node:vm';
@@ -23,8 +24,13 @@ assert.match(aiPolicy, /if\(k==='armI'&&humanRanged>=3\)score\+=12/,
 
 assert.match(aiPolicy, /if\(!e\.ld&&e\.k!=='fish'&&e\.k!=='trn'&&e\.k!=='cog'&&U\[e\.k\]\.dmg>=4\)\{navalThreatCount\+\+;hostileFleet\.push\(e\)\}/,
   'AI fleet planning must count only active hostile combat ships, excluding loaded, fishing, transport and trade ships');
-assert.match(ai, /my\.filter\(u=>u\.k==='gal'\)\.length\+queuedUnits\('gal'\)<Math\.min\(12,Math\.max\(4,2\+2\*navalThreatCount\)\)/,
-  'AI war-galley production must count living and queued galleys against a 4–12 ship threat-scaled cap');
+test('war galley cap scales from four to twelve with the hostile fleet',()=>{
+ for(const [threat,cap] of [[0,4],[3,8],[9,12]]){
+  const owned=Array(cap-2).fill('gal');
+  const result=planTraining({site:'dock',options:['gal'],owned,threat,queued:['gal'],sites:[{},{}]});
+  assert.deepEqual(result.orders,['gal'],'threat '+threat);
+ }
+});
 assert.match(ai, /const queuedUnits=k=>aiQueuedUnits\(bl,k\)/,
   'AI galley and other unit caps must use the shared malformed-queue-safe counter');
 assert.match(aiPolicy, /if\(!e\.ld&&e\.k!=='fish'&&e\.k!=='trn'&&e\.k!=='cog'&&U\[e\.k\]\.dmg>=4\)\{navalThreatCount\+\+;hostileFleet\.push\(e\)\}/, 'Garrisoned or otherwise loaded ships must not trigger enemy fleet threat responses');

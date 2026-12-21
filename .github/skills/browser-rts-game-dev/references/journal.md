@@ -12,14 +12,9 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 - **Security and saves:** validate all untrusted multiplayer commands at the authoritative receiver, preserve current-build save/load and deterministic game state, and avoid treating browser-host validation as full trusted-server security.
 - **Free-only releases:** develop on `development`; run appropriate acceptance checks and use the explicit `[deploy]` gate before production `main`; never infer live production from a green commit or preview.
 
-## Entry template for future substantial, verified method improvements
+## Recording new methods
 
-### YYYY-MM-DD — method or reusable lesson
-- **Commit and test evidence:** SHA, actual command(s)/CI URL and result; state what was not checked.
-- **What changed and what other developers should reuse:** one or two concise sentences describing the working approach, not a detailed feature status log.
-- **Remaining limitations:** browser / hardware / network / art / release gates, where relevant.
-
-Only add an entry when the **method or reusable technique changes**. Ordinary feature status belongs in the roadmap, commit and associated verification artifact. Keep the journal short; older detail is available from the frozen snapshot and Git log.
+For substantial changes, give the date, commit, test evidence, reusable lesson and remaining limitations. Keep routine status in the roadmap and PR.
 
 The [17–30 November journal entries](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8b1cf4bec0a809b3024644a7a6f0eeb736081b51/.github/skills/browser-rts-game-dev/references/journal.md#2026-11-17--graphics-integration-candidate) are archived. Use them for dated methods and evidence as needed.
 
@@ -88,3 +83,7 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 ### 21 December 2026 — Civilization previews
 
 - [6e0a5bd](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/6e0a5bde815537a645ca01e68096233e807751dd) isolates preview prices. Check both recruit and prerequisite ages. [53c462e](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/53c462eb32b7cc8dd69662198cbe592c32335be6) packs first poses together. Time the first gallery draw in Chromium before testing repeat visits. Series S remains open.
+
+### 21 December 2026 — Deterministic training decisions
+
+- [eaff519](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/eaff51926f5976d6132c3b95645ee944ef4caeae) matched all three baseline skirmish logs. Rank counters once per planning pass and read queues after each order. Test equal scores, rejected orders and fallback draws. Hardware timing remains open.

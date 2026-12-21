@@ -1,6 +1,6 @@
+import {planTraining} from './helpers/ai-training.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const production = readFileSync(new URL('../js/ai-production.js', import.meta.url), 'utf8');
 const ai = readFileSync(new URL('../js/ai.js', import.meta.url), 'utf8');
 const policy = readFileSync(new URL('../js/ai-policy.js', import.meta.url), 'utf8');
 const maritime = readFileSync(new URL('../js/ai-maritime.js', import.meta.url), 'utf8');
@@ -26,7 +26,9 @@ assert.match(maritime, /hostileShips\.filter\(e=>Math\.hypot\(e\.x-ship\.x,e\.y-
   'ship engagement candidates must stay within the local 28-tile combat radius');
 assert.match(maritime, /if\(enemy\)\{ship\.o='a';ship\.tg=enemy;ship\.p=\[\];focusCounts\.set\(enemy/,
   'a reachable nearby hostile ship must be assigned as the galley attack target');
-assert.match(production, /counterPlans=isDock\?\(enemyShips\?\[\{threat:enemyShips,units:humanShips\.some\(u=>u\.k==='fire'\)\?\['longship','gal'\]:\['gal'\]\}\]:\[\]\)/,
-  'one confirmed combat ship triggers a Dock response, including the available Longship counter');
+const response={site:'dock',options:['fish','gal','longship'],ships:['fire']};
+assert.deepEqual(planTraining(response),{orders:['longship'],draws:0});
+assert.deepEqual(planTraining({...response,options:['fish','gal']}),{orders:['gal'],draws:0});
+assert.deepEqual(planTraining({...response,ships:[]}),{orders:['fish'],draws:1});
 console.log('naval-ai-priority: consolidated threat scan preserves targeting and counter-priorities');
 

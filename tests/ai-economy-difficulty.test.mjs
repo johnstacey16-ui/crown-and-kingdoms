@@ -1,3 +1,4 @@
+import {planTraining} from './helpers/ai-training.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,9 +10,13 @@ const ai=fs.readFileSync(new URL('../js/ai-policy.js',import.meta.url),'utf8')+'
  fs.readFileSync(new URL('../js/ai.js',import.meta.url),'utf8');
 
 test('AI production filters unaffordable units before selecting counters',()=>{
- assert.match(ai,/trOf\(b\)\.filter\(k=>U\[trainingUnitKind\(k\)\]&&affordable\(k\)/);
- assert.match(ai,/const affordable=k=>\{\s*const cost=typeof unitTrainingCost==='function'\?unitTrainingCost\(t,k\):U\[trainingUnitKind\(k\)\]\.cost;\s*if\(!can\(t,cost\)\)return false/);
- assert.match(ai,/unitTrainingUnlock\(b,k,S\)\.state==='available'/,'AI must also screen technology-locked units');
+ const request={site:'stable',options:['scout','camel'],composition:{humanCav:5}};
+ assert.deepEqual(planTraining(request),{orders:['camel'],draws:0});
+ assert.deepEqual(planTraining({...request,resources:{f:100,g:0}}),{orders:['scout'],draws:1});
+ const range={site:'rng',options:['hcan']};
+ assert.deepEqual(planTraining(range).orders,[],'Chemistry required');
+ assert.deepEqual(planTraining({...range,tech:{chem:1}}).orders,['hcan']);
+ assert.deepEqual(planTraining({...range,age:2,tech:{chem:1}}).orders,[],'age still required');
 });
 test('AI protects its full next-age budget from optional research',()=>{
  const canAfford=vm.runInNewContext(ai+'\n;aiCanResearchWhileSaving;');
