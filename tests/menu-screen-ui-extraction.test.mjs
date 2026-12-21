@@ -371,3 +371,28 @@ test('title siege animates both armies and workers without needing a game or tou
  assert.deepEqual(sample(0,false,false),[]);
  fail=true;assert.deepEqual(sample(100),[]);
 });
+
+test('title combat advances both ranks, releases aimed shots, replaces casualties and stays bounded',()=>{
+ const code=readFileSync(new URL('../js/title-battle.js',import.meta.url),'utf8');
+ const scene=vm.runInNewContext(code+';createTitleSkirmish()',{Image:class{}});
+ const fallen=new Set(),incoming=new Set(),shots=new Set();
+ let impacts=0,reinforcements=0;
+ for(let tick=0;tick<2700;tick++){
+  scene.step(1/30);
+  for(const p of scene.shots)shots.add(p.big?'siege':'arrow');
+  for(const p of scene.impacts)if(p.big)impacts++;
+  for(const u of scene.fallen)fallen.add(u.team);
+  for(const line of scene.lines)for(const rank of line.ranks){
+   assert.ok(rank.length<=line.count);
+   for(const u of rank){
+    assert.ok(Number.isFinite(u.x)&&u.hp>0);
+    if(u.alpha<1&&u.state===1){incoming.add(u.team);reinforcements++}
+   }
+  }
+  assert.ok(scene.shots.length<40&&scene.fallen.length<40&&scene.impacts.length<40);
+ }
+ assert.deepEqual([...shots].sort(),['arrow','siege']);
+ assert.ok(impacts>0&&reinforcements>0);
+ assert.equal(fallen.size,2);
+ assert.equal(incoming.size,2);
+});

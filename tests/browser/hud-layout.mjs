@@ -68,6 +68,36 @@ try{
     assert.ok(proof.layout.start<=proof.i&&proof.i<proof.layout.start+proof.layout.visible);
    }
    await page.locator('#c').screenshot({path:output+'/figma-live-title-'+viewport.width+'x'+viewport.height+'.png'});
+   // Exercise the production Gamepad API edge reader and both preview exits.
+   await page.evaluate(()=>{
+    const buttons=Array.from({length:17},()=>({pressed:false,value:0}));
+    const device={buttons,axes:[0,0,0,0],id:'Menu probe',index:0,connected:true};
+    Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[device]});
+    const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+    window.menuProbe=async index=>{
+     buttons[index].pressed=true;await frame();
+     buttons[index].pressed=false;await frame();
+     return mode;
+    };
+    return frame();
+   });
+   const press=button=>page.evaluate(i=>window.menuProbe(i),button);
+   assert.equal(await press(0),'civilizations');
+   await press(15);
+   await page.locator('#c').screenshot({path:output+'/civilizations-'+viewport.width+'x'+viewport.height+'.png'});
+   const draft=await page.evaluate(()=>civilizationPicker.ids[civilizationPicker.index]);
+   assert.equal(await press(2),'tree');
+   await press(15);
+   const tree=await page.evaluate(()=>{
+    const model=currentTreeModel(),b=model.buildings[tsc-1];
+    return {building:b.id,elite:treeDetail(b,treeSlot)[0].endsWith(CIV[model.civilizationId].elite.n),
+     id:model.civilizationId,worldMissing:!S,candidate:civ!==model.civilizationId};
+   });
+   assert.deepEqual(tree,{building:'castle',elite:true,id:draft,worldMissing:true,candidate:true});
+   await page.locator('#c').screenshot({path:output+'/technology-tree-'+viewport.width+'x'+viewport.height+'.png'});
+   assert.equal(await press(1),'civilizations');
+   assert.equal(await press(1),'title');
+   await page.evaluate(()=>{delete navigator.getGamepads;delete window.menuProbe});
    // The same cached world now backs setup, campaign and options.
    const sharedProof=await page.evaluate(()=>{
     const oldMode=mode,oldTx=tx,scene=ckTitleScene,labels=[];
@@ -311,7 +341,7 @@ try{
     path:output+'/figma-live-commands-'+viewport.width+'x'+viewport.height+'.png'
    });
    assert.deepEqual(errors,[],'no Chromium page exceptions');
-   evidence.push({viewport,title:{actions:titleProof.proofs.length,scene:titleProof.cache,sharedScreens:sharedProof,guide:guideProof},hud:{labels:words.length,topHeight:hudProof.header.height,
+   evidence.push({viewport,title:{actions:titleProof.proofs.length,scene:titleProof.cache,sharedScreens:sharedProof,guide:guideProof,tree},hud:{labels:words.length,topHeight:hudProof.header.height,
     compact:!!hudProof.lower,quick:hudProof.quick,minimap:hudProof.minimap},
     briefing:{viewport:objectiveViewport,...briefing},
     objectives:{viewport:objectiveViewport,...objectives},
@@ -324,7 +354,7 @@ try{
   hardwareAcceptance:false,viewports:evidence
  },null,2)+'\n');
  console.log('Live Canvas2D menu, campaign and HUD screenshots verified: '+evidence.length+' viewports, '
-  +(evidence.length*10)+' screenshots; simulation checks unchanged.');
+  +(evidence.length*12)+' screenshots; simulation checks unchanged.');
 }finally{
  await browser.close();
  await new Promise((resolve,reject)=>server.close(err=>err?reject(err):resolve()));
