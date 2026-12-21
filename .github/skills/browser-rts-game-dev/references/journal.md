@@ -84,3 +84,7 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 ### 20 December 2026 — Hull upgrades
 
 - [41433a5](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/41433a50397dc1076a3ed9209e2e30979c270413) calculates age HP from the promoted hull. Check a damaged ship after promotion, conversion and two reloads. Keep flat research bonuses separate.
+
+### 21 December 2026 — Previewing a kingdom before the world exists
+
+- [6e0a5bd](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/6e0a5bde815537a645ca01e68096233e807751dd) passed the quick and focused checks. Project the production selectors with a separate research ledger. When a technology unlocks a recruit, use the later of the two ages. Test returning to the highlighted civilization without writing settings. Keep the title battle on its own bounded clock. Console performance remains open.
