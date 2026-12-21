@@ -87,4 +87,4 @@ Keep future notes focused on new methods. Record ordinary implementation progres
 
 ### 21 December 2026 — Civilization previews
 
-- [6e0a5bd](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/6e0a5bde815537a645ca01e68096233e807751dd) passed quick, focused and Chromium menu checks. Use a separate ledger for preview prices. A recruit needs both its own age and its prerequisite’s age. Test cancel without changing settings. Series S remains open.
+- [6e0a5bd](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/6e0a5bde815537a645ca01e68096233e807751dd) isolates preview prices. Check both recruit and prerequisite ages. [53c462e](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/53c462eb32b7cc8dd69662198cbe592c32335be6) packs first poses together. Time the first gallery draw in Chromium before testing repeat visits. Series S remains open.
