@@ -1,3 +1,4 @@
+import {addMenuPortraits} from './build-menu-portraits.mjs';
 import {applyBuildingAgeArt} from './building-age-art.mjs';
 import {updateArtRevisions} from './build-art-revisions.mjs';
 // Development packer: npm install --no-save sharp, then pass the three source PNGs.
@@ -60,6 +61,7 @@ const wildlifePath=asset('wildlife-manifest.json');if(existsSync(wildlifePath)){
 const scarcePath=asset('scarce-resource-manifest.json');if(existsSync(scarcePath)){pack.atlases.push(...JSON.parse(readFileSync(scarcePath)).atlases);pack.version='painted-raster-v17-scarce-resources'}
 applyBuildingAgeArt(pack);
 const elitePath=asset('elite-manifest.json');if(existsSync(elitePath))pack.atlases.push(...JSON.parse(readFileSync(elitePath)).atlases);
+await addMenuPortraits(pack);
 writeFileSync(asset('atlas-manifest.json'),JSON.stringify(pack));
 updateArtRevisions();
 console.log('Packed 47 troop types, 22 buildings, 3 combat proxies and painted terrain.');

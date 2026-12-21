@@ -21,7 +21,13 @@ function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
  if(typeof assetFrame!=='function')return false;
  let frame;
  try{
-  frame=building?paintedBuildingFrame(kind,0,0,age):
+  // The compact sheet keeps menu draws off the full combat animation sheets.
+  // Missing portraits (including custom packs) can still use the live art.
+  const aged=building&&(kind==='house'||kind==='tc');
+  const key=building?'bld_'+kind+(aged?'_age_'+age:''):SHIP_ART_FALLBACK[kind]||kind;
+  const icon=suffix=>assetFrame('menu_'+key+suffix,0,0,0,0);
+  frame=elite&&icon('_elite')||icon('');
+  if(!frame)frame=building?paintedBuildingFrame(kind,0,0,age):
    unitAssetFrame(kind,0,{state:0,time:0,phase:0},elite)||assetFrame(kind,0,2,0,0);
  }catch(error){
   if(error?.code!=='CK_TEAM_TINT_UNAVAILABLE')throw error;
