@@ -1043,7 +1043,7 @@ const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civ
 function technologyTreeModel(team=0,world=S){
  const id=world?.civ?.[team],c=Number.isInteger(id)?CIV[id]:null;
  if(!c||!Number.isInteger(team)||team<0||!world?.tech?.[team])return {civilization:null,age:0,buildings:[]};
- const age=Number.isInteger(world.age?.[team])?world.age[team]:0,known=world.tech[team];
+ const age=Number.isInteger(world.age?.[team])?world.age[team]:0;
  const buildings=[],active=new Map();
  for(const b of world.bs||[])if(b.t===team&&b.hp>0&&b.done&&b.rs)active.set(b.rs.k,b);
  for(const kind of Object.keys(B)){
@@ -1062,18 +1062,17 @@ function technologyTreeModel(team=0,world=S){
   if(kind==='rng'&&active.get('imperialSkirmisher')?.k===kind&&!researchKeys.includes('imperialSkirmisher'))
    researchKeys.push('imperialSkirmisher');
   const research=researchKeys.map(key=>{
-   const d=TE[key],pre=d.pre,requiredAge=typeof researchEffectiveAge==='function'?researchEffectiveAge(ref,key,world.civ):(Number.isInteger(d.age)?d.age:0);
-   const reason=requiredAge>age?'Needs '+AG[requiredAge].n:
-    pre&&!known[pre]?'Needs '+(TE[pre]?.n||pre):'';
-   const producer=active.get(key),completed=researchIsCompleted(team,key,world);
+   const d=TE[key],progress=researchProgress(ref,key,world);
+   const producer=active.get(key),completed=progress.state==='researched';
+   const reason=progress.requirement?'Needs '+progress.requirement:'';
    const rate=typeof buildingResearchRate==='function'?buildingResearchRate(producer||ref,key,world):1;
    const instant=instantResearch(id,key);
-   return {id:key,name:d.n,age:requiredAge,pre:pre||null,instant,
+   return {id:key,name:d.n,age:progress.age,pre:progress.pre,instant,
     remaining:producer&&!completed?producer.rs.t/rate:null,
     cost:{...(typeof researchCost==='function'?researchCost(ref,key,world.civ,world):d.cost||{})},
     duration:instant||researchAutomaticPrerequisite(id,key)||typeof automaticAgeResearch==='function'&&automaticAgeResearch(id).includes(key)?0:
      d.t/rate,
-    state:completed?'researched':producer?'researching':reason?'locked':'available',
+    state:producer&&!completed?'researching':progress.state,
     reason:completed?'Completed':producer?'Research in progress':reason};
   });
   buildings.push({id:kind,name:populationSupportLabel(kind,team,world),age:unlock.age,pre:unlock.pre,

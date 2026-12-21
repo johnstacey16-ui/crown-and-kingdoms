@@ -50,7 +50,7 @@
   function buildingOptions(world, team, building) {
     if (!building || building.t !== team || building.hp <= 0 || !building.done ||
         !world.bs.includes(building) || !B[building.k]) return [];
-    const options = [], tech = world.tech?.[team] || {};
+    const options = [];
     const training = trOf(building,world.civ,world.tech,world.age,world.dip??null);
     for (const kind of training) if (U[trainingUnitKind(kind)]) {
       const unlock=unitTrainingUnlock(building,kind,world);
@@ -64,10 +64,11 @@
     }
     for (const key of research) if (TE[key]) {
       const entry = TE[key];
-      const age=researchEffectiveAge(building,key,world.civ);
-      options.push({type:'research',value:key,label:entry.n,cost:{...researchCost(building,key,world.civ,world)},
-        locked:researchIsCompleted(team,key,world) ? 'Researched' : age > world.age[team] ? 'Requires '+AG[age].n :
-          entry.pre && !tech[entry.pre] ? 'Requires '+TE[entry.pre].n : ''});
+      const progress=researchProgress(building,key,world);
+      const locked=progress.state==='researched'?'Researched':
+        progress.requirement?'Requires '+progress.requirement:'';
+      options.push({type:'research',value:key,label:entry.n,
+        cost:{...researchCost(building,key,world.civ,world)},locked});
     }
     if(building.k==='market'){
       for(const resource of ['f','w','s'])for(const direction of ['sell','buy']){

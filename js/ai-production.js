@@ -133,9 +133,8 @@ function aiPlanResearch(t,{my,vil,arm,bl,tc,R,humanShips,composition}){
   if(!b.done||!(b.hp>0)||b.rs||(Array.isArray(b.q)&&b.q.length))continue;
   let best=null,bestScore=-Infinity;
   for(const k of rsOf(b)){
-   const entry=TE[k];
-   if(!entry||pending.has(k)||S.tech[t][k]||researchAutomaticPrerequisite(techContext.civId,k))continue;
-   if(researchEffectiveAge(b,k,S.civ)>S.age[t]||(entry.pre&&!S.tech[t][entry.pre]))continue;
+   if(!TE[k]||pending.has(k)||researchAutomaticPrerequisite(techContext.civId,k))continue;
+   if(researchProgress(b,k,S).state!=='available')continue;
 
    // Quote each option once. Payment and the final legality check stay in research().
    const cost=researchCost(b,k);
