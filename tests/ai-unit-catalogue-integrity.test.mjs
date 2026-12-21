@@ -1,3 +1,4 @@
+import {planTraining} from './helpers/ai-training.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -24,7 +25,8 @@ test('spearman upgrades remain researchable without untrainable pike/halb AI uni
  assert.equal(catalogue.U.halb,undefined);
  assert.match(policy,/if\(k==='pike'&&humanCav>=2\)score\+=90/);
  assert.match(policy,/if\(k==='halb'&&humanCav>=2\)score\+=85/);
- assert.match(ai,/units:\['spear','camel'\],own:\['spear','camel'\]/);
+ assert.deepEqual(planTraining({options:['mil','spear','camel'],composition:{humanCav:2}}),
+  {orders:['spear'],draws:0});
  assert.doesNotMatch(ai,/units:\[[^\]]*'pike'|units:\[[^\]]*'halb'/);
  assert.doesNotMatch(ai,/humanInf=humanArmy\.filter\(u=>\[[^\]]*'pike'/);
 });

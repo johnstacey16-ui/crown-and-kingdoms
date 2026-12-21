@@ -1,3 +1,4 @@
+import {planTraining} from './helpers/ai-training.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -49,7 +50,9 @@ test('fishing delivery, carrying upgrades and AI idle orders retain their gamepl
  assert.match(sim,/u\.car>=gatherCapacity\(u\)/,'resource gathering must use researched carry capacity');
  assert.match(sim,/S\.res\[u\.t\]\[u\.ct\]\+=u\.car/,'delivered resources belong to the correct player');
  assert.match(resource,/u\.sh\?q\.k==='dock':q\.k==='tc'/,'ships use Docks rather than land resource depots');
- assert.match(ai,/queuedUnits\('fish'\)/,'AI fishing cap must account for ships in training');
+ const request={site:'dock',options:['fish'],owned:['fish','fish']};
+ assert.deepEqual(planTraining(request).orders,['fish']);
+ assert.deepEqual(planTraining({...request,queued:['fish']}).orders,[]);
  assert.match(maritime,/for\(const s of fish\.filter\(u=>u\.o==='i'&&S\.t>=Math\.max\(u\.fleeUntil\|\|0,u\.nextFishingRoute\|\|0\)\)\)/,
   'idle AI fishing ships may retry after flee and routing cooldowns');
  assert.match(ai,/aiManageFishingShips\(fish,hostileFleet,R\)/,'live AI must execute the extracted fishing policy');

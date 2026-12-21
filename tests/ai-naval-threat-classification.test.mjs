@@ -1,3 +1,4 @@
+import {planTraining} from './helpers/ai-training.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -26,15 +27,25 @@ assert.match(maritime, /focusCounts\.set\(enemy,\(focusCounts\.get\(enemy\)\|\|0
   'each ship assignment must update focus-fire counts for following ships');
 assert.match(policy, /if\(k==='navalAtk'&&humanShips\.length\)score\+=105/,
   'AI must value naval attack research against any confirmed enemy combat-ship class');
-assert.match(ai, /counterPlans=isDock\?\(enemyShips\?\[\{threat:enemyShips,units:humanShips\.some\(u=>u\.k==='fire'\)\?\['longship','gal'\]:\['gal'\]\}\]:\[\]\)/,
-  'one confirmed combat ship triggers a warship response, with Longships preferred when available against Fire Ships');
-// Pikeman/Halberdier are researched Spearman upgrades (TE keys), not trainable U keys.
-assert.match(ai, /\{threat:humanCav,minimum:2,units:\['spear','camel'\],own:\['spear','camel'\]/);
-assert.match(ai, /\{threat:humanRanged,minimum:3,units:\['skirm','knight','cata'\]/);
-assert.match(ai, /\{threat:humanSiege,minimum:1,units:\['knight','mil','scout'\]/);
-assert.match(ai, /\{threat:humanInf,minimum:4,units:\['slinger','mang','scor','arc'\]/);
-assert.match(ai, /score:p\.threat-my\.filter\(u=>p\.own\.includes\(u\.k\)\)\.length\*2/,
-  'counter production must account for existing counters so mixed threats do not permanently starve other responses');
+const dock={site:'dock',options:['gal','longship'],ships:['fire']};
+assert.deepEqual(planTraining(dock),{orders:['longship'],draws:0});
+assert.deepEqual(planTraining({...dock,ships:['gal']}),{orders:['gal'],draws:0});
 
+for(const [threat,minimum,units] of [
+ ['humanCav',2,['spear','camel']],['humanRanged',3,['skirm','knight','cata']],
+ ['humanSiege',1,['knight','mil','scout']],['humanInf',4,['slinger','mang','scor','arc']]
+]){
+ for(const unit of units){
+  const options=['vil',unit];
+  assert.deepEqual(planTraining({options,composition:{[threat]:minimum}}),
+   {orders:[unit],draws:0},unit);
+  assert.deepEqual(planTraining({options,composition:{[threat]:minimum-1}}),
+   {orders:['vil'],draws:1},unit+' below threshold');
+ }
+}
+const mixed={options:['skirm','spear'],composition:{humanCav:5,humanRanged:4}};
+assert.deepEqual(planTraining(mixed).orders,['spear']);
+assert.deepEqual(planTraining({...mixed,owned:['camel']}).orders,['skirm'],
+ 'existing counters reduce the score of the whole group');
 
 console.log('ai-naval-threats: economic and transport ships do not trigger combat counter-priorities');
