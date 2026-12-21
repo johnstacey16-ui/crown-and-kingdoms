@@ -199,10 +199,13 @@ test('D-pad details reach every upgrade and display live prerequisites, research
  assert.ok(smith.research.length>3);
  assert.match(run('detail()[0]'),/Blacksmith/);
  run('treePress(14)');
- assert.ok(run('detail()[0]').endsWith(smith.research.at(-1).name));
+ const ordered=JSON.parse(run('JSON.stringify(treeBranches(treeBuilding(),1).order)'));
+ assert.deepEqual(ordered.slice().sort((a,b)=>a-b),Array.from({length:smith.research.length+1},(_,i)=>i));
+ assert.ok(run('detail()[0]').endsWith(smith.research[ordered.at(-1)-1].name));
  run('treePress(15)');
  assert.equal(run('treeSlot'),0);
- for(const option of [...smith.units,...smith.research]){
+ for(const slot of ordered.slice(1)){
+  const option=smith.research[slot-1];
   run('treePress(15)');
   assert.ok(run('detail()[0]').endsWith(option.name));
   assert.ok(run('detail()[1]').includes(run('treeCostLabel('+JSON.stringify(option.cost)+')')));
@@ -311,4 +314,75 @@ test('the compact Stable panel shows the full Elite Steppe Lancer effect',()=>{
   panel=()=>{};X={fillRect(){},strokeRect(){}};
   drawTree();labels.join(' ')`);
  assert.equal(rendered,'+15 base HP, +3 attack, +1 pierce armour. Trains in 20s before bonuses.');
+});
+
+test('new game and both setup rows stage a choice, preserve the caller and start the chosen kingdoms',()=>{
+ const run=fixture();
+ run(`mode='title';ti=0;civ=0;aiCiv=-1;S=undefined;cmp=null;
+  globalThis.press=button=>{E=[];E[button]=true;ctl(1/30);E=[]};
+  globalThis.pickId=()=>civilizationPicker.ids[civilizationPicker.index];
+  globalThis.seek=id=>{
+   for(let i=0;i<CIV.length&&pickId()!==id;i++)press(15);
+   return pickId();
+  };
+  globalThis.before=localStorage.getItem('ck_set');
+  press(0)`);
+ assert.equal(run('mode'),'civilizations');
+ assert.equal(run('civilizationPicker.ids.length'),run('CIV.length'));
+ assert.equal(run('seek(1)'),1);
+ run('press(2)');
+ assert.equal(run('mode'),'tree');
+ assert.equal(run('currentTreeModel().buildings[tsc-1].units[treeSlot-1].name'),'Longbowman');
+ run('press(15)');
+ assert.match(run('treeDetail(currentTreeModel().buildings[tsc-1],treeSlot)[0]'),/Elite Longbowman/);
+ run('press(1)');
+ assert.equal(run('pickId()'),1);
+ run('press(9)');
+ assert.equal(run('mode'),'title');
+ assert.equal(run('civ'),0);
+ assert.ok(run("S===undefined&&localStorage.getItem('ck_set')===before"));
+ run('press(0);seek(1);press(0)');
+ assert.equal(run('mode'),'setup');
+ assert.equal(run("JSON.parse(localStorage.getItem('ck_set')).civ"),1);
+ run('si=2;press(0);seek(2);press(1)');
+ assert.ok(run("civ===1&&si===2&&mode==='setup'"));
+ run('press(13);press(0);press(2)');
+ assert.ok(run("mode==='civilizations'&&pickId()===-1&&!civilizationPicker.ids.includes(1)"));
+ assert.equal(run('seek(29)'),29);
+ run('press(2);press(9);press(0)');
+ assert.ok(run("aiCiv===29&&civ===1&&si===3&&mode==='setup'"));
+ run("si=setRows().findIndex(row=>row.n==='Start game');press(0)");
+ assert.equal(run("S.civ.slice(0,2).join(',')"),'1,29');
+ run("mode='pause';pmItems().find(i=>i.n==='Technology Tree').a()");
+ assert.equal(run('currentTreeModel().preview'),undefined);
+ run('press(1)');
+ assert.equal(run('mode'),'pause');
+});
+
+test('all civilization previews expose distinct eligible nodes, real unlocks and no live world changes',()=>{
+ const run=fixture();
+ run(`globalThis.treeState=()=>JSON.stringify([S.age,S.civ,S.res,S.tech,S.bs.map(b=>[b.id,b.hp,b.q,b.rs]),civ,aiCiv]);
+  globalThis.beforeTree=treeState();
+  globalThis.inspectBranches=id=>{
+   const m=civilizationPreview(id),castle=m.buildings.find(b=>b.id==='castle'),c=CIV[id];
+   const unique=castle.research.map(r=>r.id);
+   if(!castle.units.some(u=>u.id===c.uu)||![c.elite,c.ut,c.ut2].every(t=>!t||unique.includes(t.k)))return c.n;
+   for(const b of m.buildings){
+    const {nodes,order}=treeBranches(b,id);
+    const positions=new Set(nodes.map(n=>n.age+'-'+n.row));
+    if(positions.size!==b.units.length+b.research.length||new Set(order).size!==nodes.length+1)return c.n+' '+b.id;
+    for(const node of nodes){
+     if(!Number.isFinite(node.item.duration)||node.age<0||node.age>3)return c.n+' '+node.item.id;
+     if(node.item.pre&&b.research.some(r=>r.id===node.item.pre)&&node.parent?.item.id!==node.item.pre)
+      return 'Missing link '+node.item.id;
+    }
+   }
+   return '';
+  }`);
+ for(let id=0;id<run('CIV.length');id++)assert.equal(run('inspectBranches('+id+')'),'');
+ assert.equal(run("civilizationPreview(18).buildings.find(b=>b.id==='bar').units.find(u=>u.id==='huskarl').pre"),'ut18');
+ assert.equal(run("civilizationPreview(1).buildings.find(b=>b.id==='bar').units.some(u=>u.id==='huskarl')"),false);
+ assert.equal(run("civilizationPreview(39).buildings.find(b=>b.id==='stable').units.some(u=>u.id==='camelscout')"),true);
+ assert.equal(run("civilizationPreview(14).buildings.find(b=>b.id==='smith').research.find(r=>r.id==='ironCasting').cost.g"),0);
+ assert.ok(run('beforeTree===treeState()'));
 });

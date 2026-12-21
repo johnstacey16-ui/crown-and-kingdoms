@@ -121,16 +121,27 @@ function treeBonuses(model){
 // Slot zero shows the building. Further slots follow its eligible roster.
 let treeSlot=0;
 function treeCtl(){
- if(E[1]||E[0]||E[9]){mode='pause';return}
+ if(E[1]||E[0]||E[9]){
+  if(civilizationPicker?.tree){civilizationPicker.tree=null;mode='civilizations'}
+  else mode='pause';
+  return;
+ }
  if(!E[12]&&!E[13]&&!E[14]&&!E[15])return;
- const model=technologyTreeModel(0,S),buildings=model.buildings;
+ const model=currentTreeModel(),buildings=model.buildings;
  if(E[12]||E[13]){
-  tsc=Math.max(0,Math.min(buildings.length,tsc+(E[13]?1:-1)));
+  tsc=(tsc+(E[13]?1:-1)+buildings.length+1)%(buildings.length+1);
   treeSlot=0;return;
  }
  const b=buildings[tsc-1];
- const count=b?1+b.units.length+b.research.length:treeBonuses(model).count;
- treeSlot=(treeSlot+(E[15]?1:-1)+count)%count;
+ const delta=E[15]?1:-1;
+ if(b){
+  const order=treeBranches(b,model.civilizationId).order;
+  const index=Math.max(0,order.indexOf(treeSlot));
+  treeSlot=order[(index+delta+order.length)%order.length];
+ }else{
+  const count=treeBonuses(model).count;
+  treeSlot=(treeSlot+delta+count)%count;
+ }
 }
 // Supplement command tooltips for effects applied by simulation rules.
 const TREE_EFFECTS={
@@ -206,34 +217,17 @@ function treeDetail(b,slot){
   status,kind==='Research'?treeEffect(item):''
  ];
 }
+function currentTreeModel(){
+ return civilizationPicker?.tree||technologyTreeModel(0,S);
+}
 function drawTree(){
- X.fillStyle='#10131c';X.fillRect(0,0,CW,CH);
+ const model=currentTreeModel(),chosen=Math.min(Math.max(0,tsc),model.buildings.length);
  const {margin,left,width}=treeLayout();
- panel(margin,margin,CW-margin*2,CH-margin*2);
- tx('TECHNOLOGY TREE',CW/2,margin+52,Math.min(32,Math.max(22,CW/33)),'#f2c14e','center');
- const model=technologyTreeModel(0,S),TL=treeRows(model);
- const count=Math.max(1,Math.min(treePageRows(CH),Math.floor((CH-margin*2-252)/26)));
- const chosen=Math.min(Math.max(0,tsc),TL.length-1);
- const offset=Math.max(0,Math.min(chosen-Math.floor(count/2),TL.length-count));
- const listTop=margin+98,rowHeight=Math.min(44,(CH-margin*2-252)/count);
- for(let i=0;i<count;i++){
-  const index=offset+i,e=TL[index];if(!e)break;
-  const y=listTop+i*rowHeight,selected=index===chosen;
-  if(selected){X.fillStyle='#354651';X.fillRect(left-8,y-24,CW-2*left+16,rowHeight-2);
-   X.strokeStyle='#f2c14e';X.lineWidth=2;X.strokeRect(left-7.5,y-23.5,CW-2*left+15,rowHeight-3)}
-  const detailX=CW<850?left+Math.max(125,CW*.31):Math.max(left+205,CW*.34);
-  tx(treeFit(e[0],detailX-left-12,16),left,y,16,selected?'#f5d27b':'#e6d4a9');
-  tx(treeFit(e[1],CW-detailX-margin-28,14),detailX,y,14,selected?'#f1f5f9':'#cbd5e1');
- }
+ drawTreeBranches(model,chosen);
  const selected=model.buildings[chosen-1],boxY=CH-margin-172;
- panel(left-8,boxY,CW-left-margin-10,134);
+ menuBox(left-9,boxY,CW-2*left+18,134,'#142435','#816639');
  if(selected){
-  const [name,description,status,effect]=treeDetail(selected,treeSlot);
-  tx(treeFit(name,CW-2*left,17),left,boxY+24,17,'#f5d27b');
-  tx(treeFit(description,CW-2*left,14),left,boxY+48,14,'#f1f5f9');
-  tx(treeFit(status,CW-2*left,14),left,boxY+70,14,'#cbd5e1');
-  if(effect)hudLowerLines(effect,CW-2*left,14,3).forEach((line,i)=>
-   tx(line,left,boxY+90+i*17,14,'#9ae6b4'));
+  drawTreeInspector(selected,treeSlot,left,boxY,width,model);
  }else{
   const {lines,perPage,size,count:pages}=treeBonuses(model),page=treeSlot%pages;
   const pageHint=pages>1?'  ← '+(page+1)+'/'+pages+' →':'';
@@ -241,8 +235,7 @@ function drawTree(){
   lines.slice(page*perPage,(page+1)*perPage).forEach((line,i)=>
    tx(line,left,boxY+46+i*(size+3),size,'#f1f5f9'));
  }
- tx(treeFit('↑↓ Buildings  ←→ Details  A/B Back   '+(chosen+1)+'/'+TL.length,CW-2*margin,Math.min(16,Math.max(11,CW/33))),
-  CW/2,CH-margin-17,Math.min(16,Math.max(11,CW/33)),'#9ae6b4','center');
+ drawTreeFooter(model,chosen,margin);
 }
 let objectivePage=0;
 function openObjectives(returnMode){
@@ -711,4 +704,4 @@ if(mode==='pause')drawPause();if(perfHud)drawPerfOverlay(dt);
 if(mode==='end'){const p=S.pl;shade(S.over==='win'?(cmp?'MISSION COMPLETE':'VICTORY'):S.over==='draw'?'DRAW':'DEFEAT',[...(S.why?[S.why]:[]),`Time ${(S.t/60|0)}:${String(S.t%60|0).padStart(2,'0')}   Units trained ${p.tr}   Enemies defeated ${p.kills}`,`Buildings built ${p.bl}   Resources gathered ${p.gath|0}`],cmp?(S.over==='win'?(nextCampaignMission(cmp.i)!==null?'A Next mission    B Mission list':'A Mission list    B Main menu'):'A Retry mission    B Mission list'):(window.CK_NET&&window.CK_NET.snapshot().roomCode?'A or B: leave multiplayer and return to title':'A Play again    B Main menu'),S.over==='win'?'#9ae6b4':S.over==='draw'?'#f2d28a':'#f99')}if(window.CK_NET&&(mode==='play'||mode==='pause'))window.CK_NET.drawMatchStatus()}
 
 // Full-screen views are presentation-owned; return true when a view handled this frame.
-function drawFrontEndScreen(){if(mode==='title'){drawTitle();return true}if(mode==='multiplayer'){if(window.CK_NET)window.CK_NET.drawLobby();else drawTitle();return true}if(mode==='remap'){drawRemap();return true}if(mode==='info'){drawInfo2();return true}if(mode==='setup'){drawSetup();return true}if(mode==='opts'){drawOpts();return true}if(mode==='slots'){drawSlots();return true}if(mode==='camp'){drawCamp();return true}if(mode==='brief'){drawBrief();return true}if(mode==='obj'){drawObj();return true}if(mode==='tree'){drawTree();return true}return false}
+function drawFrontEndScreen(){if(mode==='title'){drawTitle();return true}if(mode==='multiplayer'){if(window.CK_NET)window.CK_NET.drawLobby();else drawTitle();return true}if(mode==='remap'){drawRemap();return true}if(mode==='info'){drawInfo2();return true}if(mode==='civilizations'){drawCivilizations();return true}if(mode==='setup'){drawSetup();return true}if(mode==='opts'){drawOpts();return true}if(mode==='slots'){drawSlots();return true}if(mode==='camp'){drawCamp();return true}if(mode==='brief'){drawBrief();return true}if(mode==='obj'){drawObj();return true}if(mode==='tree'){drawTree();return true}return false}

@@ -103,6 +103,7 @@ if(mode==='multiplayer'){if(window.CK_NET)window.CK_NET.control(dt);else mode='t
 if(mode==='slots'){slotsCtl();return}
 if(mode==='camp'){campCtl();return}
 if(mode==='brief'){briefCtl();return}
+if(mode==='civilizations'){civilizationCtl();return}
 if(mode==='setup'){setupCtl();return}
 if(mode==='opts'){optsCtl();return}
 if(mode==='end'){if(window.CK_NET&&window.CK_NET.snapshot().roomCode&&(E[0]||E[1])){window.CK_NET.leaveToTitle();return}if(E[0])endA();if(E[1])endB();return}

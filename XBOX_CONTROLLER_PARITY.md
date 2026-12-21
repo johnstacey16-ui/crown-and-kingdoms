@@ -2,6 +2,12 @@
 
 **5 December controller status.** The two-human preview implements contextual Y production, LT+RT Find, LT+B removal, LT+X rally, LT+D-pad military categories, military march queues, local navigation markers, expanded minimap filters/flares and an in-match Technology Tree. The bindings below record source/software behaviour. Physical Series S Edge acceptance, remaining R3 and notification parity, controller-only invitation input and full accessibility are open. [Current acceptance evidence](ROADMAP.md#starting-position--verify-again-when-beginning-new-work)
 
+## Civilization selection and technology tree
+
+New Game opens a grid. The D-pad moves the highlight, **X** opens the highlighted civilization’s tree, **A** confirms the choice and **B** or Menu cancels it. Press **A** on the player or first rival in setup to reopen the grid. The first rival has a Random option. A new player choice that matches the rival resets the rival to Random so both sides remain distinct.
+
+In either solo tree, Up/Down cycles buildings and Left/Right follows the displayed upgrade lines or pages through bonuses. **A**, **B** and Menu return to the caller. The menu shortcuts are specific to Crown & Kingdoms. Verify focus, legibility and title performance in Edge on Series S.
+
 ## Gamepad focus and visibility acceptance — 1 November 2026
 
 Source fix [`2a0f567`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/2a0f5673a06904bd91edbc7393dcb4a7dd69bbf7) clears pending Gamepad API presses, holds, releases and gestures on **focus, blur and tab visibility changes**. It requires a fully released controller before accepting another command after these transitions, including when Xbox Edge restores a hidden tab without firing a window focus event. The original button mapping and game commands are unchanged. [Hosted CI 41361293820](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/41361293820) passed **916/916 focused assertions**, including two new executable blur/visibility cases. Additional [`2a304b5`](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/2a304b5872b0cd3eee0c069325fafba6d859fd78) tests protect against **silent** Gamepad API disconnection, not only dispatched disconnect events, without synthesising A/LB/RT release edges. The [925/925 hosted run](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/41362879377) includes both new cases. **Physical Series S Edge** transition testing, placement/menu continuation and exact reference-console parity are not yet accepted.

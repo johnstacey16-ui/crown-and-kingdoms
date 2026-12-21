@@ -12,7 +12,7 @@ An original, controller-first medieval real-time strategy game built for **Micro
 
 **Project references.** The [roadmap](ROADMAP.md) owns priorities and acceptance. The [completion checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) expands the civilization and system backlog. The [architecture inventory](docs/REFACTORING_INVENTORY.md) names runtime owners. The [graphics inventory](docs/graphics-inventory.json), [building and unit art checklist](docs/GRAPHICS_OVERHAUL_CHECKLIST.md) and [build journal](.github/skills/browser-rts-game-dev/references/journal.md) track original assets and implementation evidence.
 
-**Current tree inventory:** 293 standalone regression files, 66 production browser scripts, 50 core scripts, 46 headless scripts and 43 Markdown documents.
+**Current tree inventory:** 293 standalone regression files, 68 production browser scripts, 52 core scripts, 46 headless scripts and 43 Markdown documents.
 
 **Xbox Series S test scene:** From the title screen, highlight **Xbox FPS Test**, use **D-pad Left/Right** to choose **50, 100 or 200 total units**, and press **A**. The same two-settlement scene uses original painted artwork, displays unit count/FPS and supports the pause-menu pixel and layer benchmarks. Only a separate reserved test-save key is used; normal manual/autosaves are untouched. Record actual Series S Edge FPS and frame time for all three loads; desktop Chromium or simulated Node results are not console evidence.
 
@@ -40,6 +40,10 @@ These are status descriptions, **not release claims**. [ROADMAP.md](ROADMAP.md) 
 **Development saves:** New builds can break compatibility with older personal test saves. Current-build saves and reloads remain supported and older data is left in storage. Incompatible files should fail safely.
 
 ## Play and multiplayer preview
+
+**New Game** opens the civilization gallery. Move with the D-pad, press **X** to preview the highlighted kingdom’s technology tree, then press **B** to return or **A** in the gallery to choose. In setup, press **A** on either civilization row to reopen the gallery. The first opponent can also stay on **Random**.
+
+In the tree, use **Up/Down** to change buildings and **Left/Right** to follow units and research. **Ages & bonuses** shows advancement requirements. The preview lists Imperial prices before optional upgrades. **Pause → Technology Tree** reflects current prices, prerequisites and research progress. Desktop menus also accept arrows, Enter, X and Escape. Gameplay still requires a controller.
 
 The public game is hosted **only on Vercel** under the free-only policy. Railway and Docker are **not approved or needed for deployment**, and their retired setup must not be reactivated. The local Node relay remains solely as a browser/security test harness, not a production host. Removing deployment files does not terminate any historical external service or revoke account credentials. Read [FREE_HOSTING.md](FREE_HOSTING.md) before infrastructure changes.
 
