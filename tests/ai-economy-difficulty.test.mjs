@@ -1,3 +1,4 @@
+import {researchScenario} from './helpers/ai-research.mjs';
 import {planTraining} from './helpers/ai-training.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,9 +21,15 @@ test('AI production filters unaffordable units before selecting counters',()=>{
 });
 test('AI protects its full next-age budget from optional research',()=>{
  const canAfford=vm.runInNewContext(ai+'\n;aiCanResearchWhileSaving;');
- assert.match(ai,/const savingForAge=/);
- assert.match(ai,/agePrereqs=nextAge&&ageRequirements\(t\)\.ready/);
- assert.match(ai,/aiCanResearchWhileSaving\(R,researchCost\(b,k\),nextAge\.cost\)/);
+ const run=researchScenario('smith',['armI'],0);
+ run(`S.age[1]=1;S.res[1]={f:899,w:0,g:200,s:0};
+  addB(1,'tc',6,20,true);addB(1,'market',18,20,true);
+  for(let i=0;i<10;i++)addU(1,'vil',10+i,30);
+  plan()`);
+ assert.equal(run('producer.rs?.k'),undefined,'one food short of the Castle Age reserve');
+ run('S.res[1].f++;plan()');
+ assert.equal(run('producer.rs.k'),'armI');
+ assert.equal(run('S.res[1].f'),800);
  assert.equal(canAfford({f:1000,g:400},{f:100,g:150},{f:800,g:200}),true,
    'research may proceed if enough food and gold remain for advancement');
  assert.equal(canAfford({f:850,g:200},{f:100,g:25},{f:800,g:200}),false,

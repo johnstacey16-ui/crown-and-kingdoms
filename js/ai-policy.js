@@ -279,16 +279,80 @@ const AI_DEFENSIVE_TECHS=new Map([
 ]);
 function aiArmyDependentCastleTech(k){return k==='ut13p'||k==='ut16'||AI_DEFENSIVE_TECHS.has(k)||AI_CASTLE_RECIPIENTS.has(k)}
 function aiWorkingBarracks(b){return b.k==='bar'&&b.done&&b.hp>0}
-function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips}){
- const base={loom:76,wheel:79,handcart:75,gath:86,axe:82,saw:78,gmine:74,smine:66,veinSurvey:68,quarryHaulage:64,coll:75,plow:70,crop:60,carry:58,forging:62,ironCasting:69,blastFurnace:72,atkR:62,atkR2:72,bodkin:69,ballistics:73,thumb:67,armI:60,armI2:64,armI3:66,armR:60,armR2:64,armR3:66,armC:60,armC2:64,armC3:66,man:65,longs:66,twohand:65,champ:64,cons:62,pike:63,halb:66,husb:64,blood:68,squires:64,arson:56,xbow:70,arb:65,elsk:64,imperialSkirmisher:64,lcav:62,cavl:65,pala:68,savar:68,imperialCamel:55,huss:65,siegeup:54,onager:60,siegeOnager:52,cappedRam:56,siegeRam:52,heavyScorp:56,houfniceUpgrade:56,galleon:59,fastFire:59,heavyBatele:62,eliteShrivamsha:52,eliteCaravel:60,eliteEagle:66,heavyCavArch:57,eliteTurtle:60,hoardings:48,arch:54,crane:50,mas:52,slit:45,fw:35,gtow:40,keep:36,navalAtk:55,navalHull:57,eliteCgal:54,eliteTurtle:54,eliteLongship:56,chem:58,bombardTower:49,devotion:40,faith:30,heresy:25,redemption:45,atonement:40,sanctity:55,fervor:48,blockPrinting:60,illumination:50,theocracy:42,herbalMedicine:36,murderHoles:38};
+// The production planner checks availability and budget. These rules decide
+// whether the army, workforce or buildings can use an available upgrade.
+function aiResearchHasDemand(t,k,{my,arm,vil,bl,humanShips},resources){
+ const hasWorkerGroup=resource=>vil.filter(u=>
+  u.hp>0&&!u.ld&&u.o==='g'&&u.ct===resource).length>=3;
+ if(TE[k].miningResource)return hasWorkerGroup(TE[k].miningResource);
+ if(AI_DOCK_LINES.has(k))return aiDockRecipients(k,my,bl)>0;
+
+ switch(k){
+  case 'pala':
+  case 'savar': return arm.filter(u=>u.k==='knight'&&!u.ld).length>=4;
+  case 'huss': return arm.filter(u=>u.k==='scout'&&!u.ld).length>=4;
+  case 'wingedHussar': return my.filter(u=>u.k==='scout'&&!u.ld).length>=2;
+  case 'ut28p': return hasWorkerGroup('w');
+  case 'guilds': return S.t-(S.ai?.[t]?.lastMarketTrade??-Infinity)<=120;
+  case 'ut15': return bl.some(site=>aiCanExpandTrade(t,site,my,bl));
+  case 'caravan':
+   return my.some(u=>(u.k==='cart'||u.k==='cog')&&u.hp>0&&!u.ld&&u.tradeDestKey&&!u.tradePaused);
+
+  // Match combat weapons, including Donjons and Fortified Churches.
+  case 'slit':
+  case 'gtow':
+  case 'keep': return bl.some(b=>b.done&&b.hp>0&&B[b.k]?.atk==='tw');
+  case 'heatedShot':
+   return humanShips.length&&bl.some(b=>b.done&&b.hp>0&&(b.k==='tower'||b.k==='castle'));
+  case 'bombardTower':
+   return bl.some(b=>b.done&&b.hp>0&&b.k==='tower')&&
+    resources.g>=B.bombardTower.cost.g&&resources.s>=B.bombardTower.cost.s;
+
+  case 'ut26': return bl.some(b=>b.k==='dock'&&b.done&&b.hp>0);
+  case 'careening':
+  case 'dryDock': return my.some(u=>u.hp>0&&!u.ld&&U[u.k]?.sh&&U[u.k].dmg>0);
+  case 'demolitionShip': return my.some(u=>u.k==='demo'&&u.hp>0&&!u.ld);
+  case 'fishingLines':
+  case 'gillnets': return my.some(u=>u.k==='fish'&&u.hp>0&&!u.ld);
+  case 'clinkerConstruction':
+  case 'carvelHull': return my.some(u=>u.hp>0&&!u.ld&&U[u.k]?.sh);
+  default: return true;
+ }
+}
+
+// Class memberships can overlap. Count each independently in one traversal.
+function aiResearchArmyCounts(arm){
+ let ownInf=0,ownRanged=0,ownCav=0;
+ for(const unit of arm){
+  if(INFARM.has(unit.k))ownInf++;
+  if(ARCHARM.has(unit.k))ownRanged++;
+  if(CAVARM.has(unit.k))ownCav++;
+ }
+ return {ownInf,ownRanged,ownCav};
+}
+
+const AI_BASE_RESEARCH_PRIORITY=Object.freeze({
+ loom:76,wheel:79,handcart:75,gath:86,axe:82,saw:78,gmine:74,smine:66,veinSurvey:68,quarryHaulage:64,coll:75,
+ plow:70,crop:60,carry:58,
+ forging:62,ironCasting:69,blastFurnace:72,atkR:62,atkR2:72,bodkin:69,ballistics:73,thumb:67,armI:60,armI2:64,
+ armI3:66,armR:60,armR2:64,armR3:66,armC:60,armC2:64,armC3:66,man:65,longs:66,twohand:65,champ:64,cons:62,pike:63,
+ halb:66,husb:64,blood:68,squires:64,arson:56,xbow:70,arb:65,elsk:64,imperialSkirmisher:64,lcav:62,cavl:65,
+ pala:68,savar:68,imperialCamel:55,huss:65,siegeup:54,onager:60,siegeOnager:52,cappedRam:56,siegeRam:52,
+ heavyScorp:56,houfniceUpgrade:56,galleon:59,fastFire:59,heavyBatele:62,eliteShrivamsha:52,eliteCaravel:60,
+ eliteEagle:66,heavyCavArch:57,hoardings:48,arch:54,crane:50,mas:52,slit:45,fw:35,gtow:40,keep:36,navalAtk:55,
+ navalHull:57,eliteCgal:54,eliteTurtle:54,eliteLongship:56,chem:58,bombardTower:49,devotion:40,faith:30,heresy:25,
+ redemption:45,atonement:40,sanctity:55,fervor:48,blockPrinting:60,illumination:50,theocracy:42,herbalMedicine:36,
+ murderHoles:38,
+});
+function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips}){
  // Unit policy can also be evaluated without a booted civilization roster.
  const eliteCiv=typeof CIV==='undefined'?null:CIV.find(c=>c.elite?.k===k);
  const secondCiv=typeof CIV==='undefined'?null:CIV.find(c=>c.ut2?.k===k);
- let score=base[k]||((eliteCiv||secondCiv)?52:20);
+ let score=AI_BASE_RESEARCH_PRIORITY[k]||((eliteCiv||secondCiv)?52:20);
  if(k==='siegeEngineers'&&arm.some(u=>u.k==='ram'||SIEGE_ENGINEER_RANGED.has(u.k)))score+=60;
  if(k==='pike'&&humanCav>=2)score+=90;
  if(k==='halb'&&humanCav>=2)score+=85;
- const ownInf=arm.filter(u=>INFARM.has(u.k)).length,ownRanged=arm.filter(u=>ARCHARM.has(u.k)).length,ownCav=arm.filter(u=>CAVARM.has(u.k)).length;
+ const {ownInf,ownRanged,ownCav}=armyCounts??aiResearchArmyCounts(arm);
  const ownMounted=k==='husb'?arm.filter(u=>isMountedUnit(u.k)).length:ownCav;
  if(k==='husb'&&ownMounted>=3)score+=22;
  if(k==='blood'&&ownCav>=3)score+=26;
