@@ -1,7 +1,8 @@
 {
   "version": 1,
-  "revision": "c09214b86c4291eb1bedb97f82bfc213e506a1c5aee391f39f74833cd1278a65",
+  "revision": "fedeb3f67333b8803598c33e048584374f5a22afd1b7566c8589f1982d43d656",
   "files": {
+    "./assets/menu-portraits.webp": "94381d59bd8be6f29ef973aa4d7f20af6baa61eba8eca4d107739b7bebf72cf8",
     "./assets/painted-building-bombardtower.webp": "3f61f2951198947e26c5aaf0d4cad147527a2c1719cf93961ced221913600efa",
     "./assets/painted-building-caravanserai.webp": "87d2f5c42d90b12943f1aeb548d8aafba3914debe53d29deba4899bea264ab1b",
     "./assets/painted-building-donjon.webp": "5cf619683d1ea36a8a0e3770839a9879c4b12e1851c6bc113032242bb18b0d9d",
