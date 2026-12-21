@@ -123,12 +123,26 @@ test('discounted completed research and in-flight queues persist in current-vers
  assert.equal(c('S.tech[0].ironCasting'),1);
  assert.equal(c('S.res[0].g'),20);
 });
-test('controller menu and AI research policy use shared actual research cost',()=>{
+test('AI reserves the exact Imperial Age budget using the Spanish Blacksmith price',()=>{
+ const c=fixture();
+ c(`S.civ[1]=14;S.age[1]=2;S.res[1]={f:1219,g:800,w:0,s:0};
+  const home=addB(1,'tc',8,24,true);
+  addB(1,'siege',15,24,true);addB(1,'univ',22,24,true);
+  for(let i=0;i<10;i++)addU(1,'vil',10+i,34);
+  for(const k of rsOf(smiths[1]))if(k!=='ironCasting')S.tech[1][k]=1;
+  globalThis.plan=()=>aiPlanResearch(1,{...aiTeamRoster(1),bl:[smiths[1]],
+    R:S.res[1],humanShips:[],composition:{}});
+  plan()`);
+ assert.equal(c('smiths[1].rs?.k'),undefined);
+ c('S.res[1].f++;plan()');
+ assert.equal(c('smiths[1].rs.k'),'ironCasting');
+ assert.equal(c('S.res[1].f'),1000);
+ assert.equal(c('S.res[1].g'),800);
+});
+
+test('controller menu and host use shared actual research cost',()=>{
  const input=readFileSync(new URL('../js/input-selection.js',import.meta.url),'utf8');
- const ai=readFileSync(new URL('../js/ai-production.js',import.meta.url),'utf8');
  const net=readFileSync(new URL('../js/network-commands.js',import.meta.url),'utf8');
  assert.match(input,/it\.push\(\{l:e\.n,c:researchCost\(s,k\),lk/);
- assert.match(ai,/!can\(t,researchCost\(b,k\)\)/);
- assert.match(ai,/aiCanResearchWhileSaving\(R,researchCost\(b,k\),nextAge\.cost\)/);
  assert.match(net,/cost:\{\.\.\.researchCost\(building,key,world\.civ,world\)\}/);
 });

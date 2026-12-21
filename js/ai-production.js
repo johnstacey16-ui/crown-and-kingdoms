@@ -115,50 +115,55 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
   train(b,choice||pickW(options));
  }
 }
-// Research remains a separate, ordered phase after military queues.
-// Preserve the original age-saving gates and technology score comparator.
+// These early investments can proceed while the AI saves for the next age.
+const AI_AGE_SAVING_EXCEPTIONS=new Set(['loom','gath','wheel','axe','saw']);
+// A zero score for these technologies means there is no current beneficiary.
+const AI_CONDITIONAL_RESEARCH=new Set(['ut2','eliteSteppe','ut17','ut18','ut18p','ut26']);
+
 function aiPlanResearch(t,{my,vil,arm,bl,tc,R,humanShips,composition}){
  const {humanCav,humanRanged,humanSiege,humanInf}=composition;
-const techContext={civId:S.civ?.[t],arm,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips};
-const techPriority=k=>aiTechnologyPriority(k,techContext);
-const nextAge=ageAdvanceOffer(t),agePrereqs=nextAge&&ageRequirements(t).ready;
-const savingForAge=!!(nextAge&&agePrereqs&&vil.length>=10&&!tc.rs&&S.age[t]<3);
-for(const b of bl)if(b.done&&b.hp>0&&rsOf(b).length&&!b.rs&&(!Array.isArray(b.q)||!b.q.length)){
- const choices=rsOf(b).filter(k=>{
-  const e=TE[k],cavalryRequirement={pala:['knight',4],savar:['knight',4],huss:['scout',4],wingedHussar:['scout',2]}[k];
-  if((aiArmyDependentCastleTech(k)||k==='ut2'||k==='eliteSteppe'||k==='ut17'||k==='ut18'||k==='ut18p')&&!techPriority(k))return false;
-  if(k==='ut17p'){
-   techContext.atheismPriority??=aiAtheismPriority(t);
-   if(!techContext.atheismPriority)return false;
+ const techContext={civId:S.civ?.[t],arm,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips};
+ const techPriority=k=>aiTechnologyPriority(k,techContext);
+ const nextAge=ageAdvanceOffer(t),agePrereqs=nextAge&&ageRequirements(t).ready;
+ const savingForAge=!!(nextAge&&agePrereqs&&vil.length>=10&&!tc.rs&&S.age[t]<3);
+ const pending=new Set();
+ for(const site of bl)if(site.rs)pending.add(site.rs.k);
+
+ for(const b of bl){
+  if(!b.done||!(b.hp>0)||b.rs||(Array.isArray(b.q)&&b.q.length))continue;
+  let best=null,bestScore=-Infinity;
+  for(const k of rsOf(b)){
+   const entry=TE[k];
+   if(!entry||pending.has(k)||S.tech[t][k]||researchAutomaticPrerequisite(techContext.civId,k))continue;
+   if(researchEffectiveAge(b,k,S.civ)>S.age[t]||(entry.pre&&!S.tech[t][entry.pre]))continue;
+
+   // Quote each option once. Payment and the final legality check stay in research().
+   const cost=researchCost(b,k);
+   if(!can(t,cost))continue;
+   if(savingForAge&&!AI_AGE_SAVING_EXCEPTIONS.has(k)&&!aiCanResearchWhileSaving(R,cost,nextAge.cost))continue;
+   if(k==='ut33p'&&!aiNeedsRevolution(t,tc,vil,arm,R.f-cost.f))continue;
+   if(!aiResearchHasDemand(t,k,techContext,R))continue;
+   if(k==='ut17p'){
+    techContext.atheismPriority??=aiAtheismPriority(t);
+    if(!techContext.atheismPriority)continue;
+   }
+
+   // The roster is fixed for this pass. Resources and queues change at each site.
+   techContext.armyCounts??=aiResearchArmyCounts(arm);
+   const score=techPriority(k);
+   if(!score&&(aiArmyDependentCastleTech(k)||AI_CONDITIONAL_RESEARCH.has(k)))continue;
+   // Strict comparison keeps the first menu entry on ties, as in a stable sort.
+   if(score>bestScore){
+    best=k;
+    bestScore=score;
+   }
   }
-  if(cavalryRequirement){
-   const [kind,minimum]=cavalryRequirement;
-   const candidates=k==='wingedHussar'?my:arm;
-   if(candidates.filter(u=>u.k===kind&&!u.ld).length<minimum)return false;
+  if(best!==null){
+   research(b,best);
+   // Rejected and instantaneous orders do not leave a queue reservation.
+   if(b.rs)pending.add(b.rs.k);
   }
-  // Advanced economic investments need a real workforce on that resource.
-  if(e?.miningResource&&vil.filter(u=>u.hp>0&&!u.ld&&u.o==='g'&&u.ct===e.miningResource).length<3)return false;
-  if((k==='careening'||k==='dryDock')&&!my.some(u=>u.hp>0&&!u.ld&&U[u.k]?.sh&&U[u.k].dmg>0))return false;
-  if(k==='guilds'&&S.t-(S.ai?.[t]?.lastMarketTrade??-Infinity)>120)return false;
-  if(k==='ut26'&&(!bl.some(site=>site.k==='dock'&&site.done&&site.hp>0)||!techPriority(k)))return false;
-  if(k==='ut28p'&&vil.filter(u=>u.o==='g'&&u.ct==='w'&&u.hp>0&&!u.ld).length<3)return false;
-  if(k==='ut15'&&!bl.some(site=>aiCanExpandTrade(t,site,my,bl)))return false;
-  if(k==='caravan'&&!my.some(u=>(u.k==='cart'||u.k==='cog')&&u.hp>0&&!u.ld&&u.tradeDestKey&&!u.tradePaused))return false;
-  // Match the weapon used in combat, including Donjons and Fortified Churches.
-  if((k==='slit'||k==='gtow'||k==='keep')&&!bl.some(d=>d.done&&d.hp>0&&B[d.k]?.atk==='tw'))return false;
-  if(k==='heatedShot'&&(!humanShips.length||!bl.some(defence=>defence.done&&defence.hp>0&&(defence.k==='tower'||defence.k==='castle'))))return false;
-  if(k==='bombardTower'&&(!bl.some(defence=>defence.done&&defence.hp>0&&defence.k==='tower')||R.g<B.bombardTower.cost.g||R.s<B.bombardTower.cost.s))return false;
-  if(AI_DOCK_LINES.has(k)&&!aiDockRecipients(k,my,bl))return false;
-  if(k==='demolitionShip'&&!my.some(u=>u.k==='demo'&&u.hp>0&&!u.ld))return false;
-  if((k==='fishingLines'||k==='gillnets')&&!my.some(u=>u.k==='fish'&&u.hp>0&&!u.ld))return false;
-  if((k==='clinkerConstruction'||k==='carvelHull')&&!my.some(u=>u.hp>0&&!u.ld&&U[u.k]?.sh))return false;
-  if(!e||researchAutomaticPrerequisite(S.civ?.[t],k)||S.tech[t][k]||bl.some(other=>other.rs&&other.rs.k===k)||researchEffectiveAge(b,k,S.civ)>S.age[t]||(e.pre&&!S.tech[t][e.pre])||!can(t,researchCost(b,k)))return false;
- if(k==='ut33p'&&!aiNeedsRevolution(t,tc,vil,arm,R.f-researchCost(b,k).f))return false;
- if(savingForAge&&k!=='loom'&&k!=='gath'&&k!=='wheel'&&k!=='axe'&&k!=='saw'){return aiCanResearchWhileSaving(R,researchCost(b,k),nextAge.cost)}
- return true});
- choices.sort((a,b)=>techPriority(b)-techPriority(a));
- if(choices.length)research(b,choices[0])
-}
+ }
 }
 // Allow two live centres once the economy supports expansion, and a third in Imperial.
 // Town Centres still obey real building costs, available builders and terrain.
