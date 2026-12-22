@@ -2,7 +2,7 @@
 'use strict';
 const cv=document.getElementById('c'),WORLD_X=cv.getContext('2d'),
   hudCanvas=document.getElementById('ck-hud'),HUD_X=hudCanvas?.getContext('2d')||null;
-let X=WORLD_X,CW=0,CH=0,DPR=1,gq=1,ui=1,br=1,mm={x:0,y:0,w:216};
+let X=WORLD_X,CW=0,CH=0,DPR=1,gq=1,ui=.8,br=1,mm={x:0,y:0,w:216};
 // Only reallocate Canvas2D backing stores when dimensions change. Reassigning
 // the same size destroys GPU contents and can trigger black flashes on Xbox Edge.
 const rs=()=>{

@@ -231,7 +231,7 @@ test('cinematic title layout keeps the selected action visible at console and co
  const ctx=vm.createContext({});
  vm.runInContext(source,ctx);
  for(const [w,h] of [[1920,1080],[1280,720],[854,480],[640,360],[390,700]]){
-  for(let i=0;i<9;i++){
+  for(let i=0;i<7;i++){
    const l=ctx.titleLayout(w,h,i);
    assert.ok(l.start<=i&&i<l.start+l.visible,'selected row must be visible');
    assert.ok(l.top+l.rh*l.visible<=l.detailY-10,'rows must clear description');
@@ -239,7 +239,7 @@ test('cinematic title layout keeps the selected action visible at console and co
    assert.ok(l.detailY<l.footer&&l.footer+11<=h,'footer stays within viewport');
   }
  }
- assert.equal(vm.runInContext('CK_TITLE_OPTIONS.length',ctx),9,'preserve every menu action');
+ assert.equal(vm.runInContext('CK_TITLE_OPTIONS.length',ctx),7,'preserve every menu action');
 });
 test('cinematic title caches the static scene and paints every existing action without a splash delay',()=>{
  const source=ui.slice(ui.indexOf('const CK_TITLE_OPTIONS='),ui.indexOf('function drawSetup(){'));
@@ -252,11 +252,11 @@ test('cinematic title caches the static scene and paints every existing action w
   tx:s=>labels.push(s),menuFit:s=>s});
  vm.runInContext(prompts+'\n'+source,ctx);
  ctx.drawTitle();
- for(const name of ['New Game','Campaign','Continue','Options','Controls','About','Multiplayer','Xbox FPS Test · 100 units','Large Battle Test Save'])assert.ok(labels.includes(name),name+' is immediately available');
+ for(const name of ['New Game','Campaign','Continue','Options','Controls','About','Multiplayer'])assert.ok(labels.includes(name),name+' is immediately available');
  assert.ok(labels.includes('CROWN &')&&labels.includes('KINGDOMS'));
  const first=gradientCount;ctx.drawTitle();
  assert.equal(created,1);assert.equal(blits,2);assert.ok(gradientCount-first<=4,'static valley is not redrawn each frame');
- ctx.CW=640;ctx.CH=360;ctx.ti=8;labels.length=0;ctx.drawTitle();assert.ok(labels.includes('Large Battle Test Save'));
+ ctx.CW=640;ctx.CH=360;ctx.ti=6;labels.length=0;ctx.drawTitle();assert.ok(labels.includes('Multiplayer'));
  ctx.hs=false;ctx.ti=2;labels.length=0;ctx.drawTitle();assert.ok(labels.includes('Continue  ·  NO SAVE'));
 });
 

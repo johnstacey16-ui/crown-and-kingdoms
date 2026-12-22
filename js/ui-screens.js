@@ -213,14 +213,13 @@ const CK_TITLE_OPTIONS=Object.freeze([
  ['Options','Adjust your game, graphics and audio settings.'],
  ['Controls','Learn keyboard, mouse and controller commands.'],
  ['About','Discover Crown & Kingdoms.'],
- ['Multiplayer','Gather allies or challenge rival kingdoms.'],
- ['Xbox FPS Test','Compare performance at 50, 100 or 200 units.'],
- ['Large Battle Test Save','Load the large-scale battlefield test.']
+ ['Multiplayer','Gather allies or challenge rival kingdoms.']
 ]);
 let ckTitleScene=null;
 let ckTitleMotionPreference=null;
 const ckTitleReveal={screen:null,started:0,last:0};
 function titleLayout(width,height,index){
+ const count=CK_TITLE_OPTIONS.length;
  const edge=Math.max(12,Math.min(64,width*.045,height*.055));
  const wide=width>=height*1.28;
  const w=wide?Math.min(520,width*.36,Math.max(300,width*.31)):width-2*edge;
@@ -228,10 +227,10 @@ function titleLayout(width,height,index){
  const top=edge+brandSize*1.82+38;
  const footer=height-edge-7,detailY=footer-52;
  const room=Math.max(22,detailY-top-15);
- const rh=Math.max(22,Math.min(62,Math.floor(room/9)));
- const visible=Math.min(9,Math.max(1,Math.floor(room/rh)));
- const selected=Math.max(0,Math.min(8,Number.isInteger(index)?index:0));
- const start=Math.max(0,Math.min(9-visible,selected-Math.floor(visible/2)));
+ const rh=Math.max(22,Math.min(62,Math.floor(room/count)));
+ const visible=Math.min(count,Math.max(1,Math.floor(room/rh)));
+ const selected=Math.max(0,Math.min(count-1,Number.isInteger(index)?index:0));
+ const start=Math.max(0,Math.min(count-visible,selected-Math.floor(visible/2)));
  return {edge,wide,x:edge,w,brandSize,top,footer,detailY,rh,visible,start,selected};
 }
 function paintTitleValley(c){
@@ -413,8 +412,8 @@ function titleScene(){
  const alpha=titleRevealAlpha(ckTitleReveal,key,now,reduced);
  if(alpha>0){X.fillStyle='rgba(5,12,19,'+alpha.toFixed(3)+')';X.fillRect(0,0,CW,CH)}
 }
-function titleOptionLabel(index,hasSave,load){
- return CK_TITLE_OPTIONS[index][0]+(index===2&&!hasSave?'  ·  NO SAVE':index===7?' · '+load+' units':'');
+function titleOptionLabel(index,hasSave){
+ return CK_TITLE_OPTIONS[index][0]+(index===2&&!hasSave?'  ·  NO SAVE':'');
 }
 function titleCrest(x,y,size){
  // Original crowned shield, drawn with seven compact paths; no asset requests.
@@ -448,7 +447,7 @@ function drawTitle(){
 
  for(let row=0;row<visible;row++){
   const i=start+row,yy=top+row*rh,active=i===selected,disabled=i===2&&!hs;
-  const name=titleOptionLabel(i,hs,selectedXboxPerformanceLoad);
+  const name=titleOptionLabel(i,hs);
   if(active){
    const band=X.createLinearGradient(x,yy,x+w,yy);
    band.addColorStop(0,'#8e5425');band.addColorStop(1,'rgba(81,42,20,.9)');
@@ -459,16 +458,16 @@ function drawTitle(){
    X.fillStyle='rgba(216,185,119,.20)';X.fillRect(x,yy+rh-3,w,1);
   }
   const size=Math.max(13,Math.min(26,rh*.49|0,w/14|0));
-  tx(menuFit(name,w-42,size),x+17,yy+rh*.67,size,disabled?'#a3abb0':active?'#fff0cb':i>=7?'#b7c2c5':'#edf2f5');
+  tx(menuFit(name,w-42,size),x+17,yy+rh*.67,size,disabled?'#a3abb0':active?'#fff0cb':'#edf2f5');
   if(active)tx('›',x+w-17,yy+rh*.67,size+3,'#f5d27b','center');
  }
  const description=selected===2&&!hs?'No saved game found. Start a new kingdom first.':CK_TITLE_OPTIONS[selected][1];
  const detailSize=Math.max(13,Math.min(19,Math.round(CH/54)));
  tx(menuFit(description,w,detailSize),x,detailY,detailSize,'#d2dddf');
- if(visible<9)tx((selected+1)+' / 9'+(start?'  ▲':'')+(start+visible<9?'  ▼':''),x+w,detailY+17,12,'#b9c5cb','right');
+ if(visible<CK_TITLE_OPTIONS.length)tx((selected+1)+' / '+CK_TITLE_OPTIONS.length+(start?'  ▲':'')+(start+visible<CK_TITLE_OPTIONS.length?'  ▼':''),x+w,detailY+17,12,'#b9c5cb','right');
  X.fillStyle='rgba(5,12,19,.90)';X.fillRect(0,footer-26,CW,CH-footer+26);
  X.fillStyle='rgba(219,184,114,.32)';X.fillRect(edge,footer-26,CW-2*edge,1);
- const hint=!pad||padPrompts.desktop()?'ARROWS  NAVIGATE    •    ENTER  SELECT    •    ESC  BACK':selected===7?'D-PAD UP / DOWN  NAVIGATE   •   LEFT / RIGHT  UNITS   •   A  LOAD':'D-PAD  NAVIGATE    •    A  SELECT';
+ const hint=!pad||padPrompts.desktop()?'ARROWS  NAVIGATE    •    ENTER  SELECT    •    ESC  BACK':'D-PAD  NAVIGATE    •    A  SELECT';
  const hintSize=Math.max(11,Math.min(20,CW/65,CH/45));
  tx(menuFit(buttonHint(hint),CW-2*edge,hintSize),edge,footer-7,hintSize,'#f5d27b');
  const status=pad?padPrompts.family().toUpperCase()+' PROMPTS   •   CONTROLLER CONNECTED':gpErr?'CONTROLLER ACCESS BLOCKED — OPEN AS A FULL PAGE':'KEYBOARD + MOUSE   •   GAMEPAD OPTIONAL';

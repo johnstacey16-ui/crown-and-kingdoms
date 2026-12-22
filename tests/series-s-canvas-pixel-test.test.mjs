@@ -12,6 +12,7 @@ function game(){
  const {source,sandbox,storage}=headlessGame();
  vm.createContext(sandbox);
  vm.runInContext(source+'\nglobalThis.evaluate=code=>eval(code);globalThis.drawFrontEndScreen=()=>true;',sandbox);
+ vm.runInContext('ui=1;rs()',sandbox); // Measure pixel ratios at native UI scale.
  return {run:sandbox.evaluate,storage};
 }
 test('pixel scales 100, 75 and 50 percent change backing pixel work only',()=>{

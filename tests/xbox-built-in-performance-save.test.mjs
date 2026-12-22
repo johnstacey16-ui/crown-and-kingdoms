@@ -12,9 +12,9 @@ function setup(){
 }
 const details=run=>JSON.parse(run('JSON.stringify({mode,perfTestMatch,perfHud,perfFlatField,perfLayerMode,units:S.us.length,buildings:S.bs.length,seedW:W,seedH:H,civ:S.civ,age:S.age,positions:S.bs.map(b=>[b.t,b.k,b.x,b.y]),unitPositions:S.us.map(u=>[u.t,u.k,u.x,u.y]),camera:cam})'));
 
-test('main menu loads deterministic built-in performance save with completed cities and soldiers',()=>{
+test('developer harness loads deterministic built-in performance save with completed cities and soldiers',()=>{
  const {run,storage}=setup();
- run('localStorage.setItem("ck_save","my-manual-slot");localStorage.setItem("ck_autosave","my-recovery-save");ti=7;E=[];E[0]=true;titleCtl()');
+ run('localStorage.setItem("ck_save","my-manual-slot");localStorage.setItem("ck_autosave","my-recovery-save");loadSeriesSPerformanceSave()');
  const one=details(run);
  assert.equal(one.mode,'play');
  assert.equal(one.perfTestMatch,1);assert.equal(one.perfHud,1);
@@ -28,7 +28,7 @@ test('main menu loads deterministic built-in performance save with completed cit
  const snap=JSON.parse(storage.get('ck_series_s_fps_fixture_v1'));
  assert.equal(snap.v,1);assert.equal(snap.us.length,one.units);assert.equal(snap.bs.length,one.buildings);
  assert.equal(storage.get('ck_set'),undefined,'user saved setup remains untouched');
- run('mode="title";ti=7;E=[];E[0]=true;titleCtl()');
+ run('mode="title";loadSeriesSPerformanceSave()');
  const two=details(run);
  assert.deepEqual(two.positions,one.positions);
  assert.deepEqual(two.unitPositions,one.unitPositions);
@@ -63,14 +63,14 @@ test('Xbox performance fixture has a single benchmark owner, not a duplicate in 
  assert.doesNotMatch(engine,/const CK_SERIES_S_SAMPLE_KEY=/);
 });
 
-test('title-screen D-pad selects exact 50, 100, 200-unit original-art test saves',()=>{
+test('developer harness selects exact 50, 100, 200-unit original-art test saves',()=>{
  const {run,storage}=setup();
  run('localStorage.setItem("ck_save","owned-manual");localStorage.setItem("ck_autosave","owned-auto")');
  for(const [expected,key] of [[50,null],[100,15],[200,15],[50,15]]){
-  run('mode="title";ti=7;E=[];E[0]=false');
-  if(key!==null)run('E[15]=true;titleCtl();E=[]');
+  run('mode="title";E=[];E[0]=false');
+  if(key!==null)run('cycleXboxPerformanceLoad(1)');
   assert.equal(run('selectedXboxPerformanceLoad'),expected);
-  run('E[0]=true;titleCtl();E=[]');
+  run('loadSeriesSPerformanceSave()');
   const state=details(run);
   assert.equal(state.units,expected,'actual total entities in '+expected+'-unit sample');
   assert.equal(run('xboxPerformanceUnitLoad'),expected);
@@ -83,8 +83,8 @@ test('title-screen D-pad selects exact 50, 100, 200-unit original-art test saves
   assert.equal(new Set(soldiers.map(u=>u.slice(2).join(','))).size,soldiers.length,
    'sample soldiers occupy unique legal locations');
  }
- run('mode="title";ti=7;E=[];E[14]=true;titleCtl()');
- assert.equal(run('selectedXboxPerformanceLoad'),200,'left D-pad cycles backward');
+ run('mode="title";cycleXboxPerformanceLoad(-1)');
+ assert.equal(run('selectedXboxPerformanceLoad'),200,'negative direction cycles backward');
 });
 test('performance unit selection is session-local and invalid size or live game cannot replace saves',()=>{
  const {run,storage}=setup();
@@ -102,16 +102,12 @@ test('performance unit selection is session-local and invalid size or live game 
  const menus=readFileSync(new URL('../js/menus.js',import.meta.url),'utf8');
  const ui=readFileSync(new URL('../js/ui-screens.js',import.meta.url),'utf8');
  assert.match(benchmark,/CK_SERIES_S_UNIT_LOADS=\[50,100,200\]/);
- assert.match(menus,/if\(ti===7\)\{if\(E\[14\]\)cycleXboxPerformanceLoad\(-1\)/);
- const presentation=vm.createContext({});
- vm.runInContext(ui.slice(ui.indexOf('const CK_TITLE_OPTIONS='),ui.indexOf('function drawSetup(){')),presentation);
- for(const units of [50,100,200])
-  assert.equal(presentation.titleOptionLabel(7,true,units),'Xbox FPS Test · '+units+' units');
+ assert.doesNotMatch(menus,/cycleXboxPerformanceLoad|loadSeriesSPerformanceSave/);assert.doesNotMatch(ui,/Xbox FPS Test/);
 });
 
 test('Large Battle Test Save stages 372 real units and 238 buildings before combat begins',()=>{
  const {run,storage}=setup();
- run('localStorage.setItem("ck_save","owned-manual");localStorage.setItem("ck_autosave","owned-auto");ti=8;E=[];E[0]=true;titleCtl()');
+ run('localStorage.setItem("ck_save","owned-manual");localStorage.setItem("ck_autosave","owned-auto");loadSeriesSLargeBattleSave()');
  const state=details(run);
  assert.equal(state.mode,'pause','the owner controls when the battle resumes');
  assert.equal(state.perfTestMatch,1);
@@ -149,18 +145,16 @@ test('large battle stays out of ordinary saves and cannot replace a running matc
  const menus=readFileSync(new URL('../js/menus.js',import.meta.url),'utf8');
  const ui=readFileSync(new URL('../js/ui-screens.js',import.meta.url),'utf8');
  assert.match(benchmark,/const CK_SERIES_S_BATTLE_KEY='ck_series_s_prebattle_fixture_v1'/);
- assert.match(menus,/const n=9/);
- assert.match(menus,/ti===8\)loadSeriesSLargeBattleSave\(\)/);
- assert.match(ui,/Large Battle Test Save/);
+ assert.doesNotMatch(menus,/loadSeriesSLargeBattleSave/);assert.doesNotMatch(ui,/Large Battle Test Save/);
 });
 
-test('nine title options stay above controller help text at Xbox screen heights',()=>{
+test('seven title options stay above controller help text at Xbox screen heights',()=>{
  const ui=readFileSync(new URL('../js/ui-screens.js',import.meta.url),'utf8');
  const ctx=vm.createContext({});
  vm.runInContext(ui.slice(ui.indexOf('const CK_TITLE_OPTIONS='),ui.indexOf('function drawSetup(){')),ctx);
  for(const height of [600,720,900,1080]){
   const width=Math.round(height*16/9);
-  for(let i=0;i<9;i++){
+  for(let i=0;i<7;i++){
    const l=ctx.titleLayout(width,height,i);
    assert.ok(l.visible>=1&&l.start<=i&&i<l.start+l.visible,'focused option stays visible');
    assert.ok(l.top+l.visible*l.rh<=l.detailY-10,'last painted entry clears description');

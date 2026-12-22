@@ -25,6 +25,7 @@ function game(sharpHud=false,userAgent){
  sandbox.villagerPriorityMenuItems=()=>[];
  vm.createContext(sandbox);
  vm.runInContext(readFileSync(new URL('../js/assets.js',import.meta.url),'utf8')+'\n'+source+'\n'+ui+'\nglobalThis.evalGame=code=>eval(code);',sandbox);
+ vm.runInContext('ui=1;rs()',sandbox); // Measure pixel ratios at native UI scale.
  return {run:sandbox.evalGame,storage,events,hud};
 }
 const snap=run=>JSON.parse(run('JSON.stringify({scale:perfRenderScale,sharp:perfSharpHud,dpr:DPR,canvas:[cv.width,cv.height],logical:[CW,CH],mode,selected:currentXboxPicturePreset()})'));

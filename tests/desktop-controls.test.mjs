@@ -21,7 +21,7 @@ function fixture(){
   const pcEnemy=addU(1,'mil',31.5,24.5);pcWorker.o='i';pcArmy.o='i';pcWorker.tg=null;ctr(25,25);`);
  const key=(key,extra={})=>listeners.get('keydown')({key,preventDefault(){},...extra});
  const mouse=(name,x,y,extra={})=>{
-  const [clientX,clientY]=run('w2s('+x+','+y+')');
+  const [clientX,clientY]=run('w2s('+x+','+y+').map((v,i)=>v*(i?innerHeight/CH:innerWidth/CW))');
   listeners.get('pointer'+name)({clientX,clientY,target:sandbox.document.getElementById('c'),button:0,pointerId:2,pointerType:'mouse',...extra});
  };
  return {run,key,mouse,listeners};
@@ -152,4 +152,12 @@ test('keyboard, Xbox and PlayStation guides fit each page and keep every instruc
    })()`),true,[width,height,tab].join('/'));
   }
  }
+});
+
+test('title navigation wraps between New Game and Multiplayer without diagnostics',()=>{
+ const {run}=fixture();
+ run("mode='title';ti=0;E=[];E[12]=true;titleCtl()");
+ assert.equal(run('CK_TITLE_OPTIONS[ti][0]'),'Multiplayer');
+ run('E=[];E[13]=true;titleCtl()');
+ assert.equal(run('ti'),0);
 });

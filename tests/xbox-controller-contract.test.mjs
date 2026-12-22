@@ -179,6 +179,7 @@ test('analog zoom is frame-rate independent, bounded and retains map position',(
   for(let i=0;i<30;i++)a.cameraStep([0,0,0,-1],[],1/30);
   for(let i=0;i<60;i++)b.cameraStep([0,0,0,-1],[],1/60);
   assert.ok(Math.abs(a.cameraState().zoom-b.cameraState().zoom)<1e-8);
+  for(let i=0;i<10;i++)a.cameraStep([0,0,0,-1],[],1/30);
   assert.equal(a.cameraState().zoom,3);
   for(let i=0;i<60;i++)a.cameraStep([0,0,0,1],[],1/30);
   assert.equal(a.cameraState().zoom,.8);
@@ -209,8 +210,8 @@ test('the documented Menu > Zoom path adjusts only the local camera and B resume
   assert.equal(sandbox.zoomRead().mode,'pause');
   const index=vm.runInContext("pmItems().findIndex(it=>it.n==='Zoom')",sandbox);assert.ok(index>=0);
   for(let i=0;i<index;i++)sandbox.zoomPress(13);
-  sandbox.zoomPress(14);assert.equal(sandbox.zoomRead().zoom,+(before.zoom-.2).toFixed(1));
-  sandbox.zoomPress(15);assert.equal(sandbox.zoomRead().zoom,before.zoom);
+  sandbox.zoomPress(15);assert.equal(sandbox.zoomRead().zoom,+(before.zoom+.2).toFixed(1));
+  sandbox.zoomPress(14);assert.equal(sandbox.zoomRead().zoom,before.zoom);
   for(let i=0;i<20;i++)sandbox.zoomPress(15);assert.equal(sandbox.zoomRead().zoom,3);
   for(let i=0;i<20;i++)sandbox.zoomPress(14);assert.equal(sandbox.zoomRead().zoom,.8);
   const after=sandbox.zoomRead();
@@ -794,9 +795,9 @@ function optionFixture(width,height,stored){
  return {run,storage,values:()=>JSON.parse(run('JSON.stringify({zm,TW,TH,VOL,ui,br,camspd,cspd,dz,dzr,gs,gq,perfRenderScale,msz,diff,snd,mus})'))};
 }
 test('fresh settings keep the opening view readable and effects above music without writing preferences',()=>{
- for(const [w,h,z] of [[800,450,1],[1280,720,1.2],[1920,1080,1.4],[3840,2160,1.4]]){
+ for(const [w,h] of [[800,450],[1280,720],[1920,1080],[3840,2160]]){const z=.8;
   const {run,values,storage}=optionFixture(w,h);
-  assert.deepEqual(values(),{zm:z,TW:64*z,TH:32*z,VOL:{m:.8,mu:.4,sf:.8,am:.5},ui:1,br:1,camspd:1,cspd:1,dz:.18,dzr:.18,gs:1,gq:1,perfRenderScale:1,msz:2,diff:1,snd:1,mus:1});
+  assert.deepEqual(values(),{zm:z,TW:64*z,TH:32*z,VOL:{m:.8,mu:.4,sf:.8,am:.5},ui:.8,br:1,camspd:1,cspd:1,dz:.18,dzr:.18,gs:1,gq:1,perfRenderScale:1,msz:2,diff:1,snd:1,mus:1});
   assert.equal(storage.has('ck_set'),false);
   run('innerWidth=1920;innerHeight=1080;rs()');
   assert.equal(values().zm,z);
@@ -817,7 +818,7 @@ test('partial settings use startup defaults per missing or invalid channel',()=>
  const {values}=optionFixture(1280,720,{vol:{m:null,mu:0,sf:42},zm:0,dz:-1});
  const s=values();
  assert.deepEqual(s.VOL,{m:.8,mu:0,sf:.8,am:.5});
- assert.equal(s.zm,1.2);assert.equal(s.dz,.18);assert.equal(s.msz,2);
+ assert.equal(s.zm,.8);assert.equal(s.dz,.18);assert.equal(s.msz,2);
 });
 test('turning off sound silences already playing ambience and music without waiting for another tick',()=>{
  const {run}=optionFixture(1280,720);
