@@ -40,12 +40,21 @@ function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
 function menuButton(x,y,w,h,key,label,button,primary=false){
  const size=Math.min(20,Math.max(11,h*.38)),r=size*.76;
  menuBox(x,y,w,h,primary?'#784824':'#152537',primary?MENU_GOLD:'#88724d');
- const text=menuValueFit(label,w-2*r-17,size);
- const cx=x+(w-menuMeasure(text.text,text.font)-6)/2-r*.1;
- X.beginPath();X.fillStyle=['#30804c','#ad4335','#3167a9'][button];
- X.arc(cx,y+h/2,r,0,Math.PI*2);X.fill();
- tx(key,cx,y+h/2+size*.34,size,'#fff','center');
- tx(text.text,cx+r+5,y+h/2+text.font*.34,text.font,primary?MENU_PAPER:'#eaf0f3');
+ const pc=padPrompts.desktop(),ps=!pc&&padPrompts.family()==='PlayStation';
+ const glyph=buttonHint(key,['Enter','Esc','X'][button]);
+ const ksize=Math.max(10,size*.76);
+ const badge=pc?Math.max(2*r,menuMeasure(glyph,ksize)+8):2*r;
+ const text=menuValueFit(label,w-badge-17,size);
+ const cx=x+(w-menuMeasure(text.text,text.font)-6)/2;
+ if(pc){
+  menuBox(cx-badge/2,y+h/2-r*.8,badge,r*1.6,'#101b28','#d7b372');
+  tx(glyph,cx,y+h/2+ksize*.34,ksize,MENU_PAPER,'center');
+ }else{
+  X.beginPath();X.fillStyle=ps?'#101b28':['#30804c','#ad4335','#3167a9'][button];
+  X.arc(cx,y+h/2,r,0,Math.PI*2);X.fill();
+  tx(glyph,cx,y+h/2+size*.34,size,ps?['#9cccff','#ff988e','#fcb7ed'][button]:'#fff','center');
+ }
+ tx(text.text,cx+badge/2+5,y+h/2+text.font*.34,text.font,primary?MENU_PAPER:'#eaf0f3');
  menuRegion(x,y,w,h,()=>menuPress(button));
 }
 function civilizationLayout(w,h,index,count){

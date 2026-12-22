@@ -50,7 +50,7 @@ try{
       labels.push({value:String(value),left,right:left+width,y});
      };
      const proofs=[];
-     for(let i=0;i<9;i++){
+     for(let i=0;i<CK_TITLE_OPTIONS.length;i++){
       ti=i;labels.length=0;drawTitle();
       const layout=titleLayout(CW,CH,i),selected=CK_TITLE_OPTIONS[i][0];
       proofs.push({i,layout,selected,shown:labels.some(t=>t.value.startsWith(selected)),
@@ -59,8 +59,8 @@ try{
      return {proofs,width:CW,height:CH,cache:{width:ckTitleScene.width,height:ckTitleScene.height}};
     }finally{tx=priorTx;ti=priorSelection;drawTitle()}
    });
-   assert.equal(titleProof.width,viewport.width);
-   assert.equal(titleProof.height,viewport.height);
+   assert.equal(titleProof.width,Math.floor(viewport.width/.8));
+   assert.equal(titleProof.height,Math.floor(viewport.height/.8));
    assert.deepEqual(titleProof.cache,{width:960,height:540});
    for(const proof of titleProof.proofs){
     assert.ok(proof.shown,'title selection '+proof.selected+' remains visible at '+viewport.width);
@@ -68,6 +68,7 @@ try{
     assert.ok(proof.layout.start<=proof.i&&proof.i<proof.layout.start+proof.layout.visible);
    }
    await page.locator('#c').screenshot({path:output+'/figma-live-title-'+viewport.width+'x'+viewport.height+'.png'});
+   await page.evaluate(()=>{ui=1;rs()}); // Remaining HUD checks use CSS pixel coordinates.
    // Exercise the production Gamepad API edge reader and both preview exits.
    await page.evaluate(()=>{
     const buttons=Array.from({length:17},()=>({pressed:false,value:0}));

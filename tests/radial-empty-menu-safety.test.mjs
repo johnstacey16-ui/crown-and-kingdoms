@@ -18,7 +18,7 @@ function fixture(){
  const X={fillRect(){},beginPath(){},arc(){},fill(){},stroke(){},strokeRect(){}};
  const ctx=vm.createContext({CW:1280,CH:720,X,menu:null,DS:{},cs:()=>'',tx:s=>labels.push(String(s)),
    E:[],RE:[],ax:()=>0,yc:0});
- vm.runInContext(ui.slice(pageStart,uiEnd)+'\n'+
+ vm.runInContext(read('js/input-prompts.js')+'\n'+ui.slice(pageStart,uiEnd)+'\n'+
    'function handleMenuInput(){'+input.slice(inputStart,inputEnd)+'}\n'+
    'globalThis.page=radialMenuPage;globalThis.draw=drawRadial;globalThis.control=handleMenuInput;',ctx);
  return {ctx,labels};
@@ -111,7 +111,7 @@ test('list menu uses the same safe choices as the radial controller path',()=>{
  const labels=[];
  const ctx=vm.createContext({menu:null,CW:1280,CH:720,DS:{},X:{fillRect(){}},
   panel(){},cs:()=>'',tx:s=>labels.push(String(s))});
- vm.runInContext(ui.slice(pageStart,radialEnd)+
+ vm.runInContext(read('js/input-prompts.js')+'\n'+ui.slice(pageStart,radialEnd)+
   '\nfunction renderList(){'+body+'}\n'+
   'globalThis.listPage=listMenuPage;globalThis.renderList=renderList;',ctx);
  for(const items of [undefined,[],[null,42,{l:'',c:null},{l:'Ready',c:{},lk:''}]]) {

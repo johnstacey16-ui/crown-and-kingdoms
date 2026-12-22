@@ -247,6 +247,7 @@ const FOCUSED=[
  "tests/autosave-policy.test.mjs",
  "tests/control-group-save.test.mjs",
  "tests/gamepad-focus-edges.test.mjs",
+ "tests/desktop-controls.test.mjs",
  "tests/xbox-controller-contract.test.mjs",
  "tests/radial-empty-menu-safety.test.mjs",
  "tests/xbox-flat-field-isolation.test.mjs",
@@ -338,7 +339,8 @@ const CAMPAIGNS=Array.from({length:19},(_,i)=>({
 }));
 const BROWSER=[
  {label:'Battlefield artwork in Chromium',file:'tests/browser/battlefield-art.mjs',args:[]},
- {label:'Responsive multiplayer room in Chromium',file:'tests/browser/room-layout.mjs',args:[]}
+ {label:'Responsive multiplayer room in Chromium',file:'tests/browser/room-layout.mjs',args:[]},
+ {label:'PC keyboard and mouse in Chromium',file:'tests/browser/desktop-controls.mjs',args:[]}
 ];
 // Software/controller contracts, not measurements on physical Series S Edge.
 const XBOX=[

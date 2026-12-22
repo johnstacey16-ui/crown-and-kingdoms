@@ -12,6 +12,7 @@ function fixture(){
  const {source,sandbox,storage}=headlessGame();
  vm.createContext(sandbox);
  vm.runInContext(source+'\nglobalThis.evalGame=code=>eval(code);',sandbox);
+ vm.runInContext('ui=1;rs()',sandbox); // Measure pixel ratios at native UI scale.
  return {run:sandbox.evalGame,storage};
 }
 const get=run=>JSON.parse(run('JSON.stringify({mode,scale:perfRenderScale,gs,acc,active:!!canvasBenchmark,results:canvasBenchSummary&&canvasBenchSummary.results,ui:perfHud,units:S.us.length,buildings:S.bs.length})'));

@@ -22,6 +22,7 @@ function game(){
  sandbox.document.getElementById=id=>id==='ck-hud'?hud:original(id);
  vm.createContext(sandbox);
  vm.runInContext(source+'\nglobalThis.evaluate=code=>eval(code);',sandbox);
+ vm.runInContext('ui=1;rs()',sandbox); // Measure pixel ratios at native UI scale.
  return {run:sandbox.evaluate,storage,renders,hud};
 }
 test('optional native-resolution HUD keeps lower-pixel battlefield and stable world/cursor geometry',()=>{

@@ -1,15 +1,13 @@
+import {planTraining} from './helpers/ai-training.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import vm from 'node:vm';
-import {headlessGame} from './helpers/headless-game.mjs';
+import {researchScenario} from './helpers/ai-research.mjs';
 import { readFileSync } from 'node:fs';
 
 const ai = readFileSync(new URL('../js/ai-production.js', import.meta.url), 'utf8')+'\n'+
  readFileSync(new URL('../js/ai.js', import.meta.url), 'utf8');
 const aiPolicy = readFileSync(new URL('../js/ai-policy.js', import.meta.url), 'utf8');
 const aiDefence = readFileSync(new URL('../js/ai-defence.js', import.meta.url), 'utf8');
-assert.match(aiPolicy, /const ownInf=arm\.filter\(u=>INFARM\.has\(u\.k\)\)\.length,ownRanged=arm\.filter\(u=>ARCHARM\.has\(u\.k\)\)\.length,ownCav=arm\.filter\(u=>CAVARM\.has\(u\.k\)\)\.length/,
-  'AI research scoring must measure its own infantry, ranged and cavalry composition');
 assert.match(aiPolicy, /if\(k==='armR'&&ownRanged>=3\)score\+=32/);
 assert.match(aiPolicy, /if\(k==='armI'&&ownInf>=3\)score\+=30/);
 assert.match(aiPolicy, /if\(k==='armC'&&ownCav>=3\)score\+=32/);
@@ -23,8 +21,13 @@ assert.match(aiPolicy, /if\(k==='armI'&&humanRanged>=3\)score\+=12/,
 
 assert.match(aiPolicy, /if\(!e\.ld&&e\.k!=='fish'&&e\.k!=='trn'&&e\.k!=='cog'&&U\[e\.k\]\.dmg>=4\)\{navalThreatCount\+\+;hostileFleet\.push\(e\)\}/,
   'AI fleet planning must count only active hostile combat ships, excluding loaded, fishing, transport and trade ships');
-assert.match(ai, /my\.filter\(u=>u\.k==='gal'\)\.length\+queuedUnits\('gal'\)<Math\.min\(12,Math\.max\(4,2\+2\*navalThreatCount\)\)/,
-  'AI war-galley production must count living and queued galleys against a 4–12 ship threat-scaled cap');
+test('war galley cap scales from four to twelve with the hostile fleet',()=>{
+ for(const [threat,cap] of [[0,4],[3,8],[9,12]]){
+  const owned=Array(cap-2).fill('gal');
+  const result=planTraining({site:'dock',options:['gal'],owned,threat,queued:['gal'],sites:[{},{}]});
+  assert.deepEqual(result.orders,['gal'],'threat '+threat);
+ }
+});
 assert.match(ai, /const queuedUnits=k=>aiQueuedUnits\(bl,k\)/,
   'AI galley and other unit caps must use the shared malformed-queue-safe counter');
 assert.match(aiPolicy, /if\(!e\.ld&&e\.k!=='fish'&&e\.k!=='trn'&&e\.k!=='cog'&&U\[e\.k\]\.dmg>=4\)\{navalThreatCount\+\+;hostileFleet\.push\(e\)\}/, 'Garrisoned or otherwise loaded ships must not trigger enemy fleet threat responses');
@@ -37,18 +40,43 @@ assert.match(aiDefence, /if\(u\.tg===safe\)\{u\.o='i';u\.tg=null;u\.p=\[\];u\.rp
 console.log('ai-research-priority: military upgrades respond to own army composition and naval threats');
 
 
-function researchScenario(kind,keys,civ=2){
- const {source,sandbox}=headlessGame();
- vm.createContext(sandbox);
- vm.runInContext(source+`
-  seedOv=123456;kingdoms=2;msz=0;cmp=null;start();snd=0;S.us=[];S.bs=[];
-  S.civ=[0,${civ}];S.age[1]=3;S.tech[1]={};S.res[1]={w:3000,f:3000,g:3000,s:500};
-  const producer=addB(1,'${kind}',12,12,true);
-  for(const k of rsOf(producer))if(!${JSON.stringify(keys)}.includes(k))S.tech[1][k]=1;
-  const plan=(composition={})=>aiPlanResearch(1,{...aiTeamRoster(1),R:S.res[1],humanShips:[],composition});
-  globalThis.readResearch=code=>eval(code);`,sandbox);
- return sandbox.readResearch;
-}
+test('equal scores follow menu order and later sites see both active research and payment',()=>{
+ const run=researchScenario('smith',['armI','armR','armC'],0);
+ run(`globalThis.second=addB(1,'smith',20,20,true);
+  globalThis.third=addB(1,'smith',28,20,true);
+  S.res[1].f=300;plan()`);
+ assert.equal(run('producer.rs.k'),'armI');
+ assert.equal(run('second.rs.k'),'armR');
+ assert.equal(run('third.rs?.k'),undefined,'only 100 food remains for a 150 food upgrade');
+ assert.equal(run('S.res[1].f'),100);
+ run('S.res[1].f=150;plan()');
+ assert.equal(run('third.rs.k'),'armC');
+ assert.equal(run('S.res[1].f'),0);
+});
+
+test('each eligible choice is scored once per site and rejected orders leave the next site free',()=>{
+ const run=researchScenario('smith',['armI','armR','armC'],0);
+ run(`globalThis.second=addB(1,'smith',20,20,true);
+  const score=aiTechnologyPriority,submit=research;
+  globalThis.calls=[];
+  aiTechnologyPriority=(key,context)=>{calls.push(key);return score(key,context)};
+  research=(site,key)=>site!==producer&&submit(site,key);
+  plan()`);
+ assert.equal(run('calls.join()'),'armI,armR,armC,armI,armR,armC');
+ assert.equal(run('producer.rs?.k'),undefined);
+ assert.equal(run('second.rs.k'),'armI');
+ assert.equal(run('S.res[1].f'),2900);
+});
+
+test('a new research decision reflects changes to the field army',()=>{
+ const run=researchScenario('smith',['armI','armR','armC'],0);
+ for(const [kind,expected] of [['arc','armR'],['knight','armC'],['mil','armI']]){
+  run(`producer.rs=null;S.us=[];
+   for(let i=0;i<3;i++)addU(1,'${kind}',30+i,30);
+   plan()`);
+  assert.equal(run('producer.rs.k'),expected);
+ }
+});
 
 test('Elite Steppe Lancer AI requires four fielded or paid riders and the whole budget',()=>{
  const run=researchScenario('stable',['eliteSteppe']);

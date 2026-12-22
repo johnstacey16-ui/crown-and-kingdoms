@@ -2,7 +2,7 @@
 'use strict';
 const cv=document.getElementById('c'),WORLD_X=cv.getContext('2d'),
   hudCanvas=document.getElementById('ck-hud'),HUD_X=hudCanvas?.getContext('2d')||null;
-let X=WORLD_X,CW=0,CH=0,DPR=1,gq=1,ui=1,br=1,mm={x:0,y:0,w:216};
+let X=WORLD_X,CW=0,CH=0,DPR=1,gq=1,ui=.8,br=1,mm={x:0,y:0,w:216};
 // Only reallocate Canvas2D backing stores when dimensions change. Reassigning
 // the same size destroys GPU contents and can trigger black flashes on Xbox Edge.
 const rs=()=>{
@@ -78,12 +78,12 @@ function clampCam(){
 const ctr=(x,y)=>{cam.x=(x-y)*TW/2-CW/2;cam.y=(x+y)*TH/2-groundLift(x,y)*zm-CH/2;clampCam()};
 function start(options){if(canvasBenchmark)stopCanvasBenchmark(true);canvasBenchSummary=null;selectedXboxPicturePreset=-1;resetAdaptivePictureSampling();
 if(perfRenderScale!==1||perfSharpHud){perfRenderScale=1;perfSharpHud=0;rs()}
-perfTestMatch=0;lastAutoSaveAt=-60000;resetSavePerformanceMetrics();newGame(0,options);if(!cmp&&gameMode===1){for(let t=0;t<S.teamN;t++){S.res[t]={f:2000,w:2000,g:2000,s:2000};S.age[t]=3;grantCivilizationAgeResearch(t);grp(t,'knight',6);grp(t,'arc',8);grp(t,'ram',2)}}else if(!cmp&&gameMode===2){for(let t=0;t<S.teamN;t++){S.res[t]={f:500,w:500,g:500,s:500};grp(t,'vil',5)}}if(!cmp&&startArmy>0){for(let t=0;t<S.teamN;t++){if(startArmy===1)grp(t,'scout',2);else if(startArmy===2){grp(t,'mil',3);grp(t,'arc',2)}else if(startArmy===3){grp(t,'mil',4);grp(t,'arc',4);grp(t,'ram',1)}}}if(vm===3)for(let t=0;t<S.teamN;t++){const tc=S.bs.find(b=>b.t===t&&b.k==='tc');if(!tc)continue;const p=spawnPos(tc);if(p)addU(t,'king',p[0],p[1])}mode='play';menu=place=null;fx=[];corp=[];rub=[];notes=[];idleI=0;queueWarm();PT.length=0;note('Left stick moves the cursor, A selects, hold RT for the command menu, D-pad quick-selects');note('You lead the '+CIV[S.civ[0]].n+(S.teamN>2?' against '+(S.teamN-1)+' rival kingdoms':' vs the '+CIV[S.civ[1]].n)+': '+CIV[S.civ[0]].d);if(vm===6)note('Sudden Death: protect your starting Town Centre; losing it eliminates your kingdom and extra Town Centres are disabled')}
+perfTestMatch=0;lastAutoSaveAt=-60000;resetSavePerformanceMetrics();newGame(0,options);if(!cmp&&gameMode===1){for(let t=0;t<S.teamN;t++){S.res[t]={f:2000,w:2000,g:2000,s:2000};S.age[t]=3;grantCivilizationAgeResearch(t);grp(t,'knight',6);grp(t,'arc',8);grp(t,'ram',2)}}else if(!cmp&&gameMode===2){for(let t=0;t<S.teamN;t++){S.res[t]={f:500,w:500,g:500,s:500};grp(t,'vil',5)}}if(!cmp&&startArmy>0){for(let t=0;t<S.teamN;t++){if(startArmy===1)grp(t,'scout',2);else if(startArmy===2){grp(t,'mil',3);grp(t,'arc',2)}else if(startArmy===3){grp(t,'mil',4);grp(t,'arc',4);grp(t,'ram',1)}}}if(vm===3)for(let t=0;t<S.teamN;t++){const tc=S.bs.find(b=>b.t===t&&b.k==='tc');if(!tc)continue;const p=spawnPos(tc);if(p)addU(t,'king',p[0],p[1])}mode='play';menu=place=null;fx=[];corp=[];rub=[];notes=[];idleI=0;queueWarm();PT.length=0;note(typeof desktopInput!=='undefined'&&desktopInput.active?'Left-click selects • Right-click orders • H finds your Town Centre • Tab opens commands':buttonHint('Left stick moves the cursor, A selects, hold RT for the command menu, D-pad quick-selects'));note('You lead the '+CIV[S.civ[0]].n+(S.teamN>2?' against '+(S.teamN-1)+' rival kingdoms':' vs the '+CIV[S.civ[1]].n)+': '+CIV[S.civ[0]].d);if(vm===6)note('Sudden Death: protect your starting Town Centre; losing it eliminates your kingdom and extra Town Centres are disabled')}
 const vis=e=>e.t===0||S.vs[(e.y|0)*W+(e.x|0)];
 /* Civilization roster/unique technologies: js/civilizations.js. */
 /* Xbox picture presets and adaptive frame sampling: js/engine-picture.js. */
 function setQ(v){gq=v;rs();sset()}
-function autoPause(){if(mode==='play'){if(typeof canvasBenchmark!=='undefined'&&canvasBenchmark)stopCanvasBenchmark(true);cancelGameplayGestures();if((typeof perfTestMatch==='undefined'||!perfTestMatch)&&!(window.CK_NET&&window.CK_NET.isRunning()))saveG(true);mode='pause';pm=0}}
+function autoPause(){if(typeof desktopInput!=='undefined')desktopInput.reset();if(mode==='play'){if(typeof canvasBenchmark!=='undefined'&&canvasBenchmark)stopCanvasBenchmark(true);cancelGameplayGestures();if((typeof perfTestMatch==='undefined'||!perfTestMatch)&&!(window.CK_NET&&window.CK_NET.isRunning()))saveG(true);mode='pause';pm=0}}
 /* ===== CONTROLLER INPUT ===== */
 const GAR={dock:5,tc:15,castle:20,krepost:20,tower:5,bombardTower:5,donjon:5,fchurch:10},MT=[{n:'Arabia',l:1,f:1,m:1},{n:'Black Forest',l:.4,f:3,m:.8},{n:'Lakes',l:3,f:.7,m:1},{n:'Open Plains',l:.3,f:.25,m:1.5},{n:'Desert Oasis',l:.5,f:.3,m:1.2,pal:1},{n:'Frozen North',l:1.3,f:1.2,m:1,pal:2},{n:'Coastal',l:.3,f:.6,m:1.2,cs:1},{n:'Mediterranean',l:.2,f:.7,m:1.2,rv:0,sea:1},{n:'Gold Rush',l:.4,f:.5,m:2.6,gd:1,rv:0},{n:'Highland Pass',l:.3,f:.6,m:1.6,rg:1,rv:0,pal:3},{n:'Scattered Lakes',l:.2,f:.7,m:1.5,arch:1,rv:0},{n:'Twin Lakes',l:.6,f:.8,m:1.1,lake:1,rv:0}];
 const MA={jan:1,winged:1,dromon:1,condottiero:1,siegeTower:-2,mil:0,spear:0,knight:2,gal:1,cata:2,ele:3,tk:7,saml:1,eled:2,bers:0,fish:1,trn:2,eagle:0,cavarch:0,turtle:2,orgun:2,caravel:0,arambai:0,rattan:0,batele:1,konnik:2,footkonnik:2,keshik:1,kipchak:0,steppe:0,flamecamel:0,leitis:1,coust:2,flemish:1},PRA={winged:2,ghulam:3,longship:3,dromon:6,siegeTower:100,mil:1,petard:2,scout:2,knight:2,skirm:3,ram:50,gal:3,trn:2,camel:0,cata:3,ele:2,tk:2,saml:1,eled:2,fish:2,eagle:3,cavarch:0,turtle:7,orgun:4,caravel:5,arambai:1,rattan:4,batele:2,ballistaEle:3,konnik:2,footkonnik:2,keshik:2,kipchak:0,steppe:1,flamecamel:0,leitis:1,coust:2,flemish:1};
@@ -120,6 +120,11 @@ let lastAutoSaveAt=-60000;
  * fixed scene. Run only in the offline bundled test match, never in multiplayer.
  * Freeze simulation during measurements, not the visual renderer. Save and
  * restore prior game speed; comparison is invalidated if the tab is hidden. */
+function exitGameError(){
+ if(window.CK_NET&&window.CK_NET.snapshot().roomCode)window.CK_NET.leaveToTitle();
+ else mode='title';
+ menu=place=null;CK_ERR=null;acc=0;
+}
 function frame2(now){
  const timing=!!perfHud,loopStart=timing?performance.now():0,rafMs=Math.max(0,now-last);
  if(typeof resetGraphicsTraceFrame==='function')resetGraphicsTraceFrame();
@@ -131,9 +136,10 @@ function frame2(now){
   else sampleAdaptivePicture(now,rafMs);
   const padStart=timing?performance.now():0;
   readPad();
+  desktopInput.frame(dt);
   if(timing)perfPadMs=performance.now()-padStart;
   if(mode==='error'){
-   if(E[0]||E[1]){if(window.CK_NET&&window.CK_NET.snapshot().roomCode)window.CK_NET.leaveToTitle();else mode='title';menu=place=null;CK_ERR=null;acc=0}
+   if(E[0]||E[1])exitGameError();
    drawError();return;
   }
   if(GRAPHICS_RECOVERY.lost.size&&!window.CK_NET?.isRunning?.()){acc=0;return}
@@ -169,13 +175,14 @@ function frame2(now){
   if(typeof GRAPHICS_TRACE!=='undefined')captureGraphicsTraceFrame(now,rafMs);
  }
 }
-function sset(){try{localStorage.setItem('ck_set',JSON.stringify({ui,br,msz,diff,aiDifficultyVersion:2,vm,scoreLimit,mt,mapLayout,civ,zm,gq,aip,kingdoms,startRes,startArmy,startAge,startVillagers,gameMode,perfHud,vol:VOL,rmb,snd,mus,camspd,cspd,dz,dzr}))}catch(e){}}
+function sset(){try{localStorage.setItem('ck_set',JSON.stringify({ui,br,msz,diff,aiDifficultyVersion:2,vm,scoreLimit,mt,mapLayout,civ,zm,gq,aip,kingdoms,startRes,startArmy,startAge,startVillagers,gameMode,perfHud,vol:VOL,rmb,snd,mus,camspd,cspd,dz,dzr,buttonStyle:padPrompts.preference}))}catch(e){}}
 try{hs=[0,1,2].some(n=>!!localStorage.getItem(skey(n)))||!!localStorage.getItem('ck_autosave')}catch(e){}
 try{BM=JSON.parse(localStorage.getItem('ck_map'))||{}}catch(e){}
 try{
  const st=JSON.parse(localStorage.getItem('ck_set')||'null');
  if(st&&typeof st==='object'&&!Array.isArray(st)){
   const setting=(value,min,max,fallback)=>Number.isFinite(value)&&value>=min&&value<=max?value:fallback;
+  padPrompts.restore(st.buttonStyle);
   ui=[.8,1,1.25,1.5].includes(st.ui)?st.ui:ui;
   br=setting(st.br,.6,1.5,br);
   msz=Number.isInteger(st.msz)?cl(st.msz,0,3):msz;
@@ -212,10 +219,23 @@ if(window.CK_STORAGE)window.CK_STORAGE.restoreMissing().then(()=>refreshSlots())
 try{if('serviceWorker' in navigator&&window.location&&window.location.protocol==='https:')navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})}catch(e){}
 try{const ael=document.getElementById('ck-assets');if(ael&&ael.textContent&&ael.textContent.trim()!=='{}')loadAssetPack(JSON.parse(ael.textContent));if(window.CK_ASSETS)loadAssetPack(window.CK_ASSETS)}catch(e){};fetch('./assets/atlas-manifest.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Asset manifest unavailable');return r.json()}).then(pack=>{if(pack&&typeof pack==='object')loadAssetPack(pack)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause()});addEventListener('blur',autoPause);
-addEventListener('keydown',e=>{if(e.target?.closest?.('.ck-room-overlay'))return;menuKey(e);if(e.key&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Enter','Escape','Tab','PageUp','PageDown'].includes(e.key))e.preventDefault()},{passive:false});
+desktopInput.install();
+addEventListener('keydown',e=>{
+ if(e.target?.closest?.('.ck-room-overlay,input,textarea,select,[contenteditable]')||e.isComposing)return;
+ if(mode==='play'){desktopInput.keydown(e);return}
+ if(mode==='multiplayer')return;
+ if(mode==='remap'&&e.key==='Escape'){e.preventDefault();rw=0;mode=rbk;return}
+ if(mode==='error'&&['Escape','Enter'].includes(e.key)){e.preventDefault();exitGameError();return}
+ if(mode==='pause'&&['F3','F10'].includes(e.key)){
+  e.preventDefault();if(!e.repeat){desktopInput.activate();menuPress(1)}return;
+ }
+ if(mode==='tree'&&e.key==='F5'){e.preventDefault();if(!e.repeat)menuPress(1);return}
+ menuKey(e);if(e.key&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Enter','Escape','Tab','PageUp','PageDown'].includes(e.key))e.preventDefault()},{passive:false});
 addEventListener('click',pointMenu);
 addEventListener('wheel',event=>{
- if(event.target!==cv||!event.deltaY||!['setup','civilizations','tree','title'].includes(mode))return;
+ if(mode==='play'){desktopInput.wheel(event);return}
+ if(event.target!==cv||!event.deltaY||!['setup','civilizations','tree','title','pause','camp','slots','opts','info','brief'].includes(mode))return;
+ desktopInput.activate();
  menuPress(event.deltaY>0?13:12);
 },{passive:true});
 addEventListener('contextmenu',e=>{if(!e.target?.closest?.('.ck-room-overlay'))e.preventDefault()});addEventListener('wheel',e=>{if(!e.target?.closest?.('.ck-room-overlay'))e.preventDefault()},{passive:false});

@@ -1,9 +1,19 @@
+import {planTraining} from './helpers/ai-training.mjs';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import {researchScenario} from './helpers/ai-research.mjs';
 
-const ai = readFileSync(new URL('../js/ai-production.js', import.meta.url), 'utf8');
-assert.match(ai, /for\(const b of bl\)if\(b\.done&&b\.hp>0&&B\[b\.k\]\?\.tr&&b\.k!=='tc'&&!b\.rs&&Array\.isArray\(b\.q\)&&b\.q\.length<2\)/,
-  'AI must train only at living completed production sites with valid queues and no research in progress');
-assert.match(ai, /for\(const b of bl\)if\(b\.done&&b\.hp>0&&rsOf\(b\)\.length&&!b\.rs&&\(!Array\.isArray\(b\.q\)\|\|!b\.q\.length\)\)/,
-  'AI must research only in living completed buildings with no active production');
+const sites=[{hp:0},{done:false},{k:'tc'},{rs:{k:'loom'}},{q:null},{q:{}},
+ {q:[{k:'mil'},{k:'mil'}]},{q:[{k:'mil'}]}];
+assert.deepEqual(planTraining({options:['mil'],sites}),{orders:['mil'],draws:1},
+ 'only the live, complete, non-researching site with a free slot trains');
+const run=researchScenario('smith',['armI'],0);
+run(`globalThis.disabled=[{hp:0},{done:false},{q:[{k:'mil'}]},{rs:{k:'armR'}}];
+ for(const state of disabled){
+  Object.assign(producer,{done:true,hp:100,q:[],rs:null},state);
+  plan();
+  if(producer.rs?.k==='armI')throw Error('ineligible site started research');
+ }`);
+assert.equal(run('S.res[1].f'),3000,'busy, destroyed and unfinished sites spend nothing');
+run('producer.rs=null;plan()');
+assert.equal(run('producer.rs.k'),'armI');
 console.log('ai-live-production-sites: production and research decisions ignore destroyed buildings and malformed queues');

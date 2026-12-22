@@ -1,3 +1,4 @@
+import {planTraining} from './helpers/ai-training.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -33,8 +34,10 @@ test('AI production queues are object records and skirmish upgrade durations rem
 });
 test('AI unit caps use shared queued-unit counter for naval and land orders',()=>{
  assert.match(ai,/const queuedUnits=k=>aiQueuedUnits\(bl,k\)/);
- for(const kind of ['gal','fish','scout'])
-  assert.ok(ai.includes("queuedUnits('"+kind+"')"),'unit cap checks '+kind);
+ for(const [site,kind,limit] of [['dock','gal',4],['dock','fish',3],['stable','scout',2]]){
+  const result=planTraining({site,options:[kind],queued:Array(limit).fill(kind)});
+  assert.deepEqual(result,{orders:[],draws:0},kind);
+ }
  assert.ok(!ai.includes("q=>q==='gal'"),'AI must not compare queue records directly to strings');
  const d=[
   {k:'dock',hp:100,q:[{k:'gal',t:10},{k:'fish',t:4}]},
@@ -67,4 +70,34 @@ test('trade production and Silk Road share a two-merchant limit per transport ty
   home.q.push({k:kind});
   assert.equal(canExpand(1,home,merchants,[home]),false,'one paid and one living');
  }
+});
+
+
+test('each site sees earlier successful orders, while failed training reserves nothing',()=>{
+ for(const [site,kind,limit] of [['dock','gal',4],['dock','fish',3],['stable','scout',2],['dock','demo',3]]){
+  const owned=Array(limit-2).fill(kind);
+  const plan=planTraining({site,options:[kind],owned,queued:[kind],sites:[{reject:true},{},{}]});
+  assert.deepEqual(plan.orders,[kind,kind],kind);
+  assert.equal(plan.draws,2,'no draw for a capped site');
+ }
+});
+
+test('land counters rank the field army independently of queued orders and preserve stable ties',()=>{
+ const options=['mil','camel','spear','skirm'];
+ const composition={humanCav:4,humanRanged:4};
+ assert.deepEqual(planTraining({options,composition,sites:[{},{}]}),{orders:['spear','spear'],draws:0});
+ assert.deepEqual(planTraining({options,composition,owned:['spear']}).orders,['skirm']);
+ // A 4-point lead in group score exactly offsets the penalty for one owned spear.
+ assert.deepEqual(planTraining({options:['skirm','spear'],composition:{humanCav:10,humanRanged:4},
+  owned:['spear']}).orders,['spear']);
+ assert.deepEqual(planTraining({options}),{orders:['mil'],draws:1});
+});
+
+test('coastal siege and fleet responses precede fallback in the original order',()=>{
+ const request={site:'dock',options:['gal','fire','hulk','demo','cgal','dromon'],
+  ships:['gal','fire','gal','gal'],owned:['fire'],tech:{chem:1},coast:true};
+ assert.deepEqual(planTraining({...request,sites:Array(6).fill({})}),
+  {orders:['dromon','dromon','dromon','cgal','demo','demo'],draws:0});
+ assert.deepEqual(planTraining({...request,coast:false,sites:[{},{},{}]}),
+  {orders:['demo','demo','hulk'],draws:0});
 });

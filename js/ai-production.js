@@ -2,76 +2,167 @@
  * Classic browser script with shared game state. Loaded before ai.js.
  * Behaviour and numeric thresholds are carried verbatim from ai.js.
  */
-// The strategic coordinator invokes production after constructing/advancing
-// its economy. Keep all queue caps, age-saving and counter-choice decisions
-// together; this helper does not own the tick cadence or the entity roster.
-function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,navalThreatCount,composition,relicHunt}){
+// Only existing units affect counter scores. A building may queue a unit
+// during this pass, but it cannot change the field army until a later tick.
+function aiLandCounterOrder(civ,composition,powderThreat,owned){
  const {humanCav,humanRanged,humanSiege,humanInf}=composition;
- const powderThreat=humanArmy?.filter(u=>GUNPOWDER_UNITS.has(u.k)).length||0;
-const queuedUnits=k=>aiQueuedUnits(bl,k);
-// Breachers are reserved for an escorted push against known walls or gates.
-const known=S.ai?.[t]?.kn;
-const breaching=arm.length>=8&&known&&[...known].some(b=>aiPetardWall(t,b));
-const needSiegeTower=breaching&&arm.filter(u=>INFARM.has(u.k)).length>=8&&
- !my.some(u=>u.k==='siegeTower')&&queuedUnits('siegeTower')===0&&[...known].some(b=>siegeTowerEligibleWall(t,b));
-// Feudal→Castle advancement needs 800 food / 200 gold; otherwise
-// constant paid soldier training can indefinitely consume the age-up budget.
-// Keep normal defense/production while enemies are at the home Town Centre.
-const savingCastleAge=S.age[t]===1&&vil.length>=22&&arm.length>=8&&ageRequirements(t).ready&&
- !humanArmy.some(u=>d2(u.x,u.y,tc)<15);
-const ageReserve=savingCastleAge&&ageAdvanceOffer(t).cost;
-const affordable=k=>{
- const cost=typeof unitTrainingCost==='function'?unitTrainingCost(t,k):U[trainingUnitKind(k)].cost;
- if(!can(t,cost))return false;
- return !savingCastleAge||k==='mercKipchak'||(!cost.f&&!cost.g)||
-  (R.f-(cost.f||0)>=ageReserve.f&&R.g-(cost.g||0)>=ageReserve.g);
-};
-for(const b of bl)if(b.done&&b.hp>0&&B[b.k]?.tr&&b.k!=='tc'&&!b.rs&&Array.isArray(b.q)&&b.q.length<2){const o=trOf(b).filter(k=>U[trainingUnitKind(k)]&&affordable(k)&&(!relicHunt||k!=='mon')&&unitTrainingUnlock(b,k,S).state==='available'&&(typeof unitEffectiveAge==='function'?unitEffectiveAge(t,k):U[k].age)<=S.age[t]&&(k!=='mil'||S.age[t]>0||my.filter(u=>u.k==='mil').length+queuedUnits('mil')<3)&&k!=='trn'&&(k!=='fish'||my.filter(u=>u.k==='fish').length+queuedUnits('fish')<3)&&(k!=='gal'||my.filter(u=>u.k==='gal').length+queuedUnits('gal')<Math.min(12,Math.max(4,2+2*navalThreatCount)))&&(k!=='fire'||my.filter(u=>u.k==='fire').length+queuedUnits('fire')<Math.min(8,Math.max(3,2+navalThreatCount)))&&(!['longship','hulk','turtle'].includes(k)||my.filter(u=>u.k===k).length+queuedUnits(k)<Math.min(8,Math.max(3,navalThreatCount+2)))&&(k!=='demo'||my.filter(u=>u.k==='demo').length+queuedUnits('demo')<3)&&(k!=='siegeTower'||needSiegeTower&&queuedUnits('siegeTower')===0)&&(k!=='petard'||breaching&&my.filter(u=>u.k==='petard').length+queuedUnits('petard')<2)&&(!['cgal','dromon'].includes(k)||my.filter(u=>u.k===k).length+queuedUnits(k)<4)&&(k!=='scout'||my.filter(u=>u.k==='scout').length+queuedUnits('scout')<2)&&((k!=='cart'&&k!=='cog')||aiCanExpandTrade(t,b,my,bl)));if(o.length){const isDock=b.k==='dock',enemyShips=humanShips.length,counterPlans=isDock?(enemyShips?[{threat:enemyShips,units:humanShips.some(u=>u.k==='fire')?['longship','gal']:['gal']}]:[]):[{threat:powderThreat,minimum:2,units:['condottiero'],own:['condottiero']},{threat:humanCav,minimum:2,units:['spear','camel'],own:['spear','camel']},{threat:S.civ?.[t]===18?humanRanged:0,minimum:3,units:['huskarl'],own:['huskarl']},{threat:humanRanged,minimum:3,units:['ghulam'],own:['ghulam']},{threat:humanRanged,minimum:3,units:['skirm','knight','cata'],own:['skirm','knight','cata']},{threat:humanSiege,minimum:1,units:['knight','mil','scout'],own:['knight','mil','scout']},{threat:S.civ?.[t]===17?humanInf:0,minimum:4,units:['cavarch'],own:['cavarch']},{threat:humanInf,minimum:4,units:['slinger','mang','scor','arc'],own:['slinger','mang','scor','arc']}].filter(p=>p.threat>=p.minimum).map(p=>({...p,score:p.threat-my.filter(u=>p.own.includes(u.k)).length*2})).sort((a,b)=>b.score-a.score);const counterChoices=counterPlans.flatMap(p=>p.units.map(k=>({k,score:p.score,owned:my.filter(u=>u.k===k).length}))).filter(q=>o.includes(q.k)).sort((a,b)=>(b.score-a.score)+(a.owned-b.owned)*4);const hulkCounter=isDock&&o.includes('hulk')&&humanShips.some(ship=>ship.k==='fire');const fireCounter=isDock&&enemyShips>0&&o.includes('fire')&&humanShips.some(u=>u.k==='gal')&&my.filter(u=>u.k==='fire').length+queuedUnits('fire')<Math.min(6,enemyShips*2);const demoCounter=isDock&&enemyShips>=4&&o.includes('demo')&&my.some(u=>u.k==='fire')&&my.filter(u=>u.k==='demo').length+queuedUnits('demo')<2;const dromonPlan=isDock&&o.includes('dromon')&&aiCoastalSiegeTargets(t).length>0&&my.some(u=>u.k==='gal'||u.k==='fire')&&my.filter(u=>u.k==='dromon').length+queuedUnits('dromon')<3;const cannonPlan=isDock&&S.age[t]>=3&&S.tech[t]?.chem&&o.includes('cgal')&&aiCoastalSiegeTargets(t).length>0&&my.some(u=>u.k==='gal'||u.k==='fire')&&my.filter(u=>u.k==='cgal').length+queuedUnits('cgal')<Math.min(4,1+Math.floor(my.filter(u=>u.k==='gal'||u.k==='fire').length/3));train(b,o.includes('mercKipchak')?'mercKipchak':o.includes('siegeTower')?'siegeTower':o.includes('petard')?'petard':dromonPlan?'dromon':cannonPlan?'cgal':demoCounter?'demo':hulkCounter?'hulk':fireCounter?'fire':counterChoices[0]?.k||pickW(o))}}
+ const plans=[
+  {threat:powderThreat,minimum:2,units:['condottiero']},
+  {threat:humanCav,minimum:2,units:['spear','camel']},
+  {threat:civ===18?humanRanged:0,minimum:3,units:['huskarl']},
+  {threat:humanRanged,minimum:3,units:['ghulam']},
+  {threat:humanRanged,minimum:3,units:['skirm','knight','cata']},
+  {threat:humanSiege,minimum:1,units:['knight','mil','scout']},
+  {threat:civ===17?humanInf:0,minimum:4,units:['cavarch']},
+  {threat:humanInf,minimum:4,units:['slinger','mang','scor','arc']}
+ ];
+ const choices=[];
+ for(const {threat,minimum,units} of plans){
+  if(!(threat>=minimum))continue;
+  const strength=units.reduce((sum,k)=>sum+owned(k),0);
+  const score=threat-2*strength;
+  for(const k of units)choices.push({k,score,priority:score-4*owned(k)});
+ }
+ // Preserve the original two stable sorts. Equal adjusted priorities favour
+ // the higher group score, then the declaration order above.
+ choices.sort((a,b)=>b.priority-a.priority||b.score-a.score);
+ return choices.map(choice=>choice.k);
 }
-// Research remains a separate, ordered phase after military queues.
-// Preserve the original age-saving gates and technology score comparator.
+
+function aiDockTrainingChoice(t,options,humanShips,owned,total){
+ const escorts=owned('gal')+owned('fire');
+ const cannonReady=S.age[t]>=3&&S.tech[t]?.chem&&options.includes('cgal');
+ if(escorts&&(options.includes('dromon')||cannonReady)&&aiCoastalSiegeTargets(t).length){
+  if(options.includes('dromon')&&total('dromon')<3)return 'dromon';
+  if(cannonReady&&total('cgal')<Math.min(4,1+Math.floor(escorts/3)))return 'cgal';
+ }
+ const enemyShips=humanShips.length;
+ if(!enemyShips)return;
+ if(enemyShips>=4&&options.includes('demo')&&owned('fire')&&total('demo')<2)return 'demo';
+ const enemyFire=humanShips.some(ship=>ship.k==='fire');
+ if(enemyFire&&options.includes('hulk'))return 'hulk';
+ if(options.includes('fire')&&humanShips.some(ship=>ship.k==='gal')&&
+    total('fire')<Math.min(6,enemyShips*2))return 'fire';
+ // Unlike land counters, fleet responses have a fixed preference order.
+ if(enemyFire&&options.includes('longship'))return 'longship';
+ if(options.includes('gal'))return 'gal';
+}
+
+function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,navalThreatCount,composition,relicHunt}){
+ const counts=new Map();
+ for(const unit of my)counts.set(unit.k,(counts.get(unit.k)||0)+1);
+ const owned=k=>counts.get(k)||0;
+ // Read live queues so each site sees only orders accepted by train().
+ const queuedUnits=k=>aiQueuedUnits(bl,k);
+ const total=k=>owned(k)+queuedUnits(k);
+ const known=S.ai?.[t]?.kn;
+ const breaching=arm.length>=8&&known&&[...known].some(b=>aiPetardWall(t,b));
+ const needSiegeTower=breaching&&arm.filter(u=>INFARM.has(u.k)).length>=8&&
+  !total('siegeTower')&&[...known].some(b=>siegeTowerEligibleWall(t,b));
+
+ // Keep the Castle Age reserve unless a home attack needs immediate defence.
+ const savingCastleAge=S.age[t]===1&&vil.length>=22&&arm.length>=8&&ageRequirements(t).ready&&
+  !humanArmy.some(u=>d2(u.x,u.y,tc)<15);
+ const ageReserve=savingCastleAge&&ageAdvanceOffer(t).cost;
+ const affordable=k=>{
+  const cost=unitTrainingCost(t,k);
+  if(!can(t,cost))return false;
+  return !savingCastleAge||k==='mercKipchak'||(!cost.f&&!cost.g)||
+   (R.f-(cost.f||0)>=ageReserve.f&&R.g-(cost.g||0)>=ageReserve.g);
+ };
+
+ function withinLimit(b,k){
+  switch(k){
+   case 'trn': return false;
+   case 'mon': return !relicHunt;
+   case 'mil': return S.age[t]>0||total(k)<3;
+   case 'fish':
+   case 'demo': return total(k)<3;
+   case 'gal': return total(k)<Math.min(12,Math.max(4,2+2*navalThreatCount));
+   case 'fire':
+   case 'longship':
+   case 'hulk':
+   case 'turtle': return total(k)<Math.min(8,Math.max(3,2+navalThreatCount));
+   case 'dromon':
+   case 'cgal': return total(k)<4;
+   case 'siegeTower': return needSiegeTower&&!queuedUnits(k);
+   case 'petard': return breaching&&total(k)<2;
+   case 'scout': return total(k)<2;
+   case 'cart':
+   case 'cog': return aiCanExpandTrade(t,b,my,bl);
+   default: return true;
+  }
+ }
+
+ let landCounters;
+ for(const b of bl){
+  if(!b.done||!(b.hp>0)||!B[b.k]?.tr||b.k==='tc'||b.rs||!Array.isArray(b.q)||b.q.length>=2)continue;
+  const options=trOf(b).filter(k=>unitTrainingUnlock(b,k,S).state==='available'&&
+   affordable(k)&&withinLimit(b,k));
+  if(!options.length)continue;
+
+  let choice=['mercKipchak','siegeTower','petard'].find(k=>options.includes(k));
+  if(!choice&&b.k==='dock'){
+   choice=aiDockTrainingChoice(t,options,humanShips,owned,total);
+  }else if(!choice){
+   if(!landCounters){
+    const powderThreat=humanArmy?.filter(u=>GUNPOWDER_UNITS.has(u.k)).length||0;
+    landCounters=aiLandCounterOrder(S.civ?.[t],composition,powderThreat,owned);
+   }
+   choice=landCounters.find(k=>options.includes(k));
+  }
+  // Consume seeded randomness only when no preferred order was available.
+  train(b,choice||pickW(options));
+ }
+}
+// These early investments can proceed while the AI saves for the next age.
+const AI_AGE_SAVING_EXCEPTIONS=new Set(['loom','gath','wheel','axe','saw']);
+// A zero score for these technologies means there is no current beneficiary.
+const AI_CONDITIONAL_RESEARCH=new Set(['ut2','eliteSteppe','ut17','ut18','ut18p','ut26']);
+
 function aiPlanResearch(t,{my,vil,arm,bl,tc,R,humanShips,composition}){
  const {humanCav,humanRanged,humanSiege,humanInf}=composition;
-const techContext={civId:S.civ?.[t],arm,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips};
-const techPriority=k=>aiTechnologyPriority(k,techContext);
-const nextAge=ageAdvanceOffer(t),agePrereqs=nextAge&&ageRequirements(t).ready;
-const savingForAge=!!(nextAge&&agePrereqs&&vil.length>=10&&!tc.rs&&S.age[t]<3);
-for(const b of bl)if(b.done&&b.hp>0&&rsOf(b).length&&!b.rs&&(!Array.isArray(b.q)||!b.q.length)){
- const choices=rsOf(b).filter(k=>{
-  const e=TE[k],cavalryRequirement={pala:['knight',4],savar:['knight',4],huss:['scout',4],wingedHussar:['scout',2]}[k];
-  if((aiArmyDependentCastleTech(k)||k==='ut2'||k==='eliteSteppe'||k==='ut17'||k==='ut18'||k==='ut18p')&&!techPriority(k))return false;
-  if(k==='ut17p'){
-   techContext.atheismPriority??=aiAtheismPriority(t);
-   if(!techContext.atheismPriority)return false;
+ const techContext={civId:S.civ?.[t],arm,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips};
+ const techPriority=k=>aiTechnologyPriority(k,techContext);
+ const nextAge=ageAdvanceOffer(t),agePrereqs=nextAge&&ageRequirements(t).ready;
+ const savingForAge=!!(nextAge&&agePrereqs&&vil.length>=10&&!tc.rs&&S.age[t]<3);
+ const pending=new Set();
+ for(const site of bl)if(site.rs)pending.add(site.rs.k);
+
+ for(const b of bl){
+  if(!b.done||!(b.hp>0)||b.rs||(Array.isArray(b.q)&&b.q.length))continue;
+  let best=null,bestScore=-Infinity;
+  for(const k of rsOf(b)){
+   if(!TE[k]||pending.has(k)||researchAutomaticPrerequisite(techContext.civId,k))continue;
+   if(researchProgress(b,k,S).state!=='available')continue;
+
+   // Quote each option once. Payment and the final legality check stay in research().
+   const cost=researchCost(b,k);
+   if(!can(t,cost))continue;
+   if(savingForAge&&!AI_AGE_SAVING_EXCEPTIONS.has(k)&&!aiCanResearchWhileSaving(R,cost,nextAge.cost))continue;
+   if(k==='ut33p'&&!aiNeedsRevolution(t,tc,vil,arm,R.f-cost.f))continue;
+   if(!aiResearchHasDemand(t,k,techContext,R))continue;
+   if(k==='ut17p'){
+    techContext.atheismPriority??=aiAtheismPriority(t);
+    if(!techContext.atheismPriority)continue;
+   }
+
+   // The roster is fixed for this pass. Resources and queues change at each site.
+   techContext.armyCounts??=aiResearchArmyCounts(arm);
+   const score=techPriority(k);
+   if(!score&&(aiArmyDependentCastleTech(k)||AI_CONDITIONAL_RESEARCH.has(k)))continue;
+   // Strict comparison keeps the first menu entry on ties, as in a stable sort.
+   if(score>bestScore){
+    best=k;
+    bestScore=score;
+   }
   }
-  if(cavalryRequirement){
-   const [kind,minimum]=cavalryRequirement;
-   const candidates=k==='wingedHussar'?my:arm;
-   if(candidates.filter(u=>u.k===kind&&!u.ld).length<minimum)return false;
+  if(best!==null){
+   research(b,best);
+   // Rejected and instantaneous orders do not leave a queue reservation.
+   if(b.rs)pending.add(b.rs.k);
   }
-  // Advanced economic investments need a real workforce on that resource.
-  if(e?.miningResource&&vil.filter(u=>u.hp>0&&!u.ld&&u.o==='g'&&u.ct===e.miningResource).length<3)return false;
-  if((k==='careening'||k==='dryDock')&&!my.some(u=>u.hp>0&&!u.ld&&U[u.k]?.sh&&U[u.k].dmg>0))return false;
-  if(k==='guilds'&&S.t-(S.ai?.[t]?.lastMarketTrade??-Infinity)>120)return false;
-  if(k==='ut26'&&(!bl.some(site=>site.k==='dock'&&site.done&&site.hp>0)||!techPriority(k)))return false;
-  if(k==='ut28p'&&vil.filter(u=>u.o==='g'&&u.ct==='w'&&u.hp>0&&!u.ld).length<3)return false;
-  if(k==='ut15'&&!bl.some(site=>aiCanExpandTrade(t,site,my,bl)))return false;
-  if(k==='caravan'&&!my.some(u=>(u.k==='cart'||u.k==='cog')&&u.hp>0&&!u.ld&&u.tradeDestKey&&!u.tradePaused))return false;
-  // Match the weapon used in combat, including Donjons and Fortified Churches.
-  if((k==='slit'||k==='gtow'||k==='keep')&&!bl.some(d=>d.done&&d.hp>0&&B[d.k]?.atk==='tw'))return false;
-  if(k==='heatedShot'&&(!humanShips.length||!bl.some(defence=>defence.done&&defence.hp>0&&(defence.k==='tower'||defence.k==='castle'))))return false;
-  if(k==='bombardTower'&&(!bl.some(defence=>defence.done&&defence.hp>0&&defence.k==='tower')||R.g<B.bombardTower.cost.g||R.s<B.bombardTower.cost.s))return false;
-  if(AI_DOCK_LINES.has(k)&&!aiDockRecipients(k,my,bl))return false;
-  if(k==='demolitionShip'&&!my.some(u=>u.k==='demo'&&u.hp>0&&!u.ld))return false;
-  if((k==='fishingLines'||k==='gillnets')&&!my.some(u=>u.k==='fish'&&u.hp>0&&!u.ld))return false;
-  if((k==='clinkerConstruction'||k==='carvelHull')&&!my.some(u=>u.hp>0&&!u.ld&&U[u.k]?.sh))return false;
-  if(!e||researchAutomaticPrerequisite(S.civ?.[t],k)||S.tech[t][k]||bl.some(other=>other.rs&&other.rs.k===k)||researchEffectiveAge(b,k,S.civ)>S.age[t]||(e.pre&&!S.tech[t][e.pre])||!can(t,researchCost(b,k)))return false;
- if(k==='ut33p'&&!aiNeedsRevolution(t,tc,vil,arm,R.f-researchCost(b,k).f))return false;
- if(savingForAge&&k!=='loom'&&k!=='gath'&&k!=='wheel'&&k!=='axe'&&k!=='saw'){return aiCanResearchWhileSaving(R,researchCost(b,k),nextAge.cost)}
- return true});
- choices.sort((a,b)=>techPriority(b)-techPriority(a));
- if(choices.length)research(b,choices[0])
-}
+ }
 }
 // Allow two live centres once the economy supports expansion, and a third in Imperial.
 // Town Centres still obey real building costs, available builders and terrain.

@@ -7,21 +7,36 @@ import {loadCoreGameSource} from '../scripts/runtime-sources.mjs';
 // Read the canonical browser-ordered runtime, not a hand-maintained pre-extraction subset.
 const html = loadCoreGameSource({includeUI:true,includeAssets:true});
 
-assert.match(html, /function research\(b,k\)\{if\(!b\|\|b\.hp<=0\|\|!b\.done\|\|!S\|\|!Number\.isInteger\(b\.t\)\|\|!S\.tech\[b\.t\]\|\|!B\[b\.k\]\)return false;const t=b\.t;/,
-  'Research must validate the building, match state and researching kingdom');
-assert.match(html, /if\(k==='age'\)\{if\(b\.k!=='tc'\)\{if\(!t\)note\('Advance Age requires a Town Centre'\);return false\}/,
-  'Age advancement must only start from a Town Centre');
-assert.match(html, /d=TE\[k\];if\(!d\|\|!Array\.isArray\(B\[b\.k\]\.rs\)\|\|!rsOf\(b\)\.includes\(k\)\)\{if\(!t\)note\('Research unavailable at this building'\);return false\}/,
-  'Unknown research and upgrades from the wrong building must be rejected before spending resources');
-const orderSource=html.slice(html.indexOf('function research(b,k)'),html.indexOf('function instantResearch('));
-const flow=['if(!can(t,d.cost))','pay(t,d.cost)','if(instantResearch(','b.rs={k,t:d.t}'];
-let position=-1;
-for(const step of flow){
- const next=orderSource.indexOf(step);
- assert.ok(next>position,'Research must check affordability and charge before instant or timed research: '+step);
- position=next;
+// A menu is never authority. Verify the real command path with a ledger
+// that records the order of affordability, payment and completion.
+const rules=readFileSync(new URL('../js/simulation-research.js',import.meta.url),'utf8');
+for(const civ of [0,18]){
+ const tc={t:0,k:'tc',done:true,hp:900,rs:null,q:[]};
+ const S={age:[0],tech:[{}],civ:[civ],bs:[tc]};
+ const actions=[];
+ const context={
+  S,TE:{loom:{cost:{g:50},age:0,t:25,n:'Loom'}},B:{tc:{rs:['loom']},bar:{rs:[]}},
+  rsOf:b=>context.B[b.k].rs,note(){},sfx(){},
+  can:(team,cost)=>{actions.push(['check',team,cost.g]);return true},
+  pay:(team,cost)=>{assert.equal(tc.rs,null);assert.equal(S.tech[0].loom,undefined);actions.push(['pay',team,cost.g])},
+  applyTechnologyUnitStats:()=>actions.push(['apply'])
+ };
+ const order=vm.runInNewContext(rules+'\n;research',context);
+ const bar={...tc,k:'bar'};
+ for(const [site,key] of [[bar,'age'],[bar,'loom'],[tc,'unknown'],[{...tc,t:1},'loom']]){
+  assert.equal(order(site,key),false);
+ }
+ context.S=null;
+ assert.equal(order(tc,'loom'),false);
+ context.S=S;
+ assert.deepEqual(actions,[],'invalid orders must stop before the economy');
+ assert.equal(order(tc,'loom'),true);
+ const expected=[['check',0,50],['pay',0,50]];
+ if(civ===18)expected.push(['apply']);
+ assert.deepEqual(actions,expected);
+ assert.equal(tc.rs?.k,civ===18?undefined:'loom');
+ assert.equal(S.tech[0].loom,civ===18?1:undefined);
 }
-assert.equal(orderSource.split('pay(t,d.cost)').length,2,'Both research paths share one payment');
 
 const techStart = html.indexOf('const TE={');
 const techEnd = html.indexOf('};', techStart);

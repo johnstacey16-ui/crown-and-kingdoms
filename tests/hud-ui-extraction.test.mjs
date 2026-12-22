@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
+const prompts=readFileSync(new URL('../js/input-prompts.js',import.meta.url),'utf8');
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const ui = readFileSync(new URL('../js/ui.js', import.meta.url), 'utf8');
 const engine = readFileSync(new URL('../engine.js', import.meta.url), 'utf8');
@@ -58,7 +59,7 @@ test('selected HUD safely renders stale buildings, corrupted queues and null/dea
  const themeStart=ui.indexOf('const CK_HUD_THEME='),themeEnd=ui.indexOf('function hudTopLayout(',themeStart);
  const layoutStart=ui.indexOf('function hudLowerLayout(');
  assert.ok(themeStart>=0&&themeEnd>themeStart&&layoutStart>themeEnd&&layoutStart<start);
- vm.runInContext(ui.slice(themeStart,themeEnd),ctx);
+ vm.runInContext(prompts+'\n'+ui.slice(themeStart,themeEnd),ctx);
  vm.runInContext(ui.slice(layoutStart,start),ctx);
  vm.runInContext(ui.slice(start,end),ctx);
  const expect=(selection,caption)=>{
@@ -200,7 +201,7 @@ test('compact lower HUD keeps selected information above D-pad shortcuts and the
   tx:(s,...args)=>painted.push([String(s),...args]),
   hudTopFit:(s)=>String(s)
  });
- vm.runInContext(ui.slice(ui.indexOf('const CK_HUD_THEME='),ui.indexOf('function hudTopLayout(')),ctx);
+ vm.runInContext(prompts+'\n'+ui.slice(ui.indexOf('const CK_HUD_THEME='),ui.indexOf('function hudTopLayout(')),ctx);
  vm.runInContext(ui.slice(begin,end),ctx);
  for(const [width,height] of [[360,720],[480,720],[720,720],[960,720],[480,480]]){
   const g=ctx.hudLowerLayout(width,height);

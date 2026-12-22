@@ -30,7 +30,7 @@ test('adaptive starts with sharp 50 percent and never reduces image quality belo
  assert.equal(run('perfRenderScale'),.5,'sustained slow frames cannot force blurry 40%');
  phase(run,18002,65);
  assert.equal(run('perfRenderScale'),.5);
- assert.equal(run('cv.width'),640);
+ assert.equal(run('cv.width'),800);
  assert.equal(run('currentXboxPicturePreset()'),3);
  assert.equal(storage.has('ck_set'),false);
 });

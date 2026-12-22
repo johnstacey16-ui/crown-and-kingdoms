@@ -61,7 +61,7 @@ test('standalone hosted acceptance modes share one plan without repeating expens
   Array.from({length:19},(_,i)=>String(i)));
  assert.ok(campaigns.every(x=>x.file==='tests/simulation-smoke.test.mjs'));
  assert.deepEqual(checkPlan('browser').map(x=>x.file),[
-  'tests/browser/battlefield-art.mjs','tests/browser/room-layout.mjs'
+  'tests/browser/battlefield-art.mjs','tests/browser/room-layout.mjs','tests/browser/desktop-controls.mjs'
  ]);
  const xbox=checkPlan('xbox-contracts');
  assert.ok(xbox.length>=8);
@@ -95,7 +95,7 @@ test('hosted jobs group failures and write an accurate summary without aborting 
 });
 test('browser and Xbox software contracts never present themselves as hardware acceptance',()=>{
  const browser=checkPlan('browser');
- assert.equal(browser.length,2);
+ assert.equal(browser.length,3);
  assert.ok(browser.every(x=>x.file.startsWith('tests/browser/')));
  const xbox=checkPlan('xbox-contracts');
  assert.ok(xbox.every(x=>x.file.startsWith('tests/')&&x.file.endsWith('.test.mjs')));

@@ -76,7 +76,7 @@ function drawPerfOverlay(dt){
 }
 
 const ovr=()=>{const w=Math.min(CW-80,(CH-190)*2)|0;return{x:(CW-w)/2,y:(CH-w/2)/2+12,w,h:w/2}};
-function drawOv(){const o=ovr();X.fillStyle='rgba(0,0,0,.85)';X.fillRect(0,0,CW,CH);minimapDraw(o,2);tx('OVERVIEW'+(S.teamN>2?'    Blue: You  Red/Purple/Gold: rivals':'')+'    LS: cursor   Y: focus   B / RB / View: close',CW/2,o.y-16,S.teamN>2?17:22,'#f2c14e','center')}
+function drawOv(){const o=ovr();X.fillStyle='rgba(0,0,0,.85)';X.fillRect(0,0,CW,CH);minimapDraw(o,2);tx('OVERVIEW'+(S.teamN>2?'    Blue: You  Red/Purple/Gold: rivals':'')+buttonHint('    LS: cursor   Y: focus   B / RB / View: close'),CW/2,o.y-16,S.teamN>2?17:22,'#f2c14e','center')}
 
 /* Technology tree, objectives and controller help screens. Shared engine state is read when called. */
 /* Display the real civilization-eligible lines, not raw generic building data.
@@ -302,8 +302,8 @@ function drawObj(){
  X.fillStyle='rgba(219,184,114,.4)';X.fillRect(l.x+24,l.y+56,l.textWidth,1);
  l.rows.forEach(({value,color},i)=>tx(value,l.x+24,l.y+86+i*l.line,l.size,color||'#e2e8f0'));
  const footerSize=Math.min(16,l.size);
- if(l.count>1)tx('D-pad Left/Right: pages',CW/2,l.y+l.h-48,footerSize,'#9ae6b4','center');
- tx('A / B / View / RB / Menu: back',CW/2,l.y+l.h-28,footerSize,'#9ae6b4','center');
+ if(l.count>1)tx(buttonHint('D-pad Left/Right: pages','Left / Right to change pages'),CW/2,l.y+l.h-48,footerSize,'#9ae6b4','center');
+ tx(buttonHint('A / B / View / RB / Menu: back','Enter or Esc to return'),CW/2,l.y+l.h-28,footerSize,'#9ae6b4','center');
 }
 function objectiveCtl(){
  if(E[0]||E[1]||E[8]||E[9]||E[5]){mode=omr;return}
@@ -313,30 +313,88 @@ function objectiveCtl(){
 }
 function drawInfo2(){
  titleBg();
- const l=infoLayout(CW,CH),pages=infoPages(inf==='c',l),page=Math.max(0,Math.min(infoPage,pages.length-1));
+ const controls=inf==='c',l=infoLayout(CW,CH,controls),pages=infoPages(controls,l);
+ const page=Math.max(0,Math.min(infoPage,pages.length-1));
  panel(l.x,l.y,l.w,l.h);
- tx(inf==='c'?'CONTROLS':'ABOUT',l.x+18,l.y+36,l.titleSize,'#f5d27b');
- tx((page+1)+' / '+pages.length,l.x+l.w-18,l.y+35,13,'#cbd5e1','right');
- X.fillStyle='rgba(219,184,114,.4)';X.fillRect(l.x+18,l.y+48,l.w-36,1);
- let y=l.y+58;
+ tx(controls?'CONTROLS':'ABOUT',l.x+18,l.y+34,l.titleSize,'#f5d27b');
+ tx((page+1)+' / '+pages.length,l.x+l.w-18,l.y+33,14,'#cbd5e1','right');
+ X.fillStyle='rgba(219,184,114,.4)';X.fillRect(l.x+18,l.y+46,l.w-36,1);
+ guideTargets.length=0;
+ if(controls)drawGuideNavigation(l,page,pages.length);
+ let y=l.y+l.top;
  for(const item of pages[page]){
   const h=item.height;
   X.fillStyle='rgba(7,15,20,.52)';X.fillRect(l.x+14,y,l.w-28,h-5);
   X.fillStyle='rgba(219,184,114,.58)';X.fillRect(l.x+14,y+5,2,h-15);
   tx(item.label,l.x+25,y+l.line,l.labelSize,'#f5d27b');
-  item.lines.forEach((line,i)=>tx(line,l.x+25,y+l.line*(i+2),l.size,'#e3e8eb'));
+  item.lines.forEach((line,i)=>tx(line,l.x+25+l.column,y+l.line*(i+(l.column?1:2)),l.size,'#e3e8eb'));
   y+=h;
  }
- tx(menuFit('D-pad Left/Right: pages   •   A / B / Menu: back',l.w-36,l.footerSize),
+ if(!controls)tx(menuFit(buttonHint('D-pad Left/Right: pages   •   A / B / Menu: back','Arrows or wheel to turn pages    •    Esc to return'),l.w-36,l.footerSize),
   CW/2,l.y+l.h-20,l.footerSize,'#9ae6b4','center');
 }
+
+const guideTargets=[];
+const guideNames=['Keyboard & Mouse','Xbox','PlayStation'];
+let guideTab=1,guideReturn='title';
+function openControls(){
+ guideReturn=mode==='pause'?'pause':'title';
+ guideTab=padPrompts.desktop()?0:padPrompts.family()==='PlayStation'?2:1;
+ guideTargets.length=0;
+ infoPage=0;inf='c';mode='info';
+}
+function chooseGuide(index){
+ guideTab=(index+guideNames.length)%guideNames.length;
+ infoPage=0;
+}
+function drawGuideNavigation(l,page,count){
+ const edge=l.x+14,inner=l.w-28,gap=5,small=l.w<540;
+ const h=Math.min(42,Math.max(30,Math.floor(l.h*.07)));
+ const keySize=Math.min(18,Math.max(12,l.w/46));
+ function button(x,y,w,label,action,selected=false,disabled=false){
+  const ink=disabled?'#8494a1':selected?'#fff0c2':'#e2eaf2';
+  X.fillStyle=selected?'#70451f':'#16283a';X.fillRect(x,y,w,h);
+  X.fillStyle=disabled?'#30404b':selected?'#ffda86':'#827055';
+  X.fillRect(x,y+h-2,w,2);
+  const size=Math.min(keySize,Math.max(11,(w-8)/(label.length*.6)));
+  tx(menuFit(label,w-6,size),x+w/2,y+h/2+size*.34,size,ink,'center');
+  if(!disabled)guideTargets.push({x,y,w,h,action});
+ }
+ const first=(inner-2*gap)*.4,other=(inner-2*gap-first)/2;
+ let left=edge;
+ guideNames.forEach((name,i)=>{
+  const width=i?other:first;
+  button(left,l.y+54,width,small&&i===0?'Keys & Mouse':name,()=>chooseGuide(i),guideTab===i);
+  left+=width+gap;
+ });
+ const y=l.y+l.h-h-14,back=Math.max(74,Math.min(130,inner*.27));
+ const arrow=Math.min(82,inner*.18);
+ button(edge,y,arrow,'‹',()=>menuPress(14),false,page===0);
+ button(edge+arrow+gap,y,arrow,'›',()=>menuPress(15),false,page===count-1);
+ const help=small?buttonHint('LB / RB tabs','Tab to switch'):
+  buttonHint('LB / RB switch tabs     •     D-pad for pages','Tab to switch     •     Arrows or wheel for pages');
+ const available=inner-back-2*arrow-4*gap;
+ tx(menuFit(help,available,l.footerSize),edge+2*arrow+2*gap+available/2,y+h*.62,l.footerSize,'#bcd3dc','center');
+ button(edge+inner-back,y,back,buttonHint('B  Back','Esc  Back'),()=>menuPress(1));
+}
+const desktopHelp=[
+ ['Mouse','Click or drag to select. Shift adds units. Double-click to select a unit type on screen. Right-click to move, gather, attack, repair or set a rally point.'],
+ ['Camera','Scroll at the edges or use arrows. Turn the mouse wheel to zoom. Space centres the selection. Click the minimap to jump.'],
+ ['Economy','H finds a Town Centre. Q trains a villager. Shift trains five. A researches Loom and Z advances the age. Period finds an idle villager.'],
+ ['Build','With a villager selected, Q opens economy and W opens military. Press the displayed key or click a building, then click the map. Shift repeats placement.'],
+ ['Army','Comma finds idle troops. Q patrols, W guards, E follows, R attack-moves and G stops. Shift + right-click queues military waypoints.'],
+ ['Groups','Ctrl + digit assigns a group. Shift + digit adds to it. Tap a digit to select, twice to focus.'],
+ ['More commands','Tab or middle-click opens all commands. Arrows choose, Enter confirms, Tab changes pages and Esc cancels. O shows objectives. F3 pauses. F5 opens the tree.']
+];
 let infoPage=0;
-function infoEntries(c){return c?[['Left stick','Pan camera to aim the centre reticle; steer wheels and expanded minimap cursor'],['Right stick','Up/down: zoom during gameplay (solo and multiplayer)'],['Minimap cursor speed','Controls expanded minimap pointer only; Camera speed changes normal panning'],['A','Select / command. Hold A and drag for a selection box; double-tap for all of a type on screen'],['Small minimap','A inside the diamond focuses the camera; outside it A selects or commands normally'],['A (production buildings selected)','Set their gather (rally) point'],['LT (hold)','Add to selection, place several buildings, train five at a time'],['RT (hold)','Command menu (radial). With nothing selected: site-based commands'],['Y','Build/train; military: Line/Split. Hold Y + D-pad Left: change shortcut.'],['LB (hold)','Control groups: left stick picks, X assigns, release selects, Y focuses'],['RB','Open minimap; left stick moves its cursor, Y focuses, B/RB/View closes'],['D-pad','Up: idle villager; Right: support; Down: Town Centre; Left: military'],['X / B','X assigns control groups in the LB wheel; B cancels or deselects'],['L3 / R3','L3 focuses camera; R3: villager priorities, Y: manual weights'],['View / Menu','View opens objectives; Menu pauses. B/RB/View exits objectives']]:[['Game','Crown & Kingdoms is an original controller-first medieval RTS built from modular browser scripts.'],['Goal','Win by the victory mode you chose; the enemy follows the same rules and fog.'],['Controls','Target: Age of Empires II: DE Xbox default controls. Full parity is still in progress.'],['Graphics','Painted medieval raster sprites, textured terrain and team-colour heraldry.'],['Audio','Spatial effects and environmental ambience accompany the streamed album; browser audio may require input first.'],['Music credit','The Northerner Diaries – Jeremy Soule. Music volume and playback can be adjusted in Options.'],['Online','Multiplayer reliability and host-authoritative match state are active development goals.'],['Focus','Finish all 19 campaigns, improve AI and technology, fix naval/maps, improve graphics, measure Xbox performance and verify multiplayer.']]}
-function infoLayout(width,height){
+function infoEntries(c){return c?[['Left stick','Pan camera to aim the centre reticle; steer wheels and expanded minimap cursor'],['Right stick','Up/down: zoom during gameplay (solo and multiplayer)'],['Minimap cursor speed','Controls expanded minimap pointer only; Camera speed changes normal panning'],['A','Select / command. Hold A and drag for a selection box; double-tap for all of a type on screen'],['Small minimap','A inside the diamond focuses the camera; outside it A selects or commands normally'],['A (rally point)','With production buildings selected, set their gather point'],['LT (hold)','Add to selection, place several buildings, train five at a time'],['RT (hold)','Command menu (radial). With nothing selected: site-based commands'],['Y','Build/train; military: Line/Split. Hold Y + D-pad Left: change shortcut.'],['LB (hold)','Control groups: left stick picks, X assigns, release selects, Y focuses'],['RB','Open minimap; left stick moves its cursor, Y focuses, B/RB/View closes'],['D-pad','Up: idle villager; Right: support; Down: Town Centre; Left: military'],['X / B','X assigns control groups in the LB wheel; B cancels or deselects'],['L3 / R3','L3 focuses camera; R3: villager priorities, Y: manual weights'],['View / Menu','View opens objectives; Menu pauses. B/RB/View exits objectives']]:[['Game','Crown & Kingdoms is an original controller-first medieval RTS built from modular browser scripts.'],['Goal','Win by the victory mode you chose; the enemy follows the same rules and fog.'],['Controls','Target: Age of Empires II: DE Xbox default controls. Full parity is still in progress.'],['Graphics','Painted medieval raster sprites, textured terrain and team-colour heraldry.'],['Audio','Spatial effects and environmental ambience accompany the streamed album; browser audio may require input first.'],['Music credit','The Northerner Diaries – Jeremy Soule. Music volume and playback can be adjusted in Options.'],['Online','Multiplayer reliability and host-authoritative match state are active development goals.'],['Focus','Finish all 19 campaigns, improve AI and technology, fix naval/maps, improve graphics, measure Xbox performance and verify multiplayer.']]}
+function infoLayout(width,height,controls=typeof inf!=='undefined'&&inf==='c'){
  const w=Math.min(1040,width-32),h=height-24;
  const size=Math.max(12,Math.min(18,Math.floor(width/62),Math.floor(height/34)));
- const line=size+4;
- return {w,h,x:(width-w)/2,y:12,size,line,labelSize:size,titleSize:Math.min(30,Math.max(19,width/22)),footerSize:Math.max(11,Math.min(15,width/45)),body:h-100,textWidth:w-50};
+ const line=size+4,bar=Math.min(42,Math.max(30,Math.floor(h*.07)));
+ const top=controls?64+bar:58,bottom=controls?24+bar:42;
+ const column=controls&&w>=680?Math.floor(w*.28):0;
+ return {w,h,top,column,x:(width-w)/2,y:12,size,line,labelSize:size,titleSize:Math.min(30,Math.max(19,width/22)),footerSize:Math.max(11,Math.min(15,width/45)),body:h-top-bottom,textWidth:w-50-column};
 }
 function infoWrap(value,width,size){
  const lines=[];let line='';
@@ -355,12 +413,15 @@ function infoWrap(value,width,size){
 }
 function infoPages(c,l){
  const pages=[[]];let used=0;
- for(const [label,value] of infoEntries(c)){
+ const entries=!c?infoEntries(false):guideTab===0?desktopHelp:guideTab===2?
+  infoEntries(true).map(row=>row.map(text=>padPrompts.format(text,'PlayStation'))):infoEntries(true);
+ const labelLines=l.column?0:1;
+ for(const [label,value] of entries){
   const lines=infoWrap(value,l.textWidth,l.size);
-  const maxLines=Math.max(1,Math.floor((l.body-12)/l.line)-1);
+  const maxLines=Math.max(1,Math.floor((l.body-12)/l.line)-labelLines);
   for(let i=0;i<lines.length;i+=maxLines){
-   const chunk=lines.slice(i,i+maxLines),height=(chunk.length+1)*l.line+12;
-   const row={label:menuFit(label+(i?' (continued)':''),l.textWidth,l.labelSize),lines:chunk,height};
+   const chunk=lines.slice(i,i+maxLines),height=(chunk.length+labelLines)*l.line+12;
+   const row={label:menuFit(label+(i?' (continued)':''),l.column?l.column-8:l.textWidth,l.labelSize),lines:chunk,height};
    if(used&&used+height>l.body){pages.push([]);used=0}
    pages[pages.length-1].push(row);used+=height;
   }
@@ -368,7 +429,8 @@ function infoPages(c,l){
  return pages;
 }
 function infoCtl(){
- if(E[0]||E[1]||E[9]){mode='title';return}
+ if(E[0]||E[1]||E[9]){mode=inf==='c'?guideReturn:'title';return}
+ if(inf==='c'&&(E[4]||E[5])){chooseGuide(guideTab+(E[4]?-1:1));return}
  const count=infoPages(inf==='c',infoLayout(CW,CH)).length;
  const page=Math.max(0,Math.min(infoPage,count-1));
  if(E[14]||E[12])infoPage=Math.max(0,page-1);
@@ -383,7 +445,11 @@ function toggleSound(){
  aVol();
  if(!snd)albumPause();
 }
-function pmItems(){return[{n:'Resume',a:()=>{if(!retryGraphicsRestore())mode='play'}},{n:'Objectives',a:()=>openObjectives('pause')},{n:'Technology Tree',a:()=>{tsc=treeSlot=0;mode='tree'}},...diplomacyMenuItems(),...tributeMenuItems(),...villagerPriorityMenuItems(),
+function pmItems(){return[{n:'Resume',a:()=>{if(!retryGraphicsRestore())mode='play'}},{n:'Objectives',a:()=>openObjectives('pause')},{n:'Technology Tree',a:()=>{tsc=treeSlot=0;mode='tree'}},
+ {n:'Controls',a:openControls},
+ {n:'Controller prompts',v:()=>padPrompts.preference,d:()=> 'Choose Auto, Xbox or PlayStation button labels. This leaves button mappings unchanged.',
+  l:()=>padPrompts.cycle(-1),r:()=>padPrompts.cycle(1),a:()=>padPrompts.cycle(1)},
+ ...diplomacyMenuItems(),...tributeMenuItems(),...villagerPriorityMenuItems(),
 {n:'Game speed',v:()=>gs+'x',l:()=>{gs=GSP[Math.max(0,GSP.indexOf(gs)-1)]},r:()=>{gs=GSP[Math.min(4,GSP.indexOf(gs)+1)]}},
 {n:'Minimap cursor speed',v:()=>cspd+'x',l:()=>{cspd=Math.max(.5,cspd-.25)},r:()=>{cspd=Math.min(2,cspd+.25)}},
 {n:'Brightness',v:()=>br.toFixed(1),l:()=>{br=Math.max(.6,+(br-.1).toFixed(1));rs()},r:()=>{br=Math.min(1.5,+(br+.1).toFixed(1));rs()}},
@@ -423,18 +489,27 @@ function pmItems(){return[{n:'Resume',a:()=>{if(!retryGraphicsRestore())mode='pl
 {n:'Render layer diagnosis',v:()=>['Normal','Terrain only','Objects only'][perfLayerMode],d:()=> 'Series S diagnosis: compare just the terrain with just the units/buildings; keep gameplay and HUD running. Normal restores the full scene. Not saved.',l:()=>{perfLayerMode=(perfLayerMode+2)%3;perfFlatField=0;perfHud=1;perfFps=0},r:()=>{perfLayerMode=(perfLayerMode+1)%3;perfFlatField=0;perfHud=1;perfFps=0},a:()=>{perfLayerMode=(perfLayerMode+1)%3;perfFlatField=0;perfHud=1;perfFps=0}},
 {n:'Remap buttons',a:()=>{rbk='pause';mode='remap';ri=0;rw=0}},{n:'Save game',a:()=>openSlots('save','pause')},{n:'Load game',a:()=>openSlots('load','pause')},
 {n:'Restart match',a:()=>{if(cmp)startScenario(cmp.i);else start()}},{n:window.CK_NET&&window.CK_NET.snapshot().roomCode?'Leave Multiplayer':'Main menu',a:()=>{if(window.CK_NET&&window.CK_NET.snapshot().roomCode)window.CK_NET.leaveToSinglePlayer();else mode='title'}}]}
+function pauseLayout(count){
+ const w=Math.min(760,CW-36),V=Math.min(12,count,Math.max(5,((CH-210)/43)|0));
+ const rh=Math.min(43,(CH-190)/V|0),off=Math.max(0,Math.min(pm-(V>>1),count-V));
+ return {w,V,rh,off,y0:(CH-V*rh-128)/2|0,x:(CW-w)/2};
+}
 function drawPause(){X.fillStyle='rgba(1,4,8,.78)';X.fillRect(0,0,CW,CH);
 const rebuilding=graphicsRestoreMessage();if(rebuilding)tx(treeFit(rebuilding,CW-24,14),CW/2,CH-16,14,'#f4d58b','center');
-if(!pad){tx('PAUSED',CW/2,CH*.4,56,'#f4d58b','center');tx('Controller disconnected — reconnect it to continue',CW/2,CH*.5,26,'#fca5a5','center');return}
-const PI=pmItems(),w=Math.min(760,CW-36),V=Math.min(12,PI.length,Math.max(5,((CH-210)/43)|0)),rh=Math.min(43,(CH-190)/V|0),off=Math.max(0,Math.min(pm-(V>>1),PI.length-V)),y0=(CH-V*rh-128)/2|0,x=(CW-w)/2;panel(x,y0,w,V*rh+128);tx('PAUSED',CW/2,y0+42,32,'#f4d58b','center');tx('GAME MENU',x+24,y0+42,13,'#9fb2bf');X.fillStyle='rgba(217,181,104,.22)';X.fillRect(x+22,y0+53,w-44,1);
+if(!pad&&(typeof desktopInput==='undefined'||!desktopInput.active)){
+ tx('PAUSED',CW/2,CH*.4,56,'#f4d58b','center');
+ tx('Reconnect your controller or press Esc to resume with keyboard and mouse',CW/2,CH*.5,Math.min(CW/41,24),'#fca5a5','center');return
+}
+const PI=pmItems(),{w,V,rh,off,y0,x}=pauseLayout(PI.length);
+panel(x,y0,w,V*rh+128);tx('PAUSED',CW/2,y0+42,32,'#f4d58b','center');tx('GAME MENU',x+24,y0+42,13,'#9fb2bf');X.fillStyle='rgba(217,181,104,.22)';X.fillRect(x+22,y0+53,w-44,1);
 for(let j=off;j<off+V;j++){const it=PI[j],i=j,yy=y0+61+(i-off)*rh;if(i===pm){const hg=X.createLinearGradient(x,yy,x+w,yy+rh);hg.addColorStop(0,'#66502f');hg.addColorStop(.5,'#354750');hg.addColorStop(1,'#27343b');X.fillStyle=hg;X.fillRect(x+12,yy,w-24,rh-3);X.strokeStyle='#f2d28a';X.strokeRect(x+12.5,yy+.5,w-25,rh-4);X.fillStyle='#f2d28a';X.fillRect(x+20,yy+7,3,rh-16)}tx(it.n,x+32,yy+rh*.64,Math.min(21,rh*.52|0),i===pm?'#fff0c2':'#edf2f5');if(it.v)tx('‹  '+it.v()+'  ›',x+w-24,yy+rh*.64,Math.min(19,rh*.46|0),'#f4d58b','right')}
-if(off>0)tx('▲ MORE ABOVE',CW/2,y0+56,10,'#c8b17e','center');if(PI[pm]?.n==='Zoom')tx('Gameplay zoom: Right stick Up/Down · Menu adjustment: D-pad Left/Right',CW/2,y0+V*rh+80,12,'#c8b17e','center');else if(off+V<PI.length)tx('▼ MORE BELOW  ·  '+(pm+1)+' / '+PI.length,CW/2,y0+V*rh+80,12,'#c8b17e','center');tx('D-PAD  NAVIGATE / ADJUST     A  SELECT     B OR MENU  RESUME',CW/2,y0+V*rh+99,Math.min(14,CW/65),'#c5d3dc','center')}
+if(off>0)tx('▲ MORE ABOVE',CW/2,y0+56,10,'#c8b17e','center');if(PI[pm]?.n==='Zoom')tx('Gameplay zoom: Right stick Up/Down · Menu adjustment: D-pad Left/Right',CW/2,y0+V*rh+80,12,'#c8b17e','center');else if(off+V<PI.length)tx('▼ MORE BELOW  ·  '+(pm+1)+' / '+PI.length,CW/2,y0+V*rh+80,12,'#c8b17e','center');tx(!pad||desktopInput.active?'ARROWS  NAVIGATE / ADJUST     ENTER  SELECT     ESC  RESUME':buttonHint('D-PAD  NAVIGATE / ADJUST     A  SELECT     B OR MENU  RESUME'),CW/2,y0+V*rh+99,Math.min(14,CW/65),'#c5d3dc','center')}
 
 /* Controller-remap presentation; commands remain in js/input.js. */
 const RA=[[0,'Select / command'],[1,'Back / cancel'],[2,'Extra order / assign group'],[3,'Shortcut / switch page'],[8,'Objectives'],[10,'Centre camera']];
 function drawRemap(){
  titleBg();
- const rows=RA.map(([id,label],i)=>({n:label,v:()=>rw&&i===ri?'Press a button':'Button '+(BM[id]!==undefined?BM[id]:id)}));
+ const rows=RA.map(([id,label],i)=>({n:label,v:()=>rw&&i===ri?'Press a button':buttonHint(['A','B','X','Y','LB','RB','LT','RT','View','Menu','L3','R3'][BM[id]??id]||'Button '+BM[id])}));
  drawList('CONTROLLER REMAP',rows,ri,'D-pad choose   A rebind   X reset all   B / Menu back');
 }
 
@@ -572,7 +647,7 @@ const lower=CW<1000?hudLowerLayout(CW,CH):null;
 if(lower)panel(lower.x,lower.y,lower.w,lower.h);
 else panel(0,CH-120,mm.x-8,120);
 quickBar();
-const s=Array.isArray(S.sel)?S.sel.filter(a=>a&&a.hp>0):[],queueWait=s.length===1&&Array.isArray(s[0].q)&&s[0].q.every(q=>q&&typeof q.k==='string'&&Number.isFinite(q.t))&&B[s[0].k]?.n?productionQueueWait(s[0]):null;let l='Nothing selected - left stick pans camera; A selects at centre';
+const s=Array.isArray(S.sel)?S.sel.filter(a=>a&&a.hp>0):[],queueWait=s.length===1&&Array.isArray(s[0].q)&&s[0].q.every(q=>q&&typeof q.k==='string'&&Number.isFinite(q.t))&&B[s[0].k]?.n?productionQueueWait(s[0]):null;let l=buttonHint('Nothing selected - left stick pans camera; A selects at centre');
 // Reuse the idle caption so the opening hint never covers a selected unit or the map.
 if(!s.length&&S.vp&&S.t<30&&!menu&&!place&&
  !(typeof window!=='undefined'&&window.CK_NET?.isRunning?.())){
@@ -594,10 +669,12 @@ if(s.length){
   else if(a.k==='caravanserai')l+=' · Speeds up and heals allied Trade Carts';
   else if(!Array.isArray(a.q))l+='  Queue unavailable';
  }else if(U[a.k]&&S.tech?.[a.t])l=`${unitName(a.k,a.t,S,a.mercKipchak)}${s.length>1?' +'+(s.length-1)+' more':''}  HP ${a.hp|0}/${mhp(a)}  ${stt(a)}  ${a.k==='treb'?trebuchetModeLabel(a)+(a.o==='tm'?'':' · '):''}${a.o==='tm'?'':a.o==='ag'?'Attack Ground':TASK[a.o]||'Idle'}${a.k==='trn'?' - cargo '+(a.cg?.length||0)+'/'+transportCapacity(a):a.cg?.length?' - cargo '+a.cg.length+'/5':''}${a.car>0?' - carrying '+(a.car|0)+' '+(typeof a.ct==='string'?a.ct.toUpperCase():'resource'):''}`;
- else l='Unit stats unavailable — B Deselect';
+ else l=buttonHint('Unit stats unavailable — B Deselect','Unit stats unavailable — click empty ground');
 }
 const production=s.filter(b=>b&&b.t===0&&b.hp>0&&b.done&&Array.isArray(b.q)&&B[b.k]?.tr?.length);
 if(Array.isArray(s[0]?.q)&&production.length>1)l=production.length+' production buildings selected · '+production.reduce((n,b)=>n+b.q.length,0)+' units queued';
+const desktop=typeof desktopInput!=='undefined'&&desktopInput.active;
+if(desktop&&!s.length)l='Click or drag to select   •   Arrows pan   •   Wheel zooms';
 const status=l+(s[0]?.rs?'  Researching '+researchNameForHud(s[0].rs)+' '+Math.ceil(s[0].rs.t/(typeof buildingResearchRate==='function'?buildingResearchRate(s[0],s[0].rs.k):1))+'s':'');
 if(lower){
  const size=lower.short?15:16,lines=hudLowerLines(status,lower.w-24,size,lower.short?1:2);
@@ -610,12 +687,19 @@ if(lower){
  hudLowerLines(status,available,19,2).forEach((line,i)=>
   tx(line,20,CH-92+i*21,19,CK_HUD_THEME.text));
 }
-const h=place?'A Place   LT+A Place more   B Cancel   (green = valid)':menu?'RT radial: left stick choose   A Confirm   Y Switch page   X Cancel last queued   B Close':queueWait?queueWait.hint+'  RT Command menu  LB Groups  RB Minimap  B Deselect':'A Select / command (hold: box)  RT Command menu  Y Shortcut  LB Groups  RB Minimap  D-pad Quick select  LT Modifier  B Deselect  Menu Pause';
+const pcHints=desktop?(place?['Click to build   Shift repeats','Right-click to cancel']:
+ menu?.grid?['Choose a building','Esc cancels']:menu?['Click or press Enter','Esc closes   Tab changes page']:
+ pat||desktopInput.target?[(desktopInput.target||'Order')+' • Click a target','Esc cancels']:
+ s[0]?.k==='vil'?['Q Economy   W Military','Right-click orders   Tab commands']:
+ s[0]?.k==='tc'?['Q Villager   A Loom   Z Age up','Right-click rally   Tab commands']:
+ s.length?['Right-click orders   Space focus','Tab commands   F3 pause']:
+ ['H Town Centre   . Idle villager','Tab commands   Esc pause']):null;
+const h=desktop?pcHints.join('   •   '):buttonHint(place?'A Place   LT+A Place more   B Cancel   (green = valid)':menu?'RT radial: left stick choose   A Confirm   Y Switch page   X Cancel last queued   B Close':queueWait?queueWait.hint+'  RT Command menu  LB Groups  RB Minimap  B Deselect':'A Select / command (hold: box)  RT Command menu  Y Shortcut  LB Groups  RB Minimap  D-pad Quick select  LT Modifier  B Deselect  Menu Pause');
 if(lower){
- const hintLines=place?['A Place  LT+A Repeat','B Cancel']:
+ const hintLines=desktop?pcHints:(place?['A Place  LT+A Repeat','B Cancel']:
   menu?['RT Menu  A Confirm','B Close  X Cancel Queue']:
   queueWait?[queueWait.hint,'B Deselect']:
-  ['A Select  RT Menu  LB Groups','RB Map  B Back  Menu Pause'];
+  ['A Select  RT Menu  LB Groups','RB Map  B Back  Menu Pause']).map(line=>buttonHint(line));
  const hintSize=lower.w<430?12:13;
  if(lower.short){
   // Very short landscapes have only room for one concise caption.
@@ -637,7 +721,7 @@ if(menu&&!menu.rad){
   off=Math.max(0,Math.min(i-(V>>1),N-V)),w=520,x=CW/2-w/2,
   rh=Math.min(56,(CH-200)/V|0),y0=Math.max(4,(CH-(V*rh+110))/2|0),fs=Math.min(24,rh*.5|0);
  panel(x,y0,w,V*rh+110);
- if(!N)tx('No commands available — A or B to close',x+20,y0+V*rh+92,18,'#cbd5e1');
+ if(!N)tx(buttonHint('No commands available — A or B to close','No commands available — Esc to close'),x+20,y0+V*rh+92,18,'#cbd5e1');
  else tx(DS[items[i].l]||'',x+20,y0+V*rh+92,18,'#cbd5e1');
  tx((typeof menu.title==='string'?menu.title:'Commands')+(N>V?'  ('+(i+1)+'/'+N+')':''),x+20,y0+40,28,'#f2c14e');
  for(let j=off;j<off+Math.min(V,N);j++){
@@ -697,7 +781,9 @@ function drawQueuedMarchPreview(){
 
 // Controller-first in-match presentation. Simulation and controller state remain owned by engine.js/input.js.
 function drawGameOverlays(dt){if(mode==='play'){const[wx,wy]=s2w(cur.x,cur.y);hud();if(pat===5)drawQueuedMarchPreview();if(ov)drawOv();if(boxR){X.strokeStyle='#8cff3c';X.lineWidth=2;X.setLineDash([7,5]);X.strokeRect(Math.min(boxR.x0,boxR.x1),Math.min(boxR.y0,boxR.y1),Math.abs(boxR.x1-boxR.x0),Math.abs(boxR.y1-boxR.y0));X.setLineDash([]);X.fillStyle='rgba(140,255,60,.12)';X.fillRect(Math.min(boxR.x0,boxR.x1),Math.min(boxR.y0,boxR.y1),Math.abs(boxR.x1-boxR.x0),Math.abs(boxR.y1-boxR.y0))}if(menu&&menu.rad)drawRadial();if(cgo)drawCg();if(vpWheel)drawVillagerPriorityWheel();const h=pick(wx,wy);
-X.strokeStyle='#fff';X.lineWidth=3;X.beginPath();X.arc(cur.x,cur.y,12,0,7);X.moveTo(cur.x-20,cur.y);X.lineTo(cur.x+20,cur.y);X.moveTo(cur.x,cur.y-20);X.lineTo(cur.x,cur.y+20);X.stroke();X.lineWidth=1;if(pat)tx(pat===2?'ATTACK MOVE: A set point, B cancel':pat===3?'FOLLOW: select a friendly target, B cancel':pat===4?'GUARD: select a friendly target, B cancel':pat===5?'WAYPOINT: A add next point, B finish':pat===7?'ATTACK GROUND: A fire, B cancel':pat===8?'GARRISON: A board siege carrier, B cancel':'PATROL: A set point, B cancel',cur.x+22,cur.y+30,20,'#ffd24a');
+if(typeof desktopInput==='undefined'||!desktopInput.active){
+X.strokeStyle='#fff';X.lineWidth=3;X.beginPath();X.arc(cur.x,cur.y,12,0,7);X.moveTo(cur.x-20,cur.y);X.lineTo(cur.x+20,cur.y);X.moveTo(cur.x,cur.y-20);X.lineTo(cur.x,cur.y+20);X.stroke();X.lineWidth=1;}
+if(pat&&!(typeof desktopInput!=='undefined'&&desktopInput.active))tx(buttonHint(pat===2?'ATTACK MOVE: A set point, B cancel':pat===3?'FOLLOW: select a friendly target, B cancel':pat===4?'GUARD: select a friendly target, B cancel':pat===5?'WAYPOINT: A add next point, B finish':pat===7?'ATTACK GROUND: A fire, B cancel':pat===8?'GARRISON: A board siege carrier, B cancel':'PATROL: A set point, B cancel'),cur.x+22,cur.y+30,20,'#ffd24a');
 if(h&&!(menu&&menu.rad)&&!cgo&&!vpWheel)tx(h.rl?'Relic':h.q?(B[h.k]?.n||'Building')+(h.t?' (enemy)':'')+' '+(h.hp|0)+'/'+h.mh:h.k in NM&&!U[h.k]?(h.fi?'Fish':h.an?'Deer':h.fm?'Farm':NM[h.k])+' '+(h.amt|0):(h.t?'Enemy ':'')+unitName(h.k,h.t,S,h.mercKipchak)+' '+(h.hp|0)+'/'+mhp(h),cur.x+22,cur.y-14,20,h.t?'#f99':'#fff')}
 else hud();
 if(mode==='pause')drawPause();if(perfHud)drawPerfOverlay(dt);

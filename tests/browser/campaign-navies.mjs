@@ -114,10 +114,10 @@ export async function checkCampaignNavies(browser,origin,output){
    const current=capture(),unchanged=before===CK_SIM_SYNC.worldCheckpoint(S,1).hash;
    const waiting=dock.q.length===1&&dock.q[0].t===0;
    blocked[0].y+=3;upB(dock,1/30);
-   return {waiting,previousCaption:previous.find(t=>t.includes('Training ')),caption:current.find(t=>t.includes('Training ')),hint:current.find(t=>t.includes('Clear space')),unchanged,released:dock.q.length===0,paidOnce:paid===JSON.stringify(S.res[0])};
+   return {waiting,previousCaption:previous.find(t=>t.includes('Training ')),caption:current.join(' '),hint:current.find(t=>t.includes('Clear space')),unchanged,released:dock.q.length===0,paidOnce:paid===JSON.stringify(S.res[0])};
   });
   assert.equal(productionWait.waiting,true);assert.match(productionWait.previousCaption,/0s/);
-  assert.match(productionWait.caption,/Exit blocked/);assert.ok(productionWait.hint);
+  assert.match(productionWait.caption,/Training .*Exit blocked/);assert.ok(productionWait.hint);
   for(const key of ['unchanged','released','paidOnce'])assert.equal(productionWait[key],true,key);
   const objectivePolicy=await page.evaluate(()=>{
    // Controlled objective lifecycle, not a paid campaign victory fixture.

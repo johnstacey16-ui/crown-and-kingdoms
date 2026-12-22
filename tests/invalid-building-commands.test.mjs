@@ -27,8 +27,6 @@ for(const building of [null,{hp:0,done:true,t:0,k:'tc',q:[]},
 }
 
 const research = body(researchRules, 'research');
-assert.match(research, /^function research\(b,k\)\{if\(!b\|\|b\.hp<=0\|\|!b\.done\|\|!S\|\|!Number\.isInteger\(b\.t\)\|\|!S\.tech\[b\.t\]\|\|!B\[b\.k\]\)return false;/,
-  'Research must reject dead or unfinished buildings before charging resources');
 for(const civ of [0,18]){
  const tc={k:'tc',t:0,hp:100,done:true,q:[],rs:null};
  const S={bs:[tc],civ:[civ],age:[0],tech:[{}]};
@@ -41,7 +39,7 @@ for(const civ of [0,18]){
  assert.equal(order(tc,'loom'),false);
  assert.equal(gold,49);
  gold=50;
- for(const invalid of [null,{...tc,hp:0},{...tc,done:false},{...tc,q:[{k:'vil'}]}])
+ for(const invalid of [null,{...tc,t:0.5},{...tc,k:'missing'},{...tc,hp:0},{...tc,done:false},{...tc,q:[{k:'vil'}]}])
   assert.equal(order(invalid,'loom'),false);
  assert.equal(gold,50);
  assert.equal(order(tc,'loom'),true);

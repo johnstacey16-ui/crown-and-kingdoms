@@ -1,3 +1,5 @@
+import {researchScenario} from './helpers/ai-research.mjs';
+import {planTraining} from './helpers/ai-training.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,15 +11,25 @@ const ai=fs.readFileSync(new URL('../js/ai-policy.js',import.meta.url),'utf8')+'
  fs.readFileSync(new URL('../js/ai.js',import.meta.url),'utf8');
 
 test('AI production filters unaffordable units before selecting counters',()=>{
- assert.match(ai,/trOf\(b\)\.filter\(k=>U\[trainingUnitKind\(k\)\]&&affordable\(k\)/);
- assert.match(ai,/const affordable=k=>\{\s*const cost=typeof unitTrainingCost==='function'\?unitTrainingCost\(t,k\):U\[trainingUnitKind\(k\)\]\.cost;\s*if\(!can\(t,cost\)\)return false/);
- assert.match(ai,/unitTrainingUnlock\(b,k,S\)\.state==='available'/,'AI must also screen technology-locked units');
+ const request={site:'stable',options:['scout','camel'],composition:{humanCav:5}};
+ assert.deepEqual(planTraining(request),{orders:['camel'],draws:0});
+ assert.deepEqual(planTraining({...request,resources:{f:100,g:0}}),{orders:['scout'],draws:1});
+ const range={site:'rng',options:['hcan']};
+ assert.deepEqual(planTraining(range).orders,[],'Chemistry required');
+ assert.deepEqual(planTraining({...range,tech:{chem:1}}).orders,['hcan']);
+ assert.deepEqual(planTraining({...range,age:2,tech:{chem:1}}).orders,[],'age still required');
 });
 test('AI protects its full next-age budget from optional research',()=>{
  const canAfford=vm.runInNewContext(ai+'\n;aiCanResearchWhileSaving;');
- assert.match(ai,/const savingForAge=/);
- assert.match(ai,/agePrereqs=nextAge&&ageRequirements\(t\)\.ready/);
- assert.match(ai,/aiCanResearchWhileSaving\(R,researchCost\(b,k\),nextAge\.cost\)/);
+ const run=researchScenario('smith',['armI'],0);
+ run(`S.age[1]=1;S.res[1]={f:899,w:0,g:200,s:0};
+  addB(1,'tc',6,20,true);addB(1,'market',18,20,true);
+  for(let i=0;i<10;i++)addU(1,'vil',10+i,30);
+  plan()`);
+ assert.equal(run('producer.rs?.k'),undefined,'one food short of the Castle Age reserve');
+ run('S.res[1].f++;plan()');
+ assert.equal(run('producer.rs.k'),'armI');
+ assert.equal(run('S.res[1].f'),800);
  assert.equal(canAfford({f:1000,g:400},{f:100,g:150},{f:800,g:200}),true,
    'research may proceed if enough food and gold remain for advancement');
  assert.equal(canAfford({f:850,g:200},{f:100,g:25},{f:800,g:200}),false,

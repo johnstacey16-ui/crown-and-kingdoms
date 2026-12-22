@@ -76,3 +76,16 @@ test('malformed or forged control groups fail before replacing the current world
   assert.equal(result.accepted,false,JSON.stringify(groups));assert.equal(result.same,true);
  }
 });
+
+test('using PC slots 9 and 0 preserves both through the existing save and ownership checks',()=>{
+ const f=fixture();
+ f.run('S.cg[8]=[own[2]];S.cg[9]=[town]');
+ const saved=f.context.snapshot(false);
+ assert.equal(JSON.parse(saved.raw).controlGroups.length,10);
+ assert.equal(f.context.restore(false).loaded,true);
+ const groups=JSON.parse(f.context.groupState());
+ for(const i of [8,9]){
+  assert.equal(groups[i].linked,true);
+  assert.deepEqual(groups[i].ids,JSON.parse(saved.before)[i].ids);
+ }
+});
