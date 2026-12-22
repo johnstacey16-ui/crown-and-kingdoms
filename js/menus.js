@@ -81,26 +81,42 @@ function menuPress(button){
 }
 function menuKey(event){
  if(event.ctrlKey||event.metaKey||event.altKey||
-  !['title','setup','civilizations','tree','info','opts','camp','brief','slots','pause','obj'].includes(mode))return;
+  !['title','setup','civilizations','tree','info','opts','camp','brief','slots','pause','obj','end'].includes(mode))return;
  const key=event.key,button={ArrowUp:12,ArrowDown:13,ArrowLeft:14,ArrowRight:15,Enter:0,Escape:1,x:2,X:2}[key];
  if(!Number.isInteger(button)||(event.repeat&&button<12)||(button===2&&mode!=='civilizations'))return;
+ desktopInput.activate();
  menuPress(button);
 }
 function pointMenu(event){
- if(event.button!==0||event.target!==cv)return;
+ if(event.button!==0||event.target!==cv||mode==='play'||mode==='multiplayer')return;
+ const reconnect=mode==='pause'&&!pad&&!desktopInput.active;
+ desktopInput.activate();
+ if(reconnect)return;
  const rect=cv.getBoundingClientRect();
  const x=(event.clientX-rect.left)*CW/rect.width,y=(event.clientY-rect.top)*CH/rect.height;
  if(mode==='title'){
   const l=titleLayout(CW,CH,ti),row=Math.floor((y-l.top)/l.rh);
   if(x>=l.x&&x<=l.x+l.w&&row>=0&&row<l.visible){ti=l.start+row;menuPress(0)}
- }else if(mode==='setup'){
-  const items=setRows(),l=menuListLayout(items.length,si,CW,CH);
+ }else if(mode==='pause'){
+  const items=pmItems(),l=pauseLayout(items.length);
+  const row=Math.floor((y-l.y0-61)/l.rh);
+  if(x<l.x||x>l.x+l.w||row<0||row>=l.V)return;
+  pm=l.off+row;
+  menuPress(items[pm].a?0:x<l.x+l.w*.75?14:15);
+ }else if(['setup','opts','camp','slots'].includes(mode)){
+  const items=mode==='setup'?setRows():mode==='opts'?optsItems():mode==='camp'?campItems():slotItems();
+  const index=mode==='setup'?si:mode==='opts'?oi:ci,l=menuListLayout(items.length,index,CW,CH);
   const row=Math.floor((y-l.y-72)/l.rh);
   if(x<l.x||x>l.x+l.w||row<0||row>=l.visible)return;
-  si=l.start+row;
-  const item=items[si],col=menuValueColumns(l.w);
+  const selected=l.start+row;
+  if(mode==='setup')si=selected;
+  else if(mode==='opts')oi=selected;
+  else{ci=selected;menuPress(0);return}
+  const item=items[selected],col=menuValueColumns(l.w);
   if(item.a&&(!item.v||x<l.x+col.left-15||Math.abs(x-l.x-col.center)<col.valueWidth/2))menuPress(0);
   else if(item.v)menuPress(x<l.x+col.center?14:15);
+ }else if(['info','brief','obj','end'].includes(mode)){
+  menuPress(0);
  }else if(mode==='civilizations'||mode==='tree'){
   const target=menuTargets.find(t=>x>=t.x&&x<t.x+t.w&&y>=t.y&&y<t.y+t.h);
   if(target)target.action();

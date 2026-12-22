@@ -1,0 +1,51 @@
+/* PC grid slots refer to catalogue IDs, never to filtered menu positions.
+ * Solo and projected multiplayer lists may offer different units/upgrades. */
+const pcGrid=(()=>{
+ const rows='qwertasdfgzxcvb';
+ const build={
+  q:['house','mill folwark','mine','lumber','dock','farm','smith','market','monastery fchurch','univ','tc','wonder','caravanserai','mule','feitoria'],
+  w:['bar','rng','stable','siege',null,'outpost','palisade','wall','tower donjon','bombardTower','gate',null,'castle','krepost','donjon']
+ };
+ const train={
+  tc:['vil'],bar:['mil legionary','spear',null,'eagle'],rng:['arc xbow','skirm','cavarch','hcan','eled'],
+  stable:['scout winged camelscout','knight shrivamsha','camel','batele','steppe'],
+  siege:['ram','mang','scor','bomb houfnice','siegeTower'],castle:['unique','treb','petard'],
+  monastery:['mon'],fchurch:['mon','warpriest'],market:['cart'],dock:['fish','cog','trn','gal','fire'],
+  krepost:['konnik'],donjon:['serjeant']
+ };
+ const upgrades={
+  tc:{a:'loom',s:'wheel handcart',z:'age'},
+  bar:{a:'man longs twohand champ legionaryUpgrade',s:'pike halb',f:'eliteEagle',z:'squires',x:'arson'},
+  rng:{a:'xbow arb',s:'elsk imperialSkirmisher',d:'heavyCavArch',z:'thumb',x:'parthianTactics'},
+  stable:{a:'lcav huss wingedHussar',s:'cavl pala savar',d:'hcamel imperialCamel',z:'blood',x:'husb'},
+  siege:{a:'cappedRam siegeRam',s:'onager siegeOnager',d:'heavyScorp',f:'houfniceUpgrade'},
+  mill:{q:'coll plow crop'},folwark:{q:'coll plow crop'},lumber:{q:'axe saw twoManSaw'},
+  mine:{q:'gmine veinSurvey',w:'smine quarryHaulage'},
+  smith:{q:'atkR bodkin atkR2',w:'armR armR2 armR3',a:'forging ironCasting blastFurnace',s:'armI armI2 armI3',d:'armC armC2 armC3'}
+ };
+ const jump={h:'tc',b:'bar',a:'rng',l:'stable',k:'siege',v:'castle',s:'smith',u:'univ',y:'monastery',
+  m:'market',d:'dock',i:'mill',z:'lumber',g:'mine',q:'bar',w:'rng',e:'stable',r:'siege'};
+ const unit={q:'patrol',w:'guard',e:'follow',r:'attack-move',g:'stop',t:'garrison'};
+ function key(e){
+  if(e.code==='Period')return '.';
+  if(e.code==='Comma')return ',';
+  if(/^Digit[0-9]$/.test(e.code))return e.code.slice(-1);
+  return e.key.toLowerCase();
+ }
+ function find(options,type,values){
+  if(!values)return;
+  for(const value of values.split(' ')){
+   const entry=options.find(o=>o.type===type&&o.value===value);
+   if(entry&&!entry.completed&&entry.locked!=='Researched')return entry;
+  }
+ }
+ function building(options,kind,key){
+  const values=train[kind]?.[rows.indexOf(key)];
+  if(values==='unique')return options.find(o=>o.type==='train'&&!['knight','petard','treb','mercKipchak'].includes(o.value));
+  return find(options,'train',values)||find(options,'research',upgrades[kind]?.[key]);
+ }
+ function construction(options,page,key){
+  return find(options,'build',build[page]?.[rows.indexOf(key)]);
+ }
+ return {key,rows,building,construction,jump,unit};
+})();

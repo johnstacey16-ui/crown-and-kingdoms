@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 
 const context={};
+vm.runInNewContext(readFileSync(new URL('../js/input-grid.js',import.meta.url),'utf8'),context);
 const input=readFileSync(new URL('../js/input.js',import.meta.url),'utf8');
 vm.runInNewContext(input.slice(0,input.indexOf('function readPad()')),context);
 vm.runInNewContext(readFileSync(new URL('../js/network-unit-projection.js',import.meta.url),'utf8'),context);
@@ -826,4 +827,26 @@ test('releasing Find with A held cannot issue a battlefield order',()=>{
  map.control({},{});
  assert.deepEqual(Array.from(map.selection()),['u2']);
  assert.equal(f.orders.length,0);
+});
+
+test('desktop map selects only owned entities and submits a single guest order through the existing gate',()=>{
+ const f=fixture(),source=world();
+ source.bs[1].done=true;
+ f.map.refresh(source,1,32,32,true);
+ const before=JSON.stringify(source);
+ const key=(key,extra={})=>f.handlers.get('keydown')({key,preventDefault(){},...extra});
+ const click=(x,y,button=0)=>{
+  const e={pointerType:'mouse',pointerId:1,button,clientX:100+x*340/32,clientY:50+y*340/32};
+  f.handlers.get('pointerdown')(e);f.handlers.get('pointerup')(e);
+  if(!button)f.handlers.get('click')(e);
+ };
+ click(5,6);assert.equal(f.map.selected(),null);
+ click(20,22);assert.equal(f.map.selected(),'u2');
+ key('1',{ctrlKey:true});key('h');assert.equal(f.map.selected(),'b2');
+ key('1');assert.equal(f.map.selected(),'u2');
+ click(25,25);assert.equal(f.orders.length,0);
+ key('1');click(26,28,2);click(27,29,2);
+ assert.equal(f.orders.length,1);assert.equal(f.orders[0].type,'move');
+ assert.deepEqual([...f.orders[0].entities],['u2']);
+ assert.equal(JSON.stringify(source),before);
 });

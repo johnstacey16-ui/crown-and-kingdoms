@@ -5,7 +5,7 @@
 'use strict';
 
 const ART_REVISION = 'fedeb3f67333b8803598c33e048584374f5a22afd1b7566c8589f1982d43d656';
-const CACHE_NAME = 'ck-shell-v363-portraits-' + ART_REVISION;
+const CACHE_NAME = 'ck-shell-v364-pc-input-' + ART_REVISION;
 const CORE_ASSETS = [
   './assets/menu-portraits.webp',
   './assets/painted-motion-hulk.webp',
@@ -175,6 +175,8 @@ const CORE_ASSETS = [
   './js/save.js',
   './js/input.js',
   './js/input-selection.js',
+  './js/input-grid.js',
+  './js/input-desktop.js',
   './js/render.js',
   './js/render-tint-workspace.js',
   './js/render-terrain.js',

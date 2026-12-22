@@ -327,9 +327,18 @@ function drawInfo2(){
   item.lines.forEach((line,i)=>tx(line,l.x+25,y+l.line*(i+2),l.size,'#e3e8eb'));
   y+=h;
  }
- tx(menuFit('D-pad Left/Right: pages   •   A / B / Menu: back',l.w-36,l.footerSize),
+ tx(menuFit(typeof desktopInput!=='undefined'&&desktopInput.active?'Arrows or wheel to turn pages    •    Esc to return':'D-pad Left/Right: pages   •   A / B / Menu: back',l.w-36,l.footerSize),
   CW/2,l.y+l.h-20,l.footerSize,'#9ae6b4','center');
 }
+const desktopHelp=[
+ ['Mouse','Click or drag to select. Shift adds units. Double-click to select a unit type on screen. Right-click to move, gather, attack, repair or set a rally point.'],
+ ['Camera','Scroll at the edges or use arrows. Turn the mouse wheel to zoom. Space centres the selection. Click the minimap to jump.'],
+ ['Economy','H finds a Town Centre. Q trains a villager. Shift trains five. A researches Loom and Z advances the age. Period finds an idle villager.'],
+ ['Build','With a villager selected, Q opens economy and W opens military. Press the displayed key or click a building, then click the map. Shift repeats placement.'],
+ ['Army','Comma finds idle troops. Q patrols, W guards, E follows, R attack-moves and G stops. Shift + right-click queues military waypoints.'],
+ ['Groups','Ctrl + digit assigns a group. Shift + digit adds to it. Tap a digit to select, twice to focus.'],
+ ['More commands','Tab or middle-click opens all commands. Arrows choose, Enter confirms, Tab changes pages and Esc cancels. F3 pauses. F5 opens the tree.']
+];
 let infoPage=0;
 function infoEntries(c){return c?[['Left stick','Pan camera to aim the centre reticle; steer wheels and expanded minimap cursor'],['Right stick','Up/down: zoom during gameplay (solo and multiplayer)'],['Minimap cursor speed','Controls expanded minimap pointer only; Camera speed changes normal panning'],['A','Select / command. Hold A and drag for a selection box; double-tap for all of a type on screen'],['Small minimap','A inside the diamond focuses the camera; outside it A selects or commands normally'],['A (production buildings selected)','Set their gather (rally) point'],['LT (hold)','Add to selection, place several buildings, train five at a time'],['RT (hold)','Command menu (radial). With nothing selected: site-based commands'],['Y','Build/train; military: Line/Split. Hold Y + D-pad Left: change shortcut.'],['LB (hold)','Control groups: left stick picks, X assigns, release selects, Y focuses'],['RB','Open minimap; left stick moves its cursor, Y focuses, B/RB/View closes'],['D-pad','Up: idle villager; Right: support; Down: Town Centre; Left: military'],['X / B','X assigns control groups in the LB wheel; B cancels or deselects'],['L3 / R3','L3 focuses camera; R3: villager priorities, Y: manual weights'],['View / Menu','View opens objectives; Menu pauses. B/RB/View exits objectives']]:[['Game','Crown & Kingdoms is an original controller-first medieval RTS built from modular browser scripts.'],['Goal','Win by the victory mode you chose; the enemy follows the same rules and fog.'],['Controls','Target: Age of Empires II: DE Xbox default controls. Full parity is still in progress.'],['Graphics','Painted medieval raster sprites, textured terrain and team-colour heraldry.'],['Audio','Spatial effects and environmental ambience accompany the streamed album; browser audio may require input first.'],['Music credit','The Northerner Diaries – Jeremy Soule. Music volume and playback can be adjusted in Options.'],['Online','Multiplayer reliability and host-authoritative match state are active development goals.'],['Focus','Finish all 19 campaigns, improve AI and technology, fix naval/maps, improve graphics, measure Xbox performance and verify multiplayer.']]}
 function infoLayout(width,height){
@@ -355,7 +364,8 @@ function infoWrap(value,width,size){
 }
 function infoPages(c,l){
  const pages=[[]];let used=0;
- for(const [label,value] of infoEntries(c)){
+ const entries=c&&typeof desktopInput!=='undefined'&&desktopInput.active?desktopHelp.concat(infoEntries(c)):infoEntries(c);
+ for(const [label,value] of entries){
   const lines=infoWrap(value,l.textWidth,l.size);
   const maxLines=Math.max(1,Math.floor((l.body-12)/l.line)-1);
   for(let i=0;i<lines.length;i+=maxLines){
@@ -423,12 +433,21 @@ function pmItems(){return[{n:'Resume',a:()=>{if(!retryGraphicsRestore())mode='pl
 {n:'Render layer diagnosis',v:()=>['Normal','Terrain only','Objects only'][perfLayerMode],d:()=> 'Series S diagnosis: compare just the terrain with just the units/buildings; keep gameplay and HUD running. Normal restores the full scene. Not saved.',l:()=>{perfLayerMode=(perfLayerMode+2)%3;perfFlatField=0;perfHud=1;perfFps=0},r:()=>{perfLayerMode=(perfLayerMode+1)%3;perfFlatField=0;perfHud=1;perfFps=0},a:()=>{perfLayerMode=(perfLayerMode+1)%3;perfFlatField=0;perfHud=1;perfFps=0}},
 {n:'Remap buttons',a:()=>{rbk='pause';mode='remap';ri=0;rw=0}},{n:'Save game',a:()=>openSlots('save','pause')},{n:'Load game',a:()=>openSlots('load','pause')},
 {n:'Restart match',a:()=>{if(cmp)startScenario(cmp.i);else start()}},{n:window.CK_NET&&window.CK_NET.snapshot().roomCode?'Leave Multiplayer':'Main menu',a:()=>{if(window.CK_NET&&window.CK_NET.snapshot().roomCode)window.CK_NET.leaveToSinglePlayer();else mode='title'}}]}
+function pauseLayout(count){
+ const w=Math.min(760,CW-36),V=Math.min(12,count,Math.max(5,((CH-210)/43)|0));
+ const rh=Math.min(43,(CH-190)/V|0),off=Math.max(0,Math.min(pm-(V>>1),count-V));
+ return {w,V,rh,off,y0:(CH-V*rh-128)/2|0,x:(CW-w)/2};
+}
 function drawPause(){X.fillStyle='rgba(1,4,8,.78)';X.fillRect(0,0,CW,CH);
 const rebuilding=graphicsRestoreMessage();if(rebuilding)tx(treeFit(rebuilding,CW-24,14),CW/2,CH-16,14,'#f4d58b','center');
-if(!pad){tx('PAUSED',CW/2,CH*.4,56,'#f4d58b','center');tx('Controller disconnected — reconnect it to continue',CW/2,CH*.5,26,'#fca5a5','center');return}
-const PI=pmItems(),w=Math.min(760,CW-36),V=Math.min(12,PI.length,Math.max(5,((CH-210)/43)|0)),rh=Math.min(43,(CH-190)/V|0),off=Math.max(0,Math.min(pm-(V>>1),PI.length-V)),y0=(CH-V*rh-128)/2|0,x=(CW-w)/2;panel(x,y0,w,V*rh+128);tx('PAUSED',CW/2,y0+42,32,'#f4d58b','center');tx('GAME MENU',x+24,y0+42,13,'#9fb2bf');X.fillStyle='rgba(217,181,104,.22)';X.fillRect(x+22,y0+53,w-44,1);
+if(!pad&&(typeof desktopInput==='undefined'||!desktopInput.active)){
+ tx('PAUSED',CW/2,CH*.4,56,'#f4d58b','center');
+ tx('Reconnect your controller or press Esc to resume with keyboard and mouse',CW/2,CH*.5,Math.min(CW/41,24),'#fca5a5','center');return
+}
+const PI=pmItems(),{w,V,rh,off,y0,x}=pauseLayout(PI.length);
+panel(x,y0,w,V*rh+128);tx('PAUSED',CW/2,y0+42,32,'#f4d58b','center');tx('GAME MENU',x+24,y0+42,13,'#9fb2bf');X.fillStyle='rgba(217,181,104,.22)';X.fillRect(x+22,y0+53,w-44,1);
 for(let j=off;j<off+V;j++){const it=PI[j],i=j,yy=y0+61+(i-off)*rh;if(i===pm){const hg=X.createLinearGradient(x,yy,x+w,yy+rh);hg.addColorStop(0,'#66502f');hg.addColorStop(.5,'#354750');hg.addColorStop(1,'#27343b');X.fillStyle=hg;X.fillRect(x+12,yy,w-24,rh-3);X.strokeStyle='#f2d28a';X.strokeRect(x+12.5,yy+.5,w-25,rh-4);X.fillStyle='#f2d28a';X.fillRect(x+20,yy+7,3,rh-16)}tx(it.n,x+32,yy+rh*.64,Math.min(21,rh*.52|0),i===pm?'#fff0c2':'#edf2f5');if(it.v)tx('‹  '+it.v()+'  ›',x+w-24,yy+rh*.64,Math.min(19,rh*.46|0),'#f4d58b','right')}
-if(off>0)tx('▲ MORE ABOVE',CW/2,y0+56,10,'#c8b17e','center');if(PI[pm]?.n==='Zoom')tx('Gameplay zoom: Right stick Up/Down · Menu adjustment: D-pad Left/Right',CW/2,y0+V*rh+80,12,'#c8b17e','center');else if(off+V<PI.length)tx('▼ MORE BELOW  ·  '+(pm+1)+' / '+PI.length,CW/2,y0+V*rh+80,12,'#c8b17e','center');tx('D-PAD  NAVIGATE / ADJUST     A  SELECT     B OR MENU  RESUME',CW/2,y0+V*rh+99,Math.min(14,CW/65),'#c5d3dc','center')}
+if(off>0)tx('▲ MORE ABOVE',CW/2,y0+56,10,'#c8b17e','center');if(PI[pm]?.n==='Zoom')tx('Gameplay zoom: Right stick Up/Down · Menu adjustment: D-pad Left/Right',CW/2,y0+V*rh+80,12,'#c8b17e','center');else if(off+V<PI.length)tx('▼ MORE BELOW  ·  '+(pm+1)+' / '+PI.length,CW/2,y0+V*rh+80,12,'#c8b17e','center');tx(!pad||desktopInput.active?'ARROWS  NAVIGATE / ADJUST     ENTER  SELECT     ESC  RESUME':'D-PAD  NAVIGATE / ADJUST     A  SELECT     B OR MENU  RESUME',CW/2,y0+V*rh+99,Math.min(14,CW/65),'#c5d3dc','center')}
 
 /* Controller-remap presentation; commands remain in js/input.js. */
 const RA=[[0,'Select / command'],[1,'Back / cancel'],[2,'Extra order / assign group'],[3,'Shortcut / switch page'],[8,'Objectives'],[10,'Centre camera']];
@@ -598,6 +617,8 @@ if(s.length){
 }
 const production=s.filter(b=>b&&b.t===0&&b.hp>0&&b.done&&Array.isArray(b.q)&&B[b.k]?.tr?.length);
 if(Array.isArray(s[0]?.q)&&production.length>1)l=production.length+' production buildings selected · '+production.reduce((n,b)=>n+b.q.length,0)+' units queued';
+const desktop=typeof desktopInput!=='undefined'&&desktopInput.active;
+if(desktop&&!s.length)l='Click or drag to select   •   Arrows pan   •   Wheel zooms';
 const status=l+(s[0]?.rs?'  Researching '+researchNameForHud(s[0].rs)+' '+Math.ceil(s[0].rs.t/(typeof buildingResearchRate==='function'?buildingResearchRate(s[0],s[0].rs.k):1))+'s':'');
 if(lower){
  const size=lower.short?15:16,lines=hudLowerLines(status,lower.w-24,size,lower.short?1:2);
@@ -610,9 +631,16 @@ if(lower){
  hudLowerLines(status,available,19,2).forEach((line,i)=>
   tx(line,20,CH-92+i*21,19,CK_HUD_THEME.text));
 }
-const h=place?'A Place   LT+A Place more   B Cancel   (green = valid)':menu?'RT radial: left stick choose   A Confirm   Y Switch page   X Cancel last queued   B Close':queueWait?queueWait.hint+'  RT Command menu  LB Groups  RB Minimap  B Deselect':'A Select / command (hold: box)  RT Command menu  Y Shortcut  LB Groups  RB Minimap  D-pad Quick select  LT Modifier  B Deselect  Menu Pause';
+const pcHints=desktop?(place?['Click to build   Shift repeats','Right-click to cancel']:
+ menu?.grid?['Choose a building','Esc cancels']:menu?['Click or press Enter','Esc closes   Tab changes page']:
+ pat||desktopInput.target?[(desktopInput.target||'Order')+' • Click a target','Esc cancels']:
+ s[0]?.k==='vil'?['Q Economy   W Military','Right-click orders   Tab commands']:
+ s[0]?.k==='tc'?['Q Villager   A Loom   Z Age up','Right-click rally   Tab commands']:
+ s.length?['Right-click orders   Space focus','Tab commands   F3 pause']:
+ ['H Town Centre   . Idle villager','Tab commands   Esc pause']):null;
+const h=desktop?pcHints.join('   •   '):place?'A Place   LT+A Place more   B Cancel   (green = valid)':menu?'RT radial: left stick choose   A Confirm   Y Switch page   X Cancel last queued   B Close':queueWait?queueWait.hint+'  RT Command menu  LB Groups  RB Minimap  B Deselect':'A Select / command (hold: box)  RT Command menu  Y Shortcut  LB Groups  RB Minimap  D-pad Quick select  LT Modifier  B Deselect  Menu Pause';
 if(lower){
- const hintLines=place?['A Place  LT+A Repeat','B Cancel']:
+ const hintLines=desktop?pcHints:place?['A Place  LT+A Repeat','B Cancel']:
   menu?['RT Menu  A Confirm','B Close  X Cancel Queue']:
   queueWait?[queueWait.hint,'B Deselect']:
   ['A Select  RT Menu  LB Groups','RB Map  B Back  Menu Pause'];
@@ -697,7 +725,9 @@ function drawQueuedMarchPreview(){
 
 // Controller-first in-match presentation. Simulation and controller state remain owned by engine.js/input.js.
 function drawGameOverlays(dt){if(mode==='play'){const[wx,wy]=s2w(cur.x,cur.y);hud();if(pat===5)drawQueuedMarchPreview();if(ov)drawOv();if(boxR){X.strokeStyle='#8cff3c';X.lineWidth=2;X.setLineDash([7,5]);X.strokeRect(Math.min(boxR.x0,boxR.x1),Math.min(boxR.y0,boxR.y1),Math.abs(boxR.x1-boxR.x0),Math.abs(boxR.y1-boxR.y0));X.setLineDash([]);X.fillStyle='rgba(140,255,60,.12)';X.fillRect(Math.min(boxR.x0,boxR.x1),Math.min(boxR.y0,boxR.y1),Math.abs(boxR.x1-boxR.x0),Math.abs(boxR.y1-boxR.y0))}if(menu&&menu.rad)drawRadial();if(cgo)drawCg();if(vpWheel)drawVillagerPriorityWheel();const h=pick(wx,wy);
-X.strokeStyle='#fff';X.lineWidth=3;X.beginPath();X.arc(cur.x,cur.y,12,0,7);X.moveTo(cur.x-20,cur.y);X.lineTo(cur.x+20,cur.y);X.moveTo(cur.x,cur.y-20);X.lineTo(cur.x,cur.y+20);X.stroke();X.lineWidth=1;if(pat)tx(pat===2?'ATTACK MOVE: A set point, B cancel':pat===3?'FOLLOW: select a friendly target, B cancel':pat===4?'GUARD: select a friendly target, B cancel':pat===5?'WAYPOINT: A add next point, B finish':pat===7?'ATTACK GROUND: A fire, B cancel':pat===8?'GARRISON: A board siege carrier, B cancel':'PATROL: A set point, B cancel',cur.x+22,cur.y+30,20,'#ffd24a');
+if(typeof desktopInput==='undefined'||!desktopInput.active){
+X.strokeStyle='#fff';X.lineWidth=3;X.beginPath();X.arc(cur.x,cur.y,12,0,7);X.moveTo(cur.x-20,cur.y);X.lineTo(cur.x+20,cur.y);X.moveTo(cur.x,cur.y-20);X.lineTo(cur.x,cur.y+20);X.stroke();X.lineWidth=1;}
+if(pat&&!(typeof desktopInput!=='undefined'&&desktopInput.active))tx(pat===2?'ATTACK MOVE: A set point, B cancel':pat===3?'FOLLOW: select a friendly target, B cancel':pat===4?'GUARD: select a friendly target, B cancel':pat===5?'WAYPOINT: A add next point, B finish':pat===7?'ATTACK GROUND: A fire, B cancel':pat===8?'GARRISON: A board siege carrier, B cancel':'PATROL: A set point, B cancel',cur.x+22,cur.y+30,20,'#ffd24a');
 if(h&&!(menu&&menu.rad)&&!cgo&&!vpWheel)tx(h.rl?'Relic':h.q?(B[h.k]?.n||'Building')+(h.t?' (enemy)':'')+' '+(h.hp|0)+'/'+h.mh:h.k in NM&&!U[h.k]?(h.fi?'Fish':h.an?'Deer':h.fm?'Farm':NM[h.k])+' '+(h.amt|0):(h.t?'Enemy ':'')+unitName(h.k,h.t,S,h.mercKipchak)+' '+(h.hp|0)+'/'+mhp(h),cur.x+22,cur.y-14,20,h.t?'#f99':'#fff')}
 else hud();
 if(mode==='pause')drawPause();if(perfHud)drawPerfOverlay(dt);

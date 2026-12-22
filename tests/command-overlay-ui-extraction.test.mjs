@@ -119,6 +119,6 @@ test('command wheel and group/preset selection use the Figma focus palette',()=>
 });
 
 test('compact radial menu uses a bounded, nonclipped action footer',()=>{
- assert.ok(commands.includes("const footer='LS Choose   A Confirm   Y Page   B Close';"));
+ assert.ok(commands.includes("'LS Choose   A Confirm   Y Page   B Close'")&&commands.includes("'Click / Enter    Tab page    Esc close'"));
  assert.ok(commands.includes("CW/2,Math.min(CH-7,y+l.h+20),12"));
 });
