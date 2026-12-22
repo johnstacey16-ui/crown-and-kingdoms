@@ -4,7 +4,7 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 ## Lessons retained
 
-- Keep civilization, unit, research, building and AI rules in shared owners for the host, menus, technology tree and saves.
+- Share civ, unit, building, research and AI rules across the host, menus, tree and saves.
 - Verify simulation, AI, campaigns, multiplayer, art, assets and tooltips before calling a civilization complete.
 - Test the exact revision with quick and focused checks, standalone regressions, seeded skirmishes, 19 campaigns, Chromium and physical Series S Edge.
 - Use original sprites, play-scale screenshots, atlas and offline-cache tests. Check every movement, work, death and Elite state beyond procedural fallbacks.
@@ -14,7 +14,7 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 ## Recording new methods
 
-For substantial changes, give the date, commit, test evidence, reusable lesson and remaining limitations. Keep routine status in the roadmap and PR.
+Record date, commit, evidence, lesson and limits. Routine updates go in the roadmap and PR.
 
 The [17–30 November journal entries](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8b1cf4bec0a809b3024644a7a6f0eeb736081b51/.github/skills/browser-rts-game-dev/references/journal.md#2026-11-17--graphics-integration-candidate) are archived.
 
@@ -93,6 +93,7 @@ At 12,000 characters, archive older entries at a pinned commit, retain lessons, 
 
 - [95059f6](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/95059f60763251027744bdc2da17d5b9528c43b0) passed 221 targeted tests. Read eligibility from the supplied world and recheck live orders. Test a stale wheel and a guest preview before checking the controls on hardware.
 
-### 22 December 2026 — PC controls
+### 22 December 2026 — Input and controls
 
 - [76a5450](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/76a54509c073d0a22bc37174bbaf6fb6041976e8) passed 141 targeted tests. Bind grid keys to catalogue IDs. Test scaled clicks without a pad, then check controller handover on Series S.
+- [29cccb3](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/29cccb386fc698e6f7e8e46f3e0c40aa9ff47c3f) passed 153 tests. Keep guide tabs separate from prompt settings. Verify real pads after simulated switching.
