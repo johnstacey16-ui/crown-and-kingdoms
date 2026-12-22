@@ -207,7 +207,7 @@ const CK_TITLE_OPTIONS=Object.freeze([
  ['Campaign','Follow the stories of kingdoms across nineteen missions.'],
  ['Continue','Return to a saved kingdom.'],
  ['Options','Adjust your game, graphics and audio settings.'],
- ['Controls','Learn the controller commands and shortcuts.'],
+ ['Controls','Learn keyboard, mouse and controller commands.'],
  ['About','Discover Crown & Kingdoms.'],
  ['Multiplayer','Gather allies or challenge rival kingdoms.'],
  ['Xbox FPS Test','Compare performance at 50, 100 or 200 units.'],
@@ -467,7 +467,7 @@ function drawTitle(){
  const hint=!pad?'ARROWS  NAVIGATE    •    ENTER  SELECT    •    ESC  BACK':selected===7?'D-PAD UP / DOWN  NAVIGATE   •   LEFT / RIGHT  UNITS   •   A  LOAD':'D-PAD  NAVIGATE    •    A  SELECT';
  const hintSize=Math.max(11,Math.min(20,CW/65,CH/45));
  tx(menuFit(hint,CW-2*edge,hintSize),edge,footer-7,hintSize,'#f5d27b');
- const status=pad?'CONTROLLER CONNECTED':gpErr?'CONTROLLER ACCESS BLOCKED — OPEN AS A FULL PAGE':'CONNECT A CONTROLLER — PRESS ANY GAMEPAD BUTTON';
+ const status=pad?'CONTROLLER CONNECTED':gpErr?'CONTROLLER ACCESS BLOCKED — OPEN AS A FULL PAGE':'KEYBOARD + MOUSE   •   GAMEPAD OPTIONAL';
  const statusSize=Math.max(12,Math.min(17,Math.floor(CH/60)));
  tx(menuFit(status,CW-2*edge,statusSize),edge,footer+11,statusSize,pad?'#9ae6b4':'#e7b9a7');
 

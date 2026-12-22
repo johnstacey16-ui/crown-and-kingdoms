@@ -153,16 +153,16 @@ function reformMilitarySelection(units){
 }
 function openMenu(){const s=S.sel[0];if(!s)return note('Select a villager or building first (A)');
 if(s.q){const d=B[s.k];if(!s.done||!(d.tr||d.rs||d.tx||civilizationGarrisonCapacity(s)))return note('Nothing to do here');
-const it=trOf(s).map(k=>{const unlock=unitTrainingUnlock(s,k,S),lk=unlock.reason.replace(/^Requires /,'Needs ');return{l:unitName(k,s.t),c:unitTrainingCost(s.t,k),lk,fn:()=>{if(lk)return note(lk);const ok=trainSelection(s,k,P[6]?5:1);if(ok)note(unitName(k,s.t)+(ok>1?' x'+ok:'')+' queued')}}});
+const it=trOf(s).map(k=>{const unlock=unitTrainingUnlock(s,k,S),lk=unlock.reason.replace(/^Requires /,'Needs ');return{l:unitName(k,s.t),c:unitTrainingCost(s.t,k),lk,type:'train',value:k,fn:()=>{if(lk)return note(lk);const ok=trainSelection(s,k,P[6]?5:1);if(ok)note(unitName(k,s.t)+(ok>1?' x'+ok:'')+' queued')}}});
 if(s.k==='mule')it.push(
   {l:'Move Mule Cart',c:{},lk:'',fn:()=>{menu=null;pat=6;note('Choose a land tile and press A to move (B cancels)')}},
   {l:'Follow nearby resources',c:{},lk:'',fn:()=>{if(resumeMuleCart(s))note('Mule Cart following nearby resources');menu=null}},
   {l:'Stop Mule Cart',c:{},lk:'',fn:()=>{if(stopMuleCart(s))note('Mule Cart stopped');menu=null}});
- if(s.k==='tc'){it.push({l:'Town Bell: Garrison villagers',c:{},lk:'',fn:()=>{townBell(s.t);menu=null}});const g=ageAdvanceOffer(s.t);it.push({l:g?'Advance: '+g.n:'Imperial Age reached',c:g?g.cost:{},lk:g?(ageRequirements(0).ready?'':'Needs two different current-age buildings'+(g.single?' or one Castle':'')):'Done',fn:()=>{if(g&&research(s,'age'))note('Advancing to '+g.n+'...')}})}
+ if(s.k==='tc'){it.push({l:'Town Bell: Garrison villagers',c:{},lk:'',fn:()=>{townBell(s.t);menu=null}});const g=ageAdvanceOffer(s.t);it.push({type:'research',value:'age',l:g?'Advance: '+g.n:'Imperial Age reached',c:g?g.cost:{},lk:g?(ageRequirements(0).ready?'':'Needs two different current-age buildings'+(g.single?' or one Castle':'')):'Done',fn:()=>{if(g&&research(s,'age'))note('Advancing to '+g.n+'...')}})}
  for(const k of rsOf(s)){
   const e=TE[k],progress=researchProgress(s,k,S);
   const lk=progress.state==='researched'?'Done':progress.requirement?'Needs '+progress.requirement:'';
-  it.push({l:e.n,c:researchCost(s,k),lk,fn:()=>{
+  it.push({l:e.n,c:researchCost(s,k),lk,type:'research',value:k,completed:progress.state==='researched',fn:()=>{
    if(lk)return note(lk);
    if(research(s,k))note('Researching '+e.n);
   }});
@@ -175,7 +175,7 @@ if(s.cg&&s.cg.length&&civilizationGarrisonCapacity(s))it.push({l:'Unload garriso
 menu={title:d.n,b:s,i:0,items:it}}
 else if(S.sel.length&&S.sel.every(u=>u.k==='fish'))menu={title:'Fishing Ship',i:0,items:[{l:'Deploy Fish Trap (-100 Wood)',c:{w:100},lk:'',fn:()=>{deployFishTrap(S.sel);menu=null}},{l:'Stop fishing',c:{},lk:'',fn:()=>{stopSel();menu=null}}]}
 else if(selectedBuilders('donjon').length)menu={title:'Build',i:0,items:(selectedBuilders().length?[...ECO,'bar','rng','stable','siege','smith','univ','castle','tower','monastery','wonder','tc','fchurch','mule','bombardTower','krepost']:['donjon']).filter(k=>civilizationBuildingAllowed(k,0)).map(k=>{const d=B[k];
-return{l:populationSupportLabel(k,0),c:civilizationBuildingCost(k,0),get lk(){return bLock(k)},fn:()=>{const currentLock=bLock(k);if(currentLock)return note(currentLock);if(!selectedBuilders(k).length)return note(k==='donjon'?'Select a Sicilian Serjeant or villager':'Select an available villager');if(!can(0,civilizationBuildingCost(k,0)))return note('Not enough resources');menu=null;place={k}}}})}
+return{type:'build',value:k,l:populationSupportLabel(k,0),c:civilizationBuildingCost(k,0),get lk(){return bLock(k)},fn:()=>{const currentLock=bLock(k);if(currentLock)return note(currentLock);if(!selectedBuilders(k).length)return note(k==='donjon'?'Select a Sicilian Serjeant or villager':'Select an available villager');if(!can(0,civilizationBuildingCost(k,0)))return note('Not enough resources');menu=null;place={k}}}})}
 else menu={title:'Soldiers',i:0,items:[{l:'Stop',c:{},lk:'',fn:()=>{stopSel();menu=null}},{l:'Regroup here',c:{},lk:'',fn:()=>{regroup();menu=null}},{l:'Queue march waypoints',c:{},lk:'',fn:()=>{menu=null;pat=5;note('Move camera to each waypoint and press A to add; B finishes. Idle or moving military only.')}},{l:'Patrol to cursor point',c:{},lk:'',fn:()=>{menu=null;pat=1;note('Move the cursor to the patrol point, then A (B cancels)')}},{l:'Follow friendly target',c:{},lk:'',fn:()=>{menu=null;pat=3;note('Move the cursor to a friendly unit/building, then A (B cancels)')}},{l:'Guard friendly target',c:{},lk:'',fn:()=>{menu=null;pat=4;note('Move the cursor to a friendly unit/building, then A (B cancels)')}},{l:'Stance: Aggressive',c:{},lk:'',fn:()=>setStance(0)},{l:'Stance: Defensive',c:{},lk:'',fn:()=>setStance(1)},{l:'Stance: Stand ground',c:{},lk:'',fn:()=>setStance(2)},{l:'Stance: Passive',c:{},lk:'',fn:()=>setStance(3)},{l:'Stance: No Attack',c:{},lk:'',fn:()=>setStance(4)},{l:'Formation: '+FMN[fm]+' (change)',c:{},lk:'',fn:()=>{fm=(fm+1)%FMN.length;menu=null;note('Formation: '+FMN[fm])}},{l:'Attack Move',c:{},lk:'',fn:()=>{menu=null;pat=2;note('Move the cursor to the target point, then A (B cancels)')}},{l:'Auto-scout (scouts)',c:{},lk:'',fn:()=>{for(const u of S.sel)if(u.k==='scout'||u.k==='winged'||u.k==='mgd')u.as=1;menu=null;note('Auto-scouting on; any order turns it off')}}]}
 if(menu?.title==='Soldiers'&&S.sel.every(groundAttackUnit))menu.items.push({l:'Attack Ground',c:{},lk:'',
  fn:()=>{menu=null;pat=7;note('Aim at the ground and press A to fire (B cancels)')}});
@@ -231,15 +231,16 @@ if(k==='support'){if(!l.length)return note('No support units');S.sel=l;focus(l[0
 if(k==='tc'){if(!l.length)return note('No completed town centres');const b=l[tcI++%l.length];S.sel=[b];focus(b);return}
 if(!l.length)return note('No military units');S.sel=l;focus(l[0])}
 function boxSel(r,add){cancelSelectionGesture();S.sel=controlGroupMembers(S.sel);const x0=Math.min(r.x0,r.x1),x1=Math.max(r.x0,r.x1),y0=Math.min(r.y0,r.y1),y1=Math.max(r.y0,r.y1),inb=(x,y,dy)=>{const p=w2s(x,y);return p[0]>=x0&&p[0]<=x1&&p[1]-dy>=y0&&p[1]-dy<=y1};let l=controlGroupMembers(S.us).filter(u=>inb(u.x,u.y,14*zm));if(!l.length)l=controlGroupMembers(S.bs).filter(b=>inb(b.x+b.s/2,b.y+b.s/2,0));if(add)l=controlGroupMembers(S.sel.concat(l));if(l.length){S.sel=l;ack(l[0])}}
-function tapA(wx,wy,add){S.sel=controlGroupMembers(S.sel);const now=performance.now(),t=pick(wx,wy),own=t&&controlGroupMembers([t]).length>0;
+function tapA(wx,wy,add,selectOnly=false){S.sel=controlGroupMembers(S.sel);const now=performance.now(),t=pick(wx,wy),own=t&&controlGroupMembers([t]).length>0;
 const carrier=S.sel.length===1?S.sel[0]:null;
-if(own&&t.q&&!add&&carrier?.rel&&canCarryRelics(carrier)&&relicHomeFor(carrier,t)){
+if(selectOnly&&!own){if(!add)S.sel=[];lastTap=0;lastTapK=null;return}
+if(!selectOnly&&own&&t.q&&!add&&carrier?.rel&&canCarryRelics(carrier)&&relicHomeFor(carrier,t)){
  lastTap=0;lastTapK=null;
  return orderSel(t,wx,wy);
 }
 if(own&&now>=lastTap&&now-lastTap<350&&lastTapK===t.k&&!add){const l=t.q?controlGroupMembers(S.bs).filter(b=>b.k===t.k&&onScr(b.x+b.s/2,b.y+b.s/2)):controlGroupMembers(S.us).filter(u=>u.k===t.k&&onScr(u.x,u.y));S.sel=l;note(l.length+' selected');lastTap=0;return}
 lastTap=own?now:0;lastTapK=own?t.k:null;
-if(own&&!(t.q&&(!t.done||t.hp<t.mh)&&selectedBuilders().length)){S.sel=add?controlGroupMembers(S.sel.concat([t])):[t];ack(t)}
+if(own&&(selectOnly||!(t.q&&(!t.done||t.hp<t.mh)&&selectedBuilders().length))){S.sel=add?controlGroupMembers(S.sel.concat([t])):[t];ack(t)}
 else if(!orderSel(t,wx,wy))note('Select your units first (A on a unit)')}
 
 /* Xbox Y shortcut, contextual command menu and R3 villager-priority wheel.

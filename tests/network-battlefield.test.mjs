@@ -27,12 +27,13 @@ function fixture(){
  vm.runInContext(source+'\n'+read('assets')+'\n'+read('network-sync')+'\n'+read('network-commands')+'\n'+read('network-unit-projection')+'\n'+read('network-unit-render')+'\n'+read('network-unit-map')+'\n'+setup,sandbox);return sandbox;
 }
 function mapFixture(c){
- const orders=[],draws=[],canvas={style:{},setAttribute(){},addEventListener(){},focus(){},
+ const orders=[],draws=[],handlers={},canvas={style:{},setAttribute(){},addEventListener(name,fn){handlers[name]=fn},focus(){},
+  getBoundingClientRect:()=>({left:0,top:0,width:680,height:680}),
   getContext:()=>new Proxy({},{get:(_,key)=>(...args)=>draws.push([key,...args])})};
  const description={textContent:''};
  const map=c.CK_UNIT_MAP.create({canvas,description,submit:order=>{orders.push(order);return{ok:true}},leave(){}});
  c.run('globalThis.testMap=null');c.testMap=map;c.run('testMap.refresh(S,0,W,H,true)');
- return{map,orders,draws,description,refresh:()=>c.run('testMap.refresh(S,0,W,H,true)')};
+ return{map,orders,draws,description,handlers,refresh:()=>c.run('testMap.refresh(S,0,W,H,true)')};
 }
 test('projected renderer releases retired sources even when its canvas draw throws',()=>{
  const c=fixture(),before=c.worldHash();let armed=false;
@@ -1869,4 +1870,24 @@ test('Savar research updates local, owned, visible enemy and Stable labels only 
  check('Cavalier');
  c.run('upB(stable,1)');
  check('Savar');
+});
+
+test('PC grid projects training, construction and attack-move without changing the world before execution',()=>{
+ const c=fixture(),f=mapFixture(c),before=c.worldHash();
+ const key=(key,shiftKey=false)=>f.handlers.keydown({key,shiftKey,preventDefault(){}});
+ const click=(x,y)=>{
+  const v=f.map.viewport(),event={button:0,pointerId:1,pointerType:'mouse',
+   clientX:(x-v.x)*680/v.width,clientY:(y-v.y)*680/v.height};
+  f.handlers.pointerdown(event);f.handlers.pointerup(event);f.handlers.click(event);
+ };
+ key('h');key('q',true);
+ assert.equal(f.orders[0].type,'train');assert.equal(f.orders[0].count,5);
+ f.refresh();click(21.5,21.5);key('q');key('q');click(32,31);
+ assert.equal(f.orders[1].type,'build');assert.equal(f.orders[1].value,'house');
+ assert.deepEqual([...f.orders[1].entities],[c.ids.worker]);
+ f.refresh();click(23.5,22.5);key('r');click(22,32);
+ assert.equal(f.orders[2].type,'attack-move');assert.deepEqual([...f.orders[2].entities],[c.ids.soldier]);
+ assert.equal(f.orders.length,3);assert.equal(c.worldHash(),before);
+ assert.equal(c.act(f.orders[2],1),false);
+ assert.equal(c.act(f.orders[2],0),true);
 });

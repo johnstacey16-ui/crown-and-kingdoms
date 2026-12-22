@@ -219,6 +219,7 @@ function drawCompactRadialMenu(m,items,a0,n,pg,pageCount,title){
    selected=index===focus;
   X.fillStyle=selected?CK_COMMAND_UI.selected:'rgba(255,255,255,.035)';
   X.fillRect(x+9,yy,w-18,l.rh-4);
+  if(typeof desktopInput!=='undefined'&&desktopInput.active)desktopInput.region(x+9,yy,w-18,l.rh-4,index);
   if(selected){
    X.strokeStyle=CK_COMMAND_UI.focus;X.lineWidth=2;
    X.strokeRect(x+9.5,yy+.5,w-19,l.rh-5);
@@ -234,26 +235,56 @@ function drawCompactRadialMenu(m,items,a0,n,pg,pageCount,title){
  const selectedItem=items[focus],info=selectedItem?(DS[selectedItem.l]||''):'';
  tx(commandLabelFit(info||(!n?'No commands available — A or B to close':'A: confirm   Y: page   B: close'),
   w-28,13),x+14,y+l.h-20,13,CK_COMMAND_UI.muted);
- const footer='LS Choose   A Confirm   Y Page   B Close';
+ const footer=typeof desktopInput!=='undefined'&&desktopInput.active?'Click / Enter    Tab page    Esc close':'LS Choose   A Confirm   Y Page   B Close';
 tx(footer,CW/2,Math.min(CH-7,y+l.h+20),12,CK_COMMAND_UI.muted,'center');
 }
+function drawDesktopBuildGrid(m,items){
+ const w=Math.min(850,CW-24),rh=Math.min(78,Math.floor((CH-112)/3)),h=3*rh+88;
+ const x=(CW-w)/2,y=(CH-h)/2,cw=(w-24)/5;
+ X.fillStyle='rgba(0,0,0,.55)';X.fillRect(0,0,CW,CH);
+ panel(x,y,w,h);
+ tx(m.title+' buildings',x+18,y+32,21,CK_COMMAND_UI.cream);
+ const font=Math.min(16,cw/8);
+ items.forEach((it,i)=>{
+  const slot=pcGrid.rows.indexOf(it.shortcut),left=x+12+slot%5*cw,top=y+46+Math.floor(slot/5)*rh;
+  desktopInput.region(left,top,cw-5,rh-5,i);
+  X.fillStyle=m.i===i?CK_COMMAND_UI.selected:'rgba(255,255,255,.055)';
+  X.fillRect(left,top,cw-5,rh-5);
+  X.strokeStyle=m.i===i?CK_COMMAND_UI.focus:CK_COMMAND_UI.brass;
+  X.strokeRect(left,top,cw-5,rh-5);
+  tx(it.shortcut.toUpperCase(),left+8,top+rh*.32,font,CK_COMMAND_UI.cream);
+  if(cw>100)drawCommandArt(X,it.l,left+cw-25,top+rh*.25,18);
+  tx(commandLabelFit(it.l,cw-16,font),left+8,top+rh*.59,font,CK_COMMAND_UI.text);
+  const small=Math.min(13,font);
+  tx(commandLabelFit(it.lk||cs(it.c),cw-16,small),left+8,top+rh*.83,small,it.lk?CK_COMMAND_UI.danger:CK_COMMAND_UI.muted);
+ });
+ tx(commandLabelFit('Press a key or click to choose    •    Esc to cancel',w-32,14),CW/2,y+h-16,14,CK_COMMAND_UI.muted,'center');
+}
 function drawRadial(){const m=menu,{items,pr,pg,a0,n}=radialMenuPage(m),vis=items.slice(a0,a0+n),cx=CW/2,cy=CH/2-10,R=Math.min(CW,CH)*.33;
+const desktop=typeof desktopInput!=='undefined'&&desktopInput.active;
+if(desktop){
+ desktopInput.beginRegions(m);
+ if(m.grid&&CW>=510&&CH>=290){drawDesktopBuildGrid(m,items);return}
+}
 const title=typeof m?.title==='string'?m.title:'Commands',ttl=title==='Build'?(pg===0?'Economic buildings':'Military buildings'):title;
 if(CW<720||CH<500){drawCompactRadialMenu(m,items,a0,n,pg,pr.length,ttl);return}
 X.fillStyle='rgba(0,0,0,.55)';X.fillRect(0,0,CW,CH);X.fillStyle='rgba(30,22,12,.92)';X.beginPath();X.arc(cx,cy,R+50,0,7);X.fill();X.strokeStyle=CK_COMMAND_UI.brass;X.lineWidth=3;X.stroke();X.fillStyle='#241709';X.beginPath();X.arc(cx,cy,R*.46,0,7);X.fill();X.stroke();
-tx(commandLabelFit(ttl,R*1.12,Math.min(20,R/12)),cx,cy-R*.18,Math.min(20,R/12),CK_COMMAND_UI.cream,'center');if(pr.length>1)tx('Y: switch page ('+(pg+1)+'/'+pr.length+')',cx,cy+R*.04,Math.min(15,R/16),CK_COMMAND_UI.muted,'center');
+tx(commandLabelFit(ttl,R*1.12,Math.min(20,R/12)),cx,cy-R*.18,Math.min(20,R/12),CK_COMMAND_UI.cream,'center');if(pr.length>1)tx((desktop?'Tab':'Y')+': switch page ('+(pg+1)+'/'+pr.length+')',cx,cy+R*.04,Math.min(15,R/16),CK_COMMAND_UI.muted,'center');
 if(!n)tx('No commands available — A or B to close',cx,cy+R*.26,17,CK_COMMAND_UI.muted,'center');
 const w=Math.min(200,2*R*Math.sin(Math.PI/Math.max(n,3))*.95),h=48;
 vis.forEach((it,j)=>{const a=j/n*6.2832-1.5708,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R,sel=a0+j===m.i;
 X.fillStyle=sel?CK_COMMAND_UI.selected:'rgba(60,44,24,.95)';X.fillRect(x-w/2,y-h/2,w,h);
+if(desktop)desktopInput.region(x-w/2,y-h/2,w,h,a0+j);
 X.strokeStyle=sel?CK_COMMAND_UI.focus:CK_COMMAND_UI.brass;X.lineWidth=sel?3:1.5;X.strokeRect(x-w/2,y-h/2,w,h);
 drawCommandArt(X,it.l,x-w/2+14,y-4,19);
 tx(commandLabelFit(it.l,w-31,15),x+7,y-3,15,it.lk?CK_COMMAND_UI.muted:CK_COMMAND_UI.text,'center');
 tx(commandLabelFit(it.lk||cs(it.c),w-8,12),x,y+13,12,it.lk?CK_COMMAND_UI.danger:CK_COMMAND_UI.cream,'center')});
-const sit=items[Number.isInteger(m.i)?m.i:0];if(sit)tx(commandLabelFit(DS[sit.l]||'',Math.min(2*R,540),15),cx,cy+R*.26,15,CK_COMMAND_UI.muted,'center');tx('Left stick: choose    A: confirm    LT+A: train x5    Y: switch page    X: cancel last    B or release RT: close',cx,CH-135,17,CK_COMMAND_UI.muted,'center')}
+const sit=items[Number.isInteger(m.i)?m.i:0];if(sit)tx(commandLabelFit(DS[sit.l]||'',Math.min(2*R,540),15),cx,cy+R*.26,15,CK_COMMAND_UI.muted,'center');tx(desktop?'Click or Enter to confirm    Shift trains five    Tab changes page    Esc closes':'Left stick: choose    A: confirm    LT+A: train x5    Y: switch page    X: cancel last    B or release RT: close',cx,CH-135,17,CK_COMMAND_UI.muted,'center')}
 
 
 function drawVillagerPriorityWheel(){
+ const mouse=typeof desktopInput!=='undefined'&&desktopInput.active;
+ if(mouse)desktopInput.beginRegions(vpWheel);
  const p=S.vp||(S.vp=createVillagerPriority()),manual=vpWheel.manual;
  const n=manual?4:VILLAGER_PRIORITY_PRESETS.length+1,cx=CW/2,cy=CH/2-12,R=Math.min(CW,CH)*.3;
  X.fillStyle='rgba(0,0,0,.65)';X.fillRect(0,0,CW,CH);
@@ -267,6 +298,7 @@ function drawVillagerPriorityWheel(){
  const w=Math.min(manual?156:140,2*R*Math.sin(Math.PI/n)*.9),h=manual?66:54;
  for(let i=0;i<n;i++){
   const a=i/n*6.2832-1.5708,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R,selected=vpWheel.sel===i;
+  if(mouse)desktopInput.region(x-w/2,y-h/2,w,h,i);
   X.fillStyle=selected?'#354651':'rgba(60,44,24,.98)';X.fillRect(x-w/2,y-h/2,w,h);
   X.strokeStyle=selected?'#f2c14e':'#ad904f';X.lineWidth=selected?3:1.5;X.strokeRect(x-w/2,y-h/2,w,h);
   const name=manual?WORKER_TARGETS[i].n:i===VILLAGER_PRIORITY_PRESETS.length?'Auto Farms':VILLAGER_PRIORITY_PRESETS[i].name;
@@ -275,7 +307,8 @@ function drawVillagerPriorityWheel(){
   tx(name,x+(manual?9:0),y-3,15,'#fff','center');
   tx(detail,x,y+17,13,'#e5d5ad','center');
  }
- tx(manual?'Left stick: resource   A: add   B: remove   Y: presets   R3: close':
+ tx(mouse?(manual?'Arrows choose   Enter adds   Backspace removes   Tab presets   Esc closes':'Arrows choose   Enter applies   Tab manual   X automation   Esc closes'):
+    manual?'Left stick: resource   A: add   B: remove   Y: presets   R3: close':
     'Left stick: preset   A: apply   Y: manual   X: automation   B/R3: close',
     cx,CH-110,16,'#e2e8f0','center');
  tx('Auto Farms spends wood to build farms when nearby food runs out.',cx,CH-82,13,'#f3c58b','center');
