@@ -53,6 +53,7 @@ async function scene(page,expectArt=true){
  await page.waitForFunction(()=>typeof CK_UNIT_MAP!=='undefined'&&typeof ASSET!=='undefined');
  if(expectArt)await page.waitForFunction(count=>ASSET.n===count&&PAINT.terrain,EXPECTED_ATLASES);
  return page.evaluate(()=>{
+  ui=1;rs();setZoom(1.2); // Compare painted detail at the original reference scale.
   seedOv=123456;msz=0;kingdoms=2;cmp=null;gameMode=0;vm=0;startAge=2;startArmy=0;startRes=3;
   start();snd=mus=0;mode='title';S.humanTeams=[0,1];S.us=[];S.bs=[];S.nodes=[];S.rel=[];
   S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.ex.fill(0);S.t=.05;

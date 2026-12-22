@@ -46,7 +46,7 @@ try{
  await page.waitForFunction(()=>menu?.grid==='w');
  // The top-left military cell is the Barracks. Hit its visible button in CSS pixels.
  await page.waitForFunction(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve(true))));
- await page.mouse.click(300,300);
+ await page.mouse.click(370,300);
  assert.equal(await read(()=>place?.k),'bar');
  await page.mouse.click(...worker,{button:'right'});
  assert.equal(await read(()=>place),null);
@@ -66,6 +66,7 @@ try{
  await press('Escape');await press('Escape');
  assert.equal(await read(()=>mode),'play');
  // All guides are reachable mid-match, even without a connected pad.
+ await page.setViewportSize({width:1024,height:576}); // Force the guide to span multiple pages at 0.8x.
  await press('F3');
  for(let i=0;i<3;i++)await press('ArrowDown');
  await press('Enter');
