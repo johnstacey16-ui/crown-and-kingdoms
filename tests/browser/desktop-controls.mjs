@@ -65,6 +65,53 @@ try{
  await press('F5');assert.equal(await read(()=>mode),'tree');
  await press('Escape');await press('Escape');
  assert.equal(await read(()=>mode),'play');
+ // All guides are reachable mid-match, even without a connected pad.
+ await press('F3');
+ for(let i=0;i<3;i++)await press('ArrowDown');
+ await press('Enter');
+ await page.waitForFunction(()=>mode==='info'&&guideTab===0&&guideTargets.length>=4);
+ const clickTab=async index=>{
+  const coords=await page.evaluate(i=>{
+   const {x,y,w,h}=guideTargets[i],r=cv.getBoundingClientRect();
+   return [r.left+(x+w/2)*r.width/CW,r.top+(y+h/2)*r.height/CH];
+  },index);
+  await page.mouse.click(...coords);
+ };
+ await clickTab(2);
+ assert.equal(await read(()=>guideTab),2);
+ await press('ArrowRight');assert.equal(await read(()=>infoPage),1);
+ await press('Shift+Tab');assert.deepEqual(await read(()=>[guideTab,infoPage]),[1,0]);
+ await press('Tab');assert.equal(await read(()=>guideTab),2);
+ await press('Escape');assert.equal(await read(()=>mode),'pause');
+ await press('ArrowDown');await press('ArrowLeft');
+ assert.equal(await read(()=>padPrompts.preference),'PlayStation');
+ await page.reload({waitUntil:'networkidle'});
+ assert.equal(await read(()=>padPrompts.preference),'PlayStation');
+ // Restore Auto from Options and use actual polling with a synthetic standard pad.
+ for(let i=0;i<3;i++)await press('ArrowDown');
+ await press('Enter');
+ assert.equal(await read(()=>optsItems()[oi].n),'Controller prompts');
+ await press('ArrowRight');await press('Escape');
+ assert.equal(await read(()=>padPrompts.preference),'Auto');
+ await read(()=>{
+  window.testPad={id:'DualSense Wireless Controller',connected:true,index:0,mapping:'standard',
+   axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+  Object.defineProperty(navigator,'getGamepads',{value:()=>[window.testPad]});
+ });
+ await page.waitForFunction(()=>pad?.connected&&!padNeedsNeutral);
+ const tap=async i=>{
+  await page.evaluate(index=>{window.testPad.buttons[index].pressed=true},i);
+  await page.waitForFunction(index=>P[index],i);
+  await page.evaluate(index=>{window.testPad.buttons[index].pressed=false},i);
+  await page.waitForFunction(index=>!P[index],i);
+ };
+ await tap(13);
+ await tap(0);
+ assert.deepEqual(await read(()=>[mode,guideTab,buttonHint('View / Menu')]),['info',2,'Create / Options']);
+ await tap(4);
+ assert.deepEqual(await read(()=>[guideTab,buttonHint('B Back')]),[1,'○ Back']);
+ await tap(5);await tap(1);
+ assert.equal(await read(()=>mode),'title');
  assert.deepEqual(errors,[]);
- console.log('Desktop controls passed with no gamepad at 1.5 device scale.');
+ console.log('Desktop controls, three guides and simulated PlayStation switching passed at 1.5 device scale.');
 }finally{await browser.close();server.close()}

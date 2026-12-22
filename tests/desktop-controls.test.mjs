@@ -89,3 +89,67 @@ test('idle military shortcuts, ten control groups, stances and targeting preserv
  key('r');assert.equal(run('pat'),2);key('Escape');assert.equal(run('pat'),0);
  assert.ok(run('P[1]&&RE[2]&&!E.length'));
 });
+
+test('standard Sony pads use their own prompts while generic pads keep the Xbox default',()=>{
+ const {run}=fixture();
+ for(const [id,view] of [
+  ['DualSense Wireless Controller','Create'],['DualShock 4','Share'],
+  ['Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)','Share'],
+  ['054C-0CE6-Wireless Controller','Create'],['Sony Wireless Controller','Share/Create']
+ ]){
+  run('pad={id:'+JSON.stringify(id)+'}');
+  assert.equal(run("buttonHint('A B X Y LB RB LT RT L3 R3 View Menu')"),'✕ ○ □ △ L1 R1 L2 R2 L3 R3 '+view+' Options');
+ }
+ for(const id of ['Xbox One','Wireless Controller','']){
+  run('pad={id:'+JSON.stringify(id)+'}');
+  assert.equal(run("buttonHint('A B X Y LB RB LT RT View Menu')"),'A B X Y LB RB LT RT View Menu');
+ }
+ run("padPrompts.restore('invalid');mode='opts';oi=optsItems().findIndex(i=>i.n==='Controller prompts')");
+ assert.equal(run('padPrompts.preference'),'Auto');
+ run('menuPress(14)');
+ assert.equal(run("JSON.parse(localStorage.getItem('ck_set')).buttonStyle"),'PlayStation');
+ assert.equal(run("buttonHint('RT Menu  B Back  Menu Pause')"),'R2 Menu  ○ Back  Options Pause');
+ assert.ok(!run("localStorage.getItem('ck_set').includes('Wireless Controller')"));
+ run("menuPress(15);menuPress(0);pad.id='DualSense'");
+ assert.equal(run("buttonHint('B Back')"),'B Back');
+});
+
+test('controller guide uses existing button edges and keeps tab selection independent of bindings',()=>{
+ const {run,key}=fixture();
+ run(`mode='title';ti=4;
+  const testPad={id:'DualSense',connected:true,index:0,mapping:'standard',axes:[0,0,0,0],
+   buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+  navigator.getGamepads=()=>[testPad];
+  function tickPad(){readPad();desktopInput.frame(.01);ctl(.01)}
+  function tapPad(i){testPad.buttons[i].pressed=true;tickPad();testPad.buttons[i].pressed=false;tickPad()}
+  tickPad()`);
+ const before=run('JSON.stringify(BM)');
+ run('tapPad(0)');
+ assert.equal(run("mode==='info'&&guideTab===2"),true);
+ run('infoPage=1;tapPad(4)');
+ assert.equal(run('guideTab===1&&infoPage===0'),true);
+ assert.equal(run("buttonHint('RB')"),'R1');
+ key('Tab',{shiftKey:true});assert.equal(run('guideTab'),0);
+ assert.equal(run("buttonHint('A','A researches Loom')"),'A researches Loom');
+ run('tapPad(5)');assert.equal(run('guideTab'),1);
+ assert.equal(run("buttonHint('A','A researches Loom')"),'✕');
+ run('tapPad(1)');assert.equal(run('mode'),'title');
+ assert.equal(run('JSON.stringify(BM)'),before);
+ assert.equal(run('padPrompts.preference'),'Auto');
+});
+
+test('keyboard, Xbox and PlayStation guides fit each page and keep every instruction',()=>{
+ const {run}=fixture();
+ for(const [width,height] of [[320,640],[390,844],[640,360],[1280,720],[1920,1080]]){
+  for(const tab of [0,1,2]){
+   run('chooseGuide('+tab+')');
+   assert.equal(run(`(()=>{
+    const layout=infoLayout(${width},${height},true),pages=infoPages(true,layout);
+    const actual=pages.flat().flatMap(item=>item.lines).join(' ');
+    const original=(guideTab===0?desktopHelp:infoEntries(true)).map(row=>row[1]).join(' ');
+    return pages.every(page=>page.reduce((n,item)=>n+item.height,0)<=layout.body)&&
+     actual===(guideTab===2?padPrompts.format(original,'PlayStation'):original)
+   })()`),true,[width,height,tab].join('/'));
+  }
+ }
+});

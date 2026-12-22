@@ -104,7 +104,8 @@ test('R3 wheel previews scaled headcounts instead of misleading fixed counts',()
   X:new Proxy({}, {get:()=>()=>{},set:()=>true}),
   tx:(label)=>drawn.push(String(label))
  };
- vm.runInNewContext(kingdom.slice(start,finish)+
+ const prompts=readFileSync(new URL('../js/input-prompts.js',import.meta.url),'utf8');
+ vm.runInNewContext(prompts+"\n"+kingdom.slice(start,finish)+
   '\n'+source.slice(begin,end)+'\n;drawVillagerPriorityWheel()',context);
  assert.ok(drawn.some(s=>s.includes('Targets: F 3 / W 3 / G 3 / S 2')));
  assert.ok(drawn.some(s=>s.includes('1 weight / 3 target')));

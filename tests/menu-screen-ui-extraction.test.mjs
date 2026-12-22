@@ -75,7 +75,8 @@ test('Menu/Start performs the advertised back action in setup, options, slots an
   'title screen no longer plays a back sound for an unavailable action');
 });
 const objectivesUi=readFileSync(new URL('../js/ui.js',import.meta.url),'utf8');
-const objectiveCode=[
+const prompts=readFileSync(new URL('../js/input-prompts.js',import.meta.url),'utf8');
+const objectiveCode=[prompts,
  objectivesUi.slice(objectivesUi.indexOf('let objectivePage='),objectivesUi.indexOf('function drawInfo2()')),
  objectivesUi.slice(objectivesUi.indexOf('function infoWrap('),objectivesUi.indexOf('function infoPages(')),
  ui.slice(ui.indexOf('function menuMeasure('),ui.indexOf('function menuFit(')),
@@ -249,7 +250,7 @@ test('cinematic title caches the static scene and paints every existing action w
   document:{createElement(){created++;return {getContext:()=>drawing()}}},
   matchMedia:()=>({matches:true}),performance:{now:()=>1000},
   tx:s=>labels.push(s),menuFit:s=>s});
- vm.runInContext(source,ctx);
+ vm.runInContext(prompts+'\n'+source,ctx);
  ctx.drawTitle();
  for(const name of ['New Game','Campaign','Continue','Options','Controls','About','Multiplayer','Xbox FPS Test · 100 units','Large Battle Test Save'])assert.ok(labels.includes(name),name+' is immediately available');
  assert.ok(labels.includes('CROWN &')&&labels.includes('KINGDOMS'));

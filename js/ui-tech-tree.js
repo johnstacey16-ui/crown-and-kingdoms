@@ -253,6 +253,6 @@ function drawTreeFooter(model,chosen,margin){
  const hint=CW<540?'↕ Building   ↔ '+key:'↑↓  Building     ←→  '+key+'     ·     '+(chosen+1)+' / '+(model.buildings.length+1);
  treeText(hint,margin+9,y,w-98,Math.max(12,Math.min(19,CH/43)),'#bbd2de');
  menuBox(CW-margin-82,y-20,75,28,'#304153','#947849');
- tx('B  Back',CW-margin-45,y,14,MENU_PAPER,'center');
+ tx(buttonHint('B  Back','Esc Back'),CW-margin-45,y,14,MENU_PAPER,'center');
  menuRegion(CW-margin-82,y-20,75,28,()=>menuPress(1));
 }

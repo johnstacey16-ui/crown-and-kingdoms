@@ -12,7 +12,7 @@ An original, controller-first medieval real-time strategy game built for **Micro
 
 **Project references.** The [roadmap](ROADMAP.md) owns priorities and acceptance. The [completion checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) expands the civilization and system backlog. The [architecture inventory](docs/REFACTORING_INVENTORY.md) names runtime owners. The [graphics inventory](docs/graphics-inventory.json), [building and unit art checklist](docs/GRAPHICS_OVERHAUL_CHECKLIST.md) and [build journal](.github/skills/browser-rts-game-dev/references/journal.md) track original assets and implementation evidence.
 
-**Current tree inventory:** 294 standalone regression files, 70 production browser scripts, 54 core scripts, 48 headless scripts and 43 Markdown documents.
+**Current tree inventory:** 294 standalone regression files, 71 production browser scripts, 55 core scripts, 49 headless scripts and 43 Markdown documents.
 
 **Xbox Series S test scene:** From the title screen, highlight **Xbox FPS Test**, use **D-pad Left/Right** to choose **50, 100 or 200 total units**, and press **A**. The same two-settlement scene uses original painted artwork, displays unit count/FPS and supports the pause-menu pixel and layer benchmarks. Only a separate reserved test-save key is used; normal manual/autosaves are untouched. Record actual Series S Edge FPS and frame time for all three loads; desktop Chromium or simulated Node results are not console evidence.
 
@@ -49,9 +49,23 @@ The public game is hosted **only on Vercel** under the free-only policy. Railway
 
 For multiplayer, choose **Multiplayer → Two-player battlefield preview**; the host creates a private invitation, the guest pastes it to join, and the host verifies the map before starting. Menu opens local options without pausing the online game. LB gives eight local control-group slots and RB opens the expanded minimap. Invitation text entry still needs controller-only UX work. Not all networks can establish direct connections.
 
+## Controls
+
+Open **Controls** on the title screen or while paused in solo play. Click **Keyboard & Mouse**, **Xbox** or **PlayStation**. Switch tabs with Tab or Shift + Tab, LB/RB or L1/R1. Turn pages with the arrows, mouse wheel or D-pad. Browsing a guide leaves your controls unchanged.
+
+**Options → Controller prompts** also appears in the pause menu. Auto recognises Sony controller names and vendor IDs and defaults to Xbox for unknown devices. Select PlayStation manually if your browser reports a generic controller. This local preference changes labels only. PlayStation input depends on the browser providing a standard gamepad layout. Physical DualShock 4 and DualSense testing is still pending.
+
+| Action | Xbox | PlayStation |
+| --- | --- | --- |
+| Select or command, back or cancel | A, B | ✕, ○ |
+| Assign group, shortcut | X, Y | □, △ |
+| Groups, minimap | LB, RB | L1, R1 |
+| Modifier, commands | LT, RT | L2, R2 |
+| Objectives, pause | View, Menu | Share or Create, Options |
+
 ## Keyboard and mouse
 
-Start from the title screen with a click or Enter. **Controls** shows the desktop guide when opened with the keyboard or mouse. A controller is optional. Use the [Definitive Edition PC grid](https://www.ageofempires.com/learn-to-play/match-goals-aoe2/) for shared actions. The selection determines what each letter does.
+Start from the title screen with a click or Enter. A controller is optional. Use the [Definitive Edition PC grid](https://www.ageofempires.com/learn-to-play/match-goals-aoe2/) for shared actions. The selection determines what each letter does.
 
 | Solo action | Input |
 | --- | --- |

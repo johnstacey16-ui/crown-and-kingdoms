@@ -78,7 +78,7 @@ function clampCam(){
 const ctr=(x,y)=>{cam.x=(x-y)*TW/2-CW/2;cam.y=(x+y)*TH/2-groundLift(x,y)*zm-CH/2;clampCam()};
 function start(options){if(canvasBenchmark)stopCanvasBenchmark(true);canvasBenchSummary=null;selectedXboxPicturePreset=-1;resetAdaptivePictureSampling();
 if(perfRenderScale!==1||perfSharpHud){perfRenderScale=1;perfSharpHud=0;rs()}
-perfTestMatch=0;lastAutoSaveAt=-60000;resetSavePerformanceMetrics();newGame(0,options);if(!cmp&&gameMode===1){for(let t=0;t<S.teamN;t++){S.res[t]={f:2000,w:2000,g:2000,s:2000};S.age[t]=3;grantCivilizationAgeResearch(t);grp(t,'knight',6);grp(t,'arc',8);grp(t,'ram',2)}}else if(!cmp&&gameMode===2){for(let t=0;t<S.teamN;t++){S.res[t]={f:500,w:500,g:500,s:500};grp(t,'vil',5)}}if(!cmp&&startArmy>0){for(let t=0;t<S.teamN;t++){if(startArmy===1)grp(t,'scout',2);else if(startArmy===2){grp(t,'mil',3);grp(t,'arc',2)}else if(startArmy===3){grp(t,'mil',4);grp(t,'arc',4);grp(t,'ram',1)}}}if(vm===3)for(let t=0;t<S.teamN;t++){const tc=S.bs.find(b=>b.t===t&&b.k==='tc');if(!tc)continue;const p=spawnPos(tc);if(p)addU(t,'king',p[0],p[1])}mode='play';menu=place=null;fx=[];corp=[];rub=[];notes=[];idleI=0;queueWarm();PT.length=0;note(typeof desktopInput!=='undefined'&&desktopInput.active?'Left-click selects • Right-click orders • H finds your Town Centre • Tab opens commands':'Left stick moves the cursor, A selects, hold RT for the command menu, D-pad quick-selects');note('You lead the '+CIV[S.civ[0]].n+(S.teamN>2?' against '+(S.teamN-1)+' rival kingdoms':' vs the '+CIV[S.civ[1]].n)+': '+CIV[S.civ[0]].d);if(vm===6)note('Sudden Death: protect your starting Town Centre; losing it eliminates your kingdom and extra Town Centres are disabled')}
+perfTestMatch=0;lastAutoSaveAt=-60000;resetSavePerformanceMetrics();newGame(0,options);if(!cmp&&gameMode===1){for(let t=0;t<S.teamN;t++){S.res[t]={f:2000,w:2000,g:2000,s:2000};S.age[t]=3;grantCivilizationAgeResearch(t);grp(t,'knight',6);grp(t,'arc',8);grp(t,'ram',2)}}else if(!cmp&&gameMode===2){for(let t=0;t<S.teamN;t++){S.res[t]={f:500,w:500,g:500,s:500};grp(t,'vil',5)}}if(!cmp&&startArmy>0){for(let t=0;t<S.teamN;t++){if(startArmy===1)grp(t,'scout',2);else if(startArmy===2){grp(t,'mil',3);grp(t,'arc',2)}else if(startArmy===3){grp(t,'mil',4);grp(t,'arc',4);grp(t,'ram',1)}}}if(vm===3)for(let t=0;t<S.teamN;t++){const tc=S.bs.find(b=>b.t===t&&b.k==='tc');if(!tc)continue;const p=spawnPos(tc);if(p)addU(t,'king',p[0],p[1])}mode='play';menu=place=null;fx=[];corp=[];rub=[];notes=[];idleI=0;queueWarm();PT.length=0;note(typeof desktopInput!=='undefined'&&desktopInput.active?'Left-click selects • Right-click orders • H finds your Town Centre • Tab opens commands':buttonHint('Left stick moves the cursor, A selects, hold RT for the command menu, D-pad quick-selects'));note('You lead the '+CIV[S.civ[0]].n+(S.teamN>2?' against '+(S.teamN-1)+' rival kingdoms':' vs the '+CIV[S.civ[1]].n)+': '+CIV[S.civ[0]].d);if(vm===6)note('Sudden Death: protect your starting Town Centre; losing it eliminates your kingdom and extra Town Centres are disabled')}
 const vis=e=>e.t===0||S.vs[(e.y|0)*W+(e.x|0)];
 /* Civilization roster/unique technologies: js/civilizations.js. */
 /* Xbox picture presets and adaptive frame sampling: js/engine-picture.js. */
@@ -175,13 +175,14 @@ function frame2(now){
   if(typeof GRAPHICS_TRACE!=='undefined')captureGraphicsTraceFrame(now,rafMs);
  }
 }
-function sset(){try{localStorage.setItem('ck_set',JSON.stringify({ui,br,msz,diff,aiDifficultyVersion:2,vm,scoreLimit,mt,mapLayout,civ,zm,gq,aip,kingdoms,startRes,startArmy,startAge,startVillagers,gameMode,perfHud,vol:VOL,rmb,snd,mus,camspd,cspd,dz,dzr}))}catch(e){}}
+function sset(){try{localStorage.setItem('ck_set',JSON.stringify({ui,br,msz,diff,aiDifficultyVersion:2,vm,scoreLimit,mt,mapLayout,civ,zm,gq,aip,kingdoms,startRes,startArmy,startAge,startVillagers,gameMode,perfHud,vol:VOL,rmb,snd,mus,camspd,cspd,dz,dzr,buttonStyle:padPrompts.preference}))}catch(e){}}
 try{hs=[0,1,2].some(n=>!!localStorage.getItem(skey(n)))||!!localStorage.getItem('ck_autosave')}catch(e){}
 try{BM=JSON.parse(localStorage.getItem('ck_map'))||{}}catch(e){}
 try{
  const st=JSON.parse(localStorage.getItem('ck_set')||'null');
  if(st&&typeof st==='object'&&!Array.isArray(st)){
   const setting=(value,min,max,fallback)=>Number.isFinite(value)&&value>=min&&value<=max?value:fallback;
+  padPrompts.restore(st.buttonStyle);
   ui=[.8,1,1.25,1.5].includes(st.ui)?st.ui:ui;
   br=setting(st.br,.6,1.5,br);
   msz=Number.isInteger(st.msz)?cl(st.msz,0,3):msz;

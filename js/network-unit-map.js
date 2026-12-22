@@ -1,6 +1,7 @@
 /* Team-relative canvas map, painted artwork and authenticated controller interaction. */
 (function(root){
   'use strict';
+  const mapHint=typeof buttonHint==='function'?buttonHint:text=>text;
   const project=root.CK_UNIT_PROJECTION?.project;
   const MAX_NAVIGATION_WAYPOINTS=16;
   const WAYPOINT_RESET_SECONDS=.75;
@@ -117,7 +118,7 @@
     }
     function snapToNavigationWaypoint(direction){
       const count=navigationWaypoints.length;
-      if(!count){description.textContent='Press LT + right stick click to add a navigation waypoint.';return;}
+      if(!count){description.textContent=mapHint('Press LT + right stick click to add a navigation waypoint.');return;}
       navigationIndex=navigationIndex<0?(direction>0?0:count-1):(navigationIndex+direction+count)%count;
       focusView(navigationWaypoints[navigationIndex]);
       description.textContent='Navigation waypoint '+(navigationIndex+1)+' of '+count+'.';
@@ -153,8 +154,8 @@
         context.fillText(String(findMatches(category).length),x,y+20);
       }
       context.fillStyle='#fff1ce';context.font='21px system-ui';context.fillText('Find',340,325);
-      context.font='14px system-ui';context.fillText('A: select · X: focus next',340,348);
-      context.fillText('B or release a trigger: close',340,371);
+      context.font='14px system-ui';context.fillText(mapHint('A: select · X: focus next'),340,348);
+      context.fillText(mapHint('B or release a trigger: close'),340,371);
     }
     function useFindMenu(buttons,axes){
       cancelShortcut();cancelGesture();
@@ -190,8 +191,8 @@
         context.fillStyle=count?'#b9ddcd':'#a6b2bd';context.font='14px system-ui';context.fillText(String(count)+' available',x,y+17);
       }
       context.textAlign='center';context.fillStyle='#fff1ce';context.font='20px system-ui';context.fillText('Control groups',340,319);
-      context.font='14px system-ui';context.fillText('Left stick: choose slot',340,345);context.fillText('X: assign selection',340,366);
-      context.fillText('Y: focus group',340,387);context.fillText('Release LB: recall · B: cancel',340,408);
+      context.font='14px system-ui';context.fillText('Left stick: choose slot',340,345);context.fillText(mapHint('X: assign selection'),340,366);
+      context.fillText(mapHint('Y: focus group'),340,387);context.fillText(mapHint('Release LB: recall · B: cancel'),340,408);
     }
     function showsInOverview(entity){
       return !overview||overviewModes[overviewMode]==='all'||entity.overviewRole===overviewModes[overviewMode];
@@ -218,11 +219,11 @@
       const next=entries[(index+1)%entries.length];
       if(shortcut.type==='build')buildShortcut=next.value;
       else trainShortcuts.set(shortcut.key,next.value);
-      description.textContent='Y: '+(shortcut.type==='build'?'Build ':'Train ')+next.label+'.';
+      description.textContent=mapHint('Y: ')+(shortcut.type==='build'?'Build ':'Train ')+next.label+'.';
     }
     function previewConstruction(entry){
       placement={...entry};wheel=false;
-      description.textContent=entry.label+' preview. A places; LT repeats; B cancels.';
+      description.textContent=entry.label+mapHint(' preview. A places; LT repeats; B cancels.');
     }
     function executeShortcut(shortcut,batch){
       if(shortcut.type!=='formation'){
@@ -248,7 +249,7 @@
     function cancelShortcut(){yGesture=null;}
     function setSelection(ids){const next=[...new Set(ids)],changed=next.length!==selection.length||next.some((id,i)=>id!==selection[i]);selection=next;selected=selection[0]||null;if(changed){desktopPage=null;closeGroup();cancelShortcut();wheelIndex=0;buildPage=0;placement=null;targetAction=null;}}
     canvas.width=canvas.height=680;canvas.tabIndex=0;
-    canvas.setAttribute('aria-label','Your kingdom unit map. Click or drag to select. Right-click to order. H finds a Town Centre. Q trains villagers. Left stick pans the camera; right stick up/down zooms. Press L3 to snap to your selection or Town Centre. Hold LT and click the right stick to add or remove a navigation waypoint. While holding LT, flick the right stick left or right to snap between waypoints. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. Press LT+B to remove a selected unit or building at the reticle. Hold LT and press X to set a rally point for selected production buildings at the reticle. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. With LT held, D-pad Up selects melee, Right ranged, Down cavalry and Left siege. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. D-pad Up signals a flare, Right changes detail and Left changes display mode. Hold D-pad Down there to clear your navigation waypoints. Hold LT before pressing RT to open Find. Left stick chooses a category, A selects and X focuses the next match. Open commands with RT first, then LT+A to train five. In Queue march waypoints, press A to add each point and B to finish. Y opens a building preview for villagers, trains at a production building, or switches a military group between Line and Split. Hold Y and press D-pad Left to change a build or train shortcut. Hold LT when releasing Y to train five. B cancels a box, clears selection or closes the command menu.');
+    canvas.setAttribute('aria-label',mapHint('Your kingdom unit map. Click or drag to select. Right-click to order. H finds a Town Centre. Q trains villagers. Left stick pans the camera; right stick up/down zooms. Press L3 to snap to your selection or Town Centre. Hold LT and click the right stick to add or remove a navigation waypoint. While holding LT, flick the right stick left or right to snap between waypoints. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. Press LT+B to remove a selected unit or building at the reticle. Hold LT and press X to set a rally point for selected production buildings at the reticle. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. With LT held, D-pad Up selects melee, Right ranged, Down cavalry and Left siege. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. D-pad Up signals a flare, Right changes detail and Left changes display mode. Hold D-pad Down there to clear your navigation waypoints. Hold LT before pressing RT to open Find. Left stick chooses a category, A selects and X focuses the next match. Open commands with RT first, then LT+A to train five. In Queue march waypoints, press A to add each point and B to finish. Y opens a building preview for villagers, trains at a production building, or switches a military group between Line and Split. Hold Y and press D-pad Left to change a build or train shortcut. Hold LT when releasing Y to train five. B cancels a box, clears selection or closes the command menu.'));
     canvas.style.cssText='display:block;width:min(100%,680px);height:auto;aspect-ratio:1;border:2px solid #c9a24a;background:#090d16;touch-action:manipulation';
     const {drawTerrain,drawEntity}=root.CK_NETWORK_MAP_RENDER.create({
       context,terrainMemory,getView:()=>view,getSelection:()=>selection,viewport
@@ -334,14 +335,14 @@
         context.moveTo(x-7,y);context.lineTo(x+7,y);context.moveTo(x,y-7);context.lineTo(x,y+7);context.stroke();
       }
       context.restore();
-      if(placement){context.fillStyle='rgba(8,16,20,.9)';context.fillRect(12,12,656,34);context.fillStyle='#ffe9b7';context.font='15px system-ui';context.textAlign='left';context.fillText(placement.label+' · A: place · LT: repeat · B: cancel',24,34);}
+      if(placement){context.fillStyle='rgba(8,16,20,.9)';context.fillRect(12,12,656,34);context.fillStyle='#ffe9b7';context.font='15px system-ui';context.textAlign='left';context.fillText(placement.label+mapHint(' · A: place · LT: repeat · B: cancel'),24,34);}
       if(overview){
         const w=view.width/camera.zoom,h=view.height/camera.zoom;
         context.strokeStyle='#ffe5a1';context.lineWidth=2;context.strokeRect((camera.x-w/2)*sx,(camera.y-h/2)*sy,w*sx,h*sy);
         const resetAvailable=navigationWaypoints.length>0||waypointResetTime!==null;
         context.fillStyle='rgba(8,16,20,.95)';context.fillRect(12,12,656,resetAvailable?92:69);
         context.fillStyle='#ffe9b7';context.font='16px system-ui';context.textAlign='center';
-        context.fillText('Expanded minimap · left stick: cursor · Y: focus · B / RB: close',340,41);
+        context.fillText(mapHint('Expanded minimap · left stick: cursor · Y: focus · B / RB: close'),340,41);
         context.fillText('Up: flare · Right: '+overviewDetailLabels[overviewDetail]+' detail · Left: '+overviewModeLabels[overviewMode]+' display',340,62);
         if(resetAvailable){
           const progress=Math.min(1,(waypointResetTime??0)/WAYPOINT_RESET_SECONDS);
@@ -352,7 +353,7 @@
       if(targetAction){
         context.fillStyle='rgba(9,13,22,.95)';context.fillRect(12,12,656,48);
         context.fillStyle='#fff';context.font='16px system-ui';context.textAlign='center';
-        context.fillText(targetAction.type==='march-waypoint'?'A: add a march waypoint · B: finish':targetAction.label+' · A: choose target · B: cancel',340,42);
+        context.fillText(targetAction.type==='march-waypoint'?mapHint('A: add a march waypoint · B: finish'):targetAction.label+mapHint(' · A: choose target · B: cancel'),340,42);
       }
       if(wheel){
         context.fillStyle='rgba(9,13,22,.95)';context.beginPath();context.arc(340,340,150,0,Math.PI*2);context.fill();
@@ -364,25 +365,25 @@
         if(view.battlefield){
           context.font='14px system-ui';context.fillStyle=entry?.locked?'#f6aa92':'#d7c49b';
           context.fillText(entry?.locked||Object.entries(entry?.cost||{}).map(([k,v])=>v+' '+({f:'food',w:'wood',g:'gold',s:'stone'}[k]||k)).join(' · '),340,367);
-          context.fillStyle='#fff';context.fillText('Left stick: choose · RT + A: confirm',340,394);
-          if(entry?.type==='train')context.fillText('LT + A: train five',340,418);
-          if(entry?.type==='build')context.fillText('RT + Y: economic / military buildings',340,418);
+          context.fillStyle='#fff';context.fillText(mapHint('Left stick: choose · RT + A: confirm'),340,394);
+          if(entry?.type==='train')context.fillText(mapHint('LT + A: train five'),340,418);
+          if(entry?.type==='build')context.fillText(mapHint('RT + Y: economic / military buildings'),340,418);
           context.fillText((wheelIndex+1)+' / '+items.length,340,440);
         }
         context.font='16px system-ui';
         if(!view.battlefield&&view.buildings.some(b=>b.id===selected&&b.rallyable)){
-          context.fillText('Hold RT + A: train 1',340,374);
-          context.fillText('Hold RT + LT + A: train 5',340,402);
-        }else if(!view.battlefield)context.fillText('Hold RT + A: confirm',340,384);
+          context.fillText(mapHint('Hold RT + A: train 1'),340,374);
+          context.fillText(mapHint('Hold RT + LT + A: train 5'),340,402);
+        }else if(!view.battlefield)context.fillText(mapHint('Hold RT + A: confirm'),340,384);
       }
-      if(!groupWheel&&!overview){context.fillStyle='#d7c49b';context.font='15px system-ui';context.textAlign='right';context.fillText('View '+v.zoom.toFixed(1)+'x · LB: Groups · RB: Map',662,664);}
+      if(!groupWheel&&!overview){context.fillStyle='#d7c49b';context.font='15px system-ui';context.textAlign='right';context.fillText('View '+v.zoom.toFixed(1)+mapHint('x · LB: Groups · RB: Map'),662,664);}
       if(findIndex>=0)drawFindMenu();
       if(groupWheel)drawGroups();
       const shortcut=!groupWheel&&!overview&&!wheel&&findIndex<0&&!placement&&!targetAction&&shortcutContext();
       if(shortcut){
         const label=shortcut.type==='formation'?'Line / Split formation':
           (shortcut.type==='build'?'Build ':'Train ')+shortcutEntry(shortcut).label;
-        context.fillStyle='#ffe6a0';context.font='15px system-ui';context.textAlign='left';context.fillText('Y: '+label,18,664);
+        context.fillStyle='#ffe6a0';context.font='15px system-ui';context.textAlign='left';context.fillText(mapHint('Y: ')+label,18,664);
       }
       }finally{if(typeof endGraphicsSurfaceUse==='function')endGraphicsSurfaceUse()}
     }
@@ -407,12 +408,12 @@
       if(blueprint&&selection.length===previousCount&&selection.every(id=>view.battlefield?.builders.includes(id)))placement=blueprint;
       if(selected&&selection.length!==previousCount){
         const towns=view.buildings.some(b=>b.id===selected);
-        description.textContent=selection.length+' '+(towns?'town centre':'unit')+(selection.length===1?' remains':'s remain')+' selected. Hold RT for commands; B deselects.';
+        description.textContent=selection.length+' '+(towns?'town centre':'unit')+(selection.length===1?' remains':'s remain')+mapHint(' selected. Hold RT for commands; B deselects.');
       }
       if(!selected)wheel=false;
       if(!cursor){const first=view.units[0]||view.buildings[0];cursor=first?{x:first.x,y:first.y}:{x:width/2,y:height/2};}
       canvas.setAttribute('aria-disabled',String(!enabled));
-      if(!selected)description.textContent='Click or drag to select. Right-click orders. H finds a Town Centre. Q trains a villager. D-pad: Up idle villager, Right support, Down town centre, Left military. Left stick pans; right stick up/down zooms. Tap A to select or order; hold A and drag to box-select units. LT adds units or boxes; hold RT for commands. '+(view.battlefield?'Explore to reveal terrain, resources and opponents. A on a visible enemy attacks with selected units.':'Enemy positions and terrain are not shown.')+'';
+      if(!selected)description.textContent=mapHint('Click or drag to select. Right-click orders. H finds a Town Centre. Q trains a villager. D-pad: Up idle villager, Right support, Down town centre, Left military. Left stick pans; right stick up/down zooms. Tap A to select or order; hold A and drag to box-select units. LT adds units or boxes; hold RT for commands. ')+(view.battlefield?mapHint('Explore to reveal terrain, resources and opponents. A on a visible enemy attacks with selected units.'):'Enemy positions and terrain are not shown.')+'';
       draw();
     }
     function buildPoint(point){return {x:Math.max(0,Math.min(view.width-placement.size,Math.round(point.x-placement.size/2))),y:Math.max(0,Math.min(view.height-placement.size,Math.round(point.y-placement.size/2)))}}
@@ -475,7 +476,7 @@
       if(wheel||!view||!Number.isFinite(point.x)||!Number.isFinite(point.y)||
         point.x<0||point.y<0||point.x>=view.width||point.y>=view.height)return;
       cursor={x:point.x,y:point.y};
-      if(overview){description.textContent='Minimap cursor moved. Y focuses the battlefield; Right changes detail; Left changes display; B or RB closes.';draw();return;}
+      if(overview){description.textContent=mapHint('Minimap cursor moved. Y focuses the battlefield; Right changes detail; Left changes display; B or RB closes.');draw();return;}
       const merchant=view.units.find(u=>u.id===selected);
       const tradeKind=merchant?.kind==='cart'?'market':merchant?.kind==='cog'?'dock':null;
       const tradeTarget=tradeKind&&selection.every(id=>view.units.some(u=>u.id===id&&u.kind===merchant.kind))&&
@@ -488,11 +489,11 @@
           (targetAction.type!=='wall-cross'||['wall','palisade'].includes(e.kind))):[...view.units,...view.buildings,...(view.battlefield?.allies||[])];
         const target=targetAction.type==='trade-route'?tradeTarget:candidates.find(e=>e.size?point.x>=e.x&&point.x<e.x+e.size&&point.y>=e.y&&point.y<e.y+e.size:Math.hypot(e.x-point.x,e.y-point.y)<=radius);
         const ground=groundTargetOrders.has(targetAction.type);
-        if(!ground&&!target){description.textContent=targetAction.type==='trade-route'?'Choose a visible trade partner; B cancels.':hostile?'Choose a visible hostile target; B cancels.':'Choose a visible friendly target; B cancels.';draw();return;}
-        if(['follow','guard'].includes(targetAction.type)&&selection.includes(target?.id)){description.textContent='Choose a friendly target outside the selected group; B cancels.';draw();return;}
+        if(!ground&&!target){description.textContent=targetAction.type==='trade-route'?mapHint('Choose a visible trade partner; B cancels.'):hostile?mapHint('Choose a visible hostile target; B cancels.'):mapHint('Choose a visible friendly target; B cancels.');draw();return;}
+        if(['follow','guard'].includes(targetAction.type)&&selection.includes(target?.id)){description.textContent=mapHint('Choose a friendly target outside the selected group; B cancels.');draw();return;}
         const result=submit({type:targetAction.type,entities:selection.slice(),...(ground?{point:{...point}}:{target:target.id})});
         const march=targetAction.type==='march-waypoint';
-        description.textContent=result.ok?(march?'March waypoint submitted. Add another after it executes, or press B to finish.':
+        description.textContent=result.ok?(march?mapHint('March waypoint submitted. Add another after it executes, or press B to finish.'):
           targetAction.label+' submitted. The host rechecks the target, capacity and route.'):'Order not submitted. Wait for the previous order.';
         if(result.ok){enabled=false;if(!march)targetAction=null;}draw();return;
       }
@@ -542,20 +543,20 @@
         const ids=double?view.units.filter(u=>u.kind===nearest.kind&&onScreen(u)).map(u=>u.id):[nearest.id];
         setSelection(add?selection.concat(ids):ids);
         if(controller&&!add&&!double)lastTap={id:nearest.id,kind:nearest.kind,at};
-        description.textContent=nearest.kind==='mon'&&selection.length===1?'Selected Monk · Faith '+Math.floor(nearest.faith??100)+'%. '+(nearest.carryingRelic?'A on an owned Monastery or Fortified Church deposits the relic.':'A on a relic collects it. A on a hostile target requests conversion.'):nearest.kind==='warpriest'&&selection.length===1&&typeof nearest.carryingRelic==='boolean'?
-          (nearest.carryingRelic?'Selected Warrior Priest. A on an owned Church deposits the relic.':'Selected Warrior Priest. A on a relic collects it.'):selection.length>1?selection.length+' units selected. A orders the group at the cursor; hold RT for commands; B deselects.':
-          'Selected '+nameOf(nearest)+'. Double A selects visible units of this type; LT+A adds another unit. A orders at the cursor; hold RT for commands; B deselects.';
+        description.textContent=nearest.kind==='mon'&&selection.length===1?'Selected Monk · Faith '+Math.floor(nearest.faith??100)+'%. '+(nearest.carryingRelic?mapHint('A on an owned Monastery or Fortified Church deposits the relic.'):mapHint('A on a relic collects it. A on a hostile target requests conversion.')):nearest.kind==='warpriest'&&selection.length===1&&typeof nearest.carryingRelic==='boolean'?
+          (nearest.carryingRelic?mapHint('Selected Warrior Priest. A on an owned Church deposits the relic.'):mapHint('Selected Warrior Priest. A on a relic collects it.')):selection.length>1?selection.length+mapHint(' units selected. A orders the group at the cursor; hold RT for commands; B deselects.'):
+          'Selected '+nameOf(nearest)+mapHint('. Double A selects visible units of this type; LT+A adds another unit. A orders at the cursor; hold RT for commands; B deselects.');
       }
       else if(town){
-        if(add&&selection.some(id=>id!==town.id)){description.textContent='LT addition of town centres and mixed building/unit selection are not available in this preview. Use double A to select completed town centres.';draw();return;}
+        if(add&&selection.some(id=>id!==town.id)){description.textContent=mapHint('LT addition of town centres and mixed building/unit selection are not available in this preview. Use double A to select completed town centres.');draw();return;}
         const at=controller&&!add?now():0;
         const double=controller&&!add&&previousTap&&previousTap.id===town.id&&previousTap.kind===town.kind&&at>=previousTap.at&&at-previousTap.at<=350;
         setSelection(double?view.buildings.filter(b=>selectable(b)&&b.kind===town.kind&&onScreen(b)).map(b=>b.id):[town.id]);
         if(controller&&!add&&!double)lastTap={id:town.id,kind:town.kind,at};
-        description.textContent=town.kind==='caravanserai'?'Caravanserai selected. Speeds up and heals allied Trade Carts within '+B.caravanserai.tradeAura.radius+' tiles.':view.battlefield?((selection.length>1?selection.length+' production buildings':town.label)+' selected. Hold RT and choose training or research with the left stick. A or LT+X sets a rally point for production buildings. B deselects.'):selection.length>1?selection.length+' town centres selected. Hold RT for balanced training (A: one; LT+A: five). A sets a rally point for the group. B deselects.':
-          'Town centre selected. Double A selects visible completed town centres. A sets a rally point. Hold RT for training (A: one; LT+A: five). B deselects.';
+        description.textContent=town.kind==='caravanserai'?'Caravanserai selected. Speeds up and heals allied Trade Carts within '+B.caravanserai.tradeAura.radius+' tiles.':view.battlefield?((selection.length>1?selection.length+' production buildings':town.label)+mapHint(' selected. Hold RT and choose training or research with the left stick. A or LT+X sets a rally point for production buildings. B deselects.')):selection.length>1?selection.length+mapHint(' town centres selected. Hold RT for balanced training (A: one; LT+A: five). A sets a rally point for the group. B deselects.'):
+          mapHint('Town centre selected. Double A selects visible completed town centres. A sets a rally point. Hold RT for training (A: one; LT+A: five). B deselects.');
       }
-      else if(add){description.textContent='LT+A adds an owned unit at the cursor; it does not issue a move order.';}
+      else if(add){description.textContent=mapHint('LT+A adds an owned unit at the cursor; it does not issue a move order.');}
       else if(selected&&enabled){
         if(view.buildings.some(b=>b.id===selected&&b.rallyable)){submitRally(point);draw();return;}
         const enemy=view.battlefield?.enemies.find(e=>e.hostile!==false&&(e.size?point.x>=e.x&&point.x<e.x+e.size&&point.y>=e.y&&point.y<e.y+e.size:Math.hypot(e.x-point.x,e.y-point.y)<=radius));
@@ -565,7 +566,7 @@
         const attack=enemy&&selection.every(id=>view.battlefield.attackers.includes(id));
         const cutTree=!enemy&&deposit?.kind==='w'&&deposit.id&&selection.every(id=>view.battlefield.treeCutters.includes(id));
         if(enemy&&!attack&&!conversion){description.textContent='Selected units cannot attack this target.';draw();return;}
-        if(isBuilding(selected)){description.textContent='This building has no rally point. Hold RT for its available commands.';draw();return;}
+        if(isBuilding(selected)){description.textContent=mapHint('This building has no rally point. Hold RT for its available commands.');draw();return;}
         const result=submit(conversion?{type:'convert',entities:selection.slice(),target:enemy.id}:gathering?{type:'gather',entities:selection.slice(),target:deposit.id}:attack||cutTree?{type:'attack',entities:selection.slice(),target:cutTree?deposit.id:enemy.id}:{type:'move',entities:selection.slice(),point:{...point}});
         description.textContent=result.ok?(conversion?'Conversion submitted.':gathering?'Gathering submitted.':cutTree?'Tree cutting submitted.':attack?'Attack submitted.':'Move submitted.')+' Changes apply only after host execution.':'Order not submitted. Select fewer units if the group is too large, or wait for the previous order.';
         if(result.ok)enabled=false;
@@ -581,7 +582,7 @@
       const x0=Math.min(start.x,end.x),x1=Math.max(start.x,end.x),y0=Math.min(start.y,end.y),y1=Math.max(start.y,end.y);
       const ids=view.units.filter(u=>u.x>=x0&&u.x<=x1&&u.y>=y0&&u.y<=y1).map(u=>u.id);
       setSelection(add?selection.concat(ids):ids);
-      description.textContent=selection.length?selection.length+' units selected. Tap A orders the group; hold RT for commands; B deselects.':'No owned units in the selection box.';
+      description.textContent=selection.length?selection.length+mapHint(' units selected. Tap A orders the group; hold RT for commands; B deselects.'):'No owned units in the selection box.';
       draw();
     }
     function canStop() {
@@ -607,8 +608,8 @@
       setSelection([next.id]);wheel=false;
       cursor={x:next.x+(town?next.size/2:0),y:next.y+(town?next.size/2:0)};
       cursor.x=Math.min(view.width-0.01,cursor.x);cursor.y=Math.min(view.height-0.01,cursor.y);
-      description.textContent=town?'Town centre selected. A sets a rally point. Hold RT for training (A: one; LT+A: five). B deselects.':
-        'Selected '+nameOf(next)+' ('+(choices.indexOf(next)+1)+' of '+choices.length+'). A orders at the cursor. Hold RT for commands; B deselects.';
+      description.textContent=town?mapHint('Town centre selected. A sets a rally point. Hold RT for training (A: one; LT+A: five). B deselects.'):
+        'Selected '+nameOf(next)+' ('+(choices.indexOf(next)+1)+' of '+choices.length+mapHint('). A orders at the cursor. Hold RT for commands; B deselects.');
       followCursor();canvas.focus();draw();
     }
     for(const [button,direction,town] of [[previousButton,-1,false],[nextButton,1,false],[townButton,1,true]]){
@@ -786,8 +787,8 @@
           const target=entry.type==='disembark'?'a visible shore':entry.type==='attack-ground'?'an impact point':
             groundTargetOrders.has(entry.type)?'a ground destination':entry.type==='convert'?'a visible hostile target':entry.type==='trade-route'?'a visible trade partner':'a friendly target';
           targetAction={type:entry.type,label:entry.label};placement=null;wheel=false;blockedA=true;
-          description.textContent=entry.type==='march-waypoint'?'Release A, then press A to add each march waypoint. Press B to finish.':
-            entry.label+': release A, then choose '+target+' with A. B cancels.';
+          description.textContent=entry.type==='march-waypoint'?mapHint('Release A, then press A to add each march waypoint. Press B to finish.'):
+            entry.label+mapHint(': release A, then choose ')+target+mapHint(' with A. B cancels.');
           draw();return;
         }
         if(entry.type==='stop'){if(!batch)stop();}
@@ -833,7 +834,7 @@
       }
       if(buttons[5]&&!held[4]&&!held[7]){
         if(overview)closeOverview();else{overviewOrigin={...cursor};overview=true;}closeGroup();wheel=false;placement=null;targetAction=null;cancelShortcut();cancelGesture();
-        description.textContent=overview?'Expanded minimap. Left stick moves its cursor; Y focuses the battlefield; hold D-pad Down to clear waypoints; B or RB closes.':'Expanded minimap closed.';
+        description.textContent=overview?mapHint('Expanded minimap. Left stick moves its cursor; Y focuses the battlefield; hold D-pad Down to clear waypoints; B or RB closes.'):'Expanded minimap closed.';
         draw();return;
       }
       if(overview){
@@ -884,7 +885,7 @@
       if(!held[7])wheel=false;
       if(findChord){
         wheel=false;findIndex=0;findFocus=null;cancelShortcut();cancelGesture();
-        description.textContent='Find. Choose a category with the left stick. A selects; X focuses the next match.';
+        description.textContent=mapHint('Find. Choose a category with the left stick. A selects; X focuses the next match.');
         useFindMenu({},axes);draw();return;
       }
       if(buttons[7]&&selected){wheel=true;wheelIndex=0;}

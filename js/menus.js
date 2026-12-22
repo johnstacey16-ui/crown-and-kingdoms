@@ -13,10 +13,10 @@ const setRows=()=>[{n:'Game mode',v:()=>['Standard','Deathmatch','Fast Economy (
 {n:'Victory',v:()=>['Destroy Town Centre','Wonder (5 min)','Relics (4 min)','Regicide','Score at time limit','King of the Hill','Sudden Death'][vm],d:()=>['The enemy Town Centre.','Build a Wonder and hold it for 5 minutes.','Hold every relic in your Monasteries for 4 minutes.','Keep your King alive and kill theirs.','Highest kingdom score when the selected time limit expires wins. Score = resources + surviving army/buildings + age + technologies + stored relics.','Control the central hill continuously for 5 minutes. Military units capture it; simultaneous hostile presence contests it.','Protect your starting Town Centre. If it falls, your kingdom is eliminated; no additional Town Centres can be built.'][vm],l:()=>{vm=(vm+6)%7},r:()=>{vm=(vm+1)%7}},
 {n:'Score time limit',v:()=>Math.round(scoreLimit/60)+' minutes',d:()=> 'Used only with Score at time limit. The game ends after '+Math.round(scoreLimit/60)+' game-minutes; highest score wins.',l:()=>{const i=SCORE_LIMITS.indexOf(scoreLimit);scoreLimit=SCORE_LIMITS[(i+SCORE_LIMITS.length-1)%SCORE_LIMITS.length]},r:()=>{const i=SCORE_LIMITS.indexOf(scoreLimit);scoreLimit=SCORE_LIMITS[(i+1)%SCORE_LIMITS.length]}},
 {n:'AI personality',v:()=>AIPN[aip],d:()=>AIPD[aip],l:()=>{aip=(aip+6)%7},r:()=>{aip=(aip+1)%7}},{n:'Start game',a:()=>{cmp=null;start()}},{n:'Back',a:()=>{mode='title'}}];
-const optsItems=()=>pmItems().filter(i=>!['Resume','Objectives','Technology Tree','Save game','Load game','Restart match','Main menu','Remap buttons'].includes(i.n)).concat([{n:'Remap buttons',a:()=>{rbk='opts';mode='remap';ri=0;rw=0}},{n:'Back',a:()=>{mode='title'}}]);
+const optsItems=()=>pmItems().filter(i=>!['Resume','Objectives','Technology Tree','Controls','Save game','Load game','Restart match','Main menu','Remap buttons'].includes(i.n)).concat([{n:'Remap buttons',a:()=>{rbk='opts';mode='remap';ri=0;rw=0}},{n:'Back',a:()=>{mode='title'}}]);
 function titleCtl(){const n=9;if(E[12])ti=(ti+n-1)%n;if(E[13])ti=(ti+1)%n;
 if(ti===7){if(E[14])cycleXboxPerformanceLoad(-1);if(E[15])cycleXboxPerformanceLoad(1)}
-if(E[0]){if(ti===0){if(PRF){({civ,msz,mt,mapLayout,diff,aip,vm,scoreLimit}=PRF);PRF=null}si=0;openCivilizations(false)}else if(ti===1){mode='camp';ci=0}else if(ti===2){if(hs)openSlots('load','title')}else if(ti===3){mode='opts';oi=0}else if(ti===4){mode='info';inf='c';infoPage=0}else if(ti===5){mode='info';inf='a';infoPage=0}else if(ti===6){if(window.CK_NET)window.CK_NET.openLobby();else mode='title'}else if(ti===7)loadSeriesSPerformanceSave();else if(ti===8)loadSeriesSLargeBattleSave()}}
+if(E[0]){if(ti===0){if(PRF){({civ,msz,mt,mapLayout,diff,aip,vm,scoreLimit}=PRF);PRF=null}si=0;openCivilizations(false)}else if(ti===1){mode='camp';ci=0}else if(ti===2){if(hs)openSlots('load','title')}else if(ti===3){mode='opts';oi=0}else if(ti===4){openControls()}else if(ti===5){mode='info';inf='a';infoPage=0}else if(ti===6){if(window.CK_NET)window.CK_NET.openLobby();else mode='title'}else if(ti===7)loadSeriesSPerformanceSave();else if(ti===8)loadSeriesSLargeBattleSave()}}
 function setupCtl(){const it=setRows(),n=it.length;if(!n){mode='title';return}if(!Number.isInteger(si)||si<0||si>=n)si=0;if(E[12])si=(si+n-1)%n;if(E[13])si=(si+1)%n;const r=it[si];if(E[14]&&r.l){r.l();sset()}if(E[15]&&r.r){r.r();sset()}if(E[0]&&r.a){if(!r.v)sset();r.a()}if(E[1]||E[9])mode='title'}
 function optsCtl(){const it=optsItems(),n=it.length;if(!n){mode='title';return}if(!Number.isInteger(oi)||oi<0||oi>=n)oi=0;if(E[12])oi=(oi+n-1)%n;if(E[13])oi=(oi+1)%n;const r=it[oi];if(E[14]&&r.l){r.l();sset()}if(E[15]&&r.r){r.r();sset()}if(E[0]&&r.a){r.a();sset()}if(E[1]||E[9])mode='title'}
 
@@ -82,6 +82,10 @@ function menuPress(button){
 function menuKey(event){
  if(event.ctrlKey||event.metaKey||event.altKey||
   !['title','setup','civilizations','tree','info','opts','camp','brief','slots','pause','obj','end'].includes(mode))return;
+ if(mode==='info'&&inf==='c'&&event.key==='Tab'){
+  if(!event.repeat){desktopInput.activate();menuPress(event.shiftKey?4:5)}
+  return;
+ }
  const key=event.key,button={ArrowUp:12,ArrowDown:13,ArrowLeft:14,ArrowRight:15,Enter:0,Escape:1,x:2,X:2}[key];
  if(!Number.isInteger(button)||(event.repeat&&button<12)||(button===2&&mode!=='civilizations'))return;
  desktopInput.activate();
@@ -115,6 +119,9 @@ function pointMenu(event){
   const item=items[selected],col=menuValueColumns(l.w);
   if(item.a&&(!item.v||x<l.x+col.left-15||Math.abs(x-l.x-col.center)<col.valueWidth/2))menuPress(0);
   else if(item.v)menuPress(x<l.x+col.center?14:15);
+ }else if(mode==='info'&&inf==='c'){
+  const hit=guideTargets.find(t=>x>=t.x&&x<t.x+t.w&&y>=t.y&&y<t.y+t.h);
+  if(hit)hit.action();
  }else if(['info','brief','obj','end'].includes(mode)){
   menuPress(0);
  }else if(mode==='civilizations'||mode==='tree'){
