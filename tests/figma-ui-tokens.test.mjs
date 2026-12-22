@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 
+const prompts=readFileSync(new URL('../js/input-prompts.js',import.meta.url),'utf8');
 const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
 const data = JSON.parse(readFileSync(new URL('../docs/game-ui-tokens.json', import.meta.url), 'utf8'));
 const property = key => '--ck-' + key.replaceAll('/', '-');
@@ -54,7 +55,7 @@ test('long controller menus scroll rather than draw the selected option off-scre
     panel:(...args)=>rects.push(['panel',...args]),
     tx:(s,...args)=>texts.push([String(s),...args])
   });
-  vm.runInContext(source.slice(start,end),context);
+  vm.runInContext(prompts+'\n'+source.slice(start,end),context);
   for (const [count,selected,height] of [[25,0,720],[25,12,720],[25,24,720],[25,24,480],[1,0,720],[0,0,720]]) {
     const l=context.menuListLayout(count,selected,1280,height);
     assert.ok(l.visible <= Math.max(count,0));
@@ -108,7 +109,7 @@ test('shared menu values use the available width and reveal clipped selections i
  const source=readFileSync(new URL('../js/ui-screens.js',import.meta.url),'utf8');
  const texts=[];
  const ctx=vm.createContext({X:{fillRect(){},strokeRect(){},measureText:s=>({width:s.length*9}),createLinearGradient:()=>({addColorStop(){}})},CW:1280,CH:720,panel(){},tx:(s,x,y,size,color,align)=>texts.push({s:String(s),x,y,size,align})});
- vm.runInContext(source.slice(source.indexOf('const CK_MENU_UI='),source.indexOf('/* Reusable framed panels')),ctx);
+ vm.runInContext(prompts+'\n'+source.slice(source.indexOf('const CK_MENU_UI='),source.indexOf('/* Reusable framed panels')),ctx);
  for(const w of [780,440,350]){
   const c=ctx.menuValueColumns(w);
   assert.ok(c.labelWidth+36<c.left&&c.center+c.valueWidth/2<c.right&&c.left<c.center);

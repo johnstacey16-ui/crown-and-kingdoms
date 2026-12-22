@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+const prompts=readFileSync(new URL('../js/input-prompts.js',import.meta.url),'utf8');
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const ui = readFileSync(new URL('../js/ui.js', import.meta.url), 'utf8');
 const commands = readFileSync(new URL('../js/ui-commands.js', import.meta.url), 'utf8');
@@ -79,7 +80,7 @@ test('radial commands stay index-stable and visibly focused in compact Xbox-styl
  };
  const ctx=vm.createContext({CW:360,CH:480,X,DS:{'Choice 10':'An important detailed description'},
   cs:()=> '50 food',tx:(label,...args)=>texts.push([String(label),...args]),menu:null});
- vm.runInContext(commands.slice(before,after),ctx);
+ vm.runInContext(prompts+'\n'+commands.slice(before,after),ctx);
  for(const [width,height] of [[360,480],[480,720],[720,480],[1280,720]]){
   ctx.CW=width;ctx.CH=height;
   const choices=Array.from({length:12},(_,i)=>({l:'Choice '+i,c:{f:50},lk:'',fn:()=>{}}));

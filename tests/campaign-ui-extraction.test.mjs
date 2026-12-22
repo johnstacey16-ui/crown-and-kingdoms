@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
+const prompts=readFileSync(new URL('../js/input-prompts.js',import.meta.url),'utf8');
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const ui = readFileSync(new URL('../js/ui-screens.js', import.meta.url), 'utf8');
 const mainUi = readFileSync(new URL('../js/ui.js', import.meta.url), 'utf8');
@@ -48,7 +49,7 @@ test('scrollable campaign briefings keep all nineteen mission goals readable abo
       rect:(...args)=>clips.push(args)},
    E:[]
   });
-  vm.runInContext([ui.slice(start,end),campaign.slice(ctlStart),wrap,measure].join('\n')+
+  vm.runInContext(prompts+'\n'+[ui.slice(start,end),campaign.slice(ctlStart),wrap,measure].join('\n')+
    '\nglobalThis.renderBrief=drawBrief;globalThis.renderCamp=drawCamp;',context);
   let scrollable=0;
   for(let i=0;i<missions.length;i++){

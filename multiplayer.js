@@ -1148,7 +1148,7 @@
       tx(state.localFailure.slice(0, 70), rightX, cy + 136, 13, '#ffb4ab');
     }
     tx(state.statusText.slice(0, 145), CW / 2, y + h - 38, 15, state.localFailure ? '#ff8b82' : '#9ae6b4', 'center');
-    tx('D-pad Up/Down: select · Left/Right: settings · A: choose/focus · B or Menu: leave', CW / 2, y + h - 15, 13, '#cbd5e1', 'center');
+    tx(buttonHint('D-pad Up/Down: select · Left/Right: settings · A: choose/focus · B or Menu: leave'), CW / 2, y + h - 15, 13, '#cbd5e1', 'center');
     X.restore();
   }
 

@@ -761,6 +761,7 @@ test('on-screen controller help matches centre-reticle, minimap and close contro
   const infoEnd=uiSource.indexOf('/* Pause-menu model',infoStart);
   assert.ok(infoStart>=0&&infoEnd>infoStart,'controller help must be available to render');
   Object.assign(context,{titleBg(){},panel(){},menuMeasure:(s,size)=>String(s).length*size*.52,menuFit:s=>s});
+  vm.runInNewContext(readFileSync(new URL('../js/input-prompts.js',import.meta.url),'utf8'),context);
   vm.runInNewContext(uiSource.slice(infoStart,infoEnd)+'\nfor(infoPage=0;infoPage<infoPages(true,infoLayout(CW,CH)).length;infoPage++)drawInfo2()',context);
   const help=seen.join(' ');
   assert.match(help,/Pan camera to aim the centre reticle/);

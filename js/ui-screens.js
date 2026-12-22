@@ -3,7 +3,7 @@
 /* Save/load slot presentation and menu action descriptors. */
 const slotItems=()=>{const items=SI.map((x,n)=>{const ok=x&&x!=='bad',nm=k=>(CIV[k]||{n:'?'}).n,lab='Slot '+(n+1)+(ok?'   '+nm(x.civ[0])+' vs '+nm(x.civ[1])+'   '+(x.t/60|0)+':'+String(x.t%60|0).padStart(2,'0'):x==='bad'?'   (unreadable)':'   (empty)');return{n:lab,d:()=>ok?(sm==='save'?'Overwrite this save. ':'')+(x.m?'Mission: '+x.m+'. ':'Skirmish. ')+x.w+'x'+x.w+' map, '+difficultyName(x.d)+(x.when?'. Saved '+new Date(x.when).toLocaleString():''):x==='bad'?'This slot cannot be read.':sm==='save'?'Saves the current match here.':'Nothing saved in this slot.',a:()=>{if(sm==='save'){if(ok&&deleteSlotTarget===null){overwriteSlotTarget=n;return}slot=n;if(saveG()){refreshSlots();mode=sb}}else if(ok){slot=n;if(loadG())mode='play'}}}});if(sm==='load')for(let n=0;n<SI.length;n++)if(SI[n])items.push({n:'Delete Save Slot '+(n+1)+(SI[n]==='bad'?' (unreadable)':''),deleteTarget:n,d:()=> 'Permanently remove this save. Confirmation is required.',a:()=>{deleteSlotTarget=n}});
 if(sm==='load'){let a=null;try{a=JSON.parse(localStorage.getItem('ck_autosave'))}catch(e){}if(a&&a.v===1&&Number.isFinite(a.t)&&Array.isArray(a.us)&&Array.isArray(a.bs)){items.push({n:'Recover Autosave   '+(a.t/60|0)+':'+String(a.t%60|0).padStart(2,'0'),deleteTarget:'auto',d:()=> 'Most recent automatic checkpoint, saved '+new Date(a.when||0).toLocaleString()+'. Recover this match without overwriting manual slots.',a:()=>{if(loadG(true))mode='play'}})}}if(sm==='load'){let present=false;try{present=localStorage.getItem('ck_autosave')!==null}catch(e){}if(present)items.push({n:'Delete Autosave',deleteTarget:'auto',d:()=> 'Permanently remove the automatic recovery save. Confirmation is required.',a:()=>{deleteSlotTarget='auto'}})}items.push({n:'Back',a:()=>{mode=sb}});return items};
-function drawSlots(){titleBg();drawList(sm==='save'?'SAVE GAME':'LOAD / DELETE GAME',slotItems(),ci,deleteSlotTarget!==null?'A: CONFIRM DELETE    B: cancel':'A: '+(sm==='save'?'save here':'load')+'    X: delete selected save    B: back');if(deleteSlotTarget!==null||overwriteSlotTarget!==null){X.fillStyle='rgba(10,15,24,.94)';X.fillRect(CW*.19,CH*.39,CW*.62,CH*.2);tx(overwriteSlotTarget!==null?'OVERWRITE SLOT '+(overwriteSlotTarget+1)+'?':'DELETE '+(deleteSlotTarget==='auto'?'AUTOSAVE':'SLOT '+(deleteSlotTarget+1))+'?',CW*.24,CH*.46,25,'#ffad8b');tx(overwriteSlotTarget!==null?'The previous save will be replaced. A: confirm, B: cancel.':'This cannot be undone. Press A to delete, B to cancel.',CW*.24,CH*.52,17,'#ffffff')}}
+function drawSlots(){titleBg();drawList(sm==='save'?'SAVE GAME':'LOAD / DELETE GAME',slotItems(),ci,deleteSlotTarget!==null?'A: CONFIRM DELETE    B: cancel':'A: '+(sm==='save'?'save here':'load')+'    X: delete selected save    B: back');if(deleteSlotTarget!==null||overwriteSlotTarget!==null){X.fillStyle='rgba(10,15,24,.94)';X.fillRect(CW*.19,CH*.39,CW*.62,CH*.2);tx(overwriteSlotTarget!==null?'OVERWRITE SLOT '+(overwriteSlotTarget+1)+'?':'DELETE '+(deleteSlotTarget==='auto'?'AUTOSAVE':'SLOT '+(deleteSlotTarget+1))+'?',CW*.24,CH*.46,25,'#ffad8b');tx(overwriteSlotTarget!==null?buttonHint('The previous save will be replaced. A: confirm, B: cancel.','Overwrite this save? Enter confirms, Esc cancels.'):buttonHint('This cannot be undone. Press A to delete, B to cancel.','This cannot be undone. Enter deletes, Esc cancels.'),CW*.24,CH*.52,17,'#ffffff')}}
 
 /* Reusable title-background and controller list presentation for all menu screens. */
 function titleBg(){
@@ -112,19 +112,23 @@ function drawList(title,items,idx,sub){
   if(clipped&&lines.length===1&&desc)lines.push(menuFit(desc,w-74,size));
   lines.forEach((line,i)=>tx(line,CW/2,bottom+20+i*18,size,clipped&&i===0?CK_MENU_UI.gold:CK_MENU_UI.muted,'center'));
  }
- tx(menuFit(sub,w-48,Math.max(12,Math.min(16,w/49))),CW/2,bottom+66,
+ const desktopKeys={setup:'↑↓ Choose    ‹ › Change    Enter Select    Esc Back',
+  opts:'↑↓ Choose    ‹ › Adjust    Enter Select    Esc Back',camp:'↑↓ Mission    ‹ › Campaign    Enter Brief    Esc Back',
+  slots:'Enter Select    Esc Back',remap:'Use a controller to remap buttons    Esc Back'};
+ const prompt=buttonHint(sub,desktopKeys[typeof mode==='string'?mode:'']);
+ tx(menuFit(prompt,w-48,Math.max(12,Math.min(16,w/49))),CW/2,bottom+66,
   Math.max(12,Math.min(16,w/49)),CK_MENU_UI.success,'center');
 }
 
 /* Reusable framed panels, match results and runtime-error presentation. */
 function panel(x,y,w,h){X.save();X.shadowColor='rgba(0,0,0,.55)';X.shadowBlur=24;X.shadowOffsetY=8;const g=X.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#354451');g.addColorStop(.18,'#202b34');g.addColorStop(.72,'#111820');g.addColorStop(1,'#080d12');X.fillStyle=g;X.fillRect(x,y,w,h);X.restore();X.fillStyle='rgba(7,12,17,.42)';X.fillRect(x+8,y+8,w-16,h-16);X.strokeStyle='#d9b568';X.lineWidth=3;X.strokeRect(x+1.5,y+1.5,w-3,h-3);X.strokeStyle='#6f5631';X.lineWidth=1;X.strokeRect(x+7.5,y+7.5,w-15,h-15);X.strokeStyle='rgba(235,207,143,.5)';X.lineWidth=1;X.beginPath();X.moveTo(x+20,y+17);X.lineTo(x+w-20,y+17);X.moveTo(x+20,y+h-17);X.lineTo(x+w-20,y+h-17);X.stroke();for(const q of [[x+11,y+11],[x+w-11,y+11],[x+11,y+h-11],[x+w-11,y+h-11]]){X.fillStyle='#f5d58a';X.beginPath();X.moveTo(q[0],q[1]-4);X.lineTo(q[0]+4,q[1]);X.lineTo(q[0],q[1]+4);X.lineTo(q[0]-4,q[1]);X.closePath();X.fill()}X.fillStyle='#d9b568';X.fillRect(x+w*.5-30,y+13,60,2);X.fillRect(x+w*.5-15,y+h-15,30,2)}
-function shade(t,l1,l2,c){X.fillStyle='#000b';X.fillRect(0,0,CW,CH);tx(t,CW/2,CH*.36,64,c,'center');l1.forEach((s,i)=>tx(s,CW/2,CH*.36+60+i*38,26,'#e2e8f0','center'));tx(l2,CW/2,CH*.78,26,'#9ae6b4','center')}
-function drawError(){X.setTransform(DPR,0,0,DPR,0,0);X.fillStyle='#090b10';X.fillRect(0,0,CW,CH);const w=Math.min(900,CW-32),h=Math.min(CH-32,Math.max(310,CH*.72)),x=(CW-w)/2,y=(CH-h)/2;panel(x,y,w,h);tx('CROWN & KINGDOMS — RUNTIME ERROR',x+24,y+42,Math.min(27,w/28),'#ff8b82');tx('Simulation paused to prevent repeated failure.',x+24,y+76,18,'#f4d6d3');const er=CK_ERR||{},lines=[`Error: ${er.message||'Unknown error'}`,`Game time: ${Number(er.time||0).toFixed(1)}s   Units: ${er.units||0}   Buildings: ${er.buildings||0}`,`Map: ${er.map||'unknown'}   Mode before error: ${er.mode||'unknown'}`,...String(er.stack||'').split('\n').slice(1,8)];let yy=y+112;for(const line of lines){if(yy>y+h-62)break;tx(line.slice(0,Math.max(20,Math.floor((w-48)/9))),x+24,yy,14,line.startsWith('Error:')?'#ffb4ab':'#e2e8f0');yy+=22}tx('Press A or B to return to the title screen. Start a fresh match after an error.',x+24,y+h-24,15,'#9ae6b4')}
+function shade(t,l1,l2,c){X.fillStyle='#000b';X.fillRect(0,0,CW,CH);tx(t,CW/2,CH*.36,64,c,'center');l1.forEach((s,i)=>tx(s,CW/2,CH*.36+60+i*38,26,'#e2e8f0','center'));tx(buttonHint(l2,'Enter to continue    Esc to go back'),CW/2,CH*.78,26,'#9ae6b4','center')}
+function drawError(){X.setTransform(DPR,0,0,DPR,0,0);X.fillStyle='#090b10';X.fillRect(0,0,CW,CH);const w=Math.min(900,CW-32),h=Math.min(CH-32,Math.max(310,CH*.72)),x=(CW-w)/2,y=(CH-h)/2;panel(x,y,w,h);tx('CROWN & KINGDOMS — RUNTIME ERROR',x+24,y+42,Math.min(27,w/28),'#ff8b82');tx('Simulation paused to prevent repeated failure.',x+24,y+76,18,'#f4d6d3');const er=CK_ERR||{},lines=[`Error: ${er.message||'Unknown error'}`,`Game time: ${Number(er.time||0).toFixed(1)}s   Units: ${er.units||0}   Buildings: ${er.buildings||0}`,`Map: ${er.map||'unknown'}   Mode before error: ${er.mode||'unknown'}`,...String(er.stack||'').split('\n').slice(1,8)];let yy=y+112;for(const line of lines){if(yy>y+h-62)break;tx(line.slice(0,Math.max(20,Math.floor((w-48)/9))),x+24,yy,14,line.startsWith('Error:')?'#ffb4ab':'#e2e8f0');yy+=22}tx(buttonHint('Press A or B to return to the title screen. Start a fresh match after an error.','Press Esc to return to the title screen. Start a fresh match after an error.'),x+24,y+h-24,15,'#9ae6b4')}
 
 /* Campaign objective, list and briefing presentation; progression stays in js/campaign.js. */
 // Mission briefing body scrolls independently from fixed Xbox button help.
 let briefScroll=0,briefScrollMax=0,briefScrollMission=-1;
-function cmpHud(){const sc=CAMP[cmp.i];if(!sc)return;const pending=sc.goals.filter(q=>!cmp.d[q.id]),g=pending.slice(0,5),more=pending.length-g.length;if(!g.length)return;const y=typeof hudTopLayout==='function'?hudTopLayout(CW).height+8:60;X.fillStyle='rgba(0,0,0,.55)';X.fillRect(10,y,Math.min(420,CW-20),30+(g.length+(more?1:0))*26);tx('Mission '+(cmp.i+1)+': '+sc.t,20,y+20,17,'#f2c14e');g.forEach((q,i)=>tx('- '+q.t,24,y+44+i*26,16,'#fff'));if(more)tx('+'+more+' more — View for all objectives',24,y+44+g.length*26,15,'#f2c14e')}
+function cmpHud(){const sc=CAMP[cmp.i];if(!sc)return;const pending=sc.goals.filter(q=>!cmp.d[q.id]),g=pending.slice(0,5),more=pending.length-g.length;if(!g.length)return;const y=typeof hudTopLayout==='function'?hudTopLayout(CW).height+8:60;X.fillStyle='rgba(0,0,0,.55)';X.fillRect(10,y,Math.min(420,CW-20),30+(g.length+(more?1:0))*26);tx('Mission '+(cmp.i+1)+': '+sc.t,20,y+20,17,'#f2c14e');g.forEach((q,i)=>tx('- '+q.t,24,y+44+i*26,16,'#fff'));if(more)tx('+'+more+buttonHint(' more — View for all objectives',' more — O for all objectives'),24,y+44+g.length*26,15,'#f2c14e')}
 
 function cmpObj(){
  const sc=CAMP[cmp.i];
@@ -194,9 +198,9 @@ function drawBrief(){
   const thumb=Math.max(14,bodyHeight*bodyHeight/(bodyHeight+briefScrollMax));
   X.fillStyle='#354451';X.fillRect(trackX,l.clipTop,4,bodyHeight);
   X.fillStyle='#d9b568';X.fillRect(trackX,l.clipTop+(bodyHeight-thumb)*briefScroll/briefScrollMax,4,thumb);
-  tx('D-pad Up/Down: scroll',CW/2,l.y+l.h-46,footerSize,'#9ae6b4','center');
+  tx(buttonHint('D-pad Up/Down: scroll','Up / Down to scroll'),CW/2,l.y+l.h-46,footerSize,'#9ae6b4','center');
  }
- tx('A: start mission    B / Menu: back',CW/2,l.y+l.h-27,footerSize,'#9ae6b4','center');
+ tx(buttonHint('A: start mission    B / Menu: back','Enter starts the mission    Esc goes back'),CW/2,l.y+l.h-27,footerSize,'#9ae6b4','center');
 }
 
 /* Main title, new-game setup and options screen drawing. */
@@ -464,10 +468,10 @@ function drawTitle(){
  if(visible<9)tx((selected+1)+' / 9'+(start?'  ▲':'')+(start+visible<9?'  ▼':''),x+w,detailY+17,12,'#b9c5cb','right');
  X.fillStyle='rgba(5,12,19,.90)';X.fillRect(0,footer-26,CW,CH-footer+26);
  X.fillStyle='rgba(219,184,114,.32)';X.fillRect(edge,footer-26,CW-2*edge,1);
- const hint=!pad?'ARROWS  NAVIGATE    •    ENTER  SELECT    •    ESC  BACK':selected===7?'D-PAD UP / DOWN  NAVIGATE   •   LEFT / RIGHT  UNITS   •   A  LOAD':'D-PAD  NAVIGATE    •    A  SELECT';
+ const hint=!pad||padPrompts.desktop()?'ARROWS  NAVIGATE    •    ENTER  SELECT    •    ESC  BACK':selected===7?'D-PAD UP / DOWN  NAVIGATE   •   LEFT / RIGHT  UNITS   •   A  LOAD':'D-PAD  NAVIGATE    •    A  SELECT';
  const hintSize=Math.max(11,Math.min(20,CW/65,CH/45));
- tx(menuFit(hint,CW-2*edge,hintSize),edge,footer-7,hintSize,'#f5d27b');
- const status=pad?'CONTROLLER CONNECTED':gpErr?'CONTROLLER ACCESS BLOCKED — OPEN AS A FULL PAGE':'KEYBOARD + MOUSE   •   GAMEPAD OPTIONAL';
+ tx(menuFit(buttonHint(hint),CW-2*edge,hintSize),edge,footer-7,hintSize,'#f5d27b');
+ const status=pad?padPrompts.family().toUpperCase()+' PROMPTS   •   CONTROLLER CONNECTED':gpErr?'CONTROLLER ACCESS BLOCKED — OPEN AS A FULL PAGE':'KEYBOARD + MOUSE   •   GAMEPAD OPTIONAL';
  const statusSize=Math.max(12,Math.min(17,Math.floor(CH/60)));
  tx(menuFit(status,CW-2*edge,statusSize),edge,footer+11,statusSize,pad?'#9ae6b4':'#e7b9a7');
 
