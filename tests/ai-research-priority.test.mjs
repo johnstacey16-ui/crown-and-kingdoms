@@ -251,15 +251,39 @@ test('Elite orders require three fielded or queued unique units',()=>{
   [17,'tarkan','eliteTarkan'],[18,'huskarl','eliteHuskarl'],[19,'jaguar','eliteJaguarWarrior'],
   [20,'plumed','elitePlumedArcher'],[21,'kamayuk','eliteKamayuk'],[22,'shotel','eliteShotelWarrior'],
   [23,'gbeto','eliteGbeto'],[24,'wagon','eliteWarWagon'],[25,'huszar','eliteMagyarHuszar'],
-  [26,'orgun','eliteOrganGun'],[27,'arambai','eliteArambai'],[28,'rattan','eliteRattanArcher']]){
+  [26,'orgun','eliteOrganGun'],[27,'arambai','eliteArambai'],[28,'rattan','eliteRattanArcher'],
+  [29,'konnik','eliteKonnik'],[30,'keshik','eliteKeshik'],[31,'kipchak','eliteKipchak']]){
   const run=researchScenario('castle',[key],civ);
   run(`addU(1,'${kind}',23,20);addU(1,'${kind}',23,21);
    addU(1,'${kind}',24,22).ld=producer;plan()`);
   assert.equal(run('producer.rs?.k'),undefined);
   run(`addB(1,'castle',21,18,true).q=[{k:'${kind}',t:20}];plan()`);
   assert.equal(run('producer.rs?.k'),key);
-  assert.equal(run('S.res[1].g'),run('3000-researchCost(producer,'+JSON.stringify(key)+').g'));
+  for(const resource of ['f','w','g'])assert.equal(run('S.res[1].'+resource),
+   run('3000-(researchCost(producer,'+JSON.stringify(key)+').'+resource+'||0)'),key+' '+resource);
  }
+});
+
+test('Elite Konnik counts dismounted survivors and paid Krepost orders',()=>{
+ const run=researchScenario('castle',['eliteKonnik'],29);
+ run(`addU(1,'konnik',23,20);addU(1,'footkonnik',23,21);
+  globalThis.krepost=addB(1,'krepost',21,18,true);plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ assert.equal(run("train(krepost,'konnik')"),true);
+ run('plan()');
+ assert.equal(run('producer.rs?.k'),'eliteKonnik');
+});
+
+test('Cuman AI excludes already-Elite mercenaries in the field and Castle queue',()=>{
+ const run=researchScenario('castle',['eliteKipchak'],31);
+ run(`addU(1,'kipchak',23,20);addU(1,'kipchak',23,21);
+  addU(1,'kipchak',24,22,true);globalThis.other=addB(1,'castle',21,18,true)`);
+ assert.equal(run("train(other,'mercKipchak')"),true);
+ run('plan()');
+ assert.equal(run('producer.rs?.k'),undefined);
+ assert.equal(run("train(other,'kipchak')"),true);
+ run('plan()');
+ assert.equal(run('producer.rs?.k'),'eliteKipchak');
 });
 
 test('Castle research AI requires actual recipients in the field or in working queues',()=>{
