@@ -234,6 +234,10 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['eliteOrganGun',kind=>kind==='orgun'],
  ['eliteArambai',kind=>kind==='arambai'],
  ['eliteRattanArcher',kind=>kind==='rattan'],
+ ['eliteKonnik',kind=>kind==='konnik'||kind==='footkonnik'],
+ ['eliteKeshik',kind=>kind==='keshik'],
+ // Free mercenaries already have Elite stats, including those still in production.
+ ['eliteKipchak',(kind,unit)=>kind==='kipchak'&&!unit?.mercKipchak],
  ['ut31',kind=>['scout','cavarch','steppe'].includes(kind)],
  ['ut32p',kind=>kind==='spear'||kind==='skirm'],
  ['ut19',kind=>INFARM.has(kind)],
@@ -520,7 +524,7 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
   const benefits=AI_CASTLE_RECIPIENTS.get(k);
   let count=my.filter(u=>u.hp>0&&!u.ld&&benefits(u.k,u)).length;
   for(const b of bl)if(b.done&&b.hp>0&&Array.isArray(b.q)){
-   for(const order of b.q)if(order&&benefits(order.k))count++;
+   for(const order of b.q)if(order&&benefits(order.k,order))count++;
   }
   if(k==='ut1')count+=bl.filter(b=>b.done&&b.hp>0&&B[b.k]?.atk==='tw').length;
   if(k==='ut26p'||k==='ut9p')count+=bl.filter(b=>b.done&&b.hp>0&&B[b.k]?.atk&&benefits(B[b.k].atk)).length;

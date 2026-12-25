@@ -52,6 +52,8 @@ if(S.age[t]>=1&&vil.length>=6&&!cnt('bar'))aiBuild(vil,'bar',t);
 if(S.age[t]>=1&&!cnt('market')&&vil.length>=14&&arm.length>=6)aiBuild(vil,'market',t);
 if(cnt('tc')<aiTownCentreLimit(S.age[t],S.t,vil.length,vm,S.civ?.[t]))aiBuild(vil,'tc',t);
 if(S.age[t]>=1&&S.civ?.[t]===34&&cnt('donjon')<2&&vil.length>=12&&can(t,B.donjon.cost))aiBuild(vil,'donjon',t);
+// Keep the first Castle for unique research before adding a second Konnik production site.
+if(S.civ?.[t]===29&&S.age[t]>=2&&vil.length>=14&&!cnt('krepost')&&bl.some(b=>b.k==='castle'&&b.done))aiBuild(vil,'krepost',t);
 if(S.age[t]>=1&&vil.length>=12&&bl.filter(b=>b.k==='wall'&&b.hp>0).length<PERS[aip].wl&&(cnt('tower')>=Math.min(PERS[aip].tw,2)||R.s>=130))aiWall(vil,tc,t);
 if(S.age[t]>=1&&vil.length>=9&&!cnt('dock')&&(arm.length>=6||navalThreatCount>0)&&(navalThreatCount>0||S.nodes.some(n=>n.fi&&Math.hypot(n.x-tc.x,n.y-tc.y)<24)))aiDock(vil,tc,t);
 aiManageFishingShips(fish,hostileFleet,R);

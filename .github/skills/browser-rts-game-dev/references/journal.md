@@ -12,6 +12,10 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 - **Security and saves:** validate all untrusted multiplayer commands at the authoritative receiver, preserve current-build save/load and deterministic game state, and avoid treating browser-host validation as full trusted-server security.
 - **Free-only releases:** develop on `development`; run appropriate acceptance checks and use the explicit `[deploy]` gate before production `main`; never infer live production from a green commit or preview.
 
+## 2026-12-25 — Elite research and production
+
+[3c1ebee](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/3c1ebeeb6b7d8d04e4474a5815d6f01f04a1d17a) passed 208 AI checks and 27 civilization tests. Count paid orders alongside live beneficiaries. A dismounted Konnik still gains from research, while free Kipchaks already have Elite stats. Check that the AI can build its production site and counts foundations before ordering another. Balance and Series S play remain open.
+
 ## Recording new methods
 
 Record date, commit, evidence, lesson and limits. Routine updates go in the roadmap and PR.
@@ -36,29 +40,9 @@ At 12,000 characters, archive older entries at a pinned commit, retain lessons, 
 
 [Objective, terrain, animation, startup and economy evidence](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/84de4cc79b659f24c76e99abfd406a4e05a4d88e/.github/skills/browser-rts-game-dev/references/journal.md) includes the original revision links and profiling procedures. Check live play at normal zoom as well as isolated sprites. Test prices against actual queue deductions.
 
-### 18 December 2026 — Cavalry health and rank
+### 18 December 2026 — Archived implementation notes
 
-- [48f6752](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/48f67526a12afe71c2ead29f99b615af20c56e54) scales tier health separately from flat research. Verify a wounded rider, a fresh recruit and an older save at each age. Check the enemy's unmodified HP in the same host frame. The Elite helmet and plume use the existing rider animation.
-
-### 18 December 2026 — Byzantine defences and siege tactics
-
-- [cd549ad](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/cd549ad9a1befc1b590dffe841fcfc755599df19) recalculates building HP at each age while preserving damage and foundation progress. Test exact payments and cancellation from the guest seat. When stronger fortifications stopped the Kronburg assault, targeting both flank towers first let two rams survive without changing the scenario or victory checks.
-
-### 18 December 2026 — Siege contact and defence
-
-- [0081904](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/00819040456fc410f01a4fab2acead626efa4524) anchors trample to the nearest point on a building. Test both walls, a nearby unit and a secondary footprint. Separate pierce armour from ram class resistance. Compare ordinary and Elite attacks on a defended Castle.
-
-### 18 December 2026 — Age grants
-
-- [189cd63](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/189cd63a8c60de3fa7549edb442fae453f997fd9) grants free research after scenario setup. Check an Imperial lobby entering an early mission. Compare wounded and fresh infantry after age, tier and ownership changes.
-
-### 18 December 2026 — Crop ownership and diplomacy
-
-- [17f9053](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/17f90537bb8b96bcca2d6236d068f722e41108a1) records farm eligibility at planting and in multiplayer checkpoints. Break the alliance and reload before research, then verify that the harvested amount stays deducted. Recheck eligibility on paid reseeding.
-
-### 18 December 2026 — Roster names and saved bonuses
-
-- [a2d3f56](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/a2d3f56da1b739215f5a6952a9e2581420d017f6) retains numeric IDs when renaming a kingdom. Check name-based technology lists too. For a changed bonus, load a wounded unit alongside researched upgrades, save and reload, then compare against fresh production to catch double application.
+[Detailed checks and commits](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/be0d6a176d33aab65d83ab112eafb852366d77aa/.github/skills/browser-rts-game-dev/references/journal.md#18-december-2026--cavalry-health-and-rank). Preserve wounds and construction progress when maximum health changes. Test age grants, siege contact, farm ownership and diplomacy through reloads. Verify payments from the guest seat and retest campaign tactics after changing fortifications.
 
 ### 19 December 2026 — Paying for upgrades
 
