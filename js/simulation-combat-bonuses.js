@@ -181,11 +181,10 @@ function romanChargeDamage(a){
   return 0;
  return TE.ut40p.chargeDamage;
 }
-// Count living Monasteries holding real relics. Enemy and destroyed relic
-// buildings cannot contribute the current-version Lithuanian cavalry bonus.
+// Both types of relic deposit share one attack cap, including captured churches.
 function lithuanianRelicAttack(a){
  if(S.civ?.[a.t]!==32||!['knight','leitis'].includes(a.k))return 0;
- return Math.min(4,S.rel.filter(r=>r.m&&r.m.t===a.t&&r.m.k==='monastery'&&
+ return Math.min(4,S.rel.filter(r=>r.m&&r.m.t===a.t&&(r.m.k==='monastery'||r.m.k==='fchurch')&&
   r.m.hp>0&&r.m.done).length);
 }
 function burgundianChargeDamage(a){

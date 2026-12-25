@@ -252,7 +252,8 @@ test('Elite orders require three fielded or queued unique units',()=>{
   [20,'plumed','elitePlumedArcher'],[21,'kamayuk','eliteKamayuk'],[22,'shotel','eliteShotelWarrior'],
   [23,'gbeto','eliteGbeto'],[24,'wagon','eliteWarWagon'],[25,'huszar','eliteMagyarHuszar'],
   [26,'orgun','eliteOrganGun'],[27,'arambai','eliteArambai'],[28,'rattan','eliteRattanArcher'],
-  [29,'konnik','eliteKonnik'],[30,'keshik','eliteKeshik'],[31,'kipchak','eliteKipchak']]){
+  [29,'konnik','eliteKonnik'],[30,'keshik','eliteKeshik'],[31,'kipchak','eliteKipchak'],
+  [32,'leitis','eliteLeitis'],[33,'coust','eliteCoustillier'],[34,'serjeant','eliteSerjeant']]){
   const run=researchScenario('castle',[key],civ);
   run(`addU(1,'${kind}',23,20);addU(1,'${kind}',23,21);
    addU(1,'${kind}',24,22).ld=producer;plan()`);
@@ -509,4 +510,17 @@ test('Burmese and Vietnamese elephant upgrades gain priority under pressure only
   run("addU(1,'batele',21,20)");
   assert.ok(run('rate(3)>rate(0)'));
  }
+});
+
+test('Sicilian AI reserves space for First Crusade and researches Hauberk for Knights',()=>{
+ const run=researchScenario('castle',['ut34','ut34p'],34);
+ run("plan()");
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("globalThis.center=addB(1,'tc',23,20,true);for(let i=0;i<5;i++)addU(1,'vil',22+i,24);center.q=[{k:'vil',t:5}];plan()");
+ assert.equal(run('producer.rs?.k'),undefined,'queued villagers reserve population');
+ run('center.q=[];plan()');
+ assert.equal(run('producer.rs?.k'),'ut34');
+ const cavalry=researchScenario('castle',['ut34p'],34);
+ cavalry("addB(1,'stable',23,20,true).q=[{k:'knight',t:12}];plan()");
+ assert.equal(cavalry('producer.rs?.k'),'ut34p');
 });

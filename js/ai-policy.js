@@ -239,6 +239,10 @@ const AI_CASTLE_RECIPIENTS=new Map([
  // Free mercenaries already have Elite stats, including those still in production.
  ['eliteKipchak',(kind,unit)=>kind==='kipchak'&&!unit?.mercKipchak],
  ['ut31',kind=>['scout','cavarch','steppe'].includes(kind)],
+ ['eliteLeitis',kind=>kind==='leitis'],
+ ['eliteCoustillier',kind=>kind==='coust'],
+ ['eliteSerjeant',kind=>kind==='serjeant'],
+ ['ut34p',kind=>kind==='knight'],
  ['ut32p',kind=>kind==='spear'||kind==='skirm'],
  ['ut19',kind=>INFARM.has(kind)],
  ['ut19p',kind=>kind==='skirm'],
@@ -292,6 +296,8 @@ function aiResearchHasDemand(t,k,{my,arm,vil,bl,humanShips},resources){
  if(AI_DOCK_LINES.has(k))return aiDockRecipients(k,my,bl)>0;
 
  switch(k){
+  // Reserve room for at least one full Town Centre contingent, including paid queues.
+  case 'ut34': return bl.some(b=>b.k==='tc'&&b.done&&b.hp>0)&&capOf(t)-popOf(t)>=5;
   case 'pala':
   case 'savar': return arm.filter(u=>u.k==='knight'&&!u.ld).length>=4;
   case 'huss': return arm.filter(u=>u.k==='scout'&&!u.ld).length>=4;

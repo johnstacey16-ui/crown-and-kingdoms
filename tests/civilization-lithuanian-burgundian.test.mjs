@@ -117,12 +117,34 @@ test('Relic attack applies live monastery deposits to Lithuanian Knights and Lei
  assert.equal(hit('leitis'),base+2);
  assert.match(run('stt(leitis)'),/^Atk 13\+2 /);
  assert.equal(hit("{k:'knight',t:0,x:20,y:25}"),run("U.knight.dmg")+2-run("MA.knight"));
- run('S.rel=[{m:mon},{m:mon},{m:mon},{m:mon},{m:mon}]');
+ run(`globalThis.church=addB(0,'fchurch',22,30,false);
+  S.rel.push({m:church},{m:addB(1,'fchurch',30,30,true)})`);
+ assert.equal(hit('leitis'),base+2,'unfinished and foreign churches do not count');
+ run('church.done=true;church.hp=church.mh');
+ assert.equal(hit('leitis'),base+3);
+ assert.match(run('stt(leitis)'),/^Atk 13\+3 /);
+ run('S.rel.push({m:mon},{m:mon})');
  assert.equal(hit('leitis'),base+4,'maximum relic bonus is bounded');
  run('mon.hp=0');
- assert.equal(hit('leitis'),base,'destroyed monastery loses its relic bonus');
+ assert.equal(hit('leitis'),base+1,'only the surviving church contributes');
+ run('church.hp=0');
+ assert.equal(hit('leitis'),base);
  run('mon.hp=mon.mh;S.civ[0]=0');
  assert.equal(hit('leitis'),base-run("combatArmor(enemy,'m')"),'foreign civ never inherits Lithuanian bonus or bypass');
+});
+
+test('Lithuanian allies speed Fortified Church research and training only while allied',()=>{
+ const run=game(32);
+ run(`S.civ[1]=41;globalThis.church=addB(1,'fchurch',22,30,true)`);
+ assert.equal(run("trainRate(church,'mon')"),1);
+ assert.equal(run("research(church,'sanctity')"),true);
+ const duration=run('church.rs.t');
+ run("setDiplomacy(0,1,'ally');upB(church,5)");
+ assert.equal(run('church.rs.t'),duration-6);
+ assert.equal(run("trainRate(church,'mon')"),1.2);
+ run("setDiplomacy(0,1,'neutral');upB(church,5)");
+ assert.equal(run('church.rs.t'),duration-11);
+ assert.equal(run("trainRate(church,'mon')"),1);
 });
 
 test('Lithuanian Town Centres grant food exactly once, including later completed centres',()=>{
@@ -307,4 +329,17 @@ test('current-build saves retain charged cavalry, transformed militia and civ re
  assert.equal(run("S.us.some(u=>u.k==='flemish'&&u.t===0)"),true);
  assert.equal(run("S.us.find(u=>u.k==='coust').chargeReadyAt"),before);
  assert.equal(run('S.tech[0].ut33p'),1);
+});
+
+test('Lithuanian food is spendable before the first tick after each skirmish preset',()=>{
+ const run=game();
+ for(const [mode,stock] of [[0,1000],[1,2000],[2,500]]){
+  for(const team of [0,1]){
+   run(`gameMode=${mode};civ=${team?0:32};aiCiv=${team?32:0};startRes=3;start()`);
+   assert.equal(run('S.res['+team+'].f'),stock+100);
+   assert.equal(run('S.res['+(1-team)+'].f'),stock);
+   run("for(const b of S.bs)if(b.k==='tc')upB(b,.1)");
+   assert.equal(run('S.res['+team+'].f'),stock+100);
+  }
+ }
 });
