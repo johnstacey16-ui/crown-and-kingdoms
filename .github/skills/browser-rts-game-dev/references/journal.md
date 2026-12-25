@@ -12,6 +12,10 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 - **Security and saves:** validate all untrusted multiplayer commands at the authoritative receiver, preserve current-build save/load and deterministic game state, and avoid treating browser-host validation as full trusted-server security.
 - **Free-only releases:** develop on `development`; run appropriate acceptance checks and use the explicit `[deploy]` gate before production `main`; never infer live production from a green commit or preview.
 
+## 2026-12-25 — Elite research and production
+
+[3c1ebee](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/3c1ebeeb6b7d8d04e4474a5815d6f01f04a1d17a) passed 208 AI checks and 27 civilization tests. Count paid orders alongside live beneficiaries. A dismounted Konnik still gains from research, while free Kipchaks already have Elite stats. Check that the AI can build its production site and counts foundations before ordering another. Balance and Series S play remain open.
+
 ## Recording new methods
 
 Record date, commit, evidence, lesson and limits. Routine updates go in the roadmap and PR.
