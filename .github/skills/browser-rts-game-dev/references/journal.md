@@ -16,6 +16,10 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 [3c1ebee](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/3c1ebeeb6b7d8d04e4474a5815d6f01f04a1d17a) passed 208 AI checks and 27 civilization tests. Count paid orders alongside live beneficiaries. A dismounted Konnik still gains from research, while free Kipchaks already have Elite stats. Check that the AI can build its production site and counts foundations before ordering another. Balance and Series S play remain open.
 
+## 2026-12-25 — Founding bonuses and research
+
+[6c9c4a8](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/6c9c4a825a3f88ce79c455ae00f58d1bcdcfd609) passed 271 AI and civilization tests. Test both seats before the first tick, after mode presets and again after building updates. Verify relic ownership separately from allied building speed. Reserve queued population before buying reinforcements. Hardware and balance checks remain open.
+
 ## Recording new methods
 
 Record date, commit, evidence, lesson and limits. Routine updates go in the roadmap and PR.
