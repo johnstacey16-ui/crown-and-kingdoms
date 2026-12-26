@@ -643,6 +643,15 @@
       "deathArt": "base-art fall transform"
     },
     {
+      "kind": "varangian",
+      "name": "Varangian Guard",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
       "kind": "steppe",
       "name": "Steppe Lancer",
       "paintedBase": true,
@@ -1525,14 +1534,14 @@
     {
       "category": "Unit base artwork",
       "state": "present",
-      "evidence": "93 playable kinds; see catalogue",
+      "evidence": "94 playable kinds; see catalogue",
       "remaining": "play-scale faction/direction review"
     },
     {
       "category": "Unit animation",
       "state": "partial",
-      "evidence": "93 of 93 kinds have painted multi-frame movement/activity art",
-      "remaining": "independent directions, work variants and dedicated death sheets"
+      "evidence": "93 of 94 kinds have painted multi-frame movement/activity art",
+      "remaining": "1 kinds, independent directions, work variants and dedicated death sheets"
     },
     {
       "category": "Elite unit visuals",

@@ -18,6 +18,17 @@ function menuHeading(label,x,y,w,size,align='left'){
  X.fillText(label,x,y,w);
 }
 function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
+ if(!building&&kind==='varangian'){
+  // Match the live equipment until a dedicated portrait is painted.
+  const scale=Math.min(w/38,h/48);
+  X.save();
+  try{
+   X.translate(x+w/2-4*scale,y+h/2+21*scale);X.scale(scale,scale);
+   paintUnit(X,kind,teamColor(0),0,0);
+   if(elite)drawEliteUniqueUnitMark(X,kind,0,0,0,1,true,false,true);
+  }finally{X.restore()}
+  return true;
+ }
  if(typeof assetFrame!=='function')return false;
  let frame;
  try{

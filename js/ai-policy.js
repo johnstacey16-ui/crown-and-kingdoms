@@ -192,7 +192,8 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['ut1p',kind=>kind==='treb'],
  ['ut2p',kind=>B.siege.tr.includes(kind)],
  ['ut3',kind=>kind==='fire'||kind==='dromon'],
- ['ut3p',kind=>kind==='cata'],
+ ['ut3p',kind=>kind==='cata'||kind==='varangian'],
+ ['eliteVarangian',kind=>kind==='varangian'],
  ['eliteCataphract',kind=>kind==='cata'],
  ['ut4',kind=>kind==='arc'||kind==='xbow'],
  ['eliteWarElephant',kind=>kind==='ele'],
@@ -554,7 +555,7 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
   if(k==='ut14')return count>=6?55+Math.min(45,count*2):0;
   if(k==='ut16p'||k==='ut19')return count>=4?70+Math.min(45,count*5):0;
   if(k==='ut19p'&&count&&humanRanged>=3)return 100+Math.min(15,count*5);
-  if(eliteCiv)return count>=3?100+Math.min(count,10):0;
+  if(eliteCiv||k==='eliteVarangian')return count>=3?100+Math.min(count,10):0;
   if(k==='ut24')return count>=2?100:count?54:0;
   // Corvinian Army converts the gold cost of future Huszars. Wait for sustained recruitment.
   if(k==='ut25')return count>=3?75+Math.min(count,10):0;

@@ -36,7 +36,7 @@ function civilizationPreview(id){
 // These are unit families for drawing only. Research prerequisites always
 // come from the projected entry and take priority over a family connection.
 const TREE_LINES_FROM_UNIT={
- man:'mil',pike:'spear',eliteEagle:'eagle',xbow:'arc',elsk:'skirm',heavyCavArch:'cavarch',
+ man:'mil',pike:'spear',eliteEagle:'eagle',eliteVarangian:'varangian',xbow:'arc',elsk:'skirm',heavyCavArch:'cavarch',
  lcav:'scout',cavl:'knight',hcamel:'camel',eliteSteppe:'steppe',heavyBatele:'batele',
  eliteShrivamsha:'shrivamsha',cappedRam:'ram',onager:'mang',heavyScorp:'scor',
  eliteLongship:'longship',eliteCaravel:'caravel',eliteTurtle:'turtle',fastFire:'fire',

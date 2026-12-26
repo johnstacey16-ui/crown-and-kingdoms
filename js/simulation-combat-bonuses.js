@@ -488,7 +488,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
   ['camel','camelscout'].includes(a.k)?camelLineBonus(a,t):
   (!warship&&ak.bn&&(ak.bn[t.k]||ak.bn[U[t.k].lk])||0);
  const counter=!t.s&&typeof factionCounterBonus==='function'?factionCounterBonus(a,t,baseCounter):baseCounter;
- const classAttack=counter+(a.k==='slinger'&&!t.s?slingerCounter(t):0)+
+ const classAttack=counter+(a.k==='mil'&&t.k==='varangian'?2:0)+(a.k==='slinger'&&!t.s?slingerCounter(t):0)+
   (a.k==='condottiero'&&!t.s&&GUNPOWDER_UNITS.has(t.k)?10:0)+uniqueOrdinaryBonus;
  const charge=burgundianChargeDamage(a),romanCharge=romanChargeDamage(a),bd=(ak.rng<2?meleeResearchAttackBonus(tk,a.k,a.t):arrowBonus(a))+(a.k==='scout'&&(S.age?.[a.t]||0)>=1?2:0)+(classAttack>0?classAttack*counterFactor:classAttack)+(buildingCounter+siegeBonus+counterweightsBuilding)*buildingCounterFactor+researchedUnitAttackBonus(a.k,a.t,tk)+(S.civ?.[a.t]===19&&tk.ut19&&INFARM.has(a.k)?4:0)+(S.civ?.[a.t]===19&&tk.ut19p&&a.k==='skirm'?1:0)+(S.civ?.[a.t]===10&&tk.ut10p?(a.k==='chuko'?2:a.k==='scor'?4:0):0)+(S.civ?.[a.t]===7&&tk.ut7p&&(a.k==='arc'||a.k==='xbow'||a.k==='longship')?1:0)+
  (S.civ?.[a.t]===25&&tk.ut25p&&a.k==='cavarch'?1:0)+
@@ -664,7 +664,7 @@ function britonArcherRange(u,world){
 function unitSight(u,world=S){
  if(u.k==='centurion')return eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.centurion.sight;
  if(u.k==='shrivamsha')return eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.shrivamsha.sight;
- const base=u.k==='hulk'?HULK_TIERS[burmeseWarshipTier(u.t,world)].sight:u.k==='vil'?4:u.k==='wagon'?(eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.wagon.sight)+arrowSightBonus(u,world):u.k==='skirm'&&world?.tech?.[u.t]?.imperialSkirmisher?7+arrowSightBonus(u,world):u.k==='mon'?11+(world?.tech?.[u.t]?.blockPrinting?3:0):((world?.civ?.[u.t]===27?burmeseWarshipProfile(u.k,u.t,world)?.sight:undefined)??(u.k==='camelscout'?camelScoutFeudalProfile(u.k,u.t,world)?.sight:undefined)??U[u.k]?.sight??8)+arrowSightBonus(u,world);
+ const base=u.k==='hulk'?HULK_TIERS[burmeseWarshipTier(u.t,world)].sight:u.k==='vil'?4:u.k==='wagon'?(eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.wagon.sight)+arrowSightBonus(u,world):u.k==='skirm'&&world?.tech?.[u.t]?.imperialSkirmisher?7+arrowSightBonus(u,world):u.k==='mon'?11+(world?.tech?.[u.t]?.blockPrinting?3:0):((world?.civ?.[u.t]===27?burmeseWarshipProfile(u.k,u.t,world)?.sight:undefined)??(u.k==='camelscout'?camelScoutFeudalProfile(u.k,u.t,world)?.sight:undefined)??(u.k==='varangian'?eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight:undefined)??U[u.k]?.sight??8)+arrowSightBonus(u,world);
  // Read the supplied host world so diplomacy also applies to peer visibility.
  const sightBonus=u.k==='vil'?'villagerSight':u.k==='gal'?'galleySight':u.k==='trn'?'transportSight':
   u.k==='scout'||u.k==='winged'?'scoutSight':
@@ -965,8 +965,7 @@ function launchProjectile(a,t){
 /* Trample is a second, deterministic direct-damage pass after the primary
  * melee strike. It never re-enters hit(), so secondary victims cannot cause
  * chained splash attacks. Reuse dmgT for death, score and corpse accounting.
- * The current unit catalogue lacks the 2026 Varangian Guard, so Logistica
- * intentionally covers real Cataphracts only until that separate unit ships. */
+ * Byzantine Logistica applies to Cataphracts and Varangian Guards. */
 function trampleAdjacentEnemies(a,primary,damage=5,radius=.5){
  if(!Array.isArray(S?.us)||!Number.isFinite(primary?.x)||!Number.isFinite(primary?.y))return;
  const limit=radius*radius;
@@ -982,7 +981,7 @@ const hit=(a,t)=>{
  if(U[a.k].rng>2){sfx(U[a.k].sg?'launch':'bow',a.x,a.y);launchProjectile(a,t)}
  else{
   const druzhina=INFARM.has(a.k)&&a.hp>0&&!a.ld&&S.us.includes(a)&&S.civ?.[a.t]===16&&S.tech[a.t]?.ut16p&&t&&!t.s&&t.hp>0&&!t.dead&&!t.ld&&isHostile(a.t,t.t);
-  const splash=a.k==='cata'&&a.hp>0&&!a.ld&&S.us.includes(a)&&
+  const splash=(a.k==='cata'||a.k==='varangian')&&a.hp>0&&!a.ld&&S.us.includes(a)&&
    S.civ?.[a.t]===3&&S.tech[a.t]?.logistica&&t&&!t.s&&t.hp>0&&!t.dead&&!t.ld&&isHostile(a.t,t.t);
   dmgT(a,t);
   if(splash)trampleAdjacentEnemies(a,t);

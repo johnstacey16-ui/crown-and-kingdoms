@@ -17,8 +17,10 @@ test('art inventory covers every playable unit and building without phantom comp
  assert.equal(new Set(built).size,built.length,'no duplicate building asset record');
  assert.deepEqual(built,buildings,'new buildings must be explicitly inventoried');
 });
-test('all current base sheets are registered with movement and activity frames',()=>{
- assert.deepEqual(graphics.units.filter(entry=>!entry.paintedBase).map(entry=>entry.kind),[]);
+test('painted units retain full frames and the Varangian uses original procedural art',()=>{
+ assert.deepEqual(graphics.units.filter(entry=>!entry.paintedBase).map(entry=>entry.kind),['varangian']);
+ const source=readFileSync(new URL('../js/render-procedural-units.js',import.meta.url),'utf8');
+ assert.match(source,/varangian:\{[^}]*wpn:'axe'[^}]*shield:'round'/);
  for(const entry of graphics.units.filter(entry=>entry.paintedBase)){
   assert.equal(entry.walkFrames,8);assert.equal(entry.attackFrames,8);
  }

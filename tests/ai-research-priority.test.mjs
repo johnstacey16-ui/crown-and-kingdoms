@@ -604,3 +604,14 @@ test('Five late civilizations prioritize Castle technologies for relevant paid o
   assert.equal(run('producer.rs?.k'),key);
  }
 });
+
+test('Byzantines and Vikings plan Varangians and wait for three before paying for Elite',()=>{
+ for(const civ of [3,7]){
+  const run=researchScenario('bar',['eliteVarangian'],civ);
+  assert.ok(run(`aiLandCounterOrder(${civ},{humanCav:4},0,()=>0).includes('varangian')`));
+  run("addU(1,'varangian',22,20);addU(1,'varangian',23,20);plan()");
+  assert.equal(run('producer.rs?.k'),undefined);
+  run("addB(1,'bar',29,21,true).q=[{k:'varangian',t:30}];plan()");
+  assert.equal(run('producer.rs?.k'),'eliteVarangian');
+ }
+});

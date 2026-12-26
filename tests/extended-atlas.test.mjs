@@ -40,9 +40,13 @@ test('the gallery and tree use one compact sheet without loading combat poses',(
  const sheet=pack.atlases.find(a=>a.id==='menu-portraits');
  assert.ok(sheet&&sheet.meta.width<=2048&&sheet.meta.height<=2048);
  assert.ok(Object.keys(sheet.meta.anims).every(key=>key.startsWith('menu_')));
- const requests=[];
+ const requests=[],portraits=[];
  const ctx=vm.createContext({
-  X:{drawImage(){}},SHIP_ART_FALLBACK:vm.runInContext('SHIP_ART_FALLBACK',sandbox),
+  X:{drawImage(){},save(){},restore(){},translate(){},scale(){}},
+  teamColor:()=> '#467ccd',
+  paintUnit:(_,kind)=>portraits.push(kind),
+  drawEliteUniqueUnitMark:(_,kind)=>portraits.push(kind+'_elite'),
+  SHIP_ART_FALLBACK:vm.runInContext('SHIP_ART_FALLBACK',sandbox),
   assetFrame(key){
    const clip=sheet.meta.anims[key+'/idle/0'];
    if(!clip)return null;
@@ -52,10 +56,13 @@ test('the gallery and tree use one compact sheet without loading combat poses',(
  });
  vm.runInContext(readFileSync(new URL('../js/ui-civilizations.js',import.meta.url),'utf8'),ctx);
  for(const u of graphics.units)assert.ok(ctx.menuPortrait(u.kind,0,0,100,100),u.kind);
+ assert.deepEqual(portraits,['varangian']);
  for(const u of graphics.eliteUnits){
   assert.ok(ctx.menuPortrait(u.kind,0,0,100,100,false,true),u.kind);
   assert.equal(requests.at(-1),'menu_'+u.kind+'_elite');
  }
+ assert.ok(ctx.menuPortrait('varangian',0,0,100,100,false,true));
+ assert.equal(portraits.at(-1),'varangian_elite');
  for(const b of graphics.buildings)assert.ok(ctx.menuPortrait(b.kind,0,0,100,100,true),b.kind);
  for(const b of ['house','tc'])for(let age=0;age<4;age++){
   assert.ok(ctx.menuPortrait(b,0,0,100,100,true,false,age));

@@ -28,6 +28,10 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 [768d3d2](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/768d3d214290a51725802704cfb057e58ddfd320) passed both stance transitions in the AI team loop and the 43-civilization Elite recipient check. Verify that stance changes preserve targets and cooldowns. Apply passive healing before retreat and automatic work can return early. Balance and console checks remain open.
 
+## 2026-12-26 — Regional infantry
+
+[b28e392](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/b28e3924b92342da331cc638eb3b5988929811d5) passed all 13 Byzantine tests. Exercise both host and projected orders, preserve wounds across rank changes and distinguish live combat from building attacks when awarding gold. Test procedural portraits separately from painted inventory. Painted Guard motion and console acceptance remain open.
+
 ## Recording new methods
 
 Record date, commit, evidence, lesson and limits. Routine updates go in the roadmap and PR.
@@ -56,21 +60,9 @@ At 12,000 characters, archive older entries at a pinned commit, retain lessons, 
 
 [Detailed checks and commits](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/be0d6a176d33aab65d83ab112eafb852366d77aa/.github/skills/browser-rts-game-dev/references/journal.md#18-december-2026--cavalry-health-and-rank). Preserve wounds and construction progress when maximum health changes. Test age grants, siege contact, farm ownership and diplomacy through reloads. Verify payments from the guest seat and retest campaign tactics after changing fortifications.
 
-### 19 December 2026 — Paying for upgrades
+### 19 December 2026 — Archived implementation notes
 
-- [e5e7803](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/e5e780315176b324793d88be2e7f4e5ce4e670e6) uses the same age price for AI savings and player orders. Test stock before queuing, while waiting, on completion and after reloading. When paid research becomes automatic, refund a pending order once and clear it before granting the upgrade.
-
-### 19 December 2026 — Shared hunting grounds and research bonuses
-
-- [4c863b3](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/4c863b39985ef8f0138ff52f1cc07c8b07861520) scales depletion per hunter so two kingdoms sharing an animal keep distinct yields. For research-based HP, test a wounded unit, a new recruit and a second reload. Include an upgrade that already adds HP to ensure both bonuses survive.
-
-### 19 December 2026 — Alliance pricing and vision
-
-- [339ecee](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/339ecee855f9f19f79a0346a6efac1c292203098) checks an Outpost against both a live alliance and an independent projected world. Test a nearby building type as a control. Apply personal and team discounts before rounding and charge AI construction through the same price helper.
-
-### 19 December 2026 — Automatic upgrades and queues
-
-- [8e15860](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/8e1586010b66ed0835deb09bd11cfb9191cc624e) separates technology availability from purchase permission. Test age grants and original payments independently. Reload twice with pending research and a wounded Elite unit to catch duplicate refunds and health increases.
+[Payment, hunting, alliances and automatic research](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/a6a6e9d1cb104115bea7c0fba0c8e3afeccb8d8f/.github/skills/browser-rts-game-dev/references/journal.md#19-december-2026--paying-for-upgrades). Test actual payments, refunds, queues and sight after ownership or team changes.
 
 ### 20 December 2026 — Hull upgrades
 

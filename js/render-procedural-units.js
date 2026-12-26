@@ -65,7 +65,16 @@ case'shotel':{
  g.quadraticCurveTo(20,2,2,2);g.closePath();g.fill();g.stroke();
  g.fillStyle='#deb564';g.fillRect(0,-2,3,5);g.restore();break}
 case'sword':{const a=st===2?(sw?.4:-1.5):-.45;g.save();g.translate(hx,hyv);g.rotate(a);pg(g,[[0,-1.1],[14,-.8],[16.5,0],[14,.8],[0,1.1]],lin(g,0,-1,0,1,'#f4f4f8','#9a9aa6'),E,.5);g.fillStyle='#c9a24a';g.fillRect(-1.2,-3.2,2.4,6.4);g.restore();break}
-case'axe':{const a=st===2?(sw?.6:-1.6):-.5;g.save();g.translate(hx,hyv);g.rotate(a);g.strokeStyle='#6a4a2a';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(12,0);g.stroke();pg(g,[[9,-1],[14,-5],[15,4],[9,1]],'#aab0ba',E,.6);g.restore();break}
+case'axe':{if(k==='varangian'){
+ // Long bearded axe with a hooked lower edge and copper socket.
+ g.save();g.translate(hx,hyv);g.rotate(st===2?(sw?.48:-1.72):-.85);
+ g.strokeStyle='#482b21';g.lineWidth=2.5;g.beginPath();g.moveTo(-5,0);g.lineTo(13,0);g.stroke();
+ g.fillStyle='#b77941';g.fillRect(10,-2,3,4);
+ pg(g,[[10,-1],[9,-4],[15,-5],[16,-1],[15,4],[9,6],[11,2]],'#889eaa',E,.8);
+ pg(g,[[15,-5],[17,-1],[16,4],[9,6],[14,3],[15,0]],'#e5f4fa',E,.4);
+ g.restore();break
+}
+const a=st===2?(sw?.6:-1.6):-.5;g.save();g.translate(hx,hyv);g.rotate(a);g.strokeStyle='#6a4a2a';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(12,0);g.stroke();pg(g,[[9,-1],[14,-5],[15,4],[9,1]],'#aab0ba',E,.6);g.restore();break}
 case'spear':{const t=st===2&&sw?7:0;g.strokeStyle='#8a6a3a';g.lineWidth=1.8;g.beginPath();g.moveTo(hx-2-t*.2,hyv+9);g.lineTo(hx+2+t,hyv-24);g.stroke();pg(g,[[hx+1+t,hyv-24],[hx+3+t,hyv-24],[hx+2+t,hyv-31]],'#d8dae0',E,.6);break}
 case'jav':{if(k==='arambai'&&sw)break;const t=st===2&&sw?6:0;g.strokeStyle='#8a6a3a';g.lineWidth=1.5;g.beginPath();g.moveTo(hx-3,hyv+6);g.lineTo(hx+3+t,hyv-16);g.stroke();pg(g,[[hx+2+t,hyv-16],[hx+4+t,hyv-16],[hx+3+t,hyv-21]],'#d0d2d8',E,.5);break}
 case'bow':case'lbow':{const tall=o.wpn==='lbow'?15:11,pull=st===2?(sw?-3:3):0;g.strokeStyle='#6a4a22';g.lineWidth=1.8;g.beginPath();g.moveTo(hx+2,hyv-tall);g.quadraticCurveTo(hx+7-pull*.3,hyv,hx+2,hyv+tall);g.stroke();g.strokeStyle='#eee';g.lineWidth=.6;g.beginPath();g.moveTo(hx+2,hyv-tall);g.lineTo(hx+pull,hyv);g.lineTo(hx+2,hyv+tall);g.stroke();if(st===2&&!sw){g.strokeStyle='#d8c890';g.lineWidth=1;g.beginPath();g.moveTo(hx+pull,hyv);g.lineTo(hx+14,hyv);g.stroke()}break}
@@ -322,6 +331,7 @@ Object.assign(MP,{
  warpriest:{cloth:'#ba9b8f',pant:'#5a4752',helm:'hood',wpn:'mace',shield:'round',tab:1},
  monaspa:{cloth:'#64896c',pant:'#3b5146',helm:'cone',wpn:'spear',shield:'kite',mail:1,tab:1},
  centurion:{cloth:'#8e3e35',pant:'#54372d',helm:'great',wpn:'spear',shield:'round',mail:1,tab:1},
+ varangian:{cloth:'#417375',pant:'#372d35',helm:'cone',wpn:'axe',shield:'round',mail:1,cape:'#953e33',tab:1},
  legionary:{cloth:'#a85941',pant:'#4b3130',helm:'helm',wpn:'sword',shield:'kite',mail:1,tab:1},
  chakram:{cloth:'#9d7547',pant:'#5c4c32',helm:'band',wpn:'chakram',shield:'none',tab:1},
  urumi:{cloth:'#a56e45',pant:'#4b473c',helm:'band',wpn:'urumi',shield:'round',mail:1,tab:1},

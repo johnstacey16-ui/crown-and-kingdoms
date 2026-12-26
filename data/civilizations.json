@@ -20,6 +20,13 @@
     "implementation": "partial",
     "entries": [
       {
+        "unit": "varangian",
+        "civilizations": [3,7],
+        "buildings": ["bar"],
+        "source": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-185872/",
+        "note": "Castle Age infantry for Byzantines and Vikings, with an Imperial Elite upgrade."
+      },
+      {
         "unit": "flamecamel",
         "civilizations": [30],
         "buildings": ["siege"],
