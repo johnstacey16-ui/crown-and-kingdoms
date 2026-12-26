@@ -19,7 +19,7 @@ const json=(run,code)=>JSON.parse(run('JSON.stringify('+code+')'));
 
 test('29 ordered civilizations retain earlier IDs and expose three priced Castle lines',()=>{
  const run=game();
- assert.equal(run('CIV.length'),44);
+ assert.equal(run('CIV.length'),45);
  assert.equal(run('CIV[25].n'),'Magyars');
  for(const [id,name,kind,first,second,elite] of [
   [26,'Portuguese','orgun','ut26','ut26p','eliteOrganGun'],
@@ -891,4 +891,116 @@ test('Portuguese naval promotion migration applies only the missing percentage o
   assert.deepEqual(json(run,"S.us.map(u=>[u.hp,mhp(u)])"),[[137,144],[149,156],[173,180],[173,180]]);
   assert.equal(run("saveG(false,'new-ships')"),true);
  }
+});
+
+function malayGame(){
+ const run=game(44);
+ run(`S.nodes=[];S.rel=[];S.el.fill(0);S.vs.fill(1);S.ex.fill(1);popLimit=200;
+  globalThis.bar=addB(0,'bar',12,30,true);globalThis.tc=addB(0,'tc',21,30,true);
+  globalThis.command=(site,type,value)=>CK_GAME_COMMANDS.execute({type,value,entities:[site.netId]},0,2)`);
+ return run;
+}
+
+test('Malay Castle orders fit two Karambits in one slot and preserve wounds after Elite research and reload',()=>{
+ const run=malayGame();
+ assert.equal(run("CIV[44].n"),'Malay');
+ assert.equal(run("trOf({...castle,t:1}).includes('karambit')"),false);
+ run('S.age[0]=2;popLimit=10;for(let i=0;i<9;i++)addU(0,"vil",25+i,28)');
+ assert.equal(run("command(castle,'research','eliteKarambit')"),false);
+ for(const expected of [9.5,10]){
+  assert.equal(run("command(castle,'train','karambit')"),true);
+  assert.equal(run('popOf(0)'),expected);
+ }
+ assert.equal(run("command(castle,'train','karambit')"),false);
+ assert.deepEqual(json(run,'[S.res[0].f,S.res[0].g]'),[9950,9970]);
+ run(`upB(castle,6);globalThis.blade=S.us.find(u=>u.k==='karambit')`);
+ assert.equal(run('blade.hp'),30);
+ assert.equal(run('livePopulation(0)'),9.5);
+ assert.equal(run('popOf(0)'),10);
+ run('upB(castle,6);blade.hp-=6;S.age[0]=3');
+ assert.equal(run("command(castle,'research','eliteKarambit')"),true);
+ assert.deepEqual(json(run,'[S.res[0].f,S.res[0].g]'),[9050,9370]);
+ run('upB(castle,39)');
+ assert.equal(run('blade.hp'),24);
+ run('upB(castle,1)');
+ assert.equal(run("saveG(false,'karambits')&&loadG(false,'karambits')"),true);
+ assert.deepEqual(json(run,"S.us.filter(u=>u.k==='karambit').map(u=>u.hp)"),[34,40]);
+ assert.equal(run("unitName('karambit',0)"),'Elite Karambit Warrior');
+ assert.equal(run('livePopulation(0)'),10);
+});
+
+test('Malay rapid advances grant free infantry armour and improve Battle Elephant prices',()=>{
+ const run=malayGame();
+ run(`S.age[0]=0;addB(0,'mill',38,32,true);addB(0,'univ',44,32,true);addB(0,'siege',52,32,true)`);
+ for(const [age,key] of [[1,'armI'],[2,'armI2'],[3,'armI3']]){
+  assert.equal(run("research(tc,'age')"),true);
+  run(`upB(tc,AG[${age}].t/1.66-.1)`);
+  assert.equal(run('S.age[0]'),age-1);
+  run('upB(tc,.2)');
+  assert.equal(run('S.age[0]'),age);
+  assert.equal(run('S.tech[0].'+key),1);
+  assert.equal(run('S.tech[1].'+key),undefined);
+  if(age>=2)assert.deepEqual(json(run,"unitTrainingCost(0,'batele')"),age===2?{f:75,g:53}:{f:65,g:46});
+ }
+});
+
+test('Forced Levy changes only new Militia charges and preserves the former payment on cancellation',()=>{
+ const run=malayGame();
+ assert.equal(run("train(bar,'mil')"),true);
+ const before=json(run,'bar.q[0].paidCost');
+ assert.equal(run("command(castle,'research','ut44p')"),true);
+ run('upB(castle,39)');
+ assert.deepEqual(json(run,"unitTrainingCost(0,'mil')"),before);
+ run('upB(castle,1)');
+ assert.equal(run('cancelQ(bar)'),true);
+ assert.deepEqual(json(run,'[S.res[0].f,S.res[0].g]'),[9150,9500]);
+ run('S.res[0].g=0');
+ assert.equal(run("command(bar,'train','mil')"),true);
+ assert.deepEqual(json(run,'bar.q[0].paidCost'),{f:65});
+ assert.equal(run('S.res[0].f'),9085);
+ assert.equal(run('cancelQ(bar)'),true);
+ assert.equal(run('S.res[0].f'),9150);
+ assert.equal(run('S.res[0].g'),0);
+});
+
+test('Malay Dock sight follows diplomacy while Thalassocracy arms only its owner’s empty Docks',()=>{
+ const run=malayGame();
+ run(`globalThis.otherDock=addB(1,'dock',40,30,true);globalThis.victim=addU(1,'mil',34,16)`);
+ const base=run('buildingSight(otherDock)');
+ assert.equal(run('buildingSight(dock)'),base+6);
+ run("setDiplomacy(0,1,'ally')");
+ assert.equal(run('buildingSight(otherDock)'),base+6);
+ run("setDiplomacy(0,1,'enemy')");
+ assert.equal(run('buildingSight(otherDock)'),base);
+ assert.equal(run("command(castle,'research','ut44')"),true);
+ run('upB(castle,39);S.pj=[];dock.cd=0;upB(dock,1)');
+ assert.equal(run('S.pj.length'),0);
+ run('upB(castle,1);S.pj=[];dock.cd=0;upB(dock,1)');
+ assert.equal(run('S.pj.length'),1);
+ run("addU(0,'mil',45,31);otherDock.cd=0;upB(otherDock,1)");
+ assert.equal(run('S.pj.length'),1);
+});
+
+test('Karambit attacks counter Eagles and Varangian Guards at both ranks',()=>{
+ const run=malayGame();
+ run(`globalThis.blade=addU(0,'karambit',30,30);
+  globalThis.targets=['mil','eagle','varangian'].map((k,i)=>addU(1,k,31,29+i));
+  globalThis.damage=()=>targets.map(target=>{
+   target.hp=500;dmgT(blade,target);return 500-target.hp+combatArmor(target,'m')
+  })`);
+ assert.deepEqual(json(run,'damage()'),[7,9,9]);
+ assert.equal(run("combatArmor(blade,'p')"),1);
+ assert.equal(run("research(castle,'eliteKarambit')"),true);
+ run('upB(castle,40)');
+ assert.deepEqual(json(run,'damage()'),[8,10,10]);
+ assert.equal(run("combatArmor(blade,'m')"),1);
+});
+
+test('Malay fishing ships spend exactly 67 wood per successful trap',()=>{
+ const run=malayGame();
+ run("S.wt.fill(1);S.nd.fill(null);S.res[0].w=133;globalThis.boat=addU(0,'fish',30,30)");
+ assert.equal(run('deployFishTrap([boat,boat])'),1);
+ assert.equal(run('S.res[0].w'),66);
+ assert.equal(run('S.nodes.filter(n=>n.trap).length'),1);
+ assert.equal(run('fishTrapCost(1)'),100);
 });

@@ -41,6 +41,16 @@
       "reference": "assets/painted-motion-cavarch.webp"
     },
     {
+      "kind": "karambit",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Procedural blade and warrior available.",
+      "identity": "Bare-armed Malay fighter with a vermilion sash, dark trousers and a woven headband.",
+      "equipment": "Short inward-curving blade with a brass grip and a folded belt.",
+      "motion": "Use short steps, lower the shoulders and sweep the blade in a tight arc before withdrawing.",
+      "reference": "assets/painted-motion-woad.webp"
+    },
+    {
       "kind": "mountedXbow",
       "batch": 5,
       "state": "pending-generation",

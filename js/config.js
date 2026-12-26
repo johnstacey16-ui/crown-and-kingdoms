@@ -63,6 +63,7 @@ Object.assign(U,{conq:{n:'Conquistador',hp:55,sp:1.3,dmg:16,rng:5.5,cd:3.2,arm:0
  * Painted atlases remain optional; procedural originals serve as fallback. */
 Object.assign(U,{
  eagle:{n:'Eagle Warrior',hp:55,sp:1.35,dmg:7,rng:.9,cd:2,arm:0,cost:{f:20,g:50},t:35,c:'#8f7846',r:9,age:2,bn:{mon:8,ram:3,mang:3,scor:3,bomb:3,treb:3,arc:2,xbow:2,skirm:2}},
+ karambit:{n:'Karambit Warrior',hp:30,sp:1.2,dmg:7,rng:.9,cd:2,sight:3,arm:0,bn:{eagle:2,varangian:2},cost:{f:25,g:15},t:6,c:'#b5814e',r:8,age:2},
  genitour:{n:'Genitour',hp:50,sp:1.35,dmg:3,rng:4,minR:1,cd:3,delay:.5,ps:7,acc:.9,arm:0,mt:1,lk:'cavarch',sight:5,cost:{f:40,w:35},t:25,c:'#487e86',r:10,age:2},
  camelArcher:{n:'Camel Archer',hp:55,sp:1.4,dmg:7,rng:4,cd:2,delay:.5,ps:7,acc:.95,arm:1,mt:1,lk:'camel',sight:6,cost:{w:50,g:60},t:21,c:'#277c81',r:10,age:2},
  mountedXbow:{n:'Mounted Crossbowman',hp:45,sp:1.25,dmg:7,rng:4,cd:2.5,delay:.91,ps:7,acc:.8,arm:2,mt:1,lk:'cavarch',sight:6,bn:{spear:1},cost:{w:40,g:65},t:40,c:'#936950',r:10,age:2},
@@ -280,11 +281,11 @@ const REGIONAL_UNIT_ACCESS=Object.freeze([
  Object.freeze({unit:'slinger',civilizations:Object.freeze([21]),buildings:Object.freeze(['rng'])}),
  Object.freeze({unit:'camel',civilizations:Object.freeze([2,3,4,8,9,13,22,23,39,43]),buildings:Object.freeze(['stable'])}),
  Object.freeze({unit:'eagle',civilizations:Object.freeze([19,20,21]),buildings:Object.freeze(['bar'])}),
- Object.freeze({unit:'cavarch',civilizations:Object.freeze([2,3,4,8,9,10,11,12,13,16,17,18,22,23,24,25,27,28,29,30,31,32,43]),buildings:Object.freeze(['rng'])}),
+ Object.freeze({unit:'cavarch',civilizations:Object.freeze([2,3,4,8,9,10,11,12,13,16,17,18,22,23,24,25,27,28,29,30,31,32,43,44]),buildings:Object.freeze(['rng'])}),
  Object.freeze({unit:'mountedXbow',civilizations:Object.freeze([0,1,5,6,7,14,15,26,33,34,35,36]),buildings:Object.freeze(['rng'])}),
  Object.freeze({unit:'turtle',civilizations:Object.freeze([24]),buildings:Object.freeze(['dock'])}),
  Object.freeze({unit:'caravel',civilizations:Object.freeze([26]),buildings:Object.freeze(['dock'])}),
- Object.freeze({unit:'batele',civilizations:Object.freeze([12,27,28,37,38]),buildings:Object.freeze(['stable'])}),
+ Object.freeze({unit:'batele',civilizations:Object.freeze([12,27,28,37,38,44]),buildings:Object.freeze(['stable'])}),
  Object.freeze({unit:'steppe',civilizations:Object.freeze([2,30,31]),buildings:Object.freeze(['stable'])}),
  Object.freeze({unit:'flemish',civilizations:Object.freeze([33]),buildings:Object.freeze(['bar'])}),
  Object.freeze({unit:'winged',civilizations:Object.freeze([32,35]),buildings:Object.freeze(['stable'])}),
@@ -296,7 +297,7 @@ const REGIONAL_UNIT_ACCESS=Object.freeze([
 ]);
 
 // Bombard Tower access for the civilizations currently in the roster.
-const BOMBARD_TOWER_CIVILIZATIONS=Object.freeze([3,5,9,10,14,15,24,26,28,30,32,33,35,36,37,41]);
+const BOMBARD_TOWER_CIVILIZATIONS=Object.freeze([3,5,9,10,14,15,24,26,28,30,32,33,35,36,37,41,44]);
 
 // Founding Town Centres are granted directly by newGame(); additional centres
 // must be purchased by builders after Castle Age, on both solo and online paths.

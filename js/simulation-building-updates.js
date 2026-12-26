@@ -74,11 +74,12 @@ if(b.k==='castle'&&S.civ?.[b.t]===6&&S.tech[b.t]?.ut6p){
 }
 const ak=b.k==='donjon'&&S.age[b.t]<1?null:B[b.k].atk;
  const dockShips=b.k==='dock'?(b.cg||[]).filter(u=>u?.hp>0&&u.ld===b&&buildingGarrisonAccepts(b,u)).length:0;
+ const dockArrows=dockShips+Number(b.k==='dock'&&S.civ?.[b.t]===44&&!!S.tech[b.t]?.ut44);
  const churchVillagers=b.k==='fchurch'?(b.cg||[]).filter(u=>u?.hp>0&&u.k==='vil'&&u.ld===b).length:0;
  const churchRelics=b.k==='fchurch'?(S.rel||[]).filter(q=>q?.m===b).length:0;
- if(ak&&(b.k!=='dock'||dockShips>0)&&(b.k!=='fchurch'||churchVillagers+churchRelics>0)){b.cd=(b.cd||0)-dt;if(b.cd<=0){const o={k:ak,t:b.t,x:b.x+b.s/2,y:b.y+b.s/2},e=foe(o,attackRange(o),b);if(e&&!e.q){const teutonInfantry=b.k==='castle'&&S.civ?.[b.t]===5&&S.tech[b.t]?.ut5;
+ if(ak&&(b.k!=='dock'||dockArrows>0)&&(b.k!=='fchurch'||churchVillagers+churchRelics>0)){b.cd=(b.cd||0)-dt;if(b.cd<=0){const o={k:ak,t:b.t,x:b.x+b.s/2,y:b.y+b.s/2},e=foe(o,attackRange(o),b);if(e&&!e.q){const teutonInfantry=b.k==='castle'&&S.civ?.[b.t]===5&&S.tech[b.t]?.ut5;
  const yasama=b.k==='tower'&&S.civ?.[b.t]===11&&S.tech[b.t]?.ut11;
- const na=ak==='bta'?1:b.k==='dock'?dockShips:b.k==='fchurch'?(churchVillagers?1:0)+Math.min(5,churchRelics):
+ const na=ak==='bta'?1:b.k==='dock'?dockArrows:b.k==='fchurch'?(churchVillagers?1:0)+Math.min(5,churchRelics):
   1+(yasama?2:0)+Math.min(8,(b.cg||[]).filter(c=>c&&c.hp>0&&c.ld===b&&c.t===b.t&&U[c.k]&&((U[c.k].rng>2&&U[c.k].dmg>3)||(teutonInfantry&&INFARM.has(c.k)))).length);
  if(b.k==='tower'&&S.civ?.[b.t]===42&&S.tech[b.t].ut42)o.svanPiercing=true;
  for(let q=0;q<na;q++){

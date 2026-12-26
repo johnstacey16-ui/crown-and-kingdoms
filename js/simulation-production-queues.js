@@ -31,6 +31,13 @@ function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?
  if(kind==='mercKipchak')return {};
  const cost=U[kind]?.cost||{};
  const unit=U[kind],age=ages?.[team];
+ if(civs?.[team]===44){
+  if(kind==='mil'&&techs?.[team]?.ut44p)return {f:cost.f+15};
+  if(kind==='batele'&&(age===2||age===3)){
+   const percent=age===2?75:65;
+   return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*percent/100)]));
+  }
+ }
  // Upgrades retain these training keys. Round each resource independently.
  if(civs?.[team]===43&&(age===2||age===3)&&B.stable.tr.includes(kind)){
   const percent=age===2?85:80;

@@ -173,7 +173,14 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  ut:{k:'ut43',n:'Kasbah',cost:{f:250,g:250},t:40,age:2,castleWorkRate:1.25,fx:t=>{S.tech[t].kasbah=1}},
  ut2:{k:'ut43p',n:'Maghrebi Camels',cost:{f:700,g:300},t:40,age:3,healthPerSecond:.25,fx:t=>{S.tech[t].maghrebiCamels=1}},
  elite:{k:'eliteCamelArcher',n:'Elite Camel Archer',cost:{w:1000,g:500},t:45,age:3,
-  hpb:{camelArcher:10},atkb:{camelArcher:1},armor:{m:1},bonus:{mountedArcher:2}}}];
+  hpb:{camelArcher:10},atkb:{camelArcher:1},armor:{m:1},bonus:{mountedArcher:2}}},
+{n:'Malay',uu:'karambit',teamEconomic:{dockSight:6},
+ d:'Advance faster, gain free infantry armour and train cheaper Battle Elephants. Two Karambit Warriors share one population slot. Fish traps cost 67 wood. Allied Docks gain 6 sight.',
+ fx:t=>{},
+ ut:{k:'ut44',n:'Thalassocracy',cost:{f:300,g:300},t:40,age:2,fx:t=>{S.tech[t].thalassocracy=1}},
+ ut2:{k:'ut44p',n:'Forced Levy',cost:{f:850,g:500},t:40,age:3,fx:t=>{S.tech[t].forcedLevy=1}},
+ elite:{k:'eliteKarambit',n:'Elite Karambit Warrior',cost:{f:900,g:600},t:40,age:3,
+  hpb:{karambit:10},atkb:{karambit:1},armor:{m:1}}}];
 CIV.forEach(c=>{TE[c.ut.k]=c.ut;if(c.ut2)TE[c.ut2.k]=c.ut2;if(c.elite)TE[c.elite.k]=c.elite});
 // Already paid Castle research can finish in older saves.
 TE.ut8={k:'ut8',n:'Zealotry',cost:{f:300,g:250},t:50,age:2,hpb:{camel:20,mamel:20}};

@@ -31,6 +31,7 @@ const BURGUNDIAN_ECONOMIC_TECHS=new Set(['loom','wheel','handcart','gath','carry
 const VIETNAMESE_ECONOMIC_TECHS=new Set(['wheel','handcart','gath','carry','axe','saw','twoManSaw',
  'gmine','smine','veinSurvey','quarryHaulage','coll','plow','crop','caravan','guilds','fishingLines','gillnets']);
 function civilizationResearchRate(b,k,civs=S?.civ){
+ if(civs?.[b?.t]===44&&b.k==='tc'&&k==='age')return 1.66;
  return civs?.[b?.t]===28&&VIETNAMESE_ECONOMIC_TECHS.has(k)?2:1;
 }
 const BURMESE_LUMBER_AGES=Object.freeze({axe:1,saw:2,twoManSaw:3});
@@ -50,6 +51,7 @@ const SLAV_AGE_RESEARCH=Object.freeze(['arson','gambesons']);
 const TURKISH_AGE_RESEARCH=Object.freeze(['lcav','huss','chem']);
 const BULGARIAN_AGE_RESEARCH=Object.freeze(['man','longs','twohand']);
 const TATAR_AGE_RESEARCH=Object.freeze(['thumb','parthianTactics']);
+const MALAY_AGE_RESEARCH=Object.freeze(['armI','armI2','armI3']);
 const BOHEMIAN_AGE_RESEARCH=Object.freeze(['gmine','smine']);
 function grantCivilizationAgeResearch(team){
  const civ=S.civ?.[team];
@@ -209,6 +211,7 @@ function automaticAgeResearch(civ){
  if(civ===29)return BULGARIAN_AGE_RESEARCH;
  if(civ===30)return TATAR_AGE_RESEARCH;
  if(civ===36)return BOHEMIAN_AGE_RESEARCH;
+ if(civ===44)return MALAY_AGE_RESEARCH;
  return [];
 }
 

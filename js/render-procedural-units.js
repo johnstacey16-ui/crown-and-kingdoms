@@ -58,6 +58,12 @@ case'blade':{
   g.restore();
  }
  break}
+case'karambit':{
+ g.save();g.translate(hx,hyv);g.rotate(st===2?(sw?-.6:1.2):.45);
+ g.fillStyle='#dcebef';g.strokeStyle=E;g.lineWidth=.85;
+ g.beginPath();g.moveTo(1,0);g.quadraticCurveTo(12,1,9,10);
+ g.quadraticCurveTo(8,5,1,3);g.closePath();g.fill();g.stroke();
+ g.fillStyle='#deac58';g.fillRect(-1,-1,3,5);g.restore();break}
 case'shotel':{
  g.save();g.translate(hx,hyv);g.rotate(st===2?(sw?.35:-1.25):-.6);
  g.fillStyle=lin(g,3,-8,15,2,'#fff9de','#8897a4');g.strokeStyle=E;g.lineWidth=.8;
@@ -363,6 +369,7 @@ Object.assign(MP,{
  rattan:{cloth:'#377c56',pant:'#3b4631',helm:'hood',wpn:'bow',quiv:1},
  orgun:{cloth:'#826f5d',pant:'#484540',helm:'kettle',wpn:'gun'},
  eagle:{cloth:'#87663b',pant:'#4a3628',helm:'feather',wpn:'spear',shield:'round',cape:'#9b6730',tab:1},
+ karambit:{cloth:'#ae4931',pant:'#243e48',helm:'band',wpn:'karambit',tab:1},
  genitour:{cloth:'#bb6336',pant:'#4e3430',helm:'band',wpn:'jav',shield:'round',tab:1,cape:'#334c60'},
  camelArcher:{cloth:'#227a80',pant:'#67472d',helm:'hood',wpn:'bow',quiv:1,cape:'#d6a35b'},
  mountedXbow:{cloth:'#32616a',pant:'#463631',helm:'kettle',mail:1,tab:1,wpn:'mountedXbow',cape:'#743d2a'},
