@@ -21,6 +21,16 @@
   },
   "items": [
     {
+      "kind": "mountedXbow",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural mounted crossbow rider available.",
+      "identity": "Teal-coated horseman in a kettle helmet, with a short dark mantle and visible team trim.",
+      "equipment": "Stocked crossbow with rigid horizontal limbs, stirrup, bolt case and leather saddle.",
+      "motion": "Keep the weapon level through the gait. Brace, raise the stock, release the bolt and lower it to reload.",
+      "reference": "assets/painted-motion-cavarch.webp"
+    },
+    {
       "kind": "varangian",
       "batch": 5,
       "state": "pending-generation",

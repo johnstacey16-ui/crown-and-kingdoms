@@ -2,7 +2,7 @@
  * Ordered IDs remain stable for current-build network/selection. Civilization
  * entries may register multiple unique technologies; restrictions stay in kingdom.js. */
 'use strict';
-const CIV=[{n:'Franks',uu:'axe',d:'Knights +15 HP; Throwing Axemen',fx:t=>hpbF(t,'knight',15),ut:{k:'ut0',n:'Chivalry',cost:{w:600,g:500},t:40,age:3,fx:t=>{}},ut2:{k:'ut0p',n:'Bearded Axes',cost:{f:350,g:350},t:40,age:3,fx:t=>{S.tech[t].beardedAxes=1}},elite:{k:'eliteAxeman',n:'Elite Throwing Axeman',cost:{f:950,g:750},t:55,age:3,hpb:{axe:10},atkb:{axe:1},armor:{p:1},bonus:{infantry:2}}},
+const CIV=[{n:'Franks',uu:'axe',d:'Knights +15 HP; Throwing Axemen',fx:t=>hpbF(t,'knight',15),ut:{k:'ut0',n:'Chivalry',cost:{w:600,g:500},t:40,age:3,fx:t=>{}},ut2:{k:'ordonnanceCompanies',n:'Ordonnance Companies',cost:{f:400,g:250},t:40,age:2,goldDiscount:.4,fx:t=>{S.tech[t].ordonnanceCompanies=1}},elite:{k:'eliteAxeman',n:'Elite Throwing Axeman',range:1,cost:{f:950,g:750},t:55,age:3,hpb:{axe:10},atkb:{axe:1},armor:{p:1},bonus:{infantry:2}}},
 {n:'Britons',teamWork:{rng:1.1},uu:'lbow',d:'Foot archers +1/+2 range in Castle/Imperial. Shepherds +25%. Town Centres cost half wood from Castle Age.',fx:t=>{},ut:{k:'ut1',n:'Yeomen',cost:{w:750,g:450},t:60,age:2,fx:t=>{}},ut2:{k:'ut1p',n:'Warwolf',cost:{w:800,g:400},t:40,age:3,blast:.5,fx:t=>{}},elite:{k:'eliteLongbowman',n:'Elite Longbowman',cost:{f:850,g:850},t:60,age:3,hpb:{lbow:5},atkb:{lbow:1},armor:{p:1},range:1}},
 {n:'Mongols',uu:'mgd',teamEconomic:{scoutSight:2},d:'Hunters work 40% faster. Mounted archers fire 25% faster. Scouts and Steppe Lancers gain 20% HP in Castle Age and 30% in Imperial. Team Scouts gain 2 sight.',fx:t=>{},ut:{k:'ut2',n:'Nomads',cost:{w:300,g:150},t:40,age:2,fx:t=>{}},ut2:{k:'ut2p',n:'Drill',cost:{w:500,g:450},t:60,age:3,fx:t=>{S.tech[t].drill=1}},baseBonus:{siege:3},elite:{k:'eliteMangudai',n:'Elite Mangudai',cost:{f:1100,g:675},t:50,age:3,atkb:{mgd:2},armor:{m:1},bonus:{siege:2}}},
 {n:'Byzantines',uu:'cata',teamEconomic:{monkHealing:2},d:'Buildings gain 10% HP per age, starting in Founding Age. Spearmen, Skirmishers and Camels cost 25% less. Imperial Age costs a third less. Fire Ships and Dromons attack 25% faster. Allied Monks heal twice as fast.',fx:t=>{S.tech[t].bz=1},ut:{k:'ut3',n:'Greek Fire',cost:{f:250,g:300},t:40,age:2,fx:t=>{S.tech[t].gf=1}},ut2:{k:'ut3p',n:'Logistica',cost:{f:800,g:600},t:50,age:3,fx:t=>{S.tech[t].logistica=1}},elite:{k:'eliteCataphract',n:'Elite Cataphract',cost:{f:1200,g:800},t:50,age:3,hpb:{cata:40},atkb:{cata:3},bonus:{infantry:5},cavalryArmor:4}},
@@ -190,6 +190,7 @@ function uniqueTechnologyRangeBonus(kind,team,world=S){
  * Research is authorized through rsOf; these helpers only read the team's
  * confirmed research and matching unique unit. */
 function eliteUniqueUnitUpgrade(k,t,world=S){
+ if(k==='mountedXbow')return world?.tech?.[t]?.heavyMountedXbow&&TE.heavyMountedXbow.civilizations.includes(world.civ?.[t])?TE.heavyMountedXbow:null;
  if(k==='varangian')return world?.tech?.[t]?.eliteVarangian&&REGIONAL_UNIT_ACCESS.some(r=>r.unit===k&&r.civilizations.includes(world.civ?.[t]))?TE.eliteVarangian:null;
  if(k==='steppe')return world?.tech?.[t]?.eliteSteppe&&REGIONAL_UNIT_ACCESS.some(r=>r.unit===k&&r.civilizations.includes(world.civ?.[t]))?TE.eliteSteppe:null;
  if(k==='shrivamsha')return world?.civ?.[t]===39&&world.tech?.[t]?.eliteShrivamsha?TE.eliteShrivamsha:null;
@@ -197,6 +198,9 @@ function eliteUniqueUnitUpgrade(k,t,world=S){
  return (civ?.uu===k||civ?.uu==='ratha'&&k==='rathaM'||civ?.uu==='konnik'&&k==='footkonnik')&&civ.elite&&world?.tech?.[t]?.[civ.elite.k]?civ.elite:null;
 }
 // Appearance aliases do not extend combat/stat eligibility to alternate forms.
+function cranequinsActive(team,world=S){
+ return !!world?.tech?.[team]?.cranequins&&TE.cranequins.civilizations.includes(world.civ?.[team]);
+}
 function imperialCamelActive(team,world=S){
  return world?.civ?.[team]===13&&!!world?.tech?.[team]?.imperialCamel;
 }

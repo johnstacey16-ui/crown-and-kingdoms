@@ -544,6 +544,15 @@
       "deathArt": "base-art fall transform"
     },
     {
+      "kind": "mountedXbow",
+      "name": "Mounted Crossbowman",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
       "kind": "cavarch",
       "name": "Cavalry Archer",
       "paintedBase": true,
@@ -1534,14 +1543,14 @@
     {
       "category": "Unit base artwork",
       "state": "present",
-      "evidence": "94 playable kinds; see catalogue",
+      "evidence": "95 playable kinds; see catalogue",
       "remaining": "play-scale faction/direction review"
     },
     {
       "category": "Unit animation",
       "state": "partial",
-      "evidence": "93 of 94 kinds have painted multi-frame movement/activity art",
-      "remaining": "1 kinds, independent directions, work variants and dedicated death sheets"
+      "evidence": "93 of 95 kinds have painted multi-frame movement/activity art",
+      "remaining": "2 kinds, independent directions, work variants and dedicated death sheets"
     },
     {
       "category": "Elite unit visuals",

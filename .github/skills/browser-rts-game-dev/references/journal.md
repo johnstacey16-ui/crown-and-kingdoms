@@ -32,6 +32,10 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 [b28e392](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/b28e3924b92342da331cc638eb3b5988929811d5) passed all 13 Byzantine tests. Exercise both host and projected orders, preserve wounds across rank changes and distinguish live combat from building attacks when awarding gold. Test procedural portraits separately from painted inventory. Painted Guard motion and console acceptance remain open.
 
+## 2026-12-26 — Mounted crossbow line
+
+[9704f00](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/9704f00878152a7b33ea488df3e70c10328dd353) passed host availability, Heavy upgrade, projectile and payment tests. Check base access separately from each research option. Refund the paid price across discount changes and cancel the windup if a target escapes. Procedural animation is available. Painted motion, balance and Series S play remain open.
+
 ## Recording new methods
 
 Record date, commit, evidence, lesson and limits. Routine updates go in the roadmap and PR.

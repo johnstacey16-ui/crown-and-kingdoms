@@ -42,6 +42,8 @@ function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?
   const percent=100-10*age;
   return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*percent/100)]));
  }
+ if(civs?.[team]===0&&kind==='mountedXbow'&&techs?.[team]?.ordonnanceCompanies)
+  return {...cost,g:Math.round(cost.g*(1-TE.ordonnanceCompanies.goldDiscount))};
  // Hunnic mobile archers retain their wood cost; only gold falls with age.
  if(civs?.[team]===17&&kind==='cavarch'&&age>=2)
   return {...cost,g:Math.ceil(cost.g*(age>=3?.75:.8))};
