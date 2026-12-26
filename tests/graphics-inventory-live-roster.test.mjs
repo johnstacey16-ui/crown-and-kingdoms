@@ -18,7 +18,7 @@ test('art inventory covers every playable unit and building without phantom comp
  assert.deepEqual(built,buildings,'new buildings must be explicitly inventoried');
 });
 test('painted units retain full frames and the Varangian uses original procedural art',()=>{
- assert.deepEqual(graphics.units.filter(entry=>!entry.paintedBase).map(entry=>entry.kind).sort(),['mountedXbow','varangian']);
+ assert.deepEqual(graphics.units.filter(entry=>!entry.paintedBase).map(entry=>entry.kind).sort(),['camelArcher','mountedXbow','varangian']);
  const source=readFileSync(new URL('../js/render-procedural-units.js',import.meta.url),'utf8');
  assert.match(source,/mountedXbow:\{[^}]*wpn:'mountedXbow'/);
  assert.match(source,/varangian:\{[^}]*wpn:'axe'[^}]*shield:'round'/);

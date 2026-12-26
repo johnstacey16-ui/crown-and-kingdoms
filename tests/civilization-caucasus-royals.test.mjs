@@ -17,7 +17,7 @@ function game(civ){
 }
 test('Caucasus factions append stable IDs and faction-lock units and unique research',()=>{
  const a=game(41),g=game(42);
- assert.equal(a('CIV.length'),43);
+ assert.equal(a('CIV.length'),44);
  assert.equal(a('CIV[40].n'),'Romans');
  assert.equal(a('CIV[41].uu'),'composite');
  assert.equal(g('CIV[42].uu'),'monaspa');

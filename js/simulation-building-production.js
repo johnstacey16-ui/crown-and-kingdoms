@@ -10,6 +10,10 @@ function civilizationTeamWorkRate(b,kind='train',researchKey=null,world=S){
  for(const id of alliedCivilizationIds(b.t,world)){
   const civ=CIV[id];
   if(!civ)continue;
+  // One researched Kasbah suffices, even when multiple allies are Berbers.
+  if(id===43&&b.k==='castle'&&world.civ.some((source,t)=>source===43&&
+    (t===b.t||world.dip?.[b.t]?.[t]==='ally')&&world.tech?.[t]?.ut43))
+   rate*=TE.ut43.castleWorkRate;
   const buildingRate=civ.teamWork?.[b.k];
   if(Number.isFinite(buildingRate)&&buildingRate>0)rate*=buildingRate;
   if(kind==='research'&&researchKey!=='age'&&Number.isFinite(civ.teamResearch)&&civ.teamResearch>0)

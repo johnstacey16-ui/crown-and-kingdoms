@@ -12,7 +12,7 @@ const mhp=u=>unitMaxHealth(u.k,u.t,S,u.mercKipchak);
 // Other class interactions (ships, shock infantry and regional bonuses) stay
 // tracked separately in the AoE2 DE parity roadmap.
 const SPEAR_CAVALRY=new Set(['mountedXbow','scout','knight','cata','boyar','tarkan','huszar','mgd','conq','wagon','cavarch','arambai','konnik','keshik','steppe','kipchak','flamecamel','leitis','coust','monaspa']);
-const SPEAR_CAMELS=new Set(['camel','mamel']);
+const SPEAR_CAMELS=new Set(['camelArcher','camel','mamel']);
 function spearLineBonus(a,t){
  const key=t.k,alias=U[key]?.lk,tech=S.tech[a.t]||{};
  const tier=tech.halb?2:tech.pike?1:0;
@@ -26,10 +26,10 @@ function spearLineBonus(a,t){
 // villagers, siege and all ranged units. The compact roster still needs a
 // complete class table (especially regional unique units) in a later audit.
 const SKIRM_ARCHER_KINDS=new Set(['arc','xbow','lbow','skirm','genoa','plumed','chuko','rattan','composite']);
-const SKIRM_CAV_ARCHER_KINDS=new Set(['mountedXbow','mgd','eled','wagon','cavarch','arambai','kipchak','ratha','rathaM']);
+const SKIRM_CAV_ARCHER_KINDS=new Set(['camelArcher','mountedXbow','mgd','eled','wagon','cavarch','arambai','kipchak','ratha','rathaM']);
 // Pinned Camel and Heavy Camel combat bonuses share the existing cavalry classes.
 const CAMEL_CAVALRY=new Set(['mountedXbow','scout','knight','cata','boyar','tarkan','huszar','mgd','conq','wagon','ele','eled','cavarch','arambai','batele','konnik','keshik','steppe','kipchak','flamecamel','leitis','coust']);
-const CAMEL_CLASS=new Set(['camel','mamel','camelscout']);
+const CAMEL_CLASS=new Set(['camelArcher','camel','mamel','camelscout']);
 function camelLineBonus(a,t){
  const key=t.k,alias=U[key]?.lk,heavy=!!S.tech[a.t]?.hcamel;
  if(a.k==='camel'&&imperialCamelActive(a.t)){
@@ -77,7 +77,7 @@ function incaVillagerBlacksmith(team){
  return S.civ?.[team]===21&&S.age?.[team]>=2;
 }
 
-const MOUNTED_ARCHER_KINDS=new Set(['mountedXbow','cavarch','eled','kipchak','mgd','ratha','rathaM','wagon']);
+const MOUNTED_ARCHER_KINDS=new Set(['camelArcher','mountedXbow','cavarch','eled','kipchak','mgd','ratha','rathaM','wagon']);
 function parthianTacticsApplies(kind,tech){
  return !!tech?.parthianTactics&&(kind==='arambai'||kind!=='rathaM'&&MOUNTED_ARCHER_KINDS.has(kind));
 }
@@ -754,12 +754,12 @@ function tickConversion(u,dt){
 
 /* Classic combat projectiles, ranged upgrades and deterministic hit resolution.
  * Function bodies are relocated unchanged from simulation.js. */
-const ARROW_WEAPONS=new Set(['mountedXbow','thirisadai','longship','slinger','ratha','arc','xbow','skirm','lbow','chuko','mgd','eled','genoa','plumed','wagon','cavarch','rattan','composite','caravel','gal','tw','cs','tca','dka','bta','kipchak']);
+const ARROW_WEAPONS=new Set(['camelArcher','mountedXbow','thirisadai','longship','slinger','ratha','arc','xbow','skirm','lbow','chuko','mgd','eled','genoa','plumed','wagon','cavarch','rattan','composite','caravel','gal','tw','cs','tca','dka','bta','kipchak']);
 // AoE2:DE Thumb Ring: +100% nominal accuracy against non-moving targets.
 // Skirmishers gain accuracy but no faster reload; mounted archers gain a
 // smaller firing-speed increase; Chu Ko Nu gains a larger one.
 const THUMB_FOOT_ARCHERS=new Set(['arc','xbow','lbow','genoa','plumed','eled','rattan','composite']);
-const THUMB_MOUNTED_ARCHERS=new Set(['mgd','wagon','cavarch','kipchak']);
+const THUMB_MOUNTED_ARCHERS=new Set(['camelArcher','mgd','wagon','cavarch','kipchak']);
 function warwolfActive(a,world=S){
  return a.k==='treb'&&world.civ?.[a.t]===1&&world.tech?.[a.t]?.ut1p===1;
 }
@@ -768,7 +768,7 @@ function rangedAccuracy(a){
  const d=U[a.k];if(!d)return 1;
  if(a.k==='treb'&&S.civ?.[a.t]===17)return d.acc+.35;
  if(a.k==='arambai'||a.k==='jan')return eliteUniqueUnitUpgrade(a.k,a.t)?.accuracy??d.acc;
- if(S.tech[a.t]?.thumb&&(['arc','xbow','skirm','slinger','cavarch','mountedXbow','rattan','ratha'].includes(a.k)))return 1;
+ if(S.tech[a.t]?.thumb&&(['arc','xbow','skirm','slinger','cavarch','camelArcher','mountedXbow','rattan','ratha'].includes(a.k)))return 1;
  if(a.k==='rattan'||a.k==='ratha')return eliteUniqueUnitUpgrade(a.k,a.t)?.accuracy??d.acc;
  if(a.k==='skirm'&&S.tech[a.t]?.imperialSkirmisher)return .95;
  return a.k==='xbow'&&S.tech[a.t]?.arb?.9:(d.acc??1);

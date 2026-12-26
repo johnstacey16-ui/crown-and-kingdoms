@@ -51,6 +51,9 @@ function tickWarriorPriestHealing(priest,dt){
 }
 function upU(u,dt){const d=U[u.k];u.cd-=dt;u.rp-=dt;if(u.o!=='a'&&u.wind>0){u.wind=0;u.windTarget=null}let tg=u.tg;if(u.k==='mon'){u.faith=Math.min(100,(u.faith??100)+dt*1.6*(S.tech[u.t].illumination?2:1));if(u.o!=='v')resetConversion(u);}if(u.ld)return;
 // Apply passive regeneration once before orders such as retreat or auto-work can return.
+if(S.civ?.[u.t]===43&&S.tech?.[u.t]?.ut43p&&
+   (u.k==='camel'||u.k==='camelArcher')&&u.hp>0&&u.hp<mhp(u))
+ u.hp=Math.min(mhp(u),u.hp+TE.ut43p.healthPerSecond*dt);
 if(u.k==='bers'&&u.hp>0&&u.hp<mhp(u))u.hp=Math.min(mhp(u),u.hp+.5*dt);
 if(S.civ?.[u.t]===37&&S.tech?.[u.t]?.ut37&&
    ELEPHANT_UNITS.has(u.k)&&u.hp>0&&u.hp<mhp(u))

@@ -166,7 +166,14 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  ut2:{k:'ut42p',n:'Aznauri Cavalry',cost:{f:550,g:250},t:45,age:3,
   fx:t=>{S.tech[t].aznauriCavalry=1}},
  elite:{k:'eliteMonaspa',n:'Elite Monaspa',cost:{f:1000,g:700},t:45,age:3,
-  hpb:{monaspa:10},atkb:{monaspa:2},armor:{m:2}}}];
+  hpb:{monaspa:10},atkb:{monaspa:2},armor:{m:2}}},
+{n:'Berbers',uu:'camelArcher',baseBonus:{mountedArcher:4},
+ d:'Faster Villagers and ships, cheaper Stable units from Castle Age and Camel Archers against mounted archers.',
+ fx:t=>{},
+ ut:{k:'ut43',n:'Kasbah',cost:{f:250,g:250},t:40,age:2,castleWorkRate:1.25,fx:t=>{S.tech[t].kasbah=1}},
+ ut2:{k:'ut43p',n:'Maghrebi Camels',cost:{f:700,g:300},t:40,age:3,healthPerSecond:.25,fx:t=>{S.tech[t].maghrebiCamels=1}},
+ elite:{k:'eliteCamelArcher',n:'Elite Camel Archer',cost:{w:1000,g:500},t:45,age:3,
+  hpb:{camelArcher:10},atkb:{camelArcher:1},armor:{m:1},bonus:{mountedArcher:2}}}];
 CIV.forEach(c=>{TE[c.ut.k]=c.ut;if(c.ut2)TE[c.ut2.k]=c.ut2;if(c.elite)TE[c.elite.k]=c.elite});
 // Already paid Castle research can finish in older saves.
 TE.ut8={k:'ut8',n:'Zealotry',cost:{f:300,g:250},t:50,age:2,hpb:{camel:20,mamel:20}};
@@ -230,6 +237,7 @@ function civilizationUniqueUnitTargetBonus(a,target){
  const civ=Number.isInteger(a?.t)?CIV[S?.civ?.[a.t]]:null;
  if(!civ||civ.uu!==a.k)return 0;
  const elite=eliteUniqueUnitUpgrade(a.k,a.t);
+ if(a.k==='camelArcher')return !target.s&&SKIRM_CAV_ARCHER_KINDS.has(target.k)?civ.baseBonus.mountedArcher+(elite?.bonus?.mountedArcher||0):0;
  if(a.k==='ghulam'){
   if(target.s)return CAVALRY_BUILDING_ATTACK_RESISTANCE.has(target.k)?0:2;
   if(target.k==='eagle')return 2;

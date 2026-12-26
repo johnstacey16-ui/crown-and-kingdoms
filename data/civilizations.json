@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "inventoryVersion": "ck-current-medieval-roster-43-v1",
-  "description": "43 partial medieval civilizations (stable IDs 0–42), including Armenian and Georgian unique troops, research and combat mechanics. Mule Cart dedicated artwork and detailed automation balance, finished Fortified Church artwork, exact patch rules, original painted art and Xbox hardware acceptance remain incomplete.",
+  "inventoryVersion": "ck-current-medieval-roster-44-v1",
+  "description": "44 partial medieval civilizations (stable IDs 0–43), including Armenian and Georgian unique troops, research and combat mechanics. Mule Cart dedicated artwork and detailed automation balance, finished Fortified Church artwork, exact patch rules, original painted art and Xbox hardware acceptance remain incomplete.",
   "rulesets": [
     {
       "id": "medieval",
@@ -63,17 +63,7 @@
       },
       {
         "unit": "camel",
-        "civilizations": [
-          2,
-          3,
-          4,
-          8,
-          9,
-          13,
-          22,
-          23,
-          39
-        ],
+        "civilizations": [2,3,4,8,9,13,22,23,39,43],
         "buildings": [
           "stable"
         ],
@@ -95,30 +85,7 @@
       },
       {
         "unit": "cavarch",
-        "civilizations": [
-          2,
-          3,
-          4,
-          8,
-          9,
-          10,
-          11,
-          12,
-          13,
-          16,
-          17,
-          18,
-          22,
-          23,
-          24,
-          25,
-          27,
-          28,
-          29,
-          30,
-          31,
-          32
-        ],
+        "civilizations": [2,3,4,8,9,10,11,12,13,16,17,18,22,23,24,25,27,28,29,30,31,32,43],
         "buildings": [
           "rng"
         ],
@@ -1219,6 +1186,28 @@
         "field": "rbh",
         "monastery": "dfrasvbitm",
         "university": "msgkfcbh",
+        "blacksmith": "irc",
+        "infantryArmor": "cp",
+        "archerArmor": "lr",
+        "cavalryArmor": "cp",
+        "melee": "fib"
+      }
+    },
+    {
+      "id": 43,
+      "name": "Berbers",
+      "uniqueUnit": "camelArcher",
+      "uniqueTechnology": "ut43",
+      "secondUniqueTechnology": "ut43p",
+      "eliteUpgrade": "eliteCamelArcher",
+      "rulepack": "medieval",
+      "status": "partial",
+      "researchFlags": {
+        "archery": "xt",
+        "coreMilitary": "mltcpvaesku",
+        "field": "rbh",
+        "monastery": "dfrhavitm",
+        "university": "msgfcbh",
         "blacksmith": "irc",
         "infantryArmor": "cp",
         "archerArmor": "lr",
