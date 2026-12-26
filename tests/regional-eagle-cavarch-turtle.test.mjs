@@ -442,3 +442,16 @@ test('Elite Fire Lancers spend one charge on a primary target and the two neares
  assert.ok(run('[primary,near,nextEnemy].every(t=>S.pj.some(p=>p.t===t&&p.a.fireLanceShot))'));
  assert.equal(run('attackRange(lancer)'),.9);
 });
+
+test('Target wheel separates land siege, field troops and all military ship classes',()=>{
+ const run=game(10);
+ run(`globalThis.orders=[];
+  pick=()=>({t:1,k:'knight',hp:20});
+  orderSel=()=>orders.push(S.sel.map(u=>u.k));
+  S.us=['rocketCart','houfnice','orgun','fireLancer','gal','dromon','fire','cgal','trn','fish','cog'].map(k=>({k,hp:30,t:0}));
+  S.us.push({k:'gal',hp:20,t:1},{k:'ram',hp:0,t:0},{k:'rocketCart',hp:30,t:0,ld:{}});
+  S.sel=[S.us[3]];
+  for(const label of ['military','siege','navy'])siteMenu(12,12).items.find(o=>o.l==='Attack with '+label).fn()`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(orders)')),[['fireLancer'],['rocketCart','houfnice','orgun'],['gal','dromon','fire','cgal']]);
+ assert.equal(run('S.sel.length===1&&S.sel[0]===S.us[3]'),true);
+});

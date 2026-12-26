@@ -26,20 +26,20 @@ test('later Feudal waves and other ages retain existing wave thresholds',()=>{
 });
 
 function launchFixture({mode=0,blocked=()=>false,difficulty=0,now=1000}={}){
- const W=64,H=64,PERS=[{n:1,g:1}],U={mil:{dmg:5},mon:{dmg:0},ram:{dmg:10}};
+ const W=64,H=64,PERS=[{n:1,g:1}],U={mil:{dmg:5},mon:{dmg:0},ram:{dmg:10},rocketCart:{dmg:5},fireLancer:{dmg:9}};
  const S={t:now,age:[0,2],bs:[],r:()=>0.15},routeChecks=[];
  const ctx=vm.createContext({S,W,H,U,PERS,isHostile:(team,enemy)=>enemy===0,
   goalNear:(b,d)=>({x:b.x,y:b.y,building:b,range:d}),
   gp:(x,y,r)=>({x,y,r,formation:true}),
   path:(u,target)=>{routeChecks.push({unit:u,target});return blocked(u,target)?null:[{x:target.x,y:target.y}]},
   formationSlots:()=>i=>[i%4,Math.floor(i/4)]});
- vm.runInContext(policy+'\n'+offence+'\n;globalThis.launch=aiLaunchOffensiveWave;',ctx);
+ vm.runInContext(policy+'\n'+offence+'\n;globalThis.launch=aiLaunchOffensiveWave;globalThis.advance=aiAdvanceStagedWave;',ctx);
  const tc={k:'tc',t:1,x:6,y:6};
  const objective=(k='tc',x=26,y=26,done=true,hp=100,t=0)=>({k,x,y,hp,t,done,s:3});
  const unit=(k='mil')=>({k,t:1,o:'i',hp:100,ld:0,retreating:false,x:10,y:10,p:[],rp:0,tg:null,sh:false});
  const army=(n=12)=>Array.from({length:n},()=>unit());
  const A={on:0,stg:null,wave:0,nx:0,rd:null,targetRetryAt:0};
- return {S,A,tc,unit,army,objective,routeChecks,mode,run:(units,config=A)=>ctx.launch(1,config,units,tc,difficulty,0,mode)};
+ return {S,A,tc,unit,army,objective,routeChecks,mode,advance:()=>ctx.advance(1,A,tc),run:(units,config=A)=>ctx.launch(1,config,units,tc,difficulty,0,mode)};
 }
 
 test('offensive wave launches only after difficulty, army, cooldown and age gates',()=>{
@@ -104,4 +104,18 @@ test('follow-up waves keep pressure on a known damaged capital without bypassing
  f.S.t++;f.run(army.slice(1));assert.equal(f.A.wave,1);
  f.run(army);assert.equal(f.A.wave,2);
  assert.equal(f.A.stg.tg,tc);
+});
+
+test('A staged Rocket Cart attacks the reachable Castle while Fire Lancers follow the main objective',()=>{
+ const f=launchFixture(),capital=f.objective(),castle=f.objective('castle',34,31);
+ f.S.bs=[capital,castle];
+ const cart=f.unit('rocketCart'),lancer=f.unit('fireLancer');
+ f.run([lancer,...f.army(10),cart]);
+ assert.equal(f.A.stg.tg,capital);
+ assert.equal(f.A.stg.siegeT,castle);
+ assert.ok(f.routeChecks.some(c=>c.unit===cart&&c.target.building===castle));
+ f.S.t+=51;f.advance();
+ assert.equal(cart.o,'a');
+ assert.equal(cart.tg,castle);
+ assert.equal(lancer.tg,capital);
 });
