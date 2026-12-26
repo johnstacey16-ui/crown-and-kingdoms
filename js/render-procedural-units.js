@@ -165,7 +165,7 @@ if(sourceKind==='flamecamel'){
  pg(g,[[-6,-20-bob],[-2,-29-bob-flicker*.5],[1,-21-bob],[4,-30-bob],[6,-19-bob]],
   '#ffd16c',null);
 }
-g.restore();const rk=sourceKind==='camelArcher'||sourceKind==='mountedXbow'||sourceKind==='conq'||sourceKind==='tarkan'||sourceKind==='huszar'||sourceKind==='arambai'?sourceKind:k==='cavarch'?'cavarch':k==='mgd'||k==='eled'?'arc':k==='cata'?'tk':k==='ele'?'arc':k==='camel'||k==='mamel'?'spear':k==='knight'?'tk':'spear';g.save();g.translate(-1,(ele?-33:-12));g.scale(.88,.88);man(g,rk,tc,st===2?2:0,fr,true);g.restore()}
+g.restore();const rk=sourceKind==='genitour'||sourceKind==='camelArcher'||sourceKind==='mountedXbow'||sourceKind==='conq'||sourceKind==='tarkan'||sourceKind==='huszar'||sourceKind==='arambai'?sourceKind:k==='cavarch'?'cavarch':k==='mgd'||k==='eled'?'arc':k==='cata'?'tk':k==='ele'?'arc':k==='camel'||k==='mamel'?'spear':k==='knight'?'tk':'spear';g.save();g.translate(-1,(ele?-33:-12));g.scale(.88,.88);man(g,rk,tc,st===2?2:0,fr,true);g.restore()}
 function sgp(g,k,tc,st,fr,packed=false){const E='#1a1410',ph=fr/4*6.2832,mv=st===1,wood=lin(g,0,-16,0,-6,'#8a6232','#4a3018'),at=st===2&&fr;const wheel=(x,y,r)=>{g.fillStyle='#3a2a18';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='#7a5a2a';g.lineWidth=1.2;for(let i=0;i<4;i++){const a=i*1.57+(mv?ph:0);g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*r*.9,y+Math.sin(a)*r*.9);g.stroke()}g.beginPath();g.arc(x,y,r,0,7);g.stroke()};
 if(k==='orgun'){
  pg(g,[[-18,-11],[18,-11],[16,-5],[-16,-5]],wood,E,1);
@@ -363,6 +363,7 @@ Object.assign(MP,{
  rattan:{cloth:'#377c56',pant:'#3b4631',helm:'hood',wpn:'bow',quiv:1},
  orgun:{cloth:'#826f5d',pant:'#484540',helm:'kettle',wpn:'gun'},
  eagle:{cloth:'#87663b',pant:'#4a3628',helm:'feather',wpn:'spear',shield:'round',cape:'#9b6730',tab:1},
+ genitour:{cloth:'#bb6336',pant:'#4e3430',helm:'band',wpn:'jav',shield:'round',tab:1,cape:'#334c60'},
  camelArcher:{cloth:'#227a80',pant:'#67472d',helm:'hood',wpn:'bow',quiv:1,cape:'#d6a35b'},
  mountedXbow:{cloth:'#32616a',pant:'#463631',helm:'kettle',mail:1,tab:1,wpn:'mountedXbow',cape:'#743d2a'},
  cavarch:{cloth:'#77563d',pant:'#5e4632',helm:'hood',wpn:'bow',quiv:1},

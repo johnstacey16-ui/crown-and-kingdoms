@@ -241,7 +241,7 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
  if(!(projectedElite??researched?.(kind,team)))return false;
  const rankedFoot=kind==='varangian'||kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa'||kind==='huskarl'||kind==='jaguar'||kind==='plumed'||kind==='kamayuk'||kind==='shotel'||kind==='gbeto'||kind==='rattan';
- const z=(rankedFoot||kind==='camelArcher'||kind==='mountedXbow'||kind==='orgun'||kind==='arambai'||kind==='wagon'||kind==='huszar'||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
+ const z=(rankedFoot||kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow'||kind==='orgun'||kind==='arambai'||kind==='wagon'||kind==='huszar'||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
  if(rankedFoot){
@@ -435,6 +435,13 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   ctx.fillStyle='#ffea9a';ctx.beginPath();ctx.moveTo(0,-3.5);ctx.lineTo(1,-.5);
   ctx.lineTo(4,.5);ctx.lineTo(1,1.5);ctx.lineTo(0,4.5);ctx.lineTo(-1,1.5);
   ctx.lineTo(-4,.5);ctx.lineTo(-1,-.5);ctx.closePath();ctx.fill();
+ }else if(kind==='genitour'){
+  if(mirror)ctx.scale(-1,1);
+  // Gilt shield rim and a split indigo pennant on the saddle.
+  ctx.strokeStyle='#ffda76';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc(-6.7,-28.7,5.4,0,Math.PI*2);ctx.stroke();
+  pg(ctx,[[-10,-20],[-3,-19],[-5,-9],[-8,-13],[-12,-10]],'#314379','#efc465',.9);
+  pg(ctx,[[-5,-41],[2,-42],[-4,-48],[-3,-44],[-9,-46]],'#ebad42','#623627',.6);
  }else if(kind==='camelArcher'){
   if(mirror)ctx.scale(-1,1);
   pg(ctx,[[-10,-20],[4,-20],[3,-13],[-3,-9],[-9,-13]],'#135961','#f2c168',1);

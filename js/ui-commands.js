@@ -32,6 +32,8 @@ const DS={
 'Monaspa':'Georgian cavalry. Nearby friendly Knights and Monaspas boost its melee damage.',
 'Cilician Fleet':'War Galleys and Dromons gain +1 range. Demolition Ships gain a 20% larger blast radius.',
 'Fereters':'Armenian infantry other than Spearmen gain 30 hit points. Warrior Priests heal twice as fast.',
+'Genitour':'Mounted skirmisher. Counter archers from a distance and avoid close combat.',
+'Elite Genitour':'+5 HP, +1 attack and +1 sight. Trains in 23 seconds before bonuses.',
 'Camel Archer':'Mounted archer with +4 damage against mounted archers.',
 'Elite Camel Archer':'+10 HP, +1 attack, +1 melee armour and +6 total against mounted archers.',
 'Kasbah':'Your Castles and allied Castles train and research 25% faster.',
@@ -113,7 +115,7 @@ function commandArtKind(label){
  if(/\b(?:stone|wall|palisade|gate|masonry)\b/.test(text))return 'stone';
  if(/\b(?:gold|coin|market|trade|feitoria|caravanserai)\b/.test(text))return 'trade';
  if(/\b(?:house|housing|population)\b/.test(text))return 'house';
- if(/\b(?:archer|archery|crossbow|crossbowman|bowman|longbow|skirmish|rattan|genoa|chu ko nu)\b/.test(text))return 'bow';
+ if(/\b(?:archer|archery|crossbow|crossbowman|bowman|longbow|skirmish|genitour|rattan|genoa|chu ko nu)\b/.test(text))return 'bow';
  if(/\b(?:knight|cavalry|stable|horse|scout|camel|rider|hussar|cataphract|konnik|keshik|leitis|monaspa)\b/.test(text))return 'horse';
  if(/\b(?:ship|dock|galley|naval|caravel|cog|boat|galleon)\b/.test(text))return 'ship';
  if(/\b(?:tower|castle|donjon|krepost|outpost|wonder)\b/.test(text))return 'tower';

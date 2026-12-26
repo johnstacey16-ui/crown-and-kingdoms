@@ -145,6 +145,7 @@ function treeCtl(){
 }
 // Supplement command tooltips for effects applied by simulation rules.
 const TREE_EFFECTS={
+ eliteGenitour:'+5 HP, +1 attack and +1 sight. Trains in 23s and counters mounted archers.',
  heavyMountedXbow:'+10 HP, +1 attack. Trains in 30s before bonuses.',
  cranequins:'Mounted Crossbowmen gain +1 range and +2 attack against infantry.',
  eliteVarangian:'+10 HP, +4 attack, +1 pierce armour and +1 sight. Guards earn gold in combat.',

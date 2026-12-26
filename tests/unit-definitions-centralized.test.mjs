@@ -8,13 +8,13 @@ const config=readFileSync(new URL('../js/config.js',import.meta.url),'utf8');
 const engine=readFileSync(new URL('../engine.js',import.meta.url),'utf8');
 const catalogue=currentCivilizationRuntime();
 
-test('all 101 registered unit and attack kinds are defined by config instead of late engine mutation',()=>{
+test('all 102 registered unit and attack kinds are defined by config instead of late engine mutation',()=>{
  const units=vm.runInNewContext(config+'\n;U');
- assert.equal(Object.keys(units).length,101);
+ assert.equal(Object.keys(units).length,102);
  assert.match(config,/Object\.assign\(U,\{conq:\{/);
  assert.doesNotMatch(engine,/Object\.assign\(U,\{/);
  for(const kind of ['conq','genoa','boyar','tarkan','huskarl','jaguar',
-  'plumed','kamayuk','shotel','gbeto','wagon','huszar','eagle','cavarch','turtle','orgun','caravel','arambai','rattan','batele','ballistaEle','konnik','keshik','kipchak','steppe','flamecamel','leitis','coust','flemish','serjeant','obuch','winged','husswagon','houfnice','urumi','thirisadai','ratha','rathaM','chakram','shrivamsha','camelscout','centurion','legionary','composite','warpriest','monaspa','hulk','varangian','mountedXbow','camelArcher']){
+  'plumed','kamayuk','shotel','gbeto','wagon','huszar','eagle','cavarch','turtle','orgun','caravel','arambai','rattan','batele','ballistaEle','konnik','keshik','kipchak','steppe','flamecamel','leitis','coust','flemish','serjeant','obuch','winged','husswagon','houfnice','urumi','thirisadai','ratha','rathaM','chakram','shrivamsha','camelscout','centurion','legionary','composite','warpriest','monaspa','hulk','varangian','mountedXbow','camelArcher','genitour']){
   assert.ok(units[kind],'missing unique troop '+kind);
   assert.ok(Number.isFinite(units[kind].hp)&&units[kind].hp>0);
   assert.ok(Number.isFinite(units[kind].t)&&units[kind].t>0);

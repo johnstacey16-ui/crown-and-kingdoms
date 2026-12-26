@@ -10,11 +10,11 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 - Use original sprites, play-scale screenshots, atlas and offline-cache tests. Check every movement, work, death and Elite state beyond procedural fallbacks.
 - **Controller safety:** keep official default mappings consistent across UI, input, overlays, focus and automated software checks. Only physical hardware establishes Xbox responsiveness and FPS.
 - **Security and saves:** validate all untrusted multiplayer commands at the authoritative receiver, preserve current-build save/load and deterministic game state, and avoid treating browser-host validation as full trusted-server security.
-- **Free-only releases:** develop on `development`; run appropriate acceptance checks and use the explicit `[deploy]` gate before production `main`; never infer live production from a green commit or preview.
+- **Free-only releases** require the explicit `[deploy]` gate on `main`. A green development build does not establish production status.
 
 ## 2026-12-25 — Elite research and production
 
-[3c1ebee](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/3c1ebeeb6b7d8d04e4474a5815d6f01f04a1d17a) passed 208 AI checks and 27 civilization tests. Count paid orders alongside live beneficiaries. A dismounted Konnik still gains from research, while free Kipchaks already have Elite stats. Check that the AI can build its production site and counts foundations before ordering another. Balance and Series S play remain open.
+[3c1ebee](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/3c1ebeeb6b7d8d04e4474a5815d6f01f04a1d17a) passed 208 AI checks and 27 civilization tests. Count paid orders and dismounted Konniks. Exclude free Elite Kipchaks. Check foundations before ordering another production site.
 
 ## 2026-12-25 — Founding bonuses and research
 
@@ -92,4 +92,6 @@ At 12,000 characters, archive older entries at a pinned commit, retain lessons, 
 
 ### 26 December 2026 · [11be341](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/11be34175dbb7e309ae072b73ce0c2de3b8a4538)
 
-For allied research effects, test a queue across diplomacy changes. Kasbah reads current allies each tick and applies once. Verify discounts separately against paid refunds after ageing up. Camel Archer art is procedural pending painted and console review.
+Kasbah reads allies once per tick. Check refunds after ageing up. Camel Archer art remains procedural.
+
+[65e8083](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/65e808309a31ff1b54788bc239e714635c14fc25) · 26 December 2026. Gate new Genitour orders on live allies. Preserve paid upgrades on reload after a split. 114 checks passed. Art remains procedural.
