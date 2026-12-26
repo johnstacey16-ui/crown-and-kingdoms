@@ -244,7 +244,8 @@ test('Viking AI weighs Chieftains against Bogsveigar using queued Longships and 
 });
 
 test('Elite orders require three fielded or queued unique units',()=>{
- for(const [civ,kind,key] of [[5,'tk','eliteTeutonicKnight'],[6,'woad','eliteWoadRaider'],[7,'bers','eliteBerserk'],
+ for(const [civ,kind,key] of [[0,'axe','eliteAxeman'],[1,'lbow','eliteLongbowman'],[2,'mgd','eliteMangudai'],
+  [5,'tk','eliteTeutonicKnight'],[6,'woad','eliteWoadRaider'],[7,'bers','eliteBerserk'],
   [8,'mamel','eliteMameluke'],[9,'jan','eliteJanissary'],[10,'chuko','eliteChuKoNu'],
   [11,'saml','eliteSamurai'],[12,'ballistaEle','eliteBallistaElephant'],[13,'ghulam','eliteGhulam'],
   [14,'conq','eliteConquistador'],[15,'genoa','eliteGenoeseCrossbowman'],[16,'boyar','eliteBoyar'],
@@ -254,7 +255,9 @@ test('Elite orders require three fielded or queued unique units',()=>{
   [26,'orgun','eliteOrganGun'],[27,'arambai','eliteArambai'],[28,'rattan','eliteRattanArcher'],
   [29,'konnik','eliteKonnik'],[30,'keshik','eliteKeshik'],[31,'kipchak','eliteKipchak'],
   [32,'leitis','eliteLeitis'],[33,'coust','eliteCoustillier'],[34,'serjeant','eliteSerjeant'],
-  [35,'obuch','eliteObuch'],[36,'husswagon','eliteHussiteWagon'],[37,'urumi','eliteUrumi']]){
+  [35,'obuch','eliteObuch'],[36,'husswagon','eliteHussiteWagon'],[37,'urumi','eliteUrumi'],
+  [38,'ratha','eliteRatha'],[39,'chakram','eliteChakram'],[40,'centurion','eliteCenturion'],
+  [41,'composite','eliteComposite'],[42,'monaspa','eliteMonaspa']]){
   const run=researchScenario('castle',[key],civ);
   run(`addU(1,'${kind}',23,20);addU(1,'${kind}',23,21);
    addU(1,'${kind}',24,22).ld=producer;plan()`);
@@ -553,4 +556,51 @@ test('Counter planning sees regional infantry, mobile archers and siege',()=>{
  run(`globalThis.threat=aiHostileComposition(['obuch','urumi','footkonnik','serjeant','kipchak','cavarch','husswagon','houfnice','rathaM'].map(k=>({k})))`);
  assert.deepEqual(JSON.parse(run('JSON.stringify(threat)')),{humanCav:3,humanRanged:2,humanSiege:2,humanInf:4});
  assert.ok(run("aiLandCounterOrder(35,threat,0,()=>0).includes('arc')"));
+});
+
+test('Bengali AI switches Ratha stance at contact without resetting orders or attack timers',()=>{
+ const run=researchScenario('castle',[],38);
+ run(`globalThis.rider=addU(1,'ratha',20,20);globalThis.foeUnit=addU(0,'arc',20.5,20);
+  rider.o='a';rider.tg=foeUnit;rider.cd=1;rider.wind=.2;globalThis.choose=()=>aiRathaStances([rider]);choose()`);
+ assert.equal(run('rider.k'),'ratha','finish winding up first');
+ run('rider.wind=0;choose()');
+ assert.equal(run('rider.k'),'rathaM');
+ assert.equal(run("rider.o==='a'&&rider.tg===foeUnit&&rider.cd===1"),true);
+ run('foeUnit.x=23;choose()');
+ assert.equal(run('rider.k'),'ratha');
+ assert.equal(run("rider.o==='a'&&rider.tg===foeUnit&&rider.cd===1"),true);
+ run('foeUnit.x=20.5;rider.retreating=true;choose()');
+ assert.equal(run('rider.k'),'ratha');
+ run('rider.retreating=false;foeUnit.hp=0;choose()');
+ assert.equal(run('rider.k'),'ratha');
+});
+
+test('Bengali AI counts both Ratha stances and Castle orders toward Elite research',()=>{
+ const run=researchScenario('castle',['eliteRatha'],38);
+ run("addU(1,'ratha',23,20);addU(1,'rathaM',23,21);plan()");
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("addB(1,'castle',21,18,true).q=[{k:'ratha',t:15}];plan()");
+ assert.equal(run('producer.rs?.k'),'eliteRatha');
+});
+
+test('Romans can still counter siege with upgraded Legionaries',()=>{
+ const run=researchScenario('castle',[],40);
+ assert.ok(run("aiLandCounterOrder(40,{humanSiege:1},0,()=>0).includes('legionary')"));
+});
+
+test('Every civilization Elite upgrade has a matching AI recipient',()=>{
+ const run=researchScenario('castle',[],38);
+ assert.equal(run('CIV.every(c=>AI_CASTLE_RECIPIENTS.get(c.elite.k)?.(c.uu,{}))'),true);
+});
+
+test('Five late civilizations prioritize Castle technologies for relevant paid orders',()=>{
+ for(const [id,key,kind,site] of [[38,'ut38','ratha','castle'],[39,'ut39p','camel','stable'],
+  [40,'ut40','scor','siege'],[40,'ut40p','legionary','bar'],[41,'ut41','gal','dock'],
+  [41,'ut41p','warpriest','fchurch'],[42,'ut42p','knight','stable']]){
+  const run=researchScenario('castle',[key],id);
+  run("addU(1,'vil',24,20);plan()");
+  assert.equal(run('producer.rs?.k'),undefined,key);
+  run(`addB(1,'${site}',22,21,true).q=[{k:'${kind}',t:5}];plan()`);
+  assert.equal(run('producer.rs?.k'),key);
+ }
 });

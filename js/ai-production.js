@@ -12,7 +12,7 @@ function aiLandCounterOrder(civ,composition,powderThreat,owned){
   {threat:civ===18?humanRanged:0,minimum:3,units:['huskarl']},
   {threat:humanRanged,minimum:3,units:['ghulam']},
   {threat:humanRanged,minimum:3,units:['skirm','knight','cata']},
-  {threat:humanSiege,minimum:1,units:['knight','mil','scout']},
+  {threat:humanSiege,minimum:1,units:civ===40?['knight','mil','legionary','scout']:['knight','mil','scout']},
   {threat:civ===17?humanInf:0,minimum:4,units:['cavarch']},
   {threat:humanInf,minimum:4,units:['slinger','mang','scor','arc']}
  ];
