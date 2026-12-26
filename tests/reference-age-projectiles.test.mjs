@@ -193,7 +193,7 @@ test('Siege Engineers follows the pinned civilization roster in the host and pro
  const c=fixture();
  const excluded=new Set(['Byzantines','Persians','Turks','Chinese','Spanish','Italians','Huns','Goths','Mayans','Malians','Cumans','Lithuanians','Burgundians','Dravidians','Gurjaras','Armenians']);
  const availability=JSON.parse(c.run("JSON.stringify(CIV.map(({n},i)=>[n,rsOf({k:'univ',t:0},[i]).includes('siegeEngineers')]))"));
- assert.equal(availability.length,43);
+ assert.equal(availability.length,44);
  for(const [name,allowed] of availability)assert.equal(allowed,!excluded.has(name),name);
  c.run("S.civ=[12,3];mode='play';S.age[0]=2;globalThis.univ=addB(0,'univ',6,6,true);globalThis.foreign=addB(1,'univ',40,6,true)");
  const tech=JSON.parse(c.run("JSON.stringify(technologyTreeModel(0).buildings.find(b=>b.id==='univ').research.find(r=>r.id==='siegeEngineers'))"));
@@ -508,7 +508,7 @@ test('Mangudai and Elite Mangudai apply siege damage outside ordinary pierce arm
 test('every live civilization can buy Castle Age Petards through the authoritative Castle queue',()=>{
  const c=fixture();
  const roster=Array.from(c.run("CIV.map((_,i)=>trOf({k:'castle',t:0},[i],[{}],[2]).includes('petard'))"));
- assert.equal(roster.length,43);assert.ok(roster.every(Boolean));
+ assert.equal(roster.length,44);assert.ok(roster.every(Boolean));
  c.run(`mode='play';S.civ=[0,0];S.tech=[{},{}];S.age[0]=1;
   globalThis.castle=addB(0,'castle',12,12,true);
   globalThis.buy=team=>CK_GAME_COMMANDS.execute({type:'train',entities:[castle.netId],value:'petard'},team,2);`);
