@@ -24,10 +24,10 @@ function aiTeamRoster(t){
 // classification thresholds are kept unchanged for formation counters.
 function aiHostileComposition(humanArmy){
  return {
-  humanCav:humanArmy.filter(u=>CAVARM.has(u.k)).length,
-  humanRanged:humanArmy.filter(u=>['arc','xbow','lbow','skirm','mgd','genoa','jan','hcan','conq'].includes(u.k)).length,
-  humanSiege:humanArmy.filter(u=>['ram','mang','scor','treb','bomb'].includes(u.k)).length,
-  humanInf:humanArmy.filter(u=>['mil','spear','woad','bers','huskarl','jaguar','saml','tk','axe','gbeto','condottiero','ghulam'].includes(u.k)).length
+  humanCav:humanArmy.filter(u=>CAVARM.has(u.k)||u.k==='cavarch'||u.k==='kipchak').length,
+  humanRanged:humanArmy.filter(u=>ARCHARM.has(u.k)&&u.k!=='rathaM').length,
+  humanSiege:humanArmy.filter(u=>LAND_SIEGE_WEAPONS.has(u.k)).length,
+  humanInf:humanArmy.filter(u=>INFARM.has(u.k)).length
  }
 }
 
