@@ -24,6 +24,10 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 [014b28a](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/014b28a1e18f9d4a80c06b7132c1324b2d083aae) passed 336 local tests. Match AI demand to combat classes, count paid orders only at live sites and test actual research payments after ownership changes. The captured church fixture assigns ownership directly. Conversion and balance still need playtesting.
 
+## 2026-12-26 — Ratha orders and regeneration
+
+[768d3d2](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/768d3d214290a51725802704cfb057e58ddfd320) passed both stance transitions in the AI team loop and the 43-civilization Elite recipient check. Verify that stance changes preserve targets and cooldowns. Apply passive healing before retreat and automatic work can return early. Balance and console checks remain open.
+
 ## Recording new methods
 
 Record date, commit, evidence, lesson and limits. Routine updates go in the roadmap and PR.
