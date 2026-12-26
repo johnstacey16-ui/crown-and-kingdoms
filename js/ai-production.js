@@ -14,7 +14,7 @@ function aiLandCounterOrder(civ,composition,powderThreat,owned){
   {threat:humanRanged,minimum:3,units:['skirm','knight','cata']},
   {threat:humanSiege,minimum:1,units:civ===40?['knight','mil','legionary','scout']:['knight','mil','scout']},
   {threat:civ===17?humanInf:0,minimum:4,units:['cavarch']},
-  {threat:humanInf,minimum:4,units:['slinger','mang','scor','arc']}
+  {threat:humanInf,minimum:4,units:['mountedXbow','slinger','mang','scor','arc']}
  ];
  const choices=[];
  for(const {threat,minimum,units} of plans){

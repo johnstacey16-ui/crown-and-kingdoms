@@ -615,3 +615,14 @@ test('Byzantines and Vikings plan Varangians and wait for three before paying fo
   assert.equal(run('producer.rs?.k'),'eliteVarangian');
  }
 });
+
+test('Mounted Crossbowmen counter infantry and paid orders justify Range research',()=>{
+ const run=researchScenario('rng',['heavyMountedXbow','cranequins'],0);
+ assert.ok(run("aiLandCounterOrder(0,{humanInf:4},0,()=>0).includes('mountedXbow')"));
+ run('plan()');
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("addU(1,'mountedXbow',21,21);addU(1,'mountedXbow',21,22);globalThis.secondRange=addB(1,'rng',25,23,true);secondRange.q=[{k:'mountedXbow',t:25}];plan({humanInf:5})");
+ assert.equal(run('producer.rs?.k'),'cranequins');
+ run("upB(producer,71);plan()");
+ assert.equal(run('producer.rs?.k'),'heavyMountedXbow');
+});

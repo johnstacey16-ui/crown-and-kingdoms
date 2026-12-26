@@ -241,7 +241,7 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
  if(!(projectedElite??researched?.(kind,team)))return false;
  const rankedFoot=kind==='varangian'||kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa'||kind==='huskarl'||kind==='jaguar'||kind==='plumed'||kind==='kamayuk'||kind==='shotel'||kind==='gbeto'||kind==='rattan';
- const z=(rankedFoot||kind==='orgun'||kind==='arambai'||kind==='wagon'||kind==='huszar'||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
+ const z=(rankedFoot||kind==='mountedXbow'||kind==='orgun'||kind==='arambai'||kind==='wagon'||kind==='huszar'||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
  if(rankedFoot){
@@ -435,6 +435,15 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   ctx.fillStyle='#ffea9a';ctx.beginPath();ctx.moveTo(0,-3.5);ctx.lineTo(1,-.5);
   ctx.lineTo(4,.5);ctx.lineTo(1,1.5);ctx.lineTo(0,4.5);ctx.lineTo(-1,1.5);
   ctx.lineTo(-4,.5);ctx.lineTo(-1,-.5);ctx.closePath();ctx.fill();
+ }else if(kind==='mountedXbow'){
+  // Brass-bound lamellar barding and a forked red helmet pennant.
+  if(mirror)ctx.scale(-1,1);
+  pg(ctx,[[-2,-44],[-8,-48],[-14,-47],[-10,-45],[-15,-42],[-8,-43],[-2,-41]],'#cb4231','#452421',.8);
+  pg(ctx,[[-6,-42],[4,-42],[2,-45],[-4,-45]],'#f6cb60','#392712',.7);
+  for(let i=0;i<3;i++){
+   const x=6+i*2;
+   pg(ctx,[[x,-20],[x+4,-19],[x+5,-13],[x+2,-10],[x,-13]],i===1?'#536478':'#8397ac','#f2bd54',.8);
+  }
  }else if(kind==='steppe'){
   // Gilt helmet and a split horsehair plume, anchored to the rider's head.
   if(mirror)ctx.scale(-1,1);

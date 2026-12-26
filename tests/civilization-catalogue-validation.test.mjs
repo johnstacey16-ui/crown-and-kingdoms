@@ -250,14 +250,14 @@ test('Frank, Briton, Mongol and Goth Elite upgrades have valid registered Imperi
  }
 });
 
-test('Frankish Bearded Axes second technology is Imperial and faction exclusive',()=>{
- assert.equal(catalogue.civilizations[0].secondUniqueTechnology,'ut0p');
- assert.equal(runtime.civilizations[0].secondUniqueTechnology,'ut0p');
- assert.equal(runtime.technologies.ut0p.n,'Bearded Axes');
- assert.equal(runtime.technologies.ut0p.age,3);
- assert.ok(runtime.researchAvailability[0].castle.includes('ut0p'));
+test('Frankish Ordonnance Companies second technology is Castle Age and faction exclusive',()=>{
+ assert.equal(catalogue.civilizations[0].secondUniqueTechnology,'ordonnanceCompanies');
+ assert.equal(runtime.civilizations[0].secondUniqueTechnology,'ordonnanceCompanies');
+ assert.equal(runtime.technologies.ordonnanceCompanies.n,'Ordonnance Companies');
+ assert.equal(runtime.technologies.ordonnanceCompanies.age,2);
+ assert.ok(runtime.researchAvailability[0].castle.includes('ordonnanceCompanies'));
  for(let id=1;id<runtime.civilizations.length;id++)
-  assert.equal(runtime.researchAvailability[id].castle.includes('ut0p'),false);
+  assert.equal(runtime.researchAvailability[id].castle.includes('ordonnanceCompanies'),false);
  for(const value of [undefined,'ut18p','not-a-technology'])
   assert.ok(altered(c=>{
    if(value===undefined)delete c.civilizations[0].secondUniqueTechnology;

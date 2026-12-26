@@ -76,16 +76,16 @@ const checks = [
   ['AI-built farms record ownership', /const farm=plantFarm\(t,x,y\);if\(!farm\)continue;pay\(t,civilizationBuildingCost\('farm',t\)\);/.test(source) && source.includes('field.t=t;field.amt=farmFood(t,field)')],
   ['farm technology only affects the researching kingdom', /n\.k==='f'&&n\.fm&&n\.t===b\.t&&S\.nd\[n\.y\*W\+n\.x\]===n/.test(source)],
   ['infantry armour upgrades use explicit unit classes', source.includes("const INFARM=new Set(['varangian','condottiero','mil','spear','tk','woad','bers','saml','huskarl','jaguar','kamayuk','shotel','axe','gbeto','eagle','footkonnik','flemish','serjeant','obuch','urumi','legionary','chakram','warpriest','ghulam'])")],
-  ['archer armour upgrades use explicit unit classes', source.includes("const ARCHARM=new Set(['slinger','arc','xbow','lbow','skirm','genoa','plumed','chuko','jan','hcan','conq','wagon','eled','mgd','cavarch','arambai','rattan','kipchak','ratha','rathaM','composite'])")],
+  ['archer armour upgrades use explicit unit classes', source.includes("const ARCHARM=new Set(['mountedXbow','slinger','arc','xbow','lbow','skirm','genoa','plumed','chuko','jan','hcan','conq','wagon','eled','mgd','cavarch','arambai','rattan','kipchak','ratha','rathaM','composite'])")],
   ['Caucasus mounted class receives actual cavalry Blacksmith armour',/const CAVARM=new Set\(\[[^\]]*'monaspa'[^\]]*\]\)/.test(source)],
   ['combat damage applies all three Blacksmith armour classes and preserves Ratha eligibility', vm.runInNewContext(
    scriptByPath.get('./js/config.js')+'\n'+
    [...scriptByPath.get('./engine.js').matchAll(/^const (?:INFARM|ARCHARM|CAVARM)=new Set\([^\n]+\);$/gm)].map(m=>m[0]).join('\n')+'\n'+
    scriptByPath.get('./js/simulation-combat-bonuses.js')+'\n;'+
-   '(()=>{const kinds=["mil","arc","knight","ratha","rathaM"],classes=["m","p","s"];'+
+   '(()=>{const kinds=["mil","arc","knight","ratha","rathaM","mountedXbow"],classes=["m","p","s"];'+
    'for(const kind of kinds){for(const cls of classes){S.tech[0]={};const baseline=combatArmor({k:kind,t:0},cls);'+
    'for(const [keys,eligible] of [[["armI","armI2","armI3"],kind==="mil"],'+
-   '[["armR","armR2","armR3"],kind==="arc"||kind==="ratha"||kind==="rathaM"],'+
+   '[["armR","armR2","armR3"],kind==="arc"||kind==="ratha"||kind==="rathaM"||kind==="mountedXbow"],'+
    '[["armC","armC2","armC3"],kind==="knight"]]){'+
    'S.tech[0]=Object.fromEntries(keys.map(key=>[key,1]));'+
    'if(combatArmor({k:kind,t:0},cls)-baseline!==(eligible?(cls==="p"?4:3):0))return false;'+

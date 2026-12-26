@@ -7,7 +7,7 @@ const pcGrid=(()=>{
   w:['bar','rng','stable','siege',null,'outpost','palisade','wall','tower donjon','bombardTower','gate',null,'castle','krepost','donjon']
  };
  const train={
-  tc:['vil'],bar:['mil legionary','spear','varangian','eagle'],rng:['arc xbow','skirm','cavarch','hcan','eled'],
+  tc:['vil'],bar:['mil legionary','spear','varangian','eagle'],rng:['arc xbow','skirm','cavarch mountedXbow','hcan','eled'],
   stable:['scout winged camelscout','knight shrivamsha','camel','batele','steppe'],
   siege:['ram','mang','scor','bomb houfnice','siegeTower'],castle:['unique','treb','petard'],
   monastery:['mon'],fchurch:['mon','warpriest'],market:['cart'],dock:['fish','cog','trn','gal','fire'],
@@ -16,7 +16,7 @@ const pcGrid=(()=>{
  const upgrades={
   tc:{a:'loom',s:'wheel handcart',z:'age'},
   bar:{a:'man longs twohand champ legionaryUpgrade',s:'pike halb',d:'eliteVarangian',f:'eliteEagle',z:'squires',x:'arson'},
-  rng:{a:'xbow arb',s:'elsk imperialSkirmisher',d:'heavyCavArch',z:'thumb',x:'parthianTactics'},
+  rng:{a:'xbow arb',s:'elsk imperialSkirmisher',d:'heavyCavArch heavyMountedXbow',f:'cranequins',z:'thumb',x:'parthianTactics'},
   stable:{a:'lcav huss wingedHussar',s:'cavl pala savar',d:'hcamel imperialCamel',z:'blood',x:'husb'},
   siege:{a:'cappedRam siegeRam',s:'onager siegeOnager',d:'heavyScorp',f:'houfniceUpgrade'},
   mill:{q:'coll plow crop'},folwark:{q:'coll plow crop'},lumber:{q:'axe saw twoManSaw'},

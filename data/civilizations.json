@@ -96,22 +96,15 @@
       {
         "unit": "cavarch",
         "civilizations": [
-          0,
-          1,
           2,
           3,
           4,
-          5,
-          6,
-          7,
           8,
           9,
           10,
           11,
           12,
           13,
-          14,
-          15,
           16,
           17,
           18,
@@ -119,13 +112,30 @@
           23,
           24,
           25,
-          26,
           27,
           28,
           29,
           30,
           31,
-          32,
+          32
+        ],
+        "buildings": [
+          "rng"
+        ],
+        "source": "https://liquipedia.net/ageofempires/Recurve_Bow",
+        "note": "Provisional non-Mesoamerican Cavalry Archer availability; exact individual faction exclusions remain partial"
+      },
+      {
+        "unit": "mountedXbow",
+        "civilizations": [
+          0,
+          1,
+          5,
+          6,
+          7,
+          14,
+          15,
+          26,
           33,
           34,
           35,
@@ -134,8 +144,8 @@
         "buildings": [
           "rng"
         ],
-        "source": "https://liquipedia.net/ageofempires/Recurve_Bow",
-        "note": "Provisional non-Mesoamerican Cavalry Archer availability; exact individual faction exclusions remain partial"
+        "source": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-185872/",
+        "note": "Castle Age Archery Range replacement for the Cavalry Archer. Heavy upgrade and Cranequins have separate eligibility."
       },
       {
         "unit": "turtle",
@@ -289,7 +299,7 @@
         "cavalryArmor": "cp",
         "melee": "fib"
       },
-      "secondUniqueTechnology": "ut0p",
+      "secondUniqueTechnology": "ordonnanceCompanies",
       "eliteUpgrade": "eliteAxeman"
     },
     {
