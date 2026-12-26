@@ -58,6 +58,13 @@ case'blade':{
   g.restore();
  }
  break}
+case'fireLance':{
+ g.save();g.translate(hx,hyv);g.rotate(st===2&&sw?-.14:-.94);
+ g.fillStyle='#634125';g.fillRect(-12,-1,35,2);
+ g.fillStyle='#292833';g.fillRect(11,-2.5,10,5);
+ g.fillStyle='#d99a43';for(const x of [12,18])g.fillRect(x,-3,1.5,6);
+ pg(g,[[21,-2],[29,0],[21,2]],'#d3e1ed',E,.6);
+ g.restore();break}
 case'karambit':{
  g.save();g.translate(hx,hyv);g.rotate(st===2?(sw?-.6:1.2):.45);
  g.fillStyle='#dcebef';g.strokeStyle=E;g.lineWidth=.85;
@@ -336,6 +343,24 @@ function paintSiegeTower(g,team,walking,frame){
  g.restore();
 }
 function paintUnit(g,k,tc,st,fr,elite=false){
+ if(k==='rocketCart'){
+  g.save();g.translate(st===2&&fr===1?-2:0,0);
+  g.fillStyle='#563820';g.fillRect(-16,-12,34,5);
+  for(const x of [-11,11]){
+   g.fillStyle='#32251e';g.beginPath();g.arc(x,-6,6,0,7);g.fill();
+   g.fillStyle='#daaa63';g.beginPath();g.arc(x,-6,3,0,7);g.fill();
+  }
+  g.translate(-2,-21);g.rotate(-.37);
+  g.fillStyle=tc;g.fillRect(-12,-10,23,22);
+  for(let i=0;i<4;i++){
+   const y=i*5-9;
+   g.fillStyle='#332c28';g.fillRect(-16,y,32,4);
+   g.fillStyle='#dbab5d';g.fillRect(-11,y,2,4);
+   pg(g,[[16,y],[21,y+2],[16,y+4]],'#cc5035','#532922',.6);
+   if(st===2&&fr===1)pg(g,[[-16,y],[-25,y+2],[-16,y+4]],'#ffd756',null);
+  }
+  g.restore();return
+ }
  if(k==='siegeTower'){paintSiegeTower(g,tc,st===1,fr);return}
  if(k==='ratha'||k==='rathaM'){paintRatha(g,k,tc,st,fr);return}
  if(U[k].sh)shp(g,k,tc,st,fr,elite);else if(k==='ram'||k==='mang'||k==='scor'||k==='treb'||k==='bomb'||k==='cart'||k==='wagon'||k==='orgun'||k==='husswagon'||k==='houfnice')sgp(g,k,tc,st,fr);else if(U[k].mt||k==='scout'||k==='knight'||k==='camel'||k==='mgd'||k==='cata'||k==='ele'||k==='mamel'||k==='eled'||k==='conq')mnt(g,k,tc,st,fr);else man(g,k,tc,st,fr)}
@@ -369,6 +394,7 @@ Object.assign(MP,{
  rattan:{cloth:'#377c56',pant:'#3b4631',helm:'hood',wpn:'bow',quiv:1},
  orgun:{cloth:'#826f5d',pant:'#484540',helm:'kettle',wpn:'gun'},
  eagle:{cloth:'#87663b',pant:'#4a3628',helm:'feather',wpn:'spear',shield:'round',cape:'#9b6730',tab:1},
+ fireLancer:{cloth:'#95412b',pant:'#303344',helm:'cone',wpn:'fireLance',tab:1,mail:1},
  karambit:{cloth:'#ae4931',pant:'#243e48',helm:'band',wpn:'karambit',tab:1},
  genitour:{cloth:'#bb6336',pant:'#4e3430',helm:'band',wpn:'jav',shield:'round',tab:1,cape:'#334c60'},
  camelArcher:{cloth:'#227a80',pant:'#67472d',helm:'hood',wpn:'bow',quiv:1,cape:'#d6a35b'},

@@ -15,10 +15,10 @@ const pcGrid=(()=>{
  };
  const upgrades={
   tc:{a:'loom',s:'wheel handcart',z:'age'},
-  bar:{a:'man longs twohand champ legionaryUpgrade',s:'pike halb',d:'eliteVarangian',f:'eliteEagle',z:'squires',x:'arson'},
+  bar:{v:'eliteFireLancer',a:'man longs twohand champ legionaryUpgrade',s:'pike halb',d:'eliteVarangian',f:'eliteEagle',z:'squires',x:'arson'},
   rng:{a:'xbow arb',s:'elsk imperialSkirmisher',d:'heavyCavArch heavyMountedXbow',f:'cranequins',v:'eliteGenitour',z:'thumb',x:'parthianTactics'},
   stable:{a:'lcav huss wingedHussar',s:'cavl pala savar',d:'hcamel imperialCamel',z:'blood',x:'husb'},
-  siege:{a:'cappedRam siegeRam',s:'onager siegeOnager',d:'heavyScorp',f:'houfniceUpgrade'},
+  siege:{v:'heavyRocketCart',a:'cappedRam siegeRam',s:'onager siegeOnager',d:'heavyScorp',f:'houfniceUpgrade'},
   mill:{q:'coll plow crop'},folwark:{q:'coll plow crop'},lumber:{q:'axe saw twoManSaw'},
   mine:{q:'gmine veinSurvey',w:'smine quarryHaulage'},
   smith:{q:'atkR bodkin atkR2',w:'armR armR2 armR3',a:'forging ironCasting blastFurnace',s:'armI armI2 armI3',d:'armC armC2 armC3'}
@@ -40,6 +40,7 @@ const pcGrid=(()=>{
   }
  }
  function building(options,kind,key){
+  if(key==='c'&&(kind==='bar'||kind==='siege'))return find(options,'train',kind==='bar'?'fireLancer':'rocketCart');
   if(kind==='rng'&&key==='c')return find(options,'train','genitour');
   const values=train[kind]?.[rows.indexOf(key)];
   if(values==='unique')return options.find(o=>o.type==='train'&&!['knight','petard','treb','mercKipchak'].includes(o.value));

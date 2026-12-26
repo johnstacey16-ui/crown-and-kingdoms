@@ -20,6 +20,20 @@
     "implementation": "partial",
     "entries": [
       {
+        "unit": "fireLancer",
+        "civilizations": [10,24,28],
+        "buildings": ["bar"],
+        "source": "https://aoe2civs.com/unit/fire-lancer",
+        "note": "Castle Age infantry with an Imperial Elite upgrade."
+      },
+      {
+        "unit": "rocketCart",
+        "civilizations": [10,24],
+        "buildings": ["siege"],
+        "source": "https://aoe2civs.com/unit/rocket-cart",
+        "note": "Castle Age siege weapon with an Imperial Heavy upgrade."
+      },
+      {
         "unit": "varangian",
         "civilizations": [3,7],
         "buildings": ["bar"],

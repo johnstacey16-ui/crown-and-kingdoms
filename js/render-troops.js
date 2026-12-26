@@ -240,8 +240,8 @@ function drawNavalClassMark(ctx,kind,x,y,scale,time=0){
 function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=false,procedural=false){
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
  if(!(projectedElite??researched?.(kind,team)))return false;
- const rankedFoot=kind==='karambit'||kind==='varangian'||kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa'||kind==='huskarl'||kind==='jaguar'||kind==='plumed'||kind==='kamayuk'||kind==='shotel'||kind==='gbeto'||kind==='rattan';
- const z=(rankedFoot||kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow'||kind==='orgun'||kind==='arambai'||kind==='wagon'||kind==='huszar'||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
+ const rankedFoot=kind==='fireLancer'||kind==='karambit'||kind==='varangian'||kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa'||kind==='huskarl'||kind==='jaguar'||kind==='plumed'||kind==='kamayuk'||kind==='shotel'||kind==='gbeto'||kind==='rattan';
+ const z=(rankedFoot||kind==='rocketCart'||kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow'||kind==='orgun'||kind==='arambai'||kind==='wagon'||kind==='huszar'||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
  if(rankedFoot){
@@ -250,7 +250,10 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   if(mirror)ctx.scale(-1,1);
   ctx.translate(procedural?-5:kind==='woad'?-6:kind==='tk'?1:kind==='jan'||kind==='chuko'?-4:-8,procedural?-24:-30);
   ctx.strokeStyle='#392712';ctx.lineWidth=1;
-  if(kind==='karambit'){
+  if(kind==='fireLancer'){
+   pg(ctx,[[0,-7],[6,-14],[5,-19],[10,-15],[9,-9]],'#df3f22','#703519',.7);
+   ctx.fillStyle='#ffce70';ctx.fillRect(1,-10,9,2);
+  }else if(kind==='karambit'){
    pg(ctx,[[0,0],[4,-3],[10,-1],[8,3],[4,1],[1,4]],'#da9432','#603e16',.8);
    pg(ctx,[[1,-9],[9,-9],[11,-12],[5,-11],[2,-14]],'#f3ce72','#713b22',.65);
   }else if(kind==='varangian'){
@@ -438,6 +441,10 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   ctx.fillStyle='#ffea9a';ctx.beginPath();ctx.moveTo(0,-3.5);ctx.lineTo(1,-.5);
   ctx.lineTo(4,.5);ctx.lineTo(1,1.5);ctx.lineTo(0,4.5);ctx.lineTo(-1,1.5);
   ctx.lineTo(-4,.5);ctx.lineTo(-1,-.5);ctx.closePath();ctx.fill();
+ }else if(kind==='rocketCart'){
+  if(mirror)ctx.scale(-1,1);
+  ctx.translate(-2,-21);ctx.rotate(-.37);
+  ctx.fillStyle='#edbd54';for(const x of [-8,7])ctx.fillRect(x,-11,2,23);
  }else if(kind==='genitour'){
   if(mirror)ctx.scale(-1,1);
   // Gilt shield rim and a split indigo pennant on the saddle.

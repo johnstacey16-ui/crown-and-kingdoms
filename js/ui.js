@@ -145,6 +145,8 @@ function treeCtl(){
 }
 // Supplement command tooltips for effects applied by simulation rules.
 const TREE_EFFECTS={
+ eliteFireLancer:'+20 HP, +1 attack, +1 armour and stronger cavalry counters.',
+ heavyRocketCart:'+20 HP, +2 pierce armour, +1 range and 10 rockets. Can fell trees.',
  eliteGenitour:'+5 HP, +1 attack and +1 sight. Trains in 23s and counters mounted archers.',
  heavyMountedXbow:'+10 HP, +1 attack. Trains in 30s before bonuses.',
  cranequins:'Mounted Crossbowmen gain +1 range and +2 attack against infantry.',
