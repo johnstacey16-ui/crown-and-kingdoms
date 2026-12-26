@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {headlessGame} from './helpers/headless-game.mjs';
 
-const source=readFileSync(new URL('../js/ai-defence.js',import.meta.url),'utf8');
+const source=['ai-policy','ai-defence'].map(name=>readFileSync(new URL('../js/'+name+'.js',import.meta.url),'utf8')).join('\n');
 function fixture({civ=42,paths=true,orders=['i','i'],at=100}={}){
  const W=64,H=64,el=new Uint8Array(W*H),g=new Uint8Array(W*H),wt=new Uint8Array(W*H);
  const nd=new Array(W*H).fill(null);
@@ -13,7 +13,7 @@ function fixture({civ=42,paths=true,orders=['i','i'],at=100}={}){
  const S={teamN:2,civ:[0,civ],t:at,el,g,wt,nd,us:soldiers};
  const A={on:0,stg:null,georgianRidgeAt:0},tc={k:'tc',t:1,x:13,y:13,s:3,done:true,hp:900};
  let probes=0,draws=0;
- const context=vm.createContext({S,W,H,vm:0,cmp:null,U:{mil:{dmg:4}},
+ const context=vm.createContext({S,W,H,vm:0,cmp:null,U:{mil:{dmg:4},rocketCart:{dmg:5}},
    path:(u,goal)=>{probes++;return paths?[[goal.x,goal.y]]:null},
    gp:(x,y,r)=>({x,y,r})});
  vm.runInContext(source+'\nglobalThis.postRidge=aiGeorgianRidgeDefence;',context);
@@ -50,6 +50,8 @@ test('Active siege, guard, combat, transport and disabled units are never stolen
  other.soldiers[0].ld={};other.soldiers[1].retreating=true;
  assert.equal(other.post(),0);
  const dead=fixture();dead.soldiers[0].hp=0;dead.soldiers[1].k='ram';
+ assert.equal(dead.post(),0);
+ dead.soldiers[1].k='rocketCart';
  assert.equal(dead.post(),0);
 });
 test('Raids, active attack waves, King-of-the-Hill and campaigns disable idle ridge orders',()=>{

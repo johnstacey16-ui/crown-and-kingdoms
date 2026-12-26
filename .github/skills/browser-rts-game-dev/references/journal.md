@@ -92,10 +92,12 @@ At 12,000 characters, archive older entries at a pinned commit, retain lessons, 
 
 ### 26 December 2026 · [11be341](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/11be34175dbb7e309ae072b73ce0c2de3b8a4538)
 
-Kasbah reads allies once per tick. Check refunds after ageing up. Camel Archer art remains procedural.
+Check allies each tick and refunds after ageing.
 
 [65e8083](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/65e808309a31ff1b54788bc239e714635c14fc25) · 26 December 2026. Gate new orders on allies and retain paid upgrades.
 
 26 December 2026 · [8e5a5e8](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/8e5a5e8c6bb0ff88da35ea49a2d6342a96e51578) — Check half-slot caps and Forced Levy refunds.
 
-26 December 2026 · [df51da4](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/df51da4fa91024d995332d75afc9cf8dae8ffddb) — Check range after Elite research to catch duplicate bonuses. 24 tests passed. Procedural art.
+26 December 2026 · [df51da4](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/df51da4fa91024d995332d75afc9cf8dae8ffddb) — Check for duplicate Elite range bonuses.
+
+26 December 2026 · [ba15f2c](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/ba15f2cc39110fc2ff81cf5454b47b6c6b01b262) — Exercise siege orders and AI roles together. Check projected shots under fog.

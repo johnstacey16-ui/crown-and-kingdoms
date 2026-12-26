@@ -28,9 +28,9 @@ test('Xbox interaction state and selection helpers have one controller owner',()
  for(const variable of ['aDown','boxR','vpWheel','ysc','mmF','mmM','omr','tsc','tcI']){
   assert.ok(selectionPolicy.includes(variable),variable+' remains in the selection policy module');
  }
- assert.match(selectionPolicy,/const SIEGE=/);
+ assert.match(selectionPolicy,/const isSiegeOrderUnit=/);
  assert.match(selectionPolicy,/const bLock=/);
- assert.doesNotMatch(selectionEngine,/const SIEGE=/);
+ assert.doesNotMatch(selectionEngine,/const isSiegeOrderUnit=/);
 });
 
 test('clearing gameplay gestures resets selection, shortcut and wheel state',()=>{

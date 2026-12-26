@@ -12,7 +12,7 @@ function aiBaseDefenceThreat(nearbyRaiders,base){
   if(!e||!Number.isFinite(e.x)||!Number.isFinite(e.y))continue;
   const d=Math.hypot(e.x-bx,e.y-by);
   if(d>=13)continue;
-  const score=d-(['ram','mang','scor','treb','bomb'].includes(e.k)?7:0);
+  const score=d-(AI_ASSAULT_SIEGE.has(e.k)?7:0);
   if(score<best){best=score;intruder=e}
  }
  return intruder;
@@ -71,7 +71,7 @@ for(const v of vil){
 
 /* Protect the AI Town Centre with siege-weighted targeting, short-range
  * garrison orders and the existing delayed unload policy. */
-function aiDefendTownCentre(A,tc,arm,vil,my,nearbyRaiders){let thr=false,intr=null,best=Infinity;for(const e of nearbyRaiders){const d=Math.hypot(e.x-tc.x,e.y-tc.y);if(d<12)thr=true;if(d<13){const score=d-(['ram','mang','scor','treb','bomb'].includes(e.k)?8:0);if(score<best){best=score;intr=e}}}if(thr){if(intr)for(const d of arm)if(d.o==='i'&&U[d.k]?.dmg>0&&Math.hypot(d.x-tc.x,d.y-tc.y)<18){d.o='a';d.tg=intr;d.p=[]}for(const v of vil.concat(my.filter(u=>u.k==='king')))if(v.o!=='B'&&!v.ld&&Math.hypot(v.x-tc.x,v.y-tc.y)<16&&(tc.cg||[]).length<civilizationGarrisonCapacity(tc)){v.o='B';v.tg=tc;v.p=[]}A.gu=S.t}else if(tc.cg&&tc.cg.length&&S.t-(A.gu||0)>15)unload(tc)}
+function aiDefendTownCentre(A,tc,arm,vil,my,nearbyRaiders){let thr=false,intr=null,best=Infinity;for(const e of nearbyRaiders){const d=Math.hypot(e.x-tc.x,e.y-tc.y);if(d<12)thr=true;if(d<13){const score=d-(AI_ASSAULT_SIEGE.has(e.k)?8:0);if(score<best){best=score;intr=e}}}if(thr){if(intr)for(const d of arm)if(d.o==='i'&&U[d.k]?.dmg>0&&Math.hypot(d.x-tc.x,d.y-tc.y)<18){d.o='a';d.tg=intr;d.p=[]}for(const v of vil.concat(my.filter(u=>u.k==='king')))if(v.o!=='B'&&!v.ld&&Math.hypot(v.x-tc.x,v.y-tc.y)<16&&(tc.cg||[]).length<civilizationGarrisonCapacity(tc)){v.o='B';v.tg=tc;v.p=[]}A.gu=S.t}else if(tc.cg&&tc.cg.length&&S.t-(A.gu||0)>15)unload(tc)}
 
 /* Limited allied relief force: retain shared threat priorities and six-second
  * response cooldown without pulling committed soldiers from their orders. */
@@ -126,7 +126,7 @@ function aiGeorgianRidgeDefence(t,A,arm,tc,nearbyRaiders){
   Number.isFinite(e.y)&&Math.hypot(e.x-cx,e.y-cy)<24))return 0;
  const reserves=(arm||[]).filter(u=>u&&u.t===t&&u.hp>0&&!u.ld&&
   !u.retreating&&u.o==='i'&&!U[u.k]?.sh&&U[u.k]?.dmg>0&&
-  !['ram','mang','scor','treb','bomb','demo','king'].includes(u.k)&&
+  !AI_ASSAULT_SIEGE.has(u.k)&&u.k!=='demo'&&u.k!=='king'&&
   Number.isFinite(u.x)&&Number.isFinite(u.y)&&
   u.x>=0&&u.y>=0&&u.x<W&&u.y<H&&
   Math.hypot(u.x-cx,u.y-cy)<=18&&
