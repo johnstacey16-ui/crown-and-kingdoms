@@ -69,6 +69,26 @@
       "equipment": "Long hafted axe with a crescent blade and a round iron-rimmed wooden shield.",
       "motion": "Keep the shield forward on alternating strides. Lift the axe above the shoulder and finish with a low diagonal cut.",
       "reference": "assets/painted-motion-bers.webp"
+    },
+    {
+      "kind": "fireLancer",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural fallback available.",
+      "identity": "Red armoured infantryman with a low conical helmet and indigo gaiters.",
+      "equipment": "Long ash spear with brass-bound powder tube and steel tip.",
+      "motion": "Level the lance and brace the feet before a short forward thrust.",
+      "reference": "assets/painted-motion-spear.webp"
+    },
+    {
+      "kind": "rocketCart",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural fallback available.",
+      "identity": "Compact timber cart with a sloping bank of lacquered rocket tubes.",
+      "equipment": "Brass braces, iron wheels and vermilion projectile tips.",
+      "motion": "Turn the wheels on the march and rock the frame back as the rack fires.",
+      "reference": "assets/painted-motion-scor.webp"
     }
   ],
   "completedBaseSheets": [

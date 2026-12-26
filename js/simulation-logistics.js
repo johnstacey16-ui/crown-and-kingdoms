@@ -411,7 +411,7 @@ function patrol(wx,wy,once){
  else note('Select living, ungarrisoned military units or warships to patrol');
  return n>0;
 }
-const GROUND_ATTACK_UNITS=new Set(['mang','treb','bomb','houfnice','dromon']);
+const GROUND_ATTACK_UNITS=new Set(['rocketCart','mang','treb','bomb','houfnice','dromon']);
 function groundAttackUnit(unit){return GROUND_ATTACK_UNITS.has(unit.k)&&unit.st!==4}
 function validGroundAttackPoint(point,width,height){
  return Number.isFinite(point?.x)&&Number.isFinite(point.y)&&point.x>=0&&point.x<width&&point.y>=0&&point.y<height;
@@ -450,7 +450,7 @@ function updateGroundAttack(unit,dt){
    if(unit.k==='treb'&&warwolfActive(unit))shot.a.warwolf=true;
    const speedBonus=projectileSpeedBonus(unit);
    if(speedBonus>0)shot.speedBonus=speedBonus;
-   if(unit.k==='dromon')launchDromonVolley(shot);else S.pj.push(shot);
+   if(unit.k==='dromon')launchDromonVolley(shot);else if(unit.k==='rocketCart')launchRocketVolley(shot);else S.pj.push(shot);
    unit.cd=attackReload(unit);
   }
   return;

@@ -32,6 +32,8 @@ const DS={
 'Monaspa':'Georgian cavalry. Nearby friendly Knights and Monaspas boost its melee damage.',
 'Cilician Fleet':'War Galleys and Dromons gain +1 range. Demolition Ships gain a 20% larger blast radius.',
 'Fereters':'Armenian infantry other than Spearmen gain 30 hit points. Warrior Priests heal twice as fast.',
+'Rocket Cart':'Fires eight rockets over an area. Keep outside minimum range.',
+'Fire Lancer':'Opens with gunpowder before fighting cavalry at close range.',
 'Genitour':'Mounted skirmisher. Counter archers from a distance and avoid close combat.',
 'Elite Genitour':'+5 HP, +1 attack and +1 sight. Trains in 23 seconds before bonuses.',
 'Karambit Warrior':'Fast Malay infantry. Two warriors share one population slot.',

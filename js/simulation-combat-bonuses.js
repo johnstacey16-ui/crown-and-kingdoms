@@ -46,7 +46,7 @@ function camelLineBonus(a,t){
  return U.camel.bn?.[key]||U.camel.bn?.[alias]||0;
 }
 // Live roster entries with Gunpowder armour (23) in the pinned unit data.
-const GUNPOWDER_UNITS=new Set(['hcan','bomb','jan','cgal','conq','turtle','orgun','husswagon','houfnice']);
+const GUNPOWDER_UNITS=new Set(['fireLancer','rocketCart','hcan','bomb','jan','cgal','conq','turtle','orgun','husswagon','houfnice']);
 function wagenburgUnit(kind){return GUNPOWDER_UNITS.has(kind)&&!U[kind]?.sh}
 function slingerCounter(target){
  const kind=target.k;
@@ -259,6 +259,11 @@ function cavalryCounterArmor(t){
   extra=elite?.cavalryArmor;
  return (Number.isFinite(base)&&base>0?base:0)+(Number.isFinite(extra)&&extra>0?extra:0);
 }
+function fireLancerBonus(a,t){
+ const elite=S.tech[a.t]?.eliteFireLancer;
+ if(U[t.k]?.sh||CAMEL_CLASS.has(t.k)||t.k==='flamecamel')return elite?12:4;
+ return U[t.k]?.mt||CAVARM.has(t.k)||ELEPHANT_UNITS.has(t.k)?(elite?15:5):0;
+}
 function factionCounterBonus(a,t,base){
  const bengaliCavalry=S.civ?.[a.t]===38&&t.k==='skirm'&&!t.s&&
   CAVARM.has(a.k)&&U[a.k]?.rng<=2?2:0;
@@ -296,7 +301,7 @@ function civilizationElevationDamageFactor(a,t){
  if(tatar&&difference>0)return 1.25;
  return georgian&&difference<0?.85:1;
 }
-const SIEGE_ENGINEER_RANGED=new Set([
+const SIEGE_ENGINEER_RANGED=new Set(['rocketCart',
  'mang','scor','treb','bomb','houfnice','ballistaEle','orgun','husswagon','cgal','turtle','dromon'
 ]);
 function siegeEngineersActive(team){
@@ -400,7 +405,9 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
    return;
   }
  }
- const baseBuildingCounter=(t.s&&(warship?(warship.buildingBonus??6):ak.bb)||0)+(t.s&&a.k==='ram'?((tk.siegeRam?65:tk.cappedRam?25:0)+(a.cg?.length?ramInfantryCount(a)*10:0)):0)+(t.s&&a.k==='scor'&&tk.heavyScorp?3:0)+(t.s&&ak.rng<2&&INFARM.has(a.k)&&tk.arson?2:0)
+ const rocketBonus=a.k!=='rocketCart'?0:(tk.heavyRocketCart?5:0)+
+  (t.k==='castle'||t.k==='krepost'?7:t.k==='wall'||t.k==='gate'?(tk.heavyRocketCart?7:6):0);
+ const baseBuildingCounter=(t.s?rocketBonus:0)+(t.s&&(warship?(warship.buildingBonus??6):ak.bb)||0)+(t.s&&a.k==='ram'?((tk.siegeRam?65:tk.cappedRam?25:0)+(a.cg?.length?ramInfantryCount(a)*10:0)):0)+(t.s&&a.k==='scor'&&tk.heavyScorp?3:0)+(t.s&&ak.rng<2&&INFARM.has(a.k)&&tk.arson?2:0)
   +(t.s&&S.civ?.[a.t]===18&&INFARM.has(a.k)?S.age?.[a.t]||0:0)
   +(t.s&&a.k==='petard'?(PETARD_FORTIFICATION_BONUS[t.k]||0):0)
   +(t.s&&a.k==='tarkan'?tarkanFortificationBonus(a,t.k):0)
@@ -430,7 +437,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  const infantryCounter=!t.s&&ak.infantryBonus&&t.k!=='warpriest'&&INFARM.has(t.k)?ak.infantryBonus:0;
  // Citadels' extra pierce attack and target-class damage use different armour.
  const citadelArrow=a.k==='cs'&&S.civ?.[a.t]===4&&tk.ut4p;
- let siegeClassBonus=0;
+ let siegeClassBonus=a.k==='rocketCart'&&!t.s&&LAND_SIEGE_WEAPONS.has(t.k)?(t.k==='ram'?7:2):0;
  if(!t.s){
   if(citadelArrow){
    if(t.k==='ram')siegeClassBonus=3-(targetTech?.siegeRam?2:targetTech?.cappedRam?1:0);
@@ -495,7 +502,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
   (INFARM.has(t.k)||ARCHARM.has(t.k)||CAVARM.has(t.k));
  const counterFactor=sicilianSoldier ? 0.6 : 1;
  const uniqueOrdinaryBonus=t.s?uniqueBonus*buildingCounterFactor:a.k==='mgd'?0:uniqueBonus;
- const baseCounter=t.s?0:a.k==='spear'?spearLineBonus(a,t):a.k==='skirm'?skirmisherBonus(a,t):a.k==='genitour'?genitourBonus(a,t):
+ const baseCounter=t.s?0:a.k==='fireLancer'?fireLancerBonus(a,t):a.k==='spear'?spearLineBonus(a,t):a.k==='skirm'?skirmisherBonus(a,t):a.k==='genitour'?genitourBonus(a,t):
   ['scout','winged'].includes(a.k)?scoutLineBonus(a,t):
   ['camel','camelscout'].includes(a.k)?camelLineBonus(a,t):
   (!warship&&ak.bn&&(ak.bn[t.k]||ak.bn[U[t.k].lk])||0);
@@ -530,7 +537,9 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
    civilizationTeamBonusAdd(a.t,'footArcherBuildingAttack')*buildingCounterFactor:0;
   const kipchakMelee=a.k==='kipchak'?Math.max(0,-combatArmor(t,'m')):0;
   const kipchakSecondary=a.k==='kipchak'&&a.kipchakSecondary===true;
-  const raw=kipchakSecondary?Math.max(1,Math.max(0,3-(!t.s&&isMountedUnit(t.k)?3:0)-ar)+kipchakMelee):minorGalleyArrow||minorSkirmisherJavelin||minorThirisadaiArrow?Math.max(1,1-combatArmor(t,'p')):
+  const raw=a.k==='fireLancer'&&a.fireLanceShot===true?
+    Math.max(1,(tk.eliteFireLancer?TE.eliteFireLancer.chargeDamage:ak.chargeDamage)-combatArmor(t,'p')):
+    kipchakSecondary?Math.max(1,Math.max(0,3-(!t.s&&isMountedUnit(t.k)?3:0)-ar)+kipchakMelee):minorGalleyArrow||minorSkirmisherJavelin||minorThirisadaiArrow?Math.max(1,1-combatArmor(t,'p')):
     secondaryDamage?a[CK_TRAMPLE_DAMAGE]:Math.max(1,Math.max(0,boltAttack-ar)+(rangedCounter+manipurCounter+infantryCounter+parthianCounter+siegeClassBonus)*counterFactor+archerBuildingBonus+urumiBuildingBonus*buildingCounterFactor+kipchakMelee);
  // Mounted projectile snapshots retain kind/team after the shooter dies.
  const reduction=!t.s&&(ak.mt||CAVARM.has(a.k))&&typeof uniqueTechnologyUnitBonus==='function'
@@ -675,9 +684,10 @@ function britonArcherRange(u,world){
  return age===3?2:age===2?1:0;
 }
 function unitSight(u,world=S){
+ if(u.k==='rocketCart')return eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.rocketCart.sight;
  if(u.k==='centurion')return eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.centurion.sight;
  if(u.k==='shrivamsha')return eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.shrivamsha.sight;
- const base=u.k==='hulk'?HULK_TIERS[burmeseWarshipTier(u.t,world)].sight:u.k==='vil'?4:u.k==='wagon'?(eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.wagon.sight)+arrowSightBonus(u,world):u.k==='skirm'&&world?.tech?.[u.t]?.imperialSkirmisher?7+arrowSightBonus(u,world):u.k==='mon'?11+(world?.tech?.[u.t]?.blockPrinting?3:0):((world?.civ?.[u.t]===27?burmeseWarshipProfile(u.k,u.t,world)?.sight:undefined)??(u.k==='camelscout'?camelScoutFeudalProfile(u.k,u.t,world)?.sight:undefined)??(u.k==='varangian'||u.k==='genitour'?eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight:undefined)??U[u.k]?.sight??8)+arrowSightBonus(u,world);
+ const base=u.k==='hulk'?HULK_TIERS[burmeseWarshipTier(u.t,world)].sight:u.k==='vil'?4:u.k==='wagon'?(eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.wagon.sight)+arrowSightBonus(u,world):u.k==='skirm'&&world?.tech?.[u.t]?.imperialSkirmisher?7+arrowSightBonus(u,world):u.k==='mon'?11+(world?.tech?.[u.t]?.blockPrinting?3:0):((world?.civ?.[u.t]===27?burmeseWarshipProfile(u.k,u.t,world)?.sight:undefined)??(u.k==='camelscout'?camelScoutFeudalProfile(u.k,u.t,world)?.sight:undefined)??(u.k==='fireLancer'||u.k==='varangian'||u.k==='genitour'?eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight:undefined)??U[u.k]?.sight??8)+arrowSightBonus(u,world);
  // Read the supplied host world so diplomacy also applies to peer visibility.
  const sightBonus=u.k==='vil'?'villagerSight':u.k==='gal'?'galleySight':u.k==='trn'?'transportSight':
   u.k==='scout'||u.k==='winged'?'scoutSight':
@@ -686,7 +696,7 @@ function unitSight(u,world=S){
   civilizationTeamBonusAdd(u.t,sightBonus,world):0;
  return base+team+britonArcherRange(u,world)+(u.k==='longship'&&eliteLongshipActive(u.t,world)?1:0)+(u.k==='orgun'&&eliteUniqueUnitUpgrade(u.k,u.t,world)?1:0)+(u.k==='batele'&&world?.tech?.[u.t]?.heavyBatele?1:0);
 }
-const CONVERSION_SIEGE=new Set(['ram','mang','scor','treb','bomb','husswagon','houfnice']);
+const CONVERSION_SIEGE=new Set(['rocketCart','ram','mang','scor','treb','bomb','husswagon','houfnice']);
 function canConvert(u,target){
  if(!u||u.k!=='mon'||u.hp<=0||u.ld||u.rel||u.st===4||!S.us.includes(u)||
     !target||target.hp<=0||target.ld||!isHostile(u.t,target.t)||
@@ -813,6 +823,7 @@ function romanCenturionAura(u){
 }
 function attackReload(u){
  if(u.k==='hulk')return HULK_TIERS[burmeseWarshipTier(u.t)].reload;
+ if(u.k==='rocketCart')return eliteUniqueUnitUpgrade(u.k,u.t)?.cd??U.rocketCart.cd;
  if(u.k==='shrivamsha')return eliteUniqueUnitUpgrade(u.k,u.t)?.reload??U.shrivamsha.cd;
  const warship=S.civ?.[u.t]===27?burmeseWarshipProfile(u.k,u.t):null;if(warship?.reload!==undefined)return warship.reload;
  if(u.k==='camel'&&S.civ?.[u.t]===13)return U.camel.cd/1.2;
@@ -852,7 +863,11 @@ function buildingSight(b,world=S){
   b?.k==='dock'?civilizationTeamBonusAdd(b.t,'dockSight',world):0;
  return base+teamSight+(b?.k==='tc'&&world?.civ?.[b.t]===10?7:0)+(b?arrowSightBonus(b,world):0);
 }
-function attackRange(a){const warship=S.civ?.[a.t]===27?burmeseWarshipProfile(a.k,a.t):null;if(warship?.range!==undefined)return warship.range+arrowBonus(a);return (U[a.k]?.rng||0)+(a.k==='tca'||a.k==='dka'?0:arrowBonus(a))+(a.k==='cs'&&S.civ?.[a.t]===5&&S.tech[a.t]?.ut5?3:0)+(a.k==='skirm'&&S.civ?.[a.t]===19&&S.tech[a.t]?.ut19p?1:0)+(a.k==='skirm'&&S.tech[a.t]?.elsk?1:0)+(a.k==='mang'&&S.tech[a.t]?.onager?1:0)+(a.k==='cgal'&&S.tech[a.t]?.eliteCgal?1:0)+(a.k==='longship'&&eliteLongshipActive(a.t)?1:0)+(a.k==='caravel'&&eliteCaravelActive(a.t)?1:0)+(a.k==='gal'&&S.tech[a.t]?.galleon?1:0)+(a.k==='fire'&&S.tech[a.t]?.fastFire?.5:0)+(a.k==='fire'&&S.civ?.[a.t]===3&&S.tech[a.t]?.gf?1:0)
+function fireLanceReady(a){
+ return a.k==='fireLancer'&&(a.fireLanceReadyAt===undefined||S.t>=a.fireLanceReadyAt);
+}
+function attackRange(a){if(fireLanceReady(a))return eliteUniqueUnitUpgrade(a.k,a.t)?.chargeRange??U.fireLancer.chargeRange;
+ const warship=S.civ?.[a.t]===27?burmeseWarshipProfile(a.k,a.t):null;if(warship?.range!==undefined)return warship.range+arrowBonus(a);return (U[a.k]?.rng||0)+(a.k==='tca'||a.k==='dka'?0:arrowBonus(a))+(a.k==='cs'&&S.civ?.[a.t]===5&&S.tech[a.t]?.ut5?3:0)+(a.k==='skirm'&&S.civ?.[a.t]===19&&S.tech[a.t]?.ut19p?1:0)+(a.k==='skirm'&&S.tech[a.t]?.elsk?1:0)+(a.k==='mang'&&S.tech[a.t]?.onager?1:0)+(a.k==='cgal'&&S.tech[a.t]?.eliteCgal?1:0)+(a.k==='longship'&&eliteLongshipActive(a.t)?1:0)+(a.k==='caravel'&&eliteCaravelActive(a.t)?1:0)+(a.k==='gal'&&S.tech[a.t]?.galleon?1:0)+(a.k==='fire'&&S.tech[a.t]?.fastFire?.5:0)+(a.k==='fire'&&S.civ?.[a.t]===3&&S.tech[a.t]?.gf?1:0)
  +(a.k==='mountedXbow'&&cranequinsActive(a.t)?TE.cranequins.rangeBonus.mountedXbow:0)
  +britonArcherRange(a,S)
  +(S.civ?.[a.t]===1&&S.tech?.[a.t]?.ut1&&SKIRM_ARCHER_KINDS.has(a.k)?1:0)
@@ -870,7 +885,7 @@ function projectileSpeedBonus(a){
 }
 function projectileSpeed(a,bonus=projectileSpeedBonus(a)){return (U[a.k]?.ps||14)+bonus}
 function treeCuttingAttack(kind,tech){
- return kind==='ballistaEle'||kind==='treb'||kind==='mang'&&!!(tech?.onager||tech?.siegeOnager);
+ return kind==='rocketCart'&&!!tech?.heavyRocketCart||kind==='ballistaEle'||kind==='treb'||kind==='mang'&&!!(tech?.onager||tech?.siegeOnager);
 }
 function canCutTree(unit,techs){return unit.st!==4&&treeCuttingAttack(unit.k,techs?.[unit.t])}
 function projectileAim(a,t,speedBonus=projectileSpeedBonus(a)){
@@ -907,7 +922,36 @@ function launchOrganGunVolley(shot){
    ty:cl(shot.ty+dx/distance*spread,0,H-.001)});
  }
 }
+function launchRocketVolley(shot){
+ // Fan the outer rockets around a central hit, with no extra simulation RNG.
+ const count=eliteUniqueUnitUpgrade('rocketCart',shot.a.t)?.projectiles??U.rocketCart.projectiles;
+ S.pj.push(shot);
+ for(let i=1;i<count;i++){
+  const angle=i*2.39996323,radius=1.45*Math.sqrt(i/(count-1));
+  S.pj.push({...shot,tx:cl(shot.tx+radius*Math.cos(angle),0,W-.001),
+   ty:cl(shot.ty+radius*Math.sin(angle),0,H-.001)});
+ }
+}
+function launchFireLanceVolley(shot){
+ S.pj.push(shot);
+ const {a,t}=shot,elite=eliteUniqueUnitUpgrade(a.k,a.t);
+ if(!elite)return;
+ const candidates=[];
+ for(const target of S.us){
+  if(target===t||target.hp<=0||target.dead||target.ld||!isHostile(a.t,target.t))continue;
+  const distance=(target.x-a.x)**2+(target.y-a.y)**2;
+  if(distance<=elite.chargeRange**2)candidates.push({target,distance});
+ }
+ // Stable ties follow simulation order and consume no random draws.
+ candidates.sort((left,right)=>left.distance-right.distance);
+ for(const {target} of candidates.slice(0,elite.chargeTargets-1))
+  S.pj.push({...shot,a:{...a},t:target,...projectileAim(a,target,shot.speedBonus??0)});
+}
 function launchProjectile(a,t){
+ if(a.k==='fireLancer'){
+  if(!fireLanceReady(a))return;
+  a.fireLanceReadyAt=S.t+U.fireLancer.chargeRecharge;
+ }
  // Capture the bonus with the aim so research completed during flight does not change it.
  const speedBonus=projectileSpeedBonus(a),aim=projectileAim(a,t,speedBonus);
  // Fixed inaccurate aim is sampled at launch from the saved/replicated RNG.
@@ -923,7 +967,13 @@ function launchProjectile(a,t){
  }
  const shot={x:a.x,y:a.y,t,
   a:{k:a.k,t:a.t,x:a.x,y:a.y,...(a.svanPiercing===true?{svanPiercing:true}:{}),...(a.mercKipchak===true?{mercKipchak:true}:{})},...aim,...(speedBonus>0?{speedBonus}:{})};
+ if(a.k==='fireLancer'){
+  shot.a.fireLanceShot=true;
+  launchFireLanceVolley(shot);
+  return;
+ }
  if(warwolfActive(a))shot.a.warwolf=true;
+ if(a.k==='rocketCart'){launchRocketVolley(shot);return}
  if(a.k==='dromon'){launchDromonVolley(shot);return}
  if(a.k==='orgun'){launchOrganGunVolley(shot);return}
  S.pj.push(shot);
@@ -993,6 +1043,7 @@ function trampleAdjacentEnemies(a,primary,damage=5,radius=.5){
  }
 }
 const hit=(a,t)=>{
+ if(fireLanceReady(a)){sfx('launch',a.x,a.y);launchProjectile(a,t);return}
  if(U[a.k].rng>2){sfx(U[a.k].sg?'launch':'bow',a.x,a.y);launchProjectile(a,t)}
  else{
   const druzhina=INFARM.has(a.k)&&a.hp>0&&!a.ld&&S.us.includes(a)&&S.civ?.[a.t]===16&&S.tech[a.t]?.ut16p&&t&&!t.s&&t.hp>0&&!t.dead&&!t.ld&&isHostile(a.t,t.t);
@@ -1052,7 +1103,7 @@ function pjs(dt){
    sfx(p.a.k==='mang'||p.a.k==='treb'?'blunt':'boom',p.tx,p.ty);
   }
   const direct=!ground&&liveTarget&&projectileImpactDistanceSquared(p.t,p.tx,p.ty)<=PROJECTILE_HIT_DISTANCE_SQUARED;
-  const onager=p.a.k==='mang'&&treeCuttingAttack(p.a.k,st);
+  const onager=(p.a.k==='mang'||p.a.k==='rocketCart')&&treeCuttingAttack(p.a.k,st);
   if(treeShot&&!onager){
    if(direct&&killNode(p.t))sfx('chop',p.tx,p.ty);
    p.dead=1;
@@ -1097,7 +1148,7 @@ function pjs(dt){
   // Siege Onager upgrades extend the existing deterministic impact radius;
   // the ordinary Mangonel radius remains unchanged.
   const cannonBlast=p.a.k==='cgal'&&S.civ?.[p.a.t]===27?burmeseWarshipProfile(p.a.k,p.a.t).blast:null;
-  const sp=cannonBlast??((U[p.a.k].spl||0)+(p.a.k==='dromon'&&S.civ?.[p.a.t]===3&&st.gf?.2:0)+(p.a.k==='mang'?(st.siegeOnager?.4:st.onager?.2:0):p.a.k==='cgal'&&st.eliteCgal?.35:0)+
+  const sp=cannonBlast??((U[p.a.k].spl||0)+(p.a.k==='rocketCart'&&st.heavyRocketCart?.25:0)+(p.a.k==='dromon'&&S.civ?.[p.a.t]===3&&st.gf?.2:0)+(p.a.k==='mang'?(st.siegeOnager?.4:st.onager?.2:0):p.a.k==='cgal'&&st.eliteCgal?.35:0)+
    (p.a.warwolf&&warwolfActive(p.a)?TE.ut1p.blast:0)+
    (S.civ?.[p.a.t]===22&&st.ut22p&&['mang','treb','bomb','scor'].includes(p.a.k)?.65:0));
   if(p.a.k==='bta'&&S.civ?.[p.a.t]===3&&st.gf){

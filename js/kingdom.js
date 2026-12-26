@@ -1049,7 +1049,7 @@ const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civ
   if(k==='eliteGenitour')return !!world?.tech?.[b.t]?.eliteGenitour||alliedCivilizationIds(b.t,world).includes(43);
   if(index===44&&k==='heavyCavArch')return false;
   if((k==='heavyMountedXbow'||k==='cranequins')&&!TE[k].civilizations.includes(index))return false;
-  const upgradeUnit={heavyMountedXbow:'mountedXbow',cranequins:'mountedXbow',warHulk:'hulk',carrack:'hulk',wingedHussar:'winged',hcamel:'camel',eliteEagle:'eagle',eliteVarangian:'varangian',heavyCavArch:'cavarch',eliteTurtle:'turtle',eliteCaravel:'caravel',eliteLongship:'longship',heavyBatele:'batele',eliteShrivamsha:'shrivamsha',eliteSteppe:'steppe'}[k];
+  const upgradeUnit={eliteFireLancer:'fireLancer',heavyRocketCart:'rocketCart',heavyMountedXbow:'mountedXbow',cranequins:'mountedXbow',warHulk:'hulk',carrack:'hulk',wingedHussar:'winged',hcamel:'camel',eliteEagle:'eagle',eliteVarangian:'varangian',heavyCavArch:'cavarch',eliteTurtle:'turtle',eliteCaravel:'caravel',eliteLongship:'longship',heavyBatele:'batele',eliteShrivamsha:'shrivamsha',eliteSteppe:'steppe'}[k];
   return !upgradeUnit||REGIONAL_UNIT_ACCESS.some(rule=>rule.unit===upgradeUnit&&
    rule.buildings.includes(b.k)&&rule.civilizations.includes(index));
  });

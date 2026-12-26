@@ -207,6 +207,10 @@ function eliteUniqueUnitUpgrade(k,t,world=S){
  // Paid allied upgrades stay with their owner after a diplomatic split.
  if(k==='genitour')return world?.tech?.[t]?.eliteGenitour?TE.eliteGenitour:null;
  if(k==='mountedXbow')return world?.tech?.[t]?.heavyMountedXbow&&TE.heavyMountedXbow.civilizations.includes(world.civ?.[t])?TE.heavyMountedXbow:null;
+ if(k==='fireLancer'||k==='rocketCart'){
+  const key=k==='fireLancer'?'eliteFireLancer':'heavyRocketCart';
+  return world?.tech?.[t]?.[key]&&REGIONAL_UNIT_ACCESS.some(r=>r.unit===k&&r.civilizations.includes(world.civ?.[t]))?TE[key]:null;
+ }
  if(k==='varangian')return world?.tech?.[t]?.eliteVarangian&&REGIONAL_UNIT_ACCESS.some(r=>r.unit===k&&r.civilizations.includes(world.civ?.[t]))?TE.eliteVarangian:null;
  if(k==='steppe')return world?.tech?.[t]?.eliteSteppe&&REGIONAL_UNIT_ACCESS.some(r=>r.unit===k&&r.civilizations.includes(world.civ?.[t]))?TE.eliteSteppe:null;
  if(k==='shrivamsha')return world?.civ?.[t]===39&&world.tech?.[t]?.eliteShrivamsha?TE.eliteShrivamsha:null;
@@ -237,7 +241,7 @@ function eliteUniqueUnitAppearance(k,t,world=S){
  return !!eliteUniqueUnitUpgrade(k,t,world);
 }
 // Modeled land units whose pinned armour data includes Siege Weapon (20).
-const LAND_SIEGE_WEAPONS=new Set(['siegeTower','ram','mang','scor','treb','bomb','houfnice','ballistaEle','orgun','husswagon']);
+const LAND_SIEGE_WEAPONS=new Set(['rocketCart','siegeTower','ram','mang','scor','treb','bomb','houfnice','ballistaEle','orgun','husswagon']);
 function civilizationUniqueUnitTargetBonus(a,target){
  if(a?.k==='mgd'&&!target.s){
   if(!LAND_SIEGE_WEAPONS.has(target.k))return 0;

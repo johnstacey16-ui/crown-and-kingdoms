@@ -6,15 +6,20 @@
 // during this pass, but it cannot change the field army until a later tick.
 function aiLandCounterOrder(civ,composition,powderThreat,owned){
  const {humanCav,humanRanged,humanSiege,humanInf}=composition;
+ const antiCavalry=['spear','camel'];
+ if(civ===3||civ===7)antiCavalry.push('varangian');
+ if([10,24,28].includes(civ))antiCavalry.push('fireLancer');
+ const antiInfantry=['mountedXbow','slinger','mang','scor','arc'];
+ if(civ===10||civ===24)antiInfantry.unshift('rocketCart');
  const plans=[
   {threat:powderThreat,minimum:2,units:['condottiero']},
-  {threat:humanCav,minimum:2,units:civ===3||civ===7?['spear','camel','varangian']:['spear','camel']},
+  {threat:humanCav,minimum:2,units:antiCavalry},
   {threat:civ===18?humanRanged:0,minimum:3,units:['huskarl']},
   {threat:humanRanged,minimum:3,units:['ghulam']},
   {threat:humanRanged,minimum:3,units:['genitour','skirm','knight','cata']},
   {threat:humanSiege,minimum:1,units:civ===40?['knight','mil','legionary','scout']:['knight','mil','scout']},
   {threat:civ===17?humanInf:0,minimum:4,units:['cavarch']},
-  {threat:humanInf,minimum:4,units:['mountedXbow','slinger','mang','scor','arc']}
+  {threat:humanInf,minimum:4,units:antiInfantry}
  ];
  const choices=[];
  for(const {threat,minimum,units} of plans){

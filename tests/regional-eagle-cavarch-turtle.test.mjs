@@ -188,11 +188,17 @@ test('Japanese Cavalry Archers counter ranged soldiers at both tiers without hit
  assert.ok(Math.abs(run("shoot(11,'arc')-shoot(0,'arc')")-1.2)<1e-9);
 });
 
-function mountedRange(){
+function regionalGame(civ){
  const scripts=['network-sync','network-commands','network-unit-projection']
   .map(name=>readFileSync(new URL('../js/'+name+'.js',import.meta.url),'utf8')).join('\n');
- const run=game(0,scripts);
- run(`S.rel=[];S.nodes=[];S.el.fill(0);S.ex.fill(1);S.vs.fill(1);popLimit=200;
+ const run=game(civ,scripts);
+ run(`S.rel=[];S.nodes=[];S.el.fill(0);S.ex.fill(1);S.vs.fill(1);popLimit=200;`);
+ return run;
+}
+
+function mountedRange(){
+ const run=regionalGame(0);
+ run(`
   globalThis.order=(value,owner=0)=>CK_GAME_COMMANDS.execute({
    type:value==='mountedXbow'||value==='cavarch'?'train':'research',entities:[range.netId],value
   },owner,2)`);
@@ -311,4 +317,128 @@ test('Frankish Ordonnance Companies discounts only new mounted crossbow orders',
  assert.equal(run("S.age[0]=3;research(castle,'eliteAxeman')"),true);
  run('upB(castle,55)');
  assert.equal(run("attackRange({k:'axe',t:0})"),6);
+});
+
+function easternGame(civ=28){
+ const run=regionalGame(civ);
+ run(`globalThis.workshop=addB(0,'siege',18,27,true);
+  globalThis.send=(site,value,owner=0)=>CK_GAME_COMMANDS.execute({
+   type:['fireLancer','rocketCart'].includes(value)?'train':'research',entities:[site.netId],value
+  },owner,2)`);
+ return run;
+}
+
+test('Eastern Barracks and Siege Workshops enforce faction and age rules on host orders',()=>{
+ const run=easternGame();
+ for(const [site,kind,rank,eligible] of [
+  ['bar','fireLancer','eliteFireLancer',[10,24,28]],['workshop','rocketCart','heavyRocketCart',[10,24]]
+ ]){
+  for(let id=0;id<run('CIV.length');id++){
+   run('S.civ[0]='+id);
+   assert.equal(run(`trOf(${site}).includes('${kind}')`),eligible.includes(id),kind+' '+id);
+   assert.equal(run(`rsOf(${site}).includes('${rank}')`),eligible.includes(id),rank+' '+id);
+   if(!eligible.includes(id)){
+    assert.equal(run(`send(${site},'${kind}')`),false);
+    assert.equal(run(`send(${site},'${rank}')`),false);
+   }
+  }
+  run('S.civ[0]=10;S.age[0]=1');
+  assert.equal(run(`send(${site},'${kind}')`),false);
+  run('S.age[0]=2');
+  assert.equal(run(`send(${site},'${kind}',1)`),false);
+  assert.equal(run(`send(${site},'${rank}')`),false);
+  run('S.age[0]=3');
+ }
+ run('S.civ[0]=24');
+ assert.equal(run("send(bar,'fireLancer')"),true);
+ assert.equal(run('bar.q[0].paidCost.w'),23);
+ run('S.civ[0]=10');
+ assert.equal(run("send(workshop,'heavyRocketCart')"),true);
+ assert.deepEqual(read(run).resources,{f:10000,w:9297,g:9445,s:10000});
+});
+
+test('Fire Lancer training and Elite research preserve wounds and increase melee counters',()=>{
+ const run=easternGame();
+ assert.equal(run("send(bar,'fireLancer')"),true);
+ assert.equal(run('bar.q[0].t'),35);
+ assert.deepEqual(read(run).resources,{f:10000,w:9955,g:9955,s:10000});
+ run(`upB(bar,35);globalThis.lancer=S.us.find(u=>u.k==='fireLancer');
+  globalThis.targets=['mil','knight','camel'].map((k,i)=>addU(1,k,26,26+i));
+  globalThis.melee=()=>targets.map(t=>{t.hp=500;dmgT(lancer,t);return 500-t.hp+combatArmor(t,'m')})`);
+ assert.equal(run('lancer.hp'),65);
+ assert.deepEqual(Array.from(run('melee()')),[9,14,13]);
+ run('lancer.hp-=7');
+ assert.equal(run("send(bar,'eliteFireLancer')"),true);
+ assert.deepEqual(read(run).resources,{f:9250,w:9955,g:9555,s:10000});
+ run('upB(bar,49)');
+ assert.equal(run('lancer.hp'),58);
+ run('upB(bar,1)');
+ assert.equal(run('lancer.hp'),78);
+ assert.deepEqual(Array.from(run('melee()')),[10,25,22]);
+ assert.equal(run("send(bar,'fireLancer')"),true);
+ assert.equal(run('bar.q[0].t'),25);
+});
+
+test('Rocket Cart volleys and minimum range survive the paid Heavy upgrade and reload',()=>{
+ const run=easternGame(24);
+ assert.equal(run("send(workshop,'rocketCart')"),true);
+ assert.equal(run('workshop.q[0].t'),40);
+ assert.deepEqual(read(run).resources,{f:10000,w:9865,g:9845,s:10000});
+ run(`upB(workshop,40);globalThis.cart=S.us.find(u=>u.k==='rocketCart');
+  globalThis.enemy=addU(1,'mil',33,30);enemy.hp=500;cart.x=27;cart.y=30`);
+ assert.equal(run('cart.hp'),45);
+ assert.equal(run('attackRange(cart)'),7);
+ assert.equal(run('attackMinimumRange(cart)'),2.5);
+ run('hit(cart,enemy)');
+ assert.equal(run('S.pj.length'),8);
+ run('pjs(5);cart.hp-=4');
+ assert.ok(run('enemy.hp<500'));
+ assert.equal(run("send(workshop,'heavyRocketCart')"),true);
+ assert.deepEqual(read(run).resources,{f:10000,w:9065,g:9245,s:10000});
+ run('upB(workshop,75)');
+ assert.equal(run('cart.hp'),61);
+ assert.equal(run('attackRange(cart)'),8);
+ assert.equal(run('attackMinimumRange(cart)'),2.5);
+ run('hit(cart,enemy)');
+ assert.equal(run('S.pj.length'),10);
+ assert.equal(run("saveG(false,'rockets')&&loadG(false,'rockets')"),true);
+ assert.equal(run('S.pj.length'),10);
+ assert.equal(run("attackRange(S.us.find(u=>u.k==='rocketCart'))"),8);
+});
+
+test('A Fire Lancer spends one charge at range, fights in melee and recharges on simulation time',()=>{
+ const run=easternGame();
+ run(`globalThis.lancer=addU(0,'fireLancer',25,30);globalThis.enemy=addU(1,'mil',28,30);
+  lancer.o='a';lancer.tg=enemy;lancer.cd=0;upU(lancer,.1)`);
+ assert.equal(run('S.pj.length'),1);
+ assert.equal(run('attackRange(lancer)'),.9);
+ assert.equal(run('lancer.fireLanceReadyAt-S.t'),30);
+ const health=run('enemy.hp');
+ assert.equal(run("saveG(false,'lance-shot')&&loadG(false,'lance-shot')"),true);
+ run(`lancer=S.us.find(u=>u.k==='fireLancer');enemy=S.us.find(u=>u.k==='mil');
+  pjs(2)`);
+ assert.equal(run('enemy.hp'),health-3+run("combatArmor(enemy,'p')"));
+ const afterShot=run('enemy.hp');
+ run('enemy.x=lancer.x+.5;lancer.cd=0;upU(lancer,.1)');
+ assert.equal(run('S.pj.length'),0);
+ assert.equal(run('enemy.hp'),afterShot-9+run("combatArmor(enemy,'m')"));
+ run('S.t=lancer.fireLanceReadyAt-.01');
+ assert.equal(run('attackRange(lancer)'),.9);
+ run('S.t=lancer.fireLanceReadyAt');
+ assert.equal(run('attackRange(lancer)'),4);
+});
+
+test('Elite Fire Lancers spend one charge on a primary target and the two nearest other enemies',()=>{
+ const run=easternGame();
+ assert.equal(run("send(bar,'eliteFireLancer')"),true);
+ run(`upB(bar,50);globalThis.lancer=addU(0,'fireLancer',30,30);
+  globalThis.primary=addU(1,'mil',35,30);
+  addU(0,'mil',30,31);addU(1,'mil',30,36);addU(1,'mil',30,34);
+  globalThis.near=addU(1,'mil',30,32);globalThis.nextEnemy=addU(1,'mil',30,33)`);
+ assert.equal(run('attackRange(lancer)'),5);
+ run('hit(lancer,primary);launchProjectile(lancer,primary)');
+ assert.equal(run('S.pj.length'),3);
+ assert.equal(run('S.pj[0].t===primary'),true);
+ assert.ok(run('[primary,near,nextEnemy].every(t=>S.pj.some(p=>p.t===t&&p.a.fireLanceShot))'));
+ assert.equal(run('attackRange(lancer)'),.9);
 });
