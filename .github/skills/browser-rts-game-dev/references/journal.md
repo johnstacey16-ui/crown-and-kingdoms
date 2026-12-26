@@ -20,6 +20,10 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 [6c9c4a8](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/6c9c4a825a3f88ce79c455ae00f58d1bcdcfd609) passed 271 AI and civilization tests. Test both seats before the first tick, after mode presets and again after building updates. Verify relic ownership separately from allied building speed. Reserve queued population before buying reinforcements. Hardware and balance checks remain open.
 
+## 2026-12-26 — Army composition and captured buildings
+
+[014b28a](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/014b28a1e18f9d4a80c06b7132c1324b2d083aae) passed 336 local tests. Match AI demand to combat classes, count paid orders only at live sites and test actual research payments after ownership changes. The captured church fixture assigns ownership directly. Conversion and balance still need playtesting.
+
 ## Recording new methods
 
 Record date, commit, evidence, lesson and limits. Routine updates go in the roadmap and PR.

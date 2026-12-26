@@ -241,6 +241,13 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['ut31',kind=>['scout','cavarch','steppe'].includes(kind)],
  ['eliteLeitis',kind=>kind==='leitis'],
  ['eliteCoustillier',kind=>kind==='coust'],
+ ['eliteObuch',kind=>kind==='obuch'],
+ ['eliteHussiteWagon',kind=>kind==='husswagon'],
+ ['eliteUrumi',kind=>kind==='urumi'],
+ ['ut35p',kind=>kind==='scout'||kind==='winged'],
+ ['ut36',kind=>wagenburgUnit(kind)],
+ ['ut37',kind=>ELEPHANT_UNITS.has(kind)],
+ ['ut37p',kind=>wootzSteelAttacker(kind)],
  ['eliteSerjeant',kind=>kind==='serjeant'],
  ['ut34p',kind=>kind==='knight'],
  ['ut32p',kind=>kind==='spear'||kind==='skirm'],
@@ -298,6 +305,9 @@ function aiResearchHasDemand(t,k,{my,arm,vil,bl,humanShips},resources){
  switch(k){
   // Reserve room for at least one full Town Centre contingent, including paid queues.
   case 'ut34': return bl.some(b=>b.k==='tc'&&b.done&&b.hp>0)&&capOf(t)-popOf(t)>=5;
+  // Cost changes only benefit future purchases at working sites.
+  case 'ut35': return bl.some(b=>b.k==='stable'&&b.done&&b.hp>0);
+  case 'ut36p': return bl.some(b=>b.done&&b.hp>0&&isMonasteryResearchSite(b));
   case 'pala':
   case 'savar': return arm.filter(u=>u.k==='knight'&&!u.ld).length>=4;
   case 'huss': return arm.filter(u=>u.k==='scout'&&!u.ld).length>=4;
@@ -409,12 +419,6 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
   score+=ownMangonels>=3?45:ownMangonels>0?15:-45;
   if(humanSiege>=2)score+=15;
  }
- // These existing faction upgrades benefit the same units as their runtime
- // movement and rank-up rules. Queued artillery also receives the rank.
- if(civId===36&&k==='ut36'){
-  const n=my.filter(u=>u.hp>0&&!u.ld&&wagenburgUnit(u.k)).length;
-  score+=n>=3?80:n?28:-20;
- }
  if(civId===36&&k==='houfniceUpgrade'){
   const n=my.filter(u=>u.k==='bomb'&&u.hp>0&&!u.ld).length+aiQueuedUnits(bl,'bomb');
   score+=n>=3?56:n?18:-48;
@@ -434,11 +438,6 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
   const stables=bl.filter(b=>b.k==='stable'&&b.done&&b.hp>0).length;
   return stables>=2?95:stables?65:0;
  }
- if(k==='ut37'){
-  const elephants=arm.filter(u=>ELEPHANT_UNITS.has(u.k)).length;
-  score+=elephants>=2?45:elephants?15:-30;
- }
- if(k==='ut37p')score+=arm.filter(u=>wootzSteelAttacker(u.k)).length>=4?40:-20;
  if(k==='ut26'){
   // Circumnavigation accelerates shipbuilding, including orders already under way.
   let ships=my.filter(u=>!u.ld&&u.hp>0&&U[u.k]?.sh).length;

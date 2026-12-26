@@ -61,7 +61,8 @@ const structures=[
  {t:1,k:'tc',hp:0,done:true,id:'ruined'},
  {t:1,k:'bar',hp:150,done:true,id:'barracks'}
 ];
-const ctx=vm.createContext({S:{us:actors,bs:structures},U:classes,CAVARM:new Set(['knight'])});
+const ctx=vm.createContext({S:{us:actors,bs:structures},U:classes,CAVARM:new Set(['knight']),
+ ARCHARM:new Set(['arc','xbow']),INFARM:new Set(['mil','spear']),LAND_SIEGE_WEAPONS:new Set(['ram'])});
 vm.runInContext(ai+'\n;globalThis.roster=aiTeamRoster;globalThis.composition=aiHostileComposition;',ctx);
 const actual=ctx.roster(1);
 for(const [key,ids] of Object.entries({

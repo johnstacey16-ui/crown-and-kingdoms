@@ -253,7 +253,8 @@ test('Elite orders require three fielded or queued unique units',()=>{
   [23,'gbeto','eliteGbeto'],[24,'wagon','eliteWarWagon'],[25,'huszar','eliteMagyarHuszar'],
   [26,'orgun','eliteOrganGun'],[27,'arambai','eliteArambai'],[28,'rattan','eliteRattanArcher'],
   [29,'konnik','eliteKonnik'],[30,'keshik','eliteKeshik'],[31,'kipchak','eliteKipchak'],
-  [32,'leitis','eliteLeitis'],[33,'coust','eliteCoustillier'],[34,'serjeant','eliteSerjeant']]){
+  [32,'leitis','eliteLeitis'],[33,'coust','eliteCoustillier'],[34,'serjeant','eliteSerjeant'],
+  [35,'obuch','eliteObuch'],[36,'husswagon','eliteHussiteWagon'],[37,'urumi','eliteUrumi']]){
   const run=researchScenario('castle',[key],civ);
   run(`addU(1,'${kind}',23,20);addU(1,'${kind}',23,21);
    addU(1,'${kind}',24,22).ld=producer;plan()`);
@@ -523,4 +524,33 @@ test('Sicilian AI reserves space for First Crusade and researches Hauberk for Kn
  const cavalry=researchScenario('castle',['ut34p'],34);
  cavalry("addB(1,'stable',23,20,true).q=[{k:'knight',t:12}];plan()");
  assert.equal(cavalry('producer.rs?.k'),'ut34p');
+});
+
+test('Castle research follows eligible queued troops and ignores destroyed sites',()=>{
+ for(const [civ,key,site,kind] of [[35,'ut35p','stable','scout'],[36,'ut36','rng','hcan'],
+  [37,'ut37','rng','eled'],[37,'ut37p','bar','mil']]){
+  const run=researchScenario('castle',[key],civ);
+  run(`addU(1,'vil',20,20);globalThis.site=addB(1,'${site}',24,22,true);
+   site.q=[{k:'${kind}',t:12}];site.hp=0;plan()`);
+  assert.equal(run('producer.rs?.k'),undefined,key);
+  run('site.hp=site.mh;plan()');
+  assert.equal(run('producer.rs?.k'),key);
+ }
+});
+
+test('Cost conversions need a live building that can use them',()=>{
+ for(const [civ,key,kind] of [[35,'ut35','stable'],[36,'ut36p','monastery'],[36,'ut36p','fchurch']]){
+  const run=researchScenario('castle',[key],civ);
+  run(`globalThis.site=addB(1,'${kind}',23,20,false);plan()`);
+  assert.equal(run('producer.rs?.k'),undefined,key);
+  run('site.done=true;plan()');
+  assert.equal(run('producer.rs?.k'),key);
+ }
+});
+
+test('Counter planning sees regional infantry, mobile archers and siege',()=>{
+ const run=researchScenario('castle',[],35);
+ run(`globalThis.threat=aiHostileComposition(['obuch','urumi','footkonnik','serjeant','kipchak','cavarch','husswagon','houfnice','rathaM'].map(k=>({k})))`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(threat)')),{humanCav:3,humanRanged:2,humanSiege:2,humanInf:4});
+ assert.ok(run("aiLandCounterOrder(35,threat,0,()=>0).includes('arc')"));
 });

@@ -118,6 +118,32 @@ test('Hussite Reforms make Monk training and Monastery research gold-funded cost
  assert.equal(run('cancelQ(mon)'),true);
 });
 
+test('Captured Fortified Churches charge the current owner’s Monastery prices',()=>{
+ for(const [id,reformed,price] of [[36,false,{g:140}],[36,true,{f:140}],[27,false,{g:70}]]){
+  const run=game();
+  run(`S.civ=[${id},41];globalThis.church=addB(1,'fchurch',17,30,true);church.t=0`);
+  if(reformed)run('S.tech[0].ut36p=1');
+  assert.deepEqual(copy(run,"researchCost(church,'fervor')"),price);
+  assert.deepEqual(copy(run,"researchCost(mon,'fervor')"),price);
+  run(`S.res[0].f=${price.f||0};S.res[0].g=${price.g||0}`);
+  assert.equal(run("research(church,'fervor')"),true);
+  assert.equal(run('S.res[0].f+S.res[0].g'),0);
+  run('upB(church,TE.fervor.t)');
+  assert.equal(run('S.tech[0].fervor'),1);
+ }
+});
+
+test('Fortified Church research preserves Aztec Monk wounds when adding health',()=>{
+ const run=game();
+ run(`S.civ=[19,41];globalThis.church=addB(1,'fchurch',17,30,true);church.t=0;
+  globalThis.monk=addU(0,'mon',22,30);monk.hp-=7`);
+ const before=run('monk.hp');
+ assert.equal(run("research(church,'fervor')"),true);
+ run('upB(church,TE.fervor.t)');
+ assert.equal(run('monk.hp'),before+5);
+ assert.equal(run('mhp(monk)-monk.hp'),7);
+});
+
 test('Houfnice upgrade requires Chemistry, upgrades living Bombards and queued cannons once',()=>{
  const run=game();
  assert.equal(run("trOf(siege).includes('houfnice')"),false);
