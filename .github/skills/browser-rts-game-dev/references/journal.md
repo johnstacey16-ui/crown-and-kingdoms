@@ -92,4 +92,6 @@ At 12,000 characters, archive older entries at a pinned commit, retain lessons, 
 
 ### 26 December 2026 · [11be341](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/11be34175dbb7e309ae072b73ce0c2de3b8a4538)
 
-For allied research effects, test a queue across diplomacy changes. Kasbah reads current allies each tick and applies once. Verify discounts separately against paid refunds after ageing up. Camel Archer art is procedural pending painted and console review.
+Kasbah reads allies once per tick. Check refunds after ageing up. Camel Archer art remains procedural.
+
+[65e8083](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/65e808309a31ff1b54788bc239e714635c14fc25) · 26 December 2026. Gate new Genitour orders on live allies. Preserve paid upgrades on reload after a split. 114 checks passed. Art remains procedural.
