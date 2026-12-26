@@ -89,3 +89,7 @@ At 12,000 characters, archive older entries at a pinned commit, retain lessons, 
 
 - [76a5450](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/76a54509c073d0a22bc37174bbaf6fb6041976e8) passed 141 targeted tests. Bind grid keys to catalogue IDs. Test scaled clicks without a pad, then check controller handover on Series S.
 - [29cccb3](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/29cccb386fc698e6f7e8e46f3e0c40aa9ff47c3f) passed 153 tests. Keep guide tabs separate from prompt settings. Verify real pads after simulated switching.
+
+### 26 December 2026 · [11be341](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/11be34175dbb7e309ae072b73ce0c2de3b8a4538)
+
+For allied research effects, test a queue across diplomacy changes. Kasbah reads current allies each tick and applies once. Verify discounts separately against paid refunds after ageing up. Camel Archer art is procedural pending painted and console review.

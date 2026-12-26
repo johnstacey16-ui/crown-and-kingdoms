@@ -95,6 +95,7 @@ The source owners are `js/civilizations.js` (definitions), `js/kingdom.js` (elig
 | 40 | Romans | Live regressions cover Legionary promotion and Barracks queues, both Centurion ranks and auras, and paid Comitatenses training and charge. Tests verify paid Ballistas, both warship armour bonuses, Scorpion rank prices and refunds, and allied minimum firing range. Villager and infantry armour effects exist. |
 | 41 | Armenians | Composite Bowman, Warrior Priest, early infantry, Mule Cart, Church and both techs exist. Dromons fire six stones. Cilician Fleet adds one range to Galleys and Dromons and increases Demolition Ship splash radius by 20%. Composite Bowman ranks, Warrior Priest healing, and Fereters health have paid-research and combat checks. Warrior Priest relic pickup and deposit, Church relic drops and the one-time first-Church grant, and paid Mule Cart gathering effects have live checks. |
 | 42 | Georgians | Monaspa attack thresholds and mounted regeneration by age verified. Svan Towers has revised research costs and Watch Tower-line pass-through with save coverage. Live regressions cover elevation reduction against melee and projectiles, the nine-tile Church aura, the free starting Mule Cart, allied repair prices and paid Aznauri Cavalry with fractional queue and spawn limits. Elite art and physical Xbox acceptance remain open. |
+| 43 | Berbers | Camel Archer and Elite, Kasbah, Maghrebi Camels, movement and Stable discounts implemented. | Genitour team unlock, balance, painted art and device review remain open. |
 
 ### Absent civilizations and separate rulesets
 
@@ -102,7 +103,7 @@ The named medieval-roster gaps below are checked against the active roster by `t
 
 | Existing AUD scope | Missing content | Acceptance |
 | --- | --- | --- |
-| AUD-022 | Berbers; Malay | Full unique/regional units, two technologies, bonuses, tree, AI, original art, save and host rules |
+| AUD-022 | Malay | Full unique/regional units, two technologies, bonuses, tree, AI, original art, save and host rules |
 | AUD-036 | Shu, Wei, Wu, Jurchens, Khitans | Five separate factions, regional units, passive leaders/abilities as applicable, their mechanics and original scenarios |
 | AUD-036 | Mapuche, Muisca, Tupi | Three factions, multiple unique units, South American regional mechanics, architecture and original scenarios |
 | AUD-036 | Danes, Saxons, Varangians | Three factions, northern regional units/architecture, naval/economy mechanics and original scenarios |

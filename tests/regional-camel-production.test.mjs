@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {headlessGame} from './helpers/headless-game.mjs';
 
-const ALLOWED=new Set([2,3,4,8,9,13,22,23]);
+const ALLOWED=new Set([2,3,4,8,9,13,22,23,39,43]);
 function fixture(){
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
@@ -22,9 +22,9 @@ function fixture(){
  return code=>sandbox.runRegion(code);
 }
 
-test('regional Camel Stable training enforces all 26 civilization IDs without billing rejection',()=>{
+test('regional Camel Stable training enforces all civilization IDs without billing rejection',()=>{
  const run=fixture();
- for(let i=0;i<26;i++){
+ for(let i=0;i<run('CIV.length');i++){
   run("S.civ[0]="+i+";stables[0].q=[];S.res[0]={f:10000,w:10000,g:10000,s:10000}");
   const expected=ALLOWED.has(i);
   assert.equal(run("trOf(stables[0]).includes('camel')"),expected,'civilization '+i);
@@ -75,4 +75,105 @@ test('regional trainability has one kingdom owner, not an engine duplicate',()=>
  assert.match(kingdom,/const trOf=\(b,civs=S\?\.civ,techs=S\?\.tech,ages=S\?\.age,dip=S\?\.dip\)=>/);
  assert.doesNotMatch(engine,/function regionalTrainables\(/);
  assert.doesNotMatch(engine,/const trOf=/);
+});
+
+function berbers(){
+ const run=fixture();
+ run(`S.civ=[43,0];S.el.fill(0);popLimit=200;
+  globalThis.castle=addB(0,'castle',15,30,true);
+  globalThis.foreign=addB(1,'castle',40,30,true);
+  globalThis.order=(type,value)=>CK_GAME_COMMANDS.execute({type,value,entities:[castle.netId]},0,2)`);
+ return run;
+}
+
+test('Berber Stable discounts follow age, charge the shown price and preserve refunds',()=>{
+ const run=berbers();
+ assert.equal(run("CIV[43].n"),'Berbers');
+ assert.equal(run("trOf({k:'rng',t:0}).includes('cavarch')"),true);
+ assert.equal(run("unitTrainingCost(0,'scout',[43,0],S.tech,[1,1]).f"),80);
+ for(const [age,food,gold] of [[2,47,51],[3,44,48]]){
+  run('S.age[0]='+age);
+  assert.deepEqual(JSON.parse(run("JSON.stringify(CK_GAME_COMMANDS.buildingOptions(S,0,stables[0]).find(o=>o.value==='camel').cost)")),{f:food,g:gold});
+  assert.equal(run("train(stables[0],'camel')"),true);
+  assert.equal(run('S.res[0].f'),10000-food);
+  assert.equal(run('S.res[0].g'),10000-gold);
+  run('S.age[0]=3');
+  assert.equal(run('cancelQ(stables[0])'),true);
+  assert.equal(run('S.res[0].f+S.res[0].g'),20000);
+ }
+});
+
+test('Camel Archers counter mounted archers and keep the paid Elite rank through reload',()=>{
+ const run=berbers();
+ assert.equal(run("train(foreign,'camelArcher')"),false);
+ run('S.age[0]=2');
+ assert.equal(run("order('research','eliteCamelArcher')"),false);
+ assert.equal(run("order('train','camelArcher')"),true);
+ assert.equal(run('castle.q[0].t'),21);
+ assert.equal(run('S.res[0].w'),9950);
+ assert.equal(run('S.res[0].g'),9940);
+ run(`upB(castle,21);globalThis.rider=S.us.find(u=>u.k==='camelArcher');
+  globalThis.target=addU(1,'cavarch',22,32);
+  globalThis.shot=()=>{target.hp=500;dmgT(rider,target);return 500-target.hp};
+  S.age[0]=3`);
+ assert.equal(run('rider.hp'),55);
+ assert.equal(run("combatArmor(rider,'m')"),0);
+ assert.equal(run("shot()+combatArmor(target,'p')"),11);
+ run('rider.hp-=7');
+ assert.equal(run("order('research','eliteCamelArcher')"),true);
+ assert.equal(run('S.res[0].w'),8950);
+ assert.equal(run('S.res[0].g'),9440);
+ run('upB(castle,44)');
+ assert.equal(run('rider.hp'),48);
+ run('upB(castle,1)');
+ assert.equal(run("shot()+combatArmor(target,'p')"),14);
+ assert.equal(run("saveG(false,'berber-rank')&&loadG(false,'berber-rank')"),true);
+ run("rider=S.us.find(u=>u.k==='camelArcher')");
+ assert.equal(run('rider.hp'),58);
+ assert.equal(run('mhp(rider)'),65);
+ assert.equal(run("combatArmor(rider,'m')"),1);
+ assert.equal(run("unitName(rider.k,0)"),'Elite Camel Archer');
+});
+
+test('Kasbah accelerates own and allied Castle queues only after research and while allied',()=>{
+ const run=berbers();
+ run("setDiplomacy(0,1,'ally')");
+ assert.equal(run("order('research','ut43')"),true);
+ run('upB(castle,39)');
+ assert.equal(run("trainRate(foreign,'axe')"),1);
+ run('upB(castle,1)');
+ assert.equal(run("trainRate(castle,'camelArcher')"),1.25);
+ assert.equal(run("train(foreign,'axe')"),true);
+ const duration=run('foreign.q[0].t');
+ run('upB(foreign,4)');
+ assert.equal(run('foreign.q[0].t'),duration-5);
+ run("setDiplomacy(0,1,'neutral');upB(foreign,4)");
+ assert.equal(run('foreign.q[0].t'),duration-9);
+ assert.equal(run("trainRate(stables[0],'camel')"),1);
+ assert.equal(run("order('research','ut43p')"),true);
+ run('upB(castle,4)');
+ assert.equal(run('castle.rs.t'),35);
+});
+
+test('Maghrebi Camels heals both Berber camel lines but excludes Knights and foreign riders',()=>{
+ const run=berbers();
+ run(`globalThis.riders=['camel','camelArcher','knight','camel'].map((k,i)=>addU(+(i===3),k,20+5*i,25));
+  for(const u of riders)u.hp=20`);
+ assert.equal(run("order('research','ut43p')"),true);
+ run('upB(castle,39);for(const u of riders)upU(u,1)');
+ assert.ok(run('riders.every(u=>u.hp===20)'));
+ run('upB(castle,1);for(const u of riders)upU(u,1)');
+ assert.deepEqual(JSON.parse(run('JSON.stringify(riders.map(u=>u.hp))')),[20.25,20.25,20,20]);
+});
+
+test('Berber Villagers accelerate at Feudal and the naval bonus excludes land troops',()=>{
+ const run=berbers();
+ run("globalThis.relativeSpeed=(k,t=0)=>unitSpeed({k,t,x:20,y:20})/U[k].sp");
+ for(const age of [0,1,2,3]){
+  run('S.age[0]='+age);
+  for(const [kind,expected] of [['vil',age?1.1:1.05],['gal',1.1],['fish',1.1],['knight',1]]){
+   assert.ok(Math.abs(run("relativeSpeed('"+kind+"')")-expected)<1e-9,kind+' age '+age);
+   assert.equal(run("relativeSpeed('"+kind+"',1)"),1);
+  }
+ }
 });

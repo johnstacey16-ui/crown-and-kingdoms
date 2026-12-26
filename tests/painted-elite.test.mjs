@@ -35,11 +35,11 @@ test('forty-five dedicated Elite sheets retain sixteen complete poses and indepe
   }
  }
 });
-test('current Elite art inventory records the Ghulam procedural fallback',()=>{
+test('current Elite art inventory records Ghulam and Camel Archer procedural fallbacks',()=>{
  const run=fixture(),main=JSON.parse(run('JSON.stringify([...new Set(CIV.filter(c=>c.elite).map(c=>c.uu))])'));
- assert.equal(main.length,43);
+ assert.equal(main.length,44);
  const painted=new Set(elite.atlases.map(a=>a.meta.elite));
- assert.deepEqual(main.filter(k=>!painted.has(k)),['ghulam'],'only Ghulam still needs a painted main Elite sheet');
+ assert.deepEqual(main.filter(k=>!painted.has(k)),['ghulam','camelArcher'],'both units still need painted main Elite sheets');
  assert.ok(painted.has('ratha')&&painted.has('rathaM'),'both stances have their own original artwork');
  assert.ok(painted.has('footkonnik'),'dismounted form has its own original artwork');
 });

@@ -32,6 +32,10 @@ function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?
  const cost=U[kind]?.cost||{};
  const unit=U[kind],age=ages?.[team];
  // Upgrades retain these training keys. Round each resource independently.
+ if(civs?.[team]===43&&(age===2||age===3)&&B.stable.tr.includes(kind)){
+  const percent=age===2?85:80;
+  return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*percent/100)]));
+ }
  if(civs?.[team]===3&&(kind==='spear'||kind==='skirm'||kind==='camel'))
   return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*.75)]));
  if(civs?.[team]===18&&INFARM.has(kind)&&Number.isInteger(age)&&age>=0&&age<=3){

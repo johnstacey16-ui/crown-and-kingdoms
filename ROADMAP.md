@@ -31,7 +31,7 @@
 | Area | Evidence | Remaining work |
 | --- | --- | --- |
 | Solo and campaigns | Economy, combat, saves, diplomacy, AI and original missions run. Scripted wins exercise victory conditions. | Test human difficulty, optional objectives, onboarding and long matches. |
-| Civilizations and DLC | The shared tree and validator run. Portuguese, Burmese and Tatars are playable. Obuch armour loss, Flemish Revolution and Donjon progression have regression coverage. | Finish faction rules, AI use and art. Berbers and Malay are absent. Track additional packs and separate rulesets in the checklist. |
+| Civilizations and DLC | The shared tree and validator run. Portuguese, Burmese and Tatars are playable. Obuch armour loss, Flemish Revolution and Donjon progression have regression coverage. | Finish faction rules, AI use and art. Berbers have Camel Archers and both Castle technologies in [11be341](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/11be34175dbb7e309ae072b73ce0c2de3b8a4538). Genitours and Malay remain open. Track additional packs and separate rulesets in the checklist. |
 | Siege and naval | Rams, Petards, ship combat and transports have working implementations. | Verify upgrades, counters, fleet composition, landings and AI decisions. |
 | Controller | Solo includes the R3 worker wheel. The [controller matrix](XBOX_CONTROLLER_PARITY.md) separates solo and preview support. | Check contextual actions, waypoint sequences, readability and input transitions on hardware. |
 | Art and sound | The inventory counts painted bases and motion frames. Music and effects have playback logic. | Review directional coverage, work and death animations, regional buildings and audible output. Preserve quality while profiling. |

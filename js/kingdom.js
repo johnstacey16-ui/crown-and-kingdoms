@@ -568,7 +568,8 @@ const CIV_ARCHERY_RESEARCH=Object.freeze({
  'Gurjaras':'xt',
  'Romans':'x',
  'Armenians':'xat',
- 'Georgians':'xa'
+ 'Georgians':'xa',
+ 'Berbers':'xt'
 });
 /* Source-backed standard military lines for the 26 implemented factions.
  * SiegeEngineers/aoe2techtree data/data.json inspected 24 October 2026.
@@ -618,7 +619,8 @@ const CIV_CORE_MILITARY=Object.freeze({
  'Gurjaras':'mltphvesu',
  'Romans':'mlphvaeskd',
  'Armenians':'mltcphvaesk',
- 'Georgians':'mltcphvaesku'
+ 'Georgians':'mltcphvaesku',
+ 'Berbers':'mltcpvaesku'
 });
 /* Bracer / Bloodlines / Husbandry verified from
  * SiegeEngineers/aoe2techtree data/data.json @ c4f7da961e82a8231b1ba49459949c4d6e479bc8.
@@ -645,7 +647,8 @@ const CIV_FIELD_RESEARCH=Object.freeze({
  'Gurjaras':'rh',
  'Romans':'rbh',
  'Armenians':'rh',
- 'Georgians':'rbh'
+ 'Georgians':'rbh',
+ 'Berbers':'rbh'
 });
 const FIELD_RESEARCH_KEYS=Object.freeze({atkR2:'r',blood:'b',husb:'h'});
 /* Version-pinned AoE2:DE monastery tech eligibility for our 26 civilizations.
@@ -692,7 +695,8 @@ const CIV_MONASTERY_RESEARCH=Object.freeze({
  'Gurjaras':'dfrasvbitm',
  'Romans':'dfrsvbitm',
  'Armenians':'dfrasvbitm',
- 'Georgians':'dfrasvbitm'
+ 'Georgians':'dfrasvbitm',
+ 'Berbers':'dfrhavitm'
 });
 const MONASTERY_RESEARCH_KEYS=Object.freeze({devotion:'d',faith:'f',heresy:'h',redemption:'r',atonement:'a',sanctity:'s',fervor:'v',blockPrinting:'b',illumination:'i',theocracy:'t',herbalMedicine:'m'});
 /* AoE2:DE update 185872 source-pinned University technology access.
@@ -738,13 +742,14 @@ const CIV_UNIVERSITY_RESEARCH=Object.freeze({
  'Gurjaras':'msgkfcbh',
  'Romans':'msgkfcbh',
  'Armenians':'msgfcbh',
- 'Georgians':'msgkfcbh'
+ 'Georgians':'msgkfcbh',
+ 'Berbers':'msgfcbh'
 });
 // Update 188329, University tech 377.
 const SIEGE_ENGINEERS_CIVS=new Set([
  'Franks','Britons','Mongols','Teutons','Celts','Vikings','Saracens','Japanese','Khmer',
  'Hindustanis','Slavs','Aztecs','Incas','Ethiopians','Koreans','Magyars','Portuguese','Burmese',
- 'Vietnamese','Bulgarians','Tatars','Sicilians','Poles','Bohemians','Bengalis','Romans','Georgians'
+ 'Vietnamese','Bulgarians','Tatars','Sicilians','Poles','Bohemians','Bengalis','Romans','Georgians','Berbers'
 ]);
 const UNIVERSITY_RESEARCH_KEYS=Object.freeze({mas:'m',slit:'s',gtow:'g',keep:'k',fw:'f',chem:'c',ballistics:'b',murderHoles:'h'});
 /* DE build 185872, SiegeEngineers tech tree blob
@@ -790,7 +795,8 @@ const CIV_BLACKSMITH_RESEARCH=Object.freeze({
  'Gurjaras':'irc',
  'Romans':'irc',
  'Armenians':'irc',
- 'Georgians':'irc'
+ 'Georgians':'irc',
+ 'Berbers':'irc'
 });
 const BLACKSMITH_RESEARCH_KEYS=Object.freeze({armI:'i',armR:'r',armC:'c'});
 /* Infantry armour Tier II/III: SiegeEngineers aoe2techtree build 185872,
@@ -836,7 +842,8 @@ const CIV_INFANTRY_ARMOR_RESEARCH=Object.freeze({
  'Gurjaras':'cp',
  'Romans':'cp',
  'Armenians':'cp',
- 'Georgians':'cp'
+ 'Georgians':'cp',
+ 'Berbers':'cp'
 });
 const INFANTRY_ARMOR_RESEARCH_KEYS=Object.freeze({armI2:'c',armI3:'p'});
 /* Ranged armour Tier II/III: AoE2 DE build 185872, SiegeEngineers
@@ -882,7 +889,8 @@ const CIV_ARCHER_ARMOR_RESEARCH=Object.freeze({
  'Gurjaras':'lr',
  'Romans':'lr',
  'Armenians':'lr',
- 'Georgians':'lr'
+ 'Georgians':'lr',
+ 'Berbers':'lr'
 });
 const ARCHER_ARMOR_RESEARCH_KEYS=Object.freeze({armR2:'l',armR3:'r'});
 /* Cavalry armour Tier II/III: AoE2 DE build 185872, SiegeEngineers
@@ -929,7 +937,8 @@ const CIV_CAVALRY_ARMOR_RESEARCH=Object.freeze({
  'Gurjaras':'cp',
  'Romans':'cp',
  'Armenians':'c',
- 'Georgians':'cp'
+ 'Georgians':'cp',
+ 'Berbers':'cp'
 });
 const CAVALRY_ARMOR_RESEARCH_KEYS=Object.freeze({armC2:'c',armC3:'p'});
 /* AoE2 DE 185872, SiegeEngineers tech tree blob c4f7da9.
@@ -972,7 +981,8 @@ const CIV_MELEE_RESEARCH=Object.freeze({
  'Gurjaras':'fib',
  'Romans':'fib',
  'Armenians':'fib',
- 'Georgians':'fib'
+ 'Georgians':'fib',
+ 'Berbers':'fib'
 });
 const MELEE_RESEARCH_KEYS=Object.freeze({forging:'f',ironCasting:'i',blastFurnace:'b'});
 const CORE_MILITARY_RESEARCH_KEYS=Object.freeze({man:'m',longs:'l',twohand:'t',champ:'c',pike:'p',halb:'h',lcav:'v',cavl:'a',pala:'d',huss:'u',elsk:'e'});

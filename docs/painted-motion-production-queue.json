@@ -21,6 +21,16 @@
   },
   "items": [
     {
+      "kind": "camelArcher",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Procedural camel and rider available.",
+      "identity": "Hooded archer in a teal tunic and sand-coloured cape atop a tawny dromedary.",
+      "equipment": "Recurved bow, back quiver and team-coloured saddle blanket with gold edging.",
+      "motion": "Alternate pacing strides and gentle neck sway. Turn the torso to draw, loose and return the bow to rest.",
+      "reference": "assets/painted-motion-camel.webp"
+    },
+    {
       "kind": "mountedXbow",
       "batch": 5,
       "state": "pending-generation",
