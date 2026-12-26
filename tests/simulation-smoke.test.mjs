@@ -99,6 +99,8 @@ globalThis.__CK_TEST__ = {
     const crownProgress=[];
     const tidewatchOriginalCapitalId=index===14?tcOf(1)?.netId:null;
     const reliquaryOpeningPatrols=index===11?S.us.filter(u=>u&&u.t===1&&u.k==='scout'&&u.campaignPatrol==='reliquary'&&u.hp>0).length:null;
+    // Keep sending paid reinforcements after casualties. Rams breach the capital while the escort hunts the King.
+    let regicideAssault=false;
     let crownAssaultTime=null,crownAssaultStarted=false,crownHomeReserveAssigned=false;
     const crownHomeGuardIds=new Set();
     let trainingGate = null;
@@ -419,7 +421,8 @@ globalThis.__CK_TEST__ = {
         }
       }
       // Keep the Causeway rams together until the paid third ram arrives. The Dock may already have fallen.
-      if (plan.attack && (index===8&&ashfordAssaultStarted||index===12&&(goldenCoastAssaultStarted||cb('dock')>=1&&cmil(0)>=12&&(aliveUnits(0,'ram').length>=2||cmp.d.blockade&&aliveUnits(0,'ram').length>=1)&&(aliveUnits(0,'gal').length>=3||S.t>=270))||index===9&&(greywatchAssaultStarted||S.t>=25&&aliveUnits(0,'ram').length>=2)||index===16&&(causewayAssaultStarted||cb('tower')>=2&&aliveUnits(0,'ram').length>=3)||index===14&&(tidewatchAssaultStarted||cb('siege')>=1&&aliveUnits(0,'bomb').length>=1&&aliveUnits(0,'ram').length>=1)||index===13&&(straitAssaultStarted||!!cmp.d.relics&&S.us.some(u=>u&&u.t===0&&u.k==='ram'&&u.hp>0))||index===17&&(crownAssaultStarted||cb('castle')>=2&&cb('siege')>=1&&aliveUnits(0,'bomb').length>=2&&aliveUnits(0,'treb').length>=2)||index!==12&&index!==17&&Object.entries(plan.units || {}).every(([unitKind, targetCount]) => S.us.filter(unit => unit && unit.t === 0 && unit.k === unitKind && unit.hp > 0).length >= targetCount))) {
+      if (plan.attack && (index===5&&regicideAssault||index===8&&ashfordAssaultStarted||index===12&&(goldenCoastAssaultStarted||cb('dock')>=1&&cmil(0)>=12&&(aliveUnits(0,'ram').length>=2||cmp.d.blockade&&aliveUnits(0,'ram').length>=1)&&(aliveUnits(0,'gal').length>=3||S.t>=270))||index===9&&(greywatchAssaultStarted||S.t>=25&&aliveUnits(0,'ram').length>=2)||index===16&&(causewayAssaultStarted||cb('tower')>=2&&aliveUnits(0,'ram').length>=3)||index===14&&(tidewatchAssaultStarted||cb('siege')>=1&&aliveUnits(0,'bomb').length>=1&&aliveUnits(0,'ram').length>=1)||index===13&&(straitAssaultStarted||!!cmp.d.relics&&S.us.some(u=>u&&u.t===0&&u.k==='ram'&&u.hp>0))||index===17&&(crownAssaultStarted||cb('castle')>=2&&cb('siege')>=1&&aliveUnits(0,'bomb').length>=2&&aliveUnits(0,'treb').length>=2)||index!==12&&index!==17&&Object.entries(plan.units || {}).every(([unitKind, targetCount]) => S.us.filter(unit => unit && unit.t === 0 && unit.k === unitKind && unit.hp > 0).length >= targetCount))) {
+        if(index===5)regicideAssault=true;
         if(index===8)ashfordAssaultStarted=true;
         if(index===12){
           goldenCoastAssaultStarted=true;
@@ -560,7 +563,7 @@ globalThis.__CK_TEST__ = {
             .sort((a,b)=>Math.hypot(a.x-unit.x,a.y-unit.y)-Math.hypot(b.x-unit.x,b.y-unit.y))[0]:null;
           const target = U[unit.k].sh
             ? (S.us.find(other => other && other.t === 1 && other.hp > 0 && U[other.k] && U[other.k].sh) || S.bs.find(building => building.t === 1 && building.k === 'dock' && building.hp > 0))
-            : (index===5&&enemyKing&&!enemyKing.ld?enemyKing:
+            : (index===5&&enemyKing&&!enemyKing.ld&&unit.k!=='ram'?enemyKing:
               (index===12&&goldenCoastAssaultStarted&&enemyTC?
                 (coastalBreach&&['arc','xbow','mil','knight'].includes(unit.k)?
                   (coastalRepairer||coastalLocalDefender||enemyTC)
