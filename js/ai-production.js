@@ -8,7 +8,7 @@ function aiLandCounterOrder(civ,composition,powderThreat,owned){
  const {humanCav,humanRanged,humanSiege,humanInf}=composition;
  const plans=[
   {threat:powderThreat,minimum:2,units:['condottiero']},
-  {threat:humanCav,minimum:2,units:['spear','camel']},
+  {threat:humanCav,minimum:2,units:civ===3||civ===7?['spear','camel','varangian']:['spear','camel']},
   {threat:civ===18?humanRanged:0,minimum:3,units:['huskarl']},
   {threat:humanRanged,minimum:3,units:['ghulam']},
   {threat:humanRanged,minimum:3,units:['skirm','knight','cata']},

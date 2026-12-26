@@ -145,6 +145,7 @@ function treeCtl(){
 }
 // Supplement command tooltips for effects applied by simulation rules.
 const TREE_EFFECTS={
+ eliteVarangian:'+10 HP, +4 attack, +1 pierce armour and +1 sight. Guards earn gold in combat.',
  eliteSteppe:'+15 base HP, +3 attack, +1 pierce armour. Trains in 20s before bonuses.',
  eliteLongbowman:'+5 HP, +1 attack, +1 range and +1 pierce armour.',
  sanctity:'Monks and Warrior Priests gain 15 HP.',gath:'Workers gather 25% faster.',carry:'Workers carry 5 more resources.',
@@ -172,7 +173,7 @@ const TREE_EFFECTS={
  siegeEngineers:'Improves siege range and damage against buildings.',siegeup:'Adds health and attack to siege units.',
  navalAtk:'Selected warships gain 3 attack.',navalHull:'Ships gain additional hit points.',
  blood:'Eligible mounted units gain 20 HP.',chem:'Unlocks gunpowder units and boosts attack.',
- ut3:'Fire Ships +1 range. Wider Dromon blast. Bombard Towers gain splash.',ut3p:'Cataphracts deal 5 damage to enemies near the target.',
+ ut3:'Fire Ships +1 range. Wider Dromon blast. Bombard Towers gain splash.',ut3p:'Cataphracts and Varangian Guards deal 5 damage to enemies near the target.',
  ut4p:'Castles +4 attack, +3 vs infantry and basic rams. Take 25% less bonus damage.',ut5:'Castles gain 3 range. Garrisoned infantry fire extra arrows.',ut5p:'Siege gains melee armour.',
  ut6p:'Castles and towers fire faster. Castles heal nearby allied infantry.',ut7p:'Archers, Crossbowmen and Longships gain 1 attack.',
  ut8:'Camels and Mamelukes gain 20 HP.',ut10:'Stone Walls, Gates and Watch Towers gain 50% HP.',ut10p:'Chu Ko Nu gain 2 attack and Scorpions gain 4.',

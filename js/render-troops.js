@@ -240,7 +240,7 @@ function drawNavalClassMark(ctx,kind,x,y,scale,time=0){
 function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=false,procedural=false){
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
  if(!(projectedElite??researched?.(kind,team)))return false;
- const rankedFoot=kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa'||kind==='huskarl'||kind==='jaguar'||kind==='plumed'||kind==='kamayuk'||kind==='shotel'||kind==='gbeto'||kind==='rattan';
+ const rankedFoot=kind==='varangian'||kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa'||kind==='huskarl'||kind==='jaguar'||kind==='plumed'||kind==='kamayuk'||kind==='shotel'||kind==='gbeto'||kind==='rattan';
  const z=(rankedFoot||kind==='orgun'||kind==='arambai'||kind==='wagon'||kind==='huszar'||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
@@ -250,7 +250,16 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   if(mirror)ctx.scale(-1,1);
   ctx.translate(procedural?-5:kind==='woad'?-6:kind==='tk'?1:kind==='jan'||kind==='chuko'?-4:-8,procedural?-24:-30);
   ctx.strokeStyle='#392712';ctx.lineWidth=1;
-  if(kind==='saml'){
+  if(kind==='varangian'){
+   // Gilt shield hoop and four folded sun rays around the iron boss.
+   ctx.translate(-1.5,4.4);
+   ctx.strokeStyle='#fac762';ctx.lineWidth=1.5;
+   ctx.beginPath();ctx.arc(0,0,5.6,0,Math.PI*2);ctx.stroke();
+   for(let i=0;i<4;i++){
+    pg(ctx,[[0,-1.4],[-1.8,-4.3],[1,-3.5],[1.4,-1]],'#ffe798','#613914',.45);
+    ctx.rotate(Math.PI/2);
+   }
+  }else if(kind==='saml'){
    // Flared lacquer shoulder guard with gold lacing.
    for(let i=2;i>=0;i--){
     const w=4+i,y=i*3-3;

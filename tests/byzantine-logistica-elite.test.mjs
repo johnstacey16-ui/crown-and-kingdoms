@@ -7,12 +7,10 @@ import {headlessGame} from './helpers/headless-game.mjs';
 // Sources: Age of Empires II DE update 185872 (Logistica no longer adds
 // infantry bonus damage; Cataphracts and Varangian Guards trample), and the
 // Logistica/Elite Cataphract technology tables for price, age and timers.
-// Current Crown & Kingdoms has no Varangian Guard; other Byzantine bonuses
-// and original Elite sprites remain separate, explicitly partial content.
-function game(){
+function game(extraSource=''){
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
- vm.runInContext(source+'\nglobalThis.evaluate=code=>eval(code);',sandbox);
+ vm.runInContext(source+'\n'+extraSource+'\nglobalThis.evaluate=code=>eval(code);',sandbox);
  const run=sandbox.evaluate;
  run('kingdoms=2;startAge=3;startRes=3;start();S.civ=[3,1];S.age=[3,3];S.tech=[{},{}];S.res[0]={f:10000,w:10000,g:10000,s:10000};');
  return run;
@@ -199,4 +197,88 @@ test('class armour follows current-build research after reload and protects agai
  run('defender=S.pj[0].t;pjs(1)');
  assert.equal(run('before-defender.hp'),run("Math.max(1,U.gbeto.dmg-combatArmor(defender,'p'))"));
  assert.equal(run("cavalryCounterArmor(addU(0,'cata',32,30))"),16,'future units inherit researched resistance without a unit flag');
+});
+
+function guardGame(){
+ const network=['network-sync','network-commands','network-unit-projection']
+  .map(name=>readFileSync(new URL('../js/'+name+'.js',import.meta.url),'utf8')).join('\n');
+ const run=game(network);
+ run(`S.us=[];S.bs=[];S.pj=[];S.rel=[];S.nodes=[];S.el.fill(0);S.g.fill(0);S.wt.fill(0);S.nd.fill(null);
+  S.ex.fill(1);S.vs.fill(1);popLimit=200;S.res[0]={f:10000,w:10000,g:10000,s:10000};
+  globalThis.bar=addB(0,'bar',15,15,true);addB(0,'tc',10,10,true);
+  globalThis.order=(type,value)=>CK_GAME_COMMANDS.execute({type,entities:[bar.netId],value},0,2)`);
+ return run;
+}
+
+test('Only Byzantine and Viking Barracks accept Varangian orders at the required ages',()=>{
+ const run=guardGame();
+ for(let id=0;id<run('CIV.length');id++){
+  const eligible=[3,7].includes(id);
+  run('S.civ[0]='+id);
+  assert.equal(run("trOf(bar).includes('varangian')"),eligible,'training civ '+id);
+  assert.equal(run("rsOf(bar).includes('eliteVarangian')"),eligible,'research civ '+id);
+  if(!eligible){
+   assert.equal(run("order('train','varangian')"),false);
+   assert.equal(run("order('research','eliteVarangian')"),false);
+  }
+ }
+ for(const id of [3,7]){
+  run('S.civ[0]='+id+';S.age[0]=1');
+  assert.equal(run("order('train','varangian')"),false);
+  run('S.age[0]=2');
+  assert.equal(run("order('research','eliteVarangian')"),false);
+  run('S.res[0].g=44');
+  assert.equal(run("order('train','varangian')"),false);
+  assert.equal(run('S.res[0].f'),10000);
+  run('S.res[0].g=10000');
+  assert.equal(run("order('train','varangian')"),true);
+  assert.equal(run('bar.q[0].t'),30);
+  assert.equal(run('S.res[0].f'),9935);
+  assert.equal(run('S.res[0].g'),9955);
+  assert.equal(run('cancelQ(bar)'),true);
+ }
+});
+
+test('Elite Varangians keep wounds, armour and rank through reload',()=>{
+ const run=guardGame();
+ assert.equal(run("order('train','varangian')"),true);
+ run("upB(bar,30);globalThis.guard=S.us.find(u=>u.k==='varangian')");
+ const stats=()=>JSON.parse(run(`JSON.stringify([mhp(guard),guard.hp,combatArmor(guard,'m'),
+  combatArmor(guard,'p'),unitSight(guard),U.varangian.dmg+researchedUnitAttackBonus(guard.k,guard.t,S.tech[0])])`));
+ assert.deepEqual(stats(),[70,70,2,1,5,13]);
+ run('guard.hp-=7');
+ assert.equal(run("order('research','eliteVarangian')"),true);
+ assert.equal(run("bar.rs.t"),30);
+ assert.equal(run("S.res[0].f"),9185);
+ assert.equal(run("S.res[0].g"),9480);
+ run('upB(bar,TE.eliteVarangian.t-1)');
+ assert.equal(run('guard.hp'),63);
+ run('upB(bar,1)');
+ assert.deepEqual(stats(),[80,73,2,2,6,17]);
+ assert.equal(run("saveG(false,'guards')&&loadG(false,'guards')"),true);
+ run("guard=S.us.find(u=>u.k==='varangian')");
+ assert.deepEqual(stats(),[80,73,2,2,6,17]);
+ assert.equal(run("unitName(guard.k,guard.t)"),"Elite Varangian Guard");
+ assert.equal(run("CK_UNIT_PROJECTION.project(S,0,W,H).units.find(u=>u.id===guard.netId).label"),"Elite Varangian Guard");
+ assert.equal(run("addU(0,'varangian',24,28).hp"),80);
+});
+
+test('Guards earn gold during hostile combat and only Byzantines gain Logistica trample',()=>{
+ const run=guardGame();
+ run(`globalThis.guard=addU(0,'varangian',30,30);
+  globalThis.enemy=addU(1,'mil',30.7,30);globalThis.near=addU(1,'mil',30.9,30);
+  enemy.hp=500;near.hp=100;guard.o='a';guard.tg=enemy;S.res[0].g=0`);
+ run('dmgT(enemy,guard)');
+ assert.equal(run('70-guard.hp'),run("U.mil.dmg+2-combatArmor(guard,'m')"));
+ for(const id of [3,7]){
+  run('S.civ[0]='+id+';S.res[0].g=0;upU(guard,.5);upU(guard,.5)');
+  assert.ok(Math.abs(run('S.res[0].g')-.4)<1e-9);
+ }
+ assert.equal(run('near.hp'),100);
+ run('S.tech[0].ut3p=1;S.tech[0].logistica=1;hit(guard,enemy)');
+ assert.equal(run('near.hp'),100);
+ run('S.civ[0]=3;hit(guard,enemy)');
+ assert.equal(run('near.hp'),95);
+ run("S.dip[0][1]='ally';upU(guard,1)");
+ assert.ok(Math.abs(run('S.res[0].g')-.4)<1e-9);
 });

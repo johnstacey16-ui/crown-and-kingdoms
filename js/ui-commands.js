@@ -113,7 +113,7 @@ function commandArtKind(label){
  if(/\b(?:monk|monastery|relic|priest|church)\b/.test(text))return 'relic';
  if(/\b(?:siege|ram|trebuchet|mangonel|scorpion|cannon|onager)\b/.test(text))return 'siege';
  if(/\b(?:blacksmith|smith|forge|upgrade|research|technology|university)\b/.test(text))return 'forge';
- if(/\b(?:barracks|militia|infantry|spearman|pikeman|swordsman|serjeant|legionary|huskarl)\b/.test(text))return 'shield';
+ if(/\b(?:barracks|militia|infantry|spearman|pikeman|swordsman|serjeant|varangian|legionary|huskarl)\b/.test(text))return 'shield';
  if(/\b(?:build|construct|repair|mule cart)\b/.test(text))return 'build';
  return 'command';
 }

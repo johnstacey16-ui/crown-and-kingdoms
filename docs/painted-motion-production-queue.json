@@ -19,7 +19,18 @@
       "Validate four team tints, all eight walk/attack frames, cold/warm/offline fallback, actual Chromium render and game simulation invariance; physical Xbox acceptance separately"
     ]
   },
-  "items": [],
+  "items": [
+    {
+      "kind": "varangian",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural axe and shield are playable.",
+      "identity": "Broad mail-clad guard in teal cloth, russet cloak and conical helmet with a visible team tabard.",
+      "equipment": "Long hafted axe with a crescent blade and a round iron-rimmed wooden shield.",
+      "motion": "Keep the shield forward on alternating strides. Lift the axe above the shoulder and finish with a low diagonal cut.",
+      "reference": "assets/painted-motion-bers.webp"
+    }
+  ],
   "completedBaseSheets": [
     {
       "kind": "hulk",
