@@ -163,6 +163,22 @@ test('Georgian mounts regenerate by age including regular Scouts, Knights and ra
  assert.equal(run('foot.hp'),10);
  assert.equal(run('other.hp'),50);
 });
+test('Retreat preserves passive regeneration without granting shelter healing',()=>{
+ for(const [civ,kind,rate] of [[42,'knight',14/60],[0,'knight',0],[37,'batele',.5],[7,'bers',.5],[35,'vil',20/60]]){
+  const run=game(civ);
+  run(`globalThis.tc=addB(0,'tc',20,32,true);
+   globalThis.unit=addU(0,'${kind}',19.5,33.5);
+   unit.hp=10;unit.retreating=true;unit.retreatTarget=tc`);
+  if(civ===37){
+   run('upU(unit,1)');
+   assert.equal(run('unit.hp'),10);
+   run('S.tech[0].ut37=1');
+  }
+  run('upU(unit,1)');
+  assert.ok(run('unit.retreating&&unit.retreatRestUntil>S.t'),kind);
+  assert.ok(Math.abs(run('unit.hp')-(10+rate))<1e-8,kind);
+ }
+});
 test('Aznauri research discounts living, garrisoned and queued Georgian mounts',()=>{
  const run=game(42);
  run(`for(const [i,k] of ['scout','knight','cavarch','monaspa','vil'].entries())addU(0,k,21+i,28);

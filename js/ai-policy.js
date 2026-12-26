@@ -185,6 +185,9 @@ function aiNeedsRevolution(t,tc,vil,arm,food){
  return attackers>=Math.max(5,defenders+3);
 }
 const AI_CASTLE_RECIPIENTS=new Map([
+ ['eliteAxeman',kind=>kind==='axe'],
+ ['eliteLongbowman',kind=>kind==='lbow'],
+ ['eliteMangudai',kind=>kind==='mgd'],
  ['ut1',kind=>SKIRM_ARCHER_KINDS.has(kind)],
  ['ut1p',kind=>kind==='treb'],
  ['ut2p',kind=>B.siege.tr.includes(kind)],
@@ -243,6 +246,18 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['eliteCoustillier',kind=>kind==='coust'],
  ['eliteObuch',kind=>kind==='obuch'],
  ['eliteHussiteWagon',kind=>kind==='husswagon'],
+ ['eliteRatha',kind=>kind==='ratha'||kind==='rathaM'],
+ ['eliteChakram',kind=>kind==='chakram'],
+ ['eliteCenturion',kind=>kind==='centurion'],
+ ['eliteComposite',kind=>kind==='composite'],
+ ['eliteMonaspa',kind=>kind==='monaspa'],
+ ['ut38',kind=>PAIKS_UNITS.has(kind)],
+ ['ut39p',kind=>['camel','camelscout','eled'].includes(kind)],
+ ['ut40',kind=>kind==='gal'||kind==='scor'],
+ ['ut40p',kind=>COMITATENSES_UNITS.has(kind)],
+ ['ut41',kind=>['gal','dromon','demo'].includes(kind)],
+ ['ut41p',kind=>kind!=='spear'&&INFARM.has(kind)],
+ ['ut42p',kind=>isMountedUnit(kind)],
  ['eliteUrumi',kind=>kind==='urumi'],
  ['ut35p',kind=>kind==='scout'||kind==='winged'],
  ['ut36',kind=>wagenburgUnit(kind)],
@@ -457,14 +472,6 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
   const n=aiDockRecipients(k,my,bl);
   score+=n>=2?60:n?12:-48;
  }
- if(eliteCiv&&!aiArmyDependentCastleTech(k)){
-  const n=my.filter(u=>!u.ld&&u.hp>0&&(u.k===eliteCiv.uu||k==='eliteRatha'&&u.k==='rathaM')).length;
-  score+=n>=3?55:n?18:-35;
- }
- if(k==='ut38'){
-  const n=arm.filter(u=>!u.ld&&u.hp>0&&PAIKS_UNITS.has(u.k)).length;
-  score+=n>=3?80:n?42:-30;
- }
  if(k==='imperialCamel'){
   const camels=arm.filter(u=>u.k==='camel'&&u.hp>0&&!u.ld).length;
   score+=camels>=3?45:camels?10:-50;
@@ -606,5 +613,5 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
  * Keep all existing weights and weighted-selection random draws unchanged. */
 const PERS=[{v:1,g:1,n:1,r:1,tw:2,wl:56},{v:.85,g:.7,n:.8,r:.8,tw:2,wl:20,cv:1},{v:1,g:1.3,n:1.1,r:1.2,tw:4,wl:80,rg:1},{v:1.3,g:1.5,n:1.2,r:1.4,tw:2,wl:56},{v:.8,g:.45,n:.55,r:1,tw:1,wl:0},{v:1.1,g:1.8,n:1.4,r:1.6,tw:6,wl:110,rg:1},{v:1,g:1.1,n:.9,r:.35,tw:2,wl:12,cv:1}];
 const AIPN=['Balanced','Aggressive','Defensive','Economic','Rush','Turtle','Raider'],AIPD=['Even mix of economy and army.','Attacks earlier, favours melee and cavalry.','Builds towers and walls; strong defenders.','Big economy; attacks late with large armies.','Early small attack on a thin economy.','Heavy walls and towers; a very late, big attack.','Frequent cavalry and archer raids.'];
-const CATU={winged:'cav',dromon:'sg',condottiero:'inf',ghulam:'inf',leitis:'cav',coust:'cav',flemish:'inf',konnik:'cav',footkonnik:'inf',keshik:'cav',kipchak:'rng',steppe:'cav',flamecamel:'cav',petard:'sg',slinger:'rng',orgun:'sg',caravel:'sg',arambai:'rng',rattan:'rng',batele:'cav',eagle:'inf',cavarch:'rng',turtle:'sg',scout:'cav',knight:'cav',camel:'cav',mgd:'cav',cata:'cav',mamel:'cav',ele:'cav',eled:'cav',arc:'rng',xbow:'rng',lbow:'rng',skirm:'rng',hcan:'rng',jan:'rng',chuko:'rng',axe:'rng',boyar:'cav',tarkan:'cav',huszar:'cav',wagon:'cav',conq:'rng',genoa:'rng',plumed:'rng',gbeto:'rng',ram:'sg',mang:'sg',scor:'sg',treb:'sg',bomb:'sg'},PW=[{},{cav:1.6,inf:1.4,rng:.8},{rng:1.5,inf:1.2,cav:.6,sg:.7},{sg:1.2},{inf:1.8,cav:1,rng:.6,sg:.3},{rng:1.6,cav:.5,sg:.8},{cav:2.2,rng:1.2,inf:.5,sg:.6}];
+const CATU={ratha:'rng',rathaM:'cav',shrivamsha:'cav',centurion:'cav',monaspa:'cav',composite:'rng',winged:'cav',dromon:'sg',condottiero:'inf',ghulam:'inf',leitis:'cav',coust:'cav',flemish:'inf',konnik:'cav',footkonnik:'inf',keshik:'cav',kipchak:'rng',steppe:'cav',flamecamel:'cav',petard:'sg',slinger:'rng',orgun:'sg',caravel:'sg',arambai:'rng',rattan:'rng',batele:'cav',eagle:'inf',cavarch:'rng',turtle:'sg',scout:'cav',knight:'cav',camel:'cav',mgd:'cav',cata:'cav',mamel:'cav',ele:'cav',eled:'cav',arc:'rng',xbow:'rng',lbow:'rng',skirm:'rng',hcan:'rng',jan:'rng',chuko:'rng',axe:'rng',boyar:'cav',tarkan:'cav',huszar:'cav',wagon:'cav',conq:'rng',genoa:'rng',plumed:'rng',gbeto:'rng',ram:'sg',mang:'sg',scor:'sg',treb:'sg',bomb:'sg'},PW=[{},{cav:1.6,inf:1.4,rng:.8},{rng:1.5,inf:1.2,cav:.6,sg:.7},{sg:1.2},{inf:1.8,cav:1,rng:.6,sg:.3},{rng:1.6,cav:.5,sg:.8},{cav:2.2,rng:1.2,inf:.5,sg:.6}];
 function pickW(o){const w=o.map(k=>PW[aip][CATU[k]||'inf']||1),t=w.reduce((a,b)=>a+b,0);let r=S.r()*t;for(let i=0;i<o.length;i++){r-=w[i];if(r<=0)return o[i]}return o[o.length-1]}

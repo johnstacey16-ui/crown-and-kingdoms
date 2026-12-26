@@ -31,6 +31,22 @@ function aiHostileComposition(humanArmy){
  }
 }
 
+// Re-evaluate at the strategy cadence. Leave a gap between thresholds to
+// avoid oscillating as two units jostle at the edge of melee range.
+function aiRathaStances(army){
+ for(const u of army){
+  if((u.k!=='ratha'&&u.k!=='rathaM')||u.o!=='a'||u.wind>0||u.retreating)continue;
+  const target=u.tg;
+  if(!(target?.hp>0)||target.ld||!isHostile(u.t,target.t))continue;
+  const distance=d2(u.x,u.y,target);
+  const mode=u.k==='ratha'&&distance<=U.rathaM.rng?'melee':
+   u.k==='rathaM'&&distance>1.5?'ranged':null;
+  // The player command clears the route. Retain the strategic target and
+  // let the combat simulation recalculate a route for the new reach.
+  if(mode&&setRathaMode(u,mode)){u.o='a';u.tg=target}
+ }
+}
+
 function aiTeam(t,dt){if(!S||!Number.isInteger(t)||t<=0||t>=S.teamN||!Number.isFinite(dt)||dt<=0||!S.res?.[t])return;const A=S.ai[t]||(S.ai[t]={cd:1,wave:0,nx:0,kn:new Set()});A.cd-=dt;if(A.cd>0)return;A.cd=([4.5,3.2,2.4,1.8,1.35,1.05][diff])*(1+(t-1)*.05);const R=S.res[t],{my,vil,arm:fieldArmy,fish,scouts,galleys,bl,tc}=aiTeamRoster(t);if(!tc)return;
 const skirmish=!cmp;
 const relicHunt=!!(skirmish&&S.rel?.length);
@@ -41,6 +57,7 @@ if(skirmish)aiAssignMonkConversions(my,humanArmy,activeWave);
 const arm=skirmish?fieldArmy.filter(u=>u.k!=='mon'||u.o!=='r'&&u.o!=='v'&&!u.rel):fieldArmy;
 aiShareResources(t,A,R);
 aiRetreat(t,my,tc,bl);
+if(S.civ?.[t]===38)aiRathaStances(arm);
 aiTradeEscorts(A,my,arm,galleys,hostileFleet,humanArmy);
 aiManageFleetRepairs(t,my);
 const cnt=k=>bl.filter(b=>b.k===k&&b.hp>0).length;
