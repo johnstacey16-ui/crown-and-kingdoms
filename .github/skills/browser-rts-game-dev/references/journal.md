@@ -8,7 +8,7 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 - Verify simulation, AI, campaigns, multiplayer, art, assets and tooltips before calling a civilization complete.
 - Test the exact revision with quick and focused checks, standalone regressions, seeded skirmishes, 19 campaigns, Chromium and physical Series S Edge.
 - Use original sprites, play-scale screenshots, atlas and offline-cache tests. Check every movement, work, death and Elite state beyond procedural fallbacks.
-- **Controller safety:** keep official default mappings consistent across UI, input, overlays, focus and automated software checks. Only physical hardware establishes Xbox responsiveness and FPS.
+- Check default mappings in software and responsiveness on hardware.
 - **Security and saves:** validate all untrusted multiplayer commands at the authoritative receiver, preserve current-build save/load and deterministic game state, and avoid treating browser-host validation as full trusted-server security.
 - **Free-only releases** require the explicit `[deploy]` gate on `main`. A green development build does not establish production status.
 
@@ -95,3 +95,5 @@ At 12,000 characters, archive older entries at a pinned commit, retain lessons, 
 Kasbah reads allies once per tick. Check refunds after ageing up. Camel Archer art remains procedural.
 
 [65e8083](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/65e808309a31ff1b54788bc239e714635c14fc25) · 26 December 2026. Gate new Genitour orders on live allies. Preserve paid upgrades on reload after a split. 114 checks passed. Art remains procedural.
+
+26 December 2026 · [8e5a5e8](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/8e5a5e8c6bb0ff88da35ea49a2d6342a96e51578) — Test paired half-slot units at cap and refunds across Forced Levy. Six Malay regressions. Procedural art only.
