@@ -544,6 +544,15 @@
       "deathArt": "base-art fall transform"
     },
     {
+      "kind": "karambit",
+      "name": "Karambit Warrior",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
       "kind": "genitour",
       "name": "Genitour",
       "paintedBase": false,
@@ -1561,14 +1570,14 @@
     {
       "category": "Unit base artwork",
       "state": "present",
-      "evidence": "97 playable kinds; see catalogue",
+      "evidence": "98 playable kinds; see catalogue",
       "remaining": "play-scale faction/direction review"
     },
     {
       "category": "Unit animation",
       "state": "partial",
-      "evidence": "93 of 97 kinds have painted multi-frame movement/activity art",
-      "remaining": "4 kinds, independent directions, work variants and dedicated death sheets"
+      "evidence": "93 of 98 kinds have painted multi-frame movement/activity art",
+      "remaining": "5 kinds, independent directions, work variants and dedicated death sheets"
     },
     {
       "category": "Elite unit visuals",

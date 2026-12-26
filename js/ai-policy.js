@@ -188,6 +188,8 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['eliteAxeman',kind=>kind==='axe'],
  ['eliteLongbowman',kind=>kind==='lbow'],
  ['eliteGenitour',kind=>kind==='genitour'],
+ ['eliteKarambit',kind=>kind==='karambit'],
+ ['ut44p',kind=>kind==='mil'],
  ['eliteCamelArcher',kind=>kind==='camelArcher'],
  ['ut43p',kind=>kind==='camelArcher'||kind==='camel'],
  ['eliteMangudai',kind=>kind==='mgd'],
@@ -502,6 +504,7 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
   const centres=bl.filter(b=>b.k==='tc'&&b.done&&b.hp>0);
   return centres.some(b=>b.hp<b.mh*.8)?95:25+15*centres.length;
  }
+ if(k==='ut44')return bl.some(b=>b.k==='dock'&&b.done&&b.hp>0)?75:0;
  if(k==='ut43')return 35+25*bl.filter(b=>b.k==='castle'&&b.done&&b.hp>0).length;
  if(k==='ut31p')return 35+25*bl.filter(b=>b.k==='castle'&&b.done&&b.hp>0&&(b.mercKipchakClaims||0)<5).length;
  if(k==='ut28p'){

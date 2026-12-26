@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "inventoryVersion": "ck-current-medieval-roster-44-v1",
-  "description": "44 partial medieval civilizations (stable IDs 0–43), including Armenian and Georgian unique troops, research and combat mechanics. Mule Cart dedicated artwork and detailed automation balance, finished Fortified Church artwork, exact patch rules, original painted art and Xbox hardware acceptance remain incomplete.",
+  "inventoryVersion": "ck-current-medieval-roster-45-v1",
+  "description": "45 partial medieval civilizations (stable IDs 0–44), including Armenian and Georgian unique troops, research and combat mechanics. Mule Cart dedicated artwork and detailed automation balance, finished Fortified Church artwork, exact patch rules, original painted art and Xbox hardware acceptance remain incomplete.",
   "rulesets": [
     {
       "id": "medieval",
@@ -85,7 +85,7 @@
       },
       {
         "unit": "cavarch",
-        "civilizations": [2,3,4,8,9,10,11,12,13,16,17,18,22,23,24,25,27,28,29,30,31,32,43],
+        "civilizations": [2,3,4,8,9,10,11,12,13,16,17,18,22,23,24,25,27,28,29,30,31,32,43,44],
         "buildings": [
           "rng"
         ],
@@ -138,13 +138,7 @@
       },
       {
         "unit": "batele",
-        "civilizations": [
-          12,
-          27,
-          28,
-          37,
-          38
-        ],
+        "civilizations": [12,27,28,37,38,44],
         "buildings": [
           "stable"
         ],
@@ -1212,6 +1206,28 @@
         "infantryArmor": "cp",
         "archerArmor": "lr",
         "cavalryArmor": "cp",
+        "melee": "fib"
+      }
+    },
+    {
+      "id": 44,
+      "name": "Malay",
+      "uniqueUnit": "karambit",
+      "uniqueTechnology": "ut44",
+      "secondUniqueTechnology": "ut44p",
+      "eliteUpgrade": "eliteKarambit",
+      "rulepack": "medieval",
+      "status": "partial",
+      "researchFlags": {
+        "archery": "xat",
+        "coreMilitary": "mltphvaesk",
+        "field": "rh",
+        "monastery": "dfrhasbim",
+        "university": "mgkcbh",
+        "blacksmith": "irc",
+        "infantryArmor": "cp",
+        "archerArmor": "lr",
+        "cavalryArmor": "",
         "melee": "fib"
       }
     }

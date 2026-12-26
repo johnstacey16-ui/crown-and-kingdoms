@@ -6,10 +6,10 @@ const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 const inventory=read('data/civilizations.json'),graphics=read('docs/graphics-inventory.json'),atlas=read('assets/atlas-manifest.json');
 test('readiness metrics report actual content without claiming full completion',()=>{
  const r=professionalReadiness(inventory,graphics,atlas);
- assert.equal(r.metrics.civilizations,44);
- assert.equal(r.metrics.eliteResearchLines,44);
- assert.equal(r.metrics.secondUniqueTechnologies,44);
- assert.equal(r.metrics.totalUnits,97);
+ assert.equal(r.metrics.civilizations,45);
+ assert.equal(r.metrics.eliteResearchLines,45);
+ assert.equal(r.metrics.secondUniqueTechnologies,45);
+ assert.equal(r.metrics.totalUnits,98);
  assert.equal(r.metrics.paintedUnitBases,93);
  assert.equal(r.metrics.movementAndAttackSheets,93);
  assert.equal(r.metrics.independentDirectionArt,0);

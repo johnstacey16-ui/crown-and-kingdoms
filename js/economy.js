@@ -105,6 +105,7 @@ const capOf=t=>{
 };
 function isMountedUnit(kind){return !!(U[kind]?.mt||CAVARM.has(kind))}
 function unitPopulationTenths(team,kind){
+ if(kind==='karambit')return 5;
  const civ=S.civ?.[team],tech=S.tech?.[team];
  if(civ===38&&tech?.ut38p&&(kind==='vil'||kind==='mon'))return 9;
  if(civ===42&&tech?.ut42p&&isMountedUnit(kind))return 8;

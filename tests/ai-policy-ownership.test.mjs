@@ -184,6 +184,7 @@ function fishFixture({trap=false}={}){
  const context=vm.createContext({W,H,S,
   gp:(x,y)=>({x,y}),goalNear:n=>n,
   path:()=>canPath?[{x:18,y:18}]:null,
+  fishTrapCost:()=>100,
   deployFishTrap:()=>{
    trapDeployments++;
    if(trap)S.nodes.push({k:'f',fi:1,amt:100,x:23,y:20});

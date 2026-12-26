@@ -18,7 +18,7 @@ function menuHeading(label,x,y,w,size,align='left'){
  X.fillText(label,x,y,w);
 }
 function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
- if(!building&&(kind==='varangian'||kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow')){
+ if(!building&&(kind==='karambit'||kind==='varangian'||kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow')){
   // Match the live equipment until a dedicated portrait is painted.
   const mounted=kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow',scale=mounted?Math.min(w/52,h/54):Math.min(w/38,h/48);
   X.save();
