@@ -5,7 +5,7 @@
 (function(root){
   'use strict';
   const economicUnits=new Set(['vil','fish','cart','cog']);
-  const rankLabels=new Set(['camelArcher','mountedXbow','varangian','tk','woad','bers','mamel','jan','chuko','saml','ghulam','ballistaEle',
+  const rankLabels=new Set(['genitour','camelArcher','mountedXbow','varangian','tk','woad','bers','mamel','jan','chuko','saml','ghulam','ballistaEle',
     'conq','genoa','boyar','tarkan','huskarl','jaguar','plumed','kamayuk','shotel','gbeto','wagon','huszar','orgun','arambai','rattan','ele','cata','knight','kipchak','konnik','footkonnik']);
   function overviewRole(entity,isBuilding){
     if(!isBuilding)return economicUnits.has(entity.k)?'economy':

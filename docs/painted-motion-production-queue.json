@@ -31,6 +31,16 @@
       "reference": "assets/painted-motion-camel.webp"
     },
     {
+      "kind": "genitour",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Procedural horse and rider available.",
+      "identity": "Russet-clad mounted skirmisher in an indigo cloak riding a lean bay horse.",
+      "equipment": "Long iron-tipped javelin, spare shafts and a round shield in team colours.",
+      "motion": "Rise with the gait, brace heels and rotate the upper body to cast the javelin over the shoulder.",
+      "reference": "assets/painted-motion-cavarch.webp"
+    },
+    {
       "kind": "mountedXbow",
       "batch": 5,
       "state": "pending-generation",

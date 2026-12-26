@@ -177,3 +177,92 @@ test('Berber Villagers accelerate at Feudal and the naval bonus excludes land tr
   }
  }
 });
+
+function genitourGame(){
+ const run=fixture();
+ run(`S.civ=[0,43];S.el.fill(0);popLimit=200;
+  globalThis.range=addB(0,'rng',22,27,true);
+  globalThis.berberRange=addB(1,'rng',40,27,true);
+  globalThis.send=(value,team=0)=>CK_GAME_COMMANDS.execute({
+   type:value==='genitour'?'train':'research',entities:[range.netId],value
+  },team,2);
+  globalThis.optionFor=(value,world=S)=>CK_GAME_COMMANDS.buildingOptions(world,0,range).find(o=>o.value===value);
+  globalThis.preview=rel=>({...S,dip:[['self',rel],[rel,'self']]})`);
+ return run;
+}
+
+test('Genitour host orders use current alliances, age and resources while previews use supplied diplomacy',()=>{
+ const run=genitourGame();
+ assert.equal(run("trOf(berberRange).includes('genitour')"),true);
+ assert.equal(run("rsOf(berberRange).includes('eliteGenitour')"),true);
+ for(const key of ['genitour','eliteGenitour']){
+  assert.equal(run(`optionFor('${key}')`),undefined);
+  assert.ok(run(`optionFor('${key}',preview('ally'))`));
+  assert.equal(run(`send('${key}')`),false);
+ }
+ run("setDiplomacy(0,1,'ally');S.age[0]=1");
+ assert.equal(run("optionFor('genitour',preview('enemy'))"),undefined);
+ assert.equal(run("send('genitour')"),false);
+ run('S.age[0]=2');
+ assert.equal(run("send('eliteGenitour')"),false);
+ assert.equal(run("send('genitour',1)"),false);
+ assert.deepEqual(JSON.parse(run("JSON.stringify(optionFor('genitour').cost)")),{f:40,w:35});
+ run('S.res[0].w=34');
+ assert.equal(run("send('genitour')"),false);
+ assert.equal(run('S.res[0].f'),10000);
+ run('S.res[0].w=35');
+ assert.equal(run("send('genitour')"),true);
+ assert.equal(run('range.q[0].t'),25);
+ assert.equal(run('S.res[0].w'),0);
+ assert.equal(run('S.res[0].f'),9960);
+ run("setDiplomacy(0,1,'neutral');S.res[0].w=10000;upB(range,25)");
+ assert.equal(run("S.us.find(u=>u.k==='genitour').hp"),50);
+ assert.equal(run("send('genitour')"),false);
+});
+
+test('Paid Genitour research survives a broken alliance and reload without reopening new orders',()=>{
+ const run=genitourGame();
+ run(`setDiplomacy(0,1,'ally');globalThis.rider=addU(0,'genitour',26,32);rider.hp-=7`);
+ assert.equal(run("send('eliteGenitour')"),true);
+ assert.equal(run('S.res[0].f'),9500);
+ assert.equal(run('S.res[0].w'),9550);
+ assert.equal(run('range.rs.t'),60);
+ run("setDiplomacy(0,1,'enemy');upB(range,59)");
+ assert.equal(run('rider.hp'),43);
+ assert.equal(run("saveG(false,'genitour-rank')&&loadG(false,'genitour-rank')"),true);
+ run(`range=S.bs.find(b=>b.t===0&&b.k==='rng');rider=S.us.find(u=>u.k==='genitour');upB(range,1)`);
+ assert.equal(run('rider.hp'),48);
+ assert.equal(run('mhp(rider)'),55);
+ assert.equal(run('unitSight(rider)'),6);
+ assert.equal(run("unitName('genitour',0)"),'Elite Genitour');
+ assert.equal(run("send('genitour')"),false);
+ run("setDiplomacy(0,1,'ally')");
+ assert.equal(run("send('eliteGenitour')"),false);
+ assert.equal(run("send('genitour')"),true);
+ assert.equal(run('range.q[0].t'),23);
+ run('upB(range,23)');
+ assert.equal(run("S.us.find(u=>u.k==='genitour'&&u!==rider).hp"),55);
+});
+
+test('Genitour counter damage follows its own rank and keeps the minimum shooting distance',()=>{
+ const run=genitourGame();
+ run(`globalThis.rider=addU(1,'genitour',25,32);
+  globalThis.targets=['arc','spear','cavarch','mamel','mil'].map((k,i)=>addU(0,k,28,30+i));
+  globalThis.shots=()=>targets.map(target=>{
+   target.hp=500;dmgT(rider,target);return 500-target.hp+combatArmor(target,'p')
+  })`);
+ assert.equal(run('unitSight(rider)'),5);
+ assert.equal(run('attackMinimumRange(rider)'),1);
+ assert.equal(run('attackRange(rider)'),4);
+ assert.equal(run("combatArmor(rider,'p')"),4);
+ run('S.tech[0].elsk=1');
+ assert.equal(run("skirmisherBonus({k:'skirm',t:0},rider)"),2);
+ // Mounted archers take the archer bonus plus the Elite mounted bonus.
+ assert.deepEqual(JSON.parse(run('JSON.stringify(shots())')),[7,6,7,5,3]);
+ assert.equal(run("research(berberRange,'eliteGenitour')"),true);
+ run('upB(berberRange,60)');
+ assert.equal(run('unitSight(rider)'),6);
+ assert.equal(run('attackMinimumRange(rider)'),1);
+ assert.equal(run("skirmisherBonus({k:'skirm',t:0},rider)"),1);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(shots())')),[9,7,11,6,4]);
+});

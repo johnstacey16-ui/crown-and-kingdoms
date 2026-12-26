@@ -168,7 +168,7 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  elite:{k:'eliteMonaspa',n:'Elite Monaspa',cost:{f:1000,g:700},t:45,age:3,
   hpb:{monaspa:10},atkb:{monaspa:2},armor:{m:2}}},
 {n:'Berbers',uu:'camelArcher',baseBonus:{mountedArcher:4},
- d:'Faster Villagers and ships, cheaper Stable units from Castle Age and Camel Archers against mounted archers.',
+ d:'Faster Villagers and ships, cheaper Stable units from Castle Age and Camel Archers against mounted archers. Allies can train Genitours at Archery Ranges.',
  fx:t=>{},
  ut:{k:'ut43',n:'Kasbah',cost:{f:250,g:250},t:40,age:2,castleWorkRate:1.25,fx:t=>{S.tech[t].kasbah=1}},
  ut2:{k:'ut43p',n:'Maghrebi Camels',cost:{f:700,g:300},t:40,age:3,healthPerSecond:.25,fx:t=>{S.tech[t].maghrebiCamels=1}},
@@ -197,6 +197,8 @@ function uniqueTechnologyRangeBonus(kind,team,world=S){
  * Research is authorized through rsOf; these helpers only read the team's
  * confirmed research and matching unique unit. */
 function eliteUniqueUnitUpgrade(k,t,world=S){
+ // Paid allied upgrades stay with their owner after a diplomatic split.
+ if(k==='genitour')return world?.tech?.[t]?.eliteGenitour?TE.eliteGenitour:null;
  if(k==='mountedXbow')return world?.tech?.[t]?.heavyMountedXbow&&TE.heavyMountedXbow.civilizations.includes(world.civ?.[t])?TE.heavyMountedXbow:null;
  if(k==='varangian')return world?.tech?.[t]?.eliteVarangian&&REGIONAL_UNIT_ACCESS.some(r=>r.unit===k&&r.civilizations.includes(world.civ?.[t]))?TE.eliteVarangian:null;
  if(k==='steppe')return world?.tech?.[t]?.eliteSteppe&&REGIONAL_UNIT_ACCESS.some(r=>r.unit===k&&r.civilizations.includes(world.civ?.[t]))?TE.eliteSteppe:null;
@@ -237,7 +239,7 @@ function civilizationUniqueUnitTargetBonus(a,target){
  const civ=Number.isInteger(a?.t)?CIV[S?.civ?.[a.t]]:null;
  if(!civ||civ.uu!==a.k)return 0;
  const elite=eliteUniqueUnitUpgrade(a.k,a.t);
- if(a.k==='camelArcher')return !target.s&&SKIRM_CAV_ARCHER_KINDS.has(target.k)?civ.baseBonus.mountedArcher+(elite?.bonus?.mountedArcher||0):0;
+ if(a.k==='camelArcher')return !target.s&&SKIRM_CAV_ARCHER_KINDS.has(target.k)?civ.baseBonus.mountedArcher+(elite?.bonus?.mountedArcher||0)-genitourMountedResistance(target):0;
  if(a.k==='ghulam'){
   if(target.s)return CAVALRY_BUILDING_ATTACK_RESISTANCE.has(target.k)?0:2;
   if(target.k==='eagle')return 2;

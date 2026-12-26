@@ -484,8 +484,11 @@ function hasCircumnavigation(team,world=S){
 
 const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  if((b.k==='krepost'&&civs?.[b.t]!==29)||(b.k==='donjon'&&civs?.[b.t]!==34))return [];
- const l=regionalTrainables(b.k,civs?.[b.t]).filter(kind=>kind!=='condottiero'||
-  alliedCivilizationIds(b.t,{civ:civs,dip}).includes(15)),c=b.k==='castle'&&Number.isInteger(civs?.[b.t])&&CIV[civs[b.t]];
+ const l=regionalTrainables(b.k,civs?.[b.t]).filter(kind=>{
+  if(kind==='condottiero')return alliedCivilizationIds(b.t,{civ:civs,dip}).includes(15);
+  if(kind==='genitour')return alliedCivilizationIds(b.t,{civ:civs,dip}).includes(43);
+  return true;
+ }),c=b.k==='castle'&&Number.isInteger(civs?.[b.t])&&CIV[civs[b.t]];
  const civ=Number.isInteger(civs?.[b.t])?CIV[civs[b.t]]:null,core=civ&&CIV_CORE_MILITARY[civ.n];
  const eligible=core==null?l:l.filter(k=>!CORE_MILITARY_UNIT_KEYS[k]||core.includes(CORE_MILITARY_UNIT_KEYS[k]));
  // AoE2 Archery Range recruits Archer until the Crossbowman tech replaces it.
@@ -1033,6 +1036,7 @@ const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civ
  const regional=finalList.filter(k=>k!=='savar'||index===4).filter(k=>(k!=='heavyBatele'||index!==37)&&(k!=='imperialCamel'||index===13)&&(k!=='houfniceUpgrade'||index===36)&&(k!=='legionaryUpgrade'||index===40)&&(index!==40||!['twohand','champ'].includes(k))).filter(k=>{
   // Regional upgrade research and production share the same legal roster for
   // solo commands, host-validated multiplayer, AI and the Xbox technology tree.
+  if(k==='eliteGenitour')return !!world?.tech?.[b.t]?.eliteGenitour||alliedCivilizationIds(b.t,world).includes(43);
   if((k==='heavyMountedXbow'||k==='cranequins')&&!TE[k].civilizations.includes(index))return false;
   const upgradeUnit={heavyMountedXbow:'mountedXbow',cranequins:'mountedXbow',warHulk:'hulk',carrack:'hulk',wingedHussar:'winged',hcamel:'camel',eliteEagle:'eagle',eliteVarangian:'varangian',heavyCavArch:'cavarch',eliteTurtle:'turtle',eliteCaravel:'caravel',eliteLongship:'longship',heavyBatele:'batele',eliteShrivamsha:'shrivamsha',eliteSteppe:'steppe'}[k];
   return !upgradeUnit||REGIONAL_UNIT_ACCESS.some(rule=>rule.unit===upgradeUnit&&
@@ -1070,8 +1074,8 @@ function technologyTreeModel(team=0,world=S){
   const researchKeys=rsOf(ref,world.civ,world).filter(key=>!!TE[key]);
   // An allied upgrade already paid for keeps its timer after diplomacy changes.
   // Keep the order catalogue closed to new requests until the alliance returns.
-  if(kind==='rng'&&active.get('imperialSkirmisher')?.k===kind&&!researchKeys.includes('imperialSkirmisher'))
-   researchKeys.push('imperialSkirmisher');
+  if(kind==='rng')for(const key of ['imperialSkirmisher','eliteGenitour'])
+   if(active.get(key)?.k===kind&&!researchKeys.includes(key))researchKeys.push(key);
   const research=researchKeys.map(key=>{
    const d=TE[key],progress=researchProgress(ref,key,world);
    const producer=active.get(key),completed=progress.state==='researched';
