@@ -18,7 +18,7 @@ const pcGrid=(()=>{
   bar:{v:'eliteFireLancer',a:'man longs twohand champ legionaryUpgrade',s:'pike halb',d:'eliteVarangian',f:'eliteEagle',z:'squires',x:'arson',b:'gambesons'},
   rng:{a:'xbow arb',s:'elsk imperialSkirmisher',d:'heavyCavArch heavyMountedXbow',f:'cranequins',v:'eliteGenitour',z:'thumb',x:'parthianTactics'},
   stable:{a:'lcav huss wingedHussar',s:'cavl pala savar',d:'hcamel imperialCamel',z:'blood',x:'husb'},
-  siege:{v:'heavyRocketCart',a:'cappedRam siegeRam',s:'onager siegeOnager',d:'heavyScorp',f:'houfniceUpgrade'},
+  siege:{z:'siegeup',v:'heavyRocketCart',a:'cappedRam siegeRam',s:'onager siegeOnager',d:'heavyScorp',f:'houfniceUpgrade'},
   mill:{q:'coll plow crop'},folwark:{q:'coll plow crop'},lumber:{q:'axe saw twoManSaw'},
   mine:{q:'gmine veinSurvey',w:'smine quarryHaulage'},
   smith:{q:'atkR bodkin atkR2',w:'armR armR2 armR3',a:'forging ironCasting blastFurnace',s:'armI armI2 armI3',d:'armC armC2 armC3'}

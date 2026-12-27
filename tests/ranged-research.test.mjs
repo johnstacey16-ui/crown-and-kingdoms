@@ -69,3 +69,30 @@ for(const [tech,k,n] of [['lcav','scout',1],['cavl','knight',2],['hcamel','camel
  my.push({k,hp:10});
  check(true);
 }
+
+const grid=vm.runInNewContext(read('input-grid')+'\npcGrid');
+const workshop=vm.runInNewContext(read('config')+'\nB.siege.rs');
+for(const [key,tech,k] of [
+ ['a','cappedRam','ram'],['a','siegeRam','ram'],['s','onager','mang'],['s','siegeOnager','mang'],
+ ['d','heavyScorp','scor'],['f','houfniceUpgrade','bomb'],['z','siegeup','ram'],['z','siegeup','treb']
+]){
+ assert.ok(workshop.includes(tech));
+ const entry={type:'research',value:tech};
+ assert.equal(grid.building([entry],'siege',key),entry);
+ const site={k:k==='treb'?'castle':'siege',hp:200,done:true,q:[{k}]};
+ const ctx={civId:36,my:[],arm:[],bl:[site],vil:[],armyCounts:{ownCav:0,ownInf:0,ownRanged:0},humanSiege:3,humanInf:0};
+ const check=expected=>{
+  assert.equal(demand(0,tech,ctx),expected,tech);
+  assert.equal(priority(tech,ctx)>0,expected,tech);
+ };
+ check(true);
+ if(k==='scor')assert.equal(priority(tech,{...ctx,humanInf:6}),priority(tech,ctx)+25);
+ for(const change of [{hp:0},{done:false},{k:'bar'},{q:[{k:'siegeTower'}]}]){
+  ctx.bl=[{...site,...change}];
+  check(false);
+ }
+ ctx.my=[{k,hp:0},{k,hp:10,ld:true}];
+ check(false);
+ ctx.my.push({k,hp:10});
+ check(true);
+}
