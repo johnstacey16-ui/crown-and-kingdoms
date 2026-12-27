@@ -147,7 +147,7 @@ function combatArmor(t,cls){
  const turkishScoutArmor=cls==='p'&&!t.s&&t.k==='scout'&&S.civ?.[t.t]===9?1:0;
  const navalArmor=cls==='p'&&!t.s&&U[t.k]?.sh&&ta.careening?
   (S.civ?.[t.t]===27?1+Number(!!ta.dryDock):Number(t.k==='thirisadai')):0;
- const gambesons=cls==='p'&&t.k==='mil'&&ta.gambesons?1:0;
+ const gambesons=cls==='p'&&ta.gambesons&&TE.gambesons.recipients.includes(t.k)?1:0;
  const malian=cls==='p'&&!t.s&&S.civ?.[t.t]===23&&B.bar.tr.includes(t.k)?S.age[t.t]:0;
  const total=armor+malian+gambesons+bengaliMonk+navalArmor+romanInfantryArmor+romanNavalArmor+italianArmor+longshipArmor+parthianArmor+gunpowderArmor+turkishScoutArmor+supremacyArmor;
  return t.s?armor:total-Math.min(Math.max(0,total),strip);

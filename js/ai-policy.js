@@ -185,6 +185,7 @@ function aiNeedsRevolution(t,tc,vil,arm,food){
  return attackers>=Math.max(5,defenders+3);
 }
 const AI_CASTLE_RECIPIENTS=new Map([
+ ['gambesons',kind=>TE.gambesons.recipients.includes(kind)],
  ['eliteAxeman',kind=>kind==='axe'],
  ['eliteLongbowman',kind=>kind==='lbow'],
  ['eliteGenitour',kind=>kind==='genitour'],
@@ -551,6 +552,7 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
   for(const b of bl)if(b.done&&b.hp>0&&Array.isArray(b.q)){
    for(const order of b.q)if(order&&benefits(order.k,order))count++;
   }
+  if(k==='gambesons')return count>=2?55+Math.min(25,count*5)+(humanRanged>=3?30:0):0;
   if(k==='ut1')count+=bl.filter(b=>b.done&&b.hp>0&&B[b.k]?.atk==='tw').length;
   if(k==='ut26p'||k==='ut9p')count+=bl.filter(b=>b.done&&b.hp>0&&B[b.k]?.atk&&benefits(B[b.k].atk)).length;
   if(k==='ut3')count+=bl.filter(b=>b.done&&b.hp>0&&B[b.k]?.atk==='bta').length;
