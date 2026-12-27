@@ -10,13 +10,7 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 - Validate host commands and preserve deterministic saves.
 - **Free-only releases** require the explicit `[deploy]` gate on `main`. A green development build does not establish production status.
 
-## 2026-12-25 — Elite research and production
-
-[3c1ebee](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/3c1ebeeb6b7d8d04e4474a5815d6f01f04a1d17a) Count paid orders and dismounted Konniks. Exclude free Elite Kipchaks and check foundations.
-
-## 2026-12-25 — Founding bonuses and research
-
-[6c9c4a8](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/6c9c4a825a3f88ce79c455ae00f58d1bcdcfd609) Check both seats at setup and after building updates. Verify relic ownership separately from allied building speed. Reserve queued population before buying reinforcements. Hardware and balance checks remain open.
+[25 December records](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/e5d87bdff65c336a01db002d06e1f72b21944dc8/.github/skills/browser-rts-game-dev/references/journal.md) cover queued units, dismounted ranks and starting bonuses. Check both seats and reserve paid population.
 
 ## 2026-12-26 — Army composition and captured buildings
 
@@ -103,3 +97,5 @@ Check allies each tick and refunds after ageing.
 27 Dec 2026 · [7e1616a](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/7e1616a1e9eb08811444708b5cd53dde870ad87e) — Preserve wounds across Elite and Bloodlines changes. Six checks passed.
 
 27 Dec 2026 · [5cc7a5d](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/5cc7a5dfbd07b9332495148a7a9e82424e1a7bff) — Compare the mounted roster to Bloodlines and reload twice to catch duplicate HP. 71 targeted checks passed.
+
+27 Dec 2026 · [a15586d](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/a15586d8568458672417d79e4ee423596cd1054b) — Share armour recipients with AI. Refund legacy orders at their original price. Eight targeted checks passed.
