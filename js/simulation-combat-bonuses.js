@@ -91,7 +91,7 @@ function incaVillagerBlacksmith(team){
 
 const MOUNTED_ARCHER_KINDS=new Set(['genitour','camelArcher','mountedXbow','cavarch','eled','kipchak','mgd','ratha','rathaM','wagon']);
 function parthianTacticsApplies(kind,tech){
- return !!tech?.parthianTactics&&(kind==='arambai'||kind!=='rathaM'&&MOUNTED_ARCHER_KINDS.has(kind));
+ return !!tech?.parthianTactics&&TE.parthianTactics.recipients.includes(kind);
 }
 
 // Shared Blacksmith tier values; the final tier grants two pierce armour
@@ -790,7 +790,7 @@ function rangedAccuracy(a){
  const d=U[a.k];if(!d)return 1;
  if(a.k==='treb'&&S.civ?.[a.t]===17)return d.acc+.35;
  if(a.k==='arambai'||a.k==='jan')return eliteUniqueUnitUpgrade(a.k,a.t)?.accuracy??d.acc;
- if(S.tech[a.t]?.thumb&&(['arc','xbow','skirm','genitour','slinger','cavarch','camelArcher','mountedXbow','rattan','ratha'].includes(a.k)))return 1;
+ if(S.tech[a.t]?.thumb&&TE.thumb.recipients.includes(a.k))return 1;
  if(a.k==='rattan'||a.k==='ratha')return eliteUniqueUnitUpgrade(a.k,a.t)?.accuracy??d.acc;
  if(a.k==='skirm'&&S.tech[a.t]?.imperialSkirmisher)return .95;
  return a.k==='xbow'&&S.tech[a.t]?.arb?.9:(d.acc??1);
@@ -834,7 +834,7 @@ function attackReload(u){
  if(u.k==='scor'&&S.civ?.[u.t]===40&&S.tech?.[u.t]?.ut40)return base/TE.ut40.attackRate.scor;
  const aura=romanCenturionAura(u);
  if(aura)return base/aura.attackRate;
- if(S.civ?.[u.t]===37&&['skirm','eled'].includes(u.k))return base/1.25;
+
  if(S.civ?.[u.t]===11){
   if(S.age?.[u.t]>=1&&INFARM.has(u.k))return base*.75;
   if(u.k==='treb'&&S.tech[u.t]?.ut11p)return base*.75;
@@ -844,7 +844,8 @@ function attackReload(u){
  // 25% faster attack rate means a cooldown of 1 / 1.25 (not -25%).
  if((u.k==='fire'||u.k==='dromon')&&S.civ?.[u.t]===3)return base/1.25;
  // Apply rate bonuses before Thumb Ring. Melee Ratha retain their normal cadence.
- const rate=S.civ?.[u.t]===14&&GUNPOWDER_UNITS.has(u.k)?1.18:
+ const rate=S.civ?.[u.t]===37&&(u.k==='skirm'||u.k==='eled')?1.25:
+  S.civ?.[u.t]===14&&GUNPOWDER_UNITS.has(u.k)?1.18:
   S.civ?.[u.t]===22&&(u.k==='arc'||u.k==='xbow')?1.18:
   S.civ?.[u.t]===2&&u.k!=='rathaM'&&MOUNTED_ARCHER_KINDS.has(u.k)?1.25:
   S.civ?.[u.t]===38&&S.tech?.[u.t]?.ut38&&PAIKS_UNITS.has(u.k)?1.2:1;

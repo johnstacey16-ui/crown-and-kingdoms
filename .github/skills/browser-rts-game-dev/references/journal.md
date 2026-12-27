@@ -12,6 +12,10 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 [25 December records](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/e5d87bdff65c336a01db002d06e1f72b21944dc8/.github/skills/browser-rts-game-dev/references/journal.md) cover queued units, dismounted ranks and starting bonuses. Check both seats and reserve paid population.
 
+## 2026-12-27 — Ranged research
+
+Use the same recipient lists for AI demand and combat. Test reload separately from accuracy. A Skirmisher gains accuracy alone. Check demand just below the threshold, then add one matching paid order and vary building readiness.
+
 ## 2026-12-26 — Army composition and captured buildings
 
 [014b28a](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/014b28a1e18f9d4a80c06b7132c1324b2d083aae) passed 336 local tests. Match AI demand to combat classes, count paid orders only at live sites and test actual research payments after ownership changes. The captured church fixture assigns ownership directly. Conversion and balance still need playtesting.
@@ -60,42 +64,10 @@ At 12,000 characters, archive older entries at a pinned commit, retain lessons, 
 
 [Payment, hunting, alliances and automatic research](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/a6a6e9d1cb104115bea7c0fba0c8e3afeccb8d8f/.github/skills/browser-rts-game-dev/references/journal.md#19-december-2026--paying-for-upgrades). Test actual payments, refunds, queues and sight after ownership or team changes.
 
-### 20 December 2026 — Hull upgrades
+### 20–26 December 2026
 
-- [41433a5](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/41433a50397dc1076a3ed9209e2e30979c270413) calculates age HP from the promoted hull. Check a damaged ship after promotion, conversion and two reloads. Keep flat research bonuses separate.
+[Archived entries and evidence](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/f569a64f099d6f6d7f5f6317d58a128fc844b0ba/.github/skills/browser-rts-game-dev/references/journal.md#20-december-2026--hull-upgrades)
 
-### 21 December 2026 — Civilization previews
+### 27 December 2026 — Stable upgrades
 
-- [6e0a5bd](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/6e0a5bde815537a645ca01e68096233e807751dd) isolates preview prices. Check both recruit and prerequisite ages. [53c462e](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/53c462eb32b7cc8dd69662198cbe592c32335be6) packs first poses together. Time the first gallery draw in Chromium before testing repeat visits. Series S remains open.
-
-### 21 December 2026 — Deterministic AI decisions
-
-- [eaff519](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/eaff51926f5976d6132c3b95645ee944ef4caeae) matched all three baseline skirmish logs. Rank counters once per pass. Check queues, rejected orders and fallback draws.
-- [f217fe8](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/f217fe8669a4ca4fa21283b30d96bdef32a7c799) matched 688 research cases. Keep the first tied choice and recheck budgets after payment. Series S timing remains open.
-
-### 21 December 2026 — Research eligibility
-
-- [95059f6](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/95059f60763251027744bdc2da17d5b9528c43b0) passed 221 targeted tests. Read eligibility from the supplied world and recheck live orders. Test a stale wheel and a guest preview before checking the controls on hardware.
-
-### 22 December 2026 — Input and controls
-
-- [76a5450](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/76a54509c073d0a22bc37174bbaf6fb6041976e8) passed 141 targeted tests. Bind grid keys to catalogue IDs. Test scaled clicks without a pad, then check controller handover on Series S.
-- [29cccb3](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/29cccb386fc698e6f7e8e46f3e0c40aa9ff47c3f) passed 153 tests. Keep guide tabs separate from prompt settings. Verify real pads after simulated switching.
-
-### 26 Dec 2026 · [11be341](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/11be34175dbb7e309ae072b73ce0c2de3b8a4538)
-
-Check allies each tick and refunds after ageing.
-
-[65e8083](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/65e808309a31ff1b54788bc239e714635c14fc25) · 26 December 2026. Gate new orders on allies and retain paid upgrades.
-
-26 Dec 2026 · [8e5a5e8](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/8e5a5e8c6bb0ff88da35ea49a2d6342a96e51578) — Check half-slot caps and Forced Levy refunds.
-
-26 Dec 2026 · [df51da4](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/df51da4fa91024d995332d75afc9cf8dae8ffddb) — Check for duplicate Elite range bonuses.
-
-26 Dec 2026 · [ba15f2c](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/ba15f2cc39110fc2ff81cf5454b47b6c6b01b262) — Test siege roles and fogged shots.
-
-27 Dec 2026 · [7e1616a](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/7e1616a1e9eb08811444708b5cd53dde870ad87e) — Preserve wounds across Elite and Bloodlines changes. Six checks passed.
-
-27 Dec 2026 · [5cc7a5d](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/5cc7a5dfbd07b9332495148a7a9e82424e1a7bff) — Compare the mounted roster to Bloodlines and reload twice to catch duplicate HP. 71 targeted checks passed.
-
-27 Dec 2026 · [a15586d](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/a15586d8568458672417d79e4ee423596cd1054b) — Share armour recipients with AI. Refund legacy orders at their original price. Eight targeted checks passed.
+Share demand thresholds between the planner and scoring. Test the last required rider in a paid queue, then destroy the Stable and verify demand drops. Keep counts and research assertions in sync with the test inventory.
