@@ -1006,12 +1006,18 @@ const PARTHIAN_TACTICS_CIVILIZATIONS=new Set(['Bulgarians','Burmese','Cumans','G
 // Update 188329 technology 15.
 const GUILDS_EXCLUSIONS=new Set(['Aztecs','Chinese','Franks','Gurjaras','Hindustanis','Khmer',
  'Magyars','Malay','Mongols','Poles','Saracens','Slavs','Vikings']);
+// Barracks research access, https://aoe2guide.com/en/techs/
+const GAMBESONS_CIVS=new Set(['Armenians','Aztecs','Bengalis','Britons','Bulgarians','Burmese',
+ 'Byzantines','Celts','Dravidians','Franks','Georgians','Japanese','Persians','Portuguese',
+ 'Saracens','Sicilians','Slavs','Spanish','Teutons']);
+const NO_SQUIRES=new Set(['Celts','Gurjaras','Khmer','Magyars','Portuguese']);
 const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civs})=>{
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
  const l=(B[b.k]?.rs||[]).filter(k=>(!TE[k]?.miningResource||civilizationBuildingAllowed(b.k,b.t,civs))&&(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index))&&
   (k!=='bombardTower'||BOMBARD_TOWER_CIVILIZATIONS.includes(index))&&
-  (k!=='squires'||index!==6)&&
-  (k!=='gambesons'||index===16)&&
+  (k!=='squires'||!NO_SQUIRES.has(c?.n))&&
+  (k!=='arson'||index!==18&&index!==40)&&
+  (k!=='gambesons'||GAMBESONS_CIVS.has(c?.n))&&
   (k!=='parthianTactics'||PARTHIAN_TACTICS_CIVILIZATIONS.has(c?.n))&&
   (index===27||index===28||index===44&&k!=='twoManSaw'||!['twoManSaw','fishingLines','gillnets'].includes(k))&&
   (index===27||!['careening','dryDock','clinkerConstruction','carvelHull','demolitionShip','heatedShot'].includes(k))&&!(index===27&&['galleon','fastFire','navalAtk','navalHull'].includes(k)));

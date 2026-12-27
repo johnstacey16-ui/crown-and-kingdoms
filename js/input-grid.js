@@ -15,7 +15,7 @@ const pcGrid=(()=>{
  };
  const upgrades={
   tc:{a:'loom',s:'wheel handcart',z:'age'},
-  bar:{v:'eliteFireLancer',a:'man longs twohand champ legionaryUpgrade',s:'pike halb',d:'eliteVarangian',f:'eliteEagle',z:'squires',x:'arson'},
+  bar:{v:'eliteFireLancer',a:'man longs twohand champ legionaryUpgrade',s:'pike halb',d:'eliteVarangian',f:'eliteEagle',z:'squires',x:'arson',b:'gambesons'},
   rng:{a:'xbow arb',s:'elsk imperialSkirmisher',d:'heavyCavArch heavyMountedXbow',f:'cranequins',v:'eliteGenitour',z:'thumb',x:'parthianTactics'},
   stable:{a:'lcav huss wingedHussar',s:'cavl pala savar',d:'hcamel imperialCamel',z:'blood',x:'husb'},
   siege:{v:'heavyRocketCart',a:'cappedRam siegeRam',s:'onager siegeOnager',d:'heavyScorp',f:'houfniceUpgrade'},

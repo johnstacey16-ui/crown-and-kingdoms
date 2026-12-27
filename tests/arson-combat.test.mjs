@@ -6,7 +6,7 @@ const config = readFileSync(new URL('../js/config.js', import.meta.url), 'utf8')
 const bonuses = readFileSync(new URL('../js/simulation-combat-bonuses.js', import.meta.url), 'utf8');
 const { B, TE, U } = vm.runInNewContext(config + '\n;({B,TE,U})');
 assert.ok(B.bar.rs.includes('arson'), 'Barracks offers Arson');
-assert.equal(TE.arson.age, 2, 'Arson requires Castle Age');
+assert.equal(TE.arson.age, 1, 'Arson requires Feudal Age');
 
 assert.ok(bonuses.includes('function dmgT(a,t){'), 'combat owner must retain direct damage');
 const S = { tech: [{ arson: 1 }, {}], us: [], bs: [], ping: null, t: 0, al: 0 };

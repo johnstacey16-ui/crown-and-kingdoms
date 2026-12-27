@@ -145,6 +145,7 @@ function treeCtl(){
 }
 // Supplement command tooltips for effects applied by simulation rules.
 const TREE_EFFECTS={
+ gambesons:'+1 pierce armour for the Militia line, Varangian Guards and Fire Lancers.',
  eliteTarkan:'+50 HP, +3 attack, +1 pierce armour, +2 sight and stronger building attacks.',
  eliteFireLancer:'+20 HP, +1 attack, +1 armour and stronger cavalry counters.',
  heavyRocketCart:'+20 HP, +2 pierce armour, +1 range and 10 rockets. Can fell trees.',
