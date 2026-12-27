@@ -216,14 +216,17 @@ test('Byzantine allies double monk healing once per pulse, following live diplom
  const c=fixture();
  c.run("monk.st=4;S.civ=[8,3];S.dip=createDiplomacy(2);globalThis.patient=addU(0,'mil',21,21);patient.hp=10;target.hp=10");
  assert.equal(c.run('upU(monk,DT);patient.hp'),14,'enemy grants no bonus');
+ assert.equal(c.run('target.hp'),10,'enemy receives no healing');
  c.run("S.dip[0][1]=S.dip[1][0]='ally'");
  assert.equal(c.run('upU(monk,.5);patient.hp'),14,'cadence is unchanged');
  assert.equal(c.run('upU(monk,.5);patient.hp'),22,'ally doubles each pulse');
+ assert.equal(c.run('target.hp'),18,'ally receives one boosted pulse');
  assert.equal(c.run("S.dip=createDiplomacy(2);upU(monk,1);patient.hp"),26,'alliance ended');
+ assert.equal(c.run('target.hp'),18,'former ally receives no healing');
  assert.equal(c.run('S.civ[0]=3;patient.hp=10;upU(monk,1);patient.hp'),18,'owner receives bonus');
  assert.equal(c.run("S.dip[0][1]=S.dip[1][0]='ally';upU(monk,1);patient.hp"),26,'two Byzantines do not stack');
  assert.equal(c.run('patient.hp=mhp(patient)-1;upU(monk,1);patient.hp'),c.run('mhp(patient)'));
- assert.equal(c.run('target.hp'),10,'healing keeps its existing ownership rules');
+ assert.equal(c.run('target.hp'),34,'two further allied pulses heal 8 HP each');
 });
 
 test('Teuton alliances delay live conversions once and changing alliances affects the next roll',()=>{
