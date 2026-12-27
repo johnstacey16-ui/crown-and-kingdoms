@@ -4,10 +4,8 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 ## Lessons retained
 
-- Share civ, unit, building, research and AI rules across the host, menus, tree and saves.
-- Verify simulation, AI, campaigns, multiplayer, art, assets and tooltips before calling a civilization complete.
-- Test the exact revision with quick and focused checks, standalone regressions, seeded skirmishes, 19 campaigns, Chromium and physical Series S Edge.
-- Use original sprites, play-scale screenshots, atlas and offline-cache tests. Check every movement, work, death and Elite state beyond procedural fallbacks.
+- Share rules across simulation, UI, saves and AI. Use focused batch checks and reserve broader runs for risks and milestones. Verify all release gates on the release revision, including Chromium and Series S.
+- Verify original art, animation, offline fallback and multiplayer separately.
 - Check default mappings in software and responsiveness on hardware.
 - Validate host commands and preserve deterministic saves.
 - **Free-only releases** require the explicit `[deploy]` gate on `main`. A green development build does not establish production status.
@@ -103,3 +101,5 @@ Check allies each tick and refunds after ageing.
 26 Dec 2026 · [ba15f2c](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/ba15f2cc39110fc2ff81cf5454b47b6c6b01b262) — Test siege roles and fogged shots.
 
 27 Dec 2026 · [7e1616a](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/7e1616a1e9eb08811444708b5cd53dde870ad87e) — Preserve wounds across Elite and Bloodlines changes. Six checks passed.
+
+27 Dec 2026 · [5cc7a5d](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/5cc7a5dfbd07b9332495148a7a9e82424e1a7bff) — Compare the mounted roster to Bloodlines and reload twice to catch duplicate HP. 71 targeted checks passed.

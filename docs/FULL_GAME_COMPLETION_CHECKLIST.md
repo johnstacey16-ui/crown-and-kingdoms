@@ -114,6 +114,8 @@ No named medieval roster gaps remain.
 
 ### Units, buildings and shared systems
 
+Bloodlines now covers all mounted forms, including both Ratha stances. The [Stable reference](https://aoe2guide.com/en/techs/) gives 50 seconds from Feudal and 150 food plus 100 gold. Husbandry costs 150 food from Castle Age. Bengalis, Gurjaras and Armenians gain Bloodlines access. Burgundians lose new orders. Existing research survives reload.
+
 | AUD scope | State and remaining work | Source owner / completion evidence |
 | --- | --- | --- |
 | AUD-019/020/023 | PARTIAL: version-pinned complete unit/tech/building trees; new DLC exclusions and age rules; descriptions and full catalogue validation | `js/config.js`, `js/civilizations.js`, `js/kingdom.js`; test every actual order and projected world |
