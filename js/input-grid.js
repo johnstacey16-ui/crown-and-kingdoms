@@ -13,7 +13,10 @@ const pcGrid=(()=>{
   monastery:['mon'],fchurch:['mon','warpriest'],market:['cart'],dock:['fish','cog','trn','gal','fire'],
   krepost:['konnik'],donjon:['serjeant']
  };
+ const monastic={e:'devotion faith',r:'heresy',t:'herbalMedicine',
+  a:'redemption',s:'atonement',d:'sanctity',f:'fervor',g:'blockPrinting',z:'illumination',x:'theocracy'};
  const upgrades={
+  monastery:monastic,fchurch:monastic,
   tc:{a:'loom',s:'wheel handcart',z:'age'},
   bar:{v:'eliteFireLancer',a:'man longs twohand champ legionaryUpgrade',s:'pike halb',d:'eliteVarangian',f:'eliteEagle',z:'squires',x:'arson',b:'gambesons'},
   rng:{a:'xbow arb',s:'elsk imperialSkirmisher',d:'heavyCavArch heavyMountedXbow',f:'cranequins',v:'eliteGenitour',z:'thumb',x:'parthianTactics'},

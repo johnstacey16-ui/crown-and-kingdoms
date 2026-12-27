@@ -132,3 +132,52 @@ for(const [tech,eligible] of Object.entries({
   check(tech!=='heatedShot');
  }
 }
+
+for(const kind of ['monastery','fchurch']){
+ const options=B[kind].rs.map(value=>({type:'research',value}));
+ for(const key of grid.rows){
+  for(let option;(option=grid.building(options,kind,key));)option.completed=true;
+ }
+ assert.ok(options.every(o=>o.completed));
+}
+{
+ const church={k:'fchurch',done:true,hp:200,q:[{k:'warpriest'},{k:'mon'}]};
+ const ctx={my:[],arm:[],vil:[],bl:[church],armyCounts:{},humanSiege:0};
+ const score=k=>priority(k,ctx);
+ const sanctity=score('sanctity');
+ assert.equal(score('theocracy'),0);
+ church.q.pop();
+ assert.ok(score('sanctity')<sanctity);
+ church.q=[{k:'mon'},{k:'mon'}];
+ assert.ok(score('theocracy')>0);
+ assert.ok(priority('redemption',{...ctx,humanSiege:1})>score('redemption'));
+ church.hp=0;
+ assert.equal(score('theocracy'),0);
+}
+{
+ const monk={k:'mon',t:0,o:'i',x:0,y:0,hp:10};
+ const foe={...monk,t:1,x:3,o:'v',tg:{t:0}};
+ const knight={k:'knight',x:1,y:0,t:1,hp:30};
+ const world={us:[monk,foe,knight],tech:[{},{}]};
+ const combat=read('simulation-combat-bonuses');
+ const canConvert=vm.runInNewContext(combat+'\ncanConvert',{U,S:world,isHostile:(a,b)=>a!==b});
+ const assign=vm.runInNewContext(policy+'\naiAssignMonkConversions',{U,canConvert,
+  conversionRange:()=>6,d2:(x,y,e)=>e.x,beginConversion:([m],e)=>m.tg=e});
+ assign([monk],[knight,foe]);
+ assert.equal(monk.tg,knight);
+ world.tech[0].atonement=1;
+ assign([monk],[knight,foe]);
+ assert.equal(monk.tg,foe);
+ knight.tg=monk;
+ assign([monk],[knight,foe]);
+ assert.equal(monk.tg,knight);
+}
+{
+ const source=read('simulation-unit-behaviour');
+ const units=['mon','mil','mil','mil','ram','gal','mil','mil'].map((k,i)=>({k,t:[0,0,1,2,1,1,1,1][i],hp:8,x:i===7?5:0,y:0,ld:i===6}));
+ const pulse=source.slice(source.indexOf("if(u.k==='mon'&&u.hp>0"),source.indexOf("if(u.k==='mon'&&u.o==='a')"));
+ assert.ok(pulse.length);
+ vm.runInNewContext(source.slice(source.indexOf('function canReceiveFieldHealing'),source.indexOf('function tickWarriorPriestHealing'))+pulse,
+ {U,S:{us:units},u:units[0],dt:1,mhp:()=>10,mechanicalSiege:k=>k==='ram',civilizationTeamBonusFactor:()=>1,diplomacyRelation:(a,b)=>b===1?'ally':'enemy'});
+ assert.deepEqual(units.map(u=>u.hp),[8,10,10,8,8,8,8,8]);
+}
