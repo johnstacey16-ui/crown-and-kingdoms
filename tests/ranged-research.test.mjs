@@ -46,3 +46,26 @@ for(const [tech,k,n] of [['thumb','kipchak',2],['parthianTactics','ratha',2],['h
  range.q=[{k:'knight'}];
  assert.equal(score(),0,tech);
 }
+
+const demand=vm.runInNewContext(policy+'\n;aiResearchHasDemand',{TE,U,S});
+for(const [tech,k,n] of [['lcav','scout',1],['cavl','knight',2],['hcamel','camel',2],['imperialCamel','camel',3],['heavyBatele','batele',3],['eliteShrivamsha','shrivamsha',3]]){
+ const my=Array.from({length:n-1},()=>({k,hp:10}));
+ my.push({k,hp:0},{k,hp:10,ld:true});
+ const stable={k:'stable',done:true,hp:100,q:[{k}]};
+ const ctx={my,arm:my,bl:[stable],vil:[],armyCounts:{ownInf:0,ownCav:0,ownRanged:0},humanCav:0};
+ const check=expected=>{
+  assert.equal(demand(0,tech,ctx),expected,tech);
+  assert.equal(priority(tech,ctx)>0,expected,tech);
+ };
+ check(true);
+ if(k==='camel')assert.equal(priority(tech,{...ctx,humanCav:3}),priority(tech,ctx)+20);
+ for(const change of [{done:false},{hp:0},{k:'bar'},{q:[{k:'mil'}]}]){
+  const saved={...stable};
+  Object.assign(stable,change);
+  check(false);
+  Object.assign(stable,saved);
+ }
+ stable.q=[];
+ my.push({k,hp:10});
+ check(true);
+}

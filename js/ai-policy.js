@@ -316,6 +316,20 @@ function aiDockRecipients(k,my,bl){
  return my.filter(u=>u.hp>0&&!u.ld&&kinds.includes(u.k)).length+
   kinds.reduce((n,kind)=>n+aiQueuedUnits(docks,kind),0);
 }
+// Minimum investment before buying a line upgrade. Only paid orders at
+// working Stables count toward the next rank.
+const AI_STABLE_LINES=new Map([
+ ['lcav',['scout',1]],['cavl',['knight',2]],['hcamel',['camel',2]],
+ ['imperialCamel',['camel',3]],['heavyBatele',['batele',3]],['eliteShrivamsha',['shrivamsha',3]]
+]);
+function aiStableRecipients(k,my,bl){
+ const [kind]=AI_STABLE_LINES.get(k);
+ let n=0;
+ for(const u of my)if(u.k===kind&&u.hp>0&&!u.ld)n++;
+ for(const b of bl)if(b.k==='stable'&&b.done&&b.hp>0&&Array.isArray(b.q))
+  for(const order of b.q)if(order?.k===kind)n++;
+ return n;
+}
 const AI_DEFENSIVE_TECHS=new Map([
  ['ut4p',kind=>kind==='castle'],
  ['ut5',kind=>kind==='castle'],
@@ -333,6 +347,7 @@ function aiResearchHasDemand(t,k,{my,arm,vil,bl,humanShips},resources){
  const hasWorkerGroup=resource=>vil.filter(u=>
   u.hp>0&&!u.ld&&u.o==='g'&&u.ct===resource).length>=3;
  if(TE[k].miningResource)return hasWorkerGroup(TE[k].miningResource);
+ if(AI_STABLE_LINES.has(k))return aiStableRecipients(k,my,bl)>=AI_STABLE_LINES.get(k)[1];
  if(AI_DOCK_LINES.has(k))return aiDockRecipients(k,my,bl)>0;
 
  switch(k){
@@ -390,7 +405,7 @@ const AI_BASE_RESEARCH_PRIORITY=Object.freeze({
  plow:70,crop:60,carry:58,
  forging:62,ironCasting:69,blastFurnace:72,atkR:62,atkR2:72,bodkin:69,ballistics:73,thumb:67,armI:60,armI2:64,
  armI3:66,armR:60,armR2:64,armR3:66,armC:60,armC2:64,armC3:66,man:65,longs:66,twohand:65,champ:64,cons:62,pike:63,
- halb:66,husb:64,blood:68,squires:64,arson:56,xbow:70,arb:65,elsk:64,imperialSkirmisher:64,lcav:62,cavl:65,
+ halb:66,husb:64,blood:68,squires:64,arson:56,xbow:70,arb:65,elsk:64,imperialSkirmisher:64,lcav:62,cavl:65,hcamel:63,
  pala:68,savar:68,imperialCamel:55,huss:65,siegeup:54,onager:60,siegeOnager:52,cappedRam:56,siegeRam:52,
  heavyScorp:56,houfniceUpgrade:56,galleon:59,fastFire:59,heavyBatele:62,eliteShrivamsha:52,eliteCaravel:60,
  eliteEagle:66,heavyCavArch:57,hoardings:48,arch:54,crane:50,mas:52,slit:45,fw:35,gtow:40,keep:36,navalAtk:55,
@@ -485,10 +500,12 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
   const n=aiDockRecipients(k,my,bl);
   score+=n>=2?60:n?12:-48;
  }
- if(k==='imperialCamel'){
-  const camels=arm.filter(u=>u.k==='camel'&&u.hp>0&&!u.ld).length;
-  score+=camels>=3?45:camels?10:-50;
-  if(humanCav>=3)score+=20;
+ if(AI_STABLE_LINES.has(k)){
+  const [kind,minimum]=AI_STABLE_LINES.get(k);
+  const count=aiStableRecipients(k,my,bl);
+  if(count<minimum)return 0;
+  const counter=kind==='camel'&&humanCav>=3?20:0;
+  return score+Math.min(40,count*8)+counter;
  }
  if(k==='eliteSteppe'){
   // Match the four-rider investment threshold for Paladin and Hussar.
