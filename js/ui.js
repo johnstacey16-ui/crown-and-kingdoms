@@ -175,7 +175,7 @@ const TREE_EFFECTS={
  blockPrinting:'Adds 3 conversion range.',illumination:'Monks recover faith faster.',
  theocracy:'Only one monk spends faith on a group conversion.',herbalMedicine:'Garrisoned units heal faster.',
  atkR:'Arrow weapons gain 1 attack.',bodkin:'Arrow weapons gain another 1 attack.',atkR2:'Arrow weapons gain another 1 attack.',
- thumb:'Improves archer accuracy and firing speed.',parthianTactics:'Mounted archers gain armour.',
+ thumb:'Perfect aim at stationary targets. Most archers reload faster.',parthianTactics:'Mounted archers gain +1 melee and +2 pierce armour, +2 vs spears.',
  husb:'Mounted units move 10% faster.',cons:'Military buildings train troops faster.',
  siegeEngineers:'Improves siege range and damage against buildings.',siegeup:'Adds health and attack to siege units.',
  navalAtk:'Selected warships gain 3 attack.',navalHull:'Ships gain additional hit points.',
