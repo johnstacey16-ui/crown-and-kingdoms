@@ -75,3 +75,7 @@ Share demand thresholds between the planner and scoring. Test the last required 
 ### 27 December 2026 — Siege Workshop
 
 Check both the research site and the training site. Reinforced Siege Engines affects trebuchets queued at Castles as well as Workshop units. Test both queues and exclude destroyed buildings. Preserve the technology ID when clarifying duplicate names.
+
+### 27 December 2026 — University defence
+
+Use building IDs for minimum range and weapon IDs for projectile bonuses. Compare AI demand and priority with damaged, unfinished and destroyed sites. Test chained shortcuts after the earlier research completes.

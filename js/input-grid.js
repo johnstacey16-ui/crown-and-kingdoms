@@ -19,6 +19,9 @@ const pcGrid=(()=>{
   rng:{a:'xbow arb',s:'elsk imperialSkirmisher',d:'heavyCavArch heavyMountedXbow',f:'cranequins',v:'eliteGenitour',z:'thumb',x:'parthianTactics'},
   stable:{a:'lcav huss wingedHussar',s:'cavl pala savar',d:'hcamel imperialCamel',z:'blood',x:'husb'},
   siege:{z:'siegeup',v:'heavyRocketCart',a:'cappedRam siegeRam',s:'onager siegeOnager',d:'heavyScorp',f:'houfniceUpgrade'},
+  univ:{q:'mas arch',w:'crane',e:'fw',r:'gtow keep',t:'slit',
+   a:'murderHoles',s:'ballistics',d:'chem',f:'bombardTower',g:'siegeEngineers',
+   z:'careening dryDock',x:'clinkerConstruction carvelHull',c:'heatedShot'},
   mill:{q:'coll plow crop'},folwark:{q:'coll plow crop'},lumber:{q:'axe saw twoManSaw'},
   mine:{q:'gmine veinSurvey',w:'smine quarryHaulage'},
   smith:{q:'atkR bodkin atkR2',w:'armR armR2 armR3',a:'forging ironCasting blastFurnace',s:'armI armI2 armI3',d:'armC armC2 armC3'}

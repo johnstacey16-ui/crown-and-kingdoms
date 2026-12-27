@@ -356,11 +356,24 @@ const AI_DEFENSIVE_TECHS=new Map([
 ]);
 function aiArmyDependentCastleTech(k){return k==='ut13p'||k==='ut16'||AI_DEFENSIVE_TECHS.has(k)||AI_CASTLE_RECIPIENTS.has(k)}
 function aiWorkingBarracks(b){return b.k==='bar'&&b.done&&b.hp>0}
+// Match each defensive technology to the weapon or building it changes.
+const AI_UNIVERSITY_DEFENCES=new Map([
+ ['fw',b=>b.k==='wall'||b.k==='gate'],
+ ['murderHoles',b=>['tower','castle','bombardTower'].includes(b.k)],
+ ['heatedShot',b=>['tw','cs','dka'].includes(B[b.k]?.atk)],
+ ...['slit','gtow','keep'].map(k=>[k,b=>B[b.k]?.atk==='tw'])
+]);
+function aiUniversityDefences(k,bl,humanShips){
+ if(k==='heatedShot'&&!humanShips?.length)return [];
+ const benefits=AI_UNIVERSITY_DEFENCES.get(k);
+ return bl.filter(b=>b.done&&b.hp>0&&benefits(b));
+}
 // The production planner checks availability and budget. These rules decide
 // whether the army, workforce or buildings can use an available upgrade.
 function aiResearchHasDemand(t,k,{my,arm,vil,bl,humanShips},resources){
  const hasWorkerGroup=resource=>vil.filter(u=>
   u.hp>0&&!u.ld&&u.o==='g'&&u.ct===resource).length>=3;
+ if(AI_UNIVERSITY_DEFENCES.has(k))return aiUniversityDefences(k,bl,humanShips).length>0;
  if(TE[k].miningResource)return hasWorkerGroup(TE[k].miningResource);
  if(AI_WORKSHOP_LINES.has(k))return aiWorkshopRecipients(k,my,bl)>0;
  if(AI_STABLE_LINES.has(k))return aiStableRecipients(k,arm,bl)>=AI_STABLE_LINES.get(k)[1];
@@ -383,12 +396,6 @@ function aiResearchHasDemand(t,k,{my,arm,vil,bl,humanShips},resources){
   case 'caravan':
    return my.some(u=>(u.k==='cart'||u.k==='cog')&&u.hp>0&&!u.ld&&u.tradeDestKey&&!u.tradePaused);
 
-  // Match combat weapons, including Donjons and Fortified Churches.
-  case 'slit':
-  case 'gtow':
-  case 'keep': return bl.some(b=>b.done&&b.hp>0&&B[b.k]?.atk==='tw');
-  case 'heatedShot':
-   return humanShips.length&&bl.some(b=>b.done&&b.hp>0&&(b.k==='tower'||b.k==='castle'));
   case 'bombardTower':
    return bl.some(b=>b.done&&b.hp>0&&b.k==='tower')&&
     resources.g>=B.bombardTower.cost.g&&resources.s>=B.bombardTower.cost.s;
@@ -501,7 +508,12 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
  }
  if(k==='fishingLines'||k==='gillnets')score+=15*my.filter(u=>u.k==='fish'&&u.hp>0&&!u.ld).length;
  if(k==='caravan')score+=20*my.filter(u=>(u.k==='cart'||u.k==='cog')&&u.hp>0&&!u.ld&&u.tradeDestKey&&!u.tradePaused).length;
- if(k==='heatedShot'&&humanShips.length)score+=50;
+ if(AI_UNIVERSITY_DEFENCES.has(k)){
+  const sites=aiUniversityDefences(k,bl,humanShips);
+  if(!sites.length)return 0;
+  const threatened=sites.some(b=>b.hp<b.mh)||humanSiege>0;
+  return score+Math.min(30,sites.length*10)+(threatened?30:0)+(k==='heatedShot'?50:0);
+ }
  if(k==='demolitionShip'&&humanShips.length)score+=55;
  if(k==='navalHull'&&humanShips.length)score+=95;
  if(['careening','dryDock','clinkerConstruction','carvelHull'].includes(k)&&humanShips.length)score+=55;
@@ -653,7 +665,6 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
  // research and small economies retain the normal composition penalty.
  const workerResearch=civId===36&&vil.length>=8&&(k==='sanctity'||k==='fervor');
  if(!workerResearch&&['sanctity','fervor','redemption','atonement','blockPrinting','illumination','theocracy'].includes(k)&&my.filter(u=>u.k==='mon').length<2)score-=35;
- if(k==='murderHoles'&&!bl.some(b=>b.k==='tower'||b.k==='castle'))score-=35;
  return score
 }
 
