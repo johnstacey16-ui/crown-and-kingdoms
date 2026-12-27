@@ -4,9 +4,9 @@ import vm from 'node:vm';
 
 const read=name=>readFileSync(new URL('../js/'+name+'.js',import.meta.url),'utf8');
 const S={tech:[{},{}],civ:[0,0]};
-const {U,TE,rangedAccuracy,attackReload,parthianTacticsApplies}=vm.runInNewContext(
+const {B,U,TE,rangedAccuracy,attackReload,parthianTacticsApplies}=vm.runInNewContext(
  read('config')+'\n'+read('simulation-combat-bonuses')+
- '\n;({U,TE,rangedAccuracy,attackReload,parthianTacticsApplies})',{S});
+ '\n;({B,U,TE,rangedAccuracy,attackReload,parthianTacticsApplies})',{S});
 for(const tech of [TE.thumb,TE.parthianTactics]){
  for(const k of tech.recipients)assert.ok(U[k],k);
 }
@@ -26,7 +26,7 @@ for(const k of ['cavarch','arambai','ratha','genitour','wagon']){
 for(const k of ['rathaM','arc','knight'])assert.equal(parthianTacticsApplies(k,{parthianTactics:1}),false);
 
 const policy=read('ai-policy');
-const {recipients,priority}=vm.runInNewContext(policy+"\n;({recipients:AI_CASTLE_RECIPIENTS,priority:aiTechnologyPriority})",{TE,U,S});
+const {recipients,priority}=vm.runInNewContext(policy+"\n;({recipients:AI_CASTLE_RECIPIENTS,priority:aiTechnologyPriority})",{TE,U,S,B});
 for(const k of Object.keys(U)){
  assert.equal(recipients.get('parthianTactics')(k),parthianTacticsApplies(k,{parthianTactics:1}),k);
  assert.equal(recipients.get('thumb')(k),TE.thumb.recipients.includes(k),k);
@@ -47,7 +47,7 @@ for(const [tech,k,n] of [['thumb','kipchak',2],['parthianTactics','ratha',2],['h
  assert.equal(score(),0,tech);
 }
 
-const demand=vm.runInNewContext(policy+'\n;aiResearchHasDemand',{TE,U,S});
+const demand=vm.runInNewContext(policy+'\n;aiResearchHasDemand',{TE,U,S,B});
 for(const [tech,k,n] of [['lcav','scout',1],['cavl','knight',2],['hcamel','camel',2],['imperialCamel','camel',2],['heavyBatele','batele',3],['eliteShrivamsha','shrivamsha',3]]){
  const my=Array.from({length:n-1},()=>({k,hp:10}));
  my.push({k,hp:0},{k,hp:10,ld:true});
@@ -95,4 +95,40 @@ for(const [key,tech,k] of [
  check(false);
  ctx.my.push({k,hp:10});
  check(true);
+}
+
+const university=B.univ.rs.map(value=>({type:'research',value}));
+for(const key of grid.rows){
+ for(let option;(option=grid.building(university,'univ',key));){
+  assert.ok(!option.completed);
+  option.completed=true;
+ }
+}
+assert.ok(university.every(o=>o.completed));
+for(const [tech,eligible] of Object.entries({
+ fw:['wall','gate'],murderHoles:['tower','castle','bombardTower'],
+ heatedShot:['tower','castle','donjon','krepost','fchurch','dock'],
+ gtow:['tower','donjon','fchurch'],keep:['tower','donjon','fchurch'],slit:['tower','donjon','fchurch']
+})){
+ for(const k of Object.keys(B)){
+  const site={k,done:true,hp:100,mh:100};
+  const ctx={my:[],arm:[],bl:[site],vil:[],armyCounts:{},humanShips:[{}],humanSiege:0};
+  const check=expected=>{
+   assert.equal(demand(0,tech,ctx),expected,tech+' '+k);
+   assert.equal(priority(tech,ctx)>0,expected,tech+' '+k);
+  };
+  check(eligible.includes(k));
+  if(!eligible.includes(k))continue;
+  const normal=priority(tech,ctx);
+  site.hp=50;
+  assert.ok(priority(tech,ctx)>normal);
+  site.hp=0;
+  check(false);
+  site.hp=100;
+  site.done=false;
+  check(false);
+  site.done=true;
+  ctx.humanShips=[];
+  check(tech!=='heatedShot');
+ }
 }
