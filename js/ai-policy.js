@@ -317,7 +317,22 @@ function aiDockRecipients(k,my,bl){
   kinds.reduce((n,kind)=>n+aiQueuedUnits(docks,kind),0);
 }
 // Minimum investment before buying a line upgrade. Only paid orders at
-// working Stables count toward the next rank.
+// working production sites count toward the next rank.
+const AI_WORKSHOP_LINES=new Map([
+ ['cappedRam','ram'],['siegeRam','ram'],['onager','mang'],['siegeOnager','mang'],
+ ['heavyScorp','scor'],['houfniceUpgrade','bomb'],['siegeup',null]
+]);
+function aiWorkshopRecipients(k,my,bl){
+ const kind=AI_WORKSHOP_LINES.get(k);
+ const applies=id=>kind?id===kind:!!TE.siegeup.atkb[id];
+ let count=0;
+ for(const u of my)if(u.hp>0&&!u.ld&&applies(u.k))count++;
+ for(const b of bl){
+  if(!b.done||!(b.hp>0)||!Array.isArray(b.q))continue;
+  for(const q of b.q)if(q&&applies(q.k)&&b.k===(q.k==='treb'?'castle':'siege'))count++;
+ }
+ return count;
+}
 const AI_STABLE_LINES=new Map([
  ['lcav',['scout',1]],['cavl',['knight',2]],['hcamel',['camel',2]],
  ['imperialCamel',['camel',2]],['heavyBatele',['batele',3]],['eliteShrivamsha',['shrivamsha',3]]
@@ -347,6 +362,7 @@ function aiResearchHasDemand(t,k,{my,arm,vil,bl,humanShips},resources){
  const hasWorkerGroup=resource=>vil.filter(u=>
   u.hp>0&&!u.ld&&u.o==='g'&&u.ct===resource).length>=3;
  if(TE[k].miningResource)return hasWorkerGroup(TE[k].miningResource);
+ if(AI_WORKSHOP_LINES.has(k))return aiWorkshopRecipients(k,my,bl)>0;
  if(AI_STABLE_LINES.has(k))return aiStableRecipients(k,arm,bl)>=AI_STABLE_LINES.get(k)[1];
  if(AI_DOCK_LINES.has(k))return aiDockRecipients(k,my,bl)>0;
 
@@ -460,20 +476,14 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
  if(k==='atkR'&&ownRanged>=4)score+=24;
  if((k==='pala'||k==='savar')&&arm.filter(u=>u.k==='knight').length>=4)score+=32;
  if(k==='wingedHussar'||k==='huss'&&arm.filter(u=>u.k==='scout').length>=4)score+=32;
- if(k==='siegeup'&&humanSiege>=1)score+=42;
- if(k==='onager'||k==='siegeOnager'){
-  const ownMangonels=my.filter(u=>u.k==='mang'&&!u.ld&&u.hp>0).length;
-  score+=ownMangonels>=3?45:ownMangonels>0?15:-45;
-  if(humanSiege>=2)score+=15;
- }
- if(civId===36&&k==='houfniceUpgrade'){
-  const n=my.filter(u=>u.k==='bomb'&&u.hp>0&&!u.ld).length+aiQueuedUnits(bl,'bomb');
-  score+=n>=3?56:n?18:-48;
- }
- if(k==='cappedRam'||k==='siegeRam'){
-  const ownRams=my.filter(u=>u.k==='ram'&&!u.ld&&u.hp>0).length;
-  score+=ownRams>=3?40:ownRams>0?12:-45;
-  if(humanSiege>=2)score+=15;
+ if(AI_WORKSHOP_LINES.has(k)){
+  const n=aiWorkshopRecipients(k,my,bl);
+  if(!n)return 0;
+  if(k==='houfniceUpgrade')return score+(n>=3?56:18);
+  if(k==='siegeup')return score+Math.min(n*6,30)+(humanSiege>=1?42:0);
+  if(k==='heavyScorp')return score+Math.min(n*8,40)+(humanInf>=5?25:0);
+  const ram=AI_WORKSHOP_LINES.get(k)==='ram';
+  return score+(n>=3?(ram?40:45):(ram?12:15))+(humanSiege>=2?15:0);
  }
  // Hunnic cavalry investments are worthwhile once relevant forces or
  // completed production sites exist, rather than from a bare civ ID.

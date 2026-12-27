@@ -71,3 +71,7 @@ At 12,000 characters, archive older entries at a pinned commit, retain lessons, 
 ### 27 December 2026 — Stable upgrades
 
 Share demand thresholds between the planner and scoring. Test the last required rider in a paid queue, then destroy the Stable and verify demand drops. Keep counts and research assertions in sync with the test inventory.
+
+### 27 December 2026 — Siege Workshop
+
+Check both the research site and the training site. Reinforced Siege Engines affects trebuchets queued at Castles as well as Workshop units. Test both queues and exclude destroyed buildings. Preserve the technology ID when clarifying duplicate names.

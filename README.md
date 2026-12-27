@@ -74,6 +74,7 @@ Start from the title screen with a click or Enter. A controller is optional. Use
 | Pan, zoom, centre selection | Arrow keys or screen edges, wheel over the map, Space |
 | Jump to a location or send a move order | Left-click or right-click the minimap |
 | Find a Town Centre, train a villager, research Loom, advance age | H, then Q, A or Z. Shift + Q requests five villagers |
+| Siege Workshop research | A for rams, S for mangonels, D for Heavy Scorpion, F for Houfnice, V for Heavy Rocket Cart, Z for Reinforced Siege Engines |
 | Idle villager or idle military | Period or comma. Hold Shift to select all matching idle units |
 | Build with a villager | Q for economy, W for military, then click a tile or press its key. Click to place, Shift to repeat, right-click to cancel |
 | House, farm, mill, mining camp, lumber camp | Q Q, Q A, Q W, Q E, Q R |
