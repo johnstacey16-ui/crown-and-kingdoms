@@ -88,9 +88,10 @@ if(u.k==='mon'&&u.hp>0&&(u.hc=(u.hc||0)-dt)<=0){
  u.hc=1;
  const healing=4*civilizationTeamBonusFactor(u.t,'monkHealing');
  const radiusSquared=S.civ?.[u.t]===5?64:16;
- for(const e of S.us)if(e!==u&&e.t===u.t){
+ for(const e of S.us)if(e!==u){
   const dx=e.x-u.x,dy=e.y-u.y;
   if(dx*dx+dy*dy>=radiusSquared||!canReceiveFieldHealing(e))continue;
+  if(e.t!==u.t&&diplomacyRelation(u.t,e.t)!=='ally')continue;
   const max=mhp(e);
   if(e.hp<max)e.hp=Math.min(max,e.hp+healing);
  }

@@ -517,7 +517,7 @@ test('technology scoring retains villager, monk and damaged town-centre prioriti
  assert.equal(f.score('loom',r),92);
  assert.equal(f.score('wheel',r),97);
  assert.equal(f.score('handcart',r),95);
- r.my.push({k:'mon'},{k:'mon'});
+ r.my.push({k:'mon',hp:30},{k:'mon',hp:30});
  assert.equal(f.score('sanctity',r),55);
  r.bl.push({k:'tc',hp:60,mh:100});
  assert.equal(f.score('mas',r),67,'masonry gets the original damaged town-centre boost');

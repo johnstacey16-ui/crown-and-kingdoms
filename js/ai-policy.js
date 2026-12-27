@@ -74,10 +74,12 @@ function aiAssignMonkConversions(units,enemies,wave=[]){
  for(const monk of units){
   if(monk.k!=='mon'||monk.o!=='i'||monk.ld||monk.rel||monk.st===4||
      (monk.faith??100)<100||monk.cd>0||wave.includes(monk))continue;
+  // Protect the caster first, then interrupt conversions of our other units.
+  const threat=e=>e.tg===monk?2:e.k==='mon'&&e.o==='v'&&e.tg?.t===monk.t?1:0;
   const targets=enemies
    .filter(target=>!assigned.has(target)&&target.k!=='vil'&&U[target.k]?.dmg>0&&
     d2(monk.x,monk.y,target)<=conversionRange(monk,target)&&canConvert(monk,target))
-   .sort((a,b)=>Number(b.tg===monk)-Number(a.tg===monk)||d2(monk.x,monk.y,a)-d2(monk.x,monk.y,b));
+   .sort((a,b)=>threat(b)-threat(a)||d2(monk.x,monk.y,a)-d2(monk.x,monk.y,b));
   for(const target of targets.slice(0,3)){
    if(beginConversion([monk],target)){assigned.add(target);break;}
   }
@@ -664,7 +666,15 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
  // economy can justify them even without a Monk army; other Monastery
  // research and small economies retain the normal composition penalty.
  const workerResearch=civId===36&&vil.length>=8&&(k==='sanctity'||k==='fervor');
- if(!workerResearch&&['sanctity','fervor','redemption','atonement','blockPrinting','illumination','theocracy'].includes(k)&&my.filter(u=>u.k==='mon').length<2)score-=35;
+ if(!workerResearch&&['sanctity','fervor','redemption','atonement','blockPrinting','illumination','theocracy'].includes(k)){
+  const priests=k==='sanctity'||k==='fervor';
+  const sites=bl.filter(b=>b.done&&(b.k==='monastery'||b.k==='fchurch'));
+  const monks=my.filter(u=>u.hp>0&&!u.ld&&(u.k==='mon'||priests&&u.k==='warpriest')).length+
+   aiQueuedUnits(sites,'mon')+(priests?aiQueuedUnits(sites.filter(b=>b.k==='fchurch'),'warpriest'):0);
+  if(k==='theocracy'&&monks<2)return 0;
+  if(monks<2)score-=35;
+  if(monks&&k==='redemption'&&humanSiege>0)score+=40;
+ }
  return score
 }
 

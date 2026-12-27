@@ -79,3 +79,7 @@ Check both the research site and the training site. Reinforced Siege Engines aff
 ### 27 December 2026 — University defence
 
 Use building IDs for minimum range and weapon IDs for projectile bonuses. Compare AI demand and priority with damaged, unfinished and destroyed sites. Test chained shortcuts after the earlier research completes.
+
+### 27 December 2026 — Monastery
+
+Count Warrior Priests for Sanctity and Fervor only. Check conversion targeting after eligibility filtering. Exercise nearby allies, enemies and mechanical units together when changing field healing.
