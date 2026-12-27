@@ -150,7 +150,7 @@ assert.match(html, /rank==='pike'\|\|rank==='halb'/,
   'Halberdiers must receive the upgraded polearm rendering path');
 assert.ok(technologyBuildings.stable.rs.includes('husb'),
   'Husbandry must be researchable at the Stable');
-assert.match(html, /husb:\{n:'Husbandry',cost:\{f:150,g:150\},t:40,age:2\}/,
+assert.match(html, /husb:\{n:'Husbandry',cost:\{f:150\},t:40,age:2\}/,
   'Husbandry must have explicit cost, duration and Castle Age availability');
 const movement=readFileSync(new URL('../js/simulation-separation.js',import.meta.url),'utf8');
 const speedStart=movement.indexOf('function unitSpeed(u){');

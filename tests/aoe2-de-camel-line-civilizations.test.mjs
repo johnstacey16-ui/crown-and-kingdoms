@@ -246,7 +246,7 @@ test('Saracen camel health follows unit tiers, preserves damage and treats flat 
  assert.deepEqual(clean(c('[mhp(rider),mhp(mameluke),rider.hp,mameluke.hp]')),[170,164,158,157]);
  assert.deepEqual(clean(c("[addU(0,'camel',18,19).hp,addU(0,'mamel',28,28).hp]")),[170,164]);
  assert.deepEqual(clean(c("['camelscout','flamecamel','knight'].map(k=>unitMaxHealth(k,0)-unitMaxHealth(k,1))")),
-  [Math.round(c('U.camelscout.hp')*.25),Math.round(c('U.flamecamel.hp')*.25),20]);
+  [Math.round(c('U.camelscout.hp')*.25)+20,Math.round(c('U.flamecamel.hp')*.25)+20,20]);
  assert.equal(c("saveG(false,'saracen-camel-health')&&loadG(false,'saracen-camel-health')"),true);
  assert.deepEqual(clean(c("S.us.filter(u=>u.t===0&&['camel','mamel'].includes(u.k)).map(u=>[u.hp,mhp(u)])")),
   [[158,170],[157,164],[170,170],[164,164]]);

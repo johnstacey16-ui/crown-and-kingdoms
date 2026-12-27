@@ -399,9 +399,9 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
  if(k==='pike'&&humanCav>=2)score+=90;
  if(k==='halb'&&humanCav>=2)score+=85;
  const {ownInf,ownRanged,ownCav}=armyCounts??aiResearchArmyCounts(arm);
- const ownMounted=k==='husb'?arm.filter(u=>isMountedUnit(u.k)).length:ownCav;
+ const ownMounted=k==='husb'||k==='blood'?arm.filter(u=>isMountedUnit(u.k)).length:ownCav;
  if(k==='husb'&&ownMounted>=3)score+=22;
- if(k==='blood'&&ownCav>=3)score+=26;
+ if(k==='blood'&&ownMounted>=3)score+=26;
  if(k==='squires'&&ownInf>=3)score+=22;
  if(k==='arson'&&ownInf>=4)score+=18;
  if((k==='elsk'||k==='imperialSkirmisher')&&humanRanged>=4)score+=60;
@@ -409,7 +409,7 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
   if((k==='xbow'||k==='arb')&&ownRanged>=4)score+=26;
  /* Avoid spending scarce resources on upgrades for unit classes not yet fielded. */
  if(k==='husb'&&ownMounted<2)score-=24;
- if(k==='blood'&&ownCav<2)score-=26;
+ if(k==='blood'&&ownMounted<2)score-=26;
  if(k==='squires'&&ownInf<2)score-=24;
  if(k==='arson'&&ownInf<3)score-=24;
  if(k==='armR'&&ownRanged<2)score-=28;

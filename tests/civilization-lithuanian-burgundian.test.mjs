@@ -64,7 +64,7 @@ test('paid Elite Leitis keeps wounds and queued work, then trains new riders at 
  assert.equal(run('unitSight(rider)'),5);
  assert.equal(run('attackReload(rider)'),1.9);
  assert.equal(run("research(stable,'blood')"),true);
- run("upB(stable,40);S.age[0]=3;globalThis.other=addB(0,'castle',19,34,true)");
+ run("upB(stable,TE.blood.t);S.age[0]=3;globalThis.other=addB(0,'castle',19,34,true)");
  assert.equal(run('rider.hp'),100);
  assert.equal(run("train(other,'leitis')"),true);
  run('upB(other,3)');
