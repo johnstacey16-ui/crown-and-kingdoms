@@ -320,12 +320,12 @@ function aiDockRecipients(k,my,bl){
 // working Stables count toward the next rank.
 const AI_STABLE_LINES=new Map([
  ['lcav',['scout',1]],['cavl',['knight',2]],['hcamel',['camel',2]],
- ['imperialCamel',['camel',3]],['heavyBatele',['batele',3]],['eliteShrivamsha',['shrivamsha',3]]
+ ['imperialCamel',['camel',2]],['heavyBatele',['batele',3]],['eliteShrivamsha',['shrivamsha',3]]
 ]);
-function aiStableRecipients(k,my,bl){
+function aiStableRecipients(k,arm,bl){
  const [kind]=AI_STABLE_LINES.get(k);
  let n=0;
- for(const u of my)if(u.k===kind&&u.hp>0&&!u.ld)n++;
+ for(const u of arm)if(u.k===kind&&u.hp>0&&!u.ld)n++;
  for(const b of bl)if(b.k==='stable'&&b.done&&b.hp>0&&Array.isArray(b.q))
   for(const order of b.q)if(order?.k===kind)n++;
  return n;
@@ -347,7 +347,7 @@ function aiResearchHasDemand(t,k,{my,arm,vil,bl,humanShips},resources){
  const hasWorkerGroup=resource=>vil.filter(u=>
   u.hp>0&&!u.ld&&u.o==='g'&&u.ct===resource).length>=3;
  if(TE[k].miningResource)return hasWorkerGroup(TE[k].miningResource);
- if(AI_STABLE_LINES.has(k))return aiStableRecipients(k,my,bl)>=AI_STABLE_LINES.get(k)[1];
+ if(AI_STABLE_LINES.has(k))return aiStableRecipients(k,arm,bl)>=AI_STABLE_LINES.get(k)[1];
  if(AI_DOCK_LINES.has(k))return aiDockRecipients(k,my,bl)>0;
 
  switch(k){
@@ -502,7 +502,7 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
  }
  if(AI_STABLE_LINES.has(k)){
   const [kind,minimum]=AI_STABLE_LINES.get(k);
-  const count=aiStableRecipients(k,my,bl);
+  const count=aiStableRecipients(k,arm,bl);
   if(count<minimum)return 0;
   const counter=kind==='camel'&&humanCav>=3?20:0;
   return score+Math.min(40,count*8)+counter;

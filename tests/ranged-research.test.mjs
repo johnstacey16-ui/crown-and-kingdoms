@@ -48,11 +48,11 @@ for(const [tech,k,n] of [['thumb','kipchak',2],['parthianTactics','ratha',2],['h
 }
 
 const demand=vm.runInNewContext(policy+'\n;aiResearchHasDemand',{TE,U,S});
-for(const [tech,k,n] of [['lcav','scout',1],['cavl','knight',2],['hcamel','camel',2],['imperialCamel','camel',3],['heavyBatele','batele',3],['eliteShrivamsha','shrivamsha',3]]){
+for(const [tech,k,n] of [['lcav','scout',1],['cavl','knight',2],['hcamel','camel',2],['imperialCamel','camel',2],['heavyBatele','batele',3],['eliteShrivamsha','shrivamsha',3]]){
  const my=Array.from({length:n-1},()=>({k,hp:10}));
  my.push({k,hp:0},{k,hp:10,ld:true});
  const stable={k:'stable',done:true,hp:100,q:[{k}]};
- const ctx={my,arm:my,bl:[stable],vil:[],armyCounts:{ownInf:0,ownCav:0,ownRanged:0},humanCav:0};
+ const ctx={my:[],arm:my,bl:[stable],vil:[],armyCounts:{ownInf:0,ownCav:0,ownRanged:0},humanCav:0};
  const check=expected=>{
   assert.equal(demand(0,tech,ctx),expected,tech);
   assert.equal(priority(tech,ctx)>0,expected,tech);
