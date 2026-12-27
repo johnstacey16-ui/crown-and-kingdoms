@@ -517,7 +517,7 @@ test('Arambai training, upgrades and stats share the authenticated Castle rules'
  assert.equal(run('attackReload(dart())'),2);
  assert.equal(run("send(0,stable,'research','blood')"),true);
  assert.equal(run("send(0,university,'research','chem')"),true);
- run('upB(stable,40);upB(university,100)');
+ run('upB(stable,TE.blood.t);upB(university,100)');
  assert.equal(run('dart().hp'),70);
  assert.equal(run('S.tech[0].atkb.arambai'),1);
  assert.equal(run("send(0,castle,'research','eliteArambai')"),true);

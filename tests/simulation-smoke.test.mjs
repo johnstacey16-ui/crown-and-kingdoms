@@ -1756,7 +1756,7 @@ globalThis.__CK_TEST__ = {
     unit.testBloodlinesTarget = true;
     S.res[0].f = 1000; S.res[0].g = 1000; S.res[0].w = 1000; S.res[0].s = 1000;
     if (!research(stable, 'blood')) throw new Error('Stable should accept affordable Bloodlines research');
-    return { beforeMax, beforeHp: unit.hp };
+    return { beforeMax, beforeHp: unit.hp, duration: TE.blood.t };
   },
   addPostUpgradeKnight() {
     const tc = S.bs.find((b) => b.t === 0 && b.k === 'tc' && b.done);
@@ -2131,7 +2131,7 @@ console.log('technology-hp-smoke: completed Man-at-Arms research upgrades existi
 
 game.start(123456, 1);
 const bloodlinesBefore = game.beginBloodlinesResearch();
-for (let tick = 0; tick < 1230; tick += 1) game.tick(1 / 30);
+for (let tick = 0; tick < (bloodlinesBefore.duration+1)*30; tick += 1) game.tick(1 / 30);
 const bloodlinesAfter = game.state();
 assert.equal(bloodlinesAfter.research.bloodlines, 1, 'Bloodlines research should complete in the real Stable timer');
 assert.equal(bloodlinesAfter.bloodlineUnits.existing.maxHp, bloodlinesBefore.beforeMax + 20,

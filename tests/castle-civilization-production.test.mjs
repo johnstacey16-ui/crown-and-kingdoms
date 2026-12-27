@@ -1140,3 +1140,40 @@ test('Hunnic AI pays for a Stable raiding group against scouted enemy economy an
  assert.equal(run("sites.flatMap(b=>b.q).filter(q=>q.k==='tarkan').length"),3);
  assert.equal(run("sites[3].q[0].k"),'knight');
 });
+
+test('Bloodlines covers the full mounted roster across training, wounds and saved games',()=>{
+ const {run,storage}=fixture();
+ run(`S.civ=[38,33];S.age=[1,1];globalThis.stable=addB(0,'stable',35,35,true);
+ globalThis.riders=Object.keys(U).filter(isMountedUnit);
+ globalThis.troops=riders.map((k,i)=>addU(0,k,12+i,40));
+ troops.forEach(u=>u.hp-=5);globalThis.original=troops.map(u=>u.hp);
+ globalThis.footsoldier=addU(0,'footkonnik',18,42)`);
+ assert.equal(run('JSON.stringify(riders.sort())===JSON.stringify(Object.keys(TE.blood.hpb).sort())'),true);
+ assert.equal(run("rsOf({k:'stable',t:1}).includes('blood')"),false);
+ assert.equal(run("research(stable,'blood')"),true);
+ assert.equal(run('stable.rs.t'),50);
+ run('upB(stable,49)');
+ assert.ok(run('troops.every((u,i)=>u.hp===original[i])'));
+ run('upB(stable,1)');
+ assert.ok(run('troops.every((u,i)=>u.hp===original[i]+20&&mhp(u)===u.hp+5)'));
+ assert.equal(run('footsoldier.hp'),run('U.footkonnik.hp'));
+ assert.equal(run("addU(0,'batele',34,45).hp"),run('U.batele.hp+20'));
+ assert.equal(run("saveG(false,'mounted')"),true);
+ const old=JSON.parse(storage.get('mounted'));
+ delete old.mountedBloodlines;
+ const added=JSON.parse(run('JSON.stringify(BLOODLINES_ADDITIONS)'));
+ for(const k of added)delete old.tech[0].hpb[k];
+ for(const u of old.us)if(added.includes(u.k))u.hp-=20;
+ storage.set('mounted',JSON.stringify(old));
+ assert.ok(run("loadG(false,'mounted')"));
+ assert.ok(run("S.us.filter(u=>u.t===0&&isMountedUnit(u.k)).every(u=>mhp(u)===U[u.k].hp+20&&[0,5].includes(mhp(u)-u.hp))"));
+ assert.ok(run("saveG(false,'mounted')&&loadG(false,'mounted')"));
+ assert.equal(run("S.tech[0].hpb.rathaM"),20);
+});
+
+test('Bloodlines AI values mounted archers without counting them as cavalry armour users',()=>{
+ const {run}=fixture();
+ run(`globalThis.score=(k,unit)=>aiTechnologyPriority(k,{arm:[1,2,3].map(()=>({k:unit,hp:40})),my:[],vil:[],bl:[],humanShips:[]})`);
+ assert.ok(run("score('blood','cavarch')>score('blood','arc')"));
+ assert.equal(run("score('armC','cavarch')"),run("score('armC','arc')"));
+});

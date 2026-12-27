@@ -130,7 +130,7 @@ test('Polish Winged Hussar research upgrades fielded and queued Light Cavalry wi
  const run=game();
  assert.ok(run("rsOf(stable).includes('wingedHussar')&&!rsOf(stable).includes('huss')"));
  assert.equal(run("research(stable,'wingedHussar')"),false,'Light Cavalry is required');
- run("research(stable,'lcav');upB(stable,45);research(stable,'blood');upB(stable,40)");
+ run("research(stable,'lcav');upB(stable,45);research(stable,'blood');upB(stable,TE.blood.t)");
  run("globalThis.other=addB(0,'stable',45,12,true);globalThis.rider=addU(0,'scout',21,28);globalThis.enemyScout=addU(1,'scout',23,28);globalThis.riderId=rider.netId;rider.hp-=12");
  assert.equal(run("train(other,'scout')"),true);
  run('upB(other,10)');
@@ -261,7 +261,7 @@ test('Polish and Lithuanian field upgrades match fresh Winged Hussars before and
   const stats=()=>copy(run,"[oldRider,fresh].map(u=>[u.k,u.hp,mhp(u),unitSpeed(u),combatArmor(u,'m'),combatArmor(u,'p')])");
   assert.deepEqual(stats(),[['winged',69,80,1.5,1,2],['winged',80,80,1.5,1,2]]);
   assert.equal(run("research(stable,'blood')"),true);
-  run('upB(stable,40)');
+  run('upB(stable,TE.blood.t)');
   assert.deepEqual(stats(),[['winged',89,100,1.5,1,2],['winged',100,100,1.5,1,2]]);
  }
 });

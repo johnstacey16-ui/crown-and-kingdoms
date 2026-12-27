@@ -993,7 +993,7 @@
       "researchFlags": {
         "archery": "xa",
         "coreMilitary": "mltcphvaesku",
-        "field": "rbh",
+        "field": "rh",
         "monastery": "dfrsvitm",
         "university": "msgkfcbh",
         "blacksmith": "irc",
@@ -1103,7 +1103,7 @@
       "researchFlags": {
         "archery": "xa",
         "coreMilitary": "mltphvesu",
-        "field": "rh",
+        "field": "rbh",
         "monastery": "dfrasvbitm",
         "university": "msgkfcbh",
         "blacksmith": "irc",
@@ -1125,7 +1125,7 @@
       "researchFlags": {
         "archery": "xt",
         "coreMilitary": "mltphvesu",
-        "field": "rh",
+        "field": "rbh",
         "monastery": "dfrasvbitm",
         "university": "msgkfcbh",
         "blacksmith": "irc",
@@ -1169,7 +1169,7 @@
       "researchFlags": {
         "archery": "xat",
         "coreMilitary": "mltcphvaesk",
-        "field": "rh",
+        "field": "rbh",
         "monastery": "dfrasvbitm",
         "university": "msgfcbh",
         "blacksmith": "irc",
