@@ -14,11 +14,11 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 ## 2026-12-25 — Elite research and production
 
-[3c1ebee](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/3c1ebeeb6b7d8d04e4474a5815d6f01f04a1d17a) passed 208 AI checks and 27 civilization tests. Count paid orders and dismounted Konniks. Exclude free Elite Kipchaks. Check foundations before ordering another production site.
+[3c1ebee](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/3c1ebeeb6b7d8d04e4474a5815d6f01f04a1d17a) Count paid orders and dismounted Konniks. Exclude free Elite Kipchaks and check foundations.
 
 ## 2026-12-25 — Founding bonuses and research
 
-[6c9c4a8](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/6c9c4a825a3f88ce79c455ae00f58d1bcdcfd609) passed 271 AI and civilization tests. Test both seats before the first tick, after mode presets and again after building updates. Verify relic ownership separately from allied building speed. Reserve queued population before buying reinforcements. Hardware and balance checks remain open.
+[6c9c4a8](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/6c9c4a825a3f88ce79c455ae00f58d1bcdcfd609) Check both seats at setup and after building updates. Verify relic ownership separately from allied building speed. Reserve queued population before buying reinforcements. Hardware and balance checks remain open.
 
 ## 2026-12-26 — Army composition and captured buildings
 
@@ -90,14 +90,16 @@ At 12,000 characters, archive older entries at a pinned commit, retain lessons, 
 - [76a5450](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/76a54509c073d0a22bc37174bbaf6fb6041976e8) passed 141 targeted tests. Bind grid keys to catalogue IDs. Test scaled clicks without a pad, then check controller handover on Series S.
 - [29cccb3](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/29cccb386fc698e6f7e8e46f3e0c40aa9ff47c3f) passed 153 tests. Keep guide tabs separate from prompt settings. Verify real pads after simulated switching.
 
-### 26 December 2026 · [11be341](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/11be34175dbb7e309ae072b73ce0c2de3b8a4538)
+### 26 Dec 2026 · [11be341](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/11be34175dbb7e309ae072b73ce0c2de3b8a4538)
 
 Check allies each tick and refunds after ageing.
 
 [65e8083](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/65e808309a31ff1b54788bc239e714635c14fc25) · 26 December 2026. Gate new orders on allies and retain paid upgrades.
 
-26 December 2026 · [8e5a5e8](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/8e5a5e8c6bb0ff88da35ea49a2d6342a96e51578) — Check half-slot caps and Forced Levy refunds.
+26 Dec 2026 · [8e5a5e8](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/8e5a5e8c6bb0ff88da35ea49a2d6342a96e51578) — Check half-slot caps and Forced Levy refunds.
 
-26 December 2026 · [df51da4](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/df51da4fa91024d995332d75afc9cf8dae8ffddb) — Check for duplicate Elite range bonuses.
+26 Dec 2026 · [df51da4](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/df51da4fa91024d995332d75afc9cf8dae8ffddb) — Check for duplicate Elite range bonuses.
 
-26 December 2026 · [ba15f2c](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/ba15f2cc39110fc2ff81cf5454b47b6c6b01b262) — Exercise siege orders and AI roles together. Check projected shots under fog.
+26 Dec 2026 · [ba15f2c](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/ba15f2cc39110fc2ff81cf5454b47b6c6b01b262) — Test siege roles and fogged shots.
+
+27 Dec 2026 · [7e1616a](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/7e1616a1e9eb08811444708b5cd53dde870ad87e) — Preserve wounds across Elite and Bloodlines changes. Six checks passed.

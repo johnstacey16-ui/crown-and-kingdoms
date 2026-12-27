@@ -40,6 +40,7 @@ const pcGrid=(()=>{
   }
  }
  function building(options,kind,key){
+  if(key==='c'&&kind==='stable')return find(options,'train','tarkan');
   if(key==='c'&&(kind==='bar'||kind==='siege'))return find(options,'train',kind==='bar'?'fireLancer':'rocketCart');
   if(kind==='rng'&&key==='c')return find(options,'train','genitour');
   const values=train[kind]?.[rows.indexOf(key)];

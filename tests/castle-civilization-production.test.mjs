@@ -1101,3 +1101,42 @@ test('Japanese AI places a reachable camp at exactly the discounted budget',()=>
   assert.equal(run('S.res[1].w'),0);
  }
 });
+
+test('Hunnic Tarkans retain wounds through Bloodlines, Elite research and a save round trip',()=>{
+ const {run}=fixture();
+ run("S.civ[0]=17;globalThis.rider=addU(0,'tarkan',24,24);rider.hp-=9;globalThis.stable=addB(0,'stable',35,35,true)");
+ assert.equal(run("train(castles[0],'tarkan')"),true);
+ assert.equal(run('castles[0].q[0].t'),14);
+ assert.equal(run('S.res[0].g'),9940);
+ assert.equal(run('unitSpeed(rider)'),1.4);
+ assert.equal(run('unitSight(rider)'),5);
+ assert.equal(run("combatArmor(rider,'m')"),1);
+ assert.equal(run("combatArmor(rider,'p')"),3);
+ run('cancelQ(castles[0])');
+ assert.equal(run("research(stable,'blood')"),true);
+ run('upB(stable,TE.blood.t)');
+ assert.equal(run('rider.hp'),111);
+ assert.equal(run("research(castles[0],'eliteTarkan')"),true);
+ run('upB(castles[0],TE.eliteTarkan.t)');
+ assert.equal(run('rider.hp'),161);
+ assert.equal(run('unitSight(rider)'),7);
+ assert.equal(run("combatArmor(rider,'p')"),4);
+ assert.equal(run('saveG()&&loadG()'),true);
+ assert.equal(run("S.us.find(u=>u.k==='tarkan').hp"),161);
+ run("globalThis.old={civ:[17],tech:[{blood:1,eliteTarkan:1,hpb:{tarkan:20}}],us:[{k:'tarkan',t:0,hp:121}]};migrateTarkanBalance(old)");
+ assert.equal(run('old.us[0].hp'),161);
+ assert.equal(run('old.tech[0].hpb.tarkan'),70);
+});
+
+test('Hunnic AI pays for a Stable raiding group against scouted enemy economy and counts queues',()=>{
+ const {run}=fixture();
+ run(`S.civ[1]=17;S.tech[1].ut17=1;popLimit=200;
+ globalThis.sites=[0,1,2,3].map(i=>addB(1,'stable',40+4*i,30,true));
+ addB(1,'tc',20,40,true);
+ globalThis.mill=addB(0,'mill',25,35,true);
+ S.ai[1].kn=new Set([mill]);
+ pickW=options=>options.find(k=>k==='knight')||options[0];
+ aiPlanMilitaryTraining(1,{my:[],vil:[],arm:[],bl:sites,R:S.res[1],humanArmy:[],humanShips:[],composition:{}})`);
+ assert.equal(run("sites.flatMap(b=>b.q).filter(q=>q.k==='tarkan').length"),3);
+ assert.equal(run("sites[3].q[0].k"),'knight');
+});

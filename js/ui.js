@@ -145,6 +145,7 @@ function treeCtl(){
 }
 // Supplement command tooltips for effects applied by simulation rules.
 const TREE_EFFECTS={
+ eliteTarkan:'+50 HP, +3 attack, +1 pierce armour, +2 sight and stronger building attacks.',
  eliteFireLancer:'+20 HP, +1 attack, +1 armour and stronger cavalry counters.',
  heavyRocketCart:'+20 HP, +2 pierce armour, +1 range and 10 rockets. Can fell trees.',
  eliteGenitour:'+5 HP, +1 attack and +1 sight. Trains in 23s and counters mounted archers.',

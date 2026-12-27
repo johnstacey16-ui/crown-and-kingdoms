@@ -61,6 +61,9 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
  const queuedUnits=k=>aiQueuedUnits(bl,k);
  const total=k=>owned(k)+queuedUnits(k);
  const known=S.ai?.[t]?.kn;
+ // Commit a small raiding group only against an economy already scouted.
+ const raidTarget=S.civ?.[t]===17&&known&&[...known].some(b=>b&&b.hp>0&&b.done&&
+  ['mill','mine','lumber','market','house','dock'].includes(b.k)&&isHostile(t,b.t));
  const breaching=arm.length>=8&&known&&[...known].some(b=>aiPetardWall(t,b));
  const needSiegeTower=breaching&&arm.filter(u=>INFARM.has(u.k)).length>=8&&
   !total('siegeTower')&&[...known].some(b=>siegeTowerEligibleWall(t,b));
@@ -107,6 +110,7 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
   if(!options.length)continue;
 
   let choice=['mercKipchak','siegeTower','petard'].find(k=>options.includes(k));
+  if(!choice&&raidTarget&&total('tarkan')<3&&options.includes('tarkan'))choice='tarkan';
   if(!choice&&b.k==='dock'){
    choice=aiDockTrainingChoice(t,options,humanShips,owned,total);
   }else if(!choice){
