@@ -238,6 +238,7 @@ if(dist<=range){u.p=[];
 else if(u.st===2){u.o='i';u.tg=null}else{if(!u.p.length||u.rp<=0){const p=path(u,goalNear(tg,range-(range>2?.4:.1)));u.rp=.7;if(!p){u.o='i';return}u.p=p}walk(u,dt)}return}
 if(u.o==='g'){
 if(u.ret){
+ if(!u.dropKey&&u.dropRetry>0){u.dropRetry-=dt;return}
  const b=u.dropKey?S.bs.find(q=>dropoffCompatible(u,q)&&dropoffKey(q)===u.dropKey):
   S.bs.find(q=>dropoffCompatible(u,q)&&d2(u.x,u.y,q)<=1.1);
  if(b&&d2(u.x,u.y,b)<=1.1){S.res[u.t][u.ct]+=u.car;
