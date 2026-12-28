@@ -578,9 +578,10 @@ test('Tigui research priority follows completed Town Centres and defensive need 
 });
 
 function buildingRepairFixture({reachable=()=>true}={}){
- const W=64,H=64,U={mil:{dmg:6},spear:{dmg:3}},S={t:100,bs:[],us:[]};
+ const W=64,H=64,U={mil:{dmg:6},spear:{dmg:3}},S={t:100,bs:[],us:[],res:[{},{w:100,s:100}]};
  let attempts=0;
  const ctx=vm.createContext({W,H,U,S,
+  civilizationBuildingCost:k=>k==='castle'?{s:350}:k==='tc'?{w:275,s:100}:{w:30},
   diplomacyRelation:(a,b)=>b===2?'ally':'enemy',
   isHostile:(a,b)=>a!==b&&b===0,
   goalNear:b=>b,
@@ -1187,4 +1188,37 @@ test('a builder finishing a mine delivers wood before switching jobs',()=>{
  tick(u,.1);
  assert.deepEqual(S.res[0],{g:0,w:6});
  assert.equal(S.pl.gath,6);
+});
+
+test('repair crews fall back to reachable, funded sites and skip evacuating workers',()=>{
+ const f=buildingRepairFixture({reachable:(v,b)=>b.k!=='tc'});
+ const tc=f.site(),castle=f.site('castle'),mill=f.site('mill');
+ f.S.res[1].s=0;
+ const idle=f.worker(),evac=f.worker(),retreat=f.worker();
+ evac.aiEvac=true;retreat.retreating=true;
+ f.run([tc,castle,mill],[idle,evac,retreat]);
+ assert.equal(idle.tg,mill);
+ assert.equal(f.attempts(),2,'Town Centre repair needs no stone, castle does');
+ assert.equal(evac.o,'i');assert.equal(retreat.o,'i');
+});
+test('builders select nearby unstaffed foundations and ignore dead assignments',()=>{
+ const f=idleVillagerFixture(),near=f.site('mill'),far=f.site('house');
+ far.x=26;
+ const a=f.villager(),b=f.villager(),dead={...f.villager('b'),tg:near,hp:0};
+ f.run([a,b,dead],[far,near]);
+ assert.equal(a.tg,near);
+ assert.equal(b.tg,far);
+});
+test('siege repairs prioritise damage and bypass unaffordable or blocked machines',()=>{
+ const unit=(k,hp)=>({k,t:1,hp,o:'i',x:5,y:5});
+ const worker=unit('vil',40),blocked=unit('ram',15),target=unit('scor',25);
+ const attempts=[];
+ const repair=vm.runInNewContext(economy+'\naiRepairSiege',{
+  S:{res:[{},{w:100,g:0}]},mhp:()=>100,mechanicalSiege:()=>true,canRepairSiege:()=>true,
+  unitTrainingCost:(t,k)=>k==='bomb'?{g:100}:{w:100},d2:()=>2,SIEGE_REPAIR_RANGE:2,
+  goalNear:b=>b,path:(v,b)=>{attempts.push(b.k);return b===blocked?null:[[5,5]]}
+ });
+ repair([worker],[unit('mang',50),target,blocked,unit('bomb',10)],[],{},[]);
+ assert.deepEqual(attempts,['ram','scor']);
+ assert.equal(worker.tg,target);
 });

@@ -107,3 +107,7 @@ Check the deposited resource and amount across job changes. Rank distance before
 ### 28 December 2026 — Resource orders
 
 Keep cargo type and requested worksite separate until delivery. Choose replacement nodes near the ordered patch using the issuing team's visibility. Never reuse a route computed before a depot detour.
+
+### 28 December 2026 — Repair crews
+
+Rank safe sites before testing routes. Reserve path checks for fallback targets. Test Town Centre repairs with no stone and a blocked route to the highest priority site.

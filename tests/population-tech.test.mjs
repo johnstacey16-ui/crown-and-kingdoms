@@ -37,7 +37,18 @@ test('AI housing forecast uses actual plus queued population only once',()=>{
 });
 test('Treadmill Crane increases repair rate as well as build rate',()=>{
  const repair=fs.readFileSync(new URL('../js/simulation-resource-routing.js',import.meta.url),'utf8');
-  assert.match(runtime,/if\(tg\.done\)repairBuildingWithResources\(u,tg,dt\)/);
-  assert.match(repair,/building\.mh\*dt\/\(S\.tech\[worker\.t\]\?\.crane\?32:40\)/);
+ for(const crane of [false,true]){
+  const target={k:'house',t:1,done:true,hp:100,mh:320};
+  const u={k:'vil',t:1,hp:30,o:'b',tg:target,p:[],rp:0,cd:0};
+  const S={tech:[{},{crane}],res:[{},{w:80}],us:[u],bs:[target],civ:[0,0]};
+  const tick=vm.runInNewContext(repair+'\n'+runtime+'\nupU',{S,U:{vil:{}},B:{house:{cost:{w:80}}},d2:()=>1});
+  tick(u,1);
+  assert.equal(target.hp,crane?110:108);
+  assert.equal(S.res[1].w,crane?78.75:79);
+  S.res[1].w=0;
+  tick(u,1);
+  assert.equal(u.o,'i','AI releases the worker when materials run out');
+  assert.equal(target.hp,crane?110:108);
+ }
  assert.match(runtime,/const buildRate=\(S\.tech\[u\.t\]\.crane\?1\.2:1\)\*\(u\.k==='vil'&&S\.civ\?\.\[u\.t\]===40\?1\.05:1\)/);
 });
