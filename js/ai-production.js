@@ -127,7 +127,7 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
 // These early investments can proceed while the AI saves for the next age.
 const AI_AGE_SAVING_EXCEPTIONS=new Set(['loom','gath','wheel','axe','saw']);
 // A zero score for these technologies means there is no current beneficiary.
-const AI_CONDITIONAL_RESEARCH=new Set(['theocracy','ut2','eliteSteppe','ut17','ut18','ut18p','ut26']);
+const AI_CONDITIONAL_RESEARCH=new Set(['ut0','ut39','ut42','ut38p','hoardings','theocracy','ut2','eliteSteppe','ut17','ut18','ut18p','ut26']);
 
 function aiPlanResearch(t,{my,vil,arm,bl,tc,R,humanShips,composition}){
  const {humanCav,humanRanged,humanSiege,humanInf}=composition;

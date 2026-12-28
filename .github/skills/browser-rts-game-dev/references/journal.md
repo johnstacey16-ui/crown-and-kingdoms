@@ -87,3 +87,7 @@ Count Warrior Priests for Sanctity and Fervor only. Check conversion targeting a
 ### 28 December 2026 — Blacksmith
 
 Keep weapon counts separate from armour classes. A Hand Cannoneer benefits from archer armour but cannot use Fletching. Test the actual planner too, since a zero priority can still win when all other options are unavailable.
+
+### 28 December 2026 — Castle research
+
+Match civilisation research to the projected menu by key. Check desktop rally and unload handlers before assigning shortcuts. For production bonuses, distinguish a working site from a paid queue indicating active recruitment.
