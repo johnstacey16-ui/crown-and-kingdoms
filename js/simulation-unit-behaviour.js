@@ -238,7 +238,9 @@ if(dist<=range){u.p=[];
 else if(u.st===2){u.o='i';u.tg=null}else{if(!u.p.length||u.rp<=0){const p=path(u,goalNear(tg,range-(range>2?.4:.1)));u.rp=.7;if(!p){u.o='i';return}u.p=p}walk(u,dt)}return}
 if(u.o==='g'){
 if(u.ret){
- const b=S.bs.find(q=>dropoffKey(q)===u.dropKey&&dropoffCompatible(u,q));
+ if(!u.dropKey&&u.dropRetry>0){u.dropRetry-=dt;return}
+ const b=u.dropKey?S.bs.find(q=>dropoffCompatible(u,q)&&dropoffKey(q)===u.dropKey):
+  S.bs.find(q=>dropoffCompatible(u,q)&&d2(u.x,u.y,q)<=1.1);
  if(b&&d2(u.x,u.y,b)<=1.1){S.res[u.t][u.ct]+=u.car;
  if(u.k==='vil'&&u.ct==='g'&&S.civ?.[u.t]===23)
   S.res[u.t].g+=u.car*.1;
@@ -246,7 +248,9 @@ if(u.ret){
   S.res[u.t].g+=u.car*.15;
  if(u.k==='vil'&&u.ct==='s'&&S.civ?.[u.t]===35)
   S.res[u.t].g+=u.car/3;
- if(u.t===0)S.pl.gath+=u.car;u.car=0;u.ret=0;u.p=[];u.dropKey='';u.dropRetry=0;return}
+ if(u.t===0)S.pl.gath+=u.car;u.car=0;u.ret=0;u.p=[];u.dropKey='';u.dropRetry=0;
+  if(!tg){u.o='i';u.autoTry=0}
+  return}
  if(!b||!u.p.length||u.rp<=0){
   if((u.dropRetry||0)>0){u.dropRetry-=dt;return}
   const dest=findDropoffRoute(u);
@@ -296,7 +300,9 @@ if(d2(u.x,u.y,tg)<=1.1){
  if(u.car>=gatherCapacity(u)){u.ret=1;u.p=[]}
 }
 else{if(!u.p.length||u.rp<=0){const p=path(u,goalNear(tg,1));u.rp=1;if(!p){if(u.t===0&&u.autoWorker)skipAutoNode(u,tg);u.o='i';if(u.t===0)note('No route to resource');return}u.p=p}walk(u,dt)}return}
-if(u.o==='b'){if(u.k!=='vil'&&!(u.k==='serjeant'&&tg?.k==='donjon'&&tg.t===u.t&&S.civ?.[u.t]===34)){u.o='i';u.tg=null;u.p=[];return}if(!tg||tg.hp<=0||(tg.t!==u.t&&diplomacyRelation(u.t,tg.t)!=='ally')||(tg.done&&tg.hp>=tg.mh)){u.o='i';u.tg=null;if(tg&&tg.done&&tg.hp>0){const ak={lumber:'w',mine:'g',mill:'f'}[tg.k],n=ak&&findNode(u,ak,16);if(n){u.o='g';u.tg=n;u.ct=n.k;u.p=[];u.ret=0}}return}
+if(u.o==='b'){if(u.k!=='vil'&&!(u.k==='serjeant'&&tg?.k==='donjon'&&tg.t===u.t&&S.civ?.[u.t]===34)){u.o='i';u.tg=null;u.p=[];return}if(!tg||tg.hp<=0||(tg.t!==u.t&&diplomacyRelation(u.t,tg.t)!=='ally')||(tg.done&&tg.hp>=tg.mh)){u.o='i';u.tg=null;if(tg&&tg.done&&tg.hp>0){
+ if(u.k==='vil'&&u.car>0&&['f','w','g','s'].includes(u.ct)){returnVillagerLoad(u);return}
+ const ak={lumber:'w',mine:'g',mill:'f'}[tg.k],n=ak&&findNode(u,ak,16);if(n){u.o='g';u.tg=n;u.ct=n.k;u.p=[];u.ret=0}}return}
 if(d2(u.x,u.y,tg)<=1.1){u.p=[];u.rp=0;if(tg.done)repairBuildingWithResources(u,tg,dt);else{const sicilian=S.civ?.[u.t]===34;
  const construction=S.civ?.[u.t]===14&&u.k==='vil'?(tg.k==='wonder'?1.2:1.3):
   sicilian&&tg.k==='tc'?2:

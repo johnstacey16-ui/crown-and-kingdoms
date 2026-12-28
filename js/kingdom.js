@@ -190,13 +190,15 @@ function findReachableAutoNode(u,k,r=18){
   live.add(autoNodeKey(n));
   // A new automatic order cannot displace an existing farmer, even when
   // this villager comes first in the simulation's duplicate-claim order.
-  if(n.k===k&&knownResource(u,n)&&resourceHasWorksite(u,n)&&(!n.fm||!resourceClaimCount(n,u)))all.push(n);
+  if(n.k!==k||!knownResource(u,n))continue;
+  const distance=Math.hypot(n.x-u.x,n.y-u.y);
+  if(distance<r&&resourceHasWorksite(u,n)&&(!n.fm||!resourceClaimCount(n,u)))all.push({n,distance});
  }
  u.autoSkipNodes=(Array.isArray(u.autoSkipNodes)?u.autoSkipNodes:[]).filter(e=>e&&typeof e==='object'&&typeof e.key==='string'&&Number.isFinite(e.until)&&e.until>now&&live.has(e.key)).slice(-64);
  const skipped=new Set(u.autoSkipNodes.map(e=>e.key));
- const candidates=all.filter(n=>Math.hypot(n.x-u.x,n.y-u.y)<r&&!skipped.has(autoNodeKey(n))).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y));
+ const candidates=all.filter(({n})=>!skipped.has(autoNodeKey(n))).sort((a,b)=>a.distance-b.distance);
  let failed=0;
- for(const n of candidates){
+ for(const {n} of candidates){
   const route=path(u,goalNear(n,1));
   if(route&&route.length){u.autoSkipNodes=u.autoSkipNodes.filter(e=>e.key!==autoNodeKey(n));return {n,route}}
   skipAutoNode(u,n);
@@ -272,6 +274,9 @@ function assignAutoVillager(u,force=false){
  if(!p.enabled||!Number.isFinite(u.x)||!Number.isFinite(u.y)||u.x<0||u.y<0||u.x>=W||u.y>=H)return false;
  const keys=WORKER_TARGETS.filter(r=>p[r.k]>0).map(r=>r.k);
  if(!keys.length)return false;
+ if(u.car>0&&WORKER_TARGETS.some(r=>r.k===u.ct)){
+  returnVillagerLoad(u);u.autoWorker=1;return true;
+ }
  const counts=Object.fromEntries(keys.map(k=>[k,villagerAssignedCount(u.t,k)]));
  const targets=villagerPriorityTargets(u.t,p);
  const needs=keys.filter(k=>counts[k]<targets[k]).sort((a,b)=>(targets[b]-counts[b])-(targets[a]-counts[a]));

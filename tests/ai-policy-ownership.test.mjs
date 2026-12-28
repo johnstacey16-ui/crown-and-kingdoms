@@ -1147,3 +1147,44 @@ test('AI rebalancing routes a miner past a full worksite to an available deposit
  assert.equal(sandbox.run('actor.tg===free'),true);
  assert.equal(sandbox.run("actor.ct==='g'&&actor.p.length>0&&claimant.tg===full"),true);
 });
+
+test('interrupted workers deliver the original cargo before automated reassignment',()=>{
+ const ctx=vm.createContext({W:32,H:32,U:{vil:{}},d2:(x,y,b)=>Math.hypot(x-b.x,y-b.y),
+  path:()=>assert.fail('adjacent deliveries require no route'),mhp:()=>50});
+ const files=['kingdom','simulation-resource-routing','simulation-unit-behaviour','ai-economy'];
+ vm.runInContext(files.map(k=>read('js/'+k+'.js')).join('\n'),ctx);
+ for(const t of [0,1]){
+  const u={t,k:'vil',hp:40,x:4,y:5,car:7,ct:'w',o:'i',p:[],rp:0,cd:0};
+  const home={t,k:'lumber',done:true,hp:100,x:5,y:5};
+  ctx.S={vp:{enabled:true,g:1},civ:[0,0],us:[u],bs:[home],tech:[{},{}],pl:{gath:0},res:[{w:0,g:0},{w:0,g:0}]};
+  if(t)ctx.aiAssignIdleVillagers(t,[u],[home],[],home,{},()=>0);
+  else assert.ok(ctx.assignAutoVillager(u));
+  assert.equal(u.ret,1);
+  ctx.upU(u,.1);
+  assert.deepEqual(ctx.S.res[t],{w:7,g:0});
+  assert.equal(u.car,0);
+  assert.equal(u.o,'i');
+ }
+});
+test('an earlier idle worker cannot claim a farm during the farmer’s delivery',()=>{
+ const field={t:1,k:'f',fm:true,amt:50,x:4,y:4};
+ const u={k:'vil',t:1,hp:30,x:3,y:4,o:'i'};
+ const farmer={...u,o:'g',tg:field,ret:1};
+ const S={us:[u,farmer],nodes:[field],wt:[]};
+ const find=vm.runInNewContext(read('js/simulation-resource-routing.js')+'\nfindNode',{S,W:32,H:32});
+ assert.equal(find(u,'f'),null);
+ farmer.hp=0;
+ assert.equal(find(u,'f'),field);
+});
+test('a builder finishing a mine delivers wood before switching jobs',()=>{
+ const u={k:'vil',t:0,x:5,y:4,hp:30,ct:'w',car:6,o:'b',tg:{k:'mine',t:0,hp:80,mh:80,done:true},p:[],rp:0,cd:0};
+ const home={k:'tc',t:0,x:6,y:4,hp:100,done:true};
+ const S={bs:[u.tg,home],us:[u],res:[{g:0,w:0}],pl:{gath:0},civ:[0],tech:[{}]};
+ const tick=vm.runInNewContext(read('js/simulation-resource-routing.js')+'\n'+read('js/simulation-unit-behaviour.js')+'\nupU',
+  {S,W:32,H:32,U:{vil:{}},d2:(x,y,b)=>Math.hypot(x-b.x,y-b.y)});
+ tick(u,.1);
+ assert.equal(u.ct,'w');
+ tick(u,.1);
+ assert.deepEqual(S.res[0],{g:0,w:6});
+ assert.equal(S.pl.gath,6);
+});

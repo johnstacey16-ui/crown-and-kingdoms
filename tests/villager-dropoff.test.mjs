@@ -23,10 +23,6 @@ contains("candidates.sort((a,b)=>Number(info.get(b).key===u.dropKey)-Number(info
   'The selected drop-off stays preferred using precomputed keys and squared distances');
 contains("if(!dest){u.dropKey='';u.p=[];u.dropRetry=3;return}",
   'When no destination is reachable, a short retry delay must prevent pathfinding every simulation tick');
-contains("const b=S.bs.find(q=>dropoffKey(q)===u.dropKey&&dropoffCompatible(u,q));",
-  'Travelling villagers must resolve their saved drop-off key and detect destroyed/incompatible destinations');
-contains("u.car=0;u.ret=0;u.p=[];u.dropKey='';u.dropRetry=0;return",
-  'Successful delivery must deposit the carried amount and clear transient drop-off state');
 contains("us:S.us.map(u=>({...u,tg:rf(u.tg),guardTarget:rf(u.guardTarget),rel:null,ld:rf(u.ld),retreatTarget:",
   'Saved unit records must retain their own drop-off retry fields while serialising unit references');
 const retry={dropKey:'0:lumber:12:12',dropSkipKeys:['0:lumber:15:12'],dropRetry:3};
@@ -47,4 +43,23 @@ assert.equal(find(actor),null,'no fabricated route must be returned if all check
 assert.equal(pathChecks,6,'no more than six blocked depots may be path-tested in a retry');
 assert.equal(actor.dropSkipKeys.length,6,'blocked depot keys must be saved for the next retry');
 
-console.log('villager-dropoff: current routing and bounded retry checks passed');
+// Travel to the saved depot, lose it, then deliver to the replacement once.
+const behaviour=readFileSync(new URL('../js/simulation-unit-behaviour.js',import.meta.url),'utf8');
+const world={bs:sites.slice(0,2),us:[actor],res:[{w:0}],pl:{gath:0},tech:[{}],civ:[0]};
+Object.assign(actor,{hp:30,o:'g',car:9,ret:1,dropKey:'0:lumber:12:12',dropSkipKeys:[],rp:1,p:[[11,12]]});
+const walked=[];
+const tick=vm.runInNewContext(resource+'\n'+behaviour+'\nupU',{
+ S:world,W:100,H:100,U:{vil:{}},d2:(x,y,b)=>Math.hypot(x-b.x,y-b.y),
+ goalNear:b=>b,path:(u,b)=>[[b.x-1,b.y]],walk:u=>walked.push(u.dropKey)
+});
+tick(actor,.1);
+sites[0].hp=0;
+tick(actor,.1);
+assert.deepEqual(walked,['0:lumber:12:12','0:lumber:15:12']);
+assert.equal(world.res[0].w,0);
+actor.x=14;actor.y=12;
+tick(actor,.1);
+assert.equal(world.res[0].w,9);
+assert.equal(world.pl.gath,9);
+assert.deepEqual([actor.car,actor.ret,actor.p.length,actor.dropKey,actor.dropRetry],[0,0,0,'',0]);
+console.log('villager-dropoff: delivery, rerouting and bounded retry checks passed');
