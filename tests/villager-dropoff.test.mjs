@@ -97,3 +97,17 @@ console.log('villager-dropoff: delivery, rerouting and bounded retry checks pass
  api.applyProductionRally(worker,{x:8,y:3,t:mine});
  assert.equal(worker.o,'m','retain ground rally when no visible replacement exists');
 }
+{
+ const farm={t:0,k:'f',fm:true,x:5,y:5,amt:100};
+ const worker={t:0,k:'vil',hp:40,ct:'s',car:6,autoWorker:1};
+ const next={...worker};
+ const S={us:[next,worker]};
+ const api=vm.runInNewContext(resource+'\n;({orderResourceWork,farmAvailableTo})',{S});
+ api.orderResourceWork(worker,farm);
+ assert.equal(worker.autoWorker,0);
+ assert.equal(worker.ct,'s');
+ assert.equal(worker.car,6);
+ assert.equal(worker.ret,1);
+ assert.equal(worker.tg,farm);
+ assert.equal(api.farmAvailableTo(next,farm),false);
+}

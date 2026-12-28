@@ -158,16 +158,16 @@
     pay(team,option.cost);
     if(option.value==='farm'&&typeof grantFolwarkFarmFood==='function')grantFolwarkFarmFood(entity,team);
     units.forEach((u,i)=>{
-      u.o=option.value==='farm'?'g':'b';u.tg=entity;u.p=routes[i];u.pt=null;u.rp=1;
-      u.as=0;u.autoWorker=0;u.guardTarget=null;u.ret=0;
       if(option.value==='farm'){
-        if(!farmAvailableTo(u,entity)){
-          const alt=findReachableAutoNode(u,'f',36);
-          if(alt){u.o='g';u.tg=alt.n;u.p=alt.route;u.rp=1}
-          else{u.o='i';u.tg=null;u.p=[];u.rp=0}
+        if(farmAvailableTo(u,entity))orderResourceWork(u,entity,routes[i]);
+        else{
+          const alt=nearbyResourceOrder(u,entity,sight);
+          orderResourceWork(u,alt?.n,alt?.route);
         }
-        u.ct='f';u.car=0;
+        return;
       }
+      u.o='b';u.tg=entity;u.p=routes[i];u.pt=null;u.rp=1;
+      u.as=0;u.autoWorker=0;u.guardTarget=null;u.ret=0;
     });
     return true;
   }

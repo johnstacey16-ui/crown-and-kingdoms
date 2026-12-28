@@ -81,11 +81,11 @@ test('Xbox-style automatic worker assignment chooses a reachable unclaimed food 
 });
 
 test('all command surfaces preserve the one-farmer rule',()=>{
- assert.match(input,/!resourceHasWorksite\(u,tg\)/);
+ assert.match(input,/resourceHasWorksite\(u,tg\)\)orderResourceWork\(u,tg\)/);
  assert.match(dispatch,/farmAvailableTo\(u,n\)/,'controller dispatch still rejects farm worksite collisions');
  assert.doesNotMatch(engine,/farmAvailableTo\(u,n\)/);
  assert.match(network,/farmAvailableTo\(u,entity\)/);
- assert.match(network,/!!node\.fm&&!farmAvailableTo\(u,node\)/);
+ assert.match(network,/resourceHasWorksite\(u,node\)\)orderResourceWork\(u,node,routes\[i\]\)/);
  assert.match(economy,/resourceHasWorksite\(w,n\)/,'AI rebalancing shares farm ownership and node capacity policy');
  assert.match(unit,/!resourceHasWorksite\(u,tg\)/);
 });

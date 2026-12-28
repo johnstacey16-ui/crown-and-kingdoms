@@ -74,9 +74,8 @@ let collected=0;
 if(k==='farm'){const n=plantFarm(0,place.x,place.y);
 if(!n)return note('Cannot build there');
 pay(0,civilizationBuildingCost(k,0));if(typeof grantFolwarkFarmFood==='function')collected=grantFolwarkFarmFood(n,0);for(const u of vs){
- const own=farmAvailableTo(u,n),other=!own?findReachableAutoNode(u,'f',36):null;
- if(own||other){u.o='g';u.tg=own?n:other.n;u.ct='f';u.p=own?[]:other.route;u.rp=own?0:1;u.ret=0;u.car=0}
- else{u.o='i';u.tg=null;u.p=[];u.rp=0}
+ const own=farmAvailableTo(u,n),other=!own?nearbyResourceOrder(u,n,S.ex):null;
+ orderResourceWork(u,own?n:other?.n,other?.route);
  }}else{const b=addB(0,k,place.x,place.y,false);if(!b)return note('Cannot build there');pay(0,civilizationBuildingCost(k,0));for(const u of vs){u.o='b';u.tg=b;u.p=[]}}
 if(k!=='wall'&&!lt)place=null;note(d.n+' placed'+(collected?' · Folwark collected '+collected+' food':''))}return}
 if(E[5]){cancelGameplayGestures();ov=1;return}if(E[7]){openRadial(wx,wy);return}if(E[4]){cancelGameplayGestures();cgo={sel:-1,done:0};yc=1;return}
