@@ -83,3 +83,7 @@ Use building IDs for minimum range and weapon IDs for projectile bonuses. Compar
 ### 27 December 2026 — Monastery
 
 Count Warrior Priests for Sanctity and Fervor only. Check conversion targeting after eligibility filtering. Exercise nearby allies, enemies and mechanical units together when changing field healing.
+
+### 28 December 2026 — Blacksmith
+
+Keep weapon counts separate from armour classes. A Hand Cannoneer benefits from archer armour but cannot use Fletching. Test the actual planner too, since a zero priority can still win when all other options are unavailable.
