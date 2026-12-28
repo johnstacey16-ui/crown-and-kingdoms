@@ -10,12 +10,14 @@ const pcGrid=(()=>{
   tc:['vil'],bar:['mil legionary','spear','varangian','eagle'],rng:['arc xbow','skirm','cavarch mountedXbow','hcan','eled'],
   stable:['scout winged camelscout','knight shrivamsha','camel','batele','steppe'],
   siege:['ram','mang','scor','bomb houfnice','siegeTower'],castle:['unique','treb','petard'],
-  monastery:['mon'],fchurch:['mon','warpriest'],market:['cart'],dock:['fish','cog','trn','gal','fire'],
+  monastery:['mon'],fchurch:['mon','warpriest'],market:['cart'],dock:['fish','cog','trn','gal',null,'fire','demo','cgal dromon','hulk longship turtle caravel thirisadai'],
   krepost:['konnik'],donjon:['serjeant']
  };
  const monastic={e:'devotion faith',r:'heresy',v:'herbalMedicine',
   a:'redemption',s:'atonement',d:'sanctity',f:'fervor',g:'blockPrinting',z:'illumination',x:'theocracy'};
+ const dockShift={z:'demolitionShip',x:'eliteCgal',c:'eliteTurtle eliteCaravel eliteLongship'};
  const upgrades={
+  dock:{z:'fishingLines gillnets',x:'navalAtk',c:'navalHull',v:'warHulk carrack galleon',b:'fastFire'},
   castle:{f:'cons',z:'hoardings'},
   monastery:monastic,fchurch:monastic,
   tc:{a:'loom',s:'wheel handcart',z:'age'},
@@ -46,7 +48,8 @@ const pcGrid=(()=>{
    if(entry&&!entry.completed&&entry.locked!=='Researched')return entry;
   }
  }
- function building(options,kind,key){
+ function building(options,kind,key,shift=false){
+  if(kind==='dock'&&shift&&dockShift[key])return find(options,'research',dockShift[key]);
   if(key==='c'&&kind==='stable')return find(options,'train','tarkan');
   if(key==='c'&&(kind==='bar'||kind==='siege'))return find(options,'train',kind==='bar'?'fireLancer':'rocketCart');
   if(kind==='rng'&&key==='c')return find(options,'train','genitour');

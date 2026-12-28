@@ -74,6 +74,9 @@ Start from the title screen with a click or Enter. A controller is optional. Use
 | Pan, zoom, centre selection | Arrow keys or screen edges, wheel over the map, Space |
 | Jump to a location or send a move order | Left-click or right-click the minimap |
 | Find a Town Centre, train a villager, research Loom, advance age | H, then Q, A or Z. Shift + Q requests five villagers |
+| Dock training | Q fishing ship, W trade cog, E transport, R galley, A fire ship, S demolition ship, D cannon galleon or Dromon, F regional ship. Shift queues five. T sets rally. |
+| Dock research | Z fishing upgrades, X ship weapons, C hulls, V Galleon or Burmese warship tiers, B Fast Fire Ship |
+| Dock specialist research | Shift + Z demolition upgrade, Shift + X Elite Cannon Galleon, Shift + C elite regional ship |
 | Castle research | A elite unit upgrade, S first unique technology, D second unique technology, F Conscription, Z Hoardings. A also works at a Krepost. |
 | Blacksmith | Q arrow attack, W archer armour, A melee attack, S infantry armour, D cavalry armour. Each key selects the next tier. |
 | Monastery or Fortified Church | Q Monk, W Warrior Priest where available, E Devotion → Faith, R Heresy, V Herbal Medicine |
