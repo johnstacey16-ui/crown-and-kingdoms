@@ -164,6 +164,8 @@ const TREE_EFFECTS={
  wheel:'Villagers move faster and carry more.',handcart:'Villagers move faster and carry more.',
  axe:'Lumberjacks gather wood faster.',saw:'Lumberjacks gather wood faster.',
  gmine:'Miners gather gold faster.',smine:'Miners gather stone faster.',
+ guilds:'Cuts the standard Market fee from 30% to 15%. Lower civilisation fees still apply.',
+ caravan:'Trade Carts and Trade Cogs travel 20% faster.',
  coll:'New farms hold more food.',plow:'New farms hold more food.',crop:'New farms hold more food.',
  crane:'Builders work 20% faster.',mas:'Increases building health and armour.',arch:'Increases building health and armour.',
  hoardings:'Castles gain '+HOARDINGS_HEALTH+' HP.',fw:'Walls and gates gain 80% more HP.',

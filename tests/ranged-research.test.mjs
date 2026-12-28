@@ -300,3 +300,49 @@ for(const kind of ['monastery','fchurch']){
   assert.equal(choose(0,['gal','cgal'],[],none,one),undefined);
  }
 }
+
+{
+ const bank={f:1300,w:1200,s:1200,g:100},ai={};
+ const world={t:100,px:[{f:100,w:150,s:80}],tech:[{}],civ:[0],res:[bank],ai:[ai]};
+ const api=vm.runInNewContext([read('economy'),read('ai-economy'),policy,
+  '({mkTrades,aiManageMarketTrade,aiResearchHasDemand})'].join('\n'),{S:world,TE,RN:{f:'Food',w:'Wood',s:'Stone'},note:()=>{}});
+ const market={k:'market',done:true,hp:100};
+ const balance=()=>api.aiManageMarketTrade(0,ai,[market],bank);
+ balance();
+ assert.deepEqual(bank,{f:1300,w:1100,s:1200,g:205});
+ assert.equal(world.px[0].w,147);
+ Object.assign(bank,{f:60,w:10,g:1000});
+ world.t=114;balance();assert.equal(bank.w,10);
+ world.t=115;balance();assert.equal(bank.w,110);
+ assert.equal(bank.g,809);
+ const demand=()=>api.aiResearchHasDemand(0,'guilds',{vil:[],my:[],bl:[market]});
+ assert.ok(demand());
+ world.civ[0]=13;world.tech[0].ut13p=1;assert.equal(demand(),false);
+ world.civ[0]=0;
+ const menu=api.mkTrades().reverse();
+ for(const [i,key] of [...'asdzxc'].entries()){
+  const item=grid.building(menu,'market',key);
+  assert.equal(item.value,(i<3?'sell-':'buy-')+'fws'[i%3]);
+ }
+ grid.building(menu,'market','c').fn();
+ assert.equal(bank.s,1300);
+ assert.equal(bank.g,705);
+ for(const [key,value] of [['q','cart'],['w','caravan'],['e','guilds']]){
+  const option={type:key==='q'?'train':'research',value};
+  assert.equal(grid.building([option],'market',key),option);
+ }
+}
+for(const [k,kind] of [['cart','market'],['cog','dock']]){
+ const depot=(t,x)=>({k:kind,t,x,y:0,hp:100,done:true,q:[],s:2});
+ const world={teamN:3,bs:[depot(1,0),depot(2,20),depot(2,40)],us:[]};
+ const paths=[];
+ const tick=vm.runInNewContext(read('simulation-logistics')+'\ntickTrader',{
+  S:world,U,isHostile:()=>false,goalNear:b=>b,d2:()=>20,walk:()=>{},
+  path:(u,b)=>{paths.push(b.x);return b.x===40?null:[[b.x,0]];}
+ });
+ const trader={t:1,k,hp:20,tradeFromKey:'1:'+kind+':0:0',p:[],rp:0};
+ tick(trader,.1);
+ assert.deepEqual(paths,[40,20]);
+ assert.equal(trader.tradeDestKey,'2:'+kind+':20:0');
+ assert.equal(trader.p[0][0],20);
+}

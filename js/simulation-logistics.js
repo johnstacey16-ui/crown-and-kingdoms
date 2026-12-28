@@ -115,7 +115,16 @@ function tickTrader(u,dt){
    }
    return {b,score:distance-danger*12}
   }).sort((a,b)=>b.score-a.score);
-  dest=null;for(let i=0;i<Math.min(24,candidates.length);i++){const candidate=candidates[i];if(path(u,goalNear(candidate.b,1))){dest=candidate.b;break}}
+  dest=null;
+  for(const {b} of candidates.slice(0,24)){
+   if(!validTradePartner(u.t,b,endpoint))continue;
+   const route=path(u,goalNear(b,1));
+   if(!route)continue;
+   dest=b;
+   u.p=route;
+   u.rp=1;
+   break;
+  }
   if(!dest){u.trWait=6;u.o='i';u.p=[];u.rp=0;return}
   u.tradeDestKey=keyOf(dest);u.trWait=0;
  }

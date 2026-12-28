@@ -16,7 +16,9 @@ const pcGrid=(()=>{
  const monastic={e:'devotion faith',r:'heresy',v:'herbalMedicine',
   a:'redemption',s:'atonement',d:'sanctity',f:'fervor',g:'blockPrinting',z:'illumination',x:'theocracy'};
  const dockShift={z:'demolitionShip',x:'eliteCgal',c:'eliteTurtle eliteCaravel eliteLongship'};
+ const marketOrders={a:'sell-f',s:'sell-w',d:'sell-s',z:'buy-f',x:'buy-w',c:'buy-s'};
  const upgrades={
+  market:{w:'caravan',e:'guilds'},
   dock:{z:'fishingLines gillnets',x:'navalAtk',c:'navalHull',v:'warHulk carrack galleon',b:'fastFire'},
   castle:{f:'cons',z:'hoardings'},
   monastery:monastic,fchurch:monastic,
@@ -49,6 +51,7 @@ const pcGrid=(()=>{
   }
  }
  function building(options,kind,key,shift=false){
+  if(kind==='market'&&marketOrders[key])return find(options,'trade',marketOrders[key]);
   if(kind==='dock'&&shift&&dockShift[key])return find(options,'research',dockShift[key]);
   if(key==='c'&&kind==='stable')return find(options,'train','tarkan');
   if(key==='c'&&(kind==='bar'||kind==='siege'))return find(options,'train',kind==='bar'?'fireLancer':'rocketCart');

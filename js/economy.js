@@ -19,7 +19,7 @@ function mkTrades(){
  const update=()=>rows.forEach(row=>row.up());
  for(const resource of ['f','w','s'])for(const direction of ['sell','buy']){
   const selling=direction==='sell';
-  const row={lk:'',c:{},l:'',up:()=>{
+  const row={type:'trade',value:direction+'-'+resource,lk:'',c:{},l:'',up:()=>{
    const quote=marketQuote(0,resource,direction);
    row.lk=quote?'':'Market unavailable';
    row.l=(selling?'Sell 100 ':'Buy 100 ')+RN[resource]+
@@ -48,7 +48,7 @@ function trade(t,k,md){
   bank.g-=gold;bank[k]+=100;
  }
  S.px[t][k]=nextPrice;
- if(!t)note('Traded');
+ if(!t)note((md==='sell'?'Sold':'Bought')+' 100 '+RN[k]+' for '+gold+' Gold');
  return true;
 }
 
