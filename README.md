@@ -74,8 +74,9 @@ Start from the title screen with a click or Enter. A controller is optional. Use
 | Pan, zoom, centre selection | Arrow keys or screen edges, wheel over the map, Space |
 | Jump to a location or send a move order | Left-click or right-click the minimap |
 | Find a Town Centre, train a villager, research Loom, advance age | H, then Q, A or Z. Shift + Q requests five villagers |
+| Castle research | A elite unit upgrade, S first unique technology, D second unique technology, F Conscription, Z Hoardings. A also works at a Krepost. |
 | Blacksmith | Q arrow attack, W archer armour, A melee attack, S infantry armour, D cavalry armour. Each key selects the next tier. |
-| Monastery or Fortified Church | Q Monk, W Warrior Priest where available, E Devotion → Faith, R Heresy, T Herbal Medicine |
+| Monastery or Fortified Church | Q Monk, W Warrior Priest where available, E Devotion → Faith, R Heresy, V Herbal Medicine |
 | Monk research | A Redemption, S Atonement, D Sanctity, F Fervor, G Block Printing, Z Illumination, X Theocracy |
 | University construction and defence | Q Masonry → Architecture, W Treadmill Crane, E Fortified Wall, R Guard Tower → Keep, T Arrowslits |
 | University combat | A Murder Holes, S Ballistics, D Chemistry, F Bombard Tower, G Siege Engineers |

@@ -13,9 +13,10 @@ const pcGrid=(()=>{
   monastery:['mon'],fchurch:['mon','warpriest'],market:['cart'],dock:['fish','cog','trn','gal','fire'],
   krepost:['konnik'],donjon:['serjeant']
  };
- const monastic={e:'devotion faith',r:'heresy',t:'herbalMedicine',
+ const monastic={e:'devotion faith',r:'heresy',v:'herbalMedicine',
   a:'redemption',s:'atonement',d:'sanctity',f:'fervor',g:'blockPrinting',z:'illumination',x:'theocracy'};
  const upgrades={
+  castle:{f:'cons',z:'hoardings'},
   monastery:monastic,fchurch:monastic,
   tc:{a:'loom',s:'wheel handcart',z:'age'},
   bar:{v:'eliteFireLancer',a:'man longs twohand champ legionaryUpgrade',s:'pike halb',d:'eliteVarangian',f:'eliteEagle',z:'squires',x:'arson',b:'gambesons'},
@@ -49,6 +50,15 @@ const pcGrid=(()=>{
   if(key==='c'&&kind==='stable')return find(options,'train','tarkan');
   if(key==='c'&&(kind==='bar'||kind==='siege'))return find(options,'train',kind==='bar'?'fireLancer':'rocketCart');
   if(kind==='rng'&&key==='c')return find(options,'train','genitour');
+  // Resolve unique research against the offered menu, including projected teams.
+  if((kind==='castle'||kind==='krepost')&&['a','s','d'].includes(key)){
+   const slot=key==='a'?'elite':key==='s'?'ut':'ut2';
+   for(const civ of CIV){
+    const entry=find(options,'research',civ[slot]?.k);
+    if(entry)return entry;
+   }
+   return;
+  }
   const values=train[kind]?.[rows.indexOf(key)];
   if(values==='unique')return options.find(o=>o.type==='train'&&!['knight','petard','treb','mercKipchak'].includes(o.value));
   return find(options,'train',values)||find(options,'research',upgrades[kind]?.[key]);

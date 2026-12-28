@@ -226,3 +226,42 @@ for(const kind of ['monastery','fchurch']){
  assert.equal(purchase(['theocracy'],['mon']),undefined);
  assert.equal(purchase(['theocracy'],['mon','mon']),'theocracy');
 }
+
+{
+ const runtime=vm.runInNewContext(['config','civilizations','input-grid','simulation-building-production','ai-policy']
+  .map(read).join('\n')+'\n;({CIV,pcGrid,aiTechnologyPriority})',{S});
+ const {CIV,pcGrid,aiTechnologyPriority:score}=runtime;
+ for(const civ of CIV){
+  const keys={a:civ.elite?.k,s:civ.ut.k,d:civ.ut2?.k,f:'cons',z:'hoardings'};
+  const menu=Object.values(keys).filter(Boolean).reverse().map(value=>({type:'research',value}));
+  for(const [key,value] of Object.entries(keys)){
+   const option=pcGrid.building(menu,'castle',key);
+   assert.equal(option?.value,value,civ.n+' '+key);
+   if(option)option.completed=true;
+   assert.equal(pcGrid.building(menu,'castle',key),undefined);
+  }
+ }
+ const konnik=CIV.find(c=>c.uu==='konnik').elite.k;
+ assert.equal(pcGrid.building([{type:'research',value:konnik}],'krepost','a').value,konnik);
+ const site={k:'stable',done:true,hp:100,mh:100,q:[]};
+ const ctx={my:[],arm:[],armyCounts:{},vil:[],bl:[site],humanSiege:0};
+ for(const key of ['ut0','ut39','cons']){
+  site.q=[];
+  const base=score(key,ctx);
+  site.q=[{k:'knight'}];
+  assert.ok(score(key,ctx)>base,key);
+  site.q=[{k:'fish'}];
+  assert.equal(score(key,ctx),base);
+ }
+ site.done=false;
+ assert.equal(score('ut0',ctx),0);
+ site.done=true;
+ site.k='castle';
+ for(const key of ['ut42','hoardings']){
+  const base=score(key,ctx);
+  assert.ok(score(key,{...ctx,humanSiege:2})>base);
+  assert.equal(score(key,{...ctx,bl:[]}),0);
+ }
+ assert.equal(score('ut38p',ctx),0);
+ assert.ok(score('ut38p',{...ctx,vil:Array(30).fill({k:'vil'})})>0);
+}

@@ -514,7 +514,34 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,smithCou
  if(k==='armR'&&humanInf>=4)score+=10;
  if((k==='armR2'||k==='armR3')&&humanInf>=4)score+=10;
  if((k==='twohand'||k==='champ')&&humanInf>=3)score+=22;
- if(k==='cons'&&arm.length>=8)score+=24;
+ if(k==='hoardings'||k==='ut42'){
+  const sites=bl.filter(b=>b.done&&b.hp>0&&(k==='hoardings'?b.k==='castle':['tw','cs','tca'].includes(B[b.k]?.atk)));
+  if(!sites.length)return 0;
+  const threatened=humanSiege>0||sites.some(b=>b.hp<b.mh);
+  return score+Math.min(35,sites.length*10)+(threatened?50:0);
+ }
+ if(k==='ut38p'){
+  // Mahayana affects population across the economy, regardless of Ratha count.
+  const users=vil.length+my.filter(u=>u.k==='mon'&&u.hp>0).length;
+  return users<10?0:Math.min(110,30+2*users);
+ }
+ if(k==='ut0'||k==='ut39'||k==='cons'){
+  let sites=0,orders=0;
+  for(const b of bl){
+   if(!b.done||!(b.hp>0)||!MILITARY_PRODUCTION_BUILDINGS.has(b.k))continue;
+   if(k==='ut0'&&b.k!=='stable')continue;
+   if(k==='ut39'&&!B[b.k]?.tr?.some(id=>U[id]?.cost?.f))continue;
+   sites++;
+   if(Array.isArray(b.q))for(const q of b.q){
+    if(!q||!U[q.k]||['vil','cart','fish','trn','cog'].includes(q.k))continue;
+    if(k!=='ut39'||U[q.k].cost?.f)orders++;
+   }
+  }
+  if(k==='cons')return score+(arm.length>=8?24:0)+Math.min(40,orders*10);
+  // Orders signal sustained demand. Discounts apply to future purchases only.
+  if(!sites)return 0;
+  return 35+Math.min(30,sites*10)+Math.min(50,orders*15);
+ }
  if(['forging','ironCasting','blastFurnace'].includes(k)&&melee>=4)score+=24;
  if(['atkR','bodkin','atkR2'].includes(k)&&ownRanged>=4)score+=24;
  if((k==='pala'||k==='savar')&&arm.filter(u=>u.k==='knight').length>=4)score+=32;
