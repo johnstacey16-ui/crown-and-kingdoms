@@ -65,9 +65,16 @@ function applyProductionRally(u,rally,producer=null){
   return;
  }
  const n=rally.t,worker=n&&canGatherResource(u.k,n);
- if(worker&&n.amt>0&&S.nd[n.y*W+n.x]===n&&knownResource(u,n)&&
+ if(worker&&['w','f','g','s'].includes(n.k)&&knownResource(u,n)&&
    (!n.fm||n.t===u.t)&&(!n.trap||n.t===u.t)){
-  u.o='g';u.tg=n;u.ct=n.k;return;
+  if(n.amt>0&&S.nd[n.y*W+n.x]===n&&resourceHasWorksite(u,n)){
+   u.o='g';u.tg=n;u.ct=n.k;return;
+  }
+  const sight=S.humanTeams?.includes(u.t)?globalThis.CK_GAME_COMMANDS?.visibility(S,u.t,W,H):u.t===0?S.ex:null;
+  if(sight){
+   const alt=nearbyResourceOrder(u,n,sight);
+   if(alt){orderResourceWork(u,alt.n,alt.route);return}
+  }
  }
  const route=path(u,gp(rally.x,rally.y,1.5));
  if(route){u.o='m';u.p=route;if(merchant){u.tradePaused=false;u.manualTradeMove=true}}

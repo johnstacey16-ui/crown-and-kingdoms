@@ -429,13 +429,11 @@
       const routes=entities.map(u=>path(u,goalNear(node,1)));
       if(routes.some(route=>!route))return false;
       entities.forEach((u,i)=>{
-        const full=!!node.fm&&!farmAvailableTo(u,node);
-        const alt=full?findReachableAutoNode(u,'f',36):null;
-        const site=full?alt?.n:node;
-        if(u.ct!==node.k)u.car=0;
-        u.o=site?'g':'i';u.tg=site||null;u.ct=node.k;u.ret=0;
-        u.p=site?(alt?alt.route:routes[i]):[];u.rp=site?1:0;
-        u.pt=null;u.as=0;u.autoWorker=0;u.guardTarget=null;
+        if(resourceHasWorksite(u,node))orderResourceWork(u,node,routes[i]);
+        else{
+          const alt=nearbyResourceOrder(u,node,sight);
+          orderResourceWork(u,alt?.n,alt?.route);
+        }
       });
       return true;
     }

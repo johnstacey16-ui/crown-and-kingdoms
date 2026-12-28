@@ -250,6 +250,7 @@ if(u.ret){
   S.res[u.t].g+=u.car/3;
  if(u.t===0)S.pl.gath+=u.car;u.car=0;u.ret=0;u.p=[];u.dropKey='';u.dropRetry=0;
   if(!tg){u.o='i';u.autoTry=0}
+  else if(u.ct!==tg.k)u.ct=tg.k;
   return}
  if(!b||!u.p.length||u.rp<=0){
   if((u.dropRetry||0)>0){u.dropRetry-=dt;return}

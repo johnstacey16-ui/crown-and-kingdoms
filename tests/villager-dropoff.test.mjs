@@ -63,3 +63,37 @@ assert.equal(world.res[0].w,9);
 assert.equal(world.pl.gath,9);
 assert.deepEqual([actor.car,actor.ret,actor.p.length,actor.dropKey,actor.dropRetry],[0,0,0,'',0]);
 console.log('villager-dropoff: delivery, rerouting and bounded retry checks passed');
+
+{
+ const production=readFileSync(new URL('../js/simulation-building-production.js',import.meta.url),'utf8');
+ const worker={k:'vil',t:0,hp:30,x:2,y:3,car:8,ct:'w',o:'g',rp:1,p:[]};
+ const mine={k:'g',x:8,y:3,amt:100};
+ const town={k:'tc',t:0,hp:200,done:true,x:2,y:4};
+ const S={us:[worker],bs:[town],nodes:[mine],nd:[],wt:[],ex:[],tech:[{}],civ:[0],pl:{gath:0},res:[{w:0,g:0}]};
+ const add=n=>{S.nd[n.y*32+n.x]=n;S.ex[n.y*32+n.x]=1};
+ add(mine);
+ const api=vm.runInNewContext([resource,behaviour,production,'({orderResourceWork,upU,applyProductionRally})'].join('\n'),{
+  S,W:32,H:32,U:{vil:{}},d2:(x,y,b)=>Math.hypot(x-b.x,y-b.y),goalNear:b=>b,
+  gp:(x,y)=>({x,y}),path:(u,b)=>b.x===10?null:[[b.x,b.y]]
+ });
+ api.orderResourceWork(worker,mine,[[8,3]]);
+ assert.equal(worker.ct,'w');
+ assert.equal(worker.p.length,0);
+ api.upU(worker,.1);
+ assert.deepEqual(S.res[0],{w:8,g:0});
+ assert.equal(worker.ct,'g');
+ assert.equal(worker.tg,mine);
+ assert.equal(worker.ret,0);
+ const replacement={...mine,x:12};
+ S.nodes=[{...mine,k:'f',x:7},{...mine,x:9},{...mine,x:10},replacement];
+ S.nodes.forEach(add);
+ S.ex[3*32+9]=0;
+ mine.amt=0;
+ api.applyProductionRally(worker,{x:8,y:3,t:mine});
+ assert.equal(worker.tg,replacement,'ignore food, hidden gold and blocked gold');
+ assert.equal(worker.o,'g');
+ assert.equal(worker.p[0][0],12);
+ S.ex[3*32+12]=0;
+ api.applyProductionRally(worker,{x:8,y:3,t:mine});
+ assert.equal(worker.o,'m','retain ground rally when no visible replacement exists');
+}

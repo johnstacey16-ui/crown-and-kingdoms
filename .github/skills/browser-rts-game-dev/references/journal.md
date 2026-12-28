@@ -103,3 +103,7 @@ Use the live quote for both ranking and settlement. Keep automatic purchases sep
 ### 28 December 2026 — Interrupted gathering
 
 Check the deposited resource and amount across job changes. Rank distance before scanning worker claims. Resolve duplicate farm claims by simulation order only for existing claimants. A newly assigned worker must wait for an unclaimed plot.
+
+### 28 December 2026 — Resource orders
+
+Keep cargo type and requested worksite separate until delivery. Choose replacement nodes near the ordered patch using the issuing team's visibility. Never reuse a route computed before a depot detour.

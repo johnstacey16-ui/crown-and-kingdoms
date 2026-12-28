@@ -81,6 +81,37 @@ function returnVillagerLoad(u){
  u.o='g';u.ret=1;u.tg=null;u.pt=null;u.p=[];u.rp=0;
  u.dropKey='';u.dropRetry=0;u.dropSkipKeys=[];
 }
+// Keep the requested worksite in the normal target slot during a delivery.
+// The carried resource stays unchanged until the depot credits it.
+function orderResourceWork(u,node,route=null){
+ u.autoWorker=0;u.pt=null;u.as=0;u.guardTarget=null;
+ if(u.k==='vil'&&u.car>0&&u.ct!==node?.k&&['f','w','g','s'].includes(u.ct)){
+  returnVillagerLoad(u);
+  u.tg=node||null;
+  return;
+ }
+ u.tg=node||null;u.o=node?'g':'i';u.ret=0;
+ if(node)u.ct=node.k;
+ u.p=route||[];u.rp=route?1:0;
+ u.dropKey='';u.dropRetry=0;u.dropSkipKeys=[];
+}
+// Stay near the selected patch. Never send a miner to food or a ship to berries.
+function nearbyResourceOrder(u,target,sight){
+ const choices=[];
+ for(const n of S.nodes){
+  if(!n||n===target||n.k!==target.k||!(n.amt>0)||n.an||!canGatherResource(u.k,n))continue;
+  const distance=(n.x-target.x)**2+(n.y-target.y)**2,index=n.y*W+n.x;
+  if(distance>144||S.nd[index]!==n||!sight?.[index]||
+     (n.fm||n.trap)&&n.t!==u.t||!resourceHasWorksite(u,n))continue;
+  choices.push({n,distance});
+ }
+ choices.sort((a,b)=>a.distance-b.distance);
+ for(const {n} of choices.slice(0,12)){
+  const route=path(u,goalNear(n,1));
+  if(route?.length)return {n,route};
+ }
+ return null;
+}
 function dropoffKey(q){return [q.t,q.k,q.x,q.y].join(':')}
 function dropoffCompatible(u,q){return q.t===u.t&&q.hp>0&&q.done&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&q.x>=0&&q.y>=0&&q.x<W&&q.y<H&&(u.sh?q.k==='dock':q.k==='tc'||(q.k==='mule'&&(u.ct==='w'||u.ct==='g'||u.ct==='s'||
  (u.ct==='f'&&!!u.tg?.an)))||(q.k==='dock'&&u.ct==='f'&&u.tg?.shoreFish===1)||(q.k==='lumber'&&u.ct==='w')||(q.k==='mine'&&(u.ct==='g'||u.ct==='s'))||((q.k==='mill'||q.k==='folwark')&&u.ct==='f'))}
