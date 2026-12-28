@@ -74,6 +74,7 @@ Start from the title screen with a click or Enter. A controller is optional. Use
 | Pan, zoom, centre selection | Arrow keys or screen edges, wheel over the map, Space |
 | Jump to a location or send a move order | Left-click or right-click the minimap |
 | Find a Town Centre, train a villager, research Loom, advance age | H, then Q, A or Z. Shift + Q requests five villagers |
+| Market | Q Trade Cart, W Caravan, E Guilds. A/S/D sell 100 food/wood/stone. Z/X/C buy the same resources. |
 | Dock training | Q fishing ship, W trade cog, E transport, R galley, A fire ship, S demolition ship, D cannon galleon or Dromon, F regional ship. Shift queues five. T sets rally. |
 | Dock research | Z fishing upgrades, X ship weapons, C hulls, V Galleon or Burmese warship tiers, B Fast Fire Ship |
 | Dock specialist research | Shift + Z demolition upgrade, Shift + X Elite Cannon Galleon, Shift + C elite regional ship |

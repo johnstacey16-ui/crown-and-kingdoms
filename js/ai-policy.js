@@ -395,7 +395,11 @@ function aiResearchHasDemand(t,k,{my,arm,vil,bl,humanShips},resources){
   case 'huss': return arm.filter(u=>u.k==='scout'&&!u.ld).length>=4;
   case 'wingedHussar': return my.filter(u=>u.k==='scout'&&!u.ld).length>=2;
   case 'ut28p': return hasWorkerGroup('w');
-  case 'guilds': return S.t-(S.ai?.[t]?.lastMarketTrade??-Infinity)<=120;
+  case 'guilds': {
+   // A lower existing market fee takes precedence over Guilds.
+   const elapsed=S.t-(S.ai?.[t]?.lastMarketTrade??-Infinity);
+   return elapsed>=0&&elapsed<=120&&S.civ?.[t]!==8&&!(S.civ?.[t]===13&&S.tech?.[t]?.ut13p);
+  }
   case 'ut15': return bl.some(site=>aiCanExpandTrade(t,site,my,bl));
   case 'caravan':
    return my.some(u=>(u.k==='cart'||u.k==='cog')&&u.hp>0&&!u.ld&&u.tradeDestKey&&!u.tradePaused);

@@ -95,3 +95,7 @@ Match civilisation research to the projected menu by key. Check desktop rally an
 ### 28 December 2026 — Dock orders
 
 Reserve T for rally. Check Shift research separately from batch training. Count paid orders toward recruitment limits but only deployed escorts toward coastal siege support. Read hull and weapon recipients from the technology catalogue.
+
+### 28 December 2026 — Market decisions
+
+Use the live quote for both ranking and settlement. Keep automatic purchases separate from player orders. Reuse the first reachable merchant path and preserve manual routes when diplomacy changes.

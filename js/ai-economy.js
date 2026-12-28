@@ -113,7 +113,16 @@ if(k==='f'&&(typeof buildingUnlock!=='function'||buildingUnlock('farm',t,S).stat
 if(!n){for(const fallback of ['w','f','g','s']){if(fallback===k)continue;const candidate=findNode(v,fallback,30);if(candidate){k=fallback;n=candidate;break}}}if(n){let route=path(v,goalNear(n,1));if(!route){const alternatives=S.nodes.filter(alternative=>alternative&&alternative!==n&&alternative.amt>0&&!alternative.an&&!alternative.fi&&['f','w','g','s'].includes(alternative.k)&&Number.isInteger(alternative.x)&&Number.isInteger(alternative.y)&&alternative.x>=0&&alternative.y>=0&&alternative.x<W&&alternative.y<H&&S.wt[alternative.y*W+alternative.x]!==1&&resourceHasWorksite(v,alternative)&&Math.hypot(alternative.x-v.x,alternative.y-v.y)<=36).sort((a,b)=>Math.hypot(a.x-v.x,a.y-v.y)-Math.hypot(b.x-v.x,b.y-v.y));for(const alternative of alternatives.slice(0,12)){const candidate=path(v,goalNear(alternative,1));if(candidate){n=alternative;route=candidate;break}}}if(route){v.o='g';v.tg=n;v.ct=n.k;v.p=route;v.rp=1;v.ret=0}}}
 }
 
-/* Preserve resource buy/sell order and fifteen-second market throttle. */
+// One successful trade per interval. Stable ties keep food, wood, stone order.
 function aiManageMarketTrade(t,A,bl,R){
-if(bl.some(b=>b.k==='market'&&b.done&&b.hp>0)&&S.t-(A.lastMarketTrade??-99)>=15){for(const k of ['f','w','s']){if(R[k]>1100&&R.g<400){if(trade(t,k,'sell')){A.lastMarketTrade=S.t;break}}else if(R[k]<80&&R.g>600&&k!=='s'){if(trade(t,k,'buy')){A.lastMarketTrade=S.t;break}}}}
+ if(S.t-(A.lastMarketTrade??-99)<15||!bl.some(b=>b.k==='market'&&b.done&&b.hp>0))return;
+ if(!(R.g<400||R.g>600))return;
+ const selling=R.g<400,action=selling?'sell':'buy';
+ const choices=['f','w','s'].filter(k=>selling?R[k]>1100:k!=='s'&&R[k]<80);
+ const gold=k=>typeof marketQuote==='function'?marketQuote(t,k,action)?.gold??0:0;
+ choices.sort((a,b)=>selling?gold(b)-gold(a):R[a]-R[b]||gold(a)-gold(b));
+ for(const k of choices)if(trade(t,k,action)){
+  A.lastMarketTrade=S.t;
+  break;
+ }
 }
