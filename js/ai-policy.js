@@ -518,13 +518,14 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,smithCou
   const sites=bl.filter(b=>b.done&&b.hp>0&&(k==='hoardings'?b.k==='castle':['tw','cs','tca'].includes(B[b.k]?.atk)));
   if(!sites.length)return 0;
   const threatened=humanSiege>0||sites.some(b=>b.hp<b.mh);
-  return score+Math.min(35,sites.length*10)+(threatened?50:0);
+  return score+Math.min(20,sites.length*5)+(threatened?25:0);
  }
  if(k==='ut38p'){
   // Mahayana affects population across the economy, regardless of Ratha count.
   const users=vil.length+my.filter(u=>u.k==='mon'&&u.hp>0).length;
   return users<10?0:Math.min(110,30+2*users);
  }
+ if(k==='cons'&&arm.length>=8)score+=24;
  if(k==='ut0'||k==='ut39'||k==='cons'){
   let sites=0,orders=0;
   for(const b of bl){
@@ -537,7 +538,7 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,smithCou
     if(k!=='ut39'||U[q.k].cost?.f)orders++;
    }
   }
-  if(k==='cons')return score+(arm.length>=8?24:0)+Math.min(40,orders*10);
+  if(k==='cons')return Math.min(95,score+Math.min(30,orders*10));
   // Orders signal sustained demand. Discounts apply to future purchases only.
   if(!sites)return 0;
   return 35+Math.min(30,sites*10)+Math.min(50,orders*15);
