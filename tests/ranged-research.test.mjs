@@ -265,3 +265,38 @@ for(const kind of ['monastery','fchurch']){
  assert.equal(score('ut38p',ctx),0);
  assert.ok(score('ut38p',{...ctx,vil:Array(30).fill({k:'vil'})})>0);
 }
+
+{
+ const choose=vm.runInNewContext(read('ai-production')+'\naiDockTrainingChoice',{S:{age:[3],tech:[{chem:1}]},aiCoastalSiegeTargets:()=>[{}]});
+ const seen=new Set();
+ for(const k of B.dock.tr){
+  const option={type:'train',value:k};
+  const key=[...grid.rows].find(key=>grid.building([option],'dock',key)===option);
+  assert.ok(key&&!['t','g'].includes(key),k);
+  assert.equal(grid.building([option],'dock',key,true),option);
+ }
+ const offers=B.dock.rs.map(value=>({type:'research',value}));
+ for(const shift of [false,true])for(const key of 'zxcvb'){
+  for(let item;(item=grid.building(offers,'dock',key,shift));){
+   item.completed=true;
+   seen.add(item.value);
+  }
+ }
+ assert.equal(seen.size,B.dock.rs.length);
+ for(const [tech,k] of [['navalHull','fish'],['navalAtk','gal'],['demolitionShip','demo'],['gillnets','fish'],['fishingLines','fish']]){
+  const dock={k:'dock',done:true,hp:100,q:[{k}]};
+  const ctx={my:[],arm:[],vil:[],bl:[dock]};
+  assert.equal(demand(0,tech,ctx),true);
+  dock.done=false;
+  assert.equal(demand(0,tech,ctx),false);
+  dock.done=true;dock.q=[{k:'longship'}];
+  assert.equal(demand(0,tech,ctx),false);
+ }
+ for(const k of ['caravel','thirisadai','longship','hulk','turtle']){
+  const ships=Array(3).fill({k:'gal'}),none=()=>0,one=id=>Number(id===k);
+  assert.equal(choose(0,['gal',k],ships,none,none),k);
+  assert.equal(choose(0,['gal',k],ships,none,one),'gal');
+  assert.equal(choose(0,['gal','cgal'],[],one,one),'cgal');
+  assert.equal(choose(0,['gal','cgal'],[],none,one),undefined);
+ }
+}

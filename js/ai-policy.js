@@ -308,12 +308,14 @@ const AI_CASTLE_RECIPIENTS=new Map([
 ]);
 // The Burmese Fire Galley reaches its last rank at Medium Warships.
 const AI_DOCK_LINES=new Map([
+ ['demolitionShip',['demo']],['fishingLines',['fish']],['gillnets',['fish']],
  ['warHulk',['hulk','gal','fire']],['carrack',['hulk','gal']],
  ['galleon',['gal']],['fastFire',['fire']],['eliteCgal',['cgal']],
  ['eliteTurtle',['turtle']],['eliteCaravel',['caravel']],['eliteLongship',['longship']]
 ]);
 function aiDockRecipients(k,my,bl){
- const kinds=AI_DOCK_LINES.get(k);
+ const kinds=k==='navalAtk'?Object.keys(TE.navalAtk.atkb):
+  k==='navalHull'?Object.keys(TE.navalHull.hpb):AI_DOCK_LINES.get(k);
  const docks=bl.filter(b=>b.k==='dock'&&b.done&&b.hp>0);
  return my.filter(u=>u.hp>0&&!u.ld&&kinds.includes(u.k)).length+
   kinds.reduce((n,kind)=>n+aiQueuedUnits(docks,kind),0);
@@ -379,7 +381,7 @@ function aiResearchHasDemand(t,k,{my,arm,vil,bl,humanShips},resources){
  if(TE[k].miningResource)return hasWorkerGroup(TE[k].miningResource);
  if(AI_WORKSHOP_LINES.has(k))return aiWorkshopRecipients(k,my,bl)>0;
  if(AI_STABLE_LINES.has(k))return aiStableRecipients(k,arm,bl)>=AI_STABLE_LINES.get(k)[1];
- if(AI_DOCK_LINES.has(k))return aiDockRecipients(k,my,bl)>0;
+ if(k==='navalAtk'||k==='navalHull'||AI_DOCK_LINES.has(k))return aiDockRecipients(k,my,bl)>0;
 
  switch(k){
   // Reserve room for at least one full Town Centre contingent, including paid queues.
@@ -405,9 +407,6 @@ function aiResearchHasDemand(t,k,{my,arm,vil,bl,humanShips},resources){
   case 'ut26': return bl.some(b=>b.k==='dock'&&b.done&&b.hp>0);
   case 'careening':
   case 'dryDock': return my.some(u=>u.hp>0&&!u.ld&&U[u.k]?.sh&&U[u.k].dmg>0);
-  case 'demolitionShip': return my.some(u=>u.k==='demo'&&u.hp>0&&!u.ld);
-  case 'fishingLines':
-  case 'gillnets': return my.some(u=>u.k==='fish'&&u.hp>0&&!u.ld);
   case 'clinkerConstruction':
   case 'carvelHull': return my.some(u=>u.hp>0&&!u.ld&&U[u.k]?.sh);
   default: return true;
@@ -570,7 +569,7 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,smithCou
   if(!ships)return 0;
   score+=ships>=3?65:28;
  }
- if(k==='fishingLines'||k==='gillnets')score+=15*my.filter(u=>u.k==='fish'&&u.hp>0&&!u.ld).length;
+
  if(k==='caravan')score+=20*my.filter(u=>(u.k==='cart'||u.k==='cog')&&u.hp>0&&!u.ld&&u.tradeDestKey&&!u.tradePaused).length;
  if(AI_UNIVERSITY_DEFENCES.has(k)){
   const sites=aiUniversityDefences(k,bl,humanShips);
@@ -584,6 +583,8 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,smithCou
  if(k==='navalAtk'&&humanShips.length)score+=105;
  if(AI_DOCK_LINES.has(k)){
   const n=aiDockRecipients(k,my,bl);
+  if(k==='fishingLines'||k==='gillnets')return score+15*n;
+  if(k==='demolitionShip')return score;
   score+=n>=2?60:n?12:-48;
  }
  if(AI_STABLE_LINES.has(k)){

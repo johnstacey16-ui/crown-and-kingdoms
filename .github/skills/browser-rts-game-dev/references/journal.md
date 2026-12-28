@@ -91,3 +91,7 @@ Keep weapon counts separate from armour classes. A Hand Cannoneer benefits from 
 ### 28 December 2026 — Castle research
 
 Match civilisation research to the projected menu by key. Check desktop rally and unload handlers before assigning shortcuts. For production bonuses, distinguish a working site from a paid queue indicating active recruitment.
+
+### 28 December 2026 — Dock orders
+
+Reserve T for rally. Check Shift research separately from batch training. Count paid orders toward recruitment limits but only deployed escorts toward coastal siege support. Read hull and weapon recipients from the technology catalogue.

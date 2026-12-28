@@ -35,7 +35,8 @@ function aiLandCounterOrder(civ,composition,powderThreat,owned){
 }
 
 function aiDockTrainingChoice(t,options,humanShips,owned,total){
- const escorts=owned('gal')+owned('fire');
+ const escorts=['gal','fire','longship','hulk','turtle','caravel','thirisadai']
+  .reduce((n,k)=>n+owned(k),0);
  const cannonReady=S.age[t]>=3&&S.tech[t]?.chem&&options.includes('cgal');
  if(escorts&&(options.includes('dromon')||cannonReady)&&aiCoastalSiegeTargets(t).length){
   if(options.includes('dromon')&&total('dromon')<3)return 'dromon';
@@ -50,6 +51,12 @@ function aiDockTrainingChoice(t,options,humanShips,owned,total){
     total('fire')<Math.min(6,enemyShips*2))return 'fire';
  // Unlike land counters, fleet responses have a fixed preference order.
  if(enemyFire&&options.includes('longship'))return 'longship';
+ // Add one regional escort per three standard escorts against larger fleets.
+ if(enemyShips>=3){
+  const quota=1+Math.floor((total('gal')+total('fire'))/3);
+  const regional=['caravel','thirisadai','turtle','longship','hulk'].find(k=>options.includes(k)&&total(k)<quota);
+  if(regional)return regional;
+ }
  if(options.includes('gal'))return 'gal';
 }
 
@@ -88,6 +95,8 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
    case 'demo': return total(k)<3;
    case 'gal': return total(k)<Math.min(12,Math.max(4,2+2*navalThreatCount));
    case 'fire':
+   case 'caravel':
+   case 'thirisadai':
    case 'longship':
    case 'hulk':
    case 'turtle': return total(k)<Math.min(8,Math.max(3,2+navalThreatCount));
