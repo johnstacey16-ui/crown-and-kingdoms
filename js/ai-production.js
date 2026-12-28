@@ -127,7 +127,7 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
 // These early investments can proceed while the AI saves for the next age.
 const AI_AGE_SAVING_EXCEPTIONS=new Set(['loom','gath','wheel','axe','saw']);
 // A zero score for these technologies means there is no current beneficiary.
-const AI_CONDITIONAL_RESEARCH=new Set(['ut2','eliteSteppe','ut17','ut18','ut18p','ut26']);
+const AI_CONDITIONAL_RESEARCH=new Set(['theocracy','ut2','eliteSteppe','ut17','ut18','ut18p','ut26']);
 
 function aiPlanResearch(t,{my,vil,arm,bl,tc,R,humanShips,composition}){
  const {humanCav,humanRanged,humanSiege,humanInf}=composition;
@@ -158,7 +158,9 @@ function aiPlanResearch(t,{my,vil,arm,bl,tc,R,humanShips,composition}){
 
    // The roster is fixed for this pass. Resources and queues change at each site.
    techContext.armyCounts??=aiResearchArmyCounts(arm);
+   if(b.k==='smith')techContext.smithCounts??=aiBlacksmithCounts(t,my,bl);
    const score=techPriority(k);
+   if(b.k==='smith'&&!score)continue;
    if(!score&&(aiArmyDependentCastleTech(k)||AI_CONDITIONAL_RESEARCH.has(k)))continue;
    // Strict comparison keeps the first menu entry on ties, as in a stable sort.
    if(score>bestScore){

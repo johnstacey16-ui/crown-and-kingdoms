@@ -181,3 +181,48 @@ for(const kind of ['monastery','fchurch']){
  {U,S:{us:units},u:units[0],dt:1,mhp:()=>10,mechanicalSiege:k=>k==='ram',civilizationTeamBonusFactor:()=>1,diplomacyRelation:(a,b)=>b===1?'ally':'enemy'});
  assert.deepEqual(units.map(u=>u.hp),[8,10,10,8,8,8,8,8]);
 }
+
+{
+ const classes=readFileSync(new URL('../engine.js',import.meta.url),'utf8').split('\n')
+  .filter(line=>/^const (INFARM|ARCHARM|CAVARM)=/.test(line)).join('\n');
+ const world={civ:[0],age:[2],tech:[{}]};
+ let offers=[],bought=[];
+ const ctx={B,U,S:world,TE,rsOf:()=>offers,ageAdvanceOffer:()=>null,can:()=>true,
+  researchAutomaticPrerequisite:()=>false,researchProgress:()=>({state:'available'}),
+  researchCost:()=>({}),research:(b,k)=>bought.push(k)};
+ const {plan,bonus}=vm.runInNewContext([classes,read('simulation-combat-bonuses'),policy,read('ai-production'),
+  '({plan:aiPlanResearch,bonus:blacksmithArmorTierBonus})'].join('\n'),ctx);
+ assert.equal(bonus(true,true,true,'m'),3);
+ assert.equal(bonus(true,true,true,'p'),4);
+ const site={k:'smith',done:true,hp:400};
+ function purchase(keys,kinds,extra=[]){
+  offers=keys;bought=[];
+  const my=kinds.map(k=>({k,hp:10}));
+  plan(0,{my,arm:my,vil:[],bl:[site,...extra],R:{},humanShips:[],composition:{}});
+  return bought[0];
+ }
+ const options=B.smith.rs.map(value=>({type:'research',value}));
+ for(const [key,kind] of Object.entries({q:'arc',w:'hcan',a:'knight',s:'mil',d:'scout'})){
+  for(let i=0;i<3;i++){
+   const item=grid.building(options,'smith',key);
+   assert.equal(purchase([item.value],[kind]),item.value);
+   assert.equal(purchase([item.value],['mon','king','fish']),undefined);
+   item.completed=true;
+  }
+ }
+ assert.ok(options.every(o=>o.completed));
+ assert.equal(purchase(['atkR','armR'],['hcan']), 'armR');
+ assert.equal(purchase(['armC','armR'],['ratha','rathaM']),'armR');
+ assert.equal(purchase(['atkR'],['gal']),'atkR');
+ assert.equal(purchase(['atkR'],[],[{k:'tower',done:true,hp:50,rs:{k:'gtow'}}]),'atkR');
+ const stable={k:'stable',done:true,hp:200,q:[{k:'knight'}]};
+ assert.equal(purchase(['armC'],[],[stable]),'armC');
+ stable.hp=0;
+ assert.equal(purchase(['armC'],[],[stable]),undefined);
+ assert.equal(purchase(['armI'],['vil']),undefined);
+ world.civ[0]=21;
+ assert.equal(purchase(['armI'],['vil']),'armI');
+ site.k='monastery';
+ assert.equal(purchase(['theocracy'],['mon']),undefined);
+ assert.equal(purchase(['theocracy'],['mon','mon']),'theocracy');
+}

@@ -23,7 +23,7 @@ test('AI protects its full next-age budget from optional research',()=>{
  const canAfford=vm.runInNewContext(ai+'\n;aiCanResearchWhileSaving;');
  const run=researchScenario('smith',['armI'],0);
  run(`S.age[1]=1;S.res[1]={f:899,w:0,g:200,s:0};
-  addB(1,'tc',6,20,true);addB(1,'market',18,20,true);
+  addB(1,'tc',6,20,true);addB(1,'market',18,20,true);addU(1,'mil',15,30);
   for(let i=0;i<10;i++)addU(1,'vil',10+i,30);
   plan()`);
  assert.equal(run('producer.rs?.k'),undefined,'one food short of the Castle Age reserve');

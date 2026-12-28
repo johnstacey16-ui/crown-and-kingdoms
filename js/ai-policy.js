@@ -425,6 +425,35 @@ function aiResearchArmyCounts(arm){
  return {ownInf,ownRanged,ownCav};
 }
 
+// Blacksmith weapons and armour have different recipients. Include scouts,
+// ships and paid orders that are absent from the land combat roster.
+function aiBlacksmithCounts(t,my,bl){
+ const counts={ownInf:0,ownCav:0,ownRanged:0,melee:0,arrows:0};
+ const workers=incaVillagerBlacksmith(t);
+ function count(k){
+  if(!U[k])return;
+  if(INFARM.has(k)||k==='vil'&&workers)counts.ownInf++;
+  if(ARCHARM.has(k))counts.ownRanged++;
+  if(CAVARM.has(k)&&k!=='ratha'&&k!=='rathaM')counts.ownCav++;
+  if(U[k].rng<2&&U[k].dmg>0&&!['petard','mon','king','fish','trn','demo','flamecamel'].includes(k)&&(k!=='vil'||workers))counts.melee++;
+  if(ARROW_WEAPONS.has(k))counts.arrows++;
+ }
+ for(const u of my)if(u.hp>0&&!u.ld)count(u.k);
+ for(const b of bl)if(b.done&&b.hp>0){
+  if(ARROW_WEAPONS.has(B[b.k]?.atk))counts.arrows++;
+  if(Array.isArray(b.q))for(const order of b.q)if(order)count(order.k);
+ }
+ return counts;
+}
+function aiBlacksmithDemand(k,counts){
+ if(k.startsWith('armI'))return counts.ownInf;
+ if(k.startsWith('armC'))return counts.ownCav;
+ if(k.startsWith('armR'))return counts.ownRanged;
+ if(['atkR','bodkin','atkR2'].includes(k))return counts.arrows;
+ if(['forging','ironCasting','blastFurnace'].includes(k))return counts.melee;
+ return null;
+}
+
 const AI_BASE_RESEARCH_PRIORITY=Object.freeze({
  loom:76,wheel:79,handcart:75,gath:86,axe:82,saw:78,gmine:74,smine:66,veinSurvey:68,quarryHaulage:64,coll:75,
  plow:70,crop:60,carry:58,
@@ -438,7 +467,7 @@ const AI_BASE_RESEARCH_PRIORITY=Object.freeze({
  redemption:45,atonement:40,sanctity:55,fervor:48,blockPrinting:60,illumination:50,theocracy:42,herbalMedicine:36,
  murderHoles:38,
 });
-function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips}){
+function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,smithCounts,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips}){
  // Unit policy can also be evaluated without a booted civilization roster.
  const eliteCiv=typeof CIV==='undefined'?null:CIV.find(c=>c.elite?.k===k);
  const secondCiv=typeof CIV==='undefined'?null:CIV.find(c=>c.ut2?.k===k);
@@ -446,7 +475,12 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
  if(k==='siegeEngineers'&&arm.some(u=>u.k==='ram'||SIEGE_ENGINEER_RANGED.has(u.k)))score+=60;
  if(k==='pike'&&humanCav>=2)score+=90;
  if(k==='halb'&&humanCav>=2)score+=85;
- const {ownInf,ownRanged,ownCav}=armyCounts??aiResearchArmyCounts(arm);
+ const smithDemand=smithCounts?aiBlacksmithDemand(k,smithCounts):null;
+ if(smithDemand===0)return 0;
+ const counts=smithDemand===null?(armyCounts??aiResearchArmyCounts(arm)):smithCounts;
+ const {ownInf,ownCav}=counts;
+ const ownRanged=smithDemand!==null&&['atkR','bodkin','atkR2'].includes(k)?counts.arrows:counts.ownRanged;
+ const melee=smithDemand===null?ownInf+ownCav:counts.melee;
  const ownMounted=k==='husb'||k==='blood'?arm.filter(u=>isMountedUnit(u.k)).length:ownCav;
  if(k==='husb'&&ownMounted>=3)score+=22;
  if(k==='blood'&&ownMounted>=3)score+=26;
@@ -464,8 +498,8 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
  if((k==='armI2'||k==='armI3')&&ownInf<2)score-=28;
  if(k==='armC'&&ownCav<2)score-=28;
  if((k==='armC2'||k==='armC3')&&ownCav<2)score-=28;
- if(['forging','ironCasting'].includes(k)&&ownInf+ownCav<2)score-=20;
- if(k==='blastFurnace'&&ownInf+ownCav<2)score-=28;
+ if(['forging','ironCasting'].includes(k)&&melee<2)score-=20;
+ if(k==='blastFurnace'&&melee<2)score-=28;
  if(['atkR','bodkin','atkR2','ballistics'].includes(k)&&ownRanged<2)score-=20;
  if(k==='atkR2'&&ownRanged<2)score-=28;
  /* Armour research should protect the army we actually field, not just react to the enemy's composition. */
@@ -481,8 +515,8 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
  if((k==='armR2'||k==='armR3')&&humanInf>=4)score+=10;
  if((k==='twohand'||k==='champ')&&humanInf>=3)score+=22;
  if(k==='cons'&&arm.length>=8)score+=24;
- if(['forging','ironCasting','blastFurnace'].includes(k)&&ownInf+ownCav>=4)score+=24;
- if(k==='atkR'&&ownRanged>=4)score+=24;
+ if(['forging','ironCasting','blastFurnace'].includes(k)&&melee>=4)score+=24;
+ if(['atkR','bodkin','atkR2'].includes(k)&&ownRanged>=4)score+=24;
  if((k==='pala'||k==='savar')&&arm.filter(u=>u.k==='knight').length>=4)score+=32;
  if(k==='wingedHussar'||k==='huss'&&arm.filter(u=>u.k==='scout').length>=4)score+=32;
  if(AI_WORKSHOP_LINES.has(k)){

@@ -7,7 +7,7 @@ const sites=[{hp:0},{done:false},{k:'tc'},{rs:{k:'loom'}},{q:null},{q:{}},
 assert.deepEqual(planTraining({options:['mil'],sites}),{orders:['mil'],draws:1},
  'only the live, complete, non-researching site with a free slot trains');
 const run=researchScenario('smith',['armI'],0);
-run(`globalThis.disabled=[{hp:0},{done:false},{q:[{k:'mil'}]},{rs:{k:'armR'}}];
+run(`addU(1,'mil',18,20);globalThis.disabled=[{hp:0},{done:false},{q:[{k:'mil'}]},{rs:{k:'armR'}}];
  for(const state of disabled){
   Object.assign(producer,{done:true,hp:100,q:[],rs:null},state);
   plan();

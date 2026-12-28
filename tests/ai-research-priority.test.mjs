@@ -11,10 +11,10 @@ const aiDefence = readFileSync(new URL('../js/ai-defence.js', import.meta.url), 
 assert.match(aiPolicy, /if\(k==='armR'&&ownRanged>=3\)score\+=32/);
 assert.match(aiPolicy, /if\(k==='armI'&&ownInf>=3\)score\+=30/);
 assert.match(aiPolicy, /if\(k==='armC'&&ownCav>=3\)score\+=32/);
-assert.match(aiPolicy, /if\(\['forging','ironCasting','blastFurnace'\]\.includes\(k\)&&ownInf\+ownCav>=4\)score\+=24/);
-assert.match(aiPolicy, /if\(k==='atkR'&&ownRanged>=4\)score\+=24/);
+assert.match(aiPolicy, /if\(\['forging','ironCasting','blastFurnace'\]\.includes\(k\)&&melee>=4\)score\+=24/);
+assert.match(aiPolicy, /if\(\['atkR','bodkin','atkR2'\]\.includes\(k\)&&ownRanged>=4\)score\+=24/);
 assert.match(aiPolicy, /forging:62,ironCasting:69,blastFurnace:72,atkR:62,atkR2:72,bodkin:69,ballistics:73,thumb:67,armI:60/, 'Advanced attack upgrades should be highly valued once their army-class penalties no longer apply');
-assert.match(aiPolicy, /if\(k==='blastFurnace'&&ownInf\+ownCav<2\)score-=28/, 'AI should not waste expensive advanced melee attack research before fielding melee troops');
+assert.match(aiPolicy, /if\(k==='blastFurnace'&&melee<2\)score-=28/, 'AI should not waste expensive advanced melee attack research before fielding melee troops');
 assert.match(aiPolicy, /if\(k==='atkR2'&&ownRanged<2\)score-=28/, 'AI should not waste expensive advanced ranged attack research before fielding ranged troops');
 assert.match(aiPolicy, /if\(k==='armI'&&humanRanged>=3\)score\+=12/,
   'enemy ranged pressure can still influence defensive research without overriding own-unit value');
@@ -43,6 +43,7 @@ console.log('ai-research-priority: military upgrades respond to own army composi
 test('equal scores follow menu order and later sites see both active research and payment',()=>{
  const run=researchScenario('smith',['armI','armR','armC'],0);
  run(`globalThis.second=addB(1,'smith',20,20,true);
+  for(const kind of ['mil','arc','knight'])addU(1,kind,30,30);
   globalThis.third=addB(1,'smith',28,20,true);
   S.res[1].f=300;plan()`);
  assert.equal(run('producer.rs.k'),'armI');
@@ -57,6 +58,7 @@ test('equal scores follow menu order and later sites see both active research an
 test('each eligible choice is scored once per site and rejected orders leave the next site free',()=>{
  const run=researchScenario('smith',['armI','armR','armC'],0);
  run(`globalThis.second=addB(1,'smith',20,20,true);
+  for(const kind of ['mil','arc','knight'])addU(1,kind,30,30);
   const score=aiTechnologyPriority,submit=research;
   globalThis.calls=[];
   aiTechnologyPriority=(key,context)=>{calls.push(key);return score(key,context)};
