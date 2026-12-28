@@ -43,6 +43,7 @@ console.log('ai-research-priority: military upgrades respond to own army composi
 test('equal scores follow menu order and later sites see both active research and payment',()=>{
  const run=researchScenario('smith',['armI','armR','armC'],0);
  run(`globalThis.second=addB(1,'smith',20,20,true);
+  for(const kind of ['mil','arc','knight'])addU(1,kind,30,30);
   globalThis.third=addB(1,'smith',28,20,true);
   S.res[1].f=300;plan()`);
  assert.equal(run('producer.rs.k'),'armI');
@@ -57,6 +58,7 @@ test('equal scores follow menu order and later sites see both active research an
 test('each eligible choice is scored once per site and rejected orders leave the next site free',()=>{
  const run=researchScenario('smith',['armI','armR','armC'],0);
  run(`globalThis.second=addB(1,'smith',20,20,true);
+  for(const kind of ['mil','arc','knight'])addU(1,kind,30,30);
   const score=aiTechnologyPriority,submit=research;
   globalThis.calls=[];
   aiTechnologyPriority=(key,context)=>{calls.push(key);return score(key,context)};
