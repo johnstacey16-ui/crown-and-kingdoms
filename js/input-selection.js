@@ -68,14 +68,12 @@ else if(treeTarget&&treeCuttingAttack(u.k,S.tech[u.t])){
 else if(u.rel&&relicHomeFor(u,tg)&&canCarryRelics(u)){u.o='r';u.tg=tg;u.rp=0}
 else if(tg?.rl&&!u.rel&&!tg.c&&!tg.m&&canCarryRelics(u)){u.o='r';u.tg=tg;u.rp=0}
 else if(tg&&tg.amt>0&&canGatherResource(u.k,tg)&&(!tg.trap||tg.t===u.t)){
-  // Group-clicking one farm never makes every selected villager work it.
-  if(!resourceHasWorksite(u,tg)){
-   const alternative=findReachableAutoNode(u,'f',36);
-   if(alternative){if(u.ct!==alternative.n.k)u.car=0;u.o='g';u.tg=alternative.n;u.ct=alternative.n.k;u.ret=0;u.p=alternative.route;u.rp=1}
-   else{u.o='i';u.tg=null;u.p=[];u.rp=0}
-   continue;
+  if(resourceHasWorksite(u,tg))orderResourceWork(u,tg);
+  else{
+   const alt=nearbyResourceOrder(u,tg,S.ex);
+   orderResourceWork(u,alt?.n,alt?.route);
+   if(!alt)noRouteCount++;
   }
-  if(u.ct!==tg.k)u.car=0;u.o='g';u.tg=tg;u.ct=tg.k;u.ret=0
  }
 else if(tg&&tg.t===0&&tg.sh&&tg.hp<mhp(tg)&&(u.k==='vil'||(u.sh&&u!==tg))){u.o='rep';u.tg=tg}
 else if(canRepairSiege(u,tg)){u.o='rep';u.tg=tg;u.rp=0}
