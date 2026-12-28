@@ -30,7 +30,7 @@ function gothHunter(u,n){
 function farmAvailableTo(u,n){
  if(!n?.fm)return true;
  if(!u||u.k!=='vil'||!Number.isInteger(n.t)||n.t!==u.t)return false;
- const workers=Array.isArray(S?.us)?S.us:[],at=workers.indexOf(u);
+ const workers=Array.isArray(S?.us)?S.us:[],at=u.o==='g'&&u.tg===n?workers.indexOf(u):-1;
  return !workers.some((v,i)=>v&&v!==u&&v.k==='vil'&&v.hp>0&&!v.ld&&!v.retreating&&v.o==='g'&&v.tg===n&&(at<0||i<at));
 }
 function canGatherResource(kind,node){
@@ -61,7 +61,26 @@ function resourceHasWorksite(u,n){
 function knownResource(u,n){
  return !!(u&&n&&(u.t!==0||S.ex?.[n.y*W+n.x]));
 }
-function findNode(u,k,r=16){if(!S||!u||!Number.isFinite(u.x)||!Number.isFinite(u.y)||!Number.isFinite(r)||r<=0)return null;let b=null,bd2=r*r;for(const n of S.nodes)if(n&&n.k===k&&n.amt>0&&!n.an&&canGatherResource(u.k,n)&&(!n.trap||n.t===u.t)&&knownResource(u,n)&&resourceHasWorksite(u,n)&&Number.isInteger(n.x)&&Number.isInteger(n.y)&&n.x>=0&&n.y>=0&&n.x<W&&n.y<H&&(u.sh||n.shoreFish===1||S.wt[n.y*W+n.x]!==1)){const dx=n.x-u.x,dy=n.y-u.y,d2=dx*dx+dy*dy;if(d2<bd2){bd2=d2;b=n}}return b}
+function findNode(u,k,r=16){
+ if(!S||!u||!Number.isFinite(u.x)||!Number.isFinite(u.y)||!Number.isFinite(r)||r<=0)return null;
+ let best=null,nearest=r*r;
+ for(const n of S.nodes){
+  if(!n||n.k!==k||!(n.amt>0)||n.an||!Number.isInteger(n.x)||!Number.isInteger(n.y)||
+     n.x<0||n.y<0||n.x>=W||n.y>=H)continue;
+  const dx=n.x-u.x,dy=n.y-u.y,distance=dx*dx+dy*dy;
+  // Avoid a full worker scan for nodes that cannot improve this choice.
+  if(distance>=nearest||!canGatherResource(u.k,n)||n.trap&&n.t!==u.t||
+     !knownResource(u,n)||!u.sh&&n.shoreFish!==1&&S.wt[n.y*W+n.x]===1||
+     !resourceHasWorksite(u,n))continue;
+  best=n;nearest=distance;
+ }
+ return best;
+}
+// An interrupted load must reach the original resource ledger before reassignment.
+function returnVillagerLoad(u){
+ u.o='g';u.ret=1;u.tg=null;u.pt=null;u.p=[];u.rp=0;
+ u.dropKey='';u.dropRetry=0;u.dropSkipKeys=[];
+}
 function dropoffKey(q){return [q.t,q.k,q.x,q.y].join(':')}
 function dropoffCompatible(u,q){return q.t===u.t&&q.hp>0&&q.done&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&q.x>=0&&q.y>=0&&q.x<W&&q.y<H&&(u.sh?q.k==='dock':q.k==='tc'||(q.k==='mule'&&(u.ct==='w'||u.ct==='g'||u.ct==='s'||
  (u.ct==='f'&&!!u.tg?.an)))||(q.k==='dock'&&u.ct==='f'&&u.tg?.shoreFish===1)||(q.k==='lumber'&&u.ct==='w')||(q.k==='mine'&&(u.ct==='g'||u.ct==='s'))||((q.k==='mill'||q.k==='folwark')&&u.ct==='f'))}

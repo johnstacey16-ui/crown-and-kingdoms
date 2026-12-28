@@ -99,3 +99,7 @@ Reserve T for rally. Check Shift research separately from batch training. Count 
 ### 28 December 2026 — Market decisions
 
 Use the live quote for both ranking and settlement. Keep automatic purchases separate from player orders. Reuse the first reachable merchant path and preserve manual routes when diplomacy changes.
+
+### 28 December 2026 — Interrupted gathering
+
+Check the deposited resource and amount across job changes. Rank distance before scanning worker claims. Resolve duplicate farm claims by simulation order only for existing claimants. A newly assigned worker must wait for an unclaimed plot.
