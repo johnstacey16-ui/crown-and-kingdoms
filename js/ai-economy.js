@@ -86,7 +86,8 @@ function aiRepairImportantBuildings(t,A,bl,vil){
  let checks=0;
  for(const target of targets){
   const distance=v=>Math.hypot(v.x-target.x-target.s/2,v.y-target.y-target.s/2);
-  if(S.us.some(e=>e&&Number.isInteger(e.t)&&isHostile(t,e.t)&&e.hp>0&&!e.ld&&U[e.k]?.dmg>3&&distance(e)<8))continue;
+  const safe=!S.us.some(e=>e&&Number.isInteger(e.t)&&isHostile(t,e.t)&&e.hp>0&&!e.ld&&U[e.k]?.dmg>3&&distance(e)<8);
+  if(!safe)continue;
   const builders=idle.filter(v=>distance(v)<=26).sort((a,b)=>distance(a)-distance(b));
   let assigned=0;
   for(const v of builders.slice(0,8)){
