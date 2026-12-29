@@ -128,7 +128,29 @@ function drawError(){X.setTransform(DPR,0,0,DPR,0,0);X.fillStyle='#090b10';X.fil
 /* Campaign objective, list and briefing presentation; progression stays in js/campaign.js. */
 // Mission briefing body scrolls independently from fixed Xbox button help.
 let briefScroll=0,briefScrollMax=0,briefScrollMission=-1;
-function cmpHud(){const sc=CAMP[cmp.i];if(!sc)return;const pending=sc.goals.filter(q=>!cmp.d[q.id]),g=pending.slice(0,5),more=pending.length-g.length;if(!g.length)return;const y=typeof hudTopLayout==='function'?hudTopLayout(CW).height+8:60;X.fillStyle='rgba(0,0,0,.55)';X.fillRect(10,y,Math.min(420,CW-20),30+(g.length+(more?1:0))*26);tx('Mission '+(cmp.i+1)+': '+sc.t,20,y+20,17,'#f2c14e');g.forEach((q,i)=>tx('- '+q.t,24,y+44+i*26,16,'#fff'));if(more)tx('+'+more+buttonHint(' more — View for all objectives',' more — O for all objectives'),24,y+44+g.length*26,15,'#f2c14e')}
+function campaignProgress(goal){
+ if(!goal.read)return '';
+ const value=goal.read();
+ if(!goal.timed)return Math.min(goal.target,value)+'/'+goal.target;
+ const left=Math.max(0,Math.ceil(goal.target-value));
+ return Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' left';
+}
+function cmpHud(){
+ const sc=CAMP[cmp.i];if(!sc)return;
+ const pending=sc.goals.filter(q=>!cmp.d[q.id]),g=pending.slice(0,5),more=pending.length-g.length;
+ if(!g.length)return;
+ const y=typeof hudTopLayout==='function'?hudTopLayout(CW).height+8:60;
+ const width=Math.min(420,CW-20);
+ X.fillStyle='rgba(0,0,0,.65)';
+ X.fillRect(10,y,width,30+(g.length+(more?1:0))*26);
+ tx(menuFit('Mission '+(cmp.i+1)+': '+sc.t,width-20,17),20,y+20,17,'#f2c14e');
+ g.forEach((q,i)=>{
+  const progress=campaignProgress(q);
+  const line=(progress?progress+'  ':'- ')+q.t;
+  tx(menuFit(line,width-24,16),24,y+44+i*26,16,q.optional?'#cbd5e1':'#fff');
+ });
+ if(more)tx('+'+more+buttonHint(' more — View for all objectives',' more — O for all objectives'),24,y+44+g.length*26,15,'#f2c14e');
+}
 
 function cmpObj(){
  const sc=CAMP[cmp.i];
@@ -143,8 +165,11 @@ function cmpObj(){
   const met=Boolean(cmp.d[goal.id]);
   const status=met?'[x] ':'[ ] ';
   const label=goal.optional?'Optional: '+goal.t.replace(/^Optional:\s*/i,''):goal.t;
-  rows.push([status+label,met?'#9ae6b4':goal.optional?'#cbd5e1':'#fff']);
+  const progress=met?'':campaignProgress(goal);
+  const detail=(progress?'  ·  '+progress:'')+(goal.sustained?'  ·  Maintain until victory':'');
+  rows.push([status+label+detail,met?'#9ae6b4':goal.optional?'#cbd5e1':'#fff']);
  }
+ rows.push([sc.advice,"#f5d27b"]);
  return rows;
 }
 
