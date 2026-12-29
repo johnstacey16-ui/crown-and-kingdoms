@@ -1334,3 +1334,13 @@ test('the neutral hill remains a valid staging objective',()=>{
  f.run({on:1,stg:{tg:hill,t:90},wu:[soldier]});
  assert.equal(soldier.tg,hill);
 });
+
+test('staged release leaves unavailable soldiers and support orders untouched',()=>{
+ const f=stagedWaveFixture(),target=f.enemy(),ready=f.unit();
+ const excluded=[{retreating:true},{ld:true},{t:0},{hp:0},{k:'mon'},{x:NaN},{o:'B'}]
+  .map(change=>({...f.unit('mil','m'),...change}));
+ const before=structuredClone(excluded);
+ f.run({on:1,stg:{tg:target,t:0},wu:[ready,...excluded]});
+ assert.equal(ready.tg,target);
+ assert.deepEqual(excluded,before);
+});
