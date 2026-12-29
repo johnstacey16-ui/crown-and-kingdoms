@@ -1275,3 +1275,27 @@ test('a distant raid cannot suppress a second raid with nearby defenders',()=>{
  assert.equal(guard.tg,enemy);
  assert.equal(f.A.lastRaidDefense,100);
 });
+
+test('raid planning weighs observed defences and brings idle survivors back to the shared target',()=>{
+ const f=economicRaidFixture(),near=f.site('mill',18,18),far=f.site('mine',30,30);
+ f.A.kn=new Set([near,far,f.site('tower',19,18)]);
+ const squad=Array.from({length:5},()=>f.unit());
+ f.run(squad);
+ assert.ok(squad.every(u=>u.tg===far));
+ squad[0].tg=null;squad[0].o='i';
+ squad[1].tg=null;squad[1].o='G';
+ squad[2].t=0;
+ f.run();
+ assert.equal(squad[0].tg,far);
+ assert.equal(squad[1].o,'G');
+ assert.ok(!f.A.rd.u.includes(squad[2]));
+});
+
+test('dead, embarked, converted and off-map observers cannot reveal economic targets',()=>{
+ const f=offensiveLifecycleFixture(),A={},site=f.enemy(2,2);
+ f.S.bs=[site];
+ f.remember(A,[{hp:0},{ld:true},{t:0},{x:-1}].map(p=>({...f.soldier(),x:2,y:2,...p})));
+ assert.equal(A.kn.size,0);
+ f.remember(A,[{...f.soldier(),x:2,y:2}]);
+ assert.ok(A.kn.has(site));
+});

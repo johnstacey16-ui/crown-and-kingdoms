@@ -172,7 +172,7 @@ test('resource and status groups use bounded responsive HUD geometry at console 
 
 test('campaign HUD clears both single and two-row resource headers',()=>{
  const screens=readFileSync(new URL('../js/ui-screens.js',import.meta.url),'utf8');
- const begin=screens.indexOf('function cmpHud()'),end=screens.indexOf('function cmpObj()',begin);
+ const begin=screens.indexOf('function campaignProgress('),end=screens.indexOf('function cmpObj()',begin);
  assert.ok(begin>=0&&end>begin);
  const bounds=[],ctx=vm.createContext({
   X:{fillRect:(...args)=>bounds.push(args)},CW:720,
@@ -180,7 +180,7 @@ test('campaign HUD clears both single and two-row resource headers',()=>{
   cmp:{i:0,d:{}},tx(){},
   hudTopLayout:width=>({height:width<1000?100:60})
  });
- vm.runInContext(screens.slice(begin,end),ctx);
+ vm.runInContext(screens.slice(screens.indexOf('function menuMeasure('),screens.indexOf('function menuDescription('))+screens.slice(begin,end),ctx);
  ctx.cmpHud();
  assert.equal(bounds[0][1],108,'campaign begins below a compact 100px header');
  bounds.length=0;ctx.CW=1280;ctx.cmpHud();

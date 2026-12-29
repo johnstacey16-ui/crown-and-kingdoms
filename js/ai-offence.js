@@ -81,9 +81,51 @@ if(A.stg){const wu=(A.wu||[]).filter(u=>u.hp>0&&!u.ld&&u.k!=='mon'&&!u.retreatin
 
 /* Preserve bounded worker-site raid launches and disengagement, reusing only
  * confirmed enemy buildings and route-verified live military responders. */
+function aiRaidTargets(t,A,tc){
+ // Only scout reports can influence route choice, including the danger penalty.
+ const known=[...A.kn].filter(b=>b&&b.hp>0&&isHostile(t,b.t)&&Number.isFinite(b.x)&&Number.isFinite(b.y));
+ const guards=known.filter(b=>b.done&&['castle','tower','tc'].includes(b.k));
+ return known.filter(b=>['lumber','mine','mill','house','market','dock'].includes(b.k))
+  .map(b=>{
+   const covered=guards.some(g=>Math.hypot(g.x-b.x,g.y-b.y)<=9);
+   const score=Math.hypot(b.x-tc.x,b.y-tc.y)+(covered?24:0)+(b.k==='house'?6:0);
+   return {b,score};
+  }).sort((a,b)=>a.score-b.score).slice(0,7).map(entry=>entry.b);
+}
 function aiManageEconomicRaids(t,A,arm,tc,diff,aip){
-if(A.rd){A.rd.u=A.rd.u.filter(u=>u.hp>0&&!u.ld&&!u.retreating&&Number.isFinite(u.x)&&Number.isFinite(u.y)&&u.x>=0&&u.y>=0&&u.x<W&&u.y<H);if(A.rd.u.length<2||S.t-A.rd.t>150||!A.rd.u.some(u=>u.tg&&u.tg.hp>0&&isHostile(t,u.tg.t))){for(const u of A.rd.u){const p=path(u,gp(tc.x+1,tc.y+5,3));if(p){u.o='m';u.p=p;u.rp=1;u.tg=null}}A.rd=null}}
-else if(!A.on&&!A.stg&&S.t>Math.max(A.rn||420*PERS[aip].r,[780,570,420,330,260,210][diff])&&S.age[t]>=1){const pt=arm.filter(u=>u.o==='i'&&u.hp>0&&!u.ld&&!u.retreating&&U[u.k]?.dmg>0&&Number.isFinite(u.x)&&Number.isFinite(u.y)&&u.x>=0&&u.y>=0&&u.x<W&&u.y<H&&(AI_ASSAULT_SIEGE.has(u.k)||['knight','tarkan','camel','camelArcher','mgd','cata','arc','xbow','skirm','lbow','spear','fireLancer','ele','tk','jan','hcan'].includes(u.k))).slice(0,10),tg2=[...A.kn].filter(b=>b.hp>0&&isHostile(t,b.t)&&['lumber','mine','mill','house','market','dock'].includes(b.k)).sort((a,b)=>Math.hypot(a.x-tc.x,a.y-tc.y)-Math.hypot(b.x-tc.x,b.y-tc.y))[0];if(pt.length>=4&&tg2){let raidTarget=tg2,reachable=pt.filter(u=>path(u,goalNear(tg2,2)));if(reachable.length<4){for(const candidate of [...A.kn].filter(b=>b!==tg2&&b.hp>0&&isHostile(t,b.t)&&['lumber','mine','mill','house','market','dock'].includes(b.k)).slice(0,6)){const group=pt.filter(u=>path(u,goalNear(candidate,2)));if(group.length>=4){raidTarget=candidate;reachable=group;break}}}if(reachable.length<4){A.rn=S.t+45}else{A.rd={u:reachable,t:S.t};A.rn=S.t+[450,330,260,210,170,140][diff]*PERS[aip].r;for(const u of reachable){u.o='a';u.tg=raidTarget;u.p=[]}}}}
+ const available=u=>u&&u.t===t&&u.hp>0&&!u.ld&&!u.retreating&&Number.isFinite(u.x)&&Number.isFinite(u.y)&&u.x>=0&&u.y>=0&&u.x<W&&u.y<H;
+ if(A.rd){
+  const group=A.rd.u.filter(available);
+  A.rd.u=group;
+  const target=group.find(u=>u.tg&&u.tg.hp>0&&isHostile(t,u.tg.t))?.tg;
+  if(group.length>=2&&S.t-A.rd.t<=150&&target){
+   // Regroup idle stragglers without overriding combat or defensive orders.
+   if(A.kn.has(target))for(const u of group){
+    if(u.o==='i'&&path(u,goalNear(target,2))){u.o='a';u.tg=target;u.p=[]}
+   }
+   return;
+  }
+  for(const u of group){
+   const p=path(u,gp(tc.x+1,tc.y+5,3));
+   if(p){u.o='m';u.p=p;u.rp=1;u.tg=null}
+  }
+  A.rd=null;
+  return;
+ }
+ if(A.on||A.stg||S.age[t]<1||S.t<=Math.max(A.rn||420*PERS[aip].r,[780,570,420,330,260,210][diff]))return;
+ const troops=arm.filter(u=>available(u)&&u.o==='i'&&U[u.k]?.dmg>0&&
+  (AI_ASSAULT_SIEGE.has(u.k)||['knight','tarkan','camel','camelArcher','mgd','cata','arc','xbow','skirm','lbow','spear','fireLancer','ele','tk','jan','hcan'].includes(u.k))).slice(0,10);
+ if(troops.length<4)return;
+ const sites=aiRaidTargets(t,A,tc);
+ for(const site of sites){
+  const group=troops.filter(u=>path(u,goalNear(site,2)));
+  if(group.length<4)continue;
+  A.rd={u:group,t:S.t};
+  A.rn=S.t+[450,330,260,210,170,140][diff]*PERS[aip].r;
+  for(const u of group){u.o='a';u.tg=site;u.p=[]}
+  return;
+ }
+ if(sites.length)A.rn=S.t+45;
 }
 
 /* Main offensive wave formation and launch. Preserve attack gates, 16-candidate
@@ -171,7 +213,13 @@ function aiRecoverStalledWave(t,A){
 
 /* Remember only directly observed live hostile structures and forget lost targets. */
 function aiRememberEnemySites(t,A,my){
-A.kn=A.kn||new Set();for(const known of A.kn)if(!known||known.hp<=0||!isHostile(t,known.t))A.kn.delete(known);for(const b of S.bs)if(isHostile(t,b.t)&&b.hp>0&&!A.kn.has(b)&&my.some(u=>Math.hypot(u.x-b.x,u.y-b.y)<9))A.kn.add(b);
+ A.kn=A.kn||new Set();
+ for(const known of A.kn)if(!known||known.hp<=0||!isHostile(t,known.t))A.kn.delete(known);
+ const observers=my.filter(u=>u&&u.t===t&&u.hp>0&&!u.ld&&u.x>=0&&u.y>=0&&u.x<W&&u.y<H);
+ for(const b of S.bs){
+  if(!b||b.hp<=0||!isHostile(t,b.t)||A.kn.has(b))continue;
+  if(observers.some(u=>(u.x-b.x)**2+(u.y-b.y)**2<81))A.kn.add(b);
+ }
 }
 
 /* Keep the existing forty-percent wave attrition gate, survivors' home route,

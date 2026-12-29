@@ -7,12 +7,12 @@ import { readFileSync } from 'node:fs';
 const campaign = readFileSync(new URL('../js/campaign.js', import.meta.url), 'utf8');
 
 test('land-army objectives count only actual land combat units', () => {
-  assert.match(campaign, /t:'Have 12 land soldiers alive',sustained:true,ok:\(\)=>aliveUnits\(0\)\.filter\(u=>U\[u\.k\]\.dmg>0&&!U\[u\.k\]\.sh&&!\['vil','king','mon'\]\.includes\(u\.k\)\)\.length>=12/,
+  assert.match(campaign, /t:'Have 12 land soldiers alive',sustained:true,\.\.\.campaignMeasure\(\(\)=>aliveUnits\(0\)\.filter\(u=>U\[u\.k\]\.dmg>0&&!U\[u\.k\]\.sh&&!\['vil','king','mon'\]\.includes\(u\.k\)\)\.length,12\)/,
     'The land-soldier objective must count combat-capable land units, not trade carts');
 });
 
 test('ranged objectives exclude melee, civilians and siege units', () => {
-  assert.match(campaign, /t:'Keep 6 ranged soldiers alive',sustained:true,ok:\(\)=>aliveUnits\(0\)\.filter\(u=>U\[u\.k\]\.rng>=4&&!U\[u\.k\]\.sh&&!\['vil','mon','king','ram','mang','scor','treb','bomb'\]\.includes\(u\.k\)\)\.length>=6/,
+  assert.match(campaign, /t:'Keep 6 ranged soldiers alive',sustained:true,\.\.\.campaignMeasure\(\(\)=>aliveUnits\(0\)\.filter\(u=>U\[u\.k\]\.rng>=4&&!U\[u\.k\]\.sh&&!\['vil','mon','king','ram','mang','scor','treb','bomb'\]\.includes\(u\.k\)\)\.length,6\)/,
     'The ranged-soldier objective must count living ranged combat units rather than every military unit');
   assert.doesNotMatch(campaign, /t:'Keep 6 ranged soldiers alive',sustained:true,ok:\(\)=>cmil\(0\)>=6/,
     'Melee troops must not satisfy a ranged-soldier objective');
