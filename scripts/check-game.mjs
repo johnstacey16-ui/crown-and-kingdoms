@@ -92,7 +92,7 @@ const checks = [
    '}}}return true})()', {S:{tech:[{}],civ:[0],age:[3]},MA:{},PRA:{}})],
   ['siege splash damages hostile units only', source.includes('(e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&!e.ld&&(e.x-ix)*(e.x-ix)+(e.y-iy)*(e.y-iy)<splash2')],
   ['siege splash can damage nearby hostile buildings', source.includes('for(const e of S.bs)if((e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&')&&
-    source.includes('p.a.warwolf?projectileImpactDistanceSquared(e,ix,iy)')&&source.includes(')<splash2)dmgT(p.a,e)')],
+    source.includes('projectileImpactDistanceSquared(e,ix,iy)<splash2)dmgT(p.a,e)')],
   ['siege auto-targeting prioritises hostile buildings in range', (()=>{const start=source.indexOf('function foe(u,r,building){'),siege=source.indexOf('if(U[u.k]?.sg){',start),indexed=source.indexOf('b=nearestFoeUnit(u,r);if(b)return b;',start),fallback=source.indexOf('for(const q of S.bs)',indexed);return start>=0&&siege>start&&source.indexOf('if(b)return b',siege)<indexed&&indexed>siege&&fallback>indexed})()],
   ['farm reseeding charges the owning kingdom and reports accurately', (()=>{
    const sim=scriptByPath.get('./js/simulation.js')||'';
