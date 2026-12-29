@@ -346,3 +346,46 @@ for(const [k,kind] of [['cart','market'],['cog','dock']]){
  assert.equal(trader.tradeDestKey,'2:'+kind+':20:0');
  assert.equal(trader.p[0][0],20);
 }
+
+// Exercise the shared roster used by menus, production and host validation.
+{
+ const {roster,access,offers}=vm.runInNewContext(
+  ['config','civilizations','kingdom'].map(read).join('\n')+
+  '\n;({roster:CIV,access:CIV_ARCHERY_RESEARCH,offers:rsOf})',{S:{}});
+ for(const [id,civ] of roster.entries()){
+  const keys=offers({t:0,k:'rng'},[id]);
+  assert.equal(typeof access[civ.n],'string',civ.n);
+  for(const [key,flag] of Object.entries({xbow:'x',arb:'a',thumb:'t'}))
+   assert.equal(keys.includes(key),access[civ.n].includes(flag),civ.n+' '+key);
+  for(const key of keys)if(TE[key].pre)
+   assert.ok(keys.includes(TE[key].pre),civ.n+' must be able to research '+TE[key].pre);
+ }
+}
+
+{
+ const world={tech:[{thumb:1},{}],civ:[0,1],pj:[],us:[],r:()=>0};
+ const {aim,launch}=vm.runInNewContext(read('config')+'\n'+read('simulation-combat-bonuses')+
+  '\n;W=80;H=32;({aim:projectileAim,launch:launchProjectile})',{
+   S:world,unitSpeed:()=>4,cl:(n,lo,hi)=>Math.max(lo,Math.min(hi,n)),
+   eliteUniqueUnitUpgrade:()=>null
+  });
+ const shooter={k:'arc',t:0,x:2,y:10,hp:30};
+ const target={k:'vil',t:1,x:12,y:10,p:[[13,10]]};
+ assert.equal(aim(shooter,target).tx,12,'Thumb Ring alone cannot predict movement');
+ world.tech[0].ballistics=1;
+ launch(shooter,target);
+ assert.equal(world.pj[0].tx,13,'lead stops at the destination');
+ target.p.push([13,20]);
+ assert.ok(aim(shooter,target).tx>13,'intermediate nodes do not stop lead');
+ assert.equal(aim(shooter,target).ty,10,'future turns are not anticipated');
+ target.p[0][0]=19;
+ assert.equal(world.pj[0].tx,13,'in-flight shots retain their original aim');
+ for(const [kind,civ,count] of [['skirm',20,2],['kipchak',31,3]]){
+  world.civ[0]=civ;world.tech[0].ut20=1;
+  Object.assign(shooter,{k:kind,y:31.99});
+  world.us=[shooter];world.pj=[];
+  launch(shooter,{...target,y:31.99,p:[]});
+  assert.equal(world.pj.length,count);
+  for(const shot of world.pj)assert.ok(shot.y<32&&shot.ty<32,kind+' volley respects map height');
+ }
+}

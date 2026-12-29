@@ -899,7 +899,12 @@ function projectileAim(a,t,speedBonus=projectileSpeedBonus(a)){
    const speed=unitSpeed(t),vx=dx/length*speed,vy=dy/length*speed,rx=x-a.x,ry=y-a.y;
    const arrowSpeed=projectileSpeed(a,speedBonus),aa=vx*vx+vy*vy-arrowSpeed*arrowSpeed,bb=2*(rx*vx+ry*vy),cc=rx*rx+ry*ry,disc=bb*bb-4*aa*cc;
    const time=Math.abs(aa)<1e-9?(bb<0?-cc/bb:0):disc>=0?(-bb-Math.sqrt(disc))/(2*aa):0;
-   if(Number.isFinite(time)&&time>0){x+=vx*time;y+=vy*time;}
+   if(Number.isFinite(time)&&time>0){
+    // Intermediate waypoints are not stops. Keep leading the current heading
+    // without looking ahead at turns, but never extrapolate past a final stop.
+    if(t.p.length===1&&speed*time>=length){x=next[0];y=next[1]}
+    else{x+=vx*time;y+=vy*time}
+   }
   }
  }
  return {tx:Math.max(0,Math.min(W-.001,x)),ty:Math.max(0,Math.min(H-.001,y))};
@@ -994,9 +999,9 @@ function launchProjectile(a,t){
  // makes both visible without consuming extra RNG or homing after release.
  if(a.k==='skirm'&&S.civ?.[a.t]===20&&S.tech?.[a.t]?.ut20&&S.us?.includes(a)&&a.hp>0&&!a.ld){
   const dx=aim.tx-a.x,dy=aim.ty-a.y,length=Math.hypot(dx,dy)||1;
-  const ox=-dy/length*.18,oy=dx/length*.18,bound=value=>Math.max(0,Math.min(W-.001,value));
-  S.pj.push({x:bound(a.x+ox),y:bound(a.y+oy),t,
-   a:{k:'skirm',t:a.t,x:a.x,y:a.y,skirmisherSecondary:true},tx:bound(aim.tx+ox),ty:bound(aim.ty+oy)});
+  const ox=-dy/length*.18,oy=dx/length*.18,bound=(value,limit)=>Math.max(0,Math.min(limit-.001,value));
+  S.pj.push({x:bound(a.x+ox,W),y:bound(a.y+oy,H),t,
+   a:{k:'skirm',t:a.t,x:a.x,y:a.y,skirmisherSecondary:true},tx:bound(aim.tx+ox,W),ty:bound(aim.ty+oy,H)});
  }
  if(a.k==='gal'&&S.civ?.[a.t]===41&&S.us?.includes(a)&&a.hp>0&&!a.ld)
   S.pj.push({x:a.x,y:a.y,t,a:{k:'gal',t:a.t,x:a.x,y:a.y,galleySecondary:true},...aim});
@@ -1010,8 +1015,8 @@ function launchProjectile(a,t){
   const dx=aim.tx-a.x,dy=aim.ty-a.y,length=Math.hypot(dx,dy)||1;
   for(const spread of elite?[-.22,.12,.24]:[-.16,.16]){
    const ox=-dy/length*spread,oy=dx/length*spread;
-   S.pj.push({...shot,x:cl(a.x+ox,0,W-.001),y:cl(a.y+oy,0,W-.001),
-    a:{...shot.a,kipchakSecondary:true},tx:cl(aim.tx+ox,0,W-.001),ty:cl(aim.ty+oy,0,W-.001)});
+   S.pj.push({...shot,x:cl(a.x+ox,0,W-.001),y:cl(a.y+oy,0,H-.001),
+    a:{...shot.a,kipchakSecondary:true},tx:cl(aim.tx+ox,0,W-.001),ty:cl(aim.ty+oy,0,H-.001)});
   }
  }
  if(a.k==='hcan'){const shot=S.pj[S.pj.length-1];shot.sx=a.x;shot.sy=a.y;}
