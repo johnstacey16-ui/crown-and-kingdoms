@@ -76,7 +76,38 @@ function aiSiegeTowerOrders(team,known,army){
 /* Finish the existing staged-wave march after formation travel, retarget lost
  * structures when reachable, or cancel safely with the original retry delay. */
 function aiAdvanceStagedWave(t,A,tc){
-if(A.stg){const wu=(A.wu||[]).filter(u=>u.hp>0&&!u.ld&&u.k!=='mon'&&!u.retreating&&Number.isFinite(u.x)&&Number.isFinite(u.y)&&u.x>=0&&u.y>=0&&u.x<W&&u.y<H);if((!A.stg.tg||A.stg.tg.hp<=0)&&wu.length){const next=S.bs.filter(b=>b.hp>0&&isHostile(t,b.t)).sort((a,b)=>d2(tc.x,tc.y,a)-d2(tc.x,tc.y,b)).slice(0,16).find(b=>wu.slice(0,3).some(u=>path(u,goalNear(b,2))));if(next){A.stg.tg=next;A.stg.siegeT=next}else{for(const u of wu)if(u.o==='m'||u.o==='i'){u.o='i';u.tg=null;u.p=[];u.rp=0}A.on=0;A.nx=S.t+90}}if(!A.on||!A.stg.tg||A.stg.tg.hp<=0||!wu.length){A.stg=null}else if(wu.every(u=>u.o!=='m')||S.t-A.stg.t>50){for(const u of wu)if(u.o==='m'||u.o==='i'){u.o='a';u.tg=u.k==='petard'?aiPetardTarget(u,A.kn,A.stg.tg):AI_ASSAULT_SIEGE.has(u.k)&&A.stg.siegeT&&A.stg.siegeT.hp>0?A.stg.siegeT:A.stg.tg;u.p=[]}A.stg=null}}
+ const stage=A.stg;
+ if(!stage)return;
+ const troops=(A.wu||[]).filter(u=>u&&u.t===t&&u.hp>0&&!u.ld&&u.k!=='mon'&&!u.retreating&&
+  u.x>=0&&u.y>=0&&u.x<W&&u.y<H&&(u.o==='i'||u.o==='m'||u.o==='a'));
+ if(!A.on||!troops.length){A.stg=null;return}
+ const valid=b=>b&&b.hp>0&&(b.k==='hill'||isHostile(t,b.t));
+ if(!valid(stage.tg)){
+  const next=S.bs.filter(b=>b&&b.hp>0&&isHostile(t,b.t))
+   .sort((a,b)=>d2(tc.x,tc.y,a)-d2(tc.x,tc.y,b)).slice(0,16)
+   .find(b=>troops.slice(0,3).some(u=>path(u,goalNear(b,2))));
+  if(!next){
+   for(const u of troops)if(u.o==='m'||u.o==='i'){u.o='i';u.tg=null;u.p=[];u.rp=0}
+   A.on=0;A.nx=S.t+90;A.stg=null;
+   return;
+  }
+  stage.tg=stage.siegeT=next;
+ }
+ // Give the column time to assemble. A distant escort should not stall a
+ // formed line, but keep waiting for siege until the existing hard timeout.
+ const elapsed=S.t-stage.t;
+ const marching=troops.filter(u=>u.o==='m');
+ const formed=elapsed>=20&&marching.length*5<=troops.length&&
+  !marching.some(u=>AI_ASSAULT_SIEGE.has(u.k));
+ if(marching.length&&!formed&&elapsed<=50)return;
+ for(const u of troops){
+  if(u.o==='a')continue;
+  u.o='a';
+  u.tg=u.k==='petard'?aiPetardTarget(u,A.kn,stage.tg):
+   AI_ASSAULT_SIEGE.has(u.k)&&valid(stage.siegeT)?stage.siegeT:stage.tg;
+  u.p=[];
+ }
+ A.stg=null;
 }
 
 /* Preserve bounded worker-site raid launches and disengagement, reusing only

@@ -126,6 +126,9 @@ aiGeorgianRidgeDefence(t,A,arm,tc,nearbyRaiders);
 aiManageMarketTrade(t,A,bl,R);
 if(S.civ?.[t]===39&&typeof garrisonLivestockMill==='function')
  for(const b of bl)if(b.k==='mill'&&garrisonLivestockMill(b))break;
+// Conversion can change ownership between decisions. Drop references before
+// boarding, staging, recovery and retreat can issue orders to former troops.
+if(A.wu?.length)A.wu=A.wu.filter(u=>u&&u.t===t);
 aiBoardRamEscorts(A);
 aiSiegeTowerOrders(t,A.kn,arm);
 aiAdvanceStagedWave(t,A,tc);

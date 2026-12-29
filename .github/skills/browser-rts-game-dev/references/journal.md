@@ -114,6 +114,8 @@ Rank safe sites before testing routes. Reserve path checks for fallback targets.
 
 ### 29 December 2026 — Evacuation
 
-Include incoming units when counting shelter capacity. Check danger at the worksite before returning and resume outstanding deliveries first. Test two simultaneous raids with defenders available at only one.
+Count incoming shelter occupants. Recheck danger before resuming deliveries. Test simultaneous raids.
 
 2026-12-29 · 7e0d7c5 base. Share campaign counters with victory rules. Rank raid sites using observed defences only. Check garrisoned scouts and idle survivors separately.
+
+2026-12-29 · 8989609 base. Test late infantry and late siege separately. Remove converted units before issuing wave orders.
