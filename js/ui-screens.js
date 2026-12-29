@@ -169,7 +169,7 @@ function cmpObj(){
   const detail=(progress?'  ·  '+progress:'')+(goal.sustained?'  ·  Maintain until victory':'');
   rows.push([status+label+detail,met?'#9ae6b4':goal.optional?'#cbd5e1':'#fff']);
  }
- rows.push([sc.advice,"#f5d27b"]);
+ if(sc.advice)rows.push([sc.advice,"#f5d27b"]);
  return rows;
 }
 

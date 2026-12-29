@@ -79,7 +79,8 @@ const prompts=readFileSync(new URL('../js/input-prompts.js',import.meta.url),'ut
 const objectiveCode=[prompts,
  objectivesUi.slice(objectivesUi.indexOf('let objectivePage='),objectivesUi.indexOf('function drawInfo2()')),
  objectivesUi.slice(objectivesUi.indexOf('function infoWrap('),objectivesUi.indexOf('function infoPages(')),
- ui.slice(ui.indexOf('function menuMeasure('),ui.indexOf('function menuFit(')),
+ ui.slice(ui.indexOf('function menuMeasure('),ui.indexOf('function menuDescription(')),
+ ui.slice(ui.indexOf('function campaignProgress('),ui.indexOf('function cmpHud()')),
  ui.slice(ui.indexOf('function cmpObj()'),ui.indexOf('function drawCamp()'))
 ].join('\n');
 

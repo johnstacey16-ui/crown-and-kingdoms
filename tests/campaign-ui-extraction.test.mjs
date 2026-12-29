@@ -30,7 +30,7 @@ test('campaign data, progression, objective checks and controller handlers remai
 });
 test('scrollable campaign briefings keep all nineteen mission goals readable above fixed Xbox controls',()=>{
  const start=ui.indexOf('let briefScroll='),end=ui.indexOf('/* Main title',start);
- const campStart=campaign.indexOf('const CAMP=['),campEnd=campaign.indexOf('\n];',campStart);
+ const campStart=campaign.indexOf('function campaignMeasure('),campEnd=campaign.indexOf('\n];',campStart);
  const ctlStart=campaign.indexOf('function briefCtl(){');
  assert.ok(start>0&&end>start&&campStart>0&&campEnd>campStart&&ctlStart>0);
  const missions=vm.runInNewContext(campaign.slice(campStart,campEnd+3)+
