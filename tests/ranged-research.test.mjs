@@ -353,6 +353,10 @@ for(const [k,kind] of [['cart','market'],['cog','dock']]){
   ['config','civilizations','kingdom'].map(read).join('\n')+
   '\n;({roster:CIV,access:CIV_ARCHERY_RESEARCH,offers:rsOf})',{S:{}});
  for(const [id,civ] of roster.entries()){
+  const siege=offers({t:0,k:'siege'},[id]);
+  for(const key of siege)if(TE[key].pre)
+   assert.ok(siege.includes(TE[key].pre)||offers({t:0,k:'univ'},[id]).includes(TE[key].pre),civ.n+' siege prerequisite '+TE[key].pre);
+  assert.equal(siege.includes('houfniceUpgrade'),civ.n==='Bohemians',civ.n);
   const keys=offers({t:0,k:'rng'},[id]);
   assert.equal(typeof access[civ.n],'string',civ.n);
   for(const [key,flag] of Object.entries({xbow:'x',arb:'a',thumb:'t'}))
@@ -388,4 +392,44 @@ for(const [k,kind] of [['cart','market'],['cog','dock']]){
   assert.equal(world.pj.length,count);
   for(const shot of world.pj)assert.ok(shot.y<32&&shot.ty<32,kind+' volley respects map height');
  }
+}
+
+// Track damage recipients separately from armour calculations.
+{
+ const world={tech:[{},{}],civ:[0,1],pj:[],us:[],bs:[]},hits=[];
+ const groundKinds=read('simulation-logistics').match(/const GROUND_ATTACK_UNITS=[^;]+;/)[0];
+ const tick=vm.runInNewContext([read('config'),groundKinds,read('simulation-combat-bonuses'),
+  'dmgT=(a,t)=>hits.push(t);pjs'].join('\n'),{
+  S:world,hits,isHostile:(a,b)=>a!==b,cutTreesAtImpact:()=>false,
+  compactNotFlag:items=>{world.pj=items.filter(p=>!p.dead)}
+ });
+ const unit=(x,extra={})=>({x,y:10,k:'mil',hp:30,t:1,...extra});
+ const fire=(target,k='mang')=>{
+  hits.length=0;
+  world.pj=[{a:{k,t:0},x:3,y:10,tx:10,ty:10,t:target}];
+ };
+ const edge=unit(11.5,{k:'castle',s:4}),near=unit(11),ally=unit(10,{t:0});
+ world.bs=[edge,unit(12,{s:4,k:'castle'})];
+ for(const lost of [unit(10,{hp:0}),unit(10,{ld:true})]){
+  world.us=[lost,near,ally];
+  fire(lost);tick(.01);
+  assert.equal(world.pj[0].ground,true);
+  assert.equal(world.pj[0].t,null);
+  tick(1);
+  assert.deepEqual(hits,[near,edge]);
+  assert.equal(world.pj.length,0);
+  fire(lost,'arc');tick(1);
+  assert.deepEqual(hits,[]);
+ }
+ const direct=unit(10),outer=unit(11.9);
+ world.us=[direct,outer];
+ for(const [tech,count] of [[{},2],[{onager:1},2],[{onager:1,siegeOnager:1},3]]){
+  world.tech[0]=tech;
+  fire(direct);tick(1);
+  assert.equal(hits.length,count);
+  assert.equal(hits.filter(e=>e===direct).length,1);
+  assert.equal(hits.includes(outer),count===3);
+ }
+ fire(direct);direct.x=16;tick(1);
+ assert.deepEqual(hits,[outer,edge],'a moving target can dodge while the shell still lands');
 }

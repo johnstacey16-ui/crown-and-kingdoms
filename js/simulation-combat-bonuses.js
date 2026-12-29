@@ -1091,6 +1091,13 @@ function pjs(dt){
  if(!Number.isFinite(dt)||dt<=0)return;
  for(const p of S.pj){
   if(!p||!p.a||!U[p.a.k]||!Number.isFinite(p.x)||!Number.isFinite(p.y)){if(p)p.dead=1;continue;}
+  // A fired shell keeps its landing point when the victim dies or boards.
+  // Reuse the saved ground-shot form without resolving a new target or aim.
+  if(p.ground===undefined&&p.t&&p.t.k!=='w'&&Number.isFinite(p.t.hp)&&
+     (p.t.hp<=0||p.t.ld)&&Number.isFinite(p.tx)&&Number.isFinite(p.ty)&&
+     U[p.a.k].spl>0&&GROUND_ATTACK_UNITS.has(p.a.k)&&isHostile(p.a.t,p.t.t)){
+   p.ground=true;p.t=null;
+  }
   const ground=p.ground===true;
   const organPellet=p.a.k==='orgun';
   if(ground?!!p.t||!GROUND_ATTACK_UNITS.has(p.a.k):
@@ -1177,7 +1184,7 @@ function pjs(dt){
    if(onager&&cutTreesAtImpact(ix,iy,sp))sfx('chop',ix,iy);
    for(const e of S.us)if((e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&!e.ld&&(e.x-ix)*(e.x-ix)+(e.y-iy)*(e.y-iy)<splash2)dmgT(splash,e);
    for(const e of S.bs)if((e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&
-    (p.a.warwolf?projectileImpactDistanceSquared(e,ix,iy):(e.x+(e.s||0)/2-ix)**2+(e.y+(e.s||0)/2-iy)**2)<splash2)dmgT(p.a,e);
+    projectileImpactDistanceSquared(e,ix,iy)<splash2)dmgT(p.a,e);
   }
   p.dead=1;
  }

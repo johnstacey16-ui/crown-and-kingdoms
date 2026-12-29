@@ -114,10 +114,12 @@ Rank safe sites before testing routes. Reserve path checks for fallback targets.
 
 ### 29 December 2026 — Evacuation
 
-Count incoming shelter occupants. Recheck danger before resuming deliveries. Test simultaneous raids.
+Count incoming occupants. Recheck danger.
 
 2026-12-29 · 7e0d7c5 base. Share victory counters. Raid by observed risk. Test sheltered scouts and idle survivors.
 
-2026-12-29 · 8989609 base. Test late infantry and late siege separately. Remove converted units before issuing wave orders.
+2026-12-29 · 8989609 base. Test late siege separately. Exclude converts.
 
 2026-12-29 · 09939a5 base. Test final stops, turns and volley bounds on rectangular maps.
+
+2026-12-29 · f51e7f6 base. Test lost siege targets mid-flight and blast distance to building edges.
