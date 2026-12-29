@@ -1222,3 +1222,56 @@ test('siege repairs prioritise damage and bypass unaffordable or blocked machine
  assert.deepEqual(attempts,['ram','scor']);
  assert.equal(worker.tg,target);
 });
+
+test('Town Centre reserves inbound places and protects the king before workers',()=>{
+ const f=townCentreDefenceFixture(),king=f.soldier('king'),worker=f.soldier('vil','g'),incoming=f.soldier('vil','B');
+ incoming.tg=f.tc;
+ f.tc.cg=Array.from({length:13},()=>({k:'vil'}));
+ const roster=[worker,king,incoming],raid=[{x:22,y:20,k:'mil'}];
+ f.run([], [worker,incoming],roster,raid);
+ assert.equal(king.o,'B');
+ assert.equal(worker.o,'g');
+ f.run([], [worker,incoming],roster,raid);
+ assert.equal(worker.o,'g','repeated decisions do not overbook');
+ f.tc.cg.pop();
+ worker.tg={k:'w',amt:100,x:7,y:5};worker.ct='w';
+ f.run([], [worker,incoming],roster,raid);
+ assert.equal(worker.o,'B');
+ assert.equal(worker.aiEvac.ct,'w');
+ assert.equal(worker.aiEvac.tg.k,'w');
+});
+test('workers wait for the worksite to clear, then resume without losing the target',()=>{
+ const f=evacuationFixture(),v=f.worker(),tc=f.shelter(),food=v.tg;
+ f.run([v],[tc],[f.raider()]);
+ v.x=22;v.y=22;
+ f.S.t=125;
+ f.run([v],[tc],[f.raider(5,6)]);
+ assert.equal(v.o,'i');assert.equal(v.aiEvac.tg,food);
+ f.run([v],[tc],[]);
+ assert.equal(v.o,'g');assert.equal(v.tg,food);
+});
+test('returning villagers resume delivery before trying a depleted worksite',()=>{
+ const f=evacuationFixture(),v=f.worker(),tc=f.shelter();
+ v.ret=1;v.car=8;v.dropKey='lost';v.dropRetry=3;
+ f.run([v],[tc],[f.raider()]);
+ v.x=22;v.y=22;v.aiEvac.tg.amt=0;
+ f.run([v],[tc],[]);
+ assert.equal(v.o,'g');assert.equal(v.car,8);assert.equal(v.ret,1);
+ assert.equal(v.dropKey,'');assert.equal(v.dropRetry,0);
+ assert.equal(f.attempts.length,1,'no path back to the depleted target');
+});
+test('open-field escape finds a sideways exit and renews it under pursuit',()=>{
+ const f=evacuationFixture({canPath:(v,goal)=>goal.y!==v.y}),v=f.worker();
+ f.run([v],[],[f.raider()]);
+ assert.equal(v.o,'m');assert.equal(f.attempts.length,2);
+ v.p=[];f.S.t=109;
+ f.run([v],[],[f.raider()]);
+ assert.equal(v.aiEvac.until,117);assert.equal(v.p.length,1);
+});
+test('a distant raid cannot suppress a second raid with nearby defenders',()=>{
+ const f=localDefenceFixture(),remote=f.base('mine',1,51,51),mill=f.base('mill',1);
+ const enemy=f.raider(),guard=f.defender();
+ f.protect([guard],[remote,mill],[f.raider(52,52),enemy]);
+ assert.equal(guard.tg,enemy);
+ assert.equal(f.A.lastRaidDefense,100);
+});
