@@ -1299,3 +1299,38 @@ test('dead, embarked, converted and off-map observers cannot reveal economic tar
  f.remember(A,[{...f.soldier(),x:2,y:2}]);
  assert.ok(A.kn.has(site));
 });
+
+test('staged waves tolerate one late escort in five only after twenty seconds',()=>{
+ const f=stagedWaveFixture(),target=f.enemy(),wu=Array.from({length:5},()=>f.unit());
+ const A={on:1,stg:{tg:target,t:81},wu};
+ wu[0].o='m';
+ f.run(A);assert.ok(A.stg);
+ f.S.t++;
+ wu[1].o='m';
+ f.run(A);assert.ok(A.stg);
+ wu[1].o='i';
+ f.run(A);assert.equal(A.stg,null);
+ assert.ok(wu.every(u=>u.o==='a'&&u.tg===target));
+});
+
+test('a late ram holds the formation and ignores a siege objective that changed sides',()=>{
+ const f=stagedWaveFixture(),target=f.enemy(),siege=f.enemy('castle'),ram=f.unit('ram','m');
+ const A={on:1,stg:{tg:target,siegeT:siege,t:60},wu:[ram,...Array.from({length:4},()=>f.unit())]};
+ f.run(A);assert.ok(A.stg);
+ siege.t=1;ram.o='i';
+ f.run(A);assert.equal(ram.tg,target);
+});
+
+test('staging replaces a converted target without commandeering converted or guarding soldiers',()=>{
+ const f=stagedWaveFixture(),target=f.enemy(),next=f.enemy('tower'),converted=f.unit(),guard=f.unit('mil','G'),soldier=f.unit();
+ target.t=1;converted.t=0;f.S.bs=[target,next];
+ const A={on:1,stg:{tg:target,t:60},wu:[converted,guard,soldier]};
+ f.run(A);
+ assert.equal(converted.o,'i');assert.equal(guard.o,'G');assert.equal(soldier.tg,next);
+});
+
+test('the neutral hill remains a valid staging objective',()=>{
+ const f=stagedWaveFixture(),hill={k:'hill',t:-1,hp:1},soldier=f.unit();
+ f.run({on:1,stg:{tg:hill,t:90},wu:[soldier]});
+ assert.equal(soldier.tg,hill);
+});
