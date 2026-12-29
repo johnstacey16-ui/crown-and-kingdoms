@@ -111,3 +111,7 @@ Keep cargo type and requested worksite separate until delivery. Choose replaceme
 ### 28 December 2026 — Repair crews
 
 Rank safe sites before testing routes. Reserve path checks for fallback targets. Test Town Centre repairs with no stone and a blocked route to the highest priority site.
+
+### 29 December 2026 — Evacuation
+
+Include incoming units when counting shelter capacity. Check danger at the worksite before returning and resume outstanding deliveries first. Test two simultaneous raids with defenders available at only one.
