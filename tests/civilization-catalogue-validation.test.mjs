@@ -10,8 +10,8 @@ const altered=change=>{const copy=structuredClone(catalogue);change(copy);return
 
 test('all active civilization IDs and unique units/technologies match actual game code',()=>{
  assert.deepEqual(inspectCivilizationCatalogue(catalogue,runtime),[]);
- assert.equal(catalogue.civilizations.length,43);
- assert.equal(runtime.civilizations.length,43);
+ assert.equal(catalogue.civilizations.length,45);
+ assert.equal(runtime.civilizations.length,45);
 });
 
 test('reordering, dropping or duplicating civs fails instead of changing save/network IDs silently',()=>{
@@ -53,7 +53,7 @@ test('Camel Rider regional availability and indexed source/running rules match',
  const flamingCamel=catalogue.regionalUnitAccess.entries.find(entry=>entry.unit==='flamecamel');
  assert.deepEqual(flamingCamel.civilizations,[30]);
  assert.deepEqual(flamingCamel.buildings,['siege']);
- assert.deepEqual(catalogue.regionalUnitAccess.entries[camelIndex].civilizations,[2,3,4,8,9,13,22,23,39]);
+ assert.deepEqual(catalogue.regionalUnitAccess.entries[camelIndex].civilizations,[2,3,4,8,9,13,22,23,39,43]);
  assert.deepEqual(catalogue.regionalUnitAccess.entries.find(entry=>entry.unit==='slinger').civilizations,[21]);
  assert.ok(altered(c=>{c.regionalUnitAccess.entries[camelIndex].civilizations=[0,1]})
   .some(e=>/Regional production runtime differs/.test(e)));
@@ -250,17 +250,34 @@ test('Frank, Briton, Mongol and Goth Elite upgrades have valid registered Imperi
  }
 });
 
-test('Frankish Bearded Axes second technology is Imperial and faction exclusive',()=>{
- assert.equal(catalogue.civilizations[0].secondUniqueTechnology,'ut0p');
- assert.equal(runtime.civilizations[0].secondUniqueTechnology,'ut0p');
- assert.equal(runtime.technologies.ut0p.n,'Bearded Axes');
- assert.equal(runtime.technologies.ut0p.age,3);
- assert.ok(runtime.researchAvailability[0].castle.includes('ut0p'));
+test('Frankish Ordonnance Companies second technology is Castle Age and faction exclusive',()=>{
+ assert.equal(catalogue.civilizations[0].secondUniqueTechnology,'ordonnanceCompanies');
+ assert.equal(runtime.civilizations[0].secondUniqueTechnology,'ordonnanceCompanies');
+ assert.equal(runtime.technologies.ordonnanceCompanies.n,'Ordonnance Companies');
+ assert.equal(runtime.technologies.ordonnanceCompanies.age,2);
+ assert.ok(runtime.researchAvailability[0].castle.includes('ordonnanceCompanies'));
  for(let id=1;id<runtime.civilizations.length;id++)
-  assert.equal(runtime.researchAvailability[id].castle.includes('ut0p'),false);
+  assert.equal(runtime.researchAvailability[id].castle.includes('ordonnanceCompanies'),false);
  for(const value of [undefined,'ut18p','not-a-technology'])
   assert.ok(altered(c=>{
    if(value===undefined)delete c.civilizations[0].secondUniqueTechnology;
    else c.civilizations[0].secondUniqueTechnology=value;
   }).some(e=>/second unique technology/.test(e)));
+});
+
+test('every partial civilization has a next check and any missing main motion is explicit',()=>{
+ const checklist=readFileSync(new URL('../docs/FULL_GAME_COMPLETION_CHECKLIST.md',import.meta.url),'utf8');
+ const rows=checklist.split('| ID | Civilization |')[1].split('###')[0].split('\n')
+  .filter(line=>/^\| \d+ \|/.test(line)).map(line=>line.split('|').map(cell=>cell.trim()));
+ const {atlases}=JSON.parse(readFileSync(new URL('../assets/atlas-manifest.json',import.meta.url),'utf8'));
+ const ids=new Set(atlases.map(a=>a.id));
+ for(const {id,name,uniqueUnit,status} of catalogue.civilizations){
+  if(status!=='partial')continue;
+  const row=rows.find(r=>r[1]===String(id));
+  assert.equal(row?.[2],name);
+  assert.ok(row[4]?.length,name+' has no next check');
+  for(const tier of ['motion','elite']){
+   if(!ids.has('painted-'+tier+'-'+uniqueUnit))assert.match(row[4],/missing/i,name+' '+tier);
+  }
+ }
 });

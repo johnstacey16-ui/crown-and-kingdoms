@@ -503,7 +503,7 @@ test('Slav Monks move 20% faster, stacking with Fervor only for their owner',()=
  }
 });
 
-test('Slav Castle Age grants Arson and Gambesons once with free, automatic Barracks entries',()=>{
+test('Slav Feudal and Castle transitions grant Arson and Gambesons once with free, automatic Barracks entries',()=>{
  const run=game(16);
  run(`S.age[0]=1;globalThis.bar=addB(0,'bar',34,34,true);
   globalThis.tc=addB(0,'tc',12,8,true);
@@ -511,11 +511,12 @@ test('Slav Castle Age grants Arson and Gambesons once with free, automatic Barra
   globalThis.armours=()=>['mil','spear'].flatMap(k=>['p','m'].map(cls=>combatArmor({k,t:0},cls)));
   globalThis.baseArmours=armours();
   grantCivilizationAgeResearch(0)`);
- assert.equal(run('!!(S.tech[0].arson||S.tech[0].gambesons)'),false);
- assert.equal(run("rsOf({k:'bar',t:1}).includes('gambesons')"),false);
+ assert.equal(run('S.tech[0].arson'),1);
+ assert.equal(run('!!S.tech[0].gambesons'),false);
+ assert.equal(run("rsOf({k:'bar',t:1}).includes('gambesons')"),true);
  for(const key of ['arson','gambesons']){
   const entry=JSON.parse(run("JSON.stringify(technologyTreeModel(0,S).buildings.find(b=>b.id==='bar').research.find(r=>r.id==='"+key+"'))"));
-  assert.deepEqual([entry.age,entry.duration,entry.state,entry.cost],[2,0,'locked',{}]);
+  assert.deepEqual([entry.age,entry.duration,entry.state,entry.cost],key==='arson'?[1,0,'researched',{}]:[2,0,'locked',{}]);
  }
  run("tc.rs={k:'age',t:1};upB(tc,2);grantCivilizationAgeResearch(0)");
  assert.equal(run('S.age[0]'),2);
@@ -531,7 +532,7 @@ test('Slav Castle Age grants Arson and Gambesons once with free, automatic Barra
 test('legacy Slav Barracks refund pending Arson once and retain free Castle Age research on reload',()=>{
  const run=game(16);
  run(`globalThis.bar=addB(0,'bar',34,34,true);
-  bar.rs={k:'arson',t:5};pay(0,TE.arson.cost);
+  bar.rs={k:'arson',t:5};pay(0,{f:150,g:50});
   saveG(false,'slav-old');
   const old=JSON.parse(localStorage.getItem('slav-old'));
   delete old.slavInfantry;
@@ -582,4 +583,36 @@ test('Tarkan melee damage and fortification counters scale independently on Elit
    assert.equal(run("tarkanStrike('"+kind+"')"),attack+bonus,kind);
   }
  }
+});
+
+test('Barracks research follows projected factions, live costs and rank-specific armour',()=>{
+ const run=game(3);
+ run("globalThis.hall=addB(0,'bar',32,32,true);S.age[0]=1");
+ const eligible=[0,1,3,4,5,6,8,11,14,16,19,26,27,29,34,37,38,41,42];
+ for(let id=0;id<run('CIV.length');id++){
+  const keys=JSON.parse(run("JSON.stringify(rsOf(hall,["+id+"]))"));
+  assert.equal(keys.includes('arson'),![18,40].includes(id),'Arson '+id);
+  assert.equal(keys.includes('squires'),![6,12,25,26,39].includes(id),'Squires '+id);
+  assert.equal(keys.includes('gambesons'),eligible.includes(id),'Gambesons '+id);
+ }
+ assert.equal(run("research(hall,'gambesons')"),false);
+ assert.equal(run("research(hall,'arson')"),true);
+ assert.equal(run('S.res[0].f'),9925);
+ assert.equal(run('S.res[0].g'),9975);
+ run('upB(hall,25);S.age[0]=2');
+ assert.equal(run('S.tech[0].arson'),1);
+ assert.equal(run("research(hall,'gambesons')"),true);
+ run(`globalThis.protection=()=>['mil','varangian','fireLancer','spear','knight'].map(k=>combatArmor({k,t:0},'p'));
+ upB(hall,24);globalThis.before=protection();upB(hall,1)`);
+ assert.equal(run('protection().map((v,i)=>v-before[i]).join()'),'1,1,1,0,0');
+ assert.ok(run("saveG(false,'padding')&&loadG(false,'padding')"));
+ assert.equal(run('protection().map((v,i)=>v-before[i]).join()'),'1,1,1,0,0');
+});
+
+test('Gambesons AI counts eligible paid orders and responds to enemy archers',()=>{
+ const run=game(3);
+ run(`globalThis.score=(kind,humanRanged)=>aiTechnologyPriority('gambesons',{
+ arm:[],my:[{k:'mil',hp:20}],vil:[],humanRanged,humanShips:[],bl:[{k:'bar',hp:80,done:true,q:[{k:kind}]}]})`);
+ assert.equal(run("score('spear',5)"),0);
+ assert.ok(run("score('varangian',5)>score('varangian',0)&&score('mil',0)>0"));
 });

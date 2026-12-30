@@ -10,7 +10,10 @@ test('base defence prioritises reachable-range siege threats over slightly neare
  const base = { x: 10, y: 10, s: 2 };
  const soldier = { k: 'mil', x: 11, y: 13 };
  const ram = { k: 'ram', x: 16, y: 11 };
+ const cart = { ...ram, k: 'rocketCart' };
  assert.equal(choose([soldier, ram], base), ram);
+ assert.equal(choose([soldier, cart], base), cart);
+ assert.equal(choose([soldier, { ...cart, x: 30 }], base), soldier);
  assert.equal(choose([soldier], base), soldier);
  assert.equal(choose([{ k: 'ram', x: 30, y: 11 }], base), null);
  assert.equal(choose([], base), null);

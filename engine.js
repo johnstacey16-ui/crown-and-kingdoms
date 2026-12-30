@@ -2,7 +2,7 @@
 'use strict';
 const cv=document.getElementById('c'),WORLD_X=cv.getContext('2d'),
   hudCanvas=document.getElementById('ck-hud'),HUD_X=hudCanvas?.getContext('2d')||null;
-let X=WORLD_X,CW=0,CH=0,DPR=1,gq=1,ui=.8,br=1,mm={x:0,y:0,w:216};
+let X=WORLD_X,CW=0,CH=0,DPR=1,gq=1,ui=1,br=1,mm={x:0,y:0,w:216};
 // Only reallocate Canvas2D backing stores when dimensions change. Reassigning
 // the same size destroys GPU contents and can trigger black flashes on Xbox Edge.
 const rs=()=>{
@@ -78,7 +78,10 @@ function clampCam(){
 const ctr=(x,y)=>{cam.x=(x-y)*TW/2-CW/2;cam.y=(x+y)*TH/2-groundLift(x,y)*zm-CH/2;clampCam()};
 function start(options){if(canvasBenchmark)stopCanvasBenchmark(true);canvasBenchSummary=null;selectedXboxPicturePreset=-1;resetAdaptivePictureSampling();
 if(perfRenderScale!==1||perfSharpHud){perfRenderScale=1;perfSharpHud=0;rs()}
-perfTestMatch=0;lastAutoSaveAt=-60000;resetSavePerformanceMetrics();newGame(0,options);if(!cmp&&gameMode===1){for(let t=0;t<S.teamN;t++){S.res[t]={f:2000,w:2000,g:2000,s:2000};S.age[t]=3;grantCivilizationAgeResearch(t);grp(t,'knight',6);grp(t,'arc',8);grp(t,'ram',2)}}else if(!cmp&&gameMode===2){for(let t=0;t<S.teamN;t++){S.res[t]={f:500,w:500,g:500,s:500};grp(t,'vil',5)}}if(!cmp&&startArmy>0){for(let t=0;t<S.teamN;t++){if(startArmy===1)grp(t,'scout',2);else if(startArmy===2){grp(t,'mil',3);grp(t,'arc',2)}else if(startArmy===3){grp(t,'mil',4);grp(t,'arc',4);grp(t,'ram',1)}}}if(vm===3)for(let t=0;t<S.teamN;t++){const tc=S.bs.find(b=>b.t===t&&b.k==='tc');if(!tc)continue;const p=spawnPos(tc);if(p)addU(t,'king',p[0],p[1])}mode='play';menu=place=null;fx=[];corp=[];rub=[];notes=[];idleI=0;queueWarm();PT.length=0;note(typeof desktopInput!=='undefined'&&desktopInput.active?'Left-click selects • Right-click orders • H finds your Town Centre • Tab opens commands':buttonHint('Left stick moves the cursor, A selects, hold RT for the command menu, D-pad quick-selects'));note('You lead the '+CIV[S.civ[0]].n+(S.teamN>2?' against '+(S.teamN-1)+' rival kingdoms':' vs the '+CIV[S.civ[1]].n)+': '+CIV[S.civ[0]].d);if(vm===6)note('Sudden Death: protect your starting Town Centre; losing it eliminates your kingdom and extra Town Centres are disabled')}
+perfTestMatch=0;lastAutoSaveAt=-60000;resetSavePerformanceMetrics();newGame(0,options);if(!cmp&&gameMode===1){for(let t=0;t<S.teamN;t++){S.res[t]={f:2000,w:2000,g:2000,s:2000};S.age[t]=3;grantCivilizationAgeResearch(t);grp(t,'knight',6);grp(t,'arc',8);grp(t,'ram',2)}}else if(!cmp&&gameMode===2){for(let t=0;t<S.teamN;t++){S.res[t]={f:500,w:500,g:500,s:500};grp(t,'vil',5)}}
+// Founding Town Centres predate civilization assignment and fixed-mode resource presets.
+if(!cmp)for(const b of S.bs)if(b.k==='tc')grantLithuanianTownFood(b);
+if(!cmp&&startArmy>0){for(let t=0;t<S.teamN;t++){if(startArmy===1)grp(t,'scout',2);else if(startArmy===2){grp(t,'mil',3);grp(t,'arc',2)}else if(startArmy===3){grp(t,'mil',4);grp(t,'arc',4);grp(t,'ram',1)}}}if(vm===3)for(let t=0;t<S.teamN;t++){const tc=S.bs.find(b=>b.t===t&&b.k==='tc');if(!tc)continue;const p=spawnPos(tc);if(p)addU(t,'king',p[0],p[1])}mode='play';menu=place=null;fx=[];corp=[];rub=[];notes=[];idleI=0;queueWarm();PT.length=0;note(typeof desktopInput!=='undefined'&&desktopInput.active?'Left-click selects • Right-click orders • H finds your Town Centre • Tab opens commands':buttonHint('Left stick moves the cursor, A selects, hold RT for the command menu, D-pad quick-selects'));note('You lead the '+CIV[S.civ[0]].n+(S.teamN>2?' against '+(S.teamN-1)+' rival kingdoms':' vs the '+CIV[S.civ[1]].n)+': '+CIV[S.civ[0]].d);if(vm===6)note('Sudden Death: protect your starting Town Centre; losing it eliminates your kingdom and extra Town Centres are disabled')}
 const vis=e=>e.t===0||S.vs[(e.y|0)*W+(e.x|0)];
 /* Civilization roster/unique technologies: js/civilizations.js. */
 /* Xbox picture presets and adaptive frame sampling: js/engine-picture.js. */
@@ -86,12 +89,12 @@ function setQ(v){gq=v;rs();sset()}
 function autoPause(){if(typeof desktopInput!=='undefined')desktopInput.reset();if(mode==='play'){if(typeof canvasBenchmark!=='undefined'&&canvasBenchmark)stopCanvasBenchmark(true);cancelGameplayGestures();if((typeof perfTestMatch==='undefined'||!perfTestMatch)&&!(window.CK_NET&&window.CK_NET.isRunning()))saveG(true);mode='pause';pm=0}}
 /* ===== CONTROLLER INPUT ===== */
 const GAR={dock:5,tc:15,castle:20,krepost:20,tower:5,bombardTower:5,donjon:5,fchurch:10},MT=[{n:'Arabia',l:1,f:1,m:1},{n:'Black Forest',l:.4,f:3,m:.8},{n:'Lakes',l:3,f:.7,m:1},{n:'Open Plains',l:.3,f:.25,m:1.5},{n:'Desert Oasis',l:.5,f:.3,m:1.2,pal:1},{n:'Frozen North',l:1.3,f:1.2,m:1,pal:2},{n:'Coastal',l:.3,f:.6,m:1.2,cs:1},{n:'Mediterranean',l:.2,f:.7,m:1.2,rv:0,sea:1},{n:'Gold Rush',l:.4,f:.5,m:2.6,gd:1,rv:0},{n:'Highland Pass',l:.3,f:.6,m:1.6,rg:1,rv:0,pal:3},{n:'Scattered Lakes',l:.2,f:.7,m:1.5,arch:1,rv:0},{n:'Twin Lakes',l:.6,f:.8,m:1.1,lake:1,rv:0}];
-const MA={jan:1,winged:1,dromon:1,condottiero:1,siegeTower:-2,mil:0,spear:0,knight:2,gal:1,cata:2,ele:3,tk:7,saml:1,eled:2,bers:0,fish:1,trn:2,eagle:0,cavarch:0,turtle:2,orgun:2,caravel:0,arambai:0,rattan:0,batele:1,konnik:2,footkonnik:2,keshik:1,kipchak:0,steppe:0,flamecamel:0,leitis:1,coust:2,flemish:1},PRA={winged:2,ghulam:3,longship:3,dromon:6,siegeTower:100,mil:1,petard:2,scout:2,knight:2,skirm:3,ram:50,gal:3,trn:2,camel:0,cata:3,ele:2,tk:2,saml:1,eled:2,fish:2,eagle:3,cavarch:0,turtle:7,orgun:4,caravel:5,arambai:1,rattan:4,batele:2,ballistaEle:3,konnik:2,footkonnik:2,keshik:2,kipchak:0,steppe:1,flamecamel:0,leitis:1,coust:2,flemish:1};
+const MA={fireLancer:1,rocketCart:0,karambit:0,genitour:0,camelArcher:0,mountedXbow:2,varangian:2,jan:1,winged:1,dromon:1,condottiero:1,siegeTower:-2,mil:0,spear:0,knight:2,gal:1,cata:2,ele:3,tk:7,saml:1,eled:2,bers:0,fish:1,trn:2,eagle:0,cavarch:0,turtle:2,orgun:2,caravel:0,arambai:0,rattan:0,batele:1,konnik:2,footkonnik:2,keshik:1,kipchak:0,steppe:0,flamecamel:0,leitis:1,coust:2,flemish:1},PRA={fireLancer:0,rocketCart:6,karambit:1,genitour:4,varangian:1,winged:2,ghulam:3,longship:3,dromon:6,siegeTower:100,mil:1,petard:2,scout:2,knight:2,skirm:3,ram:50,gal:3,trn:2,camel:0,cata:3,ele:2,tk:2,saml:1,eled:2,fish:2,eagle:3,cavarch:0,turtle:7,orgun:4,caravel:5,arambai:1,rattan:4,batele:2,ballistaEle:3,konnik:2,footkonnik:2,keshik:2,kipchak:0,steppe:1,flamecamel:0,leitis:1,coust:2,flemish:1};
 /* Blacksmith armour applies by unit class, including unique units; keep these sets explicit because the roster is data-driven. */
-const INFARM=new Set(['condottiero','mil','spear','tk','woad','bers','saml','huskarl','jaguar','kamayuk','shotel','axe','gbeto','eagle','footkonnik','flemish','serjeant','obuch','urumi','legionary','chakram','warpriest','ghulam']);
-const ARCHARM=new Set(['slinger','arc','xbow','lbow','skirm','genoa','plumed','chuko','jan','hcan','conq','wagon','eled','mgd','cavarch','arambai','rattan','kipchak','ratha','rathaM','composite']);
+const INFARM=new Set(['fireLancer','karambit','varangian','condottiero','mil','spear','tk','woad','bers','saml','huskarl','jaguar','kamayuk','shotel','axe','gbeto','eagle','footkonnik','flemish','serjeant','obuch','urumi','legionary','chakram','warpriest','ghulam']);
+const ARCHARM=new Set(['genitour','camelArcher','mountedXbow','slinger','arc','xbow','lbow','skirm','genoa','plumed','chuko','jan','hcan','conq','wagon','eled','mgd','cavarch','arambai','rattan','kipchak','ratha','rathaM','composite']);
 const CAVARM=new Set(['scout','knight','camel','mamel','cata','ele','mgd','eled','conq','boyar','tarkan','batele','ballistaEle','konnik','keshik','steppe','flamecamel','leitis','coust','winged','centurion','ratha','rathaM','shrivamsha','camelscout','monaspa']);
-Object.assign(MA,{boyar:3,tarkan:2,huskarl:1,kamayuk:1,huszar:1,wagon:0,serjeant:1,obuch:2,husswagon:1,houfnice:0,urumi:1,composite:1,centurion:2,legionary:2,thirisadai:2,ratha:3,rathaM:3,chakram:0,shrivamsha:0,camelscout:0,monaspa:3,warpriest:1});Object.assign(PRA,{boyar:3,tarkan:2,huskarl:6,kamayuk:2,huszar:2,wagon:2,jaguar:1,gbeto:1,serjeant:2,obuch:2,husswagon:6,houfnice:0,urumi:0,centurion:3,legionary:2,thirisadai:11,ratha:1,rathaM:1,chakram:1,shrivamsha:1,camelscout:0,monaspa:2,warpriest:1});
+Object.assign(MA,{boyar:3,tarkan:1,huskarl:1,kamayuk:1,huszar:1,wagon:0,serjeant:1,obuch:2,husswagon:1,houfnice:0,urumi:1,composite:1,centurion:2,legionary:2,thirisadai:2,ratha:3,rathaM:3,chakram:0,shrivamsha:0,camelscout:0,monaspa:3,warpriest:1});Object.assign(PRA,{boyar:3,tarkan:3,huskarl:6,kamayuk:2,huszar:2,wagon:2,jaguar:1,gbeto:1,serjeant:2,obuch:2,husswagon:6,houfnice:0,urumi:0,centurion:3,legionary:2,thirisadai:11,ratha:1,rathaM:1,chakram:1,shrivamsha:1,camelscout:0,monaspa:2,warpriest:1});
 
 /* ===== MAIN LOOP (fixed 30Hz step, clamped delta for tab suspension) ===== */
 /* Runtime exceptions used to be painted as a thin red strip while the same failing simulation kept running every frame. Halt immediately and expose useful diagnostics instead of repeatedly executing a broken step. */
@@ -145,7 +148,15 @@ function frame2(now){
   if(GRAPHICS_RECOVERY.lost.size&&!window.CK_NET?.isRunning?.()){acc=0;return}
   if(checkGraphicsRestoreReadiness()&&mode==='play'){mode='pause';acc=0}
   const controlStart=timing?performance.now():0;
-  ctl(dt);
+  if(typeof syncArtScope==='function')syncArtScope();
+  const loading=()=>typeof artScope!=='undefined'&&(artScope.pending||artScope.fetching);
+  if(mode!=='play'||!loading()||window.CK_NET?.isRunning?.())ctl(dt);
+  if(typeof syncArtScope==='function')syncArtScope();
+  if(loading()&&(mode==='play'||mode==='pause')&&!window.CK_NET?.isRunning?.()){
+   acc=0;X=WORLD_X;X.setTransform(DPR,0,0,DPR,0,0);
+   X.fillStyle='#0c1723';X.fillRect(0,0,CW,CH);
+   tx('Preparing battlefield…',CW*.4,CH*.5,26,'#fff2cf');return;
+  }
   // Resume inputs keep their mappings, but cannot advance the simulation
   // until the restored native roster has passed its residency check.
   if(graphicsRestorePending()&&mode==='play'){mode='pause';acc=0}
@@ -202,7 +213,7 @@ try{
   dz=setting(st.dz,.05,.4,dz);
   dzr=setting(st.dzr,.05,.4,dzr);
   aip=cl(st.aip|0,0,6);
-  kingdoms=[2,3,4].includes(st.kingdoms)?st.kingdoms:4;
+  kingdoms=[2,3,4].includes(st.kingdoms)?st.kingdoms:kingdoms;
   startRes=cl(st.startRes|0,0,5);
   startArmy=cl(st.startArmy|0,0,3);
   startAge=cl(st.startAge|0,0,3);
@@ -217,7 +228,12 @@ try{
 rs();
 if(window.CK_STORAGE)window.CK_STORAGE.restoreMissing().then(()=>refreshSlots()).catch(()=>{});
 try{if('serviceWorker' in navigator&&window.location&&window.location.protocol==='https:')navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})}catch(e){}
-try{const ael=document.getElementById('ck-assets');if(ael&&ael.textContent&&ael.textContent.trim()!=='{}')loadAssetPack(JSON.parse(ael.textContent));if(window.CK_ASSETS)loadAssetPack(window.CK_ASSETS)}catch(e){};fetch('./assets/atlas-manifest.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Asset manifest unavailable');return r.json()}).then(pack=>{if(pack&&typeof pack==='object')loadAssetPack(pack)}).catch(()=>{});
+try{const ael=document.getElementById('ck-assets');if(ael&&ael.textContent&&ael.textContent.trim()!=='{}')loadAssetPack(JSON.parse(ael.textContent));if(window.CK_ASSETS)loadAssetPack(window.CK_ASSETS)}catch(e){};
+fetch('./assets/atlas-manifest.json',{cache:'no-cache'})
+ .then(r=>{if(!r.ok)throw Error('Asset manifest unavailable');return r.json()})
+ .then(pack=>{if(pack&&typeof pack==='object')loadAssetPack(pack)})
+ .catch(()=>{}) // Preserve procedural fallback when offline installation is incomplete.
+ .then(()=>{if(typeof artScope!=='undefined')artScope.fetching=false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause()});addEventListener('blur',autoPause);
 desktopInput.install();
 addEventListener('keydown',e=>{

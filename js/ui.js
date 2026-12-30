@@ -145,10 +145,18 @@ function treeCtl(){
 }
 // Supplement command tooltips for effects applied by simulation rules.
 const TREE_EFFECTS={
+ gambesons:'+1 pierce armour for the Militia line, Varangian Guards and Fire Lancers.',
+ eliteTarkan:'+50 HP, +3 attack, +1 pierce armour, +2 sight and stronger building attacks.',
+ eliteFireLancer:'+20 HP, +1 attack, +1 armour and stronger cavalry counters.',
+ heavyRocketCart:'+20 HP, +2 pierce armour, +1 range and 10 rockets. Can fell trees.',
+ eliteGenitour:'+5 HP, +1 attack and +1 sight. Trains in 23s and counters mounted archers.',
+ heavyMountedXbow:'+10 HP, +1 attack. Trains in 30s before bonuses.',
+ cranequins:'Mounted Crossbowmen gain +1 range and +2 attack against infantry.',
+ eliteVarangian:'+10 HP, +4 attack, +1 pierce armour and +1 sight. Guards earn gold in combat.',
  eliteSteppe:'+15 base HP, +3 attack, +1 pierce armour. Trains in 20s before bonuses.',
  eliteLongbowman:'+5 HP, +1 attack, +1 range and +1 pierce armour.',
  sanctity:'Monks and Warrior Priests gain 15 HP.',gath:'Workers gather 25% faster.',carry:'Workers carry 5 more resources.',
- demolitionShip:'Demolition Ships gain HP.',ut0p:'Throwing Axemen gain 1 range.',ut2p:'Siege Workshop units move 50% faster.',
+ demolitionShip:'Demolition Ships gain HP.',ordonnanceCompanies:'Mounted Crossbowmen cost 40% less gold.',ut2p:'Siege Workshop units move 50% faster.',
  ut13p:'Reduces the market fee to 10%.',ut15p:'Hand Cannoneer shots hit units behind the target.',
  ut24:'Turtle Ships gain 1 range and fire extra rockets.',eliteKonnik:'Mounted and dismounted Konniks gain HP and attack.',
  ut38p:'Villagers and Monks use 10% less population.',eliteRatha:'Both Ratha modes gain HP and attack.',
@@ -156,23 +164,40 @@ const TREE_EFFECTS={
  wheel:'Villagers move faster and carry more.',handcart:'Villagers move faster and carry more.',
  axe:'Lumberjacks gather wood faster.',saw:'Lumberjacks gather wood faster.',
  gmine:'Miners gather gold faster.',smine:'Miners gather stone faster.',
+ guilds:'Cuts the standard Market fee from 30% to 15%. Lower civilisation fees still apply.',
+ caravan:'Trade Carts and Trade Cogs travel 20% faster.',
  coll:'New farms hold more food.',plow:'New farms hold more food.',crop:'New farms hold more food.',
  crane:'Builders work 20% faster.',mas:'Increases building health and armour.',arch:'Increases building health and armour.',
- hoardings:'Castles gain '+HOARDINGS_HEALTH+' HP.',fw:'Strengthens walls and gates.',
- gtow:'Towers gain attack and range.',keep:'Towers gain attack and range.',slit:'Towers gain 2 attack.',
- murderHoles:'Defences can fire at close targets.',ballistics:'Ranged attacks lead moving targets.',
+ hoardings:'Castles gain '+HOARDINGS_HEALTH+' HP.',fw:'Walls and gates gain 80% more HP.',
+ gtow:'Tower weapons gain 3 attack.',keep:'Tower weapons gain 3 attack.',slit:'Towers gain 2 attack.',
+ heatedShot:'Tower weapons, castles and docks deal extra damage to ships.',
+ murderHoles:'Towers, castles and bombard towers can fire at point-blank range.',ballistics:'Ranged attacks lead moving targets.',
  devotion:'Increases conversion resistance.',faith:'Further increases conversion resistance.',
  heresy:'Converted units die instead of joining the enemy.',redemption:'Monks can convert eligible buildings and siege.',
  atonement:'Monks can convert enemy monks.',fervor:'Monks and Warrior Priests move 15% faster.',
  blockPrinting:'Adds 3 conversion range.',illumination:'Monks recover faith faster.',
  theocracy:'Only one monk spends faith on a group conversion.',herbalMedicine:'Garrisoned units heal faster.',
- atkR:'Arrow weapons gain 1 attack.',bodkin:'Arrow weapons gain another 1 attack.',atkR2:'Arrow weapons gain another 1 attack.',
- thumb:'Improves archer accuracy and firing speed.',parthianTactics:'Mounted archers gain armour.',
- husb:'Mounted units move 10% faster.',cons:'Military buildings train troops faster.',
- siegeEngineers:'Improves siege range and damage against buildings.',siegeup:'Adds health and attack to siege units.',
- navalAtk:'Selected warships gain 3 attack.',navalHull:'Ships gain additional hit points.',
+ atkR:'Arrow weapons gain 1 attack and sight. Most also gain 1 range.',
+ bodkin:'Arrow weapons reach +2 attack and sight. Most reach +2 range.',
+ atkR2:'Arrow weapons reach +3 attack and sight. Most reach +3 range.',
+ forging:'Melee attack +1.',ironCasting:'Melee attack bonus rises to +2.',blastFurnace:'Melee attack bonus rises to +4.',
+ armI3:'Infantry armour totals +3 melee and +4 pierce before civilization bonuses.',
+ armR3:'Archer armour totals +3 melee and +4 pierce.',
+ armC3:'Cavalry armour totals +3 melee and +4 pierce.',
+ thumb:'Perfect aim at stationary targets. Most archers reload faster.',parthianTactics:'Mounted archers gain +1 melee and +2 pierce armour, +2 vs spears.',
+ lcav:'Scout Cavalry gain 15 HP and 2 attack.',cavl:'Knights gain 20 HP and 2 attack.',
+ hcamel:'Camel Riders gain 20 HP and 1 attack.',imperialCamel:'Heavy Camel Riders gain 20 HP and 1 attack.',
+ heavyBatele:'Battle Elephants gain 50 HP and 2 attack.',eliteShrivamsha:'Shrivamsha Riders gain 15 HP, 3 attack and a dodge capacity of 7.',
+ husb:'Mounted units move 10% faster.',cons:'Military training takes 25% less time.',
+ ut0:'Stables train and research 40% faster.',ut42:'Town Centres, castles and tower weapons gain 2 attack.',
+ siegeEngineers:'Improves siege range and damage against buildings.',siegeup:'More attack for rams, mangonels, scorpions, trebuchets and bombard cannons. Rams, trebuchets and cannons also gain HP.',
+ cappedRam:'Rams gain 25 HP and 1 attack.',siegeRam:'Capped Rams gain 70 HP and 1 attack.',
+ onager:'Mangonels gain 10 HP and 10 attack.',siegeOnager:'Onagers gain 10 HP and 25 attack.',
+ heavyScorp:'Scorpions gain 10 HP and 4 attack.',houfniceUpgrade:'Upgrades deployed and queued Bombard Cannons to Houfnice.',
+ navalAtk:'Galleys, fire ships, demolition ships and turtle ships gain 3 attack.',
+ navalHull:'Fishing and demolition ships +20 HP, trade cogs +25, transports +30, galleys, fire ships, cannon galleons and turtle ships +35.',
  blood:'Eligible mounted units gain 20 HP.',chem:'Unlocks gunpowder units and boosts attack.',
- ut3:'Fire Ships +1 range. Wider Dromon blast. Bombard Towers gain splash.',ut3p:'Cataphracts deal 5 damage to enemies near the target.',
+ ut3:'Fire Ships +1 range. Wider Dromon blast. Bombard Towers gain splash.',ut3p:'Cataphracts and Varangian Guards deal 5 damage to enemies near the target.',
  ut4p:'Castles +4 attack, +3 vs infantry and basic rams. Take 25% less bonus damage.',ut5:'Castles gain 3 range. Garrisoned infantry fire extra arrows.',ut5p:'Siege gains melee armour.',
  ut6p:'Castles and towers fire faster. Castles heal nearby allied infantry.',ut7p:'Archers, Crossbowmen and Longships gain 1 attack.',
  ut8:'Camels and Mamelukes gain 20 HP.',ut10:'Stone Walls, Gates and Watch Towers gain 50% HP.',ut10p:'Chu Ko Nu gain 2 attack and Scorpions gain 4.',
@@ -710,8 +735,9 @@ if(lower){
 }else{
  const available=Math.max(220,(typeof quickBarLayout==='function'?
   quickBarLayout(CW,CH,mm.x).x:mm.x-262)-36);
- hudLowerLines(h,available,16,2).forEach((line,i)=>
-  tx(line,20,CH-43+i*21,16,CK_HUD_THEME.secondary));
+ const hintSize=CW>=1440?20:16;
+ hudLowerLines(h,available,hintSize,2).forEach((line,i)=>
+  tx(line,20,CH-44+i*24,hintSize,CK_HUD_THEME.secondary));
 }
 
 minimapDraw(mm,0);
@@ -738,7 +764,7 @@ if(menu&&!menu.rad){
 /* Controller command overlays: js/ui-commands.js. */
 
 /* Shared canvas text primitive used by menus, HUD and engine overlays. */
-function tx(s,x,y,sz=20,c='#fff',al='left'){X.font=`bold ${sz}px system-ui,sans-serif`;X.fillStyle=c;X.textAlign=al;X.fillText(s,x,y)}
+function tx(s,x,y,sz=20,c='#fff',al='left',maxWidth){X.font=`bold ${sz}px system-ui,sans-serif`;X.fillStyle=c;X.textAlign=al;if(maxWidth)X.fillText(s,x,y,maxWidth);else X.fillText(s,x,y)}
 
 /* Draw only the selected first march, only while adding waypoints.
  * Original A* waypoints stay on the unit and in saves; this read-only preview

@@ -172,7 +172,7 @@ test('resource and status groups use bounded responsive HUD geometry at console 
 
 test('campaign HUD clears both single and two-row resource headers',()=>{
  const screens=readFileSync(new URL('../js/ui-screens.js',import.meta.url),'utf8');
- const begin=screens.indexOf('function cmpHud()'),end=screens.indexOf('function cmpObj()',begin);
+ const begin=screens.indexOf('function campaignProgress('),end=screens.indexOf('function cmpObj()',begin);
  assert.ok(begin>=0&&end>begin);
  const bounds=[],ctx=vm.createContext({
   X:{fillRect:(...args)=>bounds.push(args)},CW:720,
@@ -180,7 +180,7 @@ test('campaign HUD clears both single and two-row resource headers',()=>{
   cmp:{i:0,d:{}},tx(){},
   hudTopLayout:width=>({height:width<1000?100:60})
  });
- vm.runInContext(screens.slice(begin,end),ctx);
+ vm.runInContext(screens.slice(screens.indexOf('function menuMeasure('),screens.indexOf('function menuDescription('))+screens.slice(begin,end),ctx);
  ctx.cmpHud();
  assert.equal(bounds[0][1],108,'campaign begins below a compact 100px header');
  bounds.length=0;ctx.CW=1280;ctx.cmpHud();
@@ -248,10 +248,15 @@ test('quick-select strip retains four controller choices without overlapping com
 test('large-screen selected details and action hints reserve space for the four D-pad buttons',()=>{
  const hudSource=ui.slice(ui.indexOf('function hud(){'),ui.indexOf('\n/* Full-screen menu',ui.indexOf('function hud(){')));
  assert.ok(hudSource.includes("hudLowerLines(status,available,19,2)"));
- assert.ok(hudSource.includes("hudLowerLines(h,available,16,2)"));
+ assert.ok(hudSource.includes("hudLowerLines(h,available,hintSize,2)"));
  assert.ok(hudSource.includes("quickBarLayout(CW,CH,mm.x).x"));
- const sample=Array.from({length:2},()=>null);
- assert.ok(sample.length===2);
+ const ctx={};
+ vm.runInNewContext(ui.slice(ui.indexOf("function hudLowerLines("),ui.indexOf("function hud(){")),ctx);
+ const font=vm.runInNewContext(hudSource.match(/const hintSize=CW[^;]+;/)[0]+"hintSize",{CW:1920});
+ assert.equal(font,20);
+ const hints=hudSource.match(/'(A Select \/ command[^']+)'/)[1];
+ const lines=ctx.hudLowerLines(hints,1320,font,2);
+ assert.equal(lines.join(" "),hints.replace(/\s+/g," "));
 });
 
 test('compact controller hints keep back/map instructions on a separate visible line',()=>{

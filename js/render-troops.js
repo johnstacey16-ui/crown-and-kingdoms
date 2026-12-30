@@ -240,8 +240,8 @@ function drawNavalClassMark(ctx,kind,x,y,scale,time=0){
 function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=false,procedural=false){
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
  if(!(projectedElite??researched?.(kind,team)))return false;
- const rankedFoot=kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa'||kind==='huskarl'||kind==='jaguar'||kind==='plumed'||kind==='kamayuk'||kind==='shotel'||kind==='gbeto'||kind==='rattan';
- const z=(rankedFoot||kind==='orgun'||kind==='arambai'||kind==='wagon'||kind==='huszar'||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
+ const rankedFoot=kind==='fireLancer'||kind==='karambit'||kind==='varangian'||kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa'||kind==='huskarl'||kind==='jaguar'||kind==='plumed'||kind==='kamayuk'||kind==='shotel'||kind==='gbeto'||kind==='rattan';
+ const z=(rankedFoot||kind==='caravel'||kind==='turtle'||kind==='rocketCart'||kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow'||kind==='orgun'||kind==='arambai'||kind==='wagon'||kind==='huszar'||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
  if(rankedFoot){
@@ -250,7 +250,22 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   if(mirror)ctx.scale(-1,1);
   ctx.translate(procedural?-5:kind==='woad'?-6:kind==='tk'?1:kind==='jan'||kind==='chuko'?-4:-8,procedural?-24:-30);
   ctx.strokeStyle='#392712';ctx.lineWidth=1;
-  if(kind==='saml'){
+  if(kind==='fireLancer'){
+   pg(ctx,[[0,-7],[6,-14],[5,-19],[10,-15],[9,-9]],'#df3f22','#703519',.7);
+   ctx.fillStyle='#ffce70';ctx.fillRect(1,-10,9,2);
+  }else if(kind==='karambit'){
+   pg(ctx,[[0,0],[4,-3],[10,-1],[8,3],[4,1],[1,4]],'#da9432','#603e16',.8);
+   pg(ctx,[[1,-9],[9,-9],[11,-12],[5,-11],[2,-14]],'#f3ce72','#713b22',.65);
+  }else if(kind==='varangian'){
+   // Gilt shield hoop and four folded sun rays around the iron boss.
+   ctx.translate(-1.5,4.4);
+   ctx.strokeStyle='#fac762';ctx.lineWidth=1.5;
+   ctx.beginPath();ctx.arc(0,0,5.6,0,Math.PI*2);ctx.stroke();
+   for(let i=0;i<4;i++){
+    pg(ctx,[[0,-1.4],[-1.8,-4.3],[1,-3.5],[1.4,-1]],'#ffe798','#613914',.45);
+    ctx.rotate(Math.PI/2);
+   }
+  }else if(kind==='saml'){
    // Flared lacquer shoulder guard with gold lacing.
    for(let i=2;i>=0;i--){
     const w=4+i,y=i*3-3;
@@ -426,6 +441,31 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   ctx.fillStyle='#ffea9a';ctx.beginPath();ctx.moveTo(0,-3.5);ctx.lineTo(1,-.5);
   ctx.lineTo(4,.5);ctx.lineTo(1,1.5);ctx.lineTo(0,4.5);ctx.lineTo(-1,1.5);
   ctx.lineTo(-4,.5);ctx.lineTo(-1,-.5);ctx.closePath();ctx.fill();
+ }else if(kind==='rocketCart'){
+  if(mirror)ctx.scale(-1,1);
+  ctx.translate(-2,-21);ctx.rotate(-.37);
+  ctx.fillStyle='#edbd54';for(const x of [-8,7])ctx.fillRect(x,-11,2,23);
+ }else if(kind==='genitour'){
+  if(mirror)ctx.scale(-1,1);
+  // Gilt shield rim and a split indigo pennant on the saddle.
+  ctx.strokeStyle='#ffda76';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc(-6.7,-28.7,5.4,0,Math.PI*2);ctx.stroke();
+  pg(ctx,[[-10,-20],[-3,-19],[-5,-9],[-8,-13],[-12,-10]],'#314379','#efc465',.9);
+  pg(ctx,[[-5,-41],[2,-42],[-4,-48],[-3,-44],[-9,-46]],'#ebad42','#623627',.6);
+ }else if(kind==='camelArcher'){
+  if(mirror)ctx.scale(-1,1);
+  pg(ctx,[[-10,-20],[4,-20],[3,-13],[-3,-9],[-9,-13]],'#135961','#f2c168',1);
+  pg(ctx,[[-6,-16],[-3,-19],[0,-16],[-3,-12]],'#ffe49d','#754321',.6);
+  pg(ctx,[[-6,-39],[3,-39],[5,-42],[-5,-42]],'#efb449','#583820',.7);
+ }else if(kind==='mountedXbow'){
+  // Brass-bound lamellar barding and a forked red helmet pennant.
+  if(mirror)ctx.scale(-1,1);
+  pg(ctx,[[-2,-44],[-8,-48],[-14,-47],[-10,-45],[-15,-42],[-8,-43],[-2,-41]],'#cb4231','#452421',.8);
+  pg(ctx,[[-6,-42],[4,-42],[2,-45],[-4,-45]],'#f6cb60','#392712',.7);
+  for(let i=0;i<3;i++){
+   const x=6+i*2;
+   pg(ctx,[[x,-20],[x+4,-19],[x+5,-13],[x+2,-10],[x,-13]],i===1?'#536478':'#8397ac','#f2bd54',.8);
+  }
  }else if(kind==='steppe'){
   // Gilt helmet and a split horsehair plume, anchored to the rider's head.
   if(mirror)ctx.scale(-1,1);
@@ -535,6 +575,29 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   ctx.fillStyle='#ffdf86';ctx.beginPath();ctx.moveTo(0,1);ctx.lineTo(4,5);
   ctx.lineTo(0,9);ctx.lineTo(-4,5);ctx.closePath();ctx.fill();
   ctx.fillStyle='#812733';ctx.fillRect(-1.5,3.5,3,3);
+ }else if(kind==='caravel'||kind==='turtle'){
+  // Keep the painted hull and animated sail. Anchor rank fittings to the keel.
+  if(mirror)ctx.scale(-1,1);
+  ctx.strokeStyle='#3d2617';ctx.lineWidth=1.4;
+  if(kind==='caravel'){
+   // Swallowtail standard at the stern, with a gilt hoist and diamond.
+   ctx.translate(procedural?-15:-19,procedural?-22:-31);
+   ctx.fillStyle='#ffdc83';ctx.fillRect(-1,-5,2,18);
+   ctx.fillStyle=teamColor(team);ctx.beginPath();ctx.moveTo(0,-5);
+   ctx.lineTo(-14,-6);ctx.lineTo(-10,-1);ctx.lineTo(-14,4);
+   ctx.lineTo(0,5);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.fillStyle='#ffe18e';ctx.beginPath();ctx.moveTo(-5,-4);ctx.lineTo(-2,0);
+   ctx.lineTo(-5,3);ctx.lineTo(-8,0);ctx.closePath();ctx.fill();
+  }else{
+   // Gilded overlapping plates across the armoured roof.
+   ctx.translate(0,procedural?-21:-24);
+   for(const dx of [-9,0,9]){
+    ctx.fillStyle='#eac16b';ctx.beginPath();ctx.moveTo(dx-5,-4);
+    ctx.lineTo(dx+5,-4);ctx.lineTo(dx+4,2);ctx.lineTo(dx,5);
+    ctx.lineTo(dx-4,2);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle=teamColor(team);ctx.fillRect(dx-2,-2,4,4);
+   }
+  }
  }else if(kind==='batele'){
   ctx.fillStyle='#8d6845';ctx.strokeStyle='#402f22';ctx.lineWidth=1.2;
   ctx.beginPath();ctx.moveTo(-12,-24);ctx.lineTo(12,-24);ctx.lineTo(9,-15);

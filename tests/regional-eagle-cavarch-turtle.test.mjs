@@ -1,12 +1,13 @@
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {headlessGame} from './helpers/headless-game.mjs';
 
-function game(civ=20){
+function game(civ=20,extra=''){
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
- vm.runInContext(source+'\nglobalThis.regionalEval=code=>eval(code);',sandbox);
+ vm.runInContext(source+'\n'+extra+'\nglobalThis.regionalEval=code=>eval(code);',sandbox);
  const run=sandbox.regionalEval;
  run("kingdoms=2;startAge=3;startRes=3;start();S.civ=["+civ+",0];S.age=[3,3];S.tech=[{},{}];S.us=[];S.bs=[];S.pj=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.res[0]={f:10000,w:10000,g:10000,s:10000};S.res[1]={f:10000,w:10000,g:10000,s:10000};globalThis.tc=addB(0,'tc',10,12,true);globalThis.bar=addB(0,'bar',18,12,true);globalThis.range=addB(0,'rng',25,12,true);globalThis.dock=addB(0,'dock',32,12,true);globalThis.castle=addB(0,'castle',39,12,true)");
  return run;
@@ -22,7 +23,7 @@ test('three regional units are real roster kinds with team-locked Barracks, Rang
  for(const id of [19,20,21])assert.equal(sample(id,'bar','eagle'),true,'Meso Eagle '+id);
  for(const id of [0,1,24,25])assert.equal(sample(id,'bar','eagle'),false,'non-Meso Eagle '+id);
  for(const id of [20,19,21])assert.equal(sample(id,'rng','cavarch'),false,'Meso cannot field mounted archer');
- for(const id of [0,2,24,25])assert.equal(sample(id,'rng','cavarch'),true,'mounted archer '+id);
+ for(const id of [2,3,24,25])assert.equal(sample(id,'rng','cavarch'),true,'mounted archer '+id);
  assert.equal(sample(24,'dock','turtle'),true);
  assert.equal(sample(25,'dock','turtle'),false);
  for(const [kind,key,age] of [['eagle','eliteEagle',2],['cavarch','heavyCavArch',2],['turtle','eliteTurtle',2]]){
@@ -185,4 +186,288 @@ test('Japanese Cavalry Archers counter ranged soldiers at both tiers without hit
  }
  run("S.civ[1]=34");
  assert.ok(Math.abs(run("shoot(11,'arc')-shoot(0,'arc')")-1.2)<1e-9);
+});
+
+function regionalGame(civ){
+ const scripts=['network-sync','network-commands','network-unit-projection']
+  .map(name=>readFileSync(new URL('../js/'+name+'.js',import.meta.url),'utf8')).join('\n');
+ const run=game(civ,scripts);
+ run(`S.rel=[];S.nodes=[];S.el.fill(0);S.ex.fill(1);S.vs.fill(1);popLimit=200;`);
+ return run;
+}
+
+function mountedRange(){
+ const run=regionalGame(0);
+ run(`
+  globalThis.order=(value,owner=0)=>CK_GAME_COMMANDS.execute({
+   type:value==='mountedXbow'||value==='cavarch'?'train':'research',entities:[range.netId],value
+  },owner,2)`);
+ return run;
+}
+
+test('Mounted Crossbowmen replace Cavalry Archers only at eligible Ranges, including host orders',()=>{
+ const run=mountedRange();
+ for(let id=0;id<run('CIV.length');id++){
+  run('S.civ[0]='+id);
+  const base=[0,1,5,6,7,14,15,26,33,34,35,36].includes(id);
+  const heavy=[0,1,5,6,14,34,35].includes(id);
+  const cranes=[0,1,34].includes(id);
+  assert.equal(run("trOf(range).includes('mountedXbow')"),base,'base '+id);
+  assert.equal(run("rsOf(range).includes('heavyMountedXbow')"),heavy,'heavy '+id);
+  assert.equal(run("rsOf(range).includes('cranequins')"),cranes,'Cranequins '+id);
+  if(base){
+   assert.equal(run("order('cavarch')"),false);
+   assert.equal(run("rsOf(range).includes('heavyCavArch')"),false);
+  }else assert.equal(run("order('mountedXbow')"),false);
+  if(!heavy)assert.equal(run("order('heavyMountedXbow')"),false);
+  if(!cranes)assert.equal(run("order('cranequins')"),false);
+ }
+});
+
+test('Paid Heavy Mounted Crossbowmen retain wounds and faster training through reload',()=>{
+ const run=mountedRange();
+ run('S.age[0]=1');
+ assert.equal(run("order('mountedXbow')"),false);
+ run('S.age[0]=2');
+ assert.equal(run("order('heavyMountedXbow')"),false);
+ assert.equal(run("order('cranequins')"),false);
+ assert.equal(run("order('mountedXbow',1)"),false);
+ assert.equal(run("order('mountedXbow')"),true);
+ assert.equal(run('range.q[0].t'),40);
+ assert.deepEqual(read(run).resources,{f:10000,w:9960,g:9935,s:10000});
+ run("upB(range,40);globalThis.rider=S.us.find(u=>u.k==='mountedXbow');S.age[0]=3");
+ assert.equal(run('rider.hp'),45);
+ assert.equal(run("combatArmor(rider,'m')"),2);
+ assert.equal(run("combatArmor(rider,'p')"),0);
+ run('rider.hp-=7');
+ assert.equal(run("order('heavyMountedXbow')"),true);
+ assert.deepEqual(read(run).resources,{f:9000,w:9960,g:9285,s:10000});
+ run('upB(range,TE.heavyMountedXbow.t-1)');
+ assert.equal(run('rider.hp'),38);
+ run('upB(range,1)');
+ assert.equal(run('rider.hp'),48);
+ assert.equal(run("order('mountedXbow')"),true);
+ assert.equal(run('range.q[0].t'),30);
+ assert.equal(run("saveG(false,'mounted-rank')&&loadG(false,'mounted-rank')"),true);
+ run("rider=S.us.find(u=>u.k==='mountedXbow');range=S.bs.find(b=>b.k==='rng');upB(range,30)");
+ assert.equal(run('rider.hp'),48);
+ assert.equal(run("S.us.find(u=>u!==rider&&u.k==='mountedXbow').hp"),55);
+ assert.equal(run("unitName(rider.k,0)"),'Heavy Mounted Crossbowman');
+ assert.equal(run("CK_UNIT_PROJECTION.project(S,0,W,H).units.find(u=>u.id===rider.netId).label"),'Heavy Mounted Crossbowman');
+ assert.equal(run('U.mountedXbow.dmg+researchedUnitAttackBonus(rider.k,0,S.tech[0])'),8);
+});
+
+test('Cranequins increase range and infantry damage while Thumb Ring only changes accuracy',()=>{
+ const run=mountedRange();
+ run(`globalThis.rider=addU(0,'mountedXbow',24,26);
+  globalThis.foot=addU(1,'mil',26,26);globalThis.knight=addU(1,'knight',26,27);
+  globalThis.damage=target=>{target.hp=500;dmgT(rider,target);return 500-target.hp};
+  S.tech[1].elsk=1`);
+ assert.equal(run("spearLineBonus({k:'spear',t:1},rider)"),15);
+ assert.equal(run("skirmisherBonus({k:'skirm',t:1},rider)"),2);
+ assert.equal(run('rangedAccuracy(rider)'),.8);
+ assert.equal(run('attackReload(rider)'),2.5);
+ run('S.tech[0].thumb=1');
+ assert.equal(run('rangedAccuracy(rider)'),1);
+ assert.equal(run('attackReload(rider)'),2.5);
+ const foot=run('damage(foot)'),horse=run('damage(knight)');
+ assert.equal(run("order('cranequins')"),true);
+ assert.deepEqual(read(run).resources,{f:9700,w:10000,g:9800,s:10000});
+ run('upB(range,69)');
+ assert.equal(run('attackRange(rider)'),4);
+ assert.equal(run('damage(foot)'),foot);
+ run('upB(range,1)');
+ assert.equal(run('attackRange(rider)'),5);
+ assert.equal(run('damage(foot)'),foot+2);
+ assert.equal(run('damage(knight)'),horse);
+ run('foot.hp=500;launchProjectile(rider,foot);pjs(2)');
+ assert.equal(run('500-foot.hp'),foot+2);
+});
+
+test('Mounted Crossbowman winds up, cancels an escaped target and reloads after a real shot',()=>{
+ const run=mountedRange();
+ run("globalThis.rider=addU(0,'mountedXbow',24,26);globalThis.enemy=addU(1,'mil',27,26);rider.o='a';rider.tg=enemy;rider.cd=0;upU(rider,.01)");
+ assert.equal(run('rider.wind'),.91);
+ run("enemy.x=40;upU(rider,.05)");
+ assert.equal(run('rider.wind'),0);
+ assert.equal(run('S.pj.length'),0);
+ run("enemy.x=27;rider.o='a';rider.tg=enemy;upU(rider,.01);upU(rider,.9)");
+ assert.equal(run('S.pj.length'),0);
+ run('upU(rider,.02)');
+ assert.equal(run('S.pj.length'),1);
+ assert.ok(Math.abs(run('rider.cd')-1.59)<1e-9);
+});
+
+test('Frankish Ordonnance Companies discounts only new mounted crossbow orders',()=>{
+ const run=mountedRange();
+ run('S.age[0]=2');
+ assert.equal(run("attackRange({k:'axe',t:0})"),5);
+ assert.equal(run("order('mountedXbow')"),true);
+ assert.equal(run("research(castle,'ordonnanceCompanies')"),true);
+ assert.deepEqual(read(run).resources,{f:9600,w:9960,g:9685,s:10000});
+ run('upB(castle,39)');
+ assert.equal(run("unitTrainingCost(0,'mountedXbow').g"),65);
+ run('upB(castle,1)');
+ assert.equal(run("unitTrainingCost(0,'mountedXbow').g"),39);
+ assert.equal(run("unitTrainingCost(0,'mountedXbow',[1],S.tech).g"),65);
+ assert.equal(run('cancelQ(range)'),true);
+ assert.equal(run('S.res[0].g'),9750);
+ assert.equal(run("order('mountedXbow')"),true);
+ assert.equal(run('S.res[0].g'),9711);
+ assert.equal(run("S.age[0]=3;research(castle,'eliteAxeman')"),true);
+ run('upB(castle,55)');
+ assert.equal(run("attackRange({k:'axe',t:0})"),6);
+});
+
+function easternGame(civ=28){
+ const run=regionalGame(civ);
+ run(`globalThis.workshop=addB(0,'siege',18,27,true);
+  globalThis.send=(site,value,owner=0)=>CK_GAME_COMMANDS.execute({
+   type:['fireLancer','rocketCart'].includes(value)?'train':'research',entities:[site.netId],value
+  },owner,2)`);
+ return run;
+}
+
+test('Eastern Barracks and Siege Workshops enforce faction and age rules on host orders',()=>{
+ const run=easternGame();
+ for(const [site,kind,rank,eligible] of [
+  ['bar','fireLancer','eliteFireLancer',[10,24,28]],['workshop','rocketCart','heavyRocketCart',[10,24]]
+ ]){
+  for(let id=0;id<run('CIV.length');id++){
+   run('S.civ[0]='+id);
+   assert.equal(run(`trOf(${site}).includes('${kind}')`),eligible.includes(id),kind+' '+id);
+   assert.equal(run(`rsOf(${site}).includes('${rank}')`),eligible.includes(id),rank+' '+id);
+   if(!eligible.includes(id)){
+    assert.equal(run(`send(${site},'${kind}')`),false);
+    assert.equal(run(`send(${site},'${rank}')`),false);
+   }
+  }
+  run('S.civ[0]=10;S.age[0]=1');
+  assert.equal(run(`send(${site},'${kind}')`),false);
+  run('S.age[0]=2');
+  assert.equal(run(`send(${site},'${kind}',1)`),false);
+  assert.equal(run(`send(${site},'${rank}')`),false);
+  run('S.age[0]=3');
+ }
+ run('S.civ[0]=24');
+ assert.equal(run("send(bar,'fireLancer')"),true);
+ assert.equal(run('bar.q[0].paidCost.w'),23);
+ run('S.civ[0]=10');
+ assert.equal(run("send(workshop,'heavyRocketCart')"),true);
+ assert.deepEqual(read(run).resources,{f:10000,w:9297,g:9445,s:10000});
+});
+
+test('Fire Lancer training and Elite research preserve wounds and increase melee counters',()=>{
+ const run=easternGame();
+ assert.equal(run("send(bar,'fireLancer')"),true);
+ assert.equal(run('bar.q[0].t'),35);
+ assert.deepEqual(read(run).resources,{f:10000,w:9955,g:9955,s:10000});
+ run(`upB(bar,35);globalThis.lancer=S.us.find(u=>u.k==='fireLancer');
+  globalThis.targets=['mil','knight','camel'].map((k,i)=>addU(1,k,26,26+i));
+  globalThis.melee=()=>targets.map(t=>{t.hp=500;dmgT(lancer,t);return 500-t.hp+combatArmor(t,'m')})`);
+ assert.equal(run('lancer.hp'),65);
+ assert.deepEqual(Array.from(run('melee()')),[9,14,13]);
+ run('lancer.hp-=7');
+ assert.equal(run("send(bar,'eliteFireLancer')"),true);
+ assert.deepEqual(read(run).resources,{f:9250,w:9955,g:9555,s:10000});
+ run('upB(bar,49)');
+ assert.equal(run('lancer.hp'),58);
+ run('upB(bar,1)');
+ assert.equal(run('lancer.hp'),78);
+ assert.deepEqual(Array.from(run('melee()')),[10,25,22]);
+ assert.equal(run("send(bar,'fireLancer')"),true);
+ assert.equal(run('bar.q[0].t'),25);
+});
+
+test('Rocket Cart volleys and minimum range survive the paid Heavy upgrade and reload',()=>{
+ const run=easternGame(24);
+ assert.equal(run("send(workshop,'rocketCart')"),true);
+ assert.equal(run('workshop.q[0].t'),40);
+ assert.deepEqual(read(run).resources,{f:10000,w:9865,g:9845,s:10000});
+ run(`upB(workshop,40);globalThis.cart=S.us.find(u=>u.k==='rocketCart');
+  globalThis.enemy=addU(1,'mil',33,30);enemy.hp=500;cart.x=27;cart.y=30`);
+ assert.equal(run('cart.hp'),45);
+ assert.equal(run('attackRange(cart)'),7);
+ assert.equal(run('attackMinimumRange(cart)'),2.5);
+ run('hit(cart,enemy)');
+ assert.equal(run('S.pj.length'),8);
+ run('pjs(5);cart.hp-=4');
+ assert.ok(run('enemy.hp<500'));
+ assert.equal(run("send(workshop,'heavyRocketCart')"),true);
+ assert.deepEqual(read(run).resources,{f:10000,w:9065,g:9245,s:10000});
+ run('upB(workshop,75)');
+ assert.equal(run('cart.hp'),61);
+ assert.equal(run('attackRange(cart)'),8);
+ assert.equal(run('attackMinimumRange(cart)'),2.5);
+ run('hit(cart,enemy)');
+ assert.equal(run('S.pj.length'),10);
+ assert.equal(run("saveG(false,'rockets')&&loadG(false,'rockets')"),true);
+ assert.equal(run('S.pj.length'),10);
+ assert.equal(run("attackRange(S.us.find(u=>u.k==='rocketCart'))"),8);
+});
+
+test('A Fire Lancer spends one charge at range, fights in melee and recharges on simulation time',()=>{
+ const run=easternGame();
+ run(`globalThis.lancer=addU(0,'fireLancer',25,30);globalThis.enemy=addU(1,'mil',28,30);
+  lancer.o='a';lancer.tg=enemy;lancer.cd=0;upU(lancer,.1)`);
+ assert.equal(run('S.pj.length'),1);
+ assert.equal(run('attackRange(lancer)'),.9);
+ assert.equal(run('lancer.fireLanceReadyAt-S.t'),30);
+ const health=run('enemy.hp');
+ assert.equal(run("saveG(false,'lance-shot')&&loadG(false,'lance-shot')"),true);
+ run(`lancer=S.us.find(u=>u.k==='fireLancer');enemy=S.us.find(u=>u.k==='mil');
+  pjs(2)`);
+ assert.equal(run('enemy.hp'),health-3+run("combatArmor(enemy,'p')"));
+ const afterShot=run('enemy.hp');
+ run('enemy.x=lancer.x+.5;lancer.cd=0;upU(lancer,.1)');
+ assert.equal(run('S.pj.length'),0);
+ assert.equal(run('enemy.hp'),afterShot-9+run("combatArmor(enemy,'m')"));
+ run('S.t=lancer.fireLanceReadyAt-.01');
+ assert.equal(run('attackRange(lancer)'),.9);
+ run('S.t=lancer.fireLanceReadyAt');
+ assert.equal(run('attackRange(lancer)'),4);
+});
+
+test('Elite Fire Lancers spend one charge on a primary target and the two nearest other enemies',()=>{
+ const run=easternGame();
+ assert.equal(run("send(bar,'eliteFireLancer')"),true);
+ run(`upB(bar,50);globalThis.lancer=addU(0,'fireLancer',30,30);
+  globalThis.primary=addU(1,'mil',35,30);
+  addU(0,'mil',30,31);addU(1,'mil',30,36);addU(1,'mil',30,34);
+  globalThis.near=addU(1,'mil',30,32);globalThis.nextEnemy=addU(1,'mil',30,33)`);
+ assert.equal(run('attackRange(lancer)'),5);
+ run('hit(lancer,primary);launchProjectile(lancer,primary)');
+ assert.equal(run('S.pj.length'),3);
+ assert.equal(run('S.pj[0].t===primary'),true);
+ assert.ok(run('[primary,near,nextEnemy].every(t=>S.pj.some(p=>p.t===t&&p.a.fireLanceShot))'));
+ assert.equal(run('attackRange(lancer)'),.9);
+});
+
+test('Target wheel separates land siege, field troops and all military ship classes',()=>{
+ const run=game(10);
+ run(`globalThis.orders=[];
+  pick=()=>({t:1,k:'knight',hp:20});
+  orderSel=()=>orders.push(S.sel.map(u=>u.k));
+  S.us=['rocketCart','houfnice','orgun','fireLancer','gal','dromon','fire','cgal','trn','fish','cog'].map(k=>({k,hp:30,t:0}));
+  S.us.push({k:'gal',hp:20,t:1},{k:'ram',hp:0,t:0},{k:'rocketCart',hp:30,t:0,ld:{}});
+  S.sel=[S.us[3]];
+  for(const label of ['military','siege','navy'])siteMenu(12,12).items.find(o=>o.l==='Attack with '+label).fn()`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(orders)')),[['fireLancer'],['rocketCart','houfnice','orgun'],['gal','dromon','fire','cgal']]);
+ assert.equal(run('S.sel.length===1&&S.sel[0]===S.us[3]'),true);
+});
+
+test('Empty-selection ground and target wheels require deployable siege and navy',()=>{
+ const run=game(10);
+ run(`S.sel=[];S.us=[{k:'ram',hp:0,t:0},{k:'gal',hp:10,t:1},{k:'gal',hp:10,t:0,ld:{}},
+  {k:'trn',hp:10,t:0},{k:'fish',hp:10,t:0}]`);
+ for(const target of ['null',"{t:1,k:'knight',hp:30}"]){
+  run('pick=()=>('+target+')');
+  const labels=()=>run("siteMenu(12,12).items.map(it=>it.l).join('|')");
+  assert.doesNotMatch(labels(),/siege|navy/);
+  run("S.us.push({k:'ram',hp:10,t:0})");
+  assert.match(labels(),/siege/);assert.doesNotMatch(labels(),/navy/);
+  run("S.us.push({k:'gal',hp:10,t:0})");
+  assert.match(labels(),/navy/);
+  run('S.us.splice(-2)');
+ }
 });

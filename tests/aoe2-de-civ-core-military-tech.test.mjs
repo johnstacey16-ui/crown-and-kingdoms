@@ -223,7 +223,7 @@ test('paid Light Cavalry to Hussar preserves damage, costs and the scout identit
  c("globalThis.monk=addU(1,'mon',24.5,30.5);monk.hp=1000;dmgT(rider,monk)");assert.equal(c('1000-monk.hp'),19,'seven base attack plus twelve anti-Monk bonus');
  c("globalThis.victim=addU(1,'vil',26.5,30.5);victim.hp=1000;dmgT(rider,victim)");assert.equal(c('1000-victim.hp'),7,'Hussar retains Light Cavalry attack against other units');
  c("globalThis.newRider=addU(0,'scout',28.5,30.5)");assert.equal(c('newRider.hp'),98);
- assert.equal(c("research(structures.stable,'blood')"),true);c('upB(structures.stable,40)');assert.equal(c('mhp(rider)'),118);assert.equal(c("addU(0,'scout',30.5,30.5).hp"),118,'Bloodlines stacks for future Hussars');
+ assert.equal(c("research(structures.stable,'blood')"),true);c('upB(structures.stable,TE.blood.t)');assert.equal(c('mhp(rider)'),118);assert.equal(c("addU(0,'scout',30.5,30.5).hp"),118,'Bloodlines stacks for future Hussars');
  assert.equal(c('rider.k'),'scout');assert.equal(c('foreign.k'),'scout');
 });
 

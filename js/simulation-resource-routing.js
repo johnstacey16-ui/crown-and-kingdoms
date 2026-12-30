@@ -30,7 +30,7 @@ function gothHunter(u,n){
 function farmAvailableTo(u,n){
  if(!n?.fm)return true;
  if(!u||u.k!=='vil'||!Number.isInteger(n.t)||n.t!==u.t)return false;
- const workers=Array.isArray(S?.us)?S.us:[],at=workers.indexOf(u);
+ const workers=Array.isArray(S?.us)?S.us:[],at=u.o==='g'&&u.tg===n?workers.indexOf(u):-1;
  return !workers.some((v,i)=>v&&v!==u&&v.k==='vil'&&v.hp>0&&!v.ld&&!v.retreating&&v.o==='g'&&v.tg===n&&(at<0||i<at));
 }
 function canGatherResource(kind,node){
@@ -61,7 +61,57 @@ function resourceHasWorksite(u,n){
 function knownResource(u,n){
  return !!(u&&n&&(u.t!==0||S.ex?.[n.y*W+n.x]));
 }
-function findNode(u,k,r=16){if(!S||!u||!Number.isFinite(u.x)||!Number.isFinite(u.y)||!Number.isFinite(r)||r<=0)return null;let b=null,bd2=r*r;for(const n of S.nodes)if(n&&n.k===k&&n.amt>0&&!n.an&&canGatherResource(u.k,n)&&(!n.trap||n.t===u.t)&&knownResource(u,n)&&resourceHasWorksite(u,n)&&Number.isInteger(n.x)&&Number.isInteger(n.y)&&n.x>=0&&n.y>=0&&n.x<W&&n.y<H&&(u.sh||n.shoreFish===1||S.wt[n.y*W+n.x]!==1)){const dx=n.x-u.x,dy=n.y-u.y,d2=dx*dx+dy*dy;if(d2<bd2){bd2=d2;b=n}}return b}
+function findNode(u,k,r=16){
+ if(!S||!u||!Number.isFinite(u.x)||!Number.isFinite(u.y)||!Number.isFinite(r)||r<=0)return null;
+ let best=null,nearest=r*r;
+ for(const n of S.nodes){
+  if(!n||n.k!==k||!(n.amt>0)||n.an||!Number.isInteger(n.x)||!Number.isInteger(n.y)||
+     n.x<0||n.y<0||n.x>=W||n.y>=H)continue;
+  const dx=n.x-u.x,dy=n.y-u.y,distance=dx*dx+dy*dy;
+  // Avoid a full worker scan for nodes that cannot improve this choice.
+  if(distance>=nearest||!canGatherResource(u.k,n)||n.trap&&n.t!==u.t||
+     !knownResource(u,n)||!u.sh&&n.shoreFish!==1&&S.wt[n.y*W+n.x]===1||
+     !resourceHasWorksite(u,n))continue;
+  best=n;nearest=distance;
+ }
+ return best;
+}
+// An interrupted load must reach the original resource ledger before reassignment.
+function returnVillagerLoad(u){
+ u.o='g';u.ret=1;u.tg=null;u.pt=null;u.p=[];u.rp=0;
+ u.dropKey='';u.dropRetry=0;u.dropSkipKeys=[];
+}
+// Keep the requested worksite in the normal target slot during a delivery.
+// The carried resource stays unchanged until the depot credits it.
+function orderResourceWork(u,node,route=null){
+ u.autoWorker=0;u.pt=null;u.as=0;u.guardTarget=null;
+ if(u.k==='vil'&&u.car>0&&u.ct!==node?.k&&['f','w','g','s'].includes(u.ct)){
+  returnVillagerLoad(u);
+  u.tg=node||null;
+  return;
+ }
+ u.tg=node||null;u.o=node?'g':'i';u.ret=0;
+ if(node)u.ct=node.k;
+ u.p=route||[];u.rp=route?1:0;
+ u.dropKey='';u.dropRetry=0;u.dropSkipKeys=[];
+}
+// Stay near the selected patch. Never send a miner to food or a ship to berries.
+function nearbyResourceOrder(u,target,sight){
+ const choices=[];
+ for(const n of S.nodes){
+  if(!n||n===target||n.k!==target.k||!(n.amt>0)||n.an||!canGatherResource(u.k,n))continue;
+  const distance=(n.x-target.x)**2+(n.y-target.y)**2,index=n.y*W+n.x;
+  if(distance>144||S.nd[index]!==n||!sight?.[index]||
+     (n.fm||n.trap)&&n.t!==u.t||!resourceHasWorksite(u,n))continue;
+  choices.push({n,distance});
+ }
+ choices.sort((a,b)=>a.distance-b.distance);
+ for(const {n} of choices.slice(0,12)){
+  const route=path(u,goalNear(n,1));
+  if(route?.length)return {n,route};
+ }
+ return null;
+}
 function dropoffKey(q){return [q.t,q.k,q.x,q.y].join(':')}
 function dropoffCompatible(u,q){return q.t===u.t&&q.hp>0&&q.done&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&q.x>=0&&q.y>=0&&q.x<W&&q.y<H&&(u.sh?q.k==='dock':q.k==='tc'||(q.k==='mule'&&(u.ct==='w'||u.ct==='g'||u.ct==='s'||
  (u.ct==='f'&&!!u.tg?.an)))||(q.k==='dock'&&u.ct==='f'&&u.tg?.shoreFish===1)||(q.k==='lumber'&&u.ct==='w')||(q.k==='mine'&&(u.ct==='g'||u.ct==='s'))||((q.k==='mill'||q.k==='folwark')&&u.ct==='f'))}
@@ -90,7 +140,8 @@ function findDropoffRoute(u){
  }
  return null;
 }
-function deployFishTrap(ships){let made=0;for(const u of ships){if(!u||u.k!=='fish'||u.hp<=0||u.ld||!S.res[u.t]||S.res[u.t].w<100)continue;let spot=null;for(let r=1;r<=4&&!spot;r++)for(let y=Math.max(1,(u.y|0)-r);y<=Math.min(H-2,(u.y|0)+r)&&!spot;y++)for(let x=Math.max(1,(u.x|0)-r);x<=Math.min(W-2,(u.x|0)+r);x++){const i=y*W+x;if(S.wt[i]===1&&!S.nd[i]&&(x+.5-u.x)**2+(y+.5-u.y)**2<=16){spot={x,y,i};break}}if(!spot)continue;S.res[u.t].w-=100;const n={k:'f',x:spot.x,y:spot.y,s:1,amt:900,fi:1,trap:1,t:u.t};S.nodes.push(n);S.nd[spot.i]=n;made++;}if(made)note('Fish trap deployed ('+made+'; -'+made*100+' wood)');else note('Need 100 wood per trap and an empty nearby water tile');return made}
+function fishTrapCost(team){return S.civ?.[team]===44?67:100}
+function deployFishTrap(ships){let made=0,spent=0;for(const u of ships){if(!u||u.k!=='fish'||u.hp<=0||u.ld||!S.res[u.t]||S.res[u.t].w<fishTrapCost(u.t))continue;let spot=null;for(let r=1;r<=4&&!spot;r++)for(let y=Math.max(1,(u.y|0)-r);y<=Math.min(H-2,(u.y|0)+r)&&!spot;y++)for(let x=Math.max(1,(u.x|0)-r);x<=Math.min(W-2,(u.x|0)+r);x++){const i=y*W+x;if(S.wt[i]===1&&!S.nd[i]&&(x+.5-u.x)**2+(y+.5-u.y)**2<=16){spot={x,y,i};break}}if(!spot)continue;const cost=fishTrapCost(u.t);S.res[u.t].w-=cost;spent+=cost;const n={k:'f',x:spot.x,y:spot.y,s:1,amt:900,fi:1,trap:1,t:u.t};S.nodes.push(n);S.nd[spot.i]=n;made++;}if(made)note('Fish trap deployed ('+made+'; -'+spent+' wood)');else note('Need '+fishTrapCost(ships[0]?.t)+' wood per trap and an empty nearby water tile');return made}
 function isStandingTree(node){
  return node?.k==='w'&&node.amt>0&&S.nd[node.y*W+node.x]===node;
 }

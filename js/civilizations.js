@@ -2,7 +2,7 @@
  * Ordered IDs remain stable for current-build network/selection. Civilization
  * entries may register multiple unique technologies; restrictions stay in kingdom.js. */
 'use strict';
-const CIV=[{n:'Franks',uu:'axe',d:'Knights +15 HP; Throwing Axemen',fx:t=>hpbF(t,'knight',15),ut:{k:'ut0',n:'Chivalry',cost:{w:600,g:500},t:40,age:3,fx:t=>{}},ut2:{k:'ut0p',n:'Bearded Axes',cost:{f:350,g:350},t:40,age:3,fx:t=>{S.tech[t].beardedAxes=1}},elite:{k:'eliteAxeman',n:'Elite Throwing Axeman',cost:{f:950,g:750},t:55,age:3,hpb:{axe:10},atkb:{axe:1},armor:{p:1},bonus:{infantry:2}}},
+const CIV=[{n:'Franks',uu:'axe',d:'Knights +15 HP; Throwing Axemen',fx:t=>hpbF(t,'knight',15),ut:{k:'ut0',n:'Chivalry',cost:{w:600,g:500},t:40,age:3,fx:t=>{}},ut2:{k:'ordonnanceCompanies',n:'Ordonnance Companies',cost:{f:400,g:250},t:40,age:2,goldDiscount:.4,fx:t=>{S.tech[t].ordonnanceCompanies=1}},elite:{k:'eliteAxeman',n:'Elite Throwing Axeman',range:1,cost:{f:950,g:750},t:55,age:3,hpb:{axe:10},atkb:{axe:1},armor:{p:1},bonus:{infantry:2}}},
 {n:'Britons',teamWork:{rng:1.1},uu:'lbow',d:'Foot archers +1/+2 range in Castle/Imperial. Shepherds +25%. Town Centres cost half wood from Castle Age.',fx:t=>{},ut:{k:'ut1',n:'Yeomen',cost:{w:750,g:450},t:60,age:2,fx:t=>{}},ut2:{k:'ut1p',n:'Warwolf',cost:{w:800,g:400},t:40,age:3,blast:.5,fx:t=>{}},elite:{k:'eliteLongbowman',n:'Elite Longbowman',cost:{f:850,g:850},t:60,age:3,hpb:{lbow:5},atkb:{lbow:1},armor:{p:1},range:1}},
 {n:'Mongols',uu:'mgd',teamEconomic:{scoutSight:2},d:'Hunters work 40% faster. Mounted archers fire 25% faster. Scouts and Steppe Lancers gain 20% HP in Castle Age and 30% in Imperial. Team Scouts gain 2 sight.',fx:t=>{},ut:{k:'ut2',n:'Nomads',cost:{w:300,g:150},t:40,age:2,fx:t=>{}},ut2:{k:'ut2p',n:'Drill',cost:{w:500,g:450},t:60,age:3,fx:t=>{S.tech[t].drill=1}},baseBonus:{siege:3},elite:{k:'eliteMangudai',n:'Elite Mangudai',cost:{f:1100,g:675},t:50,age:3,atkb:{mgd:2},armor:{m:1},bonus:{siege:2}}},
 {n:'Byzantines',uu:'cata',teamEconomic:{monkHealing:2},d:'Buildings gain 10% HP per age, starting in Founding Age. Spearmen, Skirmishers and Camels cost 25% less. Imperial Age costs a third less. Fire Ships and Dromons attack 25% faster. Allied Monks heal twice as fast.',fx:t=>{S.tech[t].bz=1},ut:{k:'ut3',n:'Greek Fire',cost:{f:250,g:300},t:40,age:2,fx:t=>{S.tech[t].gf=1}},ut2:{k:'ut3p',n:'Logistica',cost:{f:800,g:600},t:50,age:3,fx:t=>{S.tech[t].logistica=1}},elite:{k:'eliteCataphract',n:'Elite Cataphract',cost:{f:1200,g:800},t:50,age:3,hpb:{cata:40},atkb:{cata:3},bonus:{infantry:5},cavalryArmor:4}},
@@ -20,8 +20,8 @@ const CIV=[{n:'Franks',uu:'axe',d:'Knights +15 HP; Throwing Axemen',fx:t=>hpbF(t
 {n:'Hindustanis',uu:'ghulam',teamEconomic:{lightCavalryBuildingAttack:2},d:'Villagers cost 46, 44, 41 and 39 food by age. Camels attack 20% faster. Gunpowder units gain 1 melee and pierce armour. Team Scouts and Camels gain +2 attack against standard buildings.',fx:t=>{},ut:{k:'ut13',n:'Shatagni',cost:{f:500,g:650},t:40,age:3,rangeBonus:{hcan:2}},ut2:{k:'ut13p',n:'Grand Trunk Road',cost:{f:250,w:200},t:40,age:2,fx:t=>{}},elite:{k:'eliteGhulam',n:'Elite Ghulam',cost:{f:950,g:575},t:45,age:3,hpb:{ghulam:10},atkb:{ghulam:2},armor:{p:3},speedBonus:.05,bonus:{archer:1}}},
 {n:'Spanish',teamEconomic:{tradeGold:1.25},uu:'conq',d:'Builders work 30% faster, or 20% on Wonders. Blacksmith research costs no gold. Each technology or age completed grants 20 gold. Gunpowder troops fire 18% faster. Team trade earns 25% more gold.',fx:t=>{},ut:{k:'ut14',n:'Supremacy',cost:{f:400,g:250},t:60,age:3,hpb:{vil:40},atkb:{vil:6},armor:{m:2,p:2}},ut2:{k:'ut14p',n:'Inquisition',cost:{f:100,g:300},t:50,age:2,fx:t=>{S.tech[t].inquisition=1}},elite:{k:'eliteConquistador',n:'Elite Conquistador',cost:{f:1200,g:600},t:60,age:3,hpb:{conq:15},atkb:{conq:3},armor:{p:1}}},
 {n:'Italians',uu:'genoa',d:'Age advances and Fishing Ships cost 15% less. Dock and University research costs 25% less. Gunpowder units cost 20% less. Foot archers and Condottieri gain 1 melee and pierce armour. Allied Barracks train Condottieri.',fx:t=>{},ut:{k:'ut15',n:'Silk Road',cost:{f:250,g:250},t:50,age:2,fx:t=>{}},ut2:{k:'ut15p',n:'Pirotechnia',cost:{f:650,g:500},t:50,age:3,fx:t=>{S.tech[t].pirotechnia=1}},elite:{k:'eliteGenoeseCrossbowman',n:'Elite Genoese Crossbowman',cost:{f:900,g:750},t:45,age:3,hpb:{genoa:5},atkb:{genoa:2},armor:{p:1}}},
-{n:'Slavs',uu:'boyar',teamEconomic:{militaryPopulation:5},d:'Farmers work 15% faster. Monks move 20% faster. Arson and Gambesons are free in Castle Age. Siege Workshop units cost 15% less. Team Barracks, Archery Ranges, Stables and Siege Workshops add 5 population space each.',fx:t=>{S.tech[t].fa=1},ut:{k:'ut16',n:'Detinets',cost:{w:400,g:200},t:40,age:2,fx:t=>{}},ut2:{k:'ut16p',n:'Druzhina',cost:{f:900,g:500},t:60,age:3,fx:t=>{S.tech[t].druzhina=1}},elite:{k:'eliteBoyar',n:'Elite Boyar',cost:{f:1000,g:600},t:50,age:3,hpb:{boyar:20},atkb:{boyar:3},armor:{m:2}}},
-{n:'Huns',teamWork:{stable:1.2},uu:'tarkan',d:'Start with 20 population room; Camp Outposts cost 35 wood and add 8 room instead of Houses; cavalry +10 HP, +100 food; Cavalry Archers cost 20% less gold in Castle and 25% less in Imperial. Trebuchets have 50% accuracy against units. Allied Stables work 20% faster.',fx:t=>{hpbF(t,'scout',10);hpbF(t,'knight',10);hpbF(t,'camel',10);S.res[t].f+=100},ut:{k:'ut17',n:'Marauders',cost:{w:300,g:200},t:40,age:2,fx:t=>{}},ut2:{k:'ut17p',n:'Atheism',cost:{f:500,w:300},t:60,age:3,fx:t=>{S.tech[t].atheism=1}},elite:{k:'eliteTarkan',n:'Elite Tarkan',cost:{f:1000,g:500},t:40,age:3,hpb:{tarkan:20},atkb:{tarkan:3},bonus:{building:2}}},
+{n:'Slavs',uu:'boyar',teamEconomic:{militaryPopulation:5},d:'Farmers work 15% faster. Monks move 20% faster. Free Arson in Feudal Age and free Gambesons in Castle Age. Siege Workshop units cost 15% less. Team Barracks, Archery Ranges, Stables and Siege Workshops add 5 population space each.',fx:t=>{S.tech[t].fa=1},ut:{k:'ut16',n:'Detinets',cost:{w:400,g:200},t:40,age:2,fx:t=>{}},ut2:{k:'ut16p',n:'Druzhina',cost:{f:900,g:500},t:60,age:3,fx:t=>{S.tech[t].druzhina=1}},elite:{k:'eliteBoyar',n:'Elite Boyar',cost:{f:1000,g:600},t:50,age:3,hpb:{boyar:20},atkb:{boyar:3},armor:{m:2}}},
+{n:'Huns',teamWork:{stable:1.2},uu:'tarkan',d:'Start with 20 population room; Camp Outposts cost 35 wood and add 8 room instead of Houses; cavalry +10 HP, +100 food; Cavalry Archers cost 20% less gold in Castle and 25% less in Imperial. Trebuchets have 50% accuracy against units. Allied Stables work 20% faster.',fx:t=>{hpbF(t,'scout',10);hpbF(t,'knight',10);hpbF(t,'camel',10);S.res[t].f+=100},ut:{k:'ut17',n:'Marauders',cost:{w:300,g:200},t:40,age:2,fx:t=>{}},ut2:{k:'ut17p',n:'Atheism',cost:{f:500,w:300},t:60,age:3,fx:t=>{S.tech[t].atheism=1}},elite:{k:'eliteTarkan',n:'Elite Tarkan',cost:{f:1000,g:500},t:40,age:3,hpb:{tarkan:50},atkb:{tarkan:3},armor:{p:1},sight:7,bonus:{building:2}}},
 {n:'Goths',teamWork:{bar:1.2},uu:'huskarl',d:'Infantry cost 15%, 20%, 25% and 30% less by age and gain +1, +2 and +3 against buildings from Feudal. Hunters carry 15 more food and wild game lasts 20% longer. Loom is instant. Imperial Age adds 10 population room within the match limit. Allied Barracks work 20% faster.',fx:t=>{},ut:{k:'ut18',n:'Anarchy',cost:{f:450,g:250},t:40,age:2,fx:t=>{S.tech[t].anarchy=1}},ut2:{k:'ut18p',n:'Perfusion',cost:{w:400,g:600},t:40,age:3,fx:t=>{S.tech[t].perfusion=1}},baseBonus:{archer:6},elite:{k:'eliteHuskarl',n:'Elite Huskarl',cost:{f:1200,g:550},t:40,age:3,hpb:{huskarl:10},atkb:{huskarl:2},armor:{p:2},bonus:{archer:4,building:2}}},
 {n:'Aztecs',teamEconomic:{relicGold:4/3},uu:'jaguar',d:'Start with 50 extra gold. Villagers carry 3 more resources. Military units train 15% faster. Each Monastery technology adds 5 HP to Monks. Team relics produce one third more gold.',fx:t=>{S.res[t].g+=50},ut:{k:'ut19',n:'Garland Wars',cost:{f:450,g:750},t:60,age:3,fx:t=>{S.tech[t].garlandWars=1}},ut2:{k:'ut19p',n:'Atlatl',cost:{f:400,g:350},t:40,age:2,fx:t=>{S.tech[t].atlatl=1}},elite:{k:'eliteJaguarWarrior',n:'Elite Jaguar Warrior',cost:{f:1000,g:500},t:45,age:3,hpb:{jaguar:15},atkb:{jaguar:2},bonus:{infantry:2}}},
 {n:'Mayans',uu:'plumed',teamEconomic:{wallCost:.5},d:'Standard starts add one Villager and deduct 50 food. Resources last 15% longer. Foot archers cost 10%, 20% and 30% less from Feudal. Allied walls cost half price.',fx:t=>{},ut:{k:'ut20',n:'Hulche Javelins',cost:{f:300,g:300},t:50,age:2,fx:t=>{}},ut2:{k:'ut20p',n:'El Dorado',cost:{f:750,g:450},t:70,age:3,fx:t=>{hpbF(t,'eagle',40);for(const u of S.us)if(u.t===t&&u.k==='eagle'&&u.hp>0)u.hp+=40}},elite:{k:'elitePlumedArcher',n:'Elite Plumed Archer',cost:{f:700,g:1000},t:50,age:3,hpb:{plumed:15},atkb:{plumed:1},armor:{p:1}}},
@@ -56,7 +56,7 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  ut:{k:'ut31',n:'Steppe Husbandry',cost:{f:200,w:300},t:40,age:2,fx:t=>{S.tech[t].steppeHusbandry=1}},
  ut2:{k:'ut31p',n:'Cuman Mercenaries',cost:{f:650,g:400},t:40,age:3,fx:t=>{S.tech[t].cumanMercenaries=1}},
  elite:{k:'eliteKipchak',n:'Elite Kipchak',cost:{f:1100,w:1000},t:65,age:3,hpb:{kipchak:5},atkb:{kipchak:1}}},
-{n:'Lithuanians',teamWork:{monastery:1.2},uu:'leitis',d:'Mobile spears/skirmishers and relic-backed Leitis cavalry; Hill Forts and Tower Shields',fx:t=>{S.tech[t].lithMobility=1},
+{n:'Lithuanians',teamWork:{monastery:1.2,fchurch:1.2},uu:'leitis',d:'Mobile spears/skirmishers and relic-backed Leitis cavalry; Hill Forts and Tower Shields',fx:t=>{S.tech[t].lithMobility=1},
  ut:{k:'ut32',n:'Hill Forts',cost:{f:250,g:250},t:40,age:2,fx:t=>{S.tech[t].hillForts=1}},
  ut2:{k:'ut32p',n:'Tower Shields',cost:{f:500,g:200},t:40,age:3,fx:t=>{S.tech[t].towerShields=1}},
  elite:{k:'eliteLeitis',n:'Elite Leitis',cost:{f:750,g:750},t:45,age:3,trainingTime:18,hpb:{leitis:30},atkb:{leitis:3},armor:{m:1}}},
@@ -166,7 +166,21 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  ut2:{k:'ut42p',n:'Aznauri Cavalry',cost:{f:550,g:250},t:45,age:3,
   fx:t=>{S.tech[t].aznauriCavalry=1}},
  elite:{k:'eliteMonaspa',n:'Elite Monaspa',cost:{f:1000,g:700},t:45,age:3,
-  hpb:{monaspa:10},atkb:{monaspa:2},armor:{m:2}}}];
+  hpb:{monaspa:10},atkb:{monaspa:2},armor:{m:2}}},
+{n:'Berbers',uu:'camelArcher',baseBonus:{mountedArcher:4},
+ d:'Faster Villagers and ships, cheaper Stable units from Castle Age and Camel Archers against mounted archers. Allies can train Genitours at Archery Ranges.',
+ fx:t=>{},
+ ut:{k:'ut43',n:'Kasbah',cost:{f:250,g:250},t:40,age:2,castleWorkRate:1.25,fx:t=>{S.tech[t].kasbah=1}},
+ ut2:{k:'ut43p',n:'Maghrebi Camels',cost:{f:700,g:300},t:40,age:3,healthPerSecond:.25,fx:t=>{S.tech[t].maghrebiCamels=1}},
+ elite:{k:'eliteCamelArcher',n:'Elite Camel Archer',cost:{w:1000,g:500},t:45,age:3,
+  hpb:{camelArcher:10},atkb:{camelArcher:1},armor:{m:1},bonus:{mountedArcher:2}}},
+{n:'Malay',uu:'karambit',teamEconomic:{dockSight:6},
+ d:'Advance faster, gain free infantry armour and train cheaper Battle Elephants. Two Karambit Warriors share one population slot. Fish traps cost 67 wood. Allied Docks gain 6 sight.',
+ fx:t=>{},
+ ut:{k:'ut44',n:'Thalassocracy',cost:{f:300,g:300},t:40,age:2,fx:t=>{S.tech[t].thalassocracy=1}},
+ ut2:{k:'ut44p',n:'Forced Levy',cost:{f:850,g:500},t:40,age:3,fx:t=>{S.tech[t].forcedLevy=1}},
+ elite:{k:'eliteKarambit',n:'Elite Karambit Warrior',cost:{f:900,g:600},t:40,age:3,
+  hpb:{karambit:10},atkb:{karambit:1},armor:{m:1}}}];
 CIV.forEach(c=>{TE[c.ut.k]=c.ut;if(c.ut2)TE[c.ut2.k]=c.ut2;if(c.elite)TE[c.elite.k]=c.elite});
 // Already paid Castle research can finish in older saves.
 TE.ut8={k:'ut8',n:'Zealotry',cost:{f:300,g:250},t:50,age:2,hpb:{camel:20,mamel:20}};
@@ -190,12 +204,23 @@ function uniqueTechnologyRangeBonus(kind,team,world=S){
  * Research is authorized through rsOf; these helpers only read the team's
  * confirmed research and matching unique unit. */
 function eliteUniqueUnitUpgrade(k,t,world=S){
+ // Paid allied upgrades stay with their owner after a diplomatic split.
+ if(k==='genitour')return world?.tech?.[t]?.eliteGenitour?TE.eliteGenitour:null;
+ if(k==='mountedXbow')return world?.tech?.[t]?.heavyMountedXbow&&TE.heavyMountedXbow.civilizations.includes(world.civ?.[t])?TE.heavyMountedXbow:null;
+ if(k==='fireLancer'||k==='rocketCart'){
+  const key=k==='fireLancer'?'eliteFireLancer':'heavyRocketCart';
+  return world?.tech?.[t]?.[key]&&REGIONAL_UNIT_ACCESS.some(r=>r.unit===k&&r.civilizations.includes(world.civ?.[t]))?TE[key]:null;
+ }
+ if(k==='varangian')return world?.tech?.[t]?.eliteVarangian&&REGIONAL_UNIT_ACCESS.some(r=>r.unit===k&&r.civilizations.includes(world.civ?.[t]))?TE.eliteVarangian:null;
  if(k==='steppe')return world?.tech?.[t]?.eliteSteppe&&REGIONAL_UNIT_ACCESS.some(r=>r.unit===k&&r.civilizations.includes(world.civ?.[t]))?TE.eliteSteppe:null;
  if(k==='shrivamsha')return world?.civ?.[t]===39&&world.tech?.[t]?.eliteShrivamsha?TE.eliteShrivamsha:null;
  const civ=Number.isInteger(t)?CIV[world?.civ?.[t]]:null;
  return (civ?.uu===k||civ?.uu==='ratha'&&k==='rathaM'||civ?.uu==='konnik'&&k==='footkonnik')&&civ.elite&&world?.tech?.[t]?.[civ.elite.k]?civ.elite:null;
 }
 // Appearance aliases do not extend combat/stat eligibility to alternate forms.
+function cranequinsActive(team,world=S){
+ return !!world?.tech?.[team]?.cranequins&&TE.cranequins.civilizations.includes(world.civ?.[team]);
+}
 function imperialCamelActive(team,world=S){
  return world?.civ?.[team]===13&&!!world?.tech?.[team]?.imperialCamel;
 }
@@ -209,6 +234,7 @@ function eliteTurtleActive(team,world=S){
  return world?.civ?.[team]===24&&!!world.tech?.[team]?.eliteTurtle;
 }
 function eliteUniqueUnitAppearance(k,t,world=S){
+ if(k==='caravel')return eliteCaravelActive(t,world);
  if(k==='turtle')return eliteTurtleActive(t,world);
  if(k==='longship')return eliteLongshipActive(t,world);
  if(k==='camel')return imperialCamelActive(t,world);
@@ -216,7 +242,7 @@ function eliteUniqueUnitAppearance(k,t,world=S){
  return !!eliteUniqueUnitUpgrade(k,t,world);
 }
 // Modeled land units whose pinned armour data includes Siege Weapon (20).
-const LAND_SIEGE_WEAPONS=new Set(['siegeTower','ram','mang','scor','treb','bomb','houfnice','ballistaEle','orgun','husswagon']);
+const LAND_SIEGE_WEAPONS=new Set(['rocketCart','siegeTower','ram','mang','scor','treb','bomb','houfnice','ballistaEle','orgun','husswagon']);
 function civilizationUniqueUnitTargetBonus(a,target){
  if(a?.k==='mgd'&&!target.s){
   if(!LAND_SIEGE_WEAPONS.has(target.k))return 0;
@@ -225,6 +251,7 @@ function civilizationUniqueUnitTargetBonus(a,target){
  const civ=Number.isInteger(a?.t)?CIV[S?.civ?.[a.t]]:null;
  if(!civ||civ.uu!==a.k)return 0;
  const elite=eliteUniqueUnitUpgrade(a.k,a.t);
+ if(a.k==='camelArcher')return !target.s&&SKIRM_CAV_ARCHER_KINDS.has(target.k)?civ.baseBonus.mountedArcher+(elite?.bonus?.mountedArcher||0)-genitourMountedResistance(target):0;
  if(a.k==='ghulam'){
   if(target.s)return CAVALRY_BUILDING_ATTACK_RESISTANCE.has(target.k)?0:2;
   if(target.k==='eagle')return 2;

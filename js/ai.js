@@ -24,10 +24,26 @@ function aiTeamRoster(t){
 // classification thresholds are kept unchanged for formation counters.
 function aiHostileComposition(humanArmy){
  return {
-  humanCav:humanArmy.filter(u=>CAVARM.has(u.k)).length,
-  humanRanged:humanArmy.filter(u=>['arc','xbow','lbow','skirm','mgd','genoa','jan','hcan','conq'].includes(u.k)).length,
-  humanSiege:humanArmy.filter(u=>['ram','mang','scor','treb','bomb'].includes(u.k)).length,
-  humanInf:humanArmy.filter(u=>['mil','spear','woad','bers','huskarl','jaguar','saml','tk','axe','gbeto','condottiero','ghulam'].includes(u.k)).length
+  humanCav:humanArmy.filter(u=>CAVARM.has(u.k)||u.k==='cavarch'||u.k==='genitour'||u.k==='camelArcher'||u.k==='mountedXbow'||u.k==='kipchak').length,
+  humanRanged:humanArmy.filter(u=>ARCHARM.has(u.k)&&u.k!=='rathaM').length,
+  humanSiege:humanArmy.filter(u=>LAND_SIEGE_WEAPONS.has(u.k)).length,
+  humanInf:humanArmy.filter(u=>INFARM.has(u.k)).length
+ }
+}
+
+// Re-evaluate at the strategy cadence. Leave a gap between thresholds to
+// avoid oscillating as two units jostle at the edge of melee range.
+function aiRathaStances(army){
+ for(const u of army){
+  if((u.k!=='ratha'&&u.k!=='rathaM')||u.o!=='a'||u.wind>0||u.retreating)continue;
+  const target=u.tg;
+  if(!(target?.hp>0)||target.ld||!isHostile(u.t,target.t))continue;
+  const distance=d2(u.x,u.y,target);
+  const mode=u.k==='ratha'&&distance<=U.rathaM.rng?'melee':
+   u.k==='rathaM'&&distance>1.5?'ranged':null;
+  // The player command clears the route. Retain the strategic target and
+  // let the combat simulation recalculate a route for the new reach.
+  if(mode&&setRathaMode(u,mode)){u.o='a';u.tg=target}
  }
 }
 
@@ -41,6 +57,7 @@ if(skirmish)aiAssignMonkConversions(my,humanArmy,activeWave);
 const arm=skirmish?fieldArmy.filter(u=>u.k!=='mon'||u.o!=='r'&&u.o!=='v'&&!u.rel):fieldArmy;
 aiShareResources(t,A,R);
 aiRetreat(t,my,tc,bl);
+if(S.civ?.[t]===38)aiRathaStances(arm);
 aiTradeEscorts(A,my,arm,galleys,hostileFleet,humanArmy);
 aiManageFleetRepairs(t,my);
 const cnt=k=>bl.filter(b=>b.k===k&&b.hp>0).length;
@@ -52,6 +69,8 @@ if(S.age[t]>=1&&vil.length>=6&&!cnt('bar'))aiBuild(vil,'bar',t);
 if(S.age[t]>=1&&!cnt('market')&&vil.length>=14&&arm.length>=6)aiBuild(vil,'market',t);
 if(cnt('tc')<aiTownCentreLimit(S.age[t],S.t,vil.length,vm,S.civ?.[t]))aiBuild(vil,'tc',t);
 if(S.age[t]>=1&&S.civ?.[t]===34&&cnt('donjon')<2&&vil.length>=12&&can(t,B.donjon.cost))aiBuild(vil,'donjon',t);
+// Keep the first Castle for unique research before adding a second Konnik production site.
+if(S.civ?.[t]===29&&S.age[t]>=2&&vil.length>=14&&!cnt('krepost')&&bl.some(b=>b.k==='castle'&&b.done))aiBuild(vil,'krepost',t);
 if(S.age[t]>=1&&vil.length>=12&&bl.filter(b=>b.k==='wall'&&b.hp>0).length<PERS[aip].wl&&(cnt('tower')>=Math.min(PERS[aip].tw,2)||R.s>=130))aiWall(vil,tc,t);
 if(S.age[t]>=1&&vil.length>=9&&!cnt('dock')&&(arm.length>=6||navalThreatCount>0)&&(navalThreatCount>0||S.nodes.some(n=>n.fi&&Math.hypot(n.x-tc.x,n.y-tc.y)<24)))aiDock(vil,tc,t);
 aiManageFishingShips(fish,hostileFleet,R);
@@ -107,6 +126,9 @@ aiGeorgianRidgeDefence(t,A,arm,tc,nearbyRaiders);
 aiManageMarketTrade(t,A,bl,R);
 if(S.civ?.[t]===39&&typeof garrisonLivestockMill==='function')
  for(const b of bl)if(b.k==='mill'&&garrisonLivestockMill(b))break;
+// Conversion can change ownership between decisions. Drop references before
+// boarding, staging, recovery and retreat can issue orders to former troops.
+if(A.wu?.length)A.wu=A.wu.filter(u=>u&&u.t===t);
 aiBoardRamEscorts(A);
 aiSiegeTowerOrders(t,A.kn,arm);
 aiAdvanceStagedWave(t,A,tc);

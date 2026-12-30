@@ -102,7 +102,7 @@ const desktopInput=(()=>{
    if(key==='t'&&B[first.k]?.tr?.length){target='Rally';return}
    if(!pcGrid.rows.includes(key))return;
    openMenu();
-   const item=pcGrid.building(menu?.items||[],first.k,key);
+   const item=pcGrid.building(menu?.items||[],first.k,key,shift);
    menu=null;
    if(!item)return;
    if(item.type==='train'){

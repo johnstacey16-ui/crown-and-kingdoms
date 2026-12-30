@@ -11,7 +11,8 @@ export async function sampleBattlefield(browser,origin,expectedAtlases){
    Object.defineProperty(navigator,'getGamepads',{value:()=>[controller]});
   });
   await page.goto(origin,{waitUntil:'networkidle'});
-  await page.waitForFunction(count=>ASSET.n===count&&PAINT.terrain,expectedAtlases);
+  await page.evaluate(()=>{ASSET.auditAll=true;syncArtScope()});
+ await page.waitForFunction(count=>ASSET.n===count&&PAINT.terrain,expectedAtlases);
   const report=await page.evaluate(async()=>{
    mode='title';
    if(!loadSeriesSPerformanceSave(200)||S.us.length!==200)throw Error('200-unit fixture failed');

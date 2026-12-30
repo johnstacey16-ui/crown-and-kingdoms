@@ -82,7 +82,7 @@ assert.match(researchPolicy, /if\(k==='armR'&&ownRanged<2\)score-=28/,
   'AI should delay ranged armour when it has no meaningful ranged force');
 assert.match(researchPolicy, /if\(k==='armC'&&ownCav<2\)score-=28/,
   'AI should delay cavalry armour when it has no meaningful cavalry force');
-assert.match(researchPolicy, /if\(\['atkR','bodkin','atkR2','ballistics','thumb'\]\.includes\(k\)&&ownRanged<2\)score-=20/,
+assert.match(researchPolicy, /if\(\['atkR','bodkin','atkR2','ballistics'\]\.includes\(k\)&&ownRanged<2\)score-=20/,
   'AI should avoid premature ranged attack research before fielding ranged units');
 assert.match(html, /cav=!!\(T\.armC&&CAVARM\.has\(k\)\)/,
   'Researched cavalry armour must be visible on matching battlefield units');
@@ -150,7 +150,7 @@ assert.match(html, /rank==='pike'\|\|rank==='halb'/,
   'Halberdiers must receive the upgraded polearm rendering path');
 assert.ok(technologyBuildings.stable.rs.includes('husb'),
   'Husbandry must be researchable at the Stable');
-assert.match(html, /husb:\{n:'Husbandry',cost:\{f:150,g:150\},t:40,age:2\}/,
+assert.match(html, /husb:\{n:'Husbandry',cost:\{f:150\},t:40,age:2\}/,
   'Husbandry must have explicit cost, duration and Castle Age availability');
 const movement=readFileSync(new URL('../js/simulation-separation.js',import.meta.url),'utf8');
 const speedStart=movement.indexOf('function unitSpeed(u){');
@@ -203,7 +203,7 @@ const techEnd = html.indexOf('};', techStart);
 assert.ok(techStart >= 0 && techEnd > techStart, 'Technology table must remain identifiable');
 const techText = html.slice(techStart, techEnd + 1);
 const techMatches = [...techText.matchAll(/(?:const TE=\{|,)\s*([A-Za-z][A-Za-z0-9]*):\{n:/g)];
-const handledFlags = new Set(['gath','carry','wheel','handcart','squires','arson','gambesons','parthianTactics','forging','ironCasting','blastFurnace','atkR','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3','cons','husb','fw','gtow','keep','crane','mas','slit','axe','saw','twoManSaw','gmine','smine','veinSurvey','quarryHaulage','coll','plow','crop','atkR2','bodkin','ballistics','thumb','devotion','faith','heresy','redemption','atonement','fervor','blockPrinting','illumination','theocracy','herbalMedicine','murderHoles','siegeEngineers','careening','dryDock','clinkerConstruction','carvelHull','fishingLines','gillnets','heatedShot','caravan','guilds','bombardTower']);
+const handledFlags = new Set(['cranequins','gath','carry','wheel','handcart','squires','arson','gambesons','parthianTactics','forging','ironCasting','blastFurnace','atkR','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3','cons','husb','fw','gtow','keep','crane','mas','slit','axe','saw','twoManSaw','gmine','smine','veinSurvey','quarryHaulage','coll','plow','crop','atkR2','bodkin','ballistics','thumb','devotion','faith','heresy','redemption','atonement','fervor','blockPrinting','illumination','theocracy','herbalMedicine','murderHoles','siegeEngineers','careening','dryDock','clinkerConstruction','carvelHull','fishingLines','gillnets','heatedShot','caravan','guilds','bombardTower']);
 const techRows = techMatches.map((match,index)=>{
  const end=index+1<techMatches.length?techMatches[index+1].index:techText.length;
  const block=techText.slice(match.index,end);

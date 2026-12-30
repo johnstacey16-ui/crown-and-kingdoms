@@ -77,7 +77,7 @@ test('unique range modifiers read their supplied world and reject foreign or unr
  assert.equal(run("uniqueTechnologyRangeBonus('hcan',0,preview)"),2);
  assert.equal(run("uniqueTechnologyRangeBonus('hcan',0)"),0);
  for(const kind of['eled','constructor','__proto__',null])assert.equal(run(`uniqueTechnologyRangeBonus(${JSON.stringify(kind)},0,preview)`),0);
- for(const id of['13','constructor','__proto__',-1,43]){
+ for(const id of['13','constructor','__proto__',-1,run('CIV.length')]){
   run(`preview.civ[0]=${JSON.stringify(id)}`);assert.equal(run("uniqueTechnologyRangeBonus('hcan',0,preview)"),0);
  }
  run('preview.civ[0]=0');assert.equal(run("uniqueTechnologyRangeBonus('hcan',0,preview)"),0);

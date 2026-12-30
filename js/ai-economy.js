@@ -65,39 +65,64 @@ if(S.t-(A.lastTributeAt??-90)>=90){
 }
 }
 
-/* Assign repair workers to damaged owned or allied buildings, retaining the
- * current threat, priority, cooldown and reachable-villager constraints. */
-function aiRepairImportantBuildings(t,A,bl,vil){
-/* Repair important damaged buildings with a small number of idle villagers when construction is not already waiting. */
-if(!bl.some(b=>!b.done&&b.hp>0)&&S.t-(A.lastBuildingRepair??-99)>=4){
- const priority={tc:10,castle:9,tower:8,gate:7,palisade:6,wall:6,monastery:5,market:5,feitoria:5,lumber:4,mine:4,mill:4,folwark:4,dock:4,bar:3,rng:3,stable:3,siege:3,house:2};
- const repairSites=bl.concat(S.bs.filter(b=>b.t!==t&&diplomacyRelation(t,b.t)==='ally'&&b.done&&b.hp>0&&['tc','castle','tower','market','feitoria','mill','folwark','lumber','mine','dock','palisade','wall','gate'].includes(b.k))),target=repairSites.filter(b=>b.done&&b.hp>0&&b.hp<b.mh*.65&&!vil.some(v=>v.o==='b'&&v.tg===b)&&!S.us.some(e=>e&&Number.isInteger(e.t)&&isHostile(t,e.t)&&e.hp>0&&!e.ld&&U[e.k]?.dmg>3&&Math.hypot(e.x-(b.x+b.s/2),e.y-(b.y+b.s/2))<8))
-  .sort((a,b)=>((priority[b.k]||1)+(1-b.hp/b.mh)*3)-((priority[a.k]||1)+(1-a.hp/a.mh)*3))[0];
- if(target){
-  const builders=vil.filter(v=>v.o==='i'&&!v.ld&&Number.isFinite(v.x)&&Number.isFinite(v.y)&&v.x>=0&&v.y>=0&&v.x<W&&v.y<H).sort((a,b)=>Math.hypot(a.x-(target.x+target.s/2),a.y-(target.y+target.s/2))-Math.hypot(b.x-(target.x+target.s/2),b.y-(target.y+target.s/2)));
-  let assigned=0;for(const v of builders){if(Math.hypot(v.x-(target.x+target.s/2),v.y-(target.y+target.s/2))>26)continue;const route=path(v,goalNear(target,1));if(!route)continue;v.o='b';v.tg=target;v.p=route;v.rp=1;assigned++;if(assigned>=2)break}
-  if(assigned)A.lastBuildingRepair=S.t
- }
+// The owner sets the price, but the repairer's kingdom supplies materials.
+// Town Centres use extra wood in place of their stone repair cost.
+function aiCanSupplyRepair(t,b){
+ const cost=civilizationBuildingCost(b.k,b.t);
+ return Object.entries(cost).every(([k,n])=>n<=0||b.k==='tc'&&k==='s'||S.res[t][k]>0);
 }
+function aiRepairImportantBuildings(t,A,bl,vil){
+ if(S.t-(A.lastBuildingRepair??-99)<4||bl.some(b=>!b.done&&b.hp>0))return;
+ const idle=vil.filter(v=>v.o==='i'&&v.hp>0&&!v.ld&&!v.aiEvac&&!v.retreating&&
+  v.x>=0&&v.y>=0&&v.x<W&&v.y<H);
+ if(!idle.length)return;
+ const priority={tc:10,castle:9,tower:8,gate:7,palisade:6,wall:6,monastery:5,market:5,feitoria:5,lumber:4,mine:4,mill:4,folwark:4,dock:4,bar:3,rng:3,stable:3,siege:3,house:2};
+ const allied=S.bs.filter(b=>b.t!==t&&diplomacyRelation(t,b.t)==='ally'&&
+  ['tc','castle','tower','market','feitoria','mill','folwark','lumber','mine','dock','palisade','wall','gate'].includes(b.k));
+ const rank=b=>(priority[b.k]||1)+(1-b.hp/b.mh)*3;
+ const targets=bl.concat(allied).filter(b=>b.done&&b.hp>0&&b.hp<b.mh*.65&&
+  !vil.some(v=>v.o==='b'&&v.tg===b&&v.hp>0&&!v.ld)&&aiCanSupplyRepair(t,b))
+  .sort((a,b)=>rank(b)-rank(a));
+ let checks=0;
+ for(const target of targets){
+  const distance=v=>Math.hypot(v.x-target.x-target.s/2,v.y-target.y-target.s/2);
+  const safe=!S.us.some(e=>e&&Number.isInteger(e.t)&&isHostile(t,e.t)&&e.hp>0&&!e.ld&&U[e.k]?.dmg>3&&distance(e)<8);
+  if(!safe)continue;
+  const builders=idle.filter(v=>distance(v)<=26).sort((a,b)=>distance(a)-distance(b));
+  let assigned=0;
+  for(const v of builders.slice(0,8)){
+   if(++checks>16)break;
+   const route=path(v,goalNear(target,1));
+   if(!route)continue;
+   v.o='b';v.tg=target;v.p=route;v.rp=1;
+   if(++assigned===2)break;
+  }
+  if(assigned){A.lastBuildingRepair=S.t;return}
+  if(checks>=16)return;
+ }
 }
 
 function aiRepairSiege(villagers,army,buildings,home,threats){
- if(buildings.some(b=>!b.done&&b.hp>0)||villagers.some(v=>v.o==='rep'))return;
- const workers=villagers.filter(v=>v.o==='i'&&!v.aiEvac&&!v.retreating);
+ if(buildings.some(b=>!b.done&&b.hp>0)||villagers.some(v=>v.o==='rep'&&v.hp>0&&!v.ld))return;
+ const workers=villagers.filter(v=>v.o==='i'&&v.hp>0&&!v.ld&&!v.aiEvac&&!v.retreating);
  if(!workers.length)return;
- const target=army.find(unit=>unit.o==='i'&&mechanicalSiege(unit.k)&&unit.hp<mhp(unit)*.6&&
-  d2(unit.x,unit.y,home)<=12&&!threats.some(enemy=>d2(enemy.x,enemy.y,unit)<8));
- if(!target)return;
- const price=unitTrainingCost(target.t,target.k),stock=S.res[target.t];
- if(!Object.entries(price).every(([k,amount])=>stock[k]>=50+amount/8))return;
- workers.sort((a,b)=>d2(a.x,a.y,target)-d2(b.x,b.y,target));
- for(const worker of workers){
-  if(d2(worker.x,worker.y,target)>12)break;
-  if(!canRepairSiege(worker,target))continue;
-  const route=path(worker,goalNear(target,SIEGE_REPAIR_RANGE));
-  if(!route)continue;
-  worker.o='rep';worker.tg=target;worker.p=route;worker.rp=1;
-  return;
+ const targets=army.filter(u=>u.o==='i'&&u.hp>0&&!u.ld&&mechanicalSiege(u.k)&&u.hp<mhp(u)*.6&&
+  d2(u.x,u.y,home)<=12&&!threats.some(enemy=>d2(enemy.x,enemy.y,u)<8))
+  .sort((a,b)=>a.hp/mhp(a)-b.hp/mhp(b));
+ let checks=0;
+ for(const target of targets){
+  const price=unitTrainingCost(target.t,target.k),stock=S.res[target.t];
+  if(!Object.entries(price).every(([k,amount])=>stock[k]>=50+amount/8))continue;
+  workers.sort((a,b)=>d2(a.x,a.y,target)-d2(b.x,b.y,target));
+  for(const worker of workers.slice(0,6)){
+   if(d2(worker.x,worker.y,target)>12)break;
+   if(!canRepairSiege(worker,target))continue;
+   if(++checks>12)return;
+   const route=path(worker,goalNear(target,SIEGE_REPAIR_RANGE));
+   if(!route)continue;
+   worker.o='rep';worker.tg=target;worker.p=route;worker.rp=1;
+   return;
+  }
  }
 }
 
@@ -107,13 +132,34 @@ function aiRepairSiege(villagers,army,buildings,home,threats){
 function aiAssignIdleVillagers(t,vil,bl,arm,tc,R,cnt){
 const wk=k=>vil.filter(u=>u.o==='g'&&u.ct===k&&!u.aiEvac&&!u.retreating&&Number.isFinite(u.x)&&Number.isFinite(u.y)&&u.x>=0&&u.y>=0&&u.x<W&&u.y<H).length;
 
-for(const v of vil)if(v.o==='i'&&v.hp>0&&!v.ld&&!v.aiEvac&&Number.isFinite(v.x)&&Number.isFinite(v.y)&&v.x>=0&&v.y>=0&&v.x<W&&v.y<H){let buildRoute=null,buildChecks=0;const ub=bl.find(b=>{if(b.done||b.hp<=0||vil.some(u=>u.o==='b'&&u.tg===b))return false;if(++buildChecks>8)return false;buildRoute=path(v,goalNear(b,1));return !!buildRoute});if(ub){v.o='b';v.tg=ub;v.p=buildRoute;v.rp=1;continue}const nv=vil.length;let k=wk('f')<(S.age[t]>=1&&arm.length<6?Math.max(8,nv*.45|0):Math.max(5,nv*.32|0))?'f':wk('w')<Math.max(6,nv*.3|0)?'w':wk('g')<Math.max(3,nv*.2|0)?'g':wk('s')<Math.max(2,nv*.1|0)&&S.age[t]>=1?'s':'f',n=findNode(v,k,36);
+const staffed=new Set(vil.filter(u=>u.o==='b'&&u.hp>0&&!u.ld).map(u=>u.tg));
+const foundations=bl.filter(b=>!b.done&&b.hp>0&&!staffed.has(b));
+for(const v of vil)if(v.o==='i'&&v.hp>0&&!v.ld&&!v.aiEvac&&!v.retreating&&Number.isFinite(v.x)&&Number.isFinite(v.y)&&v.x>=0&&v.y>=0&&v.x<W&&v.y<H){
+ const distance=b=>(v.x-b.x)**2+(v.y-b.y)**2;
+ const nearby=foundations.filter(b=>!staffed.has(b)).sort((a,b)=>distance(a)-distance(b));
+ for(const b of nearby.slice(0,8)){
+  const route=path(v,goalNear(b,1));
+  if(!route)continue;
+  v.o='b';v.tg=b;v.p=route;v.rp=1;staffed.add(b);break;
+ }
+ if(v.o==='b')continue;
+if(v.car>0&&['f','w','g','s'].includes(v.ct)){returnVillagerLoad(v);continue}
+const nv=vil.length;let k=wk('f')<(S.age[t]>=1&&arm.length<6?Math.max(8,nv*.45|0):Math.max(5,nv*.32|0))?'f':wk('w')<Math.max(6,nv*.3|0)?'w':wk('g')<Math.max(3,nv*.2|0)?'g':wk('s')<Math.max(2,nv*.1|0)&&S.age[t]>=1?'s':'f',n=findNode(v,k,36);
 // Keep the AI settlement perimeter open for workers when siting its farms.
 if(k==='f'&&(typeof buildingUnlock!=='function'||buildingUnlock('farm',t,S).state==='available')&&can(t,civilizationBuildingCost('farm',t))&&R.w>=civilizationBuildingCost('farm',t).w+((S.age[t]>=1&&cnt('bar')&&arm.length<6)?50:0)&&(!n||S.nodes.filter(m=>m.fm&&m.amt>0&&Math.hypot(m.x-tc.x,m.y-tc.y)<12).length<Math.max(4,nv*.25|0)))for(let i=0,pf=0;i<20&&!pf;i++){const x=(tc.x+1+(S.r()-.5)*14)|0,y=(tc.y+1+(S.r()-.5)*14)|0;if(Math.hypot(x-tc.x,y-tc.y)>3&&!cor(tc,x,y)&&x>0&&y>0&&x+1<W&&y+1<H&&okPlace(t,'farm',x,y)&&path(v,gp(x+.5,y+.5,1.5))){const farm=plantFarm(t,x,y);if(!farm)continue;pay(t,civilizationBuildingCost('farm',t));if(typeof grantFolwarkFarmFood==='function')grantFolwarkFarmFood(farm,t);n=farm;pf=1}}
 if(!n){for(const fallback of ['w','f','g','s']){if(fallback===k)continue;const candidate=findNode(v,fallback,30);if(candidate){k=fallback;n=candidate;break}}}if(n){let route=path(v,goalNear(n,1));if(!route){const alternatives=S.nodes.filter(alternative=>alternative&&alternative!==n&&alternative.amt>0&&!alternative.an&&!alternative.fi&&['f','w','g','s'].includes(alternative.k)&&Number.isInteger(alternative.x)&&Number.isInteger(alternative.y)&&alternative.x>=0&&alternative.y>=0&&alternative.x<W&&alternative.y<H&&S.wt[alternative.y*W+alternative.x]!==1&&resourceHasWorksite(v,alternative)&&Math.hypot(alternative.x-v.x,alternative.y-v.y)<=36).sort((a,b)=>Math.hypot(a.x-v.x,a.y-v.y)-Math.hypot(b.x-v.x,b.y-v.y));for(const alternative of alternatives.slice(0,12)){const candidate=path(v,goalNear(alternative,1));if(candidate){n=alternative;route=candidate;break}}}if(route){v.o='g';v.tg=n;v.ct=n.k;v.p=route;v.rp=1;v.ret=0}}}
 }
 
-/* Preserve resource buy/sell order and fifteen-second market throttle. */
+// One successful trade per interval. Stable ties keep food, wood, stone order.
 function aiManageMarketTrade(t,A,bl,R){
-if(bl.some(b=>b.k==='market'&&b.done&&b.hp>0)&&S.t-(A.lastMarketTrade??-99)>=15){for(const k of ['f','w','s']){if(R[k]>1100&&R.g<400){if(trade(t,k,'sell')){A.lastMarketTrade=S.t;break}}else if(R[k]<80&&R.g>600&&k!=='s'){if(trade(t,k,'buy')){A.lastMarketTrade=S.t;break}}}}
+ if(S.t-(A.lastMarketTrade??-99)<15||!bl.some(b=>b.k==='market'&&b.done&&b.hp>0))return;
+ if(!(R.g<400||R.g>600))return;
+ const selling=R.g<400,action=selling?'sell':'buy';
+ const choices=['f','w','s'].filter(k=>selling?R[k]>1100:k!=='s'&&R[k]<80);
+ const gold=k=>typeof marketQuote==='function'?marketQuote(t,k,action)?.gold??0:0;
+ choices.sort((a,b)=>selling?gold(b)-gold(a):R[a]-R[b]||gold(a)-gold(b));
+ for(const k of choices)if(trade(t,k,action)){
+  A.lastMarketTrade=S.t;
+  break;
+ }
 }

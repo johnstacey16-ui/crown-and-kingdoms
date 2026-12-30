@@ -45,6 +45,7 @@
           // Priorities belong to the solo player (team 0). Both human teams
           // must start with manual workers before the shared world is hashed.
           start({manualEconomy:true});ensureResourceIds();
+          if(typeof artScope!=='undefined')artScope.network=S;
           return root.CK_SIM_SYNC.checksum({ config:c, width:W, height:H,
             world:root.CK_SIM_SYNC.worldCheckpoint(S,0).hash,
             terrain:Array.from(S.gt) });
@@ -69,7 +70,7 @@
           hash:frame=>root.CK_SIM_SYNC.worldCheckpoint(S,frame).hash
         });
       },
-      restore() { apply(saved); cmp = saved.cmp; gs = saved.gs; acc = 0; if(S)delete S.humanTeams; }
+      restore() { if(typeof artScope!=='undefined')artScope.network=null; apply(saved); cmp = saved.cmp; gs = saved.gs; acc = 0; if(S)delete S.humanTeams; }
     };
   }
   let panel = null;
@@ -259,7 +260,11 @@
               ' map · ' + MT[result.config.mt].n + ' · population limit ' + result.config.popLimit;
             status.textContent = result.phase === 'verified' ? 'Both players confirmed the same starting world. The host can run the live preview.' :
               result.phase === 'waiting' ? (room.team === 0 ? 'Guest connected. Choose Verify shared map.' : 'Connected. Waiting for the host to verify the map.') : 'Checking starting maps with the other player…';
-            if (result.phase === 'verified') live = preparationSession.live(connection,result);
+            if (result.phase === 'verified') {
+              if(typeof artScope!=='undefined'&&(artScope.fetching||artScope.pending||artScope.world!==S)){
+                status.textContent='Preparing battlefield…';
+              }else live = preparationSession.live(connection,result);
+            }
           } else status.textContent = 'Room created. Share the private invitation above with your guest.';
           if (live) {
             const state = await live.pump(); if (closed) return;

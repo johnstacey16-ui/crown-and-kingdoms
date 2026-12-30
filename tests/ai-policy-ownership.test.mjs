@@ -184,6 +184,7 @@ function fishFixture({trap=false}={}){
  const context=vm.createContext({W,H,S,
   gp:(x,y)=>({x,y}),goalNear:n=>n,
   path:()=>canPath?[{x:18,y:18}]:null,
+  fishTrapCost:()=>100,
   deployFishTrap:()=>{
    trapDeployments++;
    if(trap)S.nodes.push({k:'f',fi:1,amt:100,x:23,y:20});
@@ -516,7 +517,7 @@ test('technology scoring retains villager, monk and damaged town-centre prioriti
  assert.equal(f.score('loom',r),92);
  assert.equal(f.score('wheel',r),97);
  assert.equal(f.score('handcart',r),95);
- r.my.push({k:'mon'},{k:'mon'});
+ r.my.push({k:'mon',hp:30},{k:'mon',hp:30});
  assert.equal(f.score('sanctity',r),55);
  r.bl.push({k:'tc',hp:60,mh:100});
  assert.equal(f.score('mas',r),67,'masonry gets the original damaged town-centre boost');
@@ -577,9 +578,10 @@ test('Tigui research priority follows completed Town Centres and defensive need 
 });
 
 function buildingRepairFixture({reachable=()=>true}={}){
- const W=64,H=64,U={mil:{dmg:6},spear:{dmg:3}},S={t:100,bs:[],us:[]};
+ const W=64,H=64,U={mil:{dmg:6},spear:{dmg:3}},S={t:100,bs:[],us:[],res:[{},{w:100,s:100}]};
  let attempts=0;
  const ctx=vm.createContext({W,H,U,S,
+  civilizationBuildingCost:k=>k==='castle'?{s:350}:k==='tc'?{w:275,s:100}:{w:30},
   diplomacyRelation:(a,b)=>b===2?'ally':'enemy',
   isHostile:(a,b)=>a!==b&&b===0,
   goalNear:b=>b,
@@ -1145,4 +1147,200 @@ test('AI rebalancing routes a miner past a full worksite to an available deposit
  `,sandbox);
  assert.equal(sandbox.run('actor.tg===free'),true);
  assert.equal(sandbox.run("actor.ct==='g'&&actor.p.length>0&&claimant.tg===full"),true);
+});
+
+test('interrupted workers deliver the original cargo before automated reassignment',()=>{
+ const ctx=vm.createContext({W:32,H:32,U:{vil:{}},d2:(x,y,b)=>Math.hypot(x-b.x,y-b.y),
+  path:()=>assert.fail('adjacent deliveries require no route'),mhp:()=>50});
+ const files=['kingdom','simulation-resource-routing','simulation-unit-behaviour','ai-economy'];
+ vm.runInContext(files.map(k=>read('js/'+k+'.js')).join('\n'),ctx);
+ for(const t of [0,1]){
+  const u={t,k:'vil',hp:40,x:4,y:5,car:7,ct:'w',o:'i',p:[],rp:0,cd:0};
+  const home={t,k:'lumber',done:true,hp:100,x:5,y:5};
+  ctx.S={vp:{enabled:true,g:1},civ:[0,0],us:[u],bs:[home],tech:[{},{}],pl:{gath:0},res:[{w:0,g:0},{w:0,g:0}]};
+  if(t)ctx.aiAssignIdleVillagers(t,[u],[home],[],home,{},()=>0);
+  else assert.ok(ctx.assignAutoVillager(u));
+  assert.equal(u.ret,1);
+  ctx.upU(u,.1);
+  assert.deepEqual(ctx.S.res[t],{w:7,g:0});
+  assert.equal(u.car,0);
+  assert.equal(u.o,'i');
+ }
+});
+test('an earlier idle worker cannot claim a farm during the farmer’s delivery',()=>{
+ const field={t:1,k:'f',fm:true,amt:50,x:4,y:4};
+ const u={k:'vil',t:1,hp:30,x:3,y:4,o:'i'};
+ const farmer={...u,o:'g',tg:field,ret:1};
+ const S={us:[u,farmer],nodes:[field],wt:[]};
+ const find=vm.runInNewContext(read('js/simulation-resource-routing.js')+'\nfindNode',{S,W:32,H:32});
+ assert.equal(find(u,'f'),null);
+ farmer.hp=0;
+ assert.equal(find(u,'f'),field);
+});
+test('a builder finishing a mine delivers wood before switching jobs',()=>{
+ const u={k:'vil',t:0,x:5,y:4,hp:30,ct:'w',car:6,o:'b',tg:{k:'mine',t:0,hp:80,mh:80,done:true},p:[],rp:0,cd:0};
+ const home={k:'tc',t:0,x:6,y:4,hp:100,done:true};
+ const S={bs:[u.tg,home],us:[u],res:[{g:0,w:0}],pl:{gath:0},civ:[0],tech:[{}]};
+ const tick=vm.runInNewContext(read('js/simulation-resource-routing.js')+'\n'+read('js/simulation-unit-behaviour.js')+'\nupU',
+  {S,W:32,H:32,U:{vil:{}},d2:(x,y,b)=>Math.hypot(x-b.x,y-b.y)});
+ tick(u,.1);
+ assert.equal(u.ct,'w');
+ tick(u,.1);
+ assert.deepEqual(S.res[0],{g:0,w:6});
+ assert.equal(S.pl.gath,6);
+});
+
+test('repair crews fall back to reachable, funded sites and skip evacuating workers',()=>{
+ const f=buildingRepairFixture({reachable:(v,b)=>b.k!=='tc'});
+ const tc=f.site(),castle=f.site('castle'),mill=f.site('mill');
+ f.S.res[1].s=0;
+ const idle=f.worker(),evac=f.worker(),retreat=f.worker();
+ evac.aiEvac=true;retreat.retreating=true;
+ f.run([tc,castle,mill],[idle,evac,retreat]);
+ assert.equal(idle.tg,mill);
+ assert.equal(f.attempts(),2,'Town Centre repair needs no stone, castle does');
+ assert.equal(evac.o,'i');assert.equal(retreat.o,'i');
+});
+test('builders select nearby unstaffed foundations and ignore dead assignments',()=>{
+ const f=idleVillagerFixture(),near=f.site('mill'),far=f.site('house');
+ far.x=26;
+ const a=f.villager(),b=f.villager(),dead={...f.villager('b'),tg:near,hp:0};
+ f.run([a,b,dead],[far,near]);
+ assert.equal(a.tg,near);
+ assert.equal(b.tg,far);
+});
+test('siege repairs prioritise damage and bypass unaffordable or blocked machines',()=>{
+ const unit=(k,hp)=>({k,t:1,hp,o:'i',x:5,y:5});
+ const worker=unit('vil',40),blocked=unit('ram',15),target=unit('scor',25);
+ const attempts=[];
+ const repair=vm.runInNewContext(economy+'\naiRepairSiege',{
+  S:{res:[{},{w:100,g:0}]},mhp:()=>100,mechanicalSiege:()=>true,canRepairSiege:()=>true,
+  unitTrainingCost:(t,k)=>k==='bomb'?{g:100}:{w:100},d2:()=>2,SIEGE_REPAIR_RANGE:2,
+  goalNear:b=>b,path:(v,b)=>{attempts.push(b.k);return b===blocked?null:[[5,5]]}
+ });
+ repair([worker],[unit('mang',50),target,blocked,unit('bomb',10)],[],{},[]);
+ assert.deepEqual(attempts,['ram','scor']);
+ assert.equal(worker.tg,target);
+});
+
+test('Town Centre reserves inbound places and protects the king before workers',()=>{
+ const f=townCentreDefenceFixture(),king=f.soldier('king'),worker=f.soldier('vil','g'),incoming=f.soldier('vil','B');
+ incoming.tg=f.tc;
+ f.tc.cg=Array.from({length:13},()=>({k:'vil'}));
+ const roster=[worker,king,incoming],raid=[{x:22,y:20,k:'mil'}];
+ f.run([], [worker,incoming],roster,raid);
+ assert.equal(king.o,'B');
+ assert.equal(worker.o,'g');
+ f.run([], [worker,incoming],roster,raid);
+ assert.equal(worker.o,'g','repeated decisions do not overbook');
+ f.tc.cg.pop();
+ worker.tg={k:'w',amt:100,x:7,y:5};worker.ct='w';
+ f.run([], [worker,incoming],roster,raid);
+ assert.equal(worker.o,'B');
+ assert.equal(worker.aiEvac.ct,'w');
+ assert.equal(worker.aiEvac.tg.k,'w');
+});
+test('workers wait for the worksite to clear, then resume without losing the target',()=>{
+ const f=evacuationFixture(),v=f.worker(),tc=f.shelter(),food=v.tg;
+ f.run([v],[tc],[f.raider()]);
+ v.x=22;v.y=22;
+ f.S.t=125;
+ f.run([v],[tc],[f.raider(5,6)]);
+ assert.equal(v.o,'i');assert.equal(v.aiEvac.tg,food);
+ f.run([v],[tc],[]);
+ assert.equal(v.o,'g');assert.equal(v.tg,food);
+});
+test('returning villagers resume delivery before trying a depleted worksite',()=>{
+ const f=evacuationFixture(),v=f.worker(),tc=f.shelter();
+ v.ret=1;v.car=8;v.dropKey='lost';v.dropRetry=3;
+ f.run([v],[tc],[f.raider()]);
+ v.x=22;v.y=22;v.aiEvac.tg.amt=0;
+ f.run([v],[tc],[]);
+ assert.equal(v.o,'g');assert.equal(v.car,8);assert.equal(v.ret,1);
+ assert.equal(v.dropKey,'');assert.equal(v.dropRetry,0);
+ assert.equal(f.attempts.length,1,'no path back to the depleted target');
+});
+test('open-field escape finds a sideways exit and renews it under pursuit',()=>{
+ const f=evacuationFixture({canPath:(v,goal)=>goal.y!==v.y}),v=f.worker();
+ f.run([v],[],[f.raider()]);
+ assert.equal(v.o,'m');assert.equal(f.attempts.length,2);
+ v.p=[];f.S.t=109;
+ f.run([v],[],[f.raider()]);
+ assert.equal(v.aiEvac.until,117);assert.equal(v.p.length,1);
+});
+test('a distant raid cannot suppress a second raid with nearby defenders',()=>{
+ const f=localDefenceFixture(),remote=f.base('mine',1,51,51),mill=f.base('mill',1);
+ const enemy=f.raider(),guard=f.defender();
+ f.protect([guard],[remote,mill],[f.raider(52,52),enemy]);
+ assert.equal(guard.tg,enemy);
+ assert.equal(f.A.lastRaidDefense,100);
+});
+
+test('raid planning weighs observed defences and brings idle survivors back to the shared target',()=>{
+ const f=economicRaidFixture(),near=f.site('mill',18,18),far=f.site('mine',30,30);
+ f.A.kn=new Set([near,far,f.site('tower',19,18)]);
+ const squad=Array.from({length:5},()=>f.unit());
+ f.run(squad);
+ assert.ok(squad.every(u=>u.tg===far));
+ squad[0].tg=null;squad[0].o='i';
+ squad[1].tg=null;squad[1].o='G';
+ squad[2].t=0;
+ f.run();
+ assert.equal(squad[0].tg,far);
+ assert.equal(squad[1].o,'G');
+ assert.ok(!f.A.rd.u.includes(squad[2]));
+});
+
+test('dead, embarked, converted and off-map observers cannot reveal economic targets',()=>{
+ const f=offensiveLifecycleFixture(),A={},site=f.enemy(2,2);
+ f.S.bs=[site];
+ f.remember(A,[{hp:0},{ld:true},{t:0},{x:-1}].map(p=>({...f.soldier(),x:2,y:2,...p})));
+ assert.equal(A.kn.size,0);
+ f.remember(A,[{...f.soldier(),x:2,y:2}]);
+ assert.ok(A.kn.has(site));
+});
+
+test('staged waves tolerate one late escort in five only after twenty seconds',()=>{
+ const f=stagedWaveFixture(),target=f.enemy(),wu=Array.from({length:5},()=>f.unit());
+ const A={on:1,stg:{tg:target,t:81},wu};
+ wu[0].o='m';
+ f.run(A);assert.ok(A.stg);
+ f.S.t++;
+ wu[1].o='m';
+ f.run(A);assert.ok(A.stg);
+ wu[1].o='i';
+ f.run(A);assert.equal(A.stg,null);
+ assert.ok(wu.every(u=>u.o==='a'&&u.tg===target));
+});
+
+test('a late ram holds the formation and ignores a siege objective that changed sides',()=>{
+ const f=stagedWaveFixture(),target=f.enemy(),siege=f.enemy('castle'),ram=f.unit('ram','m');
+ const A={on:1,stg:{tg:target,siegeT:siege,t:60},wu:[ram,...Array.from({length:4},()=>f.unit())]};
+ f.run(A);assert.ok(A.stg);
+ siege.t=1;ram.o='i';
+ f.run(A);assert.equal(ram.tg,target);
+});
+
+test('staging replaces a converted target without commandeering converted or guarding soldiers',()=>{
+ const f=stagedWaveFixture(),target=f.enemy(),next=f.enemy('tower'),converted=f.unit(),guard=f.unit('mil','G'),soldier=f.unit();
+ target.t=1;converted.t=0;f.S.bs=[target,next];
+ const A={on:1,stg:{tg:target,t:60},wu:[converted,guard,soldier]};
+ f.run(A);
+ assert.equal(converted.o,'i');assert.equal(guard.o,'G');assert.equal(soldier.tg,next);
+});
+
+test('the neutral hill remains a valid staging objective',()=>{
+ const f=stagedWaveFixture(),hill={k:'hill',t:-1,hp:1},soldier=f.unit();
+ f.run({on:1,stg:{tg:hill,t:90},wu:[soldier]});
+ assert.equal(soldier.tg,hill);
+});
+
+test('staged release leaves unavailable soldiers and support orders untouched',()=>{
+ const f=stagedWaveFixture(),target=f.enemy(),ready=f.unit();
+ const excluded=[{retreating:true},{ld:true},{t:0},{hp:0},{k:'mon'},{x:NaN},{o:'B'}]
+  .map(change=>({...f.unit('mil','m'),...change}));
+ const before=structuredClone(excluded);
+ f.run({on:1,stg:{tg:target,t:0},wu:[ready,...excluded]});
+ assert.equal(ready.tg,target);
+ assert.deepEqual(excluded,before);
 });

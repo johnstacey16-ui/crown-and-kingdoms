@@ -167,3 +167,16 @@ test('the complete game overlay continues drawing after a malformed radial menu'
  assert.doesNotThrow(()=>ctx.drawFull(1/60),'the next frame remains playable after closing the menu');
  assert.equal(hudFrames,2);
 });
+
+test('costless site orders show their full label without a free caption',()=>{
+ for(const width of [360,1280,1920]){
+  const {ctx,labels}=fixture(),name='Attack-move military here';
+  ctx.CW=width;ctx.cs=c=>c.f?'50F':'free';
+  ctx.menu={title:'Command',items:[choice(name),{...choice('Train'),c:{f:50}},
+   {...choice('Build'),lk:'Age required'}],i:0,rad:1,pg:0};
+  ctx.draw();
+  assert.ok(labels.join(' ').includes(name));
+  assert.ok(labels.includes('50F'));assert.ok(labels.includes('Age required'));
+  assert.ok(!labels.includes('free'));
+ }
+});

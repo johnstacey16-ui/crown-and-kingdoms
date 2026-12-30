@@ -74,10 +74,12 @@ function aiAssignMonkConversions(units,enemies,wave=[]){
  for(const monk of units){
   if(monk.k!=='mon'||monk.o!=='i'||monk.ld||monk.rel||monk.st===4||
      (monk.faith??100)<100||monk.cd>0||wave.includes(monk))continue;
+  // Protect the caster first, then interrupt conversions of our other units.
+  const threat=e=>e.tg===monk?2:e.k==='mon'&&e.o==='v'&&e.tg?.t===monk.t?1:0;
   const targets=enemies
    .filter(target=>!assigned.has(target)&&target.k!=='vil'&&U[target.k]?.dmg>0&&
     d2(monk.x,monk.y,target)<=conversionRange(monk,target)&&canConvert(monk,target))
-   .sort((a,b)=>Number(b.tg===monk)-Number(a.tg===monk)||d2(monk.x,monk.y,a)-d2(monk.x,monk.y,b));
+   .sort((a,b)=>threat(b)-threat(a)||d2(monk.x,monk.y,a)-d2(monk.x,monk.y,b));
   for(const target of targets.slice(0,3)){
    if(beginConversion([monk],target)){assigned.add(target);break;}
   }
@@ -185,11 +187,32 @@ function aiNeedsRevolution(t,tc,vil,arm,food){
  return attackers>=Math.max(5,defenders+3);
 }
 const AI_CASTLE_RECIPIENTS=new Map([
+ ['xbow',kind=>kind==='arc'],
+ ['arb',kind=>kind==='xbow'],
+ ['elsk',kind=>kind==='skirm'],
+ ['imperialSkirmisher',kind=>kind==='skirm'],
+ ['heavyCavArch',kind=>kind==='cavarch'],
+ ['thumb',kind=>TE.thumb.recipients.includes(kind)],
+ ['parthianTactics',kind=>TE.parthianTactics.recipients.includes(kind)],
+ ['gambesons',kind=>TE.gambesons.recipients.includes(kind)],
+ ['eliteAxeman',kind=>kind==='axe'],
+ ['eliteLongbowman',kind=>kind==='lbow'],
+ ['eliteGenitour',kind=>kind==='genitour'],
+ ['eliteKarambit',kind=>kind==='karambit'],
+ ['ut44p',kind=>kind==='mil'],
+ ['eliteCamelArcher',kind=>kind==='camelArcher'],
+ ['ut43p',kind=>kind==='camelArcher'||kind==='camel'],
+ ['eliteMangudai',kind=>kind==='mgd'],
  ['ut1',kind=>SKIRM_ARCHER_KINDS.has(kind)],
  ['ut1p',kind=>kind==='treb'],
  ['ut2p',kind=>B.siege.tr.includes(kind)],
  ['ut3',kind=>kind==='fire'||kind==='dromon'],
- ['ut3p',kind=>kind==='cata'],
+ ['ut3p',kind=>kind==='cata'||kind==='varangian'],
+ ['heavyMountedXbow',kind=>kind==='mountedXbow'],
+ ['cranequins',kind=>kind==='mountedXbow'],
+ ['eliteFireLancer',kind=>kind==='fireLancer'],
+ ['heavyRocketCart',kind=>kind==='rocketCart'],
+ ['eliteVarangian',kind=>kind==='varangian'],
  ['eliteCataphract',kind=>kind==='cata'],
  ['ut4',kind=>kind==='arc'||kind==='xbow'],
  ['eliteWarElephant',kind=>kind==='ele'],
@@ -234,7 +257,34 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['eliteOrganGun',kind=>kind==='orgun'],
  ['eliteArambai',kind=>kind==='arambai'],
  ['eliteRattanArcher',kind=>kind==='rattan'],
+ ['eliteKonnik',kind=>kind==='konnik'||kind==='footkonnik'],
+ ['eliteKeshik',kind=>kind==='keshik'],
+ // Free mercenaries already have Elite stats, including those still in production.
+ ['eliteKipchak',(kind,unit)=>kind==='kipchak'&&!unit?.mercKipchak],
  ['ut31',kind=>['scout','cavarch','steppe'].includes(kind)],
+ ['eliteLeitis',kind=>kind==='leitis'],
+ ['eliteCoustillier',kind=>kind==='coust'],
+ ['eliteObuch',kind=>kind==='obuch'],
+ ['eliteHussiteWagon',kind=>kind==='husswagon'],
+ ['eliteRatha',kind=>kind==='ratha'||kind==='rathaM'],
+ ['eliteChakram',kind=>kind==='chakram'],
+ ['eliteCenturion',kind=>kind==='centurion'],
+ ['eliteComposite',kind=>kind==='composite'],
+ ['eliteMonaspa',kind=>kind==='monaspa'],
+ ['ut38',kind=>PAIKS_UNITS.has(kind)],
+ ['ut39p',kind=>['camel','camelscout','eled'].includes(kind)],
+ ['ut40',kind=>kind==='gal'||kind==='scor'],
+ ['ut40p',kind=>COMITATENSES_UNITS.has(kind)],
+ ['ut41',kind=>['gal','dromon','demo'].includes(kind)],
+ ['ut41p',kind=>kind!=='spear'&&INFARM.has(kind)],
+ ['ut42p',kind=>isMountedUnit(kind)],
+ ['eliteUrumi',kind=>kind==='urumi'],
+ ['ut35p',kind=>kind==='scout'||kind==='winged'],
+ ['ut36',kind=>wagenburgUnit(kind)],
+ ['ut37',kind=>ELEPHANT_UNITS.has(kind)],
+ ['ut37p',kind=>wootzSteelAttacker(kind)],
+ ['eliteSerjeant',kind=>kind==='serjeant'],
+ ['ut34p',kind=>kind==='knight'],
  ['ut32p',kind=>kind==='spear'||kind==='skirm'],
  ['ut19',kind=>INFARM.has(kind)],
  ['ut19p',kind=>kind==='skirm'],
@@ -258,15 +308,46 @@ const AI_CASTLE_RECIPIENTS=new Map([
 ]);
 // The Burmese Fire Galley reaches its last rank at Medium Warships.
 const AI_DOCK_LINES=new Map([
+ ['demolitionShip',['demo']],['fishingLines',['fish']],['gillnets',['fish']],
  ['warHulk',['hulk','gal','fire']],['carrack',['hulk','gal']],
  ['galleon',['gal']],['fastFire',['fire']],['eliteCgal',['cgal']],
  ['eliteTurtle',['turtle']],['eliteCaravel',['caravel']],['eliteLongship',['longship']]
 ]);
 function aiDockRecipients(k,my,bl){
- const kinds=AI_DOCK_LINES.get(k);
+ const kinds=k==='navalAtk'?Object.keys(TE.navalAtk.atkb):
+  k==='navalHull'?Object.keys(TE.navalHull.hpb):AI_DOCK_LINES.get(k);
  const docks=bl.filter(b=>b.k==='dock'&&b.done&&b.hp>0);
  return my.filter(u=>u.hp>0&&!u.ld&&kinds.includes(u.k)).length+
   kinds.reduce((n,kind)=>n+aiQueuedUnits(docks,kind),0);
+}
+// Minimum investment before buying a line upgrade. Only paid orders at
+// working production sites count toward the next rank.
+const AI_WORKSHOP_LINES=new Map([
+ ['cappedRam','ram'],['siegeRam','ram'],['onager','mang'],['siegeOnager','mang'],
+ ['heavyScorp','scor'],['houfniceUpgrade','bomb'],['siegeup',null]
+]);
+function aiWorkshopRecipients(k,my,bl){
+ const kind=AI_WORKSHOP_LINES.get(k);
+ const applies=id=>kind?id===kind:!!TE.siegeup.atkb[id];
+ let count=0;
+ for(const u of my)if(u.hp>0&&!u.ld&&applies(u.k))count++;
+ for(const b of bl){
+  if(!b.done||!(b.hp>0)||!Array.isArray(b.q))continue;
+  for(const q of b.q)if(q&&applies(q.k)&&b.k===(q.k==='treb'?'castle':'siege'))count++;
+ }
+ return count;
+}
+const AI_STABLE_LINES=new Map([
+ ['lcav',['scout',1]],['cavl',['knight',2]],['hcamel',['camel',2]],
+ ['imperialCamel',['camel',2]],['heavyBatele',['batele',3]],['eliteShrivamsha',['shrivamsha',3]]
+]);
+function aiStableRecipients(k,arm,bl){
+ const [kind]=AI_STABLE_LINES.get(k);
+ let n=0;
+ for(const u of arm)if(u.k===kind&&u.hp>0&&!u.ld)n++;
+ for(const b of bl)if(b.k==='stable'&&b.done&&b.hp>0&&Array.isArray(b.q))
+  for(const order of b.q)if(order?.k===kind)n++;
+ return n;
 }
 const AI_DEFENSIVE_TECHS=new Map([
  ['ut4p',kind=>kind==='castle'],
@@ -279,31 +360,50 @@ const AI_DEFENSIVE_TECHS=new Map([
 ]);
 function aiArmyDependentCastleTech(k){return k==='ut13p'||k==='ut16'||AI_DEFENSIVE_TECHS.has(k)||AI_CASTLE_RECIPIENTS.has(k)}
 function aiWorkingBarracks(b){return b.k==='bar'&&b.done&&b.hp>0}
+// Match each defensive technology to the weapon or building it changes.
+const AI_UNIVERSITY_DEFENCES=new Map([
+ ['fw',b=>b.k==='wall'||b.k==='gate'],
+ ['murderHoles',b=>['tower','castle','bombardTower'].includes(b.k)],
+ ['heatedShot',b=>['tw','cs','dka'].includes(B[b.k]?.atk)],
+ ...['slit','gtow','keep'].map(k=>[k,b=>B[b.k]?.atk==='tw'])
+]);
+function aiUniversityDefences(k,bl,humanShips){
+ if(k==='heatedShot'&&!humanShips?.length)return [];
+ const benefits=AI_UNIVERSITY_DEFENCES.get(k);
+ return bl.filter(b=>b.done&&b.hp>0&&benefits(b));
+}
 // The production planner checks availability and budget. These rules decide
 // whether the army, workforce or buildings can use an available upgrade.
 function aiResearchHasDemand(t,k,{my,arm,vil,bl,humanShips},resources){
  const hasWorkerGroup=resource=>vil.filter(u=>
   u.hp>0&&!u.ld&&u.o==='g'&&u.ct===resource).length>=3;
+ if(AI_UNIVERSITY_DEFENCES.has(k))return aiUniversityDefences(k,bl,humanShips).length>0;
  if(TE[k].miningResource)return hasWorkerGroup(TE[k].miningResource);
- if(AI_DOCK_LINES.has(k))return aiDockRecipients(k,my,bl)>0;
+ if(AI_WORKSHOP_LINES.has(k))return aiWorkshopRecipients(k,my,bl)>0;
+ if(AI_STABLE_LINES.has(k))return aiStableRecipients(k,arm,bl)>=AI_STABLE_LINES.get(k)[1];
+ if(k==='navalAtk'||k==='navalHull'||AI_DOCK_LINES.has(k))return aiDockRecipients(k,my,bl)>0;
 
  switch(k){
+  // Reserve room for at least one full Town Centre contingent, including paid queues.
+  case 'ut34': return bl.some(b=>b.k==='tc'&&b.done&&b.hp>0)&&capOf(t)-popOf(t)>=5;
+  // Cost changes only benefit future purchases at working sites.
+  case 'ordonnanceCompanies': return bl.some(b=>b.k==='rng'&&b.done&&b.hp>0);
+  case 'ut35': return bl.some(b=>b.k==='stable'&&b.done&&b.hp>0);
+  case 'ut36p': return bl.some(b=>b.done&&b.hp>0&&isMonasteryResearchSite(b));
   case 'pala':
   case 'savar': return arm.filter(u=>u.k==='knight'&&!u.ld).length>=4;
   case 'huss': return arm.filter(u=>u.k==='scout'&&!u.ld).length>=4;
   case 'wingedHussar': return my.filter(u=>u.k==='scout'&&!u.ld).length>=2;
   case 'ut28p': return hasWorkerGroup('w');
-  case 'guilds': return S.t-(S.ai?.[t]?.lastMarketTrade??-Infinity)<=120;
+  case 'guilds': {
+   // A lower existing market fee takes precedence over Guilds.
+   const elapsed=S.t-(S.ai?.[t]?.lastMarketTrade??-Infinity);
+   return elapsed>=0&&elapsed<=120&&S.civ?.[t]!==8&&!(S.civ?.[t]===13&&S.tech?.[t]?.ut13p);
+  }
   case 'ut15': return bl.some(site=>aiCanExpandTrade(t,site,my,bl));
   case 'caravan':
    return my.some(u=>(u.k==='cart'||u.k==='cog')&&u.hp>0&&!u.ld&&u.tradeDestKey&&!u.tradePaused);
 
-  // Match combat weapons, including Donjons and Fortified Churches.
-  case 'slit':
-  case 'gtow':
-  case 'keep': return bl.some(b=>b.done&&b.hp>0&&B[b.k]?.atk==='tw');
-  case 'heatedShot':
-   return humanShips.length&&bl.some(b=>b.done&&b.hp>0&&(b.k==='tower'||b.k==='castle'));
   case 'bombardTower':
    return bl.some(b=>b.done&&b.hp>0&&b.k==='tower')&&
     resources.g>=B.bombardTower.cost.g&&resources.s>=B.bombardTower.cost.s;
@@ -311,9 +411,6 @@ function aiResearchHasDemand(t,k,{my,arm,vil,bl,humanShips},resources){
   case 'ut26': return bl.some(b=>b.k==='dock'&&b.done&&b.hp>0);
   case 'careening':
   case 'dryDock': return my.some(u=>u.hp>0&&!u.ld&&U[u.k]?.sh&&U[u.k].dmg>0);
-  case 'demolitionShip': return my.some(u=>u.k==='demo'&&u.hp>0&&!u.ld);
-  case 'fishingLines':
-  case 'gillnets': return my.some(u=>u.k==='fish'&&u.hp>0&&!u.ld);
   case 'clinkerConstruction':
   case 'carvelHull': return my.some(u=>u.hp>0&&!u.ld&&U[u.k]?.sh);
   default: return true;
@@ -331,12 +428,41 @@ function aiResearchArmyCounts(arm){
  return {ownInf,ownRanged,ownCav};
 }
 
+// Blacksmith weapons and armour have different recipients. Include scouts,
+// ships and paid orders that are absent from the land combat roster.
+function aiBlacksmithCounts(t,my,bl){
+ const counts={ownInf:0,ownCav:0,ownRanged:0,melee:0,arrows:0};
+ const workers=incaVillagerBlacksmith(t);
+ function count(k){
+  if(!U[k])return;
+  if(INFARM.has(k)||k==='vil'&&workers)counts.ownInf++;
+  if(ARCHARM.has(k))counts.ownRanged++;
+  if(CAVARM.has(k)&&k!=='ratha'&&k!=='rathaM')counts.ownCav++;
+  if(U[k].rng<2&&U[k].dmg>0&&!['petard','mon','king','fish','trn','demo','flamecamel'].includes(k)&&(k!=='vil'||workers))counts.melee++;
+  if(ARROW_WEAPONS.has(k))counts.arrows++;
+ }
+ for(const u of my)if(u.hp>0&&!u.ld)count(u.k);
+ for(const b of bl)if(b.done&&b.hp>0){
+  if(ARROW_WEAPONS.has(B[b.k]?.atk))counts.arrows++;
+  if(Array.isArray(b.q))for(const order of b.q)if(order)count(order.k);
+ }
+ return counts;
+}
+function aiBlacksmithDemand(k,counts){
+ if(k.startsWith('armI'))return counts.ownInf;
+ if(k.startsWith('armC'))return counts.ownCav;
+ if(k.startsWith('armR'))return counts.ownRanged;
+ if(['atkR','bodkin','atkR2'].includes(k))return counts.arrows;
+ if(['forging','ironCasting','blastFurnace'].includes(k))return counts.melee;
+ return null;
+}
+
 const AI_BASE_RESEARCH_PRIORITY=Object.freeze({
  loom:76,wheel:79,handcart:75,gath:86,axe:82,saw:78,gmine:74,smine:66,veinSurvey:68,quarryHaulage:64,coll:75,
  plow:70,crop:60,carry:58,
  forging:62,ironCasting:69,blastFurnace:72,atkR:62,atkR2:72,bodkin:69,ballistics:73,thumb:67,armI:60,armI2:64,
  armI3:66,armR:60,armR2:64,armR3:66,armC:60,armC2:64,armC3:66,man:65,longs:66,twohand:65,champ:64,cons:62,pike:63,
- halb:66,husb:64,blood:68,squires:64,arson:56,xbow:70,arb:65,elsk:64,imperialSkirmisher:64,lcav:62,cavl:65,
+ halb:66,husb:64,blood:68,squires:64,arson:56,xbow:70,arb:65,elsk:64,imperialSkirmisher:64,lcav:62,cavl:65,hcamel:63,
  pala:68,savar:68,imperialCamel:55,huss:65,siegeup:54,onager:60,siegeOnager:52,cappedRam:56,siegeRam:52,
  heavyScorp:56,houfniceUpgrade:56,galleon:59,fastFire:59,heavyBatele:62,eliteShrivamsha:52,eliteCaravel:60,
  eliteEagle:66,heavyCavArch:57,hoardings:48,arch:54,crane:50,mas:52,slit:45,fw:35,gtow:40,keep:36,navalAtk:55,
@@ -344,7 +470,7 @@ const AI_BASE_RESEARCH_PRIORITY=Object.freeze({
  redemption:45,atonement:40,sanctity:55,fervor:48,blockPrinting:60,illumination:50,theocracy:42,herbalMedicine:36,
  murderHoles:38,
 });
-function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips}){
+function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,smithCounts,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips}){
  // Unit policy can also be evaluated without a booted civilization roster.
  const eliteCiv=typeof CIV==='undefined'?null:CIV.find(c=>c.elite?.k===k);
  const secondCiv=typeof CIV==='undefined'?null:CIV.find(c=>c.ut2?.k===k);
@@ -352,18 +478,21 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
  if(k==='siegeEngineers'&&arm.some(u=>u.k==='ram'||SIEGE_ENGINEER_RANGED.has(u.k)))score+=60;
  if(k==='pike'&&humanCav>=2)score+=90;
  if(k==='halb'&&humanCav>=2)score+=85;
- const {ownInf,ownRanged,ownCav}=armyCounts??aiResearchArmyCounts(arm);
- const ownMounted=k==='husb'?arm.filter(u=>isMountedUnit(u.k)).length:ownCav;
+ const smithDemand=smithCounts?aiBlacksmithDemand(k,smithCounts):null;
+ if(smithDemand===0)return 0;
+ const counts=smithDemand===null?(armyCounts??aiResearchArmyCounts(arm)):smithCounts;
+ const {ownInf,ownCav}=counts;
+ const ownRanged=smithDemand!==null&&['atkR','bodkin','atkR2'].includes(k)?counts.arrows:counts.ownRanged;
+ const melee=smithDemand===null?ownInf+ownCav:counts.melee;
+ const ownMounted=k==='husb'||k==='blood'?arm.filter(u=>isMountedUnit(u.k)).length:ownCav;
  if(k==='husb'&&ownMounted>=3)score+=22;
- if(k==='blood'&&ownCav>=3)score+=26;
+ if(k==='blood'&&ownMounted>=3)score+=26;
  if(k==='squires'&&ownInf>=3)score+=22;
  if(k==='arson'&&ownInf>=4)score+=18;
  if((k==='elsk'||k==='imperialSkirmisher')&&humanRanged>=4)score+=60;
-  if(k==='thumb'&&arm.some(u=>['arc','xbow','skirm','mgd','chuko','genoa','plumed','lbow'].includes(u.k)))score+=25;
-  if((k==='xbow'||k==='arb')&&ownRanged>=4)score+=26;
  /* Avoid spending scarce resources on upgrades for unit classes not yet fielded. */
  if(k==='husb'&&ownMounted<2)score-=24;
- if(k==='blood'&&ownCav<2)score-=26;
+ if(k==='blood'&&ownMounted<2)score-=26;
  if(k==='squires'&&ownInf<2)score-=24;
  if(k==='arson'&&ownInf<3)score-=24;
  if(k==='armR'&&ownRanged<2)score-=28;
@@ -372,9 +501,9 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
  if((k==='armI2'||k==='armI3')&&ownInf<2)score-=28;
  if(k==='armC'&&ownCav<2)score-=28;
  if((k==='armC2'||k==='armC3')&&ownCav<2)score-=28;
- if(['forging','ironCasting'].includes(k)&&ownInf+ownCav<2)score-=20;
- if(k==='blastFurnace'&&ownInf+ownCav<2)score-=28;
- if(['atkR','bodkin','atkR2','ballistics','thumb'].includes(k)&&ownRanged<2)score-=20;
+ if(['forging','ironCasting'].includes(k)&&melee<2)score-=20;
+ if(k==='blastFurnace'&&melee<2)score-=28;
+ if(['atkR','bodkin','atkR2','ballistics'].includes(k)&&ownRanged<2)score-=20;
  if(k==='atkR2'&&ownRanged<2)score-=28;
  /* Armour research should protect the army we actually field, not just react to the enemy's composition. */
  if(k==='armR'&&ownRanged>=3)score+=32;
@@ -388,47 +517,54 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
  if(k==='armR'&&humanInf>=4)score+=10;
  if((k==='armR2'||k==='armR3')&&humanInf>=4)score+=10;
  if((k==='twohand'||k==='champ')&&humanInf>=3)score+=22;
+ if(k==='hoardings'||k==='ut42'){
+  const sites=bl.filter(b=>b.done&&b.hp>0&&(k==='hoardings'?b.k==='castle':['tw','cs','tca'].includes(B[b.k]?.atk)));
+  if(!sites.length)return 0;
+  const threatened=humanSiege>0||sites.some(b=>b.hp<b.mh);
+  return score+Math.min(20,sites.length*5)+(threatened?25:0);
+ }
+ if(k==='ut38p'){
+  // Mahayana affects population across the economy, regardless of Ratha count.
+  const users=vil.length+my.filter(u=>u.k==='mon'&&u.hp>0).length;
+  return users<10?0:Math.min(110,30+2*users);
+ }
  if(k==='cons'&&arm.length>=8)score+=24;
- if(['forging','ironCasting','blastFurnace'].includes(k)&&ownInf+ownCav>=4)score+=24;
- if(k==='atkR'&&ownRanged>=4)score+=24;
+ if(k==='ut0'||k==='ut39'||k==='cons'){
+  let sites=0,orders=0;
+  for(const b of bl){
+   if(!b.done||!(b.hp>0)||!MILITARY_PRODUCTION_BUILDINGS.has(b.k))continue;
+   if(k==='ut0'&&b.k!=='stable')continue;
+   if(k==='ut39'&&!B[b.k]?.tr?.some(id=>U[id]?.cost?.f))continue;
+   sites++;
+   if(Array.isArray(b.q))for(const q of b.q){
+    if(!q||!U[q.k]||['vil','cart','fish','trn','cog'].includes(q.k))continue;
+    if(k!=='ut39'||U[q.k].cost?.f)orders++;
+   }
+  }
+  if(k==='cons')return Math.min(95,score+Math.min(30,orders*10));
+  // Orders signal sustained demand. Discounts apply to future purchases only.
+  if(!sites)return 0;
+  return 35+Math.min(30,sites*10)+Math.min(50,orders*15);
+ }
+ if(['forging','ironCasting','blastFurnace'].includes(k)&&melee>=4)score+=24;
+ if(['atkR','bodkin','atkR2'].includes(k)&&ownRanged>=4)score+=24;
  if((k==='pala'||k==='savar')&&arm.filter(u=>u.k==='knight').length>=4)score+=32;
  if(k==='wingedHussar'||k==='huss'&&arm.filter(u=>u.k==='scout').length>=4)score+=32;
- if(k==='siegeup'&&humanSiege>=1)score+=42;
- if(k==='onager'||k==='siegeOnager'){
-  const ownMangonels=my.filter(u=>u.k==='mang'&&!u.ld&&u.hp>0).length;
-  score+=ownMangonels>=3?45:ownMangonels>0?15:-45;
-  if(humanSiege>=2)score+=15;
- }
- // These existing faction upgrades benefit the same units as their runtime
- // movement and rank-up rules. Queued artillery also receives the rank.
- if(civId===36&&k==='ut36'){
-  const n=my.filter(u=>u.hp>0&&!u.ld&&wagenburgUnit(u.k)).length;
-  score+=n>=3?80:n?28:-20;
- }
- if(civId===36&&k==='houfniceUpgrade'){
-  const n=my.filter(u=>u.k==='bomb'&&u.hp>0&&!u.ld).length+aiQueuedUnits(bl,'bomb');
-  score+=n>=3?56:n?18:-48;
- }
- if(k==='cappedRam'||k==='siegeRam'){
-  const ownRams=my.filter(u=>u.k==='ram'&&!u.ld&&u.hp>0).length;
-  score+=ownRams>=3?40:ownRams>0?12:-45;
-  if(humanSiege>=2)score+=15;
+ if(AI_WORKSHOP_LINES.has(k)){
+  const n=aiWorkshopRecipients(k,my,bl);
+  if(!n)return 0;
+  if(k==='houfniceUpgrade')return score+(n>=3?56:18);
+  if(k==='siegeup')return score+Math.min(n*6,30)+(humanSiege>=1?42:0);
+  if(k==='heavyScorp')return score+Math.min(n*8,40)+(humanInf>=5?25:0);
+  const ram=AI_WORKSHOP_LINES.get(k)==='ram';
+  return score+(n>=3?(ram?40:45):(ram?12:15))+(humanSiege>=2?15:0);
  }
  // Hunnic cavalry investments are worthwhile once relevant forces or
  // completed production sites exist, rather than from a bare civ ID.
- if(civId===17&&k==='heavyCavArch'){
-  const n=my.filter(u=>u.k==='cavarch'&&u.hp>0&&!u.ld).length+aiQueuedUnits(bl,'cavarch');
-  score+=n>=3?60:n?15:-45;
- }
  if(k==='ut17'){
   const stables=bl.filter(b=>b.k==='stable'&&b.done&&b.hp>0).length;
   return stables>=2?95:stables?65:0;
  }
- if(k==='ut37'){
-  const elephants=arm.filter(u=>ELEPHANT_UNITS.has(u.k)).length;
-  score+=elephants>=2?45:elephants?15:-30;
- }
- if(k==='ut37p')score+=arm.filter(u=>wootzSteelAttacker(u.k)).length>=4?40:-20;
  if(k==='ut26'){
   // Circumnavigation accelerates shipbuilding, including orders already under way.
   let ships=my.filter(u=>!u.ld&&u.hp>0&&U[u.k]?.sh).length;
@@ -437,29 +573,30 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
   if(!ships)return 0;
   score+=ships>=3?65:28;
  }
- if(k==='fishingLines'||k==='gillnets')score+=15*my.filter(u=>u.k==='fish'&&u.hp>0&&!u.ld).length;
+
  if(k==='caravan')score+=20*my.filter(u=>(u.k==='cart'||u.k==='cog')&&u.hp>0&&!u.ld&&u.tradeDestKey&&!u.tradePaused).length;
- if(k==='heatedShot'&&humanShips.length)score+=50;
+ if(AI_UNIVERSITY_DEFENCES.has(k)){
+  const sites=aiUniversityDefences(k,bl,humanShips);
+  if(!sites.length)return 0;
+  const threatened=sites.some(b=>b.hp<b.mh)||humanSiege>0;
+  return score+Math.min(30,sites.length*10)+(threatened?30:0)+(k==='heatedShot'?50:0);
+ }
  if(k==='demolitionShip'&&humanShips.length)score+=55;
  if(k==='navalHull'&&humanShips.length)score+=95;
  if(['careening','dryDock','clinkerConstruction','carvelHull'].includes(k)&&humanShips.length)score+=55;
  if(k==='navalAtk'&&humanShips.length)score+=105;
  if(AI_DOCK_LINES.has(k)){
   const n=aiDockRecipients(k,my,bl);
+  if(k==='fishingLines'||k==='gillnets')return score+15*n;
+  if(k==='demolitionShip')return score;
   score+=n>=2?60:n?12:-48;
  }
- if(eliteCiv&&!aiArmyDependentCastleTech(k)){
-  const n=my.filter(u=>!u.ld&&u.hp>0&&(u.k===eliteCiv.uu||k==='eliteRatha'&&u.k==='rathaM')).length;
-  score+=n>=3?55:n?18:-35;
- }
- if(k==='ut38'){
-  const n=arm.filter(u=>!u.ld&&u.hp>0&&PAIKS_UNITS.has(u.k)).length;
-  score+=n>=3?80:n?42:-30;
- }
- if(k==='imperialCamel'){
-  const camels=arm.filter(u=>u.k==='camel'&&u.hp>0&&!u.ld).length;
-  score+=camels>=3?45:camels?10:-50;
-  if(humanCav>=3)score+=20;
+ if(AI_STABLE_LINES.has(k)){
+  const [kind,minimum]=AI_STABLE_LINES.get(k);
+  const count=aiStableRecipients(k,arm,bl);
+  if(count<minimum)return 0;
+  const counter=kind==='camel'&&humanCav>=3?20:0;
+  return score+Math.min(40,count*8)+counter;
  }
  if(k==='eliteSteppe'){
   // Match the four-rider investment threshold for Paladin and Hussar.
@@ -479,6 +616,8 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
   const centres=bl.filter(b=>b.k==='tc'&&b.done&&b.hp>0);
   return centres.some(b=>b.hp<b.mh*.8)?95:25+15*centres.length;
  }
+ if(k==='ut44')return bl.some(b=>b.k==='dock'&&b.done&&b.hp>0)?75:0;
+ if(k==='ut43')return 35+25*bl.filter(b=>b.k==='castle'&&b.done&&b.hp>0).length;
  if(k==='ut31p')return 35+25*bl.filter(b=>b.k==='castle'&&b.done&&b.hp>0&&(b.mercKipchakClaims||0)<5).length;
  if(k==='ut28p'){
   const cutters=vil.filter(u=>u.o==='g'&&u.ct==='w'&&u.hp>0&&!u.ld).length;
@@ -520,8 +659,14 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
   const benefits=AI_CASTLE_RECIPIENTS.get(k);
   let count=my.filter(u=>u.hp>0&&!u.ld&&benefits(u.k,u)).length;
   for(const b of bl)if(b.done&&b.hp>0&&Array.isArray(b.q)){
-   for(const order of b.q)if(order&&benefits(order.k))count++;
+   for(const order of b.q)if(order&&benefits(order.k,order))count++;
   }
+  if(k==='xbow'||k==='arb')return count?score+(count>=4?26:0):0;
+  if(k==='elsk'||k==='imperialSkirmisher')return count?score:0;
+  if(k==='thumb')return count>=2?score+Math.min(count*5,25):0;
+  if(k==='parthianTactics')return count>=2?65+Math.min(count*5,25)+(humanRanged>=3?20:0):0;
+  if(k==='heavyCavArch')return count>=3?score+(civId===17?60:45):0;
+  if(k==='gambesons')return count>=2?55+Math.min(25,count*5)+(humanRanged>=3?30:0):0;
   if(k==='ut1')count+=bl.filter(b=>b.done&&b.hp>0&&B[b.k]?.atk==='tw').length;
   if(k==='ut26p'||k==='ut9p')count+=bl.filter(b=>b.done&&b.hp>0&&B[b.k]?.atk&&benefits(B[b.k].atk)).length;
   if(k==='ut3')count+=bl.filter(b=>b.done&&b.hp>0&&B[b.k]?.atk==='bta').length;
@@ -538,7 +683,8 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
   if(k==='ut14')return count>=6?55+Math.min(45,count*2):0;
   if(k==='ut16p'||k==='ut19')return count>=4?70+Math.min(45,count*5):0;
   if(k==='ut19p'&&count&&humanRanged>=3)return 100+Math.min(15,count*5);
-  if(eliteCiv)return count>=3?100+Math.min(count,10):0;
+  if(k==='cranequins')return count?70+Math.min(count,10)+(humanInf>=4?35:0):0;
+  if(eliteCiv||k==='eliteFireLancer'||k==='heavyRocketCart'||k==='eliteGenitour'||k==='eliteVarangian'||k==='heavyMountedXbow')return count>=3?100+Math.min(count,10):0;
   if(k==='ut24')return count>=2?100:count?54:0;
   // Corvinian Army converts the gold cost of future Huszars. Wait for sustained recruitment.
   if(k==='ut25')return count>=3?75+Math.min(count,10):0;
@@ -587,8 +733,15 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
  // economy can justify them even without a Monk army; other Monastery
  // research and small economies retain the normal composition penalty.
  const workerResearch=civId===36&&vil.length>=8&&(k==='sanctity'||k==='fervor');
- if(!workerResearch&&['sanctity','fervor','redemption','atonement','blockPrinting','illumination','theocracy'].includes(k)&&my.filter(u=>u.k==='mon').length<2)score-=35;
- if(k==='murderHoles'&&!bl.some(b=>b.k==='tower'||b.k==='castle'))score-=35;
+ if(!workerResearch&&['sanctity','fervor','redemption','atonement','blockPrinting','illumination','theocracy'].includes(k)){
+  const priests=k==='sanctity'||k==='fervor';
+  const sites=bl.filter(b=>b.done&&(b.k==='monastery'||b.k==='fchurch'));
+  const monks=my.filter(u=>u.hp>0&&!u.ld&&(u.k==='mon'||priests&&u.k==='warpriest')).length+
+   aiQueuedUnits(sites,'mon')+(priests?aiQueuedUnits(sites.filter(b=>b.k==='fchurch'),'warpriest'):0);
+  if(k==='theocracy'&&monks<2)return 0;
+  if(monks<2)score-=35;
+  if(monks&&k==='redemption'&&humanSiege>0)score+=40;
+ }
  return score
 }
 
@@ -597,5 +750,7 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,vil,bl,m
  * Keep all existing weights and weighted-selection random draws unchanged. */
 const PERS=[{v:1,g:1,n:1,r:1,tw:2,wl:56},{v:.85,g:.7,n:.8,r:.8,tw:2,wl:20,cv:1},{v:1,g:1.3,n:1.1,r:1.2,tw:4,wl:80,rg:1},{v:1.3,g:1.5,n:1.2,r:1.4,tw:2,wl:56},{v:.8,g:.45,n:.55,r:1,tw:1,wl:0},{v:1.1,g:1.8,n:1.4,r:1.6,tw:6,wl:110,rg:1},{v:1,g:1.1,n:.9,r:.35,tw:2,wl:12,cv:1}];
 const AIPN=['Balanced','Aggressive','Defensive','Economic','Rush','Turtle','Raider'],AIPD=['Even mix of economy and army.','Attacks earlier, favours melee and cavalry.','Builds towers and walls; strong defenders.','Big economy; attacks late with large armies.','Early small attack on a thin economy.','Heavy walls and towers; a very late, big attack.','Frequent cavalry and archer raids.'];
-const CATU={winged:'cav',dromon:'sg',condottiero:'inf',ghulam:'inf',leitis:'cav',coust:'cav',flemish:'inf',konnik:'cav',footkonnik:'inf',keshik:'cav',kipchak:'rng',steppe:'cav',flamecamel:'cav',petard:'sg',slinger:'rng',orgun:'sg',caravel:'sg',arambai:'rng',rattan:'rng',batele:'cav',eagle:'inf',cavarch:'rng',turtle:'sg',scout:'cav',knight:'cav',camel:'cav',mgd:'cav',cata:'cav',mamel:'cav',ele:'cav',eled:'cav',arc:'rng',xbow:'rng',lbow:'rng',skirm:'rng',hcan:'rng',jan:'rng',chuko:'rng',axe:'rng',boyar:'cav',tarkan:'cav',huszar:'cav',wagon:'cav',conq:'rng',genoa:'rng',plumed:'rng',gbeto:'rng',ram:'sg',mang:'sg',scor:'sg',treb:'sg',bomb:'sg'},PW=[{},{cav:1.6,inf:1.4,rng:.8},{rng:1.5,inf:1.2,cav:.6,sg:.7},{sg:1.2},{inf:1.8,cav:1,rng:.6,sg:.3},{rng:1.6,cav:.5,sg:.8},{cav:2.2,rng:1.2,inf:.5,sg:.6}];
+// Direct siege attackers get fortification orders and stay out of mobile escort duty.
+const AI_ASSAULT_SIEGE=new Set(['ram','mang','scor','treb','bomb','rocketCart']);
+const CATU={fireLancer:'inf',rocketCart:'sg',genitour:'rng',camelArcher:'rng',mountedXbow:'rng',ratha:'rng',rathaM:'cav',shrivamsha:'cav',centurion:'cav',monaspa:'cav',composite:'rng',winged:'cav',dromon:'sg',condottiero:'inf',ghulam:'inf',leitis:'cav',coust:'cav',flemish:'inf',konnik:'cav',footkonnik:'inf',keshik:'cav',kipchak:'rng',steppe:'cav',flamecamel:'cav',petard:'sg',slinger:'rng',orgun:'sg',caravel:'sg',arambai:'rng',rattan:'rng',batele:'cav',eagle:'inf',cavarch:'rng',turtle:'sg',scout:'cav',knight:'cav',camel:'cav',mgd:'cav',cata:'cav',mamel:'cav',ele:'cav',eled:'cav',arc:'rng',xbow:'rng',lbow:'rng',skirm:'rng',hcan:'rng',jan:'rng',chuko:'rng',axe:'rng',boyar:'cav',tarkan:'cav',huszar:'cav',wagon:'cav',conq:'rng',genoa:'rng',plumed:'rng',gbeto:'rng',ram:'sg',mang:'sg',scor:'sg',treb:'sg',bomb:'sg'},PW=[{},{cav:1.6,inf:1.4,rng:.8},{rng:1.5,inf:1.2,cav:.6,sg:.7},{sg:1.2},{inf:1.8,cav:1,rng:.6,sg:.3},{rng:1.6,cav:.5,sg:.8},{cav:2.2,rng:1.2,inf:.5,sg:.6}];
 function pickW(o){const w=o.map(k=>PW[aip][CATU[k]||'inf']||1),t=w.reduce((a,b)=>a+b,0);let r=S.r()*t;for(let i=0;i<o.length;i++){r-=w[i];if(r<=0)return o[i]}return o[o.length-1]}

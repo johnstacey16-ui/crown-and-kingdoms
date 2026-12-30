@@ -52,12 +52,12 @@ test('siege excludes friendly, destroyed and unfinished buildings; route work is
 
 // Wave staging/release contracts were previously in ai-siege-support.test.mjs.
 test('staged AI waves assign their siege target to siege units',()=>{
- assert.match(source,/const siegeLeader=sol\.find\(u=>\['ram','mang','scor','treb','bomb'\]\.includes\(u\.k\)\)/);
+ assert.match(source,/const siegeLeader=sol\.find\(u=>AI_ASSAULT_SIEGE\.has\(u\.k\)\)/);
  assert.match(source,/const siegeT=aiSiegeTarget\(siegeLeader,enemyBs,tgt\);A\.stg=\{t:S\.t,tg:tgt,siegeT\}/);
- assert.match(source,/\['ram','mang','scor','treb','bomb'\]\.includes\(u\.k\)&&A\.stg\.siegeT&&A\.stg\.siegeT\.hp>0\?A\.stg\.siegeT:A\.stg\.tg/);
+ assert.match(source,/AI_ASSAULT_SIEGE\.has\(u\.k\)&&valid\(stage\.siegeT\)\?stage\.siegeT:stage\.tg/);
 });
 
 test('only healthy present non-retreating wave members participate in staged release',()=>{
- assert.match(source,/\(A\.wu\|\|\[\]\)\.filter\(u=>u\.hp>0&&!u\.ld&&u\.k!=='mon'&&!u\.retreating/);
+ assert.match(source,/\(A\.wu\|\|\[\]\)\.filter\(u=>u&&u\.t===t&&u\.hp>0&&!u\.ld&&u\.k!=='mon'&&!u\.retreating/);
  assert.match(source,/A\.wu=\(A\.wu\|\|\[\]\)\.filter\(u=>u\.hp>0&&!u\.ld&&!u\.retreating/);
 });

@@ -19,7 +19,7 @@ const json=(run,expr)=>JSON.parse(run('JSON.stringify('+expr+')'));
 
 test('32 appended factions preserve old IDs, have independent paid Castle lines and Elite upgrades',()=>{
  const run=fixture();
- assert.equal(run('CIV.length'),43);
+ assert.equal(run('CIV.length'),45);
  assert.equal(run('CIV[28].n'),'Vietnamese');
  for(const [id,name,kind] of [[29,'Bulgarians','konnik'],[30,'Tatars','keshik'],[31,'Cumans','kipchak']]){
   assert.equal(run('CIV['+id+'].n'),name);
@@ -670,4 +670,19 @@ test('Elite Steppe Lancers keep wounds, rank, armour and training time through r
   assert.equal(run("addU(0,'steppe',25,22).hp"),hp);
   assert.equal(run("unitName('steppe',1)"),'Steppe Lancer');
  }
+});
+
+test('Bulgarian AI builds a single Krepost after completing its Castle',()=>{
+ const run=fixture();
+ run(`S.civ[1]=29;S.age[1]=2;allyCastle.done=false;
+  addB(1,'tc',45,45,true);
+  for(let i=0;i<16;i++)addU(1,'vil',41+i%4,40+Math.floor(i/4));
+  globalThis.forts=()=>S.bs.filter(b=>b.t===1&&b.k==='krepost');
+  aiTeam(1,10)`);
+ assert.equal(run('forts().length'),0);
+ run('allyCastle.done=true;aiTeam(1,10)');
+ assert.equal(run('forts().length'),1);
+ assert.ok(run("S.us.some(u=>u.t===1&&u.o==='b'&&u.tg===forts()[0])"));
+ run('aiTeam(1,10)');
+ assert.equal(run('forts().length'),1,'the foundation already counts');
 });

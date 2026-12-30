@@ -242,39 +242,43 @@ test('AI ranks its own researched unique-unit Elite upgrade without hardcoded ci
  assert.ok(run("aiTechnologyPriority('eliteLongbowman',"+context+")")>run("aiTechnologyPriority('eliteLongbowman', {..."+context.slice(1,-1)+",my:[]})"));
 });
 
-test('Frankish Imperial upgrades increase axe reach, health, armour and anti-infantry damage',()=>{
+test('Frankish Castle and Imperial upgrades increase axe reach, health, armour and anti-infantry damage',()=>{
  const {run}=fixture();
  run("S.civ=[0,1];S.age=[3,3];S.tech=[{},{}];S.res=S.res.map(()=>({f:10000,w:10000,g:10000,s:10000}));globalThis.frank=addU(0,'axe',42.5,42.5);globalThis.foeInf=addU(1,'mil',46.5,42.5);globalThis.foeCav=addU(1,'knight',49.5,42.5)");
- assert.equal(run("rsOf(castles[0]).includes('ut0p')"),true);
+ assert.equal(run("rsOf(castles[0]).includes('ordonnanceCompanies')"),true);
  assert.equal(run("rsOf(castles[0]).includes('eliteAxeman')"),true);
- assert.equal(run("rsOf(castles[1]).includes('ut0p')"),false);
+ assert.equal(run("rsOf(castles[1]).includes('ordonnanceCompanies')"),false);
  assert.equal(run("rsOf(castles[1]).includes('eliteAxeman')"),false);
- assert.equal(run("CK_GAME_COMMANDS.buildingOptions(S,0,castles[0]).some(o=>o.type==='research'&&o.value==='ut0p')"),true);
+ assert.equal(run("CK_GAME_COMMANDS.buildingOptions(S,0,castles[0]).some(o=>o.type==='research'&&o.value==='ordonnanceCompanies')"),true);
  assert.equal(run("CK_GAME_COMMANDS.buildingOptions(S,0,castles[0]).some(o=>o.type==='research'&&o.value==='eliteAxeman')"),true);
- assert.equal(run("CK_GAME_COMMANDS.buildingOptions(S,1,castles[1]).some(o=>o.value==='ut0p'||o.value==='eliteAxeman')"),false);
+ assert.equal(run("CK_GAME_COMMANDS.buildingOptions(S,1,castles[1]).some(o=>o.value==='ordonnanceCompanies'||o.value==='eliteAxeman')"),false);
  const enemyRes=run('JSON.stringify(S.res[1])');
- assert.equal(run("research(castles[1],'ut0p')"),false);
+ assert.equal(run("research(castles[1],'ordonnanceCompanies')"),false);
  assert.equal(run("research(castles[1],'eliteAxeman')"),false);
  assert.equal(run('JSON.stringify(S.res[1])'),enemyRes);
  const range=run('attackRange(frank)'),hp=run('frank.hp'),armor=run("combatArmor(frank,'p')");
  const baseInf=run("foeInf.hp=100;dmgT(frank,foeInf);100-foeInf.hp");
  const baseCav=run("foeCav.hp=100;dmgT(frank,foeCav);100-foeCav.hp");
  assert.equal(run("unitName('axe',0)"),'Throwing Axeman');
+ run('S.age[0]=1');
+ assert.equal(run("research(castles[0],'ordonnanceCompanies')"),false);
+ assert.equal(run("research(castles[0],'eliteAxeman')"),false);
  run('S.age[0]=2');
- assert.equal(run("research(castles[0],'ut0p')"),false);
+ assert.equal(run("research(castles[0],'ordonnanceCompanies')"),true);
+ assert.equal(run('S.res[0].f'),9600);
+ assert.equal(run('S.res[0].g'),9750);
+ run('upB(castles[0],TE.ordonnanceCompanies.t)');
+ assert.equal(run('S.tech[0].ordonnanceCompanies'),1);
+ assert.equal(range,5);
+ assert.equal(run('attackRange(frank)'),range);
+ assert.equal(run("attackRange({k:'axe',t:1})"),range);
  assert.equal(run("research(castles[0],'eliteAxeman')"),false);
  run('S.age[0]=3');
- assert.equal(run("research(castles[0],'ut0p')"),true);
- assert.equal(run('S.res[0].f'),9650);
- assert.equal(run('S.res[0].g'),9650);
- run('upB(castles[0],TE.ut0p.t)');
- assert.equal(run('S.tech[0].beardedAxes'),1);
- assert.equal(run('attackRange(frank)'),range+1);
- assert.equal(run("attackRange({k:'axe',t:1})"),range);
  assert.equal(run("research(castles[0],'eliteAxeman')"),true);
- assert.equal(run('S.res[0].f'),8700);
- assert.equal(run('S.res[0].g'),8900);
+ assert.equal(run('S.res[0].f'),8650);
+ assert.equal(run('S.res[0].g'),9000);
  run('upB(castles[0],TE.eliteAxeman.t)');
+ assert.equal(run('attackRange(frank)'),range+1);
  assert.equal(run('S.tech[0].eliteAxeman'),1);
  assert.equal(run('S.tech[0].atkb.axe'),1);
  assert.equal(run('S.tech[0].hpb.axe'),10);
@@ -289,18 +293,26 @@ test('Frankish Imperial upgrades increase axe reach, health, armour and anti-inf
  assert.equal(run('saveG()'),true);
  assert.equal(run('loadG()'),true);
  assert.equal(run("unitName('axe',0)"),'Elite Throwing Axeman');
- assert.equal(run("S.tech[0].beardedAxes"),1);
+ assert.equal(run("S.tech[0].ordonnanceCompanies"),1);
  assert.equal(run("attackRange(S.us.find(u=>u.t===0&&u.k==='axe'))"),range+1);
  assert.equal(run("combatArmor(S.us.find(u=>u.t===0&&u.k==='axe'),'p')"),armor+1);
 });
-test('AI prioritizes Frankish secondary/Elite technologies after training Throwing Axemen',()=>{
+test('AI prioritizes Frankish Elite Axeman after training Throwing Axemen',()=>{
  const {run}=fixture();
  run("S.civ=[0,1];S.age=[3,3];S.tech=[{},{}];globalThis.frankArmy=[{k:'axe',t:0,hp:50},{k:'axe',t:0,hp:50},{k:'axe',t:0,hp:50}]");
- for(const key of ['ut0p','eliteAxeman']){
+ for(const key of ['eliteAxeman']){
   const ctx="({arm:frankArmy,vil:[],bl:[],my:frankArmy,humanCav:0,humanRanged:0,humanSiege:0,humanInf:0,humanShips:[]})";
   const withArmy=run("aiTechnologyPriority('"+key+"',"+ctx+")");
   const noArmy=run("aiTechnologyPriority('"+key+"',{..."+ctx.slice(1,-1)+",my:[],arm:[]})");
   assert.ok(withArmy>noArmy,'AI prefers '+key+' with a real Throwing Axeman army');
+ }
+});
+
+test('Frankish AI demands Ordonnance Companies with a completed range',()=>{
+ const {run}=fixture();
+ run("S.civ=[0,1];S.age=[2,2];S.tech=[{},{}]");
+ for(const done of [false,true]){
+  assert.equal(run("aiResearchHasDemand(0,'ordonnanceCompanies',{my:[],arm:[],vil:[],bl:[{k:'rng',done:"+done+",hp:100}],humanShips:[]},S.res[0])"),done);
  }
 });
 
@@ -1088,4 +1100,80 @@ test('Japanese AI places a reachable camp at exactly the discounted budget',()=>
   assert.equal(run('builder.tg?.k'),kind);
   assert.equal(run('S.res[1].w'),0);
  }
+});
+
+test('Hunnic Tarkans retain wounds through Bloodlines, Elite research and a save round trip',()=>{
+ const {run}=fixture();
+ run("S.civ[0]=17;globalThis.rider=addU(0,'tarkan',24,24);rider.hp-=9;globalThis.stable=addB(0,'stable',35,35,true)");
+ assert.equal(run("train(castles[0],'tarkan')"),true);
+ assert.equal(run('castles[0].q[0].t'),14);
+ assert.equal(run('S.res[0].g'),9940);
+ assert.equal(run('unitSpeed(rider)'),1.4);
+ assert.equal(run('unitSight(rider)'),5);
+ assert.equal(run("combatArmor(rider,'m')"),1);
+ assert.equal(run("combatArmor(rider,'p')"),3);
+ run('cancelQ(castles[0])');
+ assert.equal(run("research(stable,'blood')"),true);
+ run('upB(stable,TE.blood.t)');
+ assert.equal(run('rider.hp'),111);
+ assert.equal(run("research(castles[0],'eliteTarkan')"),true);
+ run('upB(castles[0],TE.eliteTarkan.t)');
+ assert.equal(run('rider.hp'),161);
+ assert.equal(run('unitSight(rider)'),7);
+ assert.equal(run("combatArmor(rider,'p')"),4);
+ assert.equal(run('saveG()&&loadG()'),true);
+ assert.equal(run("S.us.find(u=>u.k==='tarkan').hp"),161);
+ run("globalThis.old={civ:[17],tech:[{blood:1,eliteTarkan:1,hpb:{tarkan:20}}],us:[{k:'tarkan',t:0,hp:121}]};migrateTarkanBalance(old)");
+ assert.equal(run('old.us[0].hp'),161);
+ assert.equal(run('old.tech[0].hpb.tarkan'),70);
+});
+
+test('Hunnic AI pays for a Stable raiding group against scouted enemy economy and counts queues',()=>{
+ const {run}=fixture();
+ run(`S.civ[1]=17;S.tech[1].ut17=1;popLimit=200;
+ globalThis.sites=[0,1,2,3].map(i=>addB(1,'stable',40+4*i,30,true));
+ addB(1,'tc',20,40,true);
+ globalThis.mill=addB(0,'mill',25,35,true);
+ S.ai[1].kn=new Set([mill]);
+ pickW=options=>options.find(k=>k==='knight')||options[0];
+ aiPlanMilitaryTraining(1,{my:[],vil:[],arm:[],bl:sites,R:S.res[1],humanArmy:[],humanShips:[],composition:{}})`);
+ assert.equal(run("sites.flatMap(b=>b.q).filter(q=>q.k==='tarkan').length"),3);
+ assert.equal(run("sites[3].q[0].k"),'knight');
+});
+
+test('Bloodlines covers the full mounted roster across training, wounds and saved games',()=>{
+ const {run,storage}=fixture();
+ run(`S.civ=[38,33];S.age=[1,1];globalThis.stable=addB(0,'stable',35,35,true);
+ globalThis.riders=Object.keys(U).filter(isMountedUnit);
+ globalThis.troops=riders.map((k,i)=>addU(0,k,12+i,40));
+ troops.forEach(u=>u.hp-=5);globalThis.original=troops.map(u=>u.hp);
+ globalThis.footsoldier=addU(0,'footkonnik',18,42)`);
+ assert.equal(run('JSON.stringify(riders.sort())===JSON.stringify(Object.keys(TE.blood.hpb).sort())'),true);
+ assert.equal(run("rsOf({k:'stable',t:1}).includes('blood')"),false);
+ assert.equal(run("research(stable,'blood')"),true);
+ assert.equal(run('stable.rs.t'),50);
+ run('upB(stable,49)');
+ assert.ok(run('troops.every((u,i)=>u.hp===original[i])'));
+ run('upB(stable,1)');
+ assert.ok(run('troops.every((u,i)=>u.hp===original[i]+20&&mhp(u)===u.hp+5)'));
+ assert.equal(run('footsoldier.hp'),run('U.footkonnik.hp'));
+ assert.equal(run("addU(0,'batele',34,45).hp"),run('U.batele.hp+20'));
+ assert.equal(run("saveG(false,'mounted')"),true);
+ const old=JSON.parse(storage.get('mounted'));
+ delete old.mountedBloodlines;
+ const added=JSON.parse(run('JSON.stringify(BLOODLINES_ADDITIONS)'));
+ for(const k of added)delete old.tech[0].hpb[k];
+ for(const u of old.us)if(added.includes(u.k))u.hp-=20;
+ storage.set('mounted',JSON.stringify(old));
+ assert.ok(run("loadG(false,'mounted')"));
+ assert.ok(run("S.us.filter(u=>u.t===0&&isMountedUnit(u.k)).every(u=>mhp(u)===U[u.k].hp+20&&[0,5].includes(mhp(u)-u.hp))"));
+ assert.ok(run("saveG(false,'mounted')&&loadG(false,'mounted')"));
+ assert.equal(run("S.tech[0].hpb.rathaM"),20);
+});
+
+test('Bloodlines AI values mounted archers without counting them as cavalry armour users',()=>{
+ const {run}=fixture();
+ run(`globalThis.score=(k,unit)=>aiTechnologyPriority(k,{arm:[1,2,3].map(()=>({k:unit,hp:40})),my:[],vil:[],bl:[],humanShips:[]})`);
+ assert.ok(run("score('blood','cavarch')>score('blood','arc')"));
+ assert.equal(run("score('armC','cavarch')"),run("score('armC','arc')"));
 });

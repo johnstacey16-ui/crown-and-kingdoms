@@ -131,7 +131,7 @@ test('allowed Bracer, Bloodlines and Husbandry affect existing soldier damage, H
  assert.equal(c('S.tech[0].atkR2'),1);
  assert.equal(c('attackRange(bow)'),rng+1,'Bracer immediately improves previously trained Archer');
  assert.equal(c("research(stables[0],'blood')"),true);
- c('upB(stables[0],40)');
+ c('upB(stables[0],TE.blood.t)');
  assert.equal(c('S.tech[0].blood'),1);
  assert.equal(c('mhp(knight)'),hp+20,'Bloodlines works for existing Knight');
  assert.equal(c("research(stables[0],'husb')"),true);

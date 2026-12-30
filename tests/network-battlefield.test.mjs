@@ -22,9 +22,9 @@ const setup=`
  globalThis.ids={worker:worker.netId,soldier:soldier.netId,guest:guest.netId,target:target.netId,hidden:hidden.netId};
  globalThis.worldHash=()=>CK_SIM_SYNC.worldCheckpoint(S,1).hash;
 `;
-function fixture(){
+function fixture(initial=setup){
  const {source,sandbox}=headlessGame();vm.createContext(sandbox);
- vm.runInContext(source+'\n'+read('assets')+'\n'+read('network-sync')+'\n'+read('network-commands')+'\n'+read('network-unit-projection')+'\n'+read('network-unit-render')+'\n'+read('network-unit-map')+'\n'+setup,sandbox);return sandbox;
+ vm.runInContext(source+'\n'+read('assets')+'\n'+read('network-sync')+'\n'+read('network-commands')+'\n'+read('network-unit-projection')+'\n'+read('network-unit-render')+'\n'+read('network-unit-map')+'\n'+initial,sandbox);return sandbox;
 }
 function mapFixture(c){
  const orders=[],draws=[],handlers={},canvas={style:{},setAttribute(){},addEventListener(name,fn){handlers[name]=fn},focus(){},
@@ -177,7 +177,8 @@ test('attack execution rechecks current team sight, hostility and stance before 
 
 test('authenticated construction charges the owner once, completes through normal simulation and exposes paid training/research',()=>{
  for(const team of [0,1]){
-  const c=fixture(),builder=team?c.ids.guest:c.ids.worker,point=team?{x:30,y:25}:{x:23,y:26};
+  // An unrestricted draw can grant Man-at-Arms for free at startup.
+  const c=fixture("civ=0;aiCiv=1;"+setup),builder=team?c.ids.guest:c.ids.worker,point=team?{x:30,y:25}:{x:23,y:26};
   const before=c.run('S.res['+team+'].w'),other=c.run('S.res['+(1-team)+'].w');
   const order={type:'build',entities:[builder],value:'bar',point};
   assert.equal(c.act(order,team),true);

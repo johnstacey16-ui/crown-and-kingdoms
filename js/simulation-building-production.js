@@ -10,6 +10,10 @@ function civilizationTeamWorkRate(b,kind='train',researchKey=null,world=S){
  for(const id of alliedCivilizationIds(b.t,world)){
   const civ=CIV[id];
   if(!civ)continue;
+  // One researched Kasbah suffices, even when multiple allies are Berbers.
+  if(id===43&&b.k==='castle'&&world.civ.some((source,t)=>source===43&&
+    (t===b.t||world.dip?.[b.t]?.[t]==='ally')&&world.tech?.[t]?.ut43))
+   rate*=TE.ut43.castleWorkRate;
   const buildingRate=civ.teamWork?.[b.k];
   if(Number.isFinite(buildingRate)&&buildingRate>0)rate*=buildingRate;
   if(kind==='research'&&researchKey!=='age'&&Number.isFinite(civ.teamResearch)&&civ.teamResearch>0)
@@ -61,9 +65,16 @@ function applyProductionRally(u,rally,producer=null){
   return;
  }
  const n=rally.t,worker=n&&canGatherResource(u.k,n);
- if(worker&&n.amt>0&&S.nd[n.y*W+n.x]===n&&knownResource(u,n)&&
+ if(worker&&['w','f','g','s'].includes(n.k)&&knownResource(u,n)&&
    (!n.fm||n.t===u.t)&&(!n.trap||n.t===u.t)){
-  u.o='g';u.tg=n;u.ct=n.k;return;
+  if(n.amt>0&&S.nd[n.y*W+n.x]===n&&resourceHasWorksite(u,n)){
+   u.o='g';u.tg=n;u.ct=n.k;return;
+  }
+  const sight=S.humanTeams?.includes(u.t)?globalThis.CK_GAME_COMMANDS?.visibility(S,u.t,W,H):u.t===0?S.ex:null;
+  if(sight){
+   const alt=nearbyResourceOrder(u,n,sight);
+   if(alt){orderResourceWork(u,alt.n,alt.route);return}
+  }
  }
  const route=path(u,gp(rally.x,rally.y,1.5));
  if(route){u.o='m';u.p=route;if(merchant){u.tradePaused=false;u.manualTradeMove=true}}

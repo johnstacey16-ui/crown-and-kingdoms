@@ -47,9 +47,7 @@ if(b.cg?.length){
   if(S.vt%15===0&&unload(b,true)&&b.t===0)note('Occupants leaving a badly damaged House');
  }else healGarrison(b,dt);
 }
- if(b.k==='tc'&&S.civ?.[b.t]===32&&!b.lithFoodGranted){
-  S.res[b.t].f+=100;b.lithFoodGranted=true;
- }
+ if(b.k==='tc'&&S.civ?.[b.t]===32&&!b.lithFoodGranted)grantLithuanianTownFood(b);
 if(b.k==='feitoria'&&S.civ?.[b.t]===26){
  S.res[b.t].f+=1.6*dt;S.res[b.t].w+=.7*dt;
  S.res[b.t].g+=dt;S.res[b.t].s+=.3*dt;
@@ -76,11 +74,12 @@ if(b.k==='castle'&&S.civ?.[b.t]===6&&S.tech[b.t]?.ut6p){
 }
 const ak=b.k==='donjon'&&S.age[b.t]<1?null:B[b.k].atk;
  const dockShips=b.k==='dock'?(b.cg||[]).filter(u=>u?.hp>0&&u.ld===b&&buildingGarrisonAccepts(b,u)).length:0;
+ const dockArrows=dockShips+Number(b.k==='dock'&&S.civ?.[b.t]===44&&!!S.tech[b.t]?.ut44);
  const churchVillagers=b.k==='fchurch'?(b.cg||[]).filter(u=>u?.hp>0&&u.k==='vil'&&u.ld===b).length:0;
  const churchRelics=b.k==='fchurch'?(S.rel||[]).filter(q=>q?.m===b).length:0;
- if(ak&&(b.k!=='dock'||dockShips>0)&&(b.k!=='fchurch'||churchVillagers+churchRelics>0)){b.cd=(b.cd||0)-dt;if(b.cd<=0){const o={k:ak,t:b.t,x:b.x+b.s/2,y:b.y+b.s/2},e=foe(o,attackRange(o),b);if(e&&!e.q){const teutonInfantry=b.k==='castle'&&S.civ?.[b.t]===5&&S.tech[b.t]?.ut5;
+ if(ak&&(b.k!=='dock'||dockArrows>0)&&(b.k!=='fchurch'||churchVillagers+churchRelics>0)){b.cd=(b.cd||0)-dt;if(b.cd<=0){const o={k:ak,t:b.t,x:b.x+b.s/2,y:b.y+b.s/2},e=foe(o,attackRange(o),b);if(e&&!e.q){const teutonInfantry=b.k==='castle'&&S.civ?.[b.t]===5&&S.tech[b.t]?.ut5;
  const yasama=b.k==='tower'&&S.civ?.[b.t]===11&&S.tech[b.t]?.ut11;
- const na=ak==='bta'?1:b.k==='dock'?dockShips:b.k==='fchurch'?(churchVillagers?1:0)+Math.min(5,churchRelics):
+ const na=ak==='bta'?1:b.k==='dock'?dockArrows:b.k==='fchurch'?(churchVillagers?1:0)+Math.min(5,churchRelics):
   1+(yasama?2:0)+Math.min(8,(b.cg||[]).filter(c=>c&&c.hp>0&&c.ld===b&&c.t===b.t&&U[c.k]&&((U[c.k].rng>2&&U[c.k].dmg>3)||(teutonInfantry&&INFARM.has(c.k)))).length);
  if(b.k==='tower'&&S.civ?.[b.t]===42&&S.tech[b.t].ut42)o.svanPiercing=true;
  for(let q=0;q<na;q++){
@@ -121,7 +120,7 @@ if(b.rs){b.rs.t-=dt*(typeof buildingResearchRate==='function'?buildingResearchRa
   }
  }if(b.t===0){note(AG[S.age[0]].n+' reached!');rumble(500,.7,.7);{const tc0=S.bs.find(x=>x.t===0&&x.k==='tc');if(tc0)emit('spark',tc0.x+1.5,tc0.y+1.5,40,{s:4,vz:5,l:1.2,c:'#f2c14e',r:2.4})}if(b.t===0)sfx('age')}}else{
  const T0=S.tech[b.t],e=TE[k];
- if(S.civ?.[b.t]===19&&b.k==='monastery'&&!T0[k]&&B.monastery.rs.includes(k))
+ if(S.civ?.[b.t]===19&&isMonasteryResearchSite(b)&&!T0[k]&&B.monastery.rs.includes(k))
   applyTechnologyUnitStats(b,{hpb:{mon:5}});
  const camelTier=S.civ?.[b.t]===8?(k==='hcamel'?'camel':k==='eliteMameluke'?'mamel':null):null;
  const mongolTier=S.civ?.[b.t]===2?(k==='lcav'||k==='huss'?'scout':k==='eliteSteppe'?'steppe':null):null;

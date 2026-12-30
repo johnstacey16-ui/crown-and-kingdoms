@@ -58,6 +58,19 @@ case'blade':{
   g.restore();
  }
  break}
+case'fireLance':{
+ g.save();g.translate(hx,hyv);g.rotate(st===2&&sw?-.14:-.94);
+ g.fillStyle='#634125';g.fillRect(-12,-1,35,2);
+ g.fillStyle='#292833';g.fillRect(11,-2.5,10,5);
+ g.fillStyle='#d99a43';for(const x of [12,18])g.fillRect(x,-3,1.5,6);
+ pg(g,[[21,-2],[29,0],[21,2]],'#d3e1ed',E,.6);
+ g.restore();break}
+case'karambit':{
+ g.save();g.translate(hx,hyv);g.rotate(st===2?(sw?-.6:1.2):.45);
+ g.fillStyle='#dcebef';g.strokeStyle=E;g.lineWidth=.85;
+ g.beginPath();g.moveTo(1,0);g.quadraticCurveTo(12,1,9,10);
+ g.quadraticCurveTo(8,5,1,3);g.closePath();g.fill();g.stroke();
+ g.fillStyle='#deac58';g.fillRect(-1,-1,3,5);g.restore();break}
 case'shotel':{
  g.save();g.translate(hx,hyv);g.rotate(st===2?(sw?.35:-1.25):-.6);
  g.fillStyle=lin(g,3,-8,15,2,'#fff9de','#8897a4');g.strokeStyle=E;g.lineWidth=.8;
@@ -65,10 +78,31 @@ case'shotel':{
  g.quadraticCurveTo(20,2,2,2);g.closePath();g.fill();g.stroke();
  g.fillStyle='#deb564';g.fillRect(0,-2,3,5);g.restore();break}
 case'sword':{const a=st===2?(sw?.4:-1.5):-.45;g.save();g.translate(hx,hyv);g.rotate(a);pg(g,[[0,-1.1],[14,-.8],[16.5,0],[14,.8],[0,1.1]],lin(g,0,-1,0,1,'#f4f4f8','#9a9aa6'),E,.5);g.fillStyle='#c9a24a';g.fillRect(-1.2,-3.2,2.4,6.4);g.restore();break}
-case'axe':{const a=st===2?(sw?.6:-1.6):-.5;g.save();g.translate(hx,hyv);g.rotate(a);g.strokeStyle='#6a4a2a';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(12,0);g.stroke();pg(g,[[9,-1],[14,-5],[15,4],[9,1]],'#aab0ba',E,.6);g.restore();break}
+case'axe':{if(k==='varangian'){
+ // Long bearded axe with a hooked lower edge and copper socket.
+ g.save();g.translate(hx,hyv);g.rotate(st===2?(sw?.48:-1.72):-.85);
+ g.strokeStyle='#482b21';g.lineWidth=2.5;g.beginPath();g.moveTo(-5,0);g.lineTo(13,0);g.stroke();
+ g.fillStyle='#b77941';g.fillRect(10,-2,3,4);
+ pg(g,[[10,-1],[9,-4],[15,-5],[16,-1],[15,4],[9,6],[11,2]],'#889eaa',E,.8);
+ pg(g,[[15,-5],[17,-1],[16,4],[9,6],[14,3],[15,0]],'#e5f4fa',E,.4);
+ g.restore();break
+}
+const a=st===2?(sw?.6:-1.6):-.5;g.save();g.translate(hx,hyv);g.rotate(a);g.strokeStyle='#6a4a2a';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(12,0);g.stroke();pg(g,[[9,-1],[14,-5],[15,4],[9,1]],'#aab0ba',E,.6);g.restore();break}
 case'spear':{const t=st===2&&sw?7:0;g.strokeStyle='#8a6a3a';g.lineWidth=1.8;g.beginPath();g.moveTo(hx-2-t*.2,hyv+9);g.lineTo(hx+2+t,hyv-24);g.stroke();pg(g,[[hx+1+t,hyv-24],[hx+3+t,hyv-24],[hx+2+t,hyv-31]],'#d8dae0',E,.6);break}
 case'jav':{if(k==='arambai'&&sw)break;const t=st===2&&sw?6:0;g.strokeStyle='#8a6a3a';g.lineWidth=1.5;g.beginPath();g.moveTo(hx-3,hyv+6);g.lineTo(hx+3+t,hyv-16);g.stroke();pg(g,[[hx+2+t,hyv-16],[hx+4+t,hyv-16],[hx+3+t,hyv-21]],'#d0d2d8',E,.5);break}
 case'bow':case'lbow':{const tall=o.wpn==='lbow'?15:11,pull=st===2?(sw?-3:3):0;g.strokeStyle='#6a4a22';g.lineWidth=1.8;g.beginPath();g.moveTo(hx+2,hyv-tall);g.quadraticCurveTo(hx+7-pull*.3,hyv,hx+2,hyv+tall);g.stroke();g.strokeStyle='#eee';g.lineWidth=.6;g.beginPath();g.moveTo(hx+2,hyv-tall);g.lineTo(hx+pull,hyv);g.lineTo(hx+2,hyv+tall);g.stroke();if(st===2&&!sw){g.strokeStyle='#d8c890';g.lineWidth=1;g.beginPath();g.moveTo(hx+pull,hyv);g.lineTo(hx+14,hyv);g.stroke()}break}
+case'mountedXbow':{
+ // A recurved steel prod, brass lock and sliding string on a walnut tiller.
+ const fired=st===2&&sw;
+ g.save();g.translate(hx,hyv);g.rotate(st===2?0:-.28);
+ pg(g,[[-7,-1],[14,-1],[14,1],[-2,1],[-7,3]],'#99532d',E,.8);
+ g.strokeStyle='#f2ddb4';g.lineWidth=.8;g.beginPath();
+ g.moveTo(8,-8);g.lineTo(fired?11:1,0);g.lineTo(8,8);g.stroke();
+ g.strokeStyle='#b8ced8';g.lineWidth=2;g.beginPath();
+ g.moveTo(8,-8);g.quadraticCurveTo(15,0,8,8);g.stroke();
+ g.fillStyle='#e8b551';g.fillRect(0,-1,3,3);
+ if(!fired){g.fillStyle='#ebdbba';g.fillRect(2,-2,14,1)}
+ g.restore();break}
 case'xbow':g.fillStyle='#6a4a2a';g.fillRect(hx-3,hyv-1.2,13,2.4);g.strokeStyle='#3a2a18';g.lineWidth=1.6;g.beginPath();g.moveTo(hx+6,hyv-7);g.lineTo(hx+8,hyv);g.lineTo(hx+6,hyv+7);g.stroke();break;
 case'gun':g.fillStyle='#3a3a40';g.fillRect(hx-3,hyv-2,15,3.6);g.fillStyle='#6a4a2a';g.fillRect(hx-6,hyv-1.5,5,3);if(st===2&&sw){g.fillStyle='#ffd24a';g.beginPath();g.arc(hx+16,hyv-.5,3,0,7);g.fill()}break;
 case'mace':{
@@ -144,7 +178,7 @@ if(sourceKind==='flamecamel'){
  pg(g,[[-6,-20-bob],[-2,-29-bob-flicker*.5],[1,-21-bob],[4,-30-bob],[6,-19-bob]],
   '#ffd16c',null);
 }
-g.restore();const rk=sourceKind==='conq'||sourceKind==='tarkan'||sourceKind==='huszar'||sourceKind==='arambai'?sourceKind:k==='cavarch'?'cavarch':k==='mgd'||k==='eled'?'arc':k==='cata'?'tk':k==='ele'?'arc':k==='camel'||k==='mamel'?'spear':k==='knight'?'tk':'spear';g.save();g.translate(-1,(ele?-33:-12));g.scale(.88,.88);man(g,rk,tc,st===2?2:0,fr,true);g.restore()}
+g.restore();const rk=sourceKind==='genitour'||sourceKind==='camelArcher'||sourceKind==='mountedXbow'||sourceKind==='conq'||sourceKind==='tarkan'||sourceKind==='huszar'||sourceKind==='arambai'?sourceKind:k==='cavarch'?'cavarch':k==='mgd'||k==='eled'?'arc':k==='cata'?'tk':k==='ele'?'arc':k==='camel'||k==='mamel'?'spear':k==='knight'?'tk':'spear';g.save();g.translate(-1,(ele?-33:-12));g.scale(.88,.88);man(g,rk,tc,st===2?2:0,fr,true);g.restore()}
 function sgp(g,k,tc,st,fr,packed=false){const E='#1a1410',ph=fr/4*6.2832,mv=st===1,wood=lin(g,0,-16,0,-6,'#8a6232','#4a3018'),at=st===2&&fr;const wheel=(x,y,r)=>{g.fillStyle='#3a2a18';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='#7a5a2a';g.lineWidth=1.2;for(let i=0;i<4;i++){const a=i*1.57+(mv?ph:0);g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*r*.9,y+Math.sin(a)*r*.9);g.stroke()}g.beginPath();g.arc(x,y,r,0,7);g.stroke()};
 if(k==='orgun'){
  pg(g,[[-18,-11],[18,-11],[16,-5],[-16,-5]],wood,E,1);
@@ -309,6 +343,24 @@ function paintSiegeTower(g,team,walking,frame){
  g.restore();
 }
 function paintUnit(g,k,tc,st,fr,elite=false){
+ if(k==='rocketCart'){
+  g.save();g.translate(st===2&&fr===1?-2:0,0);
+  g.fillStyle='#563820';g.fillRect(-16,-12,34,5);
+  for(const x of [-11,11]){
+   g.fillStyle='#32251e';g.beginPath();g.arc(x,-6,6,0,7);g.fill();
+   g.fillStyle='#daaa63';g.beginPath();g.arc(x,-6,3,0,7);g.fill();
+  }
+  g.translate(-2,-21);g.rotate(-.37);
+  g.fillStyle=tc;g.fillRect(-12,-10,23,22);
+  for(let i=0;i<4;i++){
+   const y=i*5-9;
+   g.fillStyle='#332c28';g.fillRect(-16,y,32,4);
+   g.fillStyle='#dbab5d';g.fillRect(-11,y,2,4);
+   pg(g,[[16,y],[21,y+2],[16,y+4]],'#cc5035','#532922',.6);
+   if(st===2&&fr===1)pg(g,[[-16,y],[-25,y+2],[-16,y+4]],'#ffd756',null);
+  }
+  g.restore();return
+ }
  if(k==='siegeTower'){paintSiegeTower(g,tc,st===1,fr);return}
  if(k==='ratha'||k==='rathaM'){paintRatha(g,k,tc,st,fr);return}
  if(U[k].sh)shp(g,k,tc,st,fr,elite);else if(k==='ram'||k==='mang'||k==='scor'||k==='treb'||k==='bomb'||k==='cart'||k==='wagon'||k==='orgun'||k==='husswagon'||k==='houfnice')sgp(g,k,tc,st,fr);else if(U[k].mt||k==='scout'||k==='knight'||k==='camel'||k==='mgd'||k==='cata'||k==='ele'||k==='mamel'||k==='eled'||k==='conq')mnt(g,k,tc,st,fr);else man(g,k,tc,st,fr)}
@@ -322,6 +374,7 @@ Object.assign(MP,{
  warpriest:{cloth:'#ba9b8f',pant:'#5a4752',helm:'hood',wpn:'mace',shield:'round',tab:1},
  monaspa:{cloth:'#64896c',pant:'#3b5146',helm:'cone',wpn:'spear',shield:'kite',mail:1,tab:1},
  centurion:{cloth:'#8e3e35',pant:'#54372d',helm:'great',wpn:'spear',shield:'round',mail:1,tab:1},
+ varangian:{cloth:'#417375',pant:'#372d35',helm:'cone',wpn:'axe',shield:'round',mail:1,cape:'#953e33',tab:1},
  legionary:{cloth:'#a85941',pant:'#4b3130',helm:'helm',wpn:'sword',shield:'kite',mail:1,tab:1},
  chakram:{cloth:'#9d7547',pant:'#5c4c32',helm:'band',wpn:'chakram',shield:'none',tab:1},
  urumi:{cloth:'#a56e45',pant:'#4b473c',helm:'band',wpn:'urumi',shield:'round',mail:1,tab:1},
@@ -341,6 +394,11 @@ Object.assign(MP,{
  rattan:{cloth:'#377c56',pant:'#3b4631',helm:'hood',wpn:'bow',quiv:1},
  orgun:{cloth:'#826f5d',pant:'#484540',helm:'kettle',wpn:'gun'},
  eagle:{cloth:'#87663b',pant:'#4a3628',helm:'feather',wpn:'spear',shield:'round',cape:'#9b6730',tab:1},
+ fireLancer:{cloth:'#95412b',pant:'#303344',helm:'cone',wpn:'fireLance',tab:1,mail:1},
+ karambit:{cloth:'#ae4931',pant:'#243e48',helm:'band',wpn:'karambit',tab:1},
+ genitour:{cloth:'#bb6336',pant:'#4e3430',helm:'band',wpn:'jav',shield:'round',tab:1,cape:'#334c60'},
+ camelArcher:{cloth:'#227a80',pant:'#67472d',helm:'hood',wpn:'bow',quiv:1,cape:'#d6a35b'},
+ mountedXbow:{cloth:'#32616a',pant:'#463631',helm:'kettle',mail:1,tab:1,wpn:'mountedXbow',cape:'#743d2a'},
  cavarch:{cloth:'#77563d',pant:'#5e4632',helm:'hood',wpn:'bow',quiv:1},
  conq:{cloth:'#8a3a2a',pant:'#2a2a30',helm:'kettle',wpn:'gun',mail:1,tab:1},genoa:{cloth:'#3a6a9a',pant:'#2a3a4a',helm:'kettle',wpn:'xbow',mail:1,tab:1,shield:'kite'},huskarl:{cloth:'#5a5a6a',pant:'#3a3a40',helm:'great',wpn:'axe',shield:'round',mail:1},jaguar:{cloth:'#b08a2a',pant:'#6a4a2a',helm:'feather',wpn:'macuahuitl',shield:'round'},plumed:{cloth:'#2a8a6a',pant:'#4a3a24',helm:'feather',wpn:'bow',quiv:1},kamayuk:{cloth:'#a0603a',pant:'#5a4030',helm:'band',wpn:'spear',shield:'kite'},shotel:{cloth:'#3a8a3a',pant:'#2a2a30',helm:'band',wpn:'shotel'},gbeto:{cloth:'#8a6a2a',pant:'#4a3a24',helm:'band',wpn:'blade'},huszar:{cloth:'#a0302a',pant:'#372b28',helm:'cone',wpn:'sword',shield:'round',mail:1}});
 const USZ=k=>k==='siegeTower'?[100,110]:U[k].sh?[110,90]:k==='ele'||k==='eled'||k==='ballistaEle'?[130,120]:(k==='ram'||k==='mang'||k==='scor'||k==='treb'||k==='bomb'||k==='cart'||k==='wagon'||k==='orgun')?[100,90]:(U[k].mt||k==='scout'||k==='knight'||k==='camel'||k==='mgd'||k==='cata'||k==='mamel'||k==='conq')?[90,86]:[56,72];

@@ -6,15 +6,20 @@
 // during this pass, but it cannot change the field army until a later tick.
 function aiLandCounterOrder(civ,composition,powderThreat,owned){
  const {humanCav,humanRanged,humanSiege,humanInf}=composition;
+ const antiCavalry=['spear','camel'];
+ if(civ===3||civ===7)antiCavalry.push('varangian');
+ if([10,24,28].includes(civ))antiCavalry.push('fireLancer');
+ const antiInfantry=['mountedXbow','slinger','mang','scor','arc'];
+ if(civ===10||civ===24)antiInfantry.unshift('rocketCart');
  const plans=[
   {threat:powderThreat,minimum:2,units:['condottiero']},
-  {threat:humanCav,minimum:2,units:['spear','camel']},
+  {threat:humanCav,minimum:2,units:antiCavalry},
   {threat:civ===18?humanRanged:0,minimum:3,units:['huskarl']},
   {threat:humanRanged,minimum:3,units:['ghulam']},
-  {threat:humanRanged,minimum:3,units:['skirm','knight','cata']},
-  {threat:humanSiege,minimum:1,units:['knight','mil','scout']},
+  {threat:humanRanged,minimum:3,units:['genitour','skirm','knight','cata']},
+  {threat:humanSiege,minimum:1,units:civ===40?['knight','mil','legionary','scout']:['knight','mil','scout']},
   {threat:civ===17?humanInf:0,minimum:4,units:['cavarch']},
-  {threat:humanInf,minimum:4,units:['slinger','mang','scor','arc']}
+  {threat:humanInf,minimum:4,units:antiInfantry}
  ];
  const choices=[];
  for(const {threat,minimum,units} of plans){
@@ -30,7 +35,8 @@ function aiLandCounterOrder(civ,composition,powderThreat,owned){
 }
 
 function aiDockTrainingChoice(t,options,humanShips,owned,total){
- const escorts=owned('gal')+owned('fire');
+ const escorts=['gal','fire','longship','hulk','turtle','caravel','thirisadai']
+  .reduce((n,k)=>n+owned(k),0);
  const cannonReady=S.age[t]>=3&&S.tech[t]?.chem&&options.includes('cgal');
  if(escorts&&(options.includes('dromon')||cannonReady)&&aiCoastalSiegeTargets(t).length){
   if(options.includes('dromon')&&total('dromon')<3)return 'dromon';
@@ -45,6 +51,12 @@ function aiDockTrainingChoice(t,options,humanShips,owned,total){
     total('fire')<Math.min(6,enemyShips*2))return 'fire';
  // Unlike land counters, fleet responses have a fixed preference order.
  if(enemyFire&&options.includes('longship'))return 'longship';
+ // Add one regional escort per three standard escorts against larger fleets.
+ if(enemyShips>=3){
+  const quota=1+Math.floor((total('gal')+total('fire'))/3);
+  const regional=['caravel','thirisadai','turtle','longship','hulk'].find(k=>options.includes(k)&&total(k)<quota);
+  if(regional)return regional;
+ }
  if(options.includes('gal'))return 'gal';
 }
 
@@ -56,6 +68,9 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
  const queuedUnits=k=>aiQueuedUnits(bl,k);
  const total=k=>owned(k)+queuedUnits(k);
  const known=S.ai?.[t]?.kn;
+ // Commit a small raiding group only against an economy already scouted.
+ const raidTarget=S.civ?.[t]===17&&known&&[...known].some(b=>b&&b.hp>0&&b.done&&
+  ['mill','mine','lumber','market','house','dock'].includes(b.k)&&isHostile(t,b.t));
  const breaching=arm.length>=8&&known&&[...known].some(b=>aiPetardWall(t,b));
  const needSiegeTower=breaching&&arm.filter(u=>INFARM.has(u.k)).length>=8&&
   !total('siegeTower')&&[...known].some(b=>siegeTowerEligibleWall(t,b));
@@ -80,6 +95,8 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
    case 'demo': return total(k)<3;
    case 'gal': return total(k)<Math.min(12,Math.max(4,2+2*navalThreatCount));
    case 'fire':
+   case 'caravel':
+   case 'thirisadai':
    case 'longship':
    case 'hulk':
    case 'turtle': return total(k)<Math.min(8,Math.max(3,2+navalThreatCount));
@@ -102,6 +119,7 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
   if(!options.length)continue;
 
   let choice=['mercKipchak','siegeTower','petard'].find(k=>options.includes(k));
+  if(!choice&&raidTarget&&total('tarkan')<3&&options.includes('tarkan'))choice='tarkan';
   if(!choice&&b.k==='dock'){
    choice=aiDockTrainingChoice(t,options,humanShips,owned,total);
   }else if(!choice){
@@ -118,7 +136,7 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
 // These early investments can proceed while the AI saves for the next age.
 const AI_AGE_SAVING_EXCEPTIONS=new Set(['loom','gath','wheel','axe','saw']);
 // A zero score for these technologies means there is no current beneficiary.
-const AI_CONDITIONAL_RESEARCH=new Set(['ut2','eliteSteppe','ut17','ut18','ut18p','ut26']);
+const AI_CONDITIONAL_RESEARCH=new Set(['ut0','ut39','ut42','ut38p','hoardings','theocracy','ut2','eliteSteppe','ut17','ut18','ut18p','ut26']);
 
 function aiPlanResearch(t,{my,vil,arm,bl,tc,R,humanShips,composition}){
  const {humanCav,humanRanged,humanSiege,humanInf}=composition;
@@ -149,7 +167,9 @@ function aiPlanResearch(t,{my,vil,arm,bl,tc,R,humanShips,composition}){
 
    // The roster is fixed for this pass. Resources and queues change at each site.
    techContext.armyCounts??=aiResearchArmyCounts(arm);
+   if(b.k==='smith')techContext.smithCounts??=aiBlacksmithCounts(t,my,bl);
    const score=techPriority(k);
+   if(b.k==='smith'&&!score)continue;
    if(!score&&(aiArmyDependentCastleTech(k)||AI_CONDITIONAL_RESEARCH.has(k)))continue;
    // Strict comparison keeps the first menu entry on ties, as in a stable sort.
    if(score>bestScore){

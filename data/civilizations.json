@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "inventoryVersion": "ck-current-medieval-roster-43-v1",
-  "description": "43 partial medieval civilizations (stable IDs 0–42), including Armenian and Georgian unique troops, research and combat mechanics. Mule Cart dedicated artwork and detailed automation balance, finished Fortified Church artwork, exact patch rules, original painted art and Xbox hardware acceptance remain incomplete.",
+  "inventoryVersion": "ck-current-medieval-roster-45-v1",
+  "description": "45 partial medieval civilizations (stable IDs 0–44), including Armenian and Georgian unique troops, research and combat mechanics. Mule Cart dedicated artwork and detailed automation balance, finished Fortified Church artwork, exact patch rules, original painted art and Xbox hardware acceptance remain incomplete.",
   "rulesets": [
     {
       "id": "medieval",
@@ -19,6 +19,27 @@
   "regionalUnitAccess": {
     "implementation": "partial",
     "entries": [
+      {
+        "unit": "fireLancer",
+        "civilizations": [10,24,28],
+        "buildings": ["bar"],
+        "source": "https://aoe2civs.com/unit/fire-lancer",
+        "note": "Castle Age infantry with an Imperial Elite upgrade."
+      },
+      {
+        "unit": "rocketCart",
+        "civilizations": [10,24],
+        "buildings": ["siege"],
+        "source": "https://aoe2civs.com/unit/rocket-cart",
+        "note": "Castle Age siege weapon with an Imperial Heavy upgrade."
+      },
+      {
+        "unit": "varangian",
+        "civilizations": [3,7],
+        "buildings": ["bar"],
+        "source": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-185872/",
+        "note": "Castle Age infantry for Byzantines and Vikings, with an Imperial Elite upgrade."
+      },
       {
         "unit": "flamecamel",
         "civilizations": [30],
@@ -56,17 +77,7 @@
       },
       {
         "unit": "camel",
-        "civilizations": [
-          2,
-          3,
-          4,
-          8,
-          9,
-          13,
-          22,
-          23,
-          39
-        ],
+        "civilizations": [2,3,4,8,9,13,22,23,39,43],
         "buildings": [
           "stable"
         ],
@@ -88,37 +99,24 @@
       },
       {
         "unit": "cavarch",
+        "civilizations": [2,3,4,8,9,10,11,12,13,16,17,18,22,23,24,25,27,28,29,30,31,32,43,44],
+        "buildings": [
+          "rng"
+        ],
+        "source": "https://liquipedia.net/ageofempires/Recurve_Bow",
+        "note": "Provisional non-Mesoamerican Cavalry Archer availability; exact individual faction exclusions remain partial"
+      },
+      {
+        "unit": "mountedXbow",
         "civilizations": [
           0,
           1,
-          2,
-          3,
-          4,
           5,
           6,
           7,
-          8,
-          9,
-          10,
-          11,
-          12,
-          13,
           14,
           15,
-          16,
-          17,
-          18,
-          22,
-          23,
-          24,
-          25,
           26,
-          27,
-          28,
-          29,
-          30,
-          31,
-          32,
           33,
           34,
           35,
@@ -127,8 +125,8 @@
         "buildings": [
           "rng"
         ],
-        "source": "https://liquipedia.net/ageofempires/Recurve_Bow",
-        "note": "Provisional non-Mesoamerican Cavalry Archer availability; exact individual faction exclusions remain partial"
+        "source": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-185872/",
+        "note": "Castle Age Archery Range replacement for the Cavalry Archer. Heavy upgrade and Cranequins have separate eligibility."
       },
       {
         "unit": "turtle",
@@ -154,13 +152,7 @@
       },
       {
         "unit": "batele",
-        "civilizations": [
-          12,
-          27,
-          28,
-          37,
-          38
-        ],
+        "civilizations": [12,27,28,37,38,44],
         "buildings": [
           "stable"
         ],
@@ -282,7 +274,7 @@
         "cavalryArmor": "cp",
         "melee": "fib"
       },
-      "secondUniqueTechnology": "ut0p",
+      "secondUniqueTechnology": "ordonnanceCompanies",
       "eliteUpgrade": "eliteAxeman"
     },
     {
@@ -1001,7 +993,7 @@
       "researchFlags": {
         "archery": "xa",
         "coreMilitary": "mltcphvaesku",
-        "field": "rbh",
+        "field": "rh",
         "monastery": "dfrsvitm",
         "university": "msgkfcbh",
         "blacksmith": "irc",
@@ -1111,7 +1103,7 @@
       "researchFlags": {
         "archery": "xa",
         "coreMilitary": "mltphvesu",
-        "field": "rh",
+        "field": "rbh",
         "monastery": "dfrasvbitm",
         "university": "msgkfcbh",
         "blacksmith": "irc",
@@ -1133,7 +1125,7 @@
       "researchFlags": {
         "archery": "xt",
         "coreMilitary": "mltphvesu",
-        "field": "rh",
+        "field": "rbh",
         "monastery": "dfrasvbitm",
         "university": "msgkfcbh",
         "blacksmith": "irc",
@@ -1177,7 +1169,7 @@
       "researchFlags": {
         "archery": "xat",
         "coreMilitary": "mltcphvaesk",
-        "field": "rh",
+        "field": "rbh",
         "monastery": "dfrasvbitm",
         "university": "msgfcbh",
         "blacksmith": "irc",
@@ -1206,6 +1198,50 @@
         "infantryArmor": "cp",
         "archerArmor": "lr",
         "cavalryArmor": "cp",
+        "melee": "fib"
+      }
+    },
+    {
+      "id": 43,
+      "name": "Berbers",
+      "uniqueUnit": "camelArcher",
+      "uniqueTechnology": "ut43",
+      "secondUniqueTechnology": "ut43p",
+      "eliteUpgrade": "eliteCamelArcher",
+      "rulepack": "medieval",
+      "status": "partial",
+      "researchFlags": {
+        "archery": "xt",
+        "coreMilitary": "mltcpvaesku",
+        "field": "rbh",
+        "monastery": "dfrhavitm",
+        "university": "msgfcbh",
+        "blacksmith": "irc",
+        "infantryArmor": "cp",
+        "archerArmor": "lr",
+        "cavalryArmor": "cp",
+        "melee": "fib"
+      }
+    },
+    {
+      "id": 44,
+      "name": "Malay",
+      "uniqueUnit": "karambit",
+      "uniqueTechnology": "ut44",
+      "secondUniqueTechnology": "ut44p",
+      "eliteUpgrade": "eliteKarambit",
+      "rulepack": "medieval",
+      "status": "partial",
+      "researchFlags": {
+        "archery": "xat",
+        "coreMilitary": "mltphvaesk",
+        "field": "rh",
+        "monastery": "dfrhasbim",
+        "university": "mgkcbh",
+        "blacksmith": "irc",
+        "infantryArmor": "cp",
+        "archerArmor": "lr",
+        "cavalryArmor": "",
         "melee": "fib"
       }
     }

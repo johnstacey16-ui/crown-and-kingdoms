@@ -240,7 +240,7 @@ test('research descriptions cover the live catalogue and fit the compact detail 
   const range=technologyTreeModel(0,S).buildings[tsc-1];
   treeSlot=1+range.units.length+range.research.findIndex(r=>r.id==='arb');
   globalThis.drawLabels=[];tx=(label,x,y,size)=>drawLabels.push({label,x,y,size});
-  panel=()=>{};X={fillRect(){},strokeRect(){}};`);
+  panel=()=>{};menuPortrait=()=>false;X={fillRect(){},strokeRect(){}};`);
  for(const [w,h] of [[390,480],[1280,720]]){
   const labels=JSON.parse(run('CW='+w+';CH='+h+';drawLabels=[];drawTree();JSON.stringify(drawLabels)'));
   const line=labels.find(l=>l.label.includes('+5 HP'));

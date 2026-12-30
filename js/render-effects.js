@@ -3,7 +3,7 @@
  * The world draw dispatcher and viewport caches remain in js/render.js. */
 // Copied visual descriptions only: no entity/target references, RNG or combat
 // state are needed to distinguish the current catalogue's projectile families.
-const PROJECTILE_STYLES=Object.freeze({dromon:'stone',arambai:'dart',slinger:'sling-stone',xbow:'bolt',genoa:'bolt',chuko:'bolt',scor:'heavy-bolt',ballistaEle:'heavy-bolt',skirm:'javelin',jan:'bullet',orgun:'bullet',hcan:'bullet',conq:'bullet',bomb:'cannon',bta:'cannon',houfnice:'cannon',cgal:'cannon',mang:'stone',treb:'stone',axe:'axe',gbeto:'blade'});
+const PROJECTILE_STYLES=Object.freeze({rocketCart:'rocket',fireLancer:'fire-lance',dromon:'stone',arambai:'dart',slinger:'sling-stone',xbow:'bolt',genoa:'bolt',chuko:'bolt',scor:'heavy-bolt',ballistaEle:'heavy-bolt',skirm:'javelin',genitour:'javelin',jan:'bullet',orgun:'bullet',hcan:'bullet',conq:'bullet',bomb:'cannon',bta:'cannon',houfnice:'cannon',cgal:'cannon',mang:'stone',treb:'stone',axe:'axe',gbeto:'blade'});
 function projectileVisualStyle(kind){const style=typeof kind==='string'?PROJECTILE_STYLES[kind]:null;return typeof style==='string'?style:'arrow'}
 function projectileVisualHeading(p){
  if(!p||![p.x,p.y,p.tx,p.ty].every(Number.isFinite))return null;
@@ -16,7 +16,26 @@ function drawProjectileArtwork(g,x,y,heading,style,time,scale=1){
  try{
   g.translate(x,y);g.rotate(Number.isFinite(heading)?heading:0);g.scale(z,z);g.lineCap='round';g.lineJoin='round';
   const line=(x1,y1,x2,y2,color,width)=>{g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
-  if(style==='cannon'){
+  if(style==='rocket'){
+   // Bamboo guide stick, red powder tube and a trailing jet of hot gas.
+   const tail=reducedCosmeticEffects?10:12+2*Math.sin(t*24);
+   line(-tail-4,0,-5,0,'rgba(121,108,94,.52)',2.3);
+   line(-tail,0,-3,0,'#e36c28',2.4);line(-tail+3,0,-3,0,'#ffe37c',1.1);
+   line(-9,1.4,3,1.4,'#5d381c',1);
+   line(-3,0,3,0,'#3c261b',3.8);line(-3,0,3,0,'#c43a23',2.5);
+   line(1,-1,1,1,'#f5b955',1);
+   g.fillStyle='#e9e3c9';g.beginPath();g.moveTo(3,-1.6);g.lineTo(7,0);g.lineTo(3,1.6);g.closePath();g.fill();
+  }else if(style==='fire-lance'){
+   // A short fan of sparks behind the incandescent pellet.
+   if(!reducedCosmeticEffects){
+    const spread=2.3+.6*Math.sin(t*21);
+    line(-7,-spread,-4,-1,'#f7a743',1);line(-6,spread,-3,1,'#e87830',1);
+   }
+   line(-8,0,-1,0,'rgba(231,76,16,.78)',2.6);
+   line(-4,0,0,0,'#ffbf45',2);
+   g.fillStyle='#fff5bc';g.strokeStyle='#ac4313';g.lineWidth=.75;
+   g.beginPath();g.arc(0,0,2,0,Math.PI*2);g.fill();g.stroke();
+  }else if(style==='cannon'){
    line(-11,0,-4,0,'rgba(174,165,146,.45)',1.5);g.fillStyle='#25282a';g.strokeStyle='#aaa28e';g.lineWidth=.6;g.beginPath();g.arc(0,0,3,0,Math.PI*2);g.fill();g.stroke();g.fillStyle='#8d969a';g.beginPath();g.arc(.6,-.8,.9,0,Math.PI*2);g.fill();
   }else if(style==='stone'){
    g.rotate(t*2);g.fillStyle='#777570';g.strokeStyle='#302d27';g.lineWidth=.8;g.beginPath();g.moveTo(-3,-2);g.lineTo(0,-3.7);g.lineTo(3,-2);g.lineTo(3.5,1);g.lineTo(1,3);g.lineTo(-3,2);g.closePath();g.fill();g.stroke();line(-1.8,-1.6,.7,-2.2,'#c0b8a5',1.2);

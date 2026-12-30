@@ -127,7 +127,7 @@ test('AI reserves the exact Imperial Age budget using the Spanish Blacksmith pri
  const c=fixture();
  c(`S.civ[1]=14;S.age[1]=2;S.res[1]={f:1219,g:800,w:0,s:0};
   const home=addB(1,'tc',8,24,true);
-  addB(1,'siege',15,24,true);addB(1,'univ',22,24,true);
+  addB(1,'siege',15,24,true);addB(1,'univ',22,24,true);addU(1,'mil',18,32);
   for(let i=0;i<10;i++)addU(1,'vil',10+i,34);
   for(const k of rsOf(smiths[1]))if(k!=='ironCasting')S.tech[1][k]=1;
   globalThis.plan=()=>aiPlanResearch(1,{...aiTeamRoster(1),bl:[smiths[1]],

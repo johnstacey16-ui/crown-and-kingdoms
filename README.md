@@ -12,7 +12,7 @@ An original, controller-first medieval real-time strategy game built for **Micro
 
 **Project references.** The [roadmap](ROADMAP.md) owns priorities and acceptance. The [completion checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) expands the civilization and system backlog. The [architecture inventory](docs/REFACTORING_INVENTORY.md) names runtime owners. The [graphics inventory](docs/graphics-inventory.json), [building and unit art checklist](docs/GRAPHICS_OVERHAUL_CHECKLIST.md) and [build journal](.github/skills/browser-rts-game-dev/references/journal.md) track original assets and implementation evidence.
 
-**Current tree inventory:** 294 standalone regression files, 71 production browser scripts, 55 core scripts, 49 headless scripts and 43 Markdown documents.
+**Current tree inventory:** 295 standalone regression files, 71 production browser scripts, 55 core scripts, 49 headless scripts and 43 Markdown documents.
 
 **Xbox Series S test scene:** From the title screen, highlight **Xbox FPS Test**, use **D-pad Left/Right** to choose **50, 100 or 200 total units**, and press **A**. The same two-settlement scene uses original painted artwork, displays unit count/FPS and supports the pause-menu pixel and layer benchmarks. Only a separate reserved test-save key is used; normal manual/autosaves are untouched. Record actual Series S Edge FPS and frame time for all three loads; desktop Chromium or simulated Node results are not console evidence.
 
@@ -25,10 +25,10 @@ An original, controller-first medieval real-time strategy game built for **Micro
 ## What exists
 
 - **Solo RTS:** resource gathering, ages, buildings, troops, combat, AI skirmishes, naval units, monks/relics, formations, diplomacy, victory modes, manual saves and autosaves. Blocked training reports the needed House count or the configured population limit. Numeric and feature parity are incomplete.
-- **Civilizations:** 43 playable factions with partial rules coverage and 19 regional-unit access entries. The [completion checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) tracks missing mechanics and original art.
-- **Catalogue coverage.** 43 of 43 factions are marked partial. 43 register two distinct unique technology IDs and 43 register an Elite upgrade. These counts measure catalogue entries. Gameplay accuracy and console acceptance require separate checks.
+- **Civilizations:** 45 playable factions with partial rules coverage and 23 regional-unit access entries. The [completion checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) tracks missing mechanics and original art.
+- **Catalogue coverage.** 45 of 45 factions are marked partial. 45 register two distinct unique technology IDs and 45 register an Elite upgrade. These counts measure catalogue entries. Gameplay accuracy and console acceptance require separate checks.
 - **Campaigns:** 19 original missions. The [roadmap](ROADMAP.md#starting-position--verify-again-when-beginning-new-work) links the last verified scripted results. Human Xbox playthroughs remain open.
-- **Graphics:** original painted terrain, resources (including **stone, gold and berries**), buildings, construction/damage/fire/projectiles and painted movement/attack art for **93 of 93 playable unit kinds** and **30 of 30 painted building bases**. Independent directional/death/work frames, regional architecture and DLC art remain open. See [graphics checklist](docs/GRAPHICS_OVERHAUL_CHECKLIST.md).
+- **Graphics:** original painted terrain, resources (including **stone, gold and berries**), buildings, construction/damage/fire/projectiles and painted movement/attack art for **93 of 100 playable unit kinds** and **30 of 30 painted building bases**. Fire Lancers, Rocket Carts, Karambit Warriors, Genitours, Camel Archers, Varangian Guards and Mounted Crossbowmen use original procedural art. Independent directional/death/work frames, regional architecture and DLC art remain open. See [graphics checklist](docs/GRAPHICS_OVERHAUL_CHECKLIST.md).
 - **Audio:** original procedural Web Audio sound/music with spatial effects. Complete audio quality and event coverage have not been accepted.
 - **New solo games** start with Balanced gathering and Auto Farms enabled. Standard resources are 200 food, 200 wood, 100 gold and 100 stone before faction bonuses. The first five villagers aim for two on food, two on wood and one on gold. The sixth looks for stone. Press R3 to adjust priorities or turn off automatic farm spending. Online rooms start both teams with manual orders.
 - **Technology Tree** in the pause menu lets you choose a building with D-pad up or down. Press left or right to browse every unit and upgrade, including prices, age requirements, research time and upgrade effects.
@@ -74,6 +74,18 @@ Start from the title screen with a click or Enter. A controller is optional. Use
 | Pan, zoom, centre selection | Arrow keys or screen edges, wheel over the map, Space |
 | Jump to a location or send a move order | Left-click or right-click the minimap |
 | Find a Town Centre, train a villager, research Loom, advance age | H, then Q, A or Z. Shift + Q requests five villagers |
+| Market | Q Trade Cart, W Caravan, E Guilds. A/S/D sell 100 food/wood/stone. Z/X/C buy the same resources. |
+| Dock training | Q fishing ship, W trade cog, E transport, R galley, A fire ship, S demolition ship, D cannon galleon or Dromon, F regional ship. Shift queues five. T sets rally. |
+| Dock research | Z fishing upgrades, X ship weapons, C hulls, V Galleon or Burmese warship tiers, B Fast Fire Ship |
+| Dock specialist research | Shift + Z demolition upgrade, Shift + X Elite Cannon Galleon, Shift + C elite regional ship |
+| Castle research | A elite unit upgrade, S first unique technology, D second unique technology, F Conscription, Z Hoardings. A also works at a Krepost. |
+| Blacksmith | Q arrow attack, W archer armour, A melee attack, S infantry armour, D cavalry armour. Each key selects the next tier. |
+| Monastery or Fortified Church | Q Monk, W Warrior Priest where available, E Devotion → Faith, R Heresy, V Herbal Medicine |
+| Monk research | A Redemption, S Atonement, D Sanctity, F Fervor, G Block Printing, Z Illumination, X Theocracy |
+| University construction and defence | Q Masonry → Architecture, W Treadmill Crane, E Fortified Wall, R Guard Tower → Keep, T Arrowslits |
+| University combat | A Murder Holes, S Ballistics, D Chemistry, F Bombard Tower, G Siege Engineers |
+| University naval research where available | Z Careening → Dry Dock, X Clinker Construction → Carvel Hull, C Heated Shot |
+| Siege Workshop research | A for rams, S for mangonels, D for Heavy Scorpion, F for Houfnice, V for Heavy Rocket Cart, Z for Reinforced Siege Engines |
 | Idle villager or idle military | Period or comma. Hold Shift to select all matching idle units |
 | Build with a villager | Q for economy, W for military, then click a tile or press its key. Click to place, Shift to repeat, right-click to cancel |
 | House, farm, mill, mining camp, lumber camp | Q Q, Q A, Q W, Q E, Q R |

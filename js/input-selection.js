@@ -68,14 +68,12 @@ else if(treeTarget&&treeCuttingAttack(u.k,S.tech[u.t])){
 else if(u.rel&&relicHomeFor(u,tg)&&canCarryRelics(u)){u.o='r';u.tg=tg;u.rp=0}
 else if(tg?.rl&&!u.rel&&!tg.c&&!tg.m&&canCarryRelics(u)){u.o='r';u.tg=tg;u.rp=0}
 else if(tg&&tg.amt>0&&canGatherResource(u.k,tg)&&(!tg.trap||tg.t===u.t)){
-  // Group-clicking one farm never makes every selected villager work it.
-  if(!resourceHasWorksite(u,tg)){
-   const alternative=findReachableAutoNode(u,'f',36);
-   if(alternative){if(u.ct!==alternative.n.k)u.car=0;u.o='g';u.tg=alternative.n;u.ct=alternative.n.k;u.ret=0;u.p=alternative.route;u.rp=1}
-   else{u.o='i';u.tg=null;u.p=[];u.rp=0}
-   continue;
+  if(resourceHasWorksite(u,tg))orderResourceWork(u,tg);
+  else{
+   const alt=nearbyResourceOrder(u,tg,S.ex);
+   orderResourceWork(u,alt?.n,alt?.route);
+   if(!alt)noRouteCount++;
   }
-  if(u.ct!==tg.k)u.car=0;u.o='g';u.tg=tg;u.ct=tg.k;u.ret=0
  }
 else if(tg&&tg.t===0&&tg.sh&&tg.hp<mhp(tg)&&(u.k==='vil'||(u.sh&&u!==tg))){u.o='rep';u.tg=tg}
 else if(canRepairSiege(u,tg)){u.o='rep';u.tg=tg;u.rp=0}
@@ -173,7 +171,7 @@ if(s.k==='mill'&&S.civ?.[s.t]===39)it.push({l:'Garrison nearby sheep',c:{},lk:''
   note(ok?'Sheep sheltered in Mill — passive food enabled':'No nearby herdable sheep or Mill is full')} });
 if(s.cg&&s.cg.length&&civilizationGarrisonCapacity(s))it.push({l:'Unload garrison ('+s.cg.length+')',c:{},lk:'',fn:()=>{unload(s);menu=null}});
 menu={title:d.n,b:s,i:0,items:it}}
-else if(S.sel.length&&S.sel.every(u=>u.k==='fish'))menu={title:'Fishing Ship',i:0,items:[{l:'Deploy Fish Trap (-100 Wood)',c:{w:100},lk:'',fn:()=>{deployFishTrap(S.sel);menu=null}},{l:'Stop fishing',c:{},lk:'',fn:()=>{stopSel();menu=null}}]}
+else if(S.sel.length&&S.sel.every(u=>u.k==='fish'))menu={title:'Fishing Ship',i:0,items:[{l:'Deploy Fish Trap (-'+fishTrapCost(S.sel[0].t)+' Wood)',c:{w:fishTrapCost(S.sel[0].t)},lk:'',fn:()=>{deployFishTrap(S.sel);menu=null}},{l:'Stop fishing',c:{},lk:'',fn:()=>{stopSel();menu=null}}]}
 else if(selectedBuilders('donjon').length)menu={title:'Build',i:0,items:(selectedBuilders().length?[...ECO,'bar','rng','stable','siege','smith','univ','castle','tower','monastery','wonder','tc','fchurch','mule','bombardTower','krepost']:['donjon']).filter(k=>civilizationBuildingAllowed(k,0)).map(k=>{const d=B[k];
 return{type:'build',value:k,l:populationSupportLabel(k,0),c:civilizationBuildingCost(k,0),get lk(){return bLock(k)},fn:()=>{const currentLock=bLock(k);if(currentLock)return note(currentLock);if(!selectedBuilders(k).length)return note(k==='donjon'?'Select a Sicilian Serjeant or villager':'Select an available villager');if(!can(0,civilizationBuildingCost(k,0)))return note('Not enough resources');menu=null;place={k}}}})}
 else menu={title:'Soldiers',i:0,items:[{l:'Stop',c:{},lk:'',fn:()=>{stopSel();menu=null}},{l:'Regroup here',c:{},lk:'',fn:()=>{regroup();menu=null}},{l:'Queue march waypoints',c:{},lk:'',fn:()=>{menu=null;pat=5;note(buttonHint('Move camera to each waypoint and press A to add; B finishes. Idle or moving military only.','Click a target or right-click to cancel'))}},{l:'Patrol to cursor point',c:{},lk:'',fn:()=>{menu=null;pat=1;note(buttonHint('Move the cursor to the patrol point, then A (B cancels)','Click a target or right-click to cancel'))}},{l:'Follow friendly target',c:{},lk:'',fn:()=>{menu=null;pat=3;note(buttonHint(buttonHint('Move the cursor to a friendly unit/building, then A (B cancels)','Click a target or right-click to cancel'),'Click a target or right-click to cancel'))}},{l:'Guard friendly target',c:{},lk:'',fn:()=>{menu=null;pat=4;note('Move the cursor to a friendly unit/building, then A (B cancels)')}},{l:'Stance: Aggressive',c:{},lk:'',fn:()=>setStance(0)},{l:'Stance: Defensive',c:{},lk:'',fn:()=>setStance(1)},{l:'Stance: Stand ground',c:{},lk:'',fn:()=>setStance(2)},{l:'Stance: Passive',c:{},lk:'',fn:()=>setStance(3)},{l:'Stance: No Attack',c:{},lk:'',fn:()=>setStance(4)},{l:'Formation: '+FMN[fm]+' (change)',c:{},lk:'',fn:()=>{fm=(fm+1)%FMN.length;menu=null;note('Formation: '+FMN[fm])}},{l:'Attack Move',c:{},lk:'',fn:()=>{menu=null;pat=2;note(buttonHint('Move the cursor to the target point, then A (B cancels)','Click a target or right-click to cancel'))}},{l:'Auto-scout (scouts)',c:{},lk:'',fn:()=>{for(const u of S.sel)if(u.k==='scout'||u.k==='winged'||u.k==='mgd')u.as=1;menu=null;note('Auto-scouting on; any order turns it off')}}]}
@@ -202,7 +200,7 @@ let aDown=null,lastTap=0,lastTapK=null,boxR=null,cgo=null,vpWheel=null,yc=0,yDow
 function cancelSelectionGesture(){aDown=boxR=null;lastTap=0;lastTapK=null}
 function cancelShortcutGesture(){yDown=false;yc=0}
 function cancelGameplayGestures(){cancelSelectionGesture();cancelShortcutGesture();vpWheel=null;window.CK_AUTH_LOBBY?.suspend?.()}
-const SIEGE=['siegeTower','ram','mang','scor','treb','bomb','petard'],ECO=['house','farm','lumber','mine','mill','market','dock','palisade','wall','gate','outpost','feitoria','donjon','folwark','mule','caravanserai'];
+const isSiegeOrderUnit=k=>k==='petard'||LAND_SIEGE_WEAPONS.has(k),ECO=['house','farm','lumber','mine','mill','market','dock','palisade','wall','gate','outpost','feitoria','donjon','folwark','mule','caravanserai'];
 const isMil=u=>u&&u.t===0&&u.hp>0&&!u.ld&&U[u.k]&&!['vil','fish','trn','king','mon','cart','cog'].includes(u.k);
 const onScr=(x,y)=>{const p=w2s(x,y);return p[0]>-20&&p[0]<CW+20&&p[1]>-20&&p[1]<CH+20};
 const focus=a=>ctr(a.x+(a.s||0)/2,a.y+(a.s||0)/2);
@@ -255,10 +253,21 @@ const military=s.filter(u=>S.us.includes(u)&&isMil(u));
 if(military.length<2||military.length!==s.length)return;
 reformMilitarySelection(military)}
 function siteMenu(wx,wy){const t=pick(wx,wy),it=[],mk=(l,fn)=>it.push({l,c:{},lk:'',fn:()=>{menu=null;fn()}});const give=(arr,fn)=>{if(!arr.length)return note('No such units');const sv=S.sel;S.sel=arr;fn();S.sel=sv};
-const mil=()=>S.us.filter(u=>isMil(u)&&!SIEGE.includes(u.k)&&!U[u.k].sh),sg=()=>S.us.filter(u=>u.t===0&&!u.ld&&SIEGE.includes(u.k)),nv=()=>S.us.filter(u=>u.t===0&&!u.ld&&u.k==='gal');
-if(t&&t.t>0){mk('Attack with military',()=>give(mil(),()=>orderSel(t,wx,wy)));mk('Attack with siege',()=>give(sg(),()=>orderSel(t,wx,wy)));mk('Attack with navy',()=>give(nv(),()=>orderSel(t,wx,wy)));if(!t.q)mk('Send Monk to convert',()=>give(S.us.filter(u=>u.t===0&&!u.ld&&u.k==='mon'),()=>orderSel(t,wx,wy)))}
+const mil=()=>S.us.filter(u=>isMil(u)&&!isSiegeOrderUnit(u.k)&&!U[u.k].sh);
+// Resolve availability on opening, then recheck ownership and life on confirmation.
+const siege=u=>isMil(u)&&isSiegeOrderUnit(u.k),navy=u=>isMil(u)&&U[u.k].sh;
+const hasSiege=!t?.amt&&S.us.some(siege),hasNavy=!t?.amt&&S.us.some(navy);
+if(t&&t.t>0){mk('Attack with military',()=>give(mil(),()=>orderSel(t,wx,wy)));
+if(hasSiege)mk('Attack with siege',()=>give(S.us.filter(siege),()=>orderSel(t,wx,wy)));
+if(hasNavy)mk('Attack with navy',()=>give(S.us.filter(navy),()=>orderSel(t,wx,wy)));
+if(!t.q)mk('Send Monk to convert',()=>give(S.us.filter(u=>u.t===0&&!u.ld&&u.k==='mon'),()=>orderSel(t,wx,wy)))}
 else if(t&&t.amt>0){const selected=S.sel.filter(u=>u.t===0&&u.k==='vil'&&u.hp>0&&!u.ld);mk(selected.length?'Send selected villagers to gather ('+selected.length+')':'Send Villager to gather',()=>{if(selected.length)give(selected,()=>orderSel(t,wx,wy));else{const v=nearV(wx,wy);if(v)give([v],()=>orderSel(t,wx,wy));else note('No villagers')}});const dk=[41,42].includes(S.civ?.[0])&&(['w','g','s'].includes(t.k)||t.k==='f'&&t.an)?'mule':t.k==='w'?'lumber':(t.k==='g'||t.k==='s')?'mine':'mill';mk('Build '+B[dk].n+' here',()=>{const v=nearV(wx,wy);if(!v)return note('No villagers');S.sel=[v];place={k:dk}});mk('Send flare',()=>{S.flare={x:wx,y:wy,t:S.t};note('Flare sent')})}
-else{if(t&&t.t===0&&t.sh&&t.hp<U[t.k].hp)mk('Repair damaged ship',()=>{const vs=S.sel.filter(u=>u.k==='vil');if(vs.length)give(vs,()=>orderSel(t,wx,wy));else note('Select villagers to repair the ship')});mk('Build...',()=>{const v=nearV(wx,wy);if(!v)return note('No villagers');S.sel=[v];openMenu();if(menu){menu.rad=1;menu.pg=0}});mk('Send military here',()=>give(mil(),()=>orderSel(null,wx,wy)));mk('Attack-move military here',()=>give(mil(),()=>patrol(wx,wy,true)));mk('Attack-move siege here',()=>give(sg(),()=>patrol(wx,wy,true)));mk('Attack-move navy here',()=>give(nv(),()=>patrol(wx,wy,true)));mk('Send navy here',()=>give(nv(),()=>orderSel(null,wx,wy)));mk('Send siege here',()=>give(sg(),()=>orderSel(null,wx,wy)));mk('Send Villager here',()=>{const v=nearV(wx,wy);if(v)give([v],()=>orderSel(null,wx,wy))})}
+else{if(t&&t.t===0&&t.sh&&t.hp<U[t.k].hp)mk('Repair damaged ship',()=>{const vs=S.sel.filter(u=>u.k==='vil');if(vs.length)give(vs,()=>orderSel(t,wx,wy));else note('Select villagers to repair the ship')});mk('Build...',()=>{const v=nearV(wx,wy);if(!v)return note('No villagers');S.sel=[v];openMenu();if(menu){menu.rad=1;menu.pg=0}});mk('Send military here',()=>give(mil(),()=>orderSel(null,wx,wy)));mk('Attack-move military here',()=>give(mil(),()=>patrol(wx,wy,true)));
+if(hasSiege)mk('Attack-move siege here',()=>give(S.us.filter(siege),()=>patrol(wx,wy,true)));
+if(hasNavy)mk('Attack-move navy here',()=>give(S.us.filter(navy),()=>patrol(wx,wy,true)));
+if(hasNavy)mk('Send navy here',()=>give(S.us.filter(navy),()=>orderSel(null,wx,wy)));
+if(hasSiege)mk('Send siege here',()=>give(S.us.filter(siege),()=>orderSel(null,wx,wy)));
+mk('Send Villager here',()=>{const v=nearV(wx,wy);if(v)give([v],()=>orderSel(null,wx,wy))})}
 return{title:t&&t.t>0?'Target':t&&t.amt>0?'Resource':'Command',i:0,items:it}}
 function openRadial(wx,wy){cancelGameplayGestures();const target=pick(wx,wy),hasVillagers=S.sel.some(u=>u.t===0&&u.k==='vil'&&u.hp>0&&!u.ld);if(target&&target.amt>0&&canGatherResource('vil',target)&&hasVillagers){menu=siteMenu(wx,wy)}else if(S.sel.length){openMenu()}else{menu=siteMenu(wx,wy)}if(menu){menu.rad=1;menu.pg=0}}
 function openVillagerPriorityWheel(){

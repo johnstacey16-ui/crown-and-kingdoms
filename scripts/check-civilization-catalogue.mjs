@@ -102,7 +102,7 @@ export function inspectCivilizationCatalogue(catalogue,runtime){
     errors.push('Invalid Elite range modifier for '+entry.name);
    if(elite.cavalryArmor!==undefined&&(!Number.isFinite(elite.cavalryArmor)||elite.cavalryArmor<0||elite.cavalryArmor>32))
     errors.push('Invalid Elite cavalry-class armour for '+entry.name);
-   for(const [field,keys] of [['armor',['m','p']],['bonus',['archer','infantry','siege','building']]]){
+   for(const [field,keys] of [['armor',['m','p']],['bonus',['archer','infantry','siege','building','mountedArcher']]]){
     if(elite[field]!==undefined&&(
      !elite[field]||typeof elite[field]!=='object'||
      Object.entries(elite[field]).some(([name,n])=>!keys.includes(name)||!Number.isFinite(n)||n<0||n>30)))

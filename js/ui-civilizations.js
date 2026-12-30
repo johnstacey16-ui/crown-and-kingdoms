@@ -18,15 +18,28 @@ function menuHeading(label,x,y,w,size,align='left'){
  X.fillText(label,x,y,w);
 }
 function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
+ if(!building&&(kind==='rocketCart'||kind==='fireLancer'||kind==='karambit'||kind==='varangian'||kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow')){
+  // Match the live equipment until a dedicated portrait is painted.
+  const mounted=kind==='rocketCart'||kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow',scale=mounted?Math.min(w/52,h/54):Math.min(w/38,h/48);
+  X.save();
+  try{
+   X.translate(x+w/2-(mounted?3:4)*scale,y+h/2+(mounted?23:21)*scale);X.scale(scale,scale);
+   paintUnit(X,kind,teamColor(0),0,0);
+   if(elite)drawEliteUniqueUnitMark(X,kind,0,0,0,1,true,false,true);
+  }finally{X.restore()}
+  return true;
+ }
  if(typeof assetFrame!=='function')return false;
- let frame;
+ let frame,rankOverlay=false;
  try{
   // The compact sheet keeps menu draws off the full combat animation sheets.
   // Missing portraits (including custom packs) can still use the live art.
   const aged=building&&(kind==='house'||kind==='tc');
   const key=building?'bld_'+kind+(aged?'_age_'+age:''):SHIP_ART_FALLBACK[kind]||kind;
   const icon=suffix=>assetFrame('menu_'+key+suffix,0,0,0,0);
-  frame=elite&&icon('_elite')||icon('');
+  if(elite)frame=icon('_elite');
+  rankOverlay=elite&&!frame&&['ghulam','caravel','turtle'].includes(kind);
+  frame=frame||icon('');
   if(!frame)frame=building?paintedBuildingFrame(kind,0,0,age):
    unitAssetFrame(kind,0,{state:0,time:0,phase:0},elite)||assetFrame(kind,0,2,0,0);
  }catch(error){
@@ -35,6 +48,10 @@ function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
  if(!frame)return false;
  const {img,f}=frame,scale=Math.min(w/f.w,h/f.h);
  X.drawImage(img,f.x,f.y,f.w,f.h,x+(w-f.w*scale)/2,y+(h-f.h*scale)/2,f.w*scale,f.h*scale);
+ if(rankOverlay&&!frame.elite){
+  const height=f.h*scale;
+  drawEliteUniqueUnitMark(X,kind,0,x+w/2,y+(h+height)/2,height/(kind==='ghulam'?46:48),true);
+ }
  return true;
 }
 function menuButton(x,y,w,h,key,label,button,primary=false){

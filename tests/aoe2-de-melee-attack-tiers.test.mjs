@@ -205,14 +205,14 @@ test('Magyar age advances grant melee attack once per age without charging a Bla
 
 test('Magyar mounted archer training follows current allies, queue ticks and projected durations',()=>{
  const c=fixture();
- c(`S.civ=[0,25,25];S.dip=createDiplomacy(3);
+ c(`S.civ=[2,25,25];S.dip=createDiplomacy(3);
     globalThis.range=addB(0,'rng',19,22,true);range.q=[{k:'cavarch',t:30}];
     globalThis.preview=w=>technologyTreeModel(0,w).buildings.find(b=>b.id==='rng').units.find(u=>u.id==='cavarch').duration`);
  assert.equal(c('preview(S)'),c('U.cavarch.t'));
  c("S.dip[0][1]=S.dip[1][0]=S.dip[0][2]=S.dip[2][0]='ally'");
  assert.equal(c('preview(S)'),c('U.cavarch.t/1.25'));
  assert.equal(c('preview({...S,dip:createDiplomacy(3)})'),c('U.cavarch.t'));
- for(const kind of ['cavarch','mgd','kipchak','wagon','ratha','eled'])
+ for(const kind of ['cavarch','mountedXbow','mgd','kipchak','wagon','ratha','eled'])
   assert.equal(c("trainRate(range,'"+kind+"')"),1.25,kind);
  for(const kind of ['arc','xbow','hcan','skirm','huszar','knight','conq'])
   assert.equal(c("trainRate(range,'"+kind+"')"),1,kind);

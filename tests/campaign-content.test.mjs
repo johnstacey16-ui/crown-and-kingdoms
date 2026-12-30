@@ -25,7 +25,7 @@ test('campaign arcs reference every defined mission exactly once', () => {
 
 test('campaign HUD keeps five visible rows and signals any additional unfinished goals', () => {
   assert.match(html, /function cmpHud\(\)[\s\S]*?const pending=sc\.goals\.filter\(q=>!cmp\.d\[q\.id\]\),g=pending\.slice\(0,5\),more=pending\.length-g\.length/);
-  assert.match(html, /g\.forEach\(\(q,i\)=>tx\('- '\+q\.t,24,y\+44\+i\*26,16,'#fff'\)\)/);
+  assert.match(html,/tx\(menuFit\(line,width-24,16\),24,y\+44\+i\*26/);
   assert.match(html, /if\(more\)tx\('\+'\+more\+buttonHint\(' more — View for all objectives',' more — O for all objectives'/,
     'a sixth unfinished goal must not disappear without an overview hint');
 });
@@ -534,4 +534,30 @@ test('scripted construction respects Town Bell reservations and resumes after un
  assert.equal(run("S.us.some(u=>u.o==='b'&&u.tg===foundation)"),true);
  run('for(let i=0;i<2400&&!foundation.done;i++)step(1/30)');
  assert.equal(run('foundation.done'),true);assert.equal(run('JSON.stringify(S.res[0])===paid'),true);assert.equal(run('builder.orders.length'),1);
+});
+
+test('campaign counters follow living forces and round remaining seconds up without awarding objectives',()=>{
+ const ctx=vm.createContext({cmp:{i:0,d:{},t:0},cu:()=>7,cmil:()=>2});
+ const definitions=html.slice(html.indexOf('function campaignMeasure('),html.indexOf('const CAMP_ARCS='));
+ const display=html.slice(html.indexOf('function campaignProgress('),html.indexOf('function drawCamp('));
+ vm.runInContext(definitions+'\n'+display,ctx);
+ const run=code=>vm.runInContext(code,ctx);
+ assert.equal(run('CAMP.every(sc=>!!sc.advice)'),true);
+ assert.equal(run('campaignProgress(CAMP[0].goals[2])'),'7/10');
+ assert.ok(run('cmpObj().some(([s])=>s.includes("7/10")&&s.includes("Maintain"))'));
+ ctx.cu=()=>11;
+ assert.equal(run('CAMP[0].goals[2].ok()'),true);
+ assert.equal(run('campaignProgress(CAMP[0].goals[2])'),'10/10');
+ ctx.cu=()=>4;
+ assert.equal(run('CAMP[0].goals[2].ok()'),false);
+ for(const g of run('CAMP.flatMap(sc=>sc.goals.filter(q=>q.timed))')){
+  ctx.goal=g;
+  ctx.cmp.t=g.target-.2;
+  assert.equal(run('campaignProgress(goal)'),'0:01 left');
+  assert.equal(g.ok(),false);
+  ctx.cmp.t=g.target;
+  assert.equal(run('campaignProgress(goal)'),'0:00 left');
+  assert.equal(g.ok(),true);
+ }
+ assert.deepEqual(ctx.cmp.d,{});
 });

@@ -190,13 +190,15 @@ function findReachableAutoNode(u,k,r=18){
   live.add(autoNodeKey(n));
   // A new automatic order cannot displace an existing farmer, even when
   // this villager comes first in the simulation's duplicate-claim order.
-  if(n.k===k&&knownResource(u,n)&&resourceHasWorksite(u,n)&&(!n.fm||!resourceClaimCount(n,u)))all.push(n);
+  if(n.k!==k||!knownResource(u,n))continue;
+  const distance=Math.hypot(n.x-u.x,n.y-u.y);
+  if(distance<r&&resourceHasWorksite(u,n)&&(!n.fm||!resourceClaimCount(n,u)))all.push({n,distance});
  }
  u.autoSkipNodes=(Array.isArray(u.autoSkipNodes)?u.autoSkipNodes:[]).filter(e=>e&&typeof e==='object'&&typeof e.key==='string'&&Number.isFinite(e.until)&&e.until>now&&live.has(e.key)).slice(-64);
  const skipped=new Set(u.autoSkipNodes.map(e=>e.key));
- const candidates=all.filter(n=>Math.hypot(n.x-u.x,n.y-u.y)<r&&!skipped.has(autoNodeKey(n))).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y));
+ const candidates=all.filter(({n})=>!skipped.has(autoNodeKey(n))).sort((a,b)=>a.distance-b.distance);
  let failed=0;
- for(const n of candidates){
+ for(const {n} of candidates){
   const route=path(u,goalNear(n,1));
   if(route&&route.length){u.autoSkipNodes=u.autoSkipNodes.filter(e=>e.key!==autoNodeKey(n));return {n,route}}
   skipAutoNode(u,n);
@@ -272,6 +274,9 @@ function assignAutoVillager(u,force=false){
  if(!p.enabled||!Number.isFinite(u.x)||!Number.isFinite(u.y)||u.x<0||u.y<0||u.x>=W||u.y>=H)return false;
  const keys=WORKER_TARGETS.filter(r=>p[r.k]>0).map(r=>r.k);
  if(!keys.length)return false;
+ if(u.car>0&&WORKER_TARGETS.some(r=>r.k===u.ct)){
+  returnVillagerLoad(u);u.autoWorker=1;return true;
+ }
  const counts=Object.fromEntries(keys.map(k=>[k,villagerAssignedCount(u.t,k)]));
  const targets=villagerPriorityTargets(u.t,p);
  const needs=keys.filter(k=>counts[k]<targets[k]).sort((a,b)=>(targets[b]-counts[b])-(targets[a]-counts[a]));
@@ -484,8 +489,11 @@ function hasCircumnavigation(team,world=S){
 
 const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  if((b.k==='krepost'&&civs?.[b.t]!==29)||(b.k==='donjon'&&civs?.[b.t]!==34))return [];
- const l=regionalTrainables(b.k,civs?.[b.t]).filter(kind=>kind!=='condottiero'||
-  alliedCivilizationIds(b.t,{civ:civs,dip}).includes(15)),c=b.k==='castle'&&Number.isInteger(civs?.[b.t])&&CIV[civs[b.t]];
+ const l=regionalTrainables(b.k,civs?.[b.t]).filter(kind=>{
+  if(kind==='condottiero')return alliedCivilizationIds(b.t,{civ:civs,dip}).includes(15);
+  if(kind==='genitour')return alliedCivilizationIds(b.t,{civ:civs,dip}).includes(43);
+  return true;
+ }),c=b.k==='castle'&&Number.isInteger(civs?.[b.t])&&CIV[civs[b.t]];
  const civ=Number.isInteger(civs?.[b.t])?CIV[civs[b.t]]:null,core=civ&&CIV_CORE_MILITARY[civ.n];
  const eligible=core==null?l:l.filter(k=>!CORE_MILITARY_UNIT_KEYS[k]||core.includes(CORE_MILITARY_UNIT_KEYS[k]));
  // AoE2 Archery Range recruits Archer until the Crossbowman tech replaces it.
@@ -568,7 +576,9 @@ const CIV_ARCHERY_RESEARCH=Object.freeze({
  'Gurjaras':'xt',
  'Romans':'x',
  'Armenians':'xat',
- 'Georgians':'xa'
+ 'Georgians':'xa',
+ 'Berbers':'xt',
+ 'Malay':'xat'
 });
 /* Source-backed standard military lines for the 26 implemented factions.
  * SiegeEngineers/aoe2techtree data/data.json inspected 24 October 2026.
@@ -618,7 +628,9 @@ const CIV_CORE_MILITARY=Object.freeze({
  'Gurjaras':'mltphvesu',
  'Romans':'mlphvaeskd',
  'Armenians':'mltcphvaesk',
- 'Georgians':'mltcphvaesku'
+ 'Georgians':'mltcphvaesku',
+ 'Berbers':'mltcpvaesku',
+ 'Malay':'mltphvaesk'
 });
 /* Bracer / Bloodlines / Husbandry verified from
  * SiegeEngineers/aoe2techtree data/data.json @ c4f7da961e82a8231b1ba49459949c4d6e479bc8.
@@ -636,16 +648,18 @@ const CIV_FIELD_RESEARCH=Object.freeze({
  'Slavs':'bh','Huns':'rbh','Goths':'rbh','Aztecs':'r',
  'Mayans':'r','Incas':'r','Ethiopians':'rh','Malians':'bh',
  'Koreans':'rh','Magyars':'rbh',
- 'Portuguese':'rbh','Burmese':'rbh','Vietnamese':'rbh','Bulgarians':'rbh','Tatars':'rbh','Cumans':'rb','Lithuanians':'rbh','Burgundians':'rbh',
+ 'Portuguese':'rbh','Burmese':'rbh','Vietnamese':'rbh','Bulgarians':'rbh','Tatars':'rbh','Cumans':'rb','Lithuanians':'rbh','Burgundians':'rh',
  'Sicilians':'rbh',
  'Poles':'rbh',
  'Bohemians':'rh',
  'Dravidians':'rh',
- 'Bengalis':'rh',
- 'Gurjaras':'rh',
+ 'Bengalis':'rbh',
+ 'Gurjaras':'rbh',
  'Romans':'rbh',
- 'Armenians':'rh',
- 'Georgians':'rbh'
+ 'Armenians':'rbh',
+ 'Georgians':'rbh',
+ 'Berbers':'rbh',
+ 'Malay':'rh'
 });
 const FIELD_RESEARCH_KEYS=Object.freeze({atkR2:'r',blood:'b',husb:'h'});
 /* Version-pinned AoE2:DE monastery tech eligibility for our 26 civilizations.
@@ -692,7 +706,9 @@ const CIV_MONASTERY_RESEARCH=Object.freeze({
  'Gurjaras':'dfrasvbitm',
  'Romans':'dfrsvbitm',
  'Armenians':'dfrasvbitm',
- 'Georgians':'dfrasvbitm'
+ 'Georgians':'dfrasvbitm',
+ 'Berbers':'dfrhavitm',
+ 'Malay':'dfrhasbim'
 });
 const MONASTERY_RESEARCH_KEYS=Object.freeze({devotion:'d',faith:'f',heresy:'h',redemption:'r',atonement:'a',sanctity:'s',fervor:'v',blockPrinting:'b',illumination:'i',theocracy:'t',herbalMedicine:'m'});
 /* AoE2:DE update 185872 source-pinned University technology access.
@@ -738,13 +754,15 @@ const CIV_UNIVERSITY_RESEARCH=Object.freeze({
  'Gurjaras':'msgkfcbh',
  'Romans':'msgkfcbh',
  'Armenians':'msgfcbh',
- 'Georgians':'msgkfcbh'
+ 'Georgians':'msgkfcbh',
+ 'Berbers':'msgfcbh',
+ 'Malay':'mgkcbh'
 });
 // Update 188329, University tech 377.
 const SIEGE_ENGINEERS_CIVS=new Set([
  'Franks','Britons','Mongols','Teutons','Celts','Vikings','Saracens','Japanese','Khmer',
  'Hindustanis','Slavs','Aztecs','Incas','Ethiopians','Koreans','Magyars','Portuguese','Burmese',
- 'Vietnamese','Bulgarians','Tatars','Sicilians','Poles','Bohemians','Bengalis','Romans','Georgians'
+ 'Vietnamese','Bulgarians','Tatars','Sicilians','Poles','Bohemians','Bengalis','Romans','Georgians','Berbers','Malay'
 ]);
 const UNIVERSITY_RESEARCH_KEYS=Object.freeze({mas:'m',slit:'s',gtow:'g',keep:'k',fw:'f',chem:'c',ballistics:'b',murderHoles:'h'});
 /* DE build 185872, SiegeEngineers tech tree blob
@@ -790,7 +808,9 @@ const CIV_BLACKSMITH_RESEARCH=Object.freeze({
  'Gurjaras':'irc',
  'Romans':'irc',
  'Armenians':'irc',
- 'Georgians':'irc'
+ 'Georgians':'irc',
+ 'Berbers':'irc',
+ 'Malay':'irc'
 });
 const BLACKSMITH_RESEARCH_KEYS=Object.freeze({armI:'i',armR:'r',armC:'c'});
 /* Infantry armour Tier II/III: SiegeEngineers aoe2techtree build 185872,
@@ -836,7 +856,9 @@ const CIV_INFANTRY_ARMOR_RESEARCH=Object.freeze({
  'Gurjaras':'cp',
  'Romans':'cp',
  'Armenians':'cp',
- 'Georgians':'cp'
+ 'Georgians':'cp',
+ 'Berbers':'cp',
+ 'Malay':'cp'
 });
 const INFANTRY_ARMOR_RESEARCH_KEYS=Object.freeze({armI2:'c',armI3:'p'});
 /* Ranged armour Tier II/III: AoE2 DE build 185872, SiegeEngineers
@@ -882,7 +904,9 @@ const CIV_ARCHER_ARMOR_RESEARCH=Object.freeze({
  'Gurjaras':'lr',
  'Romans':'lr',
  'Armenians':'lr',
- 'Georgians':'lr'
+ 'Georgians':'lr',
+ 'Berbers':'lr',
+ 'Malay':'lr'
 });
 const ARCHER_ARMOR_RESEARCH_KEYS=Object.freeze({armR2:'l',armR3:'r'});
 /* Cavalry armour Tier II/III: AoE2 DE build 185872, SiegeEngineers
@@ -929,7 +953,9 @@ const CIV_CAVALRY_ARMOR_RESEARCH=Object.freeze({
  'Gurjaras':'cp',
  'Romans':'cp',
  'Armenians':'c',
- 'Georgians':'cp'
+ 'Georgians':'cp',
+ 'Berbers':'cp',
+ 'Malay':''
 });
 const CAVALRY_ARMOR_RESEARCH_KEYS=Object.freeze({armC2:'c',armC3:'p'});
 /* AoE2 DE 185872, SiegeEngineers tech tree blob c4f7da9.
@@ -972,7 +998,9 @@ const CIV_MELEE_RESEARCH=Object.freeze({
  'Gurjaras':'fib',
  'Romans':'fib',
  'Armenians':'fib',
- 'Georgians':'fib'
+ 'Georgians':'fib',
+ 'Berbers':'fib',
+ 'Malay':'fib'
 });
 const MELEE_RESEARCH_KEYS=Object.freeze({forging:'f',ironCasting:'i',blastFurnace:'b'});
 const CORE_MILITARY_RESEARCH_KEYS=Object.freeze({man:'m',longs:'l',twohand:'t',champ:'c',pike:'p',halb:'h',lcav:'v',cavl:'a',pala:'d',huss:'u',elsk:'e'});
@@ -983,14 +1011,20 @@ const PARTHIAN_TACTICS_CIVILIZATIONS=new Set(['Bulgarians','Burmese','Cumans','G
 // Update 188329 technology 15.
 const GUILDS_EXCLUSIONS=new Set(['Aztecs','Chinese','Franks','Gurjaras','Hindustanis','Khmer',
  'Magyars','Malay','Mongols','Poles','Saracens','Slavs','Vikings']);
+// Barracks research access, https://aoe2guide.com/en/techs/
+const GAMBESONS_CIVS=new Set(['Armenians','Aztecs','Bengalis','Britons','Bulgarians','Burmese',
+ 'Byzantines','Celts','Dravidians','Franks','Georgians','Japanese','Persians','Portuguese',
+ 'Saracens','Sicilians','Slavs','Spanish','Teutons']);
+const NO_SQUIRES=new Set(['Celts','Gurjaras','Khmer','Magyars','Portuguese']);
 const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civs})=>{
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
  const l=(B[b.k]?.rs||[]).filter(k=>(!TE[k]?.miningResource||civilizationBuildingAllowed(b.k,b.t,civs))&&(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index))&&
   (k!=='bombardTower'||BOMBARD_TOWER_CIVILIZATIONS.includes(index))&&
-  (k!=='squires'||index!==6)&&
-  (k!=='gambesons'||index===16)&&
+  (k!=='squires'||!NO_SQUIRES.has(c?.n))&&
+  (k!=='arson'||index!==18&&index!==40)&&
+  (k!=='gambesons'||GAMBESONS_CIVS.has(c?.n))&&
   (k!=='parthianTactics'||PARTHIAN_TACTICS_CIVILIZATIONS.has(c?.n))&&
-  (index===27||index===28||!['twoManSaw','fishingLines','gillnets'].includes(k))&&
+  (index===27||index===28||index===44&&k!=='twoManSaw'||!['twoManSaw','fishingLines','gillnets'].includes(k))&&
   (index===27||!['careening','dryDock','clinkerConstruction','carvelHull','demolitionShip','heatedShot'].includes(k))&&!(index===27&&['galleon','fastFire','navalAtk','navalHull'].includes(k)));
  const allowed=c&&CIV_ARCHERY_RESEARCH[c.n];
  const available=b.k==='rng'&&allowed!==undefined
@@ -1023,7 +1057,10 @@ const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civ
  const regional=finalList.filter(k=>k!=='savar'||index===4).filter(k=>(k!=='heavyBatele'||index!==37)&&(k!=='imperialCamel'||index===13)&&(k!=='houfniceUpgrade'||index===36)&&(k!=='legionaryUpgrade'||index===40)&&(index!==40||!['twohand','champ'].includes(k))).filter(k=>{
   // Regional upgrade research and production share the same legal roster for
   // solo commands, host-validated multiplayer, AI and the Xbox technology tree.
-  const upgradeUnit={warHulk:'hulk',carrack:'hulk',wingedHussar:'winged',hcamel:'camel',eliteEagle:'eagle',heavyCavArch:'cavarch',eliteTurtle:'turtle',eliteCaravel:'caravel',eliteLongship:'longship',heavyBatele:'batele',eliteShrivamsha:'shrivamsha',eliteSteppe:'steppe'}[k];
+  if(k==='eliteGenitour')return !!world?.tech?.[b.t]?.eliteGenitour||alliedCivilizationIds(b.t,world).includes(43);
+  if(index===44&&k==='heavyCavArch')return false;
+  if((k==='heavyMountedXbow'||k==='cranequins')&&!TE[k].civilizations.includes(index))return false;
+  const upgradeUnit={eliteFireLancer:'fireLancer',heavyRocketCart:'rocketCart',heavyMountedXbow:'mountedXbow',cranequins:'mountedXbow',warHulk:'hulk',carrack:'hulk',wingedHussar:'winged',hcamel:'camel',eliteEagle:'eagle',eliteVarangian:'varangian',heavyCavArch:'cavarch',eliteTurtle:'turtle',eliteCaravel:'caravel',eliteLongship:'longship',heavyBatele:'batele',eliteShrivamsha:'shrivamsha',eliteSteppe:'steppe'}[k];
   return !upgradeUnit||REGIONAL_UNIT_ACCESS.some(rule=>rule.unit===upgradeUnit&&
    rule.buildings.includes(b.k)&&rule.civilizations.includes(index));
  });
@@ -1059,8 +1096,8 @@ function technologyTreeModel(team=0,world=S){
   const researchKeys=rsOf(ref,world.civ,world).filter(key=>!!TE[key]);
   // An allied upgrade already paid for keeps its timer after diplomacy changes.
   // Keep the order catalogue closed to new requests until the alliance returns.
-  if(kind==='rng'&&active.get('imperialSkirmisher')?.k===kind&&!researchKeys.includes('imperialSkirmisher'))
-   researchKeys.push('imperialSkirmisher');
+  if(kind==='rng')for(const key of ['imperialSkirmisher','eliteGenitour'])
+   if(active.get(key)?.k===kind&&!researchKeys.includes(key))researchKeys.push(key);
   const research=researchKeys.map(key=>{
    const d=TE[key],progress=researchProgress(ref,key,world);
    const producer=active.get(key),completed=progress.state==='researched';

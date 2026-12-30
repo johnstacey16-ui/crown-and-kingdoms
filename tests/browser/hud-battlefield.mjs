@@ -38,7 +38,8 @@ try{
     typeof draw==='function'&&typeof drawWorld==='function'&&
     typeof hud==='function'&&typeof drawRadial==='function'&&
     typeof CK_SIM_SYNC!=='undefined'&&typeof ASSET!=='undefined');
-   await page.waitForFunction(count=>ASSET.n===count&&!!PAINT.terrain,EXPECTED_ATLASES);
+   await page.evaluate(()=>{ASSET.auditAll=true;syncArtScope()});
+ await page.waitForFunction(count=>ASSET.n===count&&!!PAINT.terrain,EXPECTED_ATLASES);
    for(const scene of viewport.scenes){
     const initialized=await page.evaluate(scene=>{
      snd=mus=0;mode='title';

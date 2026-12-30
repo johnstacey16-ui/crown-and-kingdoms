@@ -11,10 +11,10 @@ const aiDefence = readFileSync(new URL('../js/ai-defence.js', import.meta.url), 
 assert.match(aiPolicy, /if\(k==='armR'&&ownRanged>=3\)score\+=32/);
 assert.match(aiPolicy, /if\(k==='armI'&&ownInf>=3\)score\+=30/);
 assert.match(aiPolicy, /if\(k==='armC'&&ownCav>=3\)score\+=32/);
-assert.match(aiPolicy, /if\(\['forging','ironCasting','blastFurnace'\]\.includes\(k\)&&ownInf\+ownCav>=4\)score\+=24/);
-assert.match(aiPolicy, /if\(k==='atkR'&&ownRanged>=4\)score\+=24/);
+assert.match(aiPolicy, /if\(\['forging','ironCasting','blastFurnace'\]\.includes\(k\)&&melee>=4\)score\+=24/);
+assert.match(aiPolicy, /if\(\['atkR','bodkin','atkR2'\]\.includes\(k\)&&ownRanged>=4\)score\+=24/);
 assert.match(aiPolicy, /forging:62,ironCasting:69,blastFurnace:72,atkR:62,atkR2:72,bodkin:69,ballistics:73,thumb:67,armI:60/, 'Advanced attack upgrades should be highly valued once their army-class penalties no longer apply');
-assert.match(aiPolicy, /if\(k==='blastFurnace'&&ownInf\+ownCav<2\)score-=28/, 'AI should not waste expensive advanced melee attack research before fielding melee troops');
+assert.match(aiPolicy, /if\(k==='blastFurnace'&&melee<2\)score-=28/, 'AI should not waste expensive advanced melee attack research before fielding melee troops');
 assert.match(aiPolicy, /if\(k==='atkR2'&&ownRanged<2\)score-=28/, 'AI should not waste expensive advanced ranged attack research before fielding ranged troops');
 assert.match(aiPolicy, /if\(k==='armI'&&humanRanged>=3\)score\+=12/,
   'enemy ranged pressure can still influence defensive research without overriding own-unit value');
@@ -43,6 +43,7 @@ console.log('ai-research-priority: military upgrades respond to own army composi
 test('equal scores follow menu order and later sites see both active research and payment',()=>{
  const run=researchScenario('smith',['armI','armR','armC'],0);
  run(`globalThis.second=addB(1,'smith',20,20,true);
+  for(const kind of ['mil','arc','knight'])addU(1,kind,30,30);
   globalThis.third=addB(1,'smith',28,20,true);
   S.res[1].f=300;plan()`);
  assert.equal(run('producer.rs.k'),'armI');
@@ -57,6 +58,7 @@ test('equal scores follow menu order and later sites see both active research an
 test('each eligible choice is scored once per site and rejected orders leave the next site free',()=>{
  const run=researchScenario('smith',['armI','armR','armC'],0);
  run(`globalThis.second=addB(1,'smith',20,20,true);
+  for(const kind of ['mil','arc','knight'])addU(1,kind,30,30);
   const score=aiTechnologyPriority,submit=research;
   globalThis.calls=[];
   aiTechnologyPriority=(key,context)=>{calls.push(key);return score(key,context)};
@@ -244,22 +246,51 @@ test('Viking AI weighs Chieftains against Bogsveigar using queued Longships and 
 });
 
 test('Elite orders require three fielded or queued unique units',()=>{
- for(const [civ,kind,key] of [[5,'tk','eliteTeutonicKnight'],[6,'woad','eliteWoadRaider'],[7,'bers','eliteBerserk'],
+ for(const [civ,kind,key] of [[0,'axe','eliteAxeman'],[1,'lbow','eliteLongbowman'],[2,'mgd','eliteMangudai'],
+  [5,'tk','eliteTeutonicKnight'],[6,'woad','eliteWoadRaider'],[7,'bers','eliteBerserk'],
   [8,'mamel','eliteMameluke'],[9,'jan','eliteJanissary'],[10,'chuko','eliteChuKoNu'],
   [11,'saml','eliteSamurai'],[12,'ballistaEle','eliteBallistaElephant'],[13,'ghulam','eliteGhulam'],
   [14,'conq','eliteConquistador'],[15,'genoa','eliteGenoeseCrossbowman'],[16,'boyar','eliteBoyar'],
   [17,'tarkan','eliteTarkan'],[18,'huskarl','eliteHuskarl'],[19,'jaguar','eliteJaguarWarrior'],
   [20,'plumed','elitePlumedArcher'],[21,'kamayuk','eliteKamayuk'],[22,'shotel','eliteShotelWarrior'],
   [23,'gbeto','eliteGbeto'],[24,'wagon','eliteWarWagon'],[25,'huszar','eliteMagyarHuszar'],
-  [26,'orgun','eliteOrganGun'],[27,'arambai','eliteArambai'],[28,'rattan','eliteRattanArcher']]){
+  [26,'orgun','eliteOrganGun'],[27,'arambai','eliteArambai'],[28,'rattan','eliteRattanArcher'],
+  [29,'konnik','eliteKonnik'],[30,'keshik','eliteKeshik'],[31,'kipchak','eliteKipchak'],
+  [32,'leitis','eliteLeitis'],[33,'coust','eliteCoustillier'],[34,'serjeant','eliteSerjeant'],
+  [35,'obuch','eliteObuch'],[36,'husswagon','eliteHussiteWagon'],[37,'urumi','eliteUrumi'],
+  [38,'ratha','eliteRatha'],[39,'chakram','eliteChakram'],[40,'centurion','eliteCenturion'],
+  [41,'composite','eliteComposite'],[42,'monaspa','eliteMonaspa']]){
   const run=researchScenario('castle',[key],civ);
   run(`addU(1,'${kind}',23,20);addU(1,'${kind}',23,21);
    addU(1,'${kind}',24,22).ld=producer;plan()`);
   assert.equal(run('producer.rs?.k'),undefined);
   run(`addB(1,'castle',21,18,true).q=[{k:'${kind}',t:20}];plan()`);
   assert.equal(run('producer.rs?.k'),key);
-  assert.equal(run('S.res[1].g'),run('3000-researchCost(producer,'+JSON.stringify(key)+').g'));
+  for(const resource of ['f','w','g'])assert.equal(run('S.res[1].'+resource),
+   run('3000-(researchCost(producer,'+JSON.stringify(key)+').'+resource+'||0)'),key+' '+resource);
  }
+});
+
+test('Elite Konnik counts dismounted survivors and paid Krepost orders',()=>{
+ const run=researchScenario('castle',['eliteKonnik'],29);
+ run(`addU(1,'konnik',23,20);addU(1,'footkonnik',23,21);
+  globalThis.krepost=addB(1,'krepost',21,18,true);plan()`);
+ assert.equal(run('producer.rs?.k'),undefined);
+ assert.equal(run("train(krepost,'konnik')"),true);
+ run('plan()');
+ assert.equal(run('producer.rs?.k'),'eliteKonnik');
+});
+
+test('Cuman AI excludes already-Elite mercenaries in the field and Castle queue',()=>{
+ const run=researchScenario('castle',['eliteKipchak'],31);
+ run(`addU(1,'kipchak',23,20);addU(1,'kipchak',23,21);
+  addU(1,'kipchak',24,22,true);globalThis.other=addB(1,'castle',21,18,true)`);
+ assert.equal(run("train(other,'mercKipchak')"),true);
+ run('plan()');
+ assert.equal(run('producer.rs?.k'),undefined);
+ assert.equal(run("train(other,'kipchak')"),true);
+ run('plan()');
+ assert.equal(run('producer.rs?.k'),'eliteKipchak');
 });
 
 test('Castle research AI requires actual recipients in the field or in working queues',()=>{
@@ -485,4 +516,115 @@ test('Burmese and Vietnamese elephant upgrades gain priority under pressure only
   run("addU(1,'batele',21,20)");
   assert.ok(run('rate(3)>rate(0)'));
  }
+});
+
+test('Sicilian AI reserves space for First Crusade and researches Hauberk for Knights',()=>{
+ const run=researchScenario('castle',['ut34','ut34p'],34);
+ run("plan()");
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("globalThis.center=addB(1,'tc',23,20,true);for(let i=0;i<5;i++)addU(1,'vil',22+i,24);center.q=[{k:'vil',t:5}];plan()");
+ assert.equal(run('producer.rs?.k'),undefined,'queued villagers reserve population');
+ run('center.q=[];plan()');
+ assert.equal(run('producer.rs?.k'),'ut34');
+ const cavalry=researchScenario('castle',['ut34p'],34);
+ cavalry("addB(1,'stable',23,20,true).q=[{k:'knight',t:12}];plan()");
+ assert.equal(cavalry('producer.rs?.k'),'ut34p');
+});
+
+test('Castle research follows eligible queued troops and ignores destroyed sites',()=>{
+ for(const [civ,key,site,kind] of [[35,'ut35p','stable','scout'],[36,'ut36','rng','hcan'],
+  [37,'ut37','rng','eled'],[37,'ut37p','bar','mil']]){
+  const run=researchScenario('castle',[key],civ);
+  run(`addU(1,'vil',20,20);globalThis.site=addB(1,'${site}',24,22,true);
+   site.q=[{k:'${kind}',t:12}];site.hp=0;plan()`);
+  assert.equal(run('producer.rs?.k'),undefined,key);
+  run('site.hp=site.mh;plan()');
+  assert.equal(run('producer.rs?.k'),key);
+ }
+});
+
+test('Cost conversions need a live building that can use them',()=>{
+ for(const [civ,key,kind] of [[35,'ut35','stable'],[36,'ut36p','monastery'],[36,'ut36p','fchurch']]){
+  const run=researchScenario('castle',[key],civ);
+  run(`globalThis.site=addB(1,'${kind}',23,20,false);plan()`);
+  assert.equal(run('producer.rs?.k'),undefined,key);
+  run('site.done=true;plan()');
+  assert.equal(run('producer.rs?.k'),key);
+ }
+});
+
+test('Counter planning sees regional infantry, mobile archers and siege',()=>{
+ const run=researchScenario('castle',[],35);
+ run(`globalThis.threat=aiHostileComposition(['obuch','urumi','footkonnik','serjeant','kipchak','cavarch','husswagon','houfnice','rathaM'].map(k=>({k})))`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(threat)')),{humanCav:3,humanRanged:2,humanSiege:2,humanInf:4});
+ assert.ok(run("aiLandCounterOrder(35,threat,0,()=>0).includes('arc')"));
+});
+
+test('Bengali AI switches Ratha stance at contact without resetting orders or attack timers',()=>{
+ const run=researchScenario('castle',[],38);
+ run(`globalThis.rider=addU(1,'ratha',20,20);globalThis.foeUnit=addU(0,'arc',20.5,20);
+  rider.o='a';rider.tg=foeUnit;rider.cd=1;rider.wind=.2;globalThis.choose=()=>aiRathaStances([rider]);choose()`);
+ assert.equal(run('rider.k'),'ratha','finish winding up first');
+ run('rider.wind=0;choose()');
+ assert.equal(run('rider.k'),'rathaM');
+ assert.equal(run("rider.o==='a'&&rider.tg===foeUnit&&rider.cd===1"),true);
+ run('foeUnit.x=23;choose()');
+ assert.equal(run('rider.k'),'ratha');
+ assert.equal(run("rider.o==='a'&&rider.tg===foeUnit&&rider.cd===1"),true);
+ run('foeUnit.x=20.5;rider.retreating=true;choose()');
+ assert.equal(run('rider.k'),'ratha');
+ run('rider.retreating=false;foeUnit.hp=0;choose()');
+ assert.equal(run('rider.k'),'ratha');
+});
+
+test('Bengali AI counts both Ratha stances and Castle orders toward Elite research',()=>{
+ const run=researchScenario('castle',['eliteRatha'],38);
+ run("addU(1,'ratha',23,20);addU(1,'rathaM',23,21);plan()");
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("addB(1,'castle',21,18,true).q=[{k:'ratha',t:15}];plan()");
+ assert.equal(run('producer.rs?.k'),'eliteRatha');
+});
+
+test('Romans can still counter siege with upgraded Legionaries',()=>{
+ const run=researchScenario('castle',[],40);
+ assert.ok(run("aiLandCounterOrder(40,{humanSiege:1},0,()=>0).includes('legionary')"));
+});
+
+test('Every civilization Elite upgrade has a matching AI recipient',()=>{
+ const run=researchScenario('castle',[],38);
+ assert.equal(run('CIV.every(c=>AI_CASTLE_RECIPIENTS.get(c.elite.k)?.(c.uu,{}))'),true);
+});
+
+test('Five late civilizations prioritize Castle technologies for relevant paid orders',()=>{
+ for(const [id,key,kind,site] of [[38,'ut38','ratha','castle'],[39,'ut39p','camel','stable'],
+  [40,'ut40','scor','siege'],[40,'ut40p','legionary','bar'],[41,'ut41','gal','dock'],
+  [41,'ut41p','warpriest','fchurch'],[42,'ut42p','knight','stable']]){
+  const run=researchScenario('castle',[key],id);
+  run("addU(1,'vil',24,20);plan()");
+  assert.equal(run('producer.rs?.k'),undefined,key);
+  run(`addB(1,'${site}',22,21,true).q=[{k:'${kind}',t:5}];plan()`);
+  assert.equal(run('producer.rs?.k'),key);
+ }
+});
+
+test('Byzantines and Vikings plan Varangians and wait for three before paying for Elite',()=>{
+ for(const civ of [3,7]){
+  const run=researchScenario('bar',['eliteVarangian'],civ);
+  assert.ok(run(`aiLandCounterOrder(${civ},{humanCav:4},0,()=>0).includes('varangian')`));
+  run("addU(1,'varangian',22,20);addU(1,'varangian',23,20);plan()");
+  assert.equal(run('producer.rs?.k'),undefined);
+  run("addB(1,'bar',29,21,true).q=[{k:'varangian',t:30}];plan()");
+  assert.equal(run('producer.rs?.k'),'eliteVarangian');
+ }
+});
+
+test('Mounted Crossbowmen counter infantry and paid orders justify Range research',()=>{
+ const run=researchScenario('rng',['heavyMountedXbow','cranequins'],0);
+ assert.ok(run("aiLandCounterOrder(0,{humanInf:4},0,()=>0).includes('mountedXbow')"));
+ run('plan()');
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("addU(1,'mountedXbow',21,21);addU(1,'mountedXbow',21,22);globalThis.secondRange=addB(1,'rng',25,23,true);secondRange.q=[{k:'mountedXbow',t:25}];plan({humanInf:5})");
+ assert.equal(run('producer.rs?.k'),'cranequins');
+ run("upB(producer,71);plan()");
+ assert.equal(run('producer.rs?.k'),'heavyMountedXbow');
 });

@@ -4,13 +4,45 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 ## Lessons retained
 
-- Share civ, unit, building, research and AI rules across the host, menus, tree and saves.
-- Verify simulation, AI, campaigns, multiplayer, art, assets and tooltips before calling a civilization complete.
-- Test the exact revision with quick and focused checks, standalone regressions, seeded skirmishes, 19 campaigns, Chromium and physical Series S Edge.
-- Use original sprites, play-scale screenshots, atlas and offline-cache tests. Check every movement, work, death and Elite state beyond procedural fallbacks.
-- **Controller safety:** keep official default mappings consistent across UI, input, overlays, focus and automated software checks. Only physical hardware establishes Xbox responsiveness and FPS.
-- **Security and saves:** validate all untrusted multiplayer commands at the authoritative receiver, preserve current-build save/load and deterministic game state, and avoid treating browser-host validation as full trusted-server security.
-- **Free-only releases:** develop on `development`; run appropriate acceptance checks and use the explicit `[deploy]` gate before production `main`; never infer live production from a green commit or preview.
+- Share rules across simulation, UI, saves and AI. Use focused batch checks and reserve broader runs for risks and milestones. Verify all release gates on the release revision, including Chromium and Series S.
+
+2026-12-30 · 2efe2a97. Use 1× HUD and zoom on fresh profiles. Check the 20px hints from the sofa.
+- Verify original art, animation, offline fallback and multiplayer separately.
+- Check default mappings in software and responsiveness on hardware.
+- Validate host commands and preserve deterministic saves.
+
+2026-12-30 · [b5df2061](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/b5df2061288a04727d4953c52aa343a500cdba2d). Scope decoded sheets to the resolved roster and measure both entry and exit. Chromium retained seven title images and 51 for seed 12345 with four kingdoms. Hardware review remains open.
+- **Free-only releases** require the explicit `[deploy]` gate on `main`. A green development build does not establish production status.
+
+[25 December records](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/e5d87bdff65c336a01db002d06e1f72b21944dc8/.github/skills/browser-rts-game-dev/references/journal.md) cover queued units, dismounted ranks and starting bonuses. Check both seats and reserve paid population.
+
+2026-12-30 · 7a9af6ea. Recheck available forces at confirmation. Fit multi-line commands without changing buttons.
+
+## 2026-12-27 — Ranged research
+
+Use the same recipient lists for AI demand and combat. Test reload separately from accuracy. A Skirmisher gains accuracy alone. Check demand just below the threshold, then add one matching paid order and vary building readiness.
+
+2026-12-30 · 0ba0d48b. Check fresh and saved map choices separately. Medium is 96×96.
+
+## 2026-12-26 — Army composition and captured buildings
+
+[014b28a](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/014b28a1e18f9d4a80c06b7132c1324b2d083aae) passed 336 local tests. Match AI demand to combat classes, count paid orders only at live sites and test actual research payments after ownership changes. The captured church fixture assigns ownership directly. Conversion and balance still need playtesting.
+
+2026-12-30 · cce3d9b2. Check rank names and visuals on both peers. Track dedicated art independently.
+
+## 2026-12-26 — Ratha orders and regeneration
+
+[768d3d2](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/768d3d214290a51725802704cfb057e58ddfd320) passed both stance transitions in the AI team loop and the 43-civilization Elite recipient check. Verify that stance changes preserve targets and cooldowns. Apply passive healing before retreat and automatic work can return early. Balance and console checks remain open.
+
+2026-12-30 · 149ae0c1. Run isolated smoke groups with explicit four-team fixtures. Keep cleanup candidates for review.
+
+## 2026-12-26 — Regional infantry
+
+[b28e392](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/b28e3924b92342da331cc638eb3b5988929811d5) passed all 13 Byzantine tests. Exercise both host and projected orders, preserve wounds across rank changes and distinguish live combat from building attacks when awarding gold. Test procedural portraits separately from painted inventory. Painted Guard motion and console acceptance remain open.
+
+## 2026-12-26 — Mounted crossbow line
+
+[9704f00](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/9704f00878152a7b33ea488df3e70c10328dd353) passed host availability, Heavy upgrade, projectile and payment tests. Check base access separately from each research option. Refund the paid price across discount changes and cancel the windup if a target escapes. Procedural animation is available. Painted motion, balance and Series S play remain open.
 
 ## Recording new methods
 
@@ -22,13 +54,13 @@ The [17–30 November journal entries](https://github.com/johnstacey16-ui/crown-
 
 The [complete December journal at the pre-consolidation revision](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/d22c729afbd998c2b25dee6da306b8680c825fce/.github/skills/browser-rts-game-dev/references/journal.md) preserves the dated entries and source references.
 
-- [Authoritative multiplayer interaction](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/d22c729afbd998c2b25dee6da306b8680c825fce/.github/skills/browser-rts-game-dev/references/journal.md#2026-12-01--relic-orders-in-the-two-player-preview): validate current selection, ownership, visibility, legal target and path before replacing host orders; use shared solo simulation semantics. Keep local camera, minimap and waypoint presentation separate from authoritative world changes.
-- [Automatic faction research](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/d22c729afbd998c2b25dee6da306b8680c825fce/.github/skills/browser-rts-game-dev/references/journal.md#2026-12-05--automatic-faction-research-uses-the-existing-ledger): use the existing research ledger for automatic age grants, normal payment, menu eligibility and current-build reload rather than applying a separate permanent bonus.
-- [Naval progression](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/d22c729afbd998c2b25dee6da306b8680c825fce/.github/skills/browser-rts-game-dev/references/journal.md#2026-12-05--burmese-shared-warship-tiers): keep rank, unlock, health, attack, range, armour and speed profiles consistent across UI, production, upgrades and team-relative projection; preserve missing HP when rank or health changes.
-- [Projectile and rank-specific behaviour](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/d22c729afbd998c2b25dee6da306b8680c825fce/.github/skills/browser-rts-game-dev/references/journal.md#2026-12-07--portuguese-organ-guns): retain distinct projectiles, source-owned launch state and deterministic target selection. Rank-specific data belongs to existing shared profiles, not a separate HUD formula.
-- [Civilization economy and shared class eligibility](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/d22c729afbd998c2b25dee6da306b8680c825fce/.github/skills/browser-rts-game-dev/references/journal.md#2026-12-07--bengali-naval-and-elephant-bonuses): test own, allied, hostile and converted units; derive effective prices and class bonuses once and verify actual resource, production and damage changes.
-- [Construction durations](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/d22c729afbd998c2b25dee6da306b8680c825fce/.github/skills/browser-rts-game-dev/references/journal.md#2026-12-10--construction-duration-across-age-changes): capture duration at placement where required; persist it in the world, save, render progress and network checksum rather than recomputing it from a later age.
-- [Building-local recruitment allowances](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/d22c729afbd998c2b25dee6da306b8680c825fce/.github/skills/browser-rts-game-dev/references/journal.md#2026-12-10--building-local-recruit-allowances): reserve and refund limited recruitment at the building that owns the allowance; verify other buildings, completed recruits, reload and diplomacy changes.
+- **Authoritative multiplayer interaction** — validate current selection, ownership, visibility, legal target and path before replacing host orders; use shared solo simulation semantics. Keep local camera, minimap and waypoint presentation separate from authoritative world changes.
+- **Automatic faction research** — use the existing research ledger for automatic age grants, normal payment, menu eligibility and current-build reload rather than applying a separate permanent bonus.
+- **Naval progression** — keep rank, unlock, health, attack, range, armour and speed profiles consistent across UI, production, upgrades and team-relative projection; preserve missing HP when rank or health changes.
+- **Projectile and rank-specific behaviour** — retain distinct projectiles, source-owned launch state and deterministic target selection. Rank-specific data belongs to existing shared profiles, not a separate HUD formula.
+- **Civilization economy and shared class eligibility** — test own, allied, hostile and converted units; derive effective prices and class bonuses once and verify actual resource, production and damage changes.
+- **Construction durations** — capture duration at placement where required; persist it in the world, save, render progress and network checksum rather than recomputing it from a later age.
+- **Building-local recruitment allowances** — reserve and refund limited recruitment at the building that owns the allowance; verify other buildings, completed recruits, reload and diplomacy changes.
 
 At 12,000 characters, archive older entries at a pinned commit, retain lessons, links and evidence, and update the history index.
 
@@ -36,64 +68,70 @@ At 12,000 characters, archive older entries at a pinned commit, retain lessons, 
 
 [Objective, terrain, animation, startup and economy evidence](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/84de4cc79b659f24c76e99abfd406a4e05a4d88e/.github/skills/browser-rts-game-dev/references/journal.md) includes the original revision links and profiling procedures. Check live play at normal zoom as well as isolated sprites. Test prices against actual queue deductions.
 
-### 18 December 2026 — Cavalry health and rank
+### 18 December 2026 — Archived implementation notes
 
-- [48f6752](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/48f67526a12afe71c2ead29f99b615af20c56e54) scales tier health separately from flat research. Verify a wounded rider, a fresh recruit and an older save at each age. Check the enemy's unmodified HP in the same host frame. The Elite helmet and plume use the existing rider animation.
+[Detailed checks and commits](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/be0d6a176d33aab65d83ab112eafb852366d77aa/.github/skills/browser-rts-game-dev/references/journal.md#18-december-2026--cavalry-health-and-rank). Preserve wounds and construction progress when maximum health changes. Test age grants, siege contact, farm ownership and diplomacy through reloads. Verify payments from the guest seat and retest campaign tactics after changing fortifications.
 
-### 18 December 2026 — Byzantine defences and siege tactics
+### 19 December 2026 — Archived implementation notes
 
-- [cd549ad](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/cd549ad9a1befc1b590dffe841fcfc755599df19) recalculates building HP at each age while preserving damage and foundation progress. Test exact payments and cancellation from the guest seat. When stronger fortifications stopped the Kronburg assault, targeting both flank towers first let two rams survive without changing the scenario or victory checks.
+[Payment, hunting, alliances and automatic research](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/a6a6e9d1cb104115bea7c0fba0c8e3afeccb8d8f/.github/skills/browser-rts-game-dev/references/journal.md#19-december-2026--paying-for-upgrades). Test actual payments, refunds, queues and sight after ownership or team changes.
 
-### 18 December 2026 — Siege contact and defence
+### 20–26 December 2026
 
-- [0081904](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/00819040456fc410f01a4fab2acead626efa4524) anchors trample to the nearest point on a building. Test both walls, a nearby unit and a secondary footprint. Separate pierce armour from ram class resistance. Compare ordinary and Elite attacks on a defended Castle.
+[Archived entries and evidence](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/f569a64f099d6f6d7f5f6317d58a128fc844b0ba/.github/skills/browser-rts-game-dev/references/journal.md#20-december-2026--hull-upgrades)
 
-### 18 December 2026 — Age grants
+### 27 December 2026 — Stable upgrades
 
-- [189cd63](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/189cd63a8c60de3fa7549edb442fae453f997fd9) grants free research after scenario setup. Check an Imperial lobby entering an early mission. Compare wounded and fresh infantry after age, tier and ownership changes.
+Share demand thresholds between the planner and scoring. Test the last required rider in a paid queue, then destroy the Stable and verify demand drops. Keep counts and research assertions in sync with the test inventory.
 
-### 18 December 2026 — Crop ownership and diplomacy
+### 27 December 2026 — Siege Workshop
 
-- [17f9053](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/17f90537bb8b96bcca2d6236d068f722e41108a1) records farm eligibility at planting and in multiplayer checkpoints. Break the alliance and reload before research, then verify that the harvested amount stays deducted. Recheck eligibility on paid reseeding.
+Check both the research site and the training site. Reinforced Siege Engines affects trebuchets queued at Castles as well as Workshop units. Test both queues and exclude destroyed buildings. Preserve the technology ID when clarifying duplicate names.
 
-### 18 December 2026 — Roster names and saved bonuses
+### 27 December 2026 — University defence
 
-- [a2d3f56](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/a2d3f56da1b739215f5a6952a9e2581420d017f6) retains numeric IDs when renaming a kingdom. Check name-based technology lists too. For a changed bonus, load a wounded unit alongside researched upgrades, save and reload, then compare against fresh production to catch double application.
+Use building IDs for minimum range and weapon IDs for projectile bonuses. Compare AI demand and priority with damaged, unfinished and destroyed sites. Test chained shortcuts after the earlier research completes.
 
-### 19 December 2026 — Paying for upgrades
+### 27 December 2026 — Monastery
 
-- [e5e7803](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/e5e780315176b324793d88be2e7f4e5ce4e670e6) uses the same age price for AI savings and player orders. Test stock before queuing, while waiting, on completion and after reloading. When paid research becomes automatic, refund a pending order once and clear it before granting the upgrade.
+Count Warrior Priests for Sanctity and Fervor only. Check conversion targeting after eligibility filtering. Exercise nearby allies, enemies and mechanical units together when changing field healing.
 
-### 19 December 2026 — Shared hunting grounds and research bonuses
+### 28 December 2026 — Blacksmith
 
-- [4c863b3](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/4c863b39985ef8f0138ff52f1cc07c8b07861520) scales depletion per hunter so two kingdoms sharing an animal keep distinct yields. For research-based HP, test a wounded unit, a new recruit and a second reload. Include an upgrade that already adds HP to ensure both bonuses survive.
+Keep weapon counts separate from armour classes. A Hand Cannoneer benefits from archer armour but cannot use Fletching. Test the actual planner too, since a zero priority can still win when all other options are unavailable.
 
-### 19 December 2026 — Alliance pricing and vision
+### 28 December 2026 — Castle research
 
-- [339ecee](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/339ecee855f9f19f79a0346a6efac1c292203098) checks an Outpost against both a live alliance and an independent projected world. Test a nearby building type as a control. Apply personal and team discounts before rounding and charge AI construction through the same price helper.
+Match civilisation research to the projected menu by key. Check desktop rally and unload handlers before assigning shortcuts. For production bonuses, distinguish a working site from a paid queue indicating active recruitment.
 
-### 19 December 2026 — Automatic upgrades and queues
+### 28 December 2026 — Dock orders
 
-- [8e15860](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/8e1586010b66ed0835deb09bd11cfb9191cc624e) separates technology availability from purchase permission. Test age grants and original payments independently. Reload twice with pending research and a wounded Elite unit to catch duplicate refunds and health increases.
+Reserve T for rally. Check Shift research separately from batch training. Count paid orders toward recruitment limits but only deployed escorts toward coastal siege support. Read hull and weapon recipients from the technology catalogue.
 
-### 20 December 2026 — Hull upgrades
+### 28 December 2026 — Market decisions
 
-- [41433a5](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/41433a50397dc1076a3ed9209e2e30979c270413) calculates age HP from the promoted hull. Check a damaged ship after promotion, conversion and two reloads. Keep flat research bonuses separate.
+Use the live quote for both ranking and settlement. Keep automatic purchases separate from player orders. Reuse the first reachable merchant path and preserve manual routes when diplomacy changes.
 
-### 21 December 2026 — Civilization previews
+### 28 December 2026 — Interrupted gathering
 
-- [6e0a5bd](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/6e0a5bde815537a645ca01e68096233e807751dd) isolates preview prices. Check both recruit and prerequisite ages. [53c462e](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/53c462eb32b7cc8dd69662198cbe592c32335be6) packs first poses together. Time the first gallery draw in Chromium before testing repeat visits. Series S remains open.
+Check the deposited resource and amount across job changes. Rank distance before scanning worker claims. Resolve duplicate farm claims by simulation order only for existing claimants. A newly assigned worker must wait for an unclaimed plot.
 
-### 21 December 2026 — Deterministic AI decisions
+### 28 December 2026 — Resource orders
 
-- [eaff519](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/eaff51926f5976d6132c3b95645ee944ef4caeae) matched all three baseline skirmish logs. Rank counters once per pass. Check queues, rejected orders and fallback draws.
-- [f217fe8](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/f217fe8669a4ca4fa21283b30d96bdef32a7c799) matched 688 research cases. Keep the first tied choice and recheck budgets after payment. Series S timing remains open.
+Keep cargo type and requested worksite separate until delivery. Choose replacement nodes near the ordered patch using the issuing team's visibility. Never reuse a route computed before a depot detour.
 
-### 21 December 2026 — Research eligibility
+### 28 December 2026 — Repair crews
 
-- [95059f6](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/95059f60763251027744bdc2da17d5b9528c43b0) passed 221 targeted tests. Read eligibility from the supplied world and recheck live orders. Test a stale wheel and a guest preview before checking the controls on hardware.
+Rank safe sites before testing routes. Reserve path checks for fallback targets. Test Town Centre repairs with no stone and a blocked route to the highest priority site.
 
-### 22 December 2026 — Input and controls
+### 29 December 2026 — Evacuation
 
-- [76a5450](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/76a54509c073d0a22bc37174bbaf6fb6041976e8) passed 141 targeted tests. Bind grid keys to catalogue IDs. Test scaled clicks without a pad, then check controller handover on Series S.
-- [29cccb3](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/29cccb386fc698e6f7e8e46f3e0c40aa9ff47c3f) passed 153 tests. Keep guide tabs separate from prompt settings. Verify real pads after simulated switching.
+Count incoming occupants. Recheck danger.
+
+2026-12-29 · 7e0d7c5 base. Share victory counters. Raid by observed risk. Test sheltered scouts and idle survivors.
+
+2026-12-29 · 8989609 base. Test late siege separately. Exclude converts.
+
+2026-12-29 · 09939a5 base. Test final stops, turns and volley bounds on rectangular maps.
+
+2026-12-29 · f51e7f6 base. Test lost siege targets mid-flight and blast distance to building edges.
