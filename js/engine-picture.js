@@ -115,6 +115,7 @@ function graphicsSurfaceEstimate(){
  if(typeof TEAM_FRAME_CACHE!=='undefined'){
   for(const c of TEAM_FRAME_CACHE.entries.values())add(c);
   add(TEAM_FRAME_CACHE.scratch);
+  if(typeof TROOP_GL!=='undefined'&&TROOP_GL.renderer)add(TROOP_GL.renderer.surface);
  }
  if(typeof UNIT_TINT_WORKSPACE!=='undefined')for(const slot of UNIT_TINT_WORKSPACE.slots)if(slot){add(slot.tint);add(slot.crop)}
  if(typeof TROOP_TEXTURE_LRU!=='undefined')for(const c of TROOP_TEXTURE_LRU.values())add(c);
@@ -143,7 +144,7 @@ function graphicsSurfaceEstimate(){
  const tintWarmSourceBytes=(warm?.source?.pixels?.data?.byteLength||0)+(warm?.source?.original?.byteLength||0);
  const unitTintPixelBytes=(typeof UNIT_TINT_WORKSPACE!=='undefined'?UNIT_TINT_WORKSPACE.pixelBytes:0)+
   (typeof UNIT_READ_TEST!=='undefined'?UNIT_READ_TEST.bytes:0);
- return {liveCanvases:surfaces.size,canvasBytes,atlasBytes,touchedAtlasBytes,nativeEstimateBytes:canvasBytes+atlasBytes+tintWarmSourceBytes+unitTintPixelBytes,
+ return {liveCanvases:surfaces.size,canvasBytes,atlasBytes,touchedAtlasBytes,nativeEstimateBytes:canvasBytes+(typeof TROOP_GL!=='undefined'&&TROOP_GL.renderer?737280:0)+atlasBytes+tintWarmSourceBytes+unitTintPixelBytes,
   unitTintPixelBytes,
   retiredCanvases:lifetime?.pending.size||0,retiredBytes:(lifetime?.pixels||0)*4,releaseFailures:lifetime?.failures||0,
   troopTintPixels:groups?.troop.pixels||0,buildingTintPixels:groups?.building.pixels||0,
@@ -164,7 +165,7 @@ function graphicsSurfaceEstimate(){
 // Keep these records outside the loss-report ring and game state.
 const battleTiming={pending:null,last:null,window:[],stages:[],session:null};
 function timingTotals(){
- return {n:0,ms:0,max:0,lookups:0,hits:0,saved:0,crops:0,evictions:0,read:0,cleanup:0};
+ return {glFrames:0,glFallbacks:0,glPixels:0,glMs:0,n:0,ms:0,max:0,lookups:0,hits:0,saved:0,crops:0,evictions:0,read:0,cleanup:0};
 }
 function resetBattleTiming(){
  Object.assign(battleTiming,{pending:null,last:null,window:[],worst:null,summary:null,
@@ -178,6 +179,8 @@ function battleTimingActive(){
 }
 function addBattleSample(total,f){
  total.n++;total.ms+=f.interval;total.max=Math.max(total.max,f.interval);
+ total.glFrames+=f.glFrames||0;total.glFallbacks+=f.glFallbacks||0;
+ total.glPixels+=f.glPixels||0;total.glMs+=f.glMs||0;
  total.lookups+=f.sourceLookups;total.hits+=f.rawHits;total.saved+=f.sourceSaved;
  total.crops+=f.crops;total.evictions+=f.cropEvictions;
  total.read+=f.unitReadMs;total.cleanup+=f.cleanupMs;
@@ -214,7 +217,8 @@ function stageBattleSample(record){
   nodeCount:perfNodeCount,buildingCount:perfBuildingCount,width:cv.width,height:cv.height,
   tintHits:TEAM_FRAME_CACHE.hits,tintNew:TEAM_FRAME_CACHE.creations,tintEvicted:TEAM_FRAME_CACHE.evictions,
   cropCount:TROOP_TEXTURE_LRU.size,cropPixels:troopTexturePixels,
-  rawBytes:UNIT_READ_TEST.bytes,probeMeans:UNIT_READ_TEST.windows.map(g=>({n:g.samples.length,mean:g.mean}))};
+  glStatus:UNIT_READ_MODE==='gpu'?TROOP_GL.state+' '+TROOP_GL.reason:'',
+  glSetup:UNIT_READ_MODE==='gpu'?TROOP_GL.setupMs:0,rawBytes:UNIT_READ_TEST.bytes,probeMeans:UNIT_READ_TEST.windows.map(g=>({n:g.samples.length,mean:g.mean}))};
 }
 function captureGraphicsTraceFrame(now,rafMs){
  const t=GRAPHICS_TRACE,start=performance.now();

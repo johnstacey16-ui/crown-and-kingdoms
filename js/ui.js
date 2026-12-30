@@ -866,6 +866,10 @@ function drawCompletedBattlePanel(b){
  row('PREP '+f.tintWarmStatus+'   NEXT '+f.tintPredRemaining+'   HINTS '+f.tintPredResident+'   OVERFLOW '+f.transientTints+'   REUSE '+f.transientPixelHits);
  row('LAST '+s.n+'   AVG '+ms(s.mean)+'   MEDIAN '+ms(s.median)+'   P95 '+ms(s.p95)+'   MAX '+ms(worst.interval)+' ms',true);
  row('WORST #'+worst.sequence+'   SIM '+ms(worst.simMs)+'   DRAW '+ms(worst.drawMs)+'   READ '+ms(worst.unitReadMs)+'   FREE '+ms(worst.cleanupMs)+'   GAP '+ms(worst.gap));
+ if(f.glStatus){
+  row('GPU '+f.glStatus+'   setup '+ms(f.glSetup)+' ms   frame '+f.glFrames+'   submit + copy '+ms(f.glMs)+' ms',true);
+  row('SESSION GPU '+total.glFrames+'   fallback '+total.glFallbacks+'   pixels '+total.glPixels+'   submit + copy '+ms(total.glMs)+' ms');
+ }
  row('SESSION '+total.n+' frames   SOURCE REUSE '+rate(total)+'   avoided '+mb(total.saved)+' MiB');
  row('CROPS '+total.crops+'   EVICT '+total.evictions+'   AVG READ '+ms(total.read/total.n)+'   AVG FREE '+ms(total.cleanup/total.n));
  row('BATTLE TIME   |   frames   avg / max ms   avg read ms   source hits / lookups',true);

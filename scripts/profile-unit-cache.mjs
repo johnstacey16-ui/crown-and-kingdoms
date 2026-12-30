@@ -1,5 +1,5 @@
 // Operation counts only. No browser timing, image quality or FPS inference.
-// node scripts/profile-unit-cache.mjs [off|probe|reuse] [1..4 MiB] [3|7 ticks] [--callbacks]
+// node scripts/profile-unit-cache.mjs [off|probe|reuse|gpu] [1..4 MiB] [3|7 ticks] [--callbacks] [--model-gpu]
 // The second argument is ignored outside reuse. Compare sizes at the same cadence.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -8,9 +8,11 @@ import {headlessGame} from '../tests/helpers/headless-game.mjs';
 import {loadCoreGameSource} from './runtime-sources.mjs';
 
 const {sandbox}=headlessGame();
+sandbox.drawSequence=process.argv.includes('--order')?[]:null;
 sandbox.profileCallbacks=process.argv.includes('--callbacks');
 const trial=process.argv[2]||'off';
-assert.ok(['off','probe','reuse'].includes(trial));
+assert.ok(['off','probe','reuse','gpu'].includes(trial));
+sandbox.modelGPU=trial==='gpu'&&process.argv.includes('--model-gpu');
 const size=Number(process.argv[3]||4);
 assert.ok([1,2,3,4].includes(size));
 sandbox.profileTicks=Number(process.argv[4]||3);
@@ -33,6 +35,15 @@ vm.runInNewContext(source+`
 for(const a of atlases)regAtlas(a.id,{width:a.meta.width,height:a.meta.height},a.meta);
 if(!loadSeriesSLargeBattleSave()||S.us.length!==372||S.bs.length!==238)throw Error('Invalid battle');
 mode='play';zm=.8;ctr(W/2,H/2);
+// Operation model only. Never infer timing or pixel accuracy from this stub.
+if(modelGPU){TROOP_GL.state='ready';TROOP_GL.renderer={palettes:TEAM_COLORS,paint(){},dispose(){}}}
+if(drawSequence){
+const originalDraw=drawUnit;
+drawUnit=function(u,selected,pos){
+ drawSequence.push([S.us.indexOf(u),u.t,u.k,u.x,u.y,pos?.[0],pos?.[1]]);
+ return originalDraw(u,selected,pos);
+};
+}
 if(profileCallbacks){
  // Atlas metadata was registered synchronously. Hold input and camera fixed.
  artScope.fetching=false;last=1000;acc=.001;gs=1;readPad=()=>{};ctl=()=>{};
@@ -56,9 +67,9 @@ for(let i=0;i<120;i++){
    matched[field]=(matched[field]||0)+GRAPHICS_TRACE.frame[field];
   if(ticks===357)Object.assign(matched,{units:S.us.length,visible:perfUnitCount});
  }
- if(TEAM_FRAME_CACHE.pixels>16*1024*1024||troopTexturePixels*4+UNIT_READ_TEST.bytes>24*1024*1024)throw Error('Cache budget exceeded');
+ if(TEAM_FRAME_CACHE.pixels>16*1024*1024||troopTexturePixels*4+UNIT_READ_TEST.bytes+(TROOP_GL.renderer?1392640:0)>24*1024*1024)throw Error('Cache budget exceeded');
  if(i<40)continue;
- for(const k of ['tints','crops','readbackPixels','tintEvictions','cropEvictions','cropEntryPressure',
+ for(const k of ['glFrames','glFallbacks','glPixels','tints','crops','readbackPixels','tintEvictions','cropEvictions','cropEntryPressure',
                  'cropPixelPressure','cropParentEvictions','tintDemand','cropDemand','rawHits']){
   totals[k]=(totals[k]||0)+(GRAPHICS_TRACE.frame[k]||0);
  }
@@ -73,3 +84,5 @@ if(profileCallbacks&&typeof battleTiming!=='undefined'){
 }
 console.log({profileTicks,sourceMiB:unitSourceLimit()/1048576,CW,CH,DPR,zm,frames:80,units:S.us.length,visible:perfUnitCount,matched,totals});
 `,sandbox);
+
+if(process.argv.includes('--order'))console.log(JSON.stringify(sandbox.drawSequence));
