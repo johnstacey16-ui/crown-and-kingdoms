@@ -294,6 +294,7 @@ function loadSeriesSLargeBattleSave(){
   if(saved&&!loadG(false,CK_SERIES_S_BATTLE_KEY))throw Error('Battle test save failed validation');
   // Never resume the combat until the owner presses A/B on Resume.
   perfTestMatch=1;mode='pause';pm=0;lastAutoSaveAt=0;
+  if(typeof beginBattleBitmaps==='function')beginBattleBitmaps(S);
   note(saved?'Large Battle Test saved: 372 units, 238 buildings - resume when ready':
    'Large Battle Test ready in memory: 372 units, 238 buildings');
   return true;

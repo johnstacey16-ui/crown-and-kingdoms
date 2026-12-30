@@ -2,15 +2,97 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
-## Where to resume
+## Claude review, 30 December 2026 (reviewed at 3fe8d146)
+
+This checkpoint supersedes earlier plans. Stop developing tint-and-copy WebGL. CPU stays default. Waiting for John's approval overrides autonomous continuation in AGENTS.md for performance work. One approved step per PR to development, then stop. No merge or deployment approved.
+
+### Evidence and limits
+
+- In tryTroopGL, readTeamFrameSource with uploadOnly still draws the atlas into a CPU scratch canvas. It uploads the crop, submits the shader, calls getError and copies back to Canvas2D. Zero READ did not remove that preparation cost. Its share of the stall remains unknown.
+- The Xbox probe measured reads under 1 ms after the first flush. Claude's desktop Chromium measurements only showed 29–70 ms for the first draw from each of 11 troop sheets even after decode(), about 0.2 ms for repeats and about 0.3 ms for a first ImageBitmap draw. These desktop timings have not been reproduced on Xbox.
+- Unproven hypothesis: Xbox repeatedly discards prepared sheets and pays that first-draw cost again. The bitmap experiment tests whether holding a prepared source helps.
+- Xbox normal frame #538 had 168.4 ms UNIT, with 85.5 ms in the six reported sub-timers and about 83 ms unaccounted for. This residual has no established cause.
+- The normal run near tick 610 at zoom 0.89 would still average about 180 ms per frame even if READ disappeared. This rough session estimate weights the reported early, mid and late means by frame count and subtracts session READ. The 386.2 ms figure covers the last 60 frames only. With a 250 ms elapsed-time cap, a steady 386 ms frame implies roughly 65% real-time game speed at 1×. This is an estimate, not a measured simulation rate.
+
+### Bitmap trial · pending Xbox evidence
+
+Only the local Large Battle Test opts in via `?unitRead=bitmap`. Its loading gate waits for the existing images and prepares one ImageBitmap per distinct roster motion sheet. Only readTeamFrameSource substitutes the source. Failed or timed-out sheets keep their normal image. Exit closes retained and late bitmaps. The HUD reports ready/fallback, held/expected count and estimated RGBA MiB. All 11 sheets total 96.375 MiB nominal, included in the estimate. Actual additional memory depends on browser sharing. Cache limits stay unchanged.
+
+After a separately approved release run normal, bitmap, bitmap, normal from fresh loads with the same camera, 0.89 zoom and seed 202692. Resume each Large Battle Test and capture the full panel near TICK 610. Record bitmap status and count, memory, context losses, visual differences, last 60 mean/median/P95/max, session READ, stage means and frame counts, UNIT, SIM and GAP. Treat fallback as a separate result.
+
+Local subset passed 105 tests. A temporary seeded headless model at zoom 0.89, seven ticks per callback, matched the normal sequence of 13,872 unit draws across 120 callbacks. The final 80 draws in both runs made 395 tints, 617 crops and read 19,433,617 pixels. These counts do not measure preparation time or console speed.
+
+[PR #317](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/317) targets development. [Hosted focused validation at 8aedcc61](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52830371739) passed 2,465 tests, none skipped. Linux headless Chrome 159 compared all 11 complete WebP sheets in all four team colours. The test verified use of the bitmap source, compared 101,056,512 tinted pixels and found zero differing RGBA bytes. Lifecycle tests cover deduplication, partial failure, unsupported browsers, timeout, late completion and exit. This establishes Chrome pixel parity for those sheets. Console performance, real memory use and Xbox visual acceptance remain open. Stop here for John's review.
+
+## Previous handover at 3fe8d146 · instructions below are historical
+
+Read this entire file on `development`, including the tables below. The current checkpoint takes precedence over earlier test plans and approvals. Older entries describe what was known at each release. The archive at the end covers earlier project history.
+
+**Stop after reviewing the evidence.** John requested a handover. The next diagnostic PR is proposed only. Keep CPU rendering as default. No new merge to main, deployment, rollback or switch to GPU is authorised. For future approved work use one step per PR from development, report same-seed before/after measurements, then pause for a Series S test. Preserve art, colours, draw order, animations, unit limits, AI, 30 Hz simulation, controls and saves. Free services only.
+
+### What changed in order
+
+- #307 measured troop costs and working sets. #309 relieved crop entry pressure and let troops borrow idle building tint space. The 1,468 → 1,318 → 617 ms snapshots had different unit counts. They show where to investigate, not a controlled speedup. Avoid adding memory or changing mirror and half-size filtering without evidence of identical output.
+- #311 / release #312 separated first-read waits from pixel work and clarified FPS. A tiny synchronising read moved the wait ahead of the full read. Decode, deferred drawing and driver synchronisation remain possible contributors. The probe did not isolate one cause.
+- #313 / release #314 paired finished frames with the next RAF. The 2 MiB source reuse trial saved pixels but its initial improvement did not repeat in reversed order at tick 610. Leave reuse opt-in.
+- #315 / release #316 tested GPU tinting. The desktop operation model predicted 93.7% fewer read pixels. The first Xbox pair eliminated measured troop READ and worsened last-60 mean frame time by 52.9%. Lower read counts alone are insufficient. No subsequent TILE, FOG or GAP optimisation has shipped.
+
+### Prior release checkpoint
+
+Owner approved #315 and [release #316](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/316). Production `d2952c36a237d6800b204c299e58623d03227f5d` passed [release checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52823345271) on its release branch and [Vercel deployment](https://vercel.com/acme-a675/crown-and-kingdoms/F4BAGqsL4YRHpnLW3DeDrDHfUm1W) succeeded. Rollback #314 verified at `rollback/pre-315-fc1609f`. Browser opened the [GPU test](https://crown-and-kingdoms.vercel.app/?unitRead=gpu). Xbox pair received. Keep [normal rendering](https://crown-and-kingdoms.vercel.app/) as default. No default change or further release approved.
+
+### Xbox Series S · #316 first pair
+
+Normal then GPU at zoom 0.89, 2400×1198, DPR 1.20, 229 units, 93 drawn, 240 buildings, zero context losses. Ticks 612 and 609. Compare within this pair only. Earlier tests used 0.80.
+
+| Metric (ms unless noted) | Normal | GPU |
+|---|---:|---:|
+| Last 60 mean | 386.2 | 590.6 |
+| Median | 308.7 | 483.8 |
+| P95 | 867.4 | 1067.6 |
+| Max | 1084.4 | 1434.8 |
+| Early / mid / late mean | 139.8 / 337.7 / 406.1 | 305.7 / 839.7 / 419.5 |
+| Session frames | 117 | 95 |
+| Session mean READ | 86.8 | 0.0 |
+| Crops / evictions | 890 / 478 | 921 / 535 |
+
+GPU ready, setup 324.9 ms. 535 tints, zero fallbacks, 28,008,513 pixels. Combined submit + copy 20,930.1 ms (220.3 per session frame, 39.1 per tint). Includes source preparation, allocation, upload, draw, checks and copy. CPU wall time may include waits. Do not add nested timers or infer the exact stall. Crop budget also changed from 24 to 22 MiB. Single pair, unequal frame windows, visual parity on Xbox unconfirmed. Recommend one diagnostic PR splitting these costs before optimizing. Keep the toggle experimental and stop for owner approval before release.
+
+### Latest pair · additional Xbox details
+
+Both runs had teams 60/60/54/55, scale 100%, 41 nodes, no buildings drawn, seven simulation ticks on the captured frame. Fixed zoom 0.89 differed from the earlier 0.80 plan. Times in ms. These are individual frames unless stated.
+
+| Counter | Normal #538 | GPU #334 |
+|---|---:|---:|
+| FPS / RAF | 3.33 / 300.3 | 2.50 / 400.4 |
+| LOOP / GAP / trace | 252.9 / 47.4 / 3.0 | 351.8 / 48.6 / 2.3 |
+| SIM / DRAW / WORLD / UNIT | 62.4 / 189.8 / 172.1 / 168.4 | 52.2 / 298.1 / 280.5 / 277.1 |
+| TILE / FOG | 7.7 / 1.0 | 3.5 / 1.0 |
+| READ / TINT / CANVAS / WRITE / CROP / DRAW within UNIT | 71.1 / 0.7 / 2.1 / 2.2 / 3.6 / 5.8 | 0 / 0 / 2.5 / 0 / 6.9 / 7.9 |
+| Read pixels / new tints / new crops | 182714 / 3 / 4 | 0 / 4 / 6 |
+| Retained canvases / estimated MiB incl. atlases | 1105 / 602.4 | 1065 / 602.3 |
+| Worst of last 60, frame / DRAW / READ / GAP | #536 / 902.3 / 606.3 / 141.0 | #282 / 1163.5 / 0 / 123.8 |
+| Early / mid / late frame counts | 53 / 29 / 35 | 37 / 24 / 34 |
+| Early / mid / late mean READ | 46.7 / 113.8 / 125.4 | 0 / 0 / 0 |
+
+GPU frame #334 handled four tints in 173.7 ms combined. The largest stage difference was mid-battle (+502.0 ms mean). Late differed by only +13.4 ms. Last 60 frames cover different simulation spans. If repeating, reverse order at zoom 0.89, same camera and seed, capture near tick 610, confirm GPU ready and check colours, alpha edges, layering and animations. Compare stage means and tails as well as session totals.
+
+### Code map and unresolved question
+
+- `js/assets.js` contains paintedTeamFrame, readTeamFrameSource, tryTroopGL, createTroopGL and paint. Eligible visible troop misses use a scratch Canvas2D crop, WebGL2 upload and shader, then drawImage back to a native Canvas2D cache entry. Synthetic setup uses readbacks for alpha calibration and palette checks. Zero measured READ does not establish zero GPU transfers.
+- If authorised, split the existing glMs timer into scratch preparation, target canvas creation, texSubImage2D, shader submission, context/error checks including getError, and drawImage copy. Keep setup separate and account for overlap with existing crop and canvas timers. Do not add synchronising reads or gl.finish to the measured path. CPU submission time cannot establish GPU execution time. Direct GPU drawing remains a hypothesis, not an approved rewrite.
+- `js/render-troops.js` owns crop limits. GPU reserves 2 MiB from crops. `js/engine-picture.js` collects completed frames and session totals. `js/ui.js` displays them. See `tests/team-frame-cache.test.mjs` and `scripts/profile-unit-cache.mjs` for fallback, parity and seeded reproduction. Focused validation passed. Do not infer full regression, AI, campaign or Xbox visual acceptance.
+- The normal and GPU links showed the same castle menu, Multiplayer and Large Battle Test. The live cloud browser showed GPU fallback unavailable, 135 fallbacks and zero GPU tints. This verified the new HUD only. Xbox independently reported GPU ready. No menu regression established.
+
+## Historical checkpoints · earlier instructions below are superseded
 
 Owner approved [#313](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/313). [Release #314](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/314) published `fc1609f1ed0b2b3f13ff6cec30213151302547fb`. [GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52817273621) passed and [Vercel reported success](https://vercel.com/acme-a675/crown-and-kingdoms/H2HYbw9kzs3B9tjBzPbB3hMUixdn). Preserve #312 at `rollback/pre-313-2079301`. Owner supplied two comparisons, including reversed order at tick 610. Keep normal rendering as default. Test links for [normal](https://crown-and-kingdoms.vercel.app/) and [2 MiB reuse](https://crown-and-kingdoms.vercel.app/?unitRead=reuse&sourceMiB=2). The owner subsequently approved the toggle prototype only. Historical approval notes below predate this step.
 
-### Current checkpoint · draft [#315](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/315)
+### Prototype evidence · merged [#315](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/315)
 
-Branch `test/series-s-webgl-tint` at `ed1dc34` from `77664ec`. [Focused validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52822622399) passed. Production remains #314. The GPU URL parameter has no effect on that release.
+Branch `test/series-s-webgl-tint` at `ed1dc34` from `77664ec`. [Focused validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52822622399) passed. Superseded by #316.
 
-Hold for owner review. No merge or deployment approved. Default remains CPU. Local Large Battle Test only with `?unitRead=gpu`. WebGL2 fills visible troop cache misses and Canvas2D retains draw order. One-time synthetic checks calibrate alpha and compare all four palettes. Unsupported devices, parity failure or GL loss use CPU. Reserve 2 MiB from crops for the GL buffers and textures (~1.33 MiB nominal, driver allocations unknown).
+Released for testing. Default remains CPU. Local Large Battle Test only with `?unitRead=gpu`. WebGL2 fills visible troop cache misses and Canvas2D retains draw order. One-time synthetic checks calibrate alpha and compare all four palettes. Unsupported devices, parity failure or GL loss use CPU. Reserve 2 MiB from crops for the GL buffers and textures (~1.33 MiB nominal, driver allocations unknown).
 
 #### Seeded operation counts
 Run `node scripts/profile-unit-cache.mjs off 4 7 --callbacks --order` and repeat with `gpu 4 7 --callbacks --order --model-gpu`. The model stubs GPU output. Over 80 measured draws after 40 warmups, CPU read pixels fell from 19,433,617 to 1,230,250 (373 modeled GPU tints). Crops rose 617 → 703 and crop evictions 603 → 718. Both created 395 tints and ended with 207 units, 72 visible. Identical 13,872 unit draw calls by simulation index, team, type and coordinates across 120 draws. Without the stub the headless fallback retained all 19,433,617 read pixels.

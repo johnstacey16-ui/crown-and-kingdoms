@@ -303,6 +303,70 @@ function cachedUnitSource(atlas,f){
  }
  return source;
 }
+// Scoped by world identity, never serialized or shared with the other FPS fixture.
+let battleBitmaps=null;
+function closeBattleBitmaps(){
+ const q=battleBitmaps;
+ battleBitmaps=null;
+ if(!q)return;
+ for(const bitmap of q.images.values())bitmap.close();
+ q.images.clear();
+}
+function beginBattleBitmaps(world){
+ closeBattleBitmaps();
+ if(UNIT_READ_MODE!=='bitmap')return;
+ battleBitmaps={world,images:new Map(),bytes:0,status:'waiting',total:0};
+}
+function bitmapWorldActive(q){
+ return q&&q.world===S&&perfTestMatch&&(mode==='pause'||mode==='play'||mode==='tree'||mode==='obj')&&
+  !(typeof window!=='undefined'&&window.CK_NET?.isRunning?.());
+}
+// Called from the existing loading gate after the scoped image requests settle.
+function waitingForBattleBitmaps(){
+ const q=battleBitmaps;
+ if(!q)return false;
+ if(!bitmapWorldActive(q)){closeBattleBitmaps();return false}
+ if(q.status==='loading'&&performance.now()-q.start>15000)q.status='fallback';
+ if(q.status!=='waiting')return q.status==='loading';
+ if(artScope.pending||artScope.fetching)return true;
+ const kinds=new Set(q.world.us.map(u=>u.k));
+ q.total=kinds.size;
+ if(typeof createImageBitmap!=='function'){q.status='fallback';return false}
+ q.status='loading';q.start=performance.now();
+ Promise.all([...kinds].map(async kind=>{
+  const atlas=ASSET.atl['painted-motion-'+kind],img=atlas?.img;
+  if(!atlas?.ok||!img)return;
+  let bitmap;
+  try{
+   bitmap=await createImageBitmap(img);
+   if(q!==battleBitmaps||q.status!=='loading'||!bitmapWorldActive(q)||atlas.img!==img||
+      bitmap.width!==img.naturalWidth||bitmap.height!==img.naturalHeight)return;
+   q.images.set(img,bitmap);q.bytes+=bitmap.width*bitmap.height*4;
+   bitmap=null;
+  }catch(_){/* The original atlas remains available. */}
+  finally{bitmap?.close()}
+ })).then(()=>{
+  if(q===battleBitmaps&&q.status==='loading')q.status=q.images.size===q.total?'ready':'fallback';
+ });
+ return true;
+}
+function bitmapSummary(){
+ const q=battleBitmaps;
+ return q?{status:q.status,count:q.images.size,total:q.total,bytes:q.bytes}:null;
+}
+function drawBattleSource(ctx,img,f){
+ const q=battleBitmaps,bitmap=q?.images.get(img);
+ if(bitmap&&bitmapWorldActive(q)){
+  try{
+   traceAtlasDraw(ctx,bitmap,f.x,f.y,f.w,f.h,0,0,f.w,f.h);
+   return;
+  }catch(_){
+   q.images.delete(img);q.bytes-=bitmap.width*bitmap.height*4;
+   bitmap.close();q.status='fallback';
+  }
+ }
+ traceAtlasDraw(ctx,img,f.x,f.y,f.w,f.h,0,0,f.w,f.h);
+}
 function readTeamFrameSource(atlas,f,uploadOnly=false){
  let scratch=TEAM_FRAME_CACHE.scratch,complete=false;
  try{
@@ -320,7 +384,7 @@ function readTeamFrameSource(atlas,f,uploadOnly=false){
  if(!read||read.isContextLost?.())return null;
  if(!resized)read.clearRect(0,0,f.w,f.h);
  const cropStart=unitTraceStart();
- traceAtlasDraw(read,atlas.img,f.x,f.y,f.w,f.h,0,0,f.w,f.h);
+ drawBattleSource(read,atlas.img,f);
  const drawMs=unitTrace?performance.now()-cropStart:0;
  if(unitTrace)unitTrace.unitCropMs+=drawMs;
  if(uploadOnly){if(read.isContextLost?.())return null;complete=true;return scratch}
