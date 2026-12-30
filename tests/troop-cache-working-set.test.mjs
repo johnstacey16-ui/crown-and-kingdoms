@@ -56,8 +56,8 @@ function run(kinds,zoom,dpr){
   assert.equal(f.readbackPixels,s.stats().readback-before);
   assert.ok(s.cache.pixels<=s.cache.limit);
   assert.equal(s.cache.pixels,s.groups.troop.pixels+s.groups.building.pixels);
-  assert.ok(s.groups.troop.pixels<=s.groups.troop.limit);assert.ok(s.groups.building.pixels<=s.groups.building.limit);
-  assert.ok(s.crops.size<=160);
+  assert.ok(s.groups.troop.pixels<=s.troopTintCapacity());assert.ok(s.groups.building.pixels<=s.groups.building.limit);
+  assert.ok(s.crops.size<=480);
   peakPixels=Math.max(peakPixels,s.cache.pixels);
   const retained=[...s.crops.values()].reduce((sum,c)=>sum+c.width*c.height,0);
   assert.ok(retained<=6*1024*1024);
@@ -77,7 +77,7 @@ for(const [zoom,dpr]of [[2.05,.6],[1,1]])for(const kinds of [3,6,9,14]){
   assert.equal(result.tints,[0,5400,6750,6750][index],'pin baseline tint creations across the 120 measured frames');
   assert.equal(result.tintEvictions,result.tints);
   assert.equal(result.readbackPixels,[0,270500160,353608030,360533280][index]);
-  assert.equal(result.crops,(zoom>1?[2700,2700,4100,3450]:[5400,5400,9540,8820])[index],'pin reflected-source crop costs separately from tint work');
+  assert.equal(result.crops,(zoom>1?[2700,2700,4100,3450]:[0,5400,6750,6750])[index],'pin reflected-source crop costs separately from tint work');
   assert.equal(result.cropEvictions,result.crops);
   assert.ok(result.tintEntries>0);
   assert.ok(result.cropEntries>0,'mirrored source copies remain in the existing bounded crop cache');
@@ -173,10 +173,38 @@ test('unit profiling separates draw stages and deduplicates logical frames after
 });
 
 test('crop insertion distinguishes entry and pixel pressure',()=>{
- for(const [size,count,expected] of [[8,161,'cropEntryPressure'],[1024,7,'cropPixelPressure']]){
+ for(const [size,count,expected] of [[8,481,'cropEntryPressure'],[1024,7,'cropPixelPressure']]){
   const {s}=fixture();
   for(let i=0;i<count;i++)s.troopFrameTexture({img:{},f:{x:0,y:0,w:size,h:size}});
   assert.equal(s.trace.frame[expected],1);
   assert.equal(s.trace.frame.cropEntryPressure+s.trace.frame.cropPixelPressure,1);
  }
+});
+
+test('buildings recall only borrowed tint pixels and keep live crops safe until batch end',()=>{
+ const {s}=fixture(),atlas={img:{},meta:{painted:true}},f={x:0,y:0,w:4,h:4};
+ s.groups.troop.limit=32;s.groups.building.limit=32;s.cache.limit=64;
+ const draw=(x,kind='mil')=>s.paintedTeamFrame(atlas,0,{...f,x},kind);
+ const first=draw(0),second=draw(4);
+ draw(8);draw(12);
+ assert.equal(s.groups.troop.pixels,64);
+ const copy=s.troopFrameTexture(first,true,.5);
+ s.beginGraphicsSurfaceUse();
+ draw(0,'bld_house');
+ assert.equal(s.troopTintCapacity(),48);
+ assert.equal(s.groups.troop.evictions,1);
+ assert.equal(s.crops.size,0);
+ assert.equal(copy.width,2);
+ assert.equal(first.img.width,4);
+ s.endGraphicsSurfaceUse();
+ assert.equal(copy.width,1);
+ assert.equal(first.img.width,1);
+ assert.equal(draw(4).img,second.img);
+ draw(4,'bld_house');
+ draw(8,'bld_house');
+ assert.equal(s.groups.troop.evictions,2,'replacing a building must not recall another tint');
+ assert.equal(s.groups.troop.pixels,32);
+ assert.equal(s.cache.pixels,64);
+ s.clearTeamFrameCache();
+ assert.equal(s.troopTintCapacity(),64);
 });

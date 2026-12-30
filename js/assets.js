@@ -138,11 +138,24 @@ function paintedTeamImage(atlas,team){
 // Canvas2D images are GPU-eligible to avoid repeated Xbox software uploads.
 const TEAM_FRAME_CACHE={entries:new Map(),ids:new WeakMap(),next:1,pixels:0,limit:16*1024*1024,hits:0,creations:0,evictions:0,predictionClaims:0,predictionDiscards:0,scratch:null};
 // Reserve separate native-tint working sets within the existing 64 MiB cap.
-// Each pool has its own recency order; neither evicts the other's frames.
+// Separate recency orders. Buildings have first claim on their reservation.
 const TEAM_FRAME_GROUPS={
  troop:{entries:new Map(),predicted:new Map(),predictedPixels:0,pixels:0,limit:13*1024*1024,hits:0,creations:0,evictions:0},
  building:{entries:new Map(),predicted:new Map(),predictedPixels:0,pixels:0,limit:3*1024*1024,hits:0,creations:0,evictions:0}
 };
+// Loan only the unused part of a fully partitioned budget. Explicit lower
+// quotas and background warmup plans retain their independent hard limits.
+function troopTintCapacity(){
+ const {troop,building}=TEAM_FRAME_GROUPS;
+ const shared=troop.limit+building.limit===TEAM_FRAME_CACHE.limit;
+ return Math.max(0,Math.min(shared?TEAM_FRAME_CACHE.limit:troop.limit,TEAM_FRAME_CACHE.limit-building.pixels));
+}
+function trimTeamFrames(group,limit){
+ while(group.pixels>limit&&group.entries.size){
+  const oldest=group.predicted.size?group.predicted.keys().next().value:group.entries.keys().next().value;
+  removeTeamFrameEntry(oldest,group.entries.get(oldest),group,true);
+ }
+}
 function markTeamFramePrediction(key,canvas){
  // Additional provenance only: the normal pool remains the byte-budget owner.
  // Call only for a newly created, retained prediction result.
@@ -288,18 +301,19 @@ function paintedTeamFrame(atlas,team,f,kind,sourceProvider,allowTransient=false)
   canvas.paintedSourceFrame={x:f.x,y:f.y,w:f.w,h:f.h};TEAM_FRAME_CACHE.creations++;group.creations++;GRAPHICS_TRACE.frame.tints++;
   const count=f.w*f.h;
   canvas.addEventListener?.('contextlost',()=>removeTeamFrameEntry(key,canvas,group));
-  const limit=Math.min(group.limit,Math.max(0,TEAM_FRAME_CACHE.limit-(TEAM_FRAME_CACHE.pixels-group.pixels)));
-  // Count insertions that would exceed each budget, including ties.
-  if(category==='troop'){
-   if(group.pixels+count>group.limit)GRAPHICS_TRACE.frame.troopPoolPressure++;
+  const troop=category==='troop';
+  const limit=troop?troopTintCapacity():Math.min(group.limit,TEAM_FRAME_CACHE.limit);
+  if(troop){
+   if(group.pixels+count>limit)GRAPHICS_TRACE.frame.troopPoolPressure++;
    if(TEAM_FRAME_CACHE.pixels+count>TEAM_FRAME_CACHE.limit)GRAPHICS_TRACE.frame.globalTintPressure++;
   }
-  if(count<=limit){cache.set(key,canvas);group.entries.set(key,canvas);TEAM_FRAME_CACHE.pixels+=count;group.pixels+=count;accounted=true;
-   while(group.pixels>limit){
-    // Reclaim unclaimed hints first; demanded frames retain their normal LRU.
-    const oldest=group.predicted.size?group.predicted.keys().next().value:group.entries.keys().next().value;
-    removeTeamFrameEntry(oldest,group.entries.get(oldest),group,true);
-   }
+  if(count<=limit){
+   cache.set(key,canvas);group.entries.set(key,canvas);
+   TEAM_FRAME_CACHE.pixels+=count;group.pixels+=count;accounted=true;
+   // Trim buildings first so replacing one never recalls more than needed.
+   trimTeamFrames(group,limit);
+   if(!troop&&TEAM_FRAME_CACHE.pixels>TEAM_FRAME_CACHE.limit)
+    trimTeamFrames(TEAM_FRAME_GROUPS.troop,troopTintCapacity());
   }
   prepared=true;
  }catch(error){if(overflow)throw unitTintFailure(error);throw paintedTintFailure(error)}finally{

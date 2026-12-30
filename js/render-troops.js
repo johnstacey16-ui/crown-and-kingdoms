@@ -97,8 +97,9 @@ function paintedSecondaryPose(kind,state,time,phase){
 // large team-coloured sheet for each soldier. Crop each original-resolution
 // motion frame once and reuse the much smaller Canvas2D image every draw.
 // At distant zoom, use a smaller copy of the original art, never simplified markers.
-// A total-pixel budget protects Edge from an unbounded frame-texture cache.
-const TROOP_TEXTURE_PIXEL_LIMIT=6*1024*1024,TROOP_TEXTURE_ENTRY_LIMIT=160;
+// Half-size crops averaged about 54 KiB on Series S. Let small crops fill
+// the existing 24 MiB budget while bounding canvas count independently.
+const TROOP_TEXTURE_PIXEL_LIMIT=6*1024*1024,TROOP_TEXTURE_ENTRY_LIMIT=480;
 const TROOP_TEXTURE_IDS=new WeakMap(),TROOP_TEXTURE_CONTEXTS=new WeakMap(),TROOP_TEXTURE_LRU=new Map();
 let troopTextureSeq=0,troopTexturePixels=0;
 // A replacement tint gets a new image ID. The old ID's three possible copies
