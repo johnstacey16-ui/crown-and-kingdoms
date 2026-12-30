@@ -4,7 +4,42 @@ Read this from `development`. The owner resumed this handoff for the Xbox invest
 
 ## Claude review, 30 December 2026 (reviewed at 3fe8d146)
 
-This checkpoint supersedes earlier plans. Stop developing tint-and-copy WebGL. CPU stays default. Waiting for John's approval overrides autonomous continuation in AGENTS.md for performance work. One approved step per PR to development, then stop. No merge or deployment approved.
+This checkpoint supersedes earlier plans. Stop developing tint-and-copy WebGL. CPU stays default. Waiting for John's approval overrides autonomous continuation in AGENTS.md for performance work. One approved step per PR to development, then stop. John approved #317 and [release #318](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/318). Production `a52a86e4f6f6137f11a75c867da1978ff0665014` shipped after [release checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52831531000) and [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/8P6CtReKaEF99mys6rLXML3wvpBf). Previous production preserved at `rollback/pre-317-d2952c3`. Live [bitmap trial](https://crown-and-kingdoms.vercel.app/?unitRead=bitmap) in cloud Chrome showed BITMAP ready 11/11 sheets, est 96.4 MiB. John supplied all four Xbox runs below. John subsequently approved one diagnostic PR only. No optimisation, merge or deployment approved.
+
+### Bitmap UNIT diagnostics · awaiting review
+
+Based on development `cdb63456`. Large Battle Test with `?unitRead=bitmap` only, including labelled bitmap fallback. No new cache, rendering, gameplay or simulation changes. The previous normal/bitmap runs below predate this instrumentation. Keep CPU default.
+
+The second HUD table shows ms per completed frame including zeros. Early ends at tick 180, mid at 360, late starts at 361. Read each column alongside its frame count in BATTLE TIME. The next RAF completes the sample. Invalid/paused frames are excluded. GAP is interval less LOOP. TILE excludes FOG.
+
+- UNIT uses the existing outer drawUnit timer. Pose + setup includes entry, position, animation and opening the tint scope. Atlas + cache covers frame selection, tint cache work and checks. Fallback + FX covers procedural sprite selection or generation and dust. Ground covers shadows and selection. Sprite setup includes transforms, LOD, crop-cache work and tint-scope close. Marks + cargo includes rank, work and cargo painting. HP + exit is the remaining interval from the last mark through health bars and trace cleanup, derived by subtraction.
+- Read, tint, canvas, write, crop and draw are the original leaf timers. Their elapsed increments are subtracted from atlas and sprite sections before aggregation. Add the 13 components once. Small display rounding differences are expected. None of these wall timers isolate driver or GPU execution.
+- Six new clock reads per visible unit, no per-unit records. Timers est. replays 64 empty sequences every 30 completed samples starting with the first per phase, scaled by mean visible units. Collect + probe measures the added aggregation and calibration. Extra HUD measures drawing the new table. These overlap existing times. Do not add them to frame time or mistake the pre-existing trace timer for the extra cost. Calibration is an estimate and excludes asynchronous presentation.
+- Seed 202692, zoom 0.89, 120 synthetic callbacks at seven ticks each. A temporary headless harness using mock bitmaps gave identical baseline and diagnostic output, 13,872 unit draws in the same order and 119 completed frames (25/26/68). Both measured 395 tints, 617 crops and 19,433,617 read pixels over the final 80 draws. Mock clocks supply no performance evidence. Local subset passed 107 checks and skipped Chrome. [PR #319](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/319) [hosted focused checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52837375308) passed 2,467 tests at `0091cd47`, none skipped. Confirmed real Chrome 159 ran the four-team comparison on all 11 sheets. All 44 comparisons passed with 101,056,512 pixels checked and zero differing RGBA bytes.
+- After separate release approval capture the whole bitmap panel near tick 610 at zoom 0.89 with the same camera. Include the cost rows and bitmap count. No Xbox results for this change yet. Stop for John.
+
+### Xbox Series S · release #318 · results received
+
+John ran the seeded Large Battle Test at 2400×1198, DPR 1.20, 100% scale, zoom 0.89. All four captures had 240 buildings, 93 units drawn and zero context losses. Times in ms unless stated.
+
+| Metric | 1 Normal | 2 Bitmap | 3 Bitmap | 4 Normal |
+|---|---:|---:|---:|---:|
+| Tick / units | 604 / 230 | 617 / 229 | 616 / 229 | 609 / 229 |
+| Session frames | 113 | 157 | 159 | 106 |
+| Session mean READ | 88.9 | 3.8 | 3.5 | 88.3 |
+| Last 60 mean / median | 375.6 / 308.7 | 220.8 / 233.6 | 211.9 / 217.0 | 372.0 / 333.6 |
+| Last 60 P95 / max | 800.7 / 867.5 | 350.4 / 417.0 | 316.9 / 400.4 | 683.9 / 934.3 |
+| Worst frame READ / GAP | 548.1 / 128.2 | 37.9 / 139.6 | 9.6 / 133.0 | 436.3 / 133.1 |
+| Early frames / mean / READ | 51 / 142.3 / 48.7 | 69 / 87.0 / 1.5 | 70 / 85.8 / 1.4 | 45 / 186.9 / 70.4 |
+| Mid frames / mean / READ | 27 / 407.8 / 168.3 | 51 / 122.0 / 3.8 | 52 / 121.6 / 4.2 | 27 / 370.1 / 117.6 |
+| Late frames / mean / READ | 35 / 345.1 / 86.2 | 37 / 268.7 / 7.9 | 37 / 250.7 / 6.4 | 34 / 369.0 / 88.6 |
+| Session crops / evictions | 881 / 462 | 978 / 558 | 972 / 554 | 848 / 426 |
+| Estimated MiB incl. atlases | 602.5 | 699.4 | 699.1 | 602.5 |
+| Snapshot UNIT / six timers residual | 88.2 / 79.6 | 134.5 / 88.1 | 148.3 / 101.1 | 101.0 / 85.1 |
+
+Both bitmap runs reported ready 11/11, estimated 96.4 MiB. Equal-weight means of run summaries show 95.9% lower session READ, 42.1% lower last-60 mean and 55.1% lower mean of P95s. Last-60 windows cover different battle spans. Summing stage counts × means gives approximately 30.35, 22.17, 21.61 and 30.95 seconds of measured intervals respectively, excluding startup. The effect reproduced in this fixture. Repeated atlas disposal remains unproven. Long-session memory and Xbox visual parity remain open.
+
+The approved diagnostic step above follows up on these measurements. Residual = UNIT less READ, TINT, CANVAS, WRITE, CROP and DRAW, not a diagnosis. No new code or release authorised.
 
 ### Evidence and limits
 
@@ -14,15 +49,15 @@ This checkpoint supersedes earlier plans. Stop developing tint-and-copy WebGL. C
 - Xbox normal frame #538 had 168.4 ms UNIT, with 85.5 ms in the six reported sub-timers and about 83 ms unaccounted for. This residual has no established cause.
 - The normal run near tick 610 at zoom 0.89 would still average about 180 ms per frame even if READ disappeared. This rough session estimate weights the reported early, mid and late means by frame count and subtracts session READ. The 386.2 ms figure covers the last 60 frames only. With a 250 ms elapsed-time cap, a steady 386 ms frame implies roughly 65% real-time game speed at 1×. This is an estimate, not a measured simulation rate.
 
-### Bitmap trial · pending Xbox evidence
+### Bitmap trial · implementation and test protocol
 
 Only the local Large Battle Test opts in via `?unitRead=bitmap`. Its loading gate waits for the existing images and prepares one ImageBitmap per distinct roster motion sheet. Only readTeamFrameSource substitutes the source. Failed or timed-out sheets keep their normal image. Exit closes retained and late bitmaps. The HUD reports ready/fallback, held/expected count and estimated RGBA MiB. All 11 sheets total 96.375 MiB nominal, included in the estimate. Actual additional memory depends on browser sharing. Cache limits stay unchanged.
 
-After a separately approved release run normal, bitmap, bitmap, normal from fresh loads with the same camera, 0.89 zoom and seed 202692. Resume each Large Battle Test and capture the full panel near TICK 610. Record bitmap status and count, memory, context losses, visual differences, last 60 mean/median/P95/max, session READ, stage means and frame counts, UNIT, SIM and GAP. Treat fallback as a separate result.
+On release #318 run normal, bitmap, bitmap, normal from fresh loads with the same camera, 0.89 zoom and seed 202692. Resume each Large Battle Test and capture the full panel near TICK 610. Record bitmap status and count, memory, context losses, visual differences, last 60 mean/median/P95/max, session READ, stage means and frame counts, UNIT, SIM and GAP. Treat fallback as a separate result.
 
 Local subset passed 105 tests. A temporary seeded headless model at zoom 0.89, seven ticks per callback, matched the normal sequence of 13,872 unit draws across 120 callbacks. The final 80 draws in both runs made 395 tints, 617 crops and read 19,433,617 pixels. These counts do not measure preparation time or console speed.
 
-[PR #317](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/317) targets development. [Hosted focused validation at 8aedcc61](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52830371739) passed 2,465 tests, none skipped. Linux headless Chrome 159 compared all 11 complete WebP sheets in all four team colours. The test verified use of the bitmap source, compared 101,056,512 tinted pixels and found zero differing RGBA bytes. Lifecycle tests cover deduplication, partial failure, unsupported browsers, timeout, late completion and exit. This establishes Chrome pixel parity for those sheets. Console performance, real memory use and Xbox visual acceptance remain open. Stop here for John's review.
+[PR #317](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/317) targets development. [Hosted focused validation at 8aedcc61](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52830371739) passed 2,465 tests, none skipped. Linux headless Chrome 159 compared all 11 complete WebP sheets in all four team colours. The test verified use of the bitmap source, compared 101,056,512 tinted pixels and found zero differing RGBA bytes. Lifecycle tests cover deduplication, partial failure, unsupported browsers, timeout, late completion and exit. This establishes Chrome pixel parity for those sheets. First console timings are above. Real memory use and Xbox visual acceptance remain open. Stop here for John's review.
 
 ## Previous handover at 3fe8d146 · instructions below are historical
 

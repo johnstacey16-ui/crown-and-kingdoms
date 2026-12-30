@@ -195,3 +195,52 @@ test('real fixture loop preserves the previous draw, isolates fog and drops paus
  run('resetGraphicsDiagnostics()');
  assert.equal(run('battleTiming.pending'),null);
 });
+
+test('bitmap UNIT boundaries exclude nested leaves and average only completed frames by phase',()=>{
+ let now=0;
+ const c=vm.createContext({performance:{now:()=>now}});
+ const begin=picture.indexOf('const battleTiming=');
+ vm.runInContext(picture.slice(start,end)+picture.slice(begin,picture.indexOf('function stageBattleSample',begin))+
+  '\nglobalThis.b=battleTiming;',c);
+ function submit(tick,factor){
+  const f={tick,loop:100,traceMs:2,unitMs:60*factor,visibleUnits:1,simMs:8,tile:4,fog:3,
+   unitParts:c.newUnitParts(),unitReadMs:0,unitTintMs:0,unitCanvasMs:0,unitWriteMs:0,unitCropMs:0,unitDrawMs:0,
+   sourceLookups:0,rawHits:0,sourceSaved:0,crops:0,cropEvictions:0,cleanupMs:0};
+  now=0;
+  function mark(ms,key,nested){now+=ms*factor;c.unitMark(f,key,nested)}
+  mark(2,'pose');
+  f.unitReadMs=5*factor;f.unitCropMs=2*factor;f.unitWriteMs=f.unitTintMs=f.unitCanvasMs=factor;
+  mark(13,'lookup',true);mark(4,'fallbackFx');mark(5,'ground');
+  f.unitCropMs+=factor;f.unitCanvasMs+=factor;f.unitDrawMs=6*factor;
+  mark(15,'sprite',true);mark(8,'marks');
+  c.b.pending=f;c.finishBattleSample(125,true);
+ }
+ submit(180,1);submit(181,2);submit(360,4);submit(361,5);
+ const [a,b,d]=c.b.stages.map(g=>g.parts);
+ assert.deepEqual([a.n,b.n,d.n],[1,2,1]);
+ assert.deepEqual([a.lookup,a.sprite,a.tail],[3,7,13]);
+ assert.deepEqual([b.unitMs/b.n,b.gap/b.n,b.simMs/b.n,b.tile/b.n,b.fog/b.n],[180,25,8,4,3]);
+ assert.equal(d.unitReadMs,25);
+ c.resetBattleTiming();assert.equal(c.b.stages[0].parts,undefined);
+});
+
+test('bitmap fixture adds phase HUD, timer calibration and rendering cost only for that battle',async()=>{
+ const {loadCoreGameSource}=await import('../scripts/runtime-sources.mjs');
+ const {sandbox}=headlessGame();
+ let clock=0;
+ sandbox.performance.now=()=>clock+=.01;
+ sandbox.location={search:'?unitRead=bitmap'};sandbox.URLSearchParams=URLSearchParams;
+ sandbox.document.getElementById('c').getContext().isContextLost=()=>false;
+ vm.createContext(sandbox);
+ vm.runInContext(loadCoreGameSource({includeAssets:true,includeUI:true})+'\nglobalThis.run=code=>eval(code);',sandbox);
+ const run=sandbox.run;
+ run("artScope.fetching=false;loadSeriesSLargeBattleSave();mode='play';last=1000;gs=1;acc=.001;readPad=()=>{};ctl=()=>{};globalThis.labels=[];WORLD_X.fillText=s=>labels.push(s);frame2(1100);frame2(1200);frame2(1300)");
+ const a=run('battleTiming.stages[0].parts');
+ assert.equal(a.n,2);
+ assert.equal(a.samples,1);
+ assert.ok(a.clock>0&&a.hud>0&&a.collect>0);
+ assert.ok(a.ground>0&&a.marks>0&&a.lookup>0);
+ assert.ok(run("labels.some(s=>/EARLY +MID +LATE/.test(s))"));
+ run("closeBattleBitmaps();frame2(1400)");
+ assert.equal(run('battleTiming.pending.unitParts'),undefined);
+});

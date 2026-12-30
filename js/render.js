@@ -170,6 +170,7 @@ for(const it of L){
  else if(k===1)drawBld(o);
  else if(k===2&&timed&&typeof unitTrace!=='undefined'){
   unitTrace=GRAPHICS_TRACE.frame;
+  if(unitTrace.unitParts)unitTrace.unitParts.last=ts;
   try{drawUnit(o,selectedUnits,it[3])}finally{unitTrace.sourceKey=null;unitTrace=null}
  }
  else if(k===2)drawUnit(o,selectedUnits,it[3]);
@@ -259,6 +260,8 @@ updateXboxPictureForFrame();
 gt+=dt;X.setTransform(DPR,0,0,DPR,0,0);updP(dt);
 const profiling=typeof battleTimingActive==='function'&&battleTimingActive();
 if(profiling)GRAPHICS_TRACE.frame.battleStarted=true;
+if(profiling&&typeof battleBitmaps!=='undefined'&&battleBitmaps&&bitmapWorldActive(battleBitmaps))
+ GRAPHICS_TRACE.frame.unitParts=newUnitParts();
 const warmStart=profiling?performance.now():0;
 warm();
 if(profiling)GRAPHICS_TRACE.frame.warmMs=performance.now()-warmStart;
