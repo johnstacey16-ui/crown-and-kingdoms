@@ -241,7 +241,7 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
  if(!(projectedElite??researched?.(kind,team)))return false;
  const rankedFoot=kind==='fireLancer'||kind==='karambit'||kind==='varangian'||kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa'||kind==='huskarl'||kind==='jaguar'||kind==='plumed'||kind==='kamayuk'||kind==='shotel'||kind==='gbeto'||kind==='rattan';
- const z=(rankedFoot||kind==='rocketCart'||kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow'||kind==='orgun'||kind==='arambai'||kind==='wagon'||kind==='huszar'||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
+ const z=(rankedFoot||kind==='caravel'||kind==='turtle'||kind==='rocketCart'||kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow'||kind==='orgun'||kind==='arambai'||kind==='wagon'||kind==='huszar'||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
  if(rankedFoot){
@@ -575,6 +575,29 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   ctx.fillStyle='#ffdf86';ctx.beginPath();ctx.moveTo(0,1);ctx.lineTo(4,5);
   ctx.lineTo(0,9);ctx.lineTo(-4,5);ctx.closePath();ctx.fill();
   ctx.fillStyle='#812733';ctx.fillRect(-1.5,3.5,3,3);
+ }else if(kind==='caravel'||kind==='turtle'){
+  // Keep the painted hull and animated sail. Anchor rank fittings to the keel.
+  if(mirror)ctx.scale(-1,1);
+  ctx.strokeStyle='#3d2617';ctx.lineWidth=1.4;
+  if(kind==='caravel'){
+   // Swallowtail standard at the stern, with a gilt hoist and diamond.
+   ctx.translate(procedural?-15:-19,procedural?-22:-31);
+   ctx.fillStyle='#ffdc83';ctx.fillRect(-1,-5,2,18);
+   ctx.fillStyle=teamColor(team);ctx.beginPath();ctx.moveTo(0,-5);
+   ctx.lineTo(-14,-6);ctx.lineTo(-10,-1);ctx.lineTo(-14,4);
+   ctx.lineTo(0,5);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.fillStyle='#ffe18e';ctx.beginPath();ctx.moveTo(-5,-4);ctx.lineTo(-2,0);
+   ctx.lineTo(-5,3);ctx.lineTo(-8,0);ctx.closePath();ctx.fill();
+  }else{
+   // Gilded overlapping plates across the armoured roof.
+   ctx.translate(0,procedural?-21:-24);
+   for(const dx of [-9,0,9]){
+    ctx.fillStyle='#eac16b';ctx.beginPath();ctx.moveTo(dx-5,-4);
+    ctx.lineTo(dx+5,-4);ctx.lineTo(dx+4,2);ctx.lineTo(dx,5);
+    ctx.lineTo(dx-4,2);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle=teamColor(team);ctx.fillRect(dx-2,-2,4,4);
+   }
+  }
  }else if(kind==='batele'){
   ctx.fillStyle='#8d6845';ctx.strokeStyle='#402f22';ctx.lineWidth=1.2;
   ctx.beginPath();ctx.moveTo(-12,-24);ctx.lineTo(12,-24);ctx.lineTo(9,-15);

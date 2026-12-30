@@ -69,6 +69,14 @@ test('the gallery and tree use one compact sheet without loading combat poses',(
  assert.equal(portraits.at(-1),'camelArcher_elite');
  assert.ok(ctx.menuPortrait('mountedXbow',0,0,100,100,false,true));
  assert.equal(portraits.at(-1),'mountedXbow_elite');
+ for(const kind of ['ghulam','caravel','turtle']){
+  const before=portraits.length;
+  assert.ok(ctx.menuPortrait(kind,0,0,64,64));
+  assert.equal(portraits.length,before);
+  assert.ok(ctx.menuPortrait(kind,0,0,64,64,false,true));
+  assert.equal(requests.at(-1),'menu_'+kind);
+  assert.equal(portraits.at(-1),kind+'_elite');
+ }
  for(const b of graphics.buildings)assert.ok(ctx.menuPortrait(b.kind,0,0,100,100,true),b.kind);
  for(const b of ['house','tc'])for(let age=0;age<4;age++){
   assert.ok(ctx.menuPortrait(b,0,0,100,100,true,false,age));
