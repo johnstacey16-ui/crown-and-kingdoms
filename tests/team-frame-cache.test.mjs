@@ -337,7 +337,7 @@ test('retired troop tints relinquish mirrored and reduced surfaces at the outer 
  api.clearTeamFrameCache();assert.equal(api.pixels(),0);assert.equal(rebuilt.width,1);
 });
 
-function readTrial(trial){
+function readTrial(trial,source=null,output=null){
  let now=0,pending=false;
  const reads=[];
  const sandbox={location:{search:'?unitRead='+trial},URLSearchParams,mode:'play',perfTestMatch:1,
@@ -349,8 +349,8 @@ function readTrial(trial){
     now+=pending?40:0;pending=false;now+=w*h/100;
     reads.push(w*h);
     const data=new Uint8ClampedArray(w*h*4);
-    data.set([0,10,210,255]);return {data};
-   },putImageData(p){this.bytes=p.data.slice()}
+    data.set(source||[0,10,210,255]);return {data};
+   },putImageData(p){if(output)output.push(p.data.slice())}
   }}}}}};
  vm.createContext(sandbox);
  vm.runInContext(readFileSync(new URL('../js/assets.js',import.meta.url),'utf8')+
@@ -419,4 +419,39 @@ test('read windows retain 16 samples per control across frames and reset between
  assert.equal(sync.mean.controlMs,1);
  s.resetUnitReadTest();
  assert.ok(s.trial.windows.every(g=>!g.samples.length&&!g.mean));
+});
+
+test('opt-in raw source allocations share the crop budget and reject invalid size overrides',()=>{
+ const code=['render-troops','assets'].map(name=>readFileSync(new URL('../js/'+name+'.js',import.meta.url),'utf8')).join('\n');
+ for(const [search,expected] of [['',0],['?sourceMiB=1',0],['?unitRead=probe&sourceMiB=2',0],
+  ['?unitRead=reuse',4],['?unitRead=reuse&sourceMiB=0',4],['?unitRead=reuse&sourceMiB=999',4],
+  ...[1,2,3,4].map(size=>['?unitRead=reuse&sourceMiB='+size,size])]){
+  const context={location:{search},URLSearchParams};
+  const result=vm.runInNewContext(code+'\n;[unitSourceLimit(),TROOP_TEXTURE_PIXEL_LIMIT*4]',context);
+  assert.equal(result[0],expected*1048576,search);
+  assert.equal(result[0]+result[1],24*1048576,search);
+ }
+});
+
+test('source reuse produces identical RGBA and anchors for four teams in mixed draw order',()=>{
+ const source=new Uint8ClampedArray(64*64*4);
+ let seed=202692;
+ for(let i=0;i<source.length;i++){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  source[i]=seed>>>24;
+ }
+ const colors=['#2277ee','#ee3322','#9944cc','#eebb33'];
+ for(const trial of ['off','reuse']){
+  const output=[];
+  const {sandbox:s,reads,atlas}=readTrial(trial,source,output);
+  s.teamColor=team=>colors[team];
+  s.next();
+  for(const team of [2,0,3,1]){
+   const art=s.paintedTeamFrame(atlas,team,{x:4,y:8,w:64,h:64,ax:27+team,ay:62},'mil');
+   assert.equal(art.f.ax,27+team);
+   assert.equal(art.f.ay,62);
+   assert.deepEqual(output.shift(),referenceTint(source.slice(),colors[team]));
+  }
+  assert.equal(reads.length,trial==='reuse'?1:4);
+ }
 });

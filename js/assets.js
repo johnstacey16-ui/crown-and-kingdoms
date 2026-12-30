@@ -271,7 +271,11 @@ function probeUnitRead(ctx,f,drawMs,img){
  return pixels;
 }
 // Reuse unmodified source bytes across palettes. Limit the experiment to
-// 4 MiB and 32 rectangles, keyed by atlas identity and original coordinates.
+// at most 4 MiB and 32 rectangles, keyed by atlas identity and original coordinates.
+function unitSourceLimit(){
+ return typeof TROOP_TEXTURE_PIXEL_LIMIT==='number'
+  ?24*1024*1024-4*TROOP_TEXTURE_PIXEL_LIMIT:4*1024*1024;
+}
 function cachedUnitSource(atlas,f){
  const q=UNIT_READ_TEST,key=teamFrameCacheKey(atlas,0,f,'raw','');
  const data=q.raw.get(key);
@@ -284,7 +288,7 @@ function cachedUnitSource(atlas,f){
   return {img:atlas.img,x:f.x,y:f.y,w:f.w,h:f.h,pixels};
  }
  const source=readTeamFrameSource(atlas,f);
- const bytes=source?.pixels.data.byteLength,limit=4*1024*1024;
+ const bytes=source?.pixels.data.byteLength,limit=unitSourceLimit();
  if(bytes&&bytes<=limit){
   let copy;
   try{copy=source.pixels.data.slice()}catch(_){return source}

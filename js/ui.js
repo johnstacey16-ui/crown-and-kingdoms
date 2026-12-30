@@ -53,7 +53,7 @@ function drawPerfOverlay(dt){
    if(p)line('LOAD decode '+(p.decode?(p.decode.ok?'ready ':'fallback ')+ms(p.decode.ms)+' ms':'unknown')+' | CPU WRITE '+ms(p.writeMs)+' READ '+ms(p.controlMs)+' ms',238);
    line(p?'SAMPLE '+p.pixels+'px  ATLAS '+ms(p.drawMs)+'  SYNC '+(p.sync?ms(p.syncMs):'off')+'  FULL '+ms(p.fullMs)+'  REPEAT '+ms(p.repeatMs)+' ms':'SAMPLE waiting for unit read',221);
   }
-  if(trial==='reuse')line('SOURCE REUSE '+f.rawHits+' hits  '+mb(UNIT_READ_TEST.bytes)+'/4 MiB',221);
+  if(trial==='reuse')line('SOURCE REUSE '+f.rawHits+' hits  '+mb(UNIT_READ_TEST.bytes)+'/'+(unitSourceLimit()/1048576)+' MiB',221);
  }
  const saveStat=perfSaveMetrics;
  tx('SAVE '+(saveStat.kind==='NONE'?'waiting for next checkpoint':saveStat.kind+' '+(saveStat.ok?'OK':'FAILED')+' '+saveStat.total.toFixed(1)+'ms  PEAK '+saveStat.peak.toFixed(1)+'ms  N '+saveStat.count+(saveStat.failures?'  ERR '+saveStat.failures:'')),x+9,y+180,11,'#f8e6b5');
