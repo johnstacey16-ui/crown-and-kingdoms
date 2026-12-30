@@ -455,3 +455,19 @@ test('Target wheel separates land siege, field troops and all military ship clas
  assert.deepEqual(JSON.parse(run('JSON.stringify(orders)')),[['fireLancer'],['rocketCart','houfnice','orgun'],['gal','dromon','fire','cgal']]);
  assert.equal(run('S.sel.length===1&&S.sel[0]===S.us[3]'),true);
 });
+
+test('Empty-selection ground and target wheels require deployable siege and navy',()=>{
+ const run=game(10);
+ run(`S.sel=[];S.us=[{k:'ram',hp:0,t:0},{k:'gal',hp:10,t:1},{k:'gal',hp:10,t:0,ld:{}},
+  {k:'trn',hp:10,t:0},{k:'fish',hp:10,t:0}]`);
+ for(const target of ['null',"{t:1,k:'knight',hp:30}"]){
+  run('pick=()=>('+target+')');
+  const labels=()=>run("siteMenu(12,12).items.map(it=>it.l).join('|')");
+  assert.doesNotMatch(labels(),/siege|navy/);
+  run("S.us.push({k:'ram',hp:10,t:0})");
+  assert.match(labels(),/siege/);assert.doesNotMatch(labels(),/navy/);
+  run("S.us.push({k:'gal',hp:10,t:0})");
+  assert.match(labels(),/navy/);
+  run('S.us.splice(-2)');
+ }
+});

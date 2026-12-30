@@ -16,6 +16,8 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 [25 December records](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/e5d87bdff65c336a01db002d06e1f72b21944dc8/.github/skills/browser-rts-game-dev/references/journal.md) cover queued units, dismounted ranks and starting bonuses. Check both seats and reserve paid population.
 
+2026-12-30 · 7a9af6ea. Recheck available forces at confirmation. Fit multi-line commands without changing buttons.
+
 ## 2026-12-27 — Ranged research
 
 Use the same recipient lists for AI demand and combat. Test reload separately from accuracy. A Skirmisher gains accuracy alone. Check demand just below the threshold, then add one matching paid order and vary building readiness.
