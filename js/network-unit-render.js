@@ -116,7 +116,8 @@
       const rankedFoot=e.kind==='tk'||e.kind==='woad'||e.kind==='bers'||e.kind==='jan'||e.kind==='chuko'||e.kind==='saml'||e.kind==='ghulam'||e.kind==='genoa'||e.kind==='huskarl'||e.kind==='jaguar'||e.kind==='plumed'||e.kind==='kamayuk'||e.kind==='shotel'||e.kind==='gbeto'||e.kind==='rattan';
       const rankedRider=e.kind==='mamel'||e.kind==='steppe'||e.kind==='cata'||e.kind==='conq'||e.kind==='boyar'||e.kind==='tarkan'||e.kind==='huszar'||e.kind==='arambai';
       const rankedSiege=e.kind==='wagon'||e.kind==='orgun';
-      const procedural=(rankedFoot||rankedRider||rankedSiege||['petard','siegeTower','slinger','condottiero','dromon','longship','hulk','ballistaEle','ele'].includes(e.kind))&&typeof paintUnit==='function';
+      const rankedShip=e.kind==='caravel'||e.kind==='turtle';
+      const procedural=(rankedShip||rankedFoot||rankedRider||rankedSiege||['petard','siegeTower','slinger','condottiero','dromon','longship','hulk','ballistaEle','ele'].includes(e.kind))&&typeof paintUnit==='function';
       const rankedHull=(e.kind==='hulk'&&e.pose?.hulkTier>0)||(e.kind==='longship'&&e.pose?.elite);
       if(!packed&&!rankedHull)atlas=drawAtlas(e,x,y,sx,sy);
       if(!atlas&&(packed||procedural)){
@@ -165,8 +166,8 @@
         }
       }
       if(e.pose?.elite===true&&typeof drawEliteUniqueUnitMark==='function'){
-        if((rankedFoot||rankedRider||rankedSiege||e.kind==='ele'||e.kind==='ballistaEle')&&atlas&&atlas!=='elite-unit'){
-          const scale=proceduralScale??Math.max(22,Math.min(40,sx*3.4))/(rankedFoot?46:60);
+        if((rankedShip||rankedFoot||rankedRider||rankedSiege||e.kind==='ele'||e.kind==='ballistaEle')&&atlas&&atlas!=='elite-unit'){
+          const scale=proceduralScale??Math.max(22,Math.min(40,sx*3.4))/(rankedFoot?46:rankedShip?48:60);
           drawEliteUniqueUnitMark(context,e.kind,e.team,x,y+2,scale,true,Math.cos(e.pose.heading||0)<0,!!proceduralScale);
         }else if(['camel','batele'].includes(e.kind))
           drawEliteUniqueUnitMark(context,e.kind,e.team,x,y+2,Math.max(.45,Math.min(1,sx/8)),true);

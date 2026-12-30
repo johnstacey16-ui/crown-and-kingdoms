@@ -49,7 +49,7 @@ test('real painted/fallback troop paint invokes Elite accents in regular and spr
 test('every current civilization has a visible researched Elite cue with team isolation',()=>{
  const run=create();
  run('start();S.civ=[0,1];S.tech=[{},{}]');
- for(let id=0;id<26;id++){
+ for(let id=0;id<run('CIV.length');id++){
   run('S.civ[0]='+id+';S.tech[0]={}');
   const [unit,upgrade,name]=JSON.parse(run('JSON.stringify([CIV['+id+'].uu,CIV['+id+'].elite.k,CIV['+id+'].n])'));
   assert.equal(run('drawEliteUniqueUnitMark(X,'+JSON.stringify(unit)+',0,10,10,1)'),false,name+' before Elite');
@@ -235,4 +235,31 @@ test('Arambai throws from horseback and Organ Gun recoils within its siege sprit
  assert.equal(run("String(USZ('orgun'))===String(USZ('wagon'))"),true);
  assert.equal(run('bands(0).length'),5);
  assert.equal(run('bands(1).every((x,i)=>x===bands(0)[i]-3)'),true);
+});
+
+test('all unique troop names follow the owning civilization in peer selection',()=>{
+ const run=rankFixture();
+ run('S.us=[]');
+ for(let id=0;id<run('CIV.length');id++){
+  run(`S.us=[];S.civ[0]=${id};S.tech[0]={};addU(0,CIV[${id}].uu,20,20)`);
+  assert.equal(run('getMap().units[0].label'),run('U[S.us[0].k].n'),'base '+id);
+  run(`S.tech[0][CIV[${id}].elite.k]=1`);
+  assert.equal(run('getMap().units[0].label'),run('unitName(S.us[0].k,0,S)'),'Elite '+id);
+  assert.equal(run('getMap().units[0].pose.elite'),true,'rank '+id);
+ }
+});
+
+test('Caravel and Turtle Ship show their own upgrades locally and on the peer map',()=>{
+ const run=rankFixture();
+ for(const [id,kind,key] of [[26,'caravel','eliteCaravel'],[24,'turtle','eliteTurtle']]){
+  run(`S.us=[];S.civ=[0,${id}];S.tech=[{${key}:1},{${key}:1}];calls.length=0;
+    globalThis.ship=addU(0,'${kind}',20,20)`);
+  assert.equal(run('getMap().units[0].pose.elite'),undefined);
+  run(`S.civ=[${id},0];S.tech[0]={}`);
+  assert.equal(run('getMap().units[0].pose.elite'),undefined);
+  run(`S.tech[0].${key}=1`);
+  assert.equal(run('getMap().units[0].label'),run(`TE.${key}.n`));
+  run('drawUnit(ship,new Set());renderPeer.drawEntity(getMap().units[0],8,8,"#fff",false)');
+  assert.deepEqual(JSON.parse(run('JSON.stringify(calls.map(c=>c[0]))')),[kind,kind]);
+ }
 });

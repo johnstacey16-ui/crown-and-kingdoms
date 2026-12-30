@@ -5,8 +5,10 @@
 (function(root){
   'use strict';
   const economicUnits=new Set(['vil','fish','cart','cog']);
-  const rankLabels=new Set(['fireLancer','rocketCart','karambit','genitour','camelArcher','mountedXbow','varangian','tk','woad','bers','mamel','jan','chuko','saml','ghulam','ballistaEle',
-    'conq','genoa','boyar','tarkan','huskarl','jaguar','plumed','kamayuk','shotel','gbeto','wagon','huszar','orgun','arambai','rattan','ele','cata','knight','kipchak','konnik','footkonnik']);
+  // Derive unique troop labels from the same roster as the local tech tree.
+  const rankLabels=new Set(['fireLancer','rocketCart','genitour','mountedXbow','varangian',
+    'knight','footkonnik','rathaM','longship','turtle','caravel','shrivamsha']);
+  if(typeof CIV!=='undefined')for(const civ of CIV)rankLabels.add(civ.uu);
   function overviewRole(entity,isBuilding){
     if(!isBuilding)return economicUnits.has(entity.k)?'economy':
       root.CK_GAME_COMMANDS.militaryUnit?.(entity)?'military':null;

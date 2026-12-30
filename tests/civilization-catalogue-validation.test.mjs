@@ -264,3 +264,20 @@ test('Frankish Ordonnance Companies second technology is Castle Age and faction 
    else c.civilizations[0].secondUniqueTechnology=value;
   }).some(e=>/second unique technology/.test(e)));
 });
+
+test('every partial civilization has a next check and any missing main motion is explicit',()=>{
+ const checklist=readFileSync(new URL('../docs/FULL_GAME_COMPLETION_CHECKLIST.md',import.meta.url),'utf8');
+ const rows=checklist.split('| ID | Civilization |')[1].split('###')[0].split('\n')
+  .filter(line=>/^\| \d+ \|/.test(line)).map(line=>line.split('|').map(cell=>cell.trim()));
+ const {atlases}=JSON.parse(readFileSync(new URL('../assets/atlas-manifest.json',import.meta.url),'utf8'));
+ const ids=new Set(atlases.map(a=>a.id));
+ for(const {id,name,uniqueUnit,status} of catalogue.civilizations){
+  if(status!=='partial')continue;
+  const row=rows.find(r=>r[1]===String(id));
+  assert.equal(row?.[2],name);
+  assert.ok(row[4]?.length,name+' has no next check');
+  for(const tier of ['motion','elite']){
+   if(!ids.has('painted-'+tier+'-'+uniqueUnit))assert.match(row[4],/missing/i,name+' '+tier);
+  }
+ }
+});
