@@ -165,6 +165,10 @@ for(const it of L){
  const ts=timed?performance.now():0;
  if(k===0)drawNode(o);
  else if(k===1)drawBld(o);
+ else if(k===2&&timed&&typeof unitTrace!=='undefined'){
+  unitTrace=GRAPHICS_TRACE.frame;
+  try{drawUnit(o,selectedUnits,it[3])}finally{unitTrace.sourceKey=null;unitTrace=null}
+ }
  else if(k===2)drawUnit(o,selectedUnits,it[3]);
  else if(k===3)drawRelic(o);
  else if(k===4&&window.CK_NET)window.CK_NET.drawMarker(o);
@@ -235,7 +239,7 @@ function spr(key,w,h,fn){
  complete=true;return c;
  }finally{if(c&&!complete)retireGraphicsSurface(c)}
 }
-function blit(c,sx,sy,w,h,flip){X.save();X.translate(sx,sy);if(flip)X.scale(-1,1);X.drawImage(c,-w/2*zm,-(h-8)*zm,w*zm,h*zm);X.restore()}
+function blit(c,sx,sy,w,h,flip){X.save();X.translate(sx,sy);if(flip)X.scale(-1,1);const drawStart=unitTraceStart();X.drawImage(c,-w/2*zm,-(h-8)*zm,w*zm,h*zm);unitTraceEnd('unitDrawMs',drawStart);X.restore()}
 function pg(g,a,fill,stroke,lw){g.beginPath();g.moveTo(a[0][0],a[0][1]);for(let i=1;i<a.length;i++)g.lineTo(a[i][0],a[i][1]);g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||1;g.stroke()}}
 function lin(g,x0,y0,x1,y1,c0,c1){const q=g.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,c0);q.addColorStop(1,c1);return q}
 /* Deterministic terrain palettes and colour variation: js/render-terrain.js. */

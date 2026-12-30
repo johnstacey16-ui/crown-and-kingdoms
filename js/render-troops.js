@@ -112,13 +112,17 @@ function retireTroopTintCopies(img,evicted){
   const key=prefix+suffix,copy=TROOP_TEXTURE_LRU.get(key);
   if(!copy)continue;
   TROOP_TEXTURE_LRU.delete(key);troopTexturePixels-=copy.width*copy.height;
-  if(evicted&&typeof GRAPHICS_TRACE!=="undefined")GRAPHICS_TRACE.frame.cropEvictions++;
+  if(evicted&&typeof GRAPHICS_TRACE!=="undefined"){
+   GRAPHICS_TRACE.frame.cropEvictions++;
+   GRAPHICS_TRACE.frame.cropParentEvictions++;
+  }
   if(typeof retireGraphicsSurface==='function')retireGraphicsSurface(copy);
  }
 }
 function troopFrameTexture(art,mirror=false,lod=1){
  // Chromium filters reflected transforms differently from a reflected source.
  // Keep baked facing copies inside the existing bounded crop cache.
+ const trace=typeof unitTrace!=='undefined'&&unitTrace;
  const img=art?.img,f=art?.f;
  if(!img||!f||typeof img!=='object'||img.paintedTintRetired)return null;
  const {x,y,w,h}=f,ratio=lod===.5?.5:1;
@@ -127,9 +131,17 @@ function troopFrameTexture(art,mirror=false,lod=1){
  const dw=Math.max(1,Math.round(w*ratio)),dh=Math.max(1,Math.round(h*ratio));
  // A leased source changes on the next unit. Preserve the original prefilter,
  // but never key a persistent crop by that mutable image's identity.
- if(art.transient)return unitTintCrop(art,dw,dh,mirror);
+ if(art.transient){
+  if(trace&&trace.sourceKey)recordUnitDemand(unitCropKeys,unitTrace.sourceKey+'/'+ratio+'/'+mirror,dw*dh,'cropDemand','cropDemandPixels');
+  return unitTintCrop(art,dw,dh,mirror);
+ }
  let id=TROOP_TEXTURE_IDS.get(img);if(!id){id=++troopTextureSeq;TROOP_TEXTURE_IDS.set(img,id)}
  const key=id+'/'+x+'/'+y+'/'+w+'/'+h+'/'+ratio+'/'+mirror;
+ if(trace){
+  // Tint canvas identities change on re-creation. Count logical variants.
+  const logical=unitTrace.sourceKey?unitTrace.sourceKey+'/'+ratio+'/'+mirror:key;
+  recordUnitDemand(unitCropKeys,logical,dw*dh,'cropDemand','cropDemandPixels');
+ }
  let cv=TROOP_TEXTURE_LRU.get(key),prepared=false,accounted=false;
  if(cv){
   // Context acquisition on each soldier was unnecessary. Keep the original
@@ -140,11 +152,15 @@ function troopFrameTexture(art,mirror=false,lod=1){
  }
  if(cv){TROOP_TEXTURE_LRU.delete(key);TROOP_TEXTURE_LRU.set(key,cv);return cv}
  try{
+  const canvasStart=trace?performance.now():0;
   cv=document.createElement('canvas');cv.width=dw;cv.height=dh;
-  const ctx=cv.getContext('2d');if(!ctx||ctx.isContextLost?.())return null;
+  const ctx=cv.getContext('2d');
+  if(trace)trace.unitCanvasMs+=performance.now()-canvasStart;if(!ctx||ctx.isContextLost?.())return null;
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   if(mirror){ctx.translate(dw,0);ctx.scale(-1,1)}
+  const cropStart=trace?performance.now():0;
   ctx.drawImage(img,x,y,w,h,0,0,dw,dh);
+  if(trace)trace.unitCropMs+=performance.now()-cropStart;
   if(ctx.isContextLost?.())return null;
   TROOP_TEXTURE_CONTEXTS.set(cv,ctx);
   if(typeof GRAPHICS_TRACE!=='undefined')GRAPHICS_TRACE.frame.crops++;
@@ -154,6 +170,10 @@ function troopFrameTexture(art,mirror=false,lod=1){
    TROOP_TEXTURE_LRU.delete(key);troopTexturePixels-=dw*dh;
    if(typeof retireGraphicsSurface==='function')retireGraphicsSurface(cv);
   });
+  if(typeof GRAPHICS_TRACE!=='undefined'){
+   if(troopTexturePixels>TROOP_TEXTURE_PIXEL_LIMIT)GRAPHICS_TRACE.frame.cropPixelPressure++;
+   if(TROOP_TEXTURE_LRU.size>TROOP_TEXTURE_ENTRY_LIMIT)GRAPHICS_TRACE.frame.cropEntryPressure++;
+  }
   while(troopTexturePixels>TROOP_TEXTURE_PIXEL_LIMIT||TROOP_TEXTURE_LRU.size>TROOP_TEXTURE_ENTRY_LIMIT){
    const oldKey=TROOP_TEXTURE_LRU.keys().next().value,old=TROOP_TEXTURE_LRU.get(oldKey);
    TROOP_TEXTURE_LRU.delete(oldKey);troopTexturePixels-=old.width*old.height;
@@ -169,6 +189,7 @@ function troopFrameTexture(art,mirror=false,lod=1){
  }
 }
 function drawPaintedTroop(g,art,x,y,scale,state,time,mirror=false,kind='',phase){
+  const trace=typeof unitTrace!=='undefined'&&unitTrace;
   const f=art.f,walk=state===1,attack=state===2,work=state===3;
   const motion=art.animated?null:paintedSecondaryPose(kind,state,time,phase);
    // Render at identical size; only the cached *source* is reduced at far zoom.
@@ -183,11 +204,15 @@ function drawPaintedTroop(g,art,x,y,scale,state,time,mirror=false,kind='',phase)
   if(!motion&&(art.animated||(!walk&&!attack))&&g.imageSmoothingEnabled===true&&g.imageSmoothingQuality==='high'){
    const frame=troopFrameTexture(art,mirror,lod);
    if(frame){
+    const drawStart=trace?performance.now():0;
     g.drawImage(frame,x-(mirror?f.w-f.ax:f.ax)*scale,y-bob-f.ay*scale,f.w*scale,f.h*scale);
+    if(trace)trace.unitDrawMs+=performance.now()-drawStart;
     return;
    }
    if(!mirror){
+    const drawStart=trace?performance.now():0;
     g.drawImage(art.img,f.x,f.y,f.w,f.h,x-f.ax*scale,y-bob-f.ay*scale,f.w*scale,f.h*scale);
+    if(trace)trace.unitDrawMs+=performance.now()-drawStart;
     return;
    }
   }
@@ -198,8 +223,10 @@ function drawPaintedTroop(g,art,x,y,scale,state,time,mirror=false,kind='',phase)
   else if(walk&&!art.animated)g.rotate(Math.sin(time*10)*.018);
   else if(attack&&!art.animated)g.rotate(Math.sin(time*12)*.055);
   const frame=troopFrameTexture(art,false,lod);
+  const drawStart=trace?performance.now():0;
   if(frame)g.drawImage(frame,-f.ax*scale,-f.ay*scale,f.w*scale,f.h*scale);
   else g.drawImage(art.img,f.x,f.y,f.w,f.h,-f.ax*scale,-f.ay*scale,f.w*scale,f.h*scale);
+  if(trace)trace.unitDrawMs+=performance.now()-drawStart;
   g.restore();
 }
 
@@ -725,7 +752,7 @@ c=af?null:spr((pose.packed?'treb-packed':k)+'|'+u.t+'|'+st+'|'+fr+(shipRank?'|ra
 });
 if(st===1&&gq>0&&Math.random()<.04)emit('dust',u.x,u.y,1,{s:.5,vz:.4,l:.55,c:'#c9b080',r:2});
 if(perfUnitPass!==1)drawUnitGround(u,selectedUnits,sx,sy,z,d.r);
-/* Validated motion frames take priority; generate procedural art only if every atlas misses. */if(af?.painted){drawPaintedTroop(X,af,sx,sy,af.sc*z,st,pose.time,mirror,k,pose.phase)}else if(af){const f=af.f,sc=af.sc,yb=sy-(d.sh?Math.sin(gt*2+u.x)*1.5*z:0);X.drawImage(af.img,f.x,f.y,f.w,f.h,sx-f.ax*sc*z,yb-f.ay*sc*z,f.w*sc*z,f.h*sc*z)}else blit(c,sx,sy-(d.sh?Math.sin(gt*2+u.x)*1.5*z:0),sz[0],sz[1],mirror);
+/* Validated motion frames take priority; generate procedural art only if every atlas misses. */if(af?.painted){drawPaintedTroop(X,af,sx,sy,af.sc*z,st,pose.time,mirror,k,pose.phase)}else if(af){const f=af.f,sc=af.sc,yb=sy-(d.sh?Math.sin(gt*2+u.x)*1.5*z:0);const drawStart=unitTraceStart();X.drawImage(af.img,f.x,f.y,f.w,f.h,sx-f.ax*sc*z,yb-f.ay*sc*z,f.w*sc*z,f.h*sc*z);unitTraceEnd('unitDrawMs',drawStart)}else blit(c,sx,sy-(d.sh?Math.sin(gt*2+u.x)*1.5*z:0),sz[0],sz[1],mirror);
 }finally{if(tintScope)endUnitTintScope()}
 drawNavalClassMark(X,k,sx,sy,z,pose.time);
 if(!af?.elite)drawEliteUniqueUnitMark(X,k,u.t,sx,sy,z,u.mercKipchak,mirror,!af);
