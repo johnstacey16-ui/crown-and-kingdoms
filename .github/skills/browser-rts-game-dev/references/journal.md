@@ -22,6 +22,8 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 Use the same recipient lists for AI demand and combat. Test reload separately from accuracy. A Skirmisher gains accuracy alone. Check demand just below the threshold, then add one matching paid order and vary building readiness.
 
+2026-12-30 · 0ba0d48b. Check fresh and saved map choices separately. Medium is 96×96.
+
 ## 2026-12-26 — Army composition and captured buildings
 
 [014b28a](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/014b28a1e18f9d4a80c06b7132c1324b2d083aae) passed 336 local tests. Match AI demand to combat classes, count paid orders only at live sites and test actual research payments after ownership changes. The captured church fixture assigns ownership directly. Conversion and balance still need playtesting.

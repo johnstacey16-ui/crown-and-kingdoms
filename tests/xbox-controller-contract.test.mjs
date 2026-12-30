@@ -835,3 +835,16 @@ test('turning off sound silences already playing ambience and music without wait
  assert.deepEqual(Array.from(run('targets')),[0,.8]);
  assert.equal(run('pauses'),1);
 });
+
+test('new skirmishes default to two kingdoms on Medium and keep larger choices',()=>{
+ const {run}=optionFixture(1920,1080);
+ run('seedOv=12345;start()');
+ assert.equal(run('S.teamN'),2);
+ assert.equal(run('W'),96);
+ assert.equal(run('H'),96);
+ const restored=optionFixture(1920,1080,{kingdoms:4,msz:3});
+ assert.equal(restored.run('kingdoms'),4);
+ assert.equal(restored.run('SZ[msz]'),176);
+ assert.equal(optionFixture(1920,1080,{kingdoms:3,msz:2}).run('SZ[msz]===128&&kingdoms===3'),true);
+ assert.equal(optionFixture(1920,1080,{kingdoms:5}).run('kingdoms'),2);
+});
