@@ -33,6 +33,8 @@ Use [docs/PROFESSIONAL_QUALITY.md](docs/PROFESSIONAL_QUALITY.md) for real game-f
 
 ## Standing delivery instructions
 
+**Performance work overrides autonomous continuation.** Stop after each approved PR to development. Wait for John’s approval before continuing, merging or deploying.
+
 The owner authorizes autonomous continuation and routine decisions on the roadmap. Work on `development`, make meaningful verified changes and continue without routine approval prompts. This is **not** authorization to spend money, activate paid tiers, change account billing, delete infrastructure, force-push, message others or break security boundaries.
 
 The end goal is an original browser RTS with full *Age of Empires II: Definitive Edition* Xbox Series X functional-category parity including all Xbox-available gameplay DLC, operable on **physical Xbox Series S Edge** with the **same default controller actions and semantics**. Implement original art/audio; never copy commercial protected assets. Do not mistake partial content coverage or a browser screenshot for complete parity.

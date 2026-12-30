@@ -144,7 +144,8 @@ function graphicsSurfaceEstimate(){
  const tintWarmSourceBytes=(warm?.source?.pixels?.data?.byteLength||0)+(warm?.source?.original?.byteLength||0);
  const unitTintPixelBytes=(typeof UNIT_TINT_WORKSPACE!=='undefined'?UNIT_TINT_WORKSPACE.pixelBytes:0)+
   (typeof UNIT_READ_TEST!=='undefined'?UNIT_READ_TEST.bytes:0);
- return {liveCanvases:surfaces.size,canvasBytes,atlasBytes,touchedAtlasBytes,nativeEstimateBytes:canvasBytes+(typeof TROOP_GL!=='undefined'&&TROOP_GL.renderer?737280:0)+atlasBytes+tintWarmSourceBytes+unitTintPixelBytes,
+ return {liveCanvases:surfaces.size,canvasBytes,atlasBytes,touchedAtlasBytes,nativeEstimateBytes:canvasBytes+
+   (typeof battleBitmaps!=='undefined'&&battleBitmaps?battleBitmaps.bytes:0)+(typeof TROOP_GL!=='undefined'&&TROOP_GL.renderer?737280:0)+atlasBytes+tintWarmSourceBytes+unitTintPixelBytes,
   unitTintPixelBytes,
   retiredCanvases:lifetime?.pending.size||0,retiredBytes:(lifetime?.pixels||0)*4,releaseFailures:lifetime?.failures||0,
   troopTintPixels:groups?.troop.pixels||0,buildingTintPixels:groups?.building.pixels||0,
@@ -217,6 +218,7 @@ function stageBattleSample(record){
   nodeCount:perfNodeCount,buildingCount:perfBuildingCount,width:cv.width,height:cv.height,
   tintHits:TEAM_FRAME_CACHE.hits,tintNew:TEAM_FRAME_CACHE.creations,tintEvicted:TEAM_FRAME_CACHE.evictions,
   cropCount:TROOP_TEXTURE_LRU.size,cropPixels:troopTexturePixels,
+  bitmap:UNIT_READ_MODE==='bitmap'?bitmapSummary():null,
   glStatus:UNIT_READ_MODE==='gpu'?TROOP_GL.state+' '+TROOP_GL.reason:'',
   glSetup:UNIT_READ_MODE==='gpu'?TROOP_GL.setupMs:0,rawBytes:UNIT_READ_TEST.bytes,probeMeans:UNIT_READ_TEST.windows.map(g=>({n:g.samples.length,mean:g.mean}))};
 }

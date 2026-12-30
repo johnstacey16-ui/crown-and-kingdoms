@@ -143,6 +143,7 @@ function frame2(now){
   readPad();
   desktopInput.frame(dt);
   if(timing)perfPadMs=performance.now()-padStart;
+  if(typeof battleBitmaps!=='undefined'&&battleBitmaps&&!bitmapWorldActive(battleBitmaps))closeBattleBitmaps();
   if(mode==='error'){
    if(E[0]||E[1])exitGameError();
    drawError();return;
@@ -154,7 +155,8 @@ function frame2(now){
   const loading=()=>typeof artScope!=='undefined'&&(artScope.pending||artScope.fetching);
   if(mode!=='play'||!loading()||window.CK_NET?.isRunning?.())ctl(dt);
   if(typeof syncArtScope==='function')syncArtScope();
-  if(loading()&&(mode==='play'||mode==='pause')&&!window.CK_NET?.isRunning?.()){
+  const bitmapLoading=typeof battleBitmaps!=='undefined'&&battleBitmaps&&waitingForBattleBitmaps();
+  if((loading()||bitmapLoading)&&(mode==='play'||mode==='pause')&&!window.CK_NET?.isRunning?.()){
    acc=0;X=WORLD_X;X.setTransform(DPR,0,0,DPR,0,0);
    X.fillStyle='#0c1723';X.fillRect(0,0,CW,CH);
    tx('Preparing battlefield…',CW*.4,CH*.5,26,'#fff2cf');return;
