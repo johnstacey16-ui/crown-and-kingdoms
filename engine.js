@@ -130,6 +130,8 @@ function exitGameError(){
 }
 function frame2(now){
  const timing=!!perfHud,loopStart=timing?performance.now():0,rafMs=Math.max(0,now-last);
+ if(typeof finishBattleSample==='function'&&(battleTiming.pending||battleTiming.last))
+  finishBattleSample(rafMs,battleTimingActive());
  if(typeof resetGraphicsTraceFrame==='function')resetGraphicsTraceFrame();
  if(timing){perfFrameIntervalMs=rafMs;perfGapMs=outsideGameLoopMs(rafMs,perfLoopMs)}
  else perfLoopMs=0;
@@ -178,9 +180,12 @@ function frame2(now){
   // but issue absolutely no Canvas2D updates for frozen stages. This reveals
   // whether slow callbacks persist without any game canvas redraw/presentation.
   const frozenCanvas=canvasBenchmark?.kind==='pacing'&&CK_PACING_BENCH_STAGES[canvasBenchmark.phase]?.skip;
+  const measureBattle=typeof battleTimingActive==='function'&&battleTimingActive();
   const drawStart=performance.now();
   if(frozenCanvas||GRAPHICS_RECOVERY.lost.size)perfDrawMs=0;
-  else{draw(dt);perfDrawMs=performance.now()-drawStart;perfDrawPeak=Math.max(perfDrawPeak,perfDrawMs)}
+  else{draw(dt);perfDrawMs=performance.now()-drawStart;perfDrawPeak=Math.max(perfDrawPeak,perfDrawMs);
+   if(measureBattle&&battleTimingActive()&&GRAPHICS_TRACE.frame.battleRendered)GRAPHICS_TRACE.frame.battleDrawn=true;
+  }
  }finally{
   if(timing)perfLoopMs=performance.now()-loopStart;
   if(typeof GRAPHICS_TRACE!=='undefined')captureGraphicsTraceFrame(now,rafMs);

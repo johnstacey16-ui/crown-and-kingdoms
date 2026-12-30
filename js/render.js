@@ -17,6 +17,8 @@ function retireGraphicsSurface(canvas){
 function flushRetiredGraphicsSurfaces(){
  const lifetime=GRAPHICS_SURFACE_LIFETIME;
  if(lifetime.depth)return;
+ const trace=lifetime.pending.size&&typeof GRAPHICS_TRACE!=='undefined'&&GRAPHICS_TRACE.frame.battleStarted;
+ const releaseStart=trace?performance.now():0;
  for(const [canvas,pixels]of lifetime.pending){
   try{
    if(canvas.width!==1)canvas.width=1;if(canvas.height!==1)canvas.height=1;
@@ -27,6 +29,7 @@ function flushRetiredGraphicsSurfaces(){
   }catch(_){lifetime.failures++}
  }
  lifetime.pending.clear();lifetime.pixels=0;
+ if(trace)GRAPHICS_TRACE.frame.cleanupMs+=performance.now()-releaseStart;
 }
 function endGraphicsSurfaceUse(){
  if(GRAPHICS_SURFACE_LIFETIME.depth)GRAPHICS_SURFACE_LIFETIME.depth--;
@@ -253,7 +256,13 @@ function poly(a){X.beginPath();X.moveTo(a[0][0],a[0][1]);for(let i=1;i<a.length;
 /* Main render dispatch: world presentation, mode routing and HUD pass. */
 function draw(dt){X=WORLD_X;
 updateXboxPictureForFrame();
-gt+=dt;X.setTransform(DPR,0,0,DPR,0,0);updP(dt);warm();X.fillStyle='#000';X.fillRect(0,0,CW,CH);if(mode!=='play'&&mode!=='pause')perfFlatField=0;
+gt+=dt;X.setTransform(DPR,0,0,DPR,0,0);updP(dt);
+const profiling=typeof battleTimingActive==='function'&&battleTimingActive();
+if(profiling)GRAPHICS_TRACE.frame.battleStarted=true;
+const warmStart=profiling?performance.now():0;
+warm();
+if(profiling)GRAPHICS_TRACE.frame.warmMs=performance.now()-warmStart;
+X.fillStyle='#000';X.fillRect(0,0,CW,CH);if(mode!=='play'&&mode!=='pause')perfFlatField=0;
 if(mode!=='play'&&mode!=='pause')perfLayerMode=0;
 if(mode!=='play'&&mode!=='pause'&&canvasBenchmark)stopCanvasBenchmark(true);
 if(mode!=='play'&&mode!=='pause')canvasBenchSummary=null;
@@ -270,4 +279,6 @@ if(perfFlatField){
 }else drawWorld();
 const uiStart=perfHud?performance.now():0;
 drawXboxHudOverlays(dt);
-if(perfHud)perfUiMs=performance.now()-uiStart}
+if(perfHud)perfUiMs=performance.now()-uiStart;
+if(profiling)GRAPHICS_TRACE.frame.battleRendered=true;
+}

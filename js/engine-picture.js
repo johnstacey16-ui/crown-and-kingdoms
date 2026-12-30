@@ -96,6 +96,7 @@ if(perfSharpHud&&perfRenderScale<1&&HUD_X&&hudCanvas&&(mode==='play'||mode==='pa
 // Reset measurements between fixtures; never carry a prior battle's peak into
 // a new 50/100/200-unit comparison. This changes no simulation or saved setting.
 function resetGraphicsDiagnostics(){
+ resetBattleTiming();
  if(typeof resetUnitReadTest==='function')resetUnitReadTest();
  perfFps=0;perfStepPeak=0;perfDrawPeak=0;perfStepCount=0;perfFogMs=0;
  perfFrameIntervalMs=0;perfGapMs=0;perfLoopMs=0;
@@ -159,6 +160,62 @@ function graphicsSurfaceEstimate(){
   restoreReason:GRAPHICS_RECOVERY.readiness?.reason||'',restoreRequired:GRAPHICS_RECOVERY.readiness?.required||0,
   restoreResident:GRAPHICS_RECOVERY.readiness?.resident||0};
 }
+// A callback's RAF interval is only known on the next animation callback.
+// Keep these records outside the loss-report ring and game state.
+const battleTiming={pending:null,last:null,window:[],stages:[],session:null};
+function timingTotals(){
+ return {n:0,ms:0,max:0,lookups:0,hits:0,saved:0,crops:0,evictions:0,read:0,cleanup:0};
+}
+function resetBattleTiming(){
+ Object.assign(battleTiming,{pending:null,last:null,window:[],worst:null,summary:null,
+  stages:[timingTotals(),timingTotals(),timingTotals()],session:timingTotals()});
+}
+resetBattleTiming();
+function battleTimingActive(){
+ return typeof GRAPHICS_TRACE!=='undefined'&&perfHud&&perfTestMatch&&mode==='play'&&S&&
+  !document.hidden&&!canvasBenchmark&&!canvasBenchSummary&&!perfLayerMode&&!perfFlatField&&
+  !perfObjectPass&&!perfUnitPass&&!GRAPHICS_RECOVERY.lost.size&&!window.CK_NET?.isRunning?.();
+}
+function addBattleSample(total,f){
+ total.n++;total.ms+=f.interval;total.max=Math.max(total.max,f.interval);
+ total.lookups+=f.sourceLookups;total.hits+=f.rawHits;total.saved+=f.sourceSaved;
+ total.crops+=f.crops;total.evictions+=f.cropEvictions;
+ total.read+=f.unitReadMs;total.cleanup+=f.cleanupMs;
+}
+function finishBattleSample(interval,valid){
+ const b=battleTiming,f=b.pending;
+ b.pending=null;b.last=null;
+ if(!valid||!f||!Number.isFinite(interval)||interval<=0)return;
+ f.interval=interval;
+ f.gap=outsideGameLoopMs(interval,f.loop);
+ f.untrackedGap=outsideGameLoopMs(f.gap,f.traceMs);
+ b.last=f;
+ addBattleSample(b.session,f);
+ addBattleSample(b.stages[f.tick<=180?0:f.tick<=360?1:2],f);
+ b.window.push(f);
+ if(b.window.length>60)b.window.shift();
+ const sorted=b.window.slice().sort((a,c)=>a.interval-c.interval);
+ const n=sorted.length;
+ b.worst=sorted[n-1];
+ b.summary={n,mean:sorted.reduce((sum,item)=>sum+item.interval,0)/n,
+  median:(sorted[(n-1)>>1].interval+sorted[n>>1].interval)/2,p95:sorted[Math.ceil(.95*n)-1].interval};
+}
+function stageBattleSample(record){
+ // TILE in the legacy trace includes FOG. CLEANUP and WARM can overlap
+ // draw phases, so show them as nested timers without subtracting twice.
+ const worldOther=Math.max(0,perfObjectsMs-perfNodeMs-perfBuildingMs-perfUnitMs);
+ const drawOther=Math.max(0,perfDrawMs-perfChunksMs-perfTilesMs-perfObjectsMs-perfEffectsMs-perfUiMs);
+ const loopOther=Math.max(0,perfLoopMs-perfPadMs-perfControlMs-perfStepMs-perfDrawMs);
+ const teams=new Array(S.teamN).fill(0);
+ for(const unit of S.us)if(unit.t>=0&&unit.t<teams.length)teams[unit.t]++;
+ battleTiming.pending={...record,teams,tick:Math.round(S.t*30),loop:perfLoopMs,pad:perfPadMs,ctl:perfControlMs,
+  chunk:perfChunksMs,tile:Math.max(0,perfTilesMs-perfFogMs),fog:perfFogMs,world:perfObjectsMs,
+  fx:perfEffectsMs,ui:perfUiMs,node:perfNodeMs,building:perfBuildingMs,worldOther,drawOther,loopOther,
+  nodeCount:perfNodeCount,buildingCount:perfBuildingCount,width:cv.width,height:cv.height,
+  tintHits:TEAM_FRAME_CACHE.hits,tintNew:TEAM_FRAME_CACHE.creations,tintEvicted:TEAM_FRAME_CACHE.evictions,
+  cropCount:TROOP_TEXTURE_LRU.size,cropPixels:troopTexturePixels,
+  rawBytes:UNIT_READ_TEST.bytes,probeMeans:UNIT_READ_TEST.windows.map(g=>({n:g.samples.length,mean:g.mean}))};
+}
 function captureGraphicsTraceFrame(now,rafMs){
  const t=GRAPHICS_TRACE,start=performance.now();
  const record={sequence:++t.sequence,now,rafMs,...t.frame,...graphicsSurfaceEstimate(),
@@ -166,7 +223,9 @@ function captureGraphicsTraceFrame(now,rafMs){
   zoom:zm,dpr:DPR,scale:perfRenderScale,recoveryScale:GRAPHICS_RECOVERY.scale,
   losses:GRAPHICS_RECOVERY.losses,mode,hidden:!!document.hidden,
   units:S?.us?.length||0,buildings:S?.bs?.length||0};
+ if(t.frame.battleDrawn)stageBattleSample(record);
  record.traceMs=performance.now()-start;
+ if(t.frame.battleDrawn)battleTiming.pending.traceMs=record.traceMs;
  t.frames[t.next]=record;t.next=(t.next+1)%120;
 }
 function persistGraphicsLoss(canvas){
