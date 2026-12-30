@@ -2797,6 +2797,10 @@ console.log('generated-map-matrix: '+generatedMapAudits.length+' named layouts p
 
 }
 
+// The original smoke continued on the small Broken Isles map left by the
+// layout matrix. Recreate that map when running either later group alone.
+if (selectedGroup === 'war' || selectedGroup === 'stress') game.startLayout(13, 4);
+
 if (runGroup('war')) {
 const skirmish = timed('four-kingdom-skirmish', () => game.runSkirmish(60));
 assert.equal(skirmish.teams, 4, 'Long skirmish stress test must include four kingdoms');
