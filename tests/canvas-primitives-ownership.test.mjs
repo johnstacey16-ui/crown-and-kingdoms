@@ -11,7 +11,7 @@ const minimap = readFileSync(new URL('../js/minimap.js', import.meta.url), 'utf8
 test('canvas primitives have a single stable owner outside engine.js', () => {
   assert.ok(html.indexOf('./js/render.js') < html.indexOf('./js/ui.js'));
   assert.ok(html.indexOf('./js/ui.js') < html.indexOf('./engine.js'));
-  assert.match(ui, /function tx\(s,x,y,sz=20,c='#fff',al='left'\)\{/);
+  assert.match(ui, /function tx\(s,x,y,sz=20,c='#fff',al='left',maxWidth\)\{/);
   for (const marker of ['function bar(x,y,w,f,c){','function dia(cx,cy,hw,hh){','function poly(a){']) {
     assert.ok(render.includes(marker), marker+' must live in js/render.js');
     assert.ok(!engine.includes(marker), marker+' must not be duplicated in engine.js');
