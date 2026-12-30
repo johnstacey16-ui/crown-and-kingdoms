@@ -23,7 +23,7 @@ John ran the seeded Large Battle Test at 2400×1198, DPR 1.20, 100% scale, zoom 
 | Late frames / mean / READ | 35 / 345.1 / 86.2 | 37 / 268.7 / 7.9 | 37 / 250.7 / 6.4 | 34 / 369.0 / 88.6 |
 | Session crops / evictions | 881 / 462 | 978 / 558 | 972 / 554 | 848 / 426 |
 | Estimated MiB incl. atlases | 602.5 | 699.4 | 699.1 | 602.5 |
-| Snapshot UNIT / six timers residual | 88.2 / 79.6 | 134.5 / 88.1 | 148.3 / 101.1 | 101.0 / 84.8 |
+| Snapshot UNIT / six timers residual | 88.2 / 79.6 | 134.5 / 88.1 | 148.3 / 101.1 | 101.0 / 85.1 |
 
 Both bitmap runs reported ready 11/11, estimated 96.4 MiB. Equal-weight means of run summaries show 95.9% lower session READ, 42.1% lower last-60 mean and 55.1% lower mean of P95s. Last-60 windows cover different battle spans. Summing stage counts × means gives approximately 30.35, 22.17, 21.61 and 30.95 seconds of measured intervals respectively, excluding startup. The effect reproduced in this fixture. Repeated atlas disposal remains unproven. Long-session memory and Xbox visual parity remain open.
 
