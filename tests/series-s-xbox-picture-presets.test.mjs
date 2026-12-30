@@ -25,7 +25,8 @@ function game(sharpHud=false,userAgent){
  sandbox.villagerPriorityMenuItems=()=>[];
  vm.createContext(sandbox);
  vm.runInContext(readFileSync(new URL('../js/assets.js',import.meta.url),'utf8')+'\n'+source+'\n'+ui+'\nglobalThis.evalGame=code=>eval(code);',sandbox);
- vm.runInContext('ui=1;rs()',sandbox); // Measure pixel ratios at native UI scale.
+ // This synchronous fixture supplies its own scene before fetch microtasks run.
+ vm.runInContext('artScope.fetching=false;ui=1;rs()',sandbox); // Measure pixel ratios at native UI scale.
  return {run:sandbox.evalGame,storage,events,hud};
 }
 const snap=run=>JSON.parse(run('JSON.stringify({scale:perfRenderScale,sharp:perfSharpHud,dpr:DPR,canvas:[cv.width,cv.height],logical:[CW,CH],mode,selected:currentXboxPicturePreset()})'));
@@ -424,14 +425,16 @@ test('the real 372-unit Original-picture battle recovers without fitting every a
  run('pmItems()[0].a()');assert.equal(run('mode'),'play','Resume is usable once the bounded plan is ready');
 });
 
-test('Xbox defaults to adaptive world pixels, keeps manual control and native diagnostic scenes',()=>{
+test('Xbox defaults to native world pixels, keeps manual control and native diagnostic scenes',()=>{
  const {run}=game(true,'Mozilla/5.0 (Windows NT 10.0; Xbox; Xbox One) Edg/130');
  run('start();updateXboxPictureForFrame()');
- assert.equal(snap(run).selected,3);
- assert.equal(snap(run).scale,.5);
- assert.deepEqual(snap(run).canvas,[640,360]);
+ assert.equal(snap(run).selected,0);
+ assert.equal(snap(run).scale,1);
+ assert.deepEqual(snap(run).canvas,[1280,720]);
  assert.deepEqual(snap(run).logical,[1280,720]);
- assert.equal(snap(run).sharp,1);
+ assert.equal(snap(run).sharp,0);
+ run('setXboxPicturePreset(1);updateXboxPictureForFrame()');
+ assert.equal(snap(run).scale,.75);
  run('setXboxPicturePreset(0);updateXboxPictureForFrame()');
  assert.equal(snap(run).scale,1);
  run('start();perfTestMatch=1;updateXboxPictureForFrame()');
