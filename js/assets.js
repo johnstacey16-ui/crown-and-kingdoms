@@ -24,7 +24,7 @@ function recordUnitDemand(keys,key,pixels,countField,pixelField){
 function resetGraphicsTraceFrame(){
  unitTintKeys.clear();unitCropKeys.clear();
  GRAPHICS_TRACE.frame={
-  unitReadMs:0,unitTintMs:0,unitCanvasMs:0,unitCropMs:0,unitDrawMs:0,unitWriteMs:0,
+  rawHits:0,unitReadMs:0,unitTintMs:0,unitCanvasMs:0,unitCropMs:0,unitDrawMs:0,unitWriteMs:0,
   tintDemand:0,tintDemandPixels:0,cropDemand:0,cropDemandPixels:0,
   troopPoolPressure:0,globalTintPressure:0,cropEntryPressure:0,cropPixelPressure:0,cropParentEvictions:0,
   tints:0,crops:0,readbackPixels:0,tintEvictions:0,cropEvictions:0,firstDrawMs:0,surfaceReleases:0,releasePixels:0,warmCreations:0,warmAttempts:0,predictCreations:0,predictAttempts:0,predictSkipped:0,predictClaims:0,predictDiscards:0,transientTints:0,transientSurfaces:0,transientResizes:0,transientPeakPixels:0,transientPixelHits:0,transientPixelPeakBytes:0,tintCapHits:0};
@@ -183,6 +183,7 @@ function retireTeamFrame(canvas,evicted=false){
  if(typeof retireGraphicsSurface==='function')retireGraphicsSurface(canvas);
 }
 function clearTeamFrameCache(){
+ resetUnitReadTest();
  if(typeof clearUnitTintPixels==='function')clearUnitTintPixels();
  if(typeof clearTintWarmupSource==='function')clearTintWarmupSource();
  const images=[...TEAM_FRAME_CACHE.entries.values()];
@@ -213,6 +214,92 @@ function clearTeamFrameScratch(canvas=TEAM_FRAME_CACHE.scratch){
  TEAM_FRAME_CACHE.scratch=null;teamFrameScratchContext=null;
  if(typeof retireGraphicsSurface==='function')retireGraphicsSurface(canvas);
 }
+// Opt-in local performance fixture only. No setting is saved or networked.
+// Probe one real miss per draw. Alternate an untouched first read with a
+// one-pixel synchronisation probe, then repeat the same full read on clean
+// pixels. Browser deferral, rasterisation and decode cannot be split by
+// Canvas2D timers alone. Never use the diagnostic reads as game art.
+const UNIT_READ_MODE=typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'
+ ?new URLSearchParams(location.search).get('unitRead'):null;
+function unitReadTestActive(){
+ return unitTrace&&typeof perfTestMatch!=='undefined'&&perfTestMatch&&mode==='play'&&
+  !(typeof window!=='undefined'&&window.CK_NET?.isRunning?.());
+}
+const UNIT_READ_TEST={samples:0,raw:new Map(),bytes:0,decode:new WeakMap(),
+ windows:[{samples:[]},{samples:[]}]};
+function resetUnitReadTest(){
+ for(const group of UNIT_READ_TEST.windows){group.samples.length=0;group.mean=null}
+ UNIT_READ_TEST.samples=0;UNIT_READ_TEST.raw.clear();UNIT_READ_TEST.bytes=0;
+}
+// Keep both controls visible between cache misses, even on a paused camera.
+// Means describe one sampled miss, never the sum over all visible soldiers.
+function recordReadSample(sample){
+ const group=UNIT_READ_TEST.windows[Number(sample.sync)],list=group.samples;
+ list.push(sample);
+ if(list.length>16)list.shift();
+ const mean={};
+ for(const field of ['pixels','drawMs','syncMs','fullMs','repeatMs','controlMs']){
+  mean[field]=list.reduce((sum,item)=>sum+item[field],0)/list.length;
+ }
+ group.mean=mean;
+}
+function probeUnitRead(ctx,f,drawMs,img){
+ const sync=UNIT_READ_TEST.samples++%2===1;
+ const sample={sync,drawMs,pixels:f.w*f.h,syncMs:0,decode:UNIT_READ_TEST.decode.get(img)||null};
+ if(sync){
+  const start=performance.now();
+  ctx.getImageData(f.w>>1,f.h>>1,1,1);
+  sample.syncMs=performance.now()-start;
+ }
+ const start=performance.now();
+ const pixels=ctx.getImageData(0,0,f.w,f.h);
+ sample.fullMs=performance.now()-start;
+ const repeat=performance.now();
+ ctx.getImageData(0,0,f.w,f.h);
+ sample.repeatMs=performance.now()-repeat;
+ // Dirty the same scratch surface without sampling a compressed atlas.
+ // The original ImageData is already detached from canvas mutations.
+ const write=performance.now();
+ ctx.putImageData(pixels,0,0);
+ sample.writeMs=performance.now()-write;
+ const control=performance.now();
+ ctx.getImageData(0,0,f.w,f.h);
+ sample.controlMs=performance.now()-control;
+ recordReadSample(sample);
+ unitTrace.readProbe=sample;
+ unitTrace.unitReadMs+=sample.syncMs+sample.fullMs;
+ return pixels;
+}
+// Reuse unmodified source bytes across palettes. Limit the experiment to
+// at most 4 MiB and 32 rectangles, keyed by atlas identity and original coordinates.
+function unitSourceLimit(){
+ return typeof TROOP_TEXTURE_PIXEL_LIMIT==='number'
+  ?24*1024*1024-4*TROOP_TEXTURE_PIXEL_LIMIT:4*1024*1024;
+}
+function cachedUnitSource(atlas,f){
+ const q=UNIT_READ_TEST,key=teamFrameCacheKey(atlas,0,f,'raw','');
+ const data=q.raw.get(key);
+ if(data){
+  q.raw.delete(key);q.raw.set(key,data);
+  let pixels;
+  try{pixels=new ImageData(data.slice(),f.w,f.h)}
+  catch(_){return readTeamFrameSource(atlas,f)}
+  unitTrace.rawHits++;
+  return {img:atlas.img,x:f.x,y:f.y,w:f.w,h:f.h,pixels};
+ }
+ const source=readTeamFrameSource(atlas,f);
+ const bytes=source?.pixels.data.byteLength,limit=unitSourceLimit();
+ if(bytes&&bytes<=limit){
+  let copy;
+  try{copy=source.pixels.data.slice()}catch(_){return source}
+  while(q.raw.size&&(q.bytes+bytes>limit||q.raw.size>=32)){
+   const first=q.raw.keys().next().value;
+   q.bytes-=q.raw.get(first).byteLength;q.raw.delete(first);
+  }
+  q.raw.set(key,copy);q.bytes+=bytes;
+ }
+ return source;
+}
 function readTeamFrameSource(atlas,f){
  let scratch=TEAM_FRAME_CACHE.scratch,complete=false;
  try{
@@ -231,11 +318,17 @@ function readTeamFrameSource(atlas,f){
  if(!resized)read.clearRect(0,0,f.w,f.h);
  const cropStart=unitTraceStart();
  traceAtlasDraw(read,atlas.img,f.x,f.y,f.w,f.h,0,0,f.w,f.h);
- unitTraceEnd('unitCropMs',cropStart);
+ const drawMs=unitTrace?performance.now()-cropStart:0;
+ if(unitTrace)unitTrace.unitCropMs+=drawMs;
  GRAPHICS_TRACE.frame.readbackPixels+=f.w*f.h;
- const readStart=unitTraceStart();
- const pixels=read.getImageData(0,0,f.w,f.h);
- unitTraceEnd('unitReadMs',readStart);
+ let pixels;
+ if(UNIT_READ_MODE==='probe'&&unitReadTestActive()&&!unitTrace.readProbe){
+  pixels=probeUnitRead(read,f,drawMs,atlas.img);
+ }else{
+  const readStart=unitTraceStart();
+  pixels=read.getImageData(0,0,f.w,f.h);
+  unitTraceEnd('unitReadMs',readStart);
+ }
  if(read.isContextLost?.())return null;
  complete=true;
  return {img:atlas.img,x:f.x,y:f.y,w:f.w,h:f.h,pixels};
@@ -271,7 +364,10 @@ function paintedTeamFrame(atlas,team,f,kind,sourceProvider,allowTransient=false)
   let source=shared;
   const reusable=source&&source.img===atlas.img&&source.x===f.x&&source.y===f.y&&source.w===f.w&&source.h===f.h&&
    source.original?.length===f.w*f.h*4&&source.pixels?.data?.length===source.original.length&&typeof source.pixels.data.set==='function';
-  if(!reusable)source=readTeamFrameSource(atlas,f);
+  if(!reusable){
+   const experiment=UNIT_READ_MODE==='reuse'&&unitReadTestActive()&&typeof ImageData==='function';
+   source=experiment?cachedUnitSource(atlas,f):readTeamFrameSource(atlas,f);
+  }
   if(!source)throw paintedTintFailure();
   const pixels=source.pixels;
   // Reset the working ImageData from immutable blue-source bytes before every
@@ -444,7 +540,14 @@ function requestArt(a){
  image.onload=()=>{
   // Some browsers decline speculative decode under memory pressure.
   // A complete, validated image is still drawable in that case.
-  if(image.decode)image.decode().then(()=>finish(true),()=>finish(image.complete&&image.naturalWidth>0));
+  if(image.decode&&UNIT_READ_MODE==='probe'){
+   const start=performance.now();
+   const done=ok=>{
+    UNIT_READ_TEST.decode.set(image,{ok,ms:performance.now()-start});
+    finish(ok||!!(image.complete&&image.naturalWidth>0));
+   };
+   image.decode().then(()=>done(true),()=>done(false));
+  }else if(image.decode)image.decode().then(()=>finish(true),()=>finish(image.complete&&image.naturalWidth>0));
   else finish(true);
  };
  image.src=a.src;

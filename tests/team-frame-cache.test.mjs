@@ -336,3 +336,122 @@ test('retired troop tints relinquish mirrored and reduced surfaces at the outer 
  const rebuilt=api.troopFrameTexture(tint(1),true);
  api.clearTeamFrameCache();assert.equal(api.pixels(),0);assert.equal(rebuilt.width,1);
 });
+
+function readTrial(trial,source=null,output=null){
+ let now=0,pending=false;
+ const reads=[];
+ const sandbox={location:{search:'?unitRead='+trial},URLSearchParams,mode:'play',perfTestMatch:1,
+  performance:{now:()=>now},teamColor:t=>t?'#fe2800':'#00ff00',
+  ImageData:class{constructor(data){this.data=data}},
+  document:{createElement(){return {getContext(){return {
+   clearRect(){},drawImage(){now+=2;pending=true},
+   getImageData(x,y,w,h){
+    now+=pending?40:0;pending=false;now+=w*h/100;
+    reads.push(w*h);
+    const data=new Uint8ClampedArray(w*h*4);
+    data.set(source||[0,10,210,255]);return {data};
+   },putImageData(p){if(output)output.push(p.data.slice())}
+  }}}}}};
+ vm.createContext(sandbox);
+ vm.runInContext(readFileSync(new URL('../js/assets.js',import.meta.url),'utf8')+
+  ';globalThis.next=()=>{resetGraphicsTraceFrame();return unitTrace=GRAPHICS_TRACE.frame};globalThis.trial=UNIT_READ_TEST;',sandbox);
+ return {sandbox,reads,atlas:{img:{},meta:{painted:true}},f:{x:0,y:0,w:10,h:10}};
+}
+test('paired full reads and alternating sync separate simulated pending work from copying',()=>{
+ const {sandbox:s,reads,atlas,f}=readTrial('probe');
+ const first=s.next();
+ s.readTeamFrameSource(atlas,f);
+ assert.equal(first.readProbe.drawMs,2);
+ assert.equal(first.readProbe.fullMs,41);
+ assert.equal(first.readProbe.repeatMs,1);
+ const second=s.next();
+ s.readTeamFrameSource(atlas,f);
+ assert.ok(Math.abs(second.readProbe.syncMs-40.01)<1e-6);
+ assert.equal(second.readProbe.fullMs,1);
+ s.readTeamFrameSource(atlas,f);
+ assert.equal(second.readProbe.controlMs,1);
+ assert.deepEqual(reads,[100,100,100,1,100,100,100,100]);
+ s.perfTestMatch=0;s.next();s.readTeamFrameSource(atlas,f);
+ assert.equal(reads.length,9);
+});
+test('raw trial retains original uncoloured bytes, isolates replacement atlases and respects 4 MiB',()=>{
+ const {sandbox:s,reads,atlas,f}=readTrial('reuse');
+ const trace=s.next();
+ s.paintedTeamFrame(atlas,0,f,'mil');
+ s.paintedTeamFrame(atlas,1,f,'mil');
+ assert.equal(trace.rawHits,1);assert.equal(reads.length,1);
+ assert.deepEqual([...s.trial.raw.values().next().value.slice(0,4)],[0,10,210,255]);
+ atlas.img={};s.paintedTeamFrame(atlas,0,f,'mil');
+ assert.equal(reads.length,2);
+ for(let x=1;x<=40;x++)s.cachedUnitSource(atlas,{...f,x,w:256,h:256});
+ assert.equal(s.trial.bytes,4*1024*1024);
+ assert.equal(s.trial.raw.size,16);
+ s.clearTeamFrameCache();
+ assert.equal(s.trial.bytes,0);assert.equal(s.trial.raw.size,0);
+});
+
+test('overlay distinguishes rounded historical FPS from the latest RAF reciprocal',()=>{
+ const ui=readFileSync(new URL('../js/ui.js',import.meta.url),'utf8');
+ const head=ui.slice(0,ui.indexOf(' const teamCounts='));
+ const labels=[];
+ vm.runInNewContext(head+'}\ndrawPerfOverlay(.25)',{
+  mode:'play',perfHud:1,perfFrameIntervalMs:1317.9,perfFps:3.4,
+  S:{teamN:4,us:[],bs:[]},perfFlatField:0,perfLayerMode:0,canvasBenchmark:null,canvasBenchSummary:null,
+  X:{fillRect(){},strokeRect(){}},tx:text=>labels.push(text)
+ });
+ assert.match(labels[0],/0\.76 FPS  1317\.9 ms .*smooth 3\.0/);
+});
+
+test('read windows retain 16 samples per control across frames and reset between matches',()=>{
+ const {sandbox:s,atlas,f}=readTrial('probe');
+ for(let i=0;i<36;i++){
+  s.next();
+  s.readTeamFrameSource(atlas,{...f,w:i<4?20:10});
+ }
+ s.next();
+ const [direct,sync]=s.trial.windows;
+ assert.equal(direct.samples.length,16);
+ assert.equal(sync.samples.length,16);
+ assert.equal(direct.mean.pixels,100);
+ assert.equal(direct.mean.fullMs,41);
+ assert.equal(sync.mean.fullMs,1);
+ assert.ok(Math.abs(sync.mean.syncMs-40.01)<1e-6);
+ assert.equal(sync.mean.controlMs,1);
+ s.resetUnitReadTest();
+ assert.ok(s.trial.windows.every(g=>!g.samples.length&&!g.mean));
+});
+
+test('opt-in raw source allocations share the crop budget and reject invalid size overrides',()=>{
+ const code=['render-troops','assets'].map(name=>readFileSync(new URL('../js/'+name+'.js',import.meta.url),'utf8')).join('\n');
+ for(const [search,expected] of [['',0],['?sourceMiB=1',0],['?unitRead=probe&sourceMiB=2',0],
+  ['?unitRead=reuse',4],['?unitRead=reuse&sourceMiB=0',4],['?unitRead=reuse&sourceMiB=999',4],
+  ...[1,2,3,4].map(size=>['?unitRead=reuse&sourceMiB='+size,size])]){
+  const context={location:{search},URLSearchParams};
+  const result=vm.runInNewContext(code+'\n;[unitSourceLimit(),TROOP_TEXTURE_PIXEL_LIMIT*4]',context);
+  assert.equal(result[0],expected*1048576,search);
+  assert.equal(result[0]+result[1],24*1048576,search);
+ }
+});
+
+test('source reuse produces identical RGBA and anchors for four teams in mixed draw order',()=>{
+ const source=new Uint8ClampedArray(64*64*4);
+ let seed=202692;
+ for(let i=0;i<source.length;i++){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  source[i]=seed>>>24;
+ }
+ const colors=['#2277ee','#ee3322','#9944cc','#eebb33'];
+ for(const trial of ['off','reuse']){
+  const output=[];
+  const {sandbox:s,reads,atlas}=readTrial(trial,source,output);
+  s.teamColor=team=>colors[team];
+  s.next();
+  for(const team of [2,0,3,1]){
+   const art=s.paintedTeamFrame(atlas,team,{x:4,y:8,w:64,h:64,ax:27+team,ay:62},'mil');
+   assert.equal(art.f.ax,27+team);
+   assert.equal(art.f.ay,62);
+   assert.deepEqual(output.shift(),referenceTint(source.slice(),colors[team]));
+  }
+  assert.equal(reads.length,trial==='reuse'?1:4);
+ }
+});
