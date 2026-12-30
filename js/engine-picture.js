@@ -144,7 +144,7 @@ function graphicsSurfaceEstimate(){
   unitTintPixelBytes,
   retiredCanvases:lifetime?.pending.size||0,retiredBytes:(lifetime?.pixels||0)*4,releaseFailures:lifetime?.failures||0,
   troopTintPixels:groups?.troop.pixels||0,buildingTintPixels:groups?.building.pixels||0,
-  troopTintLimit:groups?.troop.limit||0,buildingTintLimit:groups?.building.limit||0,
+  troopTintLimit:typeof troopTintCapacity==="function"?troopTintCapacity():groups?.troop.limit||0,buildingTintLimit:groups?.building.limit||0,
   tintWarmStatus:warm?.status||'idle',tintWarmRemaining:warm?warm.jobs.length-warm.index:0,
   tintWarmSkipped:warm?.skipped||0,tintWarmCapHits:warm?.capHits||0,
   tintWarmSourceBytes,tintWarmSourceReads:warm?.sourceReads||0,tintWarmSourceReuses:warm?.sourceReuses||0,
