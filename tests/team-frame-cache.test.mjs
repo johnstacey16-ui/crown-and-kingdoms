@@ -399,5 +399,24 @@ test('overlay distinguishes rounded historical FPS from the latest RAF reciproca
   S:{teamN:4,us:[],bs:[]},perfFlatField:0,perfLayerMode:0,canvasBenchmark:null,canvasBenchSummary:null,
   X:{fillRect(){},strokeRect(){}},tx:text=>labels.push(text)
  });
- assert.match(labels[0],/3.0 FPS smooth .*0.76 now/);
+ assert.match(labels[0],/0\.76 FPS  1317\.9 ms .*smooth 3\.0/);
+});
+
+test('read windows retain 16 samples per control across frames and reset between matches',()=>{
+ const {sandbox:s,atlas,f}=readTrial('probe');
+ for(let i=0;i<36;i++){
+  s.next();
+  s.readTeamFrameSource(atlas,{...f,w:i<4?20:10});
+ }
+ s.next();
+ const [direct,sync]=s.trial.windows;
+ assert.equal(direct.samples.length,16);
+ assert.equal(sync.samples.length,16);
+ assert.equal(direct.mean.pixels,100);
+ assert.equal(direct.mean.fullMs,41);
+ assert.equal(sync.mean.fullMs,1);
+ assert.ok(Math.abs(sync.mean.syncMs-40.01)<1e-6);
+ assert.equal(sync.mean.controlMs,1);
+ s.resetUnitReadTest();
+ assert.ok(s.trial.windows.every(g=>!g.samples.length&&!g.mean));
 });

@@ -225,9 +225,23 @@ function unitReadTestActive(){
  return unitTrace&&typeof perfTestMatch!=='undefined'&&perfTestMatch&&mode==='play'&&
   !(typeof window!=='undefined'&&window.CK_NET?.isRunning?.());
 }
-const UNIT_READ_TEST={samples:0,raw:new Map(),bytes:0,decode:new WeakMap()};
+const UNIT_READ_TEST={samples:0,raw:new Map(),bytes:0,decode:new WeakMap(),
+ windows:[{samples:[]},{samples:[]}]};
 function resetUnitReadTest(){
+ for(const group of UNIT_READ_TEST.windows){group.samples.length=0;group.mean=null}
  UNIT_READ_TEST.samples=0;UNIT_READ_TEST.raw.clear();UNIT_READ_TEST.bytes=0;
+}
+// Keep both controls visible between cache misses, even on a paused camera.
+// Means describe one sampled miss, never the sum over all visible soldiers.
+function recordReadSample(sample){
+ const group=UNIT_READ_TEST.windows[Number(sample.sync)],list=group.samples;
+ list.push(sample);
+ if(list.length>16)list.shift();
+ const mean={};
+ for(const field of ['pixels','drawMs','syncMs','fullMs','repeatMs','controlMs']){
+  mean[field]=list.reduce((sum,item)=>sum+item[field],0)/list.length;
+ }
+ group.mean=mean;
 }
 function probeUnitRead(ctx,f,drawMs,img){
  const sync=UNIT_READ_TEST.samples++%2===1;
@@ -251,6 +265,7 @@ function probeUnitRead(ctx,f,drawMs,img){
  const control=performance.now();
  ctx.getImageData(0,0,f.w,f.h);
  sample.controlMs=performance.now()-control;
+ recordReadSample(sample);
  unitTrace.readProbe=sample;
  unitTrace.unitReadMs+=sample.syncMs+sample.fullMs;
  return pixels;
