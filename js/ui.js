@@ -27,7 +27,7 @@ function drawPerfOverlay(dt){
  tx('TINT  HIT '+TEAM_FRAME_CACHE.hits+'  NEW '+TEAM_FRAME_CACHE.creations+'  EVICT '+TEAM_FRAME_CACHE.evictions+'  CACHE '+(TEAM_FRAME_CACHE.pixels*4/1048576).toFixed(1)+' MiB  |  TROOP CROPS '+TROOP_TEXTURE_LRU.size,x+9,y+162,11,'#cbd5e1');
  if(typeof GRAPHICS_TRACE!=='undefined'){
   const t=GRAPHICS_TRACE,f=t.frame,last=t.frames[(t.next+119)%120],mb=n=>(n/1048576).toFixed(1);
-  X.fillStyle='rgba(5,8,14,.88)';X.fillRect(x,y+h+3,w,143);
+  X.fillStyle='rgba(5,8,14,.88)';X.fillRect(x,y+h+3,w,211);
   tx('FRAME TINT '+f.tints+' CROP '+f.crops+' READ '+f.readbackPixels+'px EVICT '+f.tintEvictions+'/'+f.cropEvictions,x+9,y+h+17,10,'#cbd5e1');
   tx('ATLAS FIRST DRAW '+f.firstDrawMs.toFixed(2)+'ms (proxy) FREE '+f.surfaceReleases,x+9,y+h+34,10,'#cbd5e1');
   if(last)tx('RETAINED '+last.liveCanvases+' canvases '+mb(last.canvasBytes)+'MiB | EST + ATL '+mb(last.nativeEstimateBytes)+'MiB',x+9,y+h+51,10,'#cbd5e1');
@@ -36,6 +36,11 @@ function drawPerfOverlay(dt){
   if(last)tx('NEXT '+last.tintPredRemaining+' pending | NEW '+f.predictCreations+' SKIP '+f.predictSkipped+' CAP '+last.tintPredCapHits,x+9,y+h+102,10,'#cbd5e1');
   if(last)tx('HINT HELD '+last.tintPredResident+' CLAIM '+f.predictClaims+' RECLAIM '+f.predictDiscards,x+9,y+h+119,10,'#cbd5e1');
   tx('UNIT OVERFLOW '+f.transientTints+' REUSE '+f.transientPixelHits+' CAP '+f.tintCapHits+' SURF '+f.transientSurfaces+' RESIZE '+f.transientResizes,x+9,y+h+136,10,'#cbd5e1');
+  const ms=n=>n.toFixed(1),line=(label,offset)=>tx(label,x+9,y+h+offset,10,'#f8e6b5');
+  line('UNIT ms  READ '+ms(f.unitReadMs)+'  TINT '+ms(f.unitTintMs)+'  CANVAS '+ms(f.unitCanvasMs)+'  WRITE '+ms(f.unitWriteMs)+'  CROP '+ms(f.unitCropMs)+'  DRAW '+ms(f.unitDrawMs),153);
+  line('UNIQUE / FRAME  TINT '+f.tintDemand+' ('+mb(f.tintDemandPixels*4)+' MiB)  CROP '+f.cropDemand+' ('+mb(f.cropDemandPixels*4)+' MiB)',170);
+  line('CROP HELD '+TROOP_TEXTURE_LRU.size+'/'+TROOP_TEXTURE_ENTRY_LIMIT+'  '+mb(troopTexturePixels*4)+'/'+mb(TROOP_TEXTURE_PIXEL_LIMIT*4)+' MiB  |  PARENT EVICT '+f.cropParentEvictions,187);
+  line('LIMIT HITS  TINT POOL '+f.troopPoolPressure+'  GLOBAL '+f.globalTintPressure+'  |  CROP ENTRIES '+f.cropEntryPressure+'  PIXELS '+f.cropPixelPressure,204);
  }
  const saveStat=perfSaveMetrics;
  tx('SAVE '+(saveStat.kind==='NONE'?'waiting for next checkpoint':saveStat.kind+' '+(saveStat.ok?'OK':'FAILED')+' '+saveStat.total.toFixed(1)+'ms  PEAK '+saveStat.peak.toFixed(1)+'ms  N '+saveStat.count+(saveStat.failures?'  ERR '+saveStat.failures:'')),x+9,y+180,11,'#f8e6b5');

@@ -7,8 +7,27 @@ const ASSET={atl:{},n:0,hits:0,miss:0},STN=['idle','walk','attack','work'];
 // Observation only. First atlas draw time is a synchronous decode/upload proxy,
 // not a measurement of browser decode time or GPU memory.
 const GRAPHICS_TRACE={frame:{},frames:[],next:0,sequence:0,atlases:new WeakSet(),atlasDraws:[]};
+// Only visible unit draws with the performance HUD on. Keep keys outside
+// the 120-frame history so it retains neither canvases nor demand sets.
+let unitTrace=null;
+const unitTintKeys=new Set(),unitCropKeys=new Set();
+function unitTraceStart(){return unitTrace?performance.now():0}
+function unitTraceEnd(field,start){
+ if(unitTrace)unitTrace[field]+=performance.now()-start;
+}
+function recordUnitDemand(keys,key,pixels,countField,pixelField){
+ if(keys.has(key))return;
+ keys.add(key);
+ unitTrace[countField]++;
+ unitTrace[pixelField]+=pixels;
+}
 function resetGraphicsTraceFrame(){
- GRAPHICS_TRACE.frame={tints:0,crops:0,readbackPixels:0,tintEvictions:0,cropEvictions:0,firstDrawMs:0,surfaceReleases:0,releasePixels:0,warmCreations:0,warmAttempts:0,predictCreations:0,predictAttempts:0,predictSkipped:0,predictClaims:0,predictDiscards:0,transientTints:0,transientSurfaces:0,transientResizes:0,transientPeakPixels:0,transientPixelHits:0,transientPixelPeakBytes:0,tintCapHits:0};
+ unitTintKeys.clear();unitCropKeys.clear();
+ GRAPHICS_TRACE.frame={
+  unitReadMs:0,unitTintMs:0,unitCanvasMs:0,unitCropMs:0,unitDrawMs:0,unitWriteMs:0,
+  tintDemand:0,tintDemandPixels:0,cropDemand:0,cropDemandPixels:0,
+  troopPoolPressure:0,globalTintPressure:0,cropEntryPressure:0,cropPixelPressure:0,cropParentEvictions:0,
+  tints:0,crops:0,readbackPixels:0,tintEvictions:0,cropEvictions:0,firstDrawMs:0,surfaceReleases:0,releasePixels:0,warmCreations:0,warmAttempts:0,predictCreations:0,predictAttempts:0,predictSkipped:0,predictClaims:0,predictDiscards:0,transientTints:0,transientSurfaces:0,transientResizes:0,transientPeakPixels:0,transientPixelHits:0,transientPixelPeakBytes:0,tintCapHits:0};
 }
 resetGraphicsTraceFrame();
 function traceAtlasDraw(ctx,img,...args){
@@ -88,13 +107,25 @@ function paintedTeamImage(atlas,team){
  }
  let canvas=null,prepared=false;
  try{
+  const canvasStart=unitTraceStart();
   canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
-  const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx||ctx.isContextLost?.())throw paintedTintFailure();traceAtlasDraw(ctx,atlas.img,0,0);
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  unitTraceEnd('unitCanvasMs',canvasStart);if(!ctx||ctx.isContextLost?.())throw paintedTintFailure();
+  const cropStart=unitTraceStart();
+  traceAtlasDraw(ctx,atlas.img,0,0);
+  unitTraceEnd('unitCropMs',cropStart);
   GRAPHICS_TRACE.frame.readbackPixels+=canvas.width*canvas.height;
+  const readStart=unitTraceStart();
   const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
+  unitTraceEnd('unitReadMs',readStart);
   if(ctx.isContextLost?.())throw paintedTintFailure();
+  const tintStart=unitTraceStart();
   tintPaintedPixels(pixels.data,color);
-  ctx.putImageData(pixels,0,0);if(ctx.isContextLost?.())throw paintedTintFailure();
+  unitTraceEnd('unitTintMs',tintStart);
+  const writeStart=unitTraceStart();
+  ctx.putImageData(pixels,0,0);
+  unitTraceEnd('unitWriteMs',writeStart);
+  if(ctx.isContextLost?.())throw paintedTintFailure();
   canvas.paintedAtlas=true;canvas.paintedTeam=team;canvas.paintedTeamColor=color;canvas.paintedSourceImage=atlas.img;
   GRAPHICS_TRACE.frame.tints++;
   canvas.addEventListener?.('contextlost',()=>{if(atlas.teams?.[team]===canvas){delete atlas.teams[team];if(typeof retireGraphicsSurface==='function')retireGraphicsSurface(canvas)}});
@@ -175,17 +206,23 @@ function readTeamFrameSource(atlas,f){
  if(teamFrameScratchContext?.isContextLost?.()){
   clearTeamFrameScratch(scratch);scratch=null;
  }
+ const canvasStart=unitTraceStart();
  scratch=scratch||(TEAM_FRAME_CACHE.scratch=document.createElement('canvas'));
  // Assigning the same size destroys canvas contents/state too; resize only
  // when necessary, otherwise clear old alpha before reading the next crop.
  const resized=scratch.width!==f.w||scratch.height!==f.h;
  if(scratch.width!==f.w)scratch.width=f.w;if(scratch.height!==f.h)scratch.height=f.h;
  const read=teamFrameScratchContext||(teamFrameScratchContext=scratch.getContext('2d',{willReadFrequently:true}));
+ unitTraceEnd('unitCanvasMs',canvasStart);
  if(!read||read.isContextLost?.())return null;
  if(!resized)read.clearRect(0,0,f.w,f.h);
+ const cropStart=unitTraceStart();
  traceAtlasDraw(read,atlas.img,f.x,f.y,f.w,f.h,0,0,f.w,f.h);
+ unitTraceEnd('unitCropMs',cropStart);
  GRAPHICS_TRACE.frame.readbackPixels+=f.w*f.h;
+ const readStart=unitTraceStart();
  const pixels=read.getImageData(0,0,f.w,f.h);
+ unitTraceEnd('unitReadMs',readStart);
  if(read.isContextLost?.())return null;
  complete=true;
  return {img:atlas.img,x:f.x,y:f.y,w:f.w,h:f.h,pixels};
@@ -198,6 +235,10 @@ function paintedTeamFrame(atlas,team,f,kind,sourceProvider,allowTransient=false)
  if(![f.x,f.y,f.w,f.h].every(Number.isInteger))return {img:paintedTeamImage(atlas,team),f};
  const category=typeof kind==='string'&&kind.startsWith('bld_')?'building':'troop',group=TEAM_FRAME_GROUPS[category];
  const color=teamColor(team),key=teamFrameCacheKey(atlas,team,f,category,color),cache=TEAM_FRAME_CACHE.entries;
+ if(unitTrace){
+  unitTrace.sourceKey=key;
+  recordUnitDemand(unitTintKeys,key,f.w*f.h,'tintDemand','tintDemandPixels');
+ }
  let canvas=cache.get(key),overflow=false,prepared=false,accounted=false;
  if(canvas&&!healthyTeamFrame(canvas)){removeTeamFrameEntry(key,canvas,group);canvas=null}
  if(canvas){
@@ -223,7 +264,9 @@ function paintedTeamFrame(atlas,team,f,kind,sourceProvider,allowTransient=false)
   // Reset the working ImageData from immutable blue-source bytes before every
   // team. putImageData snapshots it; later palettes cannot contaminate a tint.
   if(reusable)pixels.data.set(source.original);
+  const tintStart=unitTraceStart();
   tintPaintedPixels(pixels.data,color);
+  unitTraceEnd('unitTintMs',tintStart);
   if(overflow){
    const image=writeUnitTintOverflow(pixels,f,team);
    if(image){
@@ -232,15 +275,25 @@ function paintedTeamFrame(atlas,team,f,kind,sourceProvider,allowTransient=false)
    }
    throw unitTintFailure();
   }
+  const canvasStart=unitTraceStart();
   canvas=document.createElement('canvas');canvas.width=f.w;canvas.height=f.h;
-  const ctx=canvas.getContext('2d');if(!ctx||ctx.isContextLost?.())throw paintedTintFailure();
-  ctx.putImageData(pixels,0,0);if(ctx.isContextLost?.())throw paintedTintFailure();
+  const ctx=canvas.getContext('2d');
+  unitTraceEnd('unitCanvasMs',canvasStart);if(!ctx||ctx.isContextLost?.())throw paintedTintFailure();
+  const writeStart=unitTraceStart();
+  ctx.putImageData(pixels,0,0);
+  unitTraceEnd('unitWriteMs',writeStart);
+  if(ctx.isContextLost?.())throw paintedTintFailure();
   TEAM_FRAME_CONTEXTS.set(canvas,ctx);
   canvas.paintedAtlas=true;canvas.paintedTeam=team;
   canvas.paintedSourceFrame={x:f.x,y:f.y,w:f.w,h:f.h};TEAM_FRAME_CACHE.creations++;group.creations++;GRAPHICS_TRACE.frame.tints++;
   const count=f.w*f.h;
   canvas.addEventListener?.('contextlost',()=>removeTeamFrameEntry(key,canvas,group));
   const limit=Math.min(group.limit,Math.max(0,TEAM_FRAME_CACHE.limit-(TEAM_FRAME_CACHE.pixels-group.pixels)));
+  // Count insertions that would exceed each budget, including ties.
+  if(category==='troop'){
+   if(group.pixels+count>group.limit)GRAPHICS_TRACE.frame.troopPoolPressure++;
+   if(TEAM_FRAME_CACHE.pixels+count>TEAM_FRAME_CACHE.limit)GRAPHICS_TRACE.frame.globalTintPressure++;
+  }
   if(count<=limit){cache.set(key,canvas);group.entries.set(key,canvas);TEAM_FRAME_CACHE.pixels+=count;group.pixels+=count;accounted=true;
    while(group.pixels>limit){
     // Reclaim unclaimed hints first; demanded frames retain their normal LRU.

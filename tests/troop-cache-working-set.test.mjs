@@ -147,3 +147,36 @@ test('failed backing-store release is observable and never poisons later render 
  const healthy=s.document.createElement('canvas');healthy.width=12;healthy.height=13;
  s.retireGraphicsSurface(healthy);assert.equal(healthy.width,1);assert.equal(healthy.height,1);
 });
+
+test('unit profiling separates draw stages and deduplicates logical frames after eviction',()=>{
+ const {s}=fixture(),atlas={img:{},meta:{painted:true}},f={x:0,y:0,w:80,h:60,ax:40,ay:58};
+ const g={imageSmoothingEnabled:true,imageSmoothingQuality:'high',drawImage(){}};
+ s.groups.troop.limit=f.w*f.h;
+ s.paintedTeamFrame(atlas,0,f,'bld_house');
+ assert.equal(s.trace.frame.unitReadMs,0);
+ vm.runInContext('unitTrace=GRAPHICS_TRACE.frame',s);
+ for(const team of [0,0,1,0]){
+  const art=s.paintedTeamFrame(atlas,team,f,'mil');
+  s.drawPaintedTroop(g,{...art,animated:true},0,0,1,1,0,true,'mil');
+ }
+ vm.runInContext('unitTrace=null',s);
+ const frame=s.trace.frame;
+ for(const stage of ['Read','Tint','Canvas','Write','Crop','Draw'])assert.ok(frame['unit'+stage+'Ms']>0,stage);
+ assert.equal(frame.tintDemand,2);
+ assert.equal(frame.cropDemand,2);
+ assert.equal(frame.cropDemandPixels,9600);
+ assert.equal(frame.troopPoolPressure,2);
+ assert.equal(frame.cropParentEvictions,2);
+ assert.equal(frame.cropEntryPressure+frame.cropPixelPressure+frame.globalTintPressure,0);
+ s.resetGraphicsTraceFrame();
+ assert.equal(s.trace.frame.tintDemand+s.trace.frame.unitDrawMs,0);
+});
+
+test('crop insertion distinguishes entry and pixel pressure',()=>{
+ for(const [size,count,expected] of [[8,161,'cropEntryPressure'],[1024,7,'cropPixelPressure']]){
+  const {s}=fixture();
+  for(let i=0;i<count;i++)s.troopFrameTexture({img:{},f:{x:0,y:0,w:size,h:size}});
+  assert.equal(s.trace.frame[expected],1);
+  assert.equal(s.trace.frame.cropEntryPressure+s.trace.frame.cropPixelPressure,1);
+ }
+});
