@@ -99,7 +99,9 @@ function paintedSecondaryPose(kind,state,time,phase){
 // At distant zoom, use a smaller copy of the original art, never simplified markers.
 // Half-size crops averaged about 54 KiB on Series S. Let small crops fill
 // the existing 24 MiB budget while bounding canvas count independently.
-const TROOP_TEXTURE_PIXEL_LIMIT=6*1024*1024,TROOP_TEXTURE_ENTRY_LIMIT=480;
+// Only the opt-in source reuse comparison reserves 4 MiB from crop storage.
+const TROOP_TEXTURE_PIXEL_LIMIT=(typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'&&
+ new URLSearchParams(location.search).get('unitRead')==='reuse'?5:6)*1024*1024,TROOP_TEXTURE_ENTRY_LIMIT=480;
 const TROOP_TEXTURE_IDS=new WeakMap(),TROOP_TEXTURE_CONTEXTS=new WeakMap(),TROOP_TEXTURE_LRU=new Map();
 let troopTextureSeq=0,troopTexturePixels=0;
 // A replacement tint gets a new image ID. The old ID's three possible copies

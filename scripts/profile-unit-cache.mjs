@@ -7,6 +7,11 @@ import {headlessGame} from '../tests/helpers/headless-game.mjs';
 import {loadCoreGameSource} from './runtime-sources.mjs';
 
 const {sandbox}=headlessGame();
+const trial=process.argv[2]||'off';
+assert.ok(['off','probe','reuse'].includes(trial));
+sandbox.location={search:'?unitRead='+trial};
+sandbox.URLSearchParams=URLSearchParams;
+sandbox.ImageData=class{constructor(data,width,height){Object.assign(this,{data,width,height})}};
 const manifest=JSON.parse(readFileSync(new URL('../assets/atlas-manifest.json',import.meta.url)));
 sandbox.atlases=manifest.atlases.filter(a=>/^painted-motion-(mil|knight|arc|xbow|spear|scout|skirm|camel|ram|mang|vil)$/.test(a.id));
 assert.equal(sandbox.atlases.length,11);
@@ -27,11 +32,11 @@ for(let i=0;i<120;i++){
  resetGraphicsTraceFrame();
  for(let j=0;j<3;j++)step(DT);
  draw(.1);
- if(TEAM_FRAME_CACHE.pixels>16*1024*1024||troopTexturePixels>6*1024*1024)throw Error('Cache budget exceeded');
+ if(TEAM_FRAME_CACHE.pixels>16*1024*1024||troopTexturePixels*4+UNIT_READ_TEST.bytes>24*1024*1024)throw Error('Cache budget exceeded');
  if(i<40)continue;
  for(const k of ['tints','crops','readbackPixels','tintEvictions','cropEvictions','cropEntryPressure',
-                 'cropPixelPressure','cropParentEvictions','tintDemand','cropDemand']){
-  totals[k]=(totals[k]||0)+GRAPHICS_TRACE.frame[k];
+                 'cropPixelPressure','cropParentEvictions','tintDemand','cropDemand','rawHits']){
+  totals[k]=(totals[k]||0)+(GRAPHICS_TRACE.frame[k]||0);
  }
 }
 console.log({CW,CH,DPR,zm,frames:80,units:S.us.length,visible:perfUnitCount,totals});

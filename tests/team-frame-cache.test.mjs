@@ -336,3 +336,68 @@ test('retired troop tints relinquish mirrored and reduced surfaces at the outer 
  const rebuilt=api.troopFrameTexture(tint(1),true);
  api.clearTeamFrameCache();assert.equal(api.pixels(),0);assert.equal(rebuilt.width,1);
 });
+
+function readTrial(trial){
+ let now=0,pending=false;
+ const reads=[];
+ const sandbox={location:{search:'?unitRead='+trial},URLSearchParams,mode:'play',perfTestMatch:1,
+  performance:{now:()=>now},teamColor:t=>t?'#fe2800':'#00ff00',
+  ImageData:class{constructor(data){this.data=data}},
+  document:{createElement(){return {getContext(){return {
+   clearRect(){},drawImage(){now+=2;pending=true},
+   getImageData(x,y,w,h){
+    now+=pending?40:0;pending=false;now+=w*h/100;
+    reads.push(w*h);
+    const data=new Uint8ClampedArray(w*h*4);
+    data.set([0,10,210,255]);return {data};
+   },putImageData(p){this.bytes=p.data.slice()}
+  }}}}}};
+ vm.createContext(sandbox);
+ vm.runInContext(readFileSync(new URL('../js/assets.js',import.meta.url),'utf8')+
+  ';globalThis.next=()=>{resetGraphicsTraceFrame();return unitTrace=GRAPHICS_TRACE.frame};globalThis.trial=UNIT_READ_TEST;',sandbox);
+ return {sandbox,reads,atlas:{img:{},meta:{painted:true}},f:{x:0,y:0,w:10,h:10}};
+}
+test('paired full reads and alternating sync separate simulated pending work from copying',()=>{
+ const {sandbox:s,reads,atlas,f}=readTrial('probe');
+ const first=s.next();
+ s.readTeamFrameSource(atlas,f);
+ assert.equal(first.readProbe.drawMs,2);
+ assert.equal(first.readProbe.fullMs,41);
+ assert.equal(first.readProbe.repeatMs,1);
+ const second=s.next();
+ s.readTeamFrameSource(atlas,f);
+ assert.ok(Math.abs(second.readProbe.syncMs-40.01)<1e-6);
+ assert.equal(second.readProbe.fullMs,1);
+ s.readTeamFrameSource(atlas,f);
+ assert.equal(second.readProbe.controlMs,1);
+ assert.deepEqual(reads,[100,100,100,1,100,100,100,100]);
+ s.perfTestMatch=0;s.next();s.readTeamFrameSource(atlas,f);
+ assert.equal(reads.length,9);
+});
+test('raw trial retains original uncoloured bytes, isolates replacement atlases and respects 4 MiB',()=>{
+ const {sandbox:s,reads,atlas,f}=readTrial('reuse');
+ const trace=s.next();
+ s.paintedTeamFrame(atlas,0,f,'mil');
+ s.paintedTeamFrame(atlas,1,f,'mil');
+ assert.equal(trace.rawHits,1);assert.equal(reads.length,1);
+ assert.deepEqual([...s.trial.raw.values().next().value.slice(0,4)],[0,10,210,255]);
+ atlas.img={};s.paintedTeamFrame(atlas,0,f,'mil');
+ assert.equal(reads.length,2);
+ for(let x=1;x<=40;x++)s.cachedUnitSource(atlas,{...f,x,w:256,h:256});
+ assert.equal(s.trial.bytes,4*1024*1024);
+ assert.equal(s.trial.raw.size,16);
+ s.clearTeamFrameCache();
+ assert.equal(s.trial.bytes,0);assert.equal(s.trial.raw.size,0);
+});
+
+test('overlay distinguishes rounded historical FPS from the latest RAF reciprocal',()=>{
+ const ui=readFileSync(new URL('../js/ui.js',import.meta.url),'utf8');
+ const head=ui.slice(0,ui.indexOf(' const teamCounts='));
+ const labels=[];
+ vm.runInNewContext(head+'}\ndrawPerfOverlay(.25)',{
+  mode:'play',perfHud:1,perfFrameIntervalMs:1317.9,perfFps:3.4,
+  S:{teamN:4,us:[],bs:[]},perfFlatField:0,perfLayerMode:0,canvasBenchmark:null,canvasBenchSummary:null,
+  X:{fillRect(){},strokeRect(){}},tx:text=>labels.push(text)
+ });
+ assert.match(labels[0],/3.0 FPS smooth .*0.76 now/);
+});

@@ -6,13 +6,13 @@ function drawPerfOverlay(dt){
   // above the pause menu so the diagnostic never covers Resume or its controls.
   const size=Math.min(13,Math.max(8,(CW-20)/75));
   X.fillStyle='rgba(5,8,14,.95)';X.fillRect(0,0,CW,48);
-  tx('PAUSED  '+perfFps.toFixed(0)+' FPS  |  RAF '+frameMs.toFixed(1)+' ms  |  DRAW '+perfDrawMs.toFixed(1)+' ms',10,19,size,'#f8fafc');
+  tx('PAUSED  '+perfFps.toFixed(1)+' FPS smooth | RAF '+frameMs.toFixed(1)+' ms  |  DRAW '+perfDrawMs.toFixed(1)+' ms',10,19,size,'#f8fafc');
   tx('SIM '+perfStepMs.toFixed(1)+' ms / '+perfStepCount+' ticks  |  GAP '+perfGapMs.toFixed(1)+' ms  |  SCALE '+Math.round(perfRenderScale*100)+'%',10,38,size,'#cbd5e1');
   return;
  }
  const names=['Blue','Red','Purple','Gold'],w=S.teamN>2?520:480,x=12,y=62,h=(perfFlatField||perfLayerMode?226:208)+(canvasBenchmark?23:canvasBenchSummary?(canvasBenchSummary.kind==='layers'||canvasBenchSummary.kind==='pacing'||canvasBenchSummary.kind==='objects'||canvasBenchSummary.kind==='units')?68:46:0);
  X.fillStyle='rgba(5,8,14,.88)';X.fillRect(x,y,w,h);X.strokeStyle='rgba(201,162,74,.7)';X.lineWidth=1;X.strokeRect(x+.5,y+.5,w-1,h-1);
- tx('PERF  '+perfFps.toFixed(0)+' FPS  '+frameMs.toFixed(1)+' ms  |  '+S.us.length+' units  '+S.bs.length+' buildings',x+9,y+17,13,'#f8fafc');
+ tx('PERF  '+perfFps.toFixed(1)+' FPS smooth | '+instant.toFixed(2)+' now | '+S.us.length+' units  '+S.bs.length+' buildings',x+9,y+17,12,'#f8fafc');
  const teamCounts=new Array(S.teamN).fill(0);for(const u of S.us)if(Number.isInteger(u.t)&&u.t>=0&&u.t<S.teamN)teamCounts[u.t]++;
  let xx=x+9;for(let t=0;t<S.teamN;t++){const label=names[t]+' '+teamCounts[t];tx(label,xx,y+36,12,teamColor(t));xx+=label.length*7.2+17}
  tx('SIM '+perfStepMs.toFixed(2)+' ms / '+perfStepCount+' ticks (peak '+perfStepPeak.toFixed(2)+')  |  DRAW '+perfDrawMs.toFixed(2)+' ms (peak '+perfDrawPeak.toFixed(2)+')',x+9,y+54,11,'#cbd5e1');
@@ -27,7 +27,8 @@ function drawPerfOverlay(dt){
  tx('TINT  HIT '+TEAM_FRAME_CACHE.hits+'  NEW '+TEAM_FRAME_CACHE.creations+'  EVICT '+TEAM_FRAME_CACHE.evictions+'  CACHE '+(TEAM_FRAME_CACHE.pixels*4/1048576).toFixed(1)+' MiB  |  TROOP CROPS '+TROOP_TEXTURE_LRU.size,x+9,y+162,11,'#cbd5e1');
  if(typeof GRAPHICS_TRACE!=='undefined'){
   const t=GRAPHICS_TRACE,f=t.frame,last=t.frames[(t.next+119)%120],mb=n=>(n/1048576).toFixed(1);
-  X.fillStyle='rgba(5,8,14,.88)';X.fillRect(x,y+h+3,w,211);
+  const trial=typeof UNIT_READ_MODE!=='undefined'&&perfTestMatch&&UNIT_READ_MODE;
+  X.fillStyle='rgba(5,8,14,.88)';X.fillRect(x,y+h+3,w,trial==='probe'?245:trial==='reuse'?228:211);
   tx('FRAME TINT '+f.tints+' CROP '+f.crops+' READ '+f.readbackPixels+'px EVICT '+f.tintEvictions+'/'+f.cropEvictions,x+9,y+h+17,10,'#cbd5e1');
   tx('ATLAS FIRST DRAW '+f.firstDrawMs.toFixed(2)+'ms (proxy) FREE '+f.surfaceReleases,x+9,y+h+34,10,'#cbd5e1');
   if(last)tx('RETAINED '+last.liveCanvases+' canvases '+mb(last.canvasBytes)+'MiB | EST + ATL '+mb(last.nativeEstimateBytes)+'MiB',x+9,y+h+51,10,'#cbd5e1');
@@ -41,6 +42,12 @@ function drawPerfOverlay(dt){
   line('UNIQUE / FRAME  TINT '+f.tintDemand+' ('+mb(f.tintDemandPixels*4)+' MiB)  CROP '+f.cropDemand+' ('+mb(f.cropDemandPixels*4)+' MiB)',170);
   line('CROP HELD '+TROOP_TEXTURE_LRU.size+'/'+TROOP_TEXTURE_ENTRY_LIMIT+'  '+mb(troopTexturePixels*4)+'/'+mb(TROOP_TEXTURE_PIXEL_LIMIT*4)+' MiB  |  PARENT EVICT '+f.cropParentEvictions,187);
   line('LIMIT HITS  TINT POOL '+f.troopPoolPressure+'  GLOBAL '+f.globalTintPressure+'  |  CROP ENTRIES '+f.cropEntryPressure+'  PIXELS '+f.cropPixelPressure,204);
+  if(trial==='probe'){
+   const p=f.readProbe;
+   if(p)line('LOAD decode '+(p.decode?(p.decode.ok?'ready ':'fallback ')+ms(p.decode.ms)+' ms':'unknown')+' | CPU WRITE '+ms(p.writeMs)+' READ '+ms(p.controlMs)+' ms',238);
+   line(p?'SAMPLE '+p.pixels+'px  ATLAS '+ms(p.drawMs)+'  SYNC '+(p.sync?ms(p.syncMs):'off')+'  FULL '+ms(p.fullMs)+'  REPEAT '+ms(p.repeatMs)+' ms':'SAMPLE waiting for unit read',221);
+  }
+  if(trial==='reuse')line('SOURCE REUSE '+f.rawHits+' hits  '+mb(UNIT_READ_TEST.bytes)+'/4 MiB',221);
  }
  const saveStat=perfSaveMetrics;
  tx('SAVE '+(saveStat.kind==='NONE'?'waiting for next checkpoint':saveStat.kind+' '+(saveStat.ok?'OK':'FAILED')+' '+saveStat.total.toFixed(1)+'ms  PEAK '+saveStat.peak.toFixed(1)+'ms  N '+saveStat.count+(saveStat.failures?'  ERR '+saveStat.failures:'')),x+9,y+180,11,'#f8e6b5');

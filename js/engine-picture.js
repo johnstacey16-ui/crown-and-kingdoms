@@ -96,6 +96,7 @@ if(perfSharpHud&&perfRenderScale<1&&HUD_X&&hudCanvas&&(mode==='play'||mode==='pa
 // Reset measurements between fixtures; never carry a prior battle's peak into
 // a new 50/100/200-unit comparison. This changes no simulation or saved setting.
 function resetGraphicsDiagnostics(){
+ if(typeof resetUnitReadTest==='function')resetUnitReadTest();
  perfFps=0;perfStepPeak=0;perfDrawPeak=0;perfStepCount=0;perfFogMs=0;
  perfFrameIntervalMs=0;perfGapMs=0;perfLoopMs=0;
  perfFlatField=0;perfLayerMode=0;perfObjectPass=0;perfUnitPass=0;
@@ -139,7 +140,8 @@ function graphicsSurfaceEstimate(){
  const groups=typeof TEAM_FRAME_GROUPS!=='undefined'?TEAM_FRAME_GROUPS:null;
  const warm=typeof TINT_WARMUP!=='undefined'?TINT_WARMUP:null;
  const tintWarmSourceBytes=(warm?.source?.pixels?.data?.byteLength||0)+(warm?.source?.original?.byteLength||0);
- const unitTintPixelBytes=typeof UNIT_TINT_WORKSPACE!=='undefined'?UNIT_TINT_WORKSPACE.pixelBytes:0;
+ const unitTintPixelBytes=(typeof UNIT_TINT_WORKSPACE!=='undefined'?UNIT_TINT_WORKSPACE.pixelBytes:0)+
+  (typeof UNIT_READ_TEST!=='undefined'?UNIT_READ_TEST.bytes:0);
  return {liveCanvases:surfaces.size,canvasBytes,atlasBytes,touchedAtlasBytes,nativeEstimateBytes:canvasBytes+atlasBytes+tintWarmSourceBytes+unitTintPixelBytes,
   unitTintPixelBytes,
   retiredCanvases:lifetime?.pending.size||0,retiredBytes:(lifetime?.pixels||0)*4,releaseFailures:lifetime?.failures||0,
