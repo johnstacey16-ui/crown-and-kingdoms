@@ -1,3 +1,81 @@
-# Retired development handoff
+# Series S performance handoff · 30 December 2026
 
-Resume from the [active roadmap](../../ROADMAP.md) and [repository instructions](../../AGENTS.md). The [original handoff](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8b1cf4bec0a809b3024644a7a6f0eeb736081b51/docs/ai/HANDOFF.md) is archived.
+Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
+
+## Where to resume
+
+1. Production is [release #310](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/310), commit `8da92cb75b6e19707e96c7bd17c1621139d9dd95`. GitHub recorded Vercel success. The owner tested #309 on Series S. Previous release `5be1d30` is preserved at `rollback/pre-309-5be1d30` with [previous deployment](https://vercel.com/acme-a675/crown-and-kingdoms/4nYsvia1PS7ANiKchbg8gNcuGhSy). The Vercel API could not independently retrieve the deployments. Keep the rollback reference.
+2. [Draft #311](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/311) targets `development` from `test/series-s-read-controls`. Latest code in this note is `d41deb8`. **Do not merge or deploy the follow-up without fresh owner approval.** No shader work yet. The production site cannot run these probes.
+3. Resolve the cause of READ before considering shaders. Compare cheap source reuse against the normal path first. One step per PR with before/after evidence from the same seeded battle. Stop for the owner's console test at each step. TILE, FOG and GAP come later.
+4. Preserve art, colour, animation, draw order, unit limits, AI, 30 Hz simulation, controls and saves. Use free services only. Keep Xbox results separate from browser timings and simulated counts.
+
+## Shipped and measured
+
+[PR #307](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/307) added timers and cache pressure counters. [PR #309](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/309) raised the crop entry cap from 160 to 480 within 24 MiB. Troops can borrow unused building space within 64 MiB of tints. Buildings reclaim up to 12 MiB. The combined pixel cap stayed at 88 MiB. More live canvases and higher actual occupancy are expected. Reflections and scaled crops still use the existing filters.
+
+Owner snapshots in Large Battle Test, 2400×1198 canvas, DPR 1.20, zoom 0.80, scale 100%, zero context losses. Different battle stages and visible counts make these indicative single frames.
+
+| Metric | #307 | #309 |
+|---|---:|---:|
+| Units / drawn / buildings | 360 / 154 / 238 | 318 / 129 / 240 |
+| RAF ms | 1317.9 | 617.3 |
+| DRAW / UNIT ms | 1148.7 / 1101.2 | 501.4 / 348.5 |
+| READ ms / pixels | 869.1 / 1161894 | 214.5 / 258886 |
+| TINT / CANVAS / WRITE ms | 3.5 / 23.1 / 16.5 | 0.7 / 4.3 / 2.4 |
+| CROP / final drawImage ms | 28.6 / 99.0 | 4.5 / 19.7 |
+| New tints / crops | 21 / 30 | 5 / 15 |
+| Crop entries / MiB | 160 / 8.4 | 445 / 23.9 |
+| Crop entry / pixel / parent pressure | 73 / 0 / 0 | 0 / 9 / 12 |
+| Retained canvases / MiB | 793 / 117.6 | 1128 / 145.0 |
+| SIM ms / ticks | 101.2 / 7 | 75.0 / 7 |
+| TILE / FOG / GAP ms | 30.3 / 25.7 / 129.7 | 1.7 / 0.6 / 36.2 |
+
+READ still accounts for 61.5% of the latest UNIT time. The report says TINT POOL 445 and GLOBAL 4. In js/assets.js each pool-pressure increment follows a tint creation, so five creations allow at most five such hits. 445 also matches crop occupancy. Request a screenshot before using this value. FRAME pixels include background work while READ ms covers visible unit work. Their ratio is not a precise readback benchmark.
+
+Production PERF rounds an 85% previous / 15% current FPS average. 617.3 ms corresponds to 1.62 FPS for that interval, even though PERF said 3. DRAW and LOOP finish after overlay rendering and can refer to the preceding frame. In #311 the first row shows reciprocal FPS and RAF ms together, with smoothing labelled separately.
+
+## Diagnostic plan after approval
+
+Use the same camera, zoom, battle phase and similar visible counts in separate fresh runs. Capture several screenshots including UNIT, RAF, READ, retained memory, losses and both bottom rows.
+
+- Default gives the baseline. The game already requests image.decode() where available. A completed load does not guarantee later pixel residency.
+- `?unitRead=probe` samples one visible source miss per draw. DIRECT measures atlas submission and the first full read. SYNC inserts a one-pixel read before that full read. Both then repeat a clean read and reread after a CPU putImageData write. A = atlas submission, S = sync, REP = clean repeat, CPU = read after CPU write. The bottom rows keep independent rolling means for up to 16 samples per path. Compare similar pixel sizes. LOAD is initial decode promise latency outside the frame. Extra diagnostic work distorts probe FPS.
+- If wait moves to S while FULL, REP and CPU are cheap, deferred work is likely. A slow A indicates synchronous atlas submission. If all reads are slow, investigate copying, allocation or conversion. A one-pixel read may flush only one tile. These controls cannot prove a browser re-decode by themselves.
+- `?unitRead=reuse&sourceMiB=2` is the first recommended comparison after the probe. It keeps original untinted bytes by atlas identity and rectangle, using 2 MiB from crops and leaving 22 MiB for crops. Sizes 1–4 are supported. Omitting the size or passing an invalid value in reuse mode selects 4 MiB. Compare total frame and UNIT times, colours, memory and crop churn. Reload without the parameter to restore normal limits. This is experimental.
+
+## Reproduction and checks
+
+On the draft branch run `node scripts/profile-unit-cache.mjs` separately with arguments `off`, `probe` and `reuse`. Seed 202692, RNG 123, 11 atlas manifests, 3 ticks per draw, 40 warmup and 80 measured draws. Mock Canvas2D and a synthetic clock yield operation counts only.
+
+| Totals | Pre-309 | #309 / off | 4 MiB reuse |
+|---|---:|---:|---:|
+| Logical pixels read | 47010361 | 14683669 | 9411220 |
+| New tints | 999 | 291 | 291 |
+| New crops | 3300 | 477 | 585 |
+| Crop evictions | 3300 | 294 | 481 |
+
+Each run finished with 319 units and 130 visible. Reuse avoided 91 source reads but created 108 additional crops. The console cause and net benefit are unresolved. No shader was built.
+
+The original #311 head passed 59 local tests but failed two hosted HUD contracts. Commit `a287d45` fixed both without weakening the assertions and added bounded probe windows. All 97 local tests across team-frame-cache, troop-cache-working-set, series-s-painted-troop-frame-cache, raf-gap-performance and series-s-xbox-picture-presets passed. [GitHub focused validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52786710436) passed on that code revision. Full regression, real browser profiling and physical Series S tests for #311 remain outstanding.
+
+## Budget comparison on draft d41deb8
+
+Recommended order after separate owner approval: default, probe, then 2 MiB reuse. Only proceed to 4 MiB if the measured benefit justifies the crop churn. Keep the default unchanged until Xbox data exists. No browser or hardware speedup is asserted.
+
+Use `node scripts/profile-unit-cache.mjs reuse 2 7` or `node scripts/profile-unit-cache.mjs off 4 7`. Vary the size from 1 to 4 and the last argument between 3 and 7. The seven-tick schedule models a stalled draw with 0.25 s clamped presentation time. It does not reproduce actual Xbox scheduling. Production remains at 30 Hz.
+
+The script reports two windows. `matched` covers ticks after 126 through 357, ending on 321 units, 132 visible in every case. Compare down each column. Three ticks gives 77 draws and seven gives 33. Each cell shows logical pixels read / new crops.
+
+| Source MiB | Three ticks | Seven ticks |
+|---|---:|---:|
+| Off | 14,265,334 / 465 | 21,831,833 / 509 |
+| 1 | 11,080,667 / 476 | 18,781,534 / 513 |
+| 2 | 9,769,923 / 491 | 17,794,150 / 517 |
+| 3 | 9,363,876 / 527 | 17,139,858 / 532 |
+| 4 | 9,129,844 / 564 | 16,720,499 / 545 |
+
+With 2 MiB the matched seven-tick window read 18.5% fewer pixels with 1.6% more crops. The longer seven-tick `totals` window (80 measured draws, ending at 207 units) was less favourable. Off used 19,433,617 pixels / 617 crops, 2 MiB used 17,691,789 / 703 and 4 MiB used 16,481,948 / 927. Capture both early and later combat. Queue sizes and pixel counts alone cannot distinguish delayed atlas work from read costs.
+
+All ten runs preserved unit and demand counts within each cadence and reproduced their 80-draw totals on rerun. 99 targeted local tests passed, including four-team colour bytes and foot anchors on synthetic RGBA input and the 24 MiB shared source/crop cap. [Focused GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52787752886) passed at `d41deb8`.
+
+[Roadmap](../../ROADMAP.md) · [Repository instructions](../../AGENTS.md) · [Archived handoff](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8b1cf4bec0a809b3024644a7a6f0eeb736081b51/docs/ai/HANDOFF.md)

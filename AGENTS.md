@@ -9,9 +9,9 @@ Start with the [current audit](ROADMAP.md#current-audit), implementation order a
 - **Architecture/cleanup status:** [docs/REFACTORING_INVENTORY.md](docs/REFACTORING_INVENTORY.md). Historical detail is available through Git history (including [the pre-consolidation snapshot](https://github.com/johnstacey16-ui/crown-and-kingdoms/tree/ef2a6356692626bd60900a60c9d3e42db94da694)) and existing dated audit files. Do not create more duplicate checkpoint logs in this file.
 - **Historical October audit and scope:** [docs/audits/2026-10-31-consolidated-audit.md](docs/audits/2026-10-31-consolidated-audit.md), [XBOX_SERIES_X_FULL_PARITY_AND_MULTIPLAYER_PLAN.md](XBOX_SERIES_X_FULL_PARITY_AND_MULTIPLAYER_PLAN.md), [XBOX_CONTROLLER_PARITY.md](XBOX_CONTROLLER_PARITY.md), and [FREE_HOSTING.md](FREE_HOSTING.md).
 
-## Cross-assistant memory (paused by owner, 15 November 2026)
+## Cross-assistant memory
 
-Cross-assistant handoff is **paused**. `CLAUDE.md` and `docs/ai/HANDOFF.md` are pointers only. Routine work resumes from the relevant section of [ROADMAP.md](ROADMAP.md), the code and Git evidence.
+The owner resumed the [Series S performance handoff](docs/ai/HANDOFF.md) on 30 December 2026. Read and update it for this investigation. For other work continue from [ROADMAP.md](ROADMAP.md), the code and Git evidence.
 
 ## Branch workflow and cleanup (15 November 2026)
 

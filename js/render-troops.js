@@ -99,7 +99,15 @@ function paintedSecondaryPose(kind,state,time,phase){
 // At distant zoom, use a smaller copy of the original art, never simplified markers.
 // Half-size crops averaged about 54 KiB on Series S. Let small crops fill
 // the existing 24 MiB budget while bounding canvas count independently.
-const TROOP_TEXTURE_PIXEL_LIMIT=6*1024*1024,TROOP_TEXTURE_ENTRY_LIMIT=480;
+// Source and crop storage share 24 MiB. A normal page always gets the full crop budget.
+const TROOP_TEXTURE_PIXEL_LIMIT=(24-sourceTrialMiB())*1024*1024/4,TROOP_TEXTURE_ENTRY_LIMIT=480;
+function sourceTrialMiB(){
+ if(typeof location==='undefined'||typeof URLSearchParams==='undefined')return 0;
+ const query=new URLSearchParams(location.search);
+ if(query.get('unitRead')!=='reuse')return 0;
+ const size=query.get('sourceMiB');
+ return ['1','2','3','4'].includes(size)?Number(size):4;
+}
 const TROOP_TEXTURE_IDS=new WeakMap(),TROOP_TEXTURE_CONTEXTS=new WeakMap(),TROOP_TEXTURE_LRU=new Map();
 let troopTextureSeq=0,troopTexturePixels=0;
 // A replacement tint gets a new image ID. The old ID's three possible copies
