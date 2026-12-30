@@ -4,7 +4,7 @@ Read this from `development`. The owner resumed this handoff for the Xbox invest
 
 ## Where to resume
 
-1. Owner approved #311. [Release #312](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/312) published commit `207930165bf441880b2616163f11876c09400c61`. [GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52788467544) passed and GitHub recorded [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/GJ5bF1Q2dpyAiFqvYfytE7X8uzTd). Public page access was unavailable to the agent. Normal and probe samples received. Await 2 MiB reuse results.
+1. Owner approved #311. [Release #312](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/312) published commit `207930165bf441880b2616163f11876c09400c61`. [GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52788467544) passed and GitHub recorded [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/GJ5bF1Q2dpyAiFqvYfytE7X8uzTd). Public page access was unavailable to the agent. Normal, probe and five 2 MiB reuse samples received. Keep reuse opt-in pending a matched interval comparison.
 2. Preserve #309 at `rollback/pre-311-8da92cb` (commit `8da92cb75b6e19707e96c7bd17c1621139d9dd95`, [deployment](https://vercel.com/acme-a675/crown-and-kingdoms/AH2LJRhM7eQopKDvRV8WAzjcoDoB)). Older #307 remains at `rollback/pre-309-5be1d30`. No shader work or further releases approved.
 3. Resolve the cause of READ before considering shaders. Compare cheap source reuse against the normal path first. One step per PR with before/after evidence from the same seeded battle. Stop for the owner's console test at each step. TILE, FOG and GAP come later.
 4. Preserve art, colour, animation, draw order, unit limits, AI, 30 Hz simulation, controls and saves. Use free services only. Keep Xbox results separate from browser timings and simulated counts.
@@ -54,6 +54,30 @@ Owner snapshot at the same scale, zoom and DPR, 323 units (133 drawn), 240 build
 Single sample in ms: atlas 0.5, sync 73.8, full 0.4, repeat 0.5, CPU write 0.1, CPU read 0.4. Initial load decode ready 150.3 ms, outside this frame. Reported SAMPLE 761,533 px exceeds FRAME 385,008 px. The code includes the sample rectangle in FRAME, so exclude that sample size pending screenshot verification.
 
 Strong evidence of a first-read wait on pending atlas work or synchronisation. Specific driver, GPU transfer and re-decode causes are unresolved. The two windows sample different misses. Do not treat a one-pixel read as a speedup. Probe adds diagnostic work. Compare Test 3 with normal and include SOURCE REUSE hits and multiple frames before deciding on any change.
+
+## Release #312 · Series S Test 3, 2 MiB reuse
+
+Five owner captures at 2400×1198, scale 100%, DPR 1.20, zoom 0.80. Treat as snapshots at different battle stages. The increasing cumulative counters are consistent with one continuous session. No context losses. Times in ms.
+
+| Sample | Units / visible | FPS | RAF | LOOP | GAP | DRAW | SIM / ticks | WORLD | UNIT | READ | Source hits |
+|---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|
+| 1 | 369 / 162 | 5.45 | 183.4 | 144.2 | 39.2 | 102.0 | 24.9 / 5 | 84.6 | 83.3 | 70.7 | 1 |
+| 2 | 347 / 146 | 1.54 | 650.6 | 542.1 | 108.5 | 441.1 | 70.4 / 7 | 237.0 | 98.5 | 66.5 | 0 |
+| 3 | 300 / 124 | 1.58 | 634.0 | 591.6 | 42.4 | 538.0 | 76.5 / 8 | 47.3 | 44.2 | 3.3 | 0 |
+| 4 | 270 / 109 | 1.54 | 650.6 | 610.1 | 40.5 | 541.2 | 77.0 / 7 | 128.1 | 124.8 | 5.5 | 0 |
+| 5 | 248 / 104 | 1.28 | 784.1 | 739.0 | 45.1 | 464.4 | 58.7 / 7 | 109.1 | 105.2 | 70.1 | 0 |
+
+| Sample | Frame pixels | New tints / crops | Crop MiB / 22 | Pixel hits / parent evictions | Source MiB / 2 | TILE / FOG |
+|---|---:|---|---:|---|---:|---|
+| 1 | 169719 | 5 / 7 | 18.6 | 0 / 0 | 1.9 | 20.8 / 20.0 |
+| 2 | 323587 | 7 / 11 | 22.0 | 1 / 7 | 1.9 | 2.8 / 2.0 |
+| 3 | 224406 | 4 / 13 | 22.0 | 11 / 4 | 2.0 | 29.2 / 25.3 |
+| 4 | 270335 | 3 / 7 | 22.0 | 5 / 2 | 1.8 | 4.0 / 1.3 |
+| 5 | 190655 | 4 / 8 | 21.9 | 3 / 6 | 2.0 | 23.4 / 24.4 |
+
+Crop entry hits were zero. One source hit across the five individual frames, not a session total. No matched normal control to establish net benefit. Sample 4 reports four troop pressure events but three tint creations, inconsistent with the counter increment order. Treat that count as unverified.
+
+Next diagnostic recommendation: use completed frame records to align DRAW, LOOP, SIM and all render phases with the following RAF interval. Track source lookups, hits, bytes avoided, crop churn and unaccounted time over matched simulation tick windows, with median and tail timings. Current HUD shows preceding DRAW and LOOP beside current SIM and UNIT. Sample 5 has 274.6 ms in LOOP outside DRAW, distinct from 45.1 ms GAP. Do not subtract current SIM from it. No shader or release authorisation.
 
 ## Series S test links for release #312
 
