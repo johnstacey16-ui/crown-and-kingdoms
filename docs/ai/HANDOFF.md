@@ -4,7 +4,7 @@ Read this from `development`. The owner resumed this handoff for the Xbox invest
 
 ## Where to resume
 
-Owner approved [#313](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/313). [Release #314](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/314) published `fc1609f1ed0b2b3f13ff6cec30213151302547fb`. [GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52817273621) passed and [Vercel reported success](https://vercel.com/acme-a675/crown-and-kingdoms/H2HYbw9kzs3B9tjBzPbB3hMUixdn). Preserve #312 at `rollback/pre-313-2079301`. Await Xbox screenshots for [normal](https://crown-and-kingdoms.vercel.app/) and [2 MiB reuse](https://crown-and-kingdoms.vercel.app/?unitRead=reuse&sourceMiB=2). No shader work or further deployments approved.
+Owner approved [#313](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/313). [Release #314](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/314) published `fc1609f1ed0b2b3f13ff6cec30213151302547fb`. [GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52817273621) passed and [Vercel reported success](https://vercel.com/acme-a675/crown-and-kingdoms/H2HYbw9kzs3B9tjBzPbB3hMUixdn). Preserve #312 at `rollback/pre-313-2079301`. Owner supplied first Xbox results for [normal](https://crown-and-kingdoms.vercel.app/) and [2 MiB reuse](https://crown-and-kingdoms.vercel.app/?unitRead=reuse&sourceMiB=2). No shader work or further deployments approved.
 
 1. Owner approved #311. [Release #312](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/312) published commit `207930165bf441880b2616163f11876c09400c61`. [GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52788467544) passed and GitHub recorded [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/GJ5bF1Q2dpyAiFqvYfytE7X8uzTd). Public page access was unavailable to the agent. Normal, probe and five 2 MiB reuse samples received. Keep reuse opt-in pending a matched interval comparison.
 2. Preserve #309 at `rollback/pre-311-8da92cb` (commit `8da92cb75b6e19707e96c7bd17c1621139d9dd95`, [deployment](https://vercel.com/acme-a675/crown-and-kingdoms/AH2LJRhM7eQopKDvRV8WAzjcoDoB)). Older #307 remains at `rollback/pre-309-5be1d30`. No shader work or further releases approved.
@@ -88,6 +88,26 @@ The release pairs each actual fixture draw with the following RAF interval. The 
 101 local tests and [hosted focused validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52816664170) passed. Use the #313 script in both trees with `node scripts/profile-unit-cache.mjs reuse 2 7 --callbacks` and `node scripts/profile-unit-cache.mjs probe 4 3 --callbacks`. Same seed as below. Both runs recorded 119 completed intervals from 120 callbacks. Over 80 measured draws the seven-tick reuse case matched base at 17,691,789 pixels / 703 crops / 718 crop evictions. Three-tick probe matched at 14,683,669 / 477 / 294. The full 119-interval reuse session had 84 hits / 755 lookups and 25 early, 26 mid, 68 late samples. Synthetic clock and mock canvases cannot establish actual overhead or Xbox performance.
 
 For the next Xbox comparison, capture normal and 2 MiB reuse with the same camera at zoom 0.80. Take one screenshot per mode shortly after tick 360 plus a later one if practical. Compare worst-frame breakdowns, source hits / lookups and crop churn. Full suite, browser visuals and hardware checks remain outstanding.
+
+## Release #314 · first Series S comparison
+
+Owner logs at zoom 0.80, 2400×1198, DPR 1.20, scale 100%, no context losses. One run per setting. Timings in ms.
+
+| Metric | Normal | 2 MiB source reuse |
+|---|---:|---:|
+| Tick / units / visible | 400 / 296 / 120 | 379 / 305 / 124 |
+| Last 60 mean / median | 290.0 / 250.3 | 243.3 / 150.2 |
+| Last 60 p95 / max | 734.0 / 950.8 | 717.4 / 917.6 |
+| READ on worst frame | 521.8 | 470.4 |
+| Session frames / mean READ / mean FREE | 71 / 124.0 / 2.1 | 84 / 90.1 / 1.5 |
+| Crops / evictions | 707 / 272 | 717 / 322 |
+| Early frames / avg / avg READ | 41 / 245.0 / 113.6 | 52 / 143.1 / 46.5 |
+| Mid frames / avg / avg READ | 24 / 495.6 / 157.6 | 29 / 348.0 / 144.6 |
+| Late frames / avg / avg READ | 6 / 342.0 / 61.1 | 3 / 633.9 / 319.7 |
+
+Reuse hit 67/343 lookups (19.5%), avoided 16.6 MiB, with 10/116 early, 55/211 mid and 2/16 late. Weighted stage READ means reconcile with the session averages. Mean and median improved but p95 fell only 2.3%. Worst frames still spent over half their intervals in READ. Keep opt-in while testing later combat.
+
+Check the original second screenshot before using instantaneous phase values. Its RAF 467.1 minus LOOP 361.2 implies 105.9 GAP, not 35.2. UNIT 264.3 exceeds WORLD 206.1. These fields conflict with the deployed formulas. Do not infer a specific code defect from a transcription. Repeat in reverse order at a matched tick of at least 600, with the same camera. Capture original screenshots. No gameplay changes.
 
 ## Series S test links for releases #312 and #314
 
