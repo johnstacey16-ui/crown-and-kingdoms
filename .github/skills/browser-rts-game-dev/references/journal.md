@@ -5,6 +5,8 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 ## Lessons retained
 
 - Share rules across simulation, UI, saves and AI. Use focused batch checks and reserve broader runs for risks and milestones. Verify all release gates on the release revision, including Chromium and Series S.
+
+2026-12-30 · 2efe2a97. Use 1× HUD and zoom on fresh profiles. Check the 20px hints from the sofa.
 - Verify original art, animation, offline fallback and multiplayer separately.
 - Check default mappings in software and responsiveness on hardware.
 - Validate host commands and preserve deterministic saves.

@@ -248,10 +248,15 @@ test('quick-select strip retains four controller choices without overlapping com
 test('large-screen selected details and action hints reserve space for the four D-pad buttons',()=>{
  const hudSource=ui.slice(ui.indexOf('function hud(){'),ui.indexOf('\n/* Full-screen menu',ui.indexOf('function hud(){')));
  assert.ok(hudSource.includes("hudLowerLines(status,available,19,2)"));
- assert.ok(hudSource.includes("hudLowerLines(h,available,16,2)"));
+ assert.ok(hudSource.includes("hudLowerLines(h,available,hintSize,2)"));
  assert.ok(hudSource.includes("quickBarLayout(CW,CH,mm.x).x"));
- const sample=Array.from({length:2},()=>null);
- assert.ok(sample.length===2);
+ const ctx={};
+ vm.runInNewContext(ui.slice(ui.indexOf("function hudLowerLines("),ui.indexOf("function hud(){")),ctx);
+ const font=vm.runInNewContext(hudSource.match(/const hintSize=CW[^;]+;/)[0]+"hintSize",{CW:1920});
+ assert.equal(font,20);
+ const hints=hudSource.match(/'(A Select \/ command[^']+)'/)[1];
+ const lines=ctx.hudLowerLines(hints,1320,font,2);
+ assert.equal(lines.join(" "),hints.replace(/\s+/g," "));
 });
 
 test('compact controller hints keep back/map instructions on a separate visible line',()=>{
