@@ -4,7 +4,21 @@ Read this from `development`. The owner resumed this handoff for the Xbox invest
 
 ## Where to resume
 
-[Draft #313](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/313) on `test/series-s-completed-frames` at `e0d589f` is ready for review. **Not merged or deployed.** Await owner approval. Production remains #312. No shader work.
+Owner approved [#313](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/313). [Release #314](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/314) published `fc1609f1ed0b2b3f13ff6cec30213151302547fb`. [GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52817273621) passed and [Vercel reported success](https://vercel.com/acme-a675/crown-and-kingdoms/H2HYbw9kzs3B9tjBzPbB3hMUixdn). Preserve #312 at `rollback/pre-313-2079301`. Owner supplied two comparisons, including reversed order at tick 610. Keep normal rendering as default. Test links for [normal](https://crown-and-kingdoms.vercel.app/) and [2 MiB reuse](https://crown-and-kingdoms.vercel.app/?unitRead=reuse&sourceMiB=2). The owner subsequently approved the toggle prototype only. Historical approval notes below predate this step.
+
+### Current checkpoint · draft [#315](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/315)
+
+Branch `test/series-s-webgl-tint` at `ed1dc34` from `77664ec`. [Focused validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52822622399) passed. Production remains #314. The GPU URL parameter has no effect on that release.
+
+Hold for owner review. No merge or deployment approved. Default remains CPU. Local Large Battle Test only with `?unitRead=gpu`. WebGL2 fills visible troop cache misses and Canvas2D retains draw order. One-time synthetic checks calibrate alpha and compare all four palettes. Unsupported devices, parity failure or GL loss use CPU. Reserve 2 MiB from crops for the GL buffers and textures (~1.33 MiB nominal, driver allocations unknown).
+
+#### Seeded operation counts
+Run `node scripts/profile-unit-cache.mjs off 4 7 --callbacks --order` and repeat with `gpu 4 7 --callbacks --order --model-gpu`. The model stubs GPU output. Over 80 measured draws after 40 warmups, CPU read pixels fell from 19,433,617 to 1,230,250 (373 modeled GPU tints). Crops rose 617 → 703 and crop evictions 603 → 718. Both created 395 tints and ended with 207 units, 72 visible. Identical 13,872 unit draw calls by simulation index, team, type and coordinates across 120 draws. Without the stub the headless fallback retained all 19,433,617 read pixels.
+
+#### Validation
+103 local tests passed. A separate temporary desktop Mesa llvmpipe GLES harness compiled the shader. Zero premultiplied RGBA mismatches against JS on 655,360 synthetic comparisons and a second 655,360 comparisons including 154,000 nontransparent samples across 11 WebP troop sheets × four teams. Browser upload, canvas copy and Xbox timing remain unverified. Upload, getError or copy can move the stall. HUD measures CPU submission and copy time, not GPU execution.
+
+After explicit release approval compare normal and GPU in both orders at tick 610. Check ready/fallback, colours and edges, session READ, last 60 mean/median/P95/max, GAP and context loss. Stop before any default change.
 
 1. Owner approved #311. [Release #312](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/312) published commit `207930165bf441880b2616163f11876c09400c61`. [GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52788467544) passed and GitHub recorded [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/GJ5bF1Q2dpyAiFqvYfytE7X8uzTd). Public page access was unavailable to the agent. Normal, probe and five 2 MiB reuse samples received. Keep reuse opt-in pending a matched interval comparison.
 2. Preserve #309 at `rollback/pre-311-8da92cb` (commit `8da92cb75b6e19707e96c7bd17c1621139d9dd95`, [deployment](https://vercel.com/acme-a675/crown-and-kingdoms/AH2LJRhM7eQopKDvRV8WAzjcoDoB)). Older #307 remains at `rollback/pre-309-5be1d30`. No shader work or further releases approved.
@@ -79,17 +93,55 @@ Five owner captures at 2400×1198, scale 100%, DPR 1.20, zoom 0.80. Treat as sna
 
 Crop entry hits were zero. One source hit across the five individual frames, not a session total. No matched normal control to establish net benefit. Sample 4 reports four troop pressure events but three tint creations, inconsistent with the counter increment order. Treat that count as unverified.
 
-The #313 draft addresses this diagnostic recommendation: use completed frame records to align DRAW, LOOP, SIM and all render phases with the following RAF interval. Track source lookups, hits, bytes avoided, crop churn and unaccounted time over matched simulation tick windows, with median and tail timings. Current HUD shows preceding DRAW and LOOP beside current SIM and UNIT. Sample 5 has 274.6 ms in LOOP outside DRAW, distinct from 45.1 ms GAP. Do not subtract current SIM from it. No shader or release authorisation.
+The #313 release addresses this diagnostic recommendation: use completed frame records to align DRAW, LOOP, SIM and all render phases with the following RAF interval. Track source lookups, hits, bytes avoided, crop churn and unaccounted time over matched simulation tick windows, with median and tail timings. Current HUD shows preceding DRAW and LOOP beside current SIM and UNIT. Sample 5 has 274.6 ms in LOOP outside DRAW, distinct from 45.1 ms GAP. Do not subtract current SIM from it. No shader or release authorisation.
 
 ## Completed-frame diagnostics in #313
 
-The draft pairs each actual fixture draw with the following RAF interval. The panel includes current completed-frame residuals, native tint/crop setup, warmup, synchronous surface release, and trace cost. Nested timers overlap parent buckets. FREE is not a GC measurement. Legacy TILE includes fog, so the new panel subtracts FOG once. Last 60 valid frames show mean, median, p95, maximum and the worst frame. Session totals track raw hits / eligible lookups and estimated source bytes avoided. Stage boundaries are simulation ticks 180 and 360.
+The release pairs each actual fixture draw with the following RAF interval. The panel includes current completed-frame residuals, native tint/crop setup, warmup, synchronous surface release, and trace cost. Nested timers overlap parent buckets. FREE is not a GC measurement. Legacy TILE includes fog, so the new panel subtracts FOG once. Last 60 valid frames show mean, median, p95, maximum and the worst frame. Session totals track raw hits / eligible lookups and estimated source bytes avoided. Stage boundaries are simulation ticks 180 and 360.
 
-101 local tests and [hosted focused validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52816664170) passed. Use the draft script in both trees with `node scripts/profile-unit-cache.mjs reuse 2 7 --callbacks` and `node scripts/profile-unit-cache.mjs probe 4 3 --callbacks`. Same seed as below. Both runs recorded 119 completed intervals from 120 callbacks. Over 80 measured draws the seven-tick reuse case matched base at 17,691,789 pixels / 703 crops / 718 crop evictions. Three-tick probe matched at 14,683,669 / 477 / 294. The full 119-interval reuse session had 84 hits / 755 lookups and 25 early, 26 mid, 68 late samples. Synthetic clock and mock canvases cannot establish actual overhead or Xbox performance.
+101 local tests and [hosted focused validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52816664170) passed. Use the #313 script in both trees with `node scripts/profile-unit-cache.mjs reuse 2 7 --callbacks` and `node scripts/profile-unit-cache.mjs probe 4 3 --callbacks`. Same seed as below. Both runs recorded 119 completed intervals from 120 callbacks. Over 80 measured draws the seven-tick reuse case matched base at 17,691,789 pixels / 703 crops / 718 crop evictions. Three-tick probe matched at 14,683,669 / 477 / 294. The full 119-interval reuse session had 84 hits / 755 lookups and 25 early, 26 mid, 68 late samples. Synthetic clock and mock canvases cannot establish actual overhead or Xbox performance.
 
-After separate deployment approval, capture normal and 2 MiB reuse with the same camera at zoom 0.80. Take one screenshot per mode shortly after tick 360 plus a later one if practical. Compare worst-frame breakdowns, source hits / lookups and crop churn. Full suite, browser visuals and hardware checks remain outstanding.
+For the next Xbox comparison, capture normal and 2 MiB reuse with the same camera at zoom 0.80. Take one screenshot per mode shortly after tick 360 plus a later one if practical. Compare worst-frame breakdowns, source hits / lookups and crop churn. Full suite, browser visuals and hardware checks remain outstanding.
 
-## Series S test links for release #312
+## Release #314 · first Series S comparison
+
+Owner logs at zoom 0.80, 2400×1198, DPR 1.20, scale 100%, no context losses. One run per setting. Timings in ms.
+
+| Metric | Normal | 2 MiB source reuse |
+|---|---:|---:|
+| Tick / units / visible | 400 / 296 / 120 | 379 / 305 / 124 |
+| Last 60 mean / median | 290.0 / 250.3 | 243.3 / 150.2 |
+| Last 60 p95 / max | 734.0 / 950.8 | 717.4 / 917.6 |
+| READ on worst frame | 521.8 | 470.4 |
+| Session frames / mean READ / mean FREE | 71 / 124.0 / 2.1 | 84 / 90.1 / 1.5 |
+| Crops / evictions | 707 / 272 | 717 / 322 |
+| Early frames / avg / avg READ | 41 / 245.0 / 113.6 | 52 / 143.1 / 46.5 |
+| Mid frames / avg / avg READ | 24 / 495.6 / 157.6 | 29 / 348.0 / 144.6 |
+| Late frames / avg / avg READ | 6 / 342.0 / 61.1 | 3 / 633.9 / 319.7 |
+
+Reuse hit 67/343 lookups (19.5%), avoided 16.6 MiB, with 10/116 early, 55/211 mid and 2/16 late. Weighted stage READ means reconcile with the session averages. Mean and median improved but p95 fell only 2.3%. Worst frames still spent over half their intervals in READ. Keep opt-in while testing later combat.
+
+Check the original second screenshot before using instantaneous phase values. Its RAF 467.1 minus LOOP 361.2 implies 105.9 GAP, not 35.2. UNIT 264.3 exceeds WORLD 206.1. These fields conflict with the deployed formulas. Do not infer a specific code defect from a transcription. The reverse-order comparison below supersedes the first pair for the default decision. No gameplay changes.
+
+## Release #314 · reversed Series S comparison at tick 610
+
+Test 1 ran 2 MiB reuse first, Test 2 normal second. Both had 229 units, 93 visible, 240 buildings, teams 60/60/54/55, 2400×1198, DPR 1.20, zoom 0.80, no context losses. Times in ms. Both RAF intervals reconcile with LOOP + GAP.
+
+| Metric | Normal | Reuse |
+|---|---:|---:|
+| Last 60 mean / median | 375.1 / 325.3 | 403.4 / 350.4 |
+| Last 60 p95 / max | 750.8 / 850.8 | 734.0 / 1134.5 |
+| Worst frame READ / DRAW | 557.2 / 733.7 | 686.0 / 914.1 |
+| Session frames / mean READ / mean FREE | 114 / 90.9 / 1.9 | 112 / 98.6 / 1.8 |
+| Crops / evictions | 897 / 477 | 922 / 534 |
+| Early frames / mean / mean READ | 49 / 153.6 / 48.0 | 51 / 147.5 / 48.8 |
+| Mid frames / mean / mean READ | 30 / 331.4 / 128.8 | 26 / 411.3 / 166.8 |
+| Late frames / mean / mean READ | 35 / 384.7 / 118.4 | 35 / 395.6 / 120.5 |
+| Tick 610 RAF / UNIT / READ | 216.9 / 105.5 / 3.1 | 450.5 / 319.6 / 212.1 |
+
+Weighting each stage mean by its frame count gives approximately 30.93 s normal vs 32.06 s reuse in sampled intervals. Reuse avoided 16.3 MiB with 69/459 hits (10/118 early, 48/198 mid, 11/143 late). Mean READ did not improve in any stage. The earlier apparent win did not repeat. Leave 2 MiB opt-in. Do not generalise a single matched pair into a universal slowdown. Worst-frame READ remains 60–66% of the interval. Next priority is avoiding first-read waits while proving colour, alpha and order parity. No further release or shader authorised.
+
+## Series S test links for releases #312 and #314
 
 Run Large Battle Test and Resume separately for [normal](https://crown-and-kingdoms.vercel.app/), [probe](https://crown-and-kingdoms.vercel.app/?unitRead=probe) and [2 MiB reuse](https://crown-and-kingdoms.vercel.app/?unitRead=reuse&sourceMiB=2).
 

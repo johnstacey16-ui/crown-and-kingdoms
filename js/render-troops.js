@@ -104,6 +104,7 @@ const TROOP_TEXTURE_PIXEL_LIMIT=(24-sourceTrialMiB())*1024*1024/4,TROOP_TEXTURE_
 function sourceTrialMiB(){
  if(typeof location==='undefined'||typeof URLSearchParams==='undefined')return 0;
  const query=new URLSearchParams(location.search);
+ if(query.get('unitRead')==='gpu')return 2; // GL surface, source and lookup textures
  if(query.get('unitRead')!=='reuse')return 0;
  const size=query.get('sourceMiB');
  return ['1','2','3','4'].includes(size)?Number(size):4;

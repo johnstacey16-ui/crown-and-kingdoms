@@ -27,7 +27,7 @@ function resetGraphicsTraceFrame(){
   sourceLookups:0,sourceSaved:0,cleanupMs:0,warmMs:0,rawHits:0,unitReadMs:0,unitTintMs:0,unitCanvasMs:0,unitCropMs:0,unitDrawMs:0,unitWriteMs:0,
   tintDemand:0,tintDemandPixels:0,cropDemand:0,cropDemandPixels:0,
   troopPoolPressure:0,globalTintPressure:0,cropEntryPressure:0,cropPixelPressure:0,cropParentEvictions:0,
-  tints:0,crops:0,readbackPixels:0,tintEvictions:0,cropEvictions:0,firstDrawMs:0,surfaceReleases:0,releasePixels:0,warmCreations:0,warmAttempts:0,predictCreations:0,predictAttempts:0,predictSkipped:0,predictClaims:0,predictDiscards:0,transientTints:0,transientSurfaces:0,transientResizes:0,transientPeakPixels:0,transientPixelHits:0,transientPixelPeakBytes:0,tintCapHits:0};
+  glFrames:0,glFallbacks:0,glPixels:0,glMs:0,tints:0,crops:0,readbackPixels:0,tintEvictions:0,cropEvictions:0,firstDrawMs:0,surfaceReleases:0,releasePixels:0,warmCreations:0,warmAttempts:0,predictCreations:0,predictAttempts:0,predictSkipped:0,predictClaims:0,predictDiscards:0,transientTints:0,transientSurfaces:0,transientResizes:0,transientPeakPixels:0,transientPixelHits:0,transientPixelPeakBytes:0,tintCapHits:0};
 }
 resetGraphicsTraceFrame();
 function traceAtlasDraw(ctx,img,...args){
@@ -183,6 +183,7 @@ function retireTeamFrame(canvas,evicted=false){
  if(typeof retireGraphicsSurface==='function')retireGraphicsSurface(canvas);
 }
 function clearTeamFrameCache(){
+ if(UNIT_READ_MODE==='gpu')resetTroopGL();
  resetUnitReadTest();
  if(typeof clearUnitTintPixels==='function')clearUnitTintPixels();
  if(typeof clearTintWarmupSource==='function')clearTintWarmupSource();
@@ -273,6 +274,7 @@ function probeUnitRead(ctx,f,drawMs,img){
 // Reuse unmodified source bytes across palettes. Limit the experiment to
 // at most 4 MiB and 32 rectangles, keyed by atlas identity and original coordinates.
 function unitSourceLimit(){
+ if(UNIT_READ_MODE==='gpu')return 0;
  return typeof TROOP_TEXTURE_PIXEL_LIMIT==='number'
   ?24*1024*1024-4*TROOP_TEXTURE_PIXEL_LIMIT:4*1024*1024;
 }
@@ -301,7 +303,7 @@ function cachedUnitSource(atlas,f){
  }
  return source;
 }
-function readTeamFrameSource(atlas,f){
+function readTeamFrameSource(atlas,f,uploadOnly=false){
  let scratch=TEAM_FRAME_CACHE.scratch,complete=false;
  try{
  if(teamFrameScratchContext?.isContextLost?.()){
@@ -321,6 +323,7 @@ function readTeamFrameSource(atlas,f){
  traceAtlasDraw(read,atlas.img,f.x,f.y,f.w,f.h,0,0,f.w,f.h);
  const drawMs=unitTrace?performance.now()-cropStart:0;
  if(unitTrace)unitTrace.unitCropMs+=drawMs;
+ if(uploadOnly){if(read.isContextLost?.())return null;complete=true;return scratch}
  GRAPHICS_TRACE.frame.readbackPixels+=f.w*f.h;
  let pixels;
  if(UNIT_READ_MODE==='probe'&&unitReadTestActive()&&!unitTrace.readProbe){
@@ -361,38 +364,44 @@ function paintedTeamFrame(atlas,team,f,kind,sourceProvider,allowTransient=false)
    if(image)return {img:image,f:{...f,x:0,y:0},transient:true};
    throw unitTintFailure();
   }
-  const shared=typeof sourceProvider==='function'?sourceProvider(atlas,f):null;
-  let source=shared;
-  const reusable=source&&source.img===atlas.img&&source.x===f.x&&source.y===f.y&&source.w===f.w&&source.h===f.h&&
-   source.original?.length===f.w*f.h*4&&source.pixels?.data?.length===source.original.length&&typeof source.pixels.data.set==='function';
-  if(!reusable){
-   const experiment=UNIT_READ_MODE==='reuse'&&unitReadTestActive()&&typeof ImageData==='function';
-   source=experiment?cachedUnitSource(atlas,f):readTeamFrameSource(atlas,f);
-  }
-  if(!source)throw paintedTintFailure();
-  const pixels=source.pixels;
-  // Reset the working ImageData from immutable blue-source bytes before every
-  // team. putImageData snapshots it; later palettes cannot contaminate a tint.
-  if(reusable)pixels.data.set(source.original);
-  const tintStart=unitTraceStart();
-  tintPaintedPixels(pixels.data,color);
-  unitTraceEnd('unitTintMs',tintStart);
-  if(overflow){
-   const image=writeUnitTintOverflow(pixels,f,team);
-   if(image){
-    if(!reusable)rememberUnitTintPixels(key,pixels);
-    return {img:image,f:{...f,x:0,y:0},transient:true};
+  let ctx;
+  const gpu=UNIT_READ_MODE==='gpu'&&category==='troop'&&!overflow&&unitReadTestActive()
+   ?tryTroopGL(atlas,f,team,color):null;
+  if(gpu){canvas=gpu.canvas;ctx=gpu.ctx}
+  else{
+   const shared=typeof sourceProvider==='function'?sourceProvider(atlas,f):null;
+   let source=shared;
+   const reusable=source&&source.img===atlas.img&&source.x===f.x&&source.y===f.y&&source.w===f.w&&source.h===f.h&&
+    source.original?.length===f.w*f.h*4&&source.pixels?.data?.length===source.original.length&&typeof source.pixels.data.set==='function';
+   if(!reusable){
+    const experiment=UNIT_READ_MODE==='reuse'&&unitReadTestActive()&&typeof ImageData==='function';
+    source=experiment?cachedUnitSource(atlas,f):readTeamFrameSource(atlas,f);
    }
-   throw unitTintFailure();
+   if(!source)throw paintedTintFailure();
+   const pixels=source.pixels;
+   // Reset the working ImageData from immutable blue-source bytes before every
+   // team. putImageData snapshots it; later palettes cannot contaminate a tint.
+   if(reusable)pixels.data.set(source.original);
+   const tintStart=unitTraceStart();
+   tintPaintedPixels(pixels.data,color);
+   unitTraceEnd('unitTintMs',tintStart);
+   if(overflow){
+    const image=writeUnitTintOverflow(pixels,f,team);
+    if(image){
+     if(!reusable)rememberUnitTintPixels(key,pixels);
+     return {img:image,f:{...f,x:0,y:0},transient:true};
+    }
+    throw unitTintFailure();
+   }
+   const canvasStart=unitTraceStart();
+   canvas=document.createElement('canvas');canvas.width=f.w;canvas.height=f.h;
+   ctx=canvas.getContext('2d');
+   unitTraceEnd('unitCanvasMs',canvasStart);if(!ctx||ctx.isContextLost?.())throw paintedTintFailure();
+   const writeStart=unitTraceStart();
+   ctx.putImageData(pixels,0,0);
+   unitTraceEnd('unitWriteMs',writeStart);
+   if(ctx.isContextLost?.())throw paintedTintFailure();
   }
-  const canvasStart=unitTraceStart();
-  canvas=document.createElement('canvas');canvas.width=f.w;canvas.height=f.h;
-  const ctx=canvas.getContext('2d');
-  unitTraceEnd('unitCanvasMs',canvasStart);if(!ctx||ctx.isContextLost?.())throw paintedTintFailure();
-  const writeStart=unitTraceStart();
-  ctx.putImageData(pixels,0,0);
-  unitTraceEnd('unitWriteMs',writeStart);
-  if(ctx.isContextLost?.())throw paintedTintFailure();
   TEAM_FRAME_CONTEXTS.set(canvas,ctx);
   canvas.paintedAtlas=true;canvas.paintedTeam=team;
   canvas.paintedSourceFrame={x:f.x,y:f.y,w:f.w,h:f.h};TEAM_FRAME_CACHE.creations++;group.creations++;GRAPHICS_TRACE.frame.tints++;
@@ -591,4 +600,208 @@ function loadAssetPack(p){
  for(const a of p.atlases)if(a?.id&&a.src&&a.meta)register(a.id,{src:a.src,meta:a.meta,img:null,ok:false});
  artScope.screen=null;
  syncArtScope();
+}
+
+// Local Series S experiment only. WebGL fills a native cache entry. The
+// existing Canvas2D painter still owns every draw, anchor, filter and layer.
+const TROOP_GL={state:'idle',renderer:null,reason:'',setupMs:0};
+const TROOP_GL_VERTEX=`#version 300 es
+void main(){
+ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+ gl_Position=vec4(p*2.0-1.0,0.0,1.0);
+}`;
+const TROOP_GL_FRAGMENT=`#version 300 es
+precision highp float;
+precision highp int;
+uniform highp sampler2D src;
+uniform highp usampler2D straight;
+uniform highp usampler2D adjustments;
+uniform ivec3 target;
+uniform int team;
+uniform int height;
+out vec4 pixel;
+
+int unpremul(int v,int a){
+ return int(texelFetch(straight,ivec2(v,a),0).r);
+}
+int rounded(int product){
+ int q=product/11000;
+ int rem=product%11000;
+ return min(255,q+int(rem>5500||(rem==5500&&(q&1)==1)));
+}
+// A few exact halves differ from the JS double-precision expression.
+// Sorted sparse overrides contain only those exceptional input colours.
+int correction(ivec3 c){
+ uint key=uint(c.r*65536+c.g*256+c.b);
+ int lo=0,hi=1023;
+ for(int i=0;i<10;i++){
+  int mid=(lo+hi)/2;
+  uint item=texelFetch(adjustments,ivec2(mid,team),0).r;
+  if((item>>8u)<key)lo=mid+1;else hi=mid;
+ }
+ uint item=texelFetch(adjustments,ivec2(lo,team),0).r;
+ return (item>>8u)==key ? int(item&255u) : 0;
+}
+int delta(int bits){return (bits&3)==2 ? -1 : (bits&1);}
+void main(){
+ ivec2 pos=ivec2(int(gl_FragCoord.x),height-1-int(gl_FragCoord.y));
+ ivec4 s=ivec4(texelFetch(src,pos,0)*255.0+0.5);
+ if(s.a<=8){pixel=vec4(s)/255.0;return;}
+ ivec3 c=ivec3(unpremul(s.r,s.a),unpremul(s.g,s.a),unpremul(s.b,s.a));
+ if(c.b-c.r>26&&c.b-c.g>8&&4*c.b>5*c.r){
+  int light=clamp(21*c.r+52*c.g+27*c.b,2750,14850);
+  ivec3 v=target*light;
+  ivec3 rgb=ivec3(rounded(v.r),rounded(v.g),rounded(v.b));
+  if(any(equal(v%11000,ivec3(5500)))){
+   int bits=correction(c);
+   rgb+=ivec3(delta(bits),delta(bits>>2),delta(bits>>4));
+  }
+  s.rgb=(rgb*s.a+127)/255;
+ }
+ pixel=vec4(s)/255.0;
+}`;
+
+function troopPalette(color){
+ const n=parseInt(color.slice(1),16);
+ return [n>>16&255,n>>8&255,n&255];
+}
+function troopRoundingTable(colors){
+ const table=new Uint32Array(1024*4).fill(0xffffffff);
+ colors.forEach((color,team)=>{
+  const channels=troopPalette(color),exceptions=new Map();
+  for(const [index,k] of channels.entries()){
+   // Only exact half-integers can disagree with integer nearest-even.
+   for(let sum=2751;sum<14850&&k*sum<255*11000;sum++){
+    if(k*sum%11000!==5500)continue;
+    for(let r=0;r<=204&&21*r<=sum;r++){
+     // 52*13 = 1 mod 27, so these are all integer solutions for g.
+     for(let g=((sum-21*r)*13)%27;g<=246;g+=27){
+      const b=(sum-21*r-52*g)/27;
+      if(b>255||b-r<=26||b-g<=8||4*b<=5*r)continue;
+      const q=Math.floor(k*sum/11000);
+      const exact=tintPaintedPixels(new Uint8ClampedArray([r,g,b,255]),color)[index];
+      const diff=exact-(q+(q&1));
+      if(!diff)continue;
+      const key=r*65536+g*256+b;
+      exceptions.set(key,(exceptions.get(key)||0)|((diff>0?1:2)<<(2*index)));
+     }
+    }
+   }
+  }
+  if(exceptions.size>=1024)throw Error('palette');
+  let offset=team*1024;
+  for(const [key,bits] of [...exceptions].sort((a,b)=>a[0]-b[0]))table[offset++]=key*256+bits;
+ });
+ return table;
+}
+
+function createTroopGL(){
+ const surface=document.createElement('canvas');
+ surface.width=512;surface.height=320;
+ const gl=surface.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false});
+ if(!gl||typeof gl.createProgram!=='function')throw Error('unavailable');
+ const program=gl.createProgram(),textures=[];
+ function dispose(){
+  for(const t of textures)gl.deleteTexture(t);
+  gl.deleteProgram(program);
+  surface.width=surface.height=1;
+ }
+ try{
+  for(const [type,code] of [[gl.VERTEX_SHADER,TROOP_GL_VERTEX],[gl.FRAGMENT_SHADER,TROOP_GL_FRAGMENT]]){
+   const shader=gl.createShader(type);
+   gl.shaderSource(shader,code);gl.compileShader(shader);
+   gl.attachShader(program,shader);gl.deleteShader(shader);
+  }
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('link');
+  gl.useProgram(program);gl.disable(gl.DITHER);
+  const uniform=name=>gl.getUniformLocation(program,name);
+  const teamId=uniform('team'),target=uniform('target'),height=uniform('height');
+  function texture(name,width,h,internal,format,type,data){
+   const unit=textures.length,t=gl.createTexture();textures.push(t);
+   gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+   gl.texImage2D(gl.TEXTURE_2D,0,internal,width,h,0,format,type,data);
+   gl.uniform1i(uniform(name),unit);
+  }
+  const palettes=TEAM_COLORS.slice(0,4);
+  texture('src',512,320,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  // Learn this browser's alpha conversion on synthetic pixels once. No
+  // production atlas is read back by the shader path.
+  const test=document.createElement('canvas');test.width=test.height=256;
+  const cpu=test.getContext('2d',{willReadFrequently:true});
+  const input=cpu.createImageData(256,256);
+  for(let i=0;i<65536;i++){
+   const x=i&255;
+   input.data.set([x,(x*53)&255,(x*17+97)&255,i>>8],i*4);
+  }
+  cpu.putImageData(input,0,0);
+  const original=cpu.getImageData(0,0,256,256);
+  const straight=new Uint8Array(65536);
+  for(let i=0;i<65536;i++){
+   const a=i>>8;
+   straight[a*256+Math.round((i&255)*a/255)]=original.data[i*4];
+  }
+  texture('straight',256,256,gl.R8UI,gl.RED_INTEGER,gl.UNSIGNED_BYTE,straight);
+  texture('adjustments',1024,4,gl.R32UI,gl.RED_INTEGER,gl.UNSIGNED_INT,troopRoundingTable(palettes));
+  gl.activeTexture(gl.TEXTURE0);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  function paint(source,ctx,team){
+   const w=source.width,h=source.height;
+   gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,source);
+   gl.viewport(0,0,w,h);gl.uniform1i(height,h);gl.uniform1i(teamId,team);
+   gl.uniform3iv(target,troopPalette(palettes[team]));
+   gl.drawArrays(gl.TRIANGLES,0,3);
+   if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error('context');
+   ctx.drawImage(surface,0,surface.height-h,w,h,0,0,w,h);
+  }
+  const output=document.createElement('canvas');output.width=output.height=256;
+  const out=output.getContext('2d');
+  for(let t=0;t<palettes.length;t++){
+   cpu.putImageData(input,0,0);out.clearRect(0,0,256,256);
+   paint(test,out,t);
+   const expected=cpu.createImageData(256,256);
+   expected.data.set(original.data);tintPaintedPixels(expected.data,palettes[t]);
+   cpu.putImageData(expected,0,0);
+   const a=cpu.getImageData(0,0,256,256).data,b=out.getImageData(0,0,256,256).data;
+   if(cpu.isContextLost?.()||out.isContextLost?.()||!a.some(Boolean)||!a.every((v,i)=>v===b[i]))throw Error('parity');
+  }
+  output.width=output.height=test.width=test.height=1;
+  return {surface,paint,dispose,palettes};
+ }catch(error){dispose();throw error}
+}
+function resetTroopGL(){
+ const q=TROOP_GL;
+ q.renderer?.dispose();q.renderer=null;q.state='idle';q.reason='';q.setupMs=0;
+}
+function tryTroopGL(atlas,f,team,color){
+ const q=TROOP_GL,frame=GRAPHICS_TRACE.frame;
+ if(q.state==='fallback'||f.w>512||f.h>320||!Number.isInteger(team)||team<0||team>3||
+    typeof TEAM_COLORS==='undefined'||color!==TEAM_COLORS[team]){
+  frame.glFallbacks++;return null;
+ }
+ let canvas;
+ try{
+  if(!q.renderer){
+   const start=performance.now();
+   try{q.renderer=createTroopGL();q.state='ready'}finally{q.setupMs=performance.now()-start}
+  }
+  if(color!==q.renderer.palettes[team])throw Error('palette');
+  const start=performance.now();
+  const source=readTeamFrameSource(atlas,f,true);
+  if(!source)throw Error('source');
+  canvas=document.createElement('canvas');canvas.width=f.w;canvas.height=f.h;
+  const ctx=canvas.getContext('2d');
+  if(!ctx||ctx.isContextLost?.())throw Error('target');
+  q.renderer.paint(source,ctx,team);
+  if(ctx.isContextLost?.())throw Error('target');
+  frame.glFrames++;frame.glPixels+=f.w*f.h;frame.glMs+=performance.now()-start;
+  return {canvas,ctx};
+ }catch(error){
+  if(canvas&&typeof retireGraphicsSurface==='function')retireGraphicsSurface(canvas);
+  q.state='fallback';q.reason=String(error.message||'error').slice(0,20);
+  q.renderer?.dispose();q.renderer=null;frame.glFallbacks++;
+  return null;
+ }
 }
