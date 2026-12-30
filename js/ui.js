@@ -735,8 +735,9 @@ if(lower){
 }else{
  const available=Math.max(220,(typeof quickBarLayout==='function'?
   quickBarLayout(CW,CH,mm.x).x:mm.x-262)-36);
- hudLowerLines(h,available,16,2).forEach((line,i)=>
-  tx(line,20,CH-43+i*21,16,CK_HUD_THEME.secondary));
+ const hintSize=CW>=1440?20:16;
+ hudLowerLines(h,available,hintSize,2).forEach((line,i)=>
+  tx(line,20,CH-44+i*24,hintSize,CK_HUD_THEME.secondary));
 }
 
 minimapDraw(mm,0);

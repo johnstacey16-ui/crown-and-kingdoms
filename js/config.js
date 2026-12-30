@@ -2,7 +2,7 @@ const DIFFICULTY_NAMES=['Easiest','Easy','Moderate','Hard','Hardest','Extreme'];
 const difficultyName=i=>DIFFICULTY_NAMES[i]||'Unknown';
 /* Crown & Kingdoms — game constants and balance data. Loaded before engine.js. */
 /* ===== CONFIG / BALANCE ===== */
-let zm=.8;
+let zm=1;
 let TW=64*zm,TH=32*zm;
 const T=32,DT=1/30,GR=.8,CAP=10,SZ=[72,96,128,176];let W=72,H=72;
 const U={vil:{n:'Villager',hp:25,sp:.8,dmg:3,rng:.9,cd:1.5,arm:0,cost:{f:50},t:25,c:'#e8c07a',r:7},
