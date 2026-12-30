@@ -1,5 +1,5 @@
 // Operation counts only. No browser timing, image quality or FPS inference.
-// node scripts/profile-unit-cache.mjs [off|probe|reuse] [1..4 MiB] [3|7 ticks]
+// node scripts/profile-unit-cache.mjs [off|probe|reuse] [1..4 MiB] [3|7 ticks] [--callbacks]
 // The second argument is ignored outside reuse. Compare sizes at the same cadence.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -8,6 +8,7 @@ import {headlessGame} from '../tests/helpers/headless-game.mjs';
 import {loadCoreGameSource} from './runtime-sources.mjs';
 
 const {sandbox}=headlessGame();
+sandbox.profileCallbacks=process.argv.includes('--callbacks');
 const trial=process.argv[2]||'off';
 assert.ok(['off','probe','reuse'].includes(trial));
 const size=Number(process.argv[3]||4);
@@ -32,13 +33,22 @@ vm.runInNewContext(source+`
 for(const a of atlases)regAtlas(a.id,{width:a.meta.width,height:a.meta.height},a.meta);
 if(!loadSeriesSLargeBattleSave()||S.us.length!==372||S.bs.length!==238)throw Error('Invalid battle');
 mode='play';zm=.8;ctr(W/2,H/2);
+if(profileCallbacks){
+ // Atlas metadata was registered synchronously. Hold input and camera fixed.
+ artScope.fetching=false;last=1000;acc=.001;gs=1;readPad=()=>{};ctl=()=>{};
+}
 // Match battle progress as well as draw count. 126 and 357 are common
 // tick boundaries for both cadences. Compare allocations within each run.
 const totals={},matched={frames:0};
 for(let i=0;i<120;i++){
- resetGraphicsTraceFrame();
- for(let j=0;j<profileTicks;j++)step(DT);
- draw(profileTicks===7 ? .25 : .1);
+ if(profileCallbacks){
+  frame2(1000+(i+1)*profileTicks*1000/30);
+  if(perfStepCount!==profileTicks)throw Error('Unexpected fixture tick count');
+ }else{
+  resetGraphicsTraceFrame();
+  for(let j=0;j<profileTicks;j++)step(DT);
+  draw(profileTicks===7 ? .25 : .1);
+ }
  const ticks=(i+1)*profileTicks;
  if(ticks>126&&ticks<=357){
   matched.frames++;
@@ -52,6 +62,14 @@ for(let i=0;i<120;i++){
                  'cropPixelPressure','cropParentEvictions','tintDemand','cropDemand','rawHits']){
   totals[k]=(totals[k]||0)+(GRAPHICS_TRACE.frame[k]||0);
  }
+}
+if(profileCallbacks&&typeof battleTiming!=='undefined'){
+ const {session,stages,window:recent,pending}=battleTiming;
+ // The last draw has no following callback. Never invent its interval.
+ if(session.n!==119||!pending||recent.length!==60||stages.reduce((sum,g)=>sum+g.n,0)!==119)
+  throw Error('Incomplete diagnostic sample window');
+ console.log(JSON.stringify({completed:session.n,lookups:session.lookups,hits:session.hits,
+  avoidedBytes:session.saved,stages:stages.map(g=>g.n)}));
 }
 console.log({profileTicks,sourceMiB:unitSourceLimit()/1048576,CW,CH,DPR,zm,frames:80,units:S.us.length,visible:perfUnitCount,matched,totals});
 `,sandbox);

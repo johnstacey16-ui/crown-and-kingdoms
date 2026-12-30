@@ -24,7 +24,7 @@ function recordUnitDemand(keys,key,pixels,countField,pixelField){
 function resetGraphicsTraceFrame(){
  unitTintKeys.clear();unitCropKeys.clear();
  GRAPHICS_TRACE.frame={
-  rawHits:0,unitReadMs:0,unitTintMs:0,unitCanvasMs:0,unitCropMs:0,unitDrawMs:0,unitWriteMs:0,
+  sourceLookups:0,sourceSaved:0,cleanupMs:0,warmMs:0,rawHits:0,unitReadMs:0,unitTintMs:0,unitCanvasMs:0,unitCropMs:0,unitDrawMs:0,unitWriteMs:0,
   tintDemand:0,tintDemandPixels:0,cropDemand:0,cropDemandPixels:0,
   troopPoolPressure:0,globalTintPressure:0,cropEntryPressure:0,cropPixelPressure:0,cropParentEvictions:0,
   tints:0,crops:0,readbackPixels:0,tintEvictions:0,cropEvictions:0,firstDrawMs:0,surfaceReleases:0,releasePixels:0,warmCreations:0,warmAttempts:0,predictCreations:0,predictAttempts:0,predictSkipped:0,predictClaims:0,predictDiscards:0,transientTints:0,transientSurfaces:0,transientResizes:0,transientPeakPixels:0,transientPixelHits:0,transientPixelPeakBytes:0,tintCapHits:0};
@@ -278,13 +278,14 @@ function unitSourceLimit(){
 }
 function cachedUnitSource(atlas,f){
  const q=UNIT_READ_TEST,key=teamFrameCacheKey(atlas,0,f,'raw','');
+ unitTrace.sourceLookups++;
  const data=q.raw.get(key);
  if(data){
   q.raw.delete(key);q.raw.set(key,data);
   let pixels;
   try{pixels=new ImageData(data.slice(),f.w,f.h)}
   catch(_){return readTeamFrameSource(atlas,f)}
-  unitTrace.rawHits++;
+  unitTrace.rawHits++;unitTrace.sourceSaved+=data.byteLength;
   return {img:atlas.img,x:f.x,y:f.y,w:f.w,h:f.h,pixels};
  }
  const source=readTeamFrameSource(atlas,f);

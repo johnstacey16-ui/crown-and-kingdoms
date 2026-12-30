@@ -132,3 +132,66 @@ test('performance HUD keeps both save timing rows within the narrow Xbox overlay
  }
  context.mode='pause';context.perfHud=0;rows.length=0;context.drawPerfOverlay(.2);assert.equal(rows.length,0);
 });
+
+test('battle samples pair a completed draw with its following RAF, keep bounded percentiles and reset',()=>{
+ const context=vm.createContext({});
+ const begin=picture.indexOf('const battleTiming=');
+ vm.runInContext(picture.slice(start,end)+picture.slice(begin,picture.indexOf('function stageBattleSample',begin))+
+  '\nglobalThis.b=battleTiming;',context);
+ const b=context.b;
+ function submit(interval,tick,valid=true){
+  b.pending={tick,loop:10,traceMs:2,sourceLookups:3,rawHits:1,sourceSaved:64,crops:2,cropEvictions:1,unitReadMs:5,cleanupMs:1};
+  context.finishBattleSample(interval,valid);
+ }
+ submit(1000,180,false);
+ assert.equal(b.last,null);
+ assert.equal(b.session.n,0);
+ submit(50,180);
+ assert.equal(b.last.gap,40);
+ assert.equal(b.last.untrackedGap,38);
+ context.finishBattleSample(200,true);
+ assert.equal(b.session.n,1,'one RAF cannot complete the same draw twice');
+ submit(10,181);submit(10,360);submit(10,361);
+ assert.deepEqual(Array.from(b.stages,g=>g.n),[1,2,1]);
+ for(let i=1;i<=60;i++)submit(i,500+i);
+ assert.equal(b.window.length,60);
+ assert.equal(b.summary.mean,30.5);
+ assert.equal(b.summary.median,30.5);
+ assert.equal(b.summary.p95,57);
+ assert.equal(b.worst.interval,60);
+ assert.equal(b.session.lookups,192);
+ assert.equal(b.session.hits,64);
+ assert.equal(b.session.saved,4096);
+ assert.equal(b.session.evictions,64);
+ context.resetBattleTiming();
+ assert.equal(b.session.n,0);assert.equal(b.window.length,0);assert.equal(b.last,null);
+});
+
+test('real fixture loop preserves the previous draw, isolates fog and drops paused or hidden intervals',async()=>{
+ const {loadCoreGameSource}=await import('../scripts/runtime-sources.mjs');
+ const {sandbox}=headlessGame();
+ let clock=0;
+ sandbox.performance.now=()=>clock+=.05;
+ sandbox.document.getElementById('c').getContext().isContextLost=()=>false;
+ vm.createContext(sandbox);
+ vm.runInContext(loadCoreGameSource({includeAssets:true,includeUI:true})+'\nglobalThis.run=code=>eval(code);',sandbox);
+ const run=sandbox.run;
+ run("artScope.fetching=false;loadSeriesSLargeBattleSave();mode='play';last=1000;gs=1;acc=.001;readPad=()=>{};ctl=()=>{};globalThis.labels=[];tx=t=>labels.push(t);frame2(1100)");
+ assert.equal(run('battleTiming.session.n'),0);
+ const pending=run('battleTiming.pending');
+ assert.ok(pending&&pending.visibleUnits>0);
+ assert.ok(Math.abs(pending.tile+pending.fog-run('perfTilesMs'))<1e-6);
+ run('labels.length=0;frame2(1500)');
+ assert.equal(run('battleTiming.last'),pending);
+ assert.equal(pending.interval,400);
+ assert.equal(pending.ticks,3);
+ assert.equal(run('battleTiming.pending.ticks'),7);
+ assert.ok(run("labels.some(l=>String(l).includes('2.50 FPS  400.0 ms'))"));
+ assert.ok(run("labels.some(l=>String(l).includes(' / 3 ticks'))"));
+ run('document.hidden=true;frame2(2400);document.hidden=false;frame2(2500)');
+ assert.equal(run('battleTiming.session.n'),1);
+ run("mode='pause';frame2(2600);mode='play';frame2(4500)");
+ assert.equal(run('battleTiming.session.n'),1);
+ run('resetGraphicsDiagnostics()');
+ assert.equal(run('battleTiming.pending'),null);
+});

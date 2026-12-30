@@ -4,8 +4,10 @@ Read this from `development`. The owner resumed this handoff for the Xbox invest
 
 ## Where to resume
 
-1. Production is [release #310](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/310), commit `8da92cb75b6e19707e96c7bd17c1621139d9dd95`. GitHub recorded Vercel success. The owner tested #309 on Series S. Previous release `5be1d30` is preserved at `rollback/pre-309-5be1d30` with [previous deployment](https://vercel.com/acme-a675/crown-and-kingdoms/4nYsvia1PS7ANiKchbg8gNcuGhSy). The Vercel API could not independently retrieve the deployments. Keep the rollback reference.
-2. [Draft #311](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/311) targets `development` from `test/series-s-read-controls`. Latest code in this note is `d41deb8`. **Do not merge or deploy the follow-up without fresh owner approval.** No shader work yet. The production site cannot run these probes.
+[Draft #313](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/313) on `test/series-s-completed-frames` at `e0d589f` is ready for review. **Not merged or deployed.** Await owner approval. Production remains #312. No shader work.
+
+1. Owner approved #311. [Release #312](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/312) published commit `207930165bf441880b2616163f11876c09400c61`. [GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52788467544) passed and GitHub recorded [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/GJ5bF1Q2dpyAiFqvYfytE7X8uzTd). Public page access was unavailable to the agent. Normal, probe and five 2 MiB reuse samples received. Keep reuse opt-in pending a matched interval comparison.
+2. Preserve #309 at `rollback/pre-311-8da92cb` (commit `8da92cb75b6e19707e96c7bd17c1621139d9dd95`, [deployment](https://vercel.com/acme-a675/crown-and-kingdoms/AH2LJRhM7eQopKDvRV8WAzjcoDoB)). Older #307 remains at `rollback/pre-309-5be1d30`. No shader work or further releases approved.
 3. Resolve the cause of READ before considering shaders. Compare cheap source reuse against the normal path first. One step per PR with before/after evidence from the same seeded battle. Stop for the owner's console test at each step. TILE, FOG and GAP come later.
 4. Preserve art, colour, animation, draw order, unit limits, AI, 30 Hz simulation, controls and saves. Use free services only. Keep Xbox results separate from browser timings and simulated counts.
 
@@ -32,9 +34,64 @@ Owner snapshots in Large Battle Test, 2400×1198 canvas, DPR 1.20, zoom 0.80, sc
 
 READ still accounts for 61.5% of the latest UNIT time. The report says TINT POOL 445 and GLOBAL 4. In js/assets.js each pool-pressure increment follows a tint creation, so five creations allow at most five such hits. 445 also matches crop occupancy. Request a screenshot before using this value. FRAME pixels include background work while READ ms covers visible unit work. Their ratio is not a precise readback benchmark.
 
-Production PERF rounds an 85% previous / 15% current FPS average. 617.3 ms corresponds to 1.62 FPS for that interval, even though PERF said 3. DRAW and LOOP finish after overlay rendering and can refer to the preceding frame. In #311 the first row shows reciprocal FPS and RAF ms together, with smoothing labelled separately.
+Through #309, PERF rounded an 85% previous / 15% current FPS average. 617.3 ms corresponds to 1.62 FPS for that interval, even though PERF said 3. DRAW and LOOP finish after overlay rendering and can refer to the preceding frame. In #311 the first row shows reciprocal FPS and RAF ms together, with smoothing labelled separately.
 
-## Diagnostic plan after approval
+## Release #312 · Series S Test 1, normal
+
+Owner snapshot at 2400×1198, DPR 1.20, zoom 0.80, 100% scale, 325 units (133 drawn), 240 buildings. RAF 433.7 ms, 2.31 FPS instantaneous, 3.1 smoothed. DRAW 325.4 ms, LOOP 390.3 ms, GAP 43.4 ms. SIM 95.1 ms / 8 ticks, 19/343 above 16 ms. WORLD 121.5 ms, NODE 75.8 ms (33), UNIT 44.0 ms, TILE 1.4 ms, FOG 0.6 ms.
+
+Unit READ 5.1 ms, TINT 1.0, CANVAS 3.9, WRITE 4.8, CROP 3.3, DRAW 13.3. Frame read 331,810 px, 7 new tints / 10 crops, 6 / 10 evictions. Troop tints 63.8/64 MiB, 450 crops at 23.9/24 MiB. Entry pressure 0, pixel pressure 2, parent evictions 7. Retained 1162 canvases / 145 MiB, estimated with atlases 601.8 MiB, no losses.
+
+Normal mode has no source reuse enabled. The prior #309 capture had 214.5 ms READ and 1.0 ms NODE. Check for intermittent stalls across multiple samples. Avoid attributing this one-frame difference to the release or summing current breakdowns against preceding DRAW.
+
+## Release #312 · Series S Test 2, probe
+
+Owner snapshot at the same scale, zoom and DPR, 323 units (133 drawn), 240 buildings. RAF 550.5 ms, 1.82 FPS, smooth 2.6. SIM 53.5 ms / 8 ticks, DRAW 349.3 ms, WORLD 279.9 ms, NODE 1.0 ms, UNIT 211.0 ms, GAP 49.5 ms. No context losses. Frame 8 tints / 12 crops / 385,008 logical pixels. Crop occupancy 452, 24/24 MiB, 0 entry hits, 5 pixel hits, 6 parent evictions. UNIT READ 80.7 ms including the sampled 73.8 ms sync.
+
+| Control | n | Mean pixels | Atlas ms | Sync ms | Full ms | Repeat ms | CPU read ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Direct | 16 | 55k | 0.2 | — | 11.7 | 0.2 | 0.2 |
+| Sync | 16 | 61k | 0.2 | 7.2 | 0.2 | 0.3 | 0.2 |
+
+Single sample in ms: atlas 0.5, sync 73.8, full 0.4, repeat 0.5, CPU write 0.1, CPU read 0.4. Initial load decode ready 150.3 ms, outside this frame. Reported SAMPLE 761,533 px exceeds FRAME 385,008 px. The code includes the sample rectangle in FRAME, so exclude that sample size pending screenshot verification.
+
+Strong evidence of a first-read wait on pending atlas work or synchronisation. Specific driver, GPU transfer and re-decode causes are unresolved. The two windows sample different misses. Do not treat a one-pixel read as a speedup. Probe adds diagnostic work. Compare Test 3 with normal and include SOURCE REUSE hits and multiple frames before deciding on any change.
+
+## Release #312 · Series S Test 3, 2 MiB reuse
+
+Five owner captures at 2400×1198, scale 100%, DPR 1.20, zoom 0.80. Treat as snapshots at different battle stages. The increasing cumulative counters are consistent with one continuous session. No context losses. Times in ms.
+
+| Sample | Units / visible | FPS | RAF | LOOP | GAP | DRAW | SIM / ticks | WORLD | UNIT | READ | Source hits |
+|---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|
+| 1 | 369 / 162 | 5.45 | 183.4 | 144.2 | 39.2 | 102.0 | 24.9 / 5 | 84.6 | 83.3 | 70.7 | 1 |
+| 2 | 347 / 146 | 1.54 | 650.6 | 542.1 | 108.5 | 441.1 | 70.4 / 7 | 237.0 | 98.5 | 66.5 | 0 |
+| 3 | 300 / 124 | 1.58 | 634.0 | 591.6 | 42.4 | 538.0 | 76.5 / 8 | 47.3 | 44.2 | 3.3 | 0 |
+| 4 | 270 / 109 | 1.54 | 650.6 | 610.1 | 40.5 | 541.2 | 77.0 / 7 | 128.1 | 124.8 | 5.5 | 0 |
+| 5 | 248 / 104 | 1.28 | 784.1 | 739.0 | 45.1 | 464.4 | 58.7 / 7 | 109.1 | 105.2 | 70.1 | 0 |
+
+| Sample | Frame pixels | New tints / crops | Crop MiB / 22 | Pixel hits / parent evictions | Source MiB / 2 | TILE / FOG |
+|---|---:|---|---:|---|---:|---|
+| 1 | 169719 | 5 / 7 | 18.6 | 0 / 0 | 1.9 | 20.8 / 20.0 |
+| 2 | 323587 | 7 / 11 | 22.0 | 1 / 7 | 1.9 | 2.8 / 2.0 |
+| 3 | 224406 | 4 / 13 | 22.0 | 11 / 4 | 2.0 | 29.2 / 25.3 |
+| 4 | 270335 | 3 / 7 | 22.0 | 5 / 2 | 1.8 | 4.0 / 1.3 |
+| 5 | 190655 | 4 / 8 | 21.9 | 3 / 6 | 2.0 | 23.4 / 24.4 |
+
+Crop entry hits were zero. One source hit across the five individual frames, not a session total. No matched normal control to establish net benefit. Sample 4 reports four troop pressure events but three tint creations, inconsistent with the counter increment order. Treat that count as unverified.
+
+The #313 draft addresses this diagnostic recommendation: use completed frame records to align DRAW, LOOP, SIM and all render phases with the following RAF interval. Track source lookups, hits, bytes avoided, crop churn and unaccounted time over matched simulation tick windows, with median and tail timings. Current HUD shows preceding DRAW and LOOP beside current SIM and UNIT. Sample 5 has 274.6 ms in LOOP outside DRAW, distinct from 45.1 ms GAP. Do not subtract current SIM from it. No shader or release authorisation.
+
+## Completed-frame diagnostics in #313
+
+The draft pairs each actual fixture draw with the following RAF interval. The panel includes current completed-frame residuals, native tint/crop setup, warmup, synchronous surface release, and trace cost. Nested timers overlap parent buckets. FREE is not a GC measurement. Legacy TILE includes fog, so the new panel subtracts FOG once. Last 60 valid frames show mean, median, p95, maximum and the worst frame. Session totals track raw hits / eligible lookups and estimated source bytes avoided. Stage boundaries are simulation ticks 180 and 360.
+
+101 local tests and [hosted focused validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52816664170) passed. Use the draft script in both trees with `node scripts/profile-unit-cache.mjs reuse 2 7 --callbacks` and `node scripts/profile-unit-cache.mjs probe 4 3 --callbacks`. Same seed as below. Both runs recorded 119 completed intervals from 120 callbacks. Over 80 measured draws the seven-tick reuse case matched base at 17,691,789 pixels / 703 crops / 718 crop evictions. Three-tick probe matched at 14,683,669 / 477 / 294. The full 119-interval reuse session had 84 hits / 755 lookups and 25 early, 26 mid, 68 late samples. Synthetic clock and mock canvases cannot establish actual overhead or Xbox performance.
+
+After separate deployment approval, capture normal and 2 MiB reuse with the same camera at zoom 0.80. Take one screenshot per mode shortly after tick 360 plus a later one if practical. Compare worst-frame breakdowns, source hits / lookups and crop churn. Full suite, browser visuals and hardware checks remain outstanding.
+
+## Series S test links for release #312
+
+Run Large Battle Test and Resume separately for [normal](https://crown-and-kingdoms.vercel.app/), [probe](https://crown-and-kingdoms.vercel.app/?unitRead=probe) and [2 MiB reuse](https://crown-and-kingdoms.vercel.app/?unitRead=reuse&sourceMiB=2).
 
 Use the same camera, zoom, battle phase and similar visible counts in separate fresh runs. Capture several screenshots including UNIT, RAF, READ, retained memory, losses and both bottom rows.
 
@@ -45,7 +102,7 @@ Use the same camera, zoom, battle phase and similar visible counts in separate f
 
 ## Reproduction and checks
 
-On the draft branch run `node scripts/profile-unit-cache.mjs` separately with arguments `off`, `probe` and `reuse`. Seed 202692, RNG 123, 11 atlas manifests, 3 ticks per draw, 40 warmup and 80 measured draws. Mock Canvas2D and a synthetic clock yield operation counts only.
+On the released revision run `node scripts/profile-unit-cache.mjs` separately with arguments `off`, `probe` and `reuse`. Seed 202692, RNG 123, 11 atlas manifests, 3 ticks per draw, 40 warmup and 80 measured draws. Mock Canvas2D and a synthetic clock yield operation counts only.
 
 | Totals | Pre-309 | #309 / off | 4 MiB reuse |
 |---|---:|---:|---:|
@@ -58,9 +115,9 @@ Each run finished with 319 units and 130 visible. Reuse avoided 91 source reads 
 
 The original #311 head passed 59 local tests but failed two hosted HUD contracts. Commit `a287d45` fixed both without weakening the assertions and added bounded probe windows. All 97 local tests across team-frame-cache, troop-cache-working-set, series-s-painted-troop-frame-cache, raf-gap-performance and series-s-xbox-picture-presets passed. [GitHub focused validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52786710436) passed on that code revision. Full regression, real browser profiling and physical Series S tests for #311 remain outstanding.
 
-## Budget comparison on draft d41deb8
+## Budget comparison on d41deb8
 
-Recommended order after separate owner approval: default, probe, then 2 MiB reuse. Only proceed to 4 MiB if the measured benefit justifies the crop churn. Keep the default unchanged until Xbox data exists. No browser or hardware speedup is asserted.
+Recommended order for this approved test build: default, probe, then 2 MiB reuse. Only proceed to 4 MiB if the measured benefit justifies the crop churn. Keep the default unchanged until Xbox data exists. No browser or hardware speedup is asserted.
 
 Use `node scripts/profile-unit-cache.mjs reuse 2 7` or `node scripts/profile-unit-cache.mjs off 4 7`. Vary the size from 1 to 4 and the last argument between 3 and 7. The seven-tick schedule models a stalled draw with 0.25 s clamped presentation time. It does not reproduce actual Xbox scheduling. Production remains at 30 Hz.
 
