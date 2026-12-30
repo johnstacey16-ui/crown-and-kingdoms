@@ -4,7 +4,7 @@ Read this from `development`. The owner resumed this handoff for the Xbox invest
 
 ## Claude review, 30 December 2026 (reviewed at 3fe8d146)
 
-This checkpoint supersedes earlier plans. Stop developing tint-and-copy WebGL. CPU stays default. Waiting for John's approval overrides autonomous continuation in AGENTS.md for performance work. One approved step per PR to development, then stop. No merge or deployment approved.
+This checkpoint supersedes earlier plans. Stop developing tint-and-copy WebGL. CPU stays default. Waiting for John's approval overrides autonomous continuation in AGENTS.md for performance work. One approved step per PR to development, then stop. John approved #317 and [release #318](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/318). Production `a52a86e4f6f6137f11a75c867da1978ff0665014` shipped after [release checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52831531000) and [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/8P6CtReKaEF99mys6rLXML3wvpBf). Previous production preserved at `rollback/pre-317-d2952c3`. Live [bitmap trial](https://crown-and-kingdoms.vercel.app/?unitRead=bitmap) in cloud Chrome showed BITMAP ready 11/11 sheets, est 96.4 MiB. Await John's Xbox results. No further changes or releases approved.
 
 ### Evidence and limits
 
@@ -18,7 +18,7 @@ This checkpoint supersedes earlier plans. Stop developing tint-and-copy WebGL. C
 
 Only the local Large Battle Test opts in via `?unitRead=bitmap`. Its loading gate waits for the existing images and prepares one ImageBitmap per distinct roster motion sheet. Only readTeamFrameSource substitutes the source. Failed or timed-out sheets keep their normal image. Exit closes retained and late bitmaps. The HUD reports ready/fallback, held/expected count and estimated RGBA MiB. All 11 sheets total 96.375 MiB nominal, included in the estimate. Actual additional memory depends on browser sharing. Cache limits stay unchanged.
 
-After a separately approved release run normal, bitmap, bitmap, normal from fresh loads with the same camera, 0.89 zoom and seed 202692. Resume each Large Battle Test and capture the full panel near TICK 610. Record bitmap status and count, memory, context losses, visual differences, last 60 mean/median/P95/max, session READ, stage means and frame counts, UNIT, SIM and GAP. Treat fallback as a separate result.
+On release #318 run normal, bitmap, bitmap, normal from fresh loads with the same camera, 0.89 zoom and seed 202692. Resume each Large Battle Test and capture the full panel near TICK 610. Record bitmap status and count, memory, context losses, visual differences, last 60 mean/median/P95/max, session READ, stage means and frame counts, UNIT, SIM and GAP. Treat fallback as a separate result.
 
 Local subset passed 105 tests. A temporary seeded headless model at zoom 0.89, seven ticks per callback, matched the normal sequence of 13,872 unit draws across 120 callbacks. The final 80 draws in both runs made 395 tints, 617 crops and read 19,433,617 pixels. These counts do not measure preparation time or console speed.
 
