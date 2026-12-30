@@ -4,7 +4,7 @@ Read this from `development`. The owner resumed this handoff for the Xbox invest
 
 ## Claude review, 30 December 2026 (reviewed at 3fe8d146)
 
-This checkpoint supersedes earlier plans. Stop developing tint-and-copy WebGL. CPU stays default. Waiting for John's approval overrides autonomous continuation in AGENTS.md for performance work. One approved step per PR to development, then stop. John approved #317 and [release #318](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/318). Production `a52a86e4f6f6137f11a75c867da1978ff0665014` shipped after [release checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52831531000) and [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/8P6CtReKaEF99mys6rLXML3wvpBf). Previous production preserved at `rollback/pre-317-d2952c3`. Live [bitmap trial](https://crown-and-kingdoms.vercel.app/?unitRead=bitmap) in cloud Chrome showed BITMAP ready 11/11 sheets, est 96.4 MiB. John supplied all four Xbox runs below. John subsequently approved one diagnostic PR only. John approved merging #319 and deploying [release #320](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/320). Production `fc53daf994b4e4c5b6d652cdefc317e627c19595` passed [release checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52838622514) on the release branch and [Vercel deployment](https://vercel.com/acme-a675/crown-and-kingdoms/5BfyMUs56MWsYjQiWPieA3QFsovn) succeeded. Rollback #318 verified at `rollback/pre-319-a52a86e`. Live cloud Chrome showed BITMAP ready 11/11 and values in EARLY, MID and LATE including all three overhead rows. First Series S log received. Await original right-panel image for row alignment. No optimisation or further release approved.
+This checkpoint supersedes earlier plans. Stop developing tint-and-copy WebGL. CPU stays default. Waiting for John's approval overrides autonomous continuation in AGENTS.md for performance work. One approved step per PR to development, then stop. John approved #317 and [release #318](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/318). Production `a52a86e4f6f6137f11a75c867da1978ff0665014` shipped after [release checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52831531000) and [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/8P6CtReKaEF99mys6rLXML3wvpBf). Previous production preserved at `rollback/pre-317-d2952c3`. Live [bitmap trial](https://crown-and-kingdoms.vercel.app/?unitRead=bitmap) in cloud Chrome showed BITMAP ready 11/11 sheets, est 96.4 MiB. John supplied all four Xbox runs below. John subsequently approved one diagnostic PR only. John approved merging #319 and deploying [release #320](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/320). Production `fc53daf994b4e4c5b6d652cdefc317e627c19595` passed [release checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52838622514) on the release branch and [Vercel deployment](https://vercel.com/acme-a675/crown-and-kingdoms/5BfyMUs56MWsYjQiWPieA3QFsovn) succeeded. Rollback #318 verified at `rollback/pre-319-a52a86e`. Live cloud Chrome showed BITMAP ready 11/11 and values in EARLY, MID and LATE including all three overhead rows. John supplied the original Series S photo. Corrected readings below. No optimisation or further release approved.
 
 ### Bitmap UNIT diagnostics · live for Xbox testing
 
@@ -27,10 +27,29 @@ Zoom 0.89, 2400×1198, DPR 1.20, 229 units, 94 drawn, 240 buildings. Bitmap read
 | BATTLE TIME READ | 1.4 | 4.6 | 8.7 |
 | GAP | 39.0 | 51.3 | 74.7 |
 | SIM | 10.5 | 23.4 | 56.9 |
-| TILE / FOG | 1.8 / 8.7 | 1.7 / 4.0 | 1.8 / 14.8 |
+| TILE / FOG | 1.8 / 8.7 | 0.7 / 4.0 | 1.8 / 14.8 |
 | Timers est. / collect / extra HUD | 0.48 / 0.03 / 2.09 | 0.12 / 0.05 / 2.09 | 0.42 / 0.11 / 2.53 |
 
-Transcription warning: missing UNIT and Ground values, combined “Read + exit” 0.2/4.6/46.2, “Pose + setup” 12.2/32.7/95.1. The live panel has distinct UNIT, Pose + setup, Ground, HP + exit and Read rows. The supplied late parts total 175.5 ms although only about 130.3 ms remains after GAP, SIM, TILE and FOG. BATTLE TIME READ weighted by counts reproduces 4.1 ms. Do not attribute 95.1 to pose or 46.2 to reads without the original screenshot. Request the full right panel before choosing any optimisation. Stop for John.
+Verified against John's original photo 1000001504.jpg. Worst #784 shows SIM 62.3, DRAW 276.4, READ 19.5, FREE 1.7 and GAP 127.9 ms.
+
+| UNIT breakdown, ms/frame | Early | Mid | Late |
+|---|---:|---:|---:|
+| UNIT total | 12.2 | 32.7 | 95.1 |
+| Pose + setup | 1.0 | 1.3 | 2.2 |
+| Atlas + cache | 1.6 | 3.0 | 4.5 |
+| Fallback + FX | 0.1 | 0.1 | 0.1 |
+| Ground | 0.3 | 7.0 | 6.1 |
+| Sprite setup | 1.3 | 2.1 | 3.5 |
+| Marks + cargo | 0.2 | 0.2 | 0.4 |
+| HP + exit | 0.2 | 0.4 | 46.2 |
+| Read | 1.4 | 4.6 | 8.6 |
+| Tint | 0.2 | 0.7 | 0.8 |
+| Canvas | 0.5 | 1.5 | 3.1 |
+| Write | 0.6 | 2.2 | 4.2 |
+| Crop | 0.9 | 2.0 | 4.5 |
+| Draw | 4.0 | 7.5 | 11.0 |
+
+Right-hand late Read appears to show 8.6 versus 8.7 in BATTLE TIME. Keep the small discrepancy unresolved. HP + exit accounts for 48.6% of late UNIT and 16.6% of late frame time. It is a residual after the marks checkpoint, including mhp(u), conditional bar drawing and exit/trace cleanup. The cause is unconfirmed. Proposed diagnostic only, pending John’s approval: time maximum HP lookup and bar drawing separately, count damaged units/bars, retain independent exit residual and record spikes versus typical frames. No optimisation or release approved.
 
 ### Xbox Series S · release #318 · results received
 
