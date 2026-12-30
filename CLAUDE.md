@@ -1,3 +1,3 @@
 # Crown & Kingdoms
 
-Follow [AGENTS.md](AGENTS.md) and the current [roadmap](ROADMAP.md). Cross-assistant handoff is paused.
+For Series S work, read [the Xbox handoff](docs/ai/HANDOFF.md) first. It records the live build, rollback reference, diagnostic branch, tests and approval boundary. Keep it current. Follow [AGENTS.md](AGENTS.md) and the [roadmap](ROADMAP.md).
