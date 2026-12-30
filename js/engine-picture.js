@@ -165,6 +165,53 @@ function graphicsSurfaceEstimate(){
 // A callback's RAF interval is only known on the next animation callback.
 // Keep these records outside the loss-report ring and game state.
 const battleTiming={pending:null,last:null,window:[],stages:[],session:null};
+// Only bitmap Large Battle Test frames get this scratch record. Reuse the
+// outer UNIT clock and subtract the six nested timers at the two sites that
+// can run them. No allocation, array traversal or extra readback per soldier.
+function newUnitParts(){
+ return {last:0,nested:0,pose:0,lookup:0,fallbackFx:0,ground:0,sprite:0,marks:0,hud:0};
+}
+function unitNestedMs(f){
+ return f.unitReadMs+f.unitTintMs+f.unitCanvasMs+f.unitWriteMs+f.unitCropMs+f.unitDrawMs;
+}
+function unitMark(f,key,nested=false){
+ const p=f.unitParts,now=performance.now();
+ let elapsed=now-p.last;
+ if(nested){
+  const sum=unitNestedMs(f);
+  elapsed-=sum-p.nested;p.nested=sum;
+ }
+ p[key]+=elapsed;p.last=now;
+}
+// Replay empty boundaries in a batch to estimate clock + bookkeeping cost.
+// This is a CPU estimate, not a correction to UNIT. Charge actual calibration
+// time to collection too, including on frames with coarse timer resolution.
+function unitClockEstimate(){
+ const f={unitParts:newUnitParts(),unitReadMs:0,unitTintMs:0,unitCanvasMs:0,unitWriteMs:0,unitCropMs:0,unitDrawMs:0};
+ const start=performance.now();
+ for(let i=0;i<64;i++){
+  f.unitParts.last=start;
+  unitMark(f,'pose');unitMark(f,'lookup',true);unitMark(f,'fallbackFx');
+  unitMark(f,'ground');unitMark(f,'sprite',true);unitMark(f,'marks');
+ }
+ return (performance.now()-start)/64;
+}
+const unitPhaseFields=['unitMs','unitReadMs','unitTintMs','unitCanvasMs','unitWriteMs','unitCropMs','unitDrawMs','gap','simMs','tile','fog'];
+function collectUnitParts(stage,f){
+ const start=performance.now(),p=f.unitParts;
+ const a=stage.parts??={n:0,units:0,clock:0,samples:0,collect:0,hud:0,tail:0};
+ if(a.n%30===0){a.clock+=unitClockEstimate();a.samples++}
+ a.n++;a.units+=f.visibleUnits;a.hud+=p.hud;
+ for(const key of unitPhaseFields)a[key]=(a[key]||0)+f[key];
+ let tail=f.unitMs-unitNestedMs(f);
+ for(const key of ['pose','lookup','fallbackFx','ground','sprite','marks']){
+  a[key]=(a[key]||0)+p[key];tail-=p[key];
+ }
+ // From the final mark to the existing outer end timestamp, including
+ // health bars and trace teardown. Keep signed rounding error visible.
+ a.tail+=tail;
+ a.collect+=performance.now()-start;
+}
 function timingTotals(){
  return {glFrames:0,glFallbacks:0,glPixels:0,glMs:0,n:0,ms:0,max:0,lookups:0,hits:0,saved:0,crops:0,evictions:0,read:0,cleanup:0};
 }
@@ -195,7 +242,9 @@ function finishBattleSample(interval,valid){
  f.untrackedGap=outsideGameLoopMs(f.gap,f.traceMs);
  b.last=f;
  addBattleSample(b.session,f);
- addBattleSample(b.stages[f.tick<=180?0:f.tick<=360?1:2],f);
+ const stage=b.stages[f.tick<=180?0:f.tick<=360?1:2];
+ addBattleSample(stage,f);
+ if(f.unitParts)collectUnitParts(stage,f);
  b.window.push(f);
  if(b.window.length>60)b.window.shift();
  const sorted=b.window.slice().sort((a,c)=>a.interval-c.interval);

@@ -885,7 +885,40 @@ function drawCompletedBattlePanel(b){
   if(p)row('LOAD decode '+(p.decode?(p.decode.ok?'ready ':'fallback ')+ms(p.decode.ms)+' ms':'unknown')+'   CPU WRITE '+ms(p.writeMs)+' READ '+ms(p.controlMs));
   f.probeMeans.forEach(({mean:a,n},i)=>row((i?'SYNC':'DIRECT')+(a?' n='+n+' '+Math.round(a.pixels/1000)+'k px   A '+ms(a.drawMs)+' S '+ms(a.syncMs)+' FULL '+ms(a.fullMs)+' REP '+ms(a.repeatMs)+' CPU '+ms(a.controlMs):' waiting')));
  }
- const width=Math.min(570,CW-24),spacing=Math.min(18,(CH-84)/rows.length);
+ const detail=f.unitParts&&GRAPHICS_TRACE.frame.unitParts;
+ const stacked=detail&&CW<980;
+ const width=Math.min(570,CW-24),spacing=Math.min(18,(CH-84)/(rows.length+(stacked?23:0)));
+ if(detail)drawUnitPhases(b.stages,stacked?12:590,stacked?76+rows.length*spacing:62,
+  stacked?width:370,stacked?23*spacing:CH-74);
  X.fillStyle='rgba(5,8,14,.92)';X.fillRect(12,62,width,rows.length*spacing+12);
  rows.forEach(([label,accent],i)=>tx(label,21,68+(i+.8)*spacing,Math.min(12,spacing*.78,(width-18)/(.64*label.length)),accent?'#f8e6b5':'#e2e8f0','left',width-18));
+}
+
+// Completed-frame averages, including zero-cost frames and cache hits.
+// At console width the second panel leaves the existing report unchanged.
+function drawUnitPhases(stages,left,top,width,available){
+ const start=performance.now();
+ const fields=[
+  ['AVG ms/frame'],['UNIT','unitMs'],['Pose + setup','pose'],['Atlas + cache','lookup'],
+  ['Fallback + FX','fallbackFx'],['Ground','ground'],['Sprite setup','sprite'],
+  ['Marks + cargo','marks'],['HP + exit','tail'],['Read','unitReadMs'],['Tint','unitTintMs'],
+  ['Canvas','unitCanvasMs'],['Write','unitWriteMs'],['Crop','unitCropMs'],['Draw','unitDrawMs'],
+  ['GAP','gap'],['SIM','simMs'],['TILE','tile'],['FOG','fog'],
+  ['Timers est.','clock'],['Collect + probe','collect'],['Extra HUD','hud']
+ ];
+ const step=Math.min(18,(available-8)/fields.length),size=Math.min(12,step*.78,width/31);
+ X.fillStyle='rgba(5,8,14,.92)';X.fillRect(left,top,width,fields.length*step+8);
+ X.save();X.font='bold '+size+'px monospace';X.textAlign='left';
+ fields.forEach(([label,key],i)=>{
+  const y=top+4+(i+.8)*step,color=!i||i===1||i===15||i>=19?'#f8e6b5':'#e2e8f0';
+  let line=label.padEnd(16);
+  stages.forEach(({parts:a},j)=>{
+   let value=['EARLY','MID','LATE'][j];
+   if(key)value=!a?'-':(key==='clock'?a.clock/a.samples*a.units/a.n:a[key]/a.n).toFixed(i>=19?2:1);
+   line+=value.padStart(9);
+  });
+  X.fillStyle=color;X.fillText(line,left+6,y,width-12);
+ });
+ X.restore();
+ GRAPHICS_TRACE.frame.unitParts.hud=performance.now()-start;
 }
