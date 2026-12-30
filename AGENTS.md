@@ -33,7 +33,7 @@ Use [docs/PROFESSIONAL_QUALITY.md](docs/PROFESSIONAL_QUALITY.md) for real game-f
 
 ## Standing delivery instructions
 
-**Series S performance exception, 30 December 2026.** Waiting for John’s approval overrides autonomous continuation for performance work. Complete only the approved step in one PR to `development`, update [the handoff](docs/ai/HANDOFF.md), then stop. Wait for John’s approval before the next step, merging or deploying. Keep CPU rendering as default and stop developing tint-and-copy WebGL.
+**Performance work overrides autonomous continuation.** Stop after each approved PR to development. Wait for John’s approval before continuing, merging or deploying.
 
 The owner authorizes autonomous continuation and routine decisions on the roadmap. Work on `development`, make meaningful verified changes and continue without routine approval prompts. This is **not** authorization to spend money, activate paid tiers, change account billing, delete infrastructure, force-push, message others or break security boundaries.
 

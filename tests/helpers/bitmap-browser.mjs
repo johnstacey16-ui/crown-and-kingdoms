@@ -1,7 +1,8 @@
 // A single headless Chrome process using its private DevTools pipe. No server,
 // installed npm packages, network calls or production site are needed.
 import {spawn} from 'node:child_process';
-import {readFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {readFileSync,mkdtempSync} from 'node:fs';
+import {rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {once} from 'node:events';
@@ -75,7 +76,10 @@ export async function compareBitmapSheets(){
   if(res.exceptionDetails)throw Error(res.exceptionDetails.exception?.description||res.exceptionDetails.text);
   return res.result.value;
  }finally{
-  chrome.kill();await exit.catch(()=>{});clearTimeout(timeout);
-  rmSync(profile,{recursive:true,force:true,maxRetries:3});
+  if(chrome.exitCode===null&&chrome.signalCode===null&&chrome.pid){
+   await send('Browser.close').catch(()=>chrome.kill());
+  }
+  await exit.catch(()=>{});clearTimeout(timeout);
+  await rm(profile,{recursive:true,force:true,maxRetries:10,retryDelay:200});
  }
 }

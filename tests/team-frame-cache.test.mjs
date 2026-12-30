@@ -531,3 +531,21 @@ test('real Chrome compares every troop sheet in four team colours',async t=>{
  assert.equal(result.mismatches,0);
  t.diagnostic(JSON.stringify(result));
 });
+
+test('bitmap gate waits for scoped art, times out and retires a late result',async()=>{
+ const {sandbox:s}=readTrial('bitmap');
+ s.S={us:[{k:'arc'}]};
+ let finish,closed=0;
+ s.createImageBitmap=()=>new Promise(resolve=>{finish=resolve});
+ vm.runInContext("ASSET.atl['painted-motion-arc']={ok:true,img:{naturalWidth:1,naturalHeight:1}}",s);
+ s.beginBattleBitmaps(s.S);
+ assert.equal(s.waitingForBattleBitmaps(),true);assert.equal(finish,undefined);
+ vm.runInContext('artScope.fetching=false',s);
+ assert.equal(s.waitingForBattleBitmaps(),true);
+ s.performance.now=()=>16000;
+ assert.equal(s.waitingForBattleBitmaps(),false);
+ finish({width:1,height:1,close(){closed++}});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(closed,1);assert.equal(s.bitmapSummary().status,'fallback');
+ s.S={us:[]};s.waitingForBattleBitmaps();assert.equal(s.bitmapSummary(),null);
+});

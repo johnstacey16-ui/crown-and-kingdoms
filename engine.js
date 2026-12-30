@@ -143,6 +143,7 @@ function frame2(now){
   readPad();
   desktopInput.frame(dt);
   if(timing)perfPadMs=performance.now()-padStart;
+  if(typeof battleBitmaps!=='undefined'&&battleBitmaps&&!bitmapWorldActive(battleBitmaps))closeBattleBitmaps();
   if(mode==='error'){
    if(E[0]||E[1])exitGameError();
    drawError();return;
@@ -152,7 +153,6 @@ function frame2(now){
   const controlStart=timing?performance.now():0;
   if(typeof syncArtScope==='function')syncArtScope();
   const loading=()=>typeof artScope!=='undefined'&&(artScope.pending||artScope.fetching);
-  if(typeof battleBitmaps!=='undefined'&&battleBitmaps&&!bitmapWorldActive(battleBitmaps))closeBattleBitmaps();
   if(mode!=='play'||!loading()||window.CK_NET?.isRunning?.())ctl(dt);
   if(typeof syncArtScope==='function')syncArtScope();
   const bitmapLoading=typeof battleBitmaps!=='undefined'&&battleBitmaps&&waitingForBattleBitmaps();

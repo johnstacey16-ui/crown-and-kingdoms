@@ -318,7 +318,7 @@ function beginBattleBitmaps(world){
  battleBitmaps={world,images:new Map(),bytes:0,status:'waiting',total:0};
 }
 function bitmapWorldActive(q){
- return q&&q.world===S&&perfTestMatch&&['pause','play','tree','obj'].includes(mode)&&
+ return q&&q.world===S&&perfTestMatch&&(mode==='pause'||mode==='play'||mode==='tree'||mode==='obj')&&
   !(typeof window!=='undefined'&&window.CK_NET?.isRunning?.());
 }
 // Called from the existing loading gate after the scoped image requests settle.

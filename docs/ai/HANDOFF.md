@@ -20,7 +20,7 @@ Only the local Large Battle Test opts in via `?unitRead=bitmap`. Its loading gat
 
 After a separately approved release run normal, bitmap, bitmap, normal from fresh loads with the same camera, 0.89 zoom and seed 202692. Resume each Large Battle Test and capture the full panel near TICK 610. Record bitmap status and count, memory, context losses, visual differences, last 60 mean/median/P95/max, session READ, stage means and frame counts, UNIT, SIM and GAP. Treat fallback as a separate result.
 
-Local subset passed 104 tests. Browser comparison pending hosted Chrome.
+Local subset passed 105 tests. A temporary seeded headless model at zoom 0.89, seven ticks per callback, matched the normal sequence of 13,872 unit draws across 120 callbacks. The final 80 draws in both runs made 395 tints, 617 crops and read 19,433,617 pixels. These counts do not measure preparation time or console speed. Hosted Chrome comparison pending.
 
 ## Previous handover at 3fe8d146 · instructions below are historical
 
