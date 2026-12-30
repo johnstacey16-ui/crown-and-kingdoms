@@ -319,5 +319,105 @@ function assetFrame(k,t,st,dir,time,heading,phase,predict=false,allowTransient=f
  if(painted.transient)frame.transient=true;
  return frame;
 }}ASSET.miss++;return null}
-function loadAssetPack(p){try{if(!p||!Array.isArray(p.atlases))return;if(p.terrain?.src&&typeof loadPaintedTerrain==='function')loadPaintedTerrain(p.terrain.src);for(const a of p.atlases)if(a&&a.id&&a.src&&a.meta)loadAtlas(a.id,a.src,a.meta)}catch(e){}}
-
+// Keep the manifest in registration order. The service worker owns compressed
+// offline files independently of the images held by the renderer.
+const artScope={records:new Map(),fetching:true,world:null,screen:null,pending:0,network:null,active:0};
+function matchArtKinds(world){
+ const kinds=new Set(['king','vil','mil','scout','xbow','gal']);
+ for(const id of world.civ){
+  kinds.add(CIV[id]?.uu);
+  for(const [building,b] of Object.entries(B)){
+   if(b.onlyCiv!=null&&b.onlyCiv!==id||b.onlyCivs&&!b.onlyCivs.includes(id))continue;
+   for(const k of regionalTrainables(building,id))kinds.add(k);
+  }
+  for(const k of ({15:['condottiero'],29:['footkonnik'],31:['kipchak'],36:['houfnice'],
+   39:['camelscout','camel','shrivamsha'],40:['legionary']})[id]||[])kinds.add(k);
+ }
+ if(!world.civ.includes(40))kinds.delete('legionary');
+ if(!world.civ.includes(15))kinds.delete('condottiero');
+ // Restored, converted and scripted forces may be outside the training tree.
+ for(const u of world.us||world.units||[])kinds.add(u.k||u.kind);
+ if(world.m||typeof cmp!=='undefined'&&cmp)for(const k of 'knight arc spear skirm mon fish trn cog cart ram bomb treb mang scor'.split(' '))kinds.add(k);
+ if(kinds.has('konnik'))kinds.add('footkonnik');
+ if(kinds.has('mercKipchak'))kinds.add('kipchak');
+ if(kinds.has('ratha')||kinds.has('rathaM')){kinds.add('ratha');kinds.add('rathaM')}
+ return kinds;
+}
+function releaseArt(a){
+ if(a.loading){artScope.pending--;if(a.img)artScope.active--}
+ if(a.img){a.img.onload=a.img.onerror=null;a.img.removeAttribute?.('src')}
+ a.img=null;a.loading=a.ok=a.wanted=false;
+ if(a.terrain)PAINT.terrain=null;
+}
+function publishArt(){
+ ASSET.n=Object.values(ASSET.atl).filter(a=>a.ok).length;
+ rebuildAssetAnimationIndex();
+}
+function pumpArt(){
+ for(const a of artScope.records.values()){
+  if(artScope.active>=4)break;
+  if(a.loading&&!a.img)requestArt(a);
+ }
+}
+function requestArt(a){
+ artScope.active++;
+ const finish=ok=>{
+  if(a.img!==image||!a.loading)return;
+  image.onload=image.onerror=null;
+  a.loading=false;artScope.pending--;artScope.active--;
+  a.ok=ok&&(a.terrain||validAtlasMeta(a.meta,image.naturalWidth,image.naturalHeight));
+  if(!a.ok)a.img=null;
+  if(a.terrain){
+   PAINT.terrain=a.img;clearTerrainChunks();clearTerrainBlend();clearProceduralSpriteCache();
+  }
+  if(!artScope.pending)publishArt();else pumpArt();
+ };
+ const image=a.img=new Image();
+ image.onerror=()=>finish(false);
+ image.onload=()=>{
+  // Some browsers decline speculative decode under memory pressure.
+  // A complete, validated image is still drawable in that case.
+  if(image.decode)image.decode().then(()=>finish(true),()=>finish(image.complete&&image.naturalWidth>0));
+  else finish(true);
+ };
+ image.src=a.src;
+}
+function syncArtScope(){
+ if(!artScope.records.size)return;
+ if(mode==='title')artScope.network=null;
+ const world=mode==='multiplayer'?artScope.network:
+  ['play','pause','end','obj','tree'].includes(mode)&&S?.civ&&(mode!=='tree'||artScope.world===S)?S:null;
+ const screen=ASSET.auditAll?'audit':mode==='title'?'title':
+  mode==='civilizations'||mode==='tree'?'portraits':world?'world':'menu';
+ if(artScope.world===world&&artScope.screen===screen)return;
+ if(artScope.world&&artScope.world!==world)clearGraphicsSurfaces();
+ artScope.world=world;artScope.screen=screen;
+ if(world&&screen==='world'&&typeof releaseTitleCity==='function')releaseTitleCity();
+ const kinds=world?matchArtKinds(world):new Set(['mil','knight','spear','arc','mang','vil']);
+ for(const [id,a] of artScope.records){
+  const unit=/^painted-(motion|elite)-(.+)$/.exec(id);
+  const building=id.startsWith('painted-building-')?id.slice(17):id==='painted-mule-motion'?'mule':null;
+  const definition=building&&world&&B[building];
+  const permitted=!definition||world.civ.some(id=>
+   (definition.onlyCiv==null||definition.onlyCiv===id)&&(!definition.onlyCivs||definition.onlyCivs.includes(id)))||
+   world.bs?.some(b=>b.k===building);
+  const want=screen==='audit'||(id==='menu-portraits'?screen==='portraits':
+   unit?!!(world||screen==='title'&&unit[1]==='motion')&&kinds.has(unit[2]):!!world&&permitted);
+  if(!want&&a.wanted)releaseArt(a);
+  if(want&&!a.wanted){a.wanted=a.loading=true;artScope.pending++}
+ }
+ publishArt();pumpArt();
+}
+function loadAssetPack(p){
+ if(!Array.isArray(p?.atlases))return;
+ function register(id,a){
+  const old=artScope.records.get(id);
+  if(old)releaseArt(old);
+  artScope.records.set(id,a);
+  if(!a.terrain)ASSET.atl[id]=a;
+ }
+ if(p.terrain?.src)register('terrain',{terrain:true,src:p.terrain.src});
+ for(const a of p.atlases)if(a?.id&&a.src&&a.meta)register(a.id,{src:a.src,meta:a.meta,img:null,ok:false});
+ artScope.screen=null;
+ syncArtScope();
+}

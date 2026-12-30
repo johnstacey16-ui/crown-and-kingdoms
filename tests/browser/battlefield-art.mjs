@@ -51,7 +51,8 @@ const errors=[];
 async function scene(page,expectArt=true){
  await page.goto(origin,{waitUntil:'networkidle'});
  await page.waitForFunction(()=>typeof CK_UNIT_MAP!=='undefined'&&typeof ASSET!=='undefined');
- if(expectArt)await page.waitForFunction(count=>ASSET.n===count&&PAINT.terrain,EXPECTED_ATLASES);
+ if(expectArt){await page.evaluate(()=>{ASSET.auditAll=true;syncArtScope()});
+ await page.waitForFunction(count=>ASSET.n===count&&PAINT.terrain,EXPECTED_ATLASES);}
  return page.evaluate(()=>{
   ui=1;rs();setZoom(1.2); // Compare painted detail at the original reference scale.
   seedOv=123456;msz=0;kingdoms=2;cmp=null;gameMode=0;vm=0;startAge=2;startArmy=0;startRes=3;
@@ -426,7 +427,8 @@ try{
  const cacheUpgrade={oldShellRemoved:migrated,sprites:upgradedScene.sprites};
  const recovery=await browser.newPage({viewport:{width:1280,height:720}});
  recovery.on('pageerror',error=>errors.push(error.message));
- await recovery.goto(origin,{waitUntil:'networkidle'});await recovery.waitForFunction(count=>ASSET.n===count&&PAINT.terrain,EXPECTED_ATLASES);
+ await recovery.goto(origin,{waitUntil:'networkidle'});await recovery.evaluate(()=>{ASSET.auditAll=true;syncArtScope()});
+ await recovery.waitForFunction(count=>ASSET.n===count&&PAINT.terrain,EXPECTED_ATLASES);
  const graphicsRecovery=await checkGraphicsRecovery(recovery);
  console.log('large-battle-recovery-diagnostic:',JSON.stringify(graphicsRecovery));
  await recovery.screenshot({path:output+'/large-battle-recovery.png'});await recovery.close();
@@ -434,7 +436,7 @@ try{
  partial.on('pageerror',error=>errors.push(error.message));
  await partial.route('**/assets/painted-motion-*.webp',route=>route.abort());
  await partial.route('**/assets/painted-elite-*.webp',route=>route.abort());
- await scene(partial,false);await partial.waitForFunction(count=>ASSET.n===count&&PAINT.terrain,EXPECTED_STATIC_ATLASES);
+ await scene(partial,false);await partial.evaluate(()=>{ASSET.auditAll=true;syncArtScope()});await partial.waitForFunction(count=>ASSET.n===count&&PAINT.terrain,EXPECTED_STATIC_ATLASES);
  for(const kind of ['mil','huskarl','jaguar','kamayuk','shotel','jan','genoa','plumed','gbeto','chuko','hcan','camel','mamel','mgd','cata','conq','boyar','tarkan','huszar','fish','gal','trn','cog','cart','king','eled','ele','ram','bomb','treb','mang','scor','wagon'])assert.equal(await partial.evaluate(k=>assetFrame(k,0,1,0,.3).animated,kind),false,'a failed motion sheet retains its painted base pose');
  for(const kind of ['huskarl','lbow','mgd','axe','woad','bers','saml','tk','jaguar','kamayuk','shotel','gbeto','obuch','jan','chuko','genoa','plumed','rattan','composite','urumi','chakram','serjeant','cata','boyar','leitis','tarkan','keshik','monaspa','conq','huszar','coust','mamel','kipchak','centurion','arambai','konnik','ele','ghulam','wagon','orgun','husswagon','ratha','rathaM','footkonnik']){
   const fallback=await partial.evaluate(k=>{

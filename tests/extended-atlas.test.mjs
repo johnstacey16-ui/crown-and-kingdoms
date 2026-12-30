@@ -143,3 +143,64 @@ test('animation index follows async atlas success, failure, validation and repla
  ctx.inspect.load('late','working.webp',anim(2));images[4].onload();
  assert.equal(ctx.inspect.frame('arc',0,0,0,0).img,images[4],'new valid atlas restores art');
 });
+
+test('screen changes retire pending images and select all resolved sides and saved forms',()=>{
+ const {source,sandbox}=headlessGame();
+ const images=[];
+ sandbox.Image=class {
+  constructor(){images.push(this)}
+  removeAttribute(){this.retired=true}
+ };
+ sandbox.pack=pack;
+ vm.runInNewContext(source+'\n'+readFileSync(new URL('../js/assets.js',import.meta.url),'utf8')+`
+  mode='title';loadAssetPack(pack);
+  globalThis.scope=artScope;
+  globalThis.change=(next,world)=>{mode=next;S=world;syncArtScope()};
+  globalThis.allSides=CIV.map((c,i)=>matchArtKinds({civ:[i]}).has(c.uu));
+ `,sandbox);
+ const {scope,change}=sandbox;
+ const wanted=id=>scope.records.get('painted-'+id).wanted;
+ assert.ok(sandbox.allSides.every(Boolean));
+ assert.equal(scope.pending,6);
+ assert.equal(images.length,4);
+ const stale=images[0].onload;
+ change('civilizations',null);
+ assert.equal(scope.pending,1);
+ stale();
+ assert.equal(scope.pending,1);
+ assert.ok(images[0].retired);
+ const world={civ:[0,36,29,39],us:[{k:'ratha'},{k:'kipchak'}]};
+ change('play',world);
+ for(const id of ['motion-houfnice','motion-footkonnik','motion-camelscout','motion-rathaM',
+  'elite-ratha','elite-kipchak','elite-konnik','house-ages','town-centre-ages','building-krepost'])assert.ok(wanted(id),id);
+ assert.ok(!wanted('elite-mgd'));
+ change('title',world);
+ assert.equal(scope.pending,6);
+ assert.ok(!wanted('elite-konnik'));
+ scope.network=world;
+ change('multiplayer',null);
+ assert.ok(wanted('elite-konnik'));
+});
+
+test('roster preload covers every training menu before and after upgrades in all four ages',()=>{
+ const {source,sandbox}=headlessGame();
+ vm.runInNewContext(source+'\n'+readFileSync(new URL('../js/assets.js',import.meta.url),'utf8')+`
+  const misses=new Set();
+  // Include the alliance grants for Condottieri, Kipchaks and Genitours.
+  for(let id=0;id<CIV.length;id++)for(const ally of [0,15,31,43]){
+   const civs=[id,ally],kinds=matchArtKinds({civ:civs});
+   for(const age of [0,1,2,3])for(const done of [0,1]){
+    const tech=new Proxy({},{get(){return done}});
+    for(const k of Object.keys(B)){
+     const units=trOf({k,t:0},civs,[tech,tech],[age,age],[['self','ally'],['ally','self']]);
+     for(const kind of units){
+      const key=SHIP_ART_FALLBACK[kind]||(kind==='mercKipchak'?'kipchak':kind);
+      if(!kinds.has(key))misses.add([id,ally,age,k,key].join('/'));
+     }
+    }
+   }
+  }
+  globalThis.missingTrainingArt=[...misses];
+ `,sandbox);
+ assert.deepEqual([...sandbox.missingTrainingArt],[]);
+});

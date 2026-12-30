@@ -5,7 +5,7 @@
 'use strict';
 
 const ART_REVISION = 'fedeb3f67333b8803598c33e048584374f5a22afd1b7566c8589f1982d43d656';
-const CACHE_NAME = 'ck-shell-v365-control-guides-' + ART_REVISION;
+const CACHE_NAME = 'ck-shell-v366-scoped-art-' + ART_REVISION;
 const CORE_ASSETS = [
   './assets/menu-portraits.webp',
   './assets/painted-motion-hulk.webp',

@@ -119,9 +119,9 @@ function createTitleSkirmish(){
  return field;
 }
 
+let city=null;
+function releaseTitleCity(){city?.removeAttribute?.('src');city=null}
 const titleBattle=(()=>{
- const city=new Image();
- city.src='./assets/kingdom-at-dusk.jpg';
  let field=null,last=null,carry=0;
  function disk(x,y,w,h,color){
   X.fillStyle=color;X.beginPath();X.ellipse(x,y,w,h,-.14,0,Math.PI*2);X.fill();
@@ -202,6 +202,7 @@ const titleBattle=(()=>{
   for(const p of scene.impacts)impact(p);
  }
  return function(g,now,reduced,active){
+  if(!city){city=new Image();city.src='./assets/kingdom-at-dusk.jpg'}
   if(!city.complete||!city.naturalWidth)return false;
   X.drawImage(city,g.dx,g.dy,g.w,g.h);
   if(!active||!ASSET.n){last=null;return true}
