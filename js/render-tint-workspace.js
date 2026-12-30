@@ -56,6 +56,7 @@ function unitTintSurface(slot,name,w,h){
  if(canvas&&(!ctx||ctx.isContextLost?.())){
   retireGraphicsSurface(canvas);canvas=null;ctx=null;
  }
+ const canvasStart=unitTraceStart();
  if(!canvas){
   canvas=document.createElement('canvas');ctx=null;
   GRAPHICS_TRACE.frame.transientSurfaces++;
@@ -64,6 +65,7 @@ function unitTintSurface(slot,name,w,h){
  if(canvas.width!==w)canvas.width=w;if(canvas.height!==h)canvas.height=h;
  if(resized)GRAPHICS_TRACE.frame.transientResizes++;
  if(!ctx)ctx=canvas.getContext('2d');
+ unitTraceEnd('unitCanvasMs',canvasStart);
  slot[name]=canvas;slot[name+'Context']=ctx;
  if(!ctx||ctx.isContextLost?.())return null;
  // The crop surface is reused with source-over compositing. Its transparent
@@ -82,7 +84,9 @@ function writeUnitTintOverflow(pixels,frame,team){
  if(index<0)return null;
  const slot=UNIT_TINT_WORKSPACE.slots[index]||(UNIT_TINT_WORKSPACE.slots[index]={});
  const canvas=unitTintSurface(slot,'tint',frame.w,frame.h);if(!canvas)return null;
- slot.tintContext.putImageData(pixels,0,0);if(slot.tintContext.isContextLost?.())return null;
+ const writeStart=unitTraceStart();
+ slot.tintContext.putImageData(pixels,0,0);
+ unitTraceEnd('unitWriteMs',writeStart);if(slot.tintContext.isContextLost?.())return null;
  canvas.paintedAtlas=true;canvas.paintedTeam=team;
  const source=canvas.paintedSourceFrame||(canvas.paintedSourceFrame={});
  source.x=frame.x;source.y=frame.y;source.w=frame.w;source.h=frame.h;
@@ -97,8 +101,9 @@ function unitTintCrop(art,w,h,mirror=false){
  const ctx=slot.cropContext,f=art.f;
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  if(mirror){ctx.translate(w,0);ctx.scale(-1,1)}
+ const cropStart=unitTraceStart();
  try{ctx.drawImage(art.img,f.x,f.y,f.w,f.h,0,0,w,h)}
- finally{if(mirror){ctx.scale(-1,1);ctx.translate(-w,0)}}
+ finally{unitTraceEnd('unitCropMs',cropStart);if(mirror){ctx.scale(-1,1);ctx.translate(-w,0)}}
  if(ctx.isContextLost?.())return null;
  return canvas;
 }
