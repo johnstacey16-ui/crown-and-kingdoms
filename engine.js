@@ -148,7 +148,15 @@ function frame2(now){
   if(GRAPHICS_RECOVERY.lost.size&&!window.CK_NET?.isRunning?.()){acc=0;return}
   if(checkGraphicsRestoreReadiness()&&mode==='play'){mode='pause';acc=0}
   const controlStart=timing?performance.now():0;
-  ctl(dt);
+  if(typeof syncArtScope==='function')syncArtScope();
+  const loading=()=>typeof artScope!=='undefined'&&(artScope.pending||artScope.fetching);
+  if(mode!=='play'||!loading()||window.CK_NET?.isRunning?.())ctl(dt);
+  if(typeof syncArtScope==='function')syncArtScope();
+  if(loading()&&(mode==='play'||mode==='pause')&&!window.CK_NET?.isRunning?.()){
+   acc=0;X=WORLD_X;X.setTransform(DPR,0,0,DPR,0,0);
+   X.fillStyle='#0c1723';X.fillRect(0,0,CW,CH);
+   tx('Preparing battlefield…',CW*.4,CH*.5,26,'#fff2cf');return;
+  }
   // Resume inputs keep their mappings, but cannot advance the simulation
   // until the restored native roster has passed its residency check.
   if(graphicsRestorePending()&&mode==='play'){mode='pause';acc=0}
@@ -220,7 +228,12 @@ try{
 rs();
 if(window.CK_STORAGE)window.CK_STORAGE.restoreMissing().then(()=>refreshSlots()).catch(()=>{});
 try{if('serviceWorker' in navigator&&window.location&&window.location.protocol==='https:')navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})}catch(e){}
-try{const ael=document.getElementById('ck-assets');if(ael&&ael.textContent&&ael.textContent.trim()!=='{}')loadAssetPack(JSON.parse(ael.textContent));if(window.CK_ASSETS)loadAssetPack(window.CK_ASSETS)}catch(e){};fetch('./assets/atlas-manifest.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Asset manifest unavailable');return r.json()}).then(pack=>{if(pack&&typeof pack==='object')loadAssetPack(pack)}).catch(()=>{});
+try{const ael=document.getElementById('ck-assets');if(ael&&ael.textContent&&ael.textContent.trim()!=='{}')loadAssetPack(JSON.parse(ael.textContent));if(window.CK_ASSETS)loadAssetPack(window.CK_ASSETS)}catch(e){};
+fetch('./assets/atlas-manifest.json',{cache:'no-cache'})
+ .then(r=>{if(!r.ok)throw Error('Asset manifest unavailable');return r.json()})
+ .then(pack=>{if(pack&&typeof pack==='object')loadAssetPack(pack)})
+ .catch(()=>{}) // Preserve procedural fallback when offline installation is incomplete.
+ .then(()=>{if(typeof artScope!=='undefined')artScope.fetching=false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause()});addEventListener('blur',autoPause);
 desktopInput.install();
 addEventListener('keydown',e=>{

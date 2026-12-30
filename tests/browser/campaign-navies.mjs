@@ -6,7 +6,8 @@ export async function checkCampaignNavies(browser,origin,output){
  const page=await browser.newPage({viewport:{width:960,height:850}});
  try{
   await page.goto(origin,{waitUntil:'networkidle'});
-  await page.waitForFunction(count=>typeof startScenario==='function'&&ASSET.n===count&&PAINT.terrain,EXPECTED_ATLASES);
+  await page.evaluate(()=>{ASSET.auditAll=true;syncArtScope()});
+ await page.waitForFunction(count=>typeof startScenario==='function'&&ASSET.n===count&&PAINT.terrain,EXPECTED_ATLASES);
   const result=await page.evaluate(()=>{
    startScenario(12);fog();mode='pause';
    const ships=S.us.filter(u=>u.k==='gal'&&u.hp>0),player=ships.find(u=>u.t===0);

@@ -143,3 +143,41 @@ test('animation index follows async atlas success, failure, validation and repla
  ctx.inspect.load('late','working.webp',anim(2));images[4].onload();
  assert.equal(ctx.inspect.frame('arc',0,0,0,0).img,images[4],'new valid atlas restores art');
 });
+
+test('screen changes retire pending images and select all resolved sides and saved forms',()=>{
+ const {source,sandbox}=headlessGame();
+ const images=[];
+ sandbox.Image=class {
+  constructor(){images.push(this)}
+  removeAttribute(){this.retired=true}
+ };
+ sandbox.pack=pack;
+ vm.runInNewContext(source+'\n'+readFileSync(new URL('../js/assets.js',import.meta.url),'utf8')+`
+  mode='title';loadAssetPack(pack);
+  globalThis.scope=artScope;
+  globalThis.change=(next,world)=>{mode=next;S=world;syncArtScope()};
+  globalThis.allSides=CIV.map((c,i)=>matchArtKinds({civ:[i]}).has(c.uu));
+ `,sandbox);
+ const {scope,change}=sandbox;
+ const wanted=id=>scope.records.get('painted-'+id).wanted;
+ assert.ok(sandbox.allSides.every(Boolean));
+ assert.equal(scope.pending,6);
+ assert.equal(images.length,4);
+ const stale=images[0].onload;
+ change('civilizations',null);
+ assert.equal(scope.pending,1);
+ stale();
+ assert.equal(scope.pending,1);
+ assert.ok(images[0].retired);
+ const world={civ:[0,36,29,39],us:[{k:'ratha'},{k:'kipchak'}]};
+ change('play',world);
+ for(const id of ['motion-houfnice','motion-footkonnik','motion-camelscout','motion-rathaM',
+  'elite-ratha','elite-kipchak','elite-konnik','house-ages','town-centre-ages','building-krepost'])assert.ok(wanted(id),id);
+ assert.ok(!wanted('elite-mgd'));
+ change('title',world);
+ assert.equal(scope.pending,6);
+ assert.ok(!wanted('elite-konnik'));
+ scope.network=world;
+ change('multiplayer',null);
+ assert.ok(wanted('elite-konnik'));
+});
