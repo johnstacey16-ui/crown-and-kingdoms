@@ -4,7 +4,7 @@ Read this from `development`. The owner resumed this handoff for the Xbox invest
 
 ## Where to resume
 
-1. Owner approved #311. [Release #312](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/312) published commit `207930165bf441880b2616163f11876c09400c61`. [GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52788467544) passed and GitHub recorded [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/GJ5bF1Q2dpyAiFqvYfytE7X8uzTd). Public page access was unavailable to the agent. Normal-mode sample received. Await probe and 2 MiB reuse samples.
+1. Owner approved #311. [Release #312](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/312) published commit `207930165bf441880b2616163f11876c09400c61`. [GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52788467544) passed and GitHub recorded [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/GJ5bF1Q2dpyAiFqvYfytE7X8uzTd). Public page access was unavailable to the agent. Normal and probe samples received. Await 2 MiB reuse results.
 2. Preserve #309 at `rollback/pre-311-8da92cb` (commit `8da92cb75b6e19707e96c7bd17c1621139d9dd95`, [deployment](https://vercel.com/acme-a675/crown-and-kingdoms/AH2LJRhM7eQopKDvRV8WAzjcoDoB)). Older #307 remains at `rollback/pre-309-5be1d30`. No shader work or further releases approved.
 3. Resolve the cause of READ before considering shaders. Compare cheap source reuse against the normal path first. One step per PR with before/after evidence from the same seeded battle. Stop for the owner's console test at each step. TILE, FOG and GAP come later.
 4. Preserve art, colour, animation, draw order, unit limits, AI, 30 Hz simulation, controls and saves. Use free services only. Keep Xbox results separate from browser timings and simulated counts.
@@ -41,6 +41,19 @@ Owner snapshot at 2400×1198, DPR 1.20, zoom 0.80, 100% scale, 325 units (133 dr
 Unit READ 5.1 ms, TINT 1.0, CANVAS 3.9, WRITE 4.8, CROP 3.3, DRAW 13.3. Frame read 331,810 px, 7 new tints / 10 crops, 6 / 10 evictions. Troop tints 63.8/64 MiB, 450 crops at 23.9/24 MiB. Entry pressure 0, pixel pressure 2, parent evictions 7. Retained 1162 canvases / 145 MiB, estimated with atlases 601.8 MiB, no losses.
 
 Normal mode has no source reuse enabled. The prior #309 capture had 214.5 ms READ and 1.0 ms NODE. Check for intermittent stalls across multiple samples. Avoid attributing this one-frame difference to the release or summing current breakdowns against preceding DRAW.
+
+## Release #312 · Series S Test 2, probe
+
+Owner snapshot at the same scale, zoom and DPR, 323 units (133 drawn), 240 buildings. RAF 550.5 ms, 1.82 FPS, smooth 2.6. SIM 53.5 ms / 8 ticks, DRAW 349.3 ms, WORLD 279.9 ms, NODE 1.0 ms, UNIT 211.0 ms, GAP 49.5 ms. No context losses. Frame 8 tints / 12 crops / 385,008 logical pixels. Crop occupancy 452, 24/24 MiB, 0 entry hits, 5 pixel hits, 6 parent evictions. UNIT READ 80.7 ms including the sampled 73.8 ms sync.
+
+| Control | n | Mean pixels | Atlas ms | Sync ms | Full ms | Repeat ms | CPU read ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Direct | 16 | 55k | 0.2 | — | 11.7 | 0.2 | 0.2 |
+| Sync | 16 | 61k | 0.2 | 7.2 | 0.2 | 0.3 | 0.2 |
+
+Single sample in ms: atlas 0.5, sync 73.8, full 0.4, repeat 0.5, CPU write 0.1, CPU read 0.4. Initial load decode ready 150.3 ms, outside this frame. Reported SAMPLE 761,533 px exceeds FRAME 385,008 px. The code includes the sample rectangle in FRAME, so exclude that sample size pending screenshot verification.
+
+Strong evidence of a first-read wait on pending atlas work or synchronisation. Specific driver, GPU transfer and re-decode causes are unresolved. The two windows sample different misses. Do not treat a one-pixel read as a speedup. Probe adds diagnostic work. Compare Test 3 with normal and include SOURCE REUSE hits and multiple frames before deciding on any change.
 
 ## Series S test links for release #312
 
