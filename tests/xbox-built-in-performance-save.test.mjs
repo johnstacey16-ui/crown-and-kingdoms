@@ -145,16 +145,16 @@ test('large battle stays out of ordinary saves and cannot replace a running matc
  const menus=readFileSync(new URL('../js/menus.js',import.meta.url),'utf8');
  const ui=readFileSync(new URL('../js/ui-screens.js',import.meta.url),'utf8');
  assert.match(benchmark,/const CK_SERIES_S_BATTLE_KEY='ck_series_s_prebattle_fixture_v1'/);
- assert.doesNotMatch(menus,/loadSeriesSLargeBattleSave/);assert.doesNotMatch(ui,/Large Battle Test Save/);
+ assert.match(menus,/loadSeriesSLargeBattleSave/);assert.match(ui,/Large Battle Test/);
 });
 
-test('seven title options stay above controller help text at Xbox screen heights',()=>{
+test('eight title options stay above controller help text at Xbox screen heights',()=>{
  const ui=readFileSync(new URL('../js/ui-screens.js',import.meta.url),'utf8');
  const ctx=vm.createContext({});
  vm.runInContext(ui.slice(ui.indexOf('const CK_TITLE_OPTIONS='),ui.indexOf('function drawSetup(){')),ctx);
  for(const height of [600,720,900,1080]){
   const width=Math.round(height*16/9);
-  for(let i=0;i<7;i++){
+  for(let i=0;i<8;i++){
    const l=ctx.titleLayout(width,height,i);
    assert.ok(l.visible>=1&&l.start<=i&&i<l.start+l.visible,'focused option stays visible');
    assert.ok(l.top+l.visible*l.rh<=l.detailY-10,'last painted entry clears description');
