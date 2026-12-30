@@ -4,13 +4,17 @@ Read this from `development`. The owner resumed this handoff for the Xbox invest
 
 ## Where to resume
 
+Owner approved #315 and [release #316](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/316). Production `d2952c36a237d6800b204c299e58623d03227f5d` passed [release checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52823345271) on its release branch and [Vercel deployment](https://vercel.com/acme-a675/crown-and-kingdoms/F4BAGqsL4YRHpnLW3DeDrDHfUm1W) succeeded. Rollback #314 verified at `rollback/pre-315-fc1609f`. Browser opened the [GPU test](https://crown-and-kingdoms.vercel.app/?unitRead=gpu). Await Xbox tick 610 results versus [normal](https://crown-and-kingdoms.vercel.app/). Confirm GPU ready or fallback. No default change or further release approved.
+
+## Previous checkpoint
+
 Owner approved [#313](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/313). [Release #314](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/314) published `fc1609f1ed0b2b3f13ff6cec30213151302547fb`. [GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52817273621) passed and [Vercel reported success](https://vercel.com/acme-a675/crown-and-kingdoms/H2HYbw9kzs3B9tjBzPbB3hMUixdn). Preserve #312 at `rollback/pre-313-2079301`. Owner supplied two comparisons, including reversed order at tick 610. Keep normal rendering as default. Test links for [normal](https://crown-and-kingdoms.vercel.app/) and [2 MiB reuse](https://crown-and-kingdoms.vercel.app/?unitRead=reuse&sourceMiB=2). The owner subsequently approved the toggle prototype only. Historical approval notes below predate this step.
 
-### Current checkpoint · draft [#315](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/315)
+### Prototype evidence · merged [#315](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/315)
 
-Branch `test/series-s-webgl-tint` at `ed1dc34` from `77664ec`. [Focused validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52822622399) passed. Production remains #314. The GPU URL parameter has no effect on that release.
+Branch `test/series-s-webgl-tint` at `ed1dc34` from `77664ec`. [Focused validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52822622399) passed. Superseded by #316.
 
-Hold for owner review. No merge or deployment approved. Default remains CPU. Local Large Battle Test only with `?unitRead=gpu`. WebGL2 fills visible troop cache misses and Canvas2D retains draw order. One-time synthetic checks calibrate alpha and compare all four palettes. Unsupported devices, parity failure or GL loss use CPU. Reserve 2 MiB from crops for the GL buffers and textures (~1.33 MiB nominal, driver allocations unknown).
+Released for testing. Default remains CPU. Local Large Battle Test only with `?unitRead=gpu`. WebGL2 fills visible troop cache misses and Canvas2D retains draw order. One-time synthetic checks calibrate alpha and compare all four palettes. Unsupported devices, parity failure or GL loss use CPU. Reserve 2 MiB from crops for the GL buffers and textures (~1.33 MiB nominal, driver allocations unknown).
 
 #### Seeded operation counts
 Run `node scripts/profile-unit-cache.mjs off 4 7 --callbacks --order` and repeat with `gpu 4 7 --callbacks --order --model-gpu`. The model stubs GPU output. Over 80 measured draws after 40 warmups, CPU read pixels fell from 19,433,617 to 1,230,250 (373 modeled GPU tints). Crops rose 617 → 703 and crop evictions 603 → 718. Both created 395 tints and ended with 207 units, 72 visible. Identical 13,872 unit draw calls by simulation index, team, type and coordinates across 120 draws. Without the stub the headless fallback retained all 19,433,617 read pixels.
