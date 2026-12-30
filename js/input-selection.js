@@ -253,10 +253,21 @@ const military=s.filter(u=>S.us.includes(u)&&isMil(u));
 if(military.length<2||military.length!==s.length)return;
 reformMilitarySelection(military)}
 function siteMenu(wx,wy){const t=pick(wx,wy),it=[],mk=(l,fn)=>it.push({l,c:{},lk:'',fn:()=>{menu=null;fn()}});const give=(arr,fn)=>{if(!arr.length)return note('No such units');const sv=S.sel;S.sel=arr;fn();S.sel=sv};
-const mil=()=>S.us.filter(u=>isMil(u)&&!isSiegeOrderUnit(u.k)&&!U[u.k].sh),sg=()=>S.us.filter(u=>isMil(u)&&isSiegeOrderUnit(u.k)),nv=()=>S.us.filter(u=>isMil(u)&&U[u.k].sh);
-if(t&&t.t>0){mk('Attack with military',()=>give(mil(),()=>orderSel(t,wx,wy)));mk('Attack with siege',()=>give(sg(),()=>orderSel(t,wx,wy)));mk('Attack with navy',()=>give(nv(),()=>orderSel(t,wx,wy)));if(!t.q)mk('Send Monk to convert',()=>give(S.us.filter(u=>u.t===0&&!u.ld&&u.k==='mon'),()=>orderSel(t,wx,wy)))}
+const mil=()=>S.us.filter(u=>isMil(u)&&!isSiegeOrderUnit(u.k)&&!U[u.k].sh);
+// Resolve availability on opening, then recheck ownership and life on confirmation.
+const siege=u=>isMil(u)&&isSiegeOrderUnit(u.k),navy=u=>isMil(u)&&U[u.k].sh;
+const hasSiege=!t?.amt&&S.us.some(siege),hasNavy=!t?.amt&&S.us.some(navy);
+if(t&&t.t>0){mk('Attack with military',()=>give(mil(),()=>orderSel(t,wx,wy)));
+if(hasSiege)mk('Attack with siege',()=>give(S.us.filter(siege),()=>orderSel(t,wx,wy)));
+if(hasNavy)mk('Attack with navy',()=>give(S.us.filter(navy),()=>orderSel(t,wx,wy)));
+if(!t.q)mk('Send Monk to convert',()=>give(S.us.filter(u=>u.t===0&&!u.ld&&u.k==='mon'),()=>orderSel(t,wx,wy)))}
 else if(t&&t.amt>0){const selected=S.sel.filter(u=>u.t===0&&u.k==='vil'&&u.hp>0&&!u.ld);mk(selected.length?'Send selected villagers to gather ('+selected.length+')':'Send Villager to gather',()=>{if(selected.length)give(selected,()=>orderSel(t,wx,wy));else{const v=nearV(wx,wy);if(v)give([v],()=>orderSel(t,wx,wy));else note('No villagers')}});const dk=[41,42].includes(S.civ?.[0])&&(['w','g','s'].includes(t.k)||t.k==='f'&&t.an)?'mule':t.k==='w'?'lumber':(t.k==='g'||t.k==='s')?'mine':'mill';mk('Build '+B[dk].n+' here',()=>{const v=nearV(wx,wy);if(!v)return note('No villagers');S.sel=[v];place={k:dk}});mk('Send flare',()=>{S.flare={x:wx,y:wy,t:S.t};note('Flare sent')})}
-else{if(t&&t.t===0&&t.sh&&t.hp<U[t.k].hp)mk('Repair damaged ship',()=>{const vs=S.sel.filter(u=>u.k==='vil');if(vs.length)give(vs,()=>orderSel(t,wx,wy));else note('Select villagers to repair the ship')});mk('Build...',()=>{const v=nearV(wx,wy);if(!v)return note('No villagers');S.sel=[v];openMenu();if(menu){menu.rad=1;menu.pg=0}});mk('Send military here',()=>give(mil(),()=>orderSel(null,wx,wy)));mk('Attack-move military here',()=>give(mil(),()=>patrol(wx,wy,true)));mk('Attack-move siege here',()=>give(sg(),()=>patrol(wx,wy,true)));mk('Attack-move navy here',()=>give(nv(),()=>patrol(wx,wy,true)));mk('Send navy here',()=>give(nv(),()=>orderSel(null,wx,wy)));mk('Send siege here',()=>give(sg(),()=>orderSel(null,wx,wy)));mk('Send Villager here',()=>{const v=nearV(wx,wy);if(v)give([v],()=>orderSel(null,wx,wy))})}
+else{if(t&&t.t===0&&t.sh&&t.hp<U[t.k].hp)mk('Repair damaged ship',()=>{const vs=S.sel.filter(u=>u.k==='vil');if(vs.length)give(vs,()=>orderSel(t,wx,wy));else note('Select villagers to repair the ship')});mk('Build...',()=>{const v=nearV(wx,wy);if(!v)return note('No villagers');S.sel=[v];openMenu();if(menu){menu.rad=1;menu.pg=0}});mk('Send military here',()=>give(mil(),()=>orderSel(null,wx,wy)));mk('Attack-move military here',()=>give(mil(),()=>patrol(wx,wy,true)));
+if(hasSiege)mk('Attack-move siege here',()=>give(S.us.filter(siege),()=>patrol(wx,wy,true)));
+if(hasNavy)mk('Attack-move navy here',()=>give(S.us.filter(navy),()=>patrol(wx,wy,true)));
+if(hasNavy)mk('Send navy here',()=>give(S.us.filter(navy),()=>orderSel(null,wx,wy)));
+if(hasSiege)mk('Send siege here',()=>give(S.us.filter(siege),()=>orderSel(null,wx,wy)));
+mk('Send Villager here',()=>{const v=nearV(wx,wy);if(v)give([v],()=>orderSel(null,wx,wy))})}
 return{title:t&&t.t>0?'Target':t&&t.amt>0?'Resource':'Command',i:0,items:it}}
 function openRadial(wx,wy){cancelGameplayGestures();const target=pick(wx,wy),hasVillagers=S.sel.some(u=>u.t===0&&u.k==='vil'&&u.hp>0&&!u.ld);if(target&&target.amt>0&&canGatherResource('vil',target)&&hasVillagers){menu=siteMenu(wx,wy)}else if(S.sel.length){openMenu()}else{menu=siteMenu(wx,wy)}if(menu){menu.rad=1;menu.pg=0}}
 function openVillagerPriorityWheel(){

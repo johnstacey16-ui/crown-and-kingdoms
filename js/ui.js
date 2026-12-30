@@ -763,7 +763,7 @@ if(menu&&!menu.rad){
 /* Controller command overlays: js/ui-commands.js. */
 
 /* Shared canvas text primitive used by menus, HUD and engine overlays. */
-function tx(s,x,y,sz=20,c='#fff',al='left'){X.font=`bold ${sz}px system-ui,sans-serif`;X.fillStyle=c;X.textAlign=al;X.fillText(s,x,y)}
+function tx(s,x,y,sz=20,c='#fff',al='left',maxWidth){X.font=`bold ${sz}px system-ui,sans-serif`;X.fillStyle=c;X.textAlign=al;if(maxWidth)X.fillText(s,x,y,maxWidth);else X.fillText(s,x,y)}
 
 /* Draw only the selected first march, only while adding waypoints.
  * Original A* waypoints stay on the unit and in saves; this read-only preview

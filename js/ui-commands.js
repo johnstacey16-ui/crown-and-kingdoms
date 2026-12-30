@@ -103,6 +103,27 @@ function commandLabelFit(value,width,size){
  const label=String(value??''),limit=Math.max(1,Math.floor(Math.max(0,width)/(Math.max(1,size)*.62)));
  return label.length<=limit?label:label.slice(0,Math.max(0,limit-1))+'…';
 }
+function commandCost(it){
+ return it.lk||(Object.values(it.c||{}).some(n=>n>0)?cs(it.c):'');
+}
+// Wrap near the midpoint, with Canvas maxWidth for unusually long words.
+function drawCommandLabel(label,x,y,width,size,color){
+ const text=String(label??'');
+ X.font=`bold ${size}px system-ui,sans-serif`;
+ const measure=s=>X.measureText?.(s)?.width??s.length*size*.62;
+ let split=0;
+ if(measure(text)>width){
+  let best=Infinity;
+  for(let i=1;i<text.length-1;i++)if(text[i]===' '){
+   const longest=Math.max(measure(text.slice(0,i)),measure(text.slice(i+1)));
+   if(longest<best){best=longest;split=i}
+  }
+ }
+ if(split){
+  tx(text.slice(0,split),x,y-size/2,size,color,'center',width);
+  tx(text.slice(split+1),x,y+size/2,size,color,'center',width);
+ }else tx(text,x,y,size,color,'center',width);
+}
 function compactCommandLayout(width,height,count,selected){
  const w=Math.max(200,Math.min(560,width-24));
  const rh=48,visible=Math.min(count,Math.max(1,Math.floor((height-154)/rh)));
@@ -240,11 +261,11 @@ function drawCompactRadialMenu(m,items,a0,n,pg,pageCount,title){
    X.fillStyle=CK_COMMAND_UI.focus;X.fillRect(x+15,yy+8,4,l.rh-20);
   }
   drawCommandArt(X,it.l,x+30,yy+22,20);
-  tx(commandLabelFit(it.l,w-163,16),x+47,yy+30,16,
+  const cost=commandCost(it),width=w-(cost?163:65);
+  drawCommandLabel(it.l,x+47+width/2,yy+27,width,16,
    it.lk?CK_COMMAND_UI.muted:selected?CK_COMMAND_UI.cream:CK_COMMAND_UI.text);
-  const cost=it.lk||cs(it.c);
-  tx(commandLabelFit(cost,98,13),x+w-18,yy+29,13,
-   it.lk?CK_COMMAND_UI.danger:CK_COMMAND_UI.muted,'right');
+  if(cost)tx(cost,x+w-18,yy+29,13,
+   it.lk?CK_COMMAND_UI.danger:CK_COMMAND_UI.muted,'right',98);
  }
  const selectedItem=items[focus],info=selectedItem?(DS[selectedItem.l]||''):'';
  const hint=n?buttonHint('A: confirm   Y: page   B: close','Enter: confirm   Tab: page   Esc: close'):
@@ -271,7 +292,7 @@ function drawDesktopBuildGrid(m,items){
   if(cw>100)drawCommandArt(X,it.l,left+cw-25,top+rh*.25,18);
   tx(commandLabelFit(it.l,cw-16,font),left+8,top+rh*.59,font,CK_COMMAND_UI.text);
   const small=Math.min(13,font);
-  tx(commandLabelFit(it.lk||cs(it.c),cw-16,small),left+8,top+rh*.83,small,it.lk?CK_COMMAND_UI.danger:CK_COMMAND_UI.muted);
+  tx(commandLabelFit(commandCost(it),cw-16,small),left+8,top+rh*.83,small,it.lk?CK_COMMAND_UI.danger:CK_COMMAND_UI.muted);
  });
  tx(commandLabelFit('Press a key or click to choose    •    Esc to cancel',w-32,14),CW/2,y+h-16,14,CK_COMMAND_UI.muted,'center');
 }
@@ -292,8 +313,9 @@ X.fillStyle=sel?CK_COMMAND_UI.selected:'rgba(60,44,24,.95)';X.fillRect(x-w/2,y-h
 if(desktop)desktopInput.region(x-w/2,y-h/2,w,h,a0+j);
 X.strokeStyle=sel?CK_COMMAND_UI.focus:CK_COMMAND_UI.brass;X.lineWidth=sel?3:1.5;X.strokeRect(x-w/2,y-h/2,w,h);
 drawCommandArt(X,it.l,x-w/2+14,y-4,19);
-tx(commandLabelFit(it.l,w-31,15),x+7,y-3,15,it.lk?CK_COMMAND_UI.muted:CK_COMMAND_UI.text,'center');
-tx(commandLabelFit(it.lk||cs(it.c),w-8,12),x,y+13,12,it.lk?CK_COMMAND_UI.danger:CK_COMMAND_UI.cream,'center')});
+const cost=commandCost(it);
+drawCommandLabel(it.l,x+11,y+(cost?-4:5),w-31,cost?14:16,it.lk?CK_COMMAND_UI.muted:CK_COMMAND_UI.text);
+if(cost)tx(cost,x,y+19,12,it.lk?CK_COMMAND_UI.danger:CK_COMMAND_UI.cream,'center',w-8)});
 const sit=items[Number.isInteger(m.i)?m.i:0];if(sit)tx(commandLabelFit(DS[sit.l]||'',Math.min(2*R,540),15),cx,cy+R*.26,15,CK_COMMAND_UI.muted,'center');tx(desktop?'Click or Enter to confirm    Shift trains five    Tab changes page    Esc closes':buttonHint('Left stick: choose    A: confirm    LT+A: train x5    Y: switch page    X: cancel last    B or release RT: close'),cx,CH-135,17,CK_COMMAND_UI.muted,'center')}
 
 
