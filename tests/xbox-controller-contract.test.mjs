@@ -797,7 +797,7 @@ function optionFixture(width,height,stored){
 test('fresh settings keep the opening view readable and effects above music without writing preferences',()=>{
  for(const [w,h] of [[800,450],[1280,720],[1920,1080],[3840,2160]]){const z=.8;
   const {run,values,storage}=optionFixture(w,h);
-  assert.deepEqual(values(),{zm:z,TW:64*z,TH:32*z,VOL:{m:.8,mu:.4,sf:.8,am:.5},ui:.8,br:1,camspd:1,cspd:1,dz:.18,dzr:.18,gs:1,gq:1,perfRenderScale:1,msz:2,diff:1,snd:1,mus:1});
+  assert.deepEqual(values(),{zm:z,TW:64*z,TH:32*z,VOL:{m:.8,mu:.4,sf:.8,am:.5},ui:.8,br:1,camspd:1,cspd:1,dz:.18,dzr:.18,gs:1,gq:1,perfRenderScale:1,msz:1,diff:1,snd:1,mus:1});
   assert.equal(storage.has('ck_set'),false);
   run('innerWidth=1920;innerHeight=1080;rs()');
   assert.equal(values().zm,z);
@@ -818,7 +818,7 @@ test('partial settings use startup defaults per missing or invalid channel',()=>
  const {values}=optionFixture(1280,720,{vol:{m:null,mu:0,sf:42},zm:0,dz:-1});
  const s=values();
  assert.deepEqual(s.VOL,{m:.8,mu:0,sf:.8,am:.5});
- assert.equal(s.zm,.8);assert.equal(s.dz,.18);assert.equal(s.msz,2);
+ assert.equal(s.zm,.8);assert.equal(s.dz,.18);assert.equal(s.msz,1);
 });
 test('turning off sound silences already playing ambience and music without waiting for another tick',()=>{
  const {run}=optionFixture(1280,720);
@@ -831,4 +831,17 @@ test('turning off sound silences already playing ambience and music without wait
    sound.a();sound.r();`);
  assert.deepEqual(Array.from(run('targets')),[0,.8]);
  assert.equal(run('pauses'),1);
+});
+
+test('new skirmishes default to two kingdoms on Medium and keep larger choices',()=>{
+ const {run}=optionFixture(1920,1080);
+ run('seedOv=12345;start()');
+ assert.equal(run('S.teamN'),2);
+ assert.equal(run('W'),96);
+ assert.equal(run('H'),96);
+ const restored=optionFixture(1920,1080,{kingdoms:4,msz:3});
+ assert.equal(restored.run('kingdoms'),4);
+ assert.equal(restored.run('SZ[msz]'),176);
+ assert.equal(optionFixture(1920,1080,{kingdoms:3,msz:2}).run('SZ[msz]===128&&kingdoms===3'),true);
+ assert.equal(optionFixture(1920,1080,{kingdoms:5}).run('kingdoms'),2);
 });

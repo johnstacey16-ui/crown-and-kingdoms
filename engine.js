@@ -205,7 +205,7 @@ try{
   dz=setting(st.dz,.05,.4,dz);
   dzr=setting(st.dzr,.05,.4,dzr);
   aip=cl(st.aip|0,0,6);
-  kingdoms=[2,3,4].includes(st.kingdoms)?st.kingdoms:4;
+  kingdoms=[2,3,4].includes(st.kingdoms)?st.kingdoms:kingdoms;
   startRes=cl(st.startRes|0,0,5);
   startArmy=cl(st.startArmy|0,0,3);
   startAge=cl(st.startAge|0,0,3);
