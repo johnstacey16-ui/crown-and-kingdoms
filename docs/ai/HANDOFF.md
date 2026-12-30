@@ -20,7 +20,9 @@ Only the local Large Battle Test opts in via `?unitRead=bitmap`. Its loading gat
 
 After a separately approved release run normal, bitmap, bitmap, normal from fresh loads with the same camera, 0.89 zoom and seed 202692. Resume each Large Battle Test and capture the full panel near TICK 610. Record bitmap status and count, memory, context losses, visual differences, last 60 mean/median/P95/max, session READ, stage means and frame counts, UNIT, SIM and GAP. Treat fallback as a separate result.
 
-Local subset passed 105 tests. A temporary seeded headless model at zoom 0.89, seven ticks per callback, matched the normal sequence of 13,872 unit draws across 120 callbacks. The final 80 draws in both runs made 395 tints, 617 crops and read 19,433,617 pixels. These counts do not measure preparation time or console speed. Hosted Chrome comparison pending.
+Local subset passed 105 tests. A temporary seeded headless model at zoom 0.89, seven ticks per callback, matched the normal sequence of 13,872 unit draws across 120 callbacks. The final 80 draws in both runs made 395 tints, 617 crops and read 19,433,617 pixels. These counts do not measure preparation time or console speed.
+
+[PR #317](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/317) targets development. [Hosted focused validation at 8aedcc61](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52830371739) passed 2,465 tests, none skipped. Linux headless Chrome 159 compared all 11 complete WebP sheets in all four team colours. The test verified use of the bitmap source, compared 101,056,512 tinted pixels and found zero differing RGBA bytes. Lifecycle tests cover deduplication, partial failure, unsupported browsers, timeout, late completion and exit. This establishes Chrome pixel parity for those sheets. Console performance, real memory use and Xbox visual acceptance remain open. Stop here for John's review.
 
 ## Previous handover at 3fe8d146 · instructions below are historical
 
