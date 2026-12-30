@@ -238,7 +238,8 @@ const CK_TITLE_OPTIONS=Object.freeze([
  ['Options','Adjust your game, graphics and audio settings.'],
  ['Controls','Learn keyboard, mouse and controller commands.'],
  ['About','Discover Crown & Kingdoms.'],
- ['Multiplayer','Gather allies or challenge rival kingdoms.']
+ ['Multiplayer','Gather allies or challenge rival kingdoms.'],
+ ['Large Battle Test','372 units and 238 buildings. Resume to measure FPS.']
 ]);
 let ckTitleScene=null;
 let ckTitleMotionPreference=null;

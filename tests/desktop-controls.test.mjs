@@ -154,10 +154,16 @@ test('keyboard, Xbox and PlayStation guides fit each page and keep every instruc
  }
 });
 
-test('title navigation wraps between New Game and Multiplayer without diagnostics',()=>{
+test('title navigation wraps to the battle below Multiplayer and A opens it paused',()=>{
  const {run}=fixture();
  run("mode='title';ti=0;E=[];E[12]=true;titleCtl()");
- assert.equal(run('CK_TITLE_OPTIONS[ti][0]'),'Multiplayer');
+ assert.equal(run('CK_TITLE_OPTIONS[ti-1][0]'),'Multiplayer');
+ assert.equal(run('CK_TITLE_OPTIONS[ti][0]'),'Large Battle Test');
  run('E=[];E[13]=true;titleCtl()');
  assert.equal(run('ti'),0);
+ run('E=[];E[12]=true;titleCtl();E=[];E[0]=true;titleCtl()');
+ assert.equal(run('mode'),'pause');
+ assert.equal(run('S.us.length'),372);
+ assert.equal(run('S.bs.length'),238);
+ assert.equal(run('perfHud'),1);
 });
