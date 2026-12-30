@@ -368,7 +368,8 @@ export function checkPlan(mode='quick',testFiles=[]){
   for(const file of [...testFiles].sort()){
    if(!/^tests\/[A-Za-z0-9._-]+\.test\.mjs$/.test(file)||file.includes('..'))
     throw Error('Unsafe regression file: '+file);
-   jobs.push({label:file,file,args:[],env:{CK_SKIP_CAMPAIGN:'1'}});
+   const runner=file==='tests/simulation-smoke.test.mjs'?'tests/helpers/simulation-groups.mjs':file;
+   jobs.push({label:file,file:runner,args:[],env:{CK_SKIP_CAMPAIGN:'1'}});
   }
  }
  if(mode==='focused')jobs.push({label:'Focused game, controller and graphics contracts',

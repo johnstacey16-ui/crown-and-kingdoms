@@ -1,3 +1,4 @@
+import {simulationGroups} from './helpers/simulation-groups.mjs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {headlessGame} from './helpers/headless-game.mjs';
@@ -9,6 +10,8 @@ assert.ok(source.length > 200000, 'The external real game engine must be present
 const harness = `
 ${campaignConstruction}
 ${campaignScouting}
+// Preserve the four-kingdom smoke fixture even when menu defaults change.
+kingdoms = 4; msz = 2;
 let aiPeak = {};
 const aiMilitaryCount = (team) => S.us.filter((u) => u.t === team && u.hp > 0 && u.k !== 'vil' && !U[u.k].sh && !['king', 'cart', 'mon'].includes(u.k)).length;
 globalThis.__CK_TEST__ = {
@@ -1802,6 +1805,7 @@ globalThis.__CK_TEST__ = {
     return { requested: count, added, units: S.us.length, ticks, elapsedMs, time: S.t, mapSize: W, combat };
   },
   runFourKingdomMassBattle(populationPerTeam = 500, ticks = 30) {
+    kingdoms = 4;
     this.start(24680);
     if (S.teamN !== 4) throw new Error('Mass battle requires exactly four kingdoms');
     S.us.length = 0;
@@ -2006,13 +2010,25 @@ const playCampaignScenarioTimed = (index, maxSeconds) => {
 };
 const requestedMission = process.env.CK_MISSION === undefined ? null : Number(process.env.CK_MISSION);
 if (requestedMission !== null) assert.ok(Number.isInteger(requestedMission) && requestedMission >= 0 && requestedMission < 19, 'CK_MISSION must be an integer from 0 to 18');
-const skipCampaignPlaythroughs = process.env.CK_SKIP_CAMPAIGN === '1';
+const selectedGroup = process.env.CK_SMOKE_GROUP;
+if (selectedGroup !== undefined) {
+  assert.ok(simulationGroups.includes(selectedGroup), 'Unknown CK_SMOKE_GROUP: ' + selectedGroup);
+  assert.equal(requestedMission, null, 'CK_MISSION cannot be combined with CK_SMOKE_GROUP');
+}
+const executedGroups = new Set();
+function runGroup(name) {
+  if (requestedMission !== null || (selectedGroup !== undefined && selectedGroup !== name)) return false;
+  executedGroups.add(name);
+  return true;
+}
+const skipCampaignPlaythroughs = selectedGroup !== undefined || process.env.CK_SKIP_CAMPAIGN === '1';
 assert.ok(!(skipCampaignPlaythroughs && requestedMission !== null), 'CK_MISSION cannot be combined with CK_SKIP_CAMPAIGN=1');
 const shouldRunCampaignMission = index => !skipCampaignPlaythroughs && (requestedMission === null || requestedMission === index);
-if (skipCampaignPlaythroughs) console.log('campaign-playthrough-mode: skipped all 19 scripted playthroughs (CK_SKIP_CAMPAIGN=1)');
+if (selectedGroup) console.log('simulation-smoke group: ' + selectedGroup);
+else if (skipCampaignPlaythroughs) console.log('campaign-playthrough-mode: skipped all 19 scripted playthroughs (CK_SKIP_CAMPAIGN=1)');
 else if (requestedMission !== null) console.log('campaign-playthrough-mode: running mission '+(requestedMission+1)+' only (CK_MISSION='+requestedMission+')');
 
-if (requestedMission === null) {
+if (runGroup('rules')) {
 assert.ok(game, 'Test hooks must be attached after the real game script initialises');
 const kingHill = game.exerciseKingHillControl();
 assert.ok(kingHill.contestedProgress.every(value => value === 0), 'Contested hill control must reset every kingdom progress counter');
@@ -2239,6 +2255,9 @@ for (const goal of campaignBefore.requiredGoals) {
 assert.equal(campaignAfter.gameOver, 'win', 'Completing all First Hearth objectives should trigger the real mission-win state');
 console.log(`campaign-smoke: First Hearth completed; objectives=${campaignBefore.requiredGoals.join(',')}, result=${campaignAfter.gameOver}`);
 
+}
+
+if (runGroup('ai')) {
 game.start(123456);
 const aiBefore = game.state();
 for (let tick = 0; tick < 21600; tick += 1) game.tick(1 / 30);
@@ -2310,6 +2329,9 @@ assert.equal(farmAfter.wood, 0, 'Automatic farm reseeding must charge 60 wood');
 assert.ok(farmAfter.amount >= 175, 'The exhausted farm should be replenished with its base food capacity');
 console.log(`farm-reseed-smoke: depleted farm replenished to ${farmAfter.amount} food for 60 wood`);
 
+}
+
+if (runGroup('maps')) {
 const generatedMaps = [];
 for (let mapIndex = 0; mapIndex < 12; mapIndex += 1) {
   const result = game.startMap(73000 + mapIndex, mapIndex, 4);
@@ -2711,7 +2733,7 @@ for (const [index, label] of [[4, 'Siege of Kronburg'], [8, 'Crown of Ashford'],
   console.log('campaign-scripted-playthrough: '+label+' '+(result.over === 'win' ? 'won' : result.over === 'lose' ? 'ended in defeat; simple-bot winnability remains unverified' : 'timed out; simple-bot winnability remains unverified')+' after '+result.campaignTime.toFixed(1)+' simulated seconds; objectives='+result.objectives.filter(objective => objective.complete).length+'/'+result.objectives.length+(index===4?'; finalSiege='+JSON.stringify({remainingRams:result.kronburg.playerTroops.ram,enemyCastle:result.kronburg.enemyCastle,enemyTown:result.kronburg.enemyTown}):index===8?'; finalAssault='+JSON.stringify(result.ashford):index===9?'; finalAssault='+JSON.stringify(result.greywatch):''));
 }
 
-if (requestedMission === null) {
+if (runGroup('maps')) {
 // Exercise campaign event dispatch itself, not just the shape of event definitions.
 // The first timed tutorial event must fire when due and remain one-shot afterwards.
 const timedCampaignEvent = game.exerciseTimedCampaignEvent();
@@ -2773,6 +2795,13 @@ for (const layout of [2, 4, 12, 13]) {
 }
 console.log('generated-map-matrix: '+generatedMapAudits.length+' named layouts passed four-kingdom connectivity; Twin Rivers, Island Reach, Kings Causeway and Broken Isles also passed two/three-kingdom starts');
 
+}
+
+// The original smoke continued on the small Broken Isles map left by the
+// layout matrix. Recreate that map when running either later group alone.
+if (selectedGroup === 'war' || selectedGroup === 'stress') game.startLayout(13, 4);
+
+if (runGroup('war')) {
 const skirmish = timed('four-kingdom-skirmish', () => game.runSkirmish(60));
 assert.equal(skirmish.teams, 4, 'Long skirmish stress test must include four kingdoms');
 assert.ok(skirmish.time >= 59.9, 'Skirmish stress test must advance at least 60 simulated seconds');
@@ -2839,6 +2868,9 @@ for (const shelter of townBellAudit.occupancy) {
 }
 console.log('town-bell-behaviour: '+townBellAudit.assigned+' villagers assigned across '+townBellAudit.occupancy.length+' shelters with no capacity overbooking');
 
+}
+
+if (runGroup('stress')) {
 // Warm both sides of the 64-unit separation threshold before recording timed samples.
 game.benchmarkArmy(100, 30);
 game.benchmarkArmy(400, 30);
@@ -2897,6 +2929,8 @@ console.log('four-kingdom-mass-battle: '+massBattle.requestedTotal+' units, 500/
 
 // This assertion deliberately lives outside every execution-mode guard. A
 // misplaced scope must fail rather than produce a green no-op mission run.
+assert.deepEqual([...executedGroups], requestedMission !== null ? [] : selectedGroup ? [selectedGroup] : simulationGroups,
+  'Every requested simulation group must run');
 const expectedMissions = skipCampaignPlaythroughs ? [] : requestedMission === null
   ? Array.from({length:19}, (_, index) => index) : [requestedMission];
 assert.deepEqual(campaignPlaythroughResults.map(result => result.mission).sort((a,b) => a-b), expectedMissions,

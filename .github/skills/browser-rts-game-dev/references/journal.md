@@ -34,6 +34,8 @@ Use the same recipient lists for AI demand and combat. Test reload separately fr
 
 [768d3d2](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/768d3d214290a51725802704cfb057e58ddfd320) passed both stance transitions in the AI team loop and the 43-civilization Elite recipient check. Verify that stance changes preserve targets and cooldowns. Apply passive healing before retreat and automatic work can return early. Balance and console checks remain open.
 
+2026-12-30 · 149ae0c1. Run isolated smoke groups with explicit four-team fixtures. Keep cleanup candidates for review.
+
 ## 2026-12-26 — Regional infantry
 
 [b28e392](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/b28e3924b92342da331cc638eb3b5988929811d5) passed all 13 Byzantine tests. Exercise both host and projected orders, preserve wounds across rank changes and distinguish live combat from building attacks when awarding gold. Test procedural portraits separately from painted inventory. Painted Guard motion and console acceptance remain open.
