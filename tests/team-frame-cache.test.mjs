@@ -493,3 +493,41 @@ test('GPU half-byte corrections are sorted and reproduce the CPU palette',()=>{
   if(t===2)assert.ok(last>=0);
  });
 });
+
+test('bitmap preparation deduplicates roster, falls back per sheet and closes on exit',async()=>{
+ const {sandbox:s,f}=readTrial('bitmap');
+ s.S={us:[{k:'mil'},{k:'mil'},{k:'arc'}]};
+ const img={naturalWidth:10,naturalHeight:10},other={...img};
+ let made=0,closed=0;
+ const bitmap={width:10,height:10,close(){closed++}};
+ s.createImageBitmap=async source=>{made++;if(source===other)throw Error('decode');return bitmap};
+ s.sources=[img,other];
+ vm.runInContext("artScope.fetching=false;ASSET.atl['painted-motion-mil']={img:sources[0],ok:true};ASSET.atl['painted-motion-arc']={img:sources[1],ok:true}",s);
+ assert.equal(s.waitingForBattleBitmaps(),false);
+ s.beginBattleBitmaps(s.S);
+ assert.equal(s.waitingForBattleBitmaps(),true);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(s.waitingForBattleBitmaps(),false);
+ assert.equal(made,2);
+ assert.deepEqual({...s.bitmapSummary()},{status:'fallback',count:1,total:2,bytes:400});
+ const draws=[],ctx={drawImage(src){draws.push(src)}};
+ s.drawBattleSource(ctx,img,f);s.drawBattleSource(ctx,other,f);
+ assert.equal(draws[0],bitmap);assert.equal(draws[1],other);
+ s.mode='title';s.waitingForBattleBitmaps();
+ assert.equal(closed,1);assert.equal(s.bitmapSummary(),null);
+ s.mode='pause';s.S.us.length=1;
+ s.beginBattleBitmaps(s.S);s.waitingForBattleBitmaps();s.closeBattleBitmaps();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(closed,2);
+ s.createImageBitmap=undefined;s.beginBattleBitmaps(s.S);
+ assert.equal(s.waitingForBattleBitmaps(),false);assert.equal(s.bitmapSummary().status,'fallback');
+});
+
+test('real Chrome compares every troop sheet in four team colours',async t=>{
+ if(!process.env.GITHUB_ACTIONS&&!process.env.CK_CHROME)return t.skip('Set CK_CHROME to a Chrome executable');
+ const {compareBitmapSheets}=await import('./helpers/bitmap-browser.mjs');
+ const result=await compareBitmapSheets();
+ assert.equal(result.sheets,11);assert.equal(result.comparisons,44);
+ assert.equal(result.mismatches,0);
+ t.diagnostic(JSON.stringify(result));
+});

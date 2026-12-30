@@ -2,7 +2,27 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
-## Start here · current instructions for Claude
+## Claude review, 30 December 2026 (reviewed at 3fe8d146)
+
+This checkpoint supersedes earlier plans. Stop developing tint-and-copy WebGL. CPU stays default. Waiting for John's approval overrides autonomous continuation in AGENTS.md for performance work. One approved step per PR to development, then stop. No merge or deployment approved.
+
+### Evidence and limits
+
+- In tryTroopGL, readTeamFrameSource with uploadOnly still draws the atlas into a CPU scratch canvas. It uploads the crop, submits the shader, calls getError and copies back to Canvas2D. Zero READ did not remove that preparation cost. Its share of the stall remains unknown.
+- The Xbox probe measured reads under 1 ms after the first flush. Claude's desktop Chromium measurements only showed 29–70 ms for the first draw from each of 11 troop sheets even after decode(), about 0.2 ms for repeats and about 0.3 ms for a first ImageBitmap draw. These desktop timings have not been reproduced on Xbox.
+- Unproven hypothesis: Xbox repeatedly discards prepared sheets and pays that first-draw cost again. The bitmap experiment tests whether holding a prepared source helps.
+- Xbox normal frame #538 had 168.4 ms UNIT, with 85.5 ms in the six reported sub-timers and about 83 ms unaccounted for. This residual has no established cause.
+- The normal run near tick 610 at zoom 0.89 would still average about 180 ms per frame even if READ disappeared. This rough session estimate weights the reported early, mid and late means by frame count and subtracts session READ. The 386.2 ms figure covers the last 60 frames only. With a 250 ms elapsed-time cap, a steady 386 ms frame implies roughly 65% real-time game speed at 1×. This is an estimate, not a measured simulation rate.
+
+### Bitmap trial · pending Xbox evidence
+
+Only the local Large Battle Test opts in via `?unitRead=bitmap`. Its loading gate waits for the existing images and prepares one ImageBitmap per distinct roster motion sheet. Only readTeamFrameSource substitutes the source. Failed or timed-out sheets keep their normal image. Exit closes retained and late bitmaps. The HUD reports ready/fallback, held/expected count and estimated RGBA MiB. All 11 sheets total 96.375 MiB nominal, included in the estimate. Actual additional memory depends on browser sharing. Cache limits stay unchanged.
+
+After a separately approved release run normal, bitmap, bitmap, normal from fresh loads with the same camera, 0.89 zoom and seed 202692. Resume each Large Battle Test and capture the full panel near TICK 610. Record bitmap status and count, memory, context losses, visual differences, last 60 mean/median/P95/max, session READ, stage means and frame counts, UNIT, SIM and GAP. Treat fallback as a separate result.
+
+Local subset passed 104 tests. Browser comparison pending hosted Chrome.
+
+## Previous handover at 3fe8d146 · instructions below are historical
 
 Read this entire file on `development`, including the tables below. The current checkpoint takes precedence over earlier test plans and approvals. Older entries describe what was known at each release. The archive at the end covers earlier project history.
 
@@ -15,7 +35,7 @@ Read this entire file on `development`, including the tables below. The current 
 - #313 / release #314 paired finished frames with the next RAF. The 2 MiB source reuse trial saved pixels but its initial improvement did not repeat in reversed order at tick 610. Leave reuse opt-in.
 - #315 / release #316 tested GPU tinting. The desktop operation model predicted 93.7% fewer read pixels. The first Xbox pair eliminated measured troop READ and worsened last-60 mean frame time by 52.9%. Lower read counts alone are insufficient. No subsequent TILE, FOG or GAP optimisation has shipped.
 
-### Current checkpoint
+### Prior release checkpoint
 
 Owner approved #315 and [release #316](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/316). Production `d2952c36a237d6800b204c299e58623d03227f5d` passed [release checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52823345271) on its release branch and [Vercel deployment](https://vercel.com/acme-a675/crown-and-kingdoms/F4BAGqsL4YRHpnLW3DeDrDHfUm1W) succeeded. Rollback #314 verified at `rollback/pre-315-fc1609f`. Browser opened the [GPU test](https://crown-and-kingdoms.vercel.app/?unitRead=gpu). Xbox pair received. Keep [normal rendering](https://crown-and-kingdoms.vercel.app/) as default. No default change or further release approved.
 
