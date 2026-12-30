@@ -8,6 +8,8 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 - Verify original art, animation, offline fallback and multiplayer separately.
 - Check default mappings in software and responsiveness on hardware.
 - Validate host commands and preserve deterministic saves.
+
+2026-12-30 · [b5df2061](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/b5df2061288a04727d4953c52aa343a500cdba2d). Scope decoded sheets to the resolved roster and measure both entry and exit. Chromium retained seven title images and 51 for seed 12345 with four kingdoms. Hardware review remains open.
 - **Free-only releases** require the explicit `[deploy]` gate on `main`. A green development build does not establish production status.
 
 [25 December records](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/e5d87bdff65c336a01db002d06e1f72b21944dc8/.github/skills/browser-rts-game-dev/references/journal.md) cover queued units, dismounted ranks and starting bonuses. Check both seats and reserve paid population.
