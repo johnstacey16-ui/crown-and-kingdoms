@@ -4,7 +4,7 @@ Read this from `development`. The owner resumed this handoff for the Xbox invest
 
 ## Where to resume
 
-1. Owner approved #311. [Release #312](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/312) published commit `207930165bf441880b2616163f11876c09400c61`. [GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52788467544) passed and GitHub recorded [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/GJ5bF1Q2dpyAiFqvYfytE7X8uzTd). Public page access was unavailable to the agent. Await the owner's Series S results.
+1. Owner approved #311. [Release #312](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/312) published commit `207930165bf441880b2616163f11876c09400c61`. [GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52788467544) passed and GitHub recorded [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/GJ5bF1Q2dpyAiFqvYfytE7X8uzTd). Public page access was unavailable to the agent. Normal-mode sample received. Await probe and 2 MiB reuse samples.
 2. Preserve #309 at `rollback/pre-311-8da92cb` (commit `8da92cb75b6e19707e96c7bd17c1621139d9dd95`, [deployment](https://vercel.com/acme-a675/crown-and-kingdoms/AH2LJRhM7eQopKDvRV8WAzjcoDoB)). Older #307 remains at `rollback/pre-309-5be1d30`. No shader work or further releases approved.
 3. Resolve the cause of READ before considering shaders. Compare cheap source reuse against the normal path first. One step per PR with before/after evidence from the same seeded battle. Stop for the owner's console test at each step. TILE, FOG and GAP come later.
 4. Preserve art, colour, animation, draw order, unit limits, AI, 30 Hz simulation, controls and saves. Use free services only. Keep Xbox results separate from browser timings and simulated counts.
@@ -33,6 +33,14 @@ Owner snapshots in Large Battle Test, 2400×1198 canvas, DPR 1.20, zoom 0.80, sc
 READ still accounts for 61.5% of the latest UNIT time. The report says TINT POOL 445 and GLOBAL 4. In js/assets.js each pool-pressure increment follows a tint creation, so five creations allow at most five such hits. 445 also matches crop occupancy. Request a screenshot before using this value. FRAME pixels include background work while READ ms covers visible unit work. Their ratio is not a precise readback benchmark.
 
 Through #309, PERF rounded an 85% previous / 15% current FPS average. 617.3 ms corresponds to 1.62 FPS for that interval, even though PERF said 3. DRAW and LOOP finish after overlay rendering and can refer to the preceding frame. In #311 the first row shows reciprocal FPS and RAF ms together, with smoothing labelled separately.
+
+## Release #312 · Series S Test 1, normal
+
+Owner snapshot at 2400×1198, DPR 1.20, zoom 0.80, 100% scale, 325 units (133 drawn), 240 buildings. RAF 433.7 ms, 2.31 FPS instantaneous, 3.1 smoothed. DRAW 325.4 ms, LOOP 390.3 ms, GAP 43.4 ms. SIM 95.1 ms / 8 ticks, 19/343 above 16 ms. WORLD 121.5 ms, NODE 75.8 ms (33), UNIT 44.0 ms, TILE 1.4 ms, FOG 0.6 ms.
+
+Unit READ 5.1 ms, TINT 1.0, CANVAS 3.9, WRITE 4.8, CROP 3.3, DRAW 13.3. Frame read 331,810 px, 7 new tints / 10 crops, 6 / 10 evictions. Troop tints 63.8/64 MiB, 450 crops at 23.9/24 MiB. Entry pressure 0, pixel pressure 2, parent evictions 7. Retained 1162 canvases / 145 MiB, estimated with atlases 601.8 MiB, no losses.
+
+Normal mode has no source reuse enabled. The prior #309 capture had 214.5 ms READ and 1.0 ms NODE. Check for intermittent stalls across multiple samples. Avoid attributing this one-frame difference to the release or summing current breakdowns against preceding DRAW.
 
 ## Series S test links for release #312
 
