@@ -4,8 +4,8 @@ Read this from `development`. The owner resumed this handoff for the Xbox invest
 
 ## Where to resume
 
-1. Production is [release #310](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/310), commit `8da92cb75b6e19707e96c7bd17c1621139d9dd95`. GitHub recorded Vercel success. The owner tested #309 on Series S. Previous release `5be1d30` is preserved at `rollback/pre-309-5be1d30` with [previous deployment](https://vercel.com/acme-a675/crown-and-kingdoms/4nYsvia1PS7ANiKchbg8gNcuGhSy). The Vercel API could not independently retrieve the deployments. Keep the rollback reference.
-2. [Draft #311](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/311) targets `development` from `test/series-s-read-controls`. Latest code in this note is `d41deb8`. **Do not merge or deploy the follow-up without fresh owner approval.** No shader work yet. The production site cannot run these probes.
+1. Owner approved #311. [Release #312](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/312) published commit `207930165bf441880b2616163f11876c09400c61`. [GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52788467544) passed and GitHub recorded [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/GJ5bF1Q2dpyAiFqvYfytE7X8uzTd). Public page access was unavailable to the agent. Await the owner's Series S results.
+2. Preserve #309 at `rollback/pre-311-8da92cb` (commit `8da92cb75b6e19707e96c7bd17c1621139d9dd95`, [deployment](https://vercel.com/acme-a675/crown-and-kingdoms/AH2LJRhM7eQopKDvRV8WAzjcoDoB)). Older #307 remains at `rollback/pre-309-5be1d30`. No shader work or further releases approved.
 3. Resolve the cause of READ before considering shaders. Compare cheap source reuse against the normal path first. One step per PR with before/after evidence from the same seeded battle. Stop for the owner's console test at each step. TILE, FOG and GAP come later.
 4. Preserve art, colour, animation, draw order, unit limits, AI, 30 Hz simulation, controls and saves. Use free services only. Keep Xbox results separate from browser timings and simulated counts.
 
@@ -32,9 +32,11 @@ Owner snapshots in Large Battle Test, 2400×1198 canvas, DPR 1.20, zoom 0.80, sc
 
 READ still accounts for 61.5% of the latest UNIT time. The report says TINT POOL 445 and GLOBAL 4. In js/assets.js each pool-pressure increment follows a tint creation, so five creations allow at most five such hits. 445 also matches crop occupancy. Request a screenshot before using this value. FRAME pixels include background work while READ ms covers visible unit work. Their ratio is not a precise readback benchmark.
 
-Production PERF rounds an 85% previous / 15% current FPS average. 617.3 ms corresponds to 1.62 FPS for that interval, even though PERF said 3. DRAW and LOOP finish after overlay rendering and can refer to the preceding frame. In #311 the first row shows reciprocal FPS and RAF ms together, with smoothing labelled separately.
+Through #309, PERF rounded an 85% previous / 15% current FPS average. 617.3 ms corresponds to 1.62 FPS for that interval, even though PERF said 3. DRAW and LOOP finish after overlay rendering and can refer to the preceding frame. In #311 the first row shows reciprocal FPS and RAF ms together, with smoothing labelled separately.
 
-## Diagnostic plan after approval
+## Series S test links for release #312
+
+Run Large Battle Test and Resume separately for [normal](https://crown-and-kingdoms.vercel.app/), [probe](https://crown-and-kingdoms.vercel.app/?unitRead=probe) and [2 MiB reuse](https://crown-and-kingdoms.vercel.app/?unitRead=reuse&sourceMiB=2).
 
 Use the same camera, zoom, battle phase and similar visible counts in separate fresh runs. Capture several screenshots including UNIT, RAF, READ, retained memory, losses and both bottom rows.
 
@@ -45,7 +47,7 @@ Use the same camera, zoom, battle phase and similar visible counts in separate f
 
 ## Reproduction and checks
 
-On the draft branch run `node scripts/profile-unit-cache.mjs` separately with arguments `off`, `probe` and `reuse`. Seed 202692, RNG 123, 11 atlas manifests, 3 ticks per draw, 40 warmup and 80 measured draws. Mock Canvas2D and a synthetic clock yield operation counts only.
+On the released revision run `node scripts/profile-unit-cache.mjs` separately with arguments `off`, `probe` and `reuse`. Seed 202692, RNG 123, 11 atlas manifests, 3 ticks per draw, 40 warmup and 80 measured draws. Mock Canvas2D and a synthetic clock yield operation counts only.
 
 | Totals | Pre-309 | #309 / off | 4 MiB reuse |
 |---|---:|---:|---:|
@@ -58,9 +60,9 @@ Each run finished with 319 units and 130 visible. Reuse avoided 91 source reads 
 
 The original #311 head passed 59 local tests but failed two hosted HUD contracts. Commit `a287d45` fixed both without weakening the assertions and added bounded probe windows. All 97 local tests across team-frame-cache, troop-cache-working-set, series-s-painted-troop-frame-cache, raf-gap-performance and series-s-xbox-picture-presets passed. [GitHub focused validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52786710436) passed on that code revision. Full regression, real browser profiling and physical Series S tests for #311 remain outstanding.
 
-## Budget comparison on draft d41deb8
+## Budget comparison on d41deb8
 
-Recommended order after separate owner approval: default, probe, then 2 MiB reuse. Only proceed to 4 MiB if the measured benefit justifies the crop churn. Keep the default unchanged until Xbox data exists. No browser or hardware speedup is asserted.
+Recommended order for this approved test build: default, probe, then 2 MiB reuse. Only proceed to 4 MiB if the measured benefit justifies the crop churn. Keep the default unchanged until Xbox data exists. No browser or hardware speedup is asserted.
 
 Use `node scripts/profile-unit-cache.mjs reuse 2 7` or `node scripts/profile-unit-cache.mjs off 4 7`. Vary the size from 1 to 4 and the last argument between 3 and 7. The seven-tick schedule models a stalled draw with 0.25 s clamped presentation time. It does not reproduce actual Xbox scheduling. Production remains at 30 Hz.
 
