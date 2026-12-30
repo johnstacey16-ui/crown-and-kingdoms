@@ -181,3 +181,26 @@ test('screen changes retire pending images and select all resolved sides and sav
  change('multiplayer',null);
  assert.ok(wanted('elite-konnik'));
 });
+
+test('roster preload covers every training menu before and after upgrades in all four ages',()=>{
+ const {source,sandbox}=headlessGame();
+ vm.runInNewContext(source+'\n'+readFileSync(new URL('../js/assets.js',import.meta.url),'utf8')+`
+  const misses=new Set();
+  // Include the alliance grants for Condottieri, Kipchaks and Genitours.
+  for(let id=0;id<CIV.length;id++)for(const ally of [0,15,31,43]){
+   const civs=[id,ally],kinds=matchArtKinds({civ:civs});
+   for(const age of [0,1,2,3])for(const done of [0,1]){
+    const tech=new Proxy({},{get(){return done}});
+    for(const k of Object.keys(B)){
+     const units=trOf({k,t:0},civs,[tech,tech],[age,age],[['self','ally'],['ally','self']]);
+     for(const kind of units){
+      const key=SHIP_ART_FALLBACK[kind]||(kind==='mercKipchak'?'kipchak':kind);
+      if(!kinds.has(key))misses.add([id,ally,age,k,key].join('/'));
+     }
+    }
+   }
+  }
+  globalThis.missingTrainingArt=[...misses];
+ `,sandbox);
+ assert.deepEqual([...sandbox.missingTrainingArt],[]);
+});
