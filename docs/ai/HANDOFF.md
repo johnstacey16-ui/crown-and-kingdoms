@@ -4,7 +4,24 @@ Read this from `development`. The owner resumed this handoff for the Xbox invest
 
 ## Where to resume
 
-Owner approved #315 and [release #316](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/316). Production `d2952c36a237d6800b204c299e58623d03227f5d` passed [release checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52823345271) on its release branch and [Vercel deployment](https://vercel.com/acme-a675/crown-and-kingdoms/F4BAGqsL4YRHpnLW3DeDrDHfUm1W) succeeded. Rollback #314 verified at `rollback/pre-315-fc1609f`. Browser opened the [GPU test](https://crown-and-kingdoms.vercel.app/?unitRead=gpu). Await Xbox tick 610 results versus [normal](https://crown-and-kingdoms.vercel.app/). Confirm GPU ready or fallback. No default change or further release approved.
+Owner approved #315 and [release #316](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/316). Production `d2952c36a237d6800b204c299e58623d03227f5d` passed [release checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52823345271) on its release branch and [Vercel deployment](https://vercel.com/acme-a675/crown-and-kingdoms/F4BAGqsL4YRHpnLW3DeDrDHfUm1W) succeeded. Rollback #314 verified at `rollback/pre-315-fc1609f`. Browser opened the [GPU test](https://crown-and-kingdoms.vercel.app/?unitRead=gpu). Xbox pair received. Keep [normal rendering](https://crown-and-kingdoms.vercel.app/) as default. No default change or further release approved.
+
+### Xbox Series S · #316 first pair
+
+Normal then GPU at zoom 0.89, 2400×1198, DPR 1.20, 229 units, 93 drawn, 240 buildings, zero context losses. Ticks 612 and 609. Compare within this pair only. Earlier tests used 0.80.
+
+| Metric (ms unless noted) | Normal | GPU |
+|---|---:|---:|
+| Last 60 mean | 386.2 | 590.6 |
+| Median | 308.7 | 483.8 |
+| P95 | 867.4 | 1067.6 |
+| Max | 1084.4 | 1434.8 |
+| Early / mid / late mean | 139.8 / 337.7 / 406.1 | 305.7 / 839.7 / 419.5 |
+| Session frames | 117 | 95 |
+| Session mean READ | 86.8 | 0.0 |
+| Crops / evictions | 890 / 478 | 921 / 535 |
+
+GPU ready, setup 324.9 ms. 535 tints, zero fallbacks, 28,008,513 pixels. Combined submit + copy 20,930.1 ms (220.3 per session frame, 39.1 per tint). Includes source preparation, allocation, upload, draw, checks and copy. CPU wall time may include waits. Do not add nested timers or infer the exact stall. Crop budget also changed from 24 to 22 MiB. Single pair, unequal frame windows, visual parity on Xbox unconfirmed. Recommend one diagnostic PR splitting these costs before optimizing. Keep the toggle experimental and stop for owner approval before release.
 
 ## Previous checkpoint
 
