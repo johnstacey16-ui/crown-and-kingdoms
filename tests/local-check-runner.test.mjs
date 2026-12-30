@@ -1,3 +1,4 @@
+import {runSimulationGroups} from './helpers/simulation-groups.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {checkPlan,runChecks} from '../scripts/run-checks.mjs';
@@ -159,4 +160,25 @@ test('long-match soak is bounded, included in full and excluded from focused CI'
 test('matched browser profiling is bounded and manual without extending hosted/full acceptance jobs',()=>{
  const jobs=checkPlan('browser-profile');assert.equal(jobs.length,1);assert.equal(jobs[0].file,'scripts/profile-battlefield.mjs');assert.equal(jobs[0].timeoutMs,600000);
  assert.ok(!checkPlan('full',['tests/sample.test.mjs']).some(j=>j.file==='scripts/profile-battlefield.mjs'));
+});
+
+test('split simulation smoke preserves all groups and isolated campaigns',async()=>{
+ const file='tests/simulation-smoke.test.mjs';
+ for(const mode of ['regression-files','regressions','full']){
+  const jobs=checkPlan(mode,[file]);
+  assert.deepEqual(jobs.filter(job=>job.label===file).map(job=>job.file),['tests/helpers/simulation-groups.mjs']);
+  assert.equal(jobs.filter(job=>job.file===file).length,mode==='full'?19:0);
+ }
+ const seen=[];
+ let active=0,peak=0;
+ const failures=await runSimulationGroups(async group=>{
+  seen.push(group);
+  peak=Math.max(++active,peak);
+  await Promise.resolve();
+  active--;
+  if(group==='rules')throw Error('intentional failure');
+ },{log(){},error(){}});
+ assert.deepEqual(failures,['rules']);
+ assert.equal(peak,2);
+ assert.deepEqual(seen.sort(),['ai','maps','rules','stress','war']);
 });

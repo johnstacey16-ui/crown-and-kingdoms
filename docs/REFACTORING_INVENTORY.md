@@ -30,3 +30,30 @@ Use the [roadmap](../ROADMAP.md#starting-position--verify-again-when-beginning-n
 ## Archived detailed change evidence
 
 Older checkpoints were consolidated. Full original documents remain at [the archived revision `ef2a635`](https://github.com/johnstacey16-ui/crown-and-kingdoms/tree/ef2a6356692626bd60900a60c9d3e42db94da694) and through Git history; use ROADMAP.md for current work.
+
+## Simulation smoke and cleanup review
+
+Run `node tests/helpers/simulation-groups.mjs` to run the five standalone groups with two workers. The regression runner uses this command and keeps the 19 mission playthroughs separate. To reproduce one group, run e.g. `CK_SMOKE_GROUP=maps node tests/simulation-smoke.test.mjs`. A group cannot be combined with `CK_MISSION`. Direct invocation without selectors still includes all checks and all missions. For serial standalone checks use `CK_SKIP_CAMPAIGN=1 node tests/simulation-smoke.test.mjs`.
+
+| Group | Coverage |
+|---|---|
+| rules | Hill control, save RNG, upgrades, economy, construction, naval commands, First Hearth |
+| ai | 1,200 simulated seconds, defence, siege, relics and farm reseeding |
+| maps | Layouts, scenario boot and goals for all 19 missions, events, victory and defeat, ship retargeting |
+| war | Skirmish, four-kingdom war, autosave, campaign reload, Town Bell |
+| stress | Separation, combat sampling and 2,000-unit mass battle |
+
+### Review candidates only
+
+Snapshot relative to development commit `256ebfc0`. Keep all files and branches pending owner review. Recheck current tips, open PRs, linked evidence and active work before any removal.
+
+- Tests — `tests/campaign-tidewatch-harbour.test.mjs` runs mission 14 inside the standalone suite, duplicating a playthrough in the full mission matrix. Consider sharing the result only when both gates run. Preserve the harbour-specific assertions, the standalone outcome check and the stricter matrix victory requirement.
+- Docs — `CLAUDE.md` and `docs/ai/HANDOFF.md` point to the same instructions and roadmap. Retain their entry points and archive link. The AUD register in `docs/audits/2026-10-31-consolidated-audit.md` overlaps `ROADMAP.md`; keep the dated audit as historical evidence and update only the live roadmap.
+- Workflows — `game-validation.yml`, `game-regression.yml` and `free-self-hosted-acceptance.yml` share regression commands but differ in triggers and runner access. Consider consolidating repeated setup only. `battlefield-browser.yml` adds HUD probes. Local and live WebRTC and Supabase checks exercise different transports or infrastructure. Keep the branch hygiene guard.
+- Branches — always retain `main` and `development`. The table records GitHub comparisons against the pinned development base, excluding newly created work for this review.
+
+| Comparison | Branches | Recommendation |
+|---|---|---|
+| Zero commits ahead | `feat/menu-scene-reveal`, `feat/menu-vista-detail`, `release/2026-12-22` | First review candidates. All three tips are ancestors of the base. Check release references. |
+| Unique commits, no file changes from merge base | `acceptance-2026-11-02-full-suite`, `audit/campaign-19-verification-20261103`, `audit/campaign-acceptance-20261103`, `verify/active-ai-reload-2026-11-02`, `verify/current-ai-skirmishes-2026-11-02` | Check verification records and workflow history before retirement. |
+| Unique commits and file changes | `feat/lithuanian-bonuses`, `fix/coastal-campaign-scouting-bot-20261103`, `verify/live-release-2026-12-10`, `work/gameplay-content-completion`, `work/greywatch-siege-verification` | Keep pending individual diffs and owner review. |
