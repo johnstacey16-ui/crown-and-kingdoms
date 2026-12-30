@@ -11,6 +11,11 @@ function drawPerfOverlay(dt){
   tx('SIM '+perfStepMs.toFixed(1)+' ms / '+perfStepCount+' ticks  |  GAP '+perfGapMs.toFixed(1)+' ms  |  SCALE '+Math.round(perfRenderScale*100)+'%',10,38,size,'#cbd5e1');
   return;
  }
+ if(typeof battleTimingActive==='function'&&battleTimingActive()){
+  if(battleTiming.last)drawCompletedBattlePanel(battleTiming);
+  else tx('PERF  Waiting for a completed frame',21,81,12,'#f8e6b5');
+  return;
+ }
  const names=['Blue','Red','Purple','Gold'],w=S.teamN>2?520:480,x=12,y=62,h=(perfFlatField||perfLayerMode?226:208)+(canvasBenchmark?23:canvasBenchSummary?(canvasBenchSummary.kind==='layers'||canvasBenchSummary.kind==='pacing'||canvasBenchSummary.kind==='objects'||canvasBenchSummary.kind==='units')?68:46:0);
  X.fillStyle='rgba(5,8,14,.88)';X.fillRect(x,y,w,h);X.strokeStyle='rgba(201,162,74,.7)';X.lineWidth=1;X.strokeRect(x+.5,y+.5,w-1,h-1);
  tx('PERF  '+current+' FPS  '+frameMs.toFixed(1)+' ms | smooth '+perfFps.toFixed(1)+' | '+S.us.length+' units  '+S.bs.length+' buildings',x+9,y+17,12,'#f8fafc');
@@ -835,3 +840,47 @@ if(mode==='end'){const p=S.pl;shade(S.over==='win'?(cmp?'MISSION COMPLETE':'VICT
 
 // Full-screen views are presentation-owned; return true when a view handled this frame.
 function drawFrontEndScreen(){if(mode==='title'){drawTitle();return true}if(mode==='multiplayer'){if(window.CK_NET)window.CK_NET.drawLobby();else drawTitle();return true}if(mode==='remap'){drawRemap();return true}if(mode==='info'){drawInfo2();return true}if(mode==='civilizations'){drawCivilizations();return true}if(mode==='setup'){drawSetup();return true}if(mode==='opts'){drawOpts();return true}if(mode==='slots'){drawSlots();return true}if(mode==='camp'){drawCamp();return true}if(mode==='brief'){drawBrief();return true}if(mode==='obj'){drawObj();return true}if(mode==='tree'){drawTree();return true}return false}
+
+// All per-frame values below belong to the same completed draw. Aggregates
+// are labelled by their own window and survive a pause, never a new fixture.
+function drawCompletedBattlePanel(b){
+ const f=b.last,s=b.summary,worst=b.worst,total=b.session;
+ const ms=value=>value.toFixed(1),mb=bytes=>(bytes/1048576).toFixed(1);
+ const rate=g=>g.lookups?g.hits+'/'+g.lookups+' ('+Math.round(100*g.hits/g.lookups)+'%)':UNIT_READ_MODE==='reuse'?'0/0':'off';
+ const rows=[];
+ const row=(label,accent=false)=>rows.push([label,accent]);
+ row('PERF  '+(1000/f.interval).toFixed(2)+' FPS  '+ms(f.interval)+' ms   |   FRAME '+f.sequence+'   TICK '+f.tick+'   '+f.units+' units   '+f.buildings+' buildings',true);
+ row('TEAMS '+f.teams.join(' / ')+'   TINT HIT '+f.tintHits+'   NEW '+f.tintNew+'   EVICT '+f.tintEvicted);
+ row('RAF '+ms(f.interval)+'   LOOP '+ms(f.loop)+'   GAP '+ms(f.gap)+'   (trace '+ms(f.traceMs)+', remaining '+ms(f.untrackedGap)+')');
+ row('SIM '+ms(f.simMs)+' / '+f.ticks+' ticks   PAD '+ms(f.pad)+'   CTL '+ms(f.ctl)+'   DRAW '+ms(f.drawMs)+'   LOOP OTHER '+ms(f.loopOther));
+ row('CHUNK '+ms(f.chunk)+'   TILE '+ms(f.tile)+'   FOG '+ms(f.fog)+'   WORLD '+ms(f.world)+'   FX '+ms(f.fx)+'   UI '+ms(f.ui));
+ row('NODE '+ms(f.node)+' ('+f.nodeCount+')   BLD '+ms(f.building)+' ('+f.buildingCount+')   UNIT '+ms(f.unitMs)+' ('+f.visibleUnits+')   WORLD OTHER '+ms(f.worldOther));
+ row('DRAW OTHER '+ms(f.drawOther)+'   |   Nested   WARM '+ms(f.warmMs)+'   FREE '+ms(f.cleanupMs)+' ('+f.surfaceReleases+')',true);
+ row('UNIT ms   READ '+ms(f.unitReadMs)+'   TINT '+ms(f.unitTintMs)+'   CANVAS '+ms(f.unitCanvasMs)+'   WRITE '+ms(f.unitWriteMs)+'   CROP '+ms(f.unitCropMs)+'   DRAW '+ms(f.unitDrawMs));
+ row('FRAME  '+f.readbackPixels+' px   NEW tint/crop '+f.tints+'/'+f.crops+'   EVICT '+f.tintEvictions+'/'+f.cropEvictions+'   PARENT '+f.cropParentEvictions);
+ row('UNIQUE  TINT '+f.tintDemand+' ('+mb(f.tintDemandPixels*4)+' MiB)   CROP '+f.cropDemand+' ('+mb(f.cropDemandPixels*4)+' MiB)   BUILD '+mb(f.buildingTintPixels*4)+' MiB');
+ row('CROP '+f.cropCount+'/'+TROOP_TEXTURE_ENTRY_LIMIT+'  '+mb(f.cropPixels*4)+'/'+mb(TROOP_TEXTURE_PIXEL_LIMIT*4)+' MiB   TINT '+mb(f.troopTintPixels*4)+'/'+mb(f.troopTintLimit*4)+' MiB');
+ row('LIMIT HITS   TINT '+f.troopPoolPressure+'   GLOBAL '+f.globalTintPressure+'   CROP ENTRIES '+f.cropEntryPressure+'   PIXELS '+f.cropPixelPressure);
+ row('CANVAS '+f.width+'x'+f.height+'   DPR '+f.dpr.toFixed(2)+'   ZOOM '+f.zoom.toFixed(2)+'   SCALE '+Math.round(f.scale*100)+'%   LOSS '+f.losses);
+ row('RETAINED '+f.liveCanvases+' canvases   '+mb(f.canvasBytes)+' MiB   EST + ATL '+mb(f.nativeEstimateBytes)+' MiB');
+ row('PREP '+f.tintWarmStatus+'   NEXT '+f.tintPredRemaining+'   HINTS '+f.tintPredResident+'   OVERFLOW '+f.transientTints+'   REUSE '+f.transientPixelHits);
+ row('LAST '+s.n+'   AVG '+ms(s.mean)+'   MEDIAN '+ms(s.median)+'   P95 '+ms(s.p95)+'   MAX '+ms(worst.interval)+' ms',true);
+ row('WORST #'+worst.sequence+'   SIM '+ms(worst.simMs)+'   DRAW '+ms(worst.drawMs)+'   READ '+ms(worst.unitReadMs)+'   FREE '+ms(worst.cleanupMs)+'   GAP '+ms(worst.gap));
+ row('SESSION '+total.n+' frames   SOURCE REUSE '+rate(total)+'   avoided '+mb(total.saved)+' MiB');
+ row('CROPS '+total.crops+'   EVICT '+total.evictions+'   AVG READ '+ms(total.read/total.n)+'   AVG FREE '+ms(total.cleanup/total.n));
+ row('BATTLE TIME   |   frames   avg / max ms   avg read ms   source hits / lookups',true);
+ b.stages.forEach((g,i)=>{
+  const label=['EARLY 0-6s','MID 6-12s','LATE 12s+'][i];
+  row(label+(g.n?'   '+g.n+'   '+ms(g.ms/g.n)+' / '+ms(g.max)+'   READ '+ms(g.read/g.n)+'   '+rate(g):'   waiting'));
+ });
+ if(UNIT_READ_MODE==='reuse')row('SOURCE REUSE '+f.rawHits+' hits   '+mb(f.rawBytes)+'/'+mb(unitSourceLimit())+' MiB',true);
+ if(UNIT_READ_MODE==='probe'){
+  const p=f.readProbe;
+  row(p?'SAMPLE '+p.pixels+'px   ATLAS '+ms(p.drawMs)+'   SYNC '+(p.sync?ms(p.syncMs):'off')+'   FULL '+ms(p.fullMs)+'   REPEAT '+ms(p.repeatMs):'SAMPLE waiting',true);
+  if(p)row('LOAD decode '+(p.decode?(p.decode.ok?'ready ':'fallback ')+ms(p.decode.ms)+' ms':'unknown')+'   CPU WRITE '+ms(p.writeMs)+' READ '+ms(p.controlMs));
+  f.probeMeans.forEach(({mean:a,n},i)=>row((i?'SYNC':'DIRECT')+(a?' n='+n+' '+Math.round(a.pixels/1000)+'k px   A '+ms(a.drawMs)+' S '+ms(a.syncMs)+' FULL '+ms(a.fullMs)+' REP '+ms(a.repeatMs)+' CPU '+ms(a.controlMs):' waiting')));
+ }
+ const width=Math.min(570,CW-24),spacing=Math.min(18,(CH-84)/rows.length);
+ X.fillStyle='rgba(5,8,14,.92)';X.fillRect(12,62,width,rows.length*spacing+12);
+ rows.forEach(([label,accent],i)=>tx(label,21,68+(i+.8)*spacing,Math.min(12,spacing*.78,(width-18)/(.64*label.length)),accent?'#f8e6b5':'#e2e8f0','left',width-18));
+}
