@@ -455,3 +455,41 @@ test('source reuse produces identical RGBA and anchors for four teams in mixed d
   assert.equal(reads.length,trial==='reuse'?1:4);
  }
 });
+
+test('GPU trial keeps painter order and cache identity, fails closed on loss',()=>{
+ const {sandbox:s,reads,atlas,f}=readTrial('gpu');
+ s.TEAM_COLORS=['#00ff00','#fe2800'];s.order=[];
+ vm.runInContext("TROOP_GL.renderer={palettes:TEAM_COLORS,paint(src,ctx,t){order.push(t);if(order.length===3)throw Error('loss')},dispose(){}}",s);
+ const frame=s.next();
+ const draw=(t,x=0)=>s.paintedTeamFrame(atlas,t,{...f,x},'mil').img;
+ const a=draw(1);draw(0);assert.equal(draw(1),a);
+ assert.deepEqual(s.order,[1,0]);assert.equal(reads.length,0);
+ draw(1,10);draw(0,10);
+ assert.equal(frame.glFrames,2);assert.equal(frame.glFallbacks,2);assert.equal(reads.length,2);
+ s.clearTeamFrameCache();
+ assert.equal(vm.runInContext('TROOP_GL.state',s),'idle');
+ s.perfTestMatch=0;draw(1);assert.equal(reads.length,3);
+ assert.equal(frame.glFallbacks,2);
+});
+
+test('GPU half-byte corrections are sorted and reproduce the CPU palette',()=>{
+ const {sandbox:s}=readTrial('gpu');
+ const colors=['#3b82f6','#d9423a','#a855f7','#eab308'];
+ const table=s.troopRoundingTable(colors);
+ colors.forEach((color,t)=>{
+  let last=-1;
+  for(const item of table.slice(t*1024,t*1024+1024)){
+   if(item===0xffffffff)break;
+   const key=item>>>8,r=key>>>16,g=key>>>8&255,b=key&255;
+   assert.ok(key>last);last=key;
+   const expected=referenceTint(new Uint8ClampedArray([r,g,b,255]),color);
+   s.troopPalette(color).forEach((k,i)=>{
+    const p=k*(21*r+52*g+27*b),q=Math.floor(p/11000);
+    const correction=[0,1,-1][item>>2*i&3];
+    const rounded=q+Number(p%11000>5500||(p%11000===5500&&q%2===1));
+    assert.equal(Math.min(255,rounded)+correction,expected[i]);
+   });
+  }
+  if(t===2)assert.ok(last>=0);
+ });
+});
