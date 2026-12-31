@@ -2,6 +2,12 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## #331 Xbox Medium normal · 31 December 12:23 UTC
+
+SraKmd_arden, normal warmup, completed. Owner reported three crashes. World loss at 302, paired world/HUD losses at 394 and 573. All restored (754/536/571 ms from first loss to last restore per incident). Five canvas losses across three incidents. Camera stable, visible units 76/65/38. Map appearance and fresh start unconfirmed.
+
+Ticks 180/360/600 respectively. FPS 1.36/5.00/3.53, frame ms 734.1/200.2/283.6, sim 88.8/2.8/9.7, draw 484.8/75.8/255.5, units 319.9/29.1/217.5, canvases 734/865/635, graphics MiB estimated 565.3/574.2/544.0. Stage warm attempts 47/349/250, created 27/10/16. Untracked gaps 5124.6 ms at 294 and 3468.4 ms at 550, zero warm creations on both frames. Cause unknown. Next Medium deferred with acceleration on.
+
 ## Production #331 · 31 December 2026
 
 #330 candidate 11ddd6553b7dff81d7deede23060181f53bba0c9 passed development 52962787813 and release 52962820846 with 2478 focused tests each. Production 7a8a917173294798735517f96eff76a6e513c4e1 matched with zero file differences. [Vercel success via GitHub](https://vercel.com/acme-a675/crown-and-kingdoms/8KtVYqgMb74wniHM873Q2V9TcHCj), direct lookup 404. Development fast-forwarded before this note. Rollback rollback/pre-331-1518295 at 1518295fb10dc6028c4d7d2766a24b7a7b4ec400. Public Chrome Small saved report through tick 221 showed defer, zero warm attempts, stage gaps and no loss. Much of the view was black with terrain and units visible on the left. Offline operation unverified. Physical Series S Medium hardware normal then deferred on fresh Edge starts pending.
