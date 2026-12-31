@@ -404,7 +404,7 @@ test('advanced mining uses eligible depots, prerequisite research and shared con
  // structures do not expose the new technologies through any research path.
  for(let civId=0;civId<run('CIV.length');civId++){
   run('S.civ[0]='+civId);
-  const mule=[41,42].includes(civId),settlement=[21,45,46].includes(civId);
+  const mule=[41,42].includes(civId),settlement=[21,45,46,47].includes(civId);
   for(const key of ['veinSurvey','quarryHaulage']){
    assert.equal(run("rsOf(mine).includes('"+key+"')"),!mule&&!settlement);
    assert.equal(run("rsOf(cartDepot).includes('"+key+"')"),mule);
@@ -956,10 +956,10 @@ test('civilizations without cavalry cannot construct an empty Stable in solo or 
  run("S.age=[1,1];S.bs=S.bs.filter(b=>b!==stable);S.nodes=[];S.el.fill(0);S.vs.fill(1);worker.x=18.5;worker.y=22.5;S.sel=[worker];mode='play';globalThis.stableOrder=()=>CK_GAME_COMMANDS.execute({type:'build',value:'stable',entities:[worker.netId],point:{x:17,y:23}},0,2)");
  const allowed=id=>run("civilizationBuildingAllowed('stable',0,["+id+"])");
  for(let id=0;id<run('CIV.length');id++){
-  const forbidden=[19,20,21,45,46].includes(id);
+  const forbidden=[19,20,21,45,46,47].includes(id);
   assert.equal(allowed(id),!forbidden,run('CIV['+id+'].n'));
  }
- for(const id of [19,20,21,45,46]){
+ for(const id of [19,20,21,45,46,47]){
   run('S.civ[0]='+id+';openMenu()');
   assert.equal(run("menu.items.some(i=>i.value==='stable')"),false,'solo build wheel omits Stable');
   assert.match(run("bLock('stable')"),/does not build Stables/);
@@ -1683,4 +1683,96 @@ test('Muisca settlement healing timer survives save and only heals live owned un
  run("globalThis.s=S.us.find(u=>u.t===0&&u.k==='champi');globalThis.settlement=S.bs.find(b=>b.k==='settlement');upB(settlement,.6)");
  assert.equal(run('s.hp'),hp+1.5);
  assert.ok(run('settlement.muiscaHealClock')<1e-9);
+});
+
+test('Tupi source roster, starting stock, technology and allied housing are available',()=>{
+ const run=uiGame();
+ run("civ=47;startAge=0;startRes=0;startArmy=0;gameMode=0;cmp=null;seedOv=88233;start()");
+ assert.equal(run('S.civ[0]'),47);
+ assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='champi').length"),1);
+ assert.deepEqual(snapshot(run,'S.res[0]'),{f:225,w:225,g:125,s:125});
+ run("S.civ=[47,45];S.age=[3,3];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.el.fill(0);S.res[0]={f:10000,w:10000,g:10000,s:10000};globalThis.bar=addB(0,'bar',9,9,true);globalThis.range=addB(0,'rng',18,9,true);globalThis.castle=addB(0,'castle',28,9,true);globalThis.tower=addB(0,'tower',36,9,true);globalThis.settlement=addB(0,'settlement',45,9,true)");
+ assert.equal(run("civilizationBuildingAllowed('stable',0)"),false);
+ assert.equal(run("trOf(bar).includes('ibirapema')&&!trOf(bar).includes('mil')&&trOf(range).includes('slinger')&&trOf(castle).includes('blackwood')"),true);
+ assert.equal(run("rsOf(bar).includes('eliteIbirapema')"),true);
+ assert.deepEqual(snapshot(run,"researchCost(bar,'eliteIbirapema')"),{f:500,g:600});
+ assert.deepEqual(snapshot(run,"researchCost(castle,'eliteBlackwood')"),{f:600,g:500});
+ assert.equal(run('capOf(0)'),35);
+ run("globalThis.worker=addU(0,'vil',47,15);globalThis.soldier=addU(0,'champi',46,15);globalThis.enemy=addU(1,'vil',48,15)");
+ assert.equal(run('civilizationGarrisonCapacity(settlement)'),5);
+ assert.equal(run('buildingGarrisonAccepts(settlement,worker)&&!buildingGarrisonAccepts(settlement,soldier)&&!buildingGarrisonAccepts(settlement,enemy)'),true);
+ assert.equal(run("rsOf({k:'univ',t:0}).includes('dryDock')&&rsOf({k:'univ',t:0}).includes('heatedShot')"),true);
+});
+
+test('Tupi Blackwood training reserves a whole pair for one price and death refunds each half',()=>{
+ const run=uiGame();
+ run("civ=47;startAge=2;gameMode=0;cmp=null;seedOv=88123;start();S.civ=[47,45];S.age=[2,2];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.el.fill(0);S.res[0]={f:10000,w:10000,g:10000,s:10000};globalThis.castle=addB(0,'castle',28,9,true)");
+ assert.equal(run("train(castle,'blackwood')"),true);
+ assert.equal(run('queuedPopulation(0)'),1);
+ assert.equal(run('S.res[0].w'),9960);assert.equal(run('S.res[0].g'),9955);
+ run('upB(castle,19)');
+ assert.equal(run("S.us.filter(u=>u.k==='blackwood').length"),2);
+ assert.equal(run('livePopulation(0)'),1);
+ assert.equal(run('queuedPopulation(0)'),0);
+ run("globalThis.bw=S.us[0];globalThis.bw2=S.us[1];globalThis.victim=addU(1,'mil',35,18);bw.hp=1;dmgT(victim,bw)");
+ assert.equal(run('S.res[0].w'),9963);
+ assert.equal(run('S.res[0].g'),9958.375);
+ run('dmgT(victim,bw)');
+ assert.equal(run('S.res[0].w'),9963);
+ assert.equal(run('livePopulation(0)'),.5);
+});
+
+test('Tupi Caciques and Curare are live; Ibirapema sweeps forwards only',()=>{
+ const run=uiGame();
+ run("civ=47;startAge=3;gameMode=0;cmp=null;seedOv=88124;start();S.civ=[47,45];S.age=[3,3];S.tech=[{ut47:1,ut47p:1},{}];S.us=[];S.bs=[];S.el.fill(0);globalThis.bw=addU(0,'blackwood',20,20);globalThis.victim=addU(1,'mil',25,20);globalThis.champi=addU(0,'champi',10,10)");
+ assert.ok(Math.abs(run('attackReload(champi)')-run('baseAttackReload(champi)')/1.25)<1e-9);
+ run('dmgT(bw,victim)');
+ assert.equal(run('victim.curare.length'),1);
+ const hp=run('victim.hp');
+ run('tickCurare(victim,15)');
+ assert.ok(Math.abs(run('victim.hp')-(hp-2))<1e-9);
+ assert.equal(run('victim.curare'),undefined);
+ run("globalThis.ib=addU(0,'ibirapema',30,30);globalThis.front=addU(1,'mil',30.8,30);globalThis.side=addU(1,'mil',31,30.3);globalThis.back=addU(1,'mil',29.2,30);globalThis.ally=addU(0,'mil',31,29.8);hit(ib,front)");
+ assert.equal(run('front.hp<mhp(front)&&side.hp<mhp(side)&&back.hp===mhp(back)&&ally.hp===mhp(ally)'),true);
+});
+
+test('Tupi paired host queue waits for two exits and cancellation pays once',()=>{
+ const run=game();
+ run("S.civ=[47,0];S.age=[2,2];S.bs=[];S.us=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);globalThis.castle=addB(0,'castle',28,9,true)");
+ assert.equal(run("CK_GAME_COMMANDS.execute({type:'train',value:'blackwood',entities:[castle.netId]},0,2)"),true);
+ assert.equal(run("cancelQ(castle)"),true);
+ assert.deepEqual(snapshot(run,'S.res[0]'),{f:10000,w:10000,g:10000,s:10000});
+ run("train(castle,'blackwood');globalThis.first=spawnPos(castle);globalThis.second=spawnPos(castle,first);for(let i=-1;i<=castle.s;i++)for(const [x,y] of [[castle.x+i,castle.y-1],[castle.x+i,castle.y+castle.s],[castle.x-1,castle.y+i],[castle.x+castle.s,castle.y+i]])if(x!==Math.floor(first[0])||y!==Math.floor(first[1]))S.g[y*W+x]=1;upB(castle,19)");
+ assert.equal(run('S.us.length'),0);
+ assert.equal(run('castle.q[0].t'),0);
+ assert.equal(run("productionQueueWait(castle).label"),'Exit blocked');
+ run('S.g[Math.floor(second[1])*W+Math.floor(second[0])]=0;upB(castle,1)');
+ assert.equal(run('S.us.length'),2);
+ assert.equal(run('castle.q.length'),0);
+});
+
+test('Tupi Curare and recorded paid pair price are preserved across reload',()=>{
+ const run=game();
+ run("S.civ=[47,0];S.age=[3,3];S.tech=[{ut47p:1},{}];globalThis.castle=addB(0,'castle',40,15,true);train(castle,'blackwood');upB(castle,19);globalThis.bw=S.us.find(u=>u.k==='blackwood');globalThis.poisonTarget=addU(1,'mil',50,25);dmgT(bw,poisonTarget)");
+ run('tickCurare(poisonTarget,3)');
+ assert.deepEqual(snapshot(run,'poisonTarget.curare'),[{team:0,left:12,total:2}]);
+ assert.equal(run("saveG(false,'tupi_status')&&loadG(false,'tupi_status')"),true);
+ run("globalThis.bw=S.us.find(u=>u.k==='blackwood');globalThis.poisonTarget=S.us.find(u=>u.t===1&&u.k==='mil')");
+ assert.deepEqual(snapshot(run,'bw.tupiPaidCost'),{w:40,g:45});
+ assert.deepEqual(snapshot(run,'poisonTarget.curare'),[{team:0,left:12,total:2}]);
+ const hp=run('poisonTarget.hp');run('tickCurare(poisonTarget,12)');
+ assert.ok(Math.abs(run('poisonTarget.hp')-(hp-1.6))<1e-9);
+ assert.equal(run('poisonTarget.curare'),undefined);
+});
+
+test('Tupi allies gain tower and castle housing without duplicates or enemy leakage',()=>{
+ const run=game();
+ run("S.civ=[0,47];S.dip=[['self','ally'],['ally','self']];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);globalThis.tower=addB(0,'tower',10,10,true);globalThis.castle=addB(0,'castle',20,20,true)");
+ assert.equal(run('capOf(0)'),30);
+ run("S.dip=[['self','enemy'],['enemy','self']]");
+ assert.equal(run('capOf(0)'),10);
+ run("S.civ[0]=47;S.dip=[['self','ally'],['ally','self']]");
+ assert.equal(run('capOf(0)'),30);
+ run('tower.hp=0');
+ assert.equal(run('capOf(0)'),20);
 });

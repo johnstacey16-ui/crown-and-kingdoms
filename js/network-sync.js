@@ -360,6 +360,8 @@
       ...(u.k==='treb'?{packed:u.trebPacked!==false,setup:u.trebSwitch||null}:{}),
       ...(u.mercKipchak===true?{mercKipchak:true}:{}),
       ...(u.k==='urumi'?{urumiReadyAt:u.urumiReadyAt}:{}),
+      ...(u.curare!==undefined?{curare:u.curare}:{}),
+      ...(u.tupiPaidCost!==undefined?{tupiPaidCost:u.tupiPaidCost}:{}),
       ...(u.templeStacks!==undefined?{templeStacks:u.templeStacks,templeLastHit:u.templeLastHit}:{}),
       ...(u.bolasReadyAt!==undefined?{bolasReadyAt:u.bolasReadyAt}:{}),
       ...(u.bolasSlowedUntil!==undefined?{bolasSlowedUntil:u.bolasSlowedUntil}:{}),

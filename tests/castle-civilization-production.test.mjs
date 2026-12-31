@@ -26,7 +26,7 @@ test('every implemented civilization can train its own castle unit and research 
   assert.equal(run('S.tech[0][CIV[S.civ[0]].ut.k]'),1);
   assert.equal(run('train(castles[0],CIV[S.civ[0]].uu)'),true);
   run('upB(castles[0],U[CIV[S.civ[0]].uu].t)');
-  assert.equal(run('S.us.length'),1);assert.equal(run('S.us[0].k'),run('CIV[S.civ[0]].uu'));
+  assert.equal(run('S.us.length'),c===47?2:1);assert.equal(run('S.us[0].k'),run('CIV[S.civ[0]].uu'));
  }
 });
 

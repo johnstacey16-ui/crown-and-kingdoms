@@ -9,7 +9,7 @@ const ai=fs.readFileSync(new URL('../js/ai.js',import.meta.url),'utf8');
 const economy=fs.readFileSync(new URL('../js/economy.js',import.meta.url),'utf8');
 const costs=economy.slice(economy.indexOf('const HUNNIC_SETTLEMENT='),economy.indexOf('const capOf='))+
  economy.slice(economy.indexOf('function isMountedUnit('),economy.indexOf('// Training reserves slots.'))+
- economy.slice(economy.indexOf('function unitFitsPopulation('),economy.indexOf('const can='));
+ economy.slice(economy.indexOf('function unitTrainingPopulationTenths('),economy.indexOf('const can='));
 
 test('queued population is counted once when training',()=>{
  const source=sim.slice(sim.indexOf('function unitEffectiveAge('),sim.indexOf('function cancelQ('));

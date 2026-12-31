@@ -21,6 +21,26 @@
   },
   "items": [
     {
+      "kind": "blackwood",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural bowman available.",
+      "identity": "Tupi archer wearing forest-green feathered cloth and a golden ochre band.",
+      "equipment": "Long dark wooden bow, woven light quiver and cloth sandals.",
+      "motion": "Short nimble steps and rapid bow draw, release the arrow and recover to a guarded stance.",
+      "reference": "assets/painted-motion-arc.webp"
+    },
+    {
+      "kind": "ibirapema",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural club warrior available.",
+      "identity": "Tupi infantry with woven cloth and broad feathered shoulder accents.",
+      "equipment": "Long dark red-brown wooden club, decorated grip and cloth sandals.",
+      "motion": "Steady guarded walk, two-handed sweeping swing and balance recovery.",
+      "reference": "assets/painted-motion-tk.webp"
+    },
+    {
       "kind": "guecha",
       "batch": 5,
       "state": "pending-generation",

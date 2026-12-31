@@ -114,7 +114,7 @@ function baseUnitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,di
 function queuedPopulation(t){
  let tenths=0;
  for(const b of S.bs)if(b&&b.t===t&&b.hp>0&&Array.isArray(b.q)){
-  for(const q of b.q)if(q)tenths+=unitPopulationTenths(t,q.k);
+  for(const q of b.q)if(q)tenths+=unitTrainingPopulationTenths(t,q.k);
  }
  return tenths/10;
 }
@@ -122,7 +122,7 @@ function queuedPopulation(t){
 function unitTrainingWork(kind,t,world=S){
  if(kind==='eagle'&&world.tech?.[t]?.eliteEagle)return 20;
  if(kind==='champi')return CHAMPI_RANKS[champiTier(t,world)].trainTime;
- if(kind==='hulk')return HULK_TIERS[burmeseWarshipTier(t,world)].trainTime;
+ if(kind==='hulk')return HULK_TIERS[hulkTier(t,world)].trainTime;
  const ship=typeof burmeseWarshipProfile==='function'?burmeseWarshipProfile(kind,t,world):null;
  const elite=typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade(kind,t,world):null;
  return ship?.trainTime??elite?.trainingTime??(
@@ -143,7 +143,7 @@ function train(b,k){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech
     note('Population limit reached ('+population+'/'+popLimit+')');
    else{
     const room=populationSupportRoom(t),support=populationSupportKind(t);
-    const count=Math.ceil((Math.round(population*10)+unitPopulationTenths(t,kind)-capacity*10)/(room*10));
+    const count=Math.ceil((Math.round(population*10)+unitTrainingPopulationTenths(t,kind)-capacity*10)/(room*10));
     const name=support==='outpost'?'Camp Outpost':'House';
     note('Population full ('+population+'/'+capacity+'): build '+count+' '+name+(count===1?'':'s'));
    }
@@ -186,5 +186,5 @@ function productionQueueWait(b){
  const live=livePopulation(b.t);
  if(typeof popLimit==='number'&&Number.isFinite(popLimit)&&!unitFitsPopulation(b.t,q.k,live,popLimit))return {label:'Population limit',hint:'The match population limit has been reached.'};
  if(!unitFitsPopulation(b.t,q.k,live))return populationSupportKind(b.t)==='outpost'?{label:'Camp space needed',hint:'Build Camp Outposts to continue training.'}:{label:'Housing needed',hint:'Build Houses to continue training.'};
- return spawnPos(b)?null:{label:'Exit blocked',hint:'Clear space around this building to release trained units.'};
+ const pos=spawnPos(b);return pos&&(q.k!=='blackwood'||spawnPos(b,pos))?null:{label:'Exit blocked',hint:'Clear space around this building to release trained units.'};
 }

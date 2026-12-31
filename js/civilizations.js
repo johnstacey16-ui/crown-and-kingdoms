@@ -192,7 +192,13 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  fx:t=>{},
  ut:{k:'ut46',n:'Herbalism',cost:{f:300,g:350},t:40,age:2,fx:t=>{}},
  ut2:{k:'ut46p',n:'Huaracas',cost:{w:450,g:350},t:45,age:3,rangeBonus:{slinger:1},fx:t=>{}},
- elite:{k:'eliteGuecha',n:'Elite Guecha Warrior',cost:{w:750,g:600},t:45,age:3,hpb:{guecha:5},atkb:{guecha:2},armor:{p:2},sight:5,rangeBonus:{guecha:1}}}];
+ elite:{k:'eliteGuecha',n:'Elite Guecha Warrior',cost:{w:750,g:600},t:45,age:3,hpb:{guecha:5},atkb:{guecha:2},armor:{p:2},sight:5,rangeBonus:{guecha:1}}},
+{n:'Tupi',uu:'blackwood',teamEconomic:{fortificationPopulation:10},
+ d:'Start with 25 extra of each resource. Settlements shelter villagers. Fallen units return 15% of their cost. Barracks and Archery Range upgrades cost half the food. Allied Towers and Castles provide 10 population space.',
+ fx:t=>{},
+ ut:{k:'ut47',n:'Caciques',cost:{f:400,g:200},t:45,age:2,fx:t=>{}},
+ ut2:{k:'ut47p',n:'Curare',cost:{f:650,g:600},t:45,age:3,fx:t=>{}},
+ elite:{k:'eliteBlackwood',n:'Elite Blackwood Archer',cost:{f:600,g:500},t:45,age:3,hpb:{blackwood:5},accuracy:.9,trainingTime:14}}];
 CIV.forEach(c=>{TE[c.ut.k]=c.ut;if(c.ut2)TE[c.ut2.k]=c.ut2;if(c.elite)TE[c.elite.k]=c.elite});
 // Already paid Castle research can finish in older saves.
 TE.ut8={k:'ut8',n:'Zealotry',cost:{f:300,g:250},t:50,age:2,hpb:{camel:20,mamel:20}};
@@ -216,6 +222,7 @@ function uniqueTechnologyRangeBonus(kind,team,world=S){
  * Research is authorized through rsOf; these helpers only read the team's
  * confirmed research and matching unique unit. */
 function eliteUniqueUnitUpgrade(k,t,world=S){
+ if(k==='ibirapema')return world?.civ?.[t]===47&&world?.tech?.[t]?.eliteIbirapema?TE.eliteIbirapema:null;
  if(k==='templeGuard')return world?.civ?.[t]===46&&world?.tech?.[t]?.eliteTempleGuard?TE.eliteTempleGuard:null;
  if(k==='bolas')return world?.civ?.[t]===45&&world?.tech?.[t]?.eliteBolas?TE.eliteBolas:null;
  if(k==='champi')return champiTier(t,world)===3?TE.eliteChampi:null;

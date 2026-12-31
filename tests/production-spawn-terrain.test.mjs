@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const source = readFileSync(new URL('../js/simulation-building-production.js', import.meta.url), 'utf8');
-const start = source.indexOf('function spawnPos(b){');
+const start = source.indexOf('function spawnPos(b,');
 const end = source.indexOf('\nconst MILITARY_PRODUCTION_BUILDINGS=', start);
 assert.ok(start >= 0 && end > start);
 const W = 12, H = 12;

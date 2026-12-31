@@ -11,7 +11,6 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 - Check default mappings in software and responsiveness on hardware.
 - Validate host commands and preserve deterministic saves.
 
-2026-12-30 · [b5df2061](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/b5df2061288a04727d4953c52aa343a500cdba2d). Scope decoded sheets to the resolved roster and measure both entry and exit. Chromium retained seven title images and 51 for seed 12345 with four kingdoms. Hardware review remains open.
 - **Free-only releases** require the explicit `[deploy]` gate on `main`. A green development build does not establish production status.
 
 [25 December records](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/e5d87bdff65c336a01db002d06e1f72b21944dc8/.github/skills/browser-rts-game-dev/references/journal.md) cover queued units, dismounted ranks and starting bonuses. Check both seats and reserve paid population.
@@ -114,3 +113,5 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · Shared naval ranks, base 6629f0e, source tree 7d278d138c5c. Use one hull-profile owner with per-faction capped lines. Maintain original paid work and living wounds, migrate old rank purchases once, apply ship discounts after source base prices. Remaining fleet cohorts and physical/play acceptance stay open.
 
 2026-12-31 · Muisca integration, base c4064bf, source tree 594ec28d7630. Share regional rules without leaking personal bonuses. Test paid ranks, source yield, healing and tempo in AI, authority and saves. Provisional tuning and art/device gaps remain.
+
+2026-12-31 · Tupi pairs reserve 1 exact population and charge once, then release 2 half-slot units only when both exits are clear. Live refunds share the paid cost; timed combat effects share the death finalizer and persist in save/hash. Source restrictions and bounded provisional tuning stay explicit.

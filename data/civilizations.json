@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "inventoryVersion": "ck-current-medieval-roster-47-v1",
-  "description": "47 partial medieval civilizations (stable IDs 0–46), including Armenian and Georgian unique troops, research and combat mechanics. Mule Cart dedicated artwork and detailed automation balance, finished Fortified Church artwork, exact patch rules, original painted art and Xbox hardware acceptance remain incomplete.",
+  "inventoryVersion": "ck-current-medieval-roster-48-v1",
+  "description": "48 partial medieval civilizations (stable IDs 0–47), including Armenian and Georgian unique troops, research and combat mechanics. Mule Cart dedicated artwork and detailed automation balance, finished Fortified Church artwork, exact patch rules, original painted art and Xbox hardware acceptance remain incomplete.",
   "rulesets": [
     {
       "id": "medieval",
@@ -49,7 +49,7 @@
       },
       {
         "unit": "hulk",
-        "civilizations": [7,19,20,21,27,31,45,46],
+        "civilizations": [7,19,20,21,27,31,45,46,47],
         "buildings": ["dock"],
         "source": "https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json",
         "note": "Units 2626, 2627 and 2628 in Update 188329. Shared Medium/Heavy Warships for Burmese and the current Catapult Galleon civilizations."
@@ -70,17 +70,17 @@
       },
       {
         "unit": "catapultGalleon",
-        "civilizations": [7,19,20,21,31,45,46],
+        "civilizations": [7,19,20,21,31,45,46,47],
         "buildings": ["dock"],
         "source": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-169123/",
         "note": "Imperial naval artillery replaces Cannon Galleons for eligible civilizations; no Chemistry prerequisite."
       },
       {
         "unit": "slinger",
-        "civilizations": [21,45,46],
+        "civilizations": [21,45,46,47],
         "buildings": ["rng"],
         "source": "https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json",
-        "note": "Unit 185 is available to Incas, Mapuche and Muisca. Tupi remains absent from this roster."
+        "note": "Unit 185 is available to Incas, Mapuche, Muisca and Tupi."
       },
       {
         "unit": "camel",
@@ -93,10 +93,17 @@
       },
       {
         "unit": "champi",
-        "civilizations": [21,45,46],
+        "civilizations": [21,45,46,47],
         "buildings": ["bar"],
         "source": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-169123/",
-        "note": "Inca, Mapuche and Muisca Champi infantry line; starting scout, paid ranks and Outpost construction."
+        "note": "Inca, Mapuche, Muisca and Tupi Champi infantry line; starting scout, paid ranks and Outpost construction."
+      },
+      {
+        "unit": "ibirapema",
+        "civilizations": [47],
+        "buildings": ["bar"],
+        "source": "https://www.ageofempires.com/news/the-warriors-of-the-last-chieftains",
+        "note": "Tupi sweeping infantry and paid Elite rank at Barracks."
       },
       {
         "unit": "templeGuard",
@@ -1319,6 +1326,28 @@
         "blacksmith": "ir",
         "infantryArmor": "cp",
         "archerArmor": "l",
+        "cavalryArmor": "",
+        "melee": "fi"
+      }
+    },
+    {
+      "id": 47,
+      "name": "Tupi",
+      "uniqueUnit": "blackwood",
+      "uniqueTechnology": "ut47",
+      "secondUniqueTechnology": "ut47p",
+      "eliteUpgrade": "eliteBlackwood",
+      "rulepack": "medieval",
+      "status": "partial",
+      "researchFlags": {
+        "archery": "xa",
+        "coreMilitary": "phe",
+        "field": "r",
+        "monastery": "dfrhsitm",
+        "university": "sgkcbh",
+        "blacksmith": "ir",
+        "infantryArmor": "cp",
+        "archerArmor": "lr",
         "cavalryArmor": "",
         "melee": "fi"
       }
