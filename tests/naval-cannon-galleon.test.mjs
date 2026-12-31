@@ -540,3 +540,68 @@ test('Korean Villager sight follows allied and projected worlds without stacking
  assert.equal(c("unitSight(worker,{...S,dip:createDiplomacy(3)})"),4);
  assert.equal(c("unitSight(worker)"),7);
 });
+
+test('Catapult Galleons replace Cannon Galleons for six source-backed civilizations without Chemistry',()=>{
+ const c=fixture();
+ const expected=[7,19,20,21,31,45];
+ assert.deepEqual(asJSON(c("Array.from(CIV.keys()).filter(id=>trOf(dock,[id],[{}],[3]).includes('catapultGalleon'))")),expected);
+ for(const id of expected){
+  c('S.civ[0]='+id+';S.age[0]=2;S.tech[0]={};dock.q=[]');
+  assert.equal(c("train(dock,'catapultGalleon')"),false,'Imperial only');
+  c('S.age[0]=3');
+  assert.equal(c("train(dock,'catapultGalleon')"),true,'no Chemistry requirement');
+  assert.deepEqual(asJSON(c('U.catapultGalleon.cost')),{w:225,g:100});
+  assert.deepEqual(asJSON(c('dock.q[0].paidCost')),asJSON(c("unitTrainingCost(0,'catapultGalleon')")));
+  assert.equal(c('dock.q[0].t'),55);
+  assert.equal(c("trOf(dock).includes('cgal')||rsOf(dock).includes('eliteCgal')"),false);
+  c('S.tech[0].chem=1');
+  assert.equal(c("trOf(dock).includes('cgal')||rsOf(dock).includes('eliteCgal')"),false,'Chemistry cannot unlock replacement');
+ }
+ c("S.civ[0]=0;S.age[0]=3;S.tech[0]={chem:1};dock.q=[]");
+ assert.equal(c("train(dock,'catapultGalleon')"),false);
+ assert.equal(c("train(dock,'cgal')"),true);
+});
+
+test('Catapult Galleon has the pinned hull profile, real melee-type siege damage and ground targeting',()=>{
+ const c=fixture();
+ c("S.civ[0]=21;S.age[0]=3;globalThis.ship=addU(0,'catapultGalleon',30,30);globalThis.victim=addU(1,'mil',38,30);globalThis.ram=addU(1,'ram',39,30);globalThis.wall=addB(1,'wall',41,30,true)");
+ assert.equal(c('mhp(ship)'),140);
+ assert.equal(c('unitName(ship.k,0)'),'Catapult Galleon');
+ assert.equal(c('attackRange(ship)'),12);
+ assert.equal(c('attackMinimumRange(ship)'),3);
+ assert.equal(c('attackReload(ship)'),6);
+ assert.equal(c('unitSpeed(ship)'),1);
+ assert.equal(c('unitSight(ship)'),14);
+ assert.equal(c("combatArmor(ship,'m')"),0);
+ assert.equal(c("combatArmor(ship,'p')"),6);
+ assert.equal(c("GUNPOWDER_UNITS.has(ship.k)"),false);
+ assert.equal(c("groundAttackUnit(ship)"),true);
+ c("victim.hp=500;dmgT(ship,victim)");
+ assert.equal(c('500-victim.hp'),30);
+ c('ram.hp=500;dmgT(ship,ram)');
+ assert.ok(c('500-ram.hp')>30);
+ c('wall.hp=500;dmgT(ship,wall)');
+ const before=c('500-wall.hp');
+ assert.ok(before>100);
+ c('S.tech[0].siegeEngineers=1');
+ assert.equal(c('attackRange(ship)'),13);
+ c('wall.hp=500;dmgT(ship,wall)');
+ assert.ok(c('500-wall.hp')>before);
+ // A live projectile remains a stone-based artillery attack on reload.
+ c('victim.hp=500;hit(ship,victim)');
+ assert.equal(c('S.pj.at(-1).a.k'),'catapultGalleon');
+ assert.equal(c("saveG(false,'catapult_ship')&&loadG(false,'catapult_ship')"),true);
+ c("globalThis.ship=S.us.find(u=>u.k==='catapultGalleon');globalThis.victim=S.us.find(u=>u.k==='mil'&&u.t===1);pjs(4)");
+ assert.ok(c('victim.hp')<500);
+ assert.equal(c("attackRange(ship)"),13);
+});
+
+test('Coastal siege AI buys the actual Catapult Galleon without Chemistry',()=>{
+ const c=fixture();
+ c(`S.civ[0]=45;S.age[0]=3;S.tech[0]={};S.wt.fill(0);
+  for(let y=10;y<19;y++)for(let x=10;x<40;x++)S.wt[y*W+x]=1;
+  globalThis.escort=addU(0,'gal',13,15);globalThis.coastal=addB(1,'tower',20,19,true);
+  S.ai[0].kn=new Set([coastal]);
+  aiPlanMilitaryTraining(0,{my:[escort],vil:[],arm:[escort],bl:[dock],tc:dock,R:S.res[0],humanArmy:[],humanShips:[],navalThreatCount:0,composition:{humanCav:0,humanRanged:0,humanSiege:0,humanInf:0}})`);
+ assert.equal(c('dock.q[0]?.k'),'catapultGalleon');
+});

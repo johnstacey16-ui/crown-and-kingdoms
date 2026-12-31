@@ -23,6 +23,7 @@ function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
   try{X.translate(x+w/2,y+h/2+62*scale);X.scale(scale,scale);paintBld(X,kind,3,teamColor(0),1,0)}finally{X.restore()}
   return true;
  }
+ if(!building&&kind==='catapultGalleon'){const scale=Math.min(w/78,h/50);X.save();try{X.translate(x+w/2,y+h/2+13*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0)}finally{X.restore()}return true;}
  if(!building&&(kind==='kona'||kind==='bolas'||kind==='eagleScout'||kind==='champi'||kind==='rocketCart'||kind==='fireLancer'||kind==='karambit'||kind==='varangian'||kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow')){
   // Match the live equipment until a dedicated portrait is painted.
   const mounted=kind==='kona'||kind==='bolas'||kind==='rocketCart'||kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow',scale=mounted?Math.min(w/52,h/54):Math.min(w/38,h/48);

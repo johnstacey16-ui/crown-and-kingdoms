@@ -10,7 +10,7 @@ const pcGrid=(()=>{
   tc:['vil'],bar:['mil legionary champi','spear','varangian','eagleScout eagle'],rng:['arc xbow','skirm','cavarch mountedXbow bolas','hcan','eled'],
   stable:['scout winged camelscout','knight shrivamsha','camel','batele','steppe'],
   siege:['ram','mang','scor','bomb houfnice','siegeTower'],castle:['unique','treb','petard'],
-  monastery:['mon'],fchurch:['mon','warpriest'],market:['cart'],dock:['fish','cog','trn','gal',null,'fire','demo','cgal dromon','hulk longship turtle caravel thirisadai'],
+  monastery:['mon'],fchurch:['mon','warpriest'],market:['cart'],dock:['fish','cog','trn','gal',null,'fire','demo','cgal dromon catapultGalleon','hulk longship turtle caravel thirisadai'],
   krepost:['konnik'],donjon:['serjeant']
  };
  const monastic={e:'devotion faith',r:'heresy',v:'herbalMedicine',
