@@ -2065,3 +2065,18 @@ test('peer sheep selection submits an authenticated move with no client mutation
  assert.equal(c.run(`herdHost.receive({v:CK_SIM_SYNC.VERSION,sid:'host',team:0,seq:1,frame:6,order:${JSON.stringify(order)}},'host',2).ok`),true);
  assert.equal(c.run('herdHost.applyFrame(6)[0].ok'),true);
 });
+
+test('peer wild boar projection and authenticated hunter orders preserve live health and aggressive pursuit',()=>{
+ const c=fixture();
+ c.run("globalThis.boar=addWildHunt('boar',24,24);worker.x=22.5;worker.y=24.5;guest.x=31;guest.y=31;target.x=31;target.y=32;S.vt=1");
+ const id=c.run('boar.netId'),node=c.view(0).battlefield.tiles.find(t=>t.node?.id===id).node;
+ assert.equal(node.huntKind,'boar');assert.equal(node.huntHp,75);assert.equal(node.amount,340);
+ assert.equal(c.view(1).battlefield.tiles.some(t=>t.node?.id===id),false,'unseen hunt positions remain hidden');
+ const order={type:'gather',entities:[c.ids.worker],target:id};
+ const before=c.worldHash();assert.equal(c.act(order,1),false);assert.equal(c.worldHash(),before);
+ assert.equal(c.act(order,0),true);
+ c.run('upU(worker,1)');
+ assert.equal(c.run('boar.huntHp'),69);assert.equal(c.run('boar.amt'),340);
+ assert.equal(c.run('boar.huntTarget===worker.netId'),true);
+ const attacked=c.worldHash();c.run('WL(1)');assert.notEqual(c.worldHash(),attacked,'movement or retaliation is authoritative checkpoint state');
+});

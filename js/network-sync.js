@@ -424,7 +424,7 @@
       nodes:world.nodes.map(n => ({
         id:n.netId || null, kind:n.k, x:n.x, y:n.y, amount:n.amt, owner:n.t,
         farm:n.fm,...(n.pasture===true?{pasture:true}:{}), ...(n.farmBonus===true?{farmBonus:true}:{}), animal:n.an, fish:n.fi, ...(n.whale===1?{whale:true}:{}), ...(n.shoreFish===1?{shoreFish:true}:{}), trap:n.trap,
-        ...(n.herdable===1?{herdable:true}:{}),...(n.herdTeam!==undefined?{herdTeam:n.herdTeam}:{}),...(n.herdHold===1?{herdHold:1}:{}),...(n.herdRoute?{herdRoute:n.herdRoute,herdStep:n.herdStep}:{}),...(n.carcass===1?{carcass:true}:{}),...(n.preservedBy!==undefined?{preservedBy:n.preservedBy}:{}),...(n.tatarFoodBonus===1?{tatarFoodBonus:true}:{}),
+        ...(n.herdable===1?{herdable:true}:{}),...(n.herdTeam!==undefined?{herdTeam:n.herdTeam}:{}),...(n.herdHold===1?{herdHold:1}:{}),...(n.huntKind?{huntKind:n.huntKind,huntHp:n.huntHp}:{}),...(n.huntTarget?{huntTarget:n.huntTarget,huntMoveLeft:n.huntMoveLeft,huntAttackLeft:n.huntAttackLeft}:{}),...(n.herdRoute?{herdRoute:n.herdRoute,herdStep:n.herdStep}:{}),...(n.carcass===1?{carcass:true}:{}),...(n.preservedBy!==undefined?{preservedBy:n.preservedBy}:{}),...(n.tatarFoodBonus===1?{tatarFoodBonus:true}:{}),
         ...(n.folwarkClaimed===1?{folwarkClaimed:true}:{})
       })),
       units, buildings, flares:activeFlares(world),

@@ -64,6 +64,24 @@ function spawnNeutralHerdPairs(center,centers){
  }
  return placed;
 }
+function spawnAggressiveHunt(center,centers){
+ const cx=Math.floor(center.x+center.s/2),cy=Math.floor(center.y+center.s/2),placed=[];
+ const worker=S.us.find(u=>u.t===center.t&&u.k==='vil'&&u.hp>0&&!u.ld),choices=[];
+ for(let dy=-17;dy<=17;dy++)for(let dx=-17;dx<=17;dx++){
+  const d=Math.hypot(dx,dy),x=cx+dx,y=cy+dy,i=y*W+x;
+  if(d<10||d>17||x<2||y<2||x>=W-2||y>=H-2||S.g[i]||S.nd[i]||S.wt[i]||
+   centers.some(b=>b!==center&&Math.hypot(x+.5-b.x-b.s/2,y+.5-b.y-b.s/2)<d))continue;
+  if(D8.filter(([a,b])=>!S.g[(y+b)*W+x+a]&&!S.wt[(y+b)*W+x+a]).length<4)continue;
+  choices.push({x,y,score:Math.abs(d-14)+((x*23+y*43+center.t*11)%89)/89});
+ }
+ choices.sort((a,b)=>a.score-b.score||a.y-b.y||a.x-b.x);
+ for(const c of choices){
+  if(placed.length>=2)break;
+  if(placed.some(p=>Math.hypot(p.x-c.x,p.y-c.y)<7)||worker&&!path(worker,gp(c.x+.5,c.y+.5,2)))continue;
+  if(addWildHunt('boar',c.x,c.y))placed.push(c);
+ }
+ return placed.length;
+}
 function greatWallApplies(t,k){
  return S.civ?.[t]===10&&S.tech[t].ut10&&(k==='wall'||k==='gate'||k==='tower');
 }

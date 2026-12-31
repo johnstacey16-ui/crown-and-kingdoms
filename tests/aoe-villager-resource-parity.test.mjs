@@ -292,3 +292,55 @@ test('standard maps place two discoverable neutral sheep pairs per kingdom witho
  assert.equal(run('S.vs[sheep.y*W+sheep.x]'),1);
  assert.equal(run('sheep.herdHold'),1);
 });
+
+test('standard maps contain live 140-food deer and two distinct 340-food boars each',()=>{
+ const run=fixture();
+ for(let layout=1;layout<=13;layout++){
+  run('mapLayout='+layout+';applyMapLayout();civ=0;aiCiv=6;kingdoms=2;start()');
+  assert.equal(run("S.nodes.filter(n=>n.huntKind==='boar').length"),4,'layout '+layout);
+  assert.equal(run("S.nodes.filter(n=>n.huntKind==='boar').every(n=>n.amt===340&&n.huntHp===75&&S.nd[n.y*W+n.x]===n&&!S.wt[n.y*W+n.x])"),true);
+  assert.equal(run("S.nodes.filter(n=>n.huntKind==='deer').every(n=>n.amt===140&&n.huntHp===5)"),true);
+ }
+ for(const n of [3,4])for(const layout of [1,4,8,11,12,13]){
+  run('mapLayout='+layout+';applyMapLayout();civ=0;aiCiv=6;kingdoms='+n+';start()');
+  assert.equal(run("S.nodes.filter(n=>n.huntKind==='boar').length"),2*n,'layout '+layout+' kingdoms '+n);
+ }
+});
+test('a live boar needs actual hunter shots, pursues and harms its lure, then decays only as meat',()=>{
+ const run=fixture();
+ run("seedOv=546;civ=0;aiCiv=6;start();S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.wt.fill(0);S.g.fill(0);S.ex.fill(1);S.vt=1;globalThis.boar=addWildHunt('boar',24,24);globalThis.hunter=addU(0,'vil',21.5,24.5);orderResourceWork(hunter,boar)");
+ run('upU(hunter,1)');
+ assert.equal(run('boar.huntHp'),69);
+ assert.equal(run('boar.amt'),340);assert.equal(run('hunter.car'),0);
+ assert.equal(run('boar.huntTarget===hunter.netId'),true);
+ run('S.sel=[hunter];orderSel(null,18.5,24.5);WL(1)');
+ assert.equal(run('boar.x'),23);
+ assert.equal(run('S.nd[24*W+23]===boar'),true);
+ assert.equal(run('boar.amt'),340,'living boar food does not decay');
+ const routeState=run('JSON.stringify([boar.huntHp,boar.huntTarget,boar.huntMoveLeft,boar.huntAttackLeft])');
+ assert.equal(run("saveG(false,'live-boar')&&loadG(false,'live-boar')"),true);
+ run("globalThis.boar=S.nodes.find(n=>n.huntKind==='boar');globalThis.hunter=S.us.find(u=>u.k==='vil'&&u.t===0);S.vt=1");
+ assert.equal(run('JSON.stringify([boar.huntHp,boar.huntTarget,boar.huntMoveLeft,boar.huntAttackLeft])'),routeState);
+ run('hunter.x=22.5;hunter.y=24.5;globalThis.beforeHp=hunter.hp;WL(2)');
+ assert.ok(run('hunter.hp<beforeHp'),'retaliation harms the villager without crediting resources');
+ run("globalThis.fleet=Array.from({length:6},(_,i)=>addU(0,'vil',22.5+(i%3),23.5+(i/3|0)));for(const v of fleet)orderResourceWork(v,boar);for(let k=0;k<3&&boar.huntHp>0;k++)for(const v of fleet)upU(v,2)");
+ assert.equal(run('boar.huntHp'),0);
+ assert.equal(run('boar.carcass'),1);
+ assert.equal(run('boar.huntTarget'),undefined);
+ const food=run('boar.amt');
+ run('WL(1)');
+ assert.ok(Math.abs(run('boar.amt')-(food-.4))<1e-8);
+ assert.equal(run("validSavedWildHunt({...boar,huntHp:75})"),false);
+});
+test('deer are hunted in two real shots, and Jurchen automatic hunters avoid live aggressive boars',()=>{
+ const run=fixture();
+ run("seedOv=546;civ=51;aiCiv=0;start();S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.wt.fill(0);S.g.fill(0);S.ex.fill(1);S.vt=1;globalThis.boar=addWildHunt('boar',24,24);globalThis.deer=addWildHunt('deer',26,24);globalThis.hunter=addU(0,'vil',23.5,24.5)");
+ assert.equal(run("findNode(hunter,'f',18)===deer"),true);
+ run('orderResourceWork(hunter,deer);upU(hunter,1)');
+ assert.equal(run('deer.huntHp'),2);assert.equal(run('hunter.car'),0);
+ run('upU(hunter,2)');
+ assert.equal(run('deer.huntHp'),0);assert.equal(run('deer.carcass'),1);assert.equal(run('deer.amt'),140);
+ run('hunter.x=25.5;upU(hunter,1)');
+ assert.equal(run('deer.preservedBy'),0);
+ const left=run('deer.amt');run('WL(2)');assert.equal(run('deer.amt'),left);
+});

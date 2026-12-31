@@ -44,6 +44,7 @@ function livestockGatherAllowed(team,n,world=S){
 // animal, but never slaughter an ally's flock without an explicit order.
 function autoHarvestable(u,n){
  if(!(n.an||n.herdable)||n.carcass===1)return true;
+ if(n.huntKind==='boar')return false;
  if(n.herdable===1)return n.herdTeam===u.t&&S.civ?.[u.t]!==39;
  return S.civ?.[u.t]===51;
 }
@@ -101,6 +102,43 @@ function advanceHerdOrder(n,dt){
  S.g[old]=0;S.nd[old]=null;n.x=x;n.y=y;S.g[i]=1;S.nd[i]=n;
  n.herdRoute.shift();
  if(n.herdRoute.length)n.herdStep=HERD_STEP_TIME;else clearHerdOrder(n,true);
+}
+// New map hunt nodes are distinct from the legacy generic animal model.
+const WILD_HUNT_STATS=Object.freeze({deer:Object.freeze({hp:5,food:140,shot:3}),boar:Object.freeze({hp:75,food:340,shot:6,damage:7,step:1/.96,reload:2,decay:.4})});
+function liveWildHunt(n){return n?.an===1&&n.carcass!==1&&n.amt>0&&Object.hasOwn(WILD_HUNT_STATS,n.huntKind)&&n.huntHp>0}
+function addWildHunt(kind,x,y){
+ if(!Object.hasOwn(WILD_HUNT_STATS,kind))return null;const stats=WILD_HUNT_STATS[kind];
+ const n=addN('f',x,y,stats.food);
+ if(n){n.an=1;n.huntKind=kind;n.huntHp=stats.hp}return n;
+}
+function clearBoarPursuit(n){delete n.huntTarget;delete n.huntMoveLeft;delete n.huntAttackLeft}
+function huntShot(u,n){
+ if(!u||u.k!=='vil'||!(u.hp>0)||u.ld||!liveWildHunt(n)||d2(u.x,u.y,n)>3)return false;
+ u.p=[];u.rp=0;
+ if(u.cd>0)return true;
+ u.cd=2;
+ n.huntHp=Math.max(0,n.huntHp-WILD_HUNT_STATS[n.huntKind].shot);
+ if(n.huntHp===0){n.carcass=1;delete n.w;clearBoarPursuit(n);return true}
+ if(n.huntKind==='boar'&&!n.huntTarget){n.huntTarget=u.netId;n.huntMoveLeft=0;n.huntAttackLeft=0}
+ return true;
+}
+function advanceWildBoar(n,dt){
+ if(!n.huntTarget||!Number.isFinite(dt)||dt<=0)return;
+ const target=S.us.find(u=>u.netId===n.huntTarget&&u.hp>0&&!u.ld&&u.k==='vil');
+ if(!target||d2(target.x,target.y,n)>12){clearBoarPursuit(n);return}
+ const stats=WILD_HUNT_STATS.boar;
+ n.huntAttackLeft=Math.max(0,n.huntAttackLeft-dt);
+ n.huntMoveLeft=Math.max(0,n.huntMoveLeft-dt);
+ if(d2(target.x,target.y,n)<=1.1){
+  if(n.huntAttackLeft<=0){target.hp=Math.max(0,target.hp-Math.max(1,stats.damage-combatArmor(target,'m')));n.huntAttackLeft=stats.reload}
+  return;
+ }
+ if(n.huntMoveLeft>0)return;
+ const route=herdRoute(n,Math.floor(target.x),Math.floor(target.y));
+ if(!route?.length){clearBoarPursuit(n);return}
+ const [x,y]=route[0],old=n.y*W+n.x,i=y*W+x;
+ if(S.nd[old]!==n||S.g[i]||S.wt[i]||S.nd[i]){clearBoarPursuit(n);return}
+ S.g[old]=0;S.nd[old]=null;n.x=x;n.y=y;S.g[i]=1;S.nd[i]=n;n.huntMoveLeft=stats.step;
 }
 function canGatherResource(kind,node){
  return kind==='vil'?(!node.fi||node.shoreFish===1):kind==='fish'&&!!node.fi&&(node.k==='f'||node.k==='g'&&node.whale===1);
@@ -263,7 +301,7 @@ function updateHerdableOwnership(world=S){
 
 function meatResource(n){return n?.k==='f'&&(n.an===1||n.herdable===1)&&!n.fm&&!n.fi&&!n.trap}
 function beginMeatHarvest(u,n){
- if(u.k!=='vil'||!meatResource(n)||n.amt<=0||n.herdable===1&&!livestockGatherAllowed(u.t,n))return;
+ if(u.k!=='vil'||!meatResource(n)||liveWildHunt(n)||n.amt<=0||n.herdable===1&&!livestockGatherAllowed(u.t,n))return;
  if(liveHerdable(n)&&n.herdTeam===undefined)n.herdTeam=u.t;
  if(n.herdable===1)clearHerdOrder(n);
  if(n.carcass!==1){n.carcass=1;delete n.w}
@@ -274,15 +312,16 @@ function WL(dt){
  const expired=[];
  for(const n of S.nodes){
   if(n.carcass===1&&meatResource(n)){
-   if(n.amt>0&&S.civ?.[n.preservedBy]!==51)n.amt=Math.max(0,n.amt-MEAT_DECAY_RATE*Math.max(0,dt));
+   if(n.amt>0&&S.civ?.[n.preservedBy]!==51)n.amt=Math.max(0,n.amt-(n.huntKind==='boar'?WILD_HUNT_STATS.boar.decay:MEAT_DECAY_RATE)*Math.max(0,dt));
    if(n.amt<=0)expired.push(n);
    continue;
   }
+  if(liveWildHunt(n)&&n.huntKind==='boar'){advanceWildBoar(n,dt);continue;}
   if(liveHerdable(n)&&n.herdHold===1){advanceHerdOrder(n,dt);continue;}
   if(n.an&&(n.w=(n.w||0)-dt)<=0){
    n.w=3+S.r()*4;
    const [dx,dy]=D8[(S.r()*4)|0],x=n.x+dx,y=n.y+dy;
-   if(x>0&&y>0&&x<W-1&&y<H-1&&!S.g[y*W+x]&&(n.herdable!==1||!S.wt?.[y*W+x])){
+   if(x>0&&y>0&&x<W-1&&y<H-1&&!S.g[y*W+x]&&(n.herdable!==1&&!n.huntKind||!S.wt?.[y*W+x])){
     S.g[n.y*W+n.x]=0;S.nd[n.y*W+n.x]=null;n.x=x;n.y=y;S.g[y*W+x]=1;S.nd[y*W+x]=n;
    }
   }

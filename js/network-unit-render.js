@@ -50,6 +50,7 @@
           context.fillRect(px+(sx-size)/2,py+(sy-size)/2,size,size);
         }else if(n?.whale&&sx>=3&&typeof paintWhale==='function'){context.save();try{context.translate(px+sx/2,py+sy/2);context.scale(sx/42,sx/42);paintWhale(context)}finally{context.restore()}
         }else if(n?.pasture&&sx>=3&&typeof paintPasture==='function'){context.save();try{context.translate(px+sx/2,py+sy);context.scale(sx/60,sx/60);paintPasture(context,n.amount)}finally{context.restore()}
+        }else if(n?.huntKind==='boar'&&sx>=3&&typeof drawWildBoar==='function'){drawWildBoar(context,px+sx/2,py+sy,Math.max(12,sx*1.45),n.carcass,false);
         }else if(n?.carcass&&sx>=3&&typeof drawCarcass==='function'){drawCarcass(context,px+sx/2,py+sy,Math.max(10,sx*1.25),n.herdable,n.preserved);
         }else if(n?.herdable&&sx>=3&&typeof drawHerdable==='function'){
           if(selection.includes(n.id)){context.strokeStyle='#f4e2a4';context.lineWidth=2;context.strokeRect(px+1,py+1,Math.max(1,sx-2),Math.max(1,sy-2));}

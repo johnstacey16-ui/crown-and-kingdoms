@@ -233,7 +233,7 @@ if(mapLayout===12){for(let y=1;y<H-1;y++){const center=W*.38+y*.24+Math.sin(y*.0
 if(mapLayout===13){for(let y=1;y<H-1;y++){const r1=W*.30+y*.12+Math.sin(y*.07)*1.6,r2=W*.70-y*.12+Math.cos(y*.06)*1.6,fordY=[.22,.5,.78].some(q=>Math.abs(y-H*q)<2.6);for(let x=1;x<W-1;x++){const bar=H*.52+Math.sin(x*.07)*H*.04+Math.cos(x*.13)*1.8,c1=Math.abs(x-r1)<2.4,c2=Math.abs(x-r2)<2.4,ch=Math.abs(y-bar)<2.4;if(!(c1||c2||ch)||bs.some(b=>Math.hypot(b[0]-x,b[1]-y)<12))continue;const ford=(fordY&&(c1||c2))||([.22,.5,.78].some(q=>Math.abs(x-W*q)<2.6)&&ch),i=y*W+x;S.wt[i]=ford?2:1;S.g[i]=ford?0:1;S.gt[i]=0;if(ford)S.nd[i]=null}}}
 const mapAudit=auditGeneratedMap(bs);S.mapAudit=mapAudit;if(!mapAudit.ok&&tries<12)return newGame(tries+1,options);if(!mapAudit.ok)console.warn('[Crown & Kingdoms] generated map has disconnected starting land regions after 13 attempts',mapAudit);for(let i=0;i<Math.round(W*H/324*MT[mt].f);i++){const cx=r()*W,cy=r()*H;if(bs.some(b=>Math.hypot(b[0]-cx,b[1]-cy)<8))continue;for(let j=0;j<22;j++)addN('w',cx+(r()-.5)*9,cy+(r()-.5)*9,100)}
 for(let j=0;j<10;j++)addN('g',W/2+(r()-.5)*7,H/2+(r()-.5)*7,300);
-const dr=(x,y)=>{if(bs.some(b=>Math.hypot(b[0]-x,b[1]-y)<10))return;const d=addN('f',x,y,200);if(d)d.an=1};for(let j=0;j<Math.round(W*H/170);j++)dr(3+r()*(W-6),3+r()*(H-6));bs.forEach(([bx,by])=>{for(let j=0;j<7;j++)dr(bx+(r()-.5)*34,by+(r()-.5)*34)});
+const dr=(x,y)=>{if(bs.some(b=>Math.hypot(b[0]-x,b[1]-y)<10))return;const d=cmp?addN('f',x,y,200):addWildHunt('deer',x,y);if(d)d.an=1};for(let j=0;j<Math.round(W*H/170);j++)dr(3+r()*(W-6),3+r()*(H-6));bs.forEach(([bx,by])=>{for(let j=0;j<7;j++)dr(bx+(r()-.5)*34,by+(r()-.5)*34)});
 for(let i=0,k=0;i<300&&k<2+Math.round(W*H/3000);i++){const x=(W*.2+r()*W*.6)|0,y=(H*.2+r()*H*.6)|0;if(!S.g[y*W+x]&&!S.wt[y*W+x]){S.rel.push({rl:1,x:x+.5,y:y+.5,c:null,m:null});k++}}
 for(let c=0;c<Math.round(W*H/700*MT[mt].m);c++){const k2=r()<(MT[mt].gd?.85:.45)?'g':r()<.5?'s':'f',cx=4+r()*(W-8),cy=4+r()*(H-8);if(bs.some(b=>Math.hypot(b[0]-cx,b[1]-cy)<14))continue;for(let j=0;j<6;j++)addN(k2,cx+(r()-.5)*4,cy+(r()-.5)*4,k2==='f'?120:350)}
 const shoreCandidates=[];
@@ -270,7 +270,7 @@ S.civ=Array(S.teamN);S.civ[0]=civ;const usedCivs=new Set([civ]);for(let t=1;t<S.
  if(!cmp&&gameMode===0){const center=S.bs.find(b=>b.t===t&&b.k==='tc'&&b.done);if(center)spawnHerdableSheep(center,4)}
  else if(S.civ[t]===1)for(const sheep of startingFood[t]){sheep.an=1;sheep.herdable=1;sheep.herdTeam=t}
  applyStartingCivilizationBonuses(t);if(!cmp)grantCivilizationAgeResearch(t)}
-if(!cmp&&gameMode===0){const centers=S.bs.filter(b=>b.k==='tc'&&b.done);for(const center of centers)spawnNeutralHerdPairs(center,centers)}
+if(!cmp&&gameMode===0){const centers=S.bs.filter(b=>b.k==='tc'&&b.done);for(const center of centers){spawnNeutralHerdPairs(center,centers);spawnAggressiveHunt(center,centers)}}
 S.startingTownCenters=S.bs.filter(b=>b.k==='tc'&&b.done).map(({t,x,y,s})=>({t,x:x+s/2,y:y+s/2}));
 S.startingRelics=S.rel.filter(relic=>!relic.c&&!relic.m).map(({x,y})=>({x,y}));
 S.mapAudit={...S.mapAudit,attempts:tries+1};ctr(10.5,H-9.5);cur={x:CW/2,y:CH/2};fog();mmUp();
