@@ -760,13 +760,13 @@ test('Kronburg direct Castle rush provokes full mortal garrison, even if both to
 test('The 19 original missions retain their objectives, setup ages and arc progression',()=>{
  const c=mission(0);
  const evidence=JSON.parse(c("JSON.stringify({count:CAMP.length,arcs:CAMP_ARCS.map(x=>x.ids),goals:CAMP.map(x=>x.goals.length),events:CAMP.map(x=>x.ev.length),unique:CAMP.every(x=>new Set(x.goals.map(g=>g.id)).size===x.goals.length)})"));
- assert.equal(evidence.count,27);
- assert.equal(evidence.arcs.flat().length,27);
- assert.equal(new Set(evidence.arcs.flat()).size,27);
+ assert.equal(evidence.count,28);
+ assert.equal(evidence.arcs.flat().length,28);
+ assert.equal(new Set(evidence.arcs.flat()).size,28);
  assert.deepEqual(evidence.arcs.slice(0,6).flat(),[0,1,2,3,4,5,8,6,7,9,10,11,12,13,14,15,18,16,17]);
  assert.deepEqual(evidence.arcs[6],[19,20,21]);
  assert.deepEqual(evidence.arcs[7],[22,23,24]);
- assert.deepEqual(evidence.arcs[8],[25,26]);
+ assert.deepEqual(evidence.arcs[8],[25,26,27]);
  assert.ok(evidence.goals.every(n=>n>=1));
  assert.ok(evidence.events.every(n=>n>=1));
  assert.equal(evidence.unique,true);

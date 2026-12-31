@@ -233,7 +233,7 @@ function drawBrief(){
  * The controller's existing nine action indices remain unchanged. */
 const CK_TITLE_OPTIONS=Object.freeze([
  ['New Game','Choose a civilization and explore its tech tree.'],
- ['Campaign','Follow the stories of kingdoms across twenty-seven missions.'],
+ ['Campaign','Follow the stories of kingdoms across twenty-eight missions.'],
  ['Continue','Return to a saved kingdom.'],
  ['Options','Adjust your game, graphics and audio settings.'],
  ['Controls','Learn keyboard, mouse and controller commands.'],
