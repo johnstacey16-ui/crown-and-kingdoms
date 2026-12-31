@@ -266,7 +266,7 @@ startingFood[t]=S.nodes.slice(foodStart,foodStart+2);
 Q('w',-7,-2,18,100);Q('w',3,-8,14,100);Q('g',9,3,7,300);Q('s',4,8,7,300);
 const tc=addB(t,'tc',bx-1,by-1,true),villagers=cmp?5:[3,5,10,15][startVillagers]||5;for(let i=0;i<Math.min(5,villagers);i++)addU(t,'vil',bx+(i-2)*.8,by+2.5);for(let i=5;i<villagers;i++){const p=spawnPos(tc);if(p)addU(t,'vil',p[0],p[1])}});
 {const p=S.bs.find(b=>b.t===0&&b.k==='tc');if(tries<8&&p&&S.us.some(u=>u.t>0&&u.k==='vil'&&!path(u,goalNear(p,1))))return newGame(tries+1,options)}
-S.civ=Array(S.teamN);S.civ[0]=civ;const usedCivs=new Set([civ]);for(let t=1;t<S.teamN;t++){let c=t===1&&aiCiv>=0?aiCiv:(civ+1+((S.r()*(CIV.length-1))|0))%CIV.length,guard=0;while(usedCivs.has(c)&&guard++<CIV.length)c=(c+1)%CIV.length;S.civ[t]=c;usedCivs.add(c)}for(let t=0;t<S.teamN;t++){CIV[S.civ[t]].fx(t);
+S.civ=Array(S.teamN);S.civ[0]=civ;const pool=typeof civilizationMatchPool==='function'?civilizationMatchPool(civ):Array.from({length:CIV.length},(_,i)=>i),usedCivs=new Set([civ]);for(let t=1;t<S.teamN;t++){const offset=pool.indexOf(civ),limit=pool.length;let c=t===1&&pool.includes(aiCiv)?aiCiv:pool[(offset+1+((S.r()*(limit-1))|0))%limit],guard=0;while(usedCivs.has(c)&&guard++<limit)c=pool[(pool.indexOf(c)+1)%limit];S.civ[t]=c;usedCivs.add(c)}for(let t=0;t<S.teamN;t++){CIV[S.civ[t]].fx(t);
  if(!cmp&&gameMode===0){const center=S.bs.find(b=>b.t===t&&b.k==='tc'&&b.done);if(center)spawnHerdableSheep(center,4)}
  else if(S.civ[t]===1)for(const sheep of startingFood[t]){sheep.an=1;sheep.herdable=1;sheep.herdTeam=t}
  applyStartingCivilizationBonuses(t);if(!cmp)grantCivilizationAgeResearch(t)}

@@ -196,6 +196,7 @@ if(menu&&(menu.title==='Soldiers'||s.k==='vil')&&S.sel.every(u=>siegePassengerKi
  fn:()=>{menu=null;pat=8;note(buttonHint('Aim at your ram or Siege Tower and press A to board (B cancels)','Click a target or right-click to cancel'))}});
 if(menu?.title==='Soldiers'&&S.sel.length===1&&siegeCarrierCapacity(s.k)&&s.cg?.length)menu.items.unshift({l:(s.k==='ram'?'Unload ram (':'Unload Siege Tower (')+s.cg.length+')',c:{},lk:'',
  fn:()=>{unload(s);menu=null}});
+if(menu?.title==='Soldiers'&&S.civ?.[0]===56&&S.sel.every(u=>['immortal','immortalBow'].includes(u.k)))for(const weapon of ['spear','bow'])menu.items.push({l:'Immortals: '+(weapon==='spear'?'Spears':'Bows'),c:{},lk:'',fn:()=>{orderImmortalMode(S.sel,weapon,0);menu=null}});
 if(menu?.title==='Soldiers'&&S.sel.every(u=>u.k==='warChariot'))for(const mode of ['focus','barrage'])menu.items.push({l:mode==='focus'?'Chariot: Focus Fire':'Chariot: Barrage',c:{},lk:'',fn:()=>{orderChariotMode(S.sel,mode,0);menu=null;}});
 if(menu?.title==='Soldiers'&&S.sel.every(u=>u.k==='treb'))for(const [label,mode] of [['Pack Trebuchet','pack'],['Unpack Trebuchet','unpack']])
  menu.items.push({l:label,c:{},lk:'',fn:()=>{if(orderTrebuchetMode(S.sel,mode,0))note(label+' ordered');menu=null}});

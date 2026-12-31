@@ -18,7 +18,7 @@ test('art inventory covers every playable unit and building without phantom comp
  assert.deepEqual(built,buildings,'new buildings must be explicitly inventoried');
 });
 test('painted units retain full frames and the Varangian uses original procedural art',()=>{
- assert.deepEqual(graphics.units.filter(entry=>!entry.paintedBase).map(entry=>entry.kind).sort(),['blackwood','bolas','camelArcher','caoCao','catapultGalleon','champi','eagleScout','fireArcher','fireLancer','genitour','grenadier','guecha','hearth','heiGuang','ibirapema','ironPagoda','jarl','jian','jomsviking','karambit','kona','liaoDao','liuBei','louChuan','mountedTreb','mountedXbow','rocketCart','sunJian','templeGuard','tigerCav','tractionTreb','varangian','warChariot','whiteFeather','xianbei']);
+ assert.deepEqual(graphics.units.filter(entry=>!entry.paintedBase).map(entry=>entry.kind).sort(),['blackwood','bolas','camelArcher','caoCao','catapultGalleon','champi','eagleScout','fireArcher','fireLancer','genitour','grenadier','guecha','hearth','heiGuang','hippeus','hoplite','ibirapema','immortal','immortalBow','ironPagoda','jarl','jian','jomsviking','karambit','kona','liaoDao','liuBei','louChuan','mountedTreb','mountedXbow','persChariot','polemarch','rocketCart','strategos','sunJian','templeGuard','tigerCav','tractionTreb','varangian','warChariot','whiteFeather','xianbei']);
  const source=readFileSync(new URL('../js/render-procedural-units.js',import.meta.url),'utf8');
  assert.match(source,/mountedXbow:\{[^}]*wpn:'mountedXbow'/);
  assert.match(source,/varangian:\{[^}]*wpn:'axe'[^}]*shield:'round'/);
@@ -43,7 +43,7 @@ test('original painted art production queue tracks only the remaining genuinely 
  assert.ok(queue.items.every(item=>item.state==='pending-generation'&&item.artStatus.includes('missing')));
  assert.ok(queue.items.every(item=>item.identity.length>55&&item.equipment.length>45&&item.motion.length>48));
  assert.ok(queue.items.every(item=>item.reference.startsWith('assets/painted-motion-')&&item.reference.endsWith('.webp')));
- assert.ok(queue.items.every(item=>Number.isInteger(item.batch)&&item.batch>=1&&item.batch<=5));
+ assert.ok(queue.items.every(item=>Number.isInteger(item.batch)&&item.batch>=1&&item.batch<=6));
  const packer=readFileSync(new URL('../scripts/build-motion-atlas.mjs',import.meta.url),'utf8');
  assert.match(packer,/availableKinds\.has\(kind\)/,'new queued unit names can be admitted by --source');
  assert.match(packer,/sources\[kind\]\|\|existsSync\(/,'approved new art is optional until it exists');

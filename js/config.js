@@ -5,6 +5,13 @@ const difficultyName=i=>DIFFICULTY_NAMES[i]||'Unknown';
 let zm=1;
 let TW=64*zm,TH=32*zm;
 const T=32,DT=1/30,GR=.8,CAP=10,SZ=[72,96,128,176];let W=72,H=72;
+// Classical preview civilizations use a separate solo match pool. Existing medieval IDs remain stable.
+const MEDIEVAL_CIV_COUNT=56,CLASSICAL_CIV_IDS=Object.freeze([56,57,58]);
+const isClassicalCivilization=id=>CLASSICAL_CIV_IDS.includes(id);
+function civilizationRuleset(id){return isClassicalCivilization(id)?'classical':'medieval'}
+function rulesetAgeName(id,age){return isClassicalCivilization(id)?['Founding Age','Archaic Age','Classical Age','Late Classical Age'][age]||'Age unavailable':AG[age]?.n||'Age unavailable'}
+function sameCivilizationRuleset(a,b){return civilizationRuleset(a)===civilizationRuleset(b)}
+function civilizationMatchPool(id){return isClassicalCivilization(id)?CLASSICAL_CIV_IDS:Array.from({length:MEDIEVAL_CIV_COUNT},(_,i)=>i)}
 const U={vil:{n:'Villager',hp:25,sp:.8,dmg:3,rng:.9,cd:1.5,arm:0,cost:{f:50},t:25,c:'#e8c07a',r:7},
 mil:{n:'Militia',hp:40,sp:.9,dmg:4,rng:.9,cd:2,arm:0,cost:{f:50,g:20},t:21,c:'#d5d9e2',r:9,age:0},
 arc:{n:'Archer',hp:30,sp:.96,dmg:4,rng:4,cd:2,delay:.35,ps:7,acc:.8,arm:0,cost:{w:25,g:45},t:35,c:'#8fd18a',r:8,age:1,bn:{spear:3}},
@@ -423,6 +430,17 @@ const BOMBARD_TOWER_CIVILIZATIONS=Object.freeze([3,5,9,10,14,15,24,26,28,30,32,3
 
 // Founding Town Centres are granted directly by newGame(); additional centres
 // must be purchased by builders after Castle Age, on both solo and online paths.
+// Original C&K preview profiles: historically inspired silhouettes and gameplay roles,
+// not claimed as a numerical reproduction of the commercial ruleset.
+Object.assign(U,{
+ hoplite:{n:'Hoplite',hp:76,sp:.92,dmg:8,rng:1.1,cd:2,sight:5,arm:2,cost:{f:60,g:35},t:24,c:'#b79c51',r:10,age:2},
+ immortal:{n:'Immortal (Spear)',hp:65,sp:1.02,dmg:9,rng:1.1,cd:1.9,sight:5,arm:1,cost:{f:60,g:45},t:24,c:'#7a896f',r:9,age:2},
+ immortalBow:{n:'Immortal (Bow)',hp:65,sp:1.02,dmg:6,rng:5,cd:2.1,sight:6,arm:1,acc:.9,delay:.6,ps:8,cost:{f:60,g:45},t:24,c:'#7a896f',r:9,age:2},
+ persChariot:{n:'Persian War Chariot',hp:112,sp:1.48,dmg:12,rng:.9,cd:2.3,sight:6,arm:1,mt:1,cost:{w:95,g:75},t:32,c:'#ad8548',r:13,age:2},
+ strategos:{n:'Strategos',hp:80,sp:1.04,dmg:10,rng:.9,cd:1.8,sight:6,arm:2,cost:{f:70,g:50},t:26,c:'#4d82a5',r:10,age:2},
+ hippeus:{n:'Hippeus',hp:125,sp:.95,dmg:12,rng:.9,cd:2.1,sight:5,arm:2,cost:{f:75,g:55},t:28,c:'#a9493c',r:11,age:2},
+ polemarch:{n:'Polemarch',hp:95,sp:1.02,dmg:11,rng:.9,cd:2,sight:7,arm:2,cost:{f:90,g:65},t:40,c:'#963b39',r:10,age:1}
+});
 const B={tc:{n:'Town Centre',s:3,hp:900,cost:{w:275,s:100},bt:1,age:2,tr:['vil'],rs:['loom','wheel','handcart','gath','carry','townWatch','townPatrol'],atk:'tca'},house:{n:'House',s:2,hp:200,cost:{w:25},bt:12},
 lumber:{n:'Lumber Camp',s:2,hp:250,cost:{w:100},bt:15,rs:['axe','saw','twoManSaw']},mine:{n:'Mining Camp',s:2,hp:250,cost:{w:100},bt:15,rs:['gmine','smine','veinSurvey','quarryHaulage']},mill:{n:'Mill',s:2,hp:250,cost:{w:100},bt:15,rs:['coll','plow','crop','domestication','pastoralism','transhumance']},farm:{n:'Farm',s:1,hp:480,cost:{w:60},bt:15},
 bar:{n:'Barracks',s:3,hp:500,cost:{w:150},bt:25,tr:['mil','spear','champi','templeGuard','ibirapema','eagleScout','eagle','flemish','legionary','condottiero','varangian','fireLancer','jian'],rs:['man','longs','twohand','champ','legionaryUpgrade','pike','halb','squires','arson','gambesons','eagleWarrior','eliteEagle','eliteVarangian','eliteFireLancer','champiRunner','champiWarrior','eliteChampi','eliteTempleGuard','eliteIbirapema'],age:0},rng:{n:'Archery Range',s:3,hp:500,cost:{w:150},bt:25,tr:['arc','skirm','xbow','hcan','cavarch','mountedXbow','eled','slinger','genitour','bolas','grenadier','xianbei'],rs:['xbow','elsk','imperialSkirmisher','eliteGenitour','thumb','arb','heavyCavArch','heavyMountedXbow','cranequins','parthianTactics','eliteBolas'],req:'bar',age:1},
@@ -464,7 +482,7 @@ const NM={w:'Tree',f:'Food',g:'Gold',s:'Stone'},TASK={i:'Idle',m:'Moving',a:'Att
 const RN={f:'Food',w:'Wood',g:'Gold',s:'Stone'},TR=[['w',100,'g',70],['f',100,'g',70],['g',80,'w',100],['g',80,'f',100],['g',90,'s',100]];
 const AG=[{n:'Founding Age'},{n:'Feudal Age',cost:{f:500},t:130,needs:['lumber','mill','folwark','mine','mule','bar','dock']},{n:'Castle Age',cost:{f:800,g:200},t:160,needs:['rng','stable','smith','market','donjon']},{n:'Imperial Age',cost:{f:1000,g:800},t:190,needs:['siege','univ','monastery','fchurch'],single:'castle'}];
 // Keep legacy additions explicit so old saves receive only the missing HP.
-const BLOODLINES_ADDITIONS=Object.freeze(['sunJian','tigerCav','xianbei','caoCao','warChariot','heiGuang','mountedTreb','ironPagoda','jarl','kona','bolas','conq','boyar','wagon','huszar','batele','konnik','keshik','kipchak',
+const BLOODLINES_ADDITIONS=Object.freeze(['persChariot','sunJian','tigerCav','xianbei','caoCao','warChariot','heiGuang','mountedTreb','ironPagoda','jarl','kona','bolas','conq','boyar','wagon','huszar','batele','konnik','keshik','kipchak',
  'flamecamel','coust','ratha','rathaM','shrivamsha','camelscout','centurion','monaspa']);
 const TE={devotion:{n:'Devotion',cost:{f:100,g:200},t:40,age:2},faith:{n:'Faith',cost:{f:550,g:750},t:60,age:3,pre:'devotion'},heresy:{n:'Heresy',cost:{g:1000},t:60,age:2},redemption:{n:'Redemption',cost:{g:475},t:50,age:2},atonement:{n:'Atonement',cost:{g:325},t:40,age:2},sanctity:{n:'Sanctity',cost:{g:175},t:60,age:2,hpb:{mon:15,warpriest:15}},fervor:{n:'Fervor',cost:{g:140},t:50,age:2},blockPrinting:{n:'Block Printing',cost:{g:200},t:55,age:3},illumination:{n:'Illumination',cost:{g:120},t:65,age:3},theocracy:{n:'Theocracy',cost:{g:200},t:75,age:3},herbalMedicine:{n:'Herbal Medicine',cost:{g:200},t:35,age:2},
 bombardTower:{n:'Bombard Tower',cost:{f:800,w:400},t:60,age:3,pre:'chem'},

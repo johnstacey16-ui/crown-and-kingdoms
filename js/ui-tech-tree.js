@@ -163,7 +163,7 @@ function treeChart(model,b,x,y,w,h){
   const age=i+start,cx=x+i*cw;
   menuBox(cx+1,y,cw-2,h,i%2?'#101e29':'#13222f');
   menuBox(cx+1,y,cw-2,head,focus?.age===age?'#5c442c':'#263844');
-  treeText(AG[age].n,cx+cw/2,y+head*.68,cw-8,Math.min(19,head*.55),MENU_GOLD,'center');
+  treeText(typeof rulesetAgeName==='function'?rulesetAgeName(model.civilizationId,age):AG[age].n,cx+cw/2,y+head*.68,cw-8,Math.min(19,head*.55),MENU_GOLD,'center');
  }
  const left=n=>x+(n.age-start)*cw+10,up=n=>top+(n.row-offset)*rh+gap/2;
  const shown=n=>n.age>=start&&n.age<start+cols&&n.row>=offset&&n.row<offset+visible;
@@ -190,7 +190,7 @@ function drawTreeBranches(model,chosen){
  const side=wide?Math.min(305,w*.23):0,b=model.buildings[chosen-1];
  menuBox(0,0,CW,CH,'#09141e');
  treeText('TECHNOLOGY TREE',x,margin+font,w*.58,font,MENU_PAPER);
- const right=model.civilization+(wide?(model.preview?'   ·   Imperial prices':'   ·   '+AG[model.age].n):'');
+ const right=model.civilization+(wide?(model.preview?'   ·   Imperial prices':'   ·   '+(typeof rulesetAgeName==='function'?rulesetAgeName(model.civilizationId,model.age):AG[model.age].n)):'');
  treeText(right,x+w,margin+font,w*.41,font*.79,MENU_GOLD,'right');
  if(wide){
   const count=model.buildings.length+1,visible=Math.min(count,treePageRows(CH)+1,Math.max(1,Math.floor(h/30)));

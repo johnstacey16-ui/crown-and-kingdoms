@@ -244,6 +244,49 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  ut:{k:'ut55',n:'Red Cliffs Tactics',cost:{f:400,g:250},t:40,age:2,fx:t=>{}},
  ut2:{k:'ut55p',n:'Sitting Tiger',cost:{w:600,g:300},t:40,age:3,fx:t=>{}},
  elite:{k:'eliteFireArcher',n:'Elite Fire Archer',cost:{f:800,g:800},t:45,age:3,hpb:{fireArcher:5},atkb:{fireArcher:1},range:1,sight:11,accuracy:.85}}];
+// Classical preview: separate solo roster and original prototype balance.
+// The official reference establishes the unit roles and choice mechanics;
+// exact commercial balance, antique architecture, naval lines and campaigns
+// are intentionally tracked as incomplete, not silently marked verified.
+CIV.push(
+ {n:'Achaemenids',uu:'immortal',ruleset:'classical',d:'Classical preview • Cavalry-focused army, spear/bow Immortals, trample War Chariots. Choose Reed Arrows or Sparabaras, then Scythed Chariots or Karda. Specialize each Town Centre for economy, recruitment or defence.',
+  fx:t=>{},ut:{k:'chronSparabaras',n:'Sparabaras',cost:{f:250,g:200},t:40,age:2,fx:t=>{}},
+  ut2:{k:'chronScythed',n:'Scythed Chariots',cost:{f:400,g:350},t:45,age:3,fx:t=>{}},
+  elite:{k:'eliteImmortal',n:'Elite Immortal',cost:{f:700,g:600},t:45,age:3,hpb:{immortal:15,immortalBow:15},atkb:{immortal:2,immortalBow:1}}},
+ {n:'Athenians',uu:'strategos',ruleset:'classical',teamEconomic:{navalResearch:1.2},d:'Classical preview • Wood deposits add food; faster naval research and Hoplites; Strategoi strengthen nearby soldiers. Select an economic, naval or military policy at the Town Centre.',
+  fx:t=>{},ut:{k:'chronTaxiarchs',n:'Taxiarchs',cost:{f:250,g:250},t:40,age:2,fx:t=>{}},
+  ut2:{k:'chronEisphora',n:'Eisphora',cost:{f:450,g:350},t:45,age:3,fx:t=>{}},
+  elite:{k:'eliteStrategos',n:'Elite Strategos',cost:{f:650,g:550},t:45,age:3,hpb:{strategos:15},atkb:{strategos:2}}},
+ {n:'Spartans',uu:'hippeus',ruleset:'classical',d:'Classical preview • No stone walls. Heavy infantry, Hoplites, high-health Hippeis and free Polemarch commanders at the second and third age. Choose infantry or fleet reforms.',
+  fx:t=>{},ut:{k:'chronHelot',n:'Helot Levies',cost:{f:250,g:200},t:40,age:2,fx:t=>{}},
+  ut2:{k:'chronKrypteia',n:'Krypteia',cost:{f:450,g:350},t:45,age:3,fx:t=>{}},
+  elite:{k:'eliteHippeus',n:'Elite Hippeus',cost:{f:750,g:650},t:45,age:3,hpb:{hippeus:25},atkb:{hippeus:2}}}
+);
+const CLASSICAL_ALTERNATIVES=Object.freeze({
+ chronReed:{n:'Reed Arrows',cost:{f:250,g:200},t:40,age:2,exclusive:'chronSparabaras',civ:56},
+ chronKarda:{n:'Karda',cost:{f:400,g:350},t:45,age:3,exclusive:'chronScythed',civ:56,hpb:{mil:10,spear:10,arc:10,xbow:10,immortal:10,immortalBow:10}},
+ chronIphicratean:{n:'Iphicratean Tactics',cost:{f:250,g:250},t:40,age:2,exclusive:'chronTaxiarchs',civ:57},
+ chronDelian:{n:'Delian League',cost:{f:450,g:350},t:45,age:3,exclusive:'chronEisphora',civ:57},
+ chronXyphos:{n:'Xyphos',cost:{f:250,g:200},t:40,age:2,exclusive:'chronHelot',civ:58},
+ chronPelLeague:{n:'Peloponnesian League',cost:{f:450,g:350},t:45,age:3,exclusive:'chronKrypteia',civ:58},
+ athEconomicPolicy:{n:'Economic Policy',cost:{f:100,g:50},t:15,age:1,policy:'economic',civ:57},
+ athNavalPolicy:{n:'Naval Policy',cost:{f:100,g:50},t:15,age:1,policy:'naval',civ:57},
+ athMilitaryPolicy:{n:'Military Policy',cost:{f:100,g:50},t:15,age:1,policy:'military',civ:57},
+ persEconomicTown:{n:'Economic Town Centre',cost:{w:150,g:75},t:25,age:1,townRole:'economic',civ:56},
+ persMilitaryTown:{n:'Military Town Centre',cost:{w:150,g:75},t:25,age:1,townRole:'military',civ:56},
+ persDefensiveTown:{n:'Defensive Town Centre',cost:{w:100,s:100},t:25,age:1,townRole:'defensive',civ:56},
+ eliteHoplite:{n:'Elite Hoplite',cost:{f:700,g:500},t:45,age:3,civs:[57,58],hpb:{hoplite:20},atkb:{hoplite:2}}
+});
+Object.assign(TE,CLASSICAL_ALTERNATIVES);
+function classicalResearchConflict(key,team,techs=S?.tech,buildings=S?.bs){
+ const alt=CLASSICAL_ALTERNATIVES[key]?.exclusive||Object.keys(CLASSICAL_ALTERNATIVES).find(k=>CLASSICAL_ALTERNATIVES[k].exclusive===key);
+ return !!(alt&&(techs?.[team]?.[alt]||(buildings||[]).some(b=>b.t===team&&b.hp>0&&b.rs?.k===alt)));
+}
+function classicalTownAura(team,x,y,role,world=S){return world?.civ?.[team]===56&&(world.bs||[]).some(b=>b.t===team&&b.k==='tc'&&b.done&&b.hp>0&&b.classicalTownRole===role&&Math.hypot(x-b.x-b.s/2,y-b.y-b.s/2)<=10);}
+function classicalPolicy(team,world=S){
+ if(world?.civ?.[team]!==57)return null;
+ const t=world.tech?.[team]||{};return t.athEconomicPolicy?'economic':t.athNavalPolicy?'naval':t.athMilitaryPolicy?'military':null;
+}
 CIV.forEach(c=>{TE[c.ut.k]=c.ut;if(c.ut2)TE[c.ut2.k]=c.ut2;if(c.elite)TE[c.elite.k]=c.elite});
 // Already paid Castle research can finish in older saves.
 TE.ut8={k:'ut8',n:'Zealotry',cost:{f:300,g:250},t:50,age:2,hpb:{camel:20,mamel:20}};
@@ -267,6 +310,7 @@ function uniqueTechnologyRangeBonus(kind,team,world=S){
  * Research is authorized through rsOf; these helpers only read the team's
  * confirmed research and matching unique unit. */
 function eliteUniqueUnitUpgrade(k,t,world=S){
+ if(k==='hoplite')return [57,58].includes(world?.civ?.[t])&&world?.tech?.[t]?.eliteHoplite?TE.eliteHoplite:null;
  if(k==='heiGuang')return world?.tech?.[t]?.heavyHeiGuang&&REGIONAL_UNIT_ACCESS.some(r=>r.unit===k&&r.civilizations.includes(world.civ?.[t]))?TE.heavyHeiGuang:null;
  if(k==='ibirapema')return world?.civ?.[t]===47&&world?.tech?.[t]?.eliteIbirapema?TE.eliteIbirapema:null;
  if(k==='templeGuard')return world?.civ?.[t]===46&&world?.tech?.[t]?.eliteTempleGuard?TE.eliteTempleGuard:null;
@@ -283,7 +327,7 @@ function eliteUniqueUnitUpgrade(k,t,world=S){
  if(k==='steppe')return world?.tech?.[t]?.eliteSteppe&&REGIONAL_UNIT_ACCESS.some(r=>r.unit===k&&r.civilizations.includes(world.civ?.[t]))?TE.eliteSteppe:null;
  if(k==='shrivamsha')return world?.civ?.[t]===39&&world.tech?.[t]?.eliteShrivamsha?TE.eliteShrivamsha:null;
  const civ=Number.isInteger(t)?CIV[world?.civ?.[t]]:null;
- return (civ?.uu===k||civ?.uu==='ratha'&&k==='rathaM'||civ?.uu==='konnik'&&k==='footkonnik')&&civ.elite&&world?.tech?.[t]?.[civ.elite.k]?civ.elite:null;
+ return (civ?.uu===k||civ?.uu==='ratha'&&k==='rathaM'||civ?.uu==='konnik'&&k==='footkonnik'||civ?.uu==='immortal'&&k==='immortalBow')&&civ.elite&&world?.tech?.[t]?.[civ.elite.k]?civ.elite:null;
 }
 // Appearance aliases do not extend combat/stat eligibility to alternate forms.
 function cranequinsActive(team,world=S){

@@ -23,6 +23,10 @@ function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
   try{X.translate(x+w/2,y+h/2+62*scale);X.scale(scale,scale);paintBld(X,kind,3,teamColor(0),1,0)}finally{X.restore()}
   return true;
  }
+ if(!building&&['hoplite','immortal','immortalBow','persChariot','strategos','hippeus','polemarch'].includes(kind)){
+  const mounted=kind==='persChariot',scale=Math.min(w/(mounted?70:38),h/(mounted?52:46));X.save();
+  try{X.translate(x+w/2,y+h/2+16*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);if(elite)drawEliteUniqueUnitMark(X,kind,0,0,0,1,true,false,true)}finally{X.restore()}return true;
+ }
  if(!building&&(kind==='catapultGalleon'||kind==='louChuan')){const scale=Math.min(w/78,h/50);X.save();try{X.translate(x+w/2,y+h/2+13*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0)}finally{X.restore()}return true;}
  if(!building&&(kind==='fireArcher'||kind==='jian'||kind==='sunJian'||kind==='tigerCav'||kind==='xianbei'||kind==='caoCao'||kind==='whiteFeather'||kind==='liuBei'||kind==='heiGuang'||kind==='warChariot'||kind==='tractionTreb'||kind==='liaoDao'||kind==='mountedTreb'||kind==='ironPagoda'||kind==='grenadier'||kind==='jarl'||kind==='hearth'||kind==='jomsviking'||kind==='blackwood'||kind==='ibirapema'||kind==='guecha'||kind==='templeGuard'||kind==='kona'||kind==='bolas'||kind==='eagleScout'||kind==='champi'||kind==='rocketCart'||kind==='fireLancer'||kind==='karambit'||kind==='varangian'||kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow')){
   // Match the live equipment until a dedicated portrait is painted.
@@ -128,7 +132,7 @@ function civilizationProfile(id,l){
  const left=x+pad,room=w-2*pad,artW=Math.min(w*.39,hero*1.08);
  const titleW=room-artW;
  menuHeading(c?.n||'Random',left,y+hero*.40,titleW,titleSize);
- const subtitle=c?U[c.uu].n:'First rival';
+ const subtitle=c?c.ruleset==='classical'?'Classical preview · '+U[c.uu].n:U[c.uu].n:'First rival';
  const fit=menuValueFit(subtitle,titleW,font*1.16);
  tx(fit.text,left,y+hero*.64,fit.font,MENU_GOLD);
  if(!c){

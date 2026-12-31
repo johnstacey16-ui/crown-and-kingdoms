@@ -174,6 +174,29 @@ function treeCtl(){
 }
 // Supplement command tooltips for effects applied by simulation rules.
 const TREE_EFFECTS={
+ chronSparabaras:'Nearby Spearmen grant pierce armour. Excludes Reed Arrows.',
+ chronScythed:'Persian Chariots trample a wider radius. Excludes Karda.',
+ chronReed:'Bowmen, ranged Immortals and Galleys attack faster. Excludes Sparabaras.',
+ chronKarda:'Infantry and archers gain health. Excludes Scythed Chariots.',
+ chronTaxiarchs:'Larger, stronger Strategos aura. Excludes Iphicratean Tactics.',
+ chronEisphora:'Half of Hoplite gold cost moves to food. Excludes Delian League.',
+ chronIphicratean:'Skirmishers periodically fire a stronger shot. Excludes Taxiarchs.',
+ chronDelian:'Bowmen move faster. Excludes Eisphora.',
+ chronHelot:'Villagers, Spearmen and Skirmishers train faster. Excludes Xyphos.',
+ chronKrypteia:'Infantry receive less counter damage. Excludes Peloponnesian League.',
+ chronXyphos:'Hoplites and Monoremes gain attack near enemies. Excludes Helot Levies.',
+ chronPelLeague:'Warships recruit faster; Forts generate gold. Excludes Krypteia.',
+ athEconomicPolicy:'Villagers work 15% faster. Replaces the prior policy.',
+ athNavalPolicy:'Ships cost 15% less and train 20% faster. Replaces prior policy.',
+ athMilitaryPolicy:'Melee troops train faster and earn gold on military kills.',
+ persEconomicTown:'This Town Centre improves nearby villager gathering.',
+ persMilitaryTown:'This Town Centre accelerates nearby military production.',
+ persDefensiveTown:'This Town Centre gains 25% health and two arrows.',
+ eliteImmortal:'Both Immortal weapons gain health and attack.',
+ eliteStrategos:'Strategoi gain health and attack.',
+ eliteHippeus:'Hippeis gain health and attack.',
+ eliteHoplite:'Hoplites gain health and attack.',
+
  gambesons:'+1 pierce armour for the Militia line, Varangian Guards and Fire Lancers.',
  eliteTarkan:'+50 HP, +3 attack, +1 pierce armour, +2 sight and stronger building attacks.',
  eliteFireLancer:'+20 HP, +1 attack, +1 armour and stronger cavalry counters.',
@@ -323,7 +346,7 @@ function objectiveRows(){
  rows.push(
   ['Match status','#f5d27b'],
   ['You: '+CIV[civ[0]].n+'  ·  '+rival+'  ·  Difficulty: '+difficultyName(diff)],
-  ['Age: '+AG[age[0]].n+'  ·  Population '+popOf(0)+'/'+capOf(0)+'  ·  Time '+Math.floor(t/60)+' min'],
+  ['Age: '+(typeof rulesetAgeName==='function'?rulesetAgeName(S?.civ?.[0],age[0]):AG[age[0]].n)+'  ·  Population '+popOf(0)+'/'+capOf(0)+'  ·  Time '+Math.floor(t/60)+' min'],
   ['Units trained '+pl.tr+'  ·  Enemies defeated '+pl.kills+'  ·  Resources gathered '+Math.floor(pl.gath)]
  );
  if(teamN>2){
@@ -660,7 +683,7 @@ function topbar(r){
   idl?CK_HUD_THEME.idle:CK_HUD_THEME.secondary);
  statusChip(l.ageX,l.ageWidth);
  const ageIndex=Array.isArray(S.age)?S.age[0]:0;
- const ageName=(typeof AG!=='undefined'&&AG[ageIndex]?.n)||'Age unavailable';
+ const ageName=typeof rulesetAgeName==='function'?rulesetAgeName(S?.civ?.[0],ageIndex):(typeof AG!=='undefined'&&AG[ageIndex]?.n)||'Age unavailable';
  const ageSize=l.compact?Math.max(10,Math.min(14,(l.ageWidth-18)/(Math.max(1,ageName.length)*.73))):Math.min(19,Math.max(15,l.ageWidth/10));
  tx(hudTopFit(ageName,l.ageWidth-18,ageSize),
   l.ageX+10,l.summaryY,ageSize,CK_HUD_THEME.gold);

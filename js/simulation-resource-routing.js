@@ -463,6 +463,8 @@ function gm(u,tg){const t=S.tech[u.t];let m=(t.gath?1.25:1)*(typeof georgianChur
  if(u.k==='vil'&&k==='g'&&grandTrunkRoadActive(u.t))m*=1.1;
  if(u.k==='vil'&&k==='g'&&S.civ?.[u.t]===9)m*=1.25;
  if(u.k==='vil'&&S.civ?.[u.t]===40)m*=1.05;
+ if(u.k==='vil'&&S.civ?.[u.t]===57&&typeof classicalPolicy==='function'&&classicalPolicy(u.t)==='economic')m*=1.15;
+ if(u.k==='vil'&&S.civ?.[u.t]===56&&typeof classicalTownAura==='function'&&classicalTownAura(u.t,u.x,u.y,'economic'))m*=1.15;
  return m}
 /* AoE-style farm capacity upgrades add food, rather than incorrectly increasing the harvest rate. */
 // Pastures are the faction-specific resource-field form; original grid uses one cell per food plot.

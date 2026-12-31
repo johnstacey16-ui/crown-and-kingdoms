@@ -1154,6 +1154,69 @@
       "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
+    },
+    {
+      "kind": "hoplite",
+      "name": "Hoplite",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
+      "kind": "immortal",
+      "name": "Immortal (Spear)",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
+      "kind": "immortalBow",
+      "name": "Immortal (Bow)",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
+      "kind": "persChariot",
+      "name": "Persian War Chariot",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
+      "kind": "strategos",
+      "name": "Strategos",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
+      "kind": "hippeus",
+      "name": "Hippeus",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
+      "kind": "polemarch",
+      "name": "Polemarch",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
     }
   ],
   "eliteUnits": [
@@ -1849,14 +1912,14 @@
     {
       "category": "Unit base artwork",
       "state": "present",
-      "evidence": "128 playable kinds; see catalogue",
+      "evidence": "135 playable kinds; see catalogue",
       "remaining": "play-scale faction/direction review"
     },
     {
       "category": "Unit animation",
       "state": "partial",
-      "evidence": "93 of 128 kinds have painted multi-frame movement/activity art",
-      "remaining": "35 kinds, independent directions, work variants and dedicated death sheets"
+      "evidence": "93 of 135 kinds have painted multi-frame movement/activity art",
+      "remaining": "42 kinds, independent directions, work variants and dedicated death sheets"
     },
     {
       "category": "Elite unit visuals",

@@ -1,5 +1,15 @@
 /* Original procedural unit, siege and ship fallback sprites; source moved unchanged. */
 const MP={vil:{cloth:'#b99a62',pant:'#6a4a2a',helm:'hat',wpn:'pick'},mil:{cloth:'#8e939c',pant:'#4a4a52',helm:'helm',wpn:'sword',shield:'round',mail:1,tab:1},spear:{cloth:'#9a8a6a',pant:'#4a4034',helm:'cone',wpn:'spear',shield:'kite',tab:1},arc:{cloth:'#4f7a3a',pant:'#4a3a24',helm:'hood',wpn:'bow',quiv:1},xbow:{cloth:'#6a5a46',pant:'#3a3a40',helm:'kettle',wpn:'xbow',mail:1,tab:1},skirm:{cloth:'#9ccf7a',pant:'#5a4a30',helm:'band',wpn:'jav'},hcan:{cloth:'#4a3a3a',pant:'#2a2a30',helm:'tall',wpn:'gun'},mon:{cloth:'#7a4aa0',pant:'#7a4aa0',helm:'cowl',wpn:'staff',robe:1},king:{cloth:'#8a3fb0',pant:'#4a2a60',helm:'crown',wpn:'scepter',cape:'#a02020',robe:1},axe:{cloth:'#a07040',pant:'#5a4030',helm:'helm',wpn:'axe',shield:'round'},lbow:{cloth:'#2f5a2a',pant:'#3a3020',helm:'feather',wpn:'lbow',quiv:1},tk:{cloth:'#d0d0d8',pant:'#8a8a92',helm:'great',wpn:'sword',shield:'kite',mail:1,tab:1,cape:'#f2f2f2'},woad:{cloth:'#4a7ab0',pant:'#6a4a2a',helm:'band',wpn:'axe'},bers:{cloth:'#a05a3a',pant:'#4a3a2a',helm:'helm',wpn:'axe',shield:'round'},jan:{cloth:'#3a5a9a',pant:'#2a2a30',helm:'tall',wpn:'gun'},chuko:{cloth:'#a04a3a',pant:'#3a3030',helm:'kettle',wpn:'xbow'},saml:{cloth:'#a03030',pant:'#2a2a30',helm:'helm',wpn:'sword',mail:1}};
+// Original classical preview silhouettes: round aspis shields, spear and bow
+// Immortals, bronze-clad commanders and red-cloaked Spartan infantry.
+Object.assign(MP,{
+ hoplite:{cloth:'#bd9b5b',pant:'#6e4e34',helm:'cone',wpn:'spear',shield:'round',mail:1,tab:1},
+ immortal:{cloth:'#719077',pant:'#565d47',helm:'band',wpn:'spear',shield:'round',tab:1},
+ immortalBow:{cloth:'#719077',pant:'#565d47',helm:'band',wpn:'bow',quiv:1,tab:1},
+ strategos:{cloth:'#557fa2',pant:'#66513b',helm:'helm',wpn:'sword',shield:'round',cape:'#c6b68d',mail:1,tab:1},
+ hippeus:{cloth:'#b48b4f',pant:'#66513b',helm:'great',wpn:'spear',shield:'round',cape:'#a33e36',mail:1,tab:1},
+ polemarch:{cloth:'#b0935c',pant:'#5d4d3a',helm:'cone',wpn:'sword',shield:'round',cape:'#8c2d2c',mail:1,tab:1}
+});
 function man(g,k,tc,st,fr,sit){const o=MP[k]||MP.mil,ph=fr/4*6.2832,mv=st===1,lg=mv?Math.sin(ph)*4.5:0,bob=mv?Math.abs(Math.sin(ph))*1.4:0,hy=-28-bob,sw=st===2?(fr?1:0):0,wk=st===3?(fr?1:-1):0,E='#1a1410';
 if(o.cape)pg(g,[[-5,hy+4],[5,hy+4],[7,-6],[-7-lg*.3,-6]],shd(o.cape,.8),E,.6);
 if(o.robe)pg(g,[[-5.5,-18-bob],[5.5,-18-bob],[8,-1],[-8,-1]],lin(g,-8,0,8,0,shd(o.cloth,.7),shd(o.cloth,1.1)),E,.8);
@@ -418,6 +428,17 @@ function paintSiegeTower(g,team,walking,frame){
 }
 function paintUnit(g,k,tc,st,fr,elite=false){
  if(k==='jian'&&elite){man(g,'jianBroken',tc,st,fr);return;}
+ if(k==='persChariot'){
+  const phase=st===1?Math.sin(fr*1.57):0;g.save();
+  // Light horse-drawn scythed vehicle, with visible team cloth and bronze blades.
+  g.fillStyle='#6b5032';g.beginPath();g.ellipse(12,-20,13,7,0,0,Math.PI*2);g.fill();
+  pg(g,[[17,-25],[22,-35],[28,-33],[28,-26],[22,-21]],'#806043','#30271b',1);
+  for(const x of [6,17]){g.strokeStyle='#583c29';g.lineWidth=3;g.beginPath();g.moveTo(x,-17);g.lineTo(x+phase*4,-3);g.stroke()}
+  pg(g,[[-24,-18],[-6,-18],[-3,-8],[-22,-8]],'#be9658','#483119',1);
+  for(const x of [-20,-8]){g.fillStyle='#5e442b';g.beginPath();g.arc(x,-6,7,0,Math.PI*2);g.fill();g.strokeStyle='#d2b875';g.lineWidth=1.2;for(let n=0;n<5;n++){const a=n*Math.PI*2/5+phase;g.beginPath();g.moveTo(x,-6);g.lineTo(x+Math.cos(a)*5,-6+Math.sin(a)*5);g.stroke()}}
+  g.strokeStyle='#d9d2b7';g.lineWidth=2;g.beginPath();g.moveTo(-20,-7);g.lineTo(-30,-3);g.moveTo(-8,-7);g.lineTo(1,-2);g.stroke();g.fillStyle=tc;g.fillRect(-23,-18,17,4);
+  g.translate(-13,-13);g.scale(.85,.85);man(g,'immortal',tc,st,fr,true);g.restore();return;
+ }
  if(k==='warChariot'||k==='tractionTreb'){const chariot=k==='warChariot',phase=st===1?Math.sin(fr*1.57):0;g.save();
  pg(g,[[-20,-17],[16,-17],[20,-8],[-18,-8]],lin(g,0,-20,0,-6,'#b28a55','#63432c'),'#43301d',1);
  for(const x of [-13,13]){g.fillStyle='#443321';g.beginPath();g.arc(x,-6,7,0,7);g.fill();g.strokeStyle='#bc9c66';g.lineWidth=1.5;for(let i=0;i<4;i++){const a=i*Math.PI/2+phase;g.beginPath();g.moveTo(x,-6);g.lineTo(x+Math.cos(a)*5,-6+Math.sin(a)*5);g.stroke();}}

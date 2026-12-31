@@ -7,8 +7,8 @@
   function validConfig(c) {
     return !!c && typeof c === 'object' && !Array.isArray(c) && Object.keys(c).length === keys.length &&
       keys.every(k => Object.hasOwn(c, k)) && between(c.seed,1,0xffffff) && between(c.msz,0,3) &&
-      between(c.mt,0,MT.length-1) && c.kingdoms === 2 && between(c.civ,0,CIV.length-1) &&
-      between(c.aiCiv,-1,CIV.length-1) && between(c.diff,0,5) && between(c.aip,0,6) &&
+      between(c.mt,0,MT.length-1) && c.kingdoms === 2 && between(c.civ,0,(typeof MEDIEVAL_CIV_COUNT==='number'?MEDIEVAL_CIV_COUNT:CIV.length)-1) &&
+      between(c.aiCiv,-1,(typeof MEDIEVAL_CIV_COUNT==='number'?MEDIEVAL_CIV_COUNT:CIV.length)-1) && between(c.diff,0,5) && between(c.aip,0,6) &&
       between(c.vm,0,6) && between(c.mapLayout,0,13) && between(c.startAge,0,3) &&
       between(c.startRes,0,5) && between(c.startArmy,0,3) && between(c.startVillagers,0,3) &&
       [50,100,150,200,250,300,400,500].includes(c.popLimit) && between(c.gameMode,0,2) &&

@@ -599,7 +599,7 @@ test('Castle Age Siege Towers train and deliver their crew past a living wall af
  c.run('S.age[0]=2;globalThis.wood=S.res[0].w;globalThis.gold=S.res[0].g');
  assert.equal(c.act(train),true);
  assert.equal(c.run('wood-S.res[0].w'),100);assert.equal(c.run('gold-S.res[0].g'),120);
- assert.equal(c.run("CIV.every((_,i)=>trOf(shop,[i],[{}],[2]).includes('siegeTower'))"),true);
+ assert.equal(c.run("CIV.slice(0,MEDIEVAL_CIV_COUNT).every((_,i)=>trOf(shop,[i],[{}],[2]).includes('siegeTower'))"),true);
  const id=c.run('tower.netId'),wall=c.run('wall.netId');
  assert.equal(c.act({type:'garrison',entities:[c.ids.soldier,c.ids.worker],target:id}),true);
  assert.equal(c.run('upU(soldier,1/30);upU(worker,1/30);tower.cg.length'),2);

@@ -16,6 +16,7 @@ function civilizationTeamWorkRate(b,kind='train',researchKey=null,world=S){
    rate*=TE.ut43.castleWorkRate;
   const buildingRate=civ.teamWork?.[b.k];
   if(Number.isFinite(buildingRate)&&buildingRate>0)rate*=buildingRate;
+  if(kind==='research'&&b.k==='dock'&&id===57)rate*=civ.teamEconomic.navalResearch;
   if(kind==='research'&&researchKey!=='age'&&Number.isFinite(civ.teamResearch)&&civ.teamResearch>0)
    rate*=civ.teamResearch;
  }
@@ -50,7 +51,8 @@ function trainRate(b,k,world=S){
   civilizationTeamBonusFactor(b.t,'mountedArcherTraining',world):1;
  const gunpowder=typeof GUNPOWDER_UNITS!=='undefined'&&GUNPOWDER_UNITS.has(k)&&typeof civilizationTeamBonusFactor==='function'?
   civilizationTeamBonusFactor(b.t,'gunpowderTraining',world):1;
- return civilizationOwnWorkRate(b,world)*(world.civ?.[b.t]===52&&['scout','spear','skirm'].includes(k)?1.15:1)*(world.civ?.[b.t]===49&&tech.ut49&&k==='mon'?4/3:1)*(world.civ?.[b.t]===46&&tech.ut46p&&k==='slinger'?1.5:1)*shipwright*circumnavigation*roman*conscription*aztec*cuman*mountedArcher*gunpowder*(b.k==='bar'&&tech.perfusion?2:1)*
+ const policy=world.civ?.[b.t]===57&&typeof classicalPolicy==='function'?classicalPolicy(b.t,world):null,classicalRate=policy==='naval'&&U[k]?.sh?1.2:policy==='military'&&U[k]?.dmg>3&&U[k]?.rng<2&&!U[k]?.sh?1.2:world.civ?.[b.t]===58&&tech.chronHelot&&['spear','skirm','vil'].includes(k)?1.2:world.civ?.[b.t]===58&&tech.chronPelLeague&&U[k]?.sh&&U[k]?.dmg>0?1.2:1;
+ return classicalRate*(military&&world.civ?.[b.t]===56&&typeof classicalTownAura==='function'&&classicalTownAura(b.t,b.x+b.s/2,b.y+b.s/2,'military',world)?1.2:1)*civilizationOwnWorkRate(b,world)*(world.civ?.[b.t]===52&&['scout','spear','skirm'].includes(k)?1.15:1)*(world.civ?.[b.t]===49&&tech.ut49&&k==='mon'?4/3:1)*(world.civ?.[b.t]===46&&tech.ut46p&&k==='slinger'?1.5:1)*shipwright*circumnavigation*roman*conscription*aztec*cuman*mountedArcher*gunpowder*(b.k==='bar'&&tech.perfusion?2:1)*
    gurjara*civilizationTeamWorkRate(b,'train',k,world)}
 
 /* Shared rally dispatch for newly trained workers, merchants and military.

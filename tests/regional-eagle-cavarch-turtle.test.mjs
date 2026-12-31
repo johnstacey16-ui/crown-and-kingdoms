@@ -209,7 +209,7 @@ function mountedRange(){
 
 test('Mounted Crossbowmen replace Cavalry Archers only at eligible Ranges, including host orders',()=>{
  const run=mountedRange();
- for(let id=0;id<run('CIV.length');id++){
+ for(let id=0;id<run('MEDIEVAL_CIV_COUNT');id++){
   run('S.civ[0]='+id);
   const base=[0,1,5,6,7,14,15,26,33,34,35,36,48,49,50].includes(id);
   const heavy=[0,1,5,6,14,34,35,48,49,50].includes(id);
@@ -335,7 +335,7 @@ test('Eastern Barracks and Siege Workshops enforce faction and age rules on host
  for(const [site,kind,rank,eligible] of [
   ['bar','fireLancer','eliteFireLancer',[10,24,28,51,52]],['workshop','rocketCart','heavyRocketCart',[10,24,51,52]]
  ]){
-  for(let id=0;id<run('CIV.length');id++){
+  for(let id=0;id<run('MEDIEVAL_CIV_COUNT');id++){
    run('S.civ[0]='+id);
    assert.equal(run(`trOf(${site}).includes('${kind}')`),eligible.includes(id),kind+' '+id);
    assert.equal(run(`rsOf(${site}).includes('${rank}')`),eligible.includes(id),rank+' '+id);

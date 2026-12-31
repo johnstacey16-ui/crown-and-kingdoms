@@ -590,7 +590,7 @@ test('Barracks research follows projected factions, live costs and rank-specific
  const run=game(3);
  run("globalThis.hall=addB(0,'bar',32,32,true);S.age[0]=1");
  const eligible=[0,1,3,4,5,6,8,11,14,16,19,26,27,29,34,37,38,41,42,48,49,50,51,52,53];
- for(let id=0;id<run('CIV.length');id++){
+ for(let id=0;id<run('MEDIEVAL_CIV_COUNT');id++){
   const keys=JSON.parse(run("JSON.stringify(rsOf(hall,["+id+"]))"));
   assert.equal(keys.includes('arson'),![18,40].includes(id),'Arson '+id);
   assert.equal(keys.includes('squires'),![6,12,25,26,39].includes(id),'Squires '+id);

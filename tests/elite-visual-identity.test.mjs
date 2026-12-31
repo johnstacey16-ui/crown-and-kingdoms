@@ -49,7 +49,7 @@ test('real painted/fallback troop paint invokes Elite accents in regular and spr
 test('every current civilization has a visible researched Elite cue with team isolation',()=>{
  const run=create();
  run('start();S.civ=[0,1];S.tech=[{},{}]');
- for(let id=0;id<run('CIV.length');id++){
+ for(let id=0;id<run('MEDIEVAL_CIV_COUNT');id++){
   run('S.civ[0]='+id+';S.tech[0]={}');
   const [unit,upgrade,name]=JSON.parse(run('JSON.stringify([CIV['+id+'].uu,CIV['+id+'].elite.k,CIV['+id+'].n])'));
   assert.equal(run('drawEliteUniqueUnitMark(X,'+JSON.stringify(unit)+',0,10,10,1)'),false,name+' before Elite');
@@ -240,7 +240,7 @@ test('Arambai throws from horseback and Organ Gun recoils within its siege sprit
 test('all unique troop names follow the owning civilization in peer selection',()=>{
  const run=rankFixture();
  run('S.us=[]');
- for(let id=0;id<run('CIV.length');id++){
+ for(let id=0;id<run('MEDIEVAL_CIV_COUNT');id++){
   run(`S.us=[];S.civ[0]=${id};S.tech[0]={};addU(0,CIV[${id}].uu,20,20)`);
   assert.equal(run('getMap().units[0].label'),run('U[S.us[0].k].n'),'base '+id);
   run(`S.tech[0][CIV[${id}].elite.k]=1`);

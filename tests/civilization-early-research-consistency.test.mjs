@@ -402,7 +402,7 @@ test('advanced mining uses eligible depots, prerequisite research and shared con
  }
  // An eligible mobile depot provides the same progression; inaccessible
  // structures do not expose the new technologies through any research path.
- for(let civId=0;civId<run('CIV.length');civId++){
+ for(let civId=0;civId<run('MEDIEVAL_CIV_COUNT');civId++){
   run('S.civ[0]='+civId);
   const mule=[41,42].includes(civId),settlement=[21,45,46,47].includes(civId);
   for(const key of ['veinSurvey','quarryHaulage']){
@@ -957,7 +957,7 @@ test('civilizations without cavalry cannot construct an empty Stable in solo or 
  const run=uiGame();
  run("S.age=[1,1];S.bs=S.bs.filter(b=>b!==stable);S.nodes=[];S.el.fill(0);S.vs.fill(1);worker.x=18.5;worker.y=22.5;S.sel=[worker];mode='play';globalThis.stableOrder=()=>CK_GAME_COMMANDS.execute({type:'build',value:'stable',entities:[worker.netId],point:{x:17,y:23}},0,2)");
  const allowed=id=>run("civilizationBuildingAllowed('stable',0,["+id+"])");
- for(let id=0;id<run('CIV.length');id++){
+ for(let id=0;id<run('MEDIEVAL_CIV_COUNT');id++){
   const forbidden=[19,20,21,45,46,47].includes(id);
   assert.equal(allowed(id),!forbidden,run('CIV['+id+'].n'));
  }

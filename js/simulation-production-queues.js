@@ -5,6 +5,7 @@
  * Unit catalogue remains immutable and cancellation refunds the paid amount. */
 function unitEffectiveAge(team,kind,civs=S?.civ){
  if(kind==='mercKipchak')return U.kipchak.age;
+ if((typeof isClassicalCivilization==='function'&&isClassicalCivilization(civs?.[team]))&&['gal','fire','hulk'].includes(kind))return 1;
  if(civs?.[team]===31&&kind==='ram')return 1;
  if(kind==='trn'&&typeof navalOverhaulActive==='function'&&navalOverhaulActive(civs?.[team]))return 0;
  if(kind==='demo'&&typeof demolitionLineActive==='function'&&demolitionLineActive(civs?.[team]))return 1;
@@ -26,12 +27,14 @@ function unitTrainingUnlock(b,kind,world=S){
  const hero=U[kind]?.hero===1,occupied=hero&&((world.us||[]).some(u=>u.k===kind&&u.t===team&&u.hp>0)||(world.bs||[]).some(site=>site.t===team&&site.hp>0&&site.q?.some(q=>q.k===kind)));
  const reason=!offered?'Unit unavailable at this building':
   occupied?'Only one hero at a time':
-  requiredAge>age?'Requires '+(AG[requiredAge]?.n||'later age'):
+  requiredAge>age?'Requires '+(typeof rulesetAgeName==='function'?rulesetAgeName(civs?.[team],requiredAge):AG[requiredAge]?.n||'later age'):
   pre&&!techs?.[team]?.[pre]?'Requires '+TE[pre].n:'';
  return {age:requiredAge,pre,state:reason?'locked':'available',reason};
 }
 function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip,world=S){
  let cost=baseUnitTrainingCost(team,kind,civs,techs,ages,dip);
+ if(civs?.[team]===57&&classicalPolicy(team,{civ:civs,tech:techs})==='naval'&&U[kind]?.sh)cost=Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.ceil(n*.85)]));
+ if(civs?.[team]===57&&kind==='hoplite'&&techs?.[team]?.chronEisphora){const shifted=Math.floor((cost.g||0)*.5);cost={...cost,g:(cost.g||0)-shifted,f:(cost.f||0)+shifted};}
  if(cost.w&&U[kind]?.sh&&typeof navalUniversityTechActive==='function'&&navalUniversityTechActive(team,'shipwright',{civ:civs,tech:techs}))cost={...cost,w:Math.round(cost.w*.8)};
  if(civs?.[team]===49&&(INFARM.has(kind)||ARCHARM.has(kind)&&!isMountedUnit(kind)&&!U[kind]?.sh)){
   const centres=(world?.bs||[]).filter(b=>b.t===team&&b.done&&b.hp>0&&(b.k==='tc'||b.k==='castle')).length;

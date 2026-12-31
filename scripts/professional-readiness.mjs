@@ -12,6 +12,8 @@ export function professionalReadiness(catalogue,graphics,atlas){
  if(!civs.every(valid)||civs.some((c,i)=>c.id!==i))throw Error('Invalid ordered civilization inventory');
  const metrics={
   civilizations:civs.length,
+  classicalPreviewCivilizations:catalogue.classicalCivilizations?.length||0,
+  totalPlayableCivilizations:civs.length+(catalogue.classicalCivilizations?.length||0),
   eliteResearchLines:civs.filter(c=>typeof c.eliteUpgrade==='string'&&c.eliteUpgrade.length>0).length,
   secondUniqueTechnologies:civs.filter(c=>typeof c.secondUniqueTechnology==='string'&&c.secondUniqueTechnology.length>0).length,
   paintedUnitBases:units.filter(u=>u.paintedBase).length,

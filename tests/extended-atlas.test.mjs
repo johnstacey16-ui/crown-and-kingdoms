@@ -57,7 +57,7 @@ test('the gallery and tree use one compact sheet without loading combat poses',(
  });
  vm.runInContext(readFileSync(new URL('../js/ui-civilizations.js',import.meta.url),'utf8'),ctx);
  for(const u of graphics.units)assert.ok(ctx.menuPortrait(u.kind,0,0,100,100),u.kind);
- assert.deepEqual(portraits.sort(),['blackwood','bolas','camelArcher','caoCao','catapultGalleon','champi','eagleScout','fireArcher','fireLancer','genitour','grenadier','guecha','hearth','heiGuang','ibirapema','ironPagoda','jarl','jian','jomsviking','karambit','kona','liaoDao','liuBei','louChuan','mountedTreb','mountedXbow','rocketCart','sunJian','templeGuard','tigerCav','tractionTreb','varangian','warChariot','whiteFeather','xianbei']);
+ assert.deepEqual(portraits.sort(),['blackwood','bolas','camelArcher','caoCao','catapultGalleon','champi','eagleScout','fireArcher','fireLancer','genitour','grenadier','guecha','hearth','heiGuang','hippeus','hoplite','ibirapema','immortal','immortalBow','ironPagoda','jarl','jian','jomsviking','karambit','kona','liaoDao','liuBei','louChuan','mountedTreb','mountedXbow','persChariot','polemarch','rocketCart','strategos','sunJian','templeGuard','tigerCav','tractionTreb','varangian','warChariot','whiteFeather','xianbei']);
  for(const u of graphics.eliteUnits){
   assert.ok(ctx.menuPortrait(u.kind,0,0,100,100,false,true),u.kind);
   assert.equal(requests.at(-1),'menu_'+u.kind+'_elite');
@@ -197,7 +197,7 @@ test('roster preload covers every training menu before and after upgrades in all
  vm.runInNewContext(source+'\n'+readFileSync(new URL('../js/assets.js',import.meta.url),'utf8')+`
   const misses=new Set();
   // Include the alliance grants for Condottieri, Kipchaks and Genitours.
-  for(let id=0;id<CIV.length;id++)for(const ally of [0,15,31,43]){
+  for(let id=0;id<MEDIEVAL_CIV_COUNT;id++)for(const ally of [0,15,31,43]){
    const civs=[id,ally],kinds=matchArtKinds({civ:civs});
    for(const age of [0,1,2,3])for(const done of [0,1]){
     const tech=new Proxy({},{get(){return done}});

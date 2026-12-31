@@ -24,7 +24,7 @@ function fixture(){
 
 test('regional Camel Stable training enforces all civilization IDs without billing rejection',()=>{
  const run=fixture();
- for(let i=0;i<run('CIV.length');i++){
+ for(let i=0;i<run('MEDIEVAL_CIV_COUNT');i++){
   run("S.civ[0]="+i+";stables[0].q=[];S.res[0]={f:10000,w:10000,g:10000,s:10000}");
   const expected=ALLOWED.has(i);
   assert.equal(run("trOf(stables[0]).includes('camel')"),expected,'civilization '+i);
