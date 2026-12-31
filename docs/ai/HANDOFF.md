@@ -2,6 +2,12 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## #331 Medium deferred repeat · 31 December 12:33 UTC
+
+Owner recalls roughly two crashes. Three logged loss episodes, five canvas losses. World only at tick 57 (576 ms), world and HUD at 79 (558 ms) and 234 (580 ms). Completed 600. SraKmd_arden initially, end probe unavailable. Camera stable, 76/65/38 visible units. Map appearance and fresh start unconfirmed. Zero speculative attempts or creations. Stage peak untracked gaps 2324.8/470.7/136.2 ms. No late losses in either deferred run, but late frame rate fell from 117 frames in 8091.2 ms (14.46 FPS) to 52 in 9375.9 ms (5.55 FPS). Next normal Medium to complete reverse order.
+
+Ticks 180/360/600. FPS 9.98/20.00/5.99, frame ms 100.2/50/166.9, simulation 23/3.7/10, draw 34.1/14.9/59.5, unit draw 19.3/4.5/26.9, canvases 759/991/1024, estimated graphics MiB 558.2/581.3/585.1.
+
 ## #331 Xbox Medium deferred · 31 December 12:28 UTC
 
 Owner reported three crashes, completed tick 600. SraKmd_arden at start, end adapter unavailable in both runs. Deferred play recorded zero speculative attempts and creations across all stages versus 646 attempts and 53 creations normally. Still three incidents, five canvas losses. World at 238 (567 ms), world and HUD at 318 (541 ms) and 321 (543 ms). Just three simulation ticks but 7283 ms between final loss onsets. No losses after 321. Camera stable, visible units 76/65/38. Visual map status and fresh start unconfirmed.
