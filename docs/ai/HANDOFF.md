@@ -4,7 +4,7 @@ Read this from `development`. The owner resumed this handoff for the Xbox invest
 
 ## #331 Medium normal repeat and paired result · 31 December 12:38 UTC
 
-Normal completed. World loss 64 (534 ms), world and HUD 250 (653 ms) and 308 (553 ms). Stage warm attempts 104/408/243 and creations 44/22/0. Peak untracked gaps 2673.7/1379.4/127.8 ms. Late 104 frames in 8208 ms (12.67 FPS). Camera stable. Visible units 76/65/38.
+Owner saw three or four interruptions. Three logged episodes. Check same-session edge://gpu Problems Detected and Log Messages before restart if available. Normal completed. World loss 64 (534 ms), world and HUD 250 (653 ms) and 308 (553 ms). Stage warm attempts 104/408/243 and creations 44/22/0. Peak untracked gaps 2673.7/1379.4/127.8 ms. Late 104 frames in 8208 ms (12.67 FPS). Camera stable. Visible units 76/65/38.
 
 Ticks 180/360/600. FPS 5.45/5.99/8.57, frame ms 183.6/166.9/116.7, simulation 14.2/16.6/5.4, drawing 48.8/93.2/34.5, units 29.7/76.5/7.5, canvases 675/815/1034, estimated MiB 553.4/566.5/585.2.
 
