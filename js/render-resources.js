@@ -115,6 +115,23 @@ function drawCarcass(g,x,y,width,herdable,preserved,flip=false){
  if(preserved){oval(-3,-9,2,2,'#e8d095');oval(2,-9,2,2,'#e8d095')}
  g.restore();
 }
+// Original compact wild boar silhouette, separate from deer and sheep.
+function drawWildBoar(g,x,y,width,dead=false,flip=false){
+ g.save();g.translate(x,y);g.scale((flip?-1:1)*width/36,width/36);
+ const oval=(a,b,w,h,c,angle=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(a,b,w,h,angle,0,Math.PI*2);g.fill()};
+ oval(0,1,17,4,'rgba(18,14,10,.35)');
+ if(dead){
+  oval(-1,-4,14,5,'#5c4537',-.08);oval(-4,-5,10,4,'#947252',-.1);oval(12,-3,6,2.5,'#775542',.3);
+  g.fillStyle='#f0d9b0';g.fillRect(15,-3,2,1);g.restore();return;
+ }
+ g.fillStyle='#3f3028';for(const leg of [-11,-7,4,8])g.fillRect(leg,-7,2.8,leg===-7||leg===8?8:6);
+ oval(-3,-11,14,9,'#4c392d',-.08);oval(-5,-12,10,6,'#88644b',-.12);
+ g.fillStyle='#352a23';g.beginPath();g.moveTo(-14,-16);g.lineTo(-10,-23);g.lineTo(-8,-17);g.lineTo(-3,-22);g.lineTo(-1,-17);g.lineTo(5,-20);g.lineTo(8,-14);g.closePath();g.fill();
+ oval(10,-10,8,6,'#6f4c38',.3);oval(15,-7,4,3,'#42302b',.25);
+ oval(6,-17,3,5,'#593d31',-.4);oval(11,-12,1.2,1.2,'#211b17');
+ g.fillStyle='#f2ddaf';g.beginPath();g.moveTo(16,-5);g.lineTo(20,-10);g.lineTo(20,-5);g.closePath();g.fill();
+ g.restore();
+}
 function drawHerdable(g,x,y,width,flip,ownerColor){
  g.save();g.translate(x,y);g.scale((flip?-1:1)*width/36,width/36);
  const oval=(a,b,w,h,colour,angle=0)=>{
@@ -159,6 +176,7 @@ function paintWhale(g){
 function drawNode(n){const P=w2s(n.x+.5,n.y+.5),v=hsh(n.x,n.y),i=n.y*W+n.x;X.globalAlpha=S.vs[i]?1:.65;
 if(n.whale===1){const art=spr('whale',76,42,paintWhale);blit(art,P[0],P[1]+4*zm,76,42,false);X.globalAlpha=1;return;}
 if(n.pasture){const rank=Math.min(9,Math.ceil(n.amt/115));const art=spr('pasture|'+rank,70,45,g=>paintPasture(g,rank*115));blit(art,P[0],P[1]+4*zm,70,45,false);X.globalAlpha=1;return;}
+if(n.huntKind==='boar'){drawWildBoar(X,P[0],P[1]+4*zm,42*zm,n.carcass===1,v<.5);X.globalAlpha=1;return}
 if(n.carcass===1){drawCarcass(X,P[0],P[1]+4*zm,36*zm,n.herdable===1,S.civ?.[n.preservedBy]===51,v<.5);X.globalAlpha=1;return}
 if(n.herdable===1){if(S.herdSelected===n&&!S.sel.length&&n.herdTeam===0){X.strokeStyle='#f4e2a4';X.lineWidth=2;X.beginPath();X.ellipse(P[0],P[1]+3*zm,17*zm,7*zm,0,0,Math.PI*2);X.stroke()}drawHerdable(X,P[0],P[1]+4*zm,36*zm,v<.5,Number.isInteger(n.herdTeam)&&(n.herdTeam===0||S.vs[i])&&typeof teamColor==='function'?teamColor(n.herdTeam):null);X.globalAlpha=1;return}
 const painted=paintedEnvironmentFrame(n,S.t)||paintedResourceFrame(n.k,n.x,n.y,n.an||n.fi||n.fm||n.trap,resourceVisualAmount(n,!!S.vs[i]))||(ASSET.n?assetFrame(n.fm?'bld_farm':n.k==='w'?'node_tree':'none',n.t||0,0,0,gt):null);if(painted?.painted){const f=painted.f,sc=paintedResourceWidth(n,painted)/(painted.referenceWidth||f.w)*zm,flip=!n.fm&&v<.5,
