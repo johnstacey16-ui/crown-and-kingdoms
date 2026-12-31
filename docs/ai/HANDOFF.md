@@ -2,7 +2,13 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
-## Development diagnostics · 31 December 2026 · Pending physical verification
+## Released diagnostics · 31 December 2026 · Pending physical verification
+
+Owner approved #327 and release #328. Development 0a5bc606e517037b90217c7aea3835386a078651 passed [validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52925159942) with 2475 focused tests and [release checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52925193970). Local Series S suite 36/36. Production b14f945f06556f1fb5ed1123cfa51ab46c4611dd has no file differences from the candidate. [Vercel status](https://vercel.com/acme-a675/crown-and-kingdoms/3CMb1JZU4Lf99p4VU4p591fJAM8N) successful via GitHub. Direct connector returned 404. Development fast-forward verified. Previous production 585511de8c8f69f7b1f4703e0103c1cb67ad2422.
+
+Public cloud Chrome Medium completed with first view at tick 7, queued units 76 / 65 / 42, empty queue false throughout and final adapter unavailable. This is browser smoke evidence only.
+
+Local headless experiment at 1920 × 959, default zoom, 30 control and simulation steps per second, no stick input. Fresh Medium started centred. A deliberately bottom-centred cursor (960,959) triggered edge scrolling. Camera Y moved from 1562.5 to 3600.5 by tick 180. At 180/360/600 each sample had 10 units in bounds but zero passing visibility, no queued units, buildings or resources. Centred control queued 76 / 65 / 42. This reproduces empty queues, not a confirmed cause for the Xbox black map or graphics losses. Next physical test is fresh Edge ON Medium.
 
 John confirmed the first ON Medium attempt followed ON Small without restarting Edge and he did not touch the sticks. The black map with visible UI remains unexplained. The prior run’s losses could matter. Camera coordinates and actual queue lengths were not captured then, so neither camera state nor adapter fallback is established.
 
