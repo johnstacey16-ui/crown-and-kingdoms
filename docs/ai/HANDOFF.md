@@ -2,6 +2,12 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## Release blocked after #343 integration · 31 December 2026
+
+Owner authorized conditional release. PR #343 passed quick/focused on [53013760893](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/53013760893), merged safely into development at `f6093d0d976ea939653158b1aab9f133366809a3` with full acceptance markers. Main remains `361c61406a45932fce06700f3847843b0c109bb9`; rollback branch `rollback/pre-343-361c614` preserves it. No release PR or deployment triggered.
+
+[Combined acceptance run 53014322396](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/53014322396) passed seeded AI; Chromium failed in [job 164151613851](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/53014322396/job/164151613851) with `Missing mandatory painted age art for settlement team 0 age 0` at tests/browser/building-age-details.mjs:5 via battlefield-art.mjs:117. Room layout and desktop controls passed; Xbox software step skipped after Chromium failure. Focused/campaign and standalone jobs still running at time of record; recheck their final outcomes. **Dot:** investigate Settlement building art availability across age/team and satisfy the existing mandatory painted-art contract; do not weaken the test or claim acceptance from procedural fallbacks. No duplicate gameplay work by engine lane. Revalidate exact combined candidate after correction before release; preserve original graphics quality and fixed simulation. No physical Xbox result for #343 yet.
+
 ## Pending masked Xbox detection candidate · 31 December 2026
 
 Owner's #335 Full report (17:57:38 UTC): map visible, one world canvas loss at tick 223, restored after 837 ms. Xbox browser detected false; cache default; zero hint requests. Start/end WebGL adapter SraKmd_arden. Completed tick 600 at 2.14 instantaneous FPS, 585.9 MiB estimated graphics storage (not actual GPU residency). Zoom 1.46 differs from earlier 1.00 trials, so do not compare FPS directly. Traced repeat reads 15/356/118 with 102.6/6241.8/3447.8 ms respectively (9.7922 s summed); no unclassified reads. These timings can include preparation and must not be treated as exclusive frame time. Exact GPU process crash status unknown without the same-session Edge export.
