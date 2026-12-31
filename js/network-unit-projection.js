@@ -86,7 +86,7 @@
         if(sight[i])field.visible.push(i);
         const node=sight[i]?world.nd?.[i]:null;
         field.tiles.push({index:i,water:world.wt?.[i]===1?1:world.wt?.[i]===2?2:0,elevation:world.el?.[i]||0,
-          node:node&&node.amt>0&&['w','f','g','s'].includes(node.k)?{id:node.netId,owner:node.t,kind:node.k,amount:node.amt,fish:!!node.fi,...(node.whale===1?{whale:true,label:'Whale'}:{}),...(node.shoreFish===1?{shoreFish:true}:{}),farm:!!node.fm,...(node.pasture===true?{pasture:true}:{}),animal:!!node.an,...(node.herdable===1?{herdable:true}:{}),...(node.carcass===1?{carcass:true,preserved:world.civ?.[node.preservedBy]===51,label:world.civ?.[node.preservedBy]===51?'Preserved meat':'Carcass'}:{}),trap:!!node.trap}:null});
+          node:node&&node.amt>0&&['w','f','g','s'].includes(node.k)?{id:node.netId,owner:node.t,kind:node.k,amount:node.amt,fish:!!node.fi,...(node.whale===1?{whale:true,label:'Whale'}:{}),...(node.shoreFish===1?{shoreFish:true}:{}),farm:!!node.fm,...(node.pasture===true?{pasture:true}:{}),animal:!!node.an,...(node.herdable===1?{herdable:true}:{}),...(node.herdTeam!==undefined?{herdTeam:node.herdTeam}:{}),...(node.carcass===1?{carcass:true,preserved:world.civ?.[node.preservedBy]===51,label:world.civ?.[node.preservedBy]===51?'Preserved meat':'Carcass'}:{}),trap:!!node.trap}:null});
       }
       for(const e of [...world.us,...world.bs])if(e&&e.hp>0&&position(e)&&!e.ld){
         if(e.redCliffs&&(e.t===team||visible(e)))(field.redCliffs||=[]).push({x:e.x+(e.s||0)/2,y:e.y+(e.s||0)/2});

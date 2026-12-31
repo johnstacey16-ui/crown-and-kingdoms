@@ -35,6 +35,11 @@ function farmAvailableTo(u,n){
  let occupied=0;for(let i=0;i<workers.length;i++){const v=workers[i];if(v&&v!==u&&v.k==='vil'&&v.hp>0&&!v.ld&&!v.retreating&&v.o==='g'&&v.tg===n&&(at<0||i<at))occupied++;}
  return occupied<(n.pasture?2:1);
 }
+function liveHerdable(n){return n?.k==='f'&&n.herdable===1&&n.carcass!==1&&n.amt>0&&!n.fm&&!n.fi}
+function livestockGatherAllowed(team,n,world=S){
+ if(!liveHerdable(n)||!Number.isInteger(n.herdTeam))return true;
+ return n.herdTeam===team||world.dip?.[team]?.[n.herdTeam]==='ally';
+}
 function canGatherResource(kind,node){
  return kind==='vil'?(!node.fi||node.shoreFish===1):kind==='fish'&&!!node.fi&&(node.k==='f'||node.k==='g'&&node.whale===1);
 }
@@ -58,7 +63,7 @@ function resourceClaimCount(n,u){
  return count;
 }
 function resourceHasWorksite(u,n){
- return !!(u&&n&&n.amt>0&&(n.fm?farmAvailableTo(u,n):resourceClaimCount(n,u)<resourceApproachCapacity(n,u)));
+ return !!(u&&n&&n.amt>0&&(n.herdable!==1||livestockGatherAllowed(u.t,n))&&(n.fm?farmAvailableTo(u,n):resourceClaimCount(n,u)<resourceApproachCapacity(n,u)));
 }
 function knownResource(u,n){
  return !!(u&&n&&(u.t!==0||S.ex?.[n.y*W+n.x]));
@@ -170,13 +175,39 @@ function killNode(n){if(!n||!S.nodes.includes(n))return false;const i=n.y*W+n.x;
  * The first real villager harvest turns a living animal into a stationary carcass.
  * Sheep/deer share the source 0.25 food/sec rate; no boar entity exists yet. */
 const MEAT_DECAY_RATE=.25;
+const HERD_CLAIM_RADIUS=2.25;
+// A single deterministic proximity sample per second handles the original
+// node-based livestock model. Existing owners win ties. Celtic vision is
+// stronger protection: a Celt unit anywhere in sight locks its live flock.
+function updateHerdableOwnership(world=S){
+ const livestock=world.nodes.filter(liveHerdable);if(!livestock.length)return;
+ const units=(world.us||[]).filter(u=>u.hp>0&&!u.ld&&U[u.k]&&Number.isInteger(u.t)&&u.t>=0&&u.t<world.teamN&&Number.isFinite(u.x)&&Number.isFinite(u.y));
+ const celticSight=new Map(units.filter(u=>world.civ?.[u.t]===6).map(u=>[u,unitSight(u,world)**2]));
+ const claim2=HERD_CLAIM_RADIUS**2;
+ for(const n of livestock){
+  const x=n.x+.5,y=n.y+.5,owner=n.herdTeam;
+  const validOwner=Number.isInteger(owner)&&owner>=0&&owner<world.teamN;
+  const distance=u=>(u.x-x)**2+(u.y-y)**2;
+  if(validOwner&&units.some(u=>u.t===owner&&distance(u)<=(celticSight.get(u)??claim2)))continue;
+  let nearest=null,best=claim2;
+  for(const u of units){
+   if(U[u.k].sh||validOwner&&world.dip?.[owner]?.[u.t]==='ally')continue;
+   const d=distance(u);
+   if(d<best||d===best&&(!nearest||u.t<nearest.t)){nearest=u;best=d}
+  }
+  if(nearest)n.herdTeam=nearest.t;
+ }
+}
+
 function meatResource(n){return n?.k==='f'&&(n.an===1||n.herdable===1)&&!n.fm&&!n.fi&&!n.trap}
 function beginMeatHarvest(u,n){
- if(u.k!=='vil'||!meatResource(n)||n.amt<=0)return;
+ if(u.k!=='vil'||!meatResource(n)||n.amt<=0||n.herdable===1&&!livestockGatherAllowed(u.t,n))return;
+ if(liveHerdable(n)&&n.herdTeam===undefined)n.herdTeam=u.t;
  if(n.carcass!==1){n.carcass=1;delete n.w}
  if(S.civ?.[u.t]===51)n.preservedBy=u.t;
 }
 function WL(dt){
+ if(S.vt%30===0)updateHerdableOwnership(S);
  const expired=[];
  for(const n of S.nodes){
   if(n.carcass===1&&meatResource(n)){
@@ -211,7 +242,7 @@ function garrisonLivestockMill(b,sight){
    !Number.isInteger(W)||!Array.isArray(S.nodes)||!Array.isArray(S.nd))return false;
  const held=Number.isInteger(b.livestockCount)?b.livestockCount:0;
  if(held<0||held>=MILL_LIVESTOCK_CAPACITY)return false;
- const eligible=S.nodes.filter(n=>n&&n.herdable===1&&n.carcass!==1&&n.k==='f'&&Number.isFinite(n.amt)&&n.amt>0&&
+ const eligible=S.nodes.filter(n=>n&&n.herdable===1&&n.carcass!==1&&n.k==='f'&&(n.herdTeam===undefined||n.herdTeam===b.t)&&Number.isFinite(n.amt)&&n.amt>0&&
    Number.isInteger(n.x)&&Number.isInteger(n.y)&&n.x>=0&&n.y>=0&&n.x<W&&n.y<H&&
    S.nd[n.y*W+n.x]===n&&(!sight||sight[n.y*W+n.x])&&
    Math.hypot(n.x+.5-(b.x+b.s/2),n.y+.5-(b.y+b.s/2))<=10)

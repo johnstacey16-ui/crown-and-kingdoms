@@ -172,3 +172,29 @@ test('Jurchen AI and assisted workers can harvest nearby live animals, other wor
  run("deer.carcass=1");assert.equal(run("findNode(a,'f',20)===deer"),true);
  assert.equal(run("findReachableAutoNode(a,'f',20).n===deer"),true);
 });
+
+test('Celtic line of sight protects owned livestock while rival villagers cannot harvest it',()=>{
+ const run=fixture();
+ run("seedOv=546;civ=6;aiCiv=0;kingdoms=2;start();S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.wt.fill(0);S.g.fill(0);globalThis.sheep=addN('f',30,30,100);sheep.an=1;sheep.herdable=1;sheep.herdTeam=0;globalThis.celt=addU(0,'scout',27,30.5);globalThis.rival=addU(1,'vil',30.5,31.5);updateHerdableOwnership()");
+ assert.equal(run('sheep.herdTeam'),0,'Celt is outside ordinary claim radius but inside its real sight');
+ assert.equal(run('livestockGatherAllowed(1,sheep)'),false);
+ assert.equal(run('resourceHasWorksite(rival,sheep)'),false);
+ run("celt.x=15;updateHerdableOwnership()");
+ assert.equal(run('sheep.herdTeam'),1,'loss of Celtic sight permits normal capture');
+ assert.equal(run('livestockGatherAllowed(1,sheep)'),true);
+ assert.equal(run('livestockGatherAllowed(0,sheep)'),false);
+ run('S.vt=1;WL(10)');assert.equal(run('sheep.herdTeam'),1,'live wildlife motion preserves its owner');assert.equal(run('sheep.amt'),100);
+ assert.equal(run("saveG(false,'owned-sheep')&&loadG(false,'owned-sheep')"),true);
+ assert.equal(run('S.nodes.find(n=>n.herdable===1).herdTeam'),1);
+ assert.equal(run("validSavedMeat({k:'f',an:1,herdable:1,herdTeam:8},S.civ)"),false);
+});
+
+test('neutral livestock claims deterministically and ordinary ownership is protected at short range',()=>{
+ const run=fixture();
+ run("seedOv=546;civ=0;aiCiv=6;start();S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.wt.fill(0);S.g.fill(0);globalThis.sheep=addN('f',30,30,100);sheep.an=1;sheep.herdable=1;globalThis.a=addU(0,'vil',29.5,30.5);globalThis.b=addU(1,'scout',31.5,30.5);updateHerdableOwnership()");
+ assert.equal(run('sheep.herdTeam'),0,'equal distance breaks toward the lower team');
+ run("b.x=30.6;updateHerdableOwnership()");assert.equal(run('sheep.herdTeam'),0,'existing owners in ordinary range retain their flock');
+ run("a.x=20;setDiplomacy(0,1,'ally');updateHerdableOwnership()");
+ assert.equal(run('sheep.herdTeam'),0);assert.equal(run('livestockGatherAllowed(1,sheep)'),true);
+ run("setDiplomacy(0,1,'enemy');updateHerdableOwnership()");assert.equal(run('sheep.herdTeam'),1);
+});

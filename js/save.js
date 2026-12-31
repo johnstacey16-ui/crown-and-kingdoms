@@ -78,6 +78,7 @@ function validSavedTrebuchet(u){
   Number.isFinite(setup.left)&&setup.left>0&&setup.left<=TREBUCHET_SETUP_TIME;
 }
 function validSavedMeat(n,civs){
+ if(n.herdTeam!==undefined&&(!Number.isInteger(n.herdTeam)||n.herdTeam<0||n.herdTeam>=civs?.length||!Number.isInteger(civs?.length)||n.herdable!==1||!meatResource(n)))return false;
  if(n.carcass===undefined)return n.preservedBy===undefined;
  return n.carcass===1&&meatResource(n)&&
   (n.preservedBy===undefined||Number.isInteger(n.preservedBy)&&civs?.[n.preservedBy]===51);

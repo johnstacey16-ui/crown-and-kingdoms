@@ -207,15 +207,13 @@ test('enemy Cataphracts register as cavalry and only actual siege triggers Citad
  assert.equal(run('producer.rs?.k'),'ut4p');
 });
 
-test('Ironclad covers Siege Towers while Furor Celtica requires a health recipient',()=>{
+test('Ironclad and Furor Celtica value actual Siege Tower recipients',()=>{
  for(const [civ,key] of [[5,'ut5p'],[6,'ut6']]){
   const run=researchScenario('castle',[key],civ);
   run(`globalThis.shop=addB(1,'siege',22,18,true);
-   shop.q=[{k:'siegeTower',t:20}];addU(0,'treb',22,24);addU(1,'ram',22,21).hp=0;plan()`);
-  if(civ===6){
-   assert.equal(run('producer.rs?.k'),undefined);
-   run("addU(1,'treb',26,22);plan()");
-  }
+   addU(0,'treb',22,24);addU(1,'ram',22,21).hp=0;plan()`);
+  assert.equal(run('producer.rs?.k'),undefined,'no owned or queued recipient');
+  run("shop.q=[{k:'siegeTower',t:20}];plan()");
   assert.equal(run('producer.rs?.k'),key);
  }
 });
