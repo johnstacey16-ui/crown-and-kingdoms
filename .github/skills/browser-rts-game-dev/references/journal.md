@@ -141,10 +141,12 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Artillery lesson archived at 54a00e0.
 
-2026-12-31 · Civic 3fd2d87: atomic tribute and shared sight rules.
+2026-12-31 · Civic lesson archived at 3fd2d87.
 
-2026-12-31 · Intelligence 16b3261: reprice orders, isolate markers from sight and targets.
+2026-12-31 · Intelligence lesson archived at 16b3261.
 
-2026-12-31 · Wildlife f139770: harvest starts decay, persist preservation, never pen carcasses.
+2026-12-31 · Wildlife f139770: archive carcass and preservation lesson.
 
-2026-12-31 · Collateral base f139770: private impact marker, stable launcher ID, safe diplomacy and no hostile kill credit.
+2026-12-31 · Collateral 60450c7: private impact marker, launcher ID and no hostile credit.
+
+2026-12-31 · Campaign base 60450c7: adapt paid strategies to live ranks and counters; never weaken victory predicates.
