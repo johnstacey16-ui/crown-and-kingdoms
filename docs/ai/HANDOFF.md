@@ -1,6 +1,24 @@
-# Series S performance handoff · 30 December 2026
+# Series S performance handoff · 31 December 2026
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
+
+## Current checkpoint · 31 December 2026 · single-unit health bars
+
+John superseded the mass health bar experiment in [PR #321](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/321). Show one overhead bar only when a single unit is selected, even at full health. No selection and group selections show none. Mouse and controller share the existing selection state. Building and construction bars are unchanged. The renderer skips the bar-specific max HP lookup for unselected units.
+
+The bitmap diagnostic now reports SINGLE or OFF. The fixture-only override still hides the selected bar. Selected dmg # counts only damaged single selections. The old counts and four-run test plan below are historical. No more performance experiments requested. Local subset passed 109 tests with Chrome skipped locally. Covered single damaged, full, deselected, grouped, and fixture-only override behaviour. No Xbox speed claim. Await John before merging or deploying.
+
+## Historical checkpoint · health bar diagnostics before selection change
+
+John authorised one diagnostic PR from development `2d5c1558` only. No optimisation, merge, release or default change. Earlier instructions below are historical. Stop after this PR and wait for John.
+
+- After a separately approved release, compare Large Battle Test with `?unitRead=bitmap` (HP BARS ON) and `?unitRead=bitmap&hpBars=off` (OFF). Bare `?hpBars=off` also selects the bitmap fixture. Do not mix with other unitRead experiments. Check BITMAP ready 11/11 on both. Use a fresh load for ON, OFF, OFF, ON at seed 202692, zoom 0.89, unchanged camera, near tick 610. Capture both panels including frame counts and overhead.
+- OFF suppresses only the visible unit health bar draw in this fixture. Both arms run mhp and count damaged units. Damaged # and Bars drawn # are counts per completed frame. No save, simulation, AI, building bars or cache changes.
+- Direct wall timers bracket mhp, the conditional bar call and the final per-unit trace cleanup in the render loop. Earlier tint-scope cleanup stays in Sprite setup. Remainder is signed UNIT less all timed parts, including time between spans and instrumentation. The old HP + exit residual was never a direct health bar timer.
+- The table retains phase means and adds frame interval, LOOP, DRAW total and CHUNK. Late starts at tick 361. Late mean, median (midpoint for even n), nearest-rank P95 and max include zeros and use the same most recent 2,048 late frames at most, with n displayed. The original BATTLE TIME summary covers the entire phase. Calibration estimates the extra clock pairs using sampled bar frequency. Collection includes late statistics maintenance and calibration. HUD cost covers the phase table. These costs overlap the existing frame measurements.
+- Compare frame interval with UNIT, CHUNK, SIM, GAP and drawing costs. A faster bar timer alone cannot establish a net win. Waits may shift to another call. No Xbox timing for this PR yet.
+
+Local tests passed 109 with Chrome skipped locally. Temporary headless before/after fixture at 0.89 and seven ticks per callback reproduced all 13,872 unit draws across 120 callbacks and the same final 80-draw totals (395 tints, 617 crops, 19,433,617 read pixels) in the baseline and both arms. Across 119 completed frames early/mid/late damaged counts were 272/2,373/6,024 for both arms. Bars drawn totalled 8,669 ON versus 0 OFF. Mock clock and canvases provide counts only. [PR #321](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/321) [hosted focused validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52872277930) passed 2,469 tests at `4ec61890`, zero skipped. Real Chrome 159 ran the four-team pixel comparison. All 44 sheet/colour combinations passed with zero mismatches across 101,056,512 pixels.
 
 ## Claude review, 30 December 2026 (reviewed at 3fe8d146)
 
