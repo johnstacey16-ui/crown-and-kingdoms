@@ -2,6 +2,10 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## Development only · Report copying
+
+Selectable text and Copy full report apply to completed and reopened reports. Clipboard denial selects the report for native Copy. Verify with Xbox Edge game controls off. This change is outside #324 and awaits release. No simulation or rendering changes.
+
 ## Current checkpoint · 31 December 2026 · Series S diagnostics released
 
 Owner approved #324. This supersedes the release holds below. Tested candidate 62bc2b88792d23bd095bf16b5c1cff04c5c55987 passed [development validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52915412267) including quick, focused, Chromium battlefield and multiplayer, and Xbox software contracts. [PR validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52915422129) passed. Optional standalone, AI and campaign jobs were skipped. No reruns. #105 and #221 remain separate.

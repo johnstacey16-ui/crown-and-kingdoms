@@ -460,11 +460,13 @@ function formatBattleReport(report){
 }
 let battleReportView=null;
 function openBattleReport(completed=null){
- const panel=document.createElement('section'),close=document.createElement('button'),body=document.createElement('pre');
- panel.style.cssText='position:fixed;inset:0;display:flex;flex-direction:column;background:#111;color:white;z-index:99999;padding:min(2vh,2vw)';
+ const panel=document.createElement('section'),copy=document.createElement('button'),close=document.createElement('button'),body=document.createElement('pre');
+ panel.style.cssText='position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);background:#111;color:white;z-index:99999;padding:min(2vh,2vw)';
  close.textContent='Back to title (Esc / B)  ·  Scroll with wheel, arrows, D-pad or right stick';
  close.style.cssText='padding:12px;font:18px system-ui;cursor:pointer';
- body.style.cssText='overflow:auto;min-height:0;white-space:pre-wrap;overflow-wrap:anywhere;font:16px monospace;overscroll-behavior:contain';
+ copy.textContent='Copy full report';
+ copy.style.cssText=close.style.cssText+';margin-left:8px';
+ body.style.cssText='grid-column:1/-1;user-select:text;-webkit-user-select:text;cursor:text;touch-action:auto;overflow:auto;min-height:0;white-space:pre-wrap;overflow-wrap:anywhere;font:16px monospace;overscroll-behavior:contain';
  try{
   const report=completed||JSON.parse(localStorage.getItem(battleReportKey));
   if(report?.checkpoints?.length){
@@ -479,7 +481,7 @@ function openBattleReport(completed=null){
   }else body.textContent=formatBattleReport(report);
  }
  catch(_){body.textContent='Battle report unavailable.'}
- panel.append(close,body);document.body.appendChild(panel);close.focus();
+ panel.append(close,copy,body);document.body.appendChild(panel);close.focus();
  // Capture before game handlers. Leave native wheel and touch scrolling intact.
  const events=['wheel','keydown','keyup','click','pointerdown','pointerup','pointermove','touchstart','touchend','contextmenu'];
  function exit(){
@@ -492,8 +494,30 @@ function openBattleReport(completed=null){
    history.replaceState(history.state,'',url);
   }catch(_){}
  }
+ function selectReport(){
+  const selection=window.getSelection(),range=document.createRange();
+  range.selectNodeContents(body);
+  selection.removeAllRanges();selection.addRange(range);
+ }
+ async function copyReport(){
+  try{
+   await navigator.clipboard.writeText(body.innerText);
+   copy.textContent='Copied!';
+  }catch(_){
+   selectReport();
+   copy.textContent='Selected · Use Copy';
+  }
+ }
  function input(e){
   e.stopImmediatePropagation();
+  if(e.type==='click'&&e.target===copy){copyReport();return}
+  if(e.type==='keydown'&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){
+   e.preventDefault();selectReport();return;
+  }
+  if(e.type==='keydown'&&e.target===copy&&(e.key==='Enter'||e.key===' ')){
+   e.preventDefault();if(!e.repeat)copyReport();return;
+  }
+  if(e.shiftKey&&e.key?.startsWith('Arrow'))return;
   if(e.type==='click'&&e.target===close){exit();return}
   if(e.type!=='keydown')return;
   const page=body.clientHeight*.85;

@@ -502,6 +502,35 @@ test('report owns wheel, keys, mouse and gamepad until close',()=>{
  assert.equal(run("openBattleReport();send('click',null,nodes.button);battleReportView"),null);
 });
 
+test('report supports browser selection, full copy and clipboard denial',async()=>{
+ const {run}=game();
+ run(`const handlers={},controls=[],selected=[];
+ window.addEventListener=(n,f,c)=>{if(c)handlers[n]=f};
+ document.createElement=tag=>{
+  const el={style:{},focus(){},append(){}};
+  if(tag==='button')controls.push(el);
+  if(tag==='pre')el.innerText='180 360 600\\nDetailed results';
+  return el;
+ };
+ document.createRange=()=>({selectNodeContents(el){this.node=el}});
+ window.getSelection=()=>({removeAllRanges(){},addRange(r){selected.push(r.node.innerText)}});
+ let copied='';
+ navigator.clipboard={writeText:async text=>{copied=text}};
+ openBattleReport();
+ const copyControl=controls.find(el=>el.textContent==='Copy full report');
+ const trigger=props=>handlers[props.type]({...props,stopImmediatePropagation(){},preventDefault(){}});
+ Object.assign(globalThis,{selected,trigger,copyControl,getCopied:()=>copied});
+ trigger({type:'click',target:copyControl})`);
+ await Promise.resolve();
+ assert.equal(run('getCopied()'),'180 360 600\nDetailed results');
+ run("trigger({type:'keydown',key:'a',ctrlKey:true})");
+ assert.equal(run('selected[0]'),run('getCopied()'));
+ run("navigator.clipboard.writeText=async()=>{throw Error('denied')};trigger({type:'keydown',key:'Enter',target:copyControl})");
+ await Promise.resolve();
+ assert.equal(run('selected[1]'),run('getCopied()'));
+ assert.equal(run('typeof battleReportView'),'function');
+});
+
 test('multi-step battle captures 180, 360 and 600 across recovery and stops on the report',()=>{
  const {run,events,storage,listeners}=game();
  assert.equal(run('loadSeriesSLargeBattleSave()'),true);
