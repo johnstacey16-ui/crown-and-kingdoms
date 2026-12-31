@@ -31,7 +31,7 @@ test('war galley cap scales from four to twelve with the hostile fleet',()=>{
 assert.match(ai, /const queuedUnits=k=>aiQueuedUnits\(bl,k\)/,
   'AI galley and other unit caps must use the shared malformed-queue-safe counter');
 assert.match(aiPolicy, /if\(!e\.ld&&e\.k!=='fish'&&e\.k!=='trn'&&e\.k!=='cog'&&U\[e\.k\]\.dmg>=4\)\{navalThreatCount\+\+;hostileFleet\.push\(e\)\}/, 'Garrisoned or otherwise loaded ships must not trigger enemy fleet threat responses');
-assert.match(ai, /if\(S\.age\[t\]>=1&&vil\.length>=9&&!cnt\('dock'\)&&\(arm\.length>=6\|\|navalThreatCount>0\)&&\(navalThreatCount>0\|\|S\.nodes\.some\(n=>n\.fi&&Math\.hypot\(n\.x-tc\.x,n\.y-tc\.y\)<24\)\)\)aiDock\(vil,tc,t\)/,
+assert.match(ai, /if\(\(navalThreatCount>0\|\|canSpareAgeWood\('dock'\)\)&&S\.age\[t\]>=1&&vil\.length>=9&&!cnt\('dock'\)&&\(arm\.length>=6\|\|navalThreatCount>0\)&&\(navalThreatCount>0\|\|S\.nodes\.some\(n=>n\.fi&&Math\.hypot\(n\.x-tc\.x,n\.y-tc\.y\)<24\)\)\)aiDock\(vil,tc,t\)/,
   'AI must attempt a dock when hostile combat ships threaten it, even without a nearby fish node');
 assert.match(aiDefence, /if\(u\.retreating\)\{const safe=u\.retreatTarget;if\(ratio>=\.65\|\|!safe\|\|safe\.hp<=0\|\|!safe\.done\)\{u\.retreating=false;u\.retreatTarget=null;/,
   'AI retreat releases recovered units at 65 percent HP and refuses destroyed or unfinished shelters');

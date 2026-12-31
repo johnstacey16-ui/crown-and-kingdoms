@@ -70,7 +70,7 @@ function aiDockTrainingChoice(t,options,humanShips,owned,total){
  if(options.includes('gal'))return 'gal';
 }
 
-function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,navalThreatCount,composition,relicHunt}){
+function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,navalThreatCount,composition,relicHunt,ageSiteReserve}){
  const counts=new Map();
  for(const unit of my)counts.set(unit.k,(counts.get(unit.k)||0)+1);
  const owned=k=>counts.get(k)||0;
@@ -91,7 +91,7 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
  const ageReserve=savingCastleAge&&ageAdvanceOffer(t).cost;
  const affordable=k=>{
   const cost=unitTrainingCost(t,k);
-  if(!can(t,cost))return false;
+  if(!can(t,cost)||ageSiteReserve&&cost.w&&R.w-cost.w<(ageSiteReserve.cost.w||0))return false;
   return !savingCastleAge||k==='mercKipchak'||(!cost.f&&!cost.g)||
    (R.f-(cost.f||0)>=ageReserve.f&&R.g-(cost.g||0)>=ageReserve.g);
  };
@@ -157,7 +157,7 @@ const AI_AGE_SAVING_EXCEPTIONS=new Set(['loom','gath','wheel','axe','saw']);
 // A zero score for these technologies means there is no current beneficiary.
 const AI_CONDITIONAL_RESEARCH=new Set(['ut0','ut39','ut42','ut38p','hoardings','theocracy','ut2','eliteSteppe','ut17','ut18','ut18p','ut26']);
 
-function aiPlanResearch(t,{my,vil,arm,bl,tc,R,humanShips,composition}){
+function aiPlanResearch(t,{my,vil,arm,bl,tc,R,humanShips,composition,ageSiteReserve}){
  const {humanCav,humanRanged,humanSiege,humanInf}=composition;
  const techContext={civId:S.civ?.[t],arm,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips};
  const techPriority=k=>aiTechnologyPriority(k,techContext);
@@ -175,7 +175,7 @@ function aiPlanResearch(t,{my,vil,arm,bl,tc,R,humanShips,composition}){
 
    // Quote each option once. Payment and the final legality check stay in research().
    const cost=researchCost(b,k);
-   if(!can(t,cost))continue;
+   if(!can(t,cost)||ageSiteReserve&&cost.w&&R.w-cost.w<(ageSiteReserve.cost.w||0))continue;
    if(savingForAge&&!AI_AGE_SAVING_EXCEPTIONS.has(k)&&!aiCanResearchWhileSaving(R,cost,nextAge.cost))continue;
    if(k==='ut33p'&&!aiNeedsRevolution(t,tc,vil,arm,R.f-cost.f))continue;
    if(!aiResearchHasDemand(t,k,techContext,R))continue;
