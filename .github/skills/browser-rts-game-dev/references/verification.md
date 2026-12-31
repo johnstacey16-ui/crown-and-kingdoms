@@ -19,7 +19,7 @@
 
 ## A defensible feature gate
 
-Test age/civ/resource/owner/busy queue, wrong target and no resources spent on failure; actual combat numbers, existing/new unit effects, AI/menu/host consistency, saves and malformed input, network sender/sequence/visibility, graphics manifest/offline/cold-warm rendering. Run longer AI/campaign/browser/hardware when behavior justifies it. A green focused run does not mean 22 campaigns or physical Xbox passed.
+Test age/civ/resource/owner/busy queue, wrong target and no resources spent on failure; actual combat numbers, existing/new unit effects, AI/menu/host consistency, saves and malformed input, network sender/sequence/visibility, graphics manifest/offline/cold-warm rendering. Run longer AI/campaign/browser/hardware when behavior justifies it. A green focused run does not mean 23 campaigns or physical Xbox passed.
 
 **Historical failure lesson:** 10 November Elite shared code initially failed isolated AI/combat tests that didn't load `CIV` and new helper globals; the follow-up preserved safe isolated execution and restored full focused green. Never delete failures or claim a test run on a later SHA from an older run.
 

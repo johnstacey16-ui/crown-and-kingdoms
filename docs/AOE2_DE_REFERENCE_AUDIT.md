@@ -27,7 +27,7 @@ Together these confer **+4 melee attack**, not +3; the new `meleeResearchAttackB
 
 **Tests:** pinned 26×3 matrix, real combat +1/+1/+2 vs ranged isolation, exact costs/ages/prerequisites/timers, absent obsolete tech keys, authenticated host rejection and current-version save round-trip. No pre-release migration promises are made. Unit-specific attack bonuses, civ economic discounts and real Xbox hardware tests remain open.
 
-**Release gate:** All PR and post-merge main standalone regressions, 22 campaigns, three seeded AI matches, Chromium and game validation must pass before merge/deployment claims. Vercel production must independently be READY on latest `main` SHA; previous HTTP 402 quota is tracked separately.
+**Release gate:** All PR and post-merge main standalone regressions, 23 campaigns, three seeded AI matches, Chromium and game validation must pass before merge/deployment claims. Vercel production must independently be READY on latest `main` SHA; previous HTTP 402 quota is tracked separately.
 
 
 ---
