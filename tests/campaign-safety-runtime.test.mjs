@@ -8,20 +8,21 @@ const definition=source.slice(source.indexOf('const campDone='),source.indexOf('
 function progress(raw){
  const data=new Map(raw===undefined?[]:[['ck_camp',raw]]);
  const context={localStorage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)}};
- vm.runInNewContext('const CAMP=Array.from({length:20});'+definition+';globalThis.read=campDone;globalThis.mark=campMark',context);
+ vm.runInNewContext('const CAMP=Array.from({length:21});'+definition+';globalThis.read=campDone;globalThis.mark=campMark',context);
  return {read:()=>Array.from(context.read()),mark:context.mark,data};
 }
-test('campaign progress has exactly twenty normalized entries',()=>{
+test('campaign progress has exactly twenty-one normalized entries',()=>{
  const p=progress(JSON.stringify([true,1,'1',false,{},null]));
  assert.deepEqual(p.read().slice(0,7),[1,1,0,0,0,0,0]);
- assert.equal(p.read().length,20);
+ assert.equal(p.read().length,21);
  const old=progress(JSON.stringify(Array(19).fill(1)));
- assert.deepEqual(old.read(),[...Array(19).fill(1),0],'legacy completions remain, new mission starts incomplete');
+ assert.deepEqual(old.read(),[...Array(19).fill(1),0,0],'legacy completions remain, both new missions start incomplete');
+ const prior=progress(JSON.stringify(Array(20).fill(1)));assert.deepEqual(prior.read(),[...Array(20).fill(1),0]);
 });
 test('corrupt progress and invalid completion indices are safe',()=>{
  const p=progress('{broken');
  assert.deepEqual(p.read(),[]);
- for(const i of [-1,20,1.5,'2',NaN])p.mark(i);
+ for(const i of [-1,21,1.5,'2',NaN])p.mark(i);
  assert.equal(p.data.get('ck_camp'),'{broken');
  p.mark(2);
  assert.equal(JSON.parse(p.data.get('ck_camp'))[2],1);
