@@ -135,3 +135,5 @@ Count incoming occupants. Recheck danger.
 2026-12-29 · 09939a5 base. Test final stops, turns and volley bounds on rectangular maps.
 
 2026-12-29 · f51e7f6 base. Test lost siege targets mid-flight and blast distance to building edges.
+
+2026-12-31 · eef9d80 base. Separate pending draws from completed RAF intervals. Compare speculative tint work by stage to detect costs shifted into later demand draws.

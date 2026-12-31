@@ -2,6 +2,14 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## Development experiment · 31 December 2026 · Background tint preparation
+
+The tick 128 figure 99.7% describes occupancy of the troop tint pixel budget. No cache hit rate or GPU limit can be inferred. The long unattributed interval is a timing residual, not a GPU measurement.
+
+After release, compare Medium default with `?battleSize=medium&battleWarmup=defer`. The latter skips roster tint and prediction processing only during fixture play. Paused preparation, required recovery, procedural sprite preparation and demand rendering stay enabled. Use matching settings, same delay before Resume and fresh Edge starts, alternating modes. Check Play tint warmup, attempts, creations and reads by stage. Warm time includes procedural work. If control has no speculative work the comparison is inconclusive.
+
+Compare the largest untracked gap through tick 180 and its five-frame history, then later stages through 600 for displaced stalls. Each interval belongs to the frame ending at the next callback. A pending draw at loss lacks a completed interval. Track observed interruptions separately. Require repeated evidence before adopting any default change.
+
 ## Xbox Medium retest after #329 · 31 December 2026
 
 Owner reported one interruption. Only the world canvas logged loss and restoration at tick 135, 548 ms between events. This interval excludes any additional delay before gameplay resumed. No HUD loss logged. Both WebGL probes identified SraKmd_arden. Camera (-800, 1642.5) held from the first sample through all checkpoints. Queued units 76/65/38, resources 18/22/24. No empty queues in this run. Late stage 44 frames in 15950.1 ms (2.76 FPS). Stability and performance remain open. Reopened raw report matched the completed capture. The last completed sample (sequence 549 at tick 128) began 11358.2 ms after report start. Its 4097.9 ms animation-frame interval included 573.2 ms measured loop and 105.6 ms tracing, leaving 3419.1 ms unattributed. Next callback timestamp approximately 15456.1 ms, world loss event at 15929 ms (tick 135) with 744 canvases and 563.0 MiB estimated. No completed timing for tick 135. Tick 128 draw 464.9 ms including units 246.2 ms, unit read 142.5 ms, UI 128.8 ms. Troop tint cache 16728778/16777216 pixels, four evictions, 110 warmup entries pending. Ticks 360 and 600 had higher cache occupancy and more canvases without further loss. No established cause. Prioritise capturing frame phase and timing at loss without extra readbacks. Compare active warmup against completed warmup separately.

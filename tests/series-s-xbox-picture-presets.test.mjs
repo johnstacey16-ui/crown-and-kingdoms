@@ -9,9 +9,10 @@ const gameStorage=storage=>JSON.stringify([...storage].filter(([key])=>!/^ck_gra
 const engine=readFileSync(new URL('../engine.js',import.meta.url),'utf8');
 const picture=readFileSync(new URL('../js/engine-picture.js',import.meta.url),'utf8');
 const ui=readFileSync(new URL('../js/ui.js',import.meta.url),'utf8');
-function game(sharpHud=false,userAgent){
+function game(sharpHud=false,userAgent,search){
  const {source,sandbox,storage,listeners}=headlessGame();
  if(userAgent)sandbox.navigator.userAgent=userAgent;
+ if(search)Object.assign(sandbox,{location:{search},URLSearchParams});
  const events=new Map();sandbox.document.getElementById('c').addEventListener=(name,fn)=>events.set(name,fn);
  const create=sandbox.document.createElement;sandbox.document.createElement=tag=>{
   if(tag==='div')return {style:{},setAttribute(){},remove(){}};
@@ -555,6 +556,8 @@ test('multi-step battle captures 180, 360 and 600 across recovery and stops on t
    eventTick=run('Math.round(S.t*30)');
    events.get('contextlost')();
    assert.equal(report().lossTicks.length,1);
+   assert.equal(report().loss.pendingDraw.tick,eventTick);
+   assert.equal(report().loss.pendingDraw.interval,undefined);
    assert.equal(run('probes'),0);
    events.get('contextrestored')();
    run("GRAPHICS_RECOVERY.preparing=false;mode='play'");
@@ -563,6 +566,10 @@ test('multi-step battle captures 180, 360 and 600 across recovery and stops on t
  assert.equal(report().reason,'complete');
  assert.deepEqual(report().checkpoints.map(c=>c.losses),[0,1,1]);
  assert.equal(run('probes'),1);
+ assert.equal(report().warmupMode,'normal');
+ assert.ok(report().warmupStages.every(stage=>stage.frames>0));
+ assert.ok(report().gapPeaks.every(p=>p?.frames.length));
+ assert.match(run('nodes.span.textContent'),/Largest untracked gap through tick 180/);
  assert.equal(report().endRenderer,'unconfirmed · adapter unavailable');
  assert.deepEqual(report().contextEvents.map(e=>[e.canvas,e.event,e.tick]),[['world','lost',eventTick],['world','restored',eventTick]]);
  assert.ok(report().contextEvents.every(e=>e.elapsedMs>=0));
@@ -633,4 +640,37 @@ test('battle report fixture ignores passive edge scrolling but keeps deliberate 
  listeners.get('pointermove')({target:run('cv'),pointerType:'mouse',clientX:640,clientY:1});
  run('desktopInput.frame(.1)');
  assert.ok(run('cam.y')<y,'regular matches still edge scroll');
+});
+
+test('deferred battle tint work preserves demand draws, pause work and recovery',()=>{
+ const {run,events,storage}=game(false,null,'?battleWarmup=defer');
+ nativeRecoveryScene(run);
+ run(`perfTestMatch=1;mode='pause';startBattleReport('medium');queueRosterTintWarmup(S);
+  mode='play';warm()`);
+ assert.equal(JSON.parse(storage.get('ck_large_battle_latest_v1')).warmupMode,'defer');
+ assert.equal(run('TINT_WARMUP.processed'),0);
+ assert.ok(run('assetFrame("mil",0,0,0,0).img.paintedAtlas'));
+ run("mode='pause';warm()");
+ assert.ok(run('TINT_WARMUP.processed')>0);
+ events.get('contextlost')();events.get('contextrestored')();
+ run("for(let i=0;i<10&&graphicsRestorePending();i++){warm();checkGraphicsRestoreReadiness()}");
+ assert.equal(run('graphicsRestorePending()'),false);
+ run("mode='play';perfTestMatch=0;queueRosterTintWarmup(S);warm()");
+ assert.ok(run('TINT_WARMUP.processed')>0);
+});
+
+test('peak gaps retain only the preceding samples and measured frame in their own stage',()=>{
+ const {run}=game();
+ run(`globalThis.sampleReport={gapPeaks:[null,null,null],warmupStages:battleTicks.map(()=>({frames:0,attempts:0,created:0,warmMs:0,readMs:0}))};
+  const frames=Array.from({length:7},(_,i)=>({tick:174+i,untrackedGap:i,readbackPixels:100+i}));
+  recordBattleGap(sampleReport,{last:frames[6],window:frames});
+  frames[6].readbackPixels=0;
+  for(const tick of [180,181,360,361,600]){
+   const f={tick,untrackedGap:tick===361?9:1};
+   recordBattleGap(sampleReport,{last:f,window:[f]});
+  }`);
+ const peaks=JSON.parse(run('JSON.stringify(sampleReport.gapPeaks)'));
+ assert.deepEqual(peaks.map(p=>p.tick),[180,181,361]);
+ assert.deepEqual(peaks[0].frames.map(f=>f.tick),[176,177,178,179,180]);
+ assert.equal(peaks[0].frames.at(-1).readbackPixels,106);
 });
