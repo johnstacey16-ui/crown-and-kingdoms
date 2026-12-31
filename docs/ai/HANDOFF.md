@@ -2,9 +2,17 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## #331 Medium normal repeat and paired result · 31 December 12:38 UTC
+
+Normal completed. World loss 64 (534 ms), world and HUD 250 (653 ms) and 308 (553 ms). Stage warm attempts 104/408/243 and creations 44/22/0. Peak untracked gaps 2673.7/1379.4/127.8 ms. Late 104 frames in 8208 ms (12.67 FPS). Camera stable. Visible units 76/65/38.
+
+Ticks 180/360/600. FPS 5.45/5.99/8.57, frame ms 183.6/166.9/116.7, simulation 14.2/16.6/5.4, drawing 48.8/93.2/34.5, units 29.7/76.5/7.5, canvases 675/815/1034, estimated MiB 553.4/566.5/585.2.
+
+All four runs normal/defer/defer/normal show three distinct episodes each, world only then twice world + HUD. SraKmd_arden initially and adapter unavailable at end on all four. No evidence to ship deferral as a fix. Late improvement also occurred with normal warmup. Check loss counting and adapter evidence before assuming renderer fallback. Fresh starts and map appearance unconfirmed.
+
 ## #331 Medium deferred repeat · 31 December 12:33 UTC
 
-Owner recalls roughly two crashes. Three logged loss episodes, five canvas losses. World only at tick 57 (576 ms), world and HUD at 79 (558 ms) and 234 (580 ms). Completed 600. SraKmd_arden initially, end probe unavailable. Camera stable, 76/65/38 visible units. Map appearance and fresh start unconfirmed. Zero speculative attempts or creations. Stage peak untracked gaps 2324.8/470.7/136.2 ms. No late losses in either deferred run, but late frame rate fell from 117 frames in 8091.2 ms (14.46 FPS) to 52 in 9375.9 ms (5.55 FPS). Next normal Medium to complete reverse order.
+Owner corrected the count to three crashes. Three logged loss episodes, five canvas losses. World only at tick 57 (576 ms), world and HUD at 79 (558 ms) and 234 (580 ms). Completed 600. SraKmd_arden initially, end probe unavailable. Camera stable, 76/65/38 visible units. Map appearance and fresh start unconfirmed. Zero speculative attempts or creations. Stage peak untracked gaps 2324.8/470.7/136.2 ms. No late losses in either deferred run, but late frame rate fell from 117 frames in 8091.2 ms (14.46 FPS) to 52 in 9375.9 ms (5.55 FPS). Next normal Medium to complete reverse order.
 
 Ticks 180/360/600. FPS 9.98/20.00/5.99, frame ms 100.2/50/166.9, simulation 23/3.7/10, draw 34.1/14.9/59.5, unit draw 19.3/4.5/26.9, canvases 759/991/1024, estimated graphics MiB 558.2/581.3/585.1.
 
