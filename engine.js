@@ -133,6 +133,7 @@ function frame2(now){
  const timing=!!perfHud,loopStart=timing?performance.now():0,rafMs=Math.max(0,now-last);
  if(typeof finishBattleSample==='function'&&(battleTiming.pending||battleTiming.last))
   finishBattleSample(rafMs,battleTimingActive());
+ if(typeof battleReportView==='function'){last=now;return}
  if(typeof resetGraphicsTraceFrame==='function')resetGraphicsTraceFrame();
  if(timing){perfFrameIntervalMs=rafMs;perfGapMs=outsideGameLoopMs(rafMs,perfLoopMs)}
  else perfLoopMs=0;
@@ -170,7 +171,10 @@ function frame2(now){
   if(mode==='play'){
    acc+=dt*gs;
    const timeFixtureTicks=timing&&perfTestMatch&&!canvasBenchmark&&!document.hidden&&!window.CK_NET?.isRunning?.();
-   while(acc>=DT&&mode==='play'){
+   // Stop a multi-step frame on the requested tick so it actually gets drawn.
+   const checkpoint=timeFixtureTicks&&typeof nextBattleCheckpoint==='function'&&battleTimingActive()
+    ?nextBattleCheckpoint():0;
+   while(acc>=DT&&mode==='play'&&(!checkpoint||Math.round(S.t*30)<checkpoint)){
     const tickStart=timeFixtureTicks?performance.now():0;
     step(DT);perfStepCount++;
     if(timeFixtureTicks)sampleFixtureTick(performance.now()-tickStart);

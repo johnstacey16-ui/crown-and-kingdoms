@@ -273,7 +273,6 @@ function finishBattleSample(interval,valid){
  f.gap=outsideGameLoopMs(interval,f.loop);
  f.untrackedGap=outsideGameLoopMs(f.gap,f.traceMs);
  b.last=f;
- if(typeof saveBattleReport==='function')saveBattleReport('playing',f);
  addBattleSample(b.session,f);
  const stage=b.stages[f.tick<=180?0:f.tick<=360?1:2];
  addBattleSample(stage,f);
@@ -285,6 +284,7 @@ function finishBattleSample(interval,valid){
  b.worst=sorted[n-1];
  b.summary={n,mean:sorted.reduce((sum,item)=>sum+item.interval,0)/n,
   median:(sorted[(n-1)>>1].interval+sorted[n>>1].interval)/2,p95:sorted[Math.ceil(.95*n)-1].interval};
+ if(typeof recordBattleCheckpoint==='function')recordBattleCheckpoint(b);
 }
 function stageBattleSample(record){
  // TILE in the legacy trace includes FOG. CLEANUP and WARM can overlap

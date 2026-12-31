@@ -501,3 +501,38 @@ test('report owns wheel, keys, mouse and gamepad until close',()=>{
  assert.equal(run("openBattleReport();send('keydown','Escape');battleReportView"),null);
  assert.equal(run("openBattleReport();send('click',null,nodes.button);battleReportView"),null);
 });
+
+test('multi-step battle captures 180, 360 and 600 across recovery and stops on the report',()=>{
+ const {run,events,storage,listeners}=game();
+ assert.equal(run('loadSeriesSLargeBattleSave()'),true);
+ const report=()=>JSON.parse(storage.get('ck_large_battle_latest_v1'));
+ run(`globalThis.nodes={};
+  const make=document.createElement;
+  document.createElement=tag=>['section','button','pre','span'].includes(tag)?
+   nodes[tag]={style:{},append(){},focus(){},remove(){}}:make(tag);
+  cv.focus=()=>{};
+  draw=()=>{GRAPHICS_TRACE.frame.battleRendered=true};
+  step=dt=>S.t+=dt;
+  ctl=()=>{};syncArtScope=()=>{};mode='play';acc=0`);
+ for(const tick of [180,360,600]){
+  run(`S.t=(${tick}-2)/30;frame2(last+220)`);
+  assert.equal(run('Math.round(S.t*30)'),tick);
+  run('frame2(last+40)');
+  assert.deepEqual(report().checkpoints.map(c=>c.frame.tick),[180,360,600].filter(t=>t<=tick));
+  if(tick===180){
+   events.get('contextlost')();
+   assert.equal(report().lossTicks.length,1);
+   events.get('contextrestored')();
+   run("GRAPHICS_RECOVERY.preparing=false;mode='play'");
+  }
+ }
+ assert.equal(report().reason,'complete');
+ assert.deepEqual(report().checkpoints.map(c=>c.losses),[0,1,1]);
+ assert.equal(run('mode'),'pause');
+ assert.match(run('nodes.pre.textContent'),/TICK +180 +360 +600/);
+ assert.match(run('nodes.span.textContent'),/FULL RESULTS[\s\S]*Metric +180 +360 +600[\s\S]*native Estimate Bytes[\s\S]*Late totals/);
+ run('frame2(last+200)');
+ assert.equal(run('Math.round(S.t*30)'),600);
+ listeners.get('pagehide')();
+ assert.equal(report().reason,'complete');
+});
