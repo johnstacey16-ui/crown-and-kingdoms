@@ -32,6 +32,38 @@ function spawnHerdableSheep(center,count){
    }
  return placed;
 }
+// Regular maps reserve two discoverable pairs beyond the opening flock.
+// No random draws: map seed, placement and paid opening resources stay stable.
+function spawnNeutralHerdPairs(center,centers){
+ const cx=Math.floor(center.x+center.s/2),cy=Math.floor(center.y+center.s/2),groups=[];
+ const worker=S.us.find(u=>u.t===center.t&&u.k==='vil'&&u.hp>0&&!u.ld);
+ const distance=(x,y,c)=>Math.hypot(x+.5-c.x-c.s/2,y+.5-c.y-c.s/2);
+ const empty=(x,y)=>x>1&&y>1&&x<W-2&&y<H-2&&!S.g[y*W+x]&&!S.wt[y*W+x]&&!S.nd[y*W+x]&&
+  !S.us.some(u=>u.hp>0&&!u.ld&&Math.floor(u.x)===x&&Math.floor(u.y)===y);
+ const safe=(x,y)=>empty(x,y)&&centers.every(b=>b===center||distance(x,y,b)>Math.max(8,distance(x,y,center)))&&
+  D8.filter(([dx,dy])=>empty(x+dx,y+dy)).length>=4;
+ let placed=0;
+ for(let group=0;group<2;group++){
+  const candidates=[];
+  for(let dy=-21;dy<=21;dy++)for(let dx=-21;dx<=21;dx++){
+   const x=cx+dx,y=cy+dy,d=Math.hypot(dx,dy);
+   if(d<11||d>21||!safe(x,y)||groups.some(g=>Math.hypot(g.x-x,g.y-y)<8))continue;
+   const partner=D8.find(([a,b])=>Math.hypot(dx+a,dy+b)>=10&&safe(x+a,y+b));
+   if(partner)candidates.push({x,y,partner,d,score:Math.abs(d-16)+((x*37+y*17+center.t*19)%97)/97});
+  }
+  candidates.sort((a,b)=>a.score-b.score||a.y-b.y||a.x-b.x);
+  for(const c of candidates.slice(0,80)){
+   if(worker&&!path(worker,gp(c.x+.5,c.y+.5,2)))continue;
+   let success=0;
+   for(const [x,y] of [[c.x,c.y],[c.x+c.partner[0],c.y+c.partner[1]]]){
+    const sheep=addN('f',x,y,100);
+    if(sheep){sheep.an=1;sheep.herdable=1;sheep.herdHold=1;success++;placed++}
+   }
+   if(success){groups.push(c);break}
+  }
+ }
+ return placed;
+}
 function greatWallApplies(t,k){
  return S.civ?.[t]===10&&S.tech[t].ut10&&(k==='wall'||k==='gate'||k==='tower');
 }

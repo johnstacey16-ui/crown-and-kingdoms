@@ -89,9 +89,14 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
  // An unlaunched first offensive needs its actual difficulty-scaled force.
  // Otherwise hard AI can stop buying soldiers at eight, never launch,
  // and spend the next age waiting for gold instead of mounting a push.
- const firstPush=typeof cmp!=='undefined'&&!cmp&&!(S.ai?.[t]?.wave>0);
- const minimumReserveArmy=firstPush?aiOpeningWaveNeed(Math.round([12,14,18,22,26,30][diff]*PERS[aip].n),1,0):8;
- const fightingArmy=firstPush?arm.filter(u=>U[u.k]?.dmg>0&&!u.ld&&!u.retreating).length:arm.length;
+ const standardSkirmish=S.age[t]===1&&typeof cmp!=='undefined'&&!cmp;
+ const firstPush=standardSkirmish&&!(S.ai?.[t]?.wave>0);
+ // A visibly damaged capital is the next real objective, not a reason
+ // to freeze reinforcements while the surviving first wave is weakened.
+ const finishPush=standardSkirmish&&vm===0&&S.ai?.[t]?.wave>0&&known&&[...known].some(b=>b&&b.k==='tc'&&b.done&&b.hp>0&&b.hp<=b.mh*.4&&isHostile(t,b.t));
+ const baseWave=firstPush||finishPush?Math.round([12,14,18,22,26,30][diff]*PERS[aip].n):8;
+ const minimumReserveArmy=firstPush?aiOpeningWaveNeed(baseWave,1,0):finishPush?baseWave:8;
+ const fightingArmy=firstPush||finishPush?arm.filter(u=>U[u.k]?.dmg>0&&!u.ld&&!u.retreating).length:arm.length;
  const savingCastleAge=S.age[t]===1&&vil.length>=22&&fightingArmy>=minimumReserveArmy&&ageRequirements(t).ready&&
   !humanArmy.some(u=>d2(u.x,u.y,tc)<15);
  const ageReserve=savingCastleAge&&ageAdvanceOffer(t).cost;

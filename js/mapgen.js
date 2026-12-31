@@ -267,6 +267,7 @@ S.civ=Array(S.teamN);S.civ[0]=civ;const usedCivs=new Set([civ]);for(let t=1;t<S.
  if(!cmp&&gameMode===0){const center=S.bs.find(b=>b.t===t&&b.k==='tc'&&b.done);if(center)spawnHerdableSheep(center,4)}
  else if(S.civ[t]===1)for(const sheep of startingFood[t]){sheep.an=1;sheep.herdable=1;sheep.herdTeam=t}
  applyStartingCivilizationBonuses(t);if(!cmp)grantCivilizationAgeResearch(t)}
+if(!cmp&&gameMode===0){const centers=S.bs.filter(b=>b.k==='tc'&&b.done);for(const center of centers)spawnNeutralHerdPairs(center,centers)}
 S.startingTownCenters=S.bs.filter(b=>b.k==='tc'&&b.done).map(({t,x,y,s})=>({t,x:x+s/2,y:y+s/2}));
 S.startingRelics=S.rel.filter(relic=>!relic.c&&!relic.m).map(({x,y})=>({x,y}));
 S.mapAudit={...S.mapAudit,attempts:tries+1};ctr(10.5,H-9.5);cur={x:CW/2,y:CH/2};fog();mmUp();

@@ -72,4 +72,10 @@ test('hard AI funds its first viable Feudal force before locking military gold a
  assert.equal(run('recruit()'),0,'a viable first force can now reserve advancement resources');
  run('army.length=12;S.ai[1].wave=1');
  assert.equal(run('recruit()'),0,'previously launched force retains existing reserve behavior');
+ run("globalThis.enemy=addB(0,'tc',45,45,true);enemy.hp=enemy.mh*.3");
+ assert.equal(run('recruit()'),0,'unscouted capital damage does not override savings');
+ run('S.ai[1].kn=new Set([enemy])');
+ assert.ok(run('recruit()')>0,'known vulnerable capital calls for paid reinforcements up to the normal wave strength');
+ run("while(army.length<Math.round(22*PERS[aip].n))army.push(addU(1,'mil',23,39))");
+ assert.equal(run('recruit()'),0,'the full follow-up force can reserve the age budget again');
 });

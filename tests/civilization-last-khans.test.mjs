@@ -252,7 +252,7 @@ test('Konnik dismount reserves its population and survives save, replay and dupl
 test('Tatars get two herdable sheep from each completed Castle Age Town Centre',()=>{
  const run=fixture(30);
  run(`civ=30;aiCiv=0;seedOv=311126;startAge=2;start();globalThis.sheepCount=()=>S.nodes.filter(n=>n.herdable===1).length`);
- assert.equal(run('sheepCount()'),8,'four ordinary sheep per kingdom, no Castle Age construction bonus for initial centres');
+ assert.equal(run('sheepCount()'),16,'ordinary owned and neutral sheep per kingdom, no Castle Age construction bonus for initial centres');
  run(`S.nodes=[];S.bs=[];S.us=[];S.nd.fill(null);S.g.fill(0);S.wt.fill(0);
   globalThis.worker=addU(0,'vil',29.5,31.5);
   globalThis.finish=(team,x,age)=>{

@@ -271,3 +271,24 @@ test('capture and meat gathering cancel sheep routes without teleportation or lo
  assert.equal(run('sheep.herdHold'),undefined);
  assert.equal(run('sheep.amt'),100);
 });
+
+test('standard maps place two discoverable neutral sheep pairs per kingdom without revealing them at start',()=>{
+ const run=fixture();
+ for(let layout=1;layout<=13;layout++){
+  run('mapLayout='+layout+';applyMapLayout();civ=0;aiCiv=6;kingdoms=2;start();globalThis.neutralHerd=S.nodes.filter(n=>n.herdable===1&&n.herdTeam===undefined)');
+  assert.equal(run('neutralHerd.length'),8,'layout '+layout);
+  assert.equal(run('neutralHerd.every(n=>n.amt===100&&n.herdHold===1&&S.nd[n.y*W+n.x]===n&&S.wt[n.y*W+n.x]===0)'),true);
+  assert.equal(run('neutralHerd.every(n=>!S.vs[n.y*W+n.x])'),true,'layout '+layout+' reveals no distant sheep at start');
+ }
+ for(const kingdomsCount of [3,4])for(const layout of [1,2,4,8,11,12,13]){
+  run('mapLayout='+layout+';applyMapLayout();civ=0;aiCiv=6;kingdoms='+kingdomsCount+';start();globalThis.neutralHerd=S.nodes.filter(n=>n.herdable===1&&n.herdTeam===undefined)');
+  assert.equal(run('neutralHerd.length'),4*kingdomsCount,'layout '+layout+' kingdoms '+kingdomsCount);
+ }
+ run("globalThis.sheep=neutralHerd[0];globalThis.origin=[sheep.x,sheep.y];S.vt=1;WL(20)");
+ assert.equal(run('sheep.x===origin[0]&&sheep.y===origin[1]'),true);
+ assert.equal(run("saveG(false,'neutral-flock')&&loadG(false,'neutral-flock')"),true);
+ run("globalThis.sheep=S.nodes.find(n=>n.herdable===1&&n.herdTeam===undefined);globalThis.scout=addU(0,'scout',sheep.x+.5,sheep.y+.5);updateHerdableOwnership();fog()");
+ assert.equal(run('sheep.herdTeam'),0);
+ assert.equal(run('S.vs[sheep.y*W+sheep.x]'),1);
+ assert.equal(run('sheep.herdHold'),1);
+});
