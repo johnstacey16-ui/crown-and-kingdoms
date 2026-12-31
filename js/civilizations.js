@@ -311,6 +311,25 @@ function romeFreeSiteResearch(b,world=S){
  if(b.k==='monastery'&&p.freeTemple){q.rorAstrology=1;q.rorPolytheism=1;}
 }
 const ROME_TECHS=Object.freeze({
+ // Source-inspired site roles, original C&K costs and quantitative effects.
+ rorWoodworking:{n:'Woodworking',cost:{f:100,w:50},t:30,age:1,atkb:{rorBow:1,rorChariotArcher:1,rorScoutShip:1}},
+ rorArtisanship:{n:'Artisanship',cost:{f:150,w:100},t:35,age:2,pre:'rorWoodworking',atkb:{rorBow:1,rorChariotArcher:1,rorScoutShip:1}},
+ rorCraftsmanship:{n:'Craftsmanship',cost:{f:200,w:150},t:40,age:3,pre:'rorArtisanship',atkb:{rorBow:1,rorChariotArcher:1,rorScoutShip:1}},
+ rorStoneMining:{n:'Stone Mining',cost:{f:100,w:50},t:30,age:1,atkb:{rorSlinger:1}},
+ rorSiegecraft:{n:'Siegecraft',cost:{f:200,w:150},t:40,age:3,pre:'rorStoneMining',atkb:{rorSlinger:2,rorStoneThrower:3}},
+ rorGoldMining:{n:'Gold Mining',cost:{f:100,w:75},t:30,age:1},
+ rorCoinage:{n:'Coinage',cost:{f:200,g:100},t:40,age:3,pre:'rorGoldMining'},
+ rorDomestication:{n:'Domestication',cost:{f:100,w:75},t:30,age:1},
+ rorPlow:{n:'Plough',cost:{f:150,w:100},t:35,age:2,pre:'rorDomestication'},
+ rorIrrigation:{n:'Irrigation',cost:{f:200,w:150},t:40,age:3,pre:'rorPlow'},
+ rorSmallWalls:{n:'Small Walls',cost:{f:50,s:25},t:20,age:1},
+ rorMediumWalls:{n:'Medium Walls',cost:{f:150,s:100},t:30,age:2,pre:'rorSmallWalls'},
+ rorFortifiedWalls:{n:'Fortified Walls',cost:{f:250,s:150},t:40,age:3,pre:'rorMediumWalls'},
+ rorWatchTower:{n:'Watch Tower',cost:{f:50,s:25},t:20,age:1},
+ rorSentryTower:{n:'Sentry Tower',cost:{f:150,s:100},t:30,age:2,pre:'rorWatchTower'},
+ rorGuardTower:{n:'Guard Tower',cost:{f:250,s:150},t:40,age:3,pre:'rorSentryTower'},
+ rorBallistaTower:{n:'Ballista Tower',cost:{f:300,s:200,g:100},t:45,age:3,pre:'rorGuardTower'},
+
  rorAxeman:{n:'Axeman',cost:{f:100},t:30,age:1,hpb:{rorClub:10},atkb:{rorClub:2}},
  rorBroadSword:{n:'Broad Swordsman',cost:{f:150,g:70},t:35,age:2,pre:'rorAxeman',hpb:{rorClub:15},atkb:{rorClub:2}},
  rorLongSword:{n:'Long Swordsman',cost:{f:200,g:100},t:40,age:3,pre:'rorBroadSword',hpb:{rorClub:15},atkb:{rorClub:2}},

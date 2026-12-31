@@ -25,6 +25,7 @@ let civilizationPicker=null;
 function chooseCivilization(enemy,id){
  if(enemy)aiCiv=id;
  else{
+  if(typeof isRomeCivilization==='function'&&isRomeCivilization(id)&&!isRomeCivilization(civ)&&startVillagers===1)startVillagers=0;
   civ=id;
   if(aiCiv===civ||aiCiv>=0&&!sameCivilizationRuleset(aiCiv,civ))aiCiv=-1;
  }

@@ -29,7 +29,7 @@ function unitTrainingUnlock(b,kind,world=S){
  const reason=!offered?'Unit unavailable at this building':
   occupied?'Only one hero at a time':
   requiredAge>age?'Requires '+(typeof rulesetAgeName==='function'?rulesetAgeName(civs?.[team],requiredAge):AG[requiredAge]?.n||'later age'):
-  pre&&!techs?.[team]?.[pre]?'Requires '+TE[pre].n:'';
+  pre&&!techs?.[team]?.[pre]?'Requires '+(typeof romeResearchName==='function'?romeResearchName(pre,team,world):TE[pre].n):'';
  return {age:requiredAge,pre,state:reason?'locked':'available',reason};
 }
 function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip,world=S){

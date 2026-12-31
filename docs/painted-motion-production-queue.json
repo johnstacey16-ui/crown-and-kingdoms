@@ -639,6 +639,16 @@
       "equipment": "Use timber frame, twisted rope tension and stone throwing arm; use restrained original team-color fabric or fittings.",
       "motion": "Independently animate eight walk phases; roll forward then release a swinging stone arm with visible recovery in eight attack phases.",
       "reference": "assets/painted-motion-mang.webp"
+    },
+    {
+      "kind": "rorSlinger",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
+      "identity": "Original ancient foot skirmisher with a recognisable leather sling and compact historical silhouette.",
+      "equipment": "Wool tunic, leather sling and small round stone pouch with original team-colour bands.",
+      "motion": "Eight light running phases, followed by eight independent overhead sling windup and release poses.",
+      "reference": "assets/painted-motion-slinger.webp"
     }
   ],
   "completedBaseSheets": [

@@ -430,9 +430,9 @@ function paintSiegeTower(g,team,walking,frame){
  g.restore();
 }
 // Antiquity native fallback poses use original shared primitives, not external art.
-Object.assign(MP,{rorClub:{cloth:'#b39764',pant:'#6e543a',helm:'cap',wpn:'club',shield:'round',tab:1},rorBow:{cloth:'#c2a46e',pant:'#6b543c',helm:'cap',wpn:'bow',tab:1},rorHoplite:{cloth:'#c5ad77',pant:'#775a38',helm:'cone',wpn:'spear',shield:'round',mail:1,tab:1}});
+Object.assign(MP,{rorClub:{cloth:'#b39764',pant:'#6e543a',helm:'cap',wpn:'club',shield:'round',tab:1},rorSlinger:{cloth:'#bc9a67',pant:'#6c4d30',helm:'band',wpn:'sling',tab:1},rorBow:{cloth:'#c2a46e',pant:'#6b543c',helm:'cap',wpn:'bow',tab:1},rorHoplite:{cloth:'#c5ad77',pant:'#775a38',helm:'cone',wpn:'spear',shield:'round',mail:1,tab:1}});
 function paintUnit(g,k,tc,st,fr,elite=false){
- if(k==='rorClub'||k==='rorBow'||k==='rorHoplite'){g.save();man(g,k,tc,st,fr);if(k==='rorClub'){g.strokeStyle='#a47647';g.lineWidth=4;g.beginPath();g.moveTo(9,-17);g.lineTo(18,st===2&&fr?-14:-29);g.stroke();}g.restore();return;}
+ if(k==='rorClub'||k==='rorBow'||k==='rorHoplite'||k==='rorSlinger'){g.save();man(g,k,tc,st,fr);if(k==='rorClub'){g.strokeStyle='#a47647';g.lineWidth=4;g.beginPath();g.moveTo(9,-17);g.lineTo(18,st===2&&fr?-14:-29);g.stroke();}g.restore();return;}
  if(k==='rorChariot'||k==='rorChariotArcher'){g.save();paintUnit(g,'persChariot',tc,st,fr);if(k==='rorChariotArcher'){g.strokeStyle='#dcba79';g.lineWidth=1.6;g.beginPath();g.arc(-8,-38,8,-1,1.1);g.stroke();}g.restore();return;}
  if(['rorScout','rorCavalry','rorCamel','rorElephant'].includes(k)){g.save();mnt(g,{rorScout:'scout',rorCavalry:'knight',rorCamel:'camel',rorElephant:'ele'}[k],tc,st,fr);g.fillStyle=tc;g.fillRect(-11,-24,14,4);g.restore();return;}
  if(k==='rorStoneThrower'||k==='rorBallista'){g.save();sgp(g,k==='rorStoneThrower'?'mang':'scor',tc,st,fr);g.strokeStyle='#cfa86b';g.lineWidth=2;g.beginPath();g.moveTo(-18,-13);g.lineTo(15,-13);g.stroke();g.restore();return;}

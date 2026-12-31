@@ -35,7 +35,7 @@ test('Stone age starts without medieval scout; two distinct buildings and paid a
 });
 test('Wheel is a genuine prerequisite and Hittite discount affects payment and queue speed',()=>{
  const r=fixture(68,63);
- r("globalThis.tc=tcOf(0);globalThis.st=addB(0,'stable',16,55,true);globalThis.rng=addB(0,'rng',19,55,true);addB(0,'house',23,40,true);globalThis.stock=JSON.stringify(S.res[0])");
+ r("globalThis.tc=addB(0,'market',13,55,true);globalThis.st=addB(0,'stable',16,55,true);globalThis.rng=addB(0,'rng',19,55,true);addB(0,'house',23,40,true);globalThis.stock=JSON.stringify(S.res[0])");
  assert.equal(r("unitTrainingUnlock(st,'rorChariot').pre"),'wheel');
  assert.equal(r("train(st,'rorChariot')"),false);assert.equal(r('JSON.stringify(S.res[0])'),r('stock'));
  assert.equal(r("researchCost(tc,'wheel').f"),r("Math.round(TE.wheel.cost.f/2)"));

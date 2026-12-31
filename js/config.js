@@ -372,6 +372,7 @@ function unitMaxHealth(kind,team,world=S,mercenary=false){
 Object.assign(U,{
  rorClub:{n:'Clubman',hp:40,sp:.98,dmg:4,rng:.9,cd:1.8,arm:0,cost:{f:50},t:20,c:'#a9936e',r:9,age:0},
  rorBow:{n:'Bowman',hp:35,sp:1,dmg:4,rng:4.5,cd:1.9,arm:0,delay:.3,ps:7,acc:.82,cost:{f:40,w:20},t:27,c:'#baaf71',r:8,age:1},
+ rorSlinger:{n:'Slinger',hp:35,sp:1.06,dmg:3,rng:4,cd:1.7,arm:0,delay:.25,ps:7,acc:.85,cost:{f:40,s:10},t:24,c:'#ad9871',r:8,age:1,bn:{rorBow:4,rorChariotArcher:3}},
  rorScout:{n:'Scout',hp:45,sp:1.65,dmg:3,rng:.9,cd:1.8,arm:0,mt:1,sight:7,cost:{f:75},t:26,c:'#bd9065',r:10,age:1},
  rorCavalry:{n:'Cavalry',hp:100,sp:1.4,dmg:9,rng:.9,cd:1.8,arm:1,mt:1,cost:{f:70,g:65},t:30,c:'#a28661',r:11,age:2},
  rorChariot:{n:'Chariot',hp:95,sp:1.5,dmg:8,rng:1.1,cd:1.9,arm:1,mt:1,cost:{f:40,w:70},t:30,c:'#c79e58',r:12,age:2,bn:{mon:8}},

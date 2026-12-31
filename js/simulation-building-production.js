@@ -88,6 +88,7 @@ function applyProductionRally(u,rally,producer=null){
 function okPlace(t,k,x,y){if(!S||!B[k]||!Number.isInteger(t)||!S.tech[t]||!Number.isInteger(x)||!Number.isInteger(y))return false;if(vm===6&&k==='tc')return false;
 if(k==='tc'&&typeof cumanFeudalTownCentreLimit==='function'&&cumanFeudalTownCentreLimit(t))return false;
 if(B[k].tech&&!S.tech[t][B[k].tech])return false;
+if(typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[t])&&['wall','gate','tower'].includes(k)&&!S.tech[t][k==='tower'?'rorWatchTower':'rorSmallWalls'])return false;
 if(typeof civilizationBuildingAllowed==='function'&&!civilizationBuildingAllowed(k,t))return false;
 if(B[k].pop&&popOf(t)+B[k].pop>capOf(t))return false;
 // Footprint ends are exclusive. A wall can close the last tile on any side.

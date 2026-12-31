@@ -265,7 +265,7 @@ if(u.ret){
   S.res[u.t].g+=u.car*.15;
  if(u.k==='vil'&&u.ct==='s'&&S.civ?.[u.t]===35)
   S.res[u.t].g+=u.car/3;
- if(u.t===0)S.pl.gath+=u.car;u.car=0;u.ret=0;u.p=[];u.dropKey='';u.dropRetry=0;
+ if(u.t===0)S.pl.gath+=u.car;u.car=0;if(u.romeFoodKind!==undefined)delete u.romeFoodKind;u.ret=0;u.p=[];u.dropKey='';u.dropRetry=0;
   if(!tg){u.o='i';u.autoTry=0}
   else if(u.ct!==tg.k)u.ct=tg.k;
   return}
@@ -286,6 +286,8 @@ if(d2(u.x,u.y,tg)<=1.1){
   tg.amt*=1.5;
   tg.tatarFoodBonus=1;
  }
+ const romeFood=typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[u.t])&&u.k==='vil'&&tg.k==='f'?romeFoodCategory(tg):null;
+ if(romeFood&&u.car>0&&u.romeFoodKind&&u.romeFoodKind!==romeFood){u.ret=1;u.p=[];return;}
  const rate=baseGatherRate(u,tg)*gm(u,tg);
  // Scale depletion per gatherer. Shared sources keep their original stock
  // and other kingdoms still harvest their own share at normal efficiency.
@@ -317,6 +319,7 @@ if(d2(u.x,u.y,tg)<=1.1){
     else if(tg.herdable||tg.an)u.varangianGoldCarry+=gathered*.1;
    }
   }
+  if(romeFood)u.romeFoodKind=romeFood;
   u.car+=gathered;
   u.ct=tg.k;
  }

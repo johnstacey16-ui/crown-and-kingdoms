@@ -123,6 +123,7 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
    case 'champi':
    case 'mil':
    case 'rorClub': return S.age[t]>0||total(k)<3;
+   case 'rorSlinger': return total(k)<10;
    case 'rorScoutShip': return total(k)<Math.min(12,Math.max(4,2+2*navalThreatCount));
    case 'rorFireShip': return total(k)<6;
    case 'rorCatapultShip': return total(k)<4;
@@ -171,7 +172,7 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
 
   let choice=['mercKipchak','siegeTower','petard'].find(k=>options.includes(k));
   if(!choice&&(typeof isClassicalCivilization==='function'&&isClassicalCivilization(S.civ?.[t]))){const unique=CIV[S.civ[t]].uu;if(options.includes(unique)&&total(unique)<4)choice=unique;else if(options.includes('hoplite')&&total('hoplite')<8)choice='hoplite';else if(options.includes('phalangite')&&total('phalangite')<8)choice='phalangite';else if(options.includes('sannahya')&&total('sannahya')<4)choice='sannahya';else if(options.includes('persChariot')&&total('persChariot')<4)choice='persChariot';}
-  if(!choice&&typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[t])){const preferred=b.k==='dock'?['rorScoutShip','rorFireShip','rorCatapultShip']:b.k==='stable'?(composition.humanCav>=2?['rorCamel','rorCavalry','rorChariot']:['rorCavalry','rorChariot','rorElephant','rorScout']):b.k==='rng'?['rorBow','rorChariotArcher']:b.k==='siege'?['rorStoneThrower','rorBallista']:['rorHoplite','rorClub'];choice=preferred.filter(k=>options.includes(k)).sort((a,b)=>total(a)-total(b))[0];}
+  if(!choice&&typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[t])){const preferred=b.k==='dock'?['rorScoutShip','rorFireShip','rorCatapultShip']:b.k==='stable'?(composition.humanCav>=2?['rorCamel','rorCavalry','rorChariot']:['rorCavalry','rorChariot','rorElephant','rorScout']):b.k==='rng'?['rorBow','rorChariotArcher']:b.k==='siege'?['rorStoneThrower','rorBallista']:['rorHoplite','rorClub','rorSlinger'];choice=preferred.filter(k=>options.includes(k)).sort((a,b)=>total(a)-total(b))[0];}
   if(!choice&&raidTarget&&total('tarkan')<3&&options.includes('tarkan'))choice='tarkan';
   if(!choice&&b.k==='dock'){
    choice=aiDockTrainingChoice(t,options,humanShips,owned,total);

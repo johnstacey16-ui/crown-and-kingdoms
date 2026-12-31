@@ -405,9 +405,9 @@ function classicalResearchList(b,id,world={civ:[id]}){
 }
 // Antiquity has its own roster and advancement chain; the shared engine is not
 // permitted to expose the medieval Castle, gunpowder or faction-specific units.
-const ROME_BUILDINGS=new Set(['tc','house','mill','lumber','mine','farm','bar','rng','stable','smith','siege','market','dock','palisade','wall','gate','tower','monastery','outpost','wonder','rorAcademy','rorGovernment']);
-const ROME_TRAIN=Object.freeze({tc:['vil'],bar:['rorClub'],rng:['rorBow','rorChariotArcher'],stable:['rorScout','rorCavalry','rorChariot','rorCamel','rorElephant'],siege:['rorStoneThrower','rorBallista'],monastery:['mon'],market:['cart'],dock:['fish','trn','cog','rorScoutShip','rorFireShip','rorCatapultShip'],rorAcademy:['rorHoplite']});
-const ROME_RESEARCH=Object.freeze({tc:['loom','wheel','handcart','townWatch'],bar:['rorAxeman','rorBroadSword','rorLongSword','rorLegion'],rng:['rorImprovedBow','rorCompositeBow'],stable:['rorHeavyCavalry','rorCataphract','rorScythedChariot','rorArmoredElephant'],siege:['rorCatapult','rorHelepolis'],rorAcademy:['rorPhalanx','rorCenturion'],rorGovernment:['rorNobility','rorUrbanization'],monastery:['sanctity','rorAstrology','rorPolytheism','redemption','atonement'],lumber:['axe','saw'],mine:['gmine','smine'],mill:['coll','plow','crop'],smith:['forging','ironCasting','blastFurnace','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3'],market:['caravan','guilds'],dock:['rorWarGalley','rorTrireme','rorJuggernaut','navalHull']});
+const ROME_BUILDINGS=new Set(['tc','house','mill','lumber','farm','bar','rng','stable','siege','market','dock','palisade','wall','gate','tower','monastery','outpost','wonder','rorAcademy','rorGovernment']);
+const ROME_TRAIN=Object.freeze({tc:['vil'],bar:['rorClub','rorSlinger'],rng:['rorBow','rorChariotArcher'],stable:['rorScout','rorCavalry','rorChariot','rorCamel','rorElephant'],siege:['rorStoneThrower','rorBallista'],monastery:['mon'],market:['cart'],dock:['fish','trn','cog','rorScoutShip','rorFireShip','rorCatapultShip'],rorAcademy:['rorHoplite']});
+const ROME_RESEARCH=Object.freeze({tc:['loom','townWatch'],bar:['rorAxeman','rorBroadSword','rorLongSword','rorLegion'],rng:['rorImprovedBow','rorCompositeBow'],stable:['rorHeavyCavalry','rorCataphract','rorScythedChariot','rorArmoredElephant'],siege:['rorCatapult','rorHelepolis'],rorAcademy:['rorPhalanx','rorCenturion'],rorGovernment:['rorNobility','rorUrbanization'],monastery:['sanctity','rorAstrology','rorPolytheism','redemption','atonement'],lumber:['forging','ironCasting','blastFurnace','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3'],mill:['rorSmallWalls','rorMediumWalls','rorFortifiedWalls','rorWatchTower','rorSentryTower','rorGuardTower','rorBallistaTower'],market:['wheel','rorWoodworking','rorArtisanship','rorCraftsmanship','rorStoneMining','rorSiegecraft','rorGoldMining','rorCoinage','rorDomestication','rorPlow','rorIrrigation','caravan','guilds'],dock:['rorWarGalley','rorTrireme','rorJuggernaut','navalHull']});
 const ROME_RESTRICTED_UNITS=Object.freeze({
  rorChariot:[62,63,64,66,68,69,71,72,73,74,75,76,77],
  rorChariotArcher:[62,63,66,68,69,71,72,73,74,76,77],
@@ -416,7 +416,7 @@ const ROME_RESTRICTED_UNITS=Object.freeze({
  rorFireShip:[64,66,67,69,71,74,75,78],
  rorCatapultShip:[62,64,66,67,68,70,71,73,74,75,78]
 });
-const ROME_RANK_ACCESS=Object.freeze({rorLegion:[65,67,70,75,76,78],rorCataphract:[62,67,70,72,73,76,78],rorCenturion:[64,67,70,71,75,78],rorJuggernaut:[64,67,71,74,75]});
+const ROME_RANK_ACCESS=Object.freeze({rorBallistaTower:[62,63,67,68,70,74,75,78],rorFortifiedWalls:[62,63,64,65,66,67,70,75,76],rorLegion:[65,67,70,75,76,78],rorCataphract:[62,67,70,72,73,76,78],rorCenturion:[64,67,70,71,75,78],rorJuggernaut:[64,67,71,74,75]});
 function romeTrainables(kind,id){if(!ROME_BUILDINGS.has(kind)||kind==='monastery'&&id===70)return [];return (ROME_TRAIN[kind]||[]).filter(k=>!ROME_RESTRICTED_UNITS[k]||ROME_RESTRICTED_UNITS[k].includes(id));}
 function romeResearchList(b,id){if(!ROME_BUILDINGS.has(b.k)||b.k==='monastery'&&id===70)return [];
  const units=romeTrainables(b.k,id);return (ROME_RESEARCH[b.k]||[]).filter(k=>(!ROME_RANK_ACCESS[k]||ROME_RANK_ACCESS[k].includes(id))&&(k!=='rorScythedChariot'||units.includes('rorChariot'))&&(k!=='rorArmoredElephant'||units.includes('rorElephant'))&&(k!=='rorJuggernaut'||units.includes('rorCatapultShip')));}
@@ -464,6 +464,7 @@ function buildingUnlock(kind,team,world=S){
     'Only Portuguese can construct a Feitoria'):
   age>(world?.age?.[team]??0)?'Requires '+(typeof rulesetAgeName==='function'?rulesetAgeName(id,age):AG[age]?.n||'later age'):
   kind==='tc'&&cumanFeudalTownCentreLimit(team,world)?'Feudal Town Centre limit reached':
+  ancient&&['wall','gate','tower'].includes(kind)&&!world.tech?.[team]?.[kind==='tower'?'rorWatchTower':'rorSmallWalls']?'Requires Granary research: '+TE[kind==='tower'?'rorWatchTower':'rorSmallWalls'].n:
   d.tech&&!researchIsCompleted(team,d.tech,world)?'Requires University research: '+TE[d.tech].n:
   pre&&!world?.bs?.some(b=>b&&b.t===team&&b.k===pre&&b.done&&b.hp>0)?
    'Requires '+(B[pre]?.n||pre):'';
@@ -1342,7 +1343,7 @@ function technologyTreeModel(team=0,world=S){
    const reason=progress.requirement?'Needs '+progress.requirement:'';
    const rate=typeof buildingResearchRate==='function'?buildingResearchRate(producer||ref,key,world):1;
    const instant=instantResearch(id,key);
-   return {id:key,name:d.n,age:progress.age,pre:progress.pre,instant,
+   return {id:key,name:typeof romeResearchName==='function'?romeResearchName(key,team,world):d.n,age:progress.age,pre:progress.pre,instant,
     remaining:producer&&!completed?producer.rs.t/rate:null,
     cost:{...(typeof researchCost==='function'?researchCost(ref,key,world.civ,world):d.cost||{})},
     duration:instant||researchAutomaticPrerequisite(id,key)||typeof automaticAgeResearch==='function'&&automaticAgeResearch(id).includes(key)?0:

@@ -7,7 +7,7 @@ const pcGrid=(()=>{
   w:['bar','rng','stable','siege','settlement','outpost','palisade','wall','tower donjon','bombardTower','gate',null,'castle rorAcademy','krepost','donjon']
  };
  const train={
-  tc:['vil'],bar:['mil legionary champi rorClub','spear','varangian','eagleScout eagle','templeGuard ibirapema jian'],rng:['arc xbow rorBow','skirm','cavarch mountedXbow bolas xianbei rorChariotArcher','hcan','eled'],
+  tc:['vil'],bar:['mil legionary champi rorClub','spear rorSlinger','varangian','eagleScout eagle','templeGuard ibirapema jian'],rng:['arc xbow rorBow','skirm','cavarch mountedXbow bolas xianbei rorChariotArcher','hcan','eled'],
   stable:['scout winged camelscout rorScout','knight shrivamsha heiGuang rorCavalry','camel rorCamel','batele rorElephant','steppe rorChariot'],
   siege:['ram','mang rorStoneThrower','scor warChariot rorBallista','bomb houfnice','siegeTower'],castle:['unique','treb tractionTreb','petard','mountedTreb','liuBei caoCao sunJian'],
   monastery:['mon','templeGuard'],fchurch:['mon','warpriest'],market:['cart'],dock:['fish','cog','trn','gal rorScoutShip',null,'fire rorFireShip','demo','cgal dromon catapultGalleon louChuan rorCatapultShip','hulk longship turtle caravel thirisadai'],
@@ -17,6 +17,9 @@ const pcGrid=(()=>{
   a:'redemption',s:'atonement',d:'sanctity',f:'fervor rorPolytheism',g:'blockPrinting rorAstrology',z:'illumination',x:'theocracy'};
  const dockShift={z:'demolitionShip heavyDemolition',x:'eliteCgal',c:'eliteTurtle eliteCaravel eliteLongship'};
  const marketOrders={a:'sell-f',s:'sell-w',d:'sell-s',z:'buy-f',x:'buy-w',c:'buy-s'};
+ const ancientMarket={q:'wheel',w:'rorWoodworking rorArtisanship rorCraftsmanship',e:'rorStoneMining rorSiegecraft',r:'rorGoldMining rorCoinage',t:'rorDomestication rorPlow rorIrrigation'};
+ const ancientGranary={q:'rorSmallWalls rorMediumWalls rorFortifiedWalls',w:'rorWatchTower rorSentryTower rorGuardTower rorBallistaTower'};
+ const ancientStorage={w:'armR armR2 armR3',a:'forging ironCasting blastFurnace',s:'armI armI2 armI3',d:'armC armC2 armC3'};
  const upgrades={
   rorAcademy:{a:'rorPhalanx rorCenturion'},rorGovernment:{a:'rorNobility',s:'rorUrbanization'},
   market:{w:'caravan',e:'guilds',r:'coinage banking'},
@@ -53,6 +56,8 @@ const pcGrid=(()=>{
   }
  }
  function building(options,kind,key,shift=false){
+  const ancient=options.some(o=>o.type==='research'&&String(o.value).startsWith('ror'));
+  if(ancient){const native=kind==='market'?ancientMarket:kind==='mill'?ancientGranary:kind==='lumber'?ancientStorage:null;if(native&&native[key]){const pick=find(options,'research',native[key]);if(pick)return pick;}}
   if(kind==='market'&&marketOrders[key])return find(options,'trade',marketOrders[key]);
   if(kind==='dock'&&shift&&dockShift[key])return find(options,'research',dockShift[key]);
   if(key==='c'&&kind==='stable')return find(options,'train','tarkan');
