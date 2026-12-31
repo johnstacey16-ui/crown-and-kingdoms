@@ -219,7 +219,9 @@ function instantResearch(civ,k){return civ===18&&k==='loom'}
 const FRANK_MILL_AGES=Object.freeze({coll:1,plow:2,crop:3});
 const FRANK_MILL_RESEARCH=Object.freeze(Object.keys(FRANK_MILL_AGES));
 const MUISCA_AUTO_RESEARCH=Object.freeze(['caravan','guilds']);
+const WU_AGE_RESEARCH=Object.freeze(['careening','dryDock']);
 function automaticAgeResearch(civ){
+ if(civ===55)return WU_AGE_RESEARCH;
  if(civ===46)return MUISCA_AUTO_RESEARCH;
  if(civ===0)return FRANK_MILL_RESEARCH;
  if(civ===24)return KOREAN_AGE_RESEARCH;

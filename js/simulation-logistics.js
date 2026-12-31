@@ -459,7 +459,7 @@ function updateGroundAttack(unit,dt){
    if(unit.k==='treb'&&warwolfActive(unit))shot.a.warwolf=true;
    const speedBonus=projectileSpeedBonus(unit);
    if(speedBonus>0)shot.speedBonus=speedBonus;
-   if(unit.k==='dromon')launchDromonVolley(shot);else if(unit.k==='rocketCart')launchRocketVolley(shot);else S.pj.push(shot);
+   if(unit.k==='dromon')launchDromonVolley(shot);else if(unit.k==='rocketCart')launchRocketVolley(shot);else{S.pj.push(shot);if(unit.k==='tractionTreb')launchWuSittingTiger(shot);}
    unit.cd=attackReload(unit);
   }
   return;

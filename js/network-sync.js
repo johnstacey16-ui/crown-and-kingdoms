@@ -361,6 +361,7 @@
       ...(u.k==='treb'?{packed:u.trebPacked!==false,setup:u.trebSwitch||null}:{}),
       ...(u.mercKipchak===true?{mercKipchak:true}:{}),
       ...(u.k==='urumi'?{urumiReadyAt:u.urumiReadyAt}:{}),
+      ...(u.redCliffs!==undefined?{redCliffs:u.redCliffs}:{}),
       ...(u.tigerKills!==undefined?{tigerKills:u.tigerKills}:{}),...(u.xianbeiReadyAt!==undefined?{xianbeiReadyAt:u.xianbeiReadyAt}:{}),
       ...(u.coiledHp!==undefined?{coiledHp:u.coiledHp}:{}),...(u.whiteSlowUntil!==undefined?{whiteSlowUntil:u.whiteSlowUntil}:{}),...(u.chariotMode!==undefined?{chariotMode:u.chariotMode}:{}),
       ...(u.liaoWounds!==undefined?{liaoWounds:u.liaoWounds}:{}),
@@ -393,6 +394,7 @@
       queue:b.q, researching:b.rs, cooldown:b.cd,
       ...(b.k==='mule'?{muleAuto:b.muleAuto!==false,mulePath:b.mulePath||[],
         muleProgress:b.muleProgress||0,muleCheck:b.muleCheck||0}:{}),
+      ...(b.redCliffs!==undefined?{redCliffs:b.redCliffs}:{}),...(b.wuFoodGranted===true?{wuFoodGranted:true}:{}),
       ...(b.saxonDropGranted===true?{saxonDropGranted:true}:{}),
       ...(b.muiscaHealClock!==undefined?{muiscaHealClock:b.muiscaHealClock}:{}),
       ...(b.livestockCount?{livestock:b.livestockCount,livestockFood:b.livestockFood}:{}),
@@ -420,7 +422,7 @@
       ...(world.khitansFire?.length?{khitansFire:world.khitansFire}:{}),
       ...(world.konnikDismounts?.length?{konnikDismounts:world.konnikDismounts}:{}),
       projectiles:(world.pj || []).map(p => ({
-        x:p.x,y:p.y,aimX:p.tx,aimY:p.ty,target:ref(p.t),...(p.ground===true?{ground:true}:{}),...(p.speedBonus>0?{speedBonus:p.speedBonus}:{}),attacker:p.a ? {kind:p.a.k,team:p.a.t,...(p.a.chariotBarrage!==undefined?{chariotBarrage:p.a.chariotBarrage}:{}),...(p.a.shuBolt===true?{shuBolt:true}:{}),...(p.a.louStone!==undefined?{louStone:p.a.louStone}:{}),...(p.a.gothikonShot===true?{gothikonShot:true}:{}),...(p.a.hearthShot===true?{hearthShot:true}:{}),...(p.a.hamaskExtra!==undefined?{hamaskExtra:p.a.hamaskExtra}:{}),...(p.a.mercKipchak===true?{mercKipchak:true}:{}),...(p.a.kipchakSecondary===true?{kipchakSecondary:true}:{}),secondaryGalleyArrow:p.a.galleySecondary===true,secondarySkirmisherJavelin:p.a.skirmisherSecondary===true,...(p.a.doubleCrossbowSecondary===true?{secondaryDoubleCrossbowBolt:true}:{}),...(p.a.longshipSecondary===true?{secondaryLongshipArrow:true}:{}),...(p.a.thirisadaiSecondary===true?{secondaryThirisadaiArrow:true}:{}),...(p.a.warwolf===true?{warwolf:true}:{}),...(p.a.svanPiercing===true?{svanPiercing:true}:{}),...(p.a.bolasSlow===true?{bolasSlow:true}:{}),...(p.a.malon===true?{malon:true}:{}),sourceX:p.a.x,sourceY:p.a.y} : null
+        x:p.x,y:p.y,aimX:p.tx,aimY:p.ty,target:ref(p.t),...(p.ground===true?{ground:true}:{}),...(p.speedBonus>0?{speedBonus:p.speedBonus}:{}),attacker:p.a ? {kind:p.a.k,team:p.a.t,...(p.a.wuStoneExtra===true?{wuStoneExtra:true}:{}),...(p.a.chariotBarrage!==undefined?{chariotBarrage:p.a.chariotBarrage}:{}),...(p.a.shuBolt===true?{shuBolt:true}:{}),...(p.a.louStone!==undefined?{louStone:p.a.louStone}:{}),...(p.a.gothikonShot===true?{gothikonShot:true}:{}),...(p.a.hearthShot===true?{hearthShot:true}:{}),...(p.a.hamaskExtra!==undefined?{hamaskExtra:p.a.hamaskExtra}:{}),...(p.a.mercKipchak===true?{mercKipchak:true}:{}),...(p.a.kipchakSecondary===true?{kipchakSecondary:true}:{}),secondaryGalleyArrow:p.a.galleySecondary===true,secondarySkirmisherJavelin:p.a.skirmisherSecondary===true,...(p.a.doubleCrossbowSecondary===true?{secondaryDoubleCrossbowBolt:true}:{}),...(p.a.longshipSecondary===true?{secondaryLongshipArrow:true}:{}),...(p.a.thirisadaiSecondary===true?{secondaryThirisadaiArrow:true}:{}),...(p.a.warwolf===true?{warwolf:true}:{}),...(p.a.svanPiercing===true?{svanPiercing:true}:{}),...(p.a.bolasSlow===true?{bolasSlow:true}:{}),...(p.a.malon===true?{malon:true}:{}),sourceX:p.a.x,sourceY:p.a.y} : null
       })),
       relics:(world.rel || []).map(r => ({x:r.x,y:r.y,carrier:ref(r.c),monastery:ref(r.m)})),
       ai:(world.ai || []).map(a => ({

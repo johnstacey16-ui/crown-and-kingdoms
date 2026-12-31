@@ -49,9 +49,10 @@ function tickWarriorPriestHealing(priest,dt){
  const rate=S.tech[priest.t]?.ut41p?TE.ut41p.priestHealRate:1;
  target.hp=Math.min(mhp(target),target.hp+healPerSecond*rate);
 }
-function upU(u,dt){if(u.liaoWounds?.length){tickLiaoWounds(u,dt);if(u.hp<=0)return}if(u.curare?.length){tickCurare(u,dt);if(u.hp<=0)return}const d=U[u.k];
+function upU(u,dt){if(u.redCliffs){tickRedCliffs(u,dt);if(u.hp<=0)return}if(u.liaoWounds?.length){tickLiaoWounds(u,dt);if(u.hp<=0)return}if(u.curare?.length){tickCurare(u,dt);if(u.hp<=0)return}const d=U[u.k];
  if(S.civ?.[u.t]===54&&S.tech?.[u.t]?.ut54&&u.hp>0&&!u.ld&&!d.hero&&!d.sh&&!LAND_SIEGE_WEAPONS.has(u.k)&&(INFARM.has(u.k)||ARCHARM.has(u.k)||isMountedUnit(u.k)))S.res[u.t].f+=.03*dt;
  u.cd-=dt;u.rp-=dt;if(u.o!=='a'&&u.wind>0){u.wind=0;u.windTarget=null}let tg=u.tg;if(u.k==='mon'){u.faith=Math.min(100,(u.faith??100)+dt*1.6*(S.tech[u.t].illumination?2:1)*(S.civ?.[u.t]===46?1.5:1));if(u.o!=='v')resetConversion(u);}if(u.ld)return;
+if(u.hp>0&&S.civ?.[u.t]===55&&INFARM.has(u.k)&&S.age?.[u.t]>0)u.hp=Math.min(mhp(u),u.hp+([0,10,15,30][S.age[u.t]]||0)*dt/60);
 // Apply passive regeneration once before orders such as retreat or auto-work can return.
 if(S.civ?.[u.t]===43&&S.tech?.[u.t]?.ut43p&&
    (u.k==='camel'||u.k==='camelArcher')&&u.hp>0&&u.hp<mhp(u))
@@ -335,6 +336,6 @@ if(d2(u.x,u.y,tg)<=1.1){u.p=[];u.rp=0;if(tg.done){
  const construction=S.civ?.[u.t]===14&&u.k==='vil'?(tg.k==='wonder'?1.2:1.3):
   sicilian&&tg.k==='tc'?2:
   sicilian&&['castle','donjon','tower','bombardTower','wall','gate','palisade'].includes(tg.k)?1.5:1;
- const buildRate=(S.tech[u.t].crane?1.2:1)*(u.k==='vil'&&S.civ?.[u.t]===40?1.05:1)*(typeof georgianChurchWorkRate==='function'?georgianChurchWorkRate(u):1)*construction*(u.k==='champi'?B.outpost.bt/CHAMPI_RANKS[champiTier(u.t)].outpostTime:1);const buildTime=tg.buildTime??B[tg.k].bt;tg.pr+=dt*buildRate;if(gt>(u.sn||0)){u.sn=gt+.8+Math.random()*.4;sfx('hammer',u.x,u.y)}tg.hp=Math.min(tg.mh,tg.mh*tg.pr/buildTime+1);
-if(tg.pr>=buildTime){tg.done=true;tg.hp=tg.mh;if(typeof grantSaxonDropsite==='function')grantSaxonDropsite(tg);if(tg.k==='mill'&&S.civ?.[tg.t]===0)grantFrankishMillResearch(tg.t);if(tg.k==='fchurch'&&typeof grantArmenianFirstChurchRelic==='function')grantArmenianFirstChurchRelic(tg);if(tg.k==='tc'&&S.civ?.[tg.t]===30&&S.age[tg.t]>=2)spawnHerdableSheep(tg,2);sfx('built',tg.x+tg.s/2,tg.y+tg.s/2);if(tg.t===0){S.pl.bl++;note(B[tg.k].n+' complete')}}}}
+ const buildRate=(S.tech[u.t].crane?1.2:1)*(u.k==='vil'&&S.civ?.[u.t]===40?1.05:1)*(typeof georgianChurchWorkRate==='function'?georgianChurchWorkRate(u):1)*construction*(tg.k==='house'&&typeof civilizationTeamBonusFactor==='function'?civilizationTeamBonusFactor(tg.t,'houseBuildRate'):1)*(u.k==='champi'?B.outpost.bt/CHAMPI_RANKS[champiTier(u.t)].outpostTime:1);const buildTime=tg.buildTime??B[tg.k].bt;tg.pr+=dt*buildRate;if(gt>(u.sn||0)){u.sn=gt+.8+Math.random()*.4;sfx('hammer',u.x,u.y)}tg.hp=Math.min(tg.mh,tg.mh*tg.pr/buildTime+1);
+if(tg.pr>=buildTime){tg.done=true;tg.hp=tg.mh;if(typeof grantSaxonDropsite==='function')grantSaxonDropsite(tg);if(typeof grantWuProductionFood==='function')grantWuProductionFood(tg);if(tg.k==='mill'&&S.civ?.[tg.t]===0)grantFrankishMillResearch(tg.t);if(tg.k==='fchurch'&&typeof grantArmenianFirstChurchRelic==='function')grantArmenianFirstChurchRelic(tg);if(tg.k==='tc'&&S.civ?.[tg.t]===30&&S.age[tg.t]>=2)spawnHerdableSheep(tg,2);sfx('built',tg.x+tg.s/2,tg.y+tg.s/2);if(tg.t===0){S.pl.bl++;note(B[tg.k].n+' complete')}}}}
 else{if(!u.p.length||u.rp<=0){const p=path(u,goalNear(tg,1));u.rp=1;if(!p){u.o='i';return}u.p=p}walk(u,dt)}}}

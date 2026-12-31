@@ -7,9 +7,9 @@ const pcGrid=(()=>{
   w:['bar','rng','stable','siege','settlement','outpost','palisade','wall','tower donjon','bombardTower','gate',null,'castle','krepost','donjon']
  };
  const train={
-  tc:['vil'],bar:['mil legionary champi','spear','varangian','eagleScout eagle','templeGuard ibirapema'],rng:['arc xbow','skirm','cavarch mountedXbow bolas xianbei','hcan','eled'],
+  tc:['vil'],bar:['mil legionary champi','spear','varangian','eagleScout eagle','templeGuard ibirapema jian'],rng:['arc xbow','skirm','cavarch mountedXbow bolas xianbei','hcan','eled'],
   stable:['scout winged camelscout','knight shrivamsha heiGuang','camel','batele','steppe'],
-  siege:['ram','mang','scor warChariot','bomb houfnice','siegeTower'],castle:['unique','treb tractionTreb','petard','mountedTreb','liuBei caoCao'],
+  siege:['ram','mang','scor warChariot','bomb houfnice','siegeTower'],castle:['unique','treb tractionTreb','petard','mountedTreb','liuBei caoCao sunJian'],
   monastery:['mon','templeGuard'],fchurch:['mon','warpriest'],market:['cart'],dock:['fish','cog','trn','gal',null,'fire','demo','cgal dromon catapultGalleon louChuan','hulk longship turtle caravel thirisadai'],
   krepost:['konnik'],donjon:['serjeant']
  };
@@ -70,7 +70,7 @@ const pcGrid=(()=>{
    return;
   }
   const values=train[kind]?.[rows.indexOf(key)];
-  if(values==='unique')return options.find(o=>o.type==='train'&&!['knight','petard','treb','mercKipchak','mountedTreb','tractionTreb','liuBei','caoCao'].includes(o.value));
+  if(values==='unique')return options.find(o=>o.type==='train'&&!['knight','petard','treb','mercKipchak','mountedTreb','tractionTreb','liuBei','caoCao','sunJian'].includes(o.value));
   return find(options,'train',values)||find(options,'research',upgrades[kind]?.[key]);
  }
  function construction(options,page,key){

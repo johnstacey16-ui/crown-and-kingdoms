@@ -2241,3 +2241,55 @@ test('Xianbei six-shot cooldown, Cao Cao nearby attack speed, and Tuntian food a
  run("globalThis.x=S.us.find(u=>u.k==='xianbei');globalThis.target=S.us.find(u=>u.k==='knight');S.pj=[];launchProjectile(x,target)");
  assert.equal(run('S.pj.length'),1);run('S.t+=31;S.pj=[];launchProjectile(x,target)');assert.equal(run('S.pj.length'),6);
 });
+
+test('Wu train unique and regional troops, receive free naval armor and completed producer food once',()=>{
+ const run=game();
+ run("S.civ=[55,0];S.age=[2,2];S.tech=[{},{}];globalThis.castle=addB(0,'castle',40,15,true);globalThis.dock=addB(0,'dock',50,24,true);globalThis.siege=addB(0,'siege',36,25,true)");
+ assert.ok(run("trOf(castle).includes('fireArcher')&&trOf(castle).includes('sunJian')&&trOf(castle).includes('tractionTreb')&&trOf(bar).includes('jian')&&trOf(stable).includes('heiGuang')&&trOf(dock).includes('louChuan')"));
+ assert.ok(run("!trOf(castle).includes('treb')&&!trOf(stable).includes('knight')&&!rsOf(siege).includes('cappedRam')&&!rsOf(siege).includes('siegeRam')"));
+ run('grantCivilizationAgeResearch(0)');assert.equal(run('S.tech[0].careening'),1);assert.equal(run('S.tech[0].dryDock'),undefined);
+ run('S.age[0]=3;grantCivilizationAgeResearch(0)');assert.equal(run('S.tech[0].dryDock'),1);
+ run("globalThis.site=addB(0,'bar',22,24,false);globalThis.worker=addU(0,'vil',21.5,24.5);worker.o='b';worker.tg=site");
+ const food=run('S.res[0].f');run('upU(worker,100)');assert.equal(run('site.done'),true);assert.equal(run('S.res[0].f'),food+55);
+ run('grantWuProductionFood(site)');assert.equal(run('S.res[0].f'),food+55);
+ assert.equal(run("civilizationTeamBonusFactor(0,'houseBuildRate')"),2);
+ run("S.dip=[['self','ally'],['ally','self']]");assert.equal(run("civilizationTeamBonusFactor(1,'houseBuildRate')"),2);
+});
+
+test('Jian shield changes exactly below 45 HP; Wu infantry heals and Imperial attack increases',()=>{
+ const run=game();
+ run("S.civ=[55,0];S.age=[2,2];S.tech=[{},{}];globalThis.j=addU(0,'jian',20,20);globalThis.h=addU(0,'heiGuang',23,20);globalThis.enemy=addU(1,'mil',21,20);enemy.hp=1000");
+ assert.equal(run("combatArmor(j,'p')"),5);assert.equal(run('unitSpeed(j)'),1);
+ run('j.hp=44;dmgT(j,enemy)');assert.equal(run("combatArmor(j,'p')"),2);assert.equal(run('unitSpeed(j)'),1.1);assert.equal(run('1000-enemy.hp'),11);
+ run('j.o="i";j.sc=100;upU(j,4)');assert.equal(run('j.hp'),45);assert.equal(run("combatArmor(j,'p')"),5);
+ run('S.age[0]=3');assert.equal(run("unitBaseAttack('jian',0)"),10);assert.equal(run("unitBaseAttack('heiGuang',0)"),13);
+});
+
+test('Fire Archer target-selective volleys, Red Cliffs persistent burn and Sitting Tiger extra stones survive save',()=>{
+ const run=game();
+ run("S.civ=[55,0];S.age=[3,3];S.tech=[{ut55:1,ut55p:1},{}];globalThis.arch=addU(0,'fireArcher',20,20);globalThis.foe=addU(1,'mil',25,20);globalThis.ship=addU(1,'gal',27,20);globalThis.castle=addB(1,'castle',30,25,true);globalThis.treb=addU(0,'tractionTreb',20,30);globalThis.lou=addU(0,'louChuan',20,32)");
+ run('arch.tg=foe');assert.equal(run('attackRange(arch)'),5);run('launchProjectile(arch,foe)');assert.equal(run('S.pj.length'),3);
+ run('S.pj=[];arch.tg=ship');assert.equal(run('attackRange(arch)'),9);run('launchProjectile(arch,ship)');assert.equal(run('S.pj.length'),1);
+ run('dmgT(arch,ship)');assert.equal(run('ship.redCliffs.left'),5);const hp=run('ship.hp');run('tickRedCliffs(ship,2)');assert.equal(run('ship.hp'),hp-2);
+ run("dmgT({k:'demo',t:0,x:29,y:25},castle)");assert.equal(run('castle.redCliffs.rate'),5);
+ run('S.pj=[];launchProjectile(treb,castle);launchProjectile(lou,castle)');assert.equal(run('S.pj.length'),6);assert.equal(run('S.pj.filter(p=>p.a.wuStoneExtra).length'),4);
+ assert.equal(run("saveG(false,'wuFire')&&loadG(false,'wuFire')"),true);
+ assert.equal(run('S.pj.filter(p=>p.a.wuStoneExtra).length'),4);assert.equal(run("S.bs.find(b=>b.k==='castle'&&b.t===1).redCliffs.left"),5);
+ run("S.pj=[];globalThis.lou=S.us.find(u=>u.k==='louChuan');globalThis.ship=S.us.find(u=>u.k==='gal');launchProjectile(lou,ship)");assert.equal(run('S.pj.length'),10);
+});
+
+test('Sun Jian provides a live non-stacking movement aura and is conversion immune',()=>{
+ const run=game();
+ run("S.civ=[55,0];S.age=[3,3];S.tech=[{},{}];globalThis.j=addU(0,'jian',20,20);globalThis.hero=addU(0,'sunJian',20,21);globalThis.monk=addU(1,'mon',21,21)");
+ assert.ok(Math.abs(run('unitSpeed(j)')-1.15)<1e-9);assert.equal(run('canConvert(monk,hero)'),false);
+ run('hero.x=40');assert.equal(run('unitSpeed(j)'),1);
+});
+
+test('Wu AI evaluates the regional army through ordinary paid training',()=>{
+ const run=game();
+ run("S.civ=[0,55];S.age=[2,3];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.res[1]={f:10000,w:10000,g:10000,s:10000};globalThis.aiTC=addB(1,'tc',8,8,true);globalThis.aiCastle=addB(1,'castle',20,8,true);globalThis.aiBar=addB(1,'bar',29,8,true);globalThis.worker=addU(1,'vil',12,14);globalThis.aiContext={my:[worker],vil:[worker],arm:[],bl:[aiTC,aiCastle,aiBar],tc:aiTC,R:S.res[1],humanArmy:[],humanShips:[],navalThreatCount:0,composition:{humanCav:0,humanRanged:0,humanSiege:0,humanInf:6},relicHunt:false};aiPlanMilitaryTraining(1,aiContext)");
+ assert.ok(run("aiCastle.q.length>0&&aiBar.q.length>0"));
+ assert.ok(run("aiCastle.q.every(q=>['fireArcher','sunJian','tractionTreb'].includes(q.k))"));
+ assert.ok(run("aiBar.q.every(q=>trOf(aiBar).includes(q.k))"));
+ assert.ok(run("S.res[1].f<10000||S.res[1].w<10000"));
+});

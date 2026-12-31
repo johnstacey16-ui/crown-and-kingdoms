@@ -35,6 +35,7 @@
       }
       const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
       if(e.mercKipchak||researched&&researched(e.k,e.t,world))visual.elite=true;
+      if(e.k==='jian'&&e.hp<45)visual.broken=true;
       if(e.k==='hulk')visual.hulkTier=hulkTier(e.t,world);
       return visual;
     };
@@ -85,7 +86,8 @@
           node:node&&node.amt>0&&['w','f','g','s'].includes(node.k)?{id:node.netId,owner:node.t,kind:node.k,amount:node.amt,fish:!!node.fi,...(node.shoreFish===1?{shoreFish:true}:{}),farm:!!node.fm,...(node.pasture===true?{pasture:true}:{}),animal:!!node.an,...(node.herdable===1?{herdable:true}:{}),trap:!!node.trap}:null});
       }
       for(const e of [...world.us,...world.bs])if(e&&e.hp>0&&position(e)&&!e.ld){
-        if(e.t===team){field.health[e.netId]={hp:e.hp,maxHp:e.mh||Math.max(e.hp,unitMaxHealth(e.k,e.t,world,e.mercKipchak))};
+        if(e.redCliffs&&(e.t===team||visible(e)))(field.redCliffs||=[]).push({x:e.x+(e.s||0)/2,y:e.y+(e.s||0)/2});
+        if(e.t===team){field.health[e.netId]={hp:e.hp,maxHp:e.mh||Math.max(e.hp,unitMaxHealth(e.k,e.t,world,e.mercKipchak)+(e.coiledHp||0)+(e.k==='tigerCav'?(e.tigerKills||0)*10:0))};
           const destination=e.p?.at(-1);if(destination&&Number.isFinite(destination[0])&&Number.isFinite(destination[1]))field.paths[e.netId]={x:destination[0],y:destination[1]};
           if(!e.s&&e.k==='vil')field.builders.push(e.netId);
           if(!e.s&&(e.k==='vil'||e.k==='fish'))field.gatherers[e.netId]=e.k;

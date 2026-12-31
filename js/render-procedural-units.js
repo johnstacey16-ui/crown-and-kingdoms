@@ -206,7 +206,7 @@ if(sourceKind==='flamecamel'){
  pg(g,[[-6,-20-bob],[-2,-29-bob-flicker*.5],[1,-21-bob],[4,-30-bob],[6,-19-bob]],
   '#ffd16c',null);
 }
-g.restore();const rk=['tigerCav','xianbei','caoCao'].includes(sourceKind)||sourceKind==='heiGuang'||sourceKind==='jarl'||sourceKind==='ironPagoda'||sourceKind==='kona'||sourceKind==='bolas'||sourceKind==='genitour'||sourceKind==='camelArcher'||sourceKind==='mountedXbow'||sourceKind==='conq'||sourceKind==='tarkan'||sourceKind==='huszar'||sourceKind==='arambai'?sourceKind:k==='cavarch'?'cavarch':k==='mgd'||k==='eled'?'arc':k==='cata'?'tk':k==='ele'?'arc':k==='camel'||k==='mamel'?'spear':k==='knight'?'tk':'spear';g.save();g.translate(-1,(ele?-33:-12));g.scale(.88,.88);man(g,rk,tc,st===2?2:0,fr,true);g.restore()}
+g.restore();const rk=['sunJian','tigerCav','xianbei','caoCao'].includes(sourceKind)||sourceKind==='heiGuang'||sourceKind==='jarl'||sourceKind==='ironPagoda'||sourceKind==='kona'||sourceKind==='bolas'||sourceKind==='genitour'||sourceKind==='camelArcher'||sourceKind==='mountedXbow'||sourceKind==='conq'||sourceKind==='tarkan'||sourceKind==='huszar'||sourceKind==='arambai'?sourceKind:k==='cavarch'?'cavarch':k==='mgd'||k==='eled'?'arc':k==='cata'?'tk':k==='ele'?'arc':k==='camel'||k==='mamel'?'spear':k==='knight'?'tk':'spear';g.save();g.translate(-1,(ele?-33:-12));g.scale(.88,.88);man(g,rk,tc,st===2?2:0,fr,true);g.restore()}
 function sgp(g,k,tc,st,fr,packed=false){const E='#1a1410',ph=fr/4*6.2832,mv=st===1,wood=lin(g,0,-16,0,-6,'#8a6232','#4a3018'),at=st===2&&fr;const wheel=(x,y,r)=>{g.fillStyle='#3a2a18';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='#7a5a2a';g.lineWidth=1.2;for(let i=0;i<4;i++){const a=i*1.57+(mv?ph:0);g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*r*.9,y+Math.sin(a)*r*.9);g.stroke()}g.beginPath();g.arc(x,y,r,0,7);g.stroke()};
 if(k==='orgun'){
  pg(g,[[-18,-11],[18,-11],[16,-5],[-16,-5]],wood,E,1);
@@ -391,6 +391,7 @@ function paintSiegeTower(g,team,walking,frame){
  g.restore();
 }
 function paintUnit(g,k,tc,st,fr,elite=false){
+ if(k==='jian'&&elite){man(g,'jianBroken',tc,st,fr);return;}
  if(k==='warChariot'||k==='tractionTreb'){const chariot=k==='warChariot',phase=st===1?Math.sin(fr*1.57):0;g.save();
  pg(g,[[-20,-17],[16,-17],[20,-8],[-18,-8]],lin(g,0,-20,0,-6,'#b28a55','#63432c'),'#43301d',1);
  for(const x of [-13,13]){g.fillStyle='#443321';g.beginPath();g.arc(x,-6,7,0,7);g.fill();g.strokeStyle='#bc9c66';g.lineWidth=1.5;for(let i=0;i<4;i++){const a=i*Math.PI/2+phase;g.beginPath();g.moveTo(x,-6);g.lineTo(x+Math.cos(a)*5,-6+Math.sin(a)*5);g.stroke();}}
@@ -419,6 +420,7 @@ function paintUnit(g,k,tc,st,fr,elite=false){
  if(k==='ratha'||k==='rathaM'){paintRatha(g,k,tc,st,fr);return}
  if(U[k].sh)shp(g,k,tc,st,fr,elite);else if(k==='ram'||k==='mang'||k==='scor'||k==='treb'||k==='bomb'||k==='cart'||k==='wagon'||k==='orgun'||k==='husswagon'||k==='houfnice')sgp(g,k,tc,st,fr);else if(U[k].mt||k==='scout'||k==='knight'||k==='camel'||k==='mgd'||k==='cata'||k==='ele'||k==='mamel'||k==='eled'||k==='conq')mnt(g,k,tc,st,fr);else man(g,k,tc,st,fr)}
 Object.assign(MP,{
+ fireArcher:{cloth:'#ad7a45',pant:'#4d3f31',helm:'band',wpn:'bow',quiv:1,tab:1,cape:'#8d432f'},jian:{cloth:'#8a7d5a',pant:'#46443b',helm:'cone',wpn:'sword',shield:'kite',mail:1,tab:1},jianBroken:{cloth:'#8a7d5a',pant:'#46443b',helm:'cone',wpn:'liaoBlade',mail:1,tab:1},sunJian:{cloth:'#a85842',pant:'#473c34',helm:'crown',wpn:'sword',shield:'round',mail:1,tab:1,cape:'#bd7443'},
  tigerCav:{cloth:'#ae8049',pant:'#4c4437',helm:'cone',wpn:'sword',shield:'round',mail:1,tab:1,cape:'#bd9153'},xianbei:{cloth:'#8a774f',pant:'#4c3b32',helm:'band',wpn:'bow',quiv:1,tab:1},caoCao:{cloth:'#516e8d',pant:'#3d3a42',helm:'crown',wpn:'sword',shield:'kite',tab:1,cape:'#453d66'},
  whiteFeather:{cloth:'#aeb292',pant:'#574d42',helm:'feather',wpn:'spear',shield:'kite',tab:1,cape:'#e5d5a5'},liuBei:{cloth:'#9f874e',pant:'#4c4438',helm:'crown',wpn:'sword',robe:1,cape:'#935747',tab:1},heiGuang:{cloth:'#626a72',pant:'#3d3f45',helm:'great',wpn:'sword',shield:'kite',mail:1,tab:1},
  liaoDao:{cloth:'#976e45',pant:'#49443d',helm:'cone',wpn:'liaoBlade',shield:'round',mail:1,tab:1,cape:'#623e38'},

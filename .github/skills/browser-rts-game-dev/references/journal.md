@@ -127,4 +127,6 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Shu base 249b006: one hero across paid queues; snapshot fire modes at launch and keep formation HP changes wound-preserving. New regional keys must share host, solo, AI, save and art audits.
 
-2026-12-31 · Wei base ecd79fe: grant an economic reward exactly once at paid completion, preserve blocked spawns and veterancy, scale rank HP before flat Bloodlines. Hero auras remain scoped.
+2026-12-31 · Wei lessons archived at 7324702726a8e00dc1f405dfddfe0b715c1d8c7f.
+
+2026-12-31 · Wu base 7324702: derive shield state from HP; persist burn and immutable projectile role. Grant free research and producer reward once.
