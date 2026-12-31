@@ -2,9 +2,42 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## Xbox Series S · 4 of 6 · ON Small
+
+Owner observed three black screens and three recoveries. Five canvas losses at three distinct simulation ticks match those observations. Count visible incidents separately from loss events. All captures survived. Next ON Medium.
+
+```text
+LARGE BATTLE   /   SMALL   /   COMPLETE   /   saved
+hardware · SraKmd_arden
+1920 × 959   Zoom 1.00   default   Loss ticks 213, 319, 319
+TICK                         180         360         600
+FPS                        12.00        2.40       11.98
+Frame ms                    83.3       417.1        83.5
+Simulation ms               13.1        10.5         6.1
+Draw ms                     23.7       374.9        17.6
+Units draw ms                6.6       366.7         2.3
+Chunk ms                     0.2         0.1         0.6
+Gap ms                      46.3        31.4        59.3
+Recent mean ms             262.2       483.8        39.2
+Recent median ms           133.6       483.8        33.4
+Recent p95 ms              650.6       683.9       100.0
+Recent max ms              650.7       683.9       116.7
+Units / buildings        96 / 63     94 / 71     89 / 71
+Visible units                 28          26          21
+Canvases                     618         597         810
+Graphics est. MiB          543.1       538.8       561.0
+Interruptions                  1           5           5
+FULL RESULTS   /   SMALL
+hardware · ANGLE (Microsoft, SraKmd_arden (0x0000D000) Direct3D11 vs_5_0 ps_5_0, D3D11)
+Captured 2026-12-31T07:03:00.001Z
+Canvas loss ticks   82, 213, 213, 319, 319
+```
+
+Small OFF had zero losses. Matched resolution, zoom and unit counts. At 360 unit reads took 341.9 ms of 366.7 ms unit rendering. Late stage 205 frames in 7841 ms (26.14 FPS vs 10.09 OFF), 404.9 ms read and zero evictions. Late throughput excludes earlier interruptions. Raw RAF intervals were 383.7, 683.9 and 83.4 ms. Cause undetermined.
+
 ## Xbox Series S · 3 of 6 · OFF Full
 
-Owner report captured 2026-12-31T06:59:08.898Z. Initial fixture 372 units and 238 buildings. All three OFF runs completed without recorded canvas loss. Next restart Edge with acceleration ON and run Small at the same viewport and zoom.
+Owner report captured 2026-12-31T06:59:08.898Z. Initial fixture 372 units and 238 buildings. All three OFF runs completed without recorded canvas loss.
 
 ```text
 LARGE BATTLE   /   FULL   /   COMPLETE   /   saved
@@ -99,7 +132,7 @@ Owner approved #324. This supersedes the release holds below. Tested candidate 6
 
 [Production merge](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/986f901e4fdb4e33af001697b0c50f15d2eeb579) 986f901e4fdb4e33af001697b0c50f15d2eeb579 carried [deploy]. GitHub comparison showed one commit ahead and zero files changed from the candidate. GitHub reported [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/8EAakXDbb5UiL8SfssedUobESYjs). Public Edge test URL ?battleSize=small loaded in cloud Chrome, showed 96 units and 60 buildings and opened paused with adapter, canvases, graphics estimate and saved checkpoint. Direct Vercel lookup returned 404 so the public SHA was not independently read. Offline graph passed CI. Live offline mode and full completion remain unverified. Fast-forwarded development with expected head and verified the merge before this docs change. Rollback branch rollback/pre-323-027331e verified at 027331ebc77d20dea189853e985a5c498d149cb1.
 
-All OFF runs recorded above. Restart Edge with acceleration ON and repeat. Compare FPS, frame times, simulation, draw, unit rendering, canvases, estimated graphics MiB, renderer and context losses at all three ticks. Keep health bars and new optimisations paused.
+All OFF runs and ON Small recorded above. Continue ON Medium. Compare FPS, frame times, simulation, draw, unit rendering, canvases, estimated graphics MiB, renderer and context losses at all three ticks. Keep health bars and new optimisations paused.
 
 ## Previous checkpoint · 31 December 2026 · Automatic battle results
 
