@@ -1102,6 +1102,63 @@ function campaignRaidersFordGuardRelief(){
 function campaignMeasure(read,target,timed=false){
  return {read,target,timed,ok:()=>read()>=target};
 }
+// Beacon Passage uses physical merchant cogs. Ship and delivery IDs are
+// saved with the ordinary campaign state; the cargo cannot be recreated by reload.
+function campaignBeaconHarbour(){return S.bs.find(b=>b.t===0&&b.k==='dock'&&b.done&&b.hp>0)||null}
+function campaignBeaconNear(boat,dock){const dx=Math.max(dock.x-boat.x,0,boat.x-dock.x-dock.s),dy=Math.max(dock.y-boat.y,0,boat.y-dock.y-dock.s);return Math.hypot(dx,dy)<=2.5}
+function campaignBeaconSites(){
+ const dock=campaignBeaconHarbour(),enemy=tcOf(1);if(!dock)return [];
+ const water=campaignWaterRegions(),goal=goalNear(dock,1),cells=[];
+ for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+  const i=y*W+x,d=Math.hypot(x+.5-dock.x-dock.s/2,y+.5-dock.y-dock.s/2);
+  if(d<20||d>46||water.labels[i]!==water.largest||S.wt[i]!==1||S.nd[i]||
+     (enemy&&Math.hypot(x-enemy.x,y-enemy.y)<12)||S.us.some(u=>u.hp>0&&!u.ld&&Math.hypot(u.x-x-.5,u.y-y-.5)<1.5))continue;
+  cells.push({x:x+.5,y:y+.5,score:Math.abs(d-34)});
+ }
+ cells.sort((a,b)=>a.score-b.score);const chosen=[];
+ for(const c of cells.slice(0,64)){
+  if(chosen.some(q=>Math.hypot(q.x-c.x,q.y-c.y)<2))continue;
+  const route=path({x:c.x,y:c.y,k:'cog',sh:1,t:0},goal);
+  const end=route?.at(-1);if(!end||!goal(Math.floor(end[0]),Math.floor(end[1])))continue;
+  chosen.push({...c,route});if(chosen.length===2)break;
+ }
+ return chosen;
+}
+function campaignBeaconDispatch(){
+ if(cmp.d.beaconShips)return 0;
+ const sites=campaignBeaconSites();if(sites.length!==2)return 0;
+ const boats=[];for(const site of sites){
+  const boat=addU(0,'cog',site.x,site.y);if(!boat)continue;
+  boat.campaignConvoy='beacon-passage';boat.o='m';boat.tg=null;boat.p=site.route;boat.rp=1;boat.manualTradeMove=true;boat.tradePaused=false;boats.push(boat.netId);
+ }
+ if(boats.length!==2)return 0;
+ cmp.d.beaconShips=boats;cmp.d.beaconDelivered=[];note('Two merchant cogs have entered the sound. Escort both to your harbour!');return boats.length;
+}
+function campaignBeaconDelivered(){const ids=cmp?.d?.beaconShips,delivered=cmp?.d?.beaconDelivered;return Array.isArray(ids)&&ids.length===2&&Array.isArray(delivered)?[...new Set(delivered.filter(id=>ids.includes(id)))]:[]}
+function campaignBeaconFleetAdvance(){
+ const ids=cmp.d.beaconShips;if(!Array.isArray(ids)||ids.length!==2||new Set(ids).size!==2||ids.some(id=>typeof id!=='string'))return;
+ const delivered=cmp.d.beaconDelivered=campaignBeaconDelivered();
+ if(ids.some(id=>!delivered.includes(id)&&!aliveUnits(0,'cog').some(u=>u.netId===id))){endGame('lose','A merchant cog was lost before reaching harbour');return}
+ const docks=S.bs.filter(b=>b.t===0&&b.k==='dock'&&b.done&&b.hp>0);
+ for(const boat of aliveUnits(0,'cog').filter(u=>ids.includes(u.netId)&&!delivered.includes(u.netId))){
+  if(docks.some(d=>campaignBeaconNear(boat,d))){
+   delivered.push(boat.netId);boat.o='i';boat.tg=null;boat.p=[];boat.manualTradeMove=false;boat.tradePaused=true;note('A merchant cog has reached safety. '+delivered.length+'/2 delivered.');continue;
+  }
+  if(!['i','m'].includes(boat.o)||boat.p?.length||boat.tradePaused)continue;
+  for(const dock of docks){const route=path(boat,goalNear(dock,1));if(!route?.length)continue;boat.o='m';boat.tg=null;boat.p=route;boat.rp=1;boat.manualTradeMove=true;break}
+ }
+}
+function campaignBeaconPursuit(count){
+ const enemy=tcOf(1),boats=aliveUnits(0,'cog').filter(u=>u.campaignConvoy==='beacon-passage'&&!campaignBeaconDelivered().includes(u.netId));
+ if(!enemy||!boats.length)return;
+ const sites=raidShipPositions(enemy,count);
+ for(let i=0;i<sites.length;i++){
+  const [x,y]=sites[i],warship=addU(1,i%3===2?'fire':'longship',x,y);if(!warship)continue;
+  const target=boats.slice().sort((a,b)=>d2(x,y,a)-d2(x,y,b)).find(b=>path(warship,goalNear(b,U[warship.k].rng||1)));
+  if(target){warship.o='a';warship.tg=target;warship.p=[]}
+ }
+ note('Enemy corsairs are pursuing the merchant cogs!');
+}
 const CAMP=[
 {t:'First Hearth',b:'The old king is dead and three heirs claim the Crown of Ashford. You inherit only a Town Centre and a few villagers on a quiet plain. Build a real village: houses to grow, a lumber camp for wood, a barracks to raise soldiers. Nobody will trouble you here, so learn the ropes.',civ:0,en:1,mt:3,msz:0,seed:11,diff:0,aip:0,vm:0,noai:1,
  setup(){S.age[0]=1;S.res[0]={f:500,w:600,g:100,s:100}},
@@ -1248,18 +1305,24 @@ S.rel.length=0;const hx=tc?tc.x+tc.s*.5:W*.15,hy=tc?tc.y+tc.s*.5:H*.85,dx=W*.5-h
  advice:'Build two Docks with access to deep water, train Longships and Fishing Ships, and recruit Jomsvikings at the Castle. Keep your warships near the fishing boats and repair damaged vessels.',
  goals:[{id:'dock',t:'Keep 2 completed Docks standing',sustained:true,...campaignMeasure(()=>cb('dock'),2)},{id:'fleet',t:'Muster 3 living Longships',sustained:true,...campaignMeasure(()=>aliveUnits(0,'longship').length,3)},{id:'warriors',t:'Muster 3 living Jomsvikings',sustained:true,...campaignMeasure(()=>aliveUnits(0,'jomsviking').length,3)},{id:'fishers',t:'Maintain 2 living Fishing Ships',sustained:true,...campaignMeasure(()=>aliveUnits(0,'fish').length,2)},{id:'hold',t:'Hold the Winter Sound for 5:00',...campaignMeasure(()=>cmp.t,300,true)}],
  ev:[{at:20,do:()=>note('The harbour and both fishing boats must survive. Use your Longships to intercept the enemy flotillas.')},{at:105,do:()=>raid(3,['longship','gal','longship'],'Saxon ships approach the Winter Sound!')},{at:145,do:()=>raid(4,['longship','fire','longship','gal'],'A second flotilla is advancing on the fishing grounds!')},{at:220,do:()=>raid(5,['longship','gal','fire','longship','longship'],'The rival reserve tries to close the sound!')}]}
+,
+{t:'The Beacon Passage',b:'The Saxon harbours supply a distant coastal stronghold. Build a Dock, light two coastal Towers and muster Hearth Troops and Longships. When the escort is ready, two merchant cogs will enter the sound. Protect them from Varangian pursuit until both reach a living Dock; neither cargo may be lost at sea.',civ:49,en:50,mt:0,layout:12,msz:0,seed:931,diff:2,aip:4,vm:0,
+ setup(){S.age[0]=2;S.res[0]={f:1850,w:2400,g:1550,s:500};const home=tcOf(0);if(home){put(0,'castle',home.x-6,home.y-6);for(let i=0;i<6;i++)put(0,'house',home.x-7+(i%3)*3,home.y+6+Math.floor(i/3)*3);grp(0,'spear',5);grp(0,'arc',5);grp(0,'gal',4);grp(0,'fire',2)}const enemy=tcOf(1);if(enemy){S.age[1]=2;S.res[1]={f:600,w:850,g:500,s:200};put(1,'dock',enemy.x-10,enemy.y);grp(1,'longship',2);grp(1,'spear',4)}const strategy=S.ai[1];if(strategy){strategy.nx=Math.max(strategy.nx||0,700);strategy.rn=Math.max(strategy.rn||0,700)}},
+ advice:'Construct a Dock and two Towers, recruit Hearth Troops at your Castle, and train Longships for the escort. The two merchant cogs automatically approach the harbour; protect them with your fleet and do not leave either behind.',
+ goals:[{id:'dock',t:'Keep a completed Dock standing',sustained:true,...campaignMeasure(()=>cb('dock'),1)},{id:'towers',t:'Keep 2 completed Towers standing',sustained:true,...campaignMeasure(()=>cb('tower'),2)},{id:'hearth',t:'Muster 3 living Hearth Troops',sustained:true,...campaignMeasure(()=>aliveUnits(0,'hearth').length,3)},{id:'fleet',t:'Muster 3 living Longships',sustained:true,...campaignMeasure(()=>aliveUnits(0,'longship').length,3)},{id:'delivery',t:'Escort both merchant cogs to harbour',...campaignMeasure(()=>campaignBeaconDelivered().length,2)}],
+ ev:[{at:20,do:()=>note('Your merchants will set sail when three Longships and the harbour are ready.')},{at:80,do:()=>raid(3,['longship','fire','gal'],'A Varangian patrol searches the sound!')},{at:120,when:()=>cmp.k%30===0&&cb('dock')&&aliveUnits(0,'longship').length>=3&&campaignBeaconSites().length===2,do:()=>campaignBeaconDispatch()},{when:()=>Array.isArray(cmp.d.beaconShips),do:()=>campaignBeaconPursuit(4)}]}
 
 ]; 
 const campDone=()=>{try{const d=JSON.parse(localStorage.getItem('ck_camp'));return Array.isArray(d)?Array.from({length:CAMP.length},(_,i)=>d[i]===1||d[i]===true?1:0):[]}catch(e){return[]}};
 function campMark(i){if(!Number.isInteger(i)||i<0||i>=CAMP.length)return;try{const d=campDone();d[i]=1;localStorage.setItem('ck_camp',JSON.stringify(d))}catch(e){}}
 function startScenario(i){if(!Number.isInteger(i)||i<0||i>=CAMP.length)return false;const sc=CAMP[i];if(!sc)return false;if(!PRF)PRF={civ,msz,mt,mapLayout,diff,aip,vm,scoreLimit};civ=sc.civ;msz=sc.msz;mt=sc.mt;mapLayout=Number.isInteger(sc.layout)?sc.layout:0;if(mapLayout)applyMapLayout();diff=sc.diff;aip=sc.aip;vm=sc.vm;scoreLimit=1200;seedOv=sc.seed;aiCiv=sc.en;cmp={i,t:0,d:{},e:{}};start();seedOv=null;aiCiv=-1;if(sc.setup)sc.setup();for(let t=0;t<S.teamN;t++)grantCivilizationAgeResearch(t);note('Mission '+(i+1)+': '+sc.t);return true}
-function cmpTick(dt){if(!cmp||!Number.isInteger(cmp.i))return;const sc=CAMP[cmp.i];if(!sc||S.over||!Number.isFinite(dt)||dt<=0)return;if(!tcOf(0)){endGame('lose','Your Town Centre fell');return}if(cmp.i===5&&!S.us.some(u=>u&&u.t===0&&u.k==='king'&&u.hp>0)){endGame('lose','Your King has fallen');return}if(cmp.i===7&&cmp.e[3]&&!cmp.d.caravan&&!S.us.some(u=>u&&u.t===0&&u.k==='cart'&&u.campaignConvoy==='redwater'&&u.hp>0)){endGame('lose','The Redwater merchant convoy was destroyed');return}if(cmp.i===18&&cmp.d.ironConvoySent&&!cmp.d.convoy&&!S.us.some(u=>u&&u.t===0&&u.k==='cart'&&u.campaignConvoy==='iron-pass'&&u.hp>0)){endGame('lose','The royal supply wagons were destroyed');return}cmp.t+=dt;cmp.k=(cmp.k||0)+1;if(cmp.i===7&&cmp.e[3]&&!cmp.d.caravan&&cmp.k%30===0)campaignRedwaterCaravanAdvance();if(cmp.i===18&&cmp.d.ironConvoySent&&!cmp.d.convoy&&cmp.k%30===0)campaignIronPassWagonAdvance();sc.ev.forEach((e,i)=>{if(cmp.e[i])return;const ready=(e.at!==undefined||typeof e.when==='function')&&(e.at===undefined||cmp.t>=e.at)&&(typeof e.when!=='function'||e.when());if(ready){cmp.e[i]=1;e.do()}});if(cmp.k%15)return;let all=true;for(const g of sc.goals){const sustained=g.sustained===true;if(cmp.d[g.id]&&!sustained)continue;if(g.ok()){if(!cmp.d[g.id]){cmp.d[g.id]=1;note('Objective complete: '+g.t);sfx('tech')}}else{if(!g.optional)all=false;if(sustained&&cmp.d[g.id]){cmp.d[g.id]=0;note('Objective needs restoring: '+g.t)}}}if(all){S.over='win';mode='end';campMark(cmp.i);sting(true);rumble(700,1,.6)}}
+function cmpTick(dt){if(!cmp||!Number.isInteger(cmp.i))return;const sc=CAMP[cmp.i];if(!sc||S.over||!Number.isFinite(dt)||dt<=0)return;if(!tcOf(0)){endGame('lose','Your Town Centre fell');return}if(cmp.i===5&&!S.us.some(u=>u&&u.t===0&&u.k==='king'&&u.hp>0)){endGame('lose','Your King has fallen');return}if(cmp.i===7&&cmp.e[3]&&!cmp.d.caravan&&!S.us.some(u=>u&&u.t===0&&u.k==='cart'&&u.campaignConvoy==='redwater'&&u.hp>0)){endGame('lose','The Redwater merchant convoy was destroyed');return}if(cmp.i===18&&cmp.d.ironConvoySent&&!cmp.d.convoy&&!S.us.some(u=>u&&u.t===0&&u.k==='cart'&&u.campaignConvoy==='iron-pass'&&u.hp>0)){endGame('lose','The royal supply wagons were destroyed');return}if(cmp.i===23&&cmp.d.beaconShips&&(cmp.k||0)%30===0){campaignBeaconFleetAdvance();if(S.over)return}cmp.t+=dt;cmp.k=(cmp.k||0)+1;if(cmp.i===7&&cmp.e[3]&&!cmp.d.caravan&&cmp.k%30===0)campaignRedwaterCaravanAdvance();if(cmp.i===18&&cmp.d.ironConvoySent&&!cmp.d.convoy&&cmp.k%30===0)campaignIronPassWagonAdvance();sc.ev.forEach((e,i)=>{if(cmp.e[i])return;const ready=(e.at!==undefined||typeof e.when==='function')&&(e.at===undefined||cmp.t>=e.at)&&(typeof e.when!=='function'||e.when());if(ready){cmp.e[i]=1;e.do()}});if(cmp.k%15)return;let all=true;for(const g of sc.goals){const sustained=g.sustained===true;if(cmp.d[g.id]&&!sustained)continue;if(g.ok()){if(!cmp.d[g.id]){cmp.d[g.id]=1;note('Objective complete: '+g.t);sfx('tech')}}else{if(!g.optional)all=false;if(sustained&&cmp.d[g.id]){cmp.d[g.id]=0;note('Objective needs restoring: '+g.t)}}}if(all){S.over='win';mode='end';campMark(cmp.i);sting(true);rumble(700,1,.6)}}
 function restoreCampaignPrefs(){if(PRF){({civ,msz,mt,mapLayout,diff,aip,vm,scoreLimit}=PRF);PRF=null}}
 function leaveCampaign(){restoreCampaignPrefs();cmp=null;seedOv=null;aiCiv=-1;mode='title'}
 function endA(){if(!cmp){start();return}if(S.over==='win'){const next=nextCampaignMission(cmp.i);if(next!==null){bi=next;mode='brief'}else{mode='camp';ci=0}}else startScenario(cmp.i)}
 function endB(){if(cmp){if(S.over==='win'&&nextCampaignMission(cmp.i)===null){leaveCampaign()}else{mode='camp';ci=0}}else leaveCampaign()}
 
-const CAMP_ARCS=[{n:'The Crown of Ashford',ids:[0,1,2,3,4,5,8]},{n:'Frontier Wars',ids:[6,7]},{n:'The Royal Campaign',ids:[9,10,11]},{n:'Coastal War',ids:[12,13,14]},{n:'Northern March',ids:[15,18]},{n:'The Causeway Campaign',ids:[16,17]},{n:'The Southern Frontier',ids:[19,20,21]},{n:'The Northern Seas',ids:[22]}];
+const CAMP_ARCS=[{n:'The Crown of Ashford',ids:[0,1,2,3,4,5,8]},{n:'Frontier Wars',ids:[6,7]},{n:'The Royal Campaign',ids:[9,10,11]},{n:'Coastal War',ids:[12,13,14]},{n:'Northern March',ids:[15,18]},{n:'The Causeway Campaign',ids:[16,17]},{n:'The Southern Frontier',ids:[19,20,21]},{n:'The Northern Seas',ids:[22,23]}];
 function nextCampaignMission(i){const arc=CAMP_ARCS.find(a=>a.ids.includes(i));if(!arc)return null;const p=arc.ids.indexOf(i);return p>=0&&p<arc.ids.length-1?arc.ids[p+1]:null}
 const campItems=()=>{
  const done=campDone(),arc=CAMP_ARCS[ca]||CAMP_ARCS[0];
