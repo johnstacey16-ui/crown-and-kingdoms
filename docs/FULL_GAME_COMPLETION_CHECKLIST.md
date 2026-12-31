@@ -118,6 +118,8 @@ The source owners are `js/civilizations.js` (definitions), `js/kingdom.js` (elig
 
 | 53 | Shu | 31 Dec PARTIAL. White Feather Guard and Elite, War Chariot (Focus/Barrage), Liu Bei one-hero queue and heal aura; Hei Guang and Heavy, mobile Traction Trebuchet, Lou Chuan volleys, 7% wood-deposit food, 25% archery research discount, siege speed, allied sight, Coiled Serpent and Bolt Magazine. [Faction reference](https://www.ageofempires.com/games/aoeiide/civilizations/shu/) and [pinned source](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json). | Original approximate formation radius and extra-bolt damage, barrage spread, hero re-train policy and field art; dedicated motion/Elite sheets missing, balance, scenarios and hardware open. |
 
+| 54 | Wei | 31 Dec PARTIAL. Tiger Cavalry/Elite gains bounded military-kill experience, Xianbei charged six-arrow volley, Cao Cao attack-speed aura and one-hero cap; free Villager per completed economic upgrade, Hei Guang/Xianbei age HP, cheaper Traction Trebuchet/Lou Chuan and allied cavalry siege counter; Tuntian and Ming Guang Armor. [Faction reference](https://www.ageofempires.com/games/aoeiide/civilizations/wei/) and [pinned source](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json). | Blocked Villager reward waits for space; exact economy-tech and Tuntian loaded-unit scope are adaptations. Dedicated movement/Elite art missing; scenarios, hardware and remaining shared ships open. |
+
 ### Series S checks for the first rank batch
 
 The first batch covers unique troop names on the peer map, Elite Ghulam portraits and the Elite Caravel and Turtle Ship. The ships retain their painted motion and gain individual rank details. The Ghulam uses its in-game shield on its portrait. Dedicated Elite sheets remain outstanding.
@@ -135,7 +137,7 @@ The named medieval-roster gaps below are checked against the active roster by `t
 
 | Existing AUD scope | Missing content | Acceptance |
 | --- | --- | --- |
-| AUD-036 | Wei, Wu | Two remaining factions, regional units, passive leaders/abilities as applicable, their mechanics and original scenarios |
+| AUD-036 | Wu | One remaining named faction, regional units, passive leaders/abilities as applicable, their mechanics and original scenarios |
 | AUD-036 | Last Chieftains remaining content | Dedicated architecture, missing painted art and original scenarios; playable faction rules above remain partial |
 | AUD-036 | Viking Sagas remaining content | Original regional architecture, painted unit art, exact naval and faction mechanics and original scenarios |
 | AUD-038 | Return of Rome ruleset | Entire separate antiquity ruleset: 17 reference civilizations, ages, unit/building/economy/research/AI data and original campaigns; medieval Romans are not this ruleset |

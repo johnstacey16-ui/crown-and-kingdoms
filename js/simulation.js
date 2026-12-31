@@ -71,6 +71,7 @@ function step(dt){
   foeGridDirty=true;
   S.t+=dt;
   if(S.konnikDismounts?.length)tickKonnikDismounts();
+  if(S.vt%30===0&&S.civ?.includes(54))for(let t=0;t<S.civ.length;t++)if(S.civ[t]===54)tickWeiVillagers(t);
   if(S.vt%30===0&&S.civ?.includes(53))tickShuFormationAndHero();
   if(S.vt%30===0)retryAutomaticFarmWorkers();
   for(const n of S.nodes)if(n&&n.fm&&n.amt<=0&&Number.isInteger(n.t)&&S.res[n.t]){

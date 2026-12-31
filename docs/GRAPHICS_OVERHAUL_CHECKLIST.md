@@ -5,7 +5,7 @@ Tracks every current visual category, including unfinished art. Source catalogue
 | Category | Status | Remaining work |
 |---|---|---|
 | Unit base artwork | present | play-scale faction/direction review |
-| Unit animation | partial | 29 kinds, independent directions, work variants and dedicated death sheets |
+| Unit animation | partial | 32 kinds, independent directions, work variants and dedicated death sheets |
 | Elite unit visuals | partial | remaining Elite lines, independent directions, death sheets and Xbox acceptance; [production detail](ELITE_ART_PRODUCTION.md) |
 | Building artwork | partial | faction architecture and dedicated age/construction/damage sheets (shared age fittings, staged reveals/scaffolds and native damage overlays now implemented) |
 | Terrain and coasts | partial | biome-specific integration and repetition review |
@@ -19,6 +19,6 @@ Tracks every current visual category, including unfinished art. Source catalogue
 
 ## Painted movement/activity roster
 
-Lou Chuan, Catapult Galleon, White Feather Guard, War Chariot, Liu Bei, Hei Guang Cavalry, Traction Trebuchet, Liao Dao, Mounted Trebuchet, Iron Pagoda, Grenadier, Jarl, Hearth Troop, Jomsviking, Blackwood Archer, Ibirapema Warrior, Guecha Warrior, Temple Guard, Kona, Bolas Rider, Champi Scout, Eagle Scout, Karambit Warrior, Genitour, Camel Archer, Mounted Crossbowman, Fire Lancer, Rocket Cart, Varangian Guard.
+Lou Chuan, Catapult Galleon, Tiger Cavalry, Xianbei Raider, Cao Cao, White Feather Guard, War Chariot, Liu Bei, Hei Guang Cavalry, Traction Trebuchet, Liao Dao, Mounted Trebuchet, Iron Pagoda, Grenadier, Jarl, Hearth Troop, Jomsviking, Blackwood Archer, Ibirapema Warrior, Guecha Warrior, Temple Guard, Kona, Bolas Rider, Champi Scout, Eagle Scout, Karambit Warrior, Genitour, Camel Archer, Mounted Crossbowman, Fire Lancer, Rocket Cart, Varangian Guard.
 
-All 122 playable kinds have native painted or original procedural fallback artwork. Dedicated directional/work/death art still requires review across the full roster; an eight-frame sheet is not eight independent directions. New gameplay/DLC catalogue entries must also receive art and acceptance coverage.
+All 125 playable kinds have native painted or original procedural fallback artwork. Dedicated directional/work/death art still requires review across the full roster; an eight-frame sheet is not eight independent directions. New gameplay/DLC catalogue entries must also receive art and acceptance coverage.

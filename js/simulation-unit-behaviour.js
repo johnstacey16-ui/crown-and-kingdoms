@@ -49,7 +49,9 @@ function tickWarriorPriestHealing(priest,dt){
  const rate=S.tech[priest.t]?.ut41p?TE.ut41p.priestHealRate:1;
  target.hp=Math.min(mhp(target),target.hp+healPerSecond*rate);
 }
-function upU(u,dt){if(u.liaoWounds?.length){tickLiaoWounds(u,dt);if(u.hp<=0)return}if(u.curare?.length){tickCurare(u,dt);if(u.hp<=0)return}const d=U[u.k];u.cd-=dt;u.rp-=dt;if(u.o!=='a'&&u.wind>0){u.wind=0;u.windTarget=null}let tg=u.tg;if(u.k==='mon'){u.faith=Math.min(100,(u.faith??100)+dt*1.6*(S.tech[u.t].illumination?2:1)*(S.civ?.[u.t]===46?1.5:1));if(u.o!=='v')resetConversion(u);}if(u.ld)return;
+function upU(u,dt){if(u.liaoWounds?.length){tickLiaoWounds(u,dt);if(u.hp<=0)return}if(u.curare?.length){tickCurare(u,dt);if(u.hp<=0)return}const d=U[u.k];
+ if(S.civ?.[u.t]===54&&S.tech?.[u.t]?.ut54&&u.hp>0&&!u.ld&&!d.hero&&!d.sh&&!LAND_SIEGE_WEAPONS.has(u.k)&&(INFARM.has(u.k)||ARCHARM.has(u.k)||isMountedUnit(u.k)))S.res[u.t].f+=.03*dt;
+ u.cd-=dt;u.rp-=dt;if(u.o!=='a'&&u.wind>0){u.wind=0;u.windTarget=null}let tg=u.tg;if(u.k==='mon'){u.faith=Math.min(100,(u.faith??100)+dt*1.6*(S.tech[u.t].illumination?2:1)*(S.civ?.[u.t]===46?1.5:1));if(u.o!=='v')resetConversion(u);}if(u.ld)return;
 // Apply passive regeneration once before orders such as retreat or auto-work can return.
 if(S.civ?.[u.t]===43&&S.tech?.[u.t]?.ut43p&&
    (u.k==='camel'||u.k==='camelArcher')&&u.hp>0&&u.hp<mhp(u))

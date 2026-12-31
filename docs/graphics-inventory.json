@@ -553,6 +553,33 @@
       "deathArt": "base-art fall transform"
     },
     {
+      "kind": "tigerCav",
+      "name": "Tiger Cavalry",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
+      "kind": "xianbei",
+      "name": "Xianbei Raider",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
+      "kind": "caoCao",
+      "name": "Cao Cao",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
       "kind": "whiteFeather",
       "name": "White Feather Guard",
       "paintedBase": false,
@@ -1795,14 +1822,14 @@
     {
       "category": "Unit base artwork",
       "state": "present",
-      "evidence": "122 playable kinds; see catalogue",
+      "evidence": "125 playable kinds; see catalogue",
       "remaining": "play-scale faction/direction review"
     },
     {
       "category": "Unit animation",
       "state": "partial",
-      "evidence": "93 of 122 kinds have painted multi-frame movement/activity art",
-      "remaining": "29 kinds, independent directions, work variants and dedicated death sheets"
+      "evidence": "93 of 125 kinds have painted multi-frame movement/activity art",
+      "remaining": "32 kinds, independent directions, work variants and dedicated death sheets"
     },
     {
       "category": "Elite unit visuals",

@@ -107,7 +107,7 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Catapult cohort lesson archived at b586faf086daa8f1b241bc79c061036d170405f8.
 
-2026-12-31 · Shared naval ranks, base 6629f0e, source tree 7d278d138c5c. Use one hull-profile owner with per-faction capped lines. Maintain original paid work and living wounds, migrate old rank purchases once, apply ship discounts after source base prices. Remaining fleet cohorts and physical/play acceptance stay open.
+2026-12-31 · Shared naval rank lessons archived at b586faf086daa8f1b241bc79c061036d170405f8.
 
 2026-12-31 · Muisca rule-sharing and tests archived at b586faf086daa8f1b241bc79c061036d170405f8.
 
@@ -126,3 +126,5 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · Khitans base 66127bd: renewable plots carry their own capacity/worker rules; area fire and wounds are persistent, bounded and diplomacy-safe. Preserve current-build saves and exact source gaps.
 
 2026-12-31 · Shu base 249b006: one hero across paid queues; snapshot fire modes at launch and keep formation HP changes wound-preserving. New regional keys must share host, solo, AI, save and art audits.
+
+2026-12-31 · Wei base ecd79fe: grant an economic reward exactly once at paid completion, preserve blocked spawns and veterancy, scale rank HP before flat Bloodlines. Hero auras remain scoped.

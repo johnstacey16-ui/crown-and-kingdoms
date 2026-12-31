@@ -120,6 +120,7 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
    case 'mountedTreb':
    case 'tractionTreb':
    case 'warChariot': return total(k)<3;
+   case 'caoCao':
    case 'liuBei': return total(k)<1;
    case 'scout': return total(k)<2;
    case 'cart':

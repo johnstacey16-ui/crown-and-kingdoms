@@ -44,6 +44,7 @@ function baseUnitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,di
  const cohort=typeof navalOverhaulActive==='function'&&navalOverhaulActive(civs?.[team]);
  const cost=cohort&&kind==='gal'?{w:90,g:30}:cohort&&kind==='demo'?{w:45,g:80}:U[kind]?.cost||{};
  const unit=U[kind],age=ages?.[team];
+ if(civs?.[team]===54&&['tractionTreb','louChuan'].includes(kind))return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*.75)]));
  if(civs?.[team]===44){
   if(kind==='mil'&&techs?.[team]?.ut44p)return {f:cost.f+15};
   if(kind==='batele'&&(age===2||age===3)){

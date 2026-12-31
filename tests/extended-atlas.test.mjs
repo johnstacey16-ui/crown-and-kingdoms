@@ -57,7 +57,7 @@ test('the gallery and tree use one compact sheet without loading combat poses',(
  });
  vm.runInContext(readFileSync(new URL('../js/ui-civilizations.js',import.meta.url),'utf8'),ctx);
  for(const u of graphics.units)assert.ok(ctx.menuPortrait(u.kind,0,0,100,100),u.kind);
- assert.deepEqual(portraits.sort(),['blackwood','bolas','camelArcher','catapultGalleon','champi','eagleScout','fireLancer','genitour','grenadier','guecha','hearth','heiGuang','ibirapema','ironPagoda','jarl','jomsviking','karambit','kona','liaoDao','liuBei','louChuan','mountedTreb','mountedXbow','rocketCart','templeGuard','tractionTreb','varangian','warChariot','whiteFeather']);
+ assert.deepEqual(portraits.sort(),['blackwood','bolas','camelArcher','caoCao','catapultGalleon','champi','eagleScout','fireLancer','genitour','grenadier','guecha','hearth','heiGuang','ibirapema','ironPagoda','jarl','jomsviking','karambit','kona','liaoDao','liuBei','louChuan','mountedTreb','mountedXbow','rocketCart','templeGuard','tigerCav','tractionTreb','varangian','warChariot','whiteFeather','xianbei']);
  for(const u of graphics.eliteUnits){
   assert.ok(ctx.menuPortrait(u.kind,0,0,100,100,false,true),u.kind);
   assert.equal(requests.at(-1),'menu_'+u.kind+'_elite');
