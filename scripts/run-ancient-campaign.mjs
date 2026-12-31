@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {headlessGame} from '../tests/helpers/headless-game.mjs';
 const index=Number(process.env.CK_MISSION??28);
-assert.ok(Number.isInteger(index)&&index>=28&&index<=33,'Ancient mission must be 28–33');
+assert.ok(Number.isInteger(index)&&index>=28&&index<=39,'Ancient mission must be 28–39');
 const {source,sandbox}=headlessGame();vm.createContext(sandbox);
 sandbox.index=index;
 vm.runInContext(source+`
@@ -57,6 +57,7 @@ vm.runInContext(source+`
   }
   for(const [kind,n] of plan.units||[])ensureTrain(kind,n);
   if(workers.length<7&&popOf(0)<capOf(0)-1&&!tc.rs&&!tc.q.length&&!(plan.age!==undefined&&S.age[0]<plan.age&&ageRequirements(0).ready))if(train(tc,'vil'))log.trained.vil=(log.trained.vil||0)+1;
+  if(plan.harvest)for(const worker of workers)if(worker.o==='i'){const kind=['w','f','g','s'][workers.indexOf(worker)%4],node=findNode(worker,kind,28)||findNode(worker,'w',28);if(node)orderResourceWork(worker,node);}
   const target=plan.target&&S.bs.find(b=>b.netId===cmp.d.ancientTargetId&&b.hp>0);
   // Never destroy the marked structure prematurely; complete the other live
   // objectives while defending. Then keep the siege on the real target.
@@ -64,7 +65,7 @@ vm.runInContext(source+`
   const army=aliveUnits(0).filter(u=>!u.ld&&U[u.k]?.dmg>0&&!['vil','mon','fish','king','cart','cog','trn'].includes(u.k));
   for(const u of army){
    let enemy=null;
-   const siege=u.k==='ram'||u.k==='rorStoneThrower'||u.k==='rorCatapultShip';
+   const siege=u.k==='ram'||u.k==='rorStoneThrower'||u.k==='rorCatapultShip'||u.k==='rorBallista';
    if(ready&&!!u.sh===!!B[target.k]?.wat&&siege)enemy=target;
    if(!enemy){const near=aliveUnits(1).filter(e=>!e.ld&&!!e.sh===!!u.sh&&e.k!=='vil'&&U[e.k]?.dmg>0&&d2(u.x,u.y,e)<(ready?13:10)).sort((a,b)=>d2(u.x,u.y,a)-d2(u.x,u.y,b));enemy=near[0]||null;}
    if(!enemy&&ready&&!!u.sh===!!B[target.k]?.wat)enemy=target;
@@ -86,5 +87,5 @@ assert.ok(state.objectives.every(o=>o.complete&&o.predicate),'Every objective is
 assert.ok(state.recorded&&state.home>0&&state.log.builds.length>0&&state.log.research.length>0&&Object.values(state.log.trained).some(n=>n>0));
 assert.ok(reloaded,'Campaign survived paid construction/research and actual reload');
 if(index===31)assert.ok(state.log.switches>=2,'Immortal bow stance must actually be ordered');
-if([29,30,32,33].includes(index))assert.ok(state.log.attacks>0,'The marked structure was attacked with real units');
+if([29,30,32,33,35,39].includes(index))assert.ok(state.log.attacks>0,'The marked structure was attacked with real units');
 console.log('ancient-campaign-result: '+JSON.stringify({...state,reloaded}));

@@ -19,12 +19,12 @@ test('regression mode sorts test files and keeps campaigns isolated',()=>{
  assert.deepEqual(jobs.slice(5).map(x=>x.file),['tests/a.test.mjs','tests/z.test.mjs']);
  assert.ok(jobs.slice(5).every(x=>x.env.CK_SKIP_CAMPAIGN==='1'));
 });
-test('full mode includes three seeded skirmishes and all thirty-four isolated campaigns',()=>{
+test('full mode includes three seeded skirmishes and all forty isolated campaigns',()=>{
  const jobs=checkPlan('full',['tests/sample.test.mjs']);
- assert.equal(jobs.length,5+1+3+34+1);
+ assert.equal(jobs.length,5+1+3+40+1);
  assert.equal(jobs.filter(x=>x.file==='scripts/run-skirmish.mjs').length,3);
  const campaigns=jobs.filter(x=>x.label.startsWith('Campaign '));
- assert.deepEqual(campaigns.map(x=>x.env.CK_MISSION),Array.from({length:34},(_,i)=>String(i)));
+ assert.deepEqual(campaigns.map(x=>x.env.CK_MISSION),Array.from({length:40},(_,i)=>String(i)));
  assert.equal(jobs.find(x=>x.label==='Active-player AI reload').env.CK_MAX_SECONDS,'2700');
 });
 test('runner reports individual failures while continuing to check all jobs',()=>{
@@ -57,9 +57,9 @@ test('standalone hosted acceptance modes share one plan without repeating expens
   {CK_PLAYER:'active',CK_DIFFICULTY:'3',CK_RELOAD_AT:'900',CK_MAX_SECONDS:'2700'}
  ]);
  const campaigns=checkPlan('campaigns');
- assert.equal(campaigns.length,34);
+ assert.equal(campaigns.length,40);
  assert.deepEqual(campaigns.map(x=>x.env.CK_MISSION),
-  Array.from({length:34},(_,i)=>String(i)));
+  Array.from({length:40},(_,i)=>String(i)));
  assert.ok(campaigns.slice(0,28).every(x=>x.file==='tests/simulation-smoke.test.mjs'));assert.ok(campaigns.slice(28).every(x=>x.file==='scripts/run-ancient-campaign.mjs'));
  assert.deepEqual(checkPlan('browser').map(x=>x.file),[
   'tests/browser/battlefield-art.mjs','tests/browser/room-layout.mjs','tests/browser/desktop-controls.mjs'
@@ -82,14 +82,14 @@ test('hosted jobs group failures and write an accurate summary without aborting 
   grouped:true,summaryPath:'/tmp/summary',
   appendSummary:(path,body,encoding)=>writes.push({path,body,encoding})
  });
- assert.equal(calls.length,34);
+ assert.equal(calls.length,40);
  assert.deepEqual(result.failed,['Campaign 6']);
- assert.equal(messages.filter(x=>x.startsWith('::group::')).length,34);
- assert.equal(messages.filter(x=>x==='::endgroup::').length,34);
- assert.ok(messages.some(x=>x.includes('Completed 33/34')));
+ assert.equal(messages.filter(x=>x.startsWith('::group::')).length,40);
+ assert.equal(messages.filter(x=>x==='::endgroup::').length,40);
+ assert.ok(messages.some(x=>x.includes('Completed 39/40')));
  assert.equal(writes.length,1);
  assert.equal(writes[0].encoding,'utf8');
- assert.match(writes[0].body,/Passed: 33 \/ 34/);
+ assert.match(writes[0].body,/Passed: 39 \/ 40/);
  assert.match(writes[0].body,/Failed: 1/);
  assert.match(writes[0].body,/- Campaign 6/);
  assert.deepEqual(calls[6].options.env.CK_MISSION,'6');
@@ -100,7 +100,7 @@ test('browser and Xbox software contracts never present themselves as hardware a
  assert.ok(browser.every(x=>x.file.startsWith('tests/browser/')));
  const xbox=checkPlan('xbox-contracts');
  assert.ok(xbox.every(x=>x.file.startsWith('tests/')&&x.file.endsWith('.test.mjs')));
- assert.equal(checkPlan('campaigns').length,34);
+ assert.equal(checkPlan('campaigns').length,40);
 });
 
 test('fast hosted contract selection is one explicit reproducible Node test plan',()=>{

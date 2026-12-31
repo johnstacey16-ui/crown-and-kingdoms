@@ -247,13 +247,13 @@ test('Greywatch spawns its full declared army and keeps the enemy stronghold int
  assert.equal(vm.runInContext("CAMP[9].goals.find(g=>g.id==='relay').optional",sandbox),true);
 });
 
-test('thirty-four campaigns have unique playable mission names and deterministic mission seeds',()=>{
+test('forty campaigns have unique playable mission names and deterministic mission seeds',()=>{
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
  vm.runInContext(source,sandbox);
  const missions=Array.from(vm.runInContext('CAMP.map(m=>({title:m.t,seed:m.seed}))',sandbox),
   m=>({title:m.title,seed:m.seed}));
- assert.equal(missions.length,34);
+ assert.equal(missions.length,40);
  assert.ok(missions.every(m=>typeof m.title==='string'&&m.title.trim()===m.title&&m.title.length>0),'titles must not be blank or padded');
  assert.equal(new Set(missions.map(m=>m.title)).size,missions.length,'campaign menu must distinguish all missions by name');
  assert.ok(missions.every(m=>Number.isSafeInteger(m.seed)&&m.seed>0),'mission seeds are deterministic positive integers');
@@ -268,7 +268,7 @@ test('thirty-four campaigns have unique playable mission names and deterministic
  assert.equal(missions[25].title,'The Northern Granaries');
  assert.equal(missions[26].title,'The Mountain Arsenal');
  assert.equal(missions[27].title,'The River Flames');
- assert.deepEqual(missions.slice(28).map(m=>m.title),['The Bronze Road','The Chariot Road','The Purple Harbour','The Immortal Charter','The League’s Oath','The Far Rampart']);
+ assert.deepEqual(missions.slice(28).map(m=>m.title),['The Bronze Road','The Chariot Road','The Purple Harbour','The Immortal Charter','The League’s Oath','The Far Rampart','The Bronze Shield','The Pine Hills Raiders','The Elephant Rampart','The Granary Wall','The Willow Market','The Legion Gate']);
 });
 
 test('coastal campaign maps retain legal land-reachable Dock sites after exploration',()=>{
@@ -522,7 +522,7 @@ test('a completed one-time objective stays recorded when its wording starts with
 test('campaign milestones stay one-shot except explicit Blackwood living fortifications and existing sustained goals',()=>{
  const {source,sandbox}=headlessGame();vm.createContext(sandbox);
  vm.runInContext(source+';globalThis.liveGoals=CAMP.flatMap((sc,i)=>sc.goals.filter(g=>g.sustained===true).map(g=>[i,g.id]));',sandbox);
- assert.deepEqual(JSON.parse(JSON.stringify(sandbox.liveGoals)),[[0,'v'],[3,'r'],[6,'t'],[6,'a'],[11,'relics'],[12,'fleet'],[12,'army'],[13,'relics'],[15,'tower'],[15,'wall'],[16,'fleet'],[18,'towers'],[18,'army'],[19,'settlement'],[19,'kona'],[19,'bolas'],[20,'monastery'],[20,'relics'],[20,'temple'],[20,'guecha'],[21,'blackwood'],[21,'ibirapema'],[22,'dock'],[22,'fleet'],[22,'warriors'],[22,'fishers'],[23,'dock'],[23,'towers'],[23,'hearth'],[23,'fleet'],[24,'jarls'],[24,'guards'],[25,'workers'],[25,'tigers'],[25,'raiders'],[26,'commander'],[26,'guards'],[26,'barrage'],[27,'dock'],[27,'commander'],[27,'archers'],[27,'fleet'],[28,'build-bar'],[28,'build-lumber'],[28,'build-rng'],[28,'build-stable'],[28,'unit-rorClub'],[28,'unit-rorBow'],[29,'build-bar'],[29,'build-stable'],[29,'build-rng'],[29,'build-market'],[29,'build-rorGovernment'],[29,'unit-rorChariot'],[29,'unit-rorChariotArcher'],[30,'build-dock'],[30,'unit-rorScoutShip'],[30,'unit-rorCatapultShip'],[31,'build-bar'],[31,'build-stable'],[31,'unit-immortal'],[31,'unit-immortalBow'],[31,'unit-persChariot'],[32,'build-bar'],[32,'build-siege'],[32,'unit-hoplite'],[32,'unit-strategos'],[32,'unit-ram'],[33,'build-bar'],[33,'build-outpost'],[33,'build-siege'],[33,'unit-phalangite'],[33,'unit-companion'],[33,'unit-ram']]);
+ assert.deepEqual(JSON.parse(JSON.stringify(sandbox.liveGoals)),[[0,'v'],[3,'r'],[6,'t'],[6,'a'],[11,'relics'],[12,'fleet'],[12,'army'],[13,'relics'],[15,'tower'],[15,'wall'],[16,'fleet'],[18,'towers'],[18,'army'],[19,'settlement'],[19,'kona'],[19,'bolas'],[20,'monastery'],[20,'relics'],[20,'temple'],[20,'guecha'],[21,'blackwood'],[21,'ibirapema'],[22,'dock'],[22,'fleet'],[22,'warriors'],[22,'fishers'],[23,'dock'],[23,'towers'],[23,'hearth'],[23,'fleet'],[24,'jarls'],[24,'guards'],[25,'workers'],[25,'tigers'],[25,'raiders'],[26,'commander'],[26,'guards'],[26,'barrage'],[27,'dock'],[27,'commander'],[27,'archers'],[27,'fleet'],[28,'build-bar'],[28,'build-lumber'],[28,'build-rng'],[28,'build-stable'],[28,'unit-rorClub'],[28,'unit-rorBow'],[29,'build-bar'],[29,'build-stable'],[29,'build-rng'],[29,'build-market'],[29,'build-rorGovernment'],[29,'unit-rorChariot'],[29,'unit-rorChariotArcher'],[30,'build-dock'],[30,'unit-rorScoutShip'],[30,'unit-rorCatapultShip'],[31,'build-bar'],[31,'build-stable'],[31,'unit-immortal'],[31,'unit-immortalBow'],[31,'unit-persChariot'],[32,'build-bar'],[32,'build-siege'],[32,'unit-hoplite'],[32,'unit-strategos'],[32,'unit-ram'],[33,'build-bar'],[33,'build-outpost'],[33,'build-siege'],[33,'unit-phalangite'],[33,'unit-companion'],[33,'unit-ram'],[34,'build-bar'],[34,'build-rng'],[34,'build-stable'],[34,'unit-hoplite'],[34,'unit-polemarch'],[35,'build-bar'],[35,'build-rng'],[35,'build-siege'],[35,'unit-rhomphaia'],[35,'unit-skirm'],[35,'unit-ram'],[36,'build-bar'],[36,'build-stable'],[36,'unit-sannahya'],[36,'unit-pattiyodha'],[37,'build-mill'],[37,'build-market'],[37,'build-bar'],[37,'build-tower'],[37,'build-wall'],[37,'unit-rorSlinger'],[38,'build-mill'],[38,'build-lumber'],[38,'build-market'],[38,'build-bar'],[38,'build-stable'],[38,'unit-vil'],[38,'unit-rorCamel'],[39,'build-bar'],[39,'build-siege'],[39,'unit-rorClub'],[39,'unit-rorBallista']]);
 });
 
 test('scripted construction resumes the same paid foundation after its builder is lost',()=>{

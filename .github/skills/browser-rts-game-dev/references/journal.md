@@ -19,7 +19,6 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 Use the same recipient lists for AI demand and combat. Test reload separately from accuracy. A Skirmisher gains accuracy alone. Check demand just below the threshold, then add one matching paid order and vary building readiness.
 
-2026-12-30 · 0ba0d48b. Check fresh and saved map choices separately. Medium is 96×96.
 
 [Archived 26 December army-composition and Ratha lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/ef15d9cceea51f5758256740b414a75257d18e17/.github/skills/browser-rts-game-dev/references/journal.md) cover paid queues, captured churches, stance transitions and regeneration.
 
@@ -82,7 +81,6 @@ Use building IDs for minimum range and weapon IDs for projectile bonuses. Compar
 Count incoming occupants. Recheck danger.
 
 
-2026-12-29 · 8989609 base. Test late siege separately. Exclude converts.
 
 2026-12-29 · 09939a5 base. Test final stops, turns and volley bounds on rectangular maps.
 
@@ -152,3 +150,4 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · b9c6341: 6 classical factions; tested reload.
 2026-12-31 · 09b889b: 17 Antiquity factions; 0d774a9: six campaigns.
 2026-12-31 · Ancient economy: storage, Market, wall/tower tiers.
+2026-12-31 · 33897aa: Antiquity economy/fortifications, 34 campaign wins; six further original missions tested.

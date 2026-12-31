@@ -40,7 +40,7 @@ The Xbox technology-tree screen consumes the same model, presents the chosen bui
 
 ### Ancient campaign previews (31 December 2026)
 
-The Antiquity Roads arc: The Bronze Road, The Chariot Road and The Purple Harbour. The Classical Charters arc: The Immortal Charter, The League’s Oath and The Far Rampart. Each uses real paid structures, research, training, sustained living forces and original raids or marked objectives, with save/load and natural test-player runs. These are six original missions, not recreations of commercial DLC campaigns.
+The Antiquity Roads arc: The Bronze Road, The Chariot Road and The Purple Harbour. The Classical Charters arc: The Immortal Charter, The League’s Oath and The Far Rampart. Each uses real paid structures, research, training, sustained living forces and original raids or marked objectives, with save/load and natural test-player runs. The Classical Frontiers arc: The Bronze Shield, The Pine Hills Raiders and The Elephant Rampart. Antiquity Strongholds: The Granary Wall, The Willow Market and The Legion Gate. These twelve original missions exercise all six classical factions, additional ancient factions, real deposits, research-gated defenses, and current-build persistence; not recreations of commercial DLC campaigns.
 
 ### Antiquity preview (31 December 2026)
 
@@ -235,7 +235,7 @@ Bloodlines now covers all mounted forms, including both Ratha stances. The [Stab
 | AUD-031/043 | PARTIAL/VERIFY: high-contrast and non-colour team cues, remapping, text readability, hold/toggle behaviour, reduced effects and accessible tutorials | Some options already exist. Test actual screens and input paths rather than listing every accessibility feature as absent |
 | AUD-005/021/043/047 | UNVERIFIED: Series S large-battle pacing, graphics-loss recovery, memory soak and controller latency | Physical same-scene 50/100/200-unit profiles; owner black/white-screen and slow-battle reports remain open |
 | AUD-041/042/044 | PARTIAL: original art, regional architecture, animation and audio direction | Asset census below; retain painted resources and procedural fallback |
-| AUD-001/045/046/048 | OPEN: one accepted release-candidate tree through isolated regressions, seeded AI, all 34 missions, Chromium/HUD and Xbox software contracts; source/security/asset licence review | Deliberate release only; live production SHA/readiness separately reported, billing/quota/rollback remain owner-managed |
+| AUD-001/045/046/048 | OPEN: one accepted release-candidate tree through isolated regressions, seeded AI, all 40 missions, Chromium/HUD and Xbox software contracts; source/security/asset licence review | Deliberate release only; live production SHA/readiness separately reported, billing/quota/rollback remain owner-managed |
 
 ### Exact current art gaps
 
