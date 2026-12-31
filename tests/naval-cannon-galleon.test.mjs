@@ -137,7 +137,7 @@ test('Vikings pay their age-adjusted Longship price and get a matched Elite upgr
  c("S.civ[0]=7;S.age[0]=1");
  assert.equal(c("train(dock,'longship')"),false);
  assert.equal(c("research(dock,'eliteLongship')"),false);
- assert.deepEqual(asJSON(c("unitTrainingCost(0,'gal')")),{w:81,g:45});
+ assert.deepEqual(asJSON(c("unitTrainingCost(0,'gal')")),{w:81,g:27});
  assert.deepEqual(asJSON(c("unitTrainingCost(0,'fish')")),asJSON(config.U.fish.cost));
  c('S.age[0]=2');
  assert.equal(c("train(enemyDock,'longship')"),false);
@@ -182,9 +182,11 @@ test('a saved Longship volley preserves its primary attack and three one-damage 
  assert.equal(c('ramHP-ram.hp'),2,'the siege class counter is independent of pierce armour');
 });
 
-test('Viking AI recruits Longships against a Fire Ship fleet',()=>{
+test('Viking AI uses Hulks against Fire Ships and Longships against a larger fleet',()=>{
  const c=fixture();
  c("S.civ[0]=7;S.age[0]=2;globalThis.foe=addU(1,'fire',24.5,18.5);aiPlanMilitaryTraining(0,{my:[],vil:[],arm:[],bl:[dock],tc:dock,R:S.res[0],humanArmy:[],humanShips:[foe],navalThreatCount:1,composition:{humanCav:0,humanRanged:0,humanSiege:0,humanInf:0}})");
+ assert.equal(c('dock.q[0]?.k'),'hulk');
+ c("dock.q=[];globalThis.foes=[addU(1,'hulk',24,19),addU(1,'hulk',25,19),addU(1,'hulk',26,19)];aiPlanMilitaryTraining(0,{my:[],vil:[],arm:[],bl:[dock],tc:dock,R:S.res[0],humanArmy:[],humanShips:foes,navalThreatCount:3,composition:{humanCav:0,humanRanged:0,humanSiege:0,humanInf:0}})");
  assert.equal(c('dock.q[0]?.k'),'longship');
 });
 test('Hulk tiers retain the same ship, paid queue and missing health through a save',()=>{
@@ -604,4 +606,138 @@ test('Coastal siege AI buys the actual Catapult Galleon without Chemistry',()=>{
   S.ai[0].kn=new Set([coastal]);
   aiPlanMilitaryTraining(0,{my:[escort],vil:[],arm:[escort],bl:[dock],tc:dock,R:S.res[0],humanArmy:[],humanShips:[],navalThreatCount:0,composition:{humanCav:0,humanRanged:0,humanSiege:0,humanInf:0}})`);
  assert.equal(c('dock.q[0]?.k'),'catapultGalleon');
+});
+
+test('Medium and Heavy Warships are shared in the six newly ported navies, with source exceptions',()=>{
+ const c=fixture();
+ const cohort=[7,19,20,21,27,31,45];
+ assert.deepEqual(asJSON(c("Array.from(CIV.keys()).filter(id=>trOf(dock,[id],[{}],[3]).includes('hulk'))")),cohort);
+ for(const id of cohort){
+  c(`S.civ[0]=${id};S.age[0]=1;S.tech[0]={};S.us=[];S.res[0]={f:10000,w:10000,g:10000,s:10000};dock.q=[];dock.rs=null;otherDock.q=[];otherDock.rs=null;globalThis.h=addU(0,'hulk',30,30);globalThis.g=addU(0,'gal',31,30);globalThis.f=addU(0,'fire',32,30);h.hp-=5;g.hp-=5;f.hp-=5`);
+  for(const kind of ['gal','fire','hulk']){
+   assert.equal(c("unitTrainingUnlock(dock,'"+kind+"').state"),'available');
+   assert.equal(c("unitEffectiveAge(0,'"+kind+"')"),1);
+  }
+  assert.equal(c("trOf(dock).includes('demo')"),id!==7);
+  assert.equal(c("rsOf(dock).includes('demolitionShip')"),id!==7);
+  assert.equal(c("rsOf(dock).includes('galleon')||rsOf(dock).includes('fastFire')||rsOf(dock).includes('navalHull')"),false);
+  assert.equal(c('mhp(h)'),85);assert.equal(c('mhp(g)'),110);assert.equal(c('mhp(f)'),110);
+  assert.equal(c("unitName(g.k,0)"),'Galley');assert.equal(c("unitName(f.k,0)"),'Fire Galley');
+  assert.equal(c("train(otherDock,'hulk')"),true);
+  const price=asJSON(c('otherDock.q[0].paidCost'));
+  assert.equal(c('otherDock.q[0].t'),42);
+  assert.equal(c("research(dock,'warHulk')"),false);
+  c('S.age[0]=2');
+  assert.equal(c("research(dock,'warHulk')"),true);
+  c('upB(dock,51)');
+  assert.equal(c('mhp(h)'),110);assert.equal(c('h.hp'),105);
+  assert.equal(c('mhp(g)'),125);assert.equal(c('g.hp'),120);
+  assert.equal(c('mhp(f)'),120);assert.equal(c('f.hp'),115);
+  assert.equal(c("unitName(h.k,0)"),'War Hulk');
+  assert.equal(c("unitName(g.k,0)"),'War Galley');
+  assert.equal(c("unitName(f.k,0)"),'Fire Ship');
+  assert.deepEqual(asJSON(c('otherDock.q[0].paidCost')),price);
+  assert.equal(c('otherDock.q[0].t'),42,'paid work does not change under rank research');
+  assert.equal(c("research(dock,'carrack')"),false);
+  c('S.age[0]=3');
+  assert.equal(c("research(dock,'carrack')"),true);
+  c('upB(dock,66)');
+  assert.equal(c('mhp(h)'),135);assert.equal(c('h.hp'),130);
+  assert.equal(c('mhp(g)'),id===19?125:155);
+  assert.equal(c('g.hp'),id===19?120:150);
+  assert.equal(c('mhp(f)'),[7,27].includes(id)?120:140);
+  assert.equal(c('f.hp'),[7,27].includes(id)?115:135);
+  assert.equal(c("unitName(h.k,0)"),'Carrack');
+  assert.equal(c("unitName(g.k,0)"),id===19?'War Galley':'Galleon');
+  assert.equal(c("unitName(f.k,0)"),[7,27].includes(id)?'Fire Ship':'Fast Fire Ship');
+  assert.equal(c('unitSpeed(h)'),1.52);
+  assert.equal(c("combatArmor(h,'m')"),6);
+  assert.equal(c('attackRange(g)'),id===19?6:7);
+  assert.equal(c("combatArmor(f,'p')"),[7,27].includes(id)?4:7);
+  assert.equal(c('unitTrainingWork(h.k,0)'),27);
+  assert.equal(c('unitTrainingWork(f.k,0)'),27);
+ }
+});
+
+test('Ported naval cohort source support costs and research remain civilization-specific',()=>{
+ const c=fixture();
+ for(const id of [7,19,20,21,31,45]){
+  c('S.civ[0]='+id+';S.age[0]=3;S.tech[0]={}');
+  assert.equal(c("rsOf(univ).includes('careening')"),true);
+  assert.equal(c("rsOf(univ).includes('dryDock')"),[7,21].includes(id));
+  assert.equal(c("rsOf(univ).includes('carvelHull')"),[7,45].includes(id));
+  assert.equal(c("rsOf(univ).includes('clinkerConstruction')"),true);
+  assert.equal(c("rsOf(univ).includes('heatedShot')"),id!==45);
+  assert.equal(c("rsOf(dock).includes('fishingLines')&&rsOf(dock).includes('gillnets')"),true);
+  const rate=id===7?.8:1;
+  assert.deepEqual(asJSON(c("unitTrainingCost(0,'gal')")),{w:Math.ceil(90*rate),g:Math.ceil(30*rate)});
+  assert.deepEqual(asJSON(c("unitTrainingCost(0,'hulk')")),{w:Math.ceil(75*rate),g:Math.ceil(35*rate)});
+  assert.equal(c("unitEffectiveAge(0,'trn')"),0);
+  assert.equal(c("transportCapacity({k:'trn',t:0})"),20);
+  assert.equal(c("mhp({k:'trn',t:0})"),70);
+  assert.equal(c("mhp({k:'fish',t:0})"),50);
+  assert.equal(c("mhp({k:'cog',t:0})"),80);
+  c('S.tech[0].careening=1;S.tech[0].clinkerConstruction=1');
+  assert.equal(c("combatArmor({k:'hulk',t:0},'p')"),2);
+  assert.ok(Math.abs(c("unitSpeed({k:'hulk',t:0})")-1.42*1.1)<1e-9);
+  c('S.tech[0].fishingLines=1;S.tech[0].gillnets=1');
+  assert.equal(c("fishingResearchLevel(0)"),2);
+ }
+});
+
+test('Legacy paid naval ranks migrate once into the shared cohort without losing wounds or orders',()=>{
+ const c=fixture();
+ c(`S.civ[0]=20;S.age[0]=3;S.tech[0]={};globalThis.oldGal=addU(0,'gal',30,30);globalThis.oldFire=addU(0,'fire',31,30);
+  globalThis.cheap=addU(0,'fish',32,30);oldGal.hp-=7;oldFire.hp-=7;
+  S.tech[0]={galleon:1,navalHull:1,hpb:{gal:65,fire:35,fish:20},atkb:{gal:2}};
+  oldGal.hp=U.gal.hp+65-7;oldFire.hp=U.fire.hp+35-7;cheap.hp=U.fish.hp+20-3;
+  dock.rs={k:'fastFire',t:19};
+  otherDock.q=[{k:'gal',t:8,paidCost:{w:90,g:50}}]`);
+ const refund=asJSON(c('TE.fastFire.cost')),before=asJSON(c('S.res[0]'));
+ assert.equal(c("saveG(false,'old_naval')"),true);
+ c("const old=JSON.parse(localStorage.getItem('old_naval'));delete old.regionalNavalRanks;localStorage.setItem('old_naval',JSON.stringify(old))");
+ assert.equal(c("loadG(false,'old_naval')"),true);
+ c("globalThis.oldGal=S.us.find(u=>u.k==='gal');globalThis.oldFire=S.us.find(u=>u.k==='fire');globalThis.cheap=S.us.find(u=>u.k==='fish');globalThis.dock=S.bs.find(b=>b.k==='dock'&&b.x===12);globalThis.otherDock=S.bs.find(b=>b.k==='dock'&&b.x===18)");
+ assert.equal(c('S.tech[0].warHulk'),1);assert.equal(c('S.tech[0].carrack'),1);
+ assert.equal(c('S.tech[0].galleon'),undefined);
+ assert.equal(c('S.tech[0].hpb.gal'),35);
+ assert.equal(c('mhp(oldGal)-oldGal.hp'),7);
+ assert.equal(c('mhp(oldFire)-oldFire.hp'),7);
+ assert.equal(c('mhp(cheap)-cheap.hp'),3);
+ assert.equal(c('dock.rs'),null);
+ for(const [r,n] of Object.entries(refund))assert.equal(c('S.res[0].'+r),before[r]+n);
+ assert.deepEqual(asJSON(c('otherDock.q[0].paidCost')),{w:90,g:50});
+ assert.equal(c('otherDock.q[0].t'),8);
+ assert.equal(c("saveG(false,'new_naval')&&loadG(false,'new_naval')"),true);
+ assert.equal(c('S.tech[0].hpb.hulk'),50);
+ assert.equal(c('S.tech[0].hpb.gal'),35);
+});
+
+test('An incomplete old Galleon order keeps its work and completes the new shared heavy rank',()=>{
+ const c=fixture();
+ c(`S.civ[0]=31;S.age[0]=3;S.tech[0]={};globalThis.ship=addU(0,'gal',30,30);ship.hp=U.gal.hp-8;dock.rs={k:'galleon',t:12}`);
+ assert.equal(c("saveG(false,'old_pending_naval')"),true);
+ c("const j=JSON.parse(localStorage.getItem('old_pending_naval'));delete j.regionalNavalRanks;localStorage.setItem('old_pending_naval',JSON.stringify(j))");
+ assert.equal(c("loadG(false,'old_pending_naval')"),true);
+ c("globalThis.ship=S.us.find(u=>u.k==='gal');globalThis.dock=S.bs.find(b=>b.k==='dock'&&b.x===12)");
+ assert.equal(c('S.tech[0].warHulk'),1);assert.equal(c('S.tech[0].carrack'),undefined);
+ assert.equal(c('dock.rs.k'),'carrack');assert.equal(c('dock.rs.t'),12);
+ assert.equal(c('mhp(ship)-ship.hp'),8);
+ c('upB(dock,13)');
+ assert.equal(c('S.tech[0].carrack'),1);
+ assert.equal(c('mhp(ship)'),155);assert.equal(c('ship.hp'),147);
+ assert.equal(c('S.tech[0].hpb.hulk'),50);
+});
+
+test('AI uses new hulls against hostile Fire Ships and values only available heavy-rank recipients',()=>{
+ const c=fixture();
+ for(const id of [7,19,20,21,31,45]){
+  c(`S.civ[0]=${id};S.age[0]=1;S.tech[0]={};S.us=[];S.res[0]={f:10000,w:10000,g:10000,s:10000};dock.q=[];dock.rs=null;globalThis.foe=addU(1,'fire',24,19);
+   aiPlanMilitaryTraining(0,{my:[],vil:[],arm:[],bl:[dock],tc:dock,R:S.res[0],humanArmy:[],humanShips:[foe],navalThreatCount:1,composition:{humanCav:0,humanRanged:0,humanSiege:0,humanInf:0}})`);
+  assert.equal(c('dock.q[0]?.k'),'hulk');
+  c("dock.q=[];globalThis.ownFire=addU(0,'fire',21,19);globalThis.ownGal=addU(0,'gal',22,19)");
+  assert.equal(c("aiDockRecipients('carrack',[ownFire],[dock])"),id===7?0:1);
+  assert.equal(c("aiDockRecipients('carrack',[ownGal],[dock])"),id===19?0:1);
+  assert.equal(c("aiDockRecipients('warHulk',[ownFire,ownGal],[dock])"),2);
+ }
 });

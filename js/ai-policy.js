@@ -310,17 +310,20 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['ut29p',kind=>kind==='mil'],
  ['ut30',kind=>['scout','winged','steppe'].includes(kind)||(kind!=='rathaM'&&MOUNTED_ARCHER_KINDS.has(kind))]
 ]);
-// The Burmese Fire Galley reaches its last rank at Medium Warships.
+// Heavy Warships only benefits the source-supported third hulls.
 const AI_DOCK_LINES=new Map([
  ['demolitionShip',['demo']],['fishingLines',['fish']],['gillnets',['fish']],
- ['warHulk',['hulk','gal','fire']],['carrack',['hulk','gal']],
+ ['warHulk',['hulk','gal','fire']],['carrack',['hulk','gal','fire']],
  ['galleon',['gal']],['fastFire',['fire']],['eliteCgal',['cgal']],
  ['eliteTurtle',['turtle']],['eliteCaravel',['caravel']],['eliteLongship',['longship']]
 ]);
 function aiDockRecipients(k,my,bl){
- const kinds=k==='navalAtk'?Object.keys(TE.navalAtk.atkb):
-  k==='navalHull'?Object.keys(TE.navalHull.hpb):AI_DOCK_LINES.get(k);
  const docks=bl.filter(b=>b.k==='dock'&&b.done&&b.hp>0);
+ const team=docks[0]?.t??my[0]?.t;
+ const id=typeof S==='undefined'?27:(S.civ?.[team]??27);
+ const kinds=k==='navalAtk'?Object.keys(TE.navalAtk.atkb):
+  k==='navalHull'?Object.keys(TE.navalHull.hpb):
+  k==='carrack'?AI_DOCK_LINES.get(k).filter(kind=>kind==='hulk'||burmeseMainlineHull(kind,2,id)!==burmeseMainlineHull(kind,1,id)):AI_DOCK_LINES.get(k);
  return my.filter(u=>u.hp>0&&!u.ld&&kinds.includes(u.k)).length+
   kinds.reduce((n,kind)=>n+aiQueuedUnits(docks,kind),0);
 }
