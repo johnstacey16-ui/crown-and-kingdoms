@@ -111,6 +111,7 @@ function resetGraphicsDiagnostics(){
 function graphicsSurfaceEstimate(){
  const surfaces=new Set(),add=c=>{if(c&&Number.isFinite(c.width)&&Number.isFinite(c.height))surfaces.add(c)};
  if(typeof cv!=='undefined')add(cv);
+ if(typeof mmc!=='undefined')add(mmc);
  if(typeof hudCanvas!=='undefined')add(hudCanvas);
  if(typeof TEAM_FRAME_CACHE!=='undefined'){
   for(const c of TEAM_FRAME_CACHE.entries.values())add(c);
@@ -272,6 +273,7 @@ function finishBattleSample(interval,valid){
  f.gap=outsideGameLoopMs(interval,f.loop);
  f.untrackedGap=outsideGameLoopMs(f.gap,f.traceMs);
  b.last=f;
+ if(typeof saveBattleReport==='function')saveBattleReport('playing',f);
  addBattleSample(b.session,f);
  const stage=b.stages[f.tick<=180?0:f.tick<=360?1:2];
  addBattleSample(stage,f);
@@ -419,6 +421,7 @@ function installCanvasRecovery(canvas){
   // Canvas2D restores by default. Do not call preventDefault.
   if(GRAPHICS_RECOVERY.lost.has(canvas))return;
   GRAPHICS_RECOVERY.lost.add(canvas);GRAPHICS_RECOVERY.losses++;
+  if(typeof saveBattleReport==='function')saveBattleReport('context lost',battleTiming.last,true);
   persistGraphicsLoss(canvas);
   if(canvas===cv){
    GRAPHICS_RECOVERY.worldLost=true;
