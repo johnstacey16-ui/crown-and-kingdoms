@@ -21,6 +21,16 @@
   },
   "items": [
     {
+      "kind": "catapultGalleon",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing; original procedural ship and throwing arm available.",
+      "identity": "Wide oared wooden siege vessel with reinforced deck, squared stern and a compact stone-throwing engine.",
+      "equipment": "Rope-tension catapult, wooden triangular braces, woven team-coloured banners and deck shields.",
+      "motion": "Rock with the swell, draw the throwing beam back and release a stone while retaining the complete hull.",
+      "reference": "assets/painted-motion-dromon.webp"
+    },
+    {
       "kind": "kona",
       "batch": 5,
       "state": "pending-generation",

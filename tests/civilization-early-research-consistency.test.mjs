@@ -1521,3 +1521,17 @@ test('Mapuche AI buys its distinct castle and ranged cavalry in response to enem
  assert.equal(run("aiContext.arm.length"),2);
  assert.ok(run("aiTechnologyPriority('eliteBolas',{...aiContext,civId:45,humanCav:5,humanRanged:0,humanInf:0,humanSiege:0})")>0);
 });
+
+test('Catapult Galleon is offered in solo wheel and actual host orders before Chemistry',()=>{
+ const run=uiGame();
+ run(`S.civ=[45,0];S.age=[3,3];S.tech=[{},{}];S.us=[];S.bs=[];S.nodes=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(1);S.nd.fill(null);S.el.fill(0);S.ex.fill(1);S.vs.fill(1);
+ S.res[0]={f:10000,w:10000,g:10000,s:10000};globalThis.tc=addB(0,'tc',8,8,true);globalThis.dock=addB(0,'dock',18,12,true);S.sel=[dock];mode='play';openMenu()`);
+ assert.equal(run("menu.items.some(i=>i.value==='catapultGalleon'&&!i.lk)"),true);
+ assert.equal(run("menu.items.some(i=>i.value==='cgal'||i.value==='eliteCgal')"),false);
+ assert.equal(run("CK_GAME_COMMANDS.execute({type:'train',value:'cgal',entities:[dock.netId]},0,2)"),false);
+ assert.equal(run("CK_GAME_COMMANDS.execute({type:'train',value:'catapultGalleon',entities:[dock.netId]},0,2)"),true);
+ assert.deepEqual(snapshot(run,"dock.q[0].paidCost"),{w:225,g:100});
+ run('upB(dock,56);globalThis.ship=S.us.find(u=>u.k==="catapultGalleon"&&u.t===0);S.sel=[ship]');
+ assert.equal(run("CK_GAME_COMMANDS.unitOptions(S,0,ship).some(o=>o.type==='attack-ground'&&!o.locked)"),true);
+ assert.equal(run("CK_GAME_COMMANDS.execute({type:'attack-ground',entities:[ship.netId],point:{x:ship.x+6,y:ship.y}},0,2)"),true);
+});

@@ -41,7 +41,9 @@ function aiDockTrainingChoice(t,options,humanShips,owned,total){
  const escorts=['gal','fire','longship','hulk','turtle','caravel','thirisadai']
   .reduce((n,k)=>n+owned(k),0);
  const cannonReady=S.age[t]>=3&&S.tech[t]?.chem&&options.includes('cgal');
- if(escorts&&(options.includes('dromon')||cannonReady)&&aiCoastalSiegeTargets(t).length){
+ const catapultReady=S.age[t]>=3&&options.includes('catapultGalleon');
+ if(escorts&&(options.includes('dromon')||cannonReady||catapultReady)&&aiCoastalSiegeTargets(t).length){
+  if(catapultReady&&total('catapultGalleon')<Math.min(4,1+Math.floor(escorts/3)))return 'catapultGalleon';
   if(options.includes('dromon')&&total('dromon')<3)return 'dromon';
   if(cannonReady&&total('cgal')<Math.min(4,1+Math.floor(escorts/3)))return 'cgal';
  }
@@ -104,6 +106,7 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
    case 'longship':
    case 'hulk':
    case 'turtle': return total(k)<Math.min(8,Math.max(3,2+navalThreatCount));
+   case 'catapultGalleon':
    case 'dromon':
    case 'cgal': return total(k)<4;
    case 'siegeTower': return needSiegeTower&&!queuedUnits(k);

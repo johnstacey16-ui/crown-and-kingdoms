@@ -245,7 +245,7 @@ else if(k==='husswagon'){
 }
 else if(k==='bomb'||k==='houfnice'){pg(g,[[-18,-8],[18,-8],[16,-3],[-16,-3]],wood,E,.9);g.save();g.translate(0,-14);g.rotate(-.25);g.fillStyle=lin(g,0,-6,0,6,'#9a8a5a','#4a3a1a');g.fillRect(-14,-5,32,10);g.strokeStyle=E;g.lineWidth=.9;g.strokeRect(-14,-5,32,10);g.fillStyle='#222';g.beginPath();g.ellipse(18,0,2,4.4,0,0,7);g.fill();g.restore();if(at){g.fillStyle='#ffd24a';g.beginPath();g.arc(24,-18,6,0,7);g.fill()}g.fillStyle=tc;g.fillRect(-14,-18,5,5);if(k==='houfnice'){g.fillStyle='#d1c29c';g.fillRect(2,-23,9,2);g.fillRect(-13,-19,4,3)}wheel(-11,-3,5);wheel(11,-3,5)}
 else{pg(g,[[-14,-9],[14,-9],[12,-4],[-12,-4]],wood,E,.9);g.strokeStyle='#6a4a22';g.lineWidth=3;g.beginPath();g.moveTo(-6,-12);g.quadraticCurveTo(10,-20+(at?6:0),-6,-30);g.stroke();g.strokeStyle='#ddd';g.lineWidth=.8;g.beginPath();g.moveTo(-6,-12);g.lineTo(-8+(at?-4:0),-21);g.lineTo(-6,-30);g.stroke();g.strokeStyle='#8a6a3a';g.lineWidth=2;g.beginPath();g.moveTo(-10,-21);g.lineTo(20,-21);g.stroke();pg(g,[[20,-21],[26,-21],[20,-24]],'#c9ccd2',E,.5);g.fillStyle=tc;g.fillRect(-4,-17,6,5);wheel(-9,-3,4.6);wheel(9,-3,4.6)}}
-function shp(g,k,tc,st,fr,elite=false){const E='#1a1410',r=k==='trn'?20:['gal','fire','cgal'].includes(k)?19:k==='demo'?17:15,ph=fr/4*6.2832;g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.ellipse(0,0,r+10,(r+10)/2.4,0,0,7);g.fill();
+function shp(g,k,tc,st,fr,elite=false){const E='#1a1410',r=k==='trn'?20:['gal','fire','cgal','catapultGalleon'].includes(k)?19:k==='demo'?17:15,ph=fr/4*6.2832;g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.ellipse(0,0,r+10,(r+10)/2.4,0,0,7);g.fill();
 pg(g,[[-r*1.5,-10],[r*1.5,-10],[r*1.2,-2],[r*.9,2],[-r*.9,2],[-r*1.2,-2]],lin(g,0,-14,0,0,'#9a6a3a','#4a2a14'),E,1);g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=.7;for(let y=-8;y<0;y+=3){g.beginPath();g.moveTo(-r*1.3,y);g.lineTo(r*1.3,y);g.stroke()}g.fillStyle='#c9a24a';g.fillRect(-r*1.5,-11,r*3,2.2);
 if(k==='turtle'){
  // Original procedural armoured turtle roof and cannon, kept distinct from
@@ -305,6 +305,19 @@ else if(k==='thirisadai'){
  g.fillStyle=tc;g.fillRect(-18,-25,36,4);
  for(const y of[-22,-16,-10]){g.fillStyle='#222d35';g.fillRect(12,y,11,3)}
  if(st===2&&fr){g.fillStyle='#edc968';g.beginPath();g.arc(26,-19,4,0,7);g.fill()}
+}
+else if(k==='catapultGalleon'){
+ // An original wooden ship-mounted throwing engine, not a cannon silhouette.
+ pg(g,[[-25,-10],[-20,-20],[21,-20],[26,-11],[16,-5],[-17,-5]],
+  lin(g,0,-22,0,-5,'#a67a49','#533629'),E,1);
+ g.fillStyle=tc;g.fillRect(-20,-18,40,3);
+ g.strokeStyle='#c5a879';g.lineWidth=2.2;
+ for(const x of[-9,9]){g.beginPath();g.moveTo(x-6,-14);g.lineTo(x,-31);g.lineTo(x+6,-14);g.stroke()}
+ const throwAngle=st===2&&fr===1?-15:-29;
+ g.strokeStyle='#583c25';g.lineWidth=4;g.beginPath();g.moveTo(-8,-19);g.lineTo(14,throwAngle);g.stroke();
+ g.strokeStyle='#b69a66';g.lineWidth=1.4;g.beginPath();g.moveTo(14,throwAngle);g.lineTo(20,throwAngle+5);g.stroke();
+ if(st!==2||fr===0){g.fillStyle='#706963';g.beginPath();g.arc(20,throwAngle+5,3.5,0,7);g.fill()}
+ for(const x of[-17,-8,1,10,19]){g.fillStyle='#493521';g.fillRect(x,-10,3,4)}
 }
 else if(k==='fish'){g.strokeStyle='#e8e0c0';g.lineWidth=1.4;g.beginPath();g.moveTo(-r*.4,-11);g.lineTo(r*.9,-23);g.lineTo(r*.9,-12);g.stroke();g.fillStyle='#8cc0d6';g.beginPath();g.ellipse(-r*.6,-13,5,2,0,0,7);g.fill()}
 else{g.strokeStyle='#3a2a18';g.lineWidth=2.4;g.beginPath();g.moveTo(0,-11);g.lineTo(0,-38);g.stroke();pg(g,[[1,-37],[16,-27+Math.sin(ph)*1.5],[15,-17],[1,-14]],lin(g,-10,-36,12,-16,'#f4efe0','#cfc7b0'),E,.8);g.fillStyle=tc;g.fillRect(2,-27,13,3);

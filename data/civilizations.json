@@ -69,6 +69,13 @@
         "note": "Unit 1795 replaces the Cannon Galleon for the five eligible civilizations in Update 188329."
       },
       {
+        "unit": "catapultGalleon",
+        "civilizations": [7,19,20,21,31,45],
+        "buildings": ["dock"],
+        "source": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-169123/",
+        "note": "Imperial naval artillery replaces Cannon Galleons for eligible civilizations; no Chemistry prerequisite."
+      },
+      {
         "unit": "slinger",
         "civilizations": [21,45],
         "buildings": ["rng"],
