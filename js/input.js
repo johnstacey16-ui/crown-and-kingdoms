@@ -42,8 +42,9 @@ else if(!menu&&!cgo){
  if(lx||ly){cur.x=CW/2;cur.y=CH/2;cam.x+=lx*700*camspd*dt;cam.y+=ly*700*camspd*dt}
  if(!lt&&ax(3))setZoom(cameraZoomLevel(zm,ax(3),dt));
  // Preserve pointer edge scrolling without assigning the right stick to panning.
- const mouse=typeof desktopInput!=='undefined'&&desktopInput.active;
- const ex=mouse?0:cur.x<20?-.8:cur.x>CW-20?.8:0,ey=mouse?0:cur.y<20?-.8:cur.y>CH-20?.8:0;
+ const skipEdge=(typeof desktopInput!=='undefined'&&desktopInput.active)||
+  (typeof currentBattleReport==='function'&&currentBattleReport());
+ const ex=skipEdge?0:cur.x<20?-.8:cur.x>CW-20?.8:0,ey=skipEdge?0:cur.y<20?-.8:cur.y>CH-20?.8:0;
  cam.x+=ex*700*camspd*dt;cam.y+=ey*700*camspd*dt;
 }
 clampCam();

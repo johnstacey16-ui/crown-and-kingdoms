@@ -25,7 +25,9 @@ const desktopInput=(()=>{
   if(!active)return;
   if(!playing()){if(held.size||drag||inside||target)reset();return}
   if(menu||vpWheel||ov||cgo){held.clear();stopDrag();inside=false;return}
-  const down=(arrow,edge)=>Number(held.has(arrow)||inside&&edge);
+  // Keep a parked browser pointer from scrolling the benchmark into unexplored fog.
+  const edgePan=inside&&!(typeof currentBattleReport==='function'&&currentBattleReport());
+  const down=(arrow,edge)=>Number(held.has(arrow)||edgePan&&edge);
   const dx=down('arrowright',cur.x>CW-10)-down('arrowleft',cur.x<10);
   const dy=down('arrowdown',cur.y>CH-10)-down('arrowup',cur.y<10);
   if(dx||dy){

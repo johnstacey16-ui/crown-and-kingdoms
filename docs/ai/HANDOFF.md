@@ -2,7 +2,145 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
-## Development diagnostics · 31 December 2026 · Pending physical verification
+## Medium repeat · 31 December 2026 · Passive edge scrolling fix in development
+
+Owner reported black map without crashes. Hardware probe both ends, zero canvas losses. Exclude FPS from rendered comparisons. Initial camera Y 1572.43 versus centred 1642.5. At ticks 180/360/600 X stayed -800, Y reached -383.5, both tile bounds 0–27, ten units in bounds, none visible and all three object queues empty.
+
+At logical 1600 × 799 a stationary top-edge mouse pointer with a 100.1 ms first input step reproduced both Y values, bounds and empty queue in headless Medium. This demonstrates a mechanism, not the original input source. Suppress passive pointer and idle controller cursor edge scrolling only while a Large Battle report is active. Preserve explicit pan controls and regular gameplay. Retest after release with the pointer at the top edge. Separate from unresolved graphics context losses.
+
+```text
+LARGE BATTLE   /   MEDIUM   /   COMPLETE   /   saved
+hardware · SraKmd_arden
+1920 × 959   Zoom 1.00   default
+TICK                         180         360         600
+FPS                        59.88       59.88       30.40
+Frame ms                    16.7        16.7        32.9
+Simulation ms                3.7         5.0         7.5
+Draw ms                      4.1        11.9        14.9
+Units draw ms                0.0         0.0         0.0
+Chunk ms                     0.0         0.2         0.4
+Gap ms                       8.5         0.0         9.8
+Recent mean ms              16.7        23.4        41.4
+Recent median ms            16.7        17.1        33.7
+Recent p95 ms               16.7        33.9        83.5
+Recent max ms               16.8        83.2       133.4
+Units / buildings      192 / 121   173 / 123   132 / 124
+Visible units                  0           0           0
+Canvases                     701         701         701
+Graphics est. MiB          558.9       558.9       558.9
+Interruptions                  0           0           0
+FULL RESULTS   /   MEDIUM
+hardware · ANGLE (Microsoft, SraKmd_arden (0x0000D000) Direct3D11 vs_5_0 ps_5_0, D3D11)
+Captured 2026-12-31T10:40:26.703Z
+Canvas loss ticks   none
+End adapter probe   hardware · ANGLE (Microsoft, SraKmd_arden (0x0000D000) Direct3D11 vs_5_0 ps_5_0, D3D11)
+First world view   {"tick":3,"cameraX":-800,"cameraY":1572.4299999999998,"zoom":1,"screenWidth":1600,"screenHeight":799,"x0":35,"x1":88,"y0":35,"y1":88,"alive":192,"positioned":192,"inBounds":152,"visible":38,"onScreen":38,"queuedUnits":38,"queuedBuildings":0,"queuedResources":6,"emptyQueue":false}
+```
+
+## Medium follow-up · 31 December 2026 · Both probes SraKmd_arden, no losses
+
+Normal Edge ON requested. Owner reported no crashes. New report format. Both WebGL probes identified SraKmd_arden, which does not establish the Canvas2D path. Camera and queues matched the preceding InPrivate test (units 76/65/38 and resources 18/22/24). Late stage 32 frames in 17250.6 ms (1.86 FPS versus 4.92 InPrivate with unknown adapter). Late unit reads 2112.3 ms, cleanup 376.4 ms. Tick 360 unit read 173.4 ms and unit canvas 98.9 ms. Tick 600 had a 334.4 ms untracked gap. Stability and slow frames remain separate issues. Repeat Medium in the same session to test carry-over.
+
+```text
+LARGE BATTLE   /   MEDIUM   /   COMPLETE   /   saved
+hardware · SraKmd_arden
+1920 × 959   Zoom 1.00   default
+TICK                         180         360         600
+FPS                         3.00        1.58        2.31
+Frame ms                   333.4       634.0       433.7
+Simulation ms               28.4        66.6        39.2
+Draw ms                    205.5       476.3        57.5
+Units draw ms              147.7       362.8        37.1
+Chunk ms                     0.3         1.2         0.4
+Gap ms                      99.4        89.2       336.1
+Recent mean ms             154.6       369.5       567.2
+Recent median ms           100.1       250.3       442.1
+Recent p95 ms              500.4      1000.8      1201.1
+Recent max ms              583.9      1952.0      1952.0
+Units / buildings      192 / 121   173 / 123   132 / 124
+Visible units                 76          65          38
+Canvases                     825         964        1007
+Graphics est. MiB          573.4       582.5       585.9
+Interruptions                  0           0           0
+FULL RESULTS   /   MEDIUM
+hardware · ANGLE (Microsoft, SraKmd_arden (0x0000D000) Direct3D11 vs_5_0 ps_5_0, D3D11)
+Captured 2026-12-31T10:36:46.970Z
+Canvas loss ticks   none
+End adapter probe   hardware · ANGLE (Microsoft, SraKmd_arden (0x0000D000) Direct3D11 vs_5_0 ps_5_0, D3D11)
+First world view   {"tick":0,"cameraX":-800,"cameraY":1642.5,"zoom":1,"screenWidth":1600,"screenHeight":799,"x0":37,"x1":90,"y0":37,"y1":90,"alive":192,"positioned":192,"inBounds":152,"visible":38,"onScreen":38,"queuedUnits":38,"queuedBuildings":0,"queuedResources":6,"emptyQueue":false}
+```
+
+## Medium follow-up · 31 December 2026 · New diagnostics confirmed
+
+Requested InPrivate with acceleration ON. Owner reported zero crashes. No canvas losses. Both adapter probes unavailable, so actual rendering path unknown. Camera held at (-800, 1642.5). Queued units 76/65/38, resources 18/22/24, buildings 0/0/0. No empty queues. Late 45 frames in 9142.2 ms (4.92 FPS) versus 51 in 8842 ms (5.77 FPS) on prior interrupted run. Do not attribute stability to cache or profile from one run. Compare the same updated report in regular Edge after a full restart with the same settings.
+
+```text
+LARGE BATTLE   /   MEDIUM   /   COMPLETE   /   saved
+unconfirmed · adapter unavailable
+1920 × 959   Zoom 1.00   default
+TICK                         180         360         600
+FPS                         9.99        6.66        5.45
+Frame ms                   100.1       150.2       183.5
+Simulation ms               15.7        20.7         7.1
+Draw ms                     67.8        65.0        96.3
+Units draw ms               45.7        46.8        79.8
+Chunk ms                     0.2         0.6         1.0
+Gap ms                      16.4        63.6        79.6
+Recent mean ms             131.7       132.1       212.4
+Recent median ms            66.7        91.8       175.2
+Recent p95 ms              383.8       333.6       417.2
+Recent max ms              900.9       517.2       600.6
+Units / buildings      192 / 121   173 / 123   132 / 124
+Visible units                 76          65          38
+Canvases                     804        1013        1038
+Graphics est. MiB          574.0       582.8       585.7
+Interruptions                  0           0           0
+FULL RESULTS   /   MEDIUM
+unconfirmed · adapter unavailable
+Captured 2026-12-31T07:56:16.150Z
+Canvas loss ticks   none
+End adapter probe   unconfirmed · adapter unavailable
+First world view   {"tick":1,"cameraX":-800,"cameraY":1642.5,"zoom":1,"screenWidth":1600,"screenHeight":799,"x0":37,"x1":90,"y0":37,"y1":90,"alive":192,"positioned":192,"inBounds":152,"visible":38,"onScreen":38,"queuedUnits":38,"queuedBuildings":0,"queuedResources":6,"emptyQueue":false}
+```
+
+## Xbox Medium follow-up · 31 December 2026 · Legacy report format confirmed
+
+Owner reported three recoverable black screens, the first before pressing Resume. Five canvas losses at ticks 0, 127, 127, 219, 219. A tick-zero loss also appeared on the prior hardware Medium retry. Active combat was not required for this first observed interruption. All three captures completed. No end adapter, camera, queue or per-canvas event rows in the pasted scorecard despite capture after #328. Reopened report matched the original text and capture time exactly. Parsed raw JSON lacks startedMs, contextEvents, firstView, endRenderer and all checkpoint view objects. This run used the older report format. Cache or tab reuse is possible but unproven. The last stored loss at 219 references a prior completed frame at tick 211 (951 ms interval, 530.3 ms draw, 765 canvases). The separate 3-canvas snapshot at loss may reflect recovery cleanup. No causal attribution. Next isolate the client with a fresh InPrivate Medium run, preserving normal-profile data. Do not infer canvas identity or adapter continuity from this paste.
+
+```text
+LARGE BATTLE   /   MEDIUM   /   COMPLETE   /   saved
+hardware · SraKmd_arden
+1920 × 959   Zoom 1.00   default   Loss ticks 127, 219, 219
+TICK                         180         360         600
+FPS                         4.99       20.00        7.50
+Frame ms                   200.3        50.0       133.4
+Simulation ms               24.1         6.8        30.2
+Draw ms                    144.5        13.3        20.9
+Units draw ms              119.7         4.3        10.8
+Chunk ms                     0.3         0.2         0.5
+Gap ms                      31.5        29.7        81.7
+Recent mean ms             769.5       189.6       156.0
+Recent median ms           375.4        66.7       133.5
+Recent p95 ms             2485.7       734.0       333.7
+Recent max ms             2485.7      1367.9       467.1
+Units / buildings      192 / 121   173 / 123   132 / 124
+Visible units                 76          65          38
+Canvases                     635         990        1028
+Graphics est. MiB          548.9       581.3       585.3
+Interruptions                  3           5           5
+FULL RESULTS   /   MEDIUM
+hardware · ANGLE (Microsoft, SraKmd_arden (0x0000D000) Direct3D11 vs_5_0 ps_5_0, D3D11)
+Captured 2026-12-31T07:48:57.894Z
+Canvas loss ticks   0, 127, 127, 219, 219
+```
+
+## Released diagnostics · 31 December 2026 · Pending physical verification
+
+Owner approved #327 and release #328. Development 0a5bc606e517037b90217c7aea3835386a078651 passed [validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52925159942) with 2475 focused tests and [release checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52925193970). Local Series S suite 36/36. Production b14f945f06556f1fb5ed1123cfa51ab46c4611dd has no file differences from the candidate. [Vercel status](https://vercel.com/acme-a675/crown-and-kingdoms/3CMb1JZU4Lf99p4VU4p591fJAM8N) successful via GitHub. Direct connector returned 404. Development fast-forward verified. Previous production 585511de8c8f69f7b1f4703e0103c1cb67ad2422.
+
+Public cloud Chrome Medium completed with first view at tick 7, queued units 76 / 65 / 42, empty queue false throughout and final adapter unavailable. This is browser smoke evidence only.
+
+Local headless experiment at 1920 × 959, default zoom, 30 control and simulation steps per second, no stick input. Fresh Medium started centred. A deliberately bottom-centred cursor (960,959) triggered edge scrolling. Camera Y moved from 1562.5 to 3600.5 by tick 180. At 180/360/600 each sample had 10 units in bounds but zero passing visibility, no queued units, buildings or resources. Centred control queued 76 / 65 / 42. This reproduces empty queues, not a confirmed cause for the Xbox black map or graphics losses. Next physical test is fresh Edge ON Medium.
 
 John confirmed the first ON Medium attempt followed ON Small without restarting Edge and he did not touch the sticks. The black map with visible UI remains unexplained. The prior run’s losses could matter. Camera coordinates and actual queue lengths were not captured then, so neither camera state nor adapter fallback is established.
 

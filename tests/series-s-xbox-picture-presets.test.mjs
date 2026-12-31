@@ -610,3 +610,27 @@ test('paired canvas events survive partial restoration without extra adapter pro
  assert.equal(report().contextEvents.at(-1).event,'restored');
  assert.equal(report().lossTicks.length,2);
 });
+
+test('battle report fixture ignores passive edge scrolling but keeps deliberate camera controls',()=>{
+ const {run,listeners}=game();
+ run("battlePreset=()=>({size:'medium',perTeam:48,targets:[30,30,30,30]});innerWidth=1600;innerHeight=799;rs()");
+ assert.equal(run('loadSeriesSLargeBattleSave()'),true);
+ run("mode='play';cur.y=1");
+ const y=run('cam.y');
+ run('playCtl(0.1)');
+ assert.equal(run('cam.y'),y,'idle controller cursor');
+ run('pad={axes:[0,-1,0,0],buttons:[]};playCtl(0.1)');
+ assert.ok(run('cam.y')<y,'stick still pans');
+ run('pad=null;ctr(W/2,H/2);desktopInput.activate()');
+ listeners.get('pointermove')({target:run('cv'),pointerType:'mouse',clientX:640,clientY:1});
+ assert.ok(run('cur.y')<10);
+ run('for(let i=0;i<180;i++)desktopInput.frame(1/30);drawWorld()');
+ assert.equal(run('cam.y'),y,'stationary pointer at top edge');
+ assert.ok(run('GRAPHICS_TRACE.frame.view.queuedUnits')>0);
+ run("desktopInput.keydown({key:'ArrowUp',preventDefault(){}});desktopInput.frame(.1)");
+ assert.ok(run('cam.y')<y,'arrow key still pans');
+ run("desktopInput.reset();perfTestMatch=0;ctr(W/2,H/2)");
+ listeners.get('pointermove')({target:run('cv'),pointerType:'mouse',clientX:640,clientY:1});
+ run('desktopInput.frame(.1)');
+ assert.ok(run('cam.y')<y,'regular matches still edge scroll');
+});
