@@ -80,6 +80,7 @@
       field.terrainCharted=hasCircumnavigation(team,world);
       field.startingEnemyTownCenters=startingEnemyTownCenters(world,team,sight,width).map(({x,y})=>({x,y}));
       field.revealedEnemyCastles=revealedEnemyCastles(world,team,sight,width);
+      field.treasonKings=activeTreasonKings(team,world).filter(position);
       field.startingRelics=startingRelicMarkers(world,team,sight,width).map(({x,y})=>({x,y}));
       for(let i=0;i<sight.length;i++)if(sight[i]||(includeChart&&field.terrainCharted)){
         if(sight[i])field.visible.push(i);

@@ -7,8 +7,8 @@ function fogOffsets(radius){
  return FOG_OFFSETS[r];
 }
 function fog(){S.vs.fill(0);const m=(e,r)=>{const h=(e.s||0)/2,cx=(e.x+h)|0,cy=(e.y+h)|0,a=fogOffsets(r);for(let i=0;i<a.length;i++){const x=cx+a[i][0],y=cy+a[i][1];if(x>=0&&x<W&&y>=0&&y<H)S.vs[y*W+x]=S.ex[y*W+x]=1}};
-const sharesVision=t=>t===0||diplomacyRelation(0,t)==='ally';
-for(const u of S.us)if(sharesVision(u.t)&&u.hp>0)m(u,unitSight(u));
+const spies=hasSharedSpies(0),sharesVision=t=>spies||t===0||diplomacyRelation(0,t)==='ally';
+for(const u of S.us)if(sharesVision(u.t)&&u.hp>0&&!u.ld)m(u,unitSight(u));
 for(const b of S.bs)if(sharesVision(b.t)&&b.hp>0)m(b,buildingSight(b))}
 const MC={sh:[95,159,196],w:[47,106,153],t:[30,90,30],g:[232,192,48],s:[150,160,160],f:[210,60,60],l:[75,135,60],k:[0,0,0]};
 function mmUp(){const d=mmd.data,charted=hasCircumnavigation(0);for(let i=0;i<W*H;i++){let c=MC.k,f=1;if(S.ex[i]||charted){const n=S.ex[i]?S.nd[i]:null;c=S.wt[i]===2?MC.sh:S.wt[i]?MC.w:n&&n.amt>0?n.k==='w'?MC.t:n.k==='g'?MC.g:n.k==='s'?MC.s:MC.f:MC.l;if(!S.vs[i])f=.6}
@@ -45,6 +45,12 @@ function drawStartingTownCenterMarker(context,x,y,size){
  context.strokeStyle='#f08276';context.lineWidth=1.5;
  context.strokeRect(x-size,y-size,size*2,size*2);
 }
+function drawTreasonMarker(context,x,y,r,time){
+ if(Math.floor(time*4)%2)return;
+ context.strokeStyle='#ff463a';context.lineWidth=2;
+ context.beginPath();context.moveTo(x-r,y-r);context.lineTo(x+r,y+r);
+ context.moveTo(x-r,y+r);context.lineTo(x+r,y-r);context.stroke();
+}
 function drawRelicMapMarker(context,x,y,r,historical){
  context.beginPath();
  context.moveTo(x,y-r);context.lineTo(x+r,y);context.lineTo(x,y+r);context.lineTo(x-r,y);
@@ -76,6 +82,7 @@ if(mmM===0){
   drawRelicMapMarker(X,x,y,3+big,false);
  }
 }
+if(mmM!==1)for(const king of activeTreasonKings(0,S)){const [x,y]=w2m(r,king.x,king.y);drawTreasonMarker(X,x,y,4+big,S.t)}
 if(vm===5){const P=w2m(r,W/2,H/2);X.strokeStyle='#f2d28a';X.lineWidth=2;X.beginPath();X.arc(P[0],P[1],3+big,0,Math.PI*2);X.stroke();X.fillStyle='#f2d28a';X.fillRect(P[0]-1-big,P[1]-1-big,2+big*2,2+big*2)}
 if(S.ping&&S.t-S.ping.t<6){const P=w2m(r,S.ping.x,S.ping.y),rr=6+((S.t*6)%10);X.strokeStyle='#ff3030';X.lineWidth=2;X.beginPath();X.arc(P[0],P[1],rr,0,7);X.stroke()}
 if(S.flare&&S.t-S.flare.t<3){const P=w2m(r,S.flare.x,S.flare.y);X.strokeStyle='#fff';X.lineWidth=2;X.beginPath();X.arc(P[0],P[1],5+((S.t*8)%12),0,7);X.stroke()}

@@ -141,4 +141,6 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Artillery 54a00e0: source cohorts and shared profiles own rank, local/peer hull visuals and unique bonuses.
 
-2026-12-31 · Civic base 54a00e0: derive extended sight consistently; quote tribute fees atomically, preserve Market gate and reserves; paid research and save checks.
+2026-12-31 · Civic 3fd2d87: sight and atomic tribute fees share rules, market gate and reserves.
+
+2026-12-31 · Intelligence base 3fd2d87: reprice orders, isolate king markers from sight and targets, expire deterministically.

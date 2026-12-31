@@ -122,8 +122,27 @@ function researchEffectiveAge(b,k,civs=S?.civ){
 function isMonasteryResearchSite(b){
  return b?.k==='monastery'||b?.k==='fchurch';
 }
+// Source intelligence: Spies belongs to Random Map; Regicide substitutes Treason.
+const TREASON_DURATION=5;
+const SPIES_WORKFORCE=new Set(['vil','fish','cart','cog','trn']);
+function intelligenceCost(team,world=S){
+ // C&K diplomacy is dynamic; currently shared vision excludes allies from the price.
+ const count=(world?.us||[]).filter(u=>u.hp>0&&u.t!==team&&u.t>=0&&u.t<world.teamN&&
+  world.dip?.[team]?.[u.t]!=='ally'&&SPIES_WORKFORCE.has(u.k)).length;
+ return Math.max(200,Math.min(30000,200*count));
+}
+function hasSharedSpies(team,world=S){
+ return (world?.tech||[]).some((tech,t)=>tech?.spies===1&&(t===team||world.dip?.[team]?.[t]==='ally'));
+}
+function activeTreasonKings(team,world=S){
+ if(intelligenceResearchMode(world)!=='treason'||!(world?.tech||[]).some((tech,t)=>
+  Number.isFinite(tech?.treasonUntil)&&tech.treasonUntil>world.t&&(team===t||world.dip?.[team]?.[t]==='ally')))return [];
+ return (world.us||[]).filter(u=>u.hp>0&&u.k==='king'&&u.t!==team&&(world.dip?.[team]?.[u.t]??'enemy')==='enemy')
+  .map(u=>{const e=u.ld||u;return {x:e.x+(e.s||0)/2,y:e.y+(e.s||0)/2}});
+}
 function researchCost(b,k,civs=S?.civ,world=S){
- const cost=TE[k]?.cost||{},index=civs?.[b?.t];
+ if(k==='treason')return {g:400}; // repeatable fee, not a civilization-discounted upgrade
+ const cost=k==='spies'?{g:intelligenceCost(b.t,world)}:TE[k]?.cost||{},index=civs?.[b?.t];
  if(b?.k==='smith'&&Number.isInteger(index)&&CIV[index]?.n==='Spanish'&&cost.g)
   return {...cost,g:0};
  if(automaticAgeResearch(index).includes(k))return {};
@@ -205,6 +224,11 @@ function research(b,k){
 
  if(!can(t,d.cost))return reject('Not enough resources');
  pay(t,d.cost);
+ if(k==='treason'){
+  S.tech[t].treasonUntil=S.t+TREASON_DURATION;
+  if(t===0){note('Enemy kings revealed on the minimap');sfx('tech')}
+  return true;
+ }
  if(instantResearch(civ,k)){
   S.tech[t][k]=1;
   applyTechnologyUnitStats(b,d);
@@ -216,7 +240,7 @@ function research(b,k){
  return true;
 }
 
-function instantResearch(civ,k){return civ===18&&k==='loom'}
+function instantResearch(civ,k){return k==='treason'||civ===18&&k==='loom'}
 
 const FRANK_MILL_AGES=Object.freeze({coll:1,plow:2,crop:3});
 const FRANK_MILL_RESEARCH=Object.freeze(Object.keys(FRANK_MILL_AGES));
@@ -249,6 +273,7 @@ function researchAutomaticPrerequisite(civ,k){
  return civ===24&&k==='bombardTower'?'chem':null;
 }
 function researchIsCompleted(team,k,world=S){
+ if(k==='treason')return false;
  const tech=world?.tech?.[team],trigger=researchAutomaticPrerequisite(world?.civ?.[team],k);
  return !!(tech?.[k]||k==='eagleWarrior'&&tech?.eliteEagle||trigger&&tech?.[trigger]);
 }

@@ -22,7 +22,8 @@
         width > 1024 || height > 1024 || !Array.isArray(world.us) || !Array.isArray(world.bs))
       throw Error('Invalid team visibility');
     const cells = new Uint8Array(width * height);
-    const shares = t => t === team || world.dip?.[team]?.[t] === 'ally';
+    const spies=hasSharedSpies(team,world);
+    const shares = t => spies || t === team || world.dip?.[team]?.[t] === 'ally';
     function reveal(e, radius) {
       if (!e || !(e.hp > 0) || e.ld || !shares(e.t) ||
           !Number.isFinite(e.x) || !Number.isFinite(e.y)) return;

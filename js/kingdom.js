@@ -1167,6 +1167,14 @@ const GAMBESONS_CIVS=new Set(['Danes','Saxons','Varangians','Jurchens','Khitans'
  'Byzantines','Celts','Dravidians','Franks','Georgians','Japanese','Persians','Portuguese',
  'Saracens','Sicilians','Slavs','Spanish','Teutons']);
 const NO_SQUIRES=new Set(['Celts','Gurjaras','Khmer','Magyars','Portuguese']);
+function intelligenceResearchMode(world=S){
+ const current=typeof S!=='undefined'&&world===S;
+ const victory=current?vm:world?.victoryMode??0;
+ const variant=current?gameMode:world?.gameMode??0;
+ if(current?cmp:world?.campaign)return null;
+ if(victory===3)return 'treason';
+ return variant===1?null:'spies';
+}
 const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civs})=>{
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
  const naval=typeof navalOverhaulActive==='function'?navalOverhaulActive(index):index===27;
@@ -1183,7 +1191,8 @@ const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civ
   (k!=='carvelHull'||CARVEL_HULL_CIVS.includes(index))&&
   (k!=='demolitionShip'||demolitionLineActive(index))&&(k!=='heavyDemolition'||HEAVY_DEMOLITION_CIVS.includes(index))&&(k!=='clinkerConstruction'||index!==49)&&
   (k!=='heatedShot'||HEATED_SHOT_CIVS.includes(index))&&
-  (k!=='siphons'||SIPHONS_CIVS.includes(index))&&(k!=='incendiaries'||INCENDIARIES_CIVS.includes(index))&&(k!=='shipwright'||SHIPWRIGHT_CIVS.includes(index))&&(k!=='sappers'||SAPPERS_CIVS.includes(index)));
+  (k!=='siphons'||SIPHONS_CIVS.includes(index))&&(k!=='incendiaries'||INCENDIARIES_CIVS.includes(index))&&(k!=='shipwright'||SHIPWRIGHT_CIVS.includes(index))&&(k!=='sappers'||SAPPERS_CIVS.includes(index))&&
+  (!['spies','treason'].includes(k)||k===intelligenceResearchMode(world)));
  const allowed=c&&CIV_ARCHERY_RESEARCH[c.n];
  const available=b.k==='rng'&&allowed!==undefined
   ?l.filter(k=>!ARCHERY_RESEARCH_KEYS.has(k)||allowed.includes(k==='xbow'?'x':k==='arb'?'a':'t'))

@@ -392,6 +392,8 @@ function aiUniversityDefences(k,bl,humanShips){
 // The production planner checks availability and budget. These rules decide
 // whether the army, workforce or buildings can use an available upgrade.
 function aiResearchHasDemand(t,k,{my,arm,vil,bl,humanShips},resources){
+ // AI currently has no intelligence-limited target selection or minimap UI.
+ if(k==='spies'||k==='treason')return false;
  const hasWorkerGroup=resource=>vil.filter(u=>
   u.hp>0&&!u.ld&&u.o==='g'&&u.ct===resource).length>=3;
  if(AI_UNIVERSITY_DEFENCES.has(k))return aiUniversityDefences(k,bl,humanShips).length>0;
