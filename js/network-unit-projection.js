@@ -6,7 +6,7 @@
   'use strict';
   const economicUnits=new Set(['vil','fish','cart','cog']);
   // Derive unique troop labels from the same roster as the local tech tree.
-  const rankLabels=new Set(['eagle','eagleScout','champi','fireLancer','rocketCart','genitour','mountedXbow','varangian',
+  const rankLabels=new Set(['kona','bolas','eagle','eagleScout','champi','fireLancer','rocketCart','genitour','mountedXbow','varangian',
     'knight','footkonnik','rathaM','longship','turtle','caravel','shrivamsha']);
   if(typeof CIV!=='undefined')for(const civ of CIV)rankLabels.add(civ.uu);
   function overviewRole(entity,isBuilding){
@@ -76,6 +76,7 @@
       const field=view.battlefield;
       field.terrainCharted=hasCircumnavigation(team,world);
       field.startingEnemyTownCenters=startingEnemyTownCenters(world,team,sight,width).map(({x,y})=>({x,y}));
+      field.revealedEnemyCastles=revealedEnemyCastles(world,team,sight,width);
       field.startingRelics=startingRelicMarkers(world,team,sight,width).map(({x,y})=>({x,y}));
       for(let i=0;i<sight.length;i++)if(sight[i]||(includeChart&&field.terrainCharted)){
         if(sight[i])field.visible.push(i);

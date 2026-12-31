@@ -14,13 +14,13 @@ function aiLandCounterOrder(civ,composition,powderThreat,owned){
  if(civ===10||civ===24)antiInfantry.unshift('rocketCart');
  const plans=[
   {threat:powderThreat,minimum:2,units:['condottiero']},
-  {threat:humanCav,minimum:2,units:antiCavalry},
+  {threat:humanCav,minimum:2,units:civ===45?['bolas',...antiCavalry]:antiCavalry},
   {threat:meso?humanRanged:0,minimum:3,units:['eagleScout','eagle']},
-  {threat:civ===21?humanRanged:0,minimum:3,units:['champi']},
+  {threat:civ===21||civ===45?humanRanged:0,minimum:3,units:['champi']},
   {threat:civ===18?humanRanged:0,minimum:3,units:['huskarl']},
   {threat:humanRanged,minimum:3,units:['ghulam']},
   {threat:humanRanged,minimum:3,units:['genitour','skirm','knight','cata']},
-  {threat:humanSiege,minimum:1,units:meso?['eagleScout','eagle']:civ===21?['champi']:civ===40?['knight','mil','legionary','scout']:['knight','mil','scout']},
+  {threat:humanSiege,minimum:1,units:meso?['eagleScout','eagle']:civ===45?['kona','champi']:civ===21?['champi']:civ===40?['knight','mil','legionary','scout']:['knight','mil','scout']},
   {threat:civ===17?humanInf:0,minimum:4,units:['cavarch']},
   {threat:humanInf,minimum:4,units:antiInfantry}
  ];

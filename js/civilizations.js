@@ -180,7 +180,13 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  ut:{k:'ut44',n:'Thalassocracy',cost:{f:300,g:300},t:40,age:2,fx:t=>{S.tech[t].thalassocracy=1}},
  ut2:{k:'ut44p',n:'Forced Levy',cost:{f:850,g:500},t:40,age:3,fx:t=>{S.tech[t].forcedLevy=1}},
  elite:{k:'eliteKarambit',n:'Elite Karambit Warrior',cost:{f:900,g:600},t:40,age:3,
-  hpb:{karambit:10},atkb:{karambit:1},armor:{m:1}}}];
+  hpb:{karambit:10},atkb:{karambit:1},armor:{m:1}}},
+{n:'Mapuche',uu:'kona',teamEconomic:{counterSight:2},
+ d:'Foragers deposit 25% extra berries. Settlements train Spearmen and Skirmishers. Infantry, Slingers and Skirmishers gain 5/10/15 HP by age. Mounted troops earn 3 gold per military kill. Enemy Castles are marked on the map. Allied Spearmen and Skirmishers gain 2 sight.',
+ fx:t=>{},
+ ut:{k:'ut45',n:'Malon',cost:{f:300,g:350},t:40,age:2,fx:t=>{}},
+ ut2:{k:'ut45p',n:'Butalmapu',cost:{f:500,g:450},t:45,age:3,fx:t=>{}},
+ elite:{k:'eliteKona',n:'Elite Kona',cost:{f:800,g:800},t:45,age:3,hpb:{kona:20},atkb:{kona:2},armor:{p:2},sight:6}}];
 CIV.forEach(c=>{TE[c.ut.k]=c.ut;if(c.ut2)TE[c.ut2.k]=c.ut2;if(c.elite)TE[c.elite.k]=c.elite});
 // Already paid Castle research can finish in older saves.
 TE.ut8={k:'ut8',n:'Zealotry',cost:{f:300,g:250},t:50,age:2,hpb:{camel:20,mamel:20}};
@@ -204,6 +210,7 @@ function uniqueTechnologyRangeBonus(kind,team,world=S){
  * Research is authorized through rsOf; these helpers only read the team's
  * confirmed research and matching unique unit. */
 function eliteUniqueUnitUpgrade(k,t,world=S){
+ if(k==='bolas')return world?.civ?.[t]===45&&world?.tech?.[t]?.eliteBolas?TE.eliteBolas:null;
  if(k==='champi')return champiTier(t,world)===3?TE.eliteChampi:null;
  // Paid allied upgrades stay with their owner after a diplomatic split.
  if(k==='genitour')return world?.tech?.[t]?.eliteGenitour?TE.eliteGenitour:null;

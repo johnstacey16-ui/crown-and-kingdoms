@@ -2,7 +2,8 @@
  * Invoked after all classic scripts have loaded. Ordinary movement retains
  * its endpoint tolerance; precise trade approaches opt out at the final tile. */
 /* Unit speed upgrades and terrain-safe movement share one owner. */
-function unitSpeed(u){
+function unitSpeed(u){return baseUnitSpeed(u)*(Number.isFinite(u.bolasSlowedUntil)&&u.bolasSlowedUntil>S.t?0.65:1)}
+function baseUnitSpeed(u){
  const tech=S.tech[u.t]||{};
  const caravan=tech.caravan&&(u.k==='cart'||u.k==='cog')?1.2:1;
  if(S.civ?.[u.t]===27&&U[u.k]?.sh){
@@ -20,7 +21,7 @@ function unitSpeed(u){
  const infantrySpeed=S.civ?.[u.t]===6&&INFARM.has(u.k)?(105+5*(S.age?.[u.t]??0))/100:
   tech.squires&&INFARM.has(u.k)?1.1:1;
  const dryDock=u.k==='thirisadai'&&tech.dryDock?1.15:1;
- const baseSpeed=u.k==='eagle'&&tech.eliteEagle?1.3:u.k==='champi'?CHAMPI_RANKS[champiTier(u.t)].speed:u.k==='camelscout'?(camelScoutFeudalProfile(u.k,u.t)?.speed??U[u.k].sp):U[u.k].sp;
+ const baseSpeed=u.k==='bolas'&&tech.eliteBolas?1.5:u.k==='eagle'&&tech.eliteEagle?1.3:u.k==='champi'?CHAMPI_RANKS[champiTier(u.t)].speed:u.k==='camelscout'?(camelScoutFeudalProfile(u.k,u.t)?.speed??U[u.k].sp):U[u.k].sp;
  return berberSpeed*dryDock*(u.k==='scout'&&tech.lcav?1.5:baseSpeed+(u.k==='ghulam'?eliteUniqueUnitUpgrade(u.k,u.t)?.speedBonus||0:0))*mountedSpeed*infantrySpeed*((u.k==='mil'&&tech.man)?(.96/.9):1)*(u.k==='vil'?1+(tech.wheel?.1:0)+(tech.handcart?.1:0):1)*((tech.fervor&&(u.k==='mon'||u.k==='warpriest'))?1.15:1)*((tech.drill&&B.siege.tr.includes(u.k))?1.5:1)*
  caravan*(u.k==='cart'&&caravanseraiAuraActive(u)?B.caravanserai.tradeAura.speed:1)*
  (S.civ?.[u.t]===12&&u.k==='batele'?1.1:1)*

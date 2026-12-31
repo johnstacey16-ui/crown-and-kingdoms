@@ -7,7 +7,7 @@ const pcGrid=(()=>{
   w:['bar','rng','stable','siege','settlement','outpost','palisade','wall','tower donjon','bombardTower','gate',null,'castle','krepost','donjon']
  };
  const train={
-  tc:['vil'],bar:['mil legionary champi','spear','varangian','eagleScout eagle'],rng:['arc xbow','skirm','cavarch mountedXbow','hcan','eled'],
+  tc:['vil'],bar:['mil legionary champi','spear','varangian','eagleScout eagle'],rng:['arc xbow','skirm','cavarch mountedXbow bolas','hcan','eled'],
   stable:['scout winged camelscout','knight shrivamsha','camel','batele','steppe'],
   siege:['ram','mang','scor','bomb houfnice','siegeTower'],castle:['unique','treb','petard'],
   monastery:['mon'],fchurch:['mon','warpriest'],market:['cart'],dock:['fish','cog','trn','gal',null,'fire','demo','cgal dromon','hulk longship turtle caravel thirisadai'],

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "inventoryVersion": "ck-current-medieval-roster-45-v1",
-  "description": "45 partial medieval civilizations (stable IDs 0–44), including Armenian and Georgian unique troops, research and combat mechanics. Mule Cart dedicated artwork and detailed automation balance, finished Fortified Church artwork, exact patch rules, original painted art and Xbox hardware acceptance remain incomplete.",
+  "inventoryVersion": "ck-current-medieval-roster-46-v1",
+  "description": "46 partial medieval civilizations (stable IDs 0–45), including Armenian and Georgian unique troops, research and combat mechanics. Mule Cart dedicated artwork and detailed automation balance, finished Fortified Church artwork, exact patch rules, original painted art and Xbox hardware acceptance remain incomplete.",
   "rulesets": [
     {
       "id": "medieval",
@@ -70,10 +70,10 @@
       },
       {
         "unit": "slinger",
-        "civilizations": [21],
+        "civilizations": [21,45],
         "buildings": ["rng"],
         "source": "https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json",
-        "note": "Unit 185 is available to the Incas in the current C&K roster. Mapuche, Muisca and Tupi remain absent from this roster."
+        "note": "Unit 185 is available to Incas and Mapuche. Muisca and Tupi remain absent from this roster."
       },
       {
         "unit": "camel",
@@ -86,10 +86,17 @@
       },
       {
         "unit": "champi",
-        "civilizations": [21],
+        "civilizations": [21,45],
         "buildings": ["bar"],
         "source": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-169123/",
-        "note": "Inca Champi infantry line; starting scout, paid ranks and Outpost construction."
+        "note": "Inca and Mapuche Champi infantry line; starting scout, paid ranks and Outpost construction."
+      },
+      {
+        "unit": "bolas",
+        "civilizations": [45],
+        "buildings": ["rng"],
+        "source": "https://www.ageofempires.com/news/the-warriors-of-the-last-chieftains",
+        "note": "Mapuche unique ranged cavalry with paid Elite upgrade and charged slowing shot."
       },
       {
         "unit": "eagleScout",
@@ -1252,6 +1259,28 @@
         "monastery": "dfrhasbim",
         "university": "mgkcbh",
         "blacksmith": "irc",
+        "infantryArmor": "cp",
+        "archerArmor": "lr",
+        "cavalryArmor": "",
+        "melee": "fib"
+      }
+    },
+    {
+      "id": 45,
+      "name": "Mapuche",
+      "uniqueUnit": "kona",
+      "uniqueTechnology": "ut45",
+      "secondUniqueTechnology": "ut45p",
+      "eliteUpgrade": "eliteKona",
+      "rulepack": "medieval",
+      "status": "partial",
+      "researchFlags": {
+        "archery": "x",
+        "coreMilitary": "phe",
+        "field": "",
+        "monastery": "dfhastm",
+        "university": "mscbh",
+        "blacksmith": "ir",
         "infantryArmor": "cp",
         "archerArmor": "lr",
         "cavalryArmor": "",

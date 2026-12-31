@@ -404,7 +404,7 @@ test('advanced mining uses eligible depots, prerequisite research and shared con
  // structures do not expose the new technologies through any research path.
  for(let civId=0;civId<run('CIV.length');civId++){
   run('S.civ[0]='+civId);
-  const mule=[41,42].includes(civId),settlement=civId===21;
+  const mule=[41,42].includes(civId),settlement=[21,45].includes(civId);
   for(const key of ['veinSurvey','quarryHaulage']){
    assert.equal(run("rsOf(mine).includes('"+key+"')"),!mule&&!settlement);
    assert.equal(run("rsOf(cartDepot).includes('"+key+"')"),mule);
@@ -956,10 +956,10 @@ test('civilizations without cavalry cannot construct an empty Stable in solo or 
  run("S.age=[1,1];S.bs=S.bs.filter(b=>b!==stable);S.nodes=[];S.el.fill(0);S.vs.fill(1);worker.x=18.5;worker.y=22.5;S.sel=[worker];mode='play';globalThis.stableOrder=()=>CK_GAME_COMMANDS.execute({type:'build',value:'stable',entities:[worker.netId],point:{x:17,y:23}},0,2)");
  const allowed=id=>run("civilizationBuildingAllowed('stable',0,["+id+"])");
  for(let id=0;id<run('CIV.length');id++){
-  const forbidden=[19,20,21].includes(id);
+  const forbidden=[19,20,21,45].includes(id);
   assert.equal(allowed(id),!forbidden,run('CIV['+id+'].n'));
  }
- for(const id of [19,20,21]){
+ for(const id of [19,20,21,45]){
   run('S.civ[0]='+id+';openMenu()');
   assert.equal(run("menu.items.some(i=>i.value==='stable')"),false,'solo build wheel omits Stable');
   assert.match(run("bLock('stable')"),/does not build Stables/);
@@ -1370,4 +1370,154 @@ test('Aztec AI buys Eagle Scouts then chooses paid Warrior research',()=>{
  run('upB(aiBar,aiBar.rs.t+1)');
  assert.equal(run('aiScout.k'),'eagle');
  assert.equal(run("trOf(aiBar).includes('eagle')"),true);
+});
+
+test('Mapuche are a selectable civilization with their actual South American production access',()=>{
+ const run=uiGame();
+ run("civ=45;startAge=0;startArmy=0;gameMode=0;cmp=null;seedOv=88232;start()");
+ assert.equal(run("S.civ[0]"),45);
+ assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='champi').length"),1);
+ run(`S.civ=[45,21];S.age=[0,0];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.el.fill(0);S.ex.fill(1);S.vs.fill(1);
+  S.res[0]={f:10000,w:10000,g:10000,s:10000};globalThis.tc=addB(0,'tc',9,9,true);globalThis.bar=addB(0,'bar',18,9,true);
+  globalThis.worker=addU(0,'vil',18.5,21.5);S.sel=[worker];mode='play'`);
+ assert.equal(run("civilizationBuildingAllowed('stable',0)"),false);
+ for(const kind of ['mill','mine','lumber'])assert.equal(run("civilizationBuildingAllowed('"+kind+"',0)"),false);
+ assert.equal(run("civilizationBuildingAllowed('settlement',0)"),true);
+ assert.equal(run("buildingUnlock('market',0,S).pre"),'settlement');
+ assert.deepEqual(snapshot(run,"trOf(bar).filter(k=>['champi','eagle','eagleScout','mil','legionary'].includes(k))"),['champi']);
+ run('openMenu()');
+ assert.equal(run("menu.items.some(i=>i.value==='settlement'&&!i.lk)"),true);
+ assert.equal(run("menu.items.some(i=>i.value==='stable')"),false);
+ assert.equal(run("CK_GAME_COMMANDS.execute({type:'build',value:'settlement',entities:[worker.netId],point:{x:17,y:22}},0,2)"),true);
+ run('globalThis.settlement=worker.tg;worker.x=settlement.x-.5;worker.y=settlement.y+.5;upU(worker,41)');
+ assert.equal(run('settlement.done'),true);
+ assert.equal(run('capOf(0)'),15);
+ assert.equal(run('ageRequirements(0).ready'),true);
+ assert.deepEqual(snapshot(run,'trOf(settlement)'),['spear','skirm']);
+ assert.deepEqual(snapshot(run,"trOf({k:'settlement',t:1})"),[]);
+ assert.equal(run("rsOf(settlement).includes('pike')"),true);
+ assert.equal(run("rsOf({k:'settlement',t:1}).includes('pike')"),false);
+ run('S.age[0]=1');
+ assert.equal(run("CK_GAME_COMMANDS.execute({type:'train',value:'spear',entities:[settlement.netId]},0,2)"),true);
+ run('globalThis.range=addB(0,"rng",35,15,true);globalThis.castle=addB(0,"castle",38,22,true);S.age[0]=2');
+ assert.ok(run("trOf(range).includes('slinger')&&trOf(range).includes('bolas')"));
+ assert.ok(run("trOf(castle).includes('kona')&&!trOf(castle).includes('knight')"));
+ assert.equal(run("trOf({k:'rng',t:1}).includes('bolas')"),false);
+ assert.equal(run("trOf({k:'castle',t:1}).includes('kona')"),false);
+ assert.equal(run("rsOf(range).includes('eliteBolas')"),true);
+ assert.equal(run("rsOf(castle).includes('eliteKona')"),true);
+});
+
+test('Mapuche deposit tracked berry food, scale infantry HP and share counter sight',()=>{
+ const run=uiGame();
+ run(`S.civ=[45,0];S.age=[0,0];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);
+  S.res[0]={f:10000,w:10000,g:10000,s:10000};globalThis.tc=addB(0,'tc',9,9,true);globalThis.settlement=addB(0,'settlement',19,20,true);
+  globalThis.worker=addU(0,'vil',18.5,20.5);globalThis.berry=addN('f',17,20,200);
+  worker.o='g';worker.ct='f';worker.tg=berry;worker.ret=0;worker.car=0;upU(worker,1)`);
+ assert.ok(run('worker.mapucheBerryCarry')>0);
+ const cargo=run('worker.car'),before=run('S.res[0].f');
+ run('worker.x=settlement.x-.5;worker.y=settlement.y+.5;worker.ret=1;worker.dropKey=dropoffKey(settlement);upU(worker,.1)');
+ assert.ok(Math.abs(run('S.res[0].f')-before-cargo*1.25)<1e-8);
+ assert.equal(run('worker.mapucheBerryCarry'),0);
+ run("globalThis.soldier=addU(0,'champi',24,24);soldier.hp-=7;globalThis.sh=addU(0,'skirm',25,24);globalThis.sl=addU(0,'slinger',26,24);globalThis.m=addU(0,'kona',28,24);globalThis.foreign=addU(1,'spear',30,24)");
+ const initial=run('mhp(soldier)'),skirm=run('mhp(sh)'),sling=run('mhp(sl)'),mounted=run('mhp(m)');
+ assert.equal(run("unitSight(foreign)"),run("unitSight({k:'spear',t:0})")-2);
+ run("setDiplomacy(0,1,'ally')");
+ assert.equal(run("unitSight(foreign)"),run("unitSight({k:'spear',t:0})"));
+ run("setDiplomacy(0,1,'enemy')");
+ for(let age=1;age<=3;age++){
+  run("tc.rs={k:'age',t:.1};upB(tc,1)");
+  assert.equal(run('S.age[0]'),age);
+  assert.equal(run('mhp(soldier)'),initial+age*5);
+  assert.equal(run('soldier.hp'),initial-7+age*5);
+  assert.equal(run('mhp(sh)'),skirm+age*5);
+  assert.equal(run('mhp(sl)'),sling+age*5);
+  assert.equal(run('mhp(m)'),mounted);
+ }
+});
+
+test('Mapuche Kona, Bolas, paid Elite ranks and mounted reward behave in live combat',()=>{
+ const run=uiGame();
+ run(`S.civ=[45,0];S.age=[3,3];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);
+  S.res[0]={f:10000,w:10000,g:10000,s:10000};globalThis.tc=addB(0,'tc',9,9,true);globalThis.castle=addB(0,'castle',18,9,true);globalThis.range=addB(0,'rng',25,9,true);
+  globalThis.k=addU(0,'kona',20,20);globalThis.b=addU(0,'bolas',25,20);globalThis.target=addU(1,'mil',27,20);globalThis.secondary=addU(1,'mil',28.1,20);k.hp-=7;b.hp-=7`);
+ assert.equal(run('mhp(k)'),125);
+ assert.equal(run('unitSpeed(k)'),1.55);
+ assert.equal(run("combatArmor(k,'p')"),3);
+ assert.equal(run('mhp(b)'),55);
+ assert.equal(run('attackRange(b)'),4);
+ const full=run("(()=>{target.hp=mhp(target);const h=target.hp;dmgT(k,target);return h-target.hp})()");
+ const wounded=run("(()=>{target.hp=20;const h=target.hp;dmgT(k,target);return h-target.hp})()");
+ assert.ok(wounded>full);
+ run('target.hp=1;globalThis.gold=S.res[0].g;dmgT(k,target);dmgT(k,target)');
+ assert.equal(run('S.res[0].g-gold'),3);
+ run("globalThis.eco=addU(1,'vil',21,20);eco.hp=1;dmgT(k,eco)");
+ assert.equal(run('S.res[0].g-gold'),3,'civilian kill yields no bounty');
+ assert.equal(run("research(castle,'eliteKona')"),true);
+ run('upB(castle,46)');
+ assert.equal(run('mhp(k)'),145);
+ assert.equal(run('k.hp'),138);
+ assert.equal(run("combatArmor(k,'p')"),5);
+ assert.equal(run("unitName('kona',0)"),'Elite Kona');
+ assert.equal(run("research(range,'eliteBolas')"),true);
+ run('upB(range,46)');
+ assert.equal(run('mhp(b)'),65);
+ assert.equal(run('b.hp'),58);
+ assert.equal(run('attackRange(b)'),5);
+ assert.equal(run('unitSpeed(b)'),1.5);
+ assert.equal(run('unitTrainingWork(b.k,0)'),28);
+ assert.equal(run("unitName('bolas',0)"),'Elite Bolas Rider');
+ // Confirm research then one deterministic charged shot and pass-through. Save
+ // before impact so the projectile markers and slow timing must survive reload.
+ assert.equal(run("research(castle,'ut45')"),true);
+ run('upB(castle,41)');
+ assert.equal(run('S.tech[0].ut45'),1);
+ run("S.us=S.us.filter(u=>u.hp>0);S.r=mk(123);globalThis.target=addU(1,'mil',27,20);secondary.hp=500;target.hp=500;launchProjectile(b,target);S.pj[0].tx=target.x;S.pj[0].ty=target.y");
+ assert.equal(run("S.pj[0].a.bolasSlow"),true);
+ assert.equal(run("S.pj[0].a.malon"),true);
+ assert.equal(run("saveG(false,'mapuche_shot')&&loadG(false,'mapuche_shot')"),true);
+ run("globalThis.b=S.us.find(u=>u.k==='bolas');globalThis.target=S.us.find(u=>u.t===1&&u.x===27&&u.hp>0);globalThis.secondary=S.us.find(u=>u.t===1&&u.x===28.1);pjs(1)");
+ assert.ok(run('target.hp')<500);
+ assert.ok(run('secondary.hp')<500);
+ assert.ok(run('target.bolasSlowedUntil')>run('S.t'));
+ assert.ok(run('unitSpeed(target)')<run('U.mil.sp'));
+ assert.equal(run("saveG(false,'mapuche_slow')&&loadG(false,'mapuche_slow')"),true);
+ run("globalThis.b=S.us.find(u=>u.k==='bolas');globalThis.target=S.us.find(u=>u.t===1&&u.x===27&&u.hp>0)");
+ assert.ok(run('unitSpeed(target)')<run('U.mil.sp'));
+ run('launchProjectile(b,target)');
+ assert.equal(run('S.pj.at(-1).a.bolasSlow'),undefined);
+ run('S.t+=4');
+ assert.equal(run('unitSpeed(target)'),run('U.mil.sp'));
+ run('S.t+=30;launchProjectile(b,target)');
+ assert.equal(run('S.pj.at(-1).a.bolasSlow'),true);
+});
+
+test('Butalmapu applies once to live allies and enemy Castle markers expose coordinates only',()=>{
+ const run=uiGame();
+ run("S.civ=[45,0];S.age=[3,3];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.vs.fill(0);globalThis.castle=addB(0,'castle',18,9,true);globalThis.enemy=addB(1,'castle',35,25,true)");
+ assert.deepEqual(snapshot(run,'revealedEnemyCastles(S,0,S.vs,W)'),[{x:37,y:27}]);
+ assert.deepEqual(snapshot(run,'revealedEnemyCastles(S,1,S.vs,W)'),[]);
+ const own=snapshot(run,"unitTrainingCost(0,'kona')"),ally=snapshot(run,"unitTrainingCost(1,'axe')");
+ assert.equal(run("research(castle,'ut45p')"),true);
+ run('upB(castle,46)');
+ assert.deepEqual(snapshot(run,"unitTrainingCost(0,'kona')"),Object.fromEntries(Object.entries(own).map(([r,n])=>[r,Math.round(n*.85)])));
+ assert.deepEqual(snapshot(run,"unitTrainingCost(1,'axe')"),ally);
+ run("setDiplomacy(0,1,'ally')");
+ assert.deepEqual(snapshot(run,"revealedEnemyCastles(S,0,S.vs,W)"),[]);
+ assert.deepEqual(snapshot(run,"unitTrainingCost(1,'axe')"),Object.fromEntries(Object.entries(ally).map(([r,n])=>[r,Math.round(n*.85)])));
+ run("setDiplomacy(0,1,'enemy')");
+ assert.deepEqual(snapshot(run,"unitTrainingCost(1,'axe')"),ally);
+});
+
+test('Mapuche AI buys its distinct castle and ranged cavalry in response to enemy composition',()=>{
+ const run=game();
+ run(`S.civ=[0,45];S.age=[2,2];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);
+ S.res[1]={f:10000,w:10000,g:10000,s:10000};globalThis.aiTC=addB(1,'tc',8,8,true);globalThis.aiRange=addB(1,'rng',14,8,true);globalThis.aiCastle=addB(1,'castle',20,8,true);
+ globalThis.v=addU(1,'vil',12,14);globalThis.aiContext={my:[v],vil:[v],arm:[],bl:[aiTC,aiRange,aiCastle],tc:aiTC,R:S.res[1],humanArmy:[],humanShips:[],navalThreatCount:0,composition:{humanCav:5,humanRanged:0,humanSiege:6,humanInf:0},relicHunt:false};
+ aiPlanMilitaryTraining(1,aiContext)`);
+ assert.equal(run('aiRange.q[0].k'),'bolas');
+ assert.equal(run('aiCastle.q[0].k'),'kona');
+ run("upB(aiRange,40);upB(aiCastle,20);S.age[1]=3;aiContext.arm=S.us.filter(u=>u.t===1&&['kona','bolas'].includes(u.k));aiContext.my=S.us.filter(u=>u.t===1)");
+ assert.equal(run("aiContext.arm.length"),2);
+ assert.ok(run("aiTechnologyPriority('eliteBolas',{...aiContext,civId:45,humanCav:5,humanRanged:0,humanInf:0,humanSiege:0})")>0);
 });

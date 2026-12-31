@@ -104,12 +104,12 @@ function applyStartingCivilizationBonuses(team){
    }
   }
  }
- if([19,20,21].includes(S.civ?.[team])&&!cmp&&gameMode===0){
+ if([19,20,21,45].includes(S.civ?.[team])&&!cmp&&gameMode===0){
   const tc=S.bs.find(b=>b.t===team&&b.k==='tc'&&b.done&&b.hp>0);
   if(tc){
    let p=spawnPos(tc);
    for(let r=1;!p&&r<=3;r++)p=spawnPos({...tc,x:tc.x-r,y:tc.y-r,s:tc.s+r*2});
-   if(p)addU(team,S.civ[team]===21?'champi':'eagleScout',p[0],p[1]);
+   if(p)addU(team,settlementCivilization(S.civ[team])?'champi':'eagleScout',p[0],p[1]);
   }
  }
  if(S.civ?.[team]===39){

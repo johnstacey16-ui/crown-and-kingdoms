@@ -242,6 +242,9 @@ if(u.ret){
  const b=u.dropKey?S.bs.find(q=>dropoffCompatible(u,q)&&dropoffKey(q)===u.dropKey):
   S.bs.find(q=>dropoffCompatible(u,q)&&d2(u.x,u.y,q)<=1.1);
  if(b&&d2(u.x,u.y,b)<=1.1){S.res[u.t][u.ct]+=u.car;
+ if(u.k==='vil'&&u.ct==='f'&&S.civ?.[u.t]===45)
+  S.res[u.t].f+=Math.min(u.car,Math.max(0,u.mapucheBerryCarry||0))*.25;
+ if(u.mapucheBerryCarry!==undefined)u.mapucheBerryCarry=0;
  if(u.k==='vil'&&u.ct==='g'&&S.civ?.[u.t]===23)
   S.res[u.t].g+=u.car*.1;
  if(u.k==='vil'&&u.ct==='f'&&u.tg?.fm&&S.civ?.[u.t]===33&&S.tech[u.t]?.ut33)
@@ -284,6 +287,10 @@ if(d2(u.x,u.y,tg)<=1.1){
   if(u.t===0)S.pl.gath+=gathered;
   if(!u.car)u.ct='f';
  }else{
+  if(u.k==='vil'&&S.civ?.[u.t]===45){
+   u.mapucheBerryCarry=u.ct==='f'&&tg.k==='f'?Math.min(u.car,Math.max(0,u.mapucheBerryCarry||0)):0;
+   if(tg.k==='f'&&!tg.an&&!tg.fm&&!tg.fi)u.mapucheBerryCarry+=gathered;
+  }
   u.car+=gathered;
   u.ct=tg.k;
  }

@@ -39,7 +39,7 @@ assert.ok(orderStart >= 0 && orderEnd > orderStart, 'The central explicit order 
 const order = html.slice(orderStart, orderEnd);
 assert.ok(order.includes('u.autoWorker=0;') && order.includes("orderResourceWork(u,tg)"),
   'Direct site gathering must override automation and retain the selected resource type');
-contains("const dk=S.civ?.[0]===21?'settlement':[41,42].includes(S.civ?.[0])&&(['w','g','s'].includes(t.k)||t.k==='f'&&t.an)?'mule':t.k==='w'?'lumber':(t.k==='g'||t.k==='s')?'mine':'mill';mk('Build '+B[dk].n+' here'",
+contains("const dk=settlementCivilization(S.civ?.[0])?'settlement':[41,42].includes(S.civ?.[0])&&(['w','g','s'].includes(t.k)||t.k==='f'&&t.an)?'mule':t.k==='w'?'lumber':(t.k==='g'||t.k==='s')?'mine':'mill';mk('Build '+B[dk].n+' here'",
   'Contextual gathering uses Inca Settlements, Mule Carts for Armenian or Georgian wood, mineral and hunt sites, and other established shortcuts');
 
 console.log('villager-site-assignment: source and controller routing checks passed');

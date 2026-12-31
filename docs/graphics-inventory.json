@@ -535,6 +535,24 @@
       "deathArt": "base-art fall transform"
     },
     {
+      "kind": "kona",
+      "name": "Kona",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
+      "kind": "bolas",
+      "name": "Bolas Rider",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
       "kind": "champi",
       "name": "Champi Scout",
       "paintedBase": false,
@@ -1615,14 +1633,14 @@
     {
       "category": "Unit base artwork",
       "state": "present",
-      "evidence": "102 playable kinds; see catalogue",
+      "evidence": "104 playable kinds; see catalogue",
       "remaining": "play-scale faction/direction review"
     },
     {
       "category": "Unit animation",
       "state": "partial",
-      "evidence": "93 of 102 kinds have painted multi-frame movement/activity art",
-      "remaining": "9 kinds, independent directions, work variants and dedicated death sheets"
+      "evidence": "93 of 104 kinds have painted multi-frame movement/activity art",
+      "remaining": "11 kinds, independent directions, work variants and dedicated death sheets"
     },
     {
       "category": "Elite unit visuals",

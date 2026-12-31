@@ -24,17 +24,7 @@ Use the same recipient lists for AI demand and combat. Test reload separately fr
 
 2026-12-30 · 0ba0d48b. Check fresh and saved map choices separately. Medium is 96×96.
 
-## 2026-12-26 — Army composition and captured buildings
-
-[014b28a](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/014b28a1e18f9d4a80c06b7132c1324b2d083aae) passed 336 local tests. Match AI demand to combat classes, count paid orders only at live sites and test actual research payments after ownership changes. The captured church fixture assigns ownership directly. Conversion and balance still need playtesting.
-
-2026-12-30 · cce3d9b2. Check rank names and visuals on both peers. Track dedicated art independently.
-
-## 2026-12-26 — Ratha orders and regeneration
-
-[768d3d2](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/768d3d214290a51725802704cfb057e58ddfd320) passed both stance transitions in the AI team loop and the 43-civilization Elite recipient check. Verify that stance changes preserve targets and cooldowns. Apply passive healing before retreat and automatic work can return early. Balance and console checks remain open.
-
-2026-12-30 · 149ae0c1. Run isolated smoke groups with explicit four-team fixtures. Keep cleanup candidates for review.
+[Archived 26 December army-composition and Ratha lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/ef15d9cceea51f5758256740b414a75257d18e17/.github/skills/browser-rts-game-dev/references/journal.md) cover paid queues, captured churches, stance transitions and regeneration.
 
 ## 2026-12-26 — Regional infantry
 
@@ -120,3 +110,5 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · Inca Champi, base 0ba1ba6, source tree 8790f5da9316. Paid infantry ranks keep injured units and queues, share named profiles across solo and authenticated play, and limit military construction to owned Outposts. Preserve old campaign/save actors; new recruitment uses Champi. Procedural art is not painted or Xbox acceptance.
 
 2026-12-31 · Eagle ranks, base 69390f2, source tree b3356ebacd66. Use a distinct Feudal scout actor, turn paid queues and living scouts into Warriors without dropping wounds or paid work, and retain old Castle save entitlement. New saves still require the paid upgrade. Dedicated Scout art and Xbox verification remain open.
+
+2026-12-31 · Mapuche integration, base ef15d9c, source tree 46e509bca824. Append stable IDs; share regional buildings and ranks without personal bonus leakage. Track berry cargo rather than source selection; retain charge markers in saves and world hashes. Separate original provisional combat tuning and missing naval/art/device acceptance from verified rules.

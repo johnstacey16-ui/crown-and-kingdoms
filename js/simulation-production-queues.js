@@ -28,6 +28,12 @@ function unitTrainingUnlock(b,kind,world=S){
  return {age:requiredAge,pre,state:reason?'locked':'available',reason};
 }
 function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip){
+ const cost=baseUnitTrainingCost(team,kind,civs,techs,ages,dip);
+ const ally=civs?.some((id,i)=>id===45&&techs?.[i]?.ut45p&&(i===team||dip?.[team]?.[i]==='ally'));
+ const discount=ally&&(kind==='bolas'||kind===CIV[civs?.[team]]?.uu);
+ return discount?Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*.85)])):cost;
+}
+function baseUnitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip){
  if(kind==='mercKipchak')return {};
  const cost=U[kind]?.cost||{};
  const unit=U[kind],age=ages?.[team];
