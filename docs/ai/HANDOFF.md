@@ -2,9 +2,11 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
-## Pending unit cache comparison · 31 December 2026
+## Production #333 unit cache comparison · 31 December 2026
 
-Development experiment only until released. Compare normal Medium with ?battleSize=medium&battleCache=read using fresh Edge starts, acceleration on, normal warmup. Only retained troop tint and crop contexts request willReadFrequently at creation. Scratch already requests it. World, HUD, cache limits and source art unchanged. Report creation requests and returned true attributes separately. Neither proves CPU backing. Compare visual quality, frame times, losses and same-session edge://gpu texture allocation failures. Upload costs could offset any gains. Physical acceptance outstanding.
+#332 candidate 422f1ecad427d16abeb423ecfbdefbb6608e3f28 passed development 52967941228 and release 52967963260 with 2479 focused tests each. Local Series S suite 40/40. Production 7980a7a444177f4c9dc4ceb5271bab80d2704a36 matched with zero file differences. [Vercel success via GitHub](https://vercel.com/acme-a675/crown-and-kingdoms/AARdAHjtc9MmuQ6UWCpoCv1NHKGn), direct lookup 404. Development fast-forward verified before this note. Rollback rollback/pre-333-7a8a917 at 7a8a917173294798735517f96eff76a6e513c4e1. Public Chrome Small saved report after tick 180 showed read mode with 306/306 tint and 190/190 crop requests reported true, normal warmup, adapter unavailable. Offline operation and physical Xbox performance unverified.
+
+ Compare normal Medium with ?battleSize=medium&battleCache=read using fresh Edge starts, acceleration on, normal warmup. Only retained troop tint and crop contexts request willReadFrequently at creation. Scratch already requests it. World, HUD, cache limits and source art unchanged. Report creation requests and returned true attributes separately. Neither proves CPU backing. Compare visual quality, frame times, losses and same-session edge://gpu texture allocation failures. Upload costs could offset any gains. Physical acceptance outstanding.
 
 ## Xbox Edge GPU evidence · 31 December 2026 after Medium normal repeat
 
