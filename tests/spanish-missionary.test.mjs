@@ -51,3 +51,32 @@ test('AI and projected authority expose the missionary as religious support, not
  r("en.o='i';en.tg=null;en.sc=0;en.faith=100;upU(en,DT)");assert.equal(r('en.o'),'v');
  assert.equal(c.act({type:'attack',entities:[r('m.netId')],target:r('e.netId')}),false);
 });
+
+test('Spanish Conquistador and paid Elite use pinned source combat and training values',()=>{
+ const c=fixture(),r=c.run;
+ r("globalThis.fort=addB(0,'castle',21,49,true);globalThis.conq=addU(0,'conq',21,20);globalThis.before={...S.res[0]};addB(0,'house',26,49,true)");
+ assert.equal(r("train(fort,'conq')"),true);
+ assert.equal(r('before.f-S.res[0].f'),75);assert.equal(r('before.g-S.res[0].g'),60);
+ assert.equal(r('fort.q[0].t'),26);assert.equal(r('mhp(conq)'),55);
+ assert.equal(r('attackRange(conq)'),6);assert.equal(r('attackReload(conq)'),2.9/1.18);
+ assert.equal(r('rangedAccuracy(conq)'),.65);assert.equal(r("combatArmor(conq,'m')"),2);assert.equal(r("combatArmor(conq,'p')"),1);
+ assert.equal(r('unitSight(conq)'),8);r("upB(fort,27);conq.hp-=5;globalThis.eliteStock={...S.res[0]}");
+ assert.equal(r("research(fort,'eliteConquistador')"),true);
+ assert.equal(r('eliteStock.f-S.res[0].f'),900);assert.equal(r('eliteStock.g-S.res[0].g'),600);
+ r("upB(fort,61)");
+ assert.equal(r('conq.hp'),65);assert.equal(r('mhp(conq)'),70);
+ assert.equal(r("researchedUnitAttackBonus('conq',0,S.tech[0])"),3);
+ assert.equal(r('unitTrainingWork(conq.k,0)'),24);assert.equal(r('rangedAccuracy(conq)'),.7);
+ assert.equal(r('unitSight(conq)'),9);assert.equal(r("combatArmor(conq,'p')"),2);
+ assert.equal(r("TE.ut14p.t"),40);
+});
+test('Spanish Cannon Galleons use paid Ballistics predictive aim rather than homing or foreign bonuses',()=>{
+ const c=fixture(),r=c.run;
+ r("globalThis.gun=addU(0,'cgal',20,20);globalThis.target=addU(1,'gal',28,20);target.p=[[28,30]];globalThis.uni=addB(0,'univ',20,49,true);S.tech[0].ballistics=0");
+ assert.equal(r('projectileAim(gun,target).ty'),20);
+ assert.equal(r("research(uni,'ballistics')"),true);
+ r("upB(uni,TE.ballistics.t+1)");
+ assert.ok(r('projectileAim(gun,target).ty>20'));
+ r("S.civ[0]=0");assert.equal(r('projectileAim(gun,target).ty'),20);
+ r("S.civ[0]=14;target.p=[]");assert.equal(r('projectileAim(gun,target).ty'),20);
+});

@@ -135,7 +135,7 @@ function combatArmor(t,cls){
  // Packing retains the last completed form until the transition finishes.
  const trebuchet=t.k==='treb',deployed=trebuchet&&t.trebPacked===false;
  const warship=typeof burmeseWarshipProfile==='function'?burmeseWarshipProfile(t.k,t.t):null;
- const baseArmor=t.k==='jian'?(cls==='p'?(t.hp<45?2:5):0):t.k==='sunJian'?4:t.k==='fireArcher'?0:t.k==='tigerCav'?(cls==='p'?4:0):t.k==='xianbei'?0:t.k==='caoCao'?3:t.k==='whiteFeather'?(cls==='p'?2:0):t.k==='liuBei'?3:t.k==='heiGuang'?(cls==='p'?3:4):t.k==='warChariot'?(cls==='p'?5:0):t.k==='tractionTreb'?(cls==='p'?8:1):t.k==='liaoDao'?(cls==='p'?1:3):t.k==='mountedTreb'?(cls==='p'?4:2):t.k==='ironPagoda'?(cls==='p'?3:1):t.k==='grenadier'?1:t.k==='louChuan'?(cls==='p'?9:0):t.k==='guecha'?(cls==='p'?3:0):t.k==='templeGuard'?1:t.k==='ibirapema'?(cls==='p'?1:2):t.k==='jomsviking'?2:t.k==='jarl'?(cls==='p'?1:2):t.k==='hearth'?(cls==='p'?4:1):t.k==='catapultGalleon'?(cls==='p'?6:0):t.k==='kona'?(cls==='p'?3:0):t.k==='bolas'?(cls==='p'?1:0):t.k==='eagleScout'?(cls==='p'?2:0):t.k==='eagle'?(cls==='p'?(ta.eliteEagle?4:3):0):t.k==='champi'?(cls==='p'?CHAMPI_RANKS[champiTier(t.t)].pierce:0):warship?(cls==='p'?warship.pierceArmor:warship.meleeArmor):t.k==='hulk'?(cls==='p'?1:HULK_TIERS[hulkTier(t.t)].meleeArmor):cls==='p'?(trebuchet?(deployed?150:8):(PRA[t.k]||0)):(trebuchet?(deployed?1:2):(MA[t.k]||0));
+ const baseArmor=t.k==='conq'?(cls==='p'?1:2):t.k==='jian'?(cls==='p'?(t.hp<45?2:5):0):t.k==='sunJian'?4:t.k==='fireArcher'?0:t.k==='tigerCav'?(cls==='p'?4:0):t.k==='xianbei'?0:t.k==='caoCao'?3:t.k==='whiteFeather'?(cls==='p'?2:0):t.k==='liuBei'?3:t.k==='heiGuang'?(cls==='p'?3:4):t.k==='warChariot'?(cls==='p'?5:0):t.k==='tractionTreb'?(cls==='p'?8:1):t.k==='liaoDao'?(cls==='p'?1:3):t.k==='mountedTreb'?(cls==='p'?4:2):t.k==='ironPagoda'?(cls==='p'?3:1):t.k==='grenadier'?1:t.k==='louChuan'?(cls==='p'?9:0):t.k==='guecha'?(cls==='p'?3:0):t.k==='templeGuard'?1:t.k==='ibirapema'?(cls==='p'?1:2):t.k==='jomsviking'?2:t.k==='jarl'?(cls==='p'?1:2):t.k==='hearth'?(cls==='p'?4:1):t.k==='catapultGalleon'?(cls==='p'?6:0):t.k==='kona'?(cls==='p'?3:0):t.k==='bolas'?(cls==='p'?1:0):t.k==='eagleScout'?(cls==='p'?2:0):t.k==='eagle'?(cls==='p'?(ta.eliteEagle?4:3):0):t.k==='champi'?(cls==='p'?CHAMPI_RANKS[champiTier(t.t)].pierce:0):warship?(cls==='p'?warship.pierceArmor:warship.meleeArmor):t.k==='hulk'?(cls==='p'?1:HULK_TIERS[hulkTier(t.t)].meleeArmor):cls==='p'?(trebuchet?(deployed?150:8):(PRA[t.k]||0)):(trebuchet?(deployed?1:2):(MA[t.k]||0));
  const building=t.s&&typeof B!=='undefined'?B[t.k]:null;
  const armorUpgrade=building?.structureTechArmor?Number(!!ta.mas)+Number(!!ta.arch):ta.arch?(cls==='s'?3:1):0;
  const weiArmor=!t.s&&cls!=='p'&&S.civ?.[t.t]===54&&ta.ut54p&&isMountedUnit(t.k)?4:0;
@@ -880,7 +880,7 @@ function britonArcherRange(u,world){
 }
 function unitSight(u,world=S){
  if(u.k==='rocketCart')return (eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.rocketCart.sight)+(typeof civilizationTeamBonusAdd==='function'?(civilizationTeamBonusAdd(u.t,'siegeSight',world)+civilizationTeamBonusAdd(u.t,'gunpowderSight',world)):0);
- if(u.k==='centurion')return eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.centurion.sight;
+ if(u.k==='centurion'||u.k==='conq')return eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U[u.k].sight;
  if(u.k==='shrivamsha')return eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.shrivamsha.sight;
  const base=u.k==='kona'?(eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.kona.sight):u.k==='champi'?CHAMPI_RANKS[champiTier(u.t,world)].sight:u.k==='hulk'?HULK_TIERS[hulkTier(u.t,world)].sight:u.k==='vil'?4:u.k==='scout'?4+2*Math.max(0,Math.min(3,world?.age?.[u.t]??2)):u.k==='wagon'?(eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.wagon.sight)+arrowSightBonus(u,world):u.k==='skirm'&&world?.tech?.[u.t]?.imperialSkirmisher?7+arrowSightBonus(u,world):u.k==='mon'?11+(world?.tech?.[u.t]?.blockPrinting?3:0):(burmeseWarshipProfile(u.k,u.t,world)?.sight??(u.k==='camelscout'?camelScoutFeudalProfile(u.k,u.t,world)?.sight:undefined)??(['fireArcher','whiteFeather','hearth','guecha','templeGuard','tarkan','fireLancer','varangian','genitour'].includes(u.k)?eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight:undefined)??U[u.k]?.sight??8)+arrowSightBonus(u,world);
  // Read the supplied host world so diplomacy also applies to peer visibility.
@@ -986,7 +986,7 @@ function rangedAccuracy(a){
  const d=U[a.k];if(!d)return 1;
  if(a.k==='treb'&&S.civ?.[a.t]===17)return d.acc+.35;
  if(S.tech[a.t]?.thumb&&TE.thumb.recipients.includes(a.k))return 1;
- if(a.k==='fireArcher'||a.k==='blackwood'||a.k==='bolas'||a.k==='arambai'||a.k==='jan')return eliteUniqueUnitUpgrade(a.k,a.t)?.accuracy??d.acc;
+ if(a.k==='fireArcher'||a.k==='blackwood'||a.k==='bolas'||a.k==='arambai'||a.k==='jan'||a.k==='conq')return eliteUniqueUnitUpgrade(a.k,a.t)?.accuracy??d.acc;
  if(a.k==='rattan'||a.k==='ratha')return eliteUniqueUnitUpgrade(a.k,a.t)?.accuracy??d.acc;
  if(a.k==='skirm'&&S.tech[a.t]?.imperialSkirmisher)return .95;
  return a.k==='xbow'&&S.tech[a.t]?.arb?.9:(d.acc??1);
@@ -1143,7 +1143,7 @@ function canCutTree(unit,techs){return unit.st!==4&&treeCuttingAttack(unit.k,tec
 function projectileAim(a,t,speedBonus=projectileSpeedBonus(a)){
  let x=t.x+(t.s||0)/2,y=t.y+(t.s||0)/2;
  const next=t.p?.[0],predict=speedBonus>0||
-  S.tech[a.t]?.ballistics&&(ARROW_WEAPONS.has(a.k)||a.k==='arambai'||a.k==='scor'||a.k==='ballistaEle');
+  S.tech[a.t]?.ballistics&&(ARROW_WEAPONS.has(a.k)||a.k==='arambai'||a.k==='scor'||a.k==='ballistaEle'||a.k==='cgal'&&S.civ?.[a.t]===14);
  if(predict&&!t.s&&!t.ld&&next&&U[t.k]){
   const dx=next[0]-t.x,dy=next[1]-t.y,length=Math.hypot(dx,dy);
   if(length>0&&Number.isFinite(length)){
