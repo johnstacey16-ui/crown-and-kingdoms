@@ -33,7 +33,10 @@ function ageAdvanceOffer(team,world=S){
 const BURGUNDIAN_ECONOMIC_TECHS=new Set(['loom','wheel','handcart','gath','carry','axe','saw','gmine','smine','veinSurvey','quarryHaulage','coll','plow','crop','guilds']);
 const VIETNAMESE_ECONOMIC_TECHS=new Set(['wheel','handcart','gath','carry','axe','saw','twoManSaw',
  'gmine','smine','veinSurvey','quarryHaulage','coll','plow','crop','caravan','guilds','fishingLines','gillnets']);
+const JURCHEN_FORTIFICATION_TECHS=new Set(['mas','arch','fw','gtow','keep','slit','murderHoles','bombardTower','hoardings','siegeEngineers']);
+function jurchenUpgrade(b,k){return b?.k==='siege'||JURCHEN_FORTIFICATION_TECHS.has(k)}
 function civilizationResearchRate(b,k,civs=S?.civ){
+ if(civs?.[b?.t]===51&&jurchenUpgrade(b,k))return 2;
  if(civs?.[b?.t]===44&&b.k==='tc'&&k==='age')return 1.66;
  return civs?.[b?.t]===28&&VIETNAMESE_ECONOMIC_TECHS.has(k)?2:1;
 }
@@ -141,6 +144,7 @@ function researchCost(b,k,civs=S?.civ,world=S){
   if(k==='eliteCgal')return BURMESE_ELITE_CANNON_RESEARCH.cost;
   if(isMonasteryResearchSite(b))return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,amount*.5]));
  }
+ if(index===51&&jurchenUpgrade(b,k)&&cost.w)return {...cost,w:Math.round(cost.w*.25)};
  if(index===48&&['bar','siege'].includes(b?.k)&&cost.g)return {...cost,g:Math.round(cost.g*.34)};
  if(index===47&&['bar','rng'].includes(b?.k)&&cost.f)return {...cost,f:cost.f*.5};
  if(index===37&&b?.k==='bar')return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,Math.ceil(amount/2)]));

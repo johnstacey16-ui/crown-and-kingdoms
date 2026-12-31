@@ -154,7 +154,7 @@ case'urumi':{
 case'staff':g.strokeStyle='#8a6a3a';g.lineWidth=2;g.beginPath();g.moveTo(hx,hyv+9);g.lineTo(hx+1,hyv-26);g.stroke();g.strokeStyle='#f2c14e';g.lineWidth=1.6;g.beginPath();g.moveTo(hx-3,hyv-22);g.lineTo(hx+5,hyv-22);g.moveTo(hx+1,hyv-27);g.lineTo(hx+1,hyv-17);g.stroke();break;
 case'scepter':g.strokeStyle='#f2c14e';g.lineWidth=1.8;g.beginPath();g.moveTo(hx,hyv+5);g.lineTo(hx+1,hyv-14);g.stroke();g.fillStyle='#e04040';g.beginPath();g.arc(hx+1,hyv-15,2.4,0,7);g.fill();break;
 case'pick':{const a=st===3?(wk>0?-1.2:.3):-.7;g.save();g.translate(hx,hyv);g.rotate(a);g.strokeStyle='#7a5a2a';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(11,0);g.stroke();g.strokeStyle='#9aa0aa';g.lineWidth=2.4;g.beginPath();g.moveTo(9,-4);g.lineTo(11,0);g.lineTo(9,4);g.stroke();g.restore();break}}}
-function mnt(g,k,tc,st,fr){const sourceKind=k;k=U[k].lk||k;const ph=fr/4*6.2832,mv=st===1,lg=mv?Math.sin(ph)*5:0,bob=mv?Math.abs(Math.sin(ph))*1.6:0,E='#1a1410',ele=k==='ele'||k==='eled'||sourceKind==='ballistaEle',cam=k==='camel'||k==='mamel'||sourceKind==='flamecamel',arm=k==='knight'||k==='cata',bc=ele?'#8a8a90':cam?'#c9a46a':k==='knight'?'#cfd0d6':k==='cata'?'#b8b8c4':k==='mgd'?'#8a5a34':'#7a5230',sc=ele?1.5:1;
+function mnt(g,k,tc,st,fr){const sourceKind=k;k=U[k].lk||k;const ph=fr/4*6.2832,mv=st===1,lg=mv?Math.sin(ph)*5:0,bob=mv?Math.abs(Math.sin(ph))*1.6:0,E='#1a1410',ele=k==='ele'||k==='eled'||sourceKind==='ballistaEle',cam=k==='camel'||k==='mamel'||sourceKind==='flamecamel',arm=k==='knight'||k==='cata'||k==='ironPagoda',bc=ele?'#8a8a90':cam?'#c9a46a':k==='knight'?'#cfd0d6':k==='cata'?'#b8b8c4':k==='mgd'?'#8a5a34':'#7a5230',sc=ele?1.5:1;
 g.save();g.scale(sc,sc);for(const q of[[-9,-1],[-4,1],[4,-1],[9,1]]){g.strokeStyle=shd(bc,.55);g.lineWidth=ele?5:3.4;g.beginPath();g.moveTo(q[0],-12-bob);g.lineTo(q[0]+q[1]*lg*.5,-6);g.lineTo(q[0]+q[1]*lg,-1);g.stroke();g.fillStyle='#2a1c10';g.beginPath();g.ellipse(q[0]+q[1]*lg+1,-.8,2.6,1.4,0,0,7);g.fill()}
 g.strokeStyle=shd(bc,.6);g.lineWidth=2;g.beginPath();g.moveTo(-13,-17-bob);g.quadraticCurveTo(-18,-12,-17,-6);g.stroke();
 g.fillStyle=lin(g,0,-24,0,-8,shd(bc,1.2),shd(bc,.7));g.beginPath();g.ellipse(0,-15-bob,14,6.5,0,0,7);g.fill();g.strokeStyle=E;g.lineWidth=.8;g.stroke();
@@ -257,7 +257,7 @@ else if(k==='husswagon'){
 }
 else if(k==='bomb'||k==='houfnice'){pg(g,[[-18,-8],[18,-8],[16,-3],[-16,-3]],wood,E,.9);g.save();g.translate(0,-14);g.rotate(-.25);g.fillStyle=lin(g,0,-6,0,6,'#9a8a5a','#4a3a1a');g.fillRect(-14,-5,32,10);g.strokeStyle=E;g.lineWidth=.9;g.strokeRect(-14,-5,32,10);g.fillStyle='#222';g.beginPath();g.ellipse(18,0,2,4.4,0,0,7);g.fill();g.restore();if(at){g.fillStyle='#ffd24a';g.beginPath();g.arc(24,-18,6,0,7);g.fill()}g.fillStyle=tc;g.fillRect(-14,-18,5,5);if(k==='houfnice'){g.fillStyle='#d1c29c';g.fillRect(2,-23,9,2);g.fillRect(-13,-19,4,3)}wheel(-11,-3,5);wheel(11,-3,5)}
 else{pg(g,[[-14,-9],[14,-9],[12,-4],[-12,-4]],wood,E,.9);g.strokeStyle='#6a4a22';g.lineWidth=3;g.beginPath();g.moveTo(-6,-12);g.quadraticCurveTo(10,-20+(at?6:0),-6,-30);g.stroke();g.strokeStyle='#ddd';g.lineWidth=.8;g.beginPath();g.moveTo(-6,-12);g.lineTo(-8+(at?-4:0),-21);g.lineTo(-6,-30);g.stroke();g.strokeStyle='#8a6a3a';g.lineWidth=2;g.beginPath();g.moveTo(-10,-21);g.lineTo(20,-21);g.stroke();pg(g,[[20,-21],[26,-21],[20,-24]],'#c9ccd2',E,.5);g.fillStyle=tc;g.fillRect(-4,-17,6,5);wheel(-9,-3,4.6);wheel(9,-3,4.6)}}
-function shp(g,k,tc,st,fr,elite=false){const E='#1a1410',r=k==='trn'?20:['gal','fire','cgal','catapultGalleon'].includes(k)?19:k==='demo'?17:15,ph=fr/4*6.2832;g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.ellipse(0,0,r+10,(r+10)/2.4,0,0,7);g.fill();
+function shp(g,k,tc,st,fr,elite=false){const E='#1a1410',r=k==='trn'?20:['gal','fire','cgal','catapultGalleon','louChuan'].includes(k)?19:k==='demo'?17:15,ph=fr/4*6.2832;g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.ellipse(0,0,r+10,(r+10)/2.4,0,0,7);g.fill();
 pg(g,[[-r*1.5,-10],[r*1.5,-10],[r*1.2,-2],[r*.9,2],[-r*.9,2],[-r*1.2,-2]],lin(g,0,-14,0,0,'#9a6a3a','#4a2a14'),E,1);g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=.7;for(let y=-8;y<0;y+=3){g.beginPath();g.moveTo(-r*1.3,y);g.lineTo(r*1.3,y);g.stroke()}g.fillStyle='#c9a24a';g.fillRect(-r*1.5,-11,r*3,2.2);
 if(k==='turtle'){
  // Original procedural armoured turtle roof and cannon, kept distinct from
@@ -318,7 +318,14 @@ else if(k==='thirisadai'){
  for(const y of[-22,-16,-10]){g.fillStyle='#222d35';g.fillRect(12,y,11,3)}
  if(st===2&&fr){g.fillStyle='#edc968';g.beginPath();g.arc(26,-19,4,0,7);g.fill()}
 }
-else if(k==='catapultGalleon'){
+else if(k==='louChuan'){
+ pg(g,[[-24,-11],[-22,-24],[-7,-24],[-5,-11]],lin(g,0,-26,0,-7,'#c79b68','#735033'),E,1);
+ pg(g,[[4,-11],[6,-31],[21,-31],[24,-12]],lin(g,0,-31,0,-8,'#ab8754','#694831'),E,1);
+ for(const y of [-15,-24]){g.fillStyle=tc;g.fillRect(7,y,14,3);}
+ for(const x of [-19,-12,9,17]){g.fillStyle='#493521';g.fillRect(x,-20,3,4);}
+ pg(g,[[0,-11],[1,-38],[4,-38],[5,-11]],'#795632',E,1);
+ g.strokeStyle='#d6bd84';g.lineWidth=3;g.beginPath();g.moveTo(1,-29);g.lineTo(st===2&&fr?19:14,st===2&&fr?-17:-39);g.stroke();
+}else if(k==='catapultGalleon'){
  // An original wooden ship-mounted throwing engine, not a cannon silhouette.
  pg(g,[[-25,-10],[-20,-20],[21,-20],[26,-11],[16,-5],[-17,-5]],
   lin(g,0,-22,0,-5,'#a67a49','#533629'),E,1);
@@ -399,6 +406,8 @@ function paintUnit(g,k,tc,st,fr,elite=false){
  if(k==='ratha'||k==='rathaM'){paintRatha(g,k,tc,st,fr);return}
  if(U[k].sh)shp(g,k,tc,st,fr,elite);else if(k==='ram'||k==='mang'||k==='scor'||k==='treb'||k==='bomb'||k==='cart'||k==='wagon'||k==='orgun'||k==='husswagon'||k==='houfnice')sgp(g,k,tc,st,fr);else if(U[k].mt||k==='scout'||k==='knight'||k==='camel'||k==='mgd'||k==='cata'||k==='ele'||k==='mamel'||k==='eled'||k==='conq')mnt(g,k,tc,st,fr);else man(g,k,tc,st,fr)}
 Object.assign(MP,{
+ ironPagoda:{cloth:'#747d83',pant:'#49443d',helm:'great',wpn:'spear',shield:'round',mail:1,tab:1,cape:'#885b43'},
+ grenadier:{cloth:'#9b6947',pant:'#523e2f',helm:'band',wpn:'kit',tab:1},
  jarl:{cloth:'#52687b',pant:'#4d4232',helm:'helm',wpn:'axe',shield:'round',mail:1,cape:'#8d5940',tab:1},
  hearth:{cloth:'#817851',pant:'#4f4939',helm:'helm',wpn:'sword',shield:'round',mail:1,tab:1,cape:'#9d7049'},
  jomsviking:{cloth:'#708896',pant:'#4f4537',helm:'helm',wpn:'spear',shield:'round',mail:1,tab:1,cape:'#765134'},

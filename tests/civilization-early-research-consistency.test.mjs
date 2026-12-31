@@ -2010,3 +2010,59 @@ test('Varangians AI selects Jarls against hostile infantry pressure',()=>{
  run("S.civ=[0,50];S.age=[2,2];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.res[1]={f:10000,w:10000,g:10000,s:10000};globalThis.aiTC=addB(1,'tc',8,8,true);globalThis.aiCastle=addB(1,'castle',20,8,true);globalThis.worker=addU(1,'vil',12,14);globalThis.aiContext={my:[worker],vil:[worker],arm:[],bl:[aiTC,aiCastle],tc:aiTC,R:S.res[1],humanArmy:[],humanShips:[],navalThreatCount:0,composition:{humanCav:0,humanRanged:0,humanSiege:0,humanInf:6},relicHunt:false};aiPlanMilitaryTraining(1,aiContext)");
  assert.equal(run('aiCastle.q[0].k'),'jarl');
 });
+
+test('Jurchens train their real regional units and get restricted earlier siege and reduced research costs',()=>{
+ const run=game();
+ run("S.civ=[51,0];S.age=[2,2];S.tech=[{},{}];globalThis.castle=addB(0,'castle',40,15,true);globalThis.range=addB(0,'rng',45,22,true);globalThis.dock=addB(0,'dock',50,24,true);globalThis.siege=addB(0,'siege',36,25,true)");
+ assert.equal(run("trOf(castle).includes('ironPagoda')&&trOf(range).includes('grenadier')&&trOf(bar).includes('fireLancer')&&trOf(range).includes('cavarch')&&!trOf(range).includes('hcan')"),true);
+ assert.equal(run("trOf(siege).includes('rocketCart')&&!trOf(siege).includes('mang')&&!rsOf(siege).includes('onager')&&trOf(stable).includes('steppe')&&!trOf(stable).includes('knight')"),true);
+ assert.equal(run("trOf(dock).includes('louChuan')&&trOf(dock).includes('hulk')&&!trOf(dock).includes('cgal')&&!rsOf(dock).includes('eliteCgal')"),true);
+ assert.equal(run("unitTrainingUnlock(range,'grenadier').state"),'available');
+ assert.equal(run("unitTrainingUnlock(dock,'louChuan').state"),'locked');
+ assert.equal(run("researchEffectiveAge(univ,'siegeEngineers')"),2);
+ assert.equal(run("civilizationResearchRate(univ,'siegeEngineers')"),2);
+ assert.equal(run("researchCost(univ,'siegeEngineers').w"),run("Math.round(TE.siegeEngineers.cost.w*.25)"));
+ assert.equal(run("research(univ,'siegeEngineers')"),true);
+ run("upB(univ,TE.siegeEngineers.t/2+1)");assert.equal(run('S.tech[0].siegeEngineers'),1);
+ run("S.civ[0]=0");assert.equal(run("trOf(range).includes('grenadier')||trOf(dock).includes('louChuan')"),false);
+ assert.equal(run("civilizationResearchRate(univ,'siegeEngineers')"),1);
+});
+
+test('Iron Pagoda blocks genuine melee once, preserves cooldown in save and hash, and gains paid Elite rank',()=>{
+ const run=game();
+ run("S.civ=[51,0];S.age=[3,3];S.tech=[{},{}];globalThis.castle=addB(0,'castle',40,15,true);globalThis.p=addU(0,'ironPagoda',20,20);globalThis.e=addU(1,'mil',21,20);globalThis.arch=addU(1,'arc',25,20)");
+ assert.equal(run('p.hp'),115);assert.equal(run("combatArmor(p,'p')"),3);
+ run('dmgT(e,p)');assert.equal(run('p.hp'),115);assert.equal(run('p.pagodaReadyAt-S.t'),40);
+ run('dmgT(e,p)');assert.ok(run('p.hp')<115);
+ const hash=run('CK_SIM_SYNC.worldCheckpoint(S,1).hash');run('p.pagodaReadyAt+=1');assert.notEqual(run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),hash);
+ run('p.pagodaReadyAt=S.t');const prior=run('p.hp');run('dmgT(arch,p)');assert.ok(run('p.hp')<prior);
+ assert.equal(run("research(castle,'eliteIronPagoda')"),true);run('upB(castle,46)');
+ assert.equal(run('mhp(p)'),140);assert.equal(run("combatArmor(p,'m')"),2);
+ run('dmgT(e,p)');assert.equal(run('p.pagodaReadyAt-S.t'),30);
+ assert.equal(run("saveG(false,'pagoda')&&loadG(false,'pagoda')"),true);
+ assert.equal(run("S.us.find(u=>u.k==='ironPagoda').pagodaReadyAt-S.t"),30);
+});
+
+test('Jurchen mounted tempo, team gunpowder sight and Fortified Bastions stay owner-scoped',()=>{
+ const run=game();
+ run("S.civ=[51,0];S.age=[1,1];S.tech=[{},{}];globalThis.sc=addU(0,'scout',20,20);globalThis.enemy=addU(1,'scout',25,20);globalThis.fl=addU(0,'fireLancer',22,20);globalThis.gr=addU(0,'grenadier',23,20);globalThis.foreign=addU(1,'grenadier',26,20)");
+ assert.ok(Math.abs(run('attackReload(sc)*1.25-attackReload(enemy)'))<1e-9);
+ assert.ok(Math.abs(run('attackReload(fl)*1.25-baseAttackReload(fl)'))<1e-9);
+ assert.equal(run('unitSight(gr)-unitSight(foreign)'),2);
+ run("S.dip=[['self','ally'],['ally','self']]");assert.equal(run('unitSight(gr)'),run('unitSight(foreign)'));
+ run("S.tech[0].ut51=1;globalThis.tower=addB(0,'tower',28,29,true);globalThis.other=addB(1,'tower',31,29,true);tower.hp-=100;other.hp-=100;tc.hp-=100");
+ const old=run('tower.hp'),foreign=run('other.hp'),economy=run('tc.hp');
+ run('upB(tower,6);upB(other,6);upB(tc,6)');assert.equal(run('tower.hp'),old+50);assert.equal(run('other.hp'),foreign);assert.equal(run('tc.hp'),economy);
+});
+
+test('Louchuan uses distinct target profiles and Thunderclap affects only hostile troops once',()=>{
+ const run=game();
+ run("S.civ=[51,0];S.age=[3,3];S.tech=[{ut51p:1},{}];globalThis.ship=addU(0,'louChuan',20,20);globalThis.guard=addU(1,'mil',25,20);globalThis.ram=addU(1,'ram',27,20);globalThis.friend=addU(0,'mil',30,20);globalThis.foe=addU(1,'mil',30,21);globalThis.gr=addU(0,'grenadier',30,20)");
+ run('ship.tg=guard');assert.equal(run('attackRange(ship)'),6);run('ship.tg=ram');assert.equal(run('attackRange(ship)'),10);
+ run('launchProjectile(ship,guard);launchProjectile(ship,ram)');assert.equal(run('S.pj[0].a.louStone'),false);assert.equal(run('S.pj[1].a.louStone'),true);
+ assert.equal(run("saveG(false,'lou')&&loadG(false,'lou')"),true);
+ assert.equal(run('S.pj[0].a.louStone'),false);assert.equal(run('S.pj[1].a.louStone'),true);
+ run("globalThis.friend=S.us.find(u=>u.t===0&&u.k==='mil');globalThis.foe=S.us.find(u=>u.t===1&&u.k==='mil'&&u.x===30);globalThis.gr=S.us.find(u=>u.k==='grenadier');gr.hp=0");
+ const fh=run('friend.hp'),eh=run('foe.hp');run('finishCombatDeath(foe,gr)');assert.equal(run('foe.hp'),eh-6);assert.equal(run('friend.hp'),fh);
+ run('finishCombatDeath(foe,gr)');assert.equal(run('foe.hp'),eh-6);
+});

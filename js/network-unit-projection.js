@@ -105,7 +105,7 @@
         view.battlefield.relics.push({x:point.x,y:point.y,carried:!!q.c,...(q.c?{}:{id:'r'+index})});
     }
     if(sight)for(const p of world.pj||[])if(p&&!p.dead&&position(p)&&sight[Math.floor(p.y)*width+Math.floor(p.x)])view.battlefield.projectiles.push({x:p.x,y:p.y,
-      style:typeof projectileVisualStyle==='function'?projectileVisualStyle(p.a?.k):'arrow',heading:typeof projectileVisualHeading==='function'?projectileVisualHeading(p):null});
+      style:typeof projectileVisualStyle==='function'?projectileVisualStyle(p.a?.k,p.a?.louStone):'arrow',heading:typeof projectileVisualHeading==='function'?projectileVisualHeading(p):null});
     return view;
   }
   root.CK_UNIT_PROJECTION=Object.freeze({project});

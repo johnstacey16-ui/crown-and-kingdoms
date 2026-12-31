@@ -5,8 +5,9 @@ import vm from 'node:vm';
 const src = readFileSync(new URL('../js/simulation-combat-bonuses.js', import.meta.url), 'utf8');
 const a = src.indexOf('function projectileImpactDistanceSquared(');
 const b = src.indexOf('\n/* Combat target index and defensive/siege targeting.', a);
+const thunder = src.match(/^function jurchenThunderclap\(.*\}$/m);
 const speed = src.match(/^function projectileSpeed\(.*\}$/m);
-assert.ok(a >= 0 && b > a && speed);
+assert.ok(a >= 0 && b > a && speed && thunder);
 const S = { pj: [], us: [], bs: [] };
 const U = { arc: { rng: 5, spl: 0 } };
 let hits = 0;
@@ -15,7 +16,7 @@ const context = {
   compactNotFlag: (array, flag) => { for (let i = array.length - 1; i >= 0; i--) if (array[i][flag]) array.splice(i, 1); },
 };
 vm.createContext(context);
-vm.runInContext(speed[0] + '\n' + src.slice(a, b), context);
+vm.runInContext(speed[0] + '\n' + thunder[0] + '\n' + src.slice(a, b), context);
 const pjs = vm.runInContext('pjs', context);
 const attacker = { k: 'arc', t: 0 };
 const target = { x: 1, y: 1, t: 1, hp: 30 };

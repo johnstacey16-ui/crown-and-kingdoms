@@ -10,7 +10,7 @@ const pcGrid=(()=>{
   tc:['vil'],bar:['mil legionary champi','spear','varangian','eagleScout eagle','templeGuard ibirapema'],rng:['arc xbow','skirm','cavarch mountedXbow bolas','hcan','eled'],
   stable:['scout winged camelscout','knight shrivamsha','camel','batele','steppe'],
   siege:['ram','mang','scor','bomb houfnice','siegeTower'],castle:['unique','treb','petard'],
-  monastery:['mon','templeGuard'],fchurch:['mon','warpriest'],market:['cart'],dock:['fish','cog','trn','gal',null,'fire','demo','cgal dromon catapultGalleon','hulk longship turtle caravel thirisadai'],
+  monastery:['mon','templeGuard'],fchurch:['mon','warpriest'],market:['cart'],dock:['fish','cog','trn','gal',null,'fire','demo','cgal dromon catapultGalleon louChuan','hulk longship turtle caravel thirisadai'],
   krepost:['konnik'],donjon:['serjeant']
  };
  const monastic={e:'devotion faith',r:'heresy',v:'herbalMedicine',b:'eliteTempleGuard',
@@ -57,6 +57,7 @@ const pcGrid=(()=>{
   if(key==='c'&&kind==='stable')return find(options,'train','tarkan');
   if(key==='c'&&(kind==='bar'||kind==='siege'))return find(options,'train',kind==='bar'?'fireLancer':'rocketCart');
   if(kind==='rng'&&key==='c')return find(options,'train','genitour');
+  if(kind==='rng'&&key==='b')return find(options,'train','grenadier');
   if(kind==='rng'&&key==='g')return find(options,'train','slinger');
   if(kind==='settlement'&&['t','g'].includes(key))return find(options,'train',key==='t'?'spear':'skirm');
   // Resolve unique research against the offered menu, including projected teams.

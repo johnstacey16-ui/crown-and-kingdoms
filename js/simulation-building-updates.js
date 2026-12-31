@@ -53,6 +53,7 @@ if(b.hp<=0){
  if(b.k==='dock'&&b.cg?.length)unload(b,true,true);
  return;
 }
+if(S.civ?.[b.t]===51&&S.tech?.[b.t]?.ut51&&['tower','castle','wall','gate','palisade','outpost','bombardTower','donjon','krepost'].includes(b.k)&&b.hp<b.mh)b.hp=Math.min(b.mh,b.hp+500*dt/60);
 if(b.cg?.length){
  if(b.k==='house'&&khmerHouseNeedsEvacuation(b)){
   // Retry blocked exits on a fixed simulation cadence without a new saved timer.
