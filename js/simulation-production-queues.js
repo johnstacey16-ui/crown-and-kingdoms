@@ -7,7 +7,8 @@ function unitEffectiveAge(team,kind,civs=S?.civ){
  if(kind==='mercKipchak')return U.kipchak.age;
  if(civs?.[team]===31&&kind==='ram')return 1;
  if(kind==='trn'&&typeof navalOverhaulActive==='function'&&navalOverhaulActive(civs?.[team]))return 0;
- if(['gal','fire','demo'].includes(kind)&&typeof navalOverhaulActive==='function'&&navalOverhaulActive(civs?.[team]))return 1;
+ if(kind==='demo'&&typeof demolitionLineActive==='function'&&demolitionLineActive(civs?.[team]))return 1;
+ if(['gal','fire'].includes(kind)&&typeof navalOverhaulActive==='function'&&navalOverhaulActive(civs?.[team]))return 1;
  const age=Number.isInteger(U[kind]?.age)?U[kind].age:0;
  return civs?.[team]===36&&kind==='hcan'?Math.max(0,age-1):([37,38,39].includes(civs?.[team]))&&kind==='eled'?Math.max(0,age-1):age;
 }
@@ -42,7 +43,7 @@ function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?
 function baseUnitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip){
  if(kind==='mercKipchak')return {};
  const cohort=typeof navalOverhaulActive==='function'&&navalOverhaulActive(civs?.[team]);
- const cost=cohort&&kind==='gal'?{w:90,g:30}:cohort&&kind==='demo'?{w:45,g:80}:U[kind]?.cost||{};
+ const cost=cohort&&kind==='gal'?{w:90,g:30}:kind==='demo'&&typeof demolitionLineActive==='function'&&demolitionLineActive(civs?.[team])?{w:45,g:80}:U[kind]?.cost||{};
  const unit=U[kind],age=ages?.[team];
  if(civs?.[team]===54&&['tractionTreb','louChuan'].includes(kind))return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*.75)]));
  if(civs?.[team]===44){

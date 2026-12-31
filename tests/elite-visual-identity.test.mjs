@@ -263,3 +263,16 @@ test('Caravel and Turtle Ship show their own upgrades locally and on the peer ma
   assert.deepEqual(JSON.parse(run('JSON.stringify(calls.map(c=>c[0]))')),[kind,kind]);
  }
 });
+
+test('Demolition ranks and wounded Jian use authoritative distinct host and peer procedural poses',()=>{
+ const run=rankFixture();
+ run("S.civ=[55,54];S.age=[3,3];S.tech=[{},{}];globalThis.ship=addU(0,'demo',20,20);globalThis.jian=addU(0,'jian',21,21);globalThis.archer=addU(0,'fireArcher',23,22);globalThis.sun=addU(0,'sunJian',25,22);globalThis.ranks=[];const actualPaint=paintUnit;paintUnit=(...args)=>{ranks.push([args[1],args[5]]);return actualPaint(...args)}");
+ for(let tier=0;tier<3;tier++){
+  run(`S.tech[0]=${JSON.stringify(tier===0?{}:tier===1?{demolitionShip:1}:{demolitionShip:1,heavyDemolition:1})};ranks=[];drawUnit(ship,new Set());globalThis.shipView=getMap().units.find(e=>e.kind==='demo');renderPeer.drawEntity(shipView,10,10,'#246',false)`);
+  assert.equal(run('shipView.pose.demoTier'),tier);
+  assert.deepEqual(JSON.parse(run('JSON.stringify(ranks)')),[['demo',tier+1],['demo',tier+1]]);
+ }
+ run("jian.hp=44;ranks=[];drawUnit(jian,new Set());for(const k of ['jian','fireArcher','sunJian'])renderPeer.drawEntity(getMap().units.find(e=>e.kind===k),10,10,'#246',false)");
+ assert.ok(run("getMap().units.find(e=>e.kind==='jian').pose.broken"));
+ assert.deepEqual(JSON.parse(run('JSON.stringify(ranks)')),[['jian',true],['jian',true],['fireArcher',false],['sunJian',false]]);
+});

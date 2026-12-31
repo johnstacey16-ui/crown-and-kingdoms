@@ -909,7 +909,8 @@ test('Burmese Demolition Rafts upgrade independently and use wider live blasts',
  const label=()=>c.view(0).units.find(u=>u.id===raft).label;
  assert.equal(label(),'Demolition Raft');
  assert.equal(send('research','demolitionShip'),false);
- assert.equal(send('research','demolitionShip',foreign,1),false);
+ assert.equal(send('research','demolitionShip',foreign,0),false,'foreign producer remains unauthorized');
+ assert.equal(send('research','demolitionShip',foreign,1),true,'the Frankish fleet also has the source Castle rank');
  assert.equal(send('train','demo'),true);
  assert.equal(c.run('dock.q[0].t'),45);
  assert.equal(c.run('S.res[0].w'),1955);

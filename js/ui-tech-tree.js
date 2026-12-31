@@ -40,7 +40,7 @@ const TREE_LINES_FROM_UNIT={
  lcav:'scout',cavl:'knight',hcamel:'camel',eliteSteppe:'steppe',heavyBatele:'batele',
  eliteShrivamsha:'shrivamsha',cappedRam:'ram',onager:'mang',heavyScorp:'scor',
  eliteLongship:'longship',eliteCaravel:'caravel',eliteTurtle:'turtle',fastFire:'fire',
- galleon:'gal',warHulk:'hulk',fishingLines:'fish',demolitionShip:'demo',eliteCgal:'cgal'
+ galleon:'gal',warHulk:'hulk',fishingLines:'fish',demolitionShip:'demo',heavyDemolition:'demo',eliteCgal:'cgal'
 };
 function treeBranches(b,id){
  const c=CIV[id],nodes=[];

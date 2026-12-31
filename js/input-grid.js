@@ -15,7 +15,7 @@ const pcGrid=(()=>{
  };
  const monastic={e:'devotion faith',r:'heresy',v:'herbalMedicine',b:'eliteTempleGuard',
   a:'redemption',s:'atonement',d:'sanctity',f:'fervor',g:'blockPrinting',z:'illumination',x:'theocracy'};
- const dockShift={z:'demolitionShip',x:'eliteCgal',c:'eliteTurtle eliteCaravel eliteLongship'};
+ const dockShift={z:'demolitionShip heavyDemolition',x:'eliteCgal',c:'eliteTurtle eliteCaravel eliteLongship'};
  const marketOrders={a:'sell-f',s:'sell-w',d:'sell-s',z:'buy-f',x:'buy-w',c:'buy-s'};
  const upgrades={
   market:{w:'caravan',e:'guilds'},

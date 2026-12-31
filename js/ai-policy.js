@@ -322,7 +322,7 @@ const AI_CASTLE_RECIPIENTS=new Map([
 ]);
 // Heavy Warships only benefits the source-supported third hulls.
 const AI_DOCK_LINES=new Map([
- ['demolitionShip',['demo']],['fishingLines',['fish']],['gillnets',['fish']],
+ ['demolitionShip',['demo']],['heavyDemolition',['demo']],['fishingLines',['fish']],['gillnets',['fish']],
  ['warHulk',['hulk','gal','fire']],['carrack',['hulk','gal','fire']],
  ['galleon',['gal']],['fastFire',['fire']],['eliteCgal',['cgal']],
  ['eliteTurtle',['turtle']],['eliteCaravel',['caravel']],['eliteLongship',['longship']]
@@ -598,14 +598,14 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,smithCou
   const threatened=sites.some(b=>b.hp<b.mh)||humanSiege>0;
   return score+Math.min(30,sites.length*10)+(threatened?30:0)+(k==='heatedShot'?50:0);
  }
- if(k==='demolitionShip'&&humanShips.length)score+=55;
+ if(['demolitionShip','heavyDemolition'].includes(k)&&humanShips.length)score+=55;
  if(k==='navalHull'&&humanShips.length)score+=95;
  if(['careening','dryDock','clinkerConstruction','carvelHull'].includes(k)&&humanShips.length)score+=55;
  if(k==='navalAtk'&&humanShips.length)score+=105;
  if(AI_DOCK_LINES.has(k)){
   const n=aiDockRecipients(k,my,bl);
   if(k==='fishingLines'||k==='gillnets')return score+15*n;
-  if(k==='demolitionShip')return score;
+  if(['demolitionShip','heavyDemolition'].includes(k))return score;
   score+=n>=2?60:n?12:-48;
  }
  if(AI_STABLE_LINES.has(k)){

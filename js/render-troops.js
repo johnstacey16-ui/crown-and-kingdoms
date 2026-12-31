@@ -766,7 +766,7 @@ const st=pose.state,workerMotion=k==='vil'&&(st===1||st===3);
 const fr=workerMotion?(Math.floor(pose.time*(st===1?8:5))&(st===1?3:1)):
  st===1?((gt*8+u.x*3+u.y*2)|0)&3:st===2?(u.cd<.2?1:0):st===3?((gt*5)|0)&1:0,sz=USZ(k),z=zm;
 const jianBroken=k==='jian'&&u.hp<45;
-const shipRank=k==='hulk'?hulkTier(u.t):Number(k==='longship'&&eliteLongshipActive(u.t));
+const shipRank=k==='hulk'?hulkTier(u.t):k==='demo'&&demolitionLineActive(S.civ?.[u.t])?1+demolitionTier(u.t):Number(k==='longship'&&eliteLongshipActive(u.t));
 const detail=typeof unitTrace!=='undefined'&&unitTrace?.unitParts?unitTrace:null;
 let af=null,c=null;const tintScope=typeof beginUnitTintScope==='function'&&beginUnitTintScope();
 try{

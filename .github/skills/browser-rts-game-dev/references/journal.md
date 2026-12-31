@@ -129,4 +129,6 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Wei lessons archived at 7324702726a8e00dc1f405dfddfe0b715c1d8c7f.
 
-2026-12-31 · Wu base 7324702: derive shield state from HP; persist burn and immutable projectile role. Grant free research and producer reward once.
+2026-12-31 · Wu lesson archived at bcd1a39c8f2c695341391f89d27ee4f714b3607f.
+
+2026-12-31 · Demolition base bcd1a39: independent ranks preserve wounds and paid work; derive peer hull poses from research.
