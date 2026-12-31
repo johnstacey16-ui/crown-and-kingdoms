@@ -32,6 +32,7 @@ function unitTrainingUnlock(b,kind,world=S){
 }
 function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip,world=S){
  let cost=baseUnitTrainingCost(team,kind,civs,techs,ages,dip);
+ if(cost.w&&U[kind]?.sh&&typeof navalUniversityTechActive==='function'&&navalUniversityTechActive(team,'shipwright',{civ:civs,tech:techs}))cost={...cost,w:Math.round(cost.w*.8)};
  if(civs?.[team]===49&&(INFARM.has(kind)||ARCHARM.has(kind)&&!isMountedUnit(kind)&&!U[kind]?.sh)){
   const centres=(world?.bs||[]).filter(b=>b.t===team&&b.done&&b.hp>0&&(b.k==='tc'||b.k==='castle')).length;
   const rate=1-.05*Math.min(4,centres);cost=Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*rate)]));

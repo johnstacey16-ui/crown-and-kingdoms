@@ -1169,7 +1169,8 @@ const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civ
   (k!=='dryDock'||!naval||[7,21,27,46,47,48,49,50,53,55].includes(index))&&
   (k!=='carvelHull'||[7,27,45,48,50,51,52,53,54,55].includes(index))&&
   (k!=='demolitionShip'||demolitionLineActive(index))&&(k!=='heavyDemolition'||HEAVY_DEMOLITION_CIVS.includes(index))&&(k!=='clinkerConstruction'||index!==49)&&
-  (k!=='heatedShot'||![45,46].includes(index)));
+  (k!=='heatedShot'||![45,46].includes(index))&&
+  (k!=='siphons'||SIPHONS_CIVS.includes(index))&&(k!=='incendiaries'||INCENDIARIES_CIVS.includes(index))&&(k!=='shipwright'||SHIPWRIGHT_CIVS.includes(index)));
  const allowed=c&&CIV_ARCHERY_RESEARCH[c.n];
  const available=b.k==='rng'&&allowed!==undefined
   ?l.filter(k=>!ARCHERY_RESEARCH_KEYS.has(k)||allowed.includes(k==='xbow'?'x':k==='arb'?'a':'t'))

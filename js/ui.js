@@ -200,6 +200,7 @@ const TREE_EFFECTS={
  hoardings:'Castles gain '+HOARDINGS_HEALTH+' HP.',fw:'Walls and gates gain 80% more HP.',
  gtow:'Tower weapons gain 3 attack.',keep:'Tower weapons gain 3 attack.',slit:'Towers gain 2 attack.',
  warHulk:'Upgrades Galleys, Fire Galleys and Hulks to their Castle Age hulls.',carrack:'Upgrades all available third-rank main warships together.',
+ siphons:'Fire Ships discharge a short-range explosive volley when charged.',incendiaries:'Fire Ships produce a small blast when sunk.',shipwright:'Ships cost 20% less wood and build 50% faster.',
  heatedShot:'Tower weapons, castles and docks deal extra damage to ships.',
  murderHoles:'Towers, castles and bombard towers can fire at point-blank range.',ballistics:'Ranged attacks lead moving targets.',
  devotion:'Increases conversion resistance.',faith:'Further increases conversion resistance.',

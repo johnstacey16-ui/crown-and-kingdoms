@@ -91,6 +91,7 @@ function validSavedHeroCounts(j){
 }
 function validSavedKhitanFire(j){return j.khitansFire===undefined||Array.isArray(j.khitansFire)&&j.khitansFire.length<=128&&j.khitansFire.every(z=>z&&Number.isInteger(z.team)&&z.team>=0&&z.team<j.res?.length&&j.civ?.[z.team]===52&&Number.isFinite(z.x)&&Number.isFinite(z.y)&&z.x>=0&&z.x<j.sz&&z.y>=0&&z.y<j.sz&&Number.isFinite(z.left)&&z.left>0&&z.left<=8)}
 function validSavedUnitOrders(u,sz,techs){return validSavedTrebuchet(u)&&
+ (u.siphonReadyAt===undefined||u.k==='fire'&&Number.isFinite(u.siphonReadyAt)&&u.siphonReadyAt>=0)&&
  (u.tigerKills===undefined||u.k==='tigerCav'&&Number.isInteger(u.tigerKills)&&u.tigerKills>=0&&u.tigerKills<=4)&&(u.xianbeiReadyAt===undefined||u.k==='xianbei'&&Number.isFinite(u.xianbeiReadyAt)&&u.xianbeiReadyAt>=0)&&
  (u.coiledHp===undefined||['spear','whiteFeather'].includes(u.k)&&Number.isInteger(u.coiledHp)&&u.coiledHp>=0&&u.coiledHp<=100)&&(u.whiteSlowUntil===undefined||Number.isFinite(u.whiteSlowUntil)&&u.whiteSlowUntil>=0)&&(u.chariotMode===undefined||u.k==='warChariot'&&['focus','barrage'].includes(u.chariotMode))&&
  (u.liaoWounds===undefined||Array.isArray(u.liaoWounds)&&u.liaoWounds.length<=128&&u.liaoWounds.every(w=>w&&Number.isInteger(w.team)&&w.team>=0&&w.team<techs.length&&Number.isFinite(w.left)&&w.left>0&&w.left<=3))&&

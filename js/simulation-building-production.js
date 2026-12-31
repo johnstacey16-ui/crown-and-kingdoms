@@ -44,12 +44,13 @@ function trainRate(b,k,world=S){
  const allyGurjara=typeof alliedCivilizationIds==='function'&&alliedCivilizationIds(b.t,world).includes(39);
  const gurjara=allyGurjara?(CAMEL_HEALTH_KINDS.has(k)?CIV[39].teamTraining.camel:ELEPHANT_UNITS.has(k)?CIV[39].teamTraining.elephant:1):1;
  const roman=world.civ?.[b.t]===40&&tech.ut40p&&COMITATENSES_UNITS.has(k)?TE.ut40p.trainingRate:1;
+ const shipwright=tech.shipwright&&b.k==='dock'&&typeof navalUniversityTechActive==='function'&&U[k]?.sh&&navalUniversityTechActive(b.t,'shipwright',world)?1.5:1;
  const circumnavigation=tech.circumnavigation&&hasCircumnavigation(b.t,world)&&U[k]?.sh?4/3:1;
  const mountedArcher=typeof MOUNTED_ARCHER_KINDS!=='undefined'&&MOUNTED_ARCHER_KINDS.has(k)&&typeof civilizationTeamBonusFactor==='function'?
   civilizationTeamBonusFactor(b.t,'mountedArcherTraining',world):1;
  const gunpowder=typeof GUNPOWDER_UNITS!=='undefined'&&GUNPOWDER_UNITS.has(k)&&typeof civilizationTeamBonusFactor==='function'?
   civilizationTeamBonusFactor(b.t,'gunpowderTraining',world):1;
- return civilizationOwnWorkRate(b,world)*(world.civ?.[b.t]===52&&['scout','spear','skirm'].includes(k)?1.15:1)*(world.civ?.[b.t]===49&&tech.ut49&&k==='mon'?4/3:1)*(world.civ?.[b.t]===46&&tech.ut46p&&k==='slinger'?1.5:1)*circumnavigation*roman*conscription*aztec*cuman*mountedArcher*gunpowder*(b.k==='bar'&&tech.perfusion?2:1)*
+ return civilizationOwnWorkRate(b,world)*(world.civ?.[b.t]===52&&['scout','spear','skirm'].includes(k)?1.15:1)*(world.civ?.[b.t]===49&&tech.ut49&&k==='mon'?4/3:1)*(world.civ?.[b.t]===46&&tech.ut46p&&k==='slinger'?1.5:1)*shipwright*circumnavigation*roman*conscription*aztec*cuman*mountedArcher*gunpowder*(b.k==='bar'&&tech.perfusion?2:1)*
    gurjara*civilizationTeamWorkRate(b,'train',k,world)}
 
 /* Shared rally dispatch for newly trained workers, merchants and military.

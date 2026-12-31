@@ -192,3 +192,83 @@ test('Heavy Demolition blast uses upgraded profile and never damages allies or h
  assert.equal(c('ally.hp'),1000);
  assert.equal(c('detonateShip(ship)'),false);
 });
+
+test('Siphons, Incendiaries and Shipwright follow the pinned 56-civ University roster',()=>{
+ const c=fixture();c("globalThis.uni=addB(0,'univ',30,30,true)");
+ const cohorts={
+  siphons:[0,1,2,3,4,5,7,8,9,10,12,14,15,18,24,26,33,34,36,37,38,41,43,44,45,49,50,51,55],
+  incendiaries:[4,8,9,15,18,24,33,36,37,41,50,51],
+  shipwright:[1,2,3,6,9,10,11,14,15,18,19,20,21,22,24,25,34,37,38,39,40,43,44,48,49,50,53]
+ };
+ for(let id=0;id<56;id++){
+  c(`S.civ[0]=${id};S.age[0]=3;S.tech[0]={}`);
+  for(const [k,ids] of Object.entries(cohorts))assert.equal(c(`rsOf(uni).includes('${k}')`),ids.includes(id),k+' '+id);
+ }
+});
+
+test('Siphons attacks seven times only when charged, protects allies, and persists cooldown',()=>{
+ const c=fixture();
+ c("S.civ=[51,55];S.age=[2,2];globalThis.uni=addB(0,'univ',30,30,true);globalThis.fire=addU(0,'fire',40,40);globalThis.target=addU(1,'fire',41,40);target.hp=1000;globalThis.nearby=addU(1,'fire',41.4,40);nearby.hp=1000;globalThis.far=addU(1,'fire',41.6,40);far.hp=1000;globalThis.friendly=addU(0,'fire',41.2,40);friendly.hp=1000");
+ c('S.age[0]=1');assert.equal(c("research(uni,'siphons')"),false);
+ c('S.age[0]=2');assert.equal(c("research(uni,'siphons')"),true);
+ assert.equal(c('uni.rs.t'),45);c('upB(uni,45)');
+ assert.equal(c('S.tech[0].siphons'),1);
+ c('hit(fire,target)');
+ assert.equal(c('1000-target.hp'),7);
+ assert.equal(c('1000-nearby.hp'),7);
+ assert.equal(c('far.hp'),1000);assert.equal(c('friendly.hp'),1000);
+ assert.equal(c('fire.siphonReadyAt-S.t'),20);
+ c('hit(fire,target)');assert.equal(c('1000-target.hp'),8);
+ assert.equal(c("saveG(false,'siphon')&&loadG(false,'siphon')"),true);
+ c("globalThis.fire=S.us.find(u=>u.t===0&&u.k==='fire'&&u.x===40);globalThis.target=S.us.find(u=>u.t===1&&u.k==='fire'&&u.x===41)");
+ assert.equal(c('fire.siphonReadyAt-S.t'),20);
+ c('hit(fire,target)');assert.equal(c('1000-target.hp'),9);
+ c('S.t+=20;hit(fire,target)');assert.equal(c('1000-target.hp'),16);
+});
+
+test('Incendiaries requires paid Siphons and a death burst resolves exactly once with range falloff',()=>{
+ const c=fixture();
+ c("S.civ=[51,55];S.age=[3,3];globalThis.uni=addB(0,'univ',30,30,true);globalThis.fire=addU(0,'fire',40,40);globalThis.killer=addU(1,'gal',40,40);killer.hp=1000;globalThis.near=addU(1,'gal',41,40);near.hp=1000;globalThis.far=addU(1,'gal',43,40);far.hp=1000;globalThis.ally=addU(0,'fire',40.5,40);ally.hp=1000");
+ assert.equal(c("research(uni,'incendiaries')"),false);
+ c("S.tech[0].siphons=1");assert.equal(c("research(uni,'incendiaries')"),true);c('upB(uni,51)');
+ c('fire.hp=0;finishCombatDeath(killer,fire)');
+ assert.equal(c('1000-killer.hp'),10);assert.equal(c('1000-near.hp'),6);
+ assert.equal(c('far.hp'),1000);assert.equal(c('ally.hp'),1000);
+ c('finishCombatDeath(killer,fire)');
+ assert.equal(c('1000-killer.hp'),10);
+ assert.equal(c('incendiaryDeaths.length'),0);
+});
+
+test('Shipwright uses 20% wood discount and 50% work rate without repricing active ship orders',()=>{
+ const c=fixture();
+ c("S.civ=[1,55];S.age=[3,3];globalThis.uni=addB(0,'univ',30,30,true);globalThis.other=addB(0,'dock',20,20,true)");
+ assert.equal(c("train(dock,'demo')"),true);
+ assert.deepEqual(json(c('dock.q[0].paidCost')),{w:45,g:80});assert.equal(c('dock.q[0].t'),45);
+ assert.equal(c("research(uni,'shipwright')"),true);assert.equal(c('uni.rs.t'),60);
+ c('upB(uni,60)');
+ assert.deepEqual(json(c("unitTrainingCost(0,'demo')")),{w:36,g:80});
+ assert.deepEqual(json(c("unitTrainingCost(1,'demo')")),{w:45,g:80});
+ assert.deepEqual(json(c('dock.q[0].paidCost')),{w:45,g:80});assert.equal(c('dock.q[0].t'),45);
+ assert.equal(c("trainRate(dock,'demo')"),1.5);assert.equal(c("trainRate(enemyDock,'demo')"),1);
+ c('upB(dock,10)');assert.equal(c('dock.q[0].t'),30);
+ assert.equal(c("train(other,'demo')"),true);assert.deepEqual(json(c('other.q[0].paidCost')),{w:36,g:80});
+ assert.equal(c("saveG(false,'shipwright')&&loadG(false,'shipwright')"),true);
+ assert.equal(c("S.tech[0].shipwright"),1);
+ assert.ok(c("S.bs.some(b=>b.k==='dock'&&b.t===0&&b.q[0]?.t===30&&b.q[0].paidCost.w===45)"));
+});
+
+test('Incendiary chain deaths finish once in stable order and AI naval research needs recipients',()=>{
+ const c=fixture();
+ c("S.civ=[51,50];S.age=[3,3];S.tech=[{siphons:1,incendiaries:1},{siphons:1,incendiaries:1}];globalThis.a=addU(0,'fire',40,40);a.hp=1;globalThis.b=addU(1,'fire',40.8,40);b.hp=1;globalThis.c=addU(0,'fire',41.4,40);c.hp=1;globalThis.observer=addU(1,'gal',41.8,40);observer.hp=1000");
+ c('a.hp=0;finishCombatDeath(b,a)');
+ assert.ok(c('[a,b,c].every(u=>u.dead&&u.hp<=0)'));
+ assert.equal(c('incendiaryDeaths.length'),0);
+ const hp=c('observer.hp');assert.ok(hp<1000);
+ c('finishCombatDeath(a,b);finishCombatDeath(b,c)');assert.equal(c('observer.hp'),hp);
+ c("S.civ[0]=24;globalThis.ship=addU(0,'fire',20,20);globalThis.raider=addU(0,'gal',21,20);globalThis.ctx={my:[ship,raider],arm:[ship,raider],vil:[],bl:[dock],humanShips:[]}");
+ assert.equal(c("aiResearchHasDemand(0,'siphons',ctx,S.res[0])"),true);
+ assert.equal(c("aiResearchHasDemand(0,'shipwright',ctx,S.res[0])"),true);
+ c("ctx.my=[raider]");
+ assert.equal(c("aiResearchHasDemand(0,'siphons',ctx,S.res[0])"),false);
+ assert.equal(c("aiResearchHasDemand(0,'shipwright',ctx,S.res[0])"),false);
+});
