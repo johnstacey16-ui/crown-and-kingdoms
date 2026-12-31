@@ -158,8 +158,10 @@ test('Shrivamsha shields recharge during sustained fire and nearby splash skips 
  run("globalThis.victim=addU(0,'mil',22.2,28);shriv.hp=mhp(shriv);S.pj.push({a:{k:'mang',t:1},t:victim,x:22.2,y:28,tx:22.2,ty:28});pjs(1/30)");
  assert.ok(run('shriv.hp')<55,'nearby projectile splash still deals damage');
  assert.equal(run('shriv.dodgeCharges'),5);
- run('S.civ[0]=0;shriv.hp=mhp(shriv);dmgT(arch,shriv)');
- assert.ok(run('shriv.hp')<55,'other civilizations cannot gain a dodge shield');
+ run('S.civ[0]=0;shriv.hp=mhp(shriv)');
+ const unshieldedHP=run('shriv.hp');run('dmgT(arch,shriv)');
+ assert.ok(run('shriv.hp')<unshieldedHP,'other civilizations cannot gain a dodge shield, even with a larger maximum HP');
+ assert.equal(run('shriv.dodgeCharges'),5,'foreign damage does not consume the inactive shield');
 });
 
 test('The Imperial Stable researches the Elite Shrivamsha rank for existing and new riders',()=>{

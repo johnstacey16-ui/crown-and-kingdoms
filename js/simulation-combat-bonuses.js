@@ -870,8 +870,8 @@ function rangedAccuracy(a){
  if(warwolfActive(a))return 1;
  const d=U[a.k];if(!d)return 1;
  if(a.k==='treb'&&S.civ?.[a.t]===17)return d.acc+.35;
- if(a.k==='blackwood'||a.k==='bolas'||a.k==='arambai'||a.k==='jan')return eliteUniqueUnitUpgrade(a.k,a.t)?.accuracy??d.acc;
  if(S.tech[a.t]?.thumb&&TE.thumb.recipients.includes(a.k))return 1;
+ if(a.k==='blackwood'||a.k==='bolas'||a.k==='arambai'||a.k==='jan')return eliteUniqueUnitUpgrade(a.k,a.t)?.accuracy??d.acc;
  if(a.k==='rattan'||a.k==='ratha')return eliteUniqueUnitUpgrade(a.k,a.t)?.accuracy??d.acc;
  if(a.k==='skirm'&&S.tech[a.t]?.imperialSkirmisher)return .95;
  return a.k==='xbow'&&S.tech[a.t]?.arb?.9:(d.acc??1);

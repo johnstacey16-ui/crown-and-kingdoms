@@ -321,12 +321,12 @@ export async function checkCampaignNavies(browser,origin,output){
    return {deferred,applied,waiting,name:unitName('knight',0),hp:rider.hp,maxHP:mhp(rider),reload:attackReload(rider),stats:stt(rider),food:S.res[0].f,gold:S.res[0].g,painted:!!ASSET.n};
   });
   for(const key of ['deferred','applied','waiting','painted'])assert.equal(paladin[key],true,'Paladin '+key);
-  assert.match(paladin.stats,/Armor 2\/3/);assert.equal(paladin.name,'Paladin');assert.equal(paladin.hp,160);assert.equal(paladin.maxHP,160);assert.equal(paladin.reload,1.9);assert.equal(paladin.food,8400);assert.equal(paladin.gold,8950);
+  assert.match(paladin.stats,/Armor 2\/3/);assert.equal(paladin.name,'Paladin');assert.equal(paladin.hp,192,'Imperial Franks Paladin has 20% extra mounted HP');assert.equal(paladin.maxHP,192);assert.equal(paladin.reload,1.9);assert.equal(paladin.food,8400);assert.equal(paladin.gold,8950);
   await page.locator('#paladin-preview').screenshot({path:output+'/paladin.png'});
   const combatStats=await page.evaluate(()=>{
    mode='play';const rider=S.sel[0],before=stt(rider),smith=addB(0,'smith',34,40,true),paid=[];
    for(const k of ['forging','ironCasting','blastFurnace','armC','armC2','armC3']){paid.push(research(smith,k));upB(smith,TE[k].t)}
-   const enemy=addU(1,'knight',46.5,44.5),hash=CK_SIM_SYNC.worldCheckpoint(S,1).hash;
+   S.civ[1]=1;S.tech[1]={};const enemy=addU(1,'knight',46.5,44.5),hash=CK_SIM_SYNC.worldCheckpoint(S,1).hash;
    const after=stt(rider),foreign=stt(enemy),readOnly=CK_SIM_SYNC.worldCheckpoint(S,1).hash===hash;
    draw(0);const capture=document.createElement('canvas');capture.id='combat-stats-preview';capture.width=cv.width;capture.height=cv.height;capture.getContext('2d').drawImage(cv,0,0);document.body.append(capture);mode='pause';
    return {before,after,foreign,readOnly,paid};
@@ -352,7 +352,7 @@ export async function checkCampaignNavies(browser,origin,output){
   assert.match(hussar.stats,/Armor 0\/2/);assert.equal(hussar.name,'Hussar');assert.equal(hussar.hp,98,'Imperial Mongol Hussar receives the 30% health bonus');assert.equal(hussar.maxHP,98);assert.equal(hussar.reload,1.9);assert.equal(hussar.food,9350);assert.equal(hussar.gold,9350);
   await page.locator('#hussar-preview').screenshot({path:output+'/hussar.png'});
   const resourceRally=await page.evaluate(()=>{
-   startScenario(0);mode='pause';S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.ex.fill(1);S.vs.fill(1);S.res[0]={f:1000,w:1000,g:1000,s:1000};
+   startScenario(0);mode='pause';S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.ex.fill(1);S.vs.fill(1);S.civ[0]=0;S.tech[0]={};S.res[0]={f:1000,w:1000,g:1000,s:1000};
    const town=addB(0,'tc',40,40,true),node=addN('w',45,44,100),orders=[];
    const canvas=document.createElement('canvas'),description=document.createElement('p');document.body.append(canvas,description);
    const map=CK_UNIT_MAP.create({canvas,description,submit:order=>{orders.push(order);return {ok:true}}});map.refresh(S,0,W,H,true);
