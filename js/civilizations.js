@@ -198,7 +198,13 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  fx:t=>{},
  ut:{k:'ut47',n:'Caciques',cost:{f:400,g:200},t:45,age:2,fx:t=>{}},
  ut2:{k:'ut47p',n:'Curare',cost:{f:650,g:600},t:45,age:3,fx:t=>{}},
- elite:{k:'eliteBlackwood',n:'Elite Blackwood Archer',cost:{f:600,g:500},t:45,age:3,hpb:{blackwood:5},accuracy:.9,trainingTime:14}}];
+ elite:{k:'eliteBlackwood',n:'Elite Blackwood Archer',cost:{f:600,g:500},t:45,age:3,hpb:{blackwood:5},accuracy:.9,trainingTime:14}},
+{n:'Danes',uu:'jomsviking',teamEconomic:{siegeSight:2},
+ d:'Villagers and Fishing Ships deposit 5% extra food. Loot a quarter of destroyed enemy building costs. Barracks and Siege Workshop upgrades cost 66% less gold. Varangian Guards and Longships move 10% faster. Allied siege weapons gain 2 sight.',
+ fx:t=>{},
+ ut:{k:'ut48',n:'Hamask',cost:{f:250,g:450},t:35,age:2,fx:t=>{}},
+ ut2:{k:'ut48p',n:'Northmen’s Fury',cost:{w:950,g:900},t:40,age:3,rangeBonus:{mang:1,catapultGalleon:1},fx:t=>{}},
+ elite:{k:'eliteJomsviking',n:'Elite Jomsviking',cost:{f:825,g:825},t:45,age:3,hpb:{jomsviking:5},atkb:{jomsviking:1}}}];
 CIV.forEach(c=>{TE[c.ut.k]=c.ut;if(c.ut2)TE[c.ut2.k]=c.ut2;if(c.elite)TE[c.elite.k]=c.elite});
 // Already paid Castle research can finish in older saves.
 TE.ut8={k:'ut8',n:'Zealotry',cost:{f:300,g:250},t:50,age:2,hpb:{camel:20,mamel:20}};
@@ -250,7 +256,7 @@ function eliteCaravelActive(team,world=S){
  return world?.civ?.[team]===26&&!!world?.tech?.[team]?.eliteCaravel;
 }
 function eliteLongshipActive(team,world=S){
- return world?.civ?.[team]===7&&!!world?.tech?.[team]?.eliteLongship;
+ return [7,48].includes(world?.civ?.[team])&&!!world?.tech?.[team]?.eliteLongship;
 }
 function eliteTurtleActive(team,world=S){
  return world?.civ?.[team]===24&&!!world.tech?.[team]?.eliteTurtle;
