@@ -9,7 +9,7 @@ import {checkTownCentreAges} from './town-centre-ages.mjs';
 import {checkHouseAges} from './house-ages.mjs';
 import {checkEliteArtwork} from './elite-art.mjs';
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { chromium } from 'playwright';
@@ -395,12 +395,37 @@ try{
  });
  assert.ok(contact.icons>=69,'the expanded roster includes the original painted units/buildings');
  assert.equal(contact.sprites,contact.icons*2,'every roster member renders for both teams');
- // These seven regional units have dedicated procedural art. All other
- // contact sheet entries still require atlas art on both teams.
- const regional=['karambit','genitour','camelArcher','mountedXbow','fireLancer','rocketCart','varangian'];
- const allowed=new Set(regional.flatMap(k=>[k+'/0',k+'/1']));
- assert.deepEqual(contact.fallbackKeys.filter(k=>!allowed.has(k)),[],'unexpected missing atlas art');
- assert.equal(contact.fallbacks,contact.fallbackKeys.length);
+ // Require the exact explicitly inventoried original fallback roster, not an
+ // outdated seven-kind snapshot. Painted base failures may never fall back
+ // silently; every remaining missing sheet must have an authored queue entry.
+ const inventory=JSON.parse(await readFile(new URL('../../docs/graphics-inventory.json',import.meta.url),'utf8'));
+ const queue=JSON.parse(await readFile(new URL('../../docs/painted-motion-production-queue.json',import.meta.url),'utf8'));
+ const missing=inventory.units.filter(u=>!u.paintedBase).map(u=>u.kind).sort();
+ const briefs=new Set(queue.items.filter(u=>u.state==='pending-generation'&&u.artStatus.includes('missing')).map(u=>u.kind));
+ for(const kind of missing)assert.ok(briefs.has(kind),'untracked missing native motion art: '+kind);
+ assert.ok(inventory.buildings.every(b=>b.paintedBase),'all building kinds require native art');
+ const expected=missing.flatMap(k=>[k+'/0',k+'/1']).sort();
+ assert.deepEqual(contact.fallbackKeys.sort(),expected,'unexpected missing atlas art or stale fallback inventory');
+ assert.equal(contact.fallbacks,expected.length);
+ // Exercise every audited fallback in both facings, all four teams, states,
+ // and four poses. Isolated transparent layers rule out background pixels.
+ const fallbackAudit=await page.evaluate(kinds=>{
+  const c=document.createElement('canvas');c.width=256;c.height=192;
+  const g=c.getContext('2d'),before=CK_SIM_SYNC.worldCheckpoint(S,1).hash;
+  let count=0;
+  for(const kind of kinds)for(let team=0;team<4;team++)for(let state=0;state<4;state++)for(let frame=0;frame<4;frame++)for(const facing of [-1,1]){
+   g.clearRect(0,0,c.width,c.height);g.save();
+   g.translate(128,144);g.scale(1.6*facing,1.6);paintUnit(g,kind,teamColor(team),state,frame);g.restore();
+   const data=g.getImageData(0,0,c.width,c.height).data;let ink=0;
+   for(let i=3;i<data.length;i+=4)if(data[i]>32)ink++;
+   if(ink<100)throw Error('Invisible inventoried fallback: '+[kind,team,state,frame,facing].join('/'));
+   count++;
+  }
+  return {count,unchanged:before===CK_SIM_SYNC.worldCheckpoint(S,1).hash};
+ },missing);
+ assert.equal(fallbackAudit.count,missing.length*4*4*4*2);
+ assert.equal(fallbackAudit.unchanged,true);
+ console.log('Original procedural fallback audit (native painted sheets still pending):',JSON.stringify({kinds:missing,...fallbackAudit}));
  assert.equal(contact.unchanged,true);
  await page.setViewportSize({width:1320,height:1450});
  await page.locator('#extended-art').screenshot({path:output+'/extended-art.png'});

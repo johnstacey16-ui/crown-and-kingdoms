@@ -103,7 +103,7 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Eagle ranks, base 69390f2, source tree b3356ebacd66. Use a distinct Feudal scout actor, turn paid queues and living scouts into Warriors without dropping wounds or paid work, and retain old Castle save entitlement. New saves still require the paid upgrade. Dedicated Scout art and Xbox verification remain open.
 
-2026-12-31 · Mapuche integration, base ef15d9c, source tree 46e509bca824. Append stable IDs; share regional buildings and ranks without personal bonus leakage. Track berry cargo rather than source selection; retain charge markers in saves and world hashes. Separate original provisional combat tuning and missing naval/art/device acceptance from verified rules.
+2026-12-31 · Mapuche lesson archived at b586faf086daa8f1b241bc79c061036d170405f8: preserve stable IDs and cargo state.
 
 2026-12-31 · Catapult Galleon, base 975dbfe, source tree a7b2c6dd400a. A regional artillery replacement shares solo, host, AI and ground-attack legality, but unlike the replaced ship has no Chemistry requirement. Preserve historical actors and paid queues; do not classify a stone catapult as gunpowder. Painted motion and Xbox review remain open.
 
@@ -118,3 +118,5 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · Saxons: use projected live structures for discounts; preserve dropsite grant and javelin cooldown in save/hash.
 
 2026-12-31 · Varangians: track gold on actual deposits and axe hits; Bloodlines keeps wounds.
+
+2026-12-31 · b586faf: contact-sheet fallback keys must match inventoried, explicitly queued missing art exactly; exercise every team, pose and facing without mutating the world. Raster availability and art acceptance remain separate.
