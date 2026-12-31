@@ -2,6 +2,37 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## Xbox Medium follow-up · 31 December 2026 · Report version unconfirmed
+
+Owner reported three recoverable black screens, the first before pressing Resume. Five canvas losses at ticks 0, 127, 127, 219, 219. A tick-zero loss also appeared on the prior hardware Medium retry. Active combat was not required for this first observed interruption. All three captures completed. No end adapter, camera, queue or per-canvas event rows in the pasted scorecard despite capture after #328. Possible older client or mixed assets. Reopen saved report on same origin/profile before another run to inspect raw Details for contextEvents, firstView and endRenderer. Do not infer canvas identity or adapter continuity from this paste.
+
+```text
+LARGE BATTLE   /   MEDIUM   /   COMPLETE   /   saved
+hardware · SraKmd_arden
+1920 × 959   Zoom 1.00   default   Loss ticks 127, 219, 219
+TICK                         180         360         600
+FPS                         4.99       20.00        7.50
+Frame ms                   200.3        50.0       133.4
+Simulation ms               24.1         6.8        30.2
+Draw ms                    144.5        13.3        20.9
+Units draw ms              119.7         4.3        10.8
+Chunk ms                     0.3         0.2         0.5
+Gap ms                      31.5        29.7        81.7
+Recent mean ms             769.5       189.6       156.0
+Recent median ms           375.4        66.7       133.5
+Recent p95 ms             2485.7       734.0       333.7
+Recent max ms             2485.7      1367.9       467.1
+Units / buildings      192 / 121   173 / 123   132 / 124
+Visible units                 76          65          38
+Canvases                     635         990        1028
+Graphics est. MiB          548.9       581.3       585.3
+Interruptions                  3           5           5
+FULL RESULTS   /   MEDIUM
+hardware · ANGLE (Microsoft, SraKmd_arden (0x0000D000) Direct3D11 vs_5_0 ps_5_0, D3D11)
+Captured 2026-12-31T07:48:57.894Z
+Canvas loss ticks   0, 127, 127, 219, 219
+```
+
 ## Released diagnostics · 31 December 2026 · Pending physical verification
 
 Owner approved #327 and release #328. Development 0a5bc606e517037b90217c7aea3835386a078651 passed [validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52925159942) with 2475 focused tests and [release checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52925193970). Local Series S suite 36/36. Production b14f945f06556f1fb5ed1123cfa51ab46c4611dd has no file differences from the candidate. [Vercel status](https://vercel.com/acme-a675/crown-and-kingdoms/3CMb1JZU4Lf99p4VU4p591fJAM8N) successful via GitHub. Direct connector returned 404. Development fast-forward verified. Previous production 585511de8c8f69f7b1f4703e0103c1cb67ad2422.
