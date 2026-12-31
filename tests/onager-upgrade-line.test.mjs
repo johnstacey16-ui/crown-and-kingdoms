@@ -101,3 +101,38 @@ test('AI prioritizes expensive Onager research only with a fielded siege force',
  c("context.my=[mangonel,mangonel,mangonel]");
  assert.ok(c("aiTechnologyPriority('siegeOnager',context)")>withOne-5);
 });
+
+test('only supported game siege splash harms allies, Jurchen unit recipients take half damage, neutrals are protected',()=>{
+ const c=fixture();
+ c("S.civ=[0,0,51,0];S.age=[3,3,3,3];S.tech=[{},{},{},{}];S.res=Array.from({length:4},()=>({f:5000,w:5000,g:5000,s:5000}));S.teamN=4;S.dip=createDiplomacy(4);setDiplomacy(0,2,'ally');setDiplomacy(0,3,'neutral');globalThis.own=addU(0,'vil',35,35);globalThis.enemy=addU(1,'vil',35.4,35);globalThis.ally=addU(2,'vil',35,35.4);globalThis.neutral=addU(3,'vil',34.6,35);for(const u of [own,enemy,ally,neutral])u.hp=1000;globalThis.ownWall=addB(0,'house',35,36,true);ownWall.hp=1000");
+ assert.equal(c("dmgT(mangonel,own);own.hp"),1000,'direct friendly target stays denied');
+ c("S.pj=[{x:35,y:35,tx:35,ty:35,t:null,ground:true,a:{k:'mang',t:0,sourceId:mangonel.netId}}];pjs(.1)");
+ assert.equal(c('1000-own.hp'),c('1000-enemy.hp'));
+ assert.equal(c('1000-ally.hp'),c('(1000-own.hp)*.5'));
+ assert.equal(c('neutral.hp'),1000);assert.ok(c('ownWall.hp')<1000);
+ c("own.hp=1000;enemy.hp=1000;S.pj=[{x:35,y:35,tx:35,ty:35,t:enemy,a:{k:'fireArcher',t:0}}];pjs(.1)");
+ assert.equal(c('own.hp'),1000,'other splash families remain hostile only');
+});
+
+test('friendly casualties are never player kills and launcher identity survives save/load',()=>{
+ const c=fixture();
+ c("globalThis.own=addU(0,'vil',34.5,28.5);own.hp=1;globalThis.enemy=addU(1,'vil',34.6,28.5);enemy.hp=1;globalThis.before=S.pl.kills;globalThis.launchId=mangonel.netId;orderGroundAttack([mangonel],{x:34.5,y:28.5},0);mangonel.cd=0;updateGroundAttack(mangonel,.1);mangonel.x=34.5");
+ assert.equal(c('S.pj[0].a.sourceId'),c('launchId'));assert.equal(c("saveG(false,'collateral')&&loadG(false,'collateral')"),true);
+ assert.equal(c('S.pj[0].a.sourceId'),c('launchId'));
+ const hp=c('S.us.find(u=>u.netId===launchId).hp');
+ c('pjs(10)');
+ assert.equal(c('S.us.find(u=>u.netId===launchId).hp'),hp,'launcher is immune to its own projectile even after moving');
+ assert.equal(c('S.pl.kills-before'),1,'only the enemy casualty counts');
+ assert.equal(c("S.us.some(u=>u.t===0&&u.k==='vil'&&u.hp>0)"),false);
+});
+
+test('computer-owned siege avoids a risky aim, while explicit human orders still permit collateral',()=>{
+ const c=fixture();
+ c("globalThis.enemy=addU(0,'mil',35,35);globalThis.friend=addU(1,'mil',35,35.2);enemyMangonel.x=30;enemyMangonel.y=35;S.pj=[]");
+ assert.equal(c("friendlyFireRisk(enemyMangonel,enemy)"),true);
+ c('hit(enemyMangonel,enemy)');assert.equal(c('S.pj.length'),0);
+ c('friend.x=40');assert.equal(c("friendlyFireRisk(enemyMangonel,enemy)"),false);
+ c('hit(enemyMangonel,enemy)');assert.ok(c('S.pj.length')>0);
+ c('S.pj=[];friend.x=35;S.humanTeams=[0,1];hit(enemyMangonel,enemy)');
+ assert.ok(c('S.pj.length')>0);
+});

@@ -41,7 +41,8 @@
           }
           if(option.type==='attack-ground'){
             const blocked=units.some(u=>u.commands.some(o=>o.type==='attack-ground'&&o.locked));
-            return blocked?{...option,locked:'A selected unit is in No Attack stance'}:option;
+            const collateral=units.some(u=>u.commands.some(o=>o.type==='attack-ground'&&o.collateral));
+            return {...option,...(blocked?{locked:'A selected unit is in No Attack stance'}:{}),...(collateral?{collateral:true}:{})};
           }
           if(option.type!=='stance')return option;
           const active=units.every(u=>u.commands.some(o=>o.type==='stance'&&o.value===option.value&&o.active));
@@ -789,9 +790,9 @@
           if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
           const target=entry.type==='disembark'?'a visible shore':entry.type==='attack-ground'?'an impact point':
             groundTargetOrders.has(entry.type)?'a ground destination':entry.type==='convert'?'a visible hostile target':entry.type==='trade-route'?'a visible trade partner':'a friendly target';
-          targetAction={type:entry.type,label:entry.label};placement=null;wheel=false;blockedA=true;
+          targetAction={type:entry.type,label:entry.label+(entry.collateral?' (friendly splash)':'')};placement=null;wheel=false;blockedA=true;
           description.textContent=entry.type==='march-waypoint'?mapHint('Release A, then press A to add each march waypoint. Press B to finish.'):
-            entry.label+mapHint(': release A, then choose ')+target+mapHint(' with A. B cancels.');
+            entry.label+mapHint(': release A, then choose ')+target+mapHint(' with A. B cancels.')+(entry.collateral?' Friendly units can be damaged.':'');
           draw();return;
         }
         if(entry.type==='stop'){if(!batch)stop();}

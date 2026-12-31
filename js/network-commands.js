@@ -134,7 +134,7 @@
     if(unit.k==='treb')options.push(
       {type:'trebuchet-mode',value:'pack',label:'Pack Trebuchet',cost:{},locked:''},
       {type:'trebuchet-mode',value:'unpack',label:'Unpack Trebuchet',cost:{},locked:''});
-    if(GROUND_ATTACK_UNITS.has(unit.k))options.push({type:'attack-ground',label:'Attack Ground',targeted:true,cost:{},locked:unit.st===4?'No Attack stance':''});
+    if(GROUND_ATTACK_UNITS.has(unit.k))options.push({type:'attack-ground',label:'Attack Ground',targeted:true,cost:{},...(friendlyFireWeapon(unit,world)?{collateral:true}:{}),locked:unit.st===4?'No Attack stance':''});
     if(militaryUnit(unit))options.push({type:'march-waypoint',label:'Queue march waypoints',targeted:true,cost:{},
       locked:canQueueMarchWaypoint(unit)?'':'Requires idle or moving military units'});
     return options;

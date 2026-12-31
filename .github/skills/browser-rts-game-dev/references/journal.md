@@ -119,7 +119,7 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Varangians archived at 15dc039.
 
-2026-12-31 · b586faf: fallback audit exercises every team, pose and facing; raster acceptance remains separate.
+2026-12-31 · b586faf: exhaustive procedural poses; art acceptance separate.
 
 2026-12-31 · Jurchen lesson archived at 67fec98ea529f352782293d254087c7fb3386dcb.
 
@@ -131,7 +131,7 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Wu lesson archived at bcd1a39c8f2c695341391f89d27ee4f714b3607f.
 
-2026-12-31 · Demolition base bcd1a39: independent ranks preserve wounds and paid work; derive peer hull poses from research.
+2026-12-31 · Demolition lesson archived at dc63a2f.
 
 2026-12-31 · Naval University lesson archived at 18415d3f70911f05a2268a97506e252b33202763.
 
@@ -141,8 +141,10 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Artillery lesson archived at 54a00e0.
 
-2026-12-31 · Civic 3fd2d87: sight and atomic tribute fees share rules, market gate and reserves.
+2026-12-31 · Civic 3fd2d87: atomic tribute and shared sight rules.
 
 2026-12-31 · Intelligence 16b3261: reprice orders, isolate markers from sight and targets.
 
-2026-12-31 · Wildlife base 16b3261: harvest starts decay; persist preservation; never pen carcasses.
+2026-12-31 · Wildlife f139770: harvest starts decay, persist preservation, never pen carcasses.
+
+2026-12-31 · Collateral base f139770: private impact marker, stable launcher ID, safe diplomacy and no hostile kill credit.

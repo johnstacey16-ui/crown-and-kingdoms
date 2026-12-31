@@ -2006,3 +2006,15 @@ test('Visible farm worker harvest establishes a deterministic carcass and peer-s
  assert.equal(tile.node.carcass,true);assert.equal(tile.node.preserved,true);assert.equal(tile.node.preservedBy,undefined);
  const hash=c.worldHash();c.run('delete meat.preservedBy');assert.notEqual(c.worldHash(),hash);
 });
+
+test('authenticated explicit siege ground fire permits own collateral but cannot directly target allies',()=>{
+ const c=fixture();
+ const id=c.run("globalThis.catapult=addU(0,'mang',20.5,30.5);globalThis.friend=addU(0,'vil',26.5,30.5);catapult.cd=0;friend.hp=1000;catapult.netId");
+ const order={type:'attack-ground',entities:[id],point:{x:26.5,y:30.5}};
+ assert.equal(c.view(0).units.find(u=>u.id===id).commands.find(o=>o.type==='attack-ground').collateral,true);
+ assert.equal(c.act(order,1),false);
+ assert.equal(c.act({type:'attack',entities:[id],target:c.run('friend.netId')},0),false);
+ assert.equal(c.act(order,0),true);
+ c.run('updateGroundAttack(catapult,.1);pjs(10)');
+ assert.ok(c.run('friend.hp')<1000);
+});

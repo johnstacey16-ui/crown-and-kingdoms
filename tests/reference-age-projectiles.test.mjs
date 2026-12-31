@@ -65,9 +65,9 @@ test('Ballistics is paid University research and applies to scorpions and Ballis
  for(const kind of ['arc','scor','ballistaEle'])assert.ok(c.run(`projectileAim({k:'${kind}',t:1,x:20.5,y:30.5},target).ty`)>30.5);
  for(const kind of ['bomb','mang','treb','hcan'])assert.equal(c.run(`projectileAim({k:'${kind}',t:1,x:20.5,y:30.5},target).ty`),30.5);
 });
-test('stationary hits and impact-centred hostile-only siege splash survive the non-homing flight',()=>{
+test('stationary hits and impact-centred siege splash survive non-homing flight, including friendly collateral',()=>{
  const c=fixture();c.run("globalThis.attacker=addU(0,'mang',20.5,25.5);globalThis.target=addU(1,'mil',26.5,25.5);globalThis.nearby=addU(1,'mil',26.5,26.5);globalThis.friend=addU(0,'mil',26.5,26.5);globalThis.building=addB(1,'house',25,25,true);launchProjectile(attacker,target);target.x=35.5");
- const friend=c.run('friend.hp'),hp=c.run('nearby.hp'),building=c.run('building.hp');c.run('pjs(1)');assert.equal(c.run('friend.hp'),friend);assert.ok(c.run('nearby.hp')<hp);assert.ok(c.run('building.hp')<building);
+ const friend=c.run('friend.hp'),hp=c.run('nearby.hp'),building=c.run('building.hp');c.run('pjs(1)');assert.ok(c.run('friend.hp')<friend);assert.equal(friend-c.run('friend.hp'),hp-c.run('nearby.hp'));assert.ok(c.run('building.hp')<building);
  c.run("S.pj=[];target.x=26.5;target.hp=100;launchProjectile(attacker,target);pjs(1)");assert.ok(c.run('target.hp')<100);
 });
 test('save/load preserves fixed aim, validates corrupt aims and upgrades legacy shots only once',()=>{
@@ -384,7 +384,7 @@ test('solo siege wheel targets a fixed ground point, fires on reload and stops o
  c.run(`globalThis.enemy=addU(1,'vil',25.75,25.5);globalThis.friendly=addU(0,'vil',25.75,25.5);
   globalThis.tree=addN('w',26,25,100);pjs(1);`);
  assert.equal(c.run('S.nd[25*W+26]'),null,'Onager clears trees around an empty aim point');
- assert.ok(c.run('enemy.hp<friendly.hp'),'only the hostile unit entering the area takes damage');
+ assert.equal(c.run('enemy.hp'),c.run('friendly.hp'),'both troops entering the impact area take damage');assert.ok(c.run('friendly.hp<U.vil.hp'));
  c.run('upU(siege,DT)');assert.equal(c.run('S.pj.length'),0);
  c.run('upU(siege,attackReload(siege));');assert.equal(c.run('S.pj[0].tx'),25.5);
  c.run('stopSel();pjs(1);upU(siege,attackReload(siege));');

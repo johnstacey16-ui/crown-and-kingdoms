@@ -485,7 +485,7 @@ function updateGroundAttack(unit,dt){
   if(unit.k==='treb'&&!trebuchetReady(unit,false,dt))return;
   if(unit.cd<=0){
    sfx('launch',unit.x,unit.y);
-   const shot={x:unit.x,y:unit.y,tx:point.x,ty:point.y,t:null,ground:true,a:{k:unit.k,t:unit.t,x:unit.x,y:unit.y}};
+   const shot={x:unit.x,y:unit.y,tx:point.x,ty:point.y,t:null,ground:true,a:{k:unit.k,t:unit.t,x:unit.x,y:unit.y,...friendlyFireSource(unit)}};
    if(unit.k==='treb'&&warwolfActive(unit))shot.a.warwolf=true;
    const speedBonus=projectileSpeedBonus(unit);
    if(speedBonus>0)shot.speedBonus=speedBonus;
