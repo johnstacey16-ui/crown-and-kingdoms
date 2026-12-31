@@ -247,13 +247,13 @@ test('Greywatch spawns its full declared army and keeps the enemy stronghold int
  assert.equal(vm.runInContext("CAMP[9].goals.find(g=>g.id==='relay').optional",sandbox),true);
 });
 
-test('twenty-three campaigns have unique playable mission names and deterministic mission seeds',()=>{
+test('twenty-four campaigns have unique playable mission names and deterministic mission seeds',()=>{
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
  vm.runInContext(source,sandbox);
  const missions=Array.from(vm.runInContext('CAMP.map(m=>({title:m.t,seed:m.seed}))',sandbox),
   m=>({title:m.title,seed:m.seed}));
- assert.equal(missions.length,23);
+ assert.equal(missions.length,24);
  assert.ok(missions.every(m=>typeof m.title==='string'&&m.title.trim()===m.title&&m.title.length>0),'titles must not be blank or padded');
  assert.equal(new Set(missions.map(m=>m.title)).size,missions.length,'campaign menu must distinguish all missions by name');
  assert.ok(missions.every(m=>Number.isSafeInteger(m.seed)&&m.seed>0),'mission seeds are deterministic positive integers');
@@ -263,6 +263,7 @@ test('twenty-three campaigns have unique playable mission names and deterministi
  assert.equal(missions[20].title,'Guardians of the Sun Road');
  assert.equal(missions[21].title,'The Forest Gate');
  assert.equal(missions[22].title,'The Winter Sound');
+ assert.equal(missions[23].title,'The Beacon Passage');
 });
 
 test('coastal campaign maps retain legal land-reachable Dock sites after exploration',()=>{
@@ -516,7 +517,7 @@ test('a completed one-time objective stays recorded when its wording starts with
 test('campaign milestones stay one-shot except explicit Blackwood living fortifications and existing sustained goals',()=>{
  const {source,sandbox}=headlessGame();vm.createContext(sandbox);
  vm.runInContext(source+';globalThis.liveGoals=CAMP.flatMap((sc,i)=>sc.goals.filter(g=>g.sustained===true).map(g=>[i,g.id]));',sandbox);
- assert.deepEqual(JSON.parse(JSON.stringify(sandbox.liveGoals)),[[0,'v'],[3,'r'],[6,'t'],[6,'a'],[11,'relics'],[12,'fleet'],[12,'army'],[13,'relics'],[15,'tower'],[15,'wall'],[16,'fleet'],[18,'towers'],[18,'army'],[19,'settlement'],[19,'kona'],[19,'bolas'],[20,'monastery'],[20,'relics'],[20,'temple'],[20,'guecha'],[21,'blackwood'],[21,'ibirapema'],[22,'dock'],[22,'fleet'],[22,'warriors'],[22,'fishers']]);
+ assert.deepEqual(JSON.parse(JSON.stringify(sandbox.liveGoals)),[[0,'v'],[3,'r'],[6,'t'],[6,'a'],[11,'relics'],[12,'fleet'],[12,'army'],[13,'relics'],[15,'tower'],[15,'wall'],[16,'fleet'],[18,'towers'],[18,'army'],[19,'settlement'],[19,'kona'],[19,'bolas'],[20,'monastery'],[20,'relics'],[20,'temple'],[20,'guecha'],[21,'blackwood'],[21,'ibirapema'],[22,'dock'],[22,'fleet'],[22,'warriors'],[22,'fishers'],[23,'dock'],[23,'towers'],[23,'hearth'],[23,'fleet']]);
 });
 
 test('scripted construction resumes the same paid foundation after its builder is lost',()=>{
@@ -663,4 +664,27 @@ test('The Winter Sound uses reachable Danish Longship production, living fishing
  run("for(const u of aliveUnits(0,'fish'))u.hp=0;for(let i=0;i<15;i++)cmpTick(1/30)");
  assert.equal(run('!!cmp.d.fishers'),false);
  run('home.hp=0;cmpTick(1)');assert.equal(run('S.over'),'lose');
+});
+
+test('Beacon Passage dispatches two real saved merchant cogs, awards only physical arrivals, and loses a missing cargo',()=>{
+ const {source,sandbox}=headlessGame();vm.createContext(sandbox);vm.runInContext(source+';startScenario(23);globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ assert.equal(run('S.civ.join()'),'49,50');assert.equal(run('CAMP[23].goals.every(g=>!g.ok())'),true);
+ run("S.ex.fill(1);globalThis.dock=put(0,'dock',tcOf(0).x+8,tcOf(0).y);globalThis.castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done);globalThis.gold=S.res[0].g");
+ assert.equal(run("trOf(dock).includes('longship')&&trOf(castle).includes('hearth')"),true);
+ assert.equal(run("train(dock,'longship')&&train(castle,'hearth')"),true);assert.ok(run('S.res[0].g<gold'));
+ run("grp(0,'longship',3);cmp.t=119.9;cmp.k=29;cmpTick(.2)");
+ assert.equal(run('cmp.d.beaconShips.length'),2);assert.equal(run('cmp.d.beaconDelivered.length'),0);
+ assert.equal(run("aliveUnits(0,'cog').every(u=>S.wt[Math.floor(u.y)*W+Math.floor(u.x)]===1&&u.p.length>0)"),true);
+ assert.ok(run("aliveUnits(1).some(u=>U[u.k].sh&&u.tg?.campaignConvoy==='beacon-passage')"));
+ run("globalThis.ids=JSON.stringify(cmp.d.beaconShips);globalThis.enemyShips=aliveUnits(1).filter(u=>U[u.k].sh).length");
+ assert.equal(run("saveG(false,'beacon-passage')&&loadG(false,'beacon-passage')"),true);
+ assert.equal(run('JSON.stringify(cmp.d.beaconShips)'),run('ids'));
+ run('cmpTick(1/30)');
+ assert.equal(run("aliveUnits(1).filter(u=>U[u.k].sh).length"),run('enemyShips'));
+ run("globalThis.dock=campaignBeaconHarbour();globalThis.spot=raidShipPositions(dock,1,0)[0];globalThis.boat=aliveUnits(0,'cog').find(u=>u.netId===cmp.d.beaconShips[0]);boat.x=spot[0];boat.y=spot[1];boat.p=[];campaignBeaconFleetAdvance()");
+ assert.equal(run('cmp.d.beaconDelivered.length'),1);
+ assert.equal(run("CAMP[23].goals.find(g=>g.id==='delivery').ok()"),false);
+ run("aliveUnits(0,'cog').find(u=>u.netId===cmp.d.beaconShips[1]).hp=0;campaignBeaconFleetAdvance()");
+ assert.equal(run('S.over'),'lose');
 });

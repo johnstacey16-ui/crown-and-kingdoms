@@ -137,9 +137,9 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Fleet rollout lesson archived at 67fec98ea529f352782293d254087c7fb3386dcb.
 
-2026-12-31 · Artillery lesson archived at 54a00e0.
+2026-12-31 · Artillery 54a00e0.
 
-2026-12-31 · Civic lesson archived at 3fd2d87.
+2026-12-31 · Civic 3fd2d87.
 
 2026-12-31 · Intelligence lesson archived at 16b3261.
 
@@ -155,4 +155,5 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · M20 f409bd1.
 2026-12-31 · Sun Road M21 d5b77d4.
 2026-12-31 · M22 Forest Gate 38c822b; 363.5s.
-2026-12-31 · M23 Winter Sound, real ship combat and fishing; 300s.
+2026-12-31 · M23 Winter Sound 195269c; 300s.
+2026-12-31 · M24 Beacon Passage: two saved cargo arrivals; 237.5s.
