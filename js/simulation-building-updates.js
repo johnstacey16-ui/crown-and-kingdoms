@@ -45,7 +45,7 @@ function tickWeiVillagers(team){
  }
  if(!q.weiVillagersDue)delete q.weiVillagersDue;
 }
-function upB(b,dt){if(!b||!b.done||!Number.isFinite(dt)||dt<=0)return;
+function upB(b,dt){if(!b||!Number.isFinite(dt)||dt<=0)return;if(b.redCliffs){tickRedCliffs(b,dt);if(b.hp<=0)return}if(!b.done)return;
  // One bounded one-second healing check per completed Muisca Settlement.
  // The exact reference radius/rate is not published in the pinned data.
  if(b.k==='settlement'&&S.civ?.[b.t]===46&&b.hp>0){

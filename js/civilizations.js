@@ -238,7 +238,12 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  d:'Completed economic upgrades grant a free Villager. Hei Guang Cavalry and Xianbei Raiders gain 20/30% base HP in Castle/Imperial Age. Traction Trebuchets and Lou Chuans cost 25% less. Allied cavalry gain 2 attack against siege.',fx:t=>{},
  ut:{k:'ut54',n:'Tuntian',cost:{f:250,w:300},t:40,age:2,fx:t=>{}},
  ut2:{k:'ut54p',n:'Ming Guang Armor',cost:{f:600,g:450},t:65,age:3,fx:t=>{}},
- elite:{k:'eliteTigerCav',n:'Elite Tiger Cavalry',cost:{f:1000,g:800},t:50,age:3,hpb:{tigerCav:15},atkb:{tigerCav:2},armor:{p:1}}}];
+ elite:{k:'eliteTigerCav',n:'Elite Tiger Cavalry',cost:{f:1000,g:800},t:50,age:3,hpb:{tigerCav:15},atkb:{tigerCav:2},armor:{p:1}}},
+{n:'Wu',uu:'fireArcher',teamEconomic:{houseBuildRate:2},
+ d:'Completed Barracks, Archery Ranges, Stables, Siege Workshops, Castles and Docks grant 55 food. Infantry regenerate 10/15/30 HP per minute in Feudal/Castle/Imperial Age. Jian Swordsmen and Hei Guang Cavalry gain 2 Imperial attack. Careening and Dry Dock arrive free. Allied Houses build twice as fast.',fx:t=>{},
+ ut:{k:'ut55',n:'Red Cliffs Tactics',cost:{f:400,g:250},t:40,age:2,fx:t=>{}},
+ ut2:{k:'ut55p',n:'Sitting Tiger',cost:{w:600,g:300},t:40,age:3,fx:t=>{}},
+ elite:{k:'eliteFireArcher',n:'Elite Fire Archer',cost:{f:800,g:800},t:45,age:3,hpb:{fireArcher:5},atkb:{fireArcher:1},range:1,sight:11,accuracy:.85}}];
 CIV.forEach(c=>{TE[c.ut.k]=c.ut;if(c.ut2)TE[c.ut2.k]=c.ut2;if(c.elite)TE[c.elite.k]=c.elite});
 // Already paid Castle research can finish in older saves.
 TE.ut8={k:'ut8',n:'Zealotry',cost:{f:300,g:250},t:50,age:2,hpb:{camel:20,mamel:20}};

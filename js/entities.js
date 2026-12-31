@@ -64,6 +64,10 @@ function grantLithuanianTownFood(b){
  S.res[b.t].f+=100;
  b.lithFoodGranted=true;
 }
+function grantWuProductionFood(b){
+ if(!b.done||b.hp<=0||b.wuFoodGranted||S.civ?.[b.t]!==55||!['bar','rng','stable','siege','castle','dock'].includes(b.k))return;
+ b.wuFoodGranted=true;S.res[b.t].f+=55;
+}
 function grantSaxonDropsite(b){
  if(!b.done||b.hp<=0||b.saxonDropGranted||S.civ?.[b.t]!==49||!['mill','lumber','mine'].includes(b.k))return;
  S.res[b.t].f+=35;S.res[b.t].s+=10;b.saxonDropGranted=true;

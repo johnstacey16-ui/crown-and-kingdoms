@@ -79,6 +79,7 @@
       }
       if(!tactical)return;
       for(const z of field.khitansFire||[]){context.fillStyle='rgba(222,101,40,.36)';context.beginPath();context.ellipse(z.x*sx,z.y*sy,sx*.7,sy*.7,0,0,Math.PI*2);context.fill()}
+      for(const flame of field.redCliffs||[])if(typeof drawRedCliffsMark==='function')drawRedCliffsMark(context,flame.x*sx,flame.y*sy,Math.max(.6,sx/12));
       for(const p of field.projectiles||[]){
         if(typeof drawProjectileArtwork==='function'){const heading=p.heading??0;drawProjectileArtwork(context,p.x*sx,p.y*sy-5,Math.atan2(Math.sin(heading)*sy,Math.cos(heading)*sx),p.style,field.time,Math.max(.6,Math.min(1.25,sx/9)));}
         else{context.fillStyle='#ffe6a4';context.beginPath();context.arc(p.x*sx,p.y*sy,2,0,Math.PI*2);context.fill();}
@@ -91,7 +92,7 @@
     }
     function drawAtlas(e,x,y,sx,sy){
       const view=getView();
-      if(typeof assetFrame!=='function')return false;
+      if(typeof assetFrame!=='function'||e.kind==='jian'&&e.pose?.broken)return false;
       const size=e.size||0,time=view.battlefield?.time||0;
       // Preserve the actual kingdom palette for each player; relation rings
       // identify ownership without repainting the other kingdom's artwork.
@@ -130,7 +131,7 @@
           context.scale(Math.cos(e.pose?.heading||0)<0?-scale:scale,scale);
           const tint=typeof teamColor==='function'?teamColor(e.team):color;
           const state=e.pose?.state||0,frame=Math.floor((e.pose?.time||0)*8)&3;
-          if(packed)sgp(context,'treb',tint,state,frame,true);else paintUnit(context,e.kind,tint,state,frame,e.kind==='hulk'?e.pose?.hulkTier:e.pose?.elite===true);
+          if(packed)sgp(context,'treb',tint,state,frame,true);else paintUnit(context,e.kind,tint,state,frame,e.kind==='hulk'?e.pose?.hulkTier:e.kind==='jian'?e.pose?.broken===true:e.pose?.elite===true);
           atlas=true;proceduralScale=scale;
         }catch(_){atlas=false;}finally{context.restore()}
       }else if(!atlas&&size&&['caravanserai','bombardTower'].includes(e.kind)&&typeof paintBld==='function'){

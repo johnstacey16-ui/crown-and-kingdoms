@@ -765,18 +765,19 @@ const st=pose.state,workerMotion=k==='vil'&&(st===1||st===3);
 // can cancel the animation on a return trip, and wall time runs during pause.
 const fr=workerMotion?(Math.floor(pose.time*(st===1?8:5))&(st===1?3:1)):
  st===1?((gt*8+u.x*3+u.y*2)|0)&3:st===2?(u.cd<.2?1:0):st===3?((gt*5)|0)&1:0,sz=USZ(k),z=zm;
+const jianBroken=k==='jian'&&u.hp<45;
 const shipRank=k==='hulk'?hulkTier(u.t):Number(k==='longship'&&eliteLongshipActive(u.t));
 const detail=typeof unitTrace!=='undefined'&&unitTrace?.unitParts?unitTrace:null;
 let af=null,c=null;const tintScope=typeof beginUnitTintScope==='function'&&beginUnitTintScope();
 try{
 if(detail)unitMark(detail,'pose');
-af=ASSET.n&&!pose.packed&&!shipRank?unitAssetFrame(k,u.t,pose,!!(u.mercKipchak||(typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance(k,u.t):eliteUniqueUnitUpgrade(k,u.t))),true,true):null;
+af=ASSET.n&&!pose.packed&&!shipRank&&!jianBroken?unitAssetFrame(k,u.t,pose,!!(u.mercKipchak||(typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance(k,u.t):eliteUniqueUnitUpgrade(k,u.t))),true,true):null;
 // The base atlas has one still per action while the motion sheet is loading
 // or unavailable. Let the procedural legs and tool animate in that case.
 if(workerMotion&&!af?.animated)af=null;
 if(detail)unitMark(detail,'lookup',true);
-c=af?null:spr((pose.packed?'treb-packed':k)+'|'+u.t+'|'+st+'|'+fr+(shipRank?'|rank'+shipRank:''),sz[0],sz[1],g=>{
- if(pose.packed)sgp(g,k,teamColor(u.t),st,fr,true);else paintUnit(g,k,teamColor(u.t),st,fr,shipRank);
+c=af?null:spr((pose.packed?'treb-packed':k)+'|'+u.t+'|'+st+'|'+fr+(shipRank?'|rank'+shipRank:'')+(jianBroken?'|broken':''),sz[0],sz[1],g=>{
+ if(pose.packed)sgp(g,k,teamColor(u.t),st,fr,true);else paintUnit(g,k,teamColor(u.t),st,fr,shipRank||jianBroken);
 });
 if(st===1&&gq>0&&Math.random()<.04)emit('dust',u.x,u.y,1,{s:.5,vz:.4,l:.55,c:'#c9b080',r:2});
 if(detail)unitMark(detail,'fallbackFx');
@@ -785,7 +786,7 @@ if(detail)unitMark(detail,'ground');
 /* Validated motion frames take priority; generate procedural art only if every atlas misses. */if(af?.painted){drawPaintedTroop(X,af,sx,sy,af.sc*z,st,pose.time,mirror,k,pose.phase)}else if(af){const f=af.f,sc=af.sc,yb=sy-(d.sh?Math.sin(gt*2+u.x)*1.5*z:0);const drawStart=unitTraceStart();X.drawImage(af.img,f.x,f.y,f.w,f.h,sx-f.ax*sc*z,yb-f.ay*sc*z,f.w*sc*z,f.h*sc*z);unitTraceEnd('unitDrawMs',drawStart)}else blit(c,sx,sy-(d.sh?Math.sin(gt*2+u.x)*1.5*z:0),sz[0],sz[1],mirror);
 }finally{if(tintScope)endUnitTintScope()}
 if(detail)unitMark(detail,'sprite',true);
-drawNavalClassMark(X,k,sx,sy,z,pose.time);
+drawNavalClassMark(X,k,sx,sy,z,pose.time);if(u.redCliffs)drawRedCliffsMark(X,sx,sy-12*z,z);
 if(!af?.elite)drawEliteUniqueUnitMark(X,k,u.t,sx,sy,z,u.mercKipchak,mirror,!af);
 if(perfUnitPass===1)return;
 /* At strategic zoom, preserve team readability with a tiny outlined ground marker. */
