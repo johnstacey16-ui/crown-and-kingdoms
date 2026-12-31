@@ -2,9 +2,9 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
-## Development only · Report copying
+## Released · Report copying · 31 December 2026
 
-Selectable text and Copy full report apply to completed and reopened reports. Clipboard denial selects the report for native Copy. Verify with Xbox Edge game controls off. This change is outside #324 and awaits release. No simulation or rendering changes.
+Selectable text and Copy full report apply to completed and reopened reports. Clipboard denial selects the report for native Copy. Verify with Xbox Edge game controls off. #326 released 585511de8c8f69f7b1f4703e0103c1cb67ad2422 from a2ae88213de740f61eadfa835a35af51bd78f5c3. Development run 52918180276 passed 2473 focused tests and release PR run 52918571833 passed. No file differences after merge. GitHub Vercel status succeeded, direct lookup returned 404. Public Chrome saved Small report showed Copied! and Ctrl+A selected all 510 characters. Clipboard readback was empty so verify actual paste in Edge. Development fast-forward verified. Previous production 986f901e4fdb4e33af001697b0c50f15d2eeb579. No simulation or rendering changes.
 
 ## Current checkpoint · 31 December 2026 · Series S diagnostics released
 
