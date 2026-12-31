@@ -71,7 +71,7 @@ function stt(a){
  // A stale selection may outlive its unit definition or team's research on
  // recovery/reload. The HUD must remain drawable so B can deselect it.
  if(!d||!t)return 'Stats unavailable';
- if(a.k==='mon')return 'Conversion '+conversionRange(a,null)+'  Faith '+Math.floor(a.faith??100)+'%';
+ if(a.k==='mon'||a.k==='missionary')return 'Conversion '+conversionRange(a,null)+'  Faith '+Math.floor(a.faith??100)+'%';
  const b=(d.rng<2||a.k==='jarl'?meleeResearchAttackBonus(t,a.k,a.t):arrowBonus(a))+
   (a.k==='scout'&&(S.age?.[a.t]||0)>=1?2:0)+researchedUnitAttackBonus(a.k,a.t,t)+
   (typeof lithuanianRelicAttack==='function'?lithuanianRelicAttack(a):0)+

@@ -82,7 +82,6 @@ Count incoming occupants. Recheck danger.
 
 
 
-2026-12-29 · 09939a5 base. Test final stops, turns and volley bounds on rectangular maps.
 
 
 2026-12-31 · eef9d80 base. Separate pending draws from completed RAF intervals. Compare speculative tint work by stage to detect costs shifted into later demand draws.
@@ -151,3 +150,4 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · 09b889b: 17 Antiquity factions; 0d774a9: six campaigns.
 2026-12-31 · Ancient economy: storage, Market, wall/tower tiers.
 2026-12-31 · 33897aa: Antiquity economy/fortifications, 34 campaign wins; six further original missions tested.
+2026-12-31 · fc2bdb0: 40/40 campaigns; 298 regression files passed on 0d774a9. Spanish Missionary candidate.

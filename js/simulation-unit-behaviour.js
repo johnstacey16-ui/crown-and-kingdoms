@@ -54,7 +54,7 @@ function upU(u,dt){if(u.redCliffs){tickRedCliffs(u,dt);if(u.hp<=0)return}if(u.li
  if(u.hp>0&&!u.ld&&S.civ?.[u.t]===61&&S.age?.[u.t]>=2&&['scout','knight','sannahya','camel'].includes(u.k)&&u.hp<mhp(u)&&!S.us.some(e=>e.hp>0&&!e.ld&&isHostile(u.t,e.t)&&U[e.k]?.dmg>0&&Math.hypot(e.x-u.x,e.y-u.y)<10))u.hp=Math.min(mhp(u),u.hp+25*dt/60);
  if(u.hp>0&&!u.ld&&typeof isClassicalCivilization==='function'&&isClassicalCivilization(S.civ?.[u.t])&&u.k!=='vil'&&U[u.k]?.dmg>0&&u.hp<mhp(u)){const heal=macedonianOutpostAura(u.t,u.x,u.y);if(heal)u.hp=Math.min(mhp(u),u.hp+heal*dt)}
  if(S.civ?.[u.t]===54&&S.tech?.[u.t]?.ut54&&u.hp>0&&!u.ld&&!d.hero&&!d.sh&&!LAND_SIEGE_WEAPONS.has(u.k)&&(INFARM.has(u.k)||ARCHARM.has(u.k)||isMountedUnit(u.k)))S.res[u.t].f+=.03*dt;
- u.cd-=dt;u.rp-=dt;if(u.o!=='a'&&u.wind>0){u.wind=0;u.windTarget=null}let tg=u.tg;if(u.k==='mon'){u.faith=Math.min(100,(u.faith??100)+dt*1.6*(S.tech[u.t].illumination?2:1)*(S.civ?.[u.t]===46?1.5:1));if(u.o!=='v')resetConversion(u);}if(u.ld)return;
+ u.cd-=dt;u.rp-=dt;if(u.o!=='a'&&u.wind>0){u.wind=0;u.windTarget=null}let tg=u.tg;if(u.k==='mon'||u.k==='missionary'){u.faith=Math.min(100,(u.faith??100)+dt*1.6*(S.tech[u.t].illumination?2:1)*(S.civ?.[u.t]===46?1.5:1));if(u.o!=='v')resetConversion(u);}if(u.ld)return;
 if(u.hp>0&&S.civ?.[u.t]===55&&INFARM.has(u.k)&&S.age?.[u.t]>0)u.hp=Math.min(mhp(u),u.hp+([0,10,15,30][S.age[u.t]]||0)*dt/60);
 // Apply passive regeneration once before orders such as retreat or auto-work can return.
 if(S.civ?.[u.t]===43&&S.tech?.[u.t]?.ut43p&&
@@ -90,7 +90,7 @@ if(u.k==='shrivamsha'&&u.hp>0&&S.civ?.[u.t]===39)refreshShrivamshaShield(u);
 if(u.t===0&&u.k==='vil'&&u.o==='i'&&u.autoWorker&&S.vp&&S.vp.enabled){if((u.autoTry||0)<=0){u.autoTry=3;if(assignAutoVillager(u))return}else u.autoTry-=dt}if(u.retreating){const shelter=S.bs.find(b=>b===u.retreatTarget&&b.t===u.t&&b.hp>0&&b.done&&(b.k==='tc'||b.k==='castle'))||S.bs.filter(b=>b.t===u.t&&b.done&&b.hp>0&&(b.k==='tc'||b.k==='castle')).sort((a,b)=>d2(u.x,u.y,a)-d2(u.x,u.y,b))[0];if(!shelter){u.retreating=false;u.retreatTarget=null;u.retreatRestUntil=0;u.tg=null;u.p=[];u.o='i'}else{u.retreatTarget=shelter;if(d2(u.x,u.y,shelter)<=1.3){u.p=[];u.o='i';// Shelter proximity alone does not heal military units. Monks and unit-specific abilities use their own rules.
 if(u.hp>=mhp(u)*.65||S.t>=(u.retreatRestUntil||(u.retreatRestUntil=S.t+8))){u.retreating=false;u.retreatTarget=null;u.retreatRestUntil=0;u.tg=null}}else{if((!u.p.length||u.rp<=0)&&S.t>=(u.retreatRouteRetryAt||0)){u.p=path(u,goalNear(shelter,1))||[];u.rp=1;u.retreatRouteRetryAt=S.t+(u.p.length?1:5)}if(u.p.length)walk(u,dt);return}if(u.retreating)return}}if((u.k==='cart'||u.k==='cog')&&u.o!=='B'&&u.o!=='rep'){if(u.tradePaused){u.o='i';u.p=[];u.rp=0;return}if(u.manualTradeMove&&u.o==='m'){if(walk(u,dt)){u.o='i';u.manualTradeMove=false;u.tradePaused=true;u.tradeFromKey=null;u.tradeDestKey=null;u.tradeReturning=false;clearTradeCargo(u);}return}u.manualTradeMove=false;tickTrader(u,dt);return}
 if(u.k==='warpriest'&&S.civ?.[u.t]===41)tickWarriorPriestHealing(u,dt);
-if(u.k==='mon'&&u.hp>0&&(u.hc=(u.hc||0)-dt)<=0){
+if((u.k==='mon'||u.k==='missionary')&&u.hp>0&&(u.hc=(u.hc||0)-dt)<=0){
  u.hc=1;
  const healing=4*civilizationTeamBonusFactor(u.t,'monkHealing');
  const radiusSquared=S.civ?.[u.t]===5?64:16;
@@ -102,7 +102,7 @@ if(u.k==='mon'&&u.hp>0&&(u.hc=(u.hc||0)-dt)<=0){
   if(e.hp<max)e.hp=Math.min(max,e.hp+healing);
  }
 }
-if(u.k==='mon'&&u.o==='a'){const target=u.tg;if(!beginConversion([u],target)){u.o='i';u.tg=null;u.p=[];}return;}
+if((u.k==='mon'||u.k==='missionary')&&u.o==='a'){const target=u.tg;if(!beginConversion([u],target)){u.o='i';u.tg=null;u.p=[];}return;}
 // An automatic interception stays local or covers a nearby shooter firing at
 // the protected target. Resume Guard when that threat leaves its boundary.
 if(u.o==='a'&&u.guardTarget){
@@ -111,7 +111,7 @@ if(u.o==='a'&&u.guardTarget){
   u.o=valid?'G':'i';u.tg=valid?guard:null;u.guardTarget=null;u.p=[];u.rp=0;u.wind=0;u.windTarget=null;return;
  }
 }
-if(u.o==='F'||u.o==='G'){const target=u.tg;if(!target||target.hp<=0||(!U[target.k]&&!target.q)||(target.q&&!target.done)||(target.t!==u.t&&diplomacyRelation(u.t,target.t)!=='ally')||!guardTargetCompatible(u,target)){u.o='i';u.tg=null;u.guardTarget=null;u.p=[];return}if(u.o==='G'&&u.st!==3&&u.st!==4){const e=foe(u,6);if(e&&e!==target&&guardThreatensTarget(u,e,target)){u.guardTarget=target;u.o='a';u.tg=e;u.p=[];return}}const spacing=u.o==='F'?1.25:2,dist=d2(u.x,u.y,target);if(dist<=spacing){u.p=[];return}if(!u.p.length||u.rp<=0){u.p=path(u,goalNear(target,spacing))||[];u.rp=.6}if(u.p.length)walk(u,dt);return}if(u.o==='i'){if(u.as&&(u.sa=(u.sa||0)-dt)<=0){u.sa=1;const x=2+S.r()*(W-4),y=2+S.r()*(H-4),p=path(u,gp(x,y,2.5));if(p){u.o='m';u.p=p}}if(u.k==='mon'&&u.t>0&&(u.sc=(u.sc||0)-dt)<=0){u.sc=1;const e=u.st===3||u.st===4?null:S.us.find(e=>canConvert(u,e)&&d2(u.x,u.y,e)<=conversionRange(u,e));if(e){beginConversion([u],e)}else{const rl=S.rel.find(x=>!x.c&&!x.m);if(rl){u.o='r';u.tg=rl;u.p=[]}}}if(u.k!=='vil'&&u.k!=='mon'&&u.k!=='fish'&&u.k!=='trn'&&u.k!=='king'&&u.k!=='cart'&&u.k!=='cog'&&(u.sc=(u.sc||0)-dt)<=0){u.sc=.5;const sr=[Math.max(7,attackRange(u)),4,attackRange(u),0,0][u.st|0],e=sr>0?foe(u,sr):null;if(e){u.o='a';u.tg=e;u.p=[]}}return}
+if(u.o==='F'||u.o==='G'){const target=u.tg;if(!target||target.hp<=0||(!U[target.k]&&!target.q)||(target.q&&!target.done)||(target.t!==u.t&&diplomacyRelation(u.t,target.t)!=='ally')||!guardTargetCompatible(u,target)){u.o='i';u.tg=null;u.guardTarget=null;u.p=[];return}if(u.o==='G'&&u.st!==3&&u.st!==4){const e=foe(u,6);if(e&&e!==target&&guardThreatensTarget(u,e,target)){u.guardTarget=target;u.o='a';u.tg=e;u.p=[];return}}const spacing=u.o==='F'?1.25:2,dist=d2(u.x,u.y,target);if(dist<=spacing){u.p=[];return}if(!u.p.length||u.rp<=0){u.p=path(u,goalNear(target,spacing))||[];u.rp=.6}if(u.p.length)walk(u,dt);return}if(u.o==='i'){if(u.as&&(u.sa=(u.sa||0)-dt)<=0){u.sa=1;const x=2+S.r()*(W-4),y=2+S.r()*(H-4),p=path(u,gp(x,y,2.5));if(p){u.o='m';u.p=p}}if((u.k==='mon'||u.k==='missionary')&&u.t>0&&(u.sc=(u.sc||0)-dt)<=0){u.sc=1;const e=u.st===3||u.st===4?null:S.us.find(e=>canConvert(u,e)&&d2(u.x,u.y,e)<=conversionRange(u,e));if(e){beginConversion([u],e)}else{const rl=S.rel.find(x=>!x.c&&!x.m);if(rl){u.o='r';u.tg=rl;u.p=[]}}}if(u.k!=='vil'&&u.k!=='mon'&&u.k!=='missionary'&&u.k!=='fish'&&u.k!=='trn'&&u.k!=='king'&&u.k!=='cart'&&u.k!=='cog'&&(u.sc=(u.sc||0)-dt)<=0){u.sc=.5;const sr=[Math.max(7,attackRange(u)),4,attackRange(u),0,0][u.st|0],e=sr>0?foe(u,sr):null;if(e){u.o='a';u.tg=e;u.p=[]}}return}
 if(u.o==='m'){if(walk(u,dt))u.o='i';return}
 if(u.o==='sw'){tickSiegeTowerCrossing(u,dt);return}
 if(u.o==='B'&&siegeCarrierCapacity(tg?.k)){

@@ -25,8 +25,8 @@ function baseUnitSpeed(u){
  const infantrySpeed=S.civ?.[u.t]===6&&INFARM.has(u.k)?(105+5*(S.age?.[u.t]??0))/100:
   tech.squires&&INFARM.has(u.k)?1.1:1;
  const dryDock=u.k==='thirisadai'&&tech.dryDock?1.15:1;
- const baseSpeed=u.k==='scout'&&S.age?.[u.t]===0?1.2:u.k==='bolas'&&tech.eliteBolas?1.5:u.k==='eagle'&&tech.eliteEagle?1.3:u.k==='champi'?CHAMPI_RANKS[champiTier(u.t)].speed:u.k==='camelscout'?(camelScoutFeudalProfile(u.k,u.t)?.speed??U[u.k].sp):u.k==='demo'?(burmeseWarshipProfile(u.k,u.t)?.speed??U[u.k].sp):U[u.k].sp;
- return berberSpeed*dryDock*(u.k==='scout'&&tech.lcav?1.5:baseSpeed+(u.k==='ghulam'?eliteUniqueUnitUpgrade(u.k,u.t)?.speedBonus||0:0))*mountedSpeed*infantrySpeed*((u.k==='mil'&&tech.man)?(.96/.9):1)*(u.k==='vil'?1+(tech.wheel?.1:0)+(tech.handcart?.1:0):1)*((tech.fervor&&(u.k==='mon'||u.k==='warpriest'))?1.15:1)*((tech.drill&&B.siege.tr.includes(u.k))?1.5:1)*
+ const baseSpeed=u.k==='missionary'&&u.rel?U.missionary.sp*(.9/1.1):u.k==='scout'&&S.age?.[u.t]===0?1.2:u.k==='bolas'&&tech.eliteBolas?1.5:u.k==='eagle'&&tech.eliteEagle?1.3:u.k==='champi'?CHAMPI_RANKS[champiTier(u.t)].speed:u.k==='camelscout'?(camelScoutFeudalProfile(u.k,u.t)?.speed??U[u.k].sp):u.k==='demo'?(burmeseWarshipProfile(u.k,u.t)?.speed??U[u.k].sp):U[u.k].sp;
+ return berberSpeed*dryDock*(u.k==='scout'&&tech.lcav?1.5:baseSpeed+(u.k==='ghulam'?eliteUniqueUnitUpgrade(u.k,u.t)?.speedBonus||0:0))*mountedSpeed*infantrySpeed*((u.k==='mil'&&tech.man)?(.96/.9):1)*(u.k==='vil'?1+(tech.wheel?.1:0)+(tech.handcart?.1:0):1)*((tech.fervor&&(u.k==='mon'||u.k==='missionary'||u.k==='warpriest'))?1.15:1)*((tech.drill&&B.siege.tr.includes(u.k))?1.5:1)*
  caravan*(u.k==='cart'&&caravanseraiAuraActive(u)?B.caravanserai.tradeAura.speed:1)*
  (S.civ?.[u.t]===12&&u.k==='batele'?1.1:1)*
  (S.civ?.[u.t]===16&&u.k==='mon'?1.2:1)*

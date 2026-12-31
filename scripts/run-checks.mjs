@@ -43,6 +43,7 @@ const FOCUSED=[
  "tests/classical-preview.test.mjs",
  "tests/rome-preview.test.mjs",
  "tests/rome-economy-fortifications.test.mjs",
+ "tests/spanish-missionary.test.mjs",
  "tests/campaign-content.test.mjs",
  "tests/campaign-story-events.test.mjs",
  "tests/campaign-tidewatch-harbour.test.mjs",

@@ -35,7 +35,7 @@ function unitVisualPose(u,time){
  const target=u.o==='ag'?u.ag:['a','g','b','rep','v'].includes(u.o)&&u.tg&&Number.isFinite(u.tg.x)&&Number.isFinite(u.tg.y)?u.tg:null;
  const work=!!(target&&((((u.o==='g'&&!u.ret)||u.o==='b')&&d2(u.x,u.y,target)<=1.1)||
   (u.o==='rep'&&d2(u.x,u.y,target)<=(target.sh?1.5:SIEGE_REPAIR_RANGE))));
- const casting=u.k==='mon'&&u.o==='v'&&Number.isFinite(u.cv)&&u.cv>0;
+ const casting=(u.k==='mon'||u.k==='missionary')&&u.o==='v'&&Number.isFinite(u.cv)&&u.cv>0;
  const packed=u.k==='treb'&&u.trebPacked!==false,settingUp=u.k==='treb'&&!!u.trebSwitch;
  const attacking=!packed&&!settingUp&&(u.o==='a'||u.o==='ag'&&!routed)&&u.cd>0;
  const walking=routed&&!work&&!attacking&&!settingUp&&now-moveTime<=.25;

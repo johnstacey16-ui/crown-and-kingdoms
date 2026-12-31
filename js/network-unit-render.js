@@ -124,7 +124,7 @@
       const rankedRider=e.kind==='mamel'||e.kind==='steppe'||e.kind==='cata'||e.kind==='conq'||e.kind==='boyar'||e.kind==='tarkan'||e.kind==='huszar'||e.kind==='arambai';
       const rankedSiege=e.kind==='wagon'||e.kind==='orgun';
       const rankedShip=e.kind==='caravel'||e.kind==='turtle';
-      const procedural=(rankedShip||rankedFoot||rankedRider||rankedSiege||['petard','siegeTower','slinger','condottiero','dromon','longship','hulk','demo','cgal','fireArcher','jian','sunJian','ballistaEle','ele'].includes(e.kind))&&typeof paintUnit==='function';
+      const procedural=(rankedShip||rankedFoot||rankedRider||rankedSiege||['missionary','petard','siegeTower','slinger','condottiero','dromon','longship','hulk','demo','cgal','fireArcher','jian','sunJian','ballistaEle','ele'].includes(e.kind))&&typeof paintUnit==='function';
       const rankedHull=(e.kind==='hulk'&&e.pose?.hulkTier>0)||(e.kind==='longship'&&e.pose?.elite)||(e.kind==='demo'&&Number.isInteger(e.pose?.demoTier))||(e.kind==='cgal'&&Number.isInteger(e.pose?.cannonTier))||(e.kind==='jian'&&e.pose?.broken);
       if(!packed&&!rankedHull)atlas=drawAtlas(e,x,y,sx,sy);
       if(!atlas&&(packed||procedural)){

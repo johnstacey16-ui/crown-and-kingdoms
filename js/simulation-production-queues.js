@@ -100,7 +100,7 @@ function baseUnitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,di
   return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,Math.ceil(amount*rate)]));
  }
  if(civs?.[team]===21&&cost.f&&Number.isInteger(age)&&age>=0&&age<=3&&
-    !['vil','fish','cart','trn','cog','mon'].includes(kind))
+    !['vil','fish','cart','trn','cog','mon','missionary'].includes(kind))
   return {...cost,f:Math.round(cost.f*(85-5*age)/100)};
  if(civs?.[team]===4&&techs?.[team]?.ut4&&(kind==='arc'||kind==='xbow'))return {w:50};
  if(civs?.[team]===15){

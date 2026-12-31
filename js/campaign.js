@@ -1,4 +1,4 @@
-const tcOf=t=>S.bs.find(b=>b.t===t&&b.k==='tc'&&b.hp>0),cb=(k,t=0)=>S.bs.filter(b=>b.t===t&&b.k===k&&b.done&&b.hp>0).length,cu=(k,t=0)=>S.us.filter(u=>u&&u.hp>0&&u.t===t&&(!k||u.k===k)).length,cmil=t=>S.us.filter(u=>u&&u.hp>0&&u.t===t&&U[u.k]&&u.k!=='vil'&&u.k!=='mon'&&u.k!=='king'&&u.k!=='cart'&&U[u.k].dmg>0&&!U[u.k].sh).length,aliveUnits=(t,k)=>S.us.filter(u=>u&&Number.isInteger(u.t)&&u.t===t&&u.hp>0&&U[u.k]&&(!k||u.k===k));
+const tcOf=t=>S.bs.find(b=>b.t===t&&b.k==='tc'&&b.hp>0),cb=(k,t=0)=>S.bs.filter(b=>b.t===t&&b.k===k&&b.done&&b.hp>0).length,cu=(k,t=0)=>S.us.filter(u=>u&&u.hp>0&&u.t===t&&(!k||u.k===k)).length,cmil=t=>S.us.filter(u=>u&&u.hp>0&&u.t===t&&U[u.k]&&u.k!=='vil'&&u.k!=='mon'&&u.k!=='missionary'&&u.k!=='king'&&u.k!=='cart'&&U[u.k].dmg>0&&!U[u.k].sh).length,aliveUnits=(t,k)=>S.us.filter(u=>u&&Number.isInteger(u.t)&&u.t===t&&u.hp>0&&U[u.k]&&(!k||u.k===k));
 // The normal production spawn is restricted to the Town Centre perimeter.
 // Campaigns deliberately start with bigger armies; place overflow soldiers in
 // nearby *reachable* open cells instead of silently dropping the final troops.
@@ -696,7 +696,7 @@ function campaignLastCrownRoyalStandardReady(){
  if(!outpost)return false;
  const x=outpost.x+outpost.s*.5,y=outpost.y+outpost.s*.5;
  return aliveUnits(0).filter(u=>!u.ld&&!u.retreating&&U[u.k]?.dmg>0&&!U[u.k].sh&&
-  !['vil','king','mon','cart','cog','fish','trn'].includes(u.k)&&
+  !['vil','king','mon','missionary','cart','cog','fish','trn'].includes(u.k)&&
   Math.hypot(u.x-x,u.y-y)<=9).length>=3;
 }
 function campaignLastCrownRoyalGuard(){
@@ -731,7 +731,7 @@ function campaignNorthernBeaconReady(){
  if(!tower)return false;
  const x=tower.x+tower.s*.5,y=tower.y+tower.s*.5;
  return aliveUnits(0).filter(u=>!u.ld&&U[u.k]?.rng>=4&&!U[u.k].sh&&
-  !['vil','mon','king','ram','mang','scor','treb','bomb'].includes(u.k)&&
+  !['vil','mon','missionary','king','ram','mang','scor','treb','bomb'].includes(u.k)&&
   Math.hypot(u.x-x,u.y-y)<=9).length>=3;
 }
 function campaignNorthernBeaconRelief(){
@@ -1034,7 +1034,7 @@ function campaignRaidersFordGuards(){
  const ford=campaignRaidersFord();
  if(!ford)return [];
  return aliveUnits(0).filter(u=>u&&!u.ld&&U[u.k]?.dmg>0&&!U[u.k].sh&&
-  !['vil','king','mon','cart','cog'].includes(u.k)&&
+  !['vil','king','mon','missionary','cart','cog'].includes(u.k)&&
   Math.hypot(u.x-ford[0],u.y-ford[1])<=10);
 }
 function campaignRaidersFordGuardReady(){
@@ -1223,7 +1223,7 @@ const CAMP=[
 {t:'The Northern Watch',b:'Snow has closed the northern roads. Keep a real Watch Tower standing and six living ranged defenders in service until the ten-minute relief signal; rebuilding destroyed defenses matters. Build Houses for your army and a Barracks before an Archery Range. Optional: place a second Tower along the forward pine line and station three ranged troops nearby to light the beacon and summon four royal defenders. Expect later raids to strike that forward position.',civ:5,en:2,mt:5,msz:1,seed:77,diff:1,aip:6,vm:0,
  setup(){S.age[0]=1;S.res[0]={f:600,w:600,g:250,s:150}},
  advice:'Replace fallen archers before relief arrives. Siege crews cannot fill the six posts.',
- goals:[{id:'t',t:'Keep a completed Watch Tower standing',sustained:true,ok:()=>cb('tower')>=1},{id:'a',t:'Keep 6 ranged soldiers alive',sustained:true,...campaignMeasure(()=>aliveUnits(0).filter(u=>U[u.k].rng>=4&&!U[u.k].sh&&!['vil','mon','king','ram','mang','scor','treb','bomb'].includes(u.k)).length,6)},{id:'s',t:'Survive until 10:00',...campaignMeasure(()=>cmp.t,600,true)},{id:'beacon',t:'Optional: Secure the pine-line Tower with 3 nearby ranged troops',optional:true,ok:()=>campaignNorthernBeaconReady()}],
+ goals:[{id:'t',t:'Keep a completed Watch Tower standing',sustained:true,ok:()=>cb('tower')>=1},{id:'a',t:'Keep 6 ranged soldiers alive',sustained:true,...campaignMeasure(()=>aliveUnits(0).filter(u=>U[u.k].rng>=4&&!U[u.k].sh&&!['vil','mon','missionary','king','ram','mang','scor','treb','bomb'].includes(u.k)).length,6)},{id:'s',t:'Survive until 10:00',...campaignMeasure(()=>cmp.t,600,true)},{id:'beacon',t:'Optional: Secure the pine-line Tower with 3 nearby ranged troops',optional:true,ok:()=>campaignNorthernBeaconReady()}],
  ev:[{at:90,do:()=>raid(4,['scout','skirm','scout','skirm'],'Scouts have been spotted beyond the trees!')},{at:240,do:()=>raid(7,['mil','skirm','scout','mil','skirm','scout','mil'],'The main raiding force is approaching the northern Watch Tower!',campaignNorthernBeaconTower())},{at:420,do:()=>raid(8,['mil','spear','arc','mil','spear','arc','scout','scout'],'A final wave is testing the northern defences!',campaignNorthernBeaconTower())},{when:()=>cmp.d.beacon===1&&campaignNorthernBeaconReady(),do:()=>campaignNorthernBeaconRelief()}]},
 {t:'Crossing at Redwater',b:'The Redwater trade road is under attack. Build a Market and two Towers, defend the crossing through eight minutes, and escort at least one merchant cart from the far checkpoint into your Market. If both merchants fall, the road is lost.',civ:3,en:8,mt:7,msz:1,seed:88,diff:1,aip:2,vm:0,
  setup(){S.age[0]=1;S.res[0]={f:700,w:700,g:350,s:250}},
@@ -1309,7 +1309,7 @@ S.rel.length=0;const hx=tc?tc.x+tc.s*.5:W*.15,hy=tc?tc.y+tc.s*.5:H*.85,dx=W*.5-h
  setup(){S.age[0]=1;S.res[0]={f:900,w:850,g:350,s:250};grp(0,'spear',6);grp(0,'arc',6);grp(0,'scout',2);const home=tcOf(0);if(home){put(0,'house',home.x-8,home.y+5);put(0,'house',home.x+8,home.y+5)}// This hold mission already sends four timed scripted assaults; avoid piling the normal autonomous waves over them before the convoy escapes.
  const enemyStrategy=S.ai[1];if(enemyStrategy){enemyStrategy.nx=Math.max(enemyStrategy.nx||0,600);enemyStrategy.rn=Math.max(enemyStrategy.rn||0,600)}const e=tcOf(1);if(e){S.age[1]=1;S.res[1]={f:900,w:650,g:300,s:150};grp(1,'scout',3);grp(1,'spear',5)}},
  advice:'Hold a clear route to the Town Centre. Only one wagon needs to get through.',
- goals:[{id:'towers',t:'Keep 2 completed Towers standing',sustained:true,...campaignMeasure(()=>S.bs.filter(b=>b.t===0&&b.k==='tower'&&b.done&&b.hp>0).length,2)},{id:'army',t:'Keep 15 land soldiers alive',sustained:true,...campaignMeasure(()=>aliveUnits(0).filter(u=>U[u.k].dmg>0&&!U[u.k].sh&&!['vil','king','mon','cart','cog'].includes(u.k)).length,15)},{id:'hold',t:'Hold the pass for 9:00',...campaignMeasure(()=>cmp.t,540,true)},{id:'convoy',t:'Escort a royal supply wagon safely into your Town Centre',ok:()=>campaignIronPassCartArrived()}],
+ goals:[{id:'towers',t:'Keep 2 completed Towers standing',sustained:true,...campaignMeasure(()=>S.bs.filter(b=>b.t===0&&b.k==='tower'&&b.done&&b.hp>0).length,2)},{id:'army',t:'Keep 15 land soldiers alive',sustained:true,...campaignMeasure(()=>aliveUnits(0).filter(u=>U[u.k].dmg>0&&!U[u.k].sh&&!['vil','king','mon','missionary','cart','cog'].includes(u.k)).length,15)},{id:'hold',t:'Hold the pass for 9:00',...campaignMeasure(()=>cmp.t,540,true)},{id:'convoy',t:'Escort a royal supply wagon safely into your Town Centre',ok:()=>campaignIronPassCartArrived()}],
  ev:[{at:20,do:()=>note('The Iron Pass: keep both Towers standing and at least fifteen land soldiers alive until 9:00. Royal wagons will arrive along the road after the final assault.')},{at:95,do:()=>raid(5,['scout','spear','scout','arc','spear'],'Enemy scouts have found the pass!')},{at:205,do:()=>raid(7,['spear','arc','scout','spear','arc','scout','ram'],'The first serious assault is advancing. Protect your Towers from the ram!')},{at:325,do:()=>raid(9,['knight','spear','arc','knight','spear','arc','ram','scout','arc'],'Enemy cavalry and siege are attacking together!')},{at:440,do:()=>raid(10,['ram','ram','knight','knight','spear','arc','spear','arc','scout','knight'],'The final host is here. Hold the pass and cover the royal wagon route!')},{at:475,do:()=>campaignIronPassWagons()},{at:483,when:()=>cmp.d.ironConvoySent&&!cmp.d.convoy,do:()=>campaignIronPassPursuit()}]}
 ,
 {t:'The Southern Watch',b:'A fragile truce has broken along the southern frontier. Your Mapuche watch keeps the path between scattered villages open. Establish a living Settlement and muster Kona escorts from the starting Castle and Bolas Riders from an Archery Range. The rival Muisca warbands will strike the outer camp, then press the watch with Guecha Warriors and Temple Guards. Keep the Town Centre, Settlement and mounted defenders alive until the six-minute relief signal.',civ:45,en:46,mt:3,msz:1,seed:920,diff:2,aip:3,vm:0,

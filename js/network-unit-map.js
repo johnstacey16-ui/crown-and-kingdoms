@@ -11,7 +11,7 @@
     {label:'Town Centres',building:'tc'}, {label:'Castles',building:'castle'},
     {label:'Barracks',building:'bar'}, {label:'Markets',building:'market'},
     {label:'Docks',building:'dock'}, {label:'Idle Workers',unit:u=>(u.kind==='vil'||u.kind==='fish')&&u.idle},
-    {label:'Monks',unit:u=>u.kind==='mon'}, {label:'Military Units',unit:u=>u.military}
+    {label:'Monks',unit:u=>u.kind==='mon'||u.kind==='missionary'}, {label:'Military Units',unit:u=>u.military}
   ];
   const shortcutBuildings=['house','palisade','wall','farm'];
   const militaryCategories={12:'melee',13:'cavalry',14:'siege',15:'ranged'};
@@ -540,7 +540,7 @@
         draw();return;
       }
       const carrier=!selectOnly&&!add&&selection.length===1&&view.units.find(u=>u.id===selected&&
-        (u.kind==='mon'||u.kind==='warpriest'&&typeof u.carryingRelic==='boolean'));
+        (u.kind==='mon'||u.kind==='missionary'||u.kind==='warpriest'&&typeof u.carryingRelic==='boolean'));
       const relic=carrier&&!carrier.carryingRelic&&(!nearest||nearest.id===carrier.id)&&view.battlefield?.relics?.find(r=>
         r.id&&!r.carried&&Math.hypot(r.x-point.x,r.y-point.y)<=.8);
       const relicHome=carrier?.carryingRelic&&!nearest&&town&&['monastery','fchurch'].includes(town.kind)?town:null;
@@ -561,7 +561,7 @@
         const ids=double?view.units.filter(u=>u.kind===nearest.kind&&onScreen(u)).map(u=>u.id):[nearest.id];
         setSelection(add?selection.concat(ids):ids);
         if(controller&&!add&&!double)lastTap={id:nearest.id,kind:nearest.kind,at};
-        description.textContent=nearest.kind==='mon'&&selection.length===1?'Selected Monk · Faith '+Math.floor(nearest.faith??100)+'%. '+(nearest.carryingRelic?mapHint('A on an owned Monastery or Fortified Church deposits the relic.'):mapHint('A on a relic collects it. A on a hostile target requests conversion.')):nearest.kind==='warpriest'&&selection.length===1&&typeof nearest.carryingRelic==='boolean'?
+        description.textContent=(nearest.kind==='mon'||nearest.kind==='missionary')&&selection.length===1?'Selected Monk · Faith '+Math.floor(nearest.faith??100)+'%. '+(nearest.carryingRelic?mapHint('A on an owned Monastery or Fortified Church deposits the relic.'):mapHint('A on a relic collects it. A on a hostile target requests conversion.')):nearest.kind==='warpriest'&&selection.length===1&&typeof nearest.carryingRelic==='boolean'?
           (nearest.carryingRelic?mapHint('Selected Warrior Priest. A on an owned Church deposits the relic.'):mapHint('Selected Warrior Priest. A on a relic collects it.')):selection.length>1?selection.length+mapHint(' units selected. A orders the group at the cursor; hold RT for commands; B deselects.'):
           'Selected '+nameOf(nearest)+mapHint('. Double A selects visible units of this type; LT+A adds another unit. A orders at the cursor; hold RT for commands; B deselects.');
       }
@@ -580,7 +580,7 @@
         const enemy=view.battlefield?.enemies.find(e=>e.hostile!==false&&(e.size?point.x>=e.x&&point.x<e.x+e.size&&point.y>=e.y&&point.y<e.y+e.size:Math.hypot(e.x-point.x,e.y-point.y)<=radius));
         const deposit=resourceAt(point);
         const gathering=deposit?.id&&(!deposit.farm&&!deposit.trap||deposit.owner===view.team)&&selection.every(id=>depositMatches(view.battlefield.gatherers[id],deposit));
-        const conversion=enemy&&selection.every(id=>view.units.find(u=>u.id===id)?.kind==='mon');
+        const conversion=enemy&&selection.every(id=>['mon','missionary'].includes(view.units.find(u=>u.id===id)?.kind));
         const attack=enemy&&selection.every(id=>view.battlefield.attackers.includes(id));
         const cutTree=!enemy&&deposit?.kind==='w'&&deposit.id&&selection.every(id=>view.battlefield.treeCutters.includes(id));
         const huntBoar=!enemy&&deposit?.huntKind==='boar'&&!deposit.carcass&&deposit.id&&selection.every(id=>view.units.some(u=>u.id===id&&['scout','winged','eagleScout','eagle','champi','camelscout','camel'].includes(u.kind)));
@@ -701,7 +701,7 @@
       else if(unit.kind==='warChariot'&&(key==='q'||key==='w'))entry=list.find(o=>o.type==='chariot-mode'&&o.value===(key==='q'?'focus':'barrage'));
       else if(unit.kind==='treb'&&(key==='q'||key==='w'))entry=list.find(o=>o.type==='trebuchet-mode'&&o.value===(key==='q'?'unpack':'pack'));
       else{
-        const type=builders&&key==='e'?'repair':unit.kind==='mon'&&key==='q'?'convert':
+        const type=builders&&key==='e'?'repair':(unit.kind==='mon'||unit.kind==='missionary')&&key==='q'?'convert':
           key==='t'&&list.some(o=>o.type==='attack-ground')?'attack-ground':pcGrid.unit[key];
         entry=list.find(o=>o.type===type);
       }
@@ -953,9 +953,9 @@
       }
       if(!held[6]){
       if(buttons[12]){selectNext(1,false,u=>(u.kind==='vil'||u.kind==='fish')&&u.idle);return;}
-      if(buttons[15]){selectNext(1,false,u=>u.kind==='mon');return;}
+      if(buttons[15]){selectNext(1,false,u=>u.kind==='mon'||u.kind==='missionary');return;}
       if(buttons[13]){selectNext(1,true);return;}
-      if(buttons[14]){selectNext(1,false,u=>!['vil','fish','trn','king','mon','cart','cog'].includes(u.kind));return;}
+      if(buttons[14]){selectNext(1,false,u=>!['vil','fish','trn','king','mon','missionary','cart','cog'].includes(u.kind));return;}
       if(buttons[10]&&!placement&&!targetAction){
         const selectionAnchor=view.units.find(u=>u.id===selected)||view.buildings.find(b=>b.id===selected&&selectable(b));
         const anchor=selectionAnchor||view.buildings.find(b=>b.kind==='tc'&&selectable(b));

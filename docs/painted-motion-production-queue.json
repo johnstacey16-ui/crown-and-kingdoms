@@ -649,6 +649,16 @@
       "equipment": "Wool tunic, leather sling and small round stone pouch with original team-colour bands.",
       "motion": "Eight light running phases, followed by eight independent overhead sling windup and release poses.",
       "reference": "assets/painted-motion-slinger.webp"
+    },
+    {
+      "kind": "missionary",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original mounted procedural fallback implemented.",
+      "identity": "Original mounted Spanish religious support figure with a long robe, simple staff and modest donkey-like mount.",
+      "equipment": "Simple clerical robes, neutral leather harness, staff and small original team-colour cloth.",
+      "motion": "Eight distinct riding strides followed by eight casting and healing gestures with stable staff and mount.",
+      "reference": "assets/painted-motion-scout.webp"
     }
   ],
   "completedBaseSheets": [

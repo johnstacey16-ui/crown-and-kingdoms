@@ -28,7 +28,7 @@ function spearLineBonus(a,t){
 const SKIRM_ARCHER_KINDS=new Set(['fireArcher','arc','xbow','lbow','skirm','genoa','plumed','chuko','rattan','composite']);
 const SKIRM_CAV_ARCHER_KINDS=new Set(['xianbei','genitour','camelArcher','mountedXbow','mgd','eled','wagon','cavarch','arambai','kipchak','ratha','rathaM']);
 // Pinned Camel and Heavy Camel combat bonuses share the existing cavalry classes.
-const CAMEL_CAVALRY=new Set(['genitour','mountedXbow','scout','knight','cata','boyar','tarkan','huszar','mgd','conq','wagon','ele','eled','cavarch','arambai','batele','konnik','keshik','steppe','kipchak','flamecamel','leitis','coust']);
+const CAMEL_CAVALRY=new Set(['missionary','genitour','mountedXbow','scout','knight','cata','boyar','tarkan','huszar','mgd','conq','wagon','ele','eled','cavarch','arambai','batele','konnik','keshik','steppe','kipchak','flamecamel','leitis','coust']);
 const CAMEL_CLASS=new Set(['camelArcher','camel','mamel','camelscout']);
 function camelLineBonus(a,t){
  const key=t.k,alias=U[key]?.lk,heavy=!!S.tech[a.t]?.hcamel;
@@ -51,11 +51,11 @@ function wagenburgUnit(kind){return GUNPOWDER_UNITS.has(kind)&&!U[kind]?.sh}
 function slingerCounter(target){
  const kind=target.k;
  return (INFARM.has(kind)&&kind!=='warpriest'?4:0)+(kind==='spear'?1:0)+
-  (kind==='mon'||kind==='warpriest'?4:0)+(LAND_SIEGE_WEAPONS.has(kind)?3:0);
+  (kind==='mon'||kind==='missionary'||kind==='warpriest'?4:0)+(LAND_SIEGE_WEAPONS.has(kind)?3:0);
 }
 function scoutLineBonus(a,t){
- if(a.k==='winged')return t.k==='mon'||t.k==='warpriest'?14:GUNPOWDER_UNITS.has(t.k)?4:0;
- return t.k==='mon'?(S.tech[a.t]?.huss?12:S.tech[a.t]?.lcav?10:6):0;
+ if(a.k==='winged')return t.k==='mon'||t.k==='missionary'||t.k==='warpriest'?14:GUNPOWDER_UNITS.has(t.k)?4:0;
+ return (t.k==='mon'||t.k==='missionary')?(S.tech[a.t]?.huss?12:S.tech[a.t]?.lcav?10:6):0;
 }
 function genitourMountedResistance(t){
  return t.k==='genitour'&&S.tech?.[t.t]?.eliteGenitour?1:0;
@@ -528,7 +528,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
   champiTier(a.t)===0&&['scout','winged','camelscout'].includes(t.k)?2:0):0;
  const eagleRank=a.k==='eagleScout'?0:a.k==='eagle'?(tk.eliteEagle?2:1):-1;
  const eagleCounter=eagleRank>=0&&!t.s?(
-  (t.k==='mon'?[8,8,10][eagleRank]:0)+
+  ((t.k==='mon'||t.k==='missionary')?[8,8,10][eagleRank]:0)+
   (LAND_SIEGE_WEAPONS.has(t.k)?[3,3,5][eagleRank]:0)+
   (U[t.k]?.sh?[0,1,2][eagleRank]:0)+
   (CAMEL_CLASS.has(t.k)||t.k==='flamecamel'?[0,2,3][eagleRank]:
@@ -871,7 +871,7 @@ function detonatePetard(unit){
 // Conversion helpers shared by solo input, AI and authenticated orders.
 // Unchanged source relocated from simulation.js; retain classic global names.
 function resetConversion(u){u.cv=0;u.cvNext=0;u.cvTargetId=null;u.cvTeam=null}
-function conversionRange(u,target){return target?.s||['ram','treb','siegeTower'].includes(target?.k)?1:9+(S.tech[u.t]?.blockPrinting?3:0)+(S.civ?.[u.t]===49&&S.tech?.[u.t]?.ut49?1:0)}
+function conversionRange(u,target){return target?.s||['ram','treb','siegeTower'].includes(target?.k)?1:(u.k==='missionary'?7+(S.civ?.[u.t]===14&&S.tech[u.t]?.ut14p?1:0):9)+(S.tech[u.t]?.blockPrinting?3:0)+(S.civ?.[u.t]===49&&S.tech?.[u.t]?.ut49?1:0)}
 // Age range excludes Skirmishers. Yeomen still benefits them independently.
 function britonArcherRange(u,world){
  if(world.civ?.[u.t]!==1||u.k==='skirm'||!SKIRM_ARCHER_KINDS.has(u.k))return 0;
@@ -893,7 +893,7 @@ function unitSight(u,world=S){
 }
 const CONVERSION_SIEGE=new Set(['warChariot','rocketCart','ram','mang','scor','treb','bomb','husswagon','houfnice']);
 function canConvert(u,target){
- if(!u||u.k!=='mon'||u.hp<=0||u.ld||u.rel||u.st===4||!S.us.includes(u)||
+ if(!u||(u.k!=='mon'&&u.k!=='missionary')||u.hp<=0||u.ld||u.rel||u.st===4||!S.us.includes(u)||
     !target||target.hp<=0||target.ld||!isHostile(u.t,target.t)||
     !Number.isFinite(target.x)||!Number.isFinite(target.y))return false;
  const tech=S.tech[u.t]||{};
@@ -903,7 +903,7 @@ function canConvert(u,target){
  if(target.s)return S.bs.includes(target)&&target.done&&!!tech.redemption&&
    !['tc','castle','monastery','farm','palisade','wall','gate','wonder'].includes(target.k);
  if(!S.us.includes(target)||!U[target.k]||(target.k==='king'||U[target.k].hero===1))return false;
- if(target.k==='mon'&&!tech.atonement)return false;
+ if((target.k==='mon'||target.k==='missionary')&&!tech.atonement)return false;
  if((U[target.k].sg||CONVERSION_SIEGE.has(target.k))&&!tech.redemption)return false;
  return true;
 }
@@ -927,7 +927,7 @@ function conversionWindow(target){
 }
 function completeConversion(u,target){
  const team=u.t,oldTeam=target.t;
- const helpers=S.us.filter(m=>m.k==='mon'&&m.t===team&&m.hp>0&&!m.ld&&m.o==='v'&&m.tg===target);
+ const helpers=S.us.filter(m=>(m.k==='mon'||m.k==='missionary')&&m.t===team&&m.hp>0&&!m.ld&&m.o==='v'&&m.tg===target);
  for(const m of helpers){if(m===u||!S.tech[team].theocracy)m.faith=0;resetConversion(m);m.o='i';m.tg=null;m.p=[];}
  if(S.tech[oldTeam]?.heresy&&!target.s){
   if(target.k==='konnik')queueKonnikDismount(target);
@@ -949,7 +949,7 @@ function completeConversion(u,target){
   target.q=[];target.rs=null;target.rally=null;target.cd=0;
   if(target.k==='mill'&&S.civ?.[team]===0)grantFrankishMillResearch(team);}
  else{target.car=0;target.ct=null;target.ret=0;if(target.romeFoodKind!==undefined)delete target.romeFoodKind;resetConversion(target);
-  if(target.k==='mon')target.faith=0;
+  if(target.k==='mon'||target.k==='missionary')target.faith=0;
   if(['cart','cog'].includes(target.k)){target.tradeFromKey=null;target.tradeDestKey=null;clearTradeCargo(target);target.tradePaused=true;target.manualTradeMove=false;}
  }
  // Selection and control groups remain local; stale members are filtered by

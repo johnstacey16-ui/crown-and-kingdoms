@@ -211,6 +211,15 @@
       "deathArt": "base-art fall transform"
     },
     {
+      "kind": "missionary",
+      "name": "Missionary",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
       "kind": "woad",
       "name": "Woad Raider",
       "paintedBase": true,
@@ -2119,14 +2128,14 @@
     {
       "category": "Unit base artwork",
       "state": "present",
-      "evidence": "156 playable kinds; see catalogue",
+      "evidence": "157 playable kinds; see catalogue",
       "remaining": "play-scale faction/direction review"
     },
     {
       "category": "Unit animation",
       "state": "partial",
-      "evidence": "93 of 156 kinds have painted multi-frame movement/activity art",
-      "remaining": "63 kinds, independent directions, work variants and dedicated death sheets"
+      "evidence": "93 of 157 kinds have painted multi-frame movement/activity art",
+      "remaining": "64 kinds, independent directions, work variants and dedicated death sheets"
     },
     {
       "category": "Elite unit visuals",
