@@ -1188,7 +1188,7 @@ test('Inca AI chooses Settlements instead of impossible resource camps',()=>{
 test('Inca Champi are exclusive Barracks recruits with paid rank upgrades and live profiles',()=>{
  const run=game();
  run("S.civ=[21,0];S.age=[0,0];S.tech=[{},{}];globalThis.ch=addU(0,'champi',20.5,20.5);globalThis.target=addU(1,'vil',23.5,20.5)");
- assert.deepEqual(snapshot(run,"trOf(bar).filter(k=>['mil','eagle','legionary','champi'].includes(k))"),['champi']);
+ assert.deepEqual(snapshot(run,"trOf(bar).filter(k=>['mil','eagle','eagleScout','legionary','champi'].includes(k))"),['champi']);
  assert.equal(run("trOf({k:'bar',t:1}).includes('champi')"),false);
  for(const key of ['man','longs','twohand','champ','eliteEagle'])assert.equal(run("rsOf(bar).includes('"+key+"')"),false);
  assert.equal(run("train(bar,'mil')"),false);
@@ -1275,4 +1275,99 @@ test('Inca AI actually purchases Champi and values available rank research',()=>
  run('upB(aiBar,aiBar.rs.t+1)');
  assert.equal(run('champiTier(1)'),1);
  assert.equal(run('unitTrainingWork("champi",1)'),34);
+});
+
+test('Aztecs and Mayans begin with an Eagle Scout and pay for rank progression',()=>{
+ const run=game();
+ for(const id of [19,20]){
+  run('civ='+id+';startAge=0;startArmy=0;gameMode=0;cmp=null;seedOv=88231;start()');
+  assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='eagleScout').length"),1);
+  assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='scout').length"),0);
+ }
+ run(`S.civ=[20,0];S.age=[0,0];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);
+  S.res[0]={f:10000,w:10000,g:10000,s:10000};globalThis.tc=addB(0,'tc',8,8,true);
+  globalThis.bar=addB(0,'bar',14,8,true);globalThis.otherBar=addB(0,'bar',20,8,true);
+  globalThis.castle=addB(0,'castle',27,8,true);globalThis.e=addU(0,'eagleScout',18.5,20.5);e.hp-=7;
+  globalThis.target=addU(1,'vil',21.5,20.5)`);
+ assert.equal(run("trOf(bar).includes('eagleScout')"),true);
+ assert.equal(run("CK_GAME_COMMANDS.buildingOptions(S,0,bar).find(o=>o.value==='eagleScout').locked.length>0"),true);
+ assert.equal(run("train(bar,'eagleScout')"),false);
+ assert.equal(run("train(bar,'eagle')"),false);
+ assert.equal(run("mhp(e)"),50);
+ assert.equal(run("unitSpeed(e)"),1.1);
+ assert.equal(run("unitSight(e)"),5);
+ assert.equal(run("combatArmor(e,'p')"),2);
+ assert.equal(run("(()=>{target.hp=500;dmgT(e,target);return 500-target.hp})()"),4);
+ run('S.age[0]=1');
+ assert.equal(run("train(otherBar,'eagleScout')"),true);
+ assert.equal(run("otherBar.q[0].t"),46);
+ assert.equal(run("research(bar,'eagleWarrior')"),false);
+ run('S.age[0]=2');
+ const resources=snapshot(run,'S.res[0]');
+ assert.equal(run("research(bar,'eagleWarrior')"),true);
+ assert.equal(run('S.res[0].f'),resources.f-200);
+ assert.equal(run('S.res[0].g'),resources.g-200);
+ assert.equal(run('e.k'),'eagleScout');
+ assert.equal(run("train(bar,'eagle')"),false);
+ run('upB(bar,51)');
+ assert.equal(run('e.k'),'eagle');
+ assert.equal(run('e.hp'),48);
+ assert.equal(run('mhp(e)'),55);
+ assert.equal(run('unitSpeed(e)'),1.15);
+ assert.equal(run('otherBar.q[0].k'),'eagle');
+ assert.equal(run('otherBar.q[0].t'),46,'paid work preserved through rank change');
+ assert.equal(run("trOf(bar).includes('eagleScout')"),false);
+ assert.equal(run("trOf(bar).includes('eagle')"),true);
+ assert.equal(run("research(bar,'eliteEagle')"),false);
+ run('S.age[0]=3');
+ assert.equal(run("research(bar,'eliteEagle')"),true);
+ run('upB(bar,51)');
+ assert.equal(run('e.hp'),53);
+ assert.equal(run('mhp(e)'),60);
+ assert.equal(run('unitSpeed(e)'),1.3);
+ assert.equal(run("combatArmor(e,'p')"),4);
+ assert.equal(run('unitTrainingWork(e.k,0)'),20);
+ assert.equal(run("(()=>{target.hp=500;dmgT(e,target);return 500-target.hp})()"),9);
+ assert.equal(run("research(castle,'ut20p')"),true);
+ run('upB(castle,71)');
+ assert.equal(run('mhp(e)'),100);
+ assert.equal(run('e.hp'),93);
+ assert.equal(run("saveG(false,'eagle_rank')&&loadG(false,'eagle_rank')"),true);
+ assert.equal(run("unitName('eagle',0)"),'Elite Eagle Warrior');
+ assert.equal(run("trOf({k:'bar',t:1}).includes('eagleScout')"),false);
+});
+
+test('legacy Castle-age Mayan saves preserve unlocked Eagles and El Dorado without duplicate grants',()=>{
+ const run=game();
+ run("S.civ=[20,0];S.age=[3,3];S.tech=[{ut20p:1,hpb:{eagle:40}},{}];globalThis.legacyEagle=addU(0,'eagle',19.5,20.5);legacyEagle.hp-=9");
+ assert.equal(run("saveG(false,'legacy_eagle')"),true);
+ run(`const legacy=JSON.parse(localStorage.getItem('legacy_eagle'));delete legacy.eagleRankProgression;
+  localStorage.setItem('legacy_eagle',JSON.stringify(legacy))`);
+ assert.equal(run("loadG(false,'legacy_eagle')"),true);
+ assert.equal(run('S.tech[0].eagleWarrior'),1);
+ assert.equal(run("mhp({k:'eagleScout',t:0})"),90);
+ assert.equal(run("S.us.find(u=>u.k==='eagle').hp"),86);
+ assert.equal(run("trOf({k:'bar',t:0}).includes('eagle')"),true);
+ assert.equal(run("saveG(false,'legacy_eagle2')&&loadG(false,'legacy_eagle2')"),true);
+ assert.equal(run("mhp({k:'eagleScout',t:0})"),90);
+ assert.equal(run("S.us.find(u=>u.k==='eagle').hp"),86);
+ run("S.tech[0]={};S.age[0]=2");
+ assert.equal(run("saveG(false,'new_unpaid_eagle')&&loadG(false,'new_unpaid_eagle')"),true);
+ assert.equal(run("trOf({k:'bar',t:0}).includes('eagleScout')"),true,'current saves still require research');
+});
+
+test('Aztec AI buys Eagle Scouts then chooses paid Warrior research',()=>{
+ const run=game();
+ run(`S.civ=[0,19];S.age=[2,2];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);
+  globalThis.aiTC=addB(1,'tc',8,8,true);globalThis.aiBar=addB(1,'bar',14,8,true);
+  globalThis.aiScout=addU(1,'eagleScout',20.5,20.5);globalThis.aiVil=addU(1,'vil',12.5,13.5);
+  S.res[1]={f:10000,w:10000,g:10000,s:10000};globalThis.composition={humanCav:0,humanRanged:5,humanSiege:0,humanInf:0};
+  globalThis.aiContext={my:[aiScout,aiVil],vil:[aiVil],arm:[aiScout],bl:[aiTC,aiBar],tc:aiTC,R:S.res[1],humanArmy:[],humanShips:[],navalThreatCount:0,composition,relicHunt:false};
+  aiPlanMilitaryTraining(1,aiContext)`);
+ assert.equal(run('aiBar.q[0].k'),'eagleScout');
+ run('aiBar.q=[];aiPlanResearch(1,aiContext)');
+ assert.equal(run('aiBar.rs.k'),'eagleWarrior');
+ run('upB(aiBar,aiBar.rs.t+1)');
+ assert.equal(run('aiScout.k'),'eagle');
+ assert.equal(run("trOf(aiBar).includes('eagle')"),true);
 });

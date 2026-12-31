@@ -92,6 +92,13 @@
         "note": "Inca Champi infantry line; starting scout, paid ranks and Outpost construction."
       },
       {
+        "unit": "eagleScout",
+        "civilizations": [19,20],
+        "buildings": ["bar"],
+        "source": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-185872/",
+        "note": "Aztec/Mayan starting Eagle Scout; paid Feudal recruitment and Castle upgrade."
+      },
+      {
         "unit": "eagle",
         "civilizations": [
           19,
@@ -101,7 +108,7 @@
           "bar"
         ],
         "source": "https://liquipedia.net/ageofempires/Eagle_Warrior",
-        "note": "Regional Eagle Warrior at Barracks, Castle Age; dedicated motion art pending"
+        "note": "Regional Eagle Warrior at Barracks after paid Castle-age promotion."
       },
       {
         "unit": "cavarch",

@@ -21,6 +21,16 @@
   },
   "items": [
     {
+      "kind": "eagleScout",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural scout available.",
+      "identity": "Light Mesoamerican scout with woven ochre tunic, small feather crest and sandal wraps.",
+      "equipment": "Short spear, compact round shield and simple team-coloured woven cloth.",
+      "motion": "Fast light steps, shield braced on the near shoulder; thrust spear and withdraw to an alert stance.",
+      "reference": "assets/painted-motion-eagle.webp"
+    },
+    {
       "kind": "champi",
       "batch": 5,
       "state": "pending-generation",
