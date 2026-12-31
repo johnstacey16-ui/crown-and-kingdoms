@@ -7,17 +7,17 @@ function mission(i){
  vm.runInContext(source+`;startScenario(${i});globalThis.run=code=>eval(code)`,sandbox);
  return sandbox.run;
 }
-test('all six new original ancient missions start in their exclusive ruleset with live unmet goals and valid raids',()=>{
- for(let i=28;i<34;i++){
+test('all twelve original ancient missions start in their exclusive ruleset with live unmet goals and valid raids',()=>{
+ for(let i=28;i<40;i++){
   const r=mission(i);
   assert.ok(r('sameCivilizationRuleset(S.civ[0],S.civ[1])'));
-  assert.equal(r('civilizationRuleset(S.civ[0])'),i<31?'rome':'classical');
+  assert.equal(r('civilizationRuleset(S.civ[0])'),i<31||i>=37?'rome':'classical');
   assert.ok(r('CAMP[cmp.i].goals.every(g=>!g.ok())'));
   assert.ok(r('CAMP[cmp.i].ev.length>=4'));
   assert.ok(r("!S.us.some(u=>['hcan','cgal','bomb','houfnice'].includes(u.k))"));
   assert.equal(r("saveG(false,'ancient-opening')&&loadG(false,'ancient-opening')"),true);
   assert.equal(r('cmp.i'),i);
-  if([29,30,32,33].includes(i))assert.ok(r("S.bs.some(b=>b.netId===cmp.d.ancientTargetId&&b.t===1&&b.hp>0)"));
+  if([29,30,32,33,35,39].includes(i))assert.ok(r("S.bs.some(b=>b.netId===cmp.d.ancientTargetId&&b.t===1&&b.hp>0)"));
  }
 });
 test('marked watch post cannot be substituted by another enemy Tower or generic enemy Town Centre defeat',()=>{

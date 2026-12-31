@@ -50,7 +50,7 @@ test('Town Centre destruction takes precedence over completed objectives',()=>{
 });
 test('briefing rejects locked and invalid missions, permits each arc opener and unlocked successor',()=>{
  const {c}=game();const started=[];c.startScenario=i=>started.push(i);c.E[0]=1;
- for(const i of [-1,34,33,30,29,27,26,24,23,21,20,1.5,'0',1]){c.bi=i;c.briefCtl()}
+ for(const i of [-1,40,39,38,36,35,33,30,29,27,26,24,23,21,20,1.5,'0',1]){c.bi=i;c.briefCtl()}
  assert.deepEqual(started,[]);
  for(const arc of c.arcs){c.bi=arc.ids[0];c.briefCtl();c.campMark(arc.ids[0]);c.bi=arc.ids[1];c.briefCtl()}
  assert.deepEqual(started,Array.from(c.arcs).flatMap(a=>Array.from(a.ids).slice(0,2)));

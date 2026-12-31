@@ -338,7 +338,7 @@ const SKIRMISHES=[
  {label:'Active-player AI reload',file:'scripts/run-skirmish.mjs',args:[],
   env:{CK_PLAYER:'active',CK_DIFFICULTY:'3',CK_RELOAD_AT:'900',CK_MAX_SECONDS:'2700'}}
 ];
-const CAMPAIGNS=Array.from({length:34},(_,i)=>({
+const CAMPAIGNS=Array.from({length:40},(_,i)=>({
  label:'Campaign '+i,file:i<28?'tests/simulation-smoke.test.mjs':'scripts/run-ancient-campaign.mjs',args:[],env:{CK_MISSION:String(i),CK_REQUIRE_CAMPAIGN_VICTORY:'1'}
 }));
 const BROWSER=[

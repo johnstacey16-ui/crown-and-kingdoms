@@ -39,7 +39,7 @@ export function professionalReadiness(catalogue,graphics,atlas){
    graphics:artComplete?'STRUCTURAL COVERAGE ONLY — requires human and device inspection':
      'PARTIAL — inspect independent poses, faction art and dedicated Elite sprites',
    xbox:'UNVERIFIED — requires a measured, physical Series S Edge play session',
-   campaigns:'UNVERIFIED ON CURRENT HEAD — run all 34 original missions and human playtests',
+   campaigns:'UNVERIFIED ON CURRENT HEAD — run all 40 original missions and human playtests',
    aiBalance:'UNVERIFIED — run repeated seeds/maps/difficulties and review win rates',
    multiplayer:'PARTIAL — reconnect, real WAN and anti-cheat threat model remain open',
    accessibility:'UNVERIFIED — test remapping, contrast, readability and reduced effects',
