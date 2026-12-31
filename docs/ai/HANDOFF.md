@@ -2,11 +2,44 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
-## Current checkpoint · 31 December 2026 · single-unit health bars
+## Current checkpoint · 31 December 2026 · Automatic battle results
+
+Large Battle Test with the default performance overlay and standard rendering stops on tick 600. Multi-step frames break at 180, 360 and 600 so each sample uses the actual completed frame at that tick. A forced local checkpoint stores the frame, recent timing summary, session and stage counters. Recent statistics cover up to 60 frames since the latest diagnostics reset. Graphics estimates are in MiB.
+
+After release, run small, medium, then full. Resume after a graphics interruption. Captured columns survive the timing reset. Photograph the one-screen results at 600, then close with B, Escape or Back to title. After a crash use `?battleReport=1` before starting another fixture. Both automatic and reopened reports show detailed three-column tables below the comparison. Scroll for every recorded frame, timing, session and stage field. Interruption counts are canvas loss events, so simultaneous HUD and world losses may count twice. The summary shows the last three loss ticks.
+
+Local simulated multi-step and recovery coverage added. Verify timing, full-screen fit, controller exit and real recovery on Xbox. Production remains on hold.
+
+## Previous checkpoint · 31 December 2026 · Battle report controls
+
+Based on development a4a27dcb after #323. Release #324 is on hold. Keep health bar work paused. No main merge or deployment.
+
+- Open `?battleReport=1` on the same origin before another test. Wheel, arrows, Page Up/Down, D-pad up/down and right stick scroll. Click Back to title, press Escape or use B to close. The game loop skips input while the report owns the screen.
+- A building checkpoint with intended counts replaces the previous local report before generation. A page exit adds exitAt without replacing the reason or savedAt. Local storage remains best effort.
+- 58 Node checks passed locally across picture presets, cache and network startup. On physical Series S verify native wheel and key scrolling, D-pad and right stick direction and speed, no input reaching the title, B exit without a second action, and report retention after Edge exits, crashes or loses context. Browser artwork and desktop controls checks on #324 need separate verification.
+
+## Previous checkpoint · 31 December 2026 · Series S renderer and stability
+
+**Health bar investigation paused.** Keep the shipped single-selection behaviour. All earlier experiment instructions are historical. One diagnostic PR from development 6c1aabb4. Wait for approval before merge or deployment.
+
+John normally ran Xbox Edge with graphics acceleration **OFF** (Microsoft Basic Render Driver, software). Treat every earlier Xbox comparison below, including WebGL tint, ImageBitmap, normal, reuse and health bar runs, as OFF unless the individual setting is unknown, in which case mark it unconfirmed. None establishes hardware performance. Desktop and synthetic evidence remain separate.
+
+With acceleration **ON** (SraKmd_arden, hardware), John's canvas sprite test took 106 ms versus 784 ms OFF. The game itself has sometimes lagged more, gone black or crashed with acceleration ON. The microbenchmark cannot establish the cause or predict game stability.
+
+### After separate release approval
+
+1. Record Edge setting and restart Edge for each configuration. Open Large Battle Test with `?battleSize=small` (96 units, 60 buildings), then `?battleSize=medium` (192, 120), then the default (372, 238) only if stable. Keep camera, zoom, resolution and read mode matched. No normal limits or quality changes.
+2. Photograph the paused adapter line and completed-frame overlay. The temporary WebGL probe identifies the browser adapter. It cannot prove Canvas2D acceleration. Record unavailable or masked results as unconfirmed. Compare matched ticks and note black screens, loss or crashes.
+3. Before starting another fixture, open `?battleReport=1` on the same origin and profile. The latest localStorage record (`ck_large_battle_latest_v1`) includes startup, the first completed frame, roughly one-second checkpoints, page exit and a retained context-loss snapshot. A hard crash can lose the last interval. Storage failures are shown in the overlay.
+4. Canvas count covers unique tracked surfaces including offscreen caches. Estimated MiB includes RGBA backing stores, decoded atlases, bitmap copies, tracked GL and tint buffers. Driver allocations, sharing and browser overhead are unknown. This is not measured VRAM.
+
+Local Node VM with stub browser APIs verified all three fixture counts, invalid-size fallback, adapter labels, storage failure, completed-frame reporting, paused memory refresh and simulated loss persistence. The paused inventory refreshes about once per second without replacing the last gameplay frame. The recovery page shows a short summary above the full data. Browser and physical Series S checks pending.
+
+## Historical checkpoint · 31 December 2026 · single-unit health bars
 
 John superseded the mass health bar experiment in [PR #321](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/321). Show one overhead bar only when a single unit is selected, even at full health. No selection and group selections show none. Mouse and controller share the existing selection state. Building and construction bars are unchanged. The renderer skips the bar-specific max HP lookup for unselected units.
 
-The bitmap diagnostic now reports SINGLE or OFF. The fixture-only override still hides the selected bar. Selected dmg # counts only damaged single selections. The old counts and four-run test plan below are historical. No more performance experiments requested. Local subset passed 109 tests with Chrome skipped locally. Covered single damaged, full, deselected, grouped, and fixture-only override behaviour. No Xbox speed claim. Await John before merging or deploying.
+The bitmap diagnostic now reports SINGLE or OFF. The fixture-only override still hides the selected bar. Selected dmg # counts only damaged single selections. The old counts and four-run test plan below are historical. No more performance experiments requested. Local subset passed 109 tests with Chrome skipped locally. Covered single damaged, full, deselected, grouped, and fixture-only override behaviour. No Xbox speed claim. John approved [release #322](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/322). Production `027331ebc77d20dea189853e985a5c498d149cb1` shipped after [release validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52876084005) and [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/8L1kUN4zNhrXm2PoZ89Z3nXsuXhn). Previous production preserved at `rollback/pre-321-fc53daf`. PR #321 passed 2,469 focused tests including the single-selection test and Chrome four-team pixel parity. Xbox behaviour remains unverified. No further release approved.
 
 ## Historical checkpoint · health bar diagnostics before selection change
 
@@ -24,7 +57,7 @@ Local tests passed 109 with Chrome skipped locally. Temporary headless before/af
 
 This checkpoint supersedes earlier plans. Stop developing tint-and-copy WebGL. CPU stays default. Waiting for John's approval overrides autonomous continuation in AGENTS.md for performance work. One approved step per PR to development, then stop. John approved #317 and [release #318](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/318). Production `a52a86e4f6f6137f11a75c867da1978ff0665014` shipped after [release checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52831531000) and [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/8P6CtReKaEF99mys6rLXML3wvpBf). Previous production preserved at `rollback/pre-317-d2952c3`. Live [bitmap trial](https://crown-and-kingdoms.vercel.app/?unitRead=bitmap) in cloud Chrome showed BITMAP ready 11/11 sheets, est 96.4 MiB. John supplied all four Xbox runs below. John subsequently approved one diagnostic PR only. John approved merging #319 and deploying [release #320](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/320). Production `fc53daf994b4e4c5b6d652cdefc317e627c19595` passed [release checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52838622514) on the release branch and [Vercel deployment](https://vercel.com/acme-a675/crown-and-kingdoms/5BfyMUs56MWsYjQiWPieA3QFsovn) succeeded. Rollback #318 verified at `rollback/pre-319-a52a86e`. Live cloud Chrome showed BITMAP ready 11/11 and values in EARLY, MID and LATE including all three overhead rows. John supplied the original Series S photo. Corrected readings below. No optimisation or further release approved.
 
-### Bitmap UNIT diagnostics · live for Xbox testing
+### Bitmap UNIT diagnostics · live for Xbox testing · Xbox acceleration unconfirmed (assume OFF)
 
 Based on development `cdb63456`. Large Battle Test with `?unitRead=bitmap` only, including labelled bitmap fallback. No new cache, rendering, gameplay or simulation changes. The previous normal/bitmap runs below predate this instrumentation. Keep CPU default.
 
@@ -34,7 +67,7 @@ The second HUD table shows ms per completed frame including zeros. Early ends at
 - Read, tint, canvas, write, crop and draw are the original leaf timers. Their elapsed increments are subtracted from atlas and sprite sections before aggregation. Add the 13 components once. Small display rounding differences are expected. None of these wall timers isolate driver or GPU execution.
 - Six new clock reads per visible unit, no per-unit records. Timers est. replays 64 empty sequences every 30 completed samples starting with the first per phase, scaled by mean visible units. Collect + probe measures the added aggregation and calibration. Extra HUD measures drawing the new table. These overlap existing times. Do not add them to frame time or mistake the pre-existing trace timer for the extra cost. Calibration is an estimate and excludes asynchronous presentation.
 - Seed 202692, zoom 0.89, 120 synthetic callbacks at seven ticks each. A temporary headless harness using mock bitmaps gave identical baseline and diagnostic output, 13,872 unit draws in the same order and 119 completed frames (25/26/68). Both measured 395 tints, 617 crops and 19,433,617 read pixels over the final 80 draws. Mock clocks supply no performance evidence. Local subset passed 107 checks and skipped Chrome. [PR #319](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/319) [hosted focused checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52837375308) passed 2,467 tests at `0091cd47`, none skipped. Confirmed real Chrome 159 ran the four-team comparison on all 11 sheets. All 44 comparisons passed with 101,056,512 pixels checked and zero differing RGBA bytes.
-### Release #320 · Series S capture #791, tick 620
+### Release #320 · Series S capture #791, tick 620 · Xbox acceleration unconfirmed (assume OFF)
 
 Zoom 0.89, 2400×1198, DPR 1.20, 229 units, 94 drawn, 240 buildings. Bitmap ready 11/11, estimated 699.7 MiB total, no context losses. Last 60 mean/median/P95/max 226.6/233.6/350.4/467.2 ms. Session 159 frames, mean READ 4.1 ms, FREE 1.3 ms. Captured frame RAF 367.1, CHUNK 134.8 of DRAW 184.8, UNIT 17.6 (six original parts 11.3), GAP 115.8 ms. One CHUNK spike does not establish its average.
 
@@ -69,7 +102,7 @@ Verified against John's original photo 1000001504.jpg. Worst #784 shows SIM 62.3
 
 Right-hand late Read appears to show 8.6 versus 8.7 in BATTLE TIME. Keep the small discrepancy unresolved. HP + exit accounts for 48.6% of late UNIT and 16.6% of late frame time. It is a residual after the marks checkpoint, including mhp(u), conditional bar drawing and exit/trace cleanup. The cause is unconfirmed. Proposed diagnostic only, pending John’s approval: time maximum HP lookup and bar drawing separately, count damaged units/bars, retain independent exit residual and record spikes versus typical frames. No optimisation or release approved.
 
-### Xbox Series S · release #318 · results received
+### Xbox Series S · release #318 · results received · Xbox acceleration unconfirmed (assume OFF)
 
 John ran the seeded Large Battle Test at 2400×1198, DPR 1.20, 100% scale, zoom 0.89. All four captures had 240 buildings, 93 units drawn and zero context losses. Times in ms unless stated.
 
@@ -127,7 +160,7 @@ Read this entire file on `development`, including the tables below. The current 
 
 Owner approved #315 and [release #316](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/316). Production `d2952c36a237d6800b204c299e58623d03227f5d` passed [release checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52823345271) on its release branch and [Vercel deployment](https://vercel.com/acme-a675/crown-and-kingdoms/F4BAGqsL4YRHpnLW3DeDrDHfUm1W) succeeded. Rollback #314 verified at `rollback/pre-315-fc1609f`. Browser opened the [GPU test](https://crown-and-kingdoms.vercel.app/?unitRead=gpu). Xbox pair received. Keep [normal rendering](https://crown-and-kingdoms.vercel.app/) as default. No default change or further release approved.
 
-### Xbox Series S · #316 first pair
+### Xbox Series S · #316 first pair · Xbox acceleration unconfirmed (assume OFF)
 
 Normal then GPU at zoom 0.89, 2400×1198, DPR 1.20, 229 units, 93 drawn, 240 buildings, zero context losses. Ticks 612 and 609. Compare within this pair only. Earlier tests used 0.80.
 
@@ -144,7 +177,7 @@ Normal then GPU at zoom 0.89, 2400×1198, DPR 1.20, 229 units, 93 drawn, 240 bui
 
 GPU ready, setup 324.9 ms. 535 tints, zero fallbacks, 28,008,513 pixels. Combined submit + copy 20,930.1 ms (220.3 per session frame, 39.1 per tint). Includes source preparation, allocation, upload, draw, checks and copy. CPU wall time may include waits. Do not add nested timers or infer the exact stall. Crop budget also changed from 24 to 22 MiB. Single pair, unequal frame windows, visual parity on Xbox unconfirmed. Recommend one diagnostic PR splitting these costs before optimizing. Keep the toggle experimental and stop for owner approval before release.
 
-### Latest pair · additional Xbox details
+### Latest pair · additional Xbox details · Xbox acceleration unconfirmed (assume OFF)
 
 Both runs had teams 60/60/54/55, scale 100%, 41 nodes, no buildings drawn, seven simulation ticks on the captured frame. Fixed zoom 0.89 differed from the earlier 0.80 plan. Times in ms. These are individual frames unless stated.
 
@@ -174,7 +207,7 @@ GPU frame #334 handled four tints in 173.7 ms combined. The largest stage differ
 
 Owner approved [#313](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/313). [Release #314](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/314) published `fc1609f1ed0b2b3f13ff6cec30213151302547fb`. [GitHub validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52817273621) passed and [Vercel reported success](https://vercel.com/acme-a675/crown-and-kingdoms/H2HYbw9kzs3B9tjBzPbB3hMUixdn). Preserve #312 at `rollback/pre-313-2079301`. Owner supplied two comparisons, including reversed order at tick 610. Keep normal rendering as default. Test links for [normal](https://crown-and-kingdoms.vercel.app/) and [2 MiB reuse](https://crown-and-kingdoms.vercel.app/?unitRead=reuse&sourceMiB=2). The owner subsequently approved the toggle prototype only. Historical approval notes below predate this step.
 
-### Prototype evidence · merged [#315](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/315)
+### Prototype evidence · merged [#315](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/315) · Xbox acceleration unconfirmed (assume OFF)
 
 Branch `test/series-s-webgl-tint` at `ed1dc34` from `77664ec`. [Focused validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52822622399) passed. Superseded by #316.
 
@@ -193,7 +226,7 @@ After explicit release approval compare normal and GPU in both orders at tick 61
 3. Resolve the cause of READ before considering shaders. Compare cheap source reuse against the normal path first. One step per PR with before/after evidence from the same seeded battle. Stop for the owner's console test at each step. TILE, FOG and GAP come later.
 4. Preserve art, colour, animation, draw order, unit limits, AI, 30 Hz simulation, controls and saves. Use free services only. Keep Xbox results separate from browser timings and simulated counts.
 
-## Shipped and measured
+## Shipped and measured · Xbox acceleration unconfirmed (assume OFF)
 
 [PR #307](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/307) added timers and cache pressure counters. [PR #309](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/309) raised the crop entry cap from 160 to 480 within 24 MiB. Troops can borrow unused building space within 64 MiB of tints. Buildings reclaim up to 12 MiB. The combined pixel cap stayed at 88 MiB. More live canvases and higher actual occupancy are expected. Reflections and scaled crops still use the existing filters.
 
@@ -218,7 +251,7 @@ READ still accounts for 61.5% of the latest UNIT time. The report says TINT POOL
 
 Through #309, PERF rounded an 85% previous / 15% current FPS average. 617.3 ms corresponds to 1.62 FPS for that interval, even though PERF said 3. DRAW and LOOP finish after overlay rendering and can refer to the preceding frame. In #311 the first row shows reciprocal FPS and RAF ms together, with smoothing labelled separately.
 
-## Release #312 · Series S Test 1, normal
+## Release #312 · Series S Test 1, normal · Xbox acceleration unconfirmed (assume OFF)
 
 Owner snapshot at 2400×1198, DPR 1.20, zoom 0.80, 100% scale, 325 units (133 drawn), 240 buildings. RAF 433.7 ms, 2.31 FPS instantaneous, 3.1 smoothed. DRAW 325.4 ms, LOOP 390.3 ms, GAP 43.4 ms. SIM 95.1 ms / 8 ticks, 19/343 above 16 ms. WORLD 121.5 ms, NODE 75.8 ms (33), UNIT 44.0 ms, TILE 1.4 ms, FOG 0.6 ms.
 
@@ -226,7 +259,7 @@ Unit READ 5.1 ms, TINT 1.0, CANVAS 3.9, WRITE 4.8, CROP 3.3, DRAW 13.3. Frame re
 
 Normal mode has no source reuse enabled. The prior #309 capture had 214.5 ms READ and 1.0 ms NODE. Check for intermittent stalls across multiple samples. Avoid attributing this one-frame difference to the release or summing current breakdowns against preceding DRAW.
 
-## Release #312 · Series S Test 2, probe
+## Release #312 · Series S Test 2, probe · Xbox acceleration unconfirmed (assume OFF)
 
 Owner snapshot at the same scale, zoom and DPR, 323 units (133 drawn), 240 buildings. RAF 550.5 ms, 1.82 FPS, smooth 2.6. SIM 53.5 ms / 8 ticks, DRAW 349.3 ms, WORLD 279.9 ms, NODE 1.0 ms, UNIT 211.0 ms, GAP 49.5 ms. No context losses. Frame 8 tints / 12 crops / 385,008 logical pixels. Crop occupancy 452, 24/24 MiB, 0 entry hits, 5 pixel hits, 6 parent evictions. UNIT READ 80.7 ms including the sampled 73.8 ms sync.
 
@@ -239,7 +272,7 @@ Single sample in ms: atlas 0.5, sync 73.8, full 0.4, repeat 0.5, CPU write 0.1, 
 
 Strong evidence of a first-read wait on pending atlas work or synchronisation. Specific driver, GPU transfer and re-decode causes are unresolved. The two windows sample different misses. Do not treat a one-pixel read as a speedup. Probe adds diagnostic work. Compare Test 3 with normal and include SOURCE REUSE hits and multiple frames before deciding on any change.
 
-## Release #312 · Series S Test 3, 2 MiB reuse
+## Release #312 · Series S Test 3, 2 MiB reuse · Xbox acceleration unconfirmed (assume OFF)
 
 Five owner captures at 2400×1198, scale 100%, DPR 1.20, zoom 0.80. Treat as snapshots at different battle stages. The increasing cumulative counters are consistent with one continuous session. No context losses. Times in ms.
 
@@ -271,7 +304,7 @@ The release pairs each actual fixture draw with the following RAF interval. The 
 
 For the next Xbox comparison, capture normal and 2 MiB reuse with the same camera at zoom 0.80. Take one screenshot per mode shortly after tick 360 plus a later one if practical. Compare worst-frame breakdowns, source hits / lookups and crop churn. Full suite, browser visuals and hardware checks remain outstanding.
 
-## Release #314 · first Series S comparison
+## Release #314 · first Series S comparison · Xbox acceleration unconfirmed (assume OFF)
 
 Owner logs at zoom 0.80, 2400×1198, DPR 1.20, scale 100%, no context losses. One run per setting. Timings in ms.
 
@@ -291,7 +324,7 @@ Reuse hit 67/343 lookups (19.5%), avoided 16.6 MiB, with 10/116 early, 55/211 mi
 
 Check the original second screenshot before using instantaneous phase values. Its RAF 467.1 minus LOOP 361.2 implies 105.9 GAP, not 35.2. UNIT 264.3 exceeds WORLD 206.1. These fields conflict with the deployed formulas. Do not infer a specific code defect from a transcription. The reverse-order comparison below supersedes the first pair for the default decision. No gameplay changes.
 
-## Release #314 · reversed Series S comparison at tick 610
+## Release #314 · reversed Series S comparison at tick 610 · Xbox acceleration unconfirmed (assume OFF)
 
 Test 1 ran 2 MiB reuse first, Test 2 normal second. Both had 229 units, 93 visible, 240 buildings, teams 60/60/54/55, 2400×1198, DPR 1.20, zoom 0.80, no context losses. Times in ms. Both RAF intervals reconcile with LOOP + GAP.
 
@@ -335,7 +368,7 @@ Each run finished with 319 units and 130 visible. Reuse avoided 91 source reads 
 
 The original #311 head passed 59 local tests but failed two hosted HUD contracts. Commit `a287d45` fixed both without weakening the assertions and added bounded probe windows. All 97 local tests across team-frame-cache, troop-cache-working-set, series-s-painted-troop-frame-cache, raf-gap-performance and series-s-xbox-picture-presets passed. [GitHub focused validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52786710436) passed on that code revision. Full regression, real browser profiling and physical Series S tests for #311 remain outstanding.
 
-## Budget comparison on d41deb8
+## Budget comparison on d41deb8 · Xbox acceleration unconfirmed (assume OFF)
 
 Recommended order for this approved test build: default, probe, then 2 MiB reuse. Only proceed to 4 MiB if the measured benefit justifies the crop churn. Keep the default unchanged until Xbox data exists. No browser or hardware speedup is asserted.
 

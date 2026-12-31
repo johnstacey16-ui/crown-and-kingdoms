@@ -487,7 +487,8 @@ function drawTitle(){
   tx(menuFit(name,w-42,size),x+17,yy+rh*.67,size,disabled?'#a3abb0':active?'#fff0cb':'#edf2f5');
   if(active)tx('›',x+w-17,yy+rh*.67,size+3,'#f5d27b','center');
  }
- const description=selected===2&&!hs?'No saved game found. Start a new kingdom first.':CK_TITLE_OPTIONS[selected][1];
+ const fixture=selected===CK_TITLE_OPTIONS.length-1&&typeof battlePreset==='function'&&battlePreset();
+ const description=fixture?fixture.size+' · '+4*fixture.perTeam+' units, '+fixture.targets.reduce((a,b)=>a+b,0)+' buildings':selected===2&&!hs?'No saved game found. Start a new kingdom first.':CK_TITLE_OPTIONS[selected][1];
  const detailSize=Math.max(13,Math.min(19,Math.round(CH/54)));
  tx(menuFit(description,w,detailSize),x,detailY,detailSize,'#d2dddf');
  if(visible<CK_TITLE_OPTIONS.length)tx((selected+1)+' / '+CK_TITLE_OPTIONS.length+(start?'  ▲':'')+(start+visible<CK_TITLE_OPTIONS.length?'  ▼':''),x+w,detailY+17,12,'#b9c5cb','right');

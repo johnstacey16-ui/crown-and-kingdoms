@@ -3,6 +3,12 @@ function drawPerfOverlay(dt){
  const frameMs=perfFrameIntervalMs>0?perfFrameIntervalMs:dt*1000,instant=frameMs>0?1000/frameMs:0;perfFps=perfFps?perfFps*.85+instant*.15:instant;
  const current=Number(instant.toFixed(2));
  if(mode==='pause'){
+  const report=typeof currentBattleReport==='function'&&currentBattleReport();
+  if(report){
+   X.fillStyle='#05080e';X.fillRect(0,48,CW,34);
+   tx('Adapter '+report.renderer,10,61,12,'#fff','left',CW-20);
+   tx(report.size+' · '+report.memory+' · '+report.status,10,77,12,'#fff','left',CW-20);
+  }
   // The test save initially pauses: expose drawing/RAF cost before any ticks,
   // above the pause menu so the diagnostic never covers Resume or its controls.
   const size=Math.min(13,Math.max(8,(CW-20)/75));
@@ -850,6 +856,11 @@ function drawCompletedBattlePanel(b){
  const rows=[];
  const row=(label,accent=false)=>rows.push([label,accent]);
  row('PERF  '+(1000/f.interval).toFixed(2)+' FPS  '+ms(f.interval)+' ms   |   FRAME '+f.sequence+'   TICK '+f.tick+'   '+f.units+' units   '+f.buildings+' buildings',true);
+ const report=typeof currentBattleReport==='function'&&currentBattleReport();
+ if(report){
+  row('Adapter '+report.renderer,true);
+  row(report.size+' · '+f.liveCanvases+' canvases · graphics est. '+mb(f.nativeEstimateBytes)+' MiB · '+report.status);
+ }
  row('TEAMS '+f.teams.join(' / ')+'   TINT HIT '+f.tintHits+'   NEW '+f.tintNew+'   EVICT '+f.tintEvicted);
  row('RAF '+ms(f.interval)+'   LOOP '+ms(f.loop)+'   GAP '+ms(f.gap)+'   (trace '+ms(f.traceMs)+', remaining '+ms(f.untrackedGap)+')');
  row('SIM '+ms(f.simMs)+' / '+f.ticks+' ticks   PAD '+ms(f.pad)+'   CTL '+ms(f.ctl)+'   DRAW '+ms(f.drawMs)+'   LOOP OTHER '+ms(f.loopOther));

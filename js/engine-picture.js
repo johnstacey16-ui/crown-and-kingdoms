@@ -111,6 +111,7 @@ function resetGraphicsDiagnostics(){
 function graphicsSurfaceEstimate(){
  const surfaces=new Set(),add=c=>{if(c&&Number.isFinite(c.width)&&Number.isFinite(c.height))surfaces.add(c)};
  if(typeof cv!=='undefined')add(cv);
+ if(typeof mmc!=='undefined')add(mmc);
  if(typeof hudCanvas!=='undefined')add(hudCanvas);
  if(typeof TEAM_FRAME_CACHE!=='undefined'){
   for(const c of TEAM_FRAME_CACHE.entries.values())add(c);
@@ -283,6 +284,7 @@ function finishBattleSample(interval,valid){
  b.worst=sorted[n-1];
  b.summary={n,mean:sorted.reduce((sum,item)=>sum+item.interval,0)/n,
   median:(sorted[(n-1)>>1].interval+sorted[n>>1].interval)/2,p95:sorted[Math.ceil(.95*n)-1].interval};
+ if(typeof recordBattleCheckpoint==='function')recordBattleCheckpoint(b);
 }
 function stageBattleSample(record){
  // TILE in the legacy trace includes FOG. CLEANUP and WARM can overlap
@@ -309,6 +311,10 @@ function captureGraphicsTraceFrame(now,rafMs){
   zoom:zm,dpr:DPR,scale:perfRenderScale,recoveryScale:GRAPHICS_RECOVERY.scale,
   losses:GRAPHICS_RECOVERY.losses,mode,hidden:!!document.hidden,
   units:S?.us?.length||0,buildings:S?.bs?.length||0};
+ // Artwork can finish loading while the fixture is still paused. Reuse
+ // the trace inventory without replacing the last completed gameplay frame.
+ if(mode==='pause'&&typeof saveBattleReport==='function'&&!GRAPHICS_RECOVERY.lost.size)
+  saveBattleReport('paused',null,false,record);
  if(t.frame.battleDrawn)stageBattleSample(record);
  record.traceMs=performance.now()-start;
  if(t.frame.battleDrawn)battleTiming.pending.traceMs=record.traceMs;
@@ -419,6 +425,7 @@ function installCanvasRecovery(canvas){
   // Canvas2D restores by default. Do not call preventDefault.
   if(GRAPHICS_RECOVERY.lost.has(canvas))return;
   GRAPHICS_RECOVERY.lost.add(canvas);GRAPHICS_RECOVERY.losses++;
+  if(typeof saveBattleReport==='function')saveBattleReport('context lost',null,true);
   persistGraphicsLoss(canvas);
   if(canvas===cv){
    GRAPHICS_RECOVERY.worldLost=true;

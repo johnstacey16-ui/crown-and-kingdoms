@@ -70,7 +70,7 @@ export async function checkGraphicsRecovery(page){
   snd=mus=0;mode='title';
   if(!loadSeriesSLargeBattleSave())throw Error('Large battle fixture failed');
   const initialWarmup={jobs:TINT_WARMUP.total,skipped:TINT_WARMUP.skipped,pixels:TINT_WARMUP.plannedPixels};
-  const gameSaves=()=>JSON.stringify(Object.entries(localStorage).filter(([key])=>!/^ck_graphics_loss_(latest|[0-3])$/.test(key)));
+  const gameSaves=()=>JSON.stringify(Object.entries(localStorage).filter(([key])=>key!=='ck_large_battle_latest_v1'&&!/^ck_graphics_loss_(latest|[0-3])$/.test(key)));
   const before=CK_SIM_SYNC.worldCheckpoint(S,1).hash,saves=gameSaves(),views=[];
   const home=S.bs.find(b=>b.t===0&&b.k==='tc');
   for(const zoom of [.8,3]){
@@ -103,7 +103,9 @@ export async function checkGraphicsRecovery(page){
    };
    draw(0);
   }finally{tx=originalTx}
-  return {initialWarmup,releasedWhileLost,terrainBlendBeforeLoss,blendReset,views,paused,restorationAllowed,statusVisible,
+  const report=JSON.parse(localStorage.getItem('ck_large_battle_latest_v1'));
+  return {lossRecorded:report.reason==='context lost'&&report.lossTicks.length>0&&report.units===372&&report.buildings===238,
+   initialWarmup,releasedWhileLost,terrainBlendBeforeLoss,blendReset,views,paused,restorationAllowed,statusVisible,
    pausedTelemetry,viewportWidth:CW,
    restored:GRAPHICS_RECOVERY.lost.size===0&&!GRAPHICS_RECOVERY.status,
    terrainRebuilt:TCH.size>0&&!!TERRAIN_VIEW.key,coldWhileBlocked:TCH.size===0&&!TERRAIN_VIEW.key,
@@ -111,7 +113,7 @@ export async function checkGraphicsRecovery(page){
    before,after:CK_SIM_SYNC.worldCheckpoint(S,1).hash,savesUnchanged:saves===gameSaves(),stillPaused:mode==='pause'};
  });
  for(const view of result.views){assert.equal(view.units,372);assert.equal(view.buildings,238);assert.ok(view.fogMs>=0&&view.fogMs<=view.tileTotalMs,'fog time is a subset of tile time');assert.ok(view.coloured>1000,'large battle draws world pixels at zoom '+view.zoom)}
- for(const key of ['releasedWhileLost','blendReset','paused','restorationAllowed','statusVisible','restored','savesUnchanged','stillPaused'])assert.equal(result[key],true,key);
+ for(const key of ['releasedWhileLost','blendReset','paused','restorationAllowed','statusVisible','restored','lossRecorded','savesUnchanged','stillPaused'])assert.equal(result[key],true,key);
  assert.ok(result.maxCreations<=4);
  assert.equal(result.blocked,false,'the real large battle must unlock Resume after restoration');
  assert.equal(result.skipped,0,'the recovery working set must fit without skipping required poses');

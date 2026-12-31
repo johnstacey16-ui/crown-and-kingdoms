@@ -10,7 +10,7 @@ const engine=readFileSync(new URL('../engine.js',import.meta.url),'utf8');
 const picture=readFileSync(new URL('../js/engine-picture.js',import.meta.url),'utf8');
 const ui=readFileSync(new URL('../js/ui.js',import.meta.url),'utf8');
 function game(sharpHud=false,userAgent){
- const {source,sandbox,storage}=headlessGame();
+ const {source,sandbox,storage,listeners}=headlessGame();
  if(userAgent)sandbox.navigator.userAgent=userAgent;
  const events=new Map();sandbox.document.getElementById('c').addEventListener=(name,fn)=>events.set(name,fn);
  const create=sandbox.document.createElement;sandbox.document.createElement=tag=>{
@@ -27,7 +27,7 @@ function game(sharpHud=false,userAgent){
  vm.runInContext(readFileSync(new URL('../js/assets.js',import.meta.url),'utf8')+'\n'+source+'\n'+ui+'\nglobalThis.evalGame=code=>eval(code);',sandbox);
  // This synchronous fixture supplies its own scene before fetch microtasks run.
  vm.runInContext('artScope.fetching=false;ui=1;rs()',sandbox); // Measure pixel ratios at native UI scale.
- return {run:sandbox.evalGame,storage,events,hud};
+ return {run:sandbox.evalGame,storage,events,hud,listeners};
 }
 const snap=run=>JSON.parse(run('JSON.stringify({scale:perfRenderScale,sharp:perfSharpHud,dpr:DPR,canvas:[cv.width,cv.height],logical:[CW,CH],mode,selected:currentXboxPicturePreset()})'));
 function nativeRecoveryScene(run){
@@ -409,8 +409,18 @@ test('the real 372-unit Original-picture battle recovers without fitting every a
  run('setXboxPicturePreset(0);queueRosterTintWarmup(S);performance.now=()=>0');
  assert.ok(run('TINT_WARMUP.skipped')>0,'full-animation preparation cannot fit the actual battle roster');
  const state=()=>run('JSON.stringify([S.t,S.us.map(u=>[u.netId,u.k,u.t,u.x,u.y,u.hp,u.o,u.tg?.netId]),S.bs.map(b=>[b.netId,b.k,b.t,b.x,b.y,b.hp]),S.res,S.tech])');
- const before=state(),saved=gameStorage(storage);
+ // This fixture also checkpoints diagnostics. Compare every other saved entry.
+ const key='ck_large_battle_latest_v1';
+ const saves=()=>gameStorage([...storage].filter(([name])=>name!==key));
+ const report=()=>JSON.parse(storage.get(key));
+ assert.equal(report().reason,'paused');
+ assert.equal(report().size,'full');
+ const before=state(),saved=saves();
  events.get('contextlost')();
+ assert.equal(report().reason,'context lost');
+ assert.equal(report().units,372);
+ assert.equal(report().buildings,238);
+ assert.match(report().loss.memory,/canvases.*MiB/);
  assert.equal(run('TEAM_FRAME_CACHE.entries.size'),0);
  assert.equal(run('TINT_WARMUP.source'),null);
  events.get('contextrestored')();
@@ -420,7 +430,7 @@ test('the real 372-unit Original-picture battle recovers without fitting every a
  run('rebuildAssetAnimationIndex()');assert.equal(run('TINT_WARMUP.skipped'),0);
  let frames=0;while(run('TINT_WARMUP.status')==='pending'&&frames++<50)assert.ok(run('advanceRosterTintWarmup().created')<=4);
  assert.ok(frames<=11);assert.equal(run('checkGraphicsRestoreReadiness()'),false);
- assert.equal(run('mode'),'pause');assert.equal(state(),before);assert.equal(gameStorage(storage),saved);
+ assert.equal(run('mode'),'pause');assert.equal(state(),before);assert.equal(saves(),saved);
  assert.equal(run('currentXboxPicturePreset()'),0);assert.equal(run('perfRenderScale'),1);
  run('pmItems()[0].a()');assert.equal(run('mode'),'play','Resume is usable once the bounded plan is ready');
 });
@@ -442,4 +452,87 @@ test('Xbox defaults to native world pixels, keeps manual control and native diag
  const desktop=game(true,'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edg/130');
  desktop.run('start();updateXboxPictureForFrame()');
  assert.equal(snap(desktop.run).scale,1);
+});
+
+test('battle checkpoint precedes world creation and exit preserves the final reason',()=>{
+ const {run,storage,listeners}=game(),key='ck_large_battle_latest_v1';
+ storage.set(key,'{"reason":"old"}');
+ run(`const realStart=start;
+  globalThis.atStart=null;
+  start=()=>{atStart=localStorage.getItem(battleReportKey);realStart()}`);
+ assert.equal(run('loadSeriesSLargeBattleSave()'),true);
+ assert.equal(JSON.parse(run('atStart')).reason,'building');
+ for(const reason of ['paused','playing','context lost']){
+  run(`saveBattleReport('${reason}',null,true)`);
+  const before=JSON.parse(storage.get(key));
+  listeners.get('pagehide')();
+  const {exitAt,...rest}=JSON.parse(storage.get(key));
+  assert.ok(exitAt>=before.savedAt);
+  assert.deepEqual(rest,before);
+ }
+});
+
+test('report owns wheel, keys, mouse and gamepad until close',()=>{
+ const {run}=game();
+ run(`const capture=new Map(),buttons=Array.from({length:16},()=>({pressed:false}));
+  const controller={connected:true,buttons,axes:[0,0,0,0]};
+  navigator.getGamepads=()=>[controller];
+  window.addEventListener=(name,fn,c)=>{if(c)capture.set(name,fn)};
+  window.removeEventListener=name=>capture.delete(name);
+  const nodes={};
+  document.createElement=tag=>nodes[tag]={style:{},scrollTop:0,scrollHeight:2500,clientHeight:500,
+   focus(){},append(){},remove(){}};
+  cv.focus=()=>{};
+  readPad=()=>{throw Error('game polled controller')};
+  const send=(type,key,target)=>{let stopped=false,prevented=false;
+   capture.get(type)({type,key,target,stopImmediatePropagation(){stopped=true},preventDefault(){prevented=true}});
+   return +stopped+2*prevented};
+  Object.assign(globalThis,{capture,buttons,controller,nodes,send});openBattleReport()`);
+ assert.equal(run("send('wheel')"),1,'native scrolling allowed, game handler blocked');
+ assert.equal(run("send('pointerdown')"),1);
+ assert.equal(run("send('click',null,cv)"),1);
+ assert.equal(run("send('keydown','PageDown')"),3);
+ assert.equal(run('nodes.pre.scrollTop'),425);
+ assert.ok(run('buttons[13].pressed=true;frame2(50);nodes.pre.scrollTop')>425);
+ assert.equal(run('buttons[13].pressed=false;controller.axes[3]=-1;frame2(100);nodes.pre.scrollTop'),425);
+ assert.equal(run("buttons[1].pressed=true;frame2(150);mode"),'title');
+ assert.equal(run('capture.size'),0);
+ assert.equal(run('padNeedsNeutral'),true);
+ assert.equal(run("openBattleReport();send('keydown','Escape');battleReportView"),null);
+ assert.equal(run("openBattleReport();send('click',null,nodes.button);battleReportView"),null);
+});
+
+test('multi-step battle captures 180, 360 and 600 across recovery and stops on the report',()=>{
+ const {run,events,storage,listeners}=game();
+ assert.equal(run('loadSeriesSLargeBattleSave()'),true);
+ const report=()=>JSON.parse(storage.get('ck_large_battle_latest_v1'));
+ run(`globalThis.nodes={};
+  const make=document.createElement;
+  document.createElement=tag=>['section','button','pre','span'].includes(tag)?
+   nodes[tag]={style:{},append(){},focus(){},remove(){}}:make(tag);
+  cv.focus=()=>{};
+  draw=()=>{GRAPHICS_TRACE.frame.battleRendered=true};
+  step=dt=>S.t+=dt;
+  ctl=()=>{};syncArtScope=()=>{};mode='play';acc=0`);
+ for(const tick of [180,360,600]){
+  run(`S.t=(${tick}-2)/30;frame2(last+220)`);
+  assert.equal(run('Math.round(S.t*30)'),tick);
+  run('frame2(last+40)');
+  assert.deepEqual(report().checkpoints.map(c=>c.frame.tick),[180,360,600].filter(t=>t<=tick));
+  if(tick===180){
+   events.get('contextlost')();
+   assert.equal(report().lossTicks.length,1);
+   events.get('contextrestored')();
+   run("GRAPHICS_RECOVERY.preparing=false;mode='play'");
+  }
+ }
+ assert.equal(report().reason,'complete');
+ assert.deepEqual(report().checkpoints.map(c=>c.losses),[0,1,1]);
+ assert.equal(run('mode'),'pause');
+ assert.match(run('nodes.pre.textContent'),/TICK +180 +360 +600/);
+ assert.match(run('nodes.span.textContent'),/FULL RESULTS[\s\S]*Metric +180 +360 +600[\s\S]*native Estimate Bytes[\s\S]*Late totals/);
+ run('frame2(last+200)');
+ assert.equal(run('Math.round(S.t*30)'),600);
+ listeners.get('pagehide')();
+ assert.equal(report().reason,'complete');
 });
