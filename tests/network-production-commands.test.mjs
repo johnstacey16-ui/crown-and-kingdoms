@@ -124,7 +124,7 @@ test('selected building training balances a total batch with stable ties and res
     const out=world(`
       const first=S.bs.find(b=>b.t===1&&b.k==='tc'&&b.done);
       const second=addB(1,'${scenario==='incompatible'?'bar':'tc'}',2,2,true);
-      addB(1,'house',6,2,true);popLimit=300;S.res[1].f=1000;
+      addB(1,'house',6,2,true);addB(1,'house',8,2,true);popLimit=300;S.res[1].f=1000;
       if(['single','uneven'].includes('${scenario}'))for(let i=0;i<2;i++)train(first,'vil');
       if('${scenario}'==='research')first.rs={k:'age',t:10};
       if('${scenario}'==='full')for(let i=0;i<5;i++)train(first,'vil');

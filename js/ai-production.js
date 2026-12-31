@@ -93,9 +93,16 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
  const firstPush=standardSkirmish&&!(S.ai?.[t]?.wave>0);
  // A visibly damaged capital is the next real objective, not a reason
  // to freeze reinforcements while the surviving first wave is weakened.
- const finishPush=standardSkirmish&&vm===0&&S.ai?.[t]?.wave>0&&known&&[...known].some(b=>b&&b.k==='tc'&&b.done&&b.hp>0&&b.hp<=b.mh*.4&&isHostile(t,b.t));
+ const exposedCapital=standardSkirmish&&vm===0&&S.ai?.[t]?.wave>0&&known&&[...known].find(b=>b&&b.k==='tc'&&b.done&&b.hp>0&&b.hp<b.mh&&isHostile(t,b.t));
+ const critical=exposedCapital&&exposedCapital.hp<=exposedCapital.mh*.4;
+ // An attacked, scouted capital with no visible defending combat units
+ // is worth a full paid follow-up; hidden defenders never grant savings.
+ const undefended=exposedCapital&&!humanArmy.some(e=>U[e.k]?.dmg>3&&d2(e.x,e.y,exposedCapital)<12&&
+  my.some(u=>u.hp>0&&!u.ld&&Math.hypot(u.x-e.x,u.y-e.y)<=unitSight(u)));
+ const finishPush=critical||undefended;
  const baseWave=firstPush||finishPush?Math.round([12,14,18,22,26,30][diff]*PERS[aip].n):8;
- const minimumReserveArmy=firstPush?aiOpeningWaveNeed(baseWave,1,0):finishPush?baseWave:8;
+ const followupNeed=finishPush&&!critical?Math.min(60,Math.round(([12,14,18,22,26,30][diff]+Math.min(S.ai[t].wave,8)*[2,3,3,4,5,5][diff])*PERS[aip].n)):baseWave;
+ const minimumReserveArmy=firstPush?aiOpeningWaveNeed(baseWave,1,0):finishPush?followupNeed:8;
  const fightingArmy=firstPush||finishPush?arm.filter(u=>U[u.k]?.dmg>0&&!u.ld&&!u.retreating).length:arm.length;
  const savingCastleAge=S.age[t]===1&&vil.length>=22&&fightingArmy>=minimumReserveArmy&&ageRequirements(t).ready&&
   !humanArmy.some(u=>d2(u.x,u.y,tc)<15);
