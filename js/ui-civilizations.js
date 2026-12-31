@@ -23,6 +23,7 @@ function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
   try{X.translate(x+w/2,y+h/2+62*scale);X.scale(scale,scale);paintBld(X,kind,3,teamColor(0),1,0)}finally{X.restore()}
   return true;
  }
+ if(!building&&kind==='missionary'){const scale=Math.min(w/60,h/50);X.save();try{X.translate(x+w/2,y+h/2+16*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);}finally{X.restore()}return true;}
  if(!building&&kind.startsWith('ror')){const wide=!['rorClub','rorBow','rorHoplite','rorSlinger'].includes(kind),scale=Math.min(w/(wide?76:38),h/(wide?52:46));X.save();try{X.translate(x+w/2,y+h/2+14*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);}finally{X.restore()}return true;}
  if(!building&&['hoplite','immortal','immortalBow','persChariot','strategos','hippeus','polemarch','phalangite','companion','rhomphaia','sannahya','pattiyodha','lembos'].includes(kind)){
   const mounted=['persChariot','companion','sannahya','lembos'].includes(kind),scale=Math.min(w/(mounted?70:38),h/(mounted?52:46));X.save();

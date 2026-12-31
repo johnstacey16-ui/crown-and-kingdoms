@@ -55,7 +55,7 @@ const activeWave=A.on||A.stg?A.wu:undefined;
 if(relicHunt)aiCollectRelics(t,my,bl,activeWave);
 const {hostileFleet,hostileShips,humanArmy,humanShips,navalThreatCount}=aiClassifyHostileForces(t);
 if(skirmish)aiAssignMonkConversions(my,humanArmy,activeWave);
-const arm=skirmish?fieldArmy.filter(u=>u.k!=='mon'||u.o!=='r'&&u.o!=='v'&&!u.rel):fieldArmy;
+const arm=skirmish?fieldArmy.filter(u=>(u.k!=='mon'&&u.k!=='missionary')||u.o!=='r'&&u.o!=='v'&&!u.rel):fieldArmy;
 aiShareResources(t,A,R);
 aiRetreat(t,my,tc,bl);
 if(S.civ?.[t]===38)aiRathaStances(arm);

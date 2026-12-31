@@ -20,6 +20,13 @@
     "implementation": "partial",
     "entries": [
       {
+        "unit": "missionary",
+        "civilizations": [14],
+        "buildings": ["monastery"],
+        "source": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-185872/",
+        "note": "Spanish mounted conversion and relic carrier, trained in Castle Age; not an Elite line."
+      },
+      {
         "unit": "fireLancer",
         "civilizations": [10,24,28,51,52],
         "buildings": ["bar"],

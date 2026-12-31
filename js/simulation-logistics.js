@@ -413,7 +413,7 @@ function orderGuardFollow(wx,wy,kind){
 /* Appending a leg preserves the saved path and leaves it intact on failure. */
 function canQueueMarchWaypoint(unit){
  return !!unit&&unit.hp>0&&!unit.ld&&!unit.retreating&&U[unit.k]&&
-  !['vil','fish','cart','cog','trn','mon','king'].includes(unit.k)&&(unit.o==='i'||unit.o==='m');
+  !['vil','fish','cart','cog','trn','mon','missionary','king'].includes(unit.k)&&(unit.o==='i'||unit.o==='m');
 }
 function appendMarchWaypoint(selection,team,wx,wy){
  if(!S||!Number.isFinite(wx)||!Number.isFinite(wy)||wx<0||wy<0||wx>=W||wy>=H)return {eligible:0,queued:0,blocked:0};
@@ -441,7 +441,7 @@ function patrol(wx,wy,once){
  // Only current, controlled military entities may receive a solo patrol.
  // A fresh manual order cancels old guard interception/retreat/auto-scout state.
  for(const u of new Set(S.sel))if(u&&u.hp>0&&!u.ld&&u.t===0&&S.us.includes(u)&&U[u.k]&&!u.q&&
-  !['vil','fish','cart','cog','trn','mon','king'].includes(u.k)){
+  !['vil','fish','cart','cog','trn','mon','missionary','king'].includes(u.k)){
   u.pt={a:[u.x,u.y],b:[wx,wy],to:1,once:!!once};u.o='p';u.tg=null;u.p=[];u.rp=0;
   u.guardTarget=null;u.as=0;u.retreating=false;u.retreatTarget=null;u.retreatRestUntil=0;
   u.wind=0;u.windTarget=null;n++;

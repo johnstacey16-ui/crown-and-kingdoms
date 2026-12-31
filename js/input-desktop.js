@@ -120,7 +120,7 @@ const desktopInput=(()=>{
    if(key==='e')target='Repair';
    return;
   }
-  if(first.k==='mon'){
+  if(first.k==='mon'||first.k==='missionary'){
    if(key==='q'||key==='w')target=key==='q'?'Convert':'Move to heal';
    return;
   }

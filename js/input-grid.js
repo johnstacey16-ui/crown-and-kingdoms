@@ -10,7 +10,7 @@ const pcGrid=(()=>{
   tc:['vil'],bar:['mil legionary champi rorClub','spear rorSlinger','varangian','eagleScout eagle','templeGuard ibirapema jian'],rng:['arc xbow rorBow','skirm','cavarch mountedXbow bolas xianbei rorChariotArcher','hcan','eled'],
   stable:['scout winged camelscout rorScout','knight shrivamsha heiGuang rorCavalry','camel rorCamel','batele rorElephant','steppe rorChariot'],
   siege:['ram','mang rorStoneThrower','scor warChariot rorBallista','bomb houfnice','siegeTower'],castle:['unique','treb tractionTreb','petard','mountedTreb','liuBei caoCao sunJian'],
-  monastery:['mon','templeGuard'],fchurch:['mon','warpriest'],market:['cart'],dock:['fish','cog','trn','gal rorScoutShip',null,'fire rorFireShip','demo','cgal dromon catapultGalleon louChuan rorCatapultShip','hulk longship turtle caravel thirisadai'],
+  monastery:['mon','templeGuard missionary'],fchurch:['mon','warpriest'],market:['cart'],dock:['fish','cog','trn','gal rorScoutShip',null,'fire rorFireShip','demo','cgal dromon catapultGalleon louChuan rorCatapultShip','hulk longship turtle caravel thirisadai'],
   krepost:['konnik'],donjon:['serjeant'],rorAcademy:['rorHoplite']
  };
  const monastic={e:'devotion faith',r:'heresy',v:'herbalMedicine',b:'eliteTempleGuard',

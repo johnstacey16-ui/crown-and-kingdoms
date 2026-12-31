@@ -37,6 +37,7 @@ cog:{n:'Trade Cog',hp:65,sp:2,dmg:0,rng:.9,cd:2,arm:0,cost:{w:100,g:50},t:35,c:'
 siegeTower:{n:'Siege Tower',hp:175,sp:.96,dmg:0,rng:0,cd:0,sight:6,arm:-2,cost:{w:100,g:120},t:36,c:'#8b6947',r:14,age:2,sg:1},
 ram:{n:'Battering Ram',hp:150,sp:1.0,dmg:5,bb:20,sg:1,rng:.9,cd:2.5,arm:3,cost:{w:160,g:75},t:20,c:'#8b6b3d',r:11,age:2},
 mon:{n:'Monk',hp:30,sp:1.2,dmg:1,rng:.9,cd:2,arm:0,cost:{g:100},t:14,c:'#c9a0e0',r:8,age:2},
+missionary:{n:'Missionary',hp:30,sp:1.65,dmg:1,rng:.9,cd:2,arm:0,mt:1,lk:'scout',sight:9,cost:{f:30,g:100},t:14,c:'#b99cc4',r:10,age:2},
 woad:{n:'Woad Raider',hp:55,sp:1.9,dmg:9,rng:.9,cd:1.2,arm:0,cost:{f:65,g:25},t:14,c:'#4a7ab0',r:9,age:2},
 bers:{n:'Berserk',hp:60,sp:1.4,dmg:10,rng:.9,cd:1.5,arm:0,cost:{f:65,g:35},t:16,c:'#a05a3a',r:9,age:2},
 mamel:{n:'Mameluke',hp:100,sp:1.8,dmg:8,rng:.9,cd:1.8,arm:0,cost:{f:55,g:70},t:16,c:'#c9a46a',r:11,age:2,bn:{knight:9,scout:9,cata:6}},
@@ -406,6 +407,7 @@ function champiCanBuildOutpost(unit,kind,world=S){
  return unit?.k==='champi'&&kind==='outpost'&&settlementCivilization(world?.civ?.[unit.t]);
 }
 const REGIONAL_UNIT_ACCESS=Object.freeze([
+ Object.freeze({unit:'missionary',civilizations:Object.freeze([14]),buildings:Object.freeze(['monastery'])}),
  Object.freeze({unit:'fireLancer',civilizations:Object.freeze([10,24,28,51,52]),buildings:Object.freeze(['bar'])}),
  Object.freeze({unit:'rocketCart',civilizations:Object.freeze([10,24,51,52]),buildings:Object.freeze(['siege'])}),
  Object.freeze({unit:'heiGuang',civilizations:Object.freeze([53,54,55]),buildings:Object.freeze(['stable'])}),
@@ -515,10 +517,10 @@ const NM={w:'Tree',f:'Food',g:'Gold',s:'Stone'},TASK={i:'Idle',m:'Moving',a:'Att
 const RN={f:'Food',w:'Wood',g:'Gold',s:'Stone'},TR=[['w',100,'g',70],['f',100,'g',70],['g',80,'w',100],['g',80,'f',100],['g',90,'s',100]];
 const AG=[{n:'Founding Age'},{n:'Feudal Age',cost:{f:500},t:130,needs:['lumber','mill','folwark','mine','mule','bar','dock']},{n:'Castle Age',cost:{f:800,g:200},t:160,needs:['rng','stable','smith','market','donjon']},{n:'Imperial Age',cost:{f:1000,g:800},t:190,needs:['siege','univ','monastery','fchurch'],single:'castle'}];
 // Keep legacy additions explicit so old saves receive only the missing HP.
-const BLOODLINES_ADDITIONS=Object.freeze(['companion','sannahya','persChariot','sunJian','tigerCav','xianbei','caoCao','warChariot','heiGuang','mountedTreb','ironPagoda','jarl','kona','bolas','conq','boyar','wagon','huszar','batele','konnik','keshik','kipchak',
+const BLOODLINES_ADDITIONS=Object.freeze(['missionary','companion','sannahya','persChariot','sunJian','tigerCav','xianbei','caoCao','warChariot','heiGuang','mountedTreb','ironPagoda','jarl','kona','bolas','conq','boyar','wagon','huszar','batele','konnik','keshik','kipchak',
  'flamecamel','coust','ratha','rathaM','shrivamsha','camelscout','centurion','monaspa']);
 B.outpost.rs=B.outpost.rs||[];
-const TE={devotion:{n:'Devotion',cost:{f:100,g:200},t:40,age:2},faith:{n:'Faith',cost:{f:550,g:750},t:60,age:3,pre:'devotion'},heresy:{n:'Heresy',cost:{g:1000},t:60,age:2},redemption:{n:'Redemption',cost:{g:475},t:50,age:2},atonement:{n:'Atonement',cost:{g:325},t:40,age:2},sanctity:{n:'Sanctity',cost:{g:175},t:60,age:2,hpb:{mon:15,warpriest:15}},fervor:{n:'Fervor',cost:{g:140},t:50,age:2},blockPrinting:{n:'Block Printing',cost:{g:200},t:55,age:3},illumination:{n:'Illumination',cost:{g:120},t:65,age:3},theocracy:{n:'Theocracy',cost:{g:200},t:75,age:3},herbalMedicine:{n:'Herbal Medicine',cost:{g:200},t:35,age:2},
+const TE={devotion:{n:'Devotion',cost:{f:100,g:200},t:40,age:2},faith:{n:'Faith',cost:{f:550,g:750},t:60,age:3,pre:'devotion'},heresy:{n:'Heresy',cost:{g:1000},t:60,age:2},redemption:{n:'Redemption',cost:{g:475},t:50,age:2},atonement:{n:'Atonement',cost:{g:325},t:40,age:2},sanctity:{n:'Sanctity',cost:{g:175},t:60,age:2,hpb:{mon:15,missionary:15,warpriest:15}},fervor:{n:'Fervor',cost:{g:140},t:50,age:2},blockPrinting:{n:'Block Printing',cost:{g:200},t:55,age:3},illumination:{n:'Illumination',cost:{g:120},t:65,age:3},theocracy:{n:'Theocracy',cost:{g:200},t:75,age:3},herbalMedicine:{n:'Herbal Medicine',cost:{g:200},t:35,age:2},
 bombardTower:{n:'Bombard Tower',cost:{f:800,w:400},t:60,age:3,pre:'chem'},
 eliteGenitour:{n:'Elite Genitour',cost:{f:500,w:450},t:60,age:3,hpb:{genitour:5},atkb:{genitour:1},trainingTime:23,sight:6},
 imperialSkirmisher:{n:'Imperial Skirmisher',cost:{w:300,g:300},t:50,age:3,pre:'elsk',atkb:{skirm:1}},

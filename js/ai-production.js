@@ -120,6 +120,7 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
   switch(k){
    case 'trn': return false;
    case 'mon': return !relicHunt;
+   case 'missionary': return total(k)<2&&!relicHunt;
    case 'champi':
    case 'mil':
    case 'rorClub': return S.age[t]>0||total(k)<3;

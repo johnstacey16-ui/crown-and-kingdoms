@@ -480,7 +480,7 @@ function georgianChurchWorkRate(u){
  return 1;
 }
 function canCarryRelics(unit,world=S){
- return unit?.k==='mon'||unit?.k==='warpriest'&&world?.civ?.[unit.t]===41;
+ return unit?.k==='mon'||unit?.k==='missionary'||unit?.k==='warpriest'&&world?.civ?.[unit.t]===41;
 }
 function relicHomeFor(unit,building){
  return building?.t===unit.t&&building.done&&building.hp>0&&

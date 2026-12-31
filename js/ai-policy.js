@@ -22,8 +22,8 @@ function aiCanExpandTrade(t,b,my,bl){
 function aiCollectRelics(team,my,buildings,wave=[]){
  const homes=buildings.filter(b=>b.done&&b.hp>0&&(b.k==='monastery'||b.k==='fchurch'));
  if(!homes.length)return;
- const monks=my.filter(u=>u.k==='mon');
- const active=my.filter(u=>!u.ld&&(u.k==='mon'||u.k==='warpriest'&&canCarryRelics(u)));
+ const monks=my.filter(u=>u.k==='mon'||u.k==='missionary');
+ const active=my.filter(u=>!u.ld&&(u.k==='mon'||u.k==='missionary'||u.k==='warpriest'&&canCarryRelics(u)));
  const assign=(monk,target,route)=>{
   monk.o='r';monk.tg=target;monk.p=route;monk.rp=1;
  };
@@ -58,24 +58,25 @@ function aiCollectRelics(team,my,buildings,wave=[]){
   }
   if(monk.o==='i')idle++;
  }
- if(idle||monks.length>=2||aiQueuedUnits(homes,'mon')||!can(team,unitTrainingCost(team,'mon')))return;
+ const recruit=S.civ?.[team]===14&&can(team,unitTrainingCost(team,'missionary'))?'missionary':'mon';
+ if(idle||monks.length>=2||aiQueuedUnits(homes,'mon')||aiQueuedUnits(homes,'missionary')||!can(team,unitTrainingCost(team,recruit)))return;
  for(const home of homes){
-  if(home.rs||home.q.length||unitTrainingUnlock(home,'mon',S).state!=='available')continue;
+  if(home.rs||home.q.length||unitTrainingUnlock(home,recruit,S).state!=='available')continue;
   const spawn=spawnPos(home);
   if(!spawn)continue;
   const origin={x:spawn[0],y:spawn[1],t:team};
-  if(nearestRelics(origin).some(relic=>path(origin,goalNear(relic,.8)))&&train(home,'mon'))return;
+  if(nearestRelics(origin).some(relic=>path(origin,goalNear(relic,.8)))&&train(home,recruit))return;
  }
 }
 /* Give idle Monks one nearby combat target each, using normal conversion orders. */
 function aiAssignMonkConversions(units,enemies,wave=[]){
  if(!enemies.length)return;
- const assigned=new Set(units.filter(u=>u.k==='mon'&&u.o==='v').map(u=>u.tg));
+ const assigned=new Set(units.filter(u=>(u.k==='mon'||u.k==='missionary')&&u.o==='v').map(u=>u.tg));
  for(const monk of units){
-  if(monk.k!=='mon'||monk.o!=='i'||monk.ld||monk.rel||monk.st===4||
+  if((monk.k!=='mon'&&monk.k!=='missionary')||monk.o!=='i'||monk.ld||monk.rel||monk.st===4||
      (monk.faith??100)<100||monk.cd>0||wave.includes(monk))continue;
   // Protect the caster first, then interrupt conversions of our other units.
-  const threat=e=>e.tg===monk?2:e.k==='mon'&&e.o==='v'&&e.tg?.t===monk.t?1:0;
+  const threat=e=>e.tg===monk?2:(e.k==='mon'||e.k==='missionary')&&e.o==='v'&&e.tg?.t===monk.t?1:0;
   const targets=enemies
    .filter(target=>!assigned.has(target)&&target.k!=='vil'&&U[target.k]?.dmg>0&&
     d2(monk.x,monk.y,target)<=conversionRange(monk,target)&&canConvert(monk,target))
@@ -255,7 +256,7 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['ut13',kind=>kind==='hcan'],
  ['eliteGhulam',kind=>kind==='ghulam'],
  ['ut14',kind=>kind==='vil'],
- ['ut14p',(kind,u)=>kind==='mon'&&!u?.rel&&u?.st!==4],
+ ['ut14p',(kind,u)=>(kind==='mon'||kind==='missionary')&&!u?.rel&&u?.st!==4],
  ['eliteConquistador',kind=>kind==='conq'],
  ['ut15p',kind=>kind==='hcan'],
  ['eliteGenoeseCrossbowman',kind=>kind==='genoa'],
@@ -485,7 +486,7 @@ function aiBlacksmithCounts(t,my,bl){
   if(INFARM.has(k)||k==='vil'&&workers)counts.ownInf++;
   if(ARCHARM.has(k))counts.ownRanged++;
   if(CAVARM.has(k)&&k!=='ratha'&&k!=='rathaM')counts.ownCav++;
-  if(U[k].rng<2&&U[k].dmg>0&&!['petard','mon','king','fish','trn','demo','flamecamel'].includes(k)&&(k!=='vil'||workers))counts.melee++;
+  if(U[k].rng<2&&U[k].dmg>0&&!['petard','mon','missionary','king','fish','trn','demo','flamecamel'].includes(k)&&(k!=='vil'||workers))counts.melee++;
   if(ARROW_WEAPONS.has(k))counts.arrows++;
  }
  for(const u of my)if(u.hp>0&&!u.ld)count(u.k);
@@ -795,8 +796,8 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,smithCou
  if(!workerResearch&&['sanctity','fervor','redemption','atonement','blockPrinting','illumination','theocracy'].includes(k)){
   const priests=k==='sanctity'||k==='fervor';
   const sites=bl.filter(b=>b.done&&(b.k==='monastery'||b.k==='fchurch'));
-  const monks=my.filter(u=>u.hp>0&&!u.ld&&(u.k==='mon'||priests&&u.k==='warpriest')).length+
-   aiQueuedUnits(sites,'mon')+(priests?aiQueuedUnits(sites.filter(b=>b.k==='fchurch'),'warpriest'):0);
+  const monks=my.filter(u=>u.hp>0&&!u.ld&&(u.k==='mon'||u.k==='missionary'||priests&&u.k==='warpriest')).length+
+   aiQueuedUnits(sites,'mon')+aiQueuedUnits(sites,'missionary')+(priests?aiQueuedUnits(sites.filter(b=>b.k==='fchurch'),'warpriest'):0);
   if(k==='theocracy'&&monks<2)return 0;
   if(monks<2)score-=35;
   if(monks&&k==='redemption'&&humanSiege>0)score+=40;

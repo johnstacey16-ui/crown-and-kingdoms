@@ -11,7 +11,7 @@
   });
   function militaryUnit(unit) {
     return !!unit && unit.hp > 0 && !unit.ld && !!U[unit.k] &&
-      !['vil','fish','cart','cog','trn','mon','king'].includes(unit.k);
+      !['vil','fish','cart','cog','trn','mon','missionary','king'].includes(unit.k);
   }
 
   // Team-relative sight is calculated from the authoritative world. Never use
@@ -100,7 +100,7 @@
   function unitOptions(world,team,unit) {
     if (!unit || unit.t!==team || unit.hp<=0 || unit.ld || !world.us.includes(unit) || !U[unit.k]) return [];
     const options=[{type:'stop',label:'Stop',cost:{},locked:''}];
-    if(unit.k==='mon')options.push({type:'convert',label:'Convert',targeted:true,cost:{},locked:unit.rel?'Carrying a relic':(unit.faith??100)<100?'Faith recharging':''});
+    if(unit.k==='mon'||unit.k==='missionary')options.push({type:'convert',label:'Convert',targeted:true,cost:{},locked:unit.rel?'Carrying a relic':(unit.faith??100)<100?'Faith recharging':''});
     if (unit.k==='cart'||unit.k==='cog') options.push({type:'trade-route',label:'Start trade route',targeted:true,cost:{},locked:''});
     if(unit.k==='cog')for(const [value,label] of [['gold','Trade: Gold'],['wood','Trade: Wood'],['split','Trade: Gold + Wood']])options.push({type:'trade-mode',value,label,cost:{},locked:'',active:(unit.tradeMode||'gold')===value});
     if (unit.k==='fish') options.push({type:'garrison',label:'Shelter in Dock',targeted:true,cost:{},locked:''});
@@ -523,7 +523,7 @@
       if(!route)return false;
       carrier.o='r';carrier.tg=target;carrier.p=route;carrier.rp=1;
       carrier.pt=null;carrier.as=0;carrier.guardTarget=null;
-      if(carrier.k==='mon')resetConversion(carrier);
+      if(carrier.k==='mon'||carrier.k==='missionary')resetConversion(carrier);
       return true;
     }
     if (order.type === 'attack') {
@@ -535,7 +535,7 @@
         const boar=target?.huntKind==='boar'&&liveWildHunt(target);
         if(boar?(!sight[target.y*W+target.x]||!entities.every(canLureWildBoar)):(!isStandingTree(target)||!sight[target.y*W+target.x]||!entities.every(u=>canCutTree(u,S.tech))))return false;
       }else if(!target||target.hp<=0||target.ld||!isHostile(team,target.t)||!inSight(target,sight,W,H)||
-          entities.some(u=>u.k==='mon'||u.st===4||unitBaseAttack(u.k,u.t)<=0))
+          entities.some(u=>u.k==='mon'||u.k==='missionary'||u.st===4||unitBaseAttack(u.k,u.t)<=0))
         return false;
       for (const u of entities) {
         if(treeOrder&&u.st===2)u.st=0;
