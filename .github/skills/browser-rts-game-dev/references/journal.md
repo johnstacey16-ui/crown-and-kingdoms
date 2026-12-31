@@ -149,9 +149,10 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Collateral lesson archived at 60450c7.
 
-2026-12-31 · Campaign 7977e20: paid strategies, unchanged victory predicates.
+2026-12-31 · Campaign 7977e20.
 
 2026-12-31 · AI d9bc35e
 2026-12-31 · Celts 8ff41b7 archived.
 2026-12-31 · Shepherds 96298b8.
-2026-12-31 · Sheep orders.
+2026-12-31 · Sheep d9049e4.
+2026-12-31 · Neutral pairs; finish push.

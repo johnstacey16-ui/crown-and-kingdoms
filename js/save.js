@@ -80,10 +80,10 @@ function validSavedTrebuchet(u){
 function validSavedMeat(n,civs,size){
  if(n.herdTeam!==undefined&&(!Number.isInteger(n.herdTeam)||n.herdTeam<0||n.herdTeam>=civs?.length||!Number.isInteger(civs?.length)||n.herdable!==1||!meatResource(n)))return false;
  if(n.herdHold!==undefined||n.herdRoute!==undefined||n.herdStep!==undefined){
-  if(!liveHerdable(n)||!Number.isInteger(n.herdTeam)||n.herdHold!==1)return false;
+  if(!liveHerdable(n)||n.herdHold!==1)return false;
   if(n.herdRoute===undefined){if(n.herdStep!==undefined)return false;}
   else{
-   if(!Array.isArray(n.herdRoute)||!n.herdRoute.length||n.herdRoute.length>HERD_ROUTE_LIMIT||!Number.isInteger(size)||
+   if(!Number.isInteger(n.herdTeam)||!Array.isArray(n.herdRoute)||!n.herdRoute.length||n.herdRoute.length>HERD_ROUTE_LIMIT||!Number.isInteger(size)||
      !Number.isFinite(n.herdStep)||n.herdStep<0||n.herdStep>HERD_STEP_TIME)return false;
    let x=n.x,y=n.y;
    for(const point of n.herdRoute){
