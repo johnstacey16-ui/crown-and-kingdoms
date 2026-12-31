@@ -2,6 +2,12 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## #333 Series S Medium default control · 31 December 13:15 UTC
+
+Owner saw map and reported three crashes. Completed 600. Default cache, zero hint requests. SraKmd_arden initially, end adapter unavailable. Three separate recovered episodes across five canvas losses. World only at 77 (539 ms), world and HUD twice at 374 (959 and 553 ms). Last two started 7448 ms apart without simulation advancing. Camera stable, visible units 76/65/38. Peak untracked gap 6816.6 ms at 351 versus 473 and 219.6 ms in the two same-build Medium read runs with zero losses and hardware at both ends. Check same-session Edge log before attributing failures to OOM or inferring fallback. Recovery reset session counters.
+
+Ticks 180/360/600. FPS 6.00/0.51/20.00, frame ms 166.8/1968.9/50, simulation 12.6/16.1/3.6, drawing 75.9/1842.3/13, unit drawing 55.1/1476/4.2, canvases 677/916/1015, graphics estimates MiB 553.9/558.9/583.9.
+
 ## #333 Series S Full cache read repeat · 31 December 13:10 UTC
 
 Owner saw map and reported zero crashes. Completed tick 600, no canvas losses, SraKmd_arden both probes, normal warmup. No separate Edge log for this repeat. Stable camera, visible units 162/130/94. Tint 751/751 and crop 910/910 requests reported true. Largest untracked gap 203.1 ms. Overall 198 frames in 35802.7 ms (5.53 FPS), late 36 in 13880.3 ms (2.59 FPS). Unit reads 2240.5/6609/3524.6 ms, 34.6% of elapsed frame time. Investigate repeated versus first source reads before changing cache budgets.
