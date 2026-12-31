@@ -2,7 +2,13 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
-## Medium repeat · 31 December 2026 · Passive edge scrolling fix in development
+## Camera fix released · 31 December 2026 · Physical Xbox retest pending
+
+PR #329 released 1518295fb10dc6028c4d7d2766a24b7a7b4ec400 from bc39adc748e0c28280e4f1ef7ebd8e18099535a6 with zero file differences. Development run 52950204551 and release run 52952302857 passed 2476 focused tests each. GitHub reported [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/7amGHmK1QV2trkTEDrLTg5C2d8yf). Direct deployment lookup returned 404. Previous production b14f945f06556f1fb5ed1123cfa51ab46c4611dd. Verified development fast-forward before this note.
+
+Public Chrome Medium with mouse Resume and pointer parked at the top edge completed and saved. Camera (-681.5, 1574) remained fixed at 180, 360 and 600 with 76, 65 and 42 queued units and no interruptions. Repeat on Series S with acceleration ON. This addresses passive scrolling only. Earlier context losses and frame stalls remain open.
+
+## Medium repeat · 31 December 2026 · Passive edge scrolling
 
 Owner reported black map without crashes. Hardware probe both ends, zero canvas losses. Exclude FPS from rendered comparisons. Initial camera Y 1572.43 versus centred 1642.5. At ticks 180/360/600 X stayed -800, Y reached -383.5, both tile bounds 0–27, ten units in bounds, none visible and all three object queues empty.
 
