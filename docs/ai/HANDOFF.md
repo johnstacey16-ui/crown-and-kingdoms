@@ -2,6 +2,12 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## #333 Series S Full cache read · 31 December 13:05 UTC
+
+Owner saw map and reported no crash. Completed tick 600, zero canvas losses, SraKmd_arden on both probes. Same-session Edge GPU log pending. Normal warmup. Tint 738/738 and crop 895/895 requests reported true. Camera stable. Visible units 162/130/94. Session 209 frames in 33150.2 ms (6.30 FPS). Stage averages 14.95/5.86/2.46 FPS. Late unit reads 4010.7 ms over 35 frames in 14247.7 ms. Largest untracked gap 285.8 ms. Two Medium runs and one Full without reported crashes. Late slowdown unresolved. Opt-in only.
+
+Ticks 180/360/600. FPS 14.95/3.33/5.45, frame ms 66.9/300.3/183.5, simulation 17.5/65/55.2, drawing 33.8/190.1/29.2, unit drawing 10.7/118.8/10.7, canvases 1039/1143/1102, graphics estimates MiB 581.1/588.9/588.8.
+
 ## #333 Xbox Medium cache read repeat · 31 December 13:02 UTC
 
 Owner saw the map and reported no crashes. Completed 600 with zero canvas losses and SraKmd_arden at both probes for the second consecutive run. No separate Edge GPU log for this repeat. Tint 611/611 and crop 622/622 reported true. Camera stable. Visible units 76/65/38. Largest untracked gap 219.6 ms versus 473.0 ms previously. Session 367 frames in 21421.6 ms (17.13 FPS vs 13.35 before), late 51 frames in 8525.2 ms (5.98 FPS vs 5.94). Late slowdown remains. Next Full with battleCache=read. No default change.
