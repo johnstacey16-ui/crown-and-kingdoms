@@ -921,7 +921,7 @@ function completeConversion(u,target){
   if(target.k==='mill'&&S.civ?.[team]===0)grantFrankishMillResearch(team);}
  else{target.car=0;target.ct=null;target.ret=0;resetConversion(target);
   if(target.k==='mon')target.faith=0;
-  if(['cart','cog'].includes(target.k)){target.tradeFromKey=null;target.tradeDestKey=null;target.tradeCargo=0;target.tradePaused=true;target.manualTradeMove=false;}
+  if(['cart','cog'].includes(target.k)){target.tradeFromKey=null;target.tradeDestKey=null;clearTradeCargo(target);target.tradePaused=true;target.manualTradeMove=false;}
  }
  // Selection and control groups remain local; stale members are filtered by
  // their existing current-ownership guards instead of being sent to a peer.

@@ -4,6 +4,7 @@
  * continue using these same global names. */
 /* Source-identical baseline resource gather rates and carry capacity. */
 function resourceGatherRate(n){
+ if(n.whale===1)return .38; // Original marine-gold tuning; source does not publish the rate.
  if(n.fi)return .43;
  if(n.k==='w')return .39;
  if(n.k==='g')return .38;
@@ -35,7 +36,7 @@ function farmAvailableTo(u,n){
  return occupied<(n.pasture?2:1);
 }
 function canGatherResource(kind,node){
- return kind==='vil'?(!node.fi||node.shoreFish===1):kind==='fish'&&node.k==='f'&&!!node.fi;
+ return kind==='vil'?(!node.fi||node.shoreFish===1):kind==='fish'&&!!node.fi&&(node.k==='f'||node.k==='g'&&node.whale===1);
 }
 // A farm has one owner, including on a return trip; other sites have
 // capacity based on genuinely reachable adjacent approach spaces.
@@ -86,7 +87,7 @@ function returnVillagerLoad(u){
 // The carried resource stays unchanged until the depot credits it.
 function orderResourceWork(u,node,route=null){
  u.autoWorker=0;u.pt=null;u.as=0;u.guardTarget=null;
- if(u.k==='vil'&&u.car>0&&u.ct!==node?.k&&['f','w','g','s'].includes(u.ct)){
+ if(['vil','fish'].includes(u.k)&&u.car>0&&u.ct!==node?.k&&['f','w','g','s'].includes(u.ct)){
   returnVillagerLoad(u);
   u.tg=node||null;
   return;

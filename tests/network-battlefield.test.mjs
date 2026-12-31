@@ -29,7 +29,7 @@ function fixture(initial=setup){
 function mapFixture(c){
  const orders=[],draws=[],handlers={},canvas={style:{},setAttribute(){},addEventListener(name,fn){handlers[name]=fn},focus(){},
   getBoundingClientRect:()=>({left:0,top:0,width:680,height:680}),
-  getContext:()=>new Proxy({},{get:(_,key)=>(...args)=>draws.push([key,...args])})};
+  getContext:()=>new Proxy({},{get:(_,key)=>key==='createLinearGradient'?()=>({addColorStop(){}}):(...args)=>draws.push([key,...args])})};
  const description={textContent:''};
  const map=c.CK_UNIT_MAP.create({canvas,description,submit:order=>{orders.push(order);return{ok:true}},leave(){}});
  c.run('globalThis.testMap=null');c.testMap=map;c.run('testMap.refresh(S,0,W,H,true)');
@@ -1892,4 +1892,40 @@ test('PC grid projects training, construction and attack-move without changing t
  assert.equal(f.orders.length,3);assert.equal(c.worldHash(),before);
  assert.equal(c.act(f.orders[2],1),false);
  assert.equal(c.act(f.orders[2],0),true);
+});
+
+test('Trade Cog modes are shown in solo and peer menus, and strict host validation protects ownership and cargo',()=>{
+ const c=fixture();
+ c.run("S.wt.fill(1);globalThis.ship=addU(0,'cog',24,28);globalThis.other=addU(1,'cog',32,28);globalThis.cart=addU(0,'cart',24,29);ship.tradeCargo=10;ship.tradeCargoWood=4;ship.tradeReturning=true");
+ const id=c.run('ship.netId'),other=c.run('other.netId'),cart=c.run('cart.netId');
+ const order={type:'trade-mode',entities:[id],value:'split'};
+ assert.equal(c.CK_SIM_SYNC.validOrder(order,72),true);
+ assert.equal(c.CK_SIM_SYNC.validOrder({...order,value:'food'},72),false);
+ assert.equal(c.CK_SIM_SYNC.validOrder({...order,cargo:999},72),false);
+ assert.equal(c.act({...order,entities:[id,other]}),false);
+ assert.equal(c.act({...order,entities:[cart]}),false);
+ const before=c.worldHash();assert.equal(c.act(order),true);assert.notEqual(c.worldHash(),before);
+ assert.equal(c.run('ship.tradeMode'),'split');assert.equal(c.run('ship.tradeCargoWood'),4);
+ assert.deepEqual(Array.from(c.view(0).units.find(u=>u.id===id).commands.filter(o=>o.type==='trade-mode').map(o=>[o.value,o.active]),a=>Array.from(a)),[['gold',false],['wood',false],['split',true]]);
+ c.run('S.sel=[ship];openMenu()');
+ assert.ok(c.run("menu.items.some(i=>i.l==='Trade: Gold + Wood (active)')"));
+ c.run("menu.items.find(i=>i.l==='Trade: Wood').fn()");
+ assert.equal(c.run('ship.tradeMode'),'wood');assert.equal(c.run('ship.tradeCargoWood'),4);
+ const f=mapFixture(c),entries=c.run('CK_GAME_COMMANDS.unitOptions(S,0,ship)'),angle=entries.findIndex(o=>o.type==='trade-mode'&&o.value==='gold')*Math.PI*2/entries.length;
+ f.map.choose({x:24,y:28});f.map.control({7:true},{7:true});
+ f.map.control({}, {7:true},[Math.sin(angle),-Math.cos(angle)]);f.map.control({0:true},{7:true,0:true});
+ assert.equal(f.orders.length,1);assert.equal(f.orders[0].type,'trade-mode');assert.equal(f.orders[0].value,'gold');
+});
+
+test('Whales project as aquatic gold, and authenticated whaling is exclusive to reachable Fishing Ships',()=>{
+ const c=fixture();
+ c.run("for(let y=23;y<34;y++)for(let x=23;x<34;x++)S.wt[y*W+x]=1;globalThis.boat=addU(0,'fish',24.5,24.5);globalThis.whale={netId:nextNetworkEntityId('n'),k:'g',x:25,y:25,amt:350,fi:1,whale:1};S.nodes.push(whale);S.nd[25*W+25]=whale");
+ const boat=c.run('boat.netId'),whale=c.run('whale.netId');
+ const node=c.view(0).battlefield.tiles.find(t=>t.node?.id===whale).node;
+ assert.equal(node.kind,'g');assert.equal(node.whale,true);assert.equal(node.fish,true);assert.equal(node.label,'Whale');
+ assert.equal(c.act({type:'gather',entities:[c.ids.worker],target:whale}),false);
+ assert.equal(c.act({type:'gather',entities:[boat],target:whale}),true);
+ assert.equal(c.run('boat.ct'),'g');assert.equal(c.view(0).units.find(u=>u.id===boat).label,'Whaling Ship');
+ const f=mapFixture(c);f.map.choose({x:24.5,y:24.5});f.map.choose({x:25.5,y:25.5});
+ assert.equal(f.orders[0].type,'gather');assert.equal(f.orders[0].target,whale);
 });

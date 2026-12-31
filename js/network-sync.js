@@ -7,7 +7,7 @@
   const VERSION = 2;
   const MAX_UNITS_PER_ORDER = 96;
   const MAX_ORDER_BYTES = 1024;
-  const VALID_TYPES = new Set(['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'follow', 'guard', 'attack', 'convert', 'relic', 'gather', 'build', 'train', 'research', 'stance', 'rally', 'cancel', 'market', 'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'formation','ratha-mode','chariot-mode','trebuchet-mode','livestock','mule-auto','flare','trade-route']);
+  const VALID_TYPES = new Set(['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'follow', 'guard', 'attack', 'convert', 'relic', 'gather', 'build', 'train', 'research', 'stance', 'rally', 'cancel', 'market', 'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'formation','ratha-mode','chariot-mode','trade-mode','trebuchet-mode','livestock','mule-auto','flare','trade-route']);
   const HEX = n => (n >>> 0).toString(16).padStart(8, '0');
 
   function isRecord(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
@@ -43,6 +43,7 @@
     if(order.type==='market'&&(order.entities.length!==1||typeof order.value!=='string'||!/^(buy|sell)-[fws]$/.test(order.value)))return false;
     if(order.type==='trebuchet-mode'&&!['pack','unpack'].includes(order.value))return false;
     if(order.type==='chariot-mode'&&!['focus','barrage'].includes(order.value))return false;
+    if(order.type==='trade-mode'&&!['gold','wood','split'].includes(order.value))return false;
     if(order.type==='ratha-mode'&&!['melee','ranged'].includes(order.value))return false;
     if (order.type === 'rally' && order.target != null && !validId(order.target) && !validResourceId(order.target)) return false;
     // Training admits only the ordinary request and the Xbox five-unit batch.
@@ -52,7 +53,7 @@
     const fields = ['type', 'entities'];
     if (['move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'build', 'rally', 'disembark'].includes(order.type)) fields.push('point');
     if (['attack', 'convert', 'relic', 'gather', 'garrison', 'repair', 'follow', 'guard', 'wall-cross', 'trade-route'].includes(order.type) || order.type === 'rally' && order.target != null) fields.push('target');
-    if (['build', 'train', 'research', 'stance', 'formation','ratha-mode','chariot-mode','trebuchet-mode','market'].includes(order.type)) fields.push('value');
+    if (['build', 'train', 'research', 'stance', 'formation','ratha-mode','chariot-mode','trade-mode','trebuchet-mode','market'].includes(order.type)) fields.push('value');
     if (order.type === 'train') fields.push('count');
     return Object.keys(order).every(k => fields.includes(k));
   }
@@ -209,7 +210,7 @@
           Number.isFinite(cart.hp) && cart.hp > 0;
       }
       const buildingAction = ['train', 'research', 'rally', 'cancel', 'market', 'livestock'].includes(order.type);
-      const unitAction = ['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'follow', 'guard', 'attack', 'convert', 'relic', 'gather', 'build', 'stance', 'garrison', 'repair', 'disembark', 'wall-cross', 'formation','trebuchet-mode','ratha-mode','chariot-mode','trade-route'].includes(order.type);
+      const unitAction = ['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'follow', 'guard', 'attack', 'convert', 'relic', 'gather', 'build', 'stance', 'garrison', 'repair', 'disembark', 'wall-cross', 'formation','trebuchet-mode','ratha-mode','chariot-mode','trade-mode','trade-route'].includes(order.type);
       if (buildingAction && !['train','rally'].includes(order.type) && order.entities.length !== 1) return false;
       if (!buildingAction && !unitAction) return false;
       return order.entities.every(id => {
@@ -379,7 +380,7 @@
       ...(u.romanChargeReadyAt!==undefined?{romanChargeReadyAt:u.romanChargeReadyAt}:{}),
       ...(u.k==='shrivamsha'?{dodgeCharges:u.dodgeCharges,dodgeRechargeAt:u.dodgeRechargeAt}:{}),
       formation:u.netFormation === 'split' ? 'split' : 'line',
-      cargo:u.car || 0, cargoType:u.ct, tradeCargo:u.tradeCargo || 0,
+      cargo:u.car || 0, cargoType:u.ct, tradeCargo:u.tradeCargo || 0,...(u.tradeMode!==undefined?{tradeMode:u.tradeMode}:{}),...(u.tradeCargoWood!==undefined?{tradeCargoWood:u.tradeCargoWood}:{}),
       tradeFromKey:u.tradeFromKey, tradeDestKey:u.tradeDestKey, tradeReturning:!!u.tradeReturning, tradePaused:!!u.tradePaused, manualTradeMove:!!u.manualTradeMove, cd:u.cd, wind:u.wind||0, windTarget:u.windTarget||null, retry:u.rp, ret:u.ret,
       autoWorker:u.autoWorker, ut:u.ut, unloadBeach:u.unloadBeach,
       conversion:u.cv,conversionNext:u.cvNext,conversionTarget:u.cvTargetId,conversionOwner:u.cvTeam,faith:u.faith,
@@ -414,7 +415,7 @@
        elevationGrid:world.el ? world.el.join('') : null,
       nodes:world.nodes.map(n => ({
         id:n.netId || null, kind:n.k, x:n.x, y:n.y, amount:n.amt, owner:n.t,
-        farm:n.fm,...(n.pasture===true?{pasture:true}:{}), ...(n.farmBonus===true?{farmBonus:true}:{}), animal:n.an, fish:n.fi, ...(n.shoreFish===1?{shoreFish:true}:{}), trap:n.trap,
+        farm:n.fm,...(n.pasture===true?{pasture:true}:{}), ...(n.farmBonus===true?{farmBonus:true}:{}), animal:n.an, fish:n.fi, ...(n.whale===1?{whale:true}:{}), ...(n.shoreFish===1?{shoreFish:true}:{}), trap:n.trap,
         ...(n.herdable===1?{herdable:true}:{}),...(n.tatarFoodBonus===1?{tatarFoodBonus:true}:{}),
         ...(n.folwarkClaimed===1?{folwarkClaimed:true}:{})
       })),

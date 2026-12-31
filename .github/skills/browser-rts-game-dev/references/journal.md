@@ -115,9 +115,9 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Danes: loot once, deposit bonuses and saved charge.
 
-2026-12-31 · Saxons: use projected live structures for discounts; preserve dropsite grant and javelin cooldown in save/hash.
+2026-12-31 · Saxon lesson archived at 15dc03965222d01d54057d4eb1385c66021d75b4.
 
-2026-12-31 · Varangians: track gold on actual deposits and axe hits; Bloodlines keeps wounds.
+2026-12-31 · Varangians archived at 15dc039.
 
 2026-12-31 · b586faf: contact-sheet fallback keys must match inventoried, explicitly queued missing art exactly; exercise every team, pose and facing without mutating the world. Raster availability and art acceptance remain separate.
 
@@ -134,3 +134,5 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · Demolition base bcd1a39: independent ranks preserve wounds and paid work; derive peer hull poses from research.
 
 2026-12-31 · Naval University base dc63a2f: keep charge cooldown in save/hash; drain chained deaths in world-list order. Prices are immutable once paid; live work uses current research.
+
+2026-12-31 · Naval economy base 15dc039: snapshot each trade cargo at loading; aquatic gold uses boat-only routing, original ledger and stable seeded placement.
