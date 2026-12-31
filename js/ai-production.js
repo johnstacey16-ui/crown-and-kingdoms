@@ -6,6 +6,7 @@
 // during this pass, but it cannot change the field army until a later tick.
 function aiLandCounterOrder(civ,composition,powderThreat,owned){
  const {humanCav,humanRanged,humanSiege,humanInf}=composition;
+ const meso=civ===19||civ===20;
  const antiCavalry=['spear','camel'];
  if(civ===3||civ===7)antiCavalry.push('varangian');
  if([10,24,28].includes(civ))antiCavalry.push('fireLancer');
@@ -14,11 +15,12 @@ function aiLandCounterOrder(civ,composition,powderThreat,owned){
  const plans=[
   {threat:powderThreat,minimum:2,units:['condottiero']},
   {threat:humanCav,minimum:2,units:antiCavalry},
+  {threat:meso?humanRanged:0,minimum:3,units:['eagleScout','eagle']},
   {threat:civ===21?humanRanged:0,minimum:3,units:['champi']},
   {threat:civ===18?humanRanged:0,minimum:3,units:['huskarl']},
   {threat:humanRanged,minimum:3,units:['ghulam']},
   {threat:humanRanged,minimum:3,units:['genitour','skirm','knight','cata']},
-  {threat:humanSiege,minimum:1,units:civ===21?['champi']:civ===40?['knight','mil','legionary','scout']:['knight','mil','scout']},
+  {threat:humanSiege,minimum:1,units:meso?['eagleScout','eagle']:civ===21?['champi']:civ===40?['knight','mil','legionary','scout']:['knight','mil','scout']},
   {threat:civ===17?humanInf:0,minimum:4,units:['cavarch']},
   {threat:humanInf,minimum:4,units:antiInfantry}
  ];

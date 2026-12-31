@@ -394,6 +394,7 @@ Object.assign(MP,{
  rattan:{cloth:'#377c56',pant:'#3b4631',helm:'hood',wpn:'bow',quiv:1},
  orgun:{cloth:'#826f5d',pant:'#484540',helm:'kettle',wpn:'gun'},
  champi:{cloth:'#9e4939',pant:'#63452f',helm:'band',wpn:'mace',shield:'round',cape:'#b17a42',tab:1},
+ eagleScout:{cloth:'#95754c',pant:'#573b27',helm:'feather',wpn:'spear',shield:'round',tab:1},
  eagle:{cloth:'#87663b',pant:'#4a3628',helm:'feather',wpn:'spear',shield:'round',cape:'#9b6730',tab:1},
  fireLancer:{cloth:'#95412b',pant:'#303344',helm:'cone',wpn:'fireLance',tab:1,mail:1},
  karambit:{cloth:'#ae4931',pant:'#243e48',helm:'band',wpn:'karambit',tab:1},

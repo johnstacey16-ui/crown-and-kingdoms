@@ -118,3 +118,5 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · Inca Settlement, base 15b44d5, tested source tree b1f718638. A combined depot must share construction, resource deposit, research, housing and age gates, not just visual labels. Original procedural art and roster preview. AI reached Feudal at seed 123456 by 600s with a completed Settlement and no forbidden camps. Quick 5/5; 2,487 focused passed, one skipped. Xbox not yet verified.
 
 2026-12-31 · Inca Champi, base 0ba1ba6, source tree 8790f5da9316. Paid infantry ranks keep injured units and queues, share named profiles across solo and authenticated play, and limit military construction to owned Outposts. Preserve old campaign/save actors; new recruitment uses Champi. Procedural art is not painted or Xbox acceptance.
+
+2026-12-31 · Eagle ranks, base 69390f2, source tree b3356ebacd66. Use a distinct Feudal scout actor, turn paid queues and living scouts into Warriors without dropping wounds or paid work, and retain old Castle save entitlement. New saves still require the paid upgrade. Dedicated Scout art and Xbox verification remain open.

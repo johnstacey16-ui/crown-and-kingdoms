@@ -20,7 +20,7 @@ test('three regional units are real roster kinds with team-locked Barracks, Rang
   run('S.civ[0]='+civ);
   return run("trOf({k:"+JSON.stringify(building)+",t:0}).includes("+JSON.stringify(unit)+")");
  };
- for(const id of [19,20])assert.equal(sample(id,'bar','eagle'),true,'Meso Eagle '+id);
+ for(const id of [19,20]){assert.equal(sample(id,'bar','eagleScout'),true,'Meso Eagle Scout '+id);assert.equal(sample(id,'bar','eagle'),false);run('S.tech[0].eagleWarrior=1');assert.equal(sample(id,'bar','eagle'),true);run('delete S.tech[0].eagleWarrior');}
  for(const id of [0,1,21,24,25])assert.equal(sample(id,'bar','eagle'),false,'no Eagle access '+id);
  assert.equal(sample(21,'bar','champi'),true);
  for(const id of [20,19,21])assert.equal(sample(id,'rng','cavarch'),false,'Meso cannot field mounted archer');
@@ -63,6 +63,7 @@ test('paid standard regional upgrades change existing troops and future troop st
   [24,'dock','eliteTurtle','turtle']
  ]){
   run('S.civ[0]='+id+';S.age[0]=2;S.tech[0]={};S.res[0]={f:10000,w:10000,g:10000,s:10000};S.us=[];bar.rs=null;range.rs=null;dock.rs=null');
+  if(kind==='eagle')run('S.tech[0].eagleWarrior=1');
   const tech=JSON.parse(run('JSON.stringify(TE['+JSON.stringify(key)+'])'));
   run("globalThis.hero=addU(0,"+JSON.stringify(kind)+",22,26)");
   const prior=run('mhp(hero)'),foreign=run('mhp({k:'+JSON.stringify(kind)+',t:1})');

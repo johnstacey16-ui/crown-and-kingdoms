@@ -793,7 +793,7 @@ test('Aztec and Mayan Castle research follows the troops receiving each upgrade'
 
 test('El Dorado waits for viable Eagles and counts a paid Barracks queue before the first spawn',()=>{
  const {run}=fixture();
- run(`S.civ[1]=20;S.age[1]=3;
+ run(`S.civ[1]=20;S.age[1]=3;S.tech[1].eagleWarrior=1;
  for(const k of rsOf(castles[1]))if(k!=='ut20p')S.tech[1][k]=1;
  globalThis.hall=addB(1,'bar',44,44,true);
  globalThis.plan=()=>aiPlanResearch(1,{my:[{k:'plumed',hp:20},{k:'eagle',hp:0},{k:'eagle',hp:20,ld:hall}],arm:[],vil:[],bl:[castles[1],hall],tc:castles[1],R:S.res[1],humanShips:[],composition:{}});

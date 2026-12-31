@@ -233,7 +233,7 @@ function researchAutomaticPrerequisite(civ,k){
 }
 function researchIsCompleted(team,k,world=S){
  const tech=world?.tech?.[team],trigger=researchAutomaticPrerequisite(world?.civ?.[team],k);
- return !!(tech?.[k]||trigger&&tech?.[trigger]);
+ return !!(tech?.[k]||k==='eagleWarrior'&&tech?.eliteEagle||trigger&&tech?.[trigger]);
 }
 
 // Read-only progression for a technology already listed by rsOf. A preview
