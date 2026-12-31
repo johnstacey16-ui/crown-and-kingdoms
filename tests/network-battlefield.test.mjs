@@ -1933,3 +1933,36 @@ test('Whales project as aquatic gold, and authenticated whaling is exclusive to 
  const f=mapFixture(c);f.map.choose({x:24.5,y:24.5});f.map.choose({x:25.5,y:25.5});
  assert.equal(f.orders[0].type,'gather');assert.equal(f.orders[0].target,whale);
 });
+
+test('Allied Market tribute quotes match authoritative fees and reject tampered amounts, foreign Markets and enemy transfers',()=>{
+ const c=fixture();
+ c.run("setDiplomacy(0,1,'ally');globalThis.own=addB(0,'market',20,25,true);globalThis.foreign=addB(1,'market',30,25,true);S.res[0].g=1000;S.res[1].g=500");
+ const own=c.run('own.netId'),foreign=c.run('foreign.netId'),order={type:'tribute',entities:[own],value:'1:g:100'};
+ assert.equal(c.CK_SIM_SYNC.validOrder(order,72),true);
+ assert.equal(c.CK_SIM_SYNC.validOrder({...order,value:'1:g:9999'},72),false);
+ assert.equal(c.CK_SIM_SYNC.validOrder({...order,value:'1:g:51'},72),false);
+ assert.equal(c.CK_SIM_SYNC.validOrder({...order,fee:0},72),false);
+ assert.equal(c.act({...order,entities:[foreign]}),false);
+ assert.equal(c.act({...order,value:'0:g:100'}),false);
+ const price=()=>c.view(0).buildings.find(b=>b.id===own).commands.find(o=>o.type==='tribute'&&o.value==='1:g:100').cost.g;
+ assert.equal(price(),130);
+ assert.equal(c.act(order),true);
+ assert.equal(c.run('S.res[0].g'),870);assert.equal(c.run('S.res[1].g'),600);
+ c.run('S.tech[0].coinage=1');assert.equal(price(),120);
+ assert.equal(c.act(order),true);assert.equal(c.run('S.res[0].g'),750);
+ c.run('S.tech[0].banking=1');assert.equal(price(),100);
+ assert.equal(c.act(order),true);assert.equal(c.run('S.res[0].g'),650);assert.equal(c.run('S.res[1].g'),800);
+ c.run("setDiplomacy(0,1,'enemy')");assert.equal(c.act(order),false);
+ assert.equal(c.run('S.res[0].g'),650);
+});
+
+test('Paid Town Centre sight expands authoritative peer fog beyond the previous 21-tile cache',()=>{
+ const c=fixture();
+ c.run("S.civ=[10,1];S.us=[];S.bs=[];S.tech=[{townWatch:1,townPatrol:1,atkR2:1},{}];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);globalThis.city=addB(0,'tc',25,25,true);S.ex.fill(0);S.vs.fill(0);fog()");
+ assert.equal(c.run('buildingSight(city)'),29);
+ assert.equal(c.run('S.vs[26*W+53]'),1);
+ assert.equal(c.run('CK_GAME_COMMANDS.visibility(S,0,W,H)[26*W+53]'),1);
+ assert.equal(c.run('CK_GAME_COMMANDS.visibility(S,1,W,H)[26*W+53]'),0);
+ c.run('delete S.tech[0].townPatrol;fog()');
+ assert.equal(c.run('S.vs[26*W+53]'),0);
+});

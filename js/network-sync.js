@@ -7,7 +7,7 @@
   const VERSION = 2;
   const MAX_UNITS_PER_ORDER = 96;
   const MAX_ORDER_BYTES = 1024;
-  const VALID_TYPES = new Set(['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'follow', 'guard', 'attack', 'convert', 'relic', 'gather', 'build', 'train', 'research', 'stance', 'rally', 'cancel', 'market', 'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'formation','ratha-mode','chariot-mode','trade-mode','trebuchet-mode','livestock','mule-auto','flare','trade-route']);
+  const VALID_TYPES = new Set(['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'follow', 'guard', 'attack', 'convert', 'relic', 'gather', 'build', 'train', 'research', 'stance', 'rally', 'cancel', 'market', 'tribute', 'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'formation','ratha-mode','chariot-mode','trade-mode','trebuchet-mode','livestock','mule-auto','flare','trade-route']);
   const HEX = n => (n >>> 0).toString(16).padStart(8, '0');
 
   function isRecord(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
@@ -41,6 +41,11 @@
     if (['build', 'train', 'research', 'stance','ratha-mode'].includes(order.type) &&
         (typeof order.value !== 'string' || !/^[a-z][a-zA-Z0-9_-]{0,39}$/.test(order.value))) return false;
     if(order.type==='market'&&(order.entities.length!==1||typeof order.value!=='string'||!/^(buy|sell)-[fws]$/.test(order.value)))return false;
+    if(order.type==='tribute'){
+      if(order.entities.length!==1||typeof order.value!=='string'||!/^[0-3]:[fwgs]:[1-9][0-9]{0,3}$/.test(order.value))return false;
+      const amount=Number(order.value.split(':')[2]);
+      if(amount>5000||amount%50!==0)return false;
+    }
     if(order.type==='trebuchet-mode'&&!['pack','unpack'].includes(order.value))return false;
     if(order.type==='chariot-mode'&&!['focus','barrage'].includes(order.value))return false;
     if(order.type==='trade-mode'&&!['gold','wood','split'].includes(order.value))return false;
@@ -53,7 +58,7 @@
     const fields = ['type', 'entities'];
     if (['move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'build', 'rally', 'disembark'].includes(order.type)) fields.push('point');
     if (['attack', 'convert', 'relic', 'gather', 'garrison', 'repair', 'follow', 'guard', 'wall-cross', 'trade-route'].includes(order.type) || order.type === 'rally' && order.target != null) fields.push('target');
-    if (['build', 'train', 'research', 'stance', 'formation','ratha-mode','chariot-mode','trade-mode','trebuchet-mode','market'].includes(order.type)) fields.push('value');
+    if (['build', 'train', 'research', 'stance', 'formation','ratha-mode','chariot-mode','trade-mode','trebuchet-mode','market','tribute'].includes(order.type)) fields.push('value');
     if (order.type === 'train') fields.push('count');
     return Object.keys(order).every(k => fields.includes(k));
   }
@@ -209,7 +214,7 @@
           cart.netId === id && cart.t === team && cart.k === 'mule' && !!cart.done &&
           Number.isFinite(cart.hp) && cart.hp > 0;
       }
-      const buildingAction = ['train', 'research', 'rally', 'cancel', 'market', 'livestock'].includes(order.type);
+      const buildingAction = ['train', 'research', 'rally', 'cancel', 'market', 'tribute', 'livestock'].includes(order.type);
       const unitAction = ['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'follow', 'guard', 'attack', 'convert', 'relic', 'gather', 'build', 'stance', 'garrison', 'repair', 'disembark', 'wall-cross', 'formation','trebuchet-mode','ratha-mode','chariot-mode','trade-mode','trade-route'].includes(order.type);
       if (buildingAction && !['train','rally'].includes(order.type) && order.entities.length !== 1) return false;
       if (!buildingAction && !unitAction) return false;

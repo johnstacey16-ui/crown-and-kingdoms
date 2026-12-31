@@ -54,6 +54,7 @@ function grantFrankishMillResearch(team){
  for(const key of FRANK_MILL_RESEARCH)if(S.age[team]>=FRANK_MILL_AGES[key])completeFarmResearch(team,key);
 }
 const TEUTON_AGE_RESEARCH=Object.freeze(['murderHoles','herbalMedicine']);
+const BYZANTINE_AGE_RESEARCH=Object.freeze(['townWatch','townPatrol']);
 const VIKING_AGE_RESEARCH=Object.freeze(['wheel','handcart']);
 const KOREAN_AGE_RESEARCH=Object.freeze(['armR','armR2','gtow','armR3','keep']);
 const MAGYAR_AGE_RESEARCH=Object.freeze(['forging','ironCasting','blastFurnace']);
@@ -225,6 +226,7 @@ function automaticAgeResearch(civ){
  if(civ===55)return WU_AGE_RESEARCH;
  if(civ===46)return MUISCA_AUTO_RESEARCH;
  if(civ===0)return FRANK_MILL_RESEARCH;
+ if(civ===3)return BYZANTINE_AGE_RESEARCH;
  if(civ===24)return KOREAN_AGE_RESEARCH;
  if(civ===5)return TEUTON_AGE_RESEARCH;
  if(civ===7)return VIKING_AGE_RESEARCH;
