@@ -104,7 +104,7 @@ function applyStartingCivilizationBonuses(team){
    }
   }
  }
- if([19,20,21,45].includes(S.civ?.[team])&&!cmp&&gameMode===0){
+ if([19,20,21,45,46].includes(S.civ?.[team])&&!cmp&&gameMode===0){
   const tc=S.bs.find(b=>b.t===team&&b.k==='tc'&&b.done&&b.hp>0);
   if(tc){
    let p=spawnPos(tc);

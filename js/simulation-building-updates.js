@@ -37,6 +37,18 @@ function tickLivestockMills(dt){
  for(const [team,food] of foodByTeam)S.res[team].f+=Math.log1p(food/200)*dt/4;
 }
 function upB(b,dt){if(!b||!b.done||!Number.isFinite(dt)||dt<=0)return;
+ // One bounded one-second healing check per completed Muisca Settlement.
+ // The exact reference radius/rate is not published in the pinned data.
+ if(b.k==='settlement'&&S.civ?.[b.t]===46&&b.hp>0){
+  b.muiscaHealClock=(b.muiscaHealClock||0)+dt;
+  const ticks=Math.floor(b.muiscaHealClock+1e-9);
+  if(ticks>0){
+   b.muiscaHealClock=Math.max(0,b.muiscaHealClock-ticks);
+   const x=b.x+b.s/2,y=b.y+b.s/2;
+   for(const u of S.us)if(u.t===b.t&&canReceiveFieldHealing(u)&&Math.hypot(u.x-x,u.y-y)<=4)
+    u.hp=Math.min(mhp(u),u.hp+1.5*ticks);
+  }
+ }
 if(b.hp<=0){
  if(b.k==='dock'&&b.cg?.length)unload(b,true,true);
  return;

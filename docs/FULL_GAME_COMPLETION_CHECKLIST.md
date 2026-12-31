@@ -102,6 +102,8 @@ The source owners are `js/civilizations.js` (definitions), `js/kingdom.js` (elig
 
 | 45 | Mapuche | 31 Dec PARTIAL. Playable Champi/Settlement roster, unique Kona and Bolas Rider with paid Elite ranks, berry deposit, age HP, mounted kills, counter sight, Castle coordinates, Malon and Butalmapu. Original procedural art. Kona wounded bonus and Bolas slow duration/factor use provisional original tuning; dedicated art and console acceptance are open. 31 Dec: Imperial Catapult Galleon replaces Cannon Galleons; no Chemistry requirement. Shared Hulk, Galley and Fire Ship rank research, source support ships and naval tech eligibility integrated. | Dedicated Kona/Bolas motion and Elite art missing; reconcile Siphons and other remaining naval technology, verify full classes, balance and architecture. |
 
+| 46 | Muisca | 31 Dec PARTIAL. Champi and Settlements, Guecha Warrior and Temple Guard with paid Elite upgrades, half age-up gold, Settlement discount/heal, age armor, Monk faith, free Caravan/Guilds, team gold yield, Herbalism/Huaracas, source naval cohort. Original procedural art and tested provisional healing/tempo tuning. | Dedicated Guecha and Temple Guard motion/Elite art missing; review exact heal/tempo values, Heavy Demo, balance and device acceptance. |
+
 ### Series S checks for the first rank batch
 
 The first batch covers unique troop names on the peer map, Elite Ghulam portraits and the Elite Caravel and Turtle Ship. The ships retain their painted motion and gain individual rank details. The Ghulam uses its in-game shield on its portrait. Dedicated Elite sheets remain outstanding.
@@ -120,7 +122,7 @@ The named medieval-roster gaps below are checked against the active roster by `t
 | Existing AUD scope | Missing content | Acceptance |
 | --- | --- | --- |
 | AUD-036 | Shu, Wei, Wu, Jurchens, Khitans | Five separate factions, regional units, passive leaders/abilities as applicable, their mechanics and original scenarios |
-| AUD-036 | Muisca, Tupi | Two factions, multiple unique units, South American regional mechanics, architecture and original scenarios |
+| AUD-036 | Tupi | One faction, multiple unique units, South American regional mechanics, architecture and original scenarios |
 | AUD-036 | Danes, Saxons, Varangians | Three factions, northern regional units/architecture, naval/economy mechanics and original scenarios |
 | AUD-038 | Return of Rome ruleset | Entire separate antiquity ruleset: 17 reference civilizations, ages, unit/building/economy/research/AI data and original campaigns; medieval Romans are not this ruleset |
 | AUD-039 | Chronicles: Battle for Greece | Separate rules for Achaemenids, Athenians, Spartans; naval/trade/political choices and original scenario equivalents |

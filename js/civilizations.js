@@ -186,7 +186,13 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  fx:t=>{},
  ut:{k:'ut45',n:'Malon',cost:{f:300,g:350},t:40,age:2,fx:t=>{}},
  ut2:{k:'ut45p',n:'Butalmapu',cost:{f:500,g:450},t:45,age:3,fx:t=>{}},
- elite:{k:'eliteKona',n:'Elite Kona',cost:{f:800,g:800},t:45,age:3,hpb:{kona:20},atkb:{kona:2},armor:{p:2},sight:6}}];
+ elite:{k:'eliteKona',n:'Elite Kona',cost:{f:800,g:800},t:45,age:3,hpb:{kona:20},atkb:{kona:2},armor:{p:2},sight:6}},
+{n:'Muisca',uu:'guecha',teamEconomic:{goldSourceYield:1.15},
+ d:'Advancing costs half the gold. Settlements cost one third less and heal nearby troops. Champi and Archery Range troops gain +1/2/3 melee armour by age. Monks regain faith 50% faster. Caravan and Guilds are free. Allied natural gold lasts 15% longer.',
+ fx:t=>{},
+ ut:{k:'ut46',n:'Herbalism',cost:{f:300,g:350},t:40,age:2,fx:t=>{}},
+ ut2:{k:'ut46p',n:'Huaracas',cost:{w:450,g:350},t:45,age:3,rangeBonus:{slinger:1},fx:t=>{}},
+ elite:{k:'eliteGuecha',n:'Elite Guecha Warrior',cost:{w:750,g:600},t:45,age:3,hpb:{guecha:5},atkb:{guecha:2},armor:{p:2},sight:5,rangeBonus:{guecha:1}}}];
 CIV.forEach(c=>{TE[c.ut.k]=c.ut;if(c.ut2)TE[c.ut2.k]=c.ut2;if(c.elite)TE[c.elite.k]=c.elite});
 // Already paid Castle research can finish in older saves.
 TE.ut8={k:'ut8',n:'Zealotry',cost:{f:300,g:250},t:50,age:2,hpb:{camel:20,mamel:20}};
@@ -210,6 +216,7 @@ function uniqueTechnologyRangeBonus(kind,team,world=S){
  * Research is authorized through rsOf; these helpers only read the team's
  * confirmed research and matching unique unit. */
 function eliteUniqueUnitUpgrade(k,t,world=S){
+ if(k==='templeGuard')return world?.civ?.[t]===46&&world?.tech?.[t]?.eliteTempleGuard?TE.eliteTempleGuard:null;
  if(k==='bolas')return world?.civ?.[t]===45&&world?.tech?.[t]?.eliteBolas?TE.eliteBolas:null;
  if(k==='champi')return champiTier(t,world)===3?TE.eliteChampi:null;
  // Paid allied upgrades stay with their owner after a diplomatic split.

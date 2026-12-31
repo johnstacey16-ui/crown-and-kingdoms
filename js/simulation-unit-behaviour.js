@@ -49,7 +49,7 @@ function tickWarriorPriestHealing(priest,dt){
  const rate=S.tech[priest.t]?.ut41p?TE.ut41p.priestHealRate:1;
  target.hp=Math.min(mhp(target),target.hp+healPerSecond*rate);
 }
-function upU(u,dt){const d=U[u.k];u.cd-=dt;u.rp-=dt;if(u.o!=='a'&&u.wind>0){u.wind=0;u.windTarget=null}let tg=u.tg;if(u.k==='mon'){u.faith=Math.min(100,(u.faith??100)+dt*1.6*(S.tech[u.t].illumination?2:1));if(u.o!=='v')resetConversion(u);}if(u.ld)return;
+function upU(u,dt){const d=U[u.k];u.cd-=dt;u.rp-=dt;if(u.o!=='a'&&u.wind>0){u.wind=0;u.windTarget=null}let tg=u.tg;if(u.k==='mon'){u.faith=Math.min(100,(u.faith??100)+dt*1.6*(S.tech[u.t].illumination?2:1)*(S.civ?.[u.t]===46?1.5:1));if(u.o!=='v')resetConversion(u);}if(u.ld)return;
 // Apply passive regeneration once before orders such as retreat or auto-work can return.
 if(S.civ?.[u.t]===43&&S.tech?.[u.t]?.ut43p&&
    (u.k==='camel'||u.k==='camelArcher')&&u.hp>0&&u.hp<mhp(u))
@@ -274,7 +274,7 @@ if(d2(u.x,u.y,tg)<=1.1){
  const rate=baseGatherRate(u,tg)*gm(u,tg);
  // Scale depletion per gatherer. Shared sources keep their original stock
  // and other kingdoms still harvest their own share at normal efficiency.
- const yieldFactor=S.civ?.[u.t]===20?1.15:gothHunter(u,tg)?1.2:1;
+ const yieldFactor=(S.civ?.[u.t]===20?1.15:gothHunter(u,tg)?1.2:1)*(tg.k==='g'&&typeof civilizationTeamBonusFactor==='function'?civilizationTeamBonusFactor(u.t,'goldSourceYield'):1);
  const consumed=Math.min(tg.amt,rate*(directFarm?.95:1)*dt/yieldFactor);
  const gathered=consumed*yieldFactor;
  tg.amt-=consumed;

@@ -37,7 +37,7 @@ function buildingResearchRate(b,key,world=S){
 }
 function trainRate(b,k,world=S){
  const tech=world.tech[b.t]||{};
- const military=MILITARY_PRODUCTION_BUILDINGS.has(b.k)&&!['vil','cart','fish','trn','cog'].includes(k);
+ const military=(MILITARY_PRODUCTION_BUILDINGS.has(b.k)||b.k==='monastery'&&k==='templeGuard')&&!['vil','cart','fish','trn','cog'].includes(k);
  const conscription=tech.cons&&military?4/3:1;
  const aztec=world.civ?.[b.t]===19&&military&&k!=='mon'?1.15:1;
  const cuman=world.civ?.[b.t]===31&&tech.ut31&&['scout','cavarch','steppe'].includes(k)?2:1;
@@ -49,7 +49,7 @@ function trainRate(b,k,world=S){
   civilizationTeamBonusFactor(b.t,'mountedArcherTraining',world):1;
  const gunpowder=typeof GUNPOWDER_UNITS!=='undefined'&&GUNPOWDER_UNITS.has(k)&&typeof civilizationTeamBonusFactor==='function'?
   civilizationTeamBonusFactor(b.t,'gunpowderTraining',world):1;
- return civilizationOwnWorkRate(b,world)*circumnavigation*roman*conscription*aztec*cuman*mountedArcher*gunpowder*(b.k==='bar'&&tech.perfusion?2:1)*
+ return civilizationOwnWorkRate(b,world)*(world.civ?.[b.t]===46&&tech.ut46p&&k==='slinger'?1.5:1)*circumnavigation*roman*conscription*aztec*cuman*mountedArcher*gunpowder*(b.k==='bar'&&tech.perfusion?2:1)*
    gurjara*civilizationTeamWorkRate(b,'train',k,world)}
 
 /* Shared rally dispatch for newly trained workers, merchants and military.

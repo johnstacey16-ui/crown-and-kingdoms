@@ -2,7 +2,7 @@
  * Invoked after all classic scripts have loaded. Ordinary movement retains
  * its endpoint tolerance; precise trade approaches opt out at the final tile. */
 /* Unit speed upgrades and terrain-safe movement share one owner. */
-function unitSpeed(u){return baseUnitSpeed(u)*(Number.isFinite(u.bolasSlowedUntil)&&u.bolasSlowedUntil>S.t?0.65:1)}
+function unitSpeed(u){return baseUnitSpeed(u)*(S.civ?.[u.t]===46&&S.tech?.[u.t]?.ut46&&['arc','xbow','champi'].includes(u.k)?1.15:1)*(Number.isFinite(u.bolasSlowedUntil)&&u.bolasSlowedUntil>S.t?0.65:1)}
 function baseUnitSpeed(u){
  const tech=S.tech[u.t]||{};
  const caravan=tech.caravan&&(u.k==='cart'||u.k==='cog')?1.2:1;

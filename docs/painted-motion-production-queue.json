@@ -21,6 +21,26 @@
   },
   "items": [
     {
+      "kind": "guecha",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural javelin warrior available.",
+      "identity": "Muisca ranged warrior in a woven golden ochre tunic, dark hair band, cloak and small shield.",
+      "equipment": "Light throwing javelins, woven-pattern round shield and simple cloth sandals.",
+      "motion": "Alternate quick short steps, take a throwing stance, release a javelin and return to balance.",
+      "reference": "assets/painted-motion-skirm.webp"
+    },
+    {
+      "kind": "templeGuard",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural temple guard and war pick available.",
+      "identity": "Muisca temple defender in a green-grey tunic, woven gold shoulder cloth and protective headband.",
+      "equipment": "Long wooden war pick with bronze-coloured hammer head, shield and reinforced textile panels.",
+      "motion": "Firm guarded steps, raise and swing the long pick into a decisive strike, then regain guard.",
+      "reference": "assets/painted-motion-tk.webp"
+    },
+    {
       "kind": "catapultGalleon",
       "batch": 5,
       "state": "pending-generation",

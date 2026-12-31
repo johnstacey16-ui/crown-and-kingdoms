@@ -3,6 +3,8 @@
  * Loaded after js/ui.js so the shared text and drawing primitives remain single-owned. */
 /* In-game radial commands, control groups, quick-select strip and unit tooltip labels. */
 const DS={
+'Guecha Warrior':'Ranged counter-unit; fallen Guechas heal nearby comrades.',
+'Temple Guard':'Heavy infantry that attacks faster during sustained combat.',
 'Catapult Galleon':'Imperial naval siege ship; long-range stone attacks against coastal buildings. No Chemistry required.',
 'Kona':'Mounted warrior deals extra damage to wounded units.',
 'Bolas Rider':'Mounted counter-archer with a charged slowing attack.',
