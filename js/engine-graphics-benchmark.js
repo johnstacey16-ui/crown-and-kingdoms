@@ -318,7 +318,7 @@ function battlePreset(){
  return {size:'full',perTeam:93,targets:[60,60,59,59]};
 }
 function battleRenderer(){
- // Probe the browser adapter once, never request GL from the game canvas.
+ // Probe only at startup and after saving the final checkpoint, never request GL from the game canvas.
  let gl;
  try{
   const probe=document.createElement('canvas');
@@ -365,8 +365,15 @@ function beginBattleReport(size,perTeam,targets){
  try{localStorage.setItem(battleReportKey,JSON.stringify(record))}
  catch(_){try{localStorage.removeItem(battleReportKey)}catch(_){}}
 }
+function recordBattleContext(canvas,event){
+ const r=currentBattleReport();
+ if(!r||r.reason==='complete')return;
+ r.contextEvents.push({canvas:canvas===cv?'world':'HUD',event,tick:Math.round(S.t*30),
+  elapsedMs:Math.round(performance.now()-r.startedMs)});
+ saveBattleReport(event==='lost'?'context lost':'context restored',null,true);
+}
 function startBattleReport(size){
- const r={size,checkpoints:[],lossTicks:[],renderer:'unconfirmed',memory:'estimating',status:'pending',savedAt:0};
+ const r={size,startedMs:performance.now(),contextEvents:[],checkpoints:[],lossTicks:[],renderer:'unconfirmed',memory:'estimating',status:'pending',savedAt:0};
  battleReports.set(S,r);
  saveBattleReport('preparing',null,true);
  r.renderer=battleRenderer();
@@ -389,6 +396,9 @@ function recordBattleCheckpoint(b){
  saveBattleReport(done?'complete':'playing',f,true);
  if(done){
   mode='pause';pm=0;acc=0;
+  // Persist the completed run before creating a temporary WebGL context.
+  r.endRenderer=battleRenderer();
+  try{localStorage.setItem(battleReportKey,JSON.stringify(r))}catch(_){r.status='final probe not saved'}
   openBattleReport(r);
  }
 }
@@ -421,6 +431,9 @@ function battleDetails(report){
  const lines=['FULL RESULTS   /   '+report.size.toUpperCase(),report.renderer,
   'Captured '+new Date(report.savedAt).toISOString(),
   'Canvas loss ticks   '+(report.lossTicks.join(', ')||'none')];
+ if(report.endRenderer)lines.push('End adapter probe   '+report.endRenderer);
+ if(report.firstView)lines.push('First world view   '+JSON.stringify(report.firstView));
+ for(const e of report.contextEvents||[])lines.push(e.elapsedMs+' ms · tick '+e.tick+' · '+e.canvas+' '+e.event);
  const values=report.checkpoints;
  function table(name,columns){
   const fields=new Set();
