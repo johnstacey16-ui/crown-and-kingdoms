@@ -139,8 +139,10 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Fleet rollout lesson archived at 67fec98ea529f352782293d254087c7fb3386dcb.
 
-2026-12-31 · Artillery 54a00e0: source cohorts and shared profiles own rank, local/peer hull visuals and unique bonuses.
+2026-12-31 · Artillery lesson archived at 54a00e0.
 
 2026-12-31 · Civic 3fd2d87: sight and atomic tribute fees share rules, market gate and reserves.
 
-2026-12-31 · Intelligence base 3fd2d87: reprice orders, isolate king markers from sight and targets, expire deterministically.
+2026-12-31 · Intelligence 16b3261: reprice orders, isolate markers from sight and targets.
+
+2026-12-31 · Wildlife base 16b3261: harvest starts decay; persist preservation; never pen carcasses.

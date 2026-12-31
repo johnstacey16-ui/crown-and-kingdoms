@@ -17,6 +17,7 @@ function section(source,from,to){
 const snippets=[
  section(routing,'function farmAvailableTo(u,n){','\nfunction dropoffKey('),
  section(routing,'function resourceGatherRate(n){','function farmAvailableTo(u,n){'),
+ section(routing,'function meatResource(n){','function WL(dt){'),
  section(movement,'function unitSpeed(u){','const mv=(u,dx,dy)=>'),
  unit.slice(unit.indexOf('function upU(u,dt){')),
  section(movement,'const mv=(u,dx,dy)=>','/* Local spatial grid for unit separation.'),

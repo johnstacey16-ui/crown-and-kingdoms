@@ -1995,3 +1995,14 @@ test('authenticated Treason publishes only team-specific king marks without expo
  assert.equal(c.view(0).battlefield.treasonKings.length,0);
  c.run('S.t=105');assert.equal(c.view(1).battlefield.treasonKings.length,0);
 });
+
+test('Visible farm worker harvest establishes a deterministic carcass and peer-safe preserved-meat view',()=>{
+ const c=fixture();
+ c.run("S.civ[0]=51;globalThis.meat=addN('f',24,25,100);meat.an=1;globalThis.meatWorker=addU(0,'vil',23.5,25.5);Object.assign(meatWorker,{o:'g',tg:meat,ct:'f',ret:0,car:0,autoWorker:0})");
+ const id=c.run('meat.netId'),before=c.worldHash();
+ assert.equal(c.view(0).battlefield.tiles.find(t=>t.node?.id===id).node.carcass,undefined);
+ c.run('upU(meatWorker,1)');assert.notEqual(c.worldHash(),before);
+ const tile=c.view(0).battlefield.tiles.find(t=>t.node?.id===id);
+ assert.equal(tile.node.carcass,true);assert.equal(tile.node.preserved,true);assert.equal(tile.node.preservedBy,undefined);
+ const hash=c.worldHash();c.run('delete meat.preservedBy');assert.notEqual(c.worldHash(),hash);
+});
