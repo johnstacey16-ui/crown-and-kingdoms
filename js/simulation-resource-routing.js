@@ -296,7 +296,7 @@ function nearbyResourceOrder(u,target,sight){
  return null;
 }
 function dropoffKey(q){return [q.t,q.k,q.x,q.y].join(':')}
-function dropoffCompatible(u,q){return q.t===u.t&&q.hp>0&&q.done&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&q.x>=0&&q.y>=0&&q.x<W&&q.y<H&&(u.sh?q.k==='dock':q.k==='tc'||q.k==='settlement'&&['f','w','g','s'].includes(u.ct)||(q.k==='mule'&&(u.ct==='w'||u.ct==='g'||u.ct==='s'||
+function dropoffCompatible(u,q){return q.t===u.t&&q.hp>0&&q.done&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&q.x>=0&&q.y>=0&&q.x<W&&q.y<H&&(u.sh?q.k==='dock':q.k==='tc'||S.civ?.[u.t]===60&&['castle','tower'].includes(q.k)&&['w','g','s'].includes(u.ct)||q.k==='settlement'&&['f','w','g','s'].includes(u.ct)||(q.k==='mule'&&(u.ct==='w'||u.ct==='g'||u.ct==='s'||
  (u.ct==='f'&&!!u.tg?.an)))||(q.k==='dock'&&u.ct==='f'&&u.tg?.shoreFish===1)||(q.k==='lumber'&&u.ct==='w')||(q.k==='mine'&&(u.ct==='g'||u.ct==='s'))||((q.k==='mill'||q.k==='folwark')&&u.ct==='f'))}
 function skipDropoff(u,q){if(!u||!q)return;const key=dropoffKey(q);if(!Array.isArray(u.dropSkipKeys))u.dropSkipKeys=[];if(!u.dropSkipKeys.includes(key)){if(u.dropSkipKeys.length>=32)u.dropSkipKeys.shift();u.dropSkipKeys.push(key)}}
 function findDropoffRoute(u){
@@ -464,6 +464,8 @@ function gm(u,tg){const t=S.tech[u.t];let m=(t.gath?1.25:1)*(typeof georgianChur
  if(u.k==='vil'&&k==='g'&&S.civ?.[u.t]===9)m*=1.25;
  if(u.k==='vil'&&S.civ?.[u.t]===40)m*=1.05;
  if(u.k==='vil'&&S.civ?.[u.t]===57&&typeof classicalPolicy==='function'&&classicalPolicy(u.t)==='economic')m*=1.15;
+ if(u.k==='vil'&&S.civ?.[u.t]===60&&['w','g','s'].includes(tg.k)&&S.bs.some(b=>b.t===u.t&&b.hp>0&&b.done&&['castle','tower'].includes(b.k)&&Math.hypot(u.x-b.x-b.s/2,u.y-b.y-b.s/2)<8))m*=1.15;
+ if(u.k==='vil'&&S.civ?.[u.t]===61&&S.tech?.[u.t]?.chronVedic)m*=1+.02*Math.min(10,(B.univ.rs||[]).filter(k=>S.tech[u.t][k]).length);
  if(u.k==='vil'&&S.civ?.[u.t]===56&&typeof classicalTownAura==='function'&&classicalTownAura(u.t,u.x,u.y,'economic'))m*=1.15;
  return m}
 /* AoE-style farm capacity upgrades add food, rather than incorrectly increasing the harvest rate. */

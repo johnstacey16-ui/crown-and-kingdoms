@@ -149,4 +149,5 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · M24 1f1d0e8 / M25 8fec88e.
 2026-12-31 · M26 04c5fa3 / M27 cea30b8.
 2026-12-31 · M28 River Flames d0c8517; 168.5s.
-2026-12-31 · Classical preview: three solo factions, paid choices and seeded AI; no full antique parity.
+2026-12-31 · d99efd8: Classical solo factions, paid choices and AI.
+2026-12-31 · Alexander: 6 classical factions, reload and AI pass.

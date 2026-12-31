@@ -33,9 +33,9 @@ test('relic projection uses carrier coordinates, excludes hidden/garrisoned reli
 });
 test('all graphics categories remain explicitly tracked with complete unit/building coverage',()=>{
  const inventory=JSON.parse(read('docs/graphics-inventory.json'));
- assert.equal(inventory.complete,false);assert.equal(inventory.units.length,135);assert.equal(inventory.buildings.length,31);
+ assert.equal(inventory.complete,false);assert.equal(inventory.units.length,141);assert.equal(inventory.buildings.length,31);
  assert.equal(inventory.units.filter(x=>x.paintedBase).length,93,'only integrated painted units count toward coverage');
- assert.deepEqual(inventory.units.filter(x=>!x.paintedBase).map(x=>x.kind).sort(),['blackwood','bolas','camelArcher','caoCao','catapultGalleon','champi','eagleScout','fireArcher','fireLancer','genitour','grenadier','guecha','hearth','heiGuang','hippeus','hoplite','ibirapema','immortal','immortalBow','ironPagoda','jarl','jian','jomsviking','karambit','kona','liaoDao','liuBei','louChuan','mountedTreb','mountedXbow','persChariot','polemarch','rocketCart','strategos','sunJian','templeGuard','tigerCav','tractionTreb','varangian','warChariot','whiteFeather','xianbei']);
+ assert.deepEqual(inventory.units.filter(x=>!x.paintedBase).map(x=>x.kind).sort(),['blackwood','bolas','camelArcher','caoCao','catapultGalleon','champi','companion','eagleScout','fireArcher','fireLancer','genitour','grenadier','guecha','hearth','heiGuang','hippeus','hoplite','ibirapema','immortal','immortalBow','ironPagoda','jarl','jian','jomsviking','karambit','kona','lembos','liaoDao','liuBei','louChuan','mountedTreb','mountedXbow','pattiyodha','persChariot','phalangite','polemarch','rhomphaia','rocketCart','sannahya','strategos','sunJian','templeGuard','tigerCav','tractionTreb','varangian','warChariot','whiteFeather','xianbei']);
  assert.ok(inventory.units.filter(u=>u.paintedBase).every(u=>u.walkFrames===8&&u.attackFrames===8),'base motion coverage never implies independent direction/death coverage');
  assert.equal(inventory.units.filter(x=>x.walkFrames>1&&x.attackFrames>1).length,93);assert.ok(inventory.checklist.length>=11);
 });

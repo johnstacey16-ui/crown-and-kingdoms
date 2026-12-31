@@ -129,16 +129,17 @@ function validSavedIntelligence(j){
    (q?.treasonUntil===undefined||j.vm===3&&Number.isFinite(q.treasonUntil)&&q.treasonUntil>=0&&q.treasonUntil<=j.t+TREASON_DURATION)));
 }
 function validSavedClassical(j){
- const newKinds=['hoplite','immortal','immortalBow','persChariot','strategos','hippeus','polemarch'];
- if(Array.isArray(j.us)&&j.us.some(u=>newKinds.includes(u.k)&&!(typeof isClassicalCivilization==='function'&&isClassicalCivilization(j.civ?.[u.t]))||u.classicalChargeAt!==undefined&&(u.k!=='skirm'||j.civ?.[u.t]!==57||!Number.isFinite(u.classicalChargeAt)||u.classicalChargeAt<0)))return false;
- if(Array.isArray(j.pj)&&j.pj.some(p=>p.a?.classicalCharge!==undefined&&(p.a.classicalCharge!==true||p.a.k!=='skirm'||j.civ?.[p.a.t]!==57)))return false;
+ const newKinds=['hoplite','immortal','immortalBow','persChariot','strategos','hippeus','polemarch','phalangite','companion','rhomphaia','sannahya','pattiyodha','lembos'];
+ if(Array.isArray(j.us)&&j.us.some(u=>newKinds.includes(u.k)&&!(typeof isClassicalCivilization==='function'&&isClassicalCivilization(j.civ?.[u.t]))||u.classicalChargeAt!==undefined&&(u.k!=='skirm'||j.civ?.[u.t]!==57||!Number.isFinite(u.classicalChargeAt)||u.classicalChargeAt<0)||u.companionChargeAt!==undefined&&(u.k!=='companion'||j.civ?.[u.t]!==59||!Number.isFinite(u.companionChargeAt)||u.companionChargeAt<0)))return false;
+ if(Array.isArray(j.pj)&&j.pj.some(p=>p.a?.classicalCharge!==undefined&&(p.a.classicalCharge!==true||p.a.k!=='skirm'||j.civ?.[p.a.t]!==57)||p.a?.classicalPeltast!==undefined&&(p.a.classicalPeltast!==true||p.a.k!=='skirm'||j.civ?.[p.a.t]!==60)))return false;
+ if(Array.isArray(j.bs)&&j.bs.some(b=>b?.classicalDoctrine!==undefined&&(b.classicalDoctrine!==1||!['bar','rng','stable'].includes(b.k)||j.civ?.[b.t]!==59)||b?.classicalFortified!==undefined&&(b.classicalFortified!==1||b.k!=='outpost'||!isClassicalCivilization(j.civ?.[b.t]))||b?.classicalEmplacement!==undefined&&(b.classicalEmplacement!==1||b.k!=='castle'||j.civ?.[b.t]!==61)))return false;
  if(Array.isArray(j.bs)&&j.bs.some(b=>b?.classicalTownRole!==undefined&&(b.k!=='tc'||j.civ?.[b.t]!==56||!['economic','military','defensive'].includes(b.classicalTownRole))))return false;
  return !Array.isArray(j.tech)||j.tech.every((q,t)=>{
   if(!q||typeof q!=='object')return true;
   const id=j.civ?.[t],policies=['athEconomicPolicy','athNavalPolicy','athMilitaryPolicy'].filter(k=>q[k]);
   if(policies.length>1||policies.length&&id!==57)return false;
-  if(typeof CLASSICAL_ALTERNATIVES!=='undefined')for(const [key,entry] of Object.entries(CLASSICAL_ALTERNATIVES))if(q[key]&&((entry.civ!==undefined&&entry.civ!==id)||(entry.civs&&!entry.civs.includes(id))||(entry.exclusive&&q[entry.exclusive])||entry.townRole))return false;
-  if(typeof CIV!=='undefined')for(const owner of [56,57,58])if(owner!==id&&CIV[owner]&&[CIV[owner].ut.k,CIV[owner].ut2.k,CIV[owner].elite.k].some(key=>q[key]))return false;
+  if(typeof CLASSICAL_ALTERNATIVES!=='undefined')for(const [key,entry] of Object.entries(CLASSICAL_ALTERNATIVES))if(q[key]&&((entry.civ!==undefined&&entry.civ!==id)||(entry.civs&&!entry.civs.includes(id))||(entry.exclusive&&q[entry.exclusive])||entry.townRole||entry.siteDoctrine||entry.fortifiedOutpost||entry.fortEmplacement))return false;
+  if(typeof CIV!=='undefined')for(const owner of [56,57,58,59,60,61])if(owner!==id&&CIV[owner]&&[CIV[owner].ut.k,CIV[owner].ut2.k,CIV[owner].elite.k].some(key=>q[key]))return false;
   const due=q.chronPolemarchDue;
   if(due!==undefined&&(id!==58||!Number.isInteger(due)||due<0||due>2))return false;
   for(const key of ['chronPolemarch1','chronPolemarch2'])if(q[key]!==undefined&&(id!==58||q[key]!==1))return false;

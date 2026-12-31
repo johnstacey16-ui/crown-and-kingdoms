@@ -439,6 +439,66 @@
       "equipment": "Sword, circular shield, team sash and bronze armour. Preserve full equipment and original team-colour cloth in every pose.",
       "motion": "Commanding march and guarded sword swing. Keep the footfall or vehicle anchor identical across all sixteen frames.",
       "reference": "assets/painted-motion-mil.webp"
+    },
+    {
+      "kind": "phalangite",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural classical preview available.",
+      "identity": "Macedonian pike infantry with long sarissa and small round shield, visually distinct from Hoplite.",
+      "equipment": "Long two-handed pike, layered bronze armour, helmet and original team-coloured cloth.",
+      "motion": "Measured advance, lowered pike thrust and precise recovery; keep entire pike in frame.",
+      "reference": "assets/painted-motion-spear.webp"
+    },
+    {
+      "kind": "companion",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural classical preview available.",
+      "identity": "Macedonian heavy cavalry with a decorated horse and officer-quality bronze armour.",
+      "equipment": "Long cavalry lance, decorated cloak and shield, original team saddle cloth and reins.",
+      "motion": "Controlled mounted stride, powerful forward charge impact and balanced recovery.",
+      "reference": "assets/painted-motion-knight.webp"
+    },
+    {
+      "kind": "rhomphaia",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural classical preview available.",
+      "identity": "Thracian raider with light cloak and distinctive curved long-handled blade.",
+      "equipment": "Curved rhomphaia with full blade silhouette, leather belt, woven cloak and small shield.",
+      "motion": "Fast lightweight footsteps and broad two-handed attack swing, then recover.",
+      "reference": "assets/painted-motion-mil.webp"
+    },
+    {
+      "kind": "sannahya",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural classical preview available.",
+      "identity": "Indian war elephant with a bronze and woven protective harness and elevated crew.",
+      "equipment": "Complete elephant, rider and armour plates, tusks, team cloth and visible trunk.",
+      "motion": "Heavy elephant gait, sweeping close-combat attack, steady foot anchors and rider posture.",
+      "reference": "assets/painted-motion-batele.webp"
+    },
+    {
+      "kind": "pattiyodha",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural classical preview available.",
+      "identity": "Indian longbowman with woven clothes and original regional team-colour cloth.",
+      "equipment": "Long bamboo bow, full-length arrows, quiver, secure belt and distinctive headwear.",
+      "motion": "Footstep, measured longbow draw, close-range release and relaxed recovery.",
+      "reference": "assets/painted-motion-lbow.webp"
+    },
+    {
+      "kind": "lembos",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural classical preview available.",
+      "identity": "Low ancient light warship with oars, slim hull and original painted team markings.",
+      "equipment": "Full hull and pointed bow, oars in sync, flag and horizontal waterline anchor.",
+      "motion": "Smooth rocking travel and close-quarters ram attack, with hull and oars intact.",
+      "reference": "assets/painted-motion-gal.webp"
     }
   ],
   "completedBaseSheets": [

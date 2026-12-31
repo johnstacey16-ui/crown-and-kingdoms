@@ -200,6 +200,7 @@ function aiNeedsRevolution(t,tc,vil,arm,food){
  return attackers>=Math.max(5,defenders+3);
 }
 const AI_CASTLE_RECIPIENTS=new Map([
+ ['eliteCompanion',kind=>kind==='companion'],['elitePhalangite',kind=>kind==='phalangite'],['eliteRhomphaia',kind=>kind==='rhomphaia'],['eliteSannahya',kind=>kind==='sannahya'],['elitePattiyodha',kind=>kind==='pattiyodha'],
  ['eliteImmortal',kind=>kind==='immortal'||kind==='immortalBow'],['eliteStrategos',kind=>kind==='strategos'],['eliteHippeus',kind=>kind==='hippeus'],['eliteHoplite',kind=>kind==='hoplite'],
  ['xbow',kind=>kind==='arc'],
  ['arb',kind=>kind==='xbow'],
@@ -408,6 +409,7 @@ function aiUniversityDefences(k,bl,humanShips){
 function aiResearchHasDemand(t,k,{my,arm,vil,bl,humanShips},resources){
  if(TE[k]?.policy)return S.civ?.[t]===57&&!classicalPolicy(t);
  if(TE[k]?.townRole)return S.civ?.[t]===56;
+ if(TE[k]?.siteDoctrine||TE[k]?.fortifiedOutpost||TE[k]?.fortEmplacement)return true;
  if((typeof isClassicalCivilization==='function'&&isClassicalCivilization(S.civ?.[t]))&&(/^chron/.test(k)||k==='eliteHoplite'))return arm.length>=4;
  // AI currently has no intelligence-limited target selection or minimap UI.
  if(k==='spies'||k==='treason')return false;
@@ -515,6 +517,8 @@ const AI_BASE_RESEARCH_PRIORITY=Object.freeze({
  murderHoles:38,
 });
 function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,smithCounts,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips}){
+ if(civId===59&&TE[k]?.siteDoctrine)return 72;
+ if(typeof isClassicalCivilization==='function'&&isClassicalCivilization(civId)&&(TE[k]?.fortifiedOutpost||TE[k]?.fortEmplacement))return 65;
  if(civId===56&&TE[k]?.townRole){const used=(bl||[]).some(b=>b.k==='tc'&&b.classicalTownRole===TE[k].townRole);return (k==='persEconomicTown'?68:k==='persMilitaryTown'?58:48)-(used?30:0)}
  if(civId===57&&TE[k]?.policy)return k==='athEconomicPolicy'?70:k==='athNavalPolicy'&&humanShips?.length?72:35;
  if((typeof isClassicalCivilization==='function'&&isClassicalCivilization(civId))&&(/^chron/.test(k)||k==='eliteHoplite'))return arm?.length>=4?65:0;

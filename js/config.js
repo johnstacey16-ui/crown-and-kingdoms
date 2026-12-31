@@ -6,7 +6,7 @@ let zm=1;
 let TW=64*zm,TH=32*zm;
 const T=32,DT=1/30,GR=.8,CAP=10,SZ=[72,96,128,176];let W=72,H=72;
 // Classical preview civilizations use a separate solo match pool. Existing medieval IDs remain stable.
-const MEDIEVAL_CIV_COUNT=56,CLASSICAL_CIV_IDS=Object.freeze([56,57,58]);
+const MEDIEVAL_CIV_COUNT=56,CLASSICAL_CIV_IDS=Object.freeze([56,57,58,59,60,61]);
 const isClassicalCivilization=id=>CLASSICAL_CIV_IDS.includes(id);
 function civilizationRuleset(id){return isClassicalCivilization(id)?'classical':'medieval'}
 function rulesetAgeName(id,age){return isClassicalCivilization(id)?['Founding Age','Archaic Age','Classical Age','Late Classical Age'][age]||'Age unavailable':AG[age]?.n||'Age unavailable'}
@@ -305,6 +305,7 @@ function camelScoutFeudalProfile(kind,team,world=S){
  return kind==='camelscout'&&world?.age?.[team]>=1?U.camelscout.feudal:null;
 }
 function unitBaseAttack(kind,team,world=S){
+ if(kind==='lembos'&&world?.civ?.[team]===61)return U.lembos.dmg+Math.max(0,world.age?.[team]||0);
  if(kind==='camelscout')return camelScoutFeudalProfile(kind,team,world)?.attack??U.camelscout.dmg;
  return (burmeseWarshipProfile(kind,team,world)?.damage??U[kind]?.dmg??0)+(world?.civ?.[team]===55&&world.age?.[team]===3&&['jian','heiGuang'].includes(kind)?2:0);
 }
@@ -363,7 +364,7 @@ function unitMaxHealth(kind,team,world=S,mercenary=false){
  const saxon=world?.civ?.[team]===49&&['longship','catapultGalleon'].includes(kind)?Math.round((base+(kind==='longship'&&world.tech?.[team]?.eliteLongship?TE.eliteLongship.hpb.longship:0))*.2):0;
  return base+saxon+celticSiegeHealthBonus(kind,team,world)+weiHealthBonus(kind,team,world)+frankMountedHealthBonus(kind,team,world,world?.age?.[team],mercenary)+vikingInfantryBonus(kind,team,world)+mapucheInfantryHealthBonus(kind,team,world)+transportBonus+mercenaryBonus+saracenCamelHealthBonus(kind,team,world)+mongolCavalryHealthBonus(kind,team,world)+(world?.tech?.[team]?.hpb?.[kind]||0);
 }
-const ELEPHANT_UNITS=new Set(['batele','ballistaEle','ele','eled']);
+const ELEPHANT_UNITS=new Set(['batele','ballistaEle','ele','eled','sannahya']);
 const PAIKS_UNITS=new Set(['ratha','rathaM',...ELEPHANT_UNITS]);
 const CATAPULT_GALLEON_CIVILIZATIONS=Object.freeze([7,19,20,21,31,45,46,47,48,49,50]);
 const DROMON_CIVILIZATIONS=Object.freeze([3,17,18,40,41]);
@@ -441,6 +442,14 @@ Object.assign(U,{
  hippeus:{n:'Hippeus',hp:125,sp:.95,dmg:12,rng:.9,cd:2.1,sight:5,arm:2,cost:{f:75,g:55},t:28,c:'#a9493c',r:11,age:2},
  polemarch:{n:'Polemarch',hp:95,sp:1.02,dmg:11,rng:.9,cd:2,sight:7,arm:2,cost:{f:90,g:65},t:40,c:'#963b39',r:10,age:1}
 });
+Object.assign(U,{
+ phalangite:{n:'Phalangite',hp:82,sp:.84,dmg:9,rng:1.75,minR:.8,cd:2.2,sight:5,arm:2,cost:{f:65,g:40},t:25,c:'#b49a62',r:11,age:2},
+ companion:{n:'Companion Cavalry',hp:128,sp:1.43,dmg:12,rng:.9,cd:2,sight:6,arm:2,mt:1,cost:{f:75,g:70},t:29,c:'#8176a8',r:12,age:2},
+ rhomphaia:{n:'Rhomphaia Warrior',hp:72,sp:1.26,dmg:12,rng:1.45,cd:1.9,sight:5,arm:0,cost:{f:60,g:35},t:21,c:'#a17451',r:10,age:2},
+ sannahya:{n:'Sannahya War Elephant',hp:240,sp:.76,dmg:17,rng:1.1,cd:2.8,sight:6,arm:1,mt:1,cost:{f:120,g:75},t:40,c:'#828c76',r:15,age:2,lk:'batele'},
+ pattiyodha:{n:'Pattiyodha Longbowman',hp:50,sp:1.0,dmg:8,rng:6,cd:2.2,sight:7,arm:0,acc:.9,delay:.5,ps:8,cost:{w:65,g:45},t:24,c:'#698b70',r:9,age:2},
+ lembos:{n:'Lembos',hp:75,sp:1.58,dmg:6,rng:1.1,cd:1.7,sight:7,arm:1,sh:1,cost:{w:80,g:25},t:25,c:'#96774b',r:11,age:1}
+});
 const B={tc:{n:'Town Centre',s:3,hp:900,cost:{w:275,s:100},bt:1,age:2,tr:['vil'],rs:['loom','wheel','handcart','gath','carry','townWatch','townPatrol'],atk:'tca'},house:{n:'House',s:2,hp:200,cost:{w:25},bt:12},
 lumber:{n:'Lumber Camp',s:2,hp:250,cost:{w:100},bt:15,rs:['axe','saw','twoManSaw']},mine:{n:'Mining Camp',s:2,hp:250,cost:{w:100},bt:15,rs:['gmine','smine','veinSurvey','quarryHaulage']},mill:{n:'Mill',s:2,hp:250,cost:{w:100},bt:15,rs:['coll','plow','crop','domestication','pastoralism','transhumance']},farm:{n:'Farm',s:1,hp:480,cost:{w:60},bt:15},
 bar:{n:'Barracks',s:3,hp:500,cost:{w:150},bt:25,tr:['mil','spear','champi','templeGuard','ibirapema','eagleScout','eagle','flemish','legionary','condottiero','varangian','fireLancer','jian'],rs:['man','longs','twohand','champ','legionaryUpgrade','pike','halb','squires','arson','gambesons','eagleWarrior','eliteEagle','eliteVarangian','eliteFireLancer','champiRunner','champiWarrior','eliteChampi','eliteTempleGuard','eliteIbirapema'],age:0},rng:{n:'Archery Range',s:3,hp:500,cost:{w:150},bt:25,tr:['arc','skirm','xbow','hcan','cavarch','mountedXbow','eled','slinger','genitour','bolas','grenadier','xianbei'],rs:['xbow','elsk','imperialSkirmisher','eliteGenitour','thumb','arb','heavyCavArch','heavyMountedXbow','cranequins','parthianTactics','eliteBolas'],req:'bar',age:1},
@@ -482,8 +491,9 @@ const NM={w:'Tree',f:'Food',g:'Gold',s:'Stone'},TASK={i:'Idle',m:'Moving',a:'Att
 const RN={f:'Food',w:'Wood',g:'Gold',s:'Stone'},TR=[['w',100,'g',70],['f',100,'g',70],['g',80,'w',100],['g',80,'f',100],['g',90,'s',100]];
 const AG=[{n:'Founding Age'},{n:'Feudal Age',cost:{f:500},t:130,needs:['lumber','mill','folwark','mine','mule','bar','dock']},{n:'Castle Age',cost:{f:800,g:200},t:160,needs:['rng','stable','smith','market','donjon']},{n:'Imperial Age',cost:{f:1000,g:800},t:190,needs:['siege','univ','monastery','fchurch'],single:'castle'}];
 // Keep legacy additions explicit so old saves receive only the missing HP.
-const BLOODLINES_ADDITIONS=Object.freeze(['persChariot','sunJian','tigerCav','xianbei','caoCao','warChariot','heiGuang','mountedTreb','ironPagoda','jarl','kona','bolas','conq','boyar','wagon','huszar','batele','konnik','keshik','kipchak',
+const BLOODLINES_ADDITIONS=Object.freeze(['companion','sannahya','persChariot','sunJian','tigerCav','xianbei','caoCao','warChariot','heiGuang','mountedTreb','ironPagoda','jarl','kona','bolas','conq','boyar','wagon','huszar','batele','konnik','keshik','kipchak',
  'flamecamel','coust','ratha','rathaM','shrivamsha','camelscout','centurion','monaspa']);
+B.outpost.rs=B.outpost.rs||[];
 const TE={devotion:{n:'Devotion',cost:{f:100,g:200},t:40,age:2},faith:{n:'Faith',cost:{f:550,g:750},t:60,age:3,pre:'devotion'},heresy:{n:'Heresy',cost:{g:1000},t:60,age:2},redemption:{n:'Redemption',cost:{g:475},t:50,age:2},atonement:{n:'Atonement',cost:{g:325},t:40,age:2},sanctity:{n:'Sanctity',cost:{g:175},t:60,age:2,hpb:{mon:15,warpriest:15}},fervor:{n:'Fervor',cost:{g:140},t:50,age:2},blockPrinting:{n:'Block Printing',cost:{g:200},t:55,age:3},illumination:{n:'Illumination',cost:{g:120},t:65,age:3},theocracy:{n:'Theocracy',cost:{g:200},t:75,age:3},herbalMedicine:{n:'Herbal Medicine',cost:{g:200},t:35,age:2},
 bombardTower:{n:'Bombard Tower',cost:{f:800,w:400},t:60,age:3,pre:'chem'},
 eliteGenitour:{n:'Elite Genitour',cost:{f:500,w:450},t:60,age:3,hpb:{genitour:5},atkb:{genitour:1},trainingTime:23,sight:6},

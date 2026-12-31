@@ -1217,6 +1217,60 @@
       "attackFrames": 0,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
+    },
+    {
+      "kind": "phalangite",
+      "name": "Phalangite",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
+      "kind": "companion",
+      "name": "Companion Cavalry",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
+      "kind": "rhomphaia",
+      "name": "Rhomphaia Warrior",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
+      "kind": "sannahya",
+      "name": "Sannahya War Elephant",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
+      "kind": "pattiyodha",
+      "name": "Pattiyodha Longbowman",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
+      "kind": "lembos",
+      "name": "Lembos",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
     }
   ],
   "eliteUnits": [
@@ -1912,14 +1966,14 @@
     {
       "category": "Unit base artwork",
       "state": "present",
-      "evidence": "135 playable kinds; see catalogue",
+      "evidence": "141 playable kinds; see catalogue",
       "remaining": "play-scale faction/direction review"
     },
     {
       "category": "Unit animation",
       "state": "partial",
-      "evidence": "93 of 135 kinds have painted multi-frame movement/activity art",
-      "remaining": "42 kinds, independent directions, work variants and dedicated death sheets"
+      "evidence": "93 of 141 kinds have painted multi-frame movement/activity art",
+      "remaining": "48 kinds, independent directions, work variants and dedicated death sheets"
     },
     {
       "category": "Elite unit visuals",
