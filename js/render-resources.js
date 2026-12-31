@@ -102,6 +102,19 @@ function drawPaintedRelic(g,x,y,width){
 }
 
 // A distinct fleece silhouette separates herdables from huntable deer.
+// Original low stationary shapes distinguish a gathered carcass from live wildlife.
+function drawCarcass(g,x,y,width,herdable,preserved,flip=false){
+ g.save();g.translate(x,y);g.scale((flip?-1:1)*width/36,width/36);
+ const oval=(a,b,w,h,c,angle=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(a,b,w,h,angle,0,Math.PI*2);g.fill()};
+ oval(0,1,15,4,'rgba(22,19,15,.35)');
+ oval(-2,-4,13,5,herdable?'#a59c81':'#916142',-.08);
+ oval(-4,-5,10,4,herdable?'#e3d7b9':'#b18159',-.1);
+ oval(10,-3,5,2.5,herdable?'#55443e':'#6d4935',.3);
+ oval(-10,0,5,1.3,herdable?'#746954':'#674230',.3);
+ if(!herdable){oval(1,-2,4,.9,'#6d4935',.6);oval(7,-1,4,.9,'#6d4935',.4)}
+ if(preserved){oval(-3,-9,2,2,'#e8d095');oval(2,-9,2,2,'#e8d095')}
+ g.restore();
+}
 function drawHerdable(g,x,y,width,flip){
  g.save();g.translate(x,y);g.scale((flip?-1:1)*width/36,width/36);
  const oval=(a,b,w,h,colour,angle=0)=>{
@@ -145,6 +158,7 @@ function paintWhale(g){
 function drawNode(n){const P=w2s(n.x+.5,n.y+.5),v=hsh(n.x,n.y),i=n.y*W+n.x;X.globalAlpha=S.vs[i]?1:.65;
 if(n.whale===1){const art=spr('whale',76,42,paintWhale);blit(art,P[0],P[1]+4*zm,76,42,false);X.globalAlpha=1;return;}
 if(n.pasture){const rank=Math.min(9,Math.ceil(n.amt/115));const art=spr('pasture|'+rank,70,45,g=>paintPasture(g,rank*115));blit(art,P[0],P[1]+4*zm,70,45,false);X.globalAlpha=1;return;}
+if(n.carcass===1){drawCarcass(X,P[0],P[1]+4*zm,36*zm,n.herdable===1,S.civ?.[n.preservedBy]===51,v<.5);X.globalAlpha=1;return}
 if(n.herdable===1){drawHerdable(X,P[0],P[1]+4*zm,36*zm,v<.5);X.globalAlpha=1;return}
 const painted=paintedEnvironmentFrame(n,S.t)||paintedResourceFrame(n.k,n.x,n.y,n.an||n.fi||n.fm||n.trap,resourceVisualAmount(n,!!S.vs[i]))||(ASSET.n?assetFrame(n.fm?'bld_farm':n.k==='w'?'node_tree':'none',n.t||0,0,0,gt):null);if(painted?.painted){const f=painted.f,sc=paintedResourceWidth(n,painted)/(painted.referenceWidth||f.w)*zm,flip=!n.fm&&v<.5,
  dx=flip?-f.ax*sc:P[0]-f.ax*sc,dy=flip?-f.ay*sc:P[1]+4*zm-f.ay*sc;

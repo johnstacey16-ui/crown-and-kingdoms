@@ -67,7 +67,7 @@ function findNode(u,k,r=16){
  if(!S||!u||!Number.isFinite(u.x)||!Number.isFinite(u.y)||!Number.isFinite(r)||r<=0)return null;
  let best=null,nearest=r*r;
  for(const n of S.nodes){
-  if(!n||n.k!==k||!(n.amt>0)||n.an||!Number.isInteger(n.x)||!Number.isInteger(n.y)||
+  if(!n||n.k!==k||!(n.amt>0)||(n.an||n.herdable)&&n.carcass!==1&&S.civ?.[u.t]!==51||!Number.isInteger(n.x)||!Number.isInteger(n.y)||
      n.x<0||n.y<0||n.x>=W||n.y>=H)continue;
   const dx=n.x-u.x,dy=n.y-u.y,distance=dx*dx+dy*dy;
   // Avoid a full worker scan for nodes that cannot improve this choice.
@@ -101,7 +101,7 @@ function orderResourceWork(u,node,route=null){
 function nearbyResourceOrder(u,target,sight){
  const choices=[];
  for(const n of S.nodes){
-  if(!n||n===target||n.k!==target.k||!(n.amt>0)||n.an||!canGatherResource(u.k,n))continue;
+  if(!n||n===target||n.k!==target.k||!(n.amt>0)||(n.an||n.herdable)&&n.carcass!==1&&S.civ?.[u.t]!==51||!canGatherResource(u.k,n))continue;
   const distance=(n.x-target.x)**2+(n.y-target.y)**2,index=n.y*W+n.x;
   if(distance>144||S.nd[index]!==n||!sight?.[index]||
      (n.fm||n.trap)&&n.t!==u.t||!resourceHasWorksite(u,n))continue;
@@ -166,8 +166,34 @@ function cutTreesAtImpact(x,y,radius){
 function clearResourceTile(index){S.nd[index]=null;S.g[index]=0}
 function killNode(n){if(!n||!S.nodes.includes(n))return false;const i=n.y*W+n.x;if(S.nd[i]===n)clearResourceTile(i);S.nodes=S.nodes.filter(m=>m!==n);return true}
 
-/* Wildlife position and resource-node occupancy tick, source-identical. */
-function WL(dt){for(const n of S.nodes)if(n.an&&(n.w=(n.w||0)-dt)<=0){n.w=3+S.r()*4;const[dx,dy]=D8[(S.r()*4)|0],x=n.x+dx,y=n.y+dy;if(x>0&&y>0&&x<W-1&&y<H-1&&!S.g[y*W+x]){S.g[n.y*W+n.x]=0;S.nd[n.y*W+n.x]=null;n.x=x;n.y=y;S.g[y*W+x]=1;S.nd[y*W+x]=n}}}
+/* The current wildlife abstraction uses food nodes, rather than combat units.
+ * The first real villager harvest turns a living animal into a stationary carcass.
+ * Sheep/deer share the source 0.25 food/sec rate; no boar entity exists yet. */
+const MEAT_DECAY_RATE=.25;
+function meatResource(n){return n?.k==='f'&&(n.an===1||n.herdable===1)&&!n.fm&&!n.fi&&!n.trap}
+function beginMeatHarvest(u,n){
+ if(u.k!=='vil'||!meatResource(n)||n.amt<=0)return;
+ if(n.carcass!==1){n.carcass=1;delete n.w}
+ if(S.civ?.[u.t]===51)n.preservedBy=u.t;
+}
+function WL(dt){
+ const expired=[];
+ for(const n of S.nodes){
+  if(n.carcass===1&&meatResource(n)){
+   if(n.amt>0&&S.civ?.[n.preservedBy]!==51)n.amt=Math.max(0,n.amt-MEAT_DECAY_RATE*Math.max(0,dt));
+   if(n.amt<=0)expired.push(n);
+   continue;
+  }
+  if(n.an&&(n.w=(n.w||0)-dt)<=0){
+   n.w=3+S.r()*4;
+   const [dx,dy]=D8[(S.r()*4)|0],x=n.x+dx,y=n.y+dy;
+   if(x>0&&y>0&&x<W-1&&y<H-1&&!S.g[y*W+x]){
+    S.g[n.y*W+n.x]=0;S.nd[n.y*W+n.x]=null;n.x=x;n.y=y;S.g[y*W+x]=1;S.nd[y*W+x]=n;
+   }
+  }
+ }
+ for(const n of expired)killNode(n);
+}
 
 /* Gurjara Mills hold a finite number of actual sheep resource nodes.
  * The transfer removes a node from the map and persists in the building;
@@ -185,7 +211,7 @@ function garrisonLivestockMill(b,sight){
    !Number.isInteger(W)||!Array.isArray(S.nodes)||!Array.isArray(S.nd))return false;
  const held=Number.isInteger(b.livestockCount)?b.livestockCount:0;
  if(held<0||held>=MILL_LIVESTOCK_CAPACITY)return false;
- const eligible=S.nodes.filter(n=>n&&n.herdable===1&&n.k==='f'&&Number.isFinite(n.amt)&&n.amt>0&&
+ const eligible=S.nodes.filter(n=>n&&n.herdable===1&&n.carcass!==1&&n.k==='f'&&Number.isFinite(n.amt)&&n.amt>0&&
    Number.isInteger(n.x)&&Number.isInteger(n.y)&&n.x>=0&&n.y>=0&&n.x<W&&n.y<H&&
    S.nd[n.y*W+n.x]===n&&(!sight||sight[n.y*W+n.x])&&
    Math.hypot(n.x+.5-(b.x+b.s/2),n.y+.5-(b.y+b.s/2))<=10)

@@ -286,6 +286,7 @@ if(d2(u.x,u.y,tg)<=1.1){
  const yieldFactor=(S.civ?.[u.t]===20?1.15:gothHunter(u,tg)?1.2:1)*(tg.k==='g'&&typeof civilizationTeamBonusFactor==='function'?civilizationTeamBonusFactor(u.t,'goldSourceYield'):1);
  const consumed=Math.min(tg.amt,rate*(directFarm&&!tg.pasture?.95:1)*dt/yieldFactor);
  const gathered=consumed*yieldFactor;
+ if(consumed>0)beginMeatHarvest(u,tg);
  tg.amt-=consumed;
  if(u.k==='vil'&&tg.k==='w'&&S.civ?.[u.t]===28&&S.tech[u.t]?.ut28p)
   S.res[u.t].g+=gathered*TE.ut28p.woodGoldRate;

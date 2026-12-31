@@ -128,3 +128,47 @@ test('Mayan longevity stretches only the owner’s share and caps the last harve
  assert.ok(Math.abs(run('miners[0].car')-.115)<1e-8);
  assert.equal(run('S.nodes.includes(ore)'),false);
 });
+
+test('Actual meat gathering freezes wildlife, loses 0.25 food/sec and releases expired tiles',()=>{
+ const run=fixture();
+ run("seedOv=546;civ=0;aiCiv=51;kingdoms=2;start();S.us=[];S.bs=[];S.nodes=[];S.g.fill(0);S.nd.fill(null);S.wt.fill(0);S.tech=[{},{}];globalThis.deer=addN('f',24,24,100);deer.an=1;deer.w=100;globalThis.sheep=addN('f',26,24,100);sheep.an=1;sheep.herdable=1;sheep.w=100;globalThis.berries=addN('f',28,24,100);globalThis.worker=addU(0,'vil',23.5,24.5);Object.assign(worker,{o:'g',tg:deer,ct:'f',ret:0,car:0,autoWorker:0})");
+ run('WL(8)');assert.equal(run('deer.amt'),100);assert.equal(run('sheep.amt'),100);
+ run('upU(worker,1)');assert.equal(run('deer.carcass'),1);assert.equal(run('deer.w'),undefined);
+ assert.ok(Math.abs(run('deer.amt+worker.car')-100)<1e-8);
+ const remaining=run('deer.amt');run("worker.o='i';WL(20)");
+ assert.equal(run('deer.amt'),remaining-5);assert.equal(run('deer.x'),24);assert.equal(run('deer.y'),24);
+ assert.equal(run('berries.amt'),100);assert.equal(run('sheep.amt'),100);
+ run('deer.amt=1;WL(4)');assert.equal(run('S.nodes.includes(deer)'),false);
+ assert.equal(run('S.nd[24*W+24]'),null);assert.equal(run('S.g[24*W+24]'),0);
+});
+test('Jurchen hunters preserve only actually gathered meat and the bonus persists on reload',()=>{
+ const run=fixture();
+ run("seedOv=546;civ=51;aiCiv=0;start();S.us=[];S.bs=[];S.nodes=[];S.g.fill(0);S.nd.fill(null);S.wt.fill(0);S.tech=[{},{}];globalThis.sheep=addN('f',24,24,100);sheep.an=1;sheep.herdable=1;globalThis.workers=[0,1].map(t=>Object.assign(addU(t,'vil',23.5,24.5),{o:'g',tg:sheep,ct:'f',ret:0,car:0,autoWorker:0}));upU(workers[1],1)");
+ assert.equal(run('sheep.preservedBy'),undefined);const initial=run('sheep.amt');run('WL(10)');assert.equal(run('sheep.amt'),initial-2.5);
+ run('upU(workers[0],1)');assert.equal(run('sheep.preservedBy'),0);
+ const preserved=run('sheep.amt');run('WL(100)');assert.equal(run('sheep.amt'),preserved);
+ assert.equal(run("saveG(false,'preserved-meat')&&loadG(false,'preserved-meat')"),true);
+ run("globalThis.loaded=S.nodes.find(n=>n.carcass===1);WL(100)");
+ assert.equal(run('loaded.preservedBy'),0);assert.equal(run('loaded.amt'),preserved);
+ assert.equal(run("validSavedMeat({...loaded,preservedBy:1},S.civ)"),false);
+ assert.equal(run("validSavedMeat({k:'w',carcass:1},S.civ)"),false);
+});
+test('Gurjara Mill cannot shelter a carcass instead of a live herdable',()=>{
+ const run=fixture();
+ run("civ=39;aiCiv=0;seedOv=546;start();S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.wt.fill(0);S.g.fill(0);globalThis.mill=addB(0,'mill',20,20,true);globalThis.sheep=addN('f',24,24,80);sheep.an=1;sheep.herdable=1;sheep.carcass=1;globalThis.live=addN('f',26,24,100);live.an=1;live.herdable=1");
+ assert.equal(run('garrisonLivestockMill(mill)'),true);
+ assert.equal(run('S.nodes.includes(sheep)'),true);assert.equal(run('S.nodes.includes(live)'),false);
+ assert.equal(run('garrisonLivestockMill(mill)'),false);
+ assert.equal(run('mill.livestockFood'),100);
+});
+
+test('Jurchen AI and assisted workers can harvest nearby live animals, other workers can finish any carcass',()=>{
+ const run=fixture();
+ run("civ=0;aiCiv=51;seedOv=546;start();S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.wt.fill(0);S.g.fill(0);S.ex.fill(1);globalThis.deer=addN('f',24,24,100);deer.an=1;globalThis.a=addU(0,'vil',20,24);globalThis.b=addU(1,'vil',20,25);globalThis.enemyTC=addB(1,'tc',18,19,true);S.res[1].w=500");
+ assert.equal(run("findNode(a,'f',20)"),null);assert.equal(run("findNode(b,'f',20)===deer"),true);
+ assert.equal(run("findReachableAutoNode(a,'f',20)"),null);assert.equal(run("findReachableAutoNode(b,'f',20).n===deer"),true);
+ run("aiAssignIdleVillagers(1,[b],[enemyTC],[],enemyTC,S.res[1],()=>0)");
+ assert.equal(run("b.tg===deer&&b.o==='g'"),true);
+ run("deer.carcass=1");assert.equal(run("findNode(a,'f',20)===deer"),true);
+ assert.equal(run("findReachableAutoNode(a,'f',20).n===deer"),true);
+});

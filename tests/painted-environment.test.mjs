@@ -91,3 +91,15 @@ test('sheep draw a distinct fleece without touching deer frames or changing the 
  assert.ok(calls.includes('#fff7df'));
  assert.equal(X.globalAlpha,1);
 });
+
+test('stationary original carcass silhouettes distinguish deer, sheep and preserved meat without changing nodes',()=>{
+ const calls=[],source=read('js/render-resources.js');
+ const X={globalAlpha:1,save(){},restore(){},translate(){},scale(){},beginPath(){},ellipse(){},fill(){calls.push(this.fillStyle)}};
+ const c=vm.createContext({X,W:1,S:{vs:[1],civ:[51]},zm:1,hsh:()=>.4,w2s:()=>[40,20]});
+ vm.runInContext(source,c);
+ const deer=Object.freeze({k:'f',x:0,y:0,an:1,carcass:1,amt:60});
+ c.drawNode(deer);assert.ok(calls.includes('#b18159'));assert.ok(!calls.includes('#e8d095'));
+ calls.length=0;
+ c.drawNode(Object.freeze({...deer,herdable:1,preservedBy:0}));
+ assert.ok(calls.includes('#e3d7b9'));assert.ok(calls.includes('#e8d095'));assert.equal(X.globalAlpha,1);
+});
