@@ -1,7 +1,7 @@
 {
   "scope": "All currently implemented graphics categories; future gameplay/DLC additions require new art coverage",
   "complete": false,
-  "atlases": 155,
+  "atlases": 156,
   "units": [
     {
       "kind": "vil",
@@ -1667,11 +1667,11 @@
     {
       "kind": "settlement",
       "name": "Settlement",
-      "paintedBase": false,
+      "paintedBase": true,
       "factionArchitecture": "unfinished",
-      "ageArt": "original procedural economic depot with shared age fittings",
-      "constructionArt": "staged procedural construction and shared scaffolding",
-      "damageArt": "shared procedural scorch, fire and smoke effects"
+      "ageArt": "original authored textured raster depot with shared age fittings",
+      "constructionArt": "staged native raster reveal and shared scaffolding",
+      "damageArt": "shared native scorch, fracture, fire and smoke effects"
     },
     {
       "kind": "caravanserai",
@@ -1714,7 +1714,7 @@
     {
       "category": "Building artwork",
       "state": "partial",
-      "evidence": "31 building kinds; 30 painted, 1 original procedural fallback; fog-safe age presentation",
+      "evidence": "31 building kinds; 31 painted, 0 original procedural fallback; fog-safe age presentation",
       "remaining": "faction architecture and dedicated age/construction/damage sheets (shared age fittings, staged reveals/scaffolds and native damage overlays now implemented)"
     },
     {
