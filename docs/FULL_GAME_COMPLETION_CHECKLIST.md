@@ -112,7 +112,7 @@ The source owners are `js/civilizations.js` (definitions), `js/kingdom.js` (elig
 
 | 50 | Varangians | 31 Dec PARTIAL. Shared northern roster, Jarl and Elite, source-food gold, stronger Bloodlines and Caravan, Guard and naval attack rates, allied Knight infantry counters, Vendel Legacy trample and Gothikon axes. | Dedicated Jarl motion/Elite art missing; review exact source-gold fractions, Gothikon range/cooldown/axe lethality, trample parameters, Siphons and further regional technology, original scenarios and device acceptance. |
 
-| 51 | Jurchens | 31 Dec PARTIAL. Iron Pagoda (charge block), Grenadier, Lou Chuan dual targeting, early Siege Engineers, discounted faster upgrades, mounted tempo, gunpowder sight, Fortified Bastions, Thunderclap Bombs. | Shared meat decay and friendly fire absent; original provisional blast/ship arrow tuning and defense grouping; dedicated motion and Elite art missing; scenarios and hardware open. |
+| 51 | Jurchens | 31 Dec PARTIAL. Iron Pagoda (charge block), Grenadier, Lou Chuan dual targeting, early Siege Engineers, discounted faster upgrades, mounted tempo, gunpowder sight, Fortified Bastions, Thunderclap Bombs. | Shared meat decay and friendly fire absent; original provisional blast/ship arrow tuning and defense grouping; source [official faction](https://www.ageofempires.com/games/aoeiide/civilizations/jurchens/) and [pinned game data](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json); dedicated motion and Elite art missing; scenarios and hardware open. |
 
 ### Series S checks for the first rank batch
 
@@ -131,7 +131,7 @@ The named medieval-roster gaps below are checked against the active roster by `t
 
 | Existing AUD scope | Missing content | Acceptance |
 | --- | --- | --- |
-| AUD-036 | Shu, Wei, Wu, Jurchens, Khitans | Five separate factions, regional units, passive leaders/abilities as applicable, their mechanics and original scenarios |
+| AUD-036 | Shu, Wei, Wu, Khitans | Four remaining factions, regional units, passive leaders/abilities as applicable, their mechanics and original scenarios |
 | AUD-036 | Last Chieftains remaining content | Dedicated architecture, missing painted art and original scenarios; playable faction rules above remain partial |
 | AUD-036 | Viking Sagas remaining content | Original regional architecture, painted unit art, exact naval and faction mechanics and original scenarios |
 | AUD-038 | Return of Rome ruleset | Entire separate antiquity ruleset: 17 reference civilizations, ages, unit/building/economy/research/AI data and original campaigns; medieval Romans are not this ruleset |
