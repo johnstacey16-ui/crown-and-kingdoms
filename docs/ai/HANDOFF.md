@@ -2,9 +2,38 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## Xbox Series S · 3 of 6 · OFF Full
+
+Owner report captured 2026-12-31T06:59:08.898Z. Initial fixture 372 units and 238 buildings. All three OFF runs completed without recorded canvas loss. Next restart Edge with acceleration ON and run Small at the same viewport and zoom.
+
+```text
+LARGE BATTLE   /   FULL   /   COMPLETE   /   saved
+software · Microsoft Basic Render Driver
+1920 × 959   Zoom 1.00   default
+TICK                         180         360         600
+FPS                         6.66        3.00        4.00
+Frame ms                   150.1       333.7       250.3
+Simulation ms               12.7        19.2        14.5
+Draw ms                     90.9       256.5       172.4
+Units draw ms                5.7       246.6       166.2
+Chunk ms                     0.1         0.1         0.2
+Gap ms                      46.2        57.8        63.2
+Recent mean ms             169.7       168.5       107.0
+Recent median ms            91.8       116.8        83.4
+Recent p95 ms              750.7       350.4       233.6
+Recent max ms              817.4       450.5       283.6
+Units / buildings      369 / 238   319 / 240   232 / 240
+Visible units                162         130          94
+Canvases                    1032        1129        1089
+Graphics est. MiB          580.9       588.8       588.9
+Interruptions                  0           0           0
+```
+
+Unit read time was 0.3, 222.2 and 156.3 ms. At ticks 360 and 600 this was 90% and 94% of unit rendering. Raw RAF intervals were 200.2, 166.8 and 133.4 ms. Late totals were 74 frames in 8191.4 ms (9.03 FPS), 1730.4 ms read and 327 evictions. Late throughput exceeded Medium (5.41 FPS) despite lower checkpoint FPS. Compare matched ON runs before inferring a cause.
+
 ## Xbox Series S · 2 of 6 · OFF Medium
 
-Owner report captured 2026-12-31T06:56:53.071Z. Initial fixture 192 units and 120 buildings. All checkpoints present. Next OFF Full.
+Owner report captured 2026-12-31T06:56:53.071Z. Initial fixture 192 units and 120 buildings. All checkpoints present.
 
 ```text
 LARGE BATTLE   /   MEDIUM   /   COMPLETE   /   saved
@@ -70,7 +99,7 @@ Owner approved #324. This supersedes the release holds below. Tested candidate 6
 
 [Production merge](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/986f901e4fdb4e33af001697b0c50f15d2eeb579) 986f901e4fdb4e33af001697b0c50f15d2eeb579 carried [deploy]. GitHub comparison showed one commit ahead and zero files changed from the candidate. GitHub reported [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/8EAakXDbb5UiL8SfssedUobESYjs). Public Edge test URL ?battleSize=small loaded in cloud Chrome, showed 96 units and 60 buildings and opened paused with adapter, canvases, graphics estimate and saved checkpoint. Direct Vercel lookup returned 404 so the public SHA was not independently read. Offline graph passed CI. Live offline mode and full completion remain unverified. Fast-forwarded development with expected head and verified the merge before this docs change. Rollback branch rollback/pre-323-027331e verified at 027331ebc77d20dea189853e985a5c498d149cb1.
 
-OFF Small and Medium recorded above. Continue OFF Full, restart Edge with acceleration ON and repeat. Compare FPS, frame times, simulation, draw, unit rendering, canvases, estimated graphics MiB, renderer and context losses at all three ticks. Keep health bars and new optimisations paused.
+All OFF runs recorded above. Restart Edge with acceleration ON and repeat. Compare FPS, frame times, simulation, draw, unit rendering, canvases, estimated graphics MiB, renderer and context losses at all three ticks. Keep health bars and new optimisations paused.
 
 ## Previous checkpoint · 31 December 2026 · Automatic battle results
 
