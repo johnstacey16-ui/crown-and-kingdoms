@@ -4,7 +4,7 @@ Read this from `development`. The owner resumed this handoff for the Xbox invest
 
 ## #333 physical Series S Medium cache read · 31 December 12:58 UTC
 
-Owner reports zero crashes. Completed tick 600, no canvas losses, SraKmd_arden at both probes. Normal warmup. Tint 595/595 and crop 598/598 requests reported true. Four preceding #331 runs each logged three episodes and ended with unavailable adapter. Peak untracked gap 473 ms versus 2324.8–5124.6 ms previously. One run only. Same-session edge://gpu log and visual map confirmation pending. No direct evidence of reduced GPU memory usage.
+Owner reports zero crashes. Completed tick 600, no canvas losses, SraKmd_arden at both probes. Normal warmup. Tint 595/595 and crop 598/598 requests reported true. Four preceding #331 runs each logged three episodes and ended with unavailable adapter. Peak untracked gap 473 ms versus 2324.8–5124.6 ms previously. One run only. Owner confirmed map visible throughout. Edge GPU export 12:59:45 UTC shows 0 GPU process crashes, SraKmd_arden and accelerated Canvas, compositing, rasterization and WebGL. No 0x8007000E, Texture2D allocation errors or GL_OUT_OF_MEMORY logged. An unsupported EGL context version was logged separately. Repeat Medium read after fresh Edge restart to check reproducibility before Full. No direct evidence of reduced GPU memory usage.
 
 Ticks 180/360/600. FPS 19.96/6.66/7.50, frame ms 50.1/150.2/133.3, simulation 9.7/16.6/9.0, drawing 29.5/67.7/30.2, unit drawing 14.7/38.8/10.7, canvases 837/1010/1034, estimated graphics MiB 574.1/582.6/585.8. Stable camera, visible units 76/65/38. Stage averages 25.26/12.94/5.94 FPS, overall 319 frames in 23890.8 ms. Late performance still poor.
 
