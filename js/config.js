@@ -64,6 +64,11 @@ Object.assign(U,{conq:{n:'Conquistador',hp:55,sp:1.3,dmg:16,rng:5.5,cd:3.2,arm:0
 /* Regional units use real authoritative unit kinds, not visual substitutions.
  * Painted atlases remain optional; procedural originals serve as fallback. */
 Object.assign(U,{
+ whiteFeather:{n:'White Feather Guard',hp:95,sp:.95,dmg:7,rng:.9,cd:2,sight:4,arm:0,bb:2,cost:{f:60,g:15},t:11,c:'#8c9178',r:10,age:2},
+ warChariot:{n:'War Chariot',hp:65,sp:.9,dmg:8,rng:6,minR:1,cd:6.5,delay:.25,sight:8,arm:0,mt:1,bb:2,acc:1,ps:9,cost:{f:75,g:90},t:32,c:'#8b7556',r:12,age:2},
+ liuBei:{n:'Liu Bei',hp:425,sp:.9,dmg:15,rng:.9,cd:2,sight:5,arm:3,hero:1,cost:{f:500,g:500},t:60,c:'#8c854e',r:12,age:3},
+ heiGuang:{n:'Hei Guang Cavalry',hp:60,sp:1.35,dmg:11,rng:.9,cd:1.8,sight:4,arm:4,mt:1,cost:{f:65,g:65},t:28,c:'#5e6872',r:11,age:2},
+ tractionTreb:{n:'Traction Trebuchet',hp:115,sp:.57,dmg:50,rng:14,minR:4,cd:11,sight:18,arm:1,sg:1,delay:.666667,acc:.3,ps:6,bb:230,cost:{w:175,g:210},t:70,c:'#957348',r:13,age:3},
  liaoDao:{n:'Liao Dao',hp:75,sp:1,dmg:9,rng:.9,cd:2.4,sight:3,arm:3,cost:{f:40,g:40},t:12,c:'#7d6351',r:10,age:2,bb:2},
  mountedTreb:{n:'Mounted Trebuchet',hp:75,sp:.8,dmg:30,rng:10,minR:3,cd:6.5,sight:13,arm:2,delay:.7,ps:6,acc:1,mt:1,sg:1,spl:.5,bb:10,cost:{f:175,g:175},t:46,c:'#976c51',r:13,age:3},
  ironPagoda:{n:'Iron Pagoda',hp:115,sp:1.4,dmg:12,rng:.9,cd:2.15,sight:5,arm:1,mt:1,cost:{f:80,g:55},t:14,c:'#6e737b',r:11,age:2},
@@ -178,7 +183,7 @@ Object.assign(U,{
   cost:{f:60,g:45},t:14,c:'#6e8b68',r:11,age:2}
 });
 // Integrated source naval cohorts. Keep current ship keys stable for saves and orders.
-const NAVAL_PROFILE_CIVILIZATIONS=Object.freeze([7,19,20,21,27,31,45,46,47,48,49,50,51,52]);
+const NAVAL_PROFILE_CIVILIZATIONS=Object.freeze([7,19,20,21,27,31,45,46,47,48,49,50,51,52,53]);
 function navalOverhaulActive(id){return NAVAL_PROFILE_CIVILIZATIONS.includes(id)}
 // Shared Hulk identity across the three paid hulls.
 const HULK_TIERS=Object.freeze([
@@ -222,7 +227,7 @@ const BURMESE_ELITE_CANNON_RESEARCH=Object.freeze({cost:Object.freeze({w:525,g:5
 // Each line can end before the last shared Dock research tier.
 function burmeseMainlineHull(kind,tier,civId=27){
  const hulls=Object.hasOwn(BURMESE_WARSHIPS,kind)?BURMESE_WARSHIPS[kind]:null;
- const cap=kind==='gal'&&civId===19||kind==='fire'&&[7,27,46,49,51].includes(civId)?1:2;
+ const cap=kind==='gal'&&civId===19||kind==='fire'&&[7,27,46,49,51,53].includes(civId)?1:2;
  return hulls?hulls[Math.max(0,Math.min(tier,hulls.length-1,cap))]:null;
 }
 // Update 188329 transport unit 545.
@@ -327,9 +332,13 @@ function champiCanBuildOutpost(unit,kind,world=S){
 const REGIONAL_UNIT_ACCESS=Object.freeze([
  Object.freeze({unit:'fireLancer',civilizations:Object.freeze([10,24,28,51,52]),buildings:Object.freeze(['bar'])}),
  Object.freeze({unit:'rocketCart',civilizations:Object.freeze([10,24,51,52]),buildings:Object.freeze(['siege'])}),
+ Object.freeze({unit:'heiGuang',civilizations:Object.freeze([53]),buildings:Object.freeze(['stable'])}),
+ Object.freeze({unit:'tractionTreb',civilizations:Object.freeze([53]),buildings:Object.freeze(['castle'])}),
+ Object.freeze({unit:'warChariot',civilizations:Object.freeze([53]),buildings:Object.freeze(['siege'])}),
+ Object.freeze({unit:'liuBei',civilizations:Object.freeze([53]),buildings:Object.freeze(['castle'])}),
  Object.freeze({unit:'mountedTreb',civilizations:Object.freeze([52]),buildings:Object.freeze(['castle'])}),
  Object.freeze({unit:'grenadier',civilizations:Object.freeze([51]),buildings:Object.freeze(['rng'])}),
- Object.freeze({unit:'louChuan',civilizations:Object.freeze([51]),buildings:Object.freeze(['dock'])}),
+ Object.freeze({unit:'louChuan',civilizations:Object.freeze([51,53]),buildings:Object.freeze(['dock'])}),
  Object.freeze({unit:'varangian',civilizations:Object.freeze([3,7,48,49,50]),buildings:Object.freeze(['bar'])}),
  Object.freeze({unit:'flamecamel',civilizations:Object.freeze([30]),buildings:Object.freeze(['siege'])}),
  Object.freeze({unit:'hulk',civilizations:NAVAL_PROFILE_CIVILIZATIONS,buildings:Object.freeze(['dock'])}),
@@ -344,7 +353,7 @@ const REGIONAL_UNIT_ACCESS=Object.freeze([
  Object.freeze({unit:'bolas',civilizations:Object.freeze([45]),buildings:Object.freeze(['rng'])}),
  Object.freeze({unit:'eagleScout',civilizations:Object.freeze([19,20]),buildings:Object.freeze(['bar'])}),
  Object.freeze({unit:'eagle',civilizations:Object.freeze([19,20]),buildings:Object.freeze(['bar'])}),
- Object.freeze({unit:'cavarch',civilizations:Object.freeze([2,3,4,8,9,10,11,12,13,16,17,18,22,23,24,25,27,28,29,30,31,32,43,44,51,52]),buildings:Object.freeze(['rng'])}),
+ Object.freeze({unit:'cavarch',civilizations:Object.freeze([2,3,4,8,9,10,11,12,13,16,17,18,22,23,24,25,27,28,29,30,31,32,43,44,51,52,53]),buildings:Object.freeze(['rng'])}),
  Object.freeze({unit:'mountedXbow',civilizations:Object.freeze([0,1,5,6,7,14,15,26,33,34,35,36,48,49,50]),buildings:Object.freeze(['rng'])}),
  Object.freeze({unit:'turtle',civilizations:Object.freeze([24]),buildings:Object.freeze(['dock'])}),
  Object.freeze({unit:'caravel',civilizations:Object.freeze([26]),buildings:Object.freeze(['dock'])}),
@@ -367,8 +376,8 @@ const BOMBARD_TOWER_CIVILIZATIONS=Object.freeze([3,5,9,10,14,15,24,26,28,30,32,3
 const B={tc:{n:'Town Centre',s:3,hp:900,cost:{w:275,s:100},bt:1,age:2,tr:['vil'],rs:['loom','wheel','handcart','gath','carry'],atk:'tca'},house:{n:'House',s:2,hp:200,cost:{w:25},bt:12},
 lumber:{n:'Lumber Camp',s:2,hp:250,cost:{w:100},bt:15,rs:['axe','saw','twoManSaw']},mine:{n:'Mining Camp',s:2,hp:250,cost:{w:100},bt:15,rs:['gmine','smine','veinSurvey','quarryHaulage']},mill:{n:'Mill',s:2,hp:250,cost:{w:100},bt:15,rs:['coll','plow','crop','domestication','pastoralism','transhumance']},farm:{n:'Farm',s:1,hp:480,cost:{w:60},bt:15},
 bar:{n:'Barracks',s:3,hp:500,cost:{w:150},bt:25,tr:['mil','spear','champi','templeGuard','ibirapema','eagleScout','eagle','flemish','legionary','condottiero','varangian','fireLancer'],rs:['man','longs','twohand','champ','legionaryUpgrade','pike','halb','squires','arson','gambesons','eagleWarrior','eliteEagle','eliteVarangian','eliteFireLancer','champiRunner','champiWarrior','eliteChampi','eliteTempleGuard','eliteIbirapema'],age:0},rng:{n:'Archery Range',s:3,hp:500,cost:{w:150},bt:25,tr:['arc','skirm','xbow','hcan','cavarch','mountedXbow','eled','slinger','genitour','bolas','grenadier'],rs:['xbow','elsk','imperialSkirmisher','eliteGenitour','thumb','arb','heavyCavArch','heavyMountedXbow','cranequins','parthianTactics','eliteBolas'],req:'bar',age:1},
-stable:{n:'Stable',s:3,hp:500,cost:{w:150},bt:25,tr:['scout','camel','knight','batele','steppe','winged','shrivamsha','camelscout'],rs:['lcav','cavl','hcamel','imperialCamel','blood','husb','pala','savar','huss','wingedHussar','heavyBatele','eliteShrivamsha','eliteSteppe'],req:'bar',age:1},smith:{n:'Blacksmith',s:3,hp:400,cost:{w:150},bt:25,rs:['forging','ironCasting','blastFurnace','atkR','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3','atkR2','bodkin'],req:'bar',age:1},
-market:{n:'Market',s:3,hp:400,cost:{w:175},bt:25,tr:['cart'],rs:['caravan','guilds'],tx:1,age:1},palisade:{n:'Palisade Wall',s:1,hp:150,cost:{w:3},bt:3,age:0},wall:{n:'Stone Wall',s:1,hp:300,cost:{s:5},bt:3,age:1},dock:{n:'Dock',s:2,hp:600,cost:{w:150},bt:25,tr:['fish','gal','fire','demo','cgal','trn','cog','turtle','caravel','thirisadai','dromon','longship','hulk','catapultGalleon','louChuan'],rs:['navalAtk','navalHull','galleon','fastFire','eliteCgal','eliteTurtle','eliteCaravel','eliteLongship','warHulk','carrack','fishingLines','gillnets','demolitionShip'],age:0,wat:1,atk:'dka'},siege:{n:'Siege Workshop',s:3,hp:500,cost:{w:200},bt:30,tr:['ram','mang','scor','bomb','houfnice','siegeTower','rocketCart'],rs:['siegeup','onager','siegeOnager','cappedRam','siegeRam','heavyScorp','houfniceUpgrade','heavyRocketCart'],req:'bar',age:2},univ:{n:'University',s:3,hp:550,cost:{w:200,s:50},bt:35,rs:['crane','mas','arch','slit','gtow','keep','fw','chem','bombardTower','ballistics','siegeEngineers','murderHoles','careening','dryDock','clinkerConstruction','carvelHull','heatedShot'],req:'smith',age:2},gate:{n:'Gate',s:1,hp:300,cost:{s:20},bt:6,age:1},outpost:{n:'Outpost',s:1,hp:150,cost:{w:25,s:10},bt:8,age:1},wonder:{n:'Wonder',s:4,hp:2400,cost:{f:400,w:600,g:600,s:600},bt:120,age:3},monastery:{n:'Monastery',s:3,hp:500,cost:{w:175,g:50},bt:30,tr:['mon','templeGuard'],rs:['eliteTempleGuard','devotion','faith','heresy','redemption','atonement','sanctity','fervor','blockPrinting','illumination','theocracy','herbalMedicine'],req:'bar',age:2},tower:{n:'Watch Tower',s:2,hp:400,cost:{w:50,s:100},bt:20,age:1,atk:'tw'},castle:{n:'Castle',s:4,hp:1400,cost:{w:200,s:350},bt:60,age:2,atk:'cs',tr:['knight','xbow','treb','petard','mountedTreb'],rs:['cons','hoardings']}};
+stable:{n:'Stable',s:3,hp:500,cost:{w:150},bt:25,tr:['scout','camel','knight','batele','steppe','winged','shrivamsha','camelscout','heiGuang'],rs:['lcav','cavl','hcamel','imperialCamel','blood','husb','pala','savar','huss','wingedHussar','heavyBatele','eliteShrivamsha','eliteSteppe','heavyHeiGuang'],req:'bar',age:1},smith:{n:'Blacksmith',s:3,hp:400,cost:{w:150},bt:25,rs:['forging','ironCasting','blastFurnace','atkR','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3','atkR2','bodkin'],req:'bar',age:1},
+market:{n:'Market',s:3,hp:400,cost:{w:175},bt:25,tr:['cart'],rs:['caravan','guilds'],tx:1,age:1},palisade:{n:'Palisade Wall',s:1,hp:150,cost:{w:3},bt:3,age:0},wall:{n:'Stone Wall',s:1,hp:300,cost:{s:5},bt:3,age:1},dock:{n:'Dock',s:2,hp:600,cost:{w:150},bt:25,tr:['fish','gal','fire','demo','cgal','trn','cog','turtle','caravel','thirisadai','dromon','longship','hulk','catapultGalleon','louChuan'],rs:['navalAtk','navalHull','galleon','fastFire','eliteCgal','eliteTurtle','eliteCaravel','eliteLongship','warHulk','carrack','fishingLines','gillnets','demolitionShip'],age:0,wat:1,atk:'dka'},siege:{n:'Siege Workshop',s:3,hp:500,cost:{w:200},bt:30,tr:['ram','mang','scor','bomb','houfnice','siegeTower','rocketCart','warChariot'],rs:['siegeup','onager','siegeOnager','cappedRam','siegeRam','heavyScorp','houfniceUpgrade','heavyRocketCart'],req:'bar',age:2},univ:{n:'University',s:3,hp:550,cost:{w:200,s:50},bt:35,rs:['crane','mas','arch','slit','gtow','keep','fw','chem','bombardTower','ballistics','siegeEngineers','murderHoles','careening','dryDock','clinkerConstruction','carvelHull','heatedShot'],req:'smith',age:2},gate:{n:'Gate',s:1,hp:300,cost:{s:20},bt:6,age:1},outpost:{n:'Outpost',s:1,hp:150,cost:{w:25,s:10},bt:8,age:1},wonder:{n:'Wonder',s:4,hp:2400,cost:{f:400,w:600,g:600,s:600},bt:120,age:3},monastery:{n:'Monastery',s:3,hp:500,cost:{w:175,g:50},bt:30,tr:['mon','templeGuard'],rs:['eliteTempleGuard','devotion','faith','heresy','redemption','atonement','sanctity','fervor','blockPrinting','illumination','theocracy','herbalMedicine'],req:'bar',age:2},tower:{n:'Watch Tower',s:2,hp:400,cost:{w:50,s:100},bt:20,age:1,atk:'tw'},castle:{n:'Castle',s:4,hp:1400,cost:{w:200,s:350},bt:60,age:2,atk:'cs',tr:['knight','xbow','treb','petard','mountedTreb','tractionTreb','liuBei'],rs:['cons','hoardings']}};
 B.feitoria={n:'Feitoria',s:3,hp:2700,cost:{g:350,s:300},bt:120,age:3,req:'market',pop:20,onlyCiv:26,
  sight:6,armor:{m:3,p:10},masonryMultiplier:1.1,structureTechArmor:true,repairRate:12.5};
 B.krepost={n:'Krepost',s:3,hp:2600,cost:{s:350},bt:150,age:2,tr:['konnik'],rs:[],atk:'cs',onlyCiv:29};
@@ -405,7 +414,7 @@ const NM={w:'Tree',f:'Food',g:'Gold',s:'Stone'},TASK={i:'Idle',m:'Moving',a:'Att
 const RN={f:'Food',w:'Wood',g:'Gold',s:'Stone'},TR=[['w',100,'g',70],['f',100,'g',70],['g',80,'w',100],['g',80,'f',100],['g',90,'s',100]];
 const AG=[{n:'Founding Age'},{n:'Feudal Age',cost:{f:500},t:130,needs:['lumber','mill','folwark','mine','mule','bar','dock']},{n:'Castle Age',cost:{f:800,g:200},t:160,needs:['rng','stable','smith','market','donjon']},{n:'Imperial Age',cost:{f:1000,g:800},t:190,needs:['siege','univ','monastery','fchurch'],single:'castle'}];
 // Keep legacy additions explicit so old saves receive only the missing HP.
-const BLOODLINES_ADDITIONS=Object.freeze(['mountedTreb','ironPagoda','jarl','kona','bolas','conq','boyar','wagon','huszar','batele','konnik','keshik','kipchak',
+const BLOODLINES_ADDITIONS=Object.freeze(['warChariot','heiGuang','mountedTreb','ironPagoda','jarl','kona','bolas','conq','boyar','wagon','huszar','batele','konnik','keshik','kipchak',
  'flamecamel','coust','ratha','rathaM','shrivamsha','camelscout','centurion','monaspa']);
 const TE={devotion:{n:'Devotion',cost:{f:100,g:200},t:40,age:2},faith:{n:'Faith',cost:{f:550,g:750},t:60,age:3,pre:'devotion'},heresy:{n:'Heresy',cost:{g:1000},t:60,age:2},redemption:{n:'Redemption',cost:{g:475},t:50,age:2},atonement:{n:'Atonement',cost:{g:325},t:40,age:2},sanctity:{n:'Sanctity',cost:{g:175},t:60,age:2,hpb:{mon:15,warpriest:15}},fervor:{n:'Fervor',cost:{g:140},t:50,age:2},blockPrinting:{n:'Block Printing',cost:{g:200},t:55,age:3},illumination:{n:'Illumination',cost:{g:120},t:65,age:3},theocracy:{n:'Theocracy',cost:{g:200},t:75,age:3},herbalMedicine:{n:'Herbal Medicine',cost:{g:200},t:35,age:2},
 bombardTower:{n:'Bombard Tower',cost:{f:800,w:400},t:60,age:3,pre:'chem'},
@@ -480,7 +489,7 @@ eliteSteppe:{n:'Elite Steppe Lancer',cost:{f:900,g:550},t:55,age:3,
  hpb:{steppe:15},atkb:{steppe:3},armor:{p:1},trainingTime:20},
 eliteShrivamsha:{n:'Elite Shrivamsha Rider',cost:{f:850,g:500},t:50,age:3,
  hpb:{shrivamsha:15},atkb:{shrivamsha:3},reload:1.9,sight:6,dodgeCapacity:7},
-heavyBatele:{n:'Elite Battle Elephant',cost:{f:1100,g:700},t:100,age:3,hpb:{batele:50},atkb:{batele:2}}};
+heavyHeiGuang:{n:'Heavy Hei Guang Cavalry',cost:{f:350,g:250},t:70,age:3,hpb:{heiGuang:30},atkb:{heiGuang:1}},heavyBatele:{n:'Elite Battle Elephant',cost:{f:1100,g:700},t:100,age:3,hpb:{batele:50},atkb:{batele:2}}};
 
 
 /* Regional Imperial upgrade for the existing Light Cavalry line. */

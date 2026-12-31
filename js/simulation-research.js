@@ -145,6 +145,7 @@ function researchCost(b,k,civs=S?.civ,world=S){
   if(k==='eliteCgal')return BURMESE_ELITE_CANNON_RESEARCH.cost;
   if(isMonasteryResearchSite(b))return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,amount*.5]));
  }
+ if(index===53&&(b?.k==='rng'||b?.k==='smith'&&['atkR','bodkin','atkR2','armR','armR2','armR3'].includes(k)))return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*.75)]));
  if(index===52&&k==='heavyCavArch')return Object.fromEntries(Object.entries(cost).map(([res,n])=>[res,Math.round(n*.5)]));
  if(index===51&&jurchenUpgrade(b,k)&&cost.w)return {...cost,w:Math.round(cost.w*.25)};
  if(index===48&&['bar','siege'].includes(b?.k)&&cost.g)return {...cost,g:Math.round(cost.g*.34)};

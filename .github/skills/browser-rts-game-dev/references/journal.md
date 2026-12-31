@@ -105,7 +105,7 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Mapuche lesson archived at b586faf086daa8f1b241bc79c061036d170405f8: preserve stable IDs and cargo state.
 
-2026-12-31 · Catapult Galleon, base 975dbfe, source tree a7b2c6dd400a. A regional artillery replacement shares solo, host, AI and ground-attack legality, but unlike the replaced ship has no Chemistry requirement. Preserve historical actors and paid queues; do not classify a stone catapult as gunpowder. Painted motion and Xbox review remain open.
+2026-12-31 · Catapult cohort lesson archived at b586faf086daa8f1b241bc79c061036d170405f8.
 
 2026-12-31 · Shared naval ranks, base 6629f0e, source tree 7d278d138c5c. Use one hull-profile owner with per-faction capped lines. Maintain original paid work and living wounds, migrate old rank purchases once, apply ship discounts after source base prices. Remaining fleet cohorts and physical/play acceptance stay open.
 
@@ -124,3 +124,5 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · Jurchens base 570c685: charge blocks only genuine melee; ships snapshot target-dependent attack type, shared blast finalizer triggers once; early research uses the common policy. Document shared-rule gaps.
 
 2026-12-31 · Khitans base 66127bd: renewable plots carry their own capacity/worker rules; area fire and wounds are persistent, bounded and diplomacy-safe. Preserve current-build saves and exact source gaps.
+
+2026-12-31 · Shu base 249b006: one hero across paid queues; snapshot fire modes at launch and keep formation HP changes wound-preserving. New regional keys must share host, solo, AI, save and art audits.

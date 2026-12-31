@@ -2058,10 +2058,10 @@ test('Jurchen mounted tempo, team gunpowder sight and Fortified Bastions stay ow
 test('Louchuan uses distinct target profiles and Thunderclap affects only hostile troops once',()=>{
  const run=game();
  run("S.civ=[51,0];S.age=[3,3];S.tech=[{ut51p:1},{}];globalThis.ship=addU(0,'louChuan',20,20);globalThis.guard=addU(1,'mil',25,20);globalThis.ram=addU(1,'ram',27,20);globalThis.friend=addU(0,'mil',30,20);globalThis.foe=addU(1,'mil',30,21);globalThis.gr=addU(0,'grenadier',30,20)");
- run('ship.tg=guard');assert.equal(run('attackRange(ship)'),6);run('ship.tg=ram');assert.equal(run('attackRange(ship)'),10);
- run('launchProjectile(ship,guard);launchProjectile(ship,ram)');assert.equal(run('S.pj[0].a.louStone'),false);assert.equal(run('S.pj[1].a.louStone'),true);
+ run('ship.tg=guard');assert.equal(run('attackRange(ship)'),10);run('ship.tg=ram');assert.equal(run('attackRange(ship)'),10);
+ run('launchProjectile(ship,guard);launchProjectile(ship,ram)');assert.equal(run('S.pj.length'),11);assert.ok(run('S.pj.slice(0,10).every(p=>p.a.louStone===false)'));assert.equal(run('S.pj[10].a.louStone'),true);
  assert.equal(run("saveG(false,'lou')&&loadG(false,'lou')"),true);
- assert.equal(run('S.pj[0].a.louStone'),false);assert.equal(run('S.pj[1].a.louStone'),true);
+ assert.equal(run('S.pj.length'),11);assert.ok(run('S.pj.slice(0,10).every(p=>p.a.louStone===false)'));assert.equal(run('S.pj[10].a.louStone'),true);
  run("globalThis.friend=S.us.find(u=>u.t===0&&u.k==='mil');globalThis.foe=S.us.find(u=>u.t===1&&u.k==='mil'&&u.x===30);globalThis.gr=S.us.find(u=>u.k==='grenadier');gr.hp=0");
  const fh=run('friend.hp'),eh=run('foe.hp');run('finishCombatDeath(foe,gr)');assert.equal(run('foe.hp'),eh-6);assert.equal(run('friend.hp'),fh);
  run('finishCombatDeath(foe,gr)');assert.equal(run('foe.hp'),eh-6);
@@ -2130,4 +2130,57 @@ test('Mounted Trebuchet fire zones persist in save/hash and affect later entrant
  const before=run('enemy.hp'),friendly=run('ally.hp');run('tickKhitanFire(1)');assert.equal(run('enemy.hp'),before-2);assert.equal(run('ally.hp'),friendly);
  const h=run('CK_SIM_SYNC.worldCheckpoint(S,1).hash');run('S.khitansFire[0].left-=1');assert.notEqual(run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),h);
  assert.equal(run("saveG(false,'fire')&&loadG(false,'fire')"),true);assert.equal(run('S.khitansFire[0].left'),6);
+});
+
+test('Shu use paid Hei Guang regional ranks and real mobile siege without original Knight or Trebuchet duplication',()=>{
+ const run=game();
+ run("S.civ=[53,0];S.age=[3,3];S.tech=[{},{}];globalThis.castle=addB(0,'castle',40,15,true);globalThis.rng=addB(0,'rng',45,22,true);globalThis.dock=addB(0,'dock',50,24,true);globalThis.siege=addB(0,'siege',36,25,true)");
+ assert.ok(run("trOf(castle).includes('whiteFeather')&&trOf(castle).includes('tractionTreb')&&trOf(castle).includes('liuBei')&&!trOf(castle).includes('treb')&&!trOf(castle).includes('knight')"));
+ assert.ok(run("trOf(stable).includes('heiGuang')&&!trOf(stable).includes('knight')&&trOf(siege).includes('warChariot')&&!trOf(siege).includes('scor')&&trOf(dock).includes('louChuan')"));
+ assert.ok(run("rsOf(stable).includes('heavyHeiGuang')&&rsOf(rng).includes('arb')&&!rsOf(stable).includes('blood')&&!rsOf(dock).includes('eliteCgal')"));
+ assert.equal(run("researchCost(rng,'xbow').f"),run("Math.round(TE.xbow.cost.f*.75)"));
+ run("globalThis.h=addU(0,'heiGuang',42,20);h.hp-=7");assert.equal(run('h.hp'),53);
+ assert.equal(run("research(stable,'heavyHeiGuang')"),true);run('upB(stable,71)');assert.equal(run('mhp(h)'),90);assert.equal(run('h.hp'),83);
+ assert.equal(run("unitName('heiGuang',0)"),'Heavy Hei Guang Cavalry');assert.equal(run("combatArmor(h,'m')"),4);
+ run("globalThis.t=addU(0,'tractionTreb',20,20)");assert.equal(run('attackRange(t)'),14);assert.equal(run('attackMinimumRange(t)'),4);assert.ok(Math.abs(run('unitSpeed(t)')-.57*1.15)<1e-8);
+});
+
+test('Shu deposit wood food, slow on genuine hits, and preserve wounds in formation changes',()=>{
+ const run=game();
+ run("S.civ=[53,0];S.age=[2,2];S.tech=[{ut53:1},{}];globalThis.worker=addU(0,'vil',9.5,12.5);worker.o='g';worker.ct='w';worker.car=10;worker.ret=1;worker.dropKey=dropoffKey(tc)");
+ // A Town Centre is a legal wood depot, and the bonus is paid only on deposit.
+ const food=run('S.res[0].f');run('upU(worker,1)');assert.ok(Math.abs(run('S.res[0].f')-food-.7)<1e-8);
+ run("globalThis.guard=addU(0,'whiteFeather',20,20);globalThis.enemy=addU(1,'knight',21,20);guard.hp-=5;for(let i=0;i<4;i++)addU(0,'spear',20.2+i*.2,20)");
+ run('tickShuFormationAndHero()');assert.equal(run('guard.coiledHp'),2);assert.equal(run('mhp(guard)-guard.hp'),5);
+ const normal=run('unitSpeed(enemy)');run('dmgT(guard,enemy)');assert.equal(run('enemy.whiteSlowUntil-S.t'),10);assert.ok(Math.abs(run('unitSpeed(enemy)')-normal*.85)<1e-8);
+ run('for(const u of S.us)if(u.k==="spear")u.x=35;tickShuFormationAndHero()');
+ assert.equal(run('mhp(guard)'),95);assert.equal(run('guard.hp'),90);
+ run('S.t+=11');assert.equal(run('unitSpeed(enemy)'),normal);
+});
+
+test('Liu Bei has a one-hero queue limit across Castles, a live healing aura and conversion immunity',()=>{
+ const run=game();
+ run("S.civ=[53,0];S.age=[3,3];S.tech=[{},{}];globalThis.castle=addB(0,'castle',40,15,true);globalThis.other=addB(0,'castle',45,23,true)");
+ assert.equal(run("train(castle,'liuBei')"),true);
+ const f=run('S.res[0].f');assert.equal(run("train(other,'liuBei')"),false);assert.equal(run('S.res[0].f'),f);
+ run("upB(castle,61);globalThis.hero=S.us.find(u=>u.k==='liuBei')");
+ assert.equal(run('!!hero'),true);assert.equal(run("unitTrainingUnlock(other,'liuBei').state"),'locked');
+ assert.equal(run("validSavedHeroCounts({us:[hero,{...hero}],bs:[]})"),false);
+ run("globalThis.guard=addU(0,'whiteFeather',hero.x+1,hero.y);guard.hp-=5;globalThis.monk=addU(1,'mon',hero.x+2,hero.y)");
+ const hp=run('guard.hp');run('tickShuFormationAndHero()');assert.equal(run('guard.hp'),hp+.75);assert.equal(run('canConvert(monk,hero)'),false);
+});
+
+test('War Chariot modes are authoritative and every projectile retains the chosen mode on save',()=>{
+ const run=game();
+ run("S.civ=[53,0];S.age=[3,3];S.tech=[{},{}];globalThis.cart=addU(0,'warChariot',20,20);globalThis.target=addU(1,'knight',24,20);target.hp=500;globalThis.other=addU(1,'warChariot',25,20)");
+ run('launchProjectile(cart,target)');assert.equal(run('S.pj.length'),5);assert.ok(run('S.pj.every(p=>p.a.chariotBarrage===false)'));
+ assert.equal(run("CK_GAME_COMMANDS.execute({type:'chariot-mode',entities:[other.netId],value:'barrage'},0,2)"),false);
+ assert.equal(run("CK_SIM_SYNC.validOrder({type:'chariot-mode',entities:[cart.netId],value:'barrage'},W)"),true);
+ assert.equal(run("CK_SIM_SYNC.validOrder({type:'chariot-mode',entities:[cart.netId],value:'invalid'},W)"),false);
+ assert.equal(run("CK_GAME_COMMANDS.execute({type:'chariot-mode',entities:[cart.netId],value:'barrage'},0,2)"),true);
+ assert.equal(run('cart.chariotMode'),'barrage');run('launchProjectile(cart,target)');assert.equal(run('S.pj.length'),14);assert.ok(run('S.pj.slice(5).every(p=>p.a.chariotBarrage===true)'));
+ assert.equal(run("saveG(false,'chariot')&&loadG(false,'chariot')"),true);assert.ok(run('S.pj.slice(5).every(p=>p.a.chariotBarrage===true)'));
+ run("S.pj=[];S.tech[0].ut53p=1;globalThis.cart=S.us.find(u=>u.k==='warChariot'&&u.t===0);globalThis.target=S.us.find(u=>u.k==='knight');launchProjectile(cart,target)");
+ assert.equal(run('S.pj.length'),12);run("S.pj=[];globalThis.arch=addU(0,'arc',20,21);launchProjectile(arch,target)");
+ assert.equal(run('S.pj.length'),3);assert.equal(run('S.pj.filter(p=>p.a.shuBolt===true).length'),2);
 });

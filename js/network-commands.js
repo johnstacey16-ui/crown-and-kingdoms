@@ -120,6 +120,7 @@
       {type:'follow',label:'Follow',targeted:true,cost:{},locked:''},
       {type:'guard',label:'Guard',targeted:true,cost:{},locked:''},
       ...Object.entries(STANCES).map(([value,stance])=>({type:'stance',value,label:'Stance: '+unitStanceName(stance),active:stance===(unit.st|0),cost:{},locked:''})));
+    if(unit.k==='warChariot'&&world.civ?.[team]===53)for(const value of ['focus','barrage'])options.push({type:'chariot-mode',value,label:value==='focus'?'Chariot: Focus Fire':'Chariot: Barrage',cost:{},locked:'',active:(unit.chariotMode||'focus')===value});
     if(unit.k==='treb')options.push(
       {type:'trebuchet-mode',value:'pack',label:'Pack Trebuchet',cost:{},locked:''},
       {type:'trebuchet-mode',value:'unpack',label:'Unpack Trebuchet',cost:{},locked:''});
@@ -467,6 +468,7 @@
         orderMuleCart(entities[0],Math.floor(order.point.x),Math.floor(order.point.y));
       return moveUnits(entities, order.point);
      }
+    if(order.type==='chariot-mode')return orderChariotMode(entities,order.value,team);
     if(order.type==='trebuchet-mode')return orderTrebuchetMode(entities,order.value,team);
     if(order.type==='attack-ground')return orderGroundAttack(entities,order.point,team);
     if (order.type === 'attack-move' || order.type === 'patrol') {
@@ -544,7 +546,7 @@
     lookup, visibility, inSight, buildingOptions, unitOptions, buildOptions, militaryUnit,
     execute,
     implementedTypes: Object.freeze([
-      'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'gather', 'build', 'move', 'stop', 'patrol', 'march-waypoint', 'follow', 'guard', 'convert', 'relic', 'attack-move', 'attack-ground', 'attack', 'train', 'research', 'market', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'trebuchet-mode', 'livestock', 'mule-auto', 'flare', 'trade-route'
+      'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'gather', 'build', 'move', 'stop', 'patrol', 'march-waypoint', 'follow', 'guard', 'convert', 'relic', 'attack-move', 'attack-ground', 'attack', 'train', 'research', 'market', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'chariot-mode', 'trebuchet-mode', 'livestock', 'mule-auto', 'flare', 'trade-route'
     ])
   });
 })(typeof window !== 'undefined' ? window : globalThis);

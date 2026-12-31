@@ -8,21 +8,21 @@ const config=readFileSync(new URL('../js/config.js',import.meta.url),'utf8');
 const engine=readFileSync(new URL('../engine.js',import.meta.url),'utf8');
 const catalogue=currentCivilizationRuntime();
 
-test('all 122 registered unit and attack kinds are defined by config instead of late engine mutation',()=>{
+test('all 127 registered unit and attack kinds are defined by config instead of late engine mutation',()=>{
  const units=vm.runInNewContext(config+'\n;U');
- assert.equal(Object.keys(units).length,122);
+ assert.equal(Object.keys(units).length,127);
  assert.match(config,/Object\.assign\(U,\{conq:\{/);
  assert.doesNotMatch(engine,/Object\.assign\(U,\{/);
  for(const kind of ['conq','genoa','boyar','tarkan','huskarl','jaguar',
-  'plumed','kamayuk','shotel','gbeto','wagon','huszar','champi','kona','bolas','guecha','templeGuard','blackwood','ibirapema','jomsviking','hearth','jarl','ironPagoda','grenadier','louChuan','liaoDao','mountedTreb','eagleScout','eagle','cavarch','turtle','orgun','caravel','arambai','rattan','batele','ballistaEle','konnik','keshik','kipchak','steppe','flamecamel','leitis','coust','flemish','serjeant','obuch','winged','husswagon','houfnice','urumi','thirisadai','ratha','rathaM','chakram','shrivamsha','camelscout','centurion','legionary','composite','warpriest','monaspa','hulk','varangian','mountedXbow','camelArcher','genitour','karambit','fireLancer','rocketCart']){
+  'plumed','kamayuk','shotel','gbeto','wagon','huszar','champi','kona','bolas','guecha','templeGuard','blackwood','ibirapema','jomsviking','hearth','jarl','ironPagoda','grenadier','louChuan','liaoDao','mountedTreb','whiteFeather','warChariot','liuBei','heiGuang','tractionTreb','eagleScout','eagle','cavarch','turtle','orgun','caravel','arambai','rattan','batele','ballistaEle','konnik','keshik','kipchak','steppe','flamecamel','leitis','coust','flemish','serjeant','obuch','winged','husswagon','houfnice','urumi','thirisadai','ratha','rathaM','chakram','shrivamsha','camelscout','centurion','legionary','composite','warpriest','monaspa','hulk','varangian','mountedXbow','camelArcher','genitour','karambit','fireLancer','rocketCart']){
   assert.ok(units[kind],'missing unique troop '+kind);
   assert.ok(Number.isFinite(units[kind].hp)&&units[kind].hp>0);
   assert.ok(Number.isFinite(units[kind].t)&&units[kind].t>0);
  }
 });
 
-test('all 53 castles retain their unique-unit definitions and technologies',()=>{
- assert.equal(catalogue.civilizations.length,53);
+test('all 54 castles retain their unique-unit definitions and technologies',()=>{
+ assert.equal(catalogue.civilizations.length,54);
  for(const civ of catalogue.civilizations){
   assert.ok(catalogue.units[civ.uniqueUnit],civ.name+' lost castle troop');
   assert.equal(catalogue.technologies[civ.uniqueTechnology],civ.ut,civ.name+' lost registered unique technology');

@@ -22,7 +22,9 @@ function unitTrainingUnlock(b,kind,world=S){
  const pre=kind==='bomb'||kind==='hcan'&&civs?.[team]!==36?'chem':null;
  const offered=!!U[trainingUnitKind(kind)]&&!!B[b?.k]&&
   typeof trOf==='function'&&trOf(b,civs,techs,world?.age,world?.dip??null).includes(kind);
+ const hero=U[kind]?.hero===1,occupied=hero&&((world.us||[]).some(u=>u.k===kind&&u.t===team&&u.hp>0)||(world.bs||[]).some(site=>site.t===team&&site.hp>0&&site.q?.some(q=>q.k===kind)));
  const reason=!offered?'Unit unavailable at this building':
+  occupied?'Only one hero at a time':
   requiredAge>age?'Requires '+(AG[requiredAge]?.n||'later age'):
   pre&&!techs?.[team]?.[pre]?'Requires '+TE[pre].n:'';
  return {age:requiredAge,pre,state:reason?'locked':'available',reason};
