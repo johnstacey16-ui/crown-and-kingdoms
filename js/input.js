@@ -80,7 +80,7 @@ pay(0,civilizationBuildingCost(k,0));if(typeof grantFolwarkFarmFood==='function'
  }}else{const b=addB(0,k,place.x,place.y,false);if(!b)return note('Cannot build there');pay(0,civilizationBuildingCost(k,0));for(const u of vs){u.o='b';u.tg=b;u.p=[]}}
 if(k!=='wall'&&!lt)place=null;note(d.n+' placed'+(collected?' · Folwark collected '+collected+' food':''))}return}
 if(E[5]){cancelGameplayGestures();ov=1;return}if(E[7]){openRadial(wx,wy);return}if(E[4]){cancelGameplayGestures();cgo={sel:-1,done:0};yc=1;return}
-if(E[1]&&!lt){cancelGameplayGestures();S.sel=[];return}
+if(E[1]&&!lt){cancelGameplayGestures();S.sel=[];S.herdSelected=null;return}
 if(E[8]){cancelGameplayGestures();openObjectives('play');return}
 if(E[3]){yc=0;yDown=true}if(yDown&&P[py]&&E[14]){yShort(true);yc=1}if(RE[py]){const executeShortcut=yDown&&!yc;yDown=false;if(executeShortcut)yShort(false);yc=0}
 // LT is the Xbox selection/build/train modifier, not an economy/zoom layer.

@@ -9,7 +9,8 @@ function fogOffsets(radius){
 function fog(){S.vs.fill(0);const m=(e,r)=>{const h=(e.s||0)/2,cx=(e.x+h)|0,cy=(e.y+h)|0,a=fogOffsets(r);for(let i=0;i<a.length;i++){const x=cx+a[i][0],y=cy+a[i][1];if(x>=0&&x<W&&y>=0&&y<H)S.vs[y*W+x]=S.ex[y*W+x]=1}};
 const spies=hasSharedSpies(0),sharesVision=t=>spies||t===0||diplomacyRelation(0,t)==='ally';
 for(const u of S.us)if(sharesVision(u.t)&&u.hp>0&&!u.ld)m(u,unitSight(u));
-for(const b of S.bs)if(sharesVision(b.t)&&b.hp>0)m(b,buildingSight(b))}
+for(const b of S.bs)if(sharesVision(b.t)&&b.hp>0)m(b,buildingSight(b));
+for(const sheep of S.nodes||[])if(liveHerdable(sheep)&&S.nd?.[sheep.y*W+sheep.x]===sheep&&Number.isInteger(sheep.herdTeam)&&sharesVision(sheep.herdTeam))m(sheep,2)}
 const MC={sh:[95,159,196],w:[47,106,153],t:[30,90,30],g:[232,192,48],s:[150,160,160],f:[210,60,60],l:[75,135,60],k:[0,0,0]};
 function mmUp(){const d=mmd.data,charted=hasCircumnavigation(0);for(let i=0;i<W*H;i++){let c=MC.k,f=1;if(S.ex[i]||charted){const n=S.ex[i]?S.nd[i]:null;c=S.wt[i]===2?MC.sh:S.wt[i]?MC.w:n&&n.amt>0?n.k==='w'?MC.t:n.k==='g'?MC.g:n.k==='s'?MC.s:MC.f:MC.l;if(!S.vs[i])f=.6}
 d[i*4]=c[0]*f;d[i*4+1]=c[1]*f;d[i*4+2]=c[2]*f;d[i*4+3]=255}mmx.putImageData(mmd,0,0)}
