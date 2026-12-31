@@ -86,7 +86,13 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
   !total('siegeTower')&&[...known].some(b=>siegeTowerEligibleWall(t,b));
 
  // Keep the Castle Age reserve unless a home attack needs immediate defence.
- const savingCastleAge=S.age[t]===1&&vil.length>=22&&arm.length>=8&&ageRequirements(t).ready&&
+ // An unlaunched first offensive needs its actual difficulty-scaled force.
+ // Otherwise hard AI can stop buying soldiers at eight, never launch,
+ // and spend the next age waiting for gold instead of mounting a push.
+ const firstPush=typeof cmp!=='undefined'&&!cmp&&!(S.ai?.[t]?.wave>0);
+ const minimumReserveArmy=firstPush?aiOpeningWaveNeed(Math.round([12,14,18,22,26,30][diff]*PERS[aip].n),1,0):8;
+ const fightingArmy=firstPush?arm.filter(u=>U[u.k]?.dmg>0&&!u.ld&&!u.retreating).length:arm.length;
+ const savingCastleAge=S.age[t]===1&&vil.length>=22&&fightingArmy>=minimumReserveArmy&&ageRequirements(t).ready&&
   !humanArmy.some(u=>d2(u.x,u.y,tc)<15);
  const ageReserve=savingCastleAge&&ageAdvanceOffer(t).cost;
  const affordable=k=>{

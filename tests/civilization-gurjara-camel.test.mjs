@@ -266,7 +266,7 @@ test('starting Gurjara matches seed Camel Scout, forage and herdable livestock d
  assert.equal(run('S.civ[0]'),39);
  assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='camelscout').length"),1);
  assert.deepEqual(copy(run,"S.nodes.filter(n=>n.gurjaraForage===true).map(n=>n.amt)"),[175,175]);
- assert.equal(run("S.nodes.filter(n=>n.herdable===1).length"),3);
+ assert.equal(run("S.nodes.filter(n=>n.herdable===1&&n.herdTeam===0).length"),7);
  assert.equal(run("S.us.filter(u=>u.t===1&&u.k==='camelscout').length"),0);
  run('startAge=2;newGame()');
  assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='camelscout').length"),0);

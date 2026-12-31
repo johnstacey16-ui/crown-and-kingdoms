@@ -151,5 +151,6 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Campaign 7977e20: paid strategies, unchanged victory predicates.
 
-2026-12-31 · AI d9bc35e: save age-site timber.
-2026-12-31 · Celts: derive paid siege HP; retain sheep in owner LOS.
+2026-12-31 · AI d9bc35e archived.
+2026-12-31 · Celts 8ff41b7 archived.
+2026-12-31 · Shepherd carry and first AI wave.

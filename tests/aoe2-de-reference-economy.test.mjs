@@ -26,12 +26,13 @@ test('AoE2 DE base villager cost, speed, creation, and cart tech durations',()=>
 test('AoE2 DE villager land resource gather rates',()=>{
  for(const [k,flags,rate] of [
   ['w',{},.39],['g',{},.38],['s',{},.36],
-  ['f',{},.31],['f',{fm:1},.32],['f',{an:1},.41]
+  ['f',{},.31],['f',{fm:1},.32],['f',{an:1},.41],['f',{an:1,herdable:1},.33]
  ])assert.equal(api.baseGatherRate(villager,{k,...flags}),rate);
  assert.equal(api.baseGatherRate({k:'fish',t:0},{k:'f',fi:1}),.43,'ship fishing has the source-pinned sea gathering rate');
 });
 test('DE villager Wheelbarrow and Hand Cart carrying progression stays 10, 13, 20',()=>{
  assert.equal(api.gatherCapacity(villager),10);
+ assert.equal(api.gatherCapacity({...villager,tg:{an:1,herdable:1}}),10);
  assert.equal(api.gatherCapacity({...villager,t:1}),13);
  assert.equal(api.gatherCapacity({...villager,t:2}),20);
 });

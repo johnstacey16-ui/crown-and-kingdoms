@@ -301,7 +301,7 @@ test('Mayan standard starts trade 50 food for one extra Villager only once per p
 
 test('Inca herdable and military food prices stay separate from civilian and enemy prices',()=>{
  const run=match(21,0);
- assert.equal(run('S.nodes.filter(n=>n.herdable).length'),1);
+ assert.equal(run('S.nodes.filter(n=>n.herdable&&n.herdTeam===0).length'),5);
  for(let age=0;age<=3;age++){
   run('S.age[0]='+age);
   for(const k of ['mil','spear','skirm','kamayuk','slinger']){

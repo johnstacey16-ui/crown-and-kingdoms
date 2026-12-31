@@ -956,9 +956,9 @@ test('Briton shepherds gather faster without adding food or moving resource tile
  const {run}=fixture();
  run("civ=0;aiCiv=3;seedOv=123456;startAge=0;newGame();globalThis.layout=()=>JSON.stringify(S.nodes.map(n=>[n.x,n.y,n.k,n.amt]))");
  const baseline=run('layout()');
- run("civ=1;newGame();globalThis.flock=S.nodes.filter(n=>n.herdable===1)");
+ run("civ=1;newGame();globalThis.flock=S.nodes.filter(n=>n.herdable===1&&n.herdTeam===0)");
  assert.equal(run('layout()'),baseline);
- assert.equal(run('flock.length'),2);
+ assert.equal(run('flock.length'),4);
  run("globalThis.v={k:'vil',t:0}");
  assert.equal(run('gm(v,flock[0])'),1.25);
  assert.equal(run("gm({...v,t:1},flock[0])"),1);
@@ -966,7 +966,7 @@ test('Briton shepherds gather faster without adding food or moving resource tile
   assert.equal(run("gm(v,{k:'f',..."+resource+"})"),1);
  assert.equal(run('saveG()'),true);
  assert.equal(run('loadG()'),true);
- assert.equal(run('S.nodes.filter(n=>n.herdable===1).length'),2);
+ assert.equal(run('S.nodes.filter(n=>n.herdable===1&&n.herdTeam===0).length'),4);
 });
 
 test('Byzantine counter prices agree across the tree, peer menu, payment and refunds after upgrades',()=>{
@@ -992,7 +992,7 @@ test('Byzantine counter prices agree across the tree, peer menu, payment and ref
 
 test('Byzantine AI can spend exactly the discounted spear price above its Castle Age reserve',()=>{
  const {run}=fixture();
- run(`S.civ[1]=3;S.age[1]=1;S.res[1]={f:825,w:19,g:200,s:0};
+ run(`S.civ[1]=3;S.age[1]=1;S.ai[1].wave=1;S.res[1]={f:825,w:19,g:200,s:0};
   addB(1,'rng',10,10,true);addB(1,'stable',16,10,true);
   globalThis.bar=addB(1,'bar',22,10,true);
   globalThis.plan=()=>aiPlanMilitaryTraining(1,{my:[],arm:Array(8).fill({k:'mil'}),vil:Array(22),bl:[bar],tc:castles[1],
