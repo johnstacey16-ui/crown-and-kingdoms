@@ -2,9 +2,48 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## Xbox Series S · 6 of 6 · ON Full and comparison
+
+Owner saw the map and three recoverable black screens. Five canvas losses at ticks 23, 90 and 148 preceded the first checkpoint. Visible unit counts matched OFF at every capture. Raw RAF intervals were 183.6, 200.2 and 200.2 ms. Unit reads took 1.3, 42.1 and 186.6 ms. Late totals were 50 frames in 9826.4 ms, 2773.8 ms read and 289 evictions.
+
+```text
+LARGE BATTLE   /   FULL   /   COMPLETE   /   saved
+hardware · SraKmd_arden
+1920 × 959   Zoom 1.00   default   Loss ticks 90, 148, 148
+TICK                         180         360         600
+FPS                         6.00        7.49        3.52
+Frame ms                   166.7       133.5       283.7
+Simulation ms               24.0         8.1        11.9
+Draw ms                    100.1        63.2       203.8
+Units draw ms               18.0        54.3       198.2
+Chunk ms                     0.0         0.1         0.2
+Gap ms                      42.2        61.5        67.8
+Recent mean ms             633.9       272.1       196.3
+Recent median ms           467.2       183.6       166.9
+Recent p95 ms             1301.3      1301.2       383.7
+Recent max ms             1301.3      1301.3       734.0
+Units / buildings      369 / 238   319 / 240   232 / 240
+Visible units                162         130          94
+Canvases                     879        1145        1083
+Graphics est. MiB          562.8       588.6       588.6
+Interruptions                  5           5           5
+FULL RESULTS   /   FULL
+hardware · ANGLE (Microsoft, SraKmd_arden (0x0000D000) Direct3D11 vs_5_0 ps_5_0, D3D11)
+Captured 2026-12-31T07:14:40.678Z
+Canvas loss ticks   23, 90, 90, 148, 148
+```
+
+| Size | Late FPS OFF / ON | Late read ms per frame OFF / ON | Canvas losses OFF / ON | Owner recoveries ON |
+|---|---|---|---|---|
+| Small | 10.09 / 26.14 | 0.57 / 1.98 | 0 / 5 | 3 |
+| Medium retry | 5.41 / 8.10 | 20.15 / 16.67 | 0 / 5 | 4 |
+| Full | 9.03 / 5.09 | 23.38 / 55.48 | 0 / 5 | 3 |
+
+Late rates exclude early recoveries. One matched pair per size. Keep the separate black-map attempt outside FPS comparisons. Physical stability acceptance remains open. Investigate loss and restoration by canvas and elapsed time, plus missing world output despite visible UI. Profile unit reads separately. These data do not establish the cause of context loss.
+
 ## Xbox Series S · 5 of 6 · ON Medium retry · Visible map
 
-Owner observed four recoverable interruptions and a visible map. Five canvas losses at three distinct ticks cannot independently identify all four incidents. All logged losses preceded tick 180. All captures survived and matched OFF Medium visible unit counts. Next ON Full after a fresh Edge start.
+Owner observed four recoverable interruptions and a visible map. Five canvas losses at three distinct ticks cannot independently identify all four incidents. All logged losses preceded tick 180. All captures survived and matched OFF Medium visible unit counts.
 
 ```text
 LARGE BATTLE   /   MEDIUM   /   COMPLETE   /   saved
@@ -198,7 +237,7 @@ Owner approved #324. This supersedes the release holds below. Tested candidate 6
 
 [Production merge](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/986f901e4fdb4e33af001697b0c50f15d2eeb579) 986f901e4fdb4e33af001697b0c50f15d2eeb579 carried [deploy]. GitHub comparison showed one commit ahead and zero files changed from the candidate. GitHub reported [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/8EAakXDbb5UiL8SfssedUobESYjs). Public Edge test URL ?battleSize=small loaded in cloud Chrome, showed 96 units and 60 buildings and opened paused with adapter, canvases, graphics estimate and saved checkpoint. Direct Vercel lookup returned 404 so the public SHA was not independently read. Offline graph passed CI. Live offline mode and full completion remain unverified. Fast-forwarded development with expected head and verified the merge before this docs change. Rollback branch rollback/pre-323-027331e verified at 027331ebc77d20dea189853e985a5c498d149cb1.
 
-All OFF runs and ON Small and Medium recorded above. Next ON Full. Compare FPS, frame times, simulation, draw, unit rendering, canvases, estimated graphics MiB, renderer and context losses at all three ticks. Keep health bars and new optimisations paused.
+All six configurations recorded above. Keep health bar changes paused.
 
 ## Previous checkpoint · 31 December 2026 · Automatic battle results
 
