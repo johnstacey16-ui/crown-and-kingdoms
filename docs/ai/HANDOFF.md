@@ -2,6 +2,12 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## #333 Xbox Medium cache read repeat · 31 December 13:02 UTC
+
+Owner saw the map and reported no crashes. Completed 600 with zero canvas losses and SraKmd_arden at both probes for the second consecutive run. No separate Edge GPU log for this repeat. Tint 611/611 and crop 622/622 reported true. Camera stable. Visible units 76/65/38. Largest untracked gap 219.6 ms versus 473.0 ms previously. Session 367 frames in 21421.6 ms (17.13 FPS vs 13.35 before), late 51 frames in 8525.2 ms (5.98 FPS vs 5.94). Late slowdown remains. Next Full with battleCache=read. No default change.
+
+Ticks 180/360/600. FPS 60.24/6.66/11.99, frame ms 16.6/150.1/83.4, simulation 4.1/7.1/8.2, drawing 20.4/48.8/25.0, unit drawing 11.6/15.7/8.2, canvases 836/1018/1043, estimated graphics MiB 574.0/582.8/585.9.
+
 ## #333 physical Series S Medium cache read · 31 December 12:58 UTC
 
 Owner reports zero crashes. Completed tick 600, no canvas losses, SraKmd_arden at both probes. Normal warmup. Tint 595/595 and crop 598/598 requests reported true. Four preceding #331 runs each logged three episodes and ended with unavailable adapter. Peak untracked gap 473 ms versus 2324.8–5124.6 ms previously. One run only. Owner confirmed map visible throughout. Edge GPU export 12:59:45 UTC shows 0 GPU process crashes, SraKmd_arden and accelerated Canvas, compositing, rasterization and WebGL. No 0x8007000E, Texture2D allocation errors or GL_OUT_OF_MEMORY logged. An unsupported EGL context version was logged separately. Repeat Medium read after fresh Edge restart to check reproducibility before Full. No direct evidence of reduced GPU memory usage.
