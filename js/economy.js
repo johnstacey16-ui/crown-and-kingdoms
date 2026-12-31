@@ -79,7 +79,7 @@ function populationSupportRoom(team,world=S){
  return civ===17?HUNNIC_SETTLEMENT.room:civ===21?10:5;
 }
 function populationSupportLabel(kind,team,world=S){
- return kind==='settlement'&&world?.civ?.[team]===21?'Settlement (+10 room)':kind==='outpost'&&populationSupportKind(team,world)==='outpost'?'Camp Outpost (+'+populationSupportRoom(team,world)+' room)':B[kind].n;
+ return kind==='farm'&&world?.civ?.[team]===52?'Pasture':kind==='settlement'&&world?.civ?.[team]===21?'Settlement (+10 room)':kind==='outpost'&&populationSupportKind(team,world)==='outpost'?'Camp Outpost (+'+populationSupportRoom(team,world)+' room)':B[kind].n;
 }
 const MILITARY_HOUSING=new Set(['bar','rng','stable','siege']);
 const capOf=t=>{

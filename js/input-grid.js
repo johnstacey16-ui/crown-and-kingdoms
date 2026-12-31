@@ -9,7 +9,7 @@ const pcGrid=(()=>{
  const train={
   tc:['vil'],bar:['mil legionary champi','spear','varangian','eagleScout eagle','templeGuard ibirapema'],rng:['arc xbow','skirm','cavarch mountedXbow bolas','hcan','eled'],
   stable:['scout winged camelscout','knight shrivamsha','camel','batele','steppe'],
-  siege:['ram','mang','scor','bomb houfnice','siegeTower'],castle:['unique','treb','petard'],
+  siege:['ram','mang','scor','bomb houfnice','siegeTower'],castle:['unique','treb','petard','mountedTreb'],
   monastery:['mon','templeGuard'],fchurch:['mon','warpriest'],market:['cart'],dock:['fish','cog','trn','gal',null,'fire','demo','cgal dromon catapultGalleon louChuan','hulk longship turtle caravel thirisadai'],
   krepost:['konnik'],donjon:['serjeant']
  };
@@ -30,7 +30,7 @@ const pcGrid=(()=>{
   univ:{q:'mas arch',w:'crane',e:'fw',r:'gtow keep',t:'slit',
    a:'murderHoles',s:'ballistics',d:'chem',f:'bombardTower',g:'siegeEngineers',
    z:'careening dryDock',x:'clinkerConstruction carvelHull',c:'heatedShot'},
-  mill:{q:'coll plow crop'},folwark:{q:'coll plow crop'},lumber:{q:'axe saw twoManSaw'},
+  mill:{q:'coll plow crop domestication pastoralism transhumance'},folwark:{q:'coll plow crop'},lumber:{q:'axe saw twoManSaw'},
   mine:{q:'gmine veinSurvey',w:'smine quarryHaulage'},
   settlement:{q:'coll plow crop',w:'axe saw twoManSaw',e:'gmine veinSurvey',r:'smine quarryHaulage',a:'pike halb',s:'elsk'},
   smith:{q:'atkR bodkin atkR2',w:'armR armR2 armR3',a:'forging ironCasting blastFurnace',s:'armI armI2 armI3',d:'armC armC2 armC3'}
@@ -70,7 +70,7 @@ const pcGrid=(()=>{
    return;
   }
   const values=train[kind]?.[rows.indexOf(key)];
-  if(values==='unique')return options.find(o=>o.type==='train'&&!['knight','petard','treb','mercKipchak'].includes(o.value));
+  if(values==='unique')return options.find(o=>o.type==='train'&&!['knight','petard','treb','mercKipchak','mountedTreb'].includes(o.value));
   return find(options,'train',values)||find(options,'research',upgrades[kind]?.[key]);
  }
  function construction(options,page,key){

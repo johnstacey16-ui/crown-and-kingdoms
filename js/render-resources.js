@@ -124,7 +124,16 @@ function drawHerdable(g,x,y,width,flip){
  oval(13,-13,.9,.9,'#fff');
  g.restore();
 }
+function paintPasture(g,amount){
+ g.save();pg(g,[[0,4],[30,-9],[0,-23],[-30,-9]],lin(g,0,-23,0,4,'#87a65e','#456139'),'#293e2b',1);
+ for(const [x,y] of [[-26,-9],[-13,-15],[0,-21],[13,-15],[26,-9],[-13,-2],[0,4],[13,-2]]){g.strokeStyle='#74522f';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x,y-5);g.stroke()}
+ g.strokeStyle='#ac8957';g.lineWidth=1.6;g.beginPath();g.moveTo(-26,-13);g.lineTo(0,-25);g.lineTo(26,-13);g.lineTo(0,0);g.closePath();g.stroke();
+ const positions=[[-12,-12],[3,-15],[13,-7],[-5,-5],[-18,-7],[4,-10],[1,0],[16,-11],[-5,-17]];
+ for(let i=0;i<Math.min(positions.length,Math.ceil(amount/115));i++){const [x,y]=positions[i];g.fillStyle='#e4d7b3';g.beginPath();g.ellipse(x,y-2,4.2,2.8,0,0,7);g.fill();g.fillStyle='#4b3d30';g.fillRect(x+2,y-4,2.5,2.5);g.fillRect(x-2,y,1,2);g.fillRect(x+1,y,1,2)}
+ g.restore();
+}
 function drawNode(n){const P=w2s(n.x+.5,n.y+.5),v=hsh(n.x,n.y),i=n.y*W+n.x;X.globalAlpha=S.vs[i]?1:.65;
+if(n.pasture){const rank=Math.min(9,Math.ceil(n.amt/115));const art=spr('pasture|'+rank,70,45,g=>paintPasture(g,rank*115));blit(art,P[0],P[1]+4*zm,70,45,false);X.globalAlpha=1;return;}
 if(n.herdable===1){drawHerdable(X,P[0],P[1]+4*zm,36*zm,v<.5);X.globalAlpha=1;return}
 const painted=paintedEnvironmentFrame(n,S.t)||paintedResourceFrame(n.k,n.x,n.y,n.an||n.fi||n.fm||n.trap,resourceVisualAmount(n,!!S.vs[i]))||(ASSET.n?assetFrame(n.fm?'bld_farm':n.k==='w'?'node_tree':'none',n.t||0,0,0,gt):null);if(painted?.painted){const f=painted.f,sc=paintedResourceWidth(n,painted)/(painted.referenceWidth||f.w)*zm,flip=!n.fm&&v<.5,
  dx=flip?-f.ax*sc:P[0]-f.ax*sc,dy=flip?-f.ay*sc:P[1]+4*zm-f.ay*sc;

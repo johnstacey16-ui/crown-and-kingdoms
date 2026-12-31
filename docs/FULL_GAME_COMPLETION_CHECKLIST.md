@@ -114,6 +114,8 @@ The source owners are `js/civilizations.js` (definitions), `js/kingdom.js` (elig
 
 | 51 | Jurchens | 31 Dec PARTIAL. Iron Pagoda (charge block), Grenadier, Lou Chuan dual targeting, early Siege Engineers, discounted faster upgrades, mounted tempo, gunpowder sight, Fortified Bastions, Thunderclap Bombs. | Shared meat decay and friendly fire absent; original provisional blast/ship arrow tuning and defense grouping; source [official faction](https://www.ageofempires.com/games/aoeiide/civilizations/jurchens/) and [pinned game data](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json); dedicated motion and Elite art missing; scenarios and hardware open. |
 
+| 52 | Khitans | 31 Dec PARTIAL. Two-worker renewable Pasture food plots, three paid upgrades, Liao Dao and Elite with timed wounds, Mounted Trebuchet with persistent hostile-only fire, doubled melee research, faster recruitment/ranks, early discounted Heavy Cavalry Archer, allied infantry counter, Lamellar Armor and Ordo Cavalry. [Faction](https://www.ageofempires.com/games/aoeiide/civilizations/khitan/) and [source data](https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json). | Pasture shares game field footprint and instantaneous placement; existing-plot upgrade grants and direct gathering are provisional original tuning. Dedicated motion and Elite art missing; scenario, shared ship grades, balance and Xbox acceptance open. |
+
 ### Series S checks for the first rank batch
 
 The first batch covers unique troop names on the peer map, Elite Ghulam portraits and the Elite Caravel and Turtle Ship. The ships retain their painted motion and gain individual rank details. The Ghulam uses its in-game shield on its portrait. Dedicated Elite sheets remain outstanding.
@@ -131,7 +133,7 @@ The named medieval-roster gaps below are checked against the active roster by `t
 
 | Existing AUD scope | Missing content | Acceptance |
 | --- | --- | --- |
-| AUD-036 | Shu, Wei, Wu, Khitans | Four remaining factions, regional units, passive leaders/abilities as applicable, their mechanics and original scenarios |
+| AUD-036 | Shu, Wei, Wu | Three remaining factions, regional units, passive leaders/abilities as applicable, their mechanics and original scenarios |
 | AUD-036 | Last Chieftains remaining content | Dedicated architecture, missing painted art and original scenarios; playable faction rules above remain partial |
 | AUD-036 | Viking Sagas remaining content | Original regional architecture, painted unit art, exact naval and faction mechanics and original scenarios |
 | AUD-038 | Return of Rome ruleset | Entire separate antiquity ruleset: 17 reference civilizations, ages, unit/building/economy/research/AI data and original campaigns; medieval Romans are not this ruleset |

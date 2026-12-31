@@ -222,7 +222,13 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  fx:t=>{},
  ut:{k:'ut51',n:'Fortified Bastions',cost:{f:350,w:250},t:40,age:2,fx:t=>{}},
  ut2:{k:'ut51p',n:'Thunderclap Bombs',cost:{f:900,g:600},t:50,age:3,fx:t=>{}},
- elite:{k:'eliteIronPagoda',n:'Elite Iron Pagoda',cost:{f:950,g:550},t:45,age:3,hpb:{ironPagoda:25},atkb:{ironPagoda:1},armor:{m:1}}}];
+ elite:{k:'eliteIronPagoda',n:'Elite Iron Pagoda',cost:{f:950,g:550},t:45,age:3,hpb:{ironPagoda:25},atkb:{ironPagoda:1},armor:{m:1}}},
+{n:'Khitans',uu:'liaoDao',earlyResearch:{techs:['heavyCavArch']},teamEconomic:{infantryRangedAttack:2},
+ d:'Pastures replace farms and support two workers. Melee Blacksmith attack upgrades have doubled effects. Scout Cavalry, Spearmen and Skirmishers train and upgrade 15% faster. Heavy Cavalry Archer available in Castle Age at half cost. Allied infantry gain 2 attack against ranged soldiers.',
+ fx:t=>{},
+ ut:{k:'ut52',n:'Lamellar Armor',cost:{f:450,g:300},t:45,age:2,fx:t=>{}},
+ ut2:{k:'ut52p',n:'Ordo Cavalry',cost:{f:600,g:300},t:45,age:3,fx:t=>{}},
+ elite:{k:'eliteLiaoDao',n:'Elite Liao Dao',cost:{f:800,g:650},t:45,age:3,hpb:{liaoDao:10},atkb:{liaoDao:4}}}];
 CIV.forEach(c=>{TE[c.ut.k]=c.ut;if(c.ut2)TE[c.ut2.k]=c.ut2;if(c.elite)TE[c.elite.k]=c.elite});
 // Already paid Castle research can finish in older saves.
 TE.ut8={k:'ut8',n:'Zealotry',cost:{f:300,g:250},t:50,age:2,hpb:{camel:20,mamel:20}};
@@ -289,7 +295,7 @@ function eliteUniqueUnitAppearance(k,t,world=S){
  return !!eliteUniqueUnitUpgrade(k,t,world);
 }
 // Modeled land units whose pinned armour data includes Siege Weapon (20).
-const LAND_SIEGE_WEAPONS=new Set(['rocketCart','siegeTower','ram','mang','scor','treb','bomb','houfnice','ballistaEle','orgun','husswagon']);
+const LAND_SIEGE_WEAPONS=new Set(['mountedTreb','rocketCart','siegeTower','ram','mang','scor','treb','bomb','houfnice','ballistaEle','orgun','husswagon']);
 function civilizationUniqueUnitTargetBonus(a,target){
  if(a?.k==='mgd'&&!target.s){
   if(!LAND_SIEGE_WEAPONS.has(target.k))return 0;

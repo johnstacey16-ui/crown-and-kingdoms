@@ -109,11 +109,11 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Shared naval ranks, base 6629f0e, source tree 7d278d138c5c. Use one hull-profile owner with per-faction capped lines. Maintain original paid work and living wounds, migrate old rank purchases once, apply ship discounts after source base prices. Remaining fleet cohorts and physical/play acceptance stay open.
 
-2026-12-31 · Muisca integration, base c4064bf, source tree 594ec28d7630. Share regional rules without leaking personal bonuses. Test paid ranks, source yield, healing and tempo in AI, authority and saves. Provisional tuning and art/device gaps remain.
+2026-12-31 · Muisca rule-sharing and tests archived at b586faf086daa8f1b241bc79c061036d170405f8.
 
 2026-12-31 · Tupi: paid pairs reserve one slot; archive at b586faf086daa8f1b241bc79c061036d170405f8.
 
-2026-12-31 · Danes: loot once at destruction, food bonus on deposit; targeted torch and wound bonus survive save/hash. Record source gaps.
+2026-12-31 · Danes: loot once, deposit bonuses and saved charge.
 
 2026-12-31 · Saxons: use projected live structures for discounts; preserve dropsite grant and javelin cooldown in save/hash.
 
@@ -122,3 +122,5 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · b586faf: contact-sheet fallback keys must match inventoried, explicitly queued missing art exactly; exercise every team, pose and facing without mutating the world. Raster availability and art acceptance remain separate.
 
 2026-12-31 · Jurchens base 570c685: charge blocks only genuine melee; ships snapshot target-dependent attack type, shared blast finalizer triggers once; early research uses the common policy. Document shared-rule gaps.
+
+2026-12-31 · Khitans base 66127bd: renewable plots carry their own capacity/worker rules; area fire and wounds are persistent, bounded and diplomacy-safe. Preserve current-build saves and exact source gaps.

@@ -48,6 +48,7 @@
           context.fillStyle=resourceColors[n.kind];
           const size=Math.max(1,Math.min(5,sx*.65));
           context.fillRect(px+(sx-size)/2,py+(sy-size)/2,size,size);
+        }else if(n?.pasture&&sx>=3&&typeof paintPasture==='function'){context.save();try{context.translate(px+sx/2,py+sy);context.scale(sx/60,sx/60);paintPasture(context,n.amount)}finally{context.restore()}
         }else if(n?.herdable&&sx>=3&&typeof drawHerdable==='function'){
           drawHerdable(context,px+sx/2,py+sy,Math.max(10,sx*1.25),false);
         }else if(n&&sx>=3){
@@ -77,6 +78,7 @@
         if((terrain||n)&&!visible.has(tile.index)){context.fillStyle='rgba(5,12,15,.65)';context.fillRect(px,py,sx+.4,sy+.4);}
       }
       if(!tactical)return;
+      for(const z of field.khitansFire||[]){context.fillStyle='rgba(222,101,40,.36)';context.beginPath();context.ellipse(z.x*sx,z.y*sy,sx*.7,sy*.7,0,0,Math.PI*2);context.fill()}
       for(const p of field.projectiles||[]){
         if(typeof drawProjectileArtwork==='function'){const heading=p.heading??0;drawProjectileArtwork(context,p.x*sx,p.y*sy-5,Math.atan2(Math.sin(heading)*sy,Math.cos(heading)*sx),p.style,field.time,Math.max(.6,Math.min(1.25,sx/9)));}
         else{context.fillStyle='#ffe6a4';context.beginPath();context.arc(p.x*sx,p.y*sy,2,0,Math.PI*2);context.fill();}

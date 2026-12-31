@@ -553,6 +553,24 @@
       "deathArt": "base-art fall transform"
     },
     {
+      "kind": "liaoDao",
+      "name": "Liao Dao",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
+      "kind": "mountedTreb",
+      "name": "Mounted Trebuchet",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
       "kind": "ironPagoda",
       "name": "Iron Pagoda",
       "paintedBase": false,
@@ -1732,14 +1750,14 @@
     {
       "category": "Unit base artwork",
       "state": "present",
-      "evidence": "115 playable kinds; see catalogue",
+      "evidence": "117 playable kinds; see catalogue",
       "remaining": "play-scale faction/direction review"
     },
     {
       "category": "Unit animation",
       "state": "partial",
-      "evidence": "93 of 115 kinds have painted multi-frame movement/activity art",
-      "remaining": "22 kinds, independent directions, work variants and dedicated death sheets"
+      "evidence": "93 of 117 kinds have painted multi-frame movement/activity art",
+      "remaining": "24 kinds, independent directions, work variants and dedicated death sheets"
     },
     {
       "category": "Elite unit visuals",

@@ -610,7 +610,7 @@ test('Coastal siege AI buys the actual Catapult Galleon without Chemistry',()=>{
 
 test('Medium and Heavy Warships are shared in the newly ported navies, with source exceptions',()=>{
  const c=fixture();
- const cohort=[7,19,20,21,27,31,45,46,47,48,49,50,51];
+ const cohort=[7,19,20,21,27,31,45,46,47,48,49,50,51,52];
  assert.deepEqual(asJSON(c("Array.from(CIV.keys()).filter(id=>trOf(dock,[id],[{}],[3]).includes('hulk'))")),cohort);
  for(const id of cohort){
   c(`S.civ[0]=${id};S.age[0]=1;S.tech[0]={};S.us=[];S.res[0]={f:10000,w:10000,g:10000,s:10000};dock.q=[];dock.rs=null;otherDock.q=[];otherDock.rs=null;globalThis.h=addU(0,'hulk',30,30);globalThis.g=addU(0,'gal',31,30);globalThis.f=addU(0,'fire',32,30);h.hp-=5;g.hp-=5;f.hp-=5`);

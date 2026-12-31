@@ -82,7 +82,7 @@
         if(sight[i])field.visible.push(i);
         const node=sight[i]?world.nd?.[i]:null;
         field.tiles.push({index:i,water:world.wt?.[i]===1?1:world.wt?.[i]===2?2:0,elevation:world.el?.[i]||0,
-          node:node&&node.amt>0&&['w','f','g','s'].includes(node.k)?{id:node.netId,owner:node.t,kind:node.k,amount:node.amt,fish:!!node.fi,...(node.shoreFish===1?{shoreFish:true}:{}),farm:!!node.fm,animal:!!node.an,...(node.herdable===1?{herdable:true}:{}),trap:!!node.trap}:null});
+          node:node&&node.amt>0&&['w','f','g','s'].includes(node.k)?{id:node.netId,owner:node.t,kind:node.k,amount:node.amt,fish:!!node.fi,...(node.shoreFish===1?{shoreFish:true}:{}),farm:!!node.fm,...(node.pasture===true?{pasture:true}:{}),animal:!!node.an,...(node.herdable===1?{herdable:true}:{}),trap:!!node.trap}:null});
       }
       for(const e of [...world.us,...world.bs])if(e&&e.hp>0&&position(e)&&!e.ld){
         if(e.t===team){field.health[e.netId]={hp:e.hp,maxHp:e.mh||Math.max(e.hp,unitMaxHealth(e.k,e.t,world,e.mercKipchak))};
@@ -104,6 +104,7 @@
       if(!q.m&&position(point)&&(!q.c||(point.hp>0&&!point.ld))&&sight[Math.floor(point.y)*width+Math.floor(point.x)])
         view.battlefield.relics.push({x:point.x,y:point.y,carried:!!q.c,...(q.c?{}:{id:'r'+index})});
     }
+    if(sight)for(const z of world.khitansFire||[])if(position(z)&&sight[Math.floor(z.y)*width+Math.floor(z.x)])(view.battlefield.khitansFire||=[]).push({x:z.x,y:z.y});
     if(sight)for(const p of world.pj||[])if(p&&!p.dead&&position(p)&&sight[Math.floor(p.y)*width+Math.floor(p.x)])view.battlefield.projectiles.push({x:p.x,y:p.y,
       style:typeof projectileVisualStyle==='function'?projectileVisualStyle(p.a?.k,p.a?.louStone):'arrow',heading:typeof projectileVisualHeading==='function'?projectileVisualHeading(p):null});
     return view;

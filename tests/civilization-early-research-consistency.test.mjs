@@ -2066,3 +2066,68 @@ test('Louchuan uses distinct target profiles and Thunderclap affects only hostil
  const fh=run('friend.hp'),eh=run('foe.hp');run('finishCombatDeath(foe,gr)');assert.equal(run('foe.hp'),eh-6);assert.equal(run('friend.hp'),fh);
  run('finishCombatDeath(foe,gr)');assert.equal(run('foe.hp'),eh-6);
 });
+
+test('Khitans offer source regional troops, early Heavy Cavalry Archer and correctly restricted research',()=>{
+ const run=game();
+ run("S.civ=[52,0];S.age=[2,2];S.tech=[{},{}];globalThis.castle=addB(0,'castle',40,15,true);globalThis.range=addB(0,'rng',45,22,true);globalThis.dock=addB(0,'dock',50,24,true);globalThis.siege=addB(0,'siege',36,25,true);globalThis.mill=addB(0,'mill',14,20,true)");
+ assert.equal(run("trOf(castle).includes('liaoDao')&&trOf(castle).includes('mountedTreb')&&trOf(stable).includes('camel')&&trOf(stable).includes('steppe')&&!trOf(stable).includes('knight')"),true);
+ assert.equal(run("trOf(bar).includes('fireLancer')&&trOf(siege).includes('rocketCart')&&!trOf(siege).includes('mang')&&!trOf(siege).includes('bomb')"),true);
+ assert.equal(run("rsOf(mill).includes('domestication')&&!rsOf(mill).includes('coll')&&rsOf(range).includes('heavyCavArch')&&rsOf(range).includes('thumb')"),true);
+ assert.equal(run("researchEffectiveAge(range,'heavyCavArch')"),2);
+ assert.equal(run("researchCost(range,'heavyCavArch').f"),run("Math.round(TE.heavyCavArch.cost.f/2)"));
+ assert.equal(run("unitTrainingUnlock(castle,'mountedTreb').state"),'locked');
+ assert.equal(run("research(range,'heavyCavArch')"),true);run("upB(range,TE.heavyCavArch.t+1)");
+ assert.equal(run("S.tech[0].heavyCavArch"),1);
+ assert.equal(run("civilizationResearchRate(bar,'pike')"),1.15);
+ assert.equal(run("trainRate(bar,'spear')"),1.15);
+ assert.equal(run("trainRate(stable,'camel')"),1);
+ run("S.civ[0]=0");assert.equal(run("trOf(castle).includes('mountedTreb')||rsOf(mill).includes('domestication')"),false);
+});
+
+test('Khitan Pastures use a two-worker renewable source with real paid upgrades and saved ownership',()=>{
+ const run=game();
+ run("S.civ=[52,0];S.age=[3,3];S.tech=[{},{}];S.nodes=[];globalThis.mill=addB(0,'mill',14,20,true);globalThis.pasture=plantFarm(0,20,20);globalThis.farm=plantFarm(1,24,20)");
+ assert.equal(run('pasture.pasture'),true);assert.equal(run('pasture.amt'),345);assert.equal(run('farm.amt'),175);
+ assert.equal(run("civilizationBuildingCost('farm',0).w"),110);assert.equal(run("populationSupportLabel('farm',0)"),'Pasture');
+ assert.equal(run("CK_GAME_COMMANDS.buildOptions(S,0).flat().find(x=>x.value==='farm').label"),'Pasture');assert.equal(run("CK_GAME_COMMANDS.buildOptions(S,0).flat().find(x=>x.value==='farm').cost.w"),110);
+ run("globalThis.w1=addU(0,'vil',20.5,20.5);globalThis.w2=addU(0,'vil',20.5,20.5);globalThis.w3=addU(0,'vil',20.5,20.5);globalThis.enemy=addU(1,'vil',20.5,20.5);w1.o=w2.o='g';w1.tg=w2.tg=pasture;w1.ct=w2.ct='f'");
+ assert.equal(run('resourceHasWorksite(w1,pasture)&&resourceHasWorksite(w2,pasture)'),true);
+ assert.equal(run('resourceHasWorksite(w3,pasture)||resourceHasWorksite(enemy,pasture)'),false);
+ const food=run('S.res[0].f');run('upU(w1,1);upU(w2,1)');
+ assert.ok(run('S.res[0].f')>food);
+ assert.ok(Math.abs(run('S.res[0].f')-food-(345-run('pasture.amt')))<1e-8);
+ const old=run('pasture.amt');assert.equal(run("research(mill,'domestication')"),true);run("upB(mill,21)");
+ assert.equal(run('pasture.amt'),old+25);assert.equal(run('plantFarm(0,21,20).amt'),460);assert.equal(run('farm.amt'),175);
+ assert.equal(run("saveG(false,'pasture')&&loadG(false,'pasture')"),true);
+ assert.equal(run('S.nodes.find(n=>n.x===20&&n.y===20).pasture'),true);
+});
+
+test('Liao Dao wound persists, Lamellar reflection does not recurse, and Ordo cavalry heals in combat',()=>{
+ const run=game();
+ run("S.civ=[52,0];S.age=[3,3];S.tech=[{forging:1,ironCasting:1,ut52:1},{}];globalThis.castle=addB(0,'castle',40,15,true);globalThis.liao=addU(0,'liaoDao',20,20);globalThis.enemy=addU(1,'mil',21,20);globalThis.arch=addU(1,'arc',26,20)");
+ assert.equal(run("meleeResearchAttackBonus(S.tech[0],'liaoDao',0)"),4);
+ assert.equal(run("combatArmor(liao,'m')"),3);assert.equal(run("combatArmor(liao,'p')"),1);
+ const ep=run('enemy.hp'),hp=run('liao.hp');run('dmgT(enemy,liao)');assert.equal(run('enemy.hp'),ep-(hp-run('liao.hp'))*.25);
+ const archerHP=run('arch.hp');run('dmgT(arch,liao)');assert.equal(run('arch.hp'),archerHP);
+ run('dmgT(liao,enemy)');assert.equal(run('enemy.liaoWounds.length'),1);
+ const before=run('enemy.hp');run('tickLiaoWounds(enemy,1)');assert.equal(run('enemy.hp'),before-3);
+ assert.equal(run("saveG(false,'wounds')&&loadG(false,'wounds')"),true);
+ run("globalThis.enemy=S.us.find(u=>u.k==='mil'&&u.t===1);globalThis.liao=S.us.find(u=>u.k==='liaoDao');globalThis.castle=S.bs.find(b=>b.k==='castle')");
+ assert.equal(run('enemy.liaoWounds[0].left'),2);
+ assert.equal(run("research(castle,'eliteLiaoDao')"),true);run('upB(castle,46)');assert.equal(run('mhp(liao)'),85);
+ run("S.tech[0].ut52p=1;globalThis.scout=addU(0,'scout',30,30);globalThis.rival=addU(1,'mil',30.5,30);scout.hp-=12;scout.o='a';scout.tg=rival;scout.cd=4");
+ const sh=run('scout.hp');run('upU(scout,1)');assert.equal(run('scout.hp'),sh+run('mhp(scout)')*1.5/60);
+});
+
+test('Mounted Trebuchet fire zones persist in save/hash and affect later entrants without stacking',()=>{
+ const run=game();
+ run("S.civ=[52,0];S.age=[3,3];S.tech=[{},{}];globalThis.treb=addU(0,'mountedTreb',20,20);globalThis.enemy=addU(1,'mil',27,20);globalThis.ally=addU(0,'mil',27,21)");
+ assert.equal(run('attackRange(treb)'),10);assert.equal(run('attackMinimumRange(treb)'),3);
+ assert.equal(run("orderGroundAttack([treb],{x:27.2,y:20.2},0)"),true);
+ run('updateGroundAttack(treb,1);pjs(5)');assert.equal(run('S.khitansFire.length'),1);
+ run("enemy.x=27.8;enemy.y=20.2;ally.x=27.3;ally.y=20.2;addKhitanFire(treb,27.65,20.2)");
+ assert.equal(run('S.khitansFire.length'),2);
+ const before=run('enemy.hp'),friendly=run('ally.hp');run('tickKhitanFire(1)');assert.equal(run('enemy.hp'),before-2);assert.equal(run('ally.hp'),friendly);
+ const h=run('CK_SIM_SYNC.worldCheckpoint(S,1).hash');run('S.khitansFire[0].left-=1');assert.notEqual(run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),h);
+ assert.equal(run("saveG(false,'fire')&&loadG(false,'fire')"),true);assert.equal(run('S.khitansFire[0].left'),6);
+});
