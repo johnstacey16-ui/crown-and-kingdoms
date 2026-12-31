@@ -337,7 +337,7 @@ function battleRenderer(){
 function currentBattleReport(){
  return typeof S!=='undefined'&&S&&perfTestMatch&&['play','pause'].includes(mode)&&!window.CK_NET?.isRunning?.()&&battleReports.get(S);
 }
-function saveBattleReport(reason,frame,force=false){
+function saveBattleReport(reason,frame,force=false,surfaces=null){
  const r=currentBattleReport();
  if(!r)return;
  const now=Date.now();
@@ -346,10 +346,10 @@ function saveBattleReport(reason,frame,force=false){
  try{
   r.units=S.us.length;r.buildings=S.bs.length;
   r.readMode=typeof UNIT_READ_MODE==='undefined'?'default':UNIT_READ_MODE||'default';
-  const stats=frame||graphicsSurfaceEstimate();
+  const stats=surfaces||frame||graphicsSurfaceEstimate();
   r.memory=stats.liveCanvases+' canvases · graphics est. '+(stats.nativeEstimateBytes/1048576).toFixed(1)+' MiB';
   r.savedAt=now;r.reason=reason;
-  if(reason==='context lost')r.loss={at:now,frame:r.frame,memory:r.memory};
+  if(reason==='context lost')r.loss={at:now,frame:r.frame,memory:r.memory,renderer:r.renderer};
   r.status='saved';
   localStorage.setItem(battleReportKey,JSON.stringify(r));
  }catch(_){r.status='save failed'}
@@ -361,6 +361,18 @@ function startBattleReport(size){
  r.renderer=battleRenderer();
  saveBattleReport('paused',null,true);
 }
+function formatBattleReport(report){
+ if(!report)return 'No Large Battle Test saved on this origin.';
+ const lines=['Large Battle Test · '+new Date(report.savedAt).toISOString(),
+  report.size+' · '+report.units+' units · '+report.buildings+' buildings · '+report.reason,
+  'Adapter '+report.renderer,report.memory];
+ if(report.loss)lines.push('Context lost · '+new Date(report.loss.at).toISOString()+' · '+report.loss.memory);
+ const f=report.frame;
+ if(f?.interval>0)lines.push('Last completed frame · tick '+f.tick+' · '+(1000/f.interval).toFixed(2)+' FPS',
+  'Frame '+f.interval.toFixed(1)+' ms · draw '+f.drawMs.toFixed(1)+' ms · sim '+f.simMs.toFixed(1)+' ms');
+ else lines.push('No completed gameplay frame recorded.');
+ return lines.join('\n')+'\n\nDetails\n'+JSON.stringify(report,null,2);
+}
 if(typeof window!=='undefined'&&window.addEventListener){
  window.addEventListener('pagehide',()=>saveBattleReport('page hidden',null,true));
  // DOM output remains readable even if the game canvas cannot be restored.
@@ -369,7 +381,7 @@ if(typeof window!=='undefined'&&window.addEventListener){
   panel.style.cssText='position:fixed;inset:0;overflow:auto;white-space:pre-wrap;background:#111;color:white;z-index:99999;margin:0;padding:20px';
   try{
    const report=JSON.parse(localStorage.getItem(battleReportKey));
-   panel.textContent=report?'Large Battle Test · '+new Date(report.savedAt).toISOString()+'\n'+JSON.stringify(report,null,2):'No Large Battle Test saved on this origin.';
+   panel.textContent=formatBattleReport(report);
   }catch(_){panel.textContent='Battle report unavailable.'}
   document.body.appendChild(panel);
  }

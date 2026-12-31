@@ -311,6 +311,10 @@ function captureGraphicsTraceFrame(now,rafMs){
   zoom:zm,dpr:DPR,scale:perfRenderScale,recoveryScale:GRAPHICS_RECOVERY.scale,
   losses:GRAPHICS_RECOVERY.losses,mode,hidden:!!document.hidden,
   units:S?.us?.length||0,buildings:S?.bs?.length||0};
+ // Artwork can finish loading while the fixture is still paused. Reuse
+ // the trace inventory without replacing the last completed gameplay frame.
+ if(mode==='pause'&&perfTestMatch&&!GRAPHICS_RECOVERY.lost.size&&typeof saveBattleReport==='function')
+  saveBattleReport('paused',null,false,record);
  if(t.frame.battleDrawn)stageBattleSample(record);
  record.traceMs=performance.now()-start;
  if(t.frame.battleDrawn)battleTiming.pending.traceMs=record.traceMs;
@@ -421,7 +425,7 @@ function installCanvasRecovery(canvas){
   // Canvas2D restores by default. Do not call preventDefault.
   if(GRAPHICS_RECOVERY.lost.has(canvas))return;
   GRAPHICS_RECOVERY.lost.add(canvas);GRAPHICS_RECOVERY.losses++;
-  if(typeof saveBattleReport==='function')saveBattleReport('context lost',battleTiming.last,true);
+  if(typeof saveBattleReport==='function')saveBattleReport('context lost',null,true);
   persistGraphicsLoss(canvas);
   if(canvas===cv){
    GRAPHICS_RECOVERY.worldLost=true;

@@ -17,7 +17,7 @@ With acceleration **ON** (SraKmd_arden, hardware), John's canvas sprite test too
 3. Before starting another fixture, open `?battleReport=1` on the same origin and profile. The latest localStorage record (`ck_large_battle_latest_v1`) includes startup, the first completed frame, roughly one-second checkpoints, page exit and a retained context-loss snapshot. A hard crash can lose the last interval. Storage failures are shown in the overlay.
 4. Canvas count covers unique tracked surfaces including offscreen caches. Estimated MiB includes RGBA backing stores, decoded atlases, bitmap copies, tracked GL and tint buffers. Driver allocations, sharing and browser overhead are unknown. This is not measured VRAM.
 
-Local Node VM with stub browser APIs verified all three fixture counts, invalid-size fallback and simulated loss persistence. Browser and physical Series S checks pending.
+Local Node VM with stub browser APIs verified all three fixture counts, invalid-size fallback, adapter labels, storage failure, completed-frame reporting, paused memory refresh and simulated loss persistence. The paused inventory refreshes about once per second without replacing the last gameplay frame. The recovery page shows a short summary above the full data. Browser and physical Series S checks pending.
 
 ## Historical checkpoint · 31 December 2026 · single-unit health bars
 
