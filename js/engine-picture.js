@@ -313,7 +313,7 @@ function captureGraphicsTraceFrame(now,rafMs){
   units:S?.us?.length||0,buildings:S?.bs?.length||0};
  // Artwork can finish loading while the fixture is still paused. Reuse
  // the trace inventory without replacing the last completed gameplay frame.
- if(mode==='pause'&&perfTestMatch&&!GRAPHICS_RECOVERY.lost.size&&typeof saveBattleReport==='function')
+ if(mode==='pause'&&typeof saveBattleReport==='function'&&!GRAPHICS_RECOVERY.lost.size)
   saveBattleReport('paused',null,false,record);
  if(t.frame.battleDrawn)stageBattleSample(record);
  record.traceMs=performance.now()-start;
