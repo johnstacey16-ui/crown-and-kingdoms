@@ -183,7 +183,7 @@ test('older saves keep Hindustanis at ID 13 and exchange Japanese attack for shi
  const run=match(13,11);
  run(`S.tech[1].hpb.fish=0;
   S.tech[1].atkb={mil:2,spear:1,saml:1};
-  addU(1,'fish',18,18).hp=U.fish.hp-7;
+  addU(1,'fish',18,18).hp=BURMESE_FISHING_SHIP.hp-7;
   saveG(false,'legacy-japan');
   const saved=JSON.parse(localStorage.getItem('legacy-japan'));
   delete saved.japaneseBalance;
@@ -194,8 +194,8 @@ test('older saves keep Hindustanis at ID 13 and exchange Japanese attack for shi
   assert.equal(run("CIV[S.civ[0]].n"),'Hindustanis');
   assert.equal(run("unitTrainingCost(0,'vil').f"),46);
   assert.equal(run("['mil','spear','saml'].map(k=>S.tech[1].atkb[k]).join(',')"),'1,0,0');
-  assert.equal(run("S.us.find(u=>u.t===1&&u.k==='fish').hp"),run("2*U.fish.hp-7"));
-  assert.equal(run("addU(1,'fish',19,19).hp"),run("2*U.fish.hp"));
+  assert.equal(run("S.us.find(u=>u.t===1&&u.k==='fish').hp"),run("2*BURMESE_FISHING_SHIP.hp-7"));
+  assert.equal(run("addU(1,'fish',19,19).hp"),run("2*BURMESE_FISHING_SHIP.hp"));
   assert.equal(run("saveG(false,'current-japan')"),true);
  }
 });

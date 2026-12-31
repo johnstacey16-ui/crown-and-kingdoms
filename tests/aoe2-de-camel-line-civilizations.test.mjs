@@ -184,7 +184,7 @@ test('Imperial Camel combat and queued production survive a current-build reload
  c('upB(our,20)');
  assert.ok(c("S.us.some(u=>u.k==='camel'&&u.netId!==riderId&&u.hp===140)"));
  c("globalThis.knight=addU(1,'knight',20.5,19.5);globalThis.ship=addU(1,'gal',21.5,19.5);globalThis.mameluke=addU(1,'mamel',22.5,19.5);globalThis.worker=addU(1,'vil',23.5,19.5)");
- for(const [target,damage] of [['knight',24],['ship',16],['mameluke',24],['worker',8]]){
+ for(const [target,damage] of [['knight',24],['ship',17],['mameluke',24],['worker',8]]){
   c(target+'.hp=1000;dmgT(rider,'+target+')');
   assert.equal(1000-c(target+'.hp'),damage,target);
  }

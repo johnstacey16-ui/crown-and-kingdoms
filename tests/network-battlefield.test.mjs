@@ -749,8 +749,9 @@ test('Burmese Hulk tiers use authenticated Dock orders and project the researche
  c.run("S.civ=[27,0];S.age=[3,3];S.wt.fill(1);globalThis.harbour=addB(0,'dock',20,27,true);globalThis.foreign=addB(1,'dock',30,27,true)");
  const dock=c.run('harbour.netId'),foreign=c.run('foreign.netId');
  const send=(type,value,entity=dock,seat=0)=>c.act({type,entities:[entity],value},seat);
- assert.equal(send('train','hulk',foreign,1),false);
- assert.equal(send('research','warHulk',foreign,1),false);
+ assert.equal(send('train','hulk',foreign,0),false,'cannot train at another player dock');
+ assert.equal(send('train','hulk',foreign,1),true);
+ assert.equal(send('research','warHulk',foreign,0),false);
  const research=c.view(0).buildings.find(b=>b.id===dock).commands.filter(o=>o.type==='research');
  assert.equal(research.find(o=>o.value==='warHulk').label,'Medium Warships');
  assert.equal(research.find(o=>o.value==='carrack').label,'Heavy Warships');
@@ -789,7 +790,8 @@ test('Burmese University naval armour is paid once per tier and persists through
  const send=(key,b='univ',seat=0)=>c.act({type:'research',entities:[c.run(b+'.netId')],value:key},seat);
  assert.equal(send('careening'),false,'Castle Age required');
  assert.equal(send('careening','dock'),false,'University required');
- assert.equal(send('careening','foreign',1),false,'rollout is Burmese only');
+ assert.equal(send('careening','foreign',0),false,'foreign University remains unauthorized');
+ assert.equal(send('careening','foreign',1),true,'Franks have the source tech too');
  c.run('S.age[0]=2');
  const base=c.run('damage()'),melee=c.run("combatArmor(hulk,'m')"),transportArmor=c.run("combatArmor(transport,'p')");
  const funds=JSON.parse(c.run('JSON.stringify(S.res[0])'));
@@ -826,7 +828,8 @@ test('Burmese University ship speed upgrades stack on the current hull and survi
  assert.equal(send('clinkerConstruction'),false);
  c.run('S.age[0]=3');
  assert.equal(send('carvelHull'),false,'requires completed Clinker Construction');
- assert.equal(send('clinkerConstruction','foreign',1),false);
+ assert.equal(send('clinkerConstruction','foreign',0),false);
+ assert.equal(send('clinkerConstruction','foreign',1),true);
  assert.equal(send('clinkerConstruction'),true);
  c.run('upB(univ,49)');
  assert.deepEqual(speeds(),base);
@@ -866,7 +869,8 @@ test('Burmese fishing research changes live harvest and return capacity through 
  assert.equal(c.view(0).battlefield.attackers.includes(boat),false);
  assert.equal(c.act({type:'attack',entities:[boat],target:c.run('guestBoat.netId')}),false);
  assert.equal(send('fishingLines'),false);
- assert.equal(send('fishingLines','foreign',1),false);
+ assert.equal(send('fishingLines','foreign',0),false);
+ assert.equal(send('fishingLines','foreign',1),true);
  c.run('S.age[0]=1');
  assert.equal(c.act({type:'gather',entities:[c.run('boat.netId')],target:c.run('shoal.netId')}),true);
  const capacity=c.run('gatherCapacity(boat)'),base=c.run('harvest()');
@@ -920,7 +924,7 @@ test('Burmese Demolition Rafts upgrade independently and use wider live blasts',
  c.run(`globalThis.spare=addU(0,'demo',22,30);
   spare.o='a';spare.tg=targetShip;`);
  assert.equal(c.run('detonateShip(spare)'),true);
- assert.equal(c.run('mhp(targetShip)-targetShip.hp'),74);
+ assert.equal(c.run('mhp(targetShip)-targetShip.hp'),75);
  assert.equal(c.run('edgeShip.hp'),c.run('mhp(edgeShip)'));
  c.run('S.age[0]=2;targetShip.hp=mhp(targetShip)');
  assert.equal(send('research','warHulk'),true);
@@ -949,8 +953,8 @@ test('Burmese Demolition Rafts upgrade independently and use wider live blasts',
  assert.equal(c.act({type:'attack',entities:[raft],target:c.run('loadedTarget.netId')}),true);
  c.run('upU(loadedRaft,1/30)');
  assert.equal(c.run('loadedRaft.hp'),0);
- assert.equal(c.run('mhp(loadedTarget)-loadedTarget.hp'),94);
- assert.equal(c.run('mhp(loadedEdge)-loadedEdge.hp'),94);
+ assert.equal(c.run('mhp(loadedTarget)-loadedTarget.hp'),95);
+ assert.equal(c.run('mhp(loadedEdge)-loadedEdge.hp'),95);
  assert.equal(c.run('loadedFriendly.hp'),c.run('mhp(loadedFriendly)'));
 });
 
@@ -1102,7 +1106,7 @@ test('Burmese Cannon Galleons use the paid Elite tier in production and projecti
  assert.equal(send('research','eliteCgal'),false);
  c.run('fort.hp=fort.mh;gun.x=22;gun.cd=0;upU(gun,1/30);pjs(2)');
  assert.equal(c.run('fort.mh-fort.hp'),333);
- assert.equal(c.run('mhp(edge)-edge.hp'),59);
+ assert.equal(c.run('mhp(edge)-edge.hp'),60);
  assert.equal(c.run('outside.hp'),c.run('mhp(outside)'));
  assert.equal(c.run("saveG(false,'ck-burmese-cgal')&&loadG(false,'ck-burmese-cgal')"),true);
  c.run(`globalThis.gun=S.us.find(u=>u.netId===${JSON.stringify(gun)})`);
@@ -1134,7 +1138,7 @@ test('Burmese Trade Cogs train with the updated hull and complete a saved voyage
  c.run("upB(harbour,1);globalThis.cog=S.us.find(u=>u.k==='cog'&&u.t===0)");
  const id=c.run('cog.netId');
  assert.deepEqual(Array.from(c.run("[mhp(cog),unitSpeed(cog),unitSight(cog),combatArmor(cog,'m'),combatArmor(cog,'p')]")),[80,1.65,6,0,6]);
- assert.equal(c.run('mhp(foreignCog)'),65);
+ assert.equal(c.run('mhp(foreignCog)'),80);
  assert.equal(c.view(0).battlefield.attackers.includes(id),false);
  assert.equal(c.run("cog.tradeDestKey==='1:dock:44:28'"),true);
  assert.equal(order('research','caravan',market),false,'Castle Age is required');
@@ -1143,7 +1147,7 @@ test('Burmese Trade Cogs train with the updated hull and complete a saved voyage
  for(const tech of ['navalAtk','navalHull']){
   assert.equal(order('research',tech),false);
   assert.equal(c.run(`technologyTreeModel(0).buildings.find(b=>b.id==='dock').research.some(t=>t.id==='${tech}')`),false);
-  assert.equal(c.run(`technologyTreeModel(1).buildings.find(b=>b.id==='dock').research.some(t=>t.id==='${tech}')`),true);
+  assert.equal(c.run(`technologyTreeModel(1).buildings.find(b=>b.id==='dock').research.some(t=>t.id==='${tech}')`),false);
  }
  for(const tech of ['careening','dryDock','clinkerConstruction','carvelHull']){
   assert.equal(order('research',tech,univ),true);
@@ -1349,7 +1353,7 @@ test('transport boarding and visible-shore landings preserve manifests, ownershi
  assert.equal(c.act({type:'garrison',entities:ids,target:ship}),true);
  c.run('upU(worker,1/30);upU(soldier,1/30)');
  assert.equal(c.run('ship.cg.length'),2);
- const order={type:'disembark',entities:[ship],point:{x:30.5,y:29.5}};
+ const order={type:'disembark',entities:[ship],point:{x:28.5,y:29.5}};
  const initial=c.worldHash();
  assert.equal(c.act({...order,point:{x:60,y:60}}),false);
  assert.equal(c.act({...order,point:{x:30.5,y:32.5}}),false);
@@ -1365,14 +1369,14 @@ test('transport boarding and visible-shore landings preserve manifests, ownershi
 
 for(const {name,civ,age,cost,time,hp,speed,sight,armor,capacity} of [
  {name:'Burmese',civ:27,age:0,cost:125,time:46,hp:70,speed:1.45,sight:5,armor:2,capacity:20},
- {name:'Saracen',civ:8,age:1,cost:100,time:14,hp:160,speed:1.8,sight:8,armor:2,capacity:25}
+ {name:'Saracen',civ:8,age:0,cost:125,time:46,hp:140,speed:1.45,sight:5,armor:2,capacity:40}
 ]){
 test(`${name} transports board, save and land a full ${capacity}-unit manifest`,()=>{
  const c=fixture();
  c.run(`S.civ=[${civ},0];S.age=[${age},1];
   for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;
   globalThis.dock=addB(0,'dock',20,29,true);
-  for(let i=0;i<6;i++)addB(0,'house',18+i*2,20,true);
+  for(let i=0;i<12;i++)addB(0,'house',18+i*2,20,true);
   globalThis.ship=addU(0,'trn',24.5,30.5);
   globalThis.foreign=addU(1,'trn',28.5,30.5);
   globalThis.crew=Array.from({length:${capacity+1}},()=>addU(0,'mil',24.5,29.5));`);
@@ -1381,7 +1385,7 @@ test(`${name} transports board, save and land a full ${capacity}-unit manifest`,
  assert.equal(c.act({type:'train',entities:[c.run('dock.netId')],value:'trn'}),true);
  assert.equal(c.run('dock.q[0].t'),time);
  assert.equal(c.run('S.res[0].w'),2000-cost);
- assert.deepEqual(Array.from(c.run("[mhp(ship),unitSpeed(ship),unitSight(ship),combatArmor(ship,'p'),transportCapacity(ship),transportCapacity(foreign)]")),[hp,speed,sight,armor,capacity,5]);
+ assert.deepEqual(Array.from(c.run("[mhp(ship),unitSpeed(ship),unitSight(ship),combatArmor(ship,'p'),transportCapacity(ship),transportCapacity(foreign)]")),[hp,speed,sight,armor,capacity,20]);
  assert.equal(c.view(0).battlefield.health[ship].maxHp,hp);
  if(civ===27){
   assert.equal(c.view(0).battlefield.attackers.includes(ship),false);
@@ -1399,7 +1403,7 @@ test(`${name} transports board, save and land a full ${capacity}-unit manifest`,
  assert.equal(c.run('loaded.hp'),hp-17);
  const landing={type:'disembark',entities:[ship],point:{x:25.5,y:29.5}};
  const finish=()=>c.run("for(let i=0;i<500&&loaded.o==='U';i++)upU(loaded,1/30)");
- c.run("for(let x=19;x<=31;x++)addB(1,'wall',x,28,true)");
+ c.run("for(let x=16;x<=35;x++)addB(1,'wall',x,28,true)");
  assert.equal(c.act(landing),true);
  finish();
  assert.ok(c.run(`loaded.cg.length>0&&loaded.cg.length<${capacity}`),'partial shore keeps overflow aboard');

@@ -152,8 +152,9 @@ if(u.o==='U'){
  // Full-size transports can use connected land immediately behind the beach.
  // Keep any overflow aboard when terrain or other units block the landing.
  if(transportCapacity(u)>U.trn.cap){
-  const nearOrder=(x,y)=>Math.hypot(x+.5-q[0],y+.5-q[1])<=5;
-  for(const [x,y] of connectedLandingTiles(...shore,5,nearOrder)){
+  const radius=transportCapacity(u)>25?7:5;
+  const nearOrder=(x,y)=>Math.hypot(x+.5-q[0],y+.5-q[1])<=radius;
+  for(const [x,y] of connectedLandingTiles(...shore,radius,nearOrder)){
    if(!occupied.has(y*W+x))spots.push({x,y,score:Math.hypot(x+.5-q[0],y+.5-q[1])});
   }
  }else for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){

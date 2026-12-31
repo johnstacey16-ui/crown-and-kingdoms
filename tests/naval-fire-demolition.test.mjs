@@ -35,7 +35,7 @@ test('Fire Ships and Demolition Rafts are separately trainable through ordinary 
  assert.equal(TE.navalAtk.atkb.fire,3);
  const c=fixture();
  c('S.age[0]=1');
- assert.equal(c("train(dock,'fire')"),false,'legacy Fire Ship cannot train before Castle Age');
+ assert.equal(c("unitTrainingUnlock(dock,'fire').state"),'available','Fire Galley unlocks in Feudal');
  assert.equal(c("unitTrainingUnlock(dock,'demo').state"),'available','Demolition Raft unlocks in Feudal Age');
  c('S.age[0]=2');
  const wood=c('S.res[0].w'),gold=c('S.res[0].g');
@@ -50,16 +50,16 @@ test('Fire Ships and Demolition Rafts are separately trainable through ordinary 
 test('Fire Ship fights at close range, counters Galleys, and respects ownership',()=>{
  const c=fixture();
  c("globalThis.fire=addU(0,'fire',40.5,40.5);globalThis.galley=addU(1,'gal',41.6,40.5);globalThis.friendly=addU(0,'gal',40.8,40.5)");
- assert.equal(c('attackRange(fire)'),1.75);
+ assert.equal(c('attackRange(fire)'),2.5);
  assert.ok(c('attackReload(fire)')<c('attackReload(galley)'));
  const hit=()=>{c('galley.hp=1000;dmgT(fire,galley)');return 1000-c('galley.hp')};
- assert.equal(hit(),9,'Fire Ship counters Galleys after their 1 melee armour');
+ assert.equal(hit(),3,'Fire Galley base 2 plus one long-ranged ship class damage');
  c("fire.o='a';fire.tg=galley;fire.cd=0;upU(fire,.1)");
  assert.equal(c('S.pj.length'),0,'fire attack does not create artillery projectiles');
  assert.ok(c('galley.hp')<1000,'attack orders deal damage immediately');
- assert.equal(c('friendly.hp'),90,'friends are not hit');
+ assert.equal(c('friendly.hp'),110,'friends are not hit');
  c("S.tech[0].atkb={fire:3}");
- assert.equal(hit(),12,'naval weapons research improves fire damage');
+ assert.equal(hit(),6,'a previously paid weapons ledger remains additive');
 });
 
 test('Demolition Ship explodes once against hostile ships without friendly fire',()=>{
@@ -137,7 +137,7 @@ test('Saracen Galleys fire 25% faster in live combat as the Galley line advances
    return shots[1]-shots[0];
   }`);
  assert.equal(c('attackReload(saracen)'),c('attackReload(standard)/1.25'));
- for(const research of ['','S.tech[0].navalAtk=1;S.tech[0].navalHull=1;S.age[0]=3']){
+ for(const research of ['','S.tech[0].warHulk=S.tech[1].warHulk=1;S.age=[2,2]','S.tech[0].carrack=S.tech[1].carrack=1;S.age=[3,3]']){
   if(research)c(research);
   const ticks=c('volleyTicks(standard,saracen)');
   assert.ok(Number.isFinite(ticks));

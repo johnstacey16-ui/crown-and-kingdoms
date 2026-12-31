@@ -500,7 +500,7 @@ test('Yeomen adds range without archer damage, and adds real Tower damage withou
  for(const kind of ['arc','xbow','lbow','skirm'])
   assert.equal(run("attackRange({k:'"+kind+"',t:0})"),run('U.'+kind+'.rng')+(kind==='skirm'?1:2),kind);
  for(const kind of ['cavarch','hcan','jan','gal','tw','cs','tca'])
-  assert.equal(run("attackRange({k:'"+kind+"',t:0})"),run('U.'+kind+'.rng'),kind+' excluded');
+  assert.equal(run("attackRange({k:'"+kind+"',t:0})"),kind==='gal'?5:run('U.'+kind+'.rng'),kind+' excluded');
  assert.equal(run("attackRange({k:'lbow',t:1})"),beforeRange-1);
  assert.equal(damage('lbow'),archerDamage);
  assert.equal(damage('tw'),towerDamage+2);
@@ -922,7 +922,7 @@ test('Briton range follows age and stacks with Elite, Yeomen and blacksmith rese
   run('S.age[0]='+age);
   for(const k of ['arc','xbow','lbow','skirm','cavarch','hcan','gal']){
    const extra=['arc','xbow','lbow'].includes(k)?Math.max(0,age-1):0;
-   assert.equal(run("attackRange({k:'"+k+"',t:0})-U."+k+".rng"),extra,k);
+   assert.equal(run("attackRange({k:'"+k+"',t:0})")-(k==='gal'?5:run('U.'+k+'.rng')),extra,k);
   }
  }
  assert.equal(run("unitSight(bow)-unitSight(bow,{...S,age:[1,3]})"),2);

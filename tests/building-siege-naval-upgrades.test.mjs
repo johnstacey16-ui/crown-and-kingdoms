@@ -92,26 +92,27 @@ test('Heavy Scorpion research changes actual damage and present/future unit HP',
  assert.equal(run("mhp({k:'scor',t:1})"),base,'foreign siege stays base');
 });
 
-test('Imperial Dock upgrades increase Galleon hull/range and Fast Fire Ship hull/attack speed',()=>{
- const run=game();
+test('Shared Medium and Heavy Warships increase Galley and Fire hull ranks after paid research',()=>{
+ const run=game();run('S.civ=[0,1];S.age[0]=1');
  const range=run("attackRange({k:'gal',t:0})"),shipHP=run("mhp({k:'gal',t:0})");
  const fireHP=run("mhp({k:'fire',t:0})"),reload=run("attackReload({k:'fire',t:0})");
- assert.deepEqual(JSON.parse(run('JSON.stringify(TE.galleon.cost)')),{w:400,g:315});
- assert.deepEqual(JSON.parse(run('JSON.stringify(TE.fastFire.cost)')),{f:280,g:250});
- run('S.age[0]=2');
- assert.equal(run("research(dock,'galleon')"),false);
- run('S.age[0]=3');
- assert.equal(run("research(dock,'galleon')"),true);
- run('upB(dock,65.1)');
+ assert.deepEqual(JSON.parse(run('JSON.stringify(TE.warHulk.cost)')),{w:150,g:100});
+ assert.deepEqual(JSON.parse(run('JSON.stringify(TE.carrack.cost)')),{w:400,g:315});
+ assert.equal(run("research(dock,'warHulk')"),false);
+ run('S.age[0]=2');assert.equal(run("research(dock,'carrack')"),false);
+ assert.equal(run("research(dock,'warHulk')"),true);run('upB(dock,51)');
  assert.equal(run("attackRange({k:'gal',t:0})"),range+1);
- assert.equal(run("mhp({k:'gal',t:0})"),shipHP+30);
+ assert.equal(run("mhp({k:'gal',t:0})"),shipHP+15);
+ assert.equal(run("mhp({k:'fire',t:0})"),fireHP+10);
+ run('S.age[0]=3');assert.equal(run("research(dock,'carrack')"),true);run('upB(dock,66)');
+ assert.equal(run("mhp({k:'gal',t:0})"),shipHP+45);
+ assert.equal(run("mhp({k:'fire',t:0})"),fireHP+30);
+ assert.equal(run("attackRange({k:'gal',t:0})"),range+2);
  assert.equal(run("attackRange({k:'gal',t:1})"),range);
- assert.equal(run("research(dock,'fastFire')"),true);
- run('upB(dock,50.1)');
- assert.equal(run("mhp({k:'fire',t:0})"),fireHP+20);
- assert.ok(run("attackReload({k:'fire',t:0})")<reload);
+ assert.equal(run("attackReload({k:'fire',t:0})"),reload);
+ assert.equal(run("unitBaseAttack('fire',0)"),4);
  assert.equal(run("attackReload({k:'fire',t:1})"),reload);
- assert.equal(run("research(dock,'fastFire')"),false);
+ assert.equal(run("research(dock,'carrack')"),false);
 });
 
 test('new building and naval upgrades survive a same-build save/load',()=>{

@@ -874,12 +874,12 @@ test('Korean soldiers and warships discount only wood while Magyar Scouts retain
  const run=uiGame();
  run("S.civ=[24,25];S.age=[3,3];S.tech[1]={lcav:1,huss:1}");
  for(const [kind,wood] of Object.entries({spear:13,arc:13,xbow:13,skirm:18,cavarch:20,wagon:100,gal:72,fire:60,demo:36,cgal:160,turtle:152})){
-  const base=kind==='demo'?{w:45,g:80}:snapshot(run,"U."+kind+".cost");
+  const base=kind==='demo'?{w:45,g:80}:kind==='gal'?{w:90,g:30}:snapshot(run,"U."+kind+".cost");
   assert.deepEqual(snapshot(run,"unitTrainingCost(0,'"+kind+"')"),{...base,w:wood},kind);
   assert.deepEqual(snapshot(run,"unitTrainingCost(1,'"+kind+"')"),base);
  }
  for(const kind of ['trn','cart','fish','cog','mang','ram','scor','treb'])
-  assert.deepEqual(snapshot(run,"unitTrainingCost(0,'"+kind+"')"),snapshot(run,"U."+kind+".cost"),kind);
+  assert.deepEqual(snapshot(run,"unitTrainingCost(0,'"+kind+"')"),kind==='trn'?{w:125}:snapshot(run,"U."+kind+".cost"),kind);
  assert.deepEqual(snapshot(run,"unitTrainingCost(1,'scout')"),{f:68});
  assert.deepEqual(snapshot(run,"unitTrainingCost(0,'scout')"),{f:80});
  assert.deepEqual(snapshot(run,"unitTrainingCost(1,'knight')"),snapshot(run,'U.knight.cost'));

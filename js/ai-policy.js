@@ -333,7 +333,7 @@ function aiDockRecipients(k,my,bl){
  const id=typeof S==='undefined'?27:(S.civ?.[team]??27);
  const kinds=k==='navalAtk'?Object.keys(TE.navalAtk.atkb):
   k==='navalHull'?Object.keys(TE.navalHull.hpb):
-  k==='carrack'?AI_DOCK_LINES.get(k).filter(kind=>(kind==='hulk'?![47,48].includes(id):burmeseMainlineHull(kind,2,id)!==burmeseMainlineHull(kind,1,id))):AI_DOCK_LINES.get(k);
+  k==='carrack'?AI_DOCK_LINES.get(k).filter(kind=>(kind==='hulk'?!NO_CARRACK_CIVS.includes(id):burmeseMainlineHull(kind,2,id)!==burmeseMainlineHull(kind,1,id))):AI_DOCK_LINES.get(k);
  return my.filter(u=>u.hp>0&&!u.ld&&kinds.includes(u.k)).length+
   kinds.reduce((n,kind)=>n+aiQueuedUnits(docks,kind),0);
 }

@@ -284,5 +284,5 @@ test('Siphon cooldown changes the authoritative world hash and Shipwright update
  const offer=JSON.parse(run("JSON.stringify(CK_GAME_COMMANDS.buildingOptions(S,0,dock).find(o=>o.type==='train'&&o.value==='fire'))"));
  assert.deepEqual(offer.cost,{w:48,g:45});
  assert.equal(run("CK_GAME_COMMANDS.buildingOptions(S,0,uni).some(o=>o.type==='research'&&o.value==='incendiaries')"),true);
- assert.ok(run("technologyTreeModel(0).buildings.find(b=>b.id==='dock').units.find(u=>u.id==='fire').duration<24"));
+ assert.ok(Math.abs(run("technologyTreeModel(0).buildings.find(b=>b.id==='dock').units.find(u=>u.id==='fire').duration")-49/1.5)<1e-9);
 });

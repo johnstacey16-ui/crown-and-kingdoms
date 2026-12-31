@@ -14,7 +14,7 @@ function baseUnitSpeed(u){
   const base=u.k==='hulk'?HULK_TIERS[hulkTier(u.t)].speed:
    burmeseWarshipProfile(u.k,u.t)?.speed??U[u.k].sp;
   const clinker=tech.clinkerConstruction?1.1:1;
-  return base*caravan*clinker*(tech.clinkerConstruction&&tech.carvelHull?1.1:1);
+  return base*caravan*clinker*(tech.clinkerConstruction&&tech.carvelHull?1.1:1)*(S.civ?.[u.t]===43?1.1:1);
  }
  const berberSpeed=S.civ?.[u.t]!==43?1:
   u.k==='vil'?(S.age?.[u.t]>=1?1.1:1.05):U[u.k]?.sh?1.1:1;
