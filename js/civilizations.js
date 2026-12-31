@@ -216,7 +216,13 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  fx:t=>{},
  ut:{k:'ut50',n:'Vendel Legacy',cost:{f:500,g:300},t:35,age:2,fx:t=>{}},
  ut2:{k:'ut50p',n:'Gothikon',cost:{f:475,g:400},t:50,age:3,fx:t=>{}},
- elite:{k:'eliteJarl',n:'Elite Jarl',cost:{f:825,g:725},t:45,age:3,hpb:{jarl:10},atkb:{jarl:1},range:1}}];
+ elite:{k:'eliteJarl',n:'Elite Jarl',cost:{f:825,g:725},t:45,age:3,hpb:{jarl:10},atkb:{jarl:1},range:1}},
+{n:'Jurchens',uu:'ironPagoda',earlyResearch:{techs:['siegeEngineers']},teamEconomic:{gunpowderSight:2},
+ d:'Mounted troops and Fire Lancers attack 25% faster from Feudal Age. Siege Engineers are available in Castle Age. Siege and fortification upgrades cost 75% less wood and research twice as fast. Allied gunpowder units gain 2 sight. Meat decay and friendly fire are pending shared rules.',
+ fx:t=>{},
+ ut:{k:'ut51',n:'Fortified Bastions',cost:{f:350,w:250},t:40,age:2,fx:t=>{}},
+ ut2:{k:'ut51p',n:'Thunderclap Bombs',cost:{f:900,g:600},t:50,age:3,fx:t=>{}},
+ elite:{k:'eliteIronPagoda',n:'Elite Iron Pagoda',cost:{f:950,g:550},t:45,age:3,hpb:{ironPagoda:25},atkb:{ironPagoda:1},armor:{m:1}}}];
 CIV.forEach(c=>{TE[c.ut.k]=c.ut;if(c.ut2)TE[c.ut2.k]=c.ut2;if(c.elite)TE[c.elite.k]=c.elite});
 // Already paid Castle research can finish in older saves.
 TE.ut8={k:'ut8',n:'Zealotry',cost:{f:300,g:250},t:50,age:2,hpb:{camel:20,mamel:20}};

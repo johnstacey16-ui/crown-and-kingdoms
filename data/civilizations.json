@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "inventoryVersion": "ck-current-medieval-roster-51-v1",
-  "description": "51 partial medieval civilizations (stable IDs 0–50), including Armenian and Georgian unique troops, research and combat mechanics. Mule Cart dedicated artwork and detailed automation balance, finished Fortified Church artwork, exact patch rules, original painted art and Xbox hardware acceptance remain incomplete.",
+  "inventoryVersion": "ck-current-medieval-roster-52-v1",
+  "description": "52 partial medieval civilizations (stable IDs 0–51), including Armenian and Georgian unique troops, research and combat mechanics. Mule Cart dedicated artwork and detailed automation balance, finished Fortified Church artwork, exact patch rules, original painted art and Xbox hardware acceptance remain incomplete.",
   "rulesets": [
     {
       "id": "medieval",
@@ -21,17 +21,31 @@
     "entries": [
       {
         "unit": "fireLancer",
-        "civilizations": [10,24,28],
+        "civilizations": [10,24,28,51],
         "buildings": ["bar"],
         "source": "https://aoe2civs.com/unit/fire-lancer",
         "note": "Castle Age infantry with an Imperial Elite upgrade."
       },
       {
         "unit": "rocketCart",
-        "civilizations": [10,24],
+        "civilizations": [10,24,51],
         "buildings": ["siege"],
         "source": "https://aoe2civs.com/unit/rocket-cart",
         "note": "Castle Age siege weapon with an Imperial Heavy upgrade."
+      },
+      {
+        "unit": "grenadier",
+        "civilizations": [51],
+        "buildings": ["rng"],
+        "source": "https://www.ageofempires.com/games/aoeiide/civilizations/jurchens/",
+        "note": "Castle Age unique ranged infantry; no Elite rank."
+      },
+      {
+        "unit": "louChuan",
+        "civilizations": [51],
+        "buildings": ["dock"],
+        "source": "https://www.ageofempires.com/games/aoeiide/civilizations/jurchens/",
+        "note": "Imperial Age siege ship; no Elite rank."
       },
       {
         "unit": "varangian",
@@ -49,7 +63,7 @@
       },
       {
         "unit": "hulk",
-        "civilizations": [7,19,20,21,27,31,45,46,47,48,49,50],
+        "civilizations": [7,19,20,21,27,31,45,46,47,48,49,50,51],
         "buildings": ["dock"],
         "source": "https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json",
         "note": "Units 2626, 2627 and 2628 in Update 188329. Shared Medium/Heavy Warships for Burmese and the current Catapult Galleon civilizations."
@@ -140,7 +154,7 @@
       },
       {
         "unit": "cavarch",
-        "civilizations": [2,3,4,8,9,10,11,12,13,16,17,18,22,23,24,25,27,28,29,30,31,32,43,44],
+        "civilizations": [2,3,4,8,9,10,11,12,13,16,17,18,22,23,24,25,27,28,29,30,31,32,43,44,51],
         "buildings": [
           "rng"
         ],
@@ -209,7 +223,7 @@
           2,
           30,
           31
-        ],
+        ,51],
         "buildings": [
           "stable"
         ],
@@ -1416,6 +1430,28 @@
         "university": "mgfcbh",
         "blacksmith": "irc",
         "infantryArmor": "cp",
+        "archerArmor": "lr",
+        "cavalryArmor": "cp",
+        "melee": "fib"
+      }
+    },
+    {
+      "id": 51,
+      "name": "Jurchens",
+      "uniqueUnit": "ironPagoda",
+      "uniqueTechnology": "ut51",
+      "secondUniqueTechnology": "ut51p",
+      "eliteUpgrade": "eliteIronPagoda",
+      "rulepack": "medieval",
+      "status": "partial",
+      "researchFlags": {
+        "archery": "x",
+        "coreMilitary": "mphvesu",
+        "field": "rbh",
+        "monastery": "dasvbitm",
+        "university": "msgkfcbh",
+        "blacksmith": "irc",
+        "infantryArmor": "c",
         "archerArmor": "lr",
         "cavalryArmor": "cp",
         "melee": "fib"

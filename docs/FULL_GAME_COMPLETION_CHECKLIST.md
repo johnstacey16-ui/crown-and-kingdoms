@@ -112,6 +112,8 @@ The source owners are `js/civilizations.js` (definitions), `js/kingdom.js` (elig
 
 | 50 | Varangians | 31 Dec PARTIAL. Shared northern roster, Jarl and Elite, source-food gold, stronger Bloodlines and Caravan, Guard and naval attack rates, allied Knight infantry counters, Vendel Legacy trample and Gothikon axes. | Dedicated Jarl motion/Elite art missing; review exact source-gold fractions, Gothikon range/cooldown/axe lethality, trample parameters, Siphons and further regional technology, original scenarios and device acceptance. |
 
+| 51 | Jurchens | 31 Dec PARTIAL. Iron Pagoda (charge block), Grenadier, Lou Chuan dual targeting, early Siege Engineers, discounted faster upgrades, mounted tempo, gunpowder sight, Fortified Bastions, Thunderclap Bombs. | Shared meat decay and friendly fire absent; original provisional blast/ship arrow tuning and defense grouping; dedicated motion and Elite art missing; scenarios and hardware open. |
+
 ### Series S checks for the first rank batch
 
 The first batch covers unique troop names on the peer map, Elite Ghulam portraits and the Elite Caravel and Turtle Ship. The ships retain their painted motion and gain individual rank details. The Ghulam uses its in-game shield on its portrait. Dedicated Elite sheets remain outstanding.

@@ -21,6 +21,36 @@
   },
   "items": [
     {
+      "kind": "ironPagoda",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural armored cavalry with spear and shield available.",
+      "identity": "Jurchen heavy cavalry with textured iron lamellar armour, skirt guards and disciplined mounted posture.",
+      "equipment": "A long spear with two-tone grip, rounded shield, thick horse tack and protective cloth.",
+      "motion": "Weighted walking poses, a spear thrust, guard activation and steady return to the normal mounted stance.",
+      "reference": "assets/painted-motion-knight.webp"
+    },
+    {
+      "kind": "grenadier",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural range infantry and satchel available.",
+      "identity": "Jurchen ranged infantry in brown woven coat, bright team sash and protective cloth helmet.",
+      "equipment": "A cloth carrying satchel, rounded throwing prop and leather belt with a distinct patterned shirt.",
+      "motion": "Short measured walking poses, arm raised for a throwing action, forward release, and recovery.",
+      "reference": "assets/painted-motion-skirm.webp"
+    },
+    {
+      "kind": "louChuan",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural tiered vessel available.",
+      "identity": "A tall tiered timber ship with multiple fighting decks and distinctive East Asian sail trim.",
+      "equipment": "Broad wooden hull, raised platforms, railings, team flags and a compact deck throwing arm.",
+      "motion": "Gentle wake and wave motion, arc of the deck thrower and distinct arrow-release pose.",
+      "reference": "assets/painted-motion-dromon.webp"
+    },
+    {
       "kind": "jarl",
       "batch": 5,
       "state": "pending-generation",
