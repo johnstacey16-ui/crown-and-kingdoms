@@ -104,28 +104,108 @@ function advanceHerdOrder(n,dt){
  if(n.herdRoute.length)n.herdStep=HERD_STEP_TIME;else clearHerdOrder(n,true);
 }
 // New map hunt nodes are distinct from the legacy generic animal model.
-const WILD_HUNT_STATS=Object.freeze({deer:Object.freeze({hp:5,food:140,shot:3}),boar:Object.freeze({hp:75,food:340,shot:6,damage:7,step:1/.96,reload:2,decay:.4})});
+const WILD_HUNT_STATS=Object.freeze({deer:Object.freeze({hp:5,food:140,shot:3,speed:.737,fright:2.4}),boar:Object.freeze({hp:75,food:340,shot:6,damage:7,step:1/.96,reload:2,decay:.4})});
 function liveWildHunt(n){return n?.an===1&&n.carcass!==1&&n.amt>0&&Object.hasOwn(WILD_HUNT_STATS,n.huntKind)&&n.huntHp>0}
 function addWildHunt(kind,x,y){
  if(!Object.hasOwn(WILD_HUNT_STATS,kind))return null;const stats=WILD_HUNT_STATS[kind];
  const n=addN('f',x,y,stats.food);
- if(n){n.an=1;n.huntKind=kind;n.huntHp=stats.hp}return n;
+ if(n){n.an=1;n.huntKind=kind;n.huntHp=stats.hp;if(kind==='boar'){n.huntHomeX=n.x;n.huntHomeY=n.y}}return n;
 }
-function clearBoarPursuit(n){delete n.huntTarget;delete n.huntMoveLeft;delete n.huntAttackLeft}
+function clearBoarPursuit(n){delete n.huntTarget;delete n.huntMoveLeft;delete n.huntAttackLeft;delete n.huntReturning}
+function provokeBoar(n,u){
+ if(n.huntTarget)return;
+ if(!Number.isInteger(n.huntHomeX)||!Number.isInteger(n.huntHomeY)){n.huntHomeX=n.x;n.huntHomeY=n.y}
+ delete n.huntReturning;n.huntTarget=u.netId;n.huntMoveLeft=0;n.huntAttackLeft=0;
+}
+function returnWildBoar(n){clearBoarPursuit(n);if(Number.isInteger(n.huntHomeX)&&Number.isInteger(n.huntHomeY)&&(n.x!==n.huntHomeX||n.y!==n.huntHomeY)){n.huntReturning=1;n.huntMoveLeft=0}}
 function huntShot(u,n){
  if(!u||u.k!=='vil'||!(u.hp>0)||u.ld||!liveWildHunt(n)||d2(u.x,u.y,n)>3)return false;
  u.p=[];u.rp=0;
  if(u.cd>0)return true;
  u.cd=2;
  n.huntHp=Math.max(0,n.huntHp-WILD_HUNT_STATS[n.huntKind].shot);
- if(n.huntHp===0){n.carcass=1;delete n.w;clearBoarPursuit(n);return true}
- if(n.huntKind==='boar'&&!n.huntTarget){n.huntTarget=u.netId;n.huntMoveLeft=0;n.huntAttackLeft=0}
+ if(n.huntHp===0){n.carcass=1;delete n.w;delete n.huntFleeFrom;delete n.huntFleeLeft;delete n.huntHomeX;delete n.huntHomeY;clearBoarPursuit(n);return true}
+ if(n.huntKind==='deer'){n.huntFleeFrom=u.netId;n.huntFleeLeft=0}
+ if(n.huntKind==='boar')provokeBoar(n,u)
+ return true;
+}
+// Scouting units can push a frightened deer toward a drop-off point.
+// Sample nearby land units twice a second, then respect the animal's
+// movement duration instead of running a resource scan on every frame.
+function advanceWildDeer(n,dt){
+ if(!Number.isFinite(dt)||dt<=0)return false;
+ const stats=WILD_HUNT_STATS.deer;
+ if(n.huntFleeLeft!==undefined){
+  n.huntFleeLeft=Math.max(0,n.huntFleeLeft-dt);
+  if(n.huntFleeLeft>0)return true;
+  delete n.huntFleeLeft;
+ }
+ if(S.vt%15!==0&&!n.huntFleeFrom)return false;
+ const from=n.huntFleeFrom;delete n.huntFleeFrom;
+ let threat=null,bestSquared=Infinity;
+ for(const u of S.us){
+  if(!u||u.hp<=0||u.ld||u.sh||!Number.isFinite(u.x)||!Number.isFinite(u.y))continue;
+  const dx=n.x+.5-u.x,dy=n.y+.5-u.y,d=dx*dx+dy*dy,limit=u.netId===from?4:stats.fright;
+  if(d<bestSquared&&d<=limit*limit){threat=u;bestSquared=d}
+ }
+ if(!threat)return false;
+ const best=Math.sqrt(bestSquared);
+ const empty=(x,y)=>x>0&&y>0&&x<W-1&&y<H-1&&!S.g[y*W+x]&&!S.nd[y*W+x]&&!S.wt[y*W+x];
+ let move=null,distance=best,alignment=-Infinity;
+ for(const [dx,dy] of D8){
+  const x=n.x+dx,y=n.y+dy;
+  if(!empty(x,y)||dx&&dy&&(!empty(n.x+dx,n.y)||!empty(n.x,n.y+dy)))continue;
+  const d=Math.hypot(x+.5-threat.x,y+.5-threat.y);
+  const length=Math.hypot(dx,dy),away=(dx*(n.x+.5-threat.x)+dy*(n.y+.5-threat.y))/(length*Math.max(best,.001));
+  if(d>best+1e-6&&(away>alignment+1e-6||Math.abs(away-alignment)<1e-6&&d>distance)){move={x,y,length};distance=d;alignment=away}
+ }
+ if(move&&S.nd[n.y*W+n.x]===n){
+  const old=n.y*W+n.x,i=move.y*W+move.x;
+  S.g[old]=0;S.nd[old]=null;n.x=move.x;n.y=move.y;S.g[i]=1;S.nd[i]=n;
+  n.huntFleeLeft=move.length/stats.speed;n.w=Math.max(n.w||0,1);
+ }else n.huntFleeLeft=.5;
+ return true;
+}
+function canLureWildBoar(u){
+ return !!u&&u.hp>0&&!u.ld&&!u.sh&&u.st!==4&&['scout','winged','eagleScout','eagle','champi','camelscout','camel'].includes(u.k);
+}
+function scoutBoarAttack(u,n,dt){
+ if(!canLureWildBoar(u)||!liveWildHunt(n)||n.huntKind!=='boar'||!S.nodes.includes(n)){
+  u.o='i';u.tg=null;u.p=[];return;
+ }
+ if(d2(u.x,u.y,n)<=1.1){
+  u.p=[];u.rp=0;
+  if(u.cd>0)return;
+  u.cd=attackReload(u);
+  const atk=Math.max(1,unitBaseAttack(u.k,u.t)+(u.k==='scout'&&S.age[u.t]>=1?2:0));
+  n.huntHp=Math.max(0,n.huntHp-atk);
+  // A scout can bait the animal, but a military killing blow loses the meal.
+  if(n.huntHp===0){clearBoarPursuit(n);killNode(n);u.o='i';u.tg=null;return}
+  provokeBoar(n,u);
+  return;
+ }
+ if(!u.p.length||u.rp<=0){const route=path(u,goalNear(n,1));u.rp=.7;if(!route){u.o='i';u.tg=null;u.p=[];return}u.p=route}
+ walk(u,dt);
+}
+function moveWildBoarStep(n,x,y){
+ const route=herdRoute(n,x,y);
+ if(!route?.length)return false;
+ const [nx,ny]=route[0],old=n.y*W+n.x,i=ny*W+nx;
+ if(S.nd[old]!==n||S.g[i]||S.wt[i]||S.nd[i])return false;
+ S.g[old]=0;S.nd[old]=null;n.x=nx;n.y=ny;S.g[i]=1;S.nd[i]=n;n.huntMoveLeft=WILD_HUNT_STATS.boar.step;
  return true;
 }
 function advanceWildBoar(n,dt){
- if(!n.huntTarget||!Number.isFinite(dt)||dt<=0)return;
- const target=S.us.find(u=>u.netId===n.huntTarget&&u.hp>0&&!u.ld&&u.k==='vil');
- if(!target||d2(target.x,target.y,n)>12){clearBoarPursuit(n);return}
+ if(!Number.isFinite(dt)||dt<=0)return;
+ if(n.huntReturning===1&&!n.huntTarget){
+  if(n.x===n.huntHomeX&&n.y===n.huntHomeY){clearBoarPursuit(n);return}
+  n.huntMoveLeft=Math.max(0,n.huntMoveLeft-dt);
+  if(n.huntMoveLeft<=0&&!moveWildBoarStep(n,n.huntHomeX,n.huntHomeY))clearBoarPursuit(n);
+  return;
+ }
+ if(!n.huntTarget)return;
+ const target=S.us.find(u=>u.netId===n.huntTarget&&u.hp>0&&!u.ld&&(u.k==='vil'||['scout','winged','eagleScout','eagle','champi','camelscout','camel'].includes(u.k)));
+ if(!target||d2(target.x,target.y,n)>12){returnWildBoar(n);return}
  const stats=WILD_HUNT_STATS.boar;
  n.huntAttackLeft=Math.max(0,n.huntAttackLeft-dt);
  n.huntMoveLeft=Math.max(0,n.huntMoveLeft-dt);
@@ -134,11 +214,7 @@ function advanceWildBoar(n,dt){
   return;
  }
  if(n.huntMoveLeft>0)return;
- const route=herdRoute(n,Math.floor(target.x),Math.floor(target.y));
- if(!route?.length){clearBoarPursuit(n);return}
- const [x,y]=route[0],old=n.y*W+n.x,i=y*W+x;
- if(S.nd[old]!==n||S.g[i]||S.wt[i]||S.nd[i]){clearBoarPursuit(n);return}
- S.g[old]=0;S.nd[old]=null;n.x=x;n.y=y;S.g[i]=1;S.nd[i]=n;n.huntMoveLeft=stats.step;
+ if(!moveWildBoarStep(n,Math.floor(target.x),Math.floor(target.y)))returnWildBoar(n);
 }
 function canGatherResource(kind,node){
  return kind==='vil'?(!node.fi||node.shoreFish===1):kind==='fish'&&!!node.fi&&(node.k==='f'||node.k==='g'&&node.whale===1);
@@ -317,6 +393,7 @@ function WL(dt){
    continue;
   }
   if(liveWildHunt(n)&&n.huntKind==='boar'){advanceWildBoar(n,dt);continue;}
+  if(liveWildHunt(n)&&n.huntKind==='deer'&&advanceWildDeer(n,dt))continue;
   if(liveHerdable(n)&&n.herdHold===1){advanceHerdOrder(n,dt);continue;}
   if(n.an&&(n.w=(n.w||0)-dt)<=0){
    n.w=3+S.r()*4;

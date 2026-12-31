@@ -145,16 +145,15 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Intelligence lesson archived at 16b3261.
 
-2026-12-31 · Wildlife f139770.
+2026-12-31 · f139770 wildlife.
 
-2026-12-31 · Collateral 60450c7.
+2026-12-31 · 60450c7.
 
 2026-12-31 · 7977e20 campaigns.
 
 2026-12-31 · AI d9bc35e
 2026-12-31 · Celts 8ff41b7.
-2026-12-31 · Shepherds 96298b8.
-2026-12-31 · Sheep d9049e4.
-2026-12-31 · Neutral b821630.
+2026-12-31 · Sheep 96298b8/d9049e4/b821630.
 2026-12-31 · Scouts c61087b.
-2026-12-31 · Wild hunt.
+2026-12-31 · Wild hunt 54add18.
+2026-12-31 · Deer push/scout lure.
