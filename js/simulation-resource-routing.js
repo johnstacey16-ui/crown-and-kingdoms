@@ -9,7 +9,7 @@ function resourceGatherRate(n){
  if(n.k==='w')return .39;
  if(n.k==='g')return .38;
  if(n.k==='s')return .36;
- if(n.k==='f')return n.pasture?.31:n.fm?.32:n.an?.41:.31;
+ if(n.k==='f')return n.pasture?.31:n.fm?.32:n.herdable===1?.33:n.an?.41:.31;
  return GR;
 }
 function baseGatherRate(u,n){return u.k==='vil'||n.fi?resourceGatherRate(n):GR}
@@ -17,7 +17,7 @@ function fishingResearchLevel(team,world=S){
  const id=world.civ?.[team],tech=world.tech?.[team];
  return (id===27||id===28||id===44||typeof navalOverhaulActive==='function'&&navalOverhaulActive(id))&&tech?.fishingLines?(tech.gillnets?2:1):0;
 }
-function gatherCapacity(u){const tech=S.tech[u.t]||{},hunt=u.k==='vil'&&!!u.tg?.an;return (hunt?35:CAP)+(tech.carry?5:0)+(u.k==='vil'&&tech.wheel?(hunt?9:3):0)+(u.k==='vil'&&tech.handcart?(hunt?22:7):0)+
+function gatherCapacity(u){const tech=S.tech[u.t]||{},hunt=u.k==='vil'&&!!u.tg?.an&&u.tg.herdable!==1;return (hunt?35:CAP)+(tech.carry?5:0)+(u.k==='vil'&&tech.wheel?(hunt?9:3):0)+(u.k==='vil'&&tech.handcart?(hunt?22:7):0)+
  (gothHunter(u,u.tg)?15:0)+
  (S.civ?.[u.t]===19&&u.k==='vil'?3:0)+
  (S.civ?.[u.t]===37&&(u.k==='fish'||u.k==='vil'&&u.tg?.shoreFish===1)?15:0)+
@@ -39,6 +39,13 @@ function liveHerdable(n){return n?.k==='f'&&n.herdable===1&&n.carcass!==1&&n.amt
 function livestockGatherAllowed(team,n,world=S){
  if(!liveHerdable(n)||!Number.isInteger(n.herdTeam))return true;
  return n.herdTeam===team||world.dip?.[team]?.[n.herdTeam]==='ally';
+}
+// Automatic workers may harvest their own livestock or an already butchered
+// animal, but never slaughter an ally's flock without an explicit order.
+function autoHarvestable(u,n){
+ if(!(n.an||n.herdable)||n.carcass===1)return true;
+ if(n.herdable===1)return n.herdTeam===u.t&&S.civ?.[u.t]!==39;
+ return S.civ?.[u.t]===51;
 }
 function canGatherResource(kind,node){
  return kind==='vil'?(!node.fi||node.shoreFish===1):kind==='fish'&&!!node.fi&&(node.k==='f'||node.k==='g'&&node.whale===1);
@@ -72,7 +79,7 @@ function findNode(u,k,r=16){
  if(!S||!u||!Number.isFinite(u.x)||!Number.isFinite(u.y)||!Number.isFinite(r)||r<=0)return null;
  let best=null,nearest=r*r;
  for(const n of S.nodes){
-  if(!n||n.k!==k||!(n.amt>0)||(n.an||n.herdable)&&n.carcass!==1&&S.civ?.[u.t]!==51||!Number.isInteger(n.x)||!Number.isInteger(n.y)||
+  if(!n||n.k!==k||!(n.amt>0)||!autoHarvestable(u,n)||!Number.isInteger(n.x)||!Number.isInteger(n.y)||
      n.x<0||n.y<0||n.x>=W||n.y>=H)continue;
   const dx=n.x-u.x,dy=n.y-u.y,distance=dx*dx+dy*dy;
   // Avoid a full worker scan for nodes that cannot improve this choice.
@@ -106,7 +113,7 @@ function orderResourceWork(u,node,route=null){
 function nearbyResourceOrder(u,target,sight){
  const choices=[];
  for(const n of S.nodes){
-  if(!n||n===target||n.k!==target.k||!(n.amt>0)||(n.an||n.herdable)&&n.carcass!==1&&S.civ?.[u.t]!==51||!canGatherResource(u.k,n))continue;
+  if(!n||n===target||n.k!==target.k||!(n.amt>0)||!autoHarvestable(u,n)||!canGatherResource(u.k,n))continue;
   const distance=(n.x-target.x)**2+(n.y-target.y)**2,index=n.y*W+n.x;
   if(distance>144||S.nd[index]!==n||!sight?.[index]||
      (n.fm||n.trap)&&n.t!==u.t||!resourceHasWorksite(u,n))continue;
@@ -218,7 +225,7 @@ function WL(dt){
   if(n.an&&(n.w=(n.w||0)-dt)<=0){
    n.w=3+S.r()*4;
    const [dx,dy]=D8[(S.r()*4)|0],x=n.x+dx,y=n.y+dy;
-   if(x>0&&y>0&&x<W-1&&y<H-1&&!S.g[y*W+x]){
+   if(x>0&&y>0&&x<W-1&&y<H-1&&!S.g[y*W+x]&&(n.herdable!==1||!S.wt?.[y*W+x])){
     S.g[n.y*W+n.x]=0;S.nd[n.y*W+n.x]=null;n.x=x;n.y=y;S.g[y*W+x]=1;S.nd[y*W+x]=n;
    }
   }

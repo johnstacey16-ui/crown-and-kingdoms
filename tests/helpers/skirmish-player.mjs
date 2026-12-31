@@ -33,13 +33,13 @@ function scriptedPlayerTick(){
   if(kind&&army.length<40&&(!savingForCastle||army.length<8)&&train(b,kind))playerStats.trained++;
  }
  // Reassign only idle/empty-handed workers; carried resources are never discarded.
- const desired=savingForCastle?{f:.58,w:.32,g:.10}:{f:.45,w:.35,g:.20};const assigned={f:0,w:0,g:0};
+ const desired=S.res[0].w<100&&S.res[0].f>300?{f:.30,w:.55,g:.15}:savingForCastle?{f:.58,w:.32,g:.10}:{f:.45,w:.35,g:.20};const assigned={f:0,w:0,g:0};
  for(const u of workers)if(u.o==='g'&&u.ct in assigned)assigned[u.ct]++;
  for(const u of workers){
   if(u.o!=='i'&&!(u.o==='g'&&!u.car&&!u.ret))continue;
   const k=Object.keys(desired).sort((a,b)=>(assigned[a]/Math.max(1,workers.length)-desired[a])-(assigned[b]/Math.max(1,workers.length)-desired[b]))[0];
   if(u.o==='g'&&(u.ct===k||assigned[u.ct]<=Math.ceil((desired[u.ct]||0)*workers.length)))continue;
-  let nodes=S.nodes.filter(n=>n.k===k&&n.amt>0&&!n.an&&!n.fi&&Math.hypot(n.x-tc.x,n.y-tc.y)<30).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y));
+  let nodes=S.nodes.filter(n=>n.k===k&&n.amt>0&&!n.fi&&autoHarvestable(u,n)&&resourceHasWorksite(u,n)&&Math.hypot(n.x-tc.x,n.y-tc.y)<30).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y));
   if(k==='f'&&(!nodes.length||nodes[0].fm&&S.nodes.filter(n=>n.fm&&n.t===0&&n.amt>0).length<Math.ceil(workers.length*.5))&&can(0,civilizationBuildingCost('farm',0))){
    farm:for(let r=4;r<=10;r++)for(let dx=-r;dx<=r;dx++)for(const dy of [-r,r]){const x=tc.x+dx,y=tc.y+dy;if(!okPlace(0,'farm',x,y)||!path(u,gp(x+.5,y+.5,1.5)))continue;const n=plantFarm(0,x,y);if(n){pay(0,civilizationBuildingCost('farm',0));nodes=[n,...nodes];playerStats.buildOrders++;break farm}}
   }

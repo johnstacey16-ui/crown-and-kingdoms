@@ -88,7 +88,7 @@ test('Mongol hunting multiplies actual wild game harvest once and excludes sheep
  run('S.tech[0].hunt=1;S.tech[0].gath=1');
  assert.equal(run('gm(hunter,deer)'),1.4*1.25);
  run('deer.herdable=1;hunter.car=0;upU(hunter,1)');
- assert.ok(Math.abs(run('hunter.car')-.41*1.25)<1e-8);
+ assert.ok(Math.abs(run('hunter.car')-.33*1.25)<1e-8);
  assert.equal(run("gm(hunter,{k:'f',fm:1})"),1.25);
 });
 
@@ -104,8 +104,8 @@ test('Goth hunters carry 15 extra food and stretch only their share of wild game
  assert.ok(Math.abs(run('deer.amt')-(100-.41/1.2-.41))<1e-8);
  for(const t of [0,1])assert.ok(Math.abs(run('hunters['+t+'].car')-.41)<1e-8);
  run('deer.herdable=1;deer.amt=100;upU(hunters[0],1)');
- assert.equal(run('gatherCapacity(hunters[0])'),35);
- assert.ok(Math.abs(run('deer.amt')-99.59)<1e-8);
+ assert.equal(run('gatherCapacity(hunters[0])'),10);
+ assert.ok(Math.abs(run('deer.amt')-99.67)<1e-8);
  run('deer.herdable=0;S.tech[0].wheel=S.tech[0].handcart=1');
  assert.equal(run('gatherCapacity(hunters[0])'),81);
  run('deer.amt=.1;hunters[0].car=0;upU(hunters[0],1)');
@@ -197,4 +197,35 @@ test('neutral livestock claims deterministically and ordinary ownership is prote
  run("a.x=20;setDiplomacy(0,1,'ally');updateHerdableOwnership()");
  assert.equal(run('sheep.herdTeam'),0);assert.equal(run('livestockGatherAllowed(1,sheep)'),true);
  run("setDiplomacy(0,1,'enemy');updateHerdableOwnership()");assert.equal(run('sheep.herdTeam'),1);
+});
+
+test('standard skirmish starts give every kingdom four 100-food sheep before unique bonuses',()=>{
+ const run=fixture();
+ for(const [civ,opponent,seed] of [[0,6,123456],[1,2,111],[6,18,312],[35,42,546]]){
+  run('seedOv='+seed+';kingdoms=2;civ='+civ+';aiCiv='+opponent+';gameMode=0;startAge=0;start()');
+  for(const t of [0,1]){
+   assert.equal(run('S.nodes.filter(n=>n.herdable===1&&n.herdTeam==='+t+').length'),4);
+   assert.equal(run('S.nodes.filter(n=>n.herdable===1&&n.herdTeam==='+t+').every(n=>n.amt===100&&S.nd[n.y*W+n.x]===n)'),true);
+  }
+ }
+ for(let layout=1;layout<=13;layout++){
+  run('mapLayout='+layout+';applyMapLayout();civ=0;aiCiv=6;kingdoms=2;start()');
+  for(const t of [0,1])assert.equal(run('S.nodes.filter(n=>n.herdable===1&&n.herdTeam==='+t+').length'),4,'layout '+layout+' team '+t);
+ }
+});
+test('automatic shepherds take owned live sheep but do not kill neutral, allied or rival livestock',()=>{
+ const run=fixture();
+ run("seedOv=546;civ=0;aiCiv=6;start();S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.wt.fill(0);S.g.fill(0);S.ex.fill(1);globalThis.sheep=addN('f',24,24,100);sheep.an=1;sheep.herdable=1;globalThis.v=addU(0,'vil',22.5,24.5)");
+ assert.equal(run("findNode(v,'f',18)"),null);
+ run('sheep.herdTeam=1;setDiplomacy(0,1,\'ally\')');
+ assert.equal(run("findNode(v,'f',18)"),null);
+ assert.equal(run("findReachableAutoNode(v,'f',18)"),null);
+ run('sheep.herdTeam=0');
+ assert.equal(run("findNode(v,'f',18)===sheep"),true);
+ assert.equal(run("findReachableAutoNode(v,'f',18).n===sheep"),true);
+ run('S.civ[0]=39');
+ assert.equal(run("findNode(v,'f',18)"),null,'Gurjara automatic prioritisation leaves live sheep available for the Mill');
+ assert.equal(run("livestockGatherAllowed(0,sheep)"),true,'explicit harvesting remains legal');
+ run('sheep.carcass=1');
+ assert.equal(run("findNode(v,'f',18)===sheep"),true);
 });

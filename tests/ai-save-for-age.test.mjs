@@ -60,3 +60,16 @@ test('Paid dock construction and research cannot consume the selected age-site w
  run('delete context.ageSiteReserve;aiPlanMilitaryTraining(1,context)');
  assert.ok(run('dock.q.length>0'),'affordable training resumes without a reserved site');
 });
+
+test('hard AI funds its first viable Feudal force before locking military gold and food into Castle Age',async()=>{
+ const {headlessGame}=await import('./helpers/headless-game.mjs');
+ const {source,sandbox}=headlessGame();vm.createContext(sandbox);vm.runInContext(source,sandbox);
+ const run=code=>vm.runInContext(code,sandbox);
+ run("cmp=null;seedOv=123456;start();diff=3;aip=0;S.civ=[0,1];S.age=[1,1];S.tech=[{},{}];S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.wt.fill(0);S.g.fill(0);S.gt.fill(0);S.ai[1].wave=0;globalThis.home=addB(1,'tc',30,30,true);globalThis.bar=addB(1,'bar',35,30,true);addB(1,'rng',35,35,true);addB(1,'stable',40,35,true);for(let i=0;i<9;i++)addB(1,'house',10+i*3,15,true);globalThis.workers=Array.from({length:22},(_,i)=>addU(1,'vil',27+i%5,28+(i/5|0)));globalThis.army=Array.from({length:12},(_,i)=>addU(1,'mil',23+i%4,35+(i/4|0)));globalThis.recruit=()=>{S.res[1]={f:100,w:100,g:100,s:200};bar.q=[];aiPlanMilitaryTraining(1,{my:workers.concat(army),vil:workers,arm:army,bl:[bar],tc:home,R:S.res[1],humanArmy:[],humanShips:[],navalThreatCount:0,composition:{humanCav:0,humanRanged:0,humanSiege:0,humanInf:0}});return bar.q.length}");
+ assert.equal(run('ageRequirements(1).ready'),true);
+ assert.ok(run('recruit()')>0,'a dozen troops are short of the hard first push');
+ run("while(army.length<aiOpeningWaveNeed(Math.round(22*PERS[aip].n),1,0))army.push(addU(1,'mil',23,39))");
+ assert.equal(run('recruit()'),0,'a viable first force can now reserve advancement resources');
+ run('army.length=12;S.ai[1].wave=1');
+ assert.equal(run('recruit()'),0,'previously launched force retains existing reserve behavior');
+});
