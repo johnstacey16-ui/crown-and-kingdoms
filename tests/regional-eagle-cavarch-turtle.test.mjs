@@ -211,9 +211,9 @@ test('Mounted Crossbowmen replace Cavalry Archers only at eligible Ranges, inclu
  const run=mountedRange();
  for(let id=0;id<run('CIV.length');id++){
   run('S.civ[0]='+id);
-  const base=[0,1,5,6,7,14,15,26,33,34,35,36].includes(id);
-  const heavy=[0,1,5,6,14,34,35].includes(id);
-  const cranes=[0,1,34].includes(id);
+  const base=[0,1,5,6,7,14,15,26,33,34,35,36,48].includes(id);
+  const heavy=[0,1,5,6,14,34,35,48].includes(id);
+  const cranes=[0,1,34,48].includes(id);
   assert.equal(run("trOf(range).includes('mountedXbow')"),base,'base '+id);
   assert.equal(run("rsOf(range).includes('heavyMountedXbow')"),heavy,'heavy '+id);
   assert.equal(run("rsOf(range).includes('cranequins')"),cranes,'Cranequins '+id);

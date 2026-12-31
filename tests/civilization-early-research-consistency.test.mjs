@@ -1776,3 +1776,73 @@ test('Tupi allies gain tower and castle housing without duplicates or enemy leak
  run('tower.hp=0');
  assert.equal(run('capOf(0)'),20);
 });
+
+test('Danes field the source northern roster, rank gates and siege research discounts',()=>{
+ const run=game();
+ run("S.civ=[48,0];S.age=[3,3];S.tech=[{},{}];globalThis.castle=addB(0,'castle',40,15,true);globalThis.range=addB(0,'rng',45,22,true);globalThis.dock=addB(0,'dock',50,24,true);globalThis.siege=addB(0,'siege',36,25,true)");
+ assert.equal(run("trOf(castle).includes('jomsviking')&&trOf(bar).includes('varangian')&&trOf(range).includes('mountedXbow')&&!trOf(range).includes('cavarch')&&!trOf(range).includes('hcan')"),true);
+ assert.equal(run("trOf(dock).includes('longship')&&trOf(dock).includes('catapultGalleon')&&trOf(dock).includes('hulk')&&!trOf(dock).includes('demo')&&!trOf(dock).includes('cgal')"),true);
+ assert.equal(run("rsOf(bar).includes('eliteVarangian')&&rsOf(dock).includes('eliteLongship')&&rsOf(range).includes('cranequins')&&rsOf(range).includes('heavyMountedXbow')"),true);
+ assert.equal(run("rsOf(univ).includes('siegeEngineers')&&rsOf(univ).includes('carvelHull')&&!rsOf({k:'market',t:0}).includes('guilds')"),true);
+ assert.equal(run("trOf(siege).includes('bomb')"),false);
+ assert.deepEqual(snapshot(run,"researchCost(bar,'eliteVarangian')"),{f:750,g:162});
+ assert.deepEqual(snapshot(run,"researchCost(siege,'onager')"),snapshot(run,"({...TE.onager.cost,g:Math.round(TE.onager.cost.g*.34)})"));
+ assert.deepEqual(snapshot(run,"researchCost(castle,'eliteJomsviking')"),{f:825,g:825});
+ run("globalThis.v=addU(0,'varangian',10,15);globalThis.ship=addU(0,'longship',10,25)");
+ assert.ok(Math.abs(run('unitSpeed(v)')-1.05*1.1)<1e-9);
+ assert.ok(Math.abs(run('unitSpeed(ship)')-1.46*1.1)<1e-9);
+ assert.equal(run("research(castle,'eliteJomsviking')"),true);run('upB(castle,46)');
+ assert.equal(run("unitName('jomsviking',0)"),'Elite Jomsviking');
+ assert.equal(run('mhp({k:"jomsviking",t:0})'),75);
+});
+
+test('Danes food dropoff, destroyed building loot and allied siege sight are real effects',()=>{
+ const run=game();
+ run("S.civ=[48,0];S.tech=[{},{}];S.dip=[['self','enemy'],['enemy','self']];globalThis.worker=addU(0,'vil',8.5,9.5);worker.o='g';worker.ct='f';worker.car=20;worker.ret=1;worker.dropKey=dropoffKey(tc);globalThis.jom=addU(0,'jomsviking',15,15);globalThis.enemyWall=addB(1,'wall',16,15,true);enemyWall.hp=1");
+ const food=run('S.res[0].f'),stone=run('S.res[0].s');
+ run('upU(worker,1)');
+ assert.equal(run('S.res[0].f'),food+21);
+ run('dmgT(jom,enemyWall)');
+ assert.equal(run('S.res[0].s'),stone+1.25);
+ run('dmgT(jom,enemyWall)');
+ assert.equal(run('S.res[0].s'),stone+1.25);
+ run("globalThis.ownMang=addU(0,'mang',20,20);globalThis.enemyMang=addU(1,'mang',21,21)");
+ assert.equal(run('unitSight(ownMang)-unitSight(enemyMang)'),2);
+ run("S.dip=[['self','ally'],['ally','self']]");
+ assert.equal(run('unitSight(ownMang)'),run('unitSight(enemyMang)'));
+});
+
+test('Danes torch range, Hamask damage and Northmen fury use the normal combat pipeline',()=>{
+ const run=game();
+ run("S.civ=[48,0];S.age=[3,3];S.tech=[{ut48:1,ut48p:1},{}];globalThis.jom=addU(0,'jomsviking',20,20);globalThis.target=addB(1,'wall',23,20,true);globalThis.foeUnit=addU(1,'mil',21,20);globalThis.cat=addU(0,'catapultGalleon',30,30);globalThis.mang=addU(0,'mang',31,30);jom.hp=14");
+ assert.equal(run('hamaskBonus(jom)'),3);
+ run('jom.tg=target');
+ assert.equal(run('attackRange(jom)'),3);
+ run('jom.tg=foeUnit');assert.equal(run('attackRange(jom)'),.9);
+ run('hit(jom,target)');
+ assert.equal(run('S.pj.length'),1);
+ assert.equal(run('S.pj[0].a.hamaskExtra'),3);
+ assert.equal(run("saveG(false,'danes_torch')&&loadG(false,'danes_torch')"),true);
+ run("globalThis.jom=S.us.find(a=>a.k==='jomsviking');globalThis.cat=S.us.find(a=>a.k==='catapultGalleon');globalThis.mang=S.us.find(a=>a.k==='mang');globalThis.target=S.bs.find(b=>b.t===1&&b.k==='wall')");
+ assert.equal(run('S.pj[0].a.hamaskExtra'),3);
+ const before=run('target.hp');run('pjs(1)');assert.ok(run('target.hp')<before);
+ const range=run('attackRange(mang)'),catRange=run('attackRange(cat)');
+ run('delete S.tech[0].ut48p');
+ assert.equal(run('attackRange(mang)'),range-1);
+ assert.equal(run('attackRange(cat)'),catRange-1);
+});
+
+test('Danes Northmen fury boosts siege building damage but not damage against troops',()=>{
+ const run=game();
+ run("S.civ=[48,0];S.age=[3,3];S.tech=[{},{}];S.el.fill(0);globalThis.mang=addU(0,'mang',20,20);globalThis.a=addB(1,'castle',30,30,true);globalThis.b=addB(1,'castle',40,30,true);globalThis.mil1=addU(1,'mil',25,25);globalThis.mil2=addU(1,'mil',25,26)");
+ const hp=run('a.hp'),unitHP=run('mil1.hp');
+ run('dmgT(mang,a);dmgT(mang,mil1);S.tech[0].ut48p=1;dmgT(mang,b);dmgT(mang,mil2)');
+ assert.ok(Math.abs((hp-run('b.hp'))/(hp-run('a.hp'))-1.4)<1e-9);
+ assert.equal(unitHP-run('mil1.hp'),unitHP-run('mil2.hp'));
+});
+
+test('Danes AI selects Jomsvikings for hostile cavalry pressure',()=>{
+ const run=game();
+ run("S.civ=[0,48];S.age=[2,2];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.res[1]={f:10000,w:10000,g:10000,s:10000};globalThis.aiTC=addB(1,'tc',8,8,true);globalThis.aiCastle=addB(1,'castle',20,8,true);globalThis.worker=addU(1,'vil',12,14);globalThis.aiContext={my:[worker],vil:[worker],arm:[],bl:[aiTC,aiCastle],tc:aiTC,R:S.res[1],humanArmy:[],humanShips:[],navalThreatCount:0,composition:{humanCav:6,humanRanged:0,humanSiege:0,humanInf:0},relicHunt:false};aiPlanMilitaryTraining(1,aiContext)");
+ assert.equal(run('aiCastle.q[0].k'),'jomsviking');
+});

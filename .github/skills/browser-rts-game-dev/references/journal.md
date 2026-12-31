@@ -83,7 +83,6 @@ Use building IDs for minimum range and weapon IDs for projectile bonuses. Compar
 
 Count incoming occupants. Recheck danger.
 
-2026-12-29 · 7e0d7c5 base. Share victory counters. Raid by observed risk. Test sheltered scouts and idle survivors.
 
 2026-12-29 · 8989609 base. Test late siege separately. Exclude converts.
 
@@ -115,3 +114,5 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · Muisca integration, base c4064bf, source tree 594ec28d7630. Share regional rules without leaking personal bonuses. Test paid ranks, source yield, healing and tempo in AI, authority and saves. Provisional tuning and art/device gaps remain.
 
 2026-12-31 · Tupi pairs reserve 1 exact population and charge once, then release 2 half-slot units only when both exits are clear. Live refunds share the paid cost; timed combat effects share the death finalizer and persist in save/hash. Source restrictions and bounded provisional tuning stay explicit.
+
+2026-12-31 · Danes: loot once at destruction, food bonus on deposit; targeted torch and wound bonus survive save/hash. Record source gaps.

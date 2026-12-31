@@ -545,7 +545,7 @@ test('Korean Villager sight follows allied and projected worlds without stacking
 
 test('Catapult Galleons replace Cannon Galleons for seven source-backed civilizations without Chemistry',()=>{
  const c=fixture();
- const expected=[7,19,20,21,31,45,46,47];
+ const expected=[7,19,20,21,31,45,46,47,48];
  assert.deepEqual(asJSON(c("Array.from(CIV.keys()).filter(id=>trOf(dock,[id],[{}],[3]).includes('catapultGalleon'))")),expected);
  for(const id of expected){
   c('S.civ[0]='+id+';S.age[0]=2;S.tech[0]={};dock.q=[]');
@@ -610,7 +610,7 @@ test('Coastal siege AI buys the actual Catapult Galleon without Chemistry',()=>{
 
 test('Medium and Heavy Warships are shared in the newly ported navies, with source exceptions',()=>{
  const c=fixture();
- const cohort=[7,19,20,21,27,31,45,46,47];
+ const cohort=[7,19,20,21,27,31,45,46,47,48];
  assert.deepEqual(asJSON(c("Array.from(CIV.keys()).filter(id=>trOf(dock,[id],[{}],[3]).includes('hulk'))")),cohort);
  for(const id of cohort){
   c(`S.civ[0]=${id};S.age[0]=1;S.tech[0]={};S.us=[];S.res[0]={f:10000,w:10000,g:10000,s:10000};dock.q=[];dock.rs=null;otherDock.q=[];otherDock.rs=null;globalThis.h=addU(0,'hulk',30,30);globalThis.g=addU(0,'gal',31,30);globalThis.f=addU(0,'fire',32,30);h.hp-=5;g.hp-=5;f.hp-=5`);
@@ -618,8 +618,8 @@ test('Medium and Heavy Warships are shared in the newly ported navies, with sour
    assert.equal(c("unitTrainingUnlock(dock,'"+kind+"').state"),'available');
    assert.equal(c("unitEffectiveAge(0,'"+kind+"')"),1);
   }
-  assert.equal(c("trOf(dock).includes('demo')"),id!==7);
-  assert.equal(c("rsOf(dock).includes('demolitionShip')"),id!==7);
+  assert.equal(c("trOf(dock).includes('demo')"),![7,48].includes(id));
+  assert.equal(c("rsOf(dock).includes('demolitionShip')"),![7,48].includes(id));
   assert.equal(c("rsOf(dock).includes('galleon')||rsOf(dock).includes('fastFire')||rsOf(dock).includes('navalHull')"),false);
   assert.equal(c('mhp(h)'),85);assert.equal(c('mhp(g)'),110);assert.equal(c('mhp(f)'),110);
   assert.equal(c("unitName(g.k,0)"),'Galley');assert.equal(c("unitName(f.k,0)"),'Fire Galley');
@@ -642,16 +642,16 @@ test('Medium and Heavy Warships are shared in the newly ported navies, with sour
   c('S.age[0]=3');
   assert.equal(c("research(dock,'carrack')"),true);
   c('upB(dock,66)');
-  assert.equal(c('mhp(h)'),id===47?110:135);assert.equal(c('h.hp'),id===47?105:130);
+  assert.equal(c('mhp(h)'),[47,48].includes(id)?110:135);assert.equal(c('h.hp'),[47,48].includes(id)?105:130);
   assert.equal(c('mhp(g)'),id===19?125:155);
   assert.equal(c('g.hp'),id===19?120:150);
   assert.equal(c('mhp(f)'),[7,27,46].includes(id)?120:140);
   assert.equal(c('f.hp'),[7,27,46].includes(id)?115:135);
-  assert.equal(c("unitName(h.k,0)"),id===47?'War Hulk':'Carrack');
+  assert.equal(c("unitName(h.k,0)"),[47,48].includes(id)?'War Hulk':'Carrack');
   assert.equal(c("unitName(g.k,0)"),id===19?'War Galley':'Galleon');
   assert.equal(c("unitName(f.k,0)"),[7,27,46].includes(id)?'Fire Ship':'Fast Fire Ship');
-  assert.equal(c('unitSpeed(h)'),id===47?1.42:1.52);
-  assert.equal(c("combatArmor(h,'m')"),id===47?4:6);
+  assert.equal(c('unitSpeed(h)'),[47,48].includes(id)?1.42:1.52);
+  assert.equal(c("combatArmor(h,'m')"),[47,48].includes(id)?4:6);
   assert.equal(c('attackRange(g)'),id===19?6:7);
   assert.equal(c("combatArmor(f,'p')"),[7,27,46].includes(id)?4:7);
   assert.equal(c('unitTrainingWork(h.k,0)'),27);
@@ -661,11 +661,11 @@ test('Medium and Heavy Warships are shared in the newly ported navies, with sour
 
 test('Ported naval cohort source support costs and research remain civilization-specific',()=>{
  const c=fixture();
- for(const id of [7,19,20,21,31,45,46,47]){
+ for(const id of [7,19,20,21,31,45,46,47,48]){
   c('S.civ[0]='+id+';S.age[0]=3;S.tech[0]={}');
   assert.equal(c("rsOf(univ).includes('careening')"),true);
-  assert.equal(c("rsOf(univ).includes('dryDock')"),[7,21,46,47].includes(id));
-  assert.equal(c("rsOf(univ).includes('carvelHull')"),[7,45].includes(id));
+  assert.equal(c("rsOf(univ).includes('dryDock')"),[7,21,46,47,48].includes(id));
+  assert.equal(c("rsOf(univ).includes('carvelHull')"),[7,45,48].includes(id));
   assert.equal(c("rsOf(univ).includes('clinkerConstruction')"),true);
   assert.equal(c("rsOf(univ).includes('heatedShot')"),![45,46].includes(id));
   assert.equal(c("rsOf(dock).includes('fishingLines')&&rsOf(dock).includes('gillnets')"),true);
@@ -731,7 +731,7 @@ test('An incomplete old Galleon order keeps its work and completes the new share
 
 test('AI uses new hulls against hostile Fire Ships and values only available heavy-rank recipients',()=>{
  const c=fixture();
- for(const id of [7,19,20,21,31,45,46,47]){
+ for(const id of [7,19,20,21,31,45,46,47,48]){
   c(`S.civ[0]=${id};S.age[0]=1;S.tech[0]={};S.us=[];S.res[0]={f:10000,w:10000,g:10000,s:10000};dock.q=[];dock.rs=null;globalThis.foe=addU(1,'fire',24,19);
    aiPlanMilitaryTraining(0,{my:[],vil:[],arm:[],bl:[dock],tc:dock,R:S.res[0],humanArmy:[],humanShips:[foe],navalThreatCount:1,composition:{humanCav:0,humanRanged:0,humanSiege:0,humanInf:0}})`);
   assert.equal(c('dock.q[0]?.k'),'hulk');

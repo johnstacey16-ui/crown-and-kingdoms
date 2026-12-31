@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "inventoryVersion": "ck-current-medieval-roster-48-v1",
-  "description": "48 partial medieval civilizations (stable IDs 0–47), including Armenian and Georgian unique troops, research and combat mechanics. Mule Cart dedicated artwork and detailed automation balance, finished Fortified Church artwork, exact patch rules, original painted art and Xbox hardware acceptance remain incomplete.",
+  "inventoryVersion": "ck-current-medieval-roster-49-v1",
+  "description": "49 partial medieval civilizations (stable IDs 0–48), including Armenian and Georgian unique troops, research and combat mechanics. Mule Cart dedicated artwork and detailed automation balance, finished Fortified Church artwork, exact patch rules, original painted art and Xbox hardware acceptance remain incomplete.",
   "rulesets": [
     {
       "id": "medieval",
@@ -35,10 +35,10 @@
       },
       {
         "unit": "varangian",
-        "civilizations": [3,7],
+        "civilizations": [3,7,48],
         "buildings": ["bar"],
         "source": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-185872/",
-        "note": "Castle Age infantry for Byzantines and Vikings, with an Imperial Elite upgrade."
+        "note": "Castle Age infantry for Byzantines, Vikings and Danes, with an Imperial Elite upgrade."
       },
       {
         "unit": "flamecamel",
@@ -49,17 +49,17 @@
       },
       {
         "unit": "hulk",
-        "civilizations": [7,19,20,21,27,31,45,46,47],
+        "civilizations": [7,19,20,21,27,31,45,46,47,48],
         "buildings": ["dock"],
         "source": "https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json",
         "note": "Units 2626, 2627 and 2628 in Update 188329. Shared Medium/Heavy Warships for Burmese and the current Catapult Galleon civilizations."
       },
       {
         "unit": "longship",
-        "civilizations": [7],
+        "civilizations": [7,48],
         "buildings": ["dock"],
         "source": "https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json",
-        "note": "Units 250 and 533 in Update 188329. Vikings are the only eligible civilization currently playable in Crown & Kingdoms."
+        "note": "Units 250 and 533 in Update 188329. Vikings and Danes have the eligible line."
       },
       {
         "unit": "dromon",
@@ -70,7 +70,7 @@
       },
       {
         "unit": "catapultGalleon",
-        "civilizations": [7,19,20,21,31,45,46,47],
+        "civilizations": [7,19,20,21,31,45,46,47,48],
         "buildings": ["dock"],
         "source": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-169123/",
         "note": "Imperial naval artillery replaces Cannon Galleons for eligible civilizations; no Chemistry prerequisite."
@@ -161,7 +161,8 @@
           33,
           34,
           35,
-          36
+          36,
+          48
         ],
         "buildings": [
           "rng"
@@ -1350,6 +1351,28 @@
         "archerArmor": "lr",
         "cavalryArmor": "",
         "melee": "fi"
+      }
+    },
+    {
+      "id": 48,
+      "name": "Danes",
+      "uniqueUnit": "jomsviking",
+      "uniqueTechnology": "ut48",
+      "secondUniqueTechnology": "ut48p",
+      "eliteUpgrade": "eliteJomsviking",
+      "rulepack": "medieval",
+      "status": "partial",
+      "researchFlags": {
+        "archery": "xt",
+        "coreMilitary": "mltcphvesk",
+        "field": "rbh",
+        "monastery": "drsvbit",
+        "university": "msgkcbh",
+        "blacksmith": "irc",
+        "infantryArmor": "cp",
+        "archerArmor": "lr",
+        "cavalryArmor": "cp",
+        "melee": "fib"
       }
     }
   ]

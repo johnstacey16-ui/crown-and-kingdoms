@@ -21,6 +21,16 @@
   },
   "items": [
     {
+      "kind": "jomsviking",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural spear, shield and torch effect available.",
+      "identity": "Danish Jomsviking in a weathered mail hauberk, slate blue cloth, round shield and leather belt.",
+      "equipment": "Long spear, round wood and iron-rimmed shield, short throwing torch in the ranged stance.",
+      "motion": "Measured shield-forward steps, spear thrust and recovery; alternate throwing stance needs dedicated future frames.",
+      "reference": "assets/painted-motion-spear.webp"
+    },
+    {
       "kind": "blackwood",
       "batch": 5,
       "state": "pending-generation",

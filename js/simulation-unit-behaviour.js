@@ -242,6 +242,7 @@ if(u.ret){
  const b=u.dropKey?S.bs.find(q=>dropoffCompatible(u,q)&&dropoffKey(q)===u.dropKey):
   S.bs.find(q=>dropoffCompatible(u,q)&&d2(u.x,u.y,q)<=1.1);
  if(b&&d2(u.x,u.y,b)<=1.1){S.res[u.t][u.ct]+=u.car;
+ if(u.ct==='f'&&S.civ?.[u.t]===48&&['vil','fish'].includes(u.k))S.res[u.t].f+=u.car*.05;
  if(u.k==='vil'&&u.ct==='f'&&S.civ?.[u.t]===45)
   S.res[u.t].f+=Math.min(u.car,Math.max(0,u.mapucheBerryCarry||0))*.25;
  if(u.mapucheBerryCarry!==undefined)u.mapucheBerryCarry=0;

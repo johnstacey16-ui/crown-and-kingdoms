@@ -3,6 +3,7 @@
  * Loaded after js/ui.js so the shared text and drawing primitives remain single-owned. */
 /* In-game radial commands, control groups, quick-select strip and unit tooltip labels. */
 const DS={
+'Jomsviking':'Durable anti-cavalry infantry that throws torches at enemy ships and buildings.',
 'Blackwood Archer':'Trained in pairs for one price; each uses half a population slot.',
 'Ibirapema Warrior':'Heavy infantry with a sweeping attack against nearby enemies in front.',
 'Guecha Warrior':'Ranged counter-unit; fallen Guechas heal nearby comrades.',
@@ -71,7 +72,7 @@ function stt(a){
  const b=(d.rng<2?meleeResearchAttackBonus(t,a.k,a.t):arrowBonus(a))+
   (a.k==='scout'&&(S.age?.[a.t]||0)>=1?2:0)+researchedUnitAttackBonus(a.k,a.t,t)+
   (typeof lithuanianRelicAttack==='function'?lithuanianRelicAttack(a):0)+
-  (typeof georgianMonaspaFormationBonus==='function'?georgianMonaspaFormationBonus(a):0);
+  (typeof georgianMonaspaFormationBonus==='function'?georgianMonaspaFormationBonus(a):0)+(typeof hamaskBonus==='function'?hamaskBonus(a):0);
  const baseAttack=unitBaseAttack(a.k,a.t);
  return 'Atk '+baseAttack+(b?'+'+b:'')+'  Armor '+combatArmor(a,'m')+'/'+combatArmor(a,'p')+
   (d.rng>2?'  Rng '+attackRange(a):'');
