@@ -296,3 +296,13 @@ test('Cannon Galleons use distinct authoritative base and Elite procedural hull 
   assert.deepEqual(JSON.parse(run('JSON.stringify(hulls)')),[['cgal',tier+1],['cgal',tier+1]]);
  }
 });
+
+test('Chinese Dragon Ship rank is visible to host and peer with original procedural hull',()=>{
+ const run=rankFixture();
+ run("S.civ=[10,0];S.age=[3,3];S.tech=[{warHulk:1,carrack:1},{}];globalThis.dragon=addU(0,'fire',20,20);globalThis.hulls=[];const drawShip=paintUnit;paintUnit=(...args)=>{hulls.push([args[1],args[5]]);return drawShip(...args)}");
+ run("drawUnit(dragon,new Set());globalThis.projected=getMap().units.find(e=>e.kind==='fire');renderPeer.drawEntity(projected,10,10,'#246',false)");
+ assert.equal(run('projected.pose.dragonShip'),true);assert.equal(run('projected.label'),'Dragon Ship');
+ assert.deepEqual(JSON.parse(run('JSON.stringify(hulls)')),[['fire',3],['fire',3]]);
+ run("S.tech[0]={warHulk:1};globalThis.unranked=getMap().units.find(e=>e.kind==='fire')");
+ assert.equal(run('unranked.pose.dragonShip'),undefined);assert.equal(run('unranked.label'),'Fire Ship');
+});

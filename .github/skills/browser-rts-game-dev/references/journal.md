@@ -84,7 +84,6 @@ Count incoming occupants. Recheck danger.
 
 
 
-2026-12-31 · eef9d80 base. Separate pending draws from completed RAF intervals. Compare speculative tint work by stage to detect costs shifted into later demand draws.
 
 
 31 December 2026 · Based on 0c3d47b. After three D3D11 Texture2D allocation failures, isolate context creation for retained troop tints and crops. Report requests and acknowledged attributes separately. Only physical tests and Edge logs can establish whether crashes stop.
@@ -151,3 +150,4 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · Ancient economy: storage, Market, wall/tower tiers.
 2026-12-31 · 33897aa: Antiquity economy/fortifications, 34 campaign wins; six further original missions tested.
 2026-12-31 · fc2bdb0: 40/40 campaigns; 298 regression files passed on 0d774a9. Spanish Missionary candidate.
+2026-12-31 · 736595f: Spanish Missionaries; 40 campaign wins, 2667 focused. Chinese Dragon Ship rank candidate.
