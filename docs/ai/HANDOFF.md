@@ -2,6 +2,35 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## Xbox Series S · 1 of 6 · OFF Small
+
+Owner report captured 2026-12-31T06:54:29.040Z. Initial fixture 96 units and 60 buildings. All checkpoints present. Pasted details extend through Late totals. Copy method unconfirmed. Next OFF Medium. Keep optimisations paused until matched comparisons.
+
+```text
+LARGE BATTLE   /   SMALL   /   COMPLETE   /   saved
+software · Microsoft Basic Render Driver
+1920 × 959   Zoom 1.00   default
+TICK                         180         360         600
+FPS                        29.94       12.00        9.98
+Frame ms                    33.4        83.3       100.2
+Simulation ms                3.7        14.6        19.7
+Draw ms                     14.9        18.1        13.4
+Units draw ms                5.8         8.6         2.0
+Chunk ms                     0.2         0.5         0.5
+Gap ms                      14.5        50.1        66.1
+Recent mean ms              39.5        65.9        99.5
+Recent median ms            33.4        33.4       100.1
+Recent p95 ms               83.5       150.2       116.8
+Recent max ms              150.1       467.2       133.5
+Units / buildings        96 / 63     94 / 71     89 / 71
+Visible units                 28          26          21
+Canvases                     768         898         939
+Graphics est. MiB          568.9       575.8       577.9
+Interruptions                  0           0           0
+```
+
+The late stage recorded 81 frames in 8024.6 ms (10.09 FPS). At 360 the raw frame RAF interval was 133.6 ms. Keep this separate from the scorecard's 83.3 ms. The growing gap remains unexplained.
+
 ## Released · Report copying · 31 December 2026
 
 Selectable text and Copy full report apply to completed and reopened reports. Clipboard denial selects the report for native Copy. Verify with Xbox Edge game controls off. #326 released 585511de8c8f69f7b1f4703e0103c1cb67ad2422 from a2ae88213de740f61eadfa835a35af51bd78f5c3. Development run 52918180276 passed 2473 focused tests and release PR run 52918571833 passed. No file differences after merge. GitHub Vercel status succeeded, direct lookup returned 404. Public Chrome saved Small report showed Copied! and Ctrl+A selected all 510 characters. Clipboard readback was empty so verify actual paste in Edge. Development fast-forward verified. Previous production 986f901e4fdb4e33af001697b0c50f15d2eeb579. No simulation or rendering changes.
@@ -12,7 +41,7 @@ Owner approved #324. This supersedes the release holds below. Tested candidate 6
 
 [Production merge](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/986f901e4fdb4e33af001697b0c50f15d2eeb579) 986f901e4fdb4e33af001697b0c50f15d2eeb579 carried [deploy]. GitHub comparison showed one commit ahead and zero files changed from the candidate. GitHub reported [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/8EAakXDbb5UiL8SfssedUobESYjs). Public Edge test URL ?battleSize=small loaded in cloud Chrome, showed 96 units and 60 buildings and opened paused with adapter, canvases, graphics estimate and saved checkpoint. Direct Vercel lookup returned 404 so the public SHA was not independently read. Offline graph passed CI. Live offline mode and full completion remain unverified. Fast-forwarded development with expected head and verified the merge before this docs change. Rollback branch rollback/pre-323-027331e verified at 027331ebc77d20dea189853e985a5c498d149cb1.
 
-Physical Series S results pending for all six runs. Start OFF Small, then Medium and Full, restart Edge with acceleration ON and repeat. Compare FPS, frame times, simulation, draw, unit rendering, canvases, estimated graphics MiB, renderer and context losses at all three ticks. Keep health bars and new optimisations paused.
+OFF Small recorded above. Continue OFF Medium and Full, restart Edge with acceleration ON and repeat. Compare FPS, frame times, simulation, draw, unit rendering, canvases, estimated graphics MiB, renderer and context losses at all three ticks. Keep health bars and new optimisations paused.
 
 ## Previous checkpoint · 31 December 2026 · Automatic battle results
 
