@@ -104,6 +104,8 @@ The source owners are `js/civilizations.js` (definitions), `js/kingdom.js` (elig
 
 | 46 | Muisca | 31 Dec PARTIAL. Champi and Settlements, Guecha Warrior and Temple Guard with paid Elite upgrades, half age-up gold, Settlement discount/heal, age armor, Monk faith, free Caravan/Guilds, team gold yield, Herbalism/Huaracas, source naval cohort. Original procedural art and tested provisional healing/tempo tuning. | Dedicated Guecha and Temple Guard motion/Elite art missing; review exact heal/tempo values, Heavy Demo, balance and device acceptance. |
 
+| 47 | Tupi | 31 Dec PARTIAL. Source Champi/Settlement/Slinger roster, paired Blackwood Archer and sweeping Ibirapema infantry with paid Elite ranks, extra starting resources, settlement shelter, death refund, food research discount, allied housing, Caciques and Curare. Original procedural art. | Verify exact sweep angle, fortification poison rate/stacking cap, settlement shelter capacity, full class parity and hardware; dedicated Blackwood/Ibirapema painted motion/Elite art and complete scenarios remain missing. |
+
 ### Series S checks for the first rank batch
 
 The first batch covers unique troop names on the peer map, Elite Ghulam portraits and the Elite Caravel and Turtle Ship. The ships retain their painted motion and gain individual rank details. The Ghulam uses its in-game shield on its portrait. Dedicated Elite sheets remain outstanding.
@@ -122,7 +124,7 @@ The named medieval-roster gaps below are checked against the active roster by `t
 | Existing AUD scope | Missing content | Acceptance |
 | --- | --- | --- |
 | AUD-036 | Shu, Wei, Wu, Jurchens, Khitans | Five separate factions, regional units, passive leaders/abilities as applicable, their mechanics and original scenarios |
-| AUD-036 | Tupi | One faction, multiple unique units, South American regional mechanics, architecture and original scenarios |
+| AUD-036 | Last Chieftains remaining content | Dedicated architecture, missing painted art and original scenarios; playable faction rules above remain partial |
 | AUD-036 | Danes, Saxons, Varangians | Three factions, northern regional units/architecture, naval/economy mechanics and original scenarios |
 | AUD-038 | Return of Rome ruleset | Entire separate antiquity ruleset: 17 reference civilizations, ages, unit/building/economy/research/AI data and original campaigns; medieval Romans are not this ruleset |
 | AUD-039 | Chronicles: Battle for Greece | Separate rules for Achaemenids, Athenians, Spartans; naval/trade/political choices and original scenario equivalents |

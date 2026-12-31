@@ -10,6 +10,7 @@ Several pre-November journals duplicated dated checkpoints or contained supersed
 
 | Prior path | Original content and retrieval |
 | --- | --- |
+| `.github/skills/browser-rts-game-dev/references/journal.md` | [31 Dec pre-Tupi journal](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/ea6845a78547f60be3d30123299d8c29c9987177/.github/skills/browser-rts-game-dev/references/journal.md) | Earlier retained lessons, including Muisca integration checkpoint. |
 | `.github/skills/browser-rts-game-dev/references/journal.md` | [31 Dec pre-Muisca journal](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/c4064bf636df822b30f192d2b0c8d14963edbb01/.github/skills/browser-rts-game-dev/references/journal.md) preserves earlier detailed rank lessons. |
 | `.github/skills/browser-rts-game-dev/references/journal.md` | [31 Dec pre-shared-naval-ranks journal](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/6629f0e22348c18e7bb06e673beafdd55b3e9ecf/.github/skills/browser-rts-game-dev/references/journal.md) preserves archived entries. |
 | `.github/skills/browser-rts-game-dev/references/journal.md` | [31 December 2026 pre-Mapuche build journal](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/ef15d9cceea51f5758256740b414a75257d18e17/.github/skills/browser-rts-game-dev/references/journal.md) preserves archived 26 December entries. |

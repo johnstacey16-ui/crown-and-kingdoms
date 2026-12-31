@@ -159,7 +159,7 @@ if(k==='mas')for(const x of S.bs)if(x.t===b.t){
  scaleBuildingHealth(x,buildingMasonryMultiplier(x.k));
 }
 if(k==='fw')for(const x of S.bs)if(x.t===b.t&&(x.k==='wall'||x.k==='gate')){scaleBuildingHealth(x,1.8)}if(e.fx)e.fx(b.t);if(b.t===0){note(k==='ut33p'?'Flemish Revolution complete. Train villagers at Town Centres.':e.n+' researched');sfx('tech')}}}}
-if(!b.q.length)return;const q=b.q[0];if(!q||!U[q.k]||!Number.isFinite(q.t)){b.q.shift();return}if(!Number.isFinite(dt)||dt<=0)return;q.t-=dt*trainRate(b,q.k);if(q.t<=0){if(!unitFitsPopulation(b.t,q.k,livePopulation(b.t))){q.t=0;return}const p=spawnPos(b);if(!p){q.t=0;return}b.q.shift();if(b.t===0)sfx('train',b.x+b.s/2,b.y+b.s/2);const nu=addU(b.t,q.k,p[0],p[1],q.mercKipchak===true);if(q.k==='cart'||q.k==='cog')nu.tradeFromKey=[b.t,b.k,b.x,b.y].join(':');if(b.rally)applyProductionRally(nu,b.rally,b);if(b.t===0){S.pl.tr++;note(unitName(nu.k,b.t,S,nu.mercKipchak)+' trained')}}}
+if(!b.q.length)return;const q=b.q[0];if(!q||!U[q.k]||!Number.isFinite(q.t)){b.q.shift();return}if(!Number.isFinite(dt)||dt<=0)return;q.t-=dt*trainRate(b,q.k);if(q.t<=0){if(!unitFitsPopulation(b.t,q.k,livePopulation(b.t))){q.t=0;return}const p=spawnPos(b);const pair=q.k==='blackwood'&&p?spawnPos(b,p):null;if(!p||q.k==='blackwood'&&!pair){q.t=0;return}b.q.shift();if(b.t===0)sfx('train',b.x+b.s/2,b.y+b.s/2);const nu=addU(b.t,q.k,p[0],p[1],q.mercKipchak===true);if(S.civ?.[b.t]===47)nu.tupiPaidCost={...(q.paidCost||unitTrainingCost(b.t,q.k))};if(q.k==='cart'||q.k==='cog')nu.tradeFromKey=[b.t,b.k,b.x,b.y].join(':');if(b.rally)applyProductionRally(nu,b.rally,b);if(pair){const second=addU(b.t,q.k,pair[0],pair[1]);if(nu.tupiPaidCost)second.tupiPaidCost={...nu.tupiPaidCost};if(b.rally)applyProductionRally(second,b.rally,b);if(b.t===0)S.pl.tr++;}if(b.t===0){S.pl.tr++;note(unitName(nu.k,b.t,S,nu.mercKipchak)+' trained')}}}
 
 
 // Preserve damage and leave the research ledger free of age bonuses.
@@ -193,7 +193,7 @@ function applyTechnologyUnitStats(b,e){
    const prior=viking?vikingInfantryBonus(q,b.t):0;
    const frank=S.civ?.[b.t]===0&&S.age?.[b.t]>=1&&typeof frankMountedHealthBonus==='function';
    const priorFrank=frank?frankMountedHealthBonus(q,b.t):0;
-   let amount=e.hpb[q];
+   let amount=q==='hulk'&&S.civ?.[b.t]===47&&e===TE.carrack?0:e.hpb[q];
    if(S.civ?.[b.t]===26&&PORTUGUESE_SHIP_RANKS[q]&&e===TE[PORTUGUESE_SHIP_RANKS[q]]){
     const age=S.age[b.t];
     amount+=portugueseShipHealthBonus(q,age,T0)-portugueseShipHealthBonus(q,age,{});

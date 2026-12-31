@@ -6,7 +6,7 @@
   'use strict';
   const economicUnits=new Set(['vil','fish','cart','cog']);
   // Derive unique troop labels from the same roster as the local tech tree.
-  const rankLabels=new Set(['guecha','templeGuard','kona','bolas','eagle','eagleScout','champi','fireLancer','rocketCart','genitour','mountedXbow','varangian',
+  const rankLabels=new Set(['blackwood','ibirapema','guecha','templeGuard','kona','bolas','eagle','eagleScout','champi','fireLancer','rocketCart','genitour','mountedXbow','varangian',
     'knight','footkonnik','rathaM','longship','turtle','caravel','shrivamsha']);
   if(typeof CIV!=='undefined')for(const civ of CIV)rankLabels.add(civ.uu);
   function overviewRole(entity,isBuilding){
@@ -35,7 +35,7 @@
       }
       const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
       if(e.mercKipchak||researched&&researched(e.k,e.t,world))visual.elite=true;
-      if(e.k==='hulk')visual.hulkTier=burmeseWarshipTier(e.t,world);
+      if(e.k==='hulk')visual.hulkTier=hulkTier(e.t,world);
       return visual;
     };
     const architecture=b=>Number.isInteger(world.age?.[b.t])&&world.age[b.t]>=0&&world.age[b.t]<4?{architectureAge:world.age[b.t]}:{};

@@ -7,7 +7,7 @@ function baseUnitSpeed(u){
  const tech=S.tech[u.t]||{};
  const caravan=tech.caravan&&(u.k==='cart'||u.k==='cog')?1.2:1;
  if(U[u.k]?.sh&&typeof navalOverhaulActive==='function'&&navalOverhaulActive(S.civ?.[u.t])){
-  const base=u.k==='hulk'?HULK_TIERS[burmeseWarshipTier(u.t)].speed:
+  const base=u.k==='hulk'?HULK_TIERS[hulkTier(u.t)].speed:
    burmeseWarshipProfile(u.k,u.t)?.speed??U[u.k].sp;
   const clinker=tech.clinkerConstruction?1.1:1;
   return base*caravan*clinker*(tech.clinkerConstruction&&tech.carvelHull?1.1:1);

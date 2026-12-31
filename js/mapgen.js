@@ -90,6 +90,7 @@ function applyStartingCivilizationBonuses(team){
  for(const u of S.us)if(u.t===team&&u.hp>0)u.hp+=hp[u.k]||0;
  // Scripted scenarios and fixed-resource modes own their opening armies.
  const chinese=S.civ?.[team]===10,mayans=S.civ?.[team]===20;
+ if(S.civ?.[team]===47&&!cmp&&gameMode===0)for(const resource of ['f','w','g','s'])S.res[team][resource]+=25;
  if((chinese||mayans)&&!cmp&&gameMode===0){
   const tc=S.bs.find(b=>b.t===team&&b.k==='tc'&&b.done&&b.hp>0);
   if(tc){
@@ -104,7 +105,7 @@ function applyStartingCivilizationBonuses(team){
    }
   }
  }
- if([19,20,21,45,46].includes(S.civ?.[team])&&!cmp&&gameMode===0){
+ if([19,20,21,45,46,47].includes(S.civ?.[team])&&!cmp&&gameMode===0){
   const tc=S.bs.find(b=>b.t===team&&b.k==='tc'&&b.done&&b.hp>0);
   if(tc){
    let p=spawnPos(tc);
