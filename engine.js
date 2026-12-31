@@ -174,7 +174,8 @@ function frame2(now){
    // Stop a multi-step frame on the requested tick so it actually gets drawn.
    const checkpoint=timeFixtureTicks&&typeof nextBattleCheckpoint==='function'&&battleTimingActive()
     ?nextBattleCheckpoint():0;
-   while(acc>=DT&&mode==='play'&&(!checkpoint||Math.round(S.t*30)<checkpoint)){
+   while(acc>=DT&&mode==='play'){
+    if(checkpoint&&Math.round(S.t*30)>=checkpoint)break;
     const tickStart=timeFixtureTicks?performance.now():0;
     step(DT);perfStepCount++;
     if(timeFixtureTicks)sampleFixtureTick(performance.now()-tickStart);
