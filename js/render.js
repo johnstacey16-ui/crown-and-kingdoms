@@ -158,7 +158,36 @@ if(c.sh){const k2=Math.min(1,age/1.2);X.translate(0,k2*18*zm);X.scale(1,1-k2*.5)
 if(body){const f=body.f,sc=body.sc*zm;X.drawImage(body.img,f.x,f.y,f.w,f.h,-f.ax*sc,-f.ay*sc,f.w*sc,f.h*sc)}else X.drawImage(sp,-sz[0]/2*zm,-(sz[1]-8)*zm,sz[0]*zm,sz[1]*zm);X.restore()}X.globalAlpha=1
 }
 for(const b of S.bs){if(!Number.isFinite(b.x)||!Number.isFinite(b.y)||b.x+b.s<x0-5||b.x>x1+5||b.y+b.s<y0-5||b.y>y1+5)continue;if(b.t!==0&&!S.ex[b.y*W+b.x])continue;const P=w2s(b.x+b.s/2,b.y+b.s/2);if(P[0]<-160||P[0]>CW+160||P[1]<-180||P[1]>CH+180)continue;L.push([b.x+b.y+b.s,1,b])}
-for(const u of S.us){if(u.ld||u.hp<=0||!Number.isFinite(u.x)||!Number.isFinite(u.y)||u.x<x0-2||u.x>x1+2||u.y<y0-2||u.y>y1+2||!vis(u))continue;const P=w2s(u.x,u.y),margin=120*zm;if(P[0]<-margin||P[0]>CW+margin||P[1]<-margin||P[1]>CH+margin)continue;L.push([u.x+u.y,2,u,P])}
+// Observe the existing filters only on sampled fixture frames. Never repeat vis() or projection.
+const report=typeof currentBattleReport==='function'&&typeof battleTimingActive==='function'&&battleTimingActive()&&currentBattleReport();
+const tick=report&&Math.round(S.t*30);
+const view=report&&(!report.firstView||tick===nextBattleCheckpoint())?
+ {tick,cameraX:cam.x,cameraY:cam.y,zoom:zm,screenWidth:CW,screenHeight:CH,x0,x1,y0,y1,
+  alive:0,positioned:0,inBounds:0,visible:0,onScreen:0,queuedUnits:0,queuedBuildings:0,queuedResources:0}:null;
+for(const u of S.us){
+ if(u.hp<=0)continue;
+ if(view)view.alive++;
+ if(u.ld||!Number.isFinite(u.x)||!Number.isFinite(u.y))continue;
+ if(view)view.positioned++;
+ if(u.x<x0-2||u.x>x1+2||u.y<y0-2||u.y>y1+2)continue;
+ if(view)view.inBounds++;
+ if(!vis(u))continue;
+ if(view)view.visible++;
+ const P=w2s(u.x,u.y),margin=120*zm;
+ if(P[0]<-margin||P[0]>CW+margin||P[1]<-margin||P[1]>CH+margin)continue;
+ if(view)view.onScreen++;
+ L.push([u.x+u.y,2,u,P])
+}
+if(view){
+ for(const entry of L){
+  if(entry[1]===0)view.queuedResources++;
+  if(entry[1]===1)view.queuedBuildings++;
+  if(entry[1]===2)view.queuedUnits++;
+ }
+ view.emptyQueue=L.length===0;
+ GRAPHICS_TRACE.frame.view=view;
+ if(!report.firstView)report.firstView=view;
+}
 for(const q of S.rel){const p=q.c||q;if(!q.m&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=x0-2&&p.x<=x1+2&&p.y>=y0-2&&p.y<=y1+2&&(q.c?vis(q.c):S.ex[(p.y|0)*W+(p.x|0)]))L.push([p.x+p.y,3,q]);}
 if(window.CK_NET&&window.CK_NET.isRunning())for(const marker of window.CK_NET.getRenderEntries())if(Number.isFinite(marker.x)&&Number.isFinite(marker.y)&&marker.x>=x0-2&&marker.x<=x1+2&&marker.y>=y0-2&&marker.y<=y1+2)L.push([marker.x+marker.y,4,marker]);
 if(vm===5&&S.ex[(H/2|0)*W+(W/2|0)])L.push([W-.5,5,{x:W/2,y:H/2}]);L.sort((a,b)=>a[0]-b[0]);perfNodeMs=perfBuildingMs=perfUnitMs=perfOtherWorldMs=0;perfNodeCount=perfBuildingCount=perfUnitCount=0;

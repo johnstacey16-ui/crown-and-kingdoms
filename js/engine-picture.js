@@ -425,7 +425,7 @@ function installCanvasRecovery(canvas){
   // Canvas2D restores by default. Do not call preventDefault.
   if(GRAPHICS_RECOVERY.lost.has(canvas))return;
   GRAPHICS_RECOVERY.lost.add(canvas);GRAPHICS_RECOVERY.losses++;
-  if(typeof saveBattleReport==='function')saveBattleReport('context lost',null,true);
+  if(typeof recordBattleContext==='function')recordBattleContext(canvas,'lost');
   persistGraphicsLoss(canvas);
   if(canvas===cv){
    GRAPHICS_RECOVERY.worldLost=true;
@@ -447,6 +447,7 @@ function installCanvasRecovery(canvas){
  canvas.addEventListener('contextrestored',()=>{
   if(!GRAPHICS_RECOVERY.lost.has(canvas))return;
   GRAPHICS_RECOVERY.lost.delete(canvas);
+  if(typeof recordBattleContext==='function')recordBattleContext(canvas,'restored');
   if(GRAPHICS_RECOVERY.lost.size)return;
   // HUD-only loss must not throw away the entire terrain and atlas cache.
   if(GRAPHICS_RECOVERY.worldLost){

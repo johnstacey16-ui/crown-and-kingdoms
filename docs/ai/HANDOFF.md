@@ -2,9 +2,242 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
-## Development only · Report copying
+## Development diagnostics · 31 December 2026 · Pending physical verification
 
-Selectable text and Copy full report apply to completed and reopened reports. Clipboard denial selects the report for native Copy. Verify with Xbox Edge game controls off. This change is outside #324 and awaits release. No simulation or rendering changes.
+John confirmed the first ON Medium attempt followed ON Small without restarting Edge and he did not touch the sticks. The black map with visible UI remains unexplained. The prior run’s losses could matter. Camera coordinates and actual queue lengths were not captured then, so neither camera state nor adapter fallback is established.
+
+The first sampled world frame and checkpoint frames now record camera, logical dimensions, zoom, tile bounds, unit filter counts and queued units, buildings and resource nodes. The screen test uses the existing drawing margin. An empty queue is evidence about submitted objects, not proof of black pixels. Compare a fresh Medium start against Medium following Small in the same session. Record each visible interruption separately from per-canvas loss and restore events timed from report startup.
+
+The temporary WebGL adapter probe runs at startup and after saving tick 600, never during recovery. Neither reading establishes Canvas2D acceleration or the renderer between samples. Unavailable means unknown. No gameplay or quality changes intended.
+
+## Xbox Series S · 6 of 6 · ON Full and comparison
+
+Owner saw the map and three recoverable black screens. Five canvas losses at ticks 23, 90 and 148 preceded the first checkpoint. Visible unit counts matched OFF at every capture. Raw RAF intervals were 183.6, 200.2 and 200.2 ms. Unit reads took 1.3, 42.1 and 186.6 ms. Late totals were 50 frames in 9826.4 ms, 2773.8 ms read and 289 evictions.
+
+```text
+LARGE BATTLE   /   FULL   /   COMPLETE   /   saved
+hardware · SraKmd_arden
+1920 × 959   Zoom 1.00   default   Loss ticks 90, 148, 148
+TICK                         180         360         600
+FPS                         6.00        7.49        3.52
+Frame ms                   166.7       133.5       283.7
+Simulation ms               24.0         8.1        11.9
+Draw ms                    100.1        63.2       203.8
+Units draw ms               18.0        54.3       198.2
+Chunk ms                     0.0         0.1         0.2
+Gap ms                      42.2        61.5        67.8
+Recent mean ms             633.9       272.1       196.3
+Recent median ms           467.2       183.6       166.9
+Recent p95 ms             1301.3      1301.2       383.7
+Recent max ms             1301.3      1301.3       734.0
+Units / buildings      369 / 238   319 / 240   232 / 240
+Visible units                162         130          94
+Canvases                     879        1145        1083
+Graphics est. MiB          562.8       588.6       588.6
+Interruptions                  5           5           5
+FULL RESULTS   /   FULL
+hardware · ANGLE (Microsoft, SraKmd_arden (0x0000D000) Direct3D11 vs_5_0 ps_5_0, D3D11)
+Captured 2026-12-31T07:14:40.678Z
+Canvas loss ticks   23, 90, 90, 148, 148
+```
+
+| Size | Late FPS OFF / ON | Late read ms per frame OFF / ON | Canvas losses OFF / ON | Owner recoveries ON |
+|---|---|---|---|---|
+| Small | 10.09 / 26.14 | 0.57 / 1.98 | 0 / 5 | 3 |
+| Medium retry | 5.41 / 8.10 | 20.15 / 16.67 | 0 / 5 | 4 |
+| Full | 9.03 / 5.09 | 23.38 / 55.48 | 0 / 5 | 3 |
+
+Late rates exclude early recoveries. One matched pair per size. Keep the separate black-map attempt outside FPS comparisons. Physical stability acceptance remains open. Investigate loss and restoration by canvas and elapsed time, plus missing world output despite visible UI. Profile unit reads separately. These data do not establish the cause of context loss.
+
+## Xbox Series S · 5 of 6 · ON Medium retry · Visible map
+
+Owner observed four recoverable interruptions and a visible map. Five canvas losses at three distinct ticks cannot independently identify all four incidents. All logged losses preceded tick 180. All captures survived and matched OFF Medium visible unit counts.
+
+```text
+LARGE BATTLE   /   MEDIUM   /   COMPLETE   /   saved
+hardware · SraKmd_arden
+1920 × 959   Zoom 1.00   default   Loss ticks 140, 179, 179
+TICK                         180         360         600
+FPS                         1.82       14.99        7.49
+Frame ms                   550.6        66.7       133.5
+Simulation ms               16.4         7.1        19.8
+Draw ms                    461.0        15.3        30.8
+Units draw ms              328.2         7.5        13.6
+Chunk ms                    49.6         0.2         0.8
+Gap ms                      73.0        44.0        82.2
+Recent mean ms             550.6       170.3       124.0
+Recent median ms           550.6        66.7       133.4
+Recent p95 ms              550.6       934.2       200.2
+Recent max ms              550.6      1634.9       600.6
+Units / buildings      192 / 121   173 / 123   132 / 124
+Visible units                 76          65          38
+Canvases                     373         905         939
+Graphics est. MiB          515.1       573.3       577.3
+Interruptions                  5           5           5
+FULL RESULTS   /   MEDIUM
+hardware · ANGLE (Microsoft, SraKmd_arden (0x0000D000) Direct3D11 vs_5_0 ps_5_0, D3D11)
+Captured 2026-12-31T07:10:47.541Z
+Canvas loss ticks   0, 140, 140, 179, 179
+```
+
+At 180 unit reads took 308.9 ms of 328.2 ms unit rendering immediately following the loss at 179. No causal conclusion. Raw RAF intervals were 2118.7, 133.4 and 150.2 ms. Late stage 70 frames in 8641.9 ms (8.10 FPS versus 5.41 OFF), 1166.7 ms read and 122 evictions. Building Count was zero even with the map visible, so that field alone cannot identify a black map.
+
+## Xbox Series S · 5 of 6 · ON Medium attempt 1 · Black map
+
+Owner reported no crash, black map and visible outer UI. Acceleration ON requested, adapter unavailable. Simulation completed. Preserve this rendering failure separately and exclude its FPS from normal gameplay comparisons.
+
+```text
+LARGE BATTLE   /   MEDIUM   /   COMPLETE   /   saved
+unconfirmed · adapter unavailable
+1920 × 959   Zoom 1.00   default
+TICK                         180         360         600
+FPS                        30.03       60.24       15.02
+Frame ms                    33.3        16.6        66.6
+Simulation ms                4.9         2.6         5.8
+Draw ms                      4.6         3.7         6.8
+Units draw ms                0.0         0.0         0.0
+Chunk ms                     0.0         0.2         0.3
+Gap ms                      23.4        10.1        53.6
+Recent mean ms              20.0        18.6        21.1
+Recent median ms            16.7        16.7        16.7
+Recent p95 ms               33.4        33.4        33.5
+Recent max ms               33.4        33.4        66.8
+Units / buildings      192 / 121   173 / 123   132 / 124
+Visible units                  0           0           0
+Canvases                     672         672         672
+Graphics est. MiB          557.8       557.8       557.8
+Interruptions                  0           0           0
+FULL RESULTS   /   MEDIUM
+unconfirmed · adapter unavailable
+Captured 2026-12-31T07:05:55.937Z
+Canvas loss ticks   none
+```
+
+World time 0.1 / 0 / 0.3 ms, UI 2.8 / 3.2 / 5.3 ms. Zero building and node draws at each sample. OFF Medium showed 76 / 65 / 38 visible units at the same population counts. Battle rendered and drawn flags were true despite the black map. No recorded canvas loss. Root cause unknown.
+
+## Xbox Series S · 4 of 6 · ON Small
+
+Owner observed three black screens and three recoveries. Five canvas losses at three distinct simulation ticks match those observations. Count visible incidents separately from loss events. All captures survived.
+
+```text
+LARGE BATTLE   /   SMALL   /   COMPLETE   /   saved
+hardware · SraKmd_arden
+1920 × 959   Zoom 1.00   default   Loss ticks 213, 319, 319
+TICK                         180         360         600
+FPS                        12.00        2.40       11.98
+Frame ms                    83.3       417.1        83.5
+Simulation ms               13.1        10.5         6.1
+Draw ms                     23.7       374.9        17.6
+Units draw ms                6.6       366.7         2.3
+Chunk ms                     0.2         0.1         0.6
+Gap ms                      46.3        31.4        59.3
+Recent mean ms             262.2       483.8        39.2
+Recent median ms           133.6       483.8        33.4
+Recent p95 ms              650.6       683.9       100.0
+Recent max ms              650.7       683.9       116.7
+Units / buildings        96 / 63     94 / 71     89 / 71
+Visible units                 28          26          21
+Canvases                     618         597         810
+Graphics est. MiB          543.1       538.8       561.0
+Interruptions                  1           5           5
+FULL RESULTS   /   SMALL
+hardware · ANGLE (Microsoft, SraKmd_arden (0x0000D000) Direct3D11 vs_5_0 ps_5_0, D3D11)
+Captured 2026-12-31T07:03:00.001Z
+Canvas loss ticks   82, 213, 213, 319, 319
+```
+
+Small OFF had zero losses. Matched resolution, zoom and unit counts. At 360 unit reads took 341.9 ms of 366.7 ms unit rendering. Late stage 205 frames in 7841 ms (26.14 FPS vs 10.09 OFF), 404.9 ms read and zero evictions. Late throughput excludes earlier interruptions. Raw RAF intervals were 383.7, 683.9 and 83.4 ms. Cause undetermined.
+
+## Xbox Series S · 3 of 6 · OFF Full
+
+Owner report captured 2026-12-31T06:59:08.898Z. Initial fixture 372 units and 238 buildings. All three OFF runs completed without recorded canvas loss.
+
+```text
+LARGE BATTLE   /   FULL   /   COMPLETE   /   saved
+software · Microsoft Basic Render Driver
+1920 × 959   Zoom 1.00   default
+TICK                         180         360         600
+FPS                         6.66        3.00        4.00
+Frame ms                   150.1       333.7       250.3
+Simulation ms               12.7        19.2        14.5
+Draw ms                     90.9       256.5       172.4
+Units draw ms                5.7       246.6       166.2
+Chunk ms                     0.1         0.1         0.2
+Gap ms                      46.2        57.8        63.2
+Recent mean ms             169.7       168.5       107.0
+Recent median ms            91.8       116.8        83.4
+Recent p95 ms              750.7       350.4       233.6
+Recent max ms              817.4       450.5       283.6
+Units / buildings      369 / 238   319 / 240   232 / 240
+Visible units                162         130          94
+Canvases                    1032        1129        1089
+Graphics est. MiB          580.9       588.8       588.9
+Interruptions                  0           0           0
+```
+
+Unit read time was 0.3, 222.2 and 156.3 ms. At ticks 360 and 600 this was 90% and 94% of unit rendering. Raw RAF intervals were 200.2, 166.8 and 133.4 ms. Late totals were 74 frames in 8191.4 ms (9.03 FPS), 1730.4 ms read and 327 evictions. Late throughput exceeded Medium (5.41 FPS) despite lower checkpoint FPS. Compare matched ON runs before inferring a cause.
+
+## Xbox Series S · 2 of 6 · OFF Medium
+
+Owner report captured 2026-12-31T06:56:53.071Z. Initial fixture 192 units and 120 buildings. All checkpoints present.
+
+```text
+LARGE BATTLE   /   MEDIUM   /   COMPLETE   /   saved
+software · Microsoft Basic Render Driver
+1920 × 959   Zoom 1.00   default
+TICK                         180         360         600
+FPS                         9.98        9.99        7.49
+Frame ms                   100.2       100.1       133.5
+Simulation ms               17.0         9.9        15.0
+Draw ms                     56.9        28.2        36.6
+Units draw ms               41.8        12.5        17.2
+Chunk ms                     0.2         0.4         0.5
+Gap ms                      26.0        60.6        81.1
+Recent mean ms              65.3       117.9       193.5
+Recent median ms            50.0        50.1       166.9
+Recent p95 ms              150.1       350.4       333.7
+Recent max ms              317.0       634.0       634.0
+Units / buildings      192 / 121   173 / 123   132 / 124
+Visible units                 76          65          38
+Canvases                     833        1014        1037
+Graphics est. MiB          573.9       582.7       585.7
+Interruptions                  0           0           0
+```
+
+Late stage recorded 46 frames in 8508.4 ms (5.41 FPS versus 10.09 Small). Late read time rose from 46.1 to 926.7 ms and evictions from 26 to 113. The raw RAF intervals were 317.0, 183.5 and 200.2 ms, distinct from the scorecard. No canvas losses. Cause remains open.
+
+## Xbox Series S · 1 of 6 · OFF Small
+
+Owner report captured 2026-12-31T06:54:29.040Z. Initial fixture 96 units and 60 buildings. All checkpoints present. Pasted details extend through Late totals. Copy method unconfirmed. Keep optimisations paused until matched comparisons.
+
+```text
+LARGE BATTLE   /   SMALL   /   COMPLETE   /   saved
+software · Microsoft Basic Render Driver
+1920 × 959   Zoom 1.00   default
+TICK                         180         360         600
+FPS                        29.94       12.00        9.98
+Frame ms                    33.4        83.3       100.2
+Simulation ms                3.7        14.6        19.7
+Draw ms                     14.9        18.1        13.4
+Units draw ms                5.8         8.6         2.0
+Chunk ms                     0.2         0.5         0.5
+Gap ms                      14.5        50.1        66.1
+Recent mean ms              39.5        65.9        99.5
+Recent median ms            33.4        33.4       100.1
+Recent p95 ms               83.5       150.2       116.8
+Recent max ms              150.1       467.2       133.5
+Units / buildings        96 / 63     94 / 71     89 / 71
+Visible units                 28          26          21
+Canvases                     768         898         939
+Graphics est. MiB          568.9       575.8       577.9
+Interruptions                  0           0           0
+```
+
+The late stage recorded 81 frames in 8024.6 ms (10.09 FPS). At 360 the raw frame RAF interval was 133.6 ms. Keep this separate from the scorecard's 83.3 ms. The growing gap remains unexplained.
+
+## Released · Report copying · 31 December 2026
+
+Selectable text and Copy full report apply to completed and reopened reports. Clipboard denial selects the report for native Copy. Verify with Xbox Edge game controls off. #326 released 585511de8c8f69f7b1f4703e0103c1cb67ad2422 from a2ae88213de740f61eadfa835a35af51bd78f5c3. Development run 52918180276 passed 2473 focused tests and release PR run 52918571833 passed. No file differences after merge. GitHub Vercel status succeeded, direct lookup returned 404. Public Chrome saved Small report showed Copied! and Ctrl+A selected all 510 characters. Clipboard readback was empty so verify actual paste in Edge. Development fast-forward verified. Previous production 986f901e4fdb4e33af001697b0c50f15d2eeb579. No simulation or rendering changes.
 
 ## Current checkpoint · 31 December 2026 · Series S diagnostics released
 
@@ -12,7 +245,7 @@ Owner approved #324. This supersedes the release holds below. Tested candidate 6
 
 [Production merge](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/986f901e4fdb4e33af001697b0c50f15d2eeb579) 986f901e4fdb4e33af001697b0c50f15d2eeb579 carried [deploy]. GitHub comparison showed one commit ahead and zero files changed from the candidate. GitHub reported [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/8EAakXDbb5UiL8SfssedUobESYjs). Public Edge test URL ?battleSize=small loaded in cloud Chrome, showed 96 units and 60 buildings and opened paused with adapter, canvases, graphics estimate and saved checkpoint. Direct Vercel lookup returned 404 so the public SHA was not independently read. Offline graph passed CI. Live offline mode and full completion remain unverified. Fast-forwarded development with expected head and verified the merge before this docs change. Rollback branch rollback/pre-323-027331e verified at 027331ebc77d20dea189853e985a5c498d149cb1.
 
-Physical Series S results pending for all six runs. Start OFF Small, then Medium and Full, restart Edge with acceleration ON and repeat. Compare FPS, frame times, simulation, draw, unit rendering, canvases, estimated graphics MiB, renderer and context losses at all three ticks. Keep health bars and new optimisations paused.
+All six configurations recorded above. Keep health bar changes paused.
 
 ## Previous checkpoint · 31 December 2026 · Automatic battle results
 
