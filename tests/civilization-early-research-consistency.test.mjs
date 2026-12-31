@@ -1184,3 +1184,95 @@ test('Inca AI chooses Settlements instead of impossible resource camps',()=>{
  assert.equal(run("siteCalls.some(k=>['mill','lumber','mine'].includes(k))"),false);
  run('aiNear=originalNear');
 });
+
+test('Inca Champi are exclusive Barracks recruits with paid rank upgrades and live profiles',()=>{
+ const run=game();
+ run("S.civ=[21,0];S.age=[0,0];S.tech=[{},{}];globalThis.ch=addU(0,'champi',20.5,20.5);globalThis.target=addU(1,'vil',23.5,20.5)");
+ assert.deepEqual(snapshot(run,"trOf(bar).filter(k=>['mil','eagle','legionary','champi'].includes(k))"),['champi']);
+ assert.equal(run("trOf({k:'bar',t:1}).includes('champi')"),false);
+ for(const key of ['man','longs','twohand','champ','eliteEagle'])assert.equal(run("rsOf(bar).includes('"+key+"')"),false);
+ assert.equal(run("train(bar,'mil')"),false);
+ assert.equal(run("train(bar,'eagle')"),false);
+ assert.deepEqual(snapshot(run,"unitTrainingCost(0,'champi')"),{f:43,g:25});
+ assert.equal(run("train(bar,'champi')"),true);
+ assert.equal(run('bar.q[0].t'),42);
+ run('bar.q=[];ch.hp-=7');
+ const names=['Champi Scout','Champi Runner','Champi Warrior','Elite Champi Warrior'];
+ const ranks=['champiRunner','champiWarrior','eliteChampi'];
+ for(let tier=0;tier<=3;tier++){
+  if(tier){
+   const k=ranks[tier-1];
+   assert.equal(run("research(bar,'"+k+"')"),false,'rank requires next age');
+   run('S.age[0]='+tier);
+   assert.equal(run("research(bar,'"+k+"')"),true);
+   assert.equal(run('champiTier(0)'),tier-1,'paid research not completed yet');
+   run('upB(bar,bar.rs.t+1)');
+  }
+  const hp=[35,40,55,65][tier];
+  assert.equal(run('unitName(ch.k,0)'),names[tier]);
+  assert.equal(run('mhp(ch)'),hp);
+  assert.equal(run('ch.hp'),hp-7);
+  assert.equal(run('unitTrainingWork(ch.k,0)'),[42,34,26,21][tier]);
+  assert.equal(run('unitSpeed(ch)'),[1,1.1,1.1,1.1][tier]);
+  assert.equal(run('unitSight(ch)'),[5,5,6,6][tier]);
+  assert.equal(run("combatArmor(ch,'p')"),[2,2,3,4][tier]);
+  assert.equal(run("(()=>{target.hp=500;dmgT(ch,target);return 500-target.hp})()"),[3,5,9,11][tier]);
+ }
+ run('S.tech[0].ut21p=1');
+ assert.equal(run("combatArmor(ch,'p')"),5);
+ assert.equal(run("combatArmor(ch,'m')"),1);
+ assert.equal(run("saveG(false,'champi_ranks')&&loadG(false,'champi_ranks')"),true);
+ assert.equal(run("unitName('champi',0)"),names[3]);
+});
+
+test('Champi can build and repair only an owned Outpost through solo and host orders',()=>{
+ const run=uiGame();
+ run(`S.civ=[21,0];S.age=[0,0];S.tech=[{},{}];S.us=[];S.bs=[tc];S.nodes=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.el.fill(0);S.ex.fill(1);S.vs.fill(1);
+  globalThis.ch=addU(0,'champi',18.5,22.5);S.sel=[ch];mode='play';
+  globalThis.build=kind=>CK_GAME_COMMANDS.execute({type:'build',value:kind,entities:[ch.netId],point:{x:18,y:23}},0,2)`);
+ run('openMenu()');
+ assert.equal(run("menu.items.some(i=>i.value==='outpost'&&!i.lk)"),true);
+ assert.equal(run("menu.items.some(i=>i.l==='Attack Move')"),true);
+ assert.equal(run("CK_GAME_COMMANDS.unitOptions(S,0,ch).some(o=>o.value==='outpost'&&!o.locked)"),true);
+ assert.equal(run("selectedBuilders('house').length"),0);
+ assert.equal(run("build('house')"),false);
+ const cost=snapshot(run,"civilizationBuildingCost('outpost',0)");
+ const initial=snapshot(run,'S.res[0]');
+ assert.equal(run("build('outpost')"),true);
+ assert.equal(run('S.res[0].w'),initial.w-cost.w);
+ assert.equal(run('S.res[0].s'),initial.s-cost.s);
+ run('globalThis.outpost=ch.tg;ch.x=outpost.x-.5;ch.y=outpost.y+.5;upU(ch,29)');
+ assert.equal(run('outpost.done'),false);
+ run('upU(ch,1.1)');
+ assert.equal(run('outpost.done'),true);
+ run('outpost.hp-=20;ch.o="b";ch.tg=outpost;upU(ch,1)');
+ assert.ok(run('outpost.hp')>run('outpost.mh-20'));
+ run('globalThis.other=addB(1,"outpost",21,23,true);other.hp-=20;ch.tg=other;ch.o="b";upU(ch,1)');
+ assert.equal(run('ch.o'),'i');
+ run('S.civ[0]=0');
+ assert.equal(run("CK_GAME_COMMANDS.unitOptions(S,0,ch).some(o=>o.value==='outpost')"),false);
+});
+
+test('standard Inca opening receives exactly one Champi scout',()=>{
+ const run=game();
+ run('civ=21;startAge=0;startArmy=0;gameMode=0;cmp=null;seedOv=88231;start()');
+ assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='champi').length"),1);
+ assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='scout').length"),0);
+});
+
+test('Inca AI actually purchases Champi and values available rank research',()=>{
+ const run=game();
+ run(`S.civ=[0,21];S.age=[1,1];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);
+  globalThis.aiTC=addB(1,'tc',8,8,true);globalThis.aiBar=addB(1,'bar',14,8,true);
+  globalThis.aiCh=addU(1,'champi',20.5,20.5);globalThis.aiVil=addU(1,'vil',12.5,13.5);
+  S.res[1]={f:10000,w:10000,g:10000,s:10000};globalThis.composition={humanCav:0,humanRanged:5,humanSiege:0,humanInf:0};
+  globalThis.aiContext={my:[aiCh,aiVil],vil:[aiVil],arm:[aiCh],bl:[aiTC,aiBar],tc:aiTC,R:S.res[1],humanArmy:[],humanShips:[],navalThreatCount:0,composition,relicHunt:false};
+  aiPlanMilitaryTraining(1,aiContext)`);
+ assert.equal(run("aiBar.q[0].k"),'champi');
+ assert.equal(run("aiBar.q[0].t"),42);
+ run("aiBar.q=[];aiPlanResearch(1,aiContext)");
+ assert.equal(run('aiBar.rs.k'),'champiRunner');
+ run('upB(aiBar,aiBar.rs.t+1)');
+ assert.equal(run('champiTier(1)'),1);
+ assert.equal(run('unitTrainingWork("champi",1)'),34);
+});

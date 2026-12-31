@@ -96,6 +96,11 @@
     if (!U[unit.k].sh) options.push({type:'garrison',label:'Garrison / board transport',targeted:true,cost:{},locked:''});
     if (unit.k==='vil' || U[unit.k].sh || unit.k==='serjeant'&&world.civ?.[team]===34)
       options.push({type:'repair',label:unit.k==='serjeant'?'Repair owned Donjon':unit.k==='vil'?'Repair building, ship or siege':'Repair ship',targeted:true,cost:{},locked:''});
+    if (champiCanBuildOutpost(unit,'outpost',world)) {
+      options.push({type:'repair',label:'Repair owned Outpost',targeted:true,cost:{},locked:''});
+      const outpost=buildOptions(world,team).flat().find(entry=>entry.value==='outpost');
+      if(outpost)options.push({...outpost,targeted:true});
+    }
     if (unit.k==='serjeant' && world.civ?.[team]===34) {
       const donjon=buildOptions(world,team).flat().find(entry=>entry.value==='donjon');
       if(donjon)options.push({...donjon,targeted:true});
@@ -140,7 +145,7 @@
     }));
   }
   function construct(units,order,team) {
-    if(!activeUnits(units)||units.some(u=>u.k!=='vil'&&!(order.value==='donjon'&&u.k==='serjeant'&&S.civ?.[team]===34)))return false;
+    if(!activeUnits(units)||units.some(u=>u.k!=='vil'&&!(order.value==='donjon'&&u.k==='serjeant'&&S.civ?.[team]===34)&&!champiCanBuildOutpost(u,order.value)))return false;
     const option=buildOptions(S,team).flat().find(o=>o.value===order.value);
     const point=order.point;
     if(!option||option.locked||!Number.isInteger(point.x)||!Number.isInteger(point.y)||
@@ -390,7 +395,7 @@
         // Allied garrison sharing is deliberately unavailable until unload ownership
         // and passenger restoration are modeled across different owners.
       } else {
-        if (building ? entities.some(u=>u.k!=='vil'&&!(u.k==='serjeant'&&target.k==='donjon'&&S.civ?.[team]===34&&target.t===team)) || target.done&&target.hp>=target.mh :
+        if (building ? entities.some(u=>u.k!=='vil'&&!(u.k==='serjeant'&&target.k==='donjon'&&S.civ?.[team]===34&&target.t===team)&&!(target.t===team&&champiCanBuildOutpost(u,target.k))) || target.done&&target.hp>=target.mh :
             U[target.k]?.sh ? target.hp>=mhp(target)||entities.some(u=>u.k!=='vil'&&!U[u.k].sh) :
             entities.some(u=>!canRepairSiege(u,target))) return false;
       }

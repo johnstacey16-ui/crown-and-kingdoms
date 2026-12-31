@@ -21,6 +21,16 @@
   },
   "items": [
     {
+      "kind": "champi",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Andean infantry available.",
+      "identity": "Andean foot scout with woven red tunic, ochre sash and cloth headband.",
+      "equipment": "Compact mace, round team-coloured shield and woven shoulder cloth.",
+      "motion": "Walk lightly with shield forward; raise the mace and descend into a controlled strike before recovering.",
+      "reference": "assets/painted-motion-eagle.webp"
+    },
+    {
       "kind": "camelArcher",
       "batch": 5,
       "state": "pending-generation",

@@ -13,6 +13,7 @@ function unitName(k,t,world=S,mercenary=false){
  if(k==='kipchak'&&mercenary)return 'Elite Kipchak';
  const warship=burmeseWarshipProfile(k,t,world);
  if(warship)return warship.name;
+ if(k==='champi')return CHAMPI_RANKS[champiTier(t,world)].name;
  if(k==='hulk')return HULK_TIERS[burmeseWarshipTier(t,world)].name;
  if(k==='caravel'&&eliteCaravelActive(t,world))return TE.eliteCaravel.n;
  if(k==='longship'&&eliteLongshipActive(t,world))return 'Elite Longship';

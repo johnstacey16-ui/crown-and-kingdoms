@@ -364,7 +364,7 @@ function cumanFeudalTownCentreLimit(team,world=S){
 }
 function buildingUnlock(kind,team,world=S){
  const d=B[kind],civs=world?.civ,id=civs?.[team];
- const age=id===17&&kind==='outpost'?0:id===31&&(kind==='tc'||kind==='siege')?1:Number.isInteger(d?.age)?d.age:0;
+ const age=(id===17||id===21)&&kind==='outpost'?0:id===31&&(kind==='tc'||kind==='siege')?1:Number.isInteger(d?.age)?d.age:0;
  const donjonAccess=id===34&&['rng','stable'].includes(kind)&&
   world?.bs?.some(b=>b?.t===team&&b.k==='donjon'&&b.done&&b.hp>0);
  const pre=id===12||donjonAccess?null:kind==='farm'?(id===35?'folwark':id===21?'settlement':'mill'):d?.req||null;
@@ -526,6 +526,7 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  // Anarchy unlocks the real Huskarl production option in Gothic Barracks.
  // This same trainability policy is shared by AI, solo and network validation.
  if(b.k==='bar'){
+  if(civs?.[b.t]===21)return eligible.filter(k=>k!=='mil'&&k!=='legionary');
   if(civs?.[b.t]===40)return techs?.[b.t]?.legionaryUpgrade?
     [...eligible.filter(k=>k!=='mil'),'legionary']:eligible.filter(k=>k!=='legionary');
   if(civ?.n!=='Goths'||!techs?.[b.t]?.ut18)return eligible.filter(k=>k!=='legionary');
@@ -595,9 +596,8 @@ const CIV_ARCHERY_RESEARCH=Object.freeze({
  * Research unit IDs: Man-at-Arms 75, Long Swordsman 77, Two-Handed 473,
  * Champion 567, Pikeman 358, Halberdier 359, Light Cavalry 546,
  * Cavalier 283, Elite Skirmisher 6; trained Scout Cavalry 448, Knight 38.
- * Incas have a different new regional
- * infantry line; preserve C&K's legacy Militia progression until the
- * regional replacement is implemented so campaigns/saves remain playable.
+ * Incas field their regional Champi line; existing scripted/saved
+ * Militia remain valid actors, but new Barracks production excludes them.
  * This matrix does not cover all cavalry/unique-unit/tech exceptions. */
 // Paladin d: unit 569 / upgrade 265, aoe2techtree e56728e76b7d08301fba7b18d5f16bc8554c109a.
 // Hussar u: unit 441 / upgrade 428 in the same pinned source.
@@ -624,7 +624,7 @@ const CIV_CORE_MILITARY=Object.freeze({
  'Goths':'mltcphvaesku',
  'Aztecs':'mltcpe',
  'Mayans':'mltphe',
- 'Incas':'mltcphe',
+ 'Incas':'phe',
  'Ethiopians':'mltphvaesku',
  'Malians':'mltcpvaesk',
  'Koreans':'mltcphvaesku',
@@ -1070,7 +1070,7 @@ const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civ
   if(k==='eliteGenitour')return !!world?.tech?.[b.t]?.eliteGenitour||alliedCivilizationIds(b.t,world).includes(43);
   if(index===44&&k==='heavyCavArch')return false;
   if((k==='heavyMountedXbow'||k==='cranequins')&&!TE[k].civilizations.includes(index))return false;
-  const upgradeUnit={eliteFireLancer:'fireLancer',heavyRocketCart:'rocketCart',heavyMountedXbow:'mountedXbow',cranequins:'mountedXbow',warHulk:'hulk',carrack:'hulk',wingedHussar:'winged',hcamel:'camel',eliteEagle:'eagle',eliteVarangian:'varangian',heavyCavArch:'cavarch',eliteTurtle:'turtle',eliteCaravel:'caravel',eliteLongship:'longship',heavyBatele:'batele',eliteShrivamsha:'shrivamsha',eliteSteppe:'steppe'}[k];
+  const upgradeUnit={champiRunner:'champi',champiWarrior:'champi',eliteChampi:'champi',eliteFireLancer:'fireLancer',heavyRocketCart:'rocketCart',heavyMountedXbow:'mountedXbow',cranequins:'mountedXbow',warHulk:'hulk',carrack:'hulk',wingedHussar:'winged',hcamel:'camel',eliteEagle:'eagle',eliteVarangian:'varangian',heavyCavArch:'cavarch',eliteTurtle:'turtle',eliteCaravel:'caravel',eliteLongship:'longship',heavyBatele:'batele',eliteShrivamsha:'shrivamsha',eliteSteppe:'steppe'}[k];
   return !upgradeUnit||REGIONAL_UNIT_ACCESS.some(rule=>rule.unit===upgradeUnit&&
    rule.buildings.includes(b.k)&&rule.civilizations.includes(index));
  });

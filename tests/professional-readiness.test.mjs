@@ -9,7 +9,7 @@ test('readiness metrics report actual content without claiming full completion',
  assert.equal(r.metrics.civilizations,45);
  assert.equal(r.metrics.eliteResearchLines,45);
  assert.equal(r.metrics.secondUniqueTechnologies,45);
- assert.equal(r.metrics.totalUnits,100);
+ assert.equal(r.metrics.totalUnits,101);
  assert.equal(r.metrics.paintedUnitBases,93);
  assert.equal(r.metrics.movementAndAttackSheets,93);
  assert.equal(r.metrics.independentDirectionArt,0);

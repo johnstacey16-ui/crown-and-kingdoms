@@ -14,10 +14,11 @@ function aiLandCounterOrder(civ,composition,powderThreat,owned){
  const plans=[
   {threat:powderThreat,minimum:2,units:['condottiero']},
   {threat:humanCav,minimum:2,units:antiCavalry},
+  {threat:civ===21?humanRanged:0,minimum:3,units:['champi']},
   {threat:civ===18?humanRanged:0,minimum:3,units:['huskarl']},
   {threat:humanRanged,minimum:3,units:['ghulam']},
   {threat:humanRanged,minimum:3,units:['genitour','skirm','knight','cata']},
-  {threat:humanSiege,minimum:1,units:civ===40?['knight','mil','legionary','scout']:['knight','mil','scout']},
+  {threat:humanSiege,minimum:1,units:civ===21?['champi']:civ===40?['knight','mil','legionary','scout']:['knight','mil','scout']},
   {threat:civ===17?humanInf:0,minimum:4,units:['cavarch']},
   {threat:humanInf,minimum:4,units:antiInfantry}
  ];
@@ -90,6 +91,7 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
   switch(k){
    case 'trn': return false;
    case 'mon': return !relicHunt;
+   case 'champi':
    case 'mil': return S.age[t]>0||total(k)<3;
    case 'fish':
    case 'demo': return total(k)<3;

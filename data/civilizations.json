@@ -85,11 +85,17 @@
         "note": "Hindustanis retain civilization ID 13. Chinese lack Camel Riders."
       },
       {
+        "unit": "champi",
+        "civilizations": [21],
+        "buildings": ["bar"],
+        "source": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-169123/",
+        "note": "Inca Champi infantry line; starting scout, paid ranks and Outpost construction."
+      },
+      {
         "unit": "eagle",
         "civilizations": [
           19,
-          20,
-          21
+          20
         ],
         "buildings": [
           "bar"
@@ -726,7 +732,7 @@
       "status": "partial",
       "researchFlags": {
         "archery": "xat",
-        "coreMilitary": "mltcphe",
+        "coreMilitary": "phe",
         "field": "r",
         "monastery": "dfhrsbitm",
         "university": "msgkfcbh",

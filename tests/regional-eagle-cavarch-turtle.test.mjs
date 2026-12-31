@@ -20,8 +20,9 @@ test('three regional units are real roster kinds with team-locked Barracks, Rang
   run('S.civ[0]='+civ);
   return run("trOf({k:"+JSON.stringify(building)+",t:0}).includes("+JSON.stringify(unit)+")");
  };
- for(const id of [19,20,21])assert.equal(sample(id,'bar','eagle'),true,'Meso Eagle '+id);
- for(const id of [0,1,24,25])assert.equal(sample(id,'bar','eagle'),false,'non-Meso Eagle '+id);
+ for(const id of [19,20])assert.equal(sample(id,'bar','eagle'),true,'Meso Eagle '+id);
+ for(const id of [0,1,21,24,25])assert.equal(sample(id,'bar','eagle'),false,'no Eagle access '+id);
+ assert.equal(sample(21,'bar','champi'),true);
  for(const id of [20,19,21])assert.equal(sample(id,'rng','cavarch'),false,'Meso cannot field mounted archer');
  for(const id of [2,3,24,25])assert.equal(sample(id,'rng','cavarch'),true,'mounted archer '+id);
  assert.equal(sample(24,'dock','turtle'),true);

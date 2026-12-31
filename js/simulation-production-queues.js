@@ -117,6 +117,7 @@ function queuedPopulation(t){
 }
 // Queue work stays unscaled so changes to alliances and upgrades affect active orders.
 function unitTrainingWork(kind,t,world=S){
+ if(kind==='champi')return CHAMPI_RANKS[champiTier(t,world)].trainTime;
  if(kind==='hulk')return HULK_TIERS[burmeseWarshipTier(t,world)].trainTime;
  const ship=world.civ?.[t]===27?burmeseWarshipProfile(kind,t,world):null;
  const elite=typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade(kind,t,world):null;
