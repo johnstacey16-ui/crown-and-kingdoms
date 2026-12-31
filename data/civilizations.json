@@ -9,7 +9,7 @@
     },
     {
       "id": "return-of-rome",
-      "implementation": "missing"
+      "implementation": "partial"
     },
     {
       "id": "chronicles",
@@ -1675,6 +1675,144 @@
           "rulepack": "chronicles",
           "implementation": "partial",
           "reference": "https://www.ageofempires.com/games/aoeiide/chronicles-alexander-the-great/"
+      }
+  ],
+  "romeCivilizations": [
+      {
+          "id": 62,
+          "name": "Assyrians",
+          "representativeUnit": "rorChariotArcher",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 63,
+          "name": "Babylonians",
+          "representativeUnit": "rorChariot",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 64,
+          "name": "Carthaginians",
+          "representativeUnit": "rorElephant",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 65,
+          "name": "Choson",
+          "representativeUnit": "rorClub",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 66,
+          "name": "Egyptians",
+          "representativeUnit": "rorChariot",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 67,
+          "name": "Greeks",
+          "representativeUnit": "rorHoplite",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 68,
+          "name": "Hittites",
+          "representativeUnit": "rorStoneThrower",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 69,
+          "name": "Lac Viet",
+          "representativeUnit": "rorBow",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 70,
+          "name": "Macedonians (Antiquity)",
+          "representativeUnit": "rorHoplite",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 71,
+          "name": "Minoans",
+          "representativeUnit": "rorBow",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 72,
+          "name": "Palmyrans",
+          "representativeUnit": "rorCamel",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 73,
+          "name": "Persians (Antiquity)",
+          "representativeUnit": "rorElephant",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 74,
+          "name": "Phoenicians",
+          "representativeUnit": "rorElephant",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 75,
+          "name": "Romans (Antiquity)",
+          "representativeUnit": "rorClub",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 76,
+          "name": "Shang",
+          "representativeUnit": "rorCavalry",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 77,
+          "name": "Sumerians",
+          "representativeUnit": "rorCamel",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 78,
+          "name": "Yamato",
+          "representativeUnit": "rorCavalry",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
       }
   ]
 }

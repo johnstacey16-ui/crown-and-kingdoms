@@ -13,7 +13,8 @@ export function professionalReadiness(catalogue,graphics,atlas){
  const metrics={
   civilizations:civs.length,
   classicalPreviewCivilizations:catalogue.classicalCivilizations?.length||0,
-  totalPlayableCivilizations:civs.length+(catalogue.classicalCivilizations?.length||0),
+  romePreviewCivilizations:catalogue.romeCivilizations?.length||0,
+  totalPlayableCivilizations:civs.length+(catalogue.classicalCivilizations?.length||0)+(catalogue.romeCivilizations?.length||0),
   eliteResearchLines:civs.filter(c=>typeof c.eliteUpgrade==='string'&&c.eliteUpgrade.length>0).length,
   secondUniqueTechnologies:civs.filter(c=>typeof c.secondUniqueTechnology==='string'&&c.secondUniqueTechnology.length>0).length,
   paintedUnitBases:units.filter(u=>u.paintedBase).length,
@@ -38,7 +39,7 @@ export function professionalReadiness(catalogue,graphics,atlas){
    graphics:artComplete?'STRUCTURAL COVERAGE ONLY — requires human and device inspection':
      'PARTIAL — inspect independent poses, faction art and dedicated Elite sprites',
    xbox:'UNVERIFIED — requires a measured, physical Series S Edge play session',
-   campaigns:'UNVERIFIED ON CURRENT HEAD — run 19 full missions and human playtests',
+   campaigns:'UNVERIFIED ON CURRENT HEAD — run all 28 original missions and human playtests',
    aiBalance:'UNVERIFIED — run repeated seeds/maps/difficulties and review win rates',
    multiplayer:'PARTIAL — reconnect, real WAN and anti-cheat threat model remain open',
    accessibility:'UNVERIFIED — test remapping, contrast, readability and reduced effects',

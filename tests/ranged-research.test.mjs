@@ -243,7 +243,7 @@ for(const kind of ['monastery','fchurch']){
  const runtime=vm.runInNewContext(['config','civilizations','input-grid','simulation-building-production','ai-policy']
   .map(read).join('\n')+'\n;({CIV,pcGrid,aiTechnologyPriority})',{S});
  const {CIV,pcGrid,aiTechnologyPriority:score}=runtime;
- for(const civ of CIV){
+ for(const civ of CIV.filter(c=>c.ut)){
   const keys={a:civ.elite?.k,s:civ.ut.k,d:civ.ut2?.k,f:'cons',z:'hoardings'};
   const menu=Object.values(keys).filter(Boolean).reverse().map(value=>({type:'research',value}));
   for(const [key,value] of Object.entries(keys)){

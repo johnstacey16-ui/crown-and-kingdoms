@@ -81,7 +81,7 @@ function applyMapLayout(){const p=[null,{mt:0,seed:202611},{mt:7,seed:202612},{m
 // No markers on entities or save data: each newly generated world is tracked
 // externally, and each team's reconciliation can run only once for that world.
 const appliedStartingCivilizationBonuses=new WeakMap();
-function startingScoutKind(id){return settlementCivilization(id)?'champi':id===19||id===20?'eagleScout':id===39?'camelscout':'scout'}
+function startingScoutKind(id){return typeof isRomeCivilization==='function'&&isRomeCivilization(id)?'rorScout':settlementCivilization(id)?'champi':id===19||id===20?'eagleScout':id===39?'camelscout':'scout'}
 function applyStartingCivilizationBonuses(team){
  if(!S||!Number.isInteger(team)||team<0||team>=S.teamN)return;
  let applied=appliedStartingCivilizationBonuses.get(S);
@@ -108,7 +108,7 @@ function applyStartingCivilizationBonuses(team){
  }
  // Each ordinary opening starts with one scout appropriate to the faction.
  // Gurjara camels use the existing separate grant with their forage and pen.
- if(!cmp&&gameMode===0&&S.civ?.[team]!==39){
+ if(!cmp&&gameMode===0&&S.civ?.[team]!==39&&!(typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[team]))){
   const tc=S.bs.find(b=>b.t===team&&b.k==='tc'&&b.done&&b.hp>0);
   if(tc){
    let p=spawnPos(tc);
@@ -269,7 +269,9 @@ const tc=addB(t,'tc',bx-1,by-1,true),villagers=cmp?5:[3,5,10,15][startVillagers]
 S.civ=Array(S.teamN);S.civ[0]=civ;const pool=typeof civilizationMatchPool==='function'?civilizationMatchPool(civ):Array.from({length:CIV.length},(_,i)=>i),usedCivs=new Set([civ]);for(let t=1;t<S.teamN;t++){const offset=pool.indexOf(civ),limit=pool.length;let c=t===1&&pool.includes(aiCiv)?aiCiv:pool[(offset+1+((S.r()*(limit-1))|0))%limit],guard=0;while(usedCivs.has(c)&&guard++<limit)c=pool[(pool.indexOf(c)+1)%limit];S.civ[t]=c;usedCivs.add(c)}for(let t=0;t<S.teamN;t++){CIV[S.civ[t]].fx(t);
  if(!cmp&&gameMode===0){const center=S.bs.find(b=>b.t===t&&b.k==='tc'&&b.done);if(center)spawnHerdableSheep(center,4)}
  else if(S.civ[t]===1)for(const sheep of startingFood[t]){sheep.an=1;sheep.herdable=1;sheep.herdTeam=t}
- applyStartingCivilizationBonuses(t);if(!cmp)grantCivilizationAgeResearch(t)}
+ applyStartingCivilizationBonuses(t);
+ if(typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ[t])){if(!cmp&&startRes===0)S.res[t]={f:200,w:200,g:0,s:0};for(const u of S.us)if(u.t===t&&u.hp>0)u.hp=unitMaxHealth(u.k,t);for(const b of S.bs)if(b.t===t&&b.done)b.hp=b.mh=buildingMaximum(t,b.k);}
+ if(!cmp)grantCivilizationAgeResearch(t)}
 if(!cmp&&gameMode===0){const centers=S.bs.filter(b=>b.k==='tc'&&b.done);for(const center of centers){spawnNeutralHerdPairs(center,centers);spawnAggressiveHunt(center,centers)}}
 S.startingTownCenters=S.bs.filter(b=>b.k==='tc'&&b.done).map(({t,x,y,s})=>({t,x:x+s/2,y:y+s/2}));
 S.startingRelics=S.rel.filter(relic=>!relic.c&&!relic.m).map(({x,y})=>({x,y}));

@@ -590,7 +590,7 @@ test('Romans can still counter siege with upgraded Legionaries',()=>{
 
 test('Every civilization Elite upgrade has a matching AI recipient',()=>{
  const run=researchScenario('castle',[],38);
- assert.equal(run('CIV.every(c=>AI_CASTLE_RECIPIENTS.get(c.elite.k)?.(c.uu,{}))'),true);
+ assert.equal(run('CIV.filter(c=>c.elite).every(c=>AI_CASTLE_RECIPIENTS.get(c.elite.k)?.(c.uu,{}))'),true);
 });
 
 test('Five late civilizations prioritize Castle technologies for relevant paid orders',()=>{

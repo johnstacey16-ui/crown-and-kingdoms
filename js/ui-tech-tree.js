@@ -87,7 +87,7 @@ function treeAgePath(model,x,y,w,h){
  for(let age=0;age<4;age++){
   const px=x+age*cw,mid=px+cw/2;
   const world={civ:[model.civilizationId],age:[age-1],tech:[{}],bs:[],dip:null};
-  const offer=age?ageAdvanceOffer(0,world):AG[0];
+  const offer=age?ageAdvanceOffer(0,world):{...AG[0],n:typeof rulesetAgeName==='function'?rulesetAgeName(model.civilizationId,0):AG[0].n};
   const active=!model.preview&&age===model.age;
   menuBox(px+3,y,cw-6,h,active?'#384853':'#162633',active?MENU_GOLD:'#465761');
   treeText(small?offer.n.replace(' Age',''):offer.n,mid,y+font+6,cw-10,font,MENU_GOLD,'center');

@@ -3,30 +3,31 @@
 const pcGrid=(()=>{
  const rows='qwertasdfgzxcvb';
  const build={
-  q:['house','mill folwark','mine','lumber','dock','farm','smith','market','monastery fchurch','univ','tc','wonder','caravanserai','mule','feitoria'],
-  w:['bar','rng','stable','siege','settlement','outpost','palisade','wall','tower donjon','bombardTower','gate',null,'castle','krepost','donjon']
+  q:['house','mill folwark','mine','lumber','dock','farm','smith','market','monastery fchurch','univ rorGovernment','tc','wonder','caravanserai','mule','feitoria'],
+  w:['bar','rng','stable','siege','settlement','outpost','palisade','wall','tower donjon','bombardTower','gate',null,'castle rorAcademy','krepost','donjon']
  };
  const train={
-  tc:['vil'],bar:['mil legionary champi','spear','varangian','eagleScout eagle','templeGuard ibirapema jian'],rng:['arc xbow','skirm','cavarch mountedXbow bolas xianbei','hcan','eled'],
-  stable:['scout winged camelscout','knight shrivamsha heiGuang','camel','batele','steppe'],
-  siege:['ram','mang','scor warChariot','bomb houfnice','siegeTower'],castle:['unique','treb tractionTreb','petard','mountedTreb','liuBei caoCao sunJian'],
-  monastery:['mon','templeGuard'],fchurch:['mon','warpriest'],market:['cart'],dock:['fish','cog','trn','gal',null,'fire','demo','cgal dromon catapultGalleon louChuan','hulk longship turtle caravel thirisadai'],
-  krepost:['konnik'],donjon:['serjeant']
+  tc:['vil'],bar:['mil legionary champi rorClub','spear','varangian','eagleScout eagle','templeGuard ibirapema jian'],rng:['arc xbow rorBow','skirm','cavarch mountedXbow bolas xianbei rorChariotArcher','hcan','eled'],
+  stable:['scout winged camelscout rorScout','knight shrivamsha heiGuang rorCavalry','camel rorCamel','batele rorElephant','steppe rorChariot'],
+  siege:['ram','mang rorStoneThrower','scor warChariot rorBallista','bomb houfnice','siegeTower'],castle:['unique','treb tractionTreb','petard','mountedTreb','liuBei caoCao sunJian'],
+  monastery:['mon','templeGuard'],fchurch:['mon','warpriest'],market:['cart'],dock:['fish','cog','trn','gal rorScoutShip',null,'fire rorFireShip','demo','cgal dromon catapultGalleon louChuan rorCatapultShip','hulk longship turtle caravel thirisadai'],
+  krepost:['konnik'],donjon:['serjeant'],rorAcademy:['rorHoplite']
  };
  const monastic={e:'devotion faith',r:'heresy',v:'herbalMedicine',b:'eliteTempleGuard',
-  a:'redemption',s:'atonement',d:'sanctity',f:'fervor',g:'blockPrinting',z:'illumination',x:'theocracy'};
+  a:'redemption',s:'atonement',d:'sanctity',f:'fervor rorPolytheism',g:'blockPrinting rorAstrology',z:'illumination',x:'theocracy'};
  const dockShift={z:'demolitionShip heavyDemolition',x:'eliteCgal',c:'eliteTurtle eliteCaravel eliteLongship'};
  const marketOrders={a:'sell-f',s:'sell-w',d:'sell-s',z:'buy-f',x:'buy-w',c:'buy-s'};
  const upgrades={
+  rorAcademy:{a:'rorPhalanx rorCenturion'},rorGovernment:{a:'rorNobility',s:'rorUrbanization'},
   market:{w:'caravan',e:'guilds',r:'coinage banking'},
-  dock:{z:'fishingLines gillnets',x:'navalAtk',c:'navalHull',v:'warHulk carrack galleon',b:'fastFire'},
+  dock:{z:'fishingLines gillnets',x:'navalAtk',c:'navalHull',v:'warHulk carrack galleon rorWarGalley rorTrireme',b:'fastFire rorJuggernaut'},
   castle:{f:'cons',z:'hoardings',x:'sappers'},
   monastery:monastic,fchurch:monastic,
   tc:{a:'loom',s:'wheel handcart',r:'townWatch townPatrol',z:'age'},
-  bar:{v:'eliteFireLancer',a:'man longs twohand champ legionaryUpgrade champiRunner champiWarrior eliteChampi',s:'pike halb',d:'eliteVarangian',f:'eagleWarrior eliteEagle',g:'eliteTempleGuard eliteIbirapema',z:'squires',x:'arson',b:'gambesons'},
-  rng:{a:'xbow arb',s:'elsk imperialSkirmisher',d:'heavyCavArch heavyMountedXbow eliteBolas',f:'cranequins',v:'eliteGenitour',z:'thumb',x:'parthianTactics'},
-  stable:{a:'lcav huss wingedHussar',s:'cavl pala savar heavyHeiGuang',d:'hcamel imperialCamel',z:'blood',x:'husb'},
-  siege:{z:'siegeup',v:'heavyRocketCart',a:'cappedRam siegeRam',s:'onager siegeOnager',d:'heavyScorp',f:'houfniceUpgrade'},
+  bar:{v:'eliteFireLancer',a:'man longs twohand champ legionaryUpgrade champiRunner champiWarrior eliteChampi rorAxeman rorBroadSword rorLongSword rorLegion',s:'pike halb',d:'eliteVarangian',f:'eagleWarrior eliteEagle',g:'eliteTempleGuard eliteIbirapema',z:'squires',x:'arson',b:'gambesons'},
+  rng:{a:'xbow arb rorImprovedBow rorCompositeBow',s:'elsk imperialSkirmisher',d:'heavyCavArch heavyMountedXbow eliteBolas',f:'cranequins',v:'eliteGenitour',z:'thumb',x:'parthianTactics'},
+  stable:{a:'lcav huss wingedHussar',s:'cavl pala savar heavyHeiGuang rorHeavyCavalry rorCataphract',d:'hcamel imperialCamel',z:'blood rorScythedChariot',x:'husb rorArmoredElephant'},
+  siege:{z:'siegeup',v:'heavyRocketCart',a:'cappedRam siegeRam',s:'onager siegeOnager rorCatapult',d:'heavyScorp rorHelepolis',f:'houfniceUpgrade'},
   univ:{q:'mas arch',w:'crane',e:'fw',r:'gtow keep',t:'slit',
    a:'murderHoles',s:'ballistics',d:'chem',f:'bombardTower',g:'siegeEngineers',
    z:'careening dryDock',x:'clinkerConstruction carvelHull',c:'heatedShot',v:'siphons incendiaries',b:'shipwright'},

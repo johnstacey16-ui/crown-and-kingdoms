@@ -5,6 +5,7 @@
  * Unit catalogue remains immutable and cancellation refunds the paid amount. */
 function unitEffectiveAge(team,kind,civs=S?.civ){
  if(kind==='mercKipchak')return U.kipchak.age;
+ if(typeof isRomeCivilization==='function'&&isRomeCivilization(civs?.[team])&&['cart','cog'].includes(kind))return 2;
  if((typeof isClassicalCivilization==='function'&&isClassicalCivilization(civs?.[team]))&&['gal','fire','hulk'].includes(kind))return 1;
  if(civs?.[team]===31&&kind==='ram')return 1;
  if(kind==='trn'&&typeof navalOverhaulActive==='function'&&navalOverhaulActive(civs?.[team]))return 0;
@@ -21,7 +22,7 @@ function trainingUnitKind(option){return option==='mercKipchak'?'kipchak':option
 function unitTrainingUnlock(b,kind,world=S){
  const team=b?.t,civs=world?.civ,techs=world?.tech,age=world?.age?.[team];
  const requiredAge=unitEffectiveAge(team,kind,civs);
- const pre=kind==='bomb'||kind==='hcan'&&civs?.[team]!==36?'chem':null;
+ const pre=typeof isRomeCivilization==='function'&&isRomeCivilization(civs?.[team])&&['rorChariot','rorChariotArcher','cart'].includes(kind)?'wheel':kind==='bomb'||kind==='hcan'&&civs?.[team]!==36?'chem':null;
  const offered=!!U[trainingUnitKind(kind)]&&!!B[b?.k]&&
   typeof trOf==='function'&&trOf(b,civs,techs,world?.age,world?.dip??null).includes(kind);
  const hero=U[kind]?.hero===1,occupied=hero&&((world.us||[]).some(u=>u.k===kind&&u.t===team&&u.hp>0)||(world.bs||[]).some(site=>site.t===team&&site.hp>0&&site.q?.some(q=>q.k===kind)));
@@ -33,6 +34,7 @@ function unitTrainingUnlock(b,kind,world=S){
 }
 function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip,world=S){
  let cost=baseUnitTrainingCost(team,kind,civs,techs,ages,dip);
+ if(typeof isRomeCivilization==='function'&&isRomeCivilization(civs?.[team])){const factor=romeKindFactor(team,'cost',kind,{civ:civs});return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*factor)]));}
  if(civs?.[team]===61&&kind==='lembos')cost=Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.ceil(n*.9)]));
  if(civs?.[team]===57&&classicalPolicy(team,{civ:civs,tech:techs})==='naval'&&U[kind]?.sh)cost=Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.ceil(n*.85)]));
  if(civs?.[team]===57&&kind==='hoplite'&&techs?.[team]?.chronEisphora){const shifted=Math.floor((cost.g||0)*.5);cost={...cost,g:(cost.g||0)-shifted,f:(cost.f||0)+shifted};}

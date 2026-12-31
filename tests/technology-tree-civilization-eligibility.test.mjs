@@ -366,8 +366,9 @@ test('all civilization previews expose distinct eligible nodes, real unlocks and
   globalThis.beforeTree=treeState();
   globalThis.inspectBranches=id=>{
    const m=civilizationPreview(id),castle=m.buildings.find(b=>b.id==='castle'),c=CIV[id];
-   const unique=castle.research.map(r=>r.id);
-   if(!castle.units.some(u=>u.id===c.uu)||![c.elite,c.ut,c.ut2].every(t=>!t||unique.includes(t.k)))return c.n;
+   const unique=castle?.research.map(r=>r.id)||[];
+   if(isRomeCivilization(id)){if(castle||!m.buildings.some(b=>b.units.some(u=>u.id===c.uu)))return c.n;}
+   else if(!castle.units.some(u=>u.id===c.uu)||![c.elite,c.ut,c.ut2].every(t=>!t||unique.includes(t.k)))return c.n;
    for(const b of m.buildings){
     const {nodes,order}=treeBranches(b,id);
     const positions=new Set(nodes.map(n=>n.age+'-'+n.row));

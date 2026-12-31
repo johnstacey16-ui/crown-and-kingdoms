@@ -12,8 +12,8 @@ function fixture(civId=56,enemy=57,age=3){
 test('Classical preview is a separate six-faction solo pool with unchanged medieval IDs and no mixed rivals',()=>{
  const run=fixture(57,0);
  assert.equal(run('MEDIEVAL_CIV_COUNT'),56);
- assert.equal(run('CIV.length'),62);
- assert.equal(run('CIV.slice(56).map(c=>c.n).join()'),'Achaemenids,Athenians,Spartans,Macedonians,Thracians,Puru');
+ assert.equal(run('CIV.length'),79);
+ assert.equal(run('CIV.slice(56,62).map(c=>c.n).join()'),'Achaemenids,Athenians,Spartans,Macedonians,Thracians,Puru');
  assert.equal(run("civilizationMatchPool(0).length"),56);
  assert.equal(run("civilizationMatchPool(56).join()"),'56,57,58,59,60,61');
  assert.equal(run("S.civ.every(id=>isClassicalCivilization(id))"),true);

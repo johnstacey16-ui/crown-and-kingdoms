@@ -8,10 +8,12 @@ const T=32,DT=1/30,GR=.8,CAP=10,SZ=[72,96,128,176];let W=72,H=72;
 // Classical preview civilizations use a separate solo match pool. Existing medieval IDs remain stable.
 const MEDIEVAL_CIV_COUNT=56,CLASSICAL_CIV_IDS=Object.freeze([56,57,58,59,60,61]);
 const isClassicalCivilization=id=>CLASSICAL_CIV_IDS.includes(id);
-function civilizationRuleset(id){return isClassicalCivilization(id)?'classical':'medieval'}
-function rulesetAgeName(id,age){return isClassicalCivilization(id)?['Founding Age','Archaic Age','Classical Age','Late Classical Age'][age]||'Age unavailable':AG[age]?.n||'Age unavailable'}
+const ROME_CIV_IDS=Object.freeze(Array.from({length:17},(_,i)=>62+i));
+const isRomeCivilization=id=>ROME_CIV_IDS.includes(id);
+function civilizationRuleset(id){return isRomeCivilization(id)?'rome':isClassicalCivilization(id)?'classical':'medieval'}
+function rulesetAgeName(id,age){return isRomeCivilization(id)?['Stone Age','Tool Age','Bronze Age','Iron Age'][age]||'Age unavailable':isClassicalCivilization(id)?['Founding Age','Archaic Age','Classical Age','Late Classical Age'][age]||'Age unavailable':AG[age]?.n||'Age unavailable'}
 function sameCivilizationRuleset(a,b){return civilizationRuleset(a)===civilizationRuleset(b)}
-function civilizationMatchPool(id){return isClassicalCivilization(id)?CLASSICAL_CIV_IDS:Array.from({length:MEDIEVAL_CIV_COUNT},(_,i)=>i)}
+function civilizationMatchPool(id){return isRomeCivilization(id)?ROME_CIV_IDS:isClassicalCivilization(id)?CLASSICAL_CIV_IDS:Array.from({length:MEDIEVAL_CIV_COUNT},(_,i)=>i)}
 const U={vil:{n:'Villager',hp:25,sp:.8,dmg:3,rng:.9,cd:1.5,arm:0,cost:{f:50},t:25,c:'#e8c07a',r:7},
 mil:{n:'Militia',hp:40,sp:.9,dmg:4,rng:.9,cd:2,arm:0,cost:{f:50,g:20},t:21,c:'#d5d9e2',r:9,age:0},
 arc:{n:'Archer',hp:30,sp:.96,dmg:4,rng:4,cd:2,delay:.35,ps:7,acc:.8,arm:0,cost:{w:25,g:45},t:35,c:'#8fd18a',r:8,age:1,bn:{spear:3}},
@@ -305,6 +307,7 @@ function camelScoutFeudalProfile(kind,team,world=S){
  return kind==='camelscout'&&world?.age?.[team]>=1?U.camelscout.feudal:null;
 }
 function unitBaseAttack(kind,team,world=S){
+ if(typeof romeKindAdd==='function'&&isRomeCivilization(world?.civ?.[team]))return (U[kind]?.dmg||0)+romeKindAdd(team,'attack',kind,world);
  if(kind==='lembos'&&world?.civ?.[team]===61)return U.lembos.dmg+Math.max(0,world.age?.[team]||0);
  if(kind==='camelscout')return camelScoutFeudalProfile(kind,team,world)?.attack??U.camelscout.dmg;
  return (burmeseWarshipProfile(kind,team,world)?.damage??U[kind]?.dmg??0)+(world?.civ?.[team]===55&&world.age?.[team]===3&&['jian','heiGuang'].includes(kind)?2:0);
@@ -362,9 +365,27 @@ function unitMaxHealth(kind,team,world=S,mercenary=false){
  const transportBonus=kind==='trn'&&world?.civ?.[team]===8?base:0;
  const mercenaryBonus=mercenary&&kind==='kipchak'&&!(world?.civ?.[team]===31&&world.tech?.[team]?.eliteKipchak)?5:0;
  const saxon=world?.civ?.[team]===49&&['longship','catapultGalleon'].includes(kind)?Math.round((base+(kind==='longship'&&world.tech?.[team]?.eliteLongship?TE.eliteLongship.hpb.longship:0))*.2):0;
+ if(typeof romeProfile==='function'&&isRomeCivilization(world?.civ?.[team])){const p=romeProfile(team,world),hp=base+(world.tech?.[team]?.hpb?.[kind]||0);return Math.round(hp*(p.hp?.[kind]||1))+(p.hpAdd?.[kind]||0);}
  return base+saxon+celticSiegeHealthBonus(kind,team,world)+weiHealthBonus(kind,team,world)+frankMountedHealthBonus(kind,team,world,world?.age?.[team],mercenary)+vikingInfantryBonus(kind,team,world)+mapucheInfantryHealthBonus(kind,team,world)+transportBonus+mercenaryBonus+saracenCamelHealthBonus(kind,team,world)+mongolCavalryHealthBonus(kind,team,world)+(world?.tech?.[team]?.hpb?.[kind]||0);
 }
-const ELEPHANT_UNITS=new Set(['batele','ballistaEle','ele','eled','sannahya']);
+// Original Antiquity preview stat profiles, keyed separately from the medieval/Chronicles army.
+Object.assign(U,{
+ rorClub:{n:'Clubman',hp:40,sp:.98,dmg:4,rng:.9,cd:1.8,arm:0,cost:{f:50},t:20,c:'#a9936e',r:9,age:0},
+ rorBow:{n:'Bowman',hp:35,sp:1,dmg:4,rng:4.5,cd:1.9,arm:0,delay:.3,ps:7,acc:.82,cost:{f:40,w:20},t:27,c:'#baaf71',r:8,age:1},
+ rorScout:{n:'Scout',hp:45,sp:1.65,dmg:3,rng:.9,cd:1.8,arm:0,mt:1,sight:7,cost:{f:75},t:26,c:'#bd9065',r:10,age:1},
+ rorCavalry:{n:'Cavalry',hp:100,sp:1.4,dmg:9,rng:.9,cd:1.8,arm:1,mt:1,cost:{f:70,g:65},t:30,c:'#a28661',r:11,age:2},
+ rorChariot:{n:'Chariot',hp:95,sp:1.5,dmg:8,rng:1.1,cd:1.9,arm:1,mt:1,cost:{f:40,w:70},t:30,c:'#c79e58',r:12,age:2,bn:{mon:8}},
+ rorChariotArcher:{n:'Chariot Archer',hp:70,sp:1.4,dmg:6,rng:5.5,cd:2,arm:0,mt:1,ps:7,acc:.85,cost:{w:75,g:40},t:32,c:'#c6aa69',r:12,age:2},
+ rorCamel:{n:'Camel Rider',hp:100,sp:1.55,dmg:7,rng:.9,cd:1.7,arm:0,mt:1,cost:{f:70,g:50},t:29,c:'#bb985d',r:11,age:2,bn:{rorScout:8,rorCavalry:10,rorChariot:8,rorChariotArcher:8}},
+ rorElephant:{n:'War Elephant',hp:225,sp:.83,dmg:16,bb:12,rng:1.1,cd:2.3,arm:1,mt:1,spl:.45,cost:{f:150,g:80},t:40,c:'#9a8777',r:14,age:3},
+ rorHoplite:{n:'Hoplite',hp:85,sp:.88,dmg:13,rng:1.2,cd:2,arm:3,cost:{f:60,g:40},t:28,c:'#b29c71',r:10,age:2,bn:{rorCavalry:7,rorChariot:5,rorElephant:7}},
+ rorStoneThrower:{n:'Stone Thrower',hp:65,sp:.65,dmg:27,bb:35,rng:8,minR:2,cd:5,spl:1.1,sg:1,ps:5,cost:{w:140,g:90},t:42,c:'#967c53',r:13,age:2},
+ rorBallista:{n:'Ballista',hp:50,sp:.78,dmg:12,bb:6,rng:7,minR:1.5,cd:3,sg:1,ps:8,acc:1,cost:{w:100,g:80},t:33,c:'#bc9864',r:12,age:3},
+ rorScoutShip:{n:'Scout Ship',hp:85,sp:1.75,dmg:5,rng:5,cd:2,arm:0,sh:1,ps:7,cost:{w:100},t:25,c:'#a58b63',r:11,age:1},
+ rorFireShip:{n:'Fire Galley',hp:135,sp:1.65,dmg:5,rng:1.6,cd:.55,arm:1,sh:1,cost:{w:100,g:50},t:32,c:'#d38b58',r:12,age:3,bn:{rorScoutShip:5}},
+ rorCatapultShip:{n:'Catapult Trireme',hp:150,sp:1.15,dmg:30,bb:42,rng:10,minR:3,cd:5.5,sg:1,sh:1,ps:5,spl:.8,cost:{w:175,g:100},t:55,c:'#a28b66',r:14,age:3}
+});
+const ELEPHANT_UNITS=new Set(['batele','ballistaEle','ele','eled','sannahya','rorElephant']);
 const PAIKS_UNITS=new Set(['ratha','rathaM',...ELEPHANT_UNITS]);
 const CATAPULT_GALLEON_CIVILIZATIONS=Object.freeze([7,19,20,21,31,45,46,47,48,49,50]);
 const DROMON_CIVILIZATIONS=Object.freeze([3,17,18,40,41]);
@@ -475,6 +496,8 @@ B.caravanserai={n:'Caravanserai',s:4,hp:2700,cost:{w:175,s:50},bt:60,age:3,
  onlyCivs:[4,13],armor:{m:3,p:10},tradeAura:{radius:8,speed:1.2,healPerSecond:1}};
 B.bombardTower={n:'Bombard Tower',s:1,hp:2220,cost:{g:100,s:125},bt:80,age:3,
  onlyCivs:BOMBARD_TOWER_CIVILIZATIONS,tech:'bombardTower',atk:'bta',sight:10,armor:{m:3,p:9}};
+B.rorAcademy={n:'Academy',s:3,hp:550,cost:{w:200},bt:30,age:2,req:'bar',tr:['rorHoplite'],rs:[],onlyCivs:ROME_CIV_IDS};
+B.rorGovernment={n:'Government Center',s:3,hp:550,cost:{w:175},bt:30,age:2,req:'market',tr:[],rs:[],onlyCivs:ROME_CIV_IDS};
 const CUMAN_FEUDAL_TOWN_CENTRE_TIME=270;
 function buildingMasonryMultiplier(kind){return B[kind]?.masonryMultiplier??1.4}
 const HOARDINGS_HEALTH=1000;

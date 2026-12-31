@@ -450,7 +450,7 @@ function patrol(wx,wy,once){
  else note('Select living, ungarrisoned military units or warships to patrol');
  return n>0;
 }
-const GROUND_ATTACK_UNITS=new Set(['tractionTreb','mountedTreb','catapultGalleon','rocketCart','mang','treb','bomb','houfnice','dromon']);
+const GROUND_ATTACK_UNITS=new Set(['rorStoneThrower','rorCatapultShip','tractionTreb','mountedTreb','catapultGalleon','rocketCart','mang','treb','bomb','houfnice','dromon']);
 function groundAttackUnit(unit){return GROUND_ATTACK_UNITS.has(unit.k)&&unit.st!==4}
 function validGroundAttackPoint(point,width,height){
  return Number.isFinite(point?.x)&&Number.isFinite(point.y)&&point.x>=0&&point.x<width&&point.y>=0&&point.y<height;
