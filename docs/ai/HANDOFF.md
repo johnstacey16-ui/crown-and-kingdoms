@@ -2,6 +2,10 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## Production #331 · 31 December 2026
+
+#330 candidate 11ddd6553b7dff81d7deede23060181f53bba0c9 passed development 52962787813 and release 52962820846 with 2478 focused tests each. Production 7a8a917173294798735517f96eff76a6e513c4e1 matched with zero file differences. [Vercel success via GitHub](https://vercel.com/acme-a675/crown-and-kingdoms/8KtVYqgMb74wniHM873Q2V9TcHCj), direct lookup 404. Development fast-forwarded before this note. Rollback rollback/pre-331-1518295 at 1518295fb10dc6028c4d7d2766a24b7a7b4ec400. Public Chrome Small saved report through tick 221 showed defer, zero warm attempts, stage gaps and no loss. Much of the view was black with terrain and units visible on the left. Offline operation unverified. Physical Series S Medium hardware normal then deferred on fresh Edge starts pending.
+
 ## Development experiment · 31 December 2026 · Background tint preparation
 
 The tick 128 figure 99.7% describes occupancy of the troop tint pixel budget. No cache hit rate or GPU limit can be inferred. The long unattributed interval is a timing residual, not a GPU measurement.
