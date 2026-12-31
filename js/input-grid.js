@@ -7,13 +7,13 @@ const pcGrid=(()=>{
   w:['bar','rng','stable','siege','settlement','outpost','palisade','wall','tower donjon','bombardTower','gate',null,'castle','krepost','donjon']
  };
  const train={
-  tc:['vil'],bar:['mil legionary champi','spear','varangian','eagleScout eagle'],rng:['arc xbow','skirm','cavarch mountedXbow bolas','hcan','eled'],
+  tc:['vil'],bar:['mil legionary champi','spear','varangian','eagleScout eagle','templeGuard ibirapema'],rng:['arc xbow','skirm','cavarch mountedXbow bolas','hcan','eled'],
   stable:['scout winged camelscout','knight shrivamsha','camel','batele','steppe'],
   siege:['ram','mang','scor','bomb houfnice','siegeTower'],castle:['unique','treb','petard'],
-  monastery:['mon'],fchurch:['mon','warpriest'],market:['cart'],dock:['fish','cog','trn','gal',null,'fire','demo','cgal dromon catapultGalleon','hulk longship turtle caravel thirisadai'],
+  monastery:['mon','templeGuard'],fchurch:['mon','warpriest'],market:['cart'],dock:['fish','cog','trn','gal',null,'fire','demo','cgal dromon catapultGalleon','hulk longship turtle caravel thirisadai'],
   krepost:['konnik'],donjon:['serjeant']
  };
- const monastic={e:'devotion faith',r:'heresy',v:'herbalMedicine',
+ const monastic={e:'devotion faith',r:'heresy',v:'herbalMedicine',b:'eliteTempleGuard',
   a:'redemption',s:'atonement',d:'sanctity',f:'fervor',g:'blockPrinting',z:'illumination',x:'theocracy'};
  const dockShift={z:'demolitionShip',x:'eliteCgal',c:'eliteTurtle eliteCaravel eliteLongship'};
  const marketOrders={a:'sell-f',s:'sell-w',d:'sell-s',z:'buy-f',x:'buy-w',c:'buy-s'};
@@ -23,8 +23,8 @@ const pcGrid=(()=>{
   castle:{f:'cons',z:'hoardings'},
   monastery:monastic,fchurch:monastic,
   tc:{a:'loom',s:'wheel handcart',z:'age'},
-  bar:{v:'eliteFireLancer',a:'man longs twohand champ legionaryUpgrade champiRunner champiWarrior eliteChampi',s:'pike halb',d:'eliteVarangian',f:'eagleWarrior eliteEagle',z:'squires',x:'arson',b:'gambesons'},
-  rng:{a:'xbow arb',s:'elsk imperialSkirmisher',d:'heavyCavArch heavyMountedXbow',f:'cranequins',v:'eliteGenitour',z:'thumb',x:'parthianTactics'},
+  bar:{v:'eliteFireLancer',a:'man longs twohand champ legionaryUpgrade champiRunner champiWarrior eliteChampi',s:'pike halb',d:'eliteVarangian',f:'eagleWarrior eliteEagle',g:'eliteTempleGuard eliteIbirapema',z:'squires',x:'arson',b:'gambesons'},
+  rng:{a:'xbow arb',s:'elsk imperialSkirmisher',d:'heavyCavArch heavyMountedXbow eliteBolas',f:'cranequins',v:'eliteGenitour',z:'thumb',x:'parthianTactics'},
   stable:{a:'lcav huss wingedHussar',s:'cavl pala savar',d:'hcamel imperialCamel',z:'blood',x:'husb'},
   siege:{z:'siegeup',v:'heavyRocketCart',a:'cappedRam siegeRam',s:'onager siegeOnager',d:'heavyScorp',f:'houfniceUpgrade'},
   univ:{q:'mas arch',w:'crane',e:'fw',r:'gtow keep',t:'slit',
@@ -32,7 +32,7 @@ const pcGrid=(()=>{
    z:'careening dryDock',x:'clinkerConstruction carvelHull',c:'heatedShot'},
   mill:{q:'coll plow crop'},folwark:{q:'coll plow crop'},lumber:{q:'axe saw twoManSaw'},
   mine:{q:'gmine veinSurvey',w:'smine quarryHaulage'},
-  settlement:{q:'coll plow crop',w:'axe saw twoManSaw',e:'gmine veinSurvey',r:'smine quarryHaulage'},
+  settlement:{q:'coll plow crop',w:'axe saw twoManSaw',e:'gmine veinSurvey',r:'smine quarryHaulage',a:'pike halb',s:'elsk'},
   smith:{q:'atkR bodkin atkR2',w:'armR armR2 armR3',a:'forging ironCasting blastFurnace',s:'armI armI2 armI3',d:'armC armC2 armC3'}
  };
  const jump={h:'tc',b:'bar',a:'rng',l:'stable',k:'siege',v:'castle',s:'smith',u:'univ',y:'monastery',
@@ -57,6 +57,8 @@ const pcGrid=(()=>{
   if(key==='c'&&kind==='stable')return find(options,'train','tarkan');
   if(key==='c'&&(kind==='bar'||kind==='siege'))return find(options,'train',kind==='bar'?'fireLancer':'rocketCart');
   if(kind==='rng'&&key==='c')return find(options,'train','genitour');
+  if(kind==='rng'&&key==='g')return find(options,'train','slinger');
+  if(kind==='settlement'&&['t','g'].includes(key))return find(options,'train',key==='t'?'spear':'skirm');
   // Resolve unique research against the offered menu, including projected teams.
   if((kind==='castle'||kind==='krepost')&&['a','s','d'].includes(key)){
    const slot=key==='a'?'elite':key==='s'?'ut':'ut2';

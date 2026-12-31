@@ -180,7 +180,8 @@ test('Ratha switches true mounted melee/ranged combat profiles without allowing 
 test('Elite Ratha upgrades both surviving combat forms and future melee switches',()=>{
  const run=game();
  run("globalThis.r=addU(0,'ratha',20,30);globalThis.m=addU(0,'rathaM',23,30);globalThis.foreign=addU(1,'rathaM',26,30)");
- const before=run('m.hp');
+ const before=run('m.hp'),foreignBefore=run('foreign.hp');
+ assert.equal(foreignBefore,run('mhp(foreign)'), 'foreign unit starts at its own civilization-adjusted maximum');
  assert.equal(run("train(castle,'ratha')"),true);
  assert.equal(run('castle.q[0].t'),24);
  assert.equal(run('cancelQ(castle)'),true);
@@ -194,7 +195,7 @@ test('Elite Ratha upgrades both surviving combat forms and future melee switches
  assert.equal(run('S.tech[0].hpb.rathaM'),15);
  assert.equal(run('S.tech[0].atkb.rathaM'),2);
  assert.equal(run('m.hp'),before+15);
- assert.equal(run('foreign.hp'),before);
+ assert.equal(run('foreign.hp'),foreignBefore);
  assert.equal(run("eliteUniqueUnitUpgrade('rathaM',0).k"),'eliteRatha');
  assert.equal(run("eliteUniqueUnitUpgrade('rathaM',1)"),null);
  assert.equal(run("setRathaMode(r,'melee')"),true);

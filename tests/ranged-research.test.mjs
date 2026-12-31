@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const read=name=>readFileSync(new URL('../js/'+name+'.js',import.meta.url),'utf8');
 const S={tech:[{},{}],civ:[0,0]};
 const {B,U,TE,rangedAccuracy,attackReload,parthianTacticsApplies}=vm.runInNewContext(
- read('config')+'\n'+read('simulation-combat-bonuses')+
+ read('config')+'\n'+read('civilizations')+'\n'+read('simulation-combat-bonuses')+
  '\n;({B,U,TE,rangedAccuracy,attackReload,parthianTacticsApplies})',{S});
 for(const tech of [TE.thumb,TE.parthianTactics]){
  for(const k of tech.recipients)assert.ok(U[k],k);
@@ -71,6 +71,18 @@ for(const [tech,k,n] of [['lcav','scout',1],['cavl','knight',2],['hcamel','camel
 }
 
 const grid=vm.runInNewContext(read('input-grid')+'\npcGrid');
+const regionalGrid=[
+ ['bar','t','train','templeGuard'],['bar','t','train','ibirapema'],
+ ['bar','g','research','eliteTempleGuard'],['bar','g','research','eliteIbirapema'],
+ ['monastery','w','train','templeGuard'],['monastery','b','research','eliteTempleGuard'],
+ ['rng','g','train','slinger'],['rng','d','research','eliteBolas'],
+ ['settlement','t','train','spear'],['settlement','g','train','skirm'],
+ ['settlement','a','research','pike'],['settlement','a','research','halb'],['settlement','s','research','elsk']
+];
+for(const [kind,key,type,value] of regionalGrid){
+ const option={type,value};assert.equal(grid.building([option],kind,key),option,kind+' '+key+' '+value);
+ assert.equal(grid.building([({...option,completed:true})],kind,key),undefined);
+}
 const workshop=vm.runInNewContext(read('config')+'\nB.siege.rs');
 for(const [key,tech,k] of [
  ['a','cappedRam','ram'],['a','siegeRam','ram'],['s','onager','mang'],['s','siegeOnager','mang'],
@@ -368,7 +380,7 @@ for(const [k,kind] of [['cart','market'],['cog','dock']]){
 
 {
  const world={tech:[{thumb:1},{}],civ:[0,1],pj:[],us:[],r:()=>0};
- const {aim,launch}=vm.runInNewContext(read('config')+'\n'+read('simulation-combat-bonuses')+
+ const {aim,launch}=vm.runInNewContext(read('config')+'\n'+read('civilizations')+'\n'+read('simulation-combat-bonuses')+
   '\n;W=80;H=32;({aim:projectileAim,launch:launchProjectile})',{
    S:world,unitSpeed:()=>4,cl:(n,lo,hi)=>Math.max(lo,Math.min(hi,n)),
    eliteUniqueUnitUpgrade:()=>null

@@ -9,7 +9,10 @@ async function battlefieldPair(t,terminal=false,shelter=false,formation=false,ba
  const stage=`
   snd=0;S.nodes=S.nodes.filter(n=>!(n.x>=18&&n.x<42&&n.y>=18&&n.y<42));
   for(let y=18;y<42;y++)for(let x=18;x<42;x++){const i=y*W+x;S.g[i]=S.gt[i]=S.wt[i]=0;S.nd[i]=null;S.ex[i]=1;}
-  S.us=[];S.age=[1,1];S.res[0]={f:2000,w:2000,g:2000,s:2000};S.res[1]={f:2000,w:2000,g:2000,s:2000};
+  S.us=[];S.age=[1,1];
+  // Pin the ordinary training/build order fixture so roster growth cannot select a discounted faction.
+  if(!${terminal}&&!${shelter}&&!${formation}&&!${ballistics}&&!${conversion}&&!${siege}&&!${regional}&&!${mule})S.civ=[0,0];
+  S.res[0]={f:2000,w:2000,g:2000,s:2000};S.res[1]={f:2000,w:2000,g:2000,s:2000};
   B.bar.bt=.1;U.vil.sp=30;U.mil.t=.1;TE.man.t=.1;
   const worker=addU(0,'vil',21.5,21.5),guestWorker=addU(1,'vil',30.5,21.5);
   globalThis.fixtureWorker=guestWorker.netId;
@@ -180,6 +183,10 @@ test('real HTTP battlefield UI gathers resources, builds a barracks, trains mili
  for(let i=0;i<18;i++)await p.cycle();
  assert.equal(p.guestLive.snapshot().lastResult.ok,true);assert.ok(p.eval(game,'S.res[1].w')>openingWood,'harvested cargo reaches the real depot');
  game.testRefreshMap(map,1);const worker=game.testUnit(1);map.choose({x:worker.x,y:worker.y});
+ // Capture the actual construction debit, separately from resource deliveries
+ // that may continue in live frames while the authenticated command propagates.
+ p.eval(game,`globalThis.fixtureWoodDebits=[];{const stock=S.res[1];let value=stock.w;
+  Object.defineProperty(stock,'w',{enumerable:true,configurable:true,get:()=>value,set:n=>{if(n<value)fixtureWoodDebits.push(value-n);value=n}})}`);
  const before=game.testHash(),wood=p.eval(game,'S.res[1].w');
  map.control({7:true},{7:true});map.control({3:true},{7:true,3:true});
  map.control({0:true},{7:true,0:true});map.control({},{});map.choose({x:31.5,y:26.5});
@@ -187,7 +194,9 @@ test('real HTTP battlefield UI gathers resources, builds a barracks, trains mili
  for(let i=0;i<18;i++)await p.cycle();
  assert.equal(p.guestLive.snapshot().lastResult.ok,true);
  const building=p.eval(game,"S.bs.find(b=>b.t===1&&b.k==='bar')");
- assert.ok(building?.done);assert.equal(p.eval(game,'S.res[1].w'),wood-150);
+ assert.ok(building?.done);
+ const debits=Array.from(p.eval(game,'fixtureWoodDebits'));assert.deepEqual(debits.map(n=>Math.round(n*1000)/1000),[150]);
+ assert.ok(p.eval(game,'S.res[1].w')>=wood-150);
  const military=p.eval(game,"S.us.filter(u=>u.t===1&&u.k==='mil').length");
  game.testRefreshMap(map,1);map.choose({x:building.x+1.5,y:building.y+1.5});
  assert.equal(map.selected(),building.netId);map.control({7:true},{7:true});map.control({0:true},{7:true});
