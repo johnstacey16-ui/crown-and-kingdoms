@@ -2,6 +2,12 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## #333 Series S Full cache read repeat · 31 December 13:10 UTC
+
+Owner saw map and reported zero crashes. Completed tick 600, no canvas losses, SraKmd_arden both probes, normal warmup. No separate Edge log for this repeat. Stable camera, visible units 162/130/94. Tint 751/751 and crop 910/910 requests reported true. Largest untracked gap 203.1 ms. Overall 198 frames in 35802.7 ms (5.53 FPS), late 36 in 13880.3 ms (2.59 FPS). Unit reads 2240.5/6609/3524.6 ms, 34.6% of elapsed frame time. Investigate repeated versus first source reads before changing cache budgets.
+
+Ticks 180/360/600. FPS 19.92/2.07/7.50, frame ms 50.2/484/133.4, simulation 19.3/43.1/8.5, drawing 31.7/388.8/67.6, unit drawing 15.9/300.2/37.6, canvases 1043/1134/1099, graphics estimates MiB 581.3/588.9/589.1. Two Medium and two Full clean with hint. Earlier failing controls on #331. Keep opt-in pending same-build control and ordinary play checks.
+
 ## #333 Series S Full cache read · 31 December 13:05 UTC
 
 Owner saw map and reported no crash. Completed tick 600, zero canvas losses, SraKmd_arden on both probes. Edge GPU export 13:07:37 UTC after Full shows GPU process crash count 0, SraKmd_arden and accelerated Canvas, compositing, rasterization and WebGL. No Texture2D allocation failure, 0x8007000E or GL_OUT_OF_MEMORY logged. One unsupported EGL context version error as in Medium. Repeat Full before generalizing. Normal warmup. Tint 738/738 and crop 895/895 requests reported true. Camera stable. Visible units 162/130/94. Session 209 frames in 33150.2 ms (6.30 FPS). Stage averages 14.95/5.86/2.46 FPS. Late unit reads 4010.7 ms over 35 frames in 14247.7 ms. Largest untracked gap 285.8 ms. Two Medium runs and one Full without reported crashes. Late slowdown unresolved. Opt-in only.
