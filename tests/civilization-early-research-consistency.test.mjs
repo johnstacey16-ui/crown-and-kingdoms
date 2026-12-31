@@ -949,3 +949,47 @@ test('a stale wheel or projected guest unlock cannot authorize paid research',()
  assert.equal(run('guestBar.rs.k'),'longs');
  assert.equal(run('S.res[1].f'),10000-run('TE.longs.cost.f'));
 });
+
+test('civilizations without cavalry cannot construct an empty Stable in solo or online play',()=>{
+ const run=uiGame();
+ run("S.age=[1,1];S.bs=S.bs.filter(b=>b!==stable);S.nodes=[];S.el.fill(0);S.vs.fill(1);worker.x=18.5;worker.y=22.5;S.sel=[worker];mode='play';globalThis.stableOrder=()=>CK_GAME_COMMANDS.execute({type:'build',value:'stable',entities:[worker.netId],point:{x:17,y:23}},0,2)");
+ const allowed=id=>run("civilizationBuildingAllowed('stable',0,["+id+"])");
+ for(let id=0;id<run('CIV.length');id++){
+  const forbidden=[19,20,21].includes(id);
+  assert.equal(allowed(id),!forbidden,run('CIV['+id+'].n'));
+ }
+ for(const id of [19,20,21]){
+  run('S.civ[0]='+id+';openMenu()');
+  assert.equal(run("menu.items.some(i=>i.value==='stable')"),false,'solo build wheel omits Stable');
+  assert.match(run("bLock('stable')"),/does not build Stables/);
+  assert.equal(run("technologyTreeModel(0,S).buildings.some(b=>b.id==='stable')"),false);
+  assert.match(run("CK_GAME_COMMANDS.buildOptions(S,0)[1].find(o=>o.value==='stable').locked"),/does not build Stables/);
+  assert.equal(run("CK_GAME_COMMANDS.buildOptions({...S,civ:[0,0]},0)[1].find(o=>o.value==='stable').locked"),'','projected foreign civilization remains eligible');
+  assert.equal(run("okPlace(0,'stable',17,23)"),false);
+  const before=run('S.res[0].w');
+  assert.equal(run('stableOrder()'),false,'host rejects a direct forged build');
+  assert.equal(run('S.res[0].w'),before);
+  assert.equal(run("S.bs.some(b=>b.t===0&&b.k==='stable')"),false);
+ }
+ run('S.civ[0]=0;openMenu()');
+ assert.equal(run("menu.items.some(i=>i.value==='stable'&&!i.lk)"),true);
+ assert.equal(run("okPlace(0,'stable',17,23)"),true);
+ assert.equal(run('stableOrder()'),true);
+ assert.equal(run('S.res[0].w'),10000-run('B.stable.cost.w'));
+});
+
+test('cavalry-focused AI skips unavailable Stables and proceeds to the Blacksmith',()=>{
+ const run=game();
+ run(`S.civ[1]=20;S.age[1]=1;S.t=0;diff=2;aip=1;S.ai[1].cd=0;S.el.fill(0);
+  for(const [kind,x,y] of [['tc',32,32],['bar',41,32],['rng',41,40],['mill',32,42],['lumber',24,32],['mine',24,42]])addB(1,kind,x,y,true);
+  for(let i=0;i<12;i++)addU(1,'vil',29+i%4,36+Math.floor(i/4));
+  for(let i=0;i<4;i++)addU(1,'mil',43+i,36);
+  globalThis.buildCalls=[];globalThis.originalBuild=aiBuild;
+  aiBuild=(workers,kind,team)=>{if(team===1)buildCalls.push(kind)};
+  aiTeam(1,1)`);
+ assert.equal(run("buildCalls.includes('stable')"),false);
+ assert.equal(run("buildCalls.includes('smith')"),true,'an unavailable Stable must not starve subsequent construction');
+ run("aiBuild=originalBuild;S.res[1].w=500;aiBuild(S.us.filter(u=>u.t===1&&u.k==='vil'),'stable',1)");
+ assert.equal(run('S.res[1].w'),500);
+ assert.equal(run("S.bs.some(b=>b.t===1&&b.k==='stable')"),false);
+});

@@ -346,6 +346,7 @@ function civilizationBuildingAllowed(kind,team,civs=S?.civ){
  const d=B[kind],id=civs?.[team];return !!d&&
   !(kind==='mill'&&id===35)&&
   !(kind==='house'&&id===17)&&
+  !(kind==='stable'&&[19,20,21].includes(id))&&
   !(kind==='monastery'&&(id===41||id===42))&&
   !(('lumber'===kind||'mine'===kind)&&(id===41||id===42))&&
   (!Number.isInteger(d.onlyCiv)||id===d.onlyCiv)&&
@@ -368,6 +369,7 @@ function buildingUnlock(kind,team,world=S){
  const reason=!d?'Building unavailable':
   !civilizationBuildingAllowed(kind,team,civs)?
    (kind==='house'&&id===17?'Build Camp Outposts instead of Houses':
+    kind==='stable'?'This civilization does not build Stables':
     kind==='donjon'?'Only Sicilians can construct a Donjon':
     kind==='folwark'?'Only Poles can construct a Folwark':
     kind==='mill'&&id===35?'Poles build Folwarks instead of Mills':

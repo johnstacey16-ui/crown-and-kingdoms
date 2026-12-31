@@ -25,7 +25,7 @@ test('technology tree reflects regional Camel Rider access for four civilization
  const run=fixture();
  run('S.civ[0]=0');assert.doesNotMatch(row(run,'Stable'),/Camel Rider/);
  run('S.civ[0]=8');assert.match(row(run,'Stable'),/Camel Rider/);
- run('S.civ[0]=19');assert.doesNotMatch(row(run,'Stable'),/Camel Rider/);
+ run('S.civ[0]=19');assert.equal(run("treeLines().some(r=>r[0].startsWith('Stable'))"),false);
  run('S.civ[0]=13');assert.match(row(run,'Stable'),/Camel Rider/);
 });
 

@@ -286,13 +286,15 @@ On this current reference update, AoE2:DE explicitly changed gathering and navig
 
 | Civilization | Former C&K possibility | Current source-backed restriction |
 | --- | --- | --- |
-| Aztecs, Mayans, Incas | Generic Scout Cavalry and Knight recruitment | No Scout Cavalry/Knights; cavalry upgrades unavailable |
+| Aztecs, Mayans, Incas | Generic Scout Cavalry and Knight recruitment; empty Stable construction | No Stable construction, Scout Cavalry/Knights or cavalry upgrades |
 | Hindustanis (game's legacy `Indians` label) | Knights and Cavalier research | Cannot create Knights or research Cavalier; Scout/Light Cavalry retained |
 | Teutons | Light Cavalry upgrade | No Light Cavalry upgrade (ordinary Scout recruits remain) |
 | Turks | Pikeman and Elite Skirmisher upgrade | Neither upgrade; their base Spearman and Skirmisher remain |
 | Mongols, Vikings | Halberdier research | No Halberdier, even after Pikeman |
 | Persians | Two-Handed Swordsman or Champion | Their Militia upgrades stop at Long Swordsman |
 | Franks, Byzantines, Japanese | Generic upgrade lines allowed | Keep legitimately available upgrade options |
+
+**31 December 2026 — Stable construction:** The shared building-eligibility rule excludes Stables for Aztecs, Mayans and Incas. Solo menus and the technology tree omit the building; online construction retains its fixed wheel sector but locks it with a civilization-specific reason. Placement and host orders reject it before payment. Both AI Stable decisions skip the unavailable building so later construction can proceed. The existing civilization consistency and technology-tree test suites cover the owner-reported empty-building regression. Existing scripted or saved structures are not deleted.
 
 **Documented regional exception:** the source's current Incas roster substitutes a **regional Champi Warrior infantry line** for conventional Militia tiers. Crown & Kingdoms still models Incas using its historical generic Militia actor and sprites, so **existing Inca Man-at-Arms through Champion upgrades intentionally remain enabled** until that regional replacement and migration are implemented. This is not full Inca AoE2 parity; it prevents breaking existing saved games and campaigns without offering the appropriate replacement. The other missing regional units and civilization bonuses, and the full roster of unique technologies/production buildings, remain open.
 
