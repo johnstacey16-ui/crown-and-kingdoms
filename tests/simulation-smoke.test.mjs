@@ -52,7 +52,7 @@ globalThis.__CK_TEST__ = {
     }
     const causewayRecon={waypoint:0,orders:0};
     // Budget a paid reserve for casualties during the final ford raid.
-    const plan = index === 0 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'lumber', count: 1 }, { kind: 'bar', count: 1 }], villagers: 10, soldiers: 4, ages: 1 } : index === 1 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 10, ages: 1 } : index === 2 ? { buildings: [{ kind: 'lumber', count: 1 }, { kind: 'mill', count: 1 }, { kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }], villagers: 0, soldiers: 4, ages: 2 } : index === 3 ? { buildings: [{ kind: 'monastery', count: 1 }], villagers: 0, soldiers: 0, ages: 2 } : index === 11 ? { buildings: [{ kind: 'monastery', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }], villagers: 8, soldiers: 0, ages: 2, units: { mon: 2, mil: 8, arc: 8 } } : index === 4 ? { buildings: [], villagers: 0, soldiers: 0, ages: 2, units: { ram: 1 }, attack: true } : index === 8 ? { buildings: [{ kind: 'house', count: 4 }, { kind: 'bar', count: 1 }, { kind: 'siege', count: 1 }], villagers: 0, soldiers: 0, ages: 2, units: { ram: 4 }, attack: true } : index === 9 ? { buildings: [{ kind: 'house', count: 5 }, { kind: 'bar', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'market', count: 1 }, { kind: 'stable', count: 1 }], villagers: 12, soldiers: 0, ages: 2, units: { ram: 4, xbow: 10, knight: 5 }, attack: true } : index === 5 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'house', count: 4 }], villagers: 10, soldiers: 0, ages: 2, units: { ram: 3, spear: 8, skirm: 6 }, attack: true } : index === 6 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'tower', count: 1 }, { kind: 'house', count: 3 }], villagers: 8, soldiers: 0, ages: 1, units: { spear: 6, skirm: 10 } } : index === 7 ? { buildings: [{ kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 4, ages: 1 } : index === 12 ? { buildings: [{ kind: 'dock', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }], villagers: 10, soldiers: 0, ages: 2, units: { fire: 2, gal: 4, ram: 2, spear: 8, skirm: 5 }, attack: true } : index === 10 ? { buildings: [{ kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 4, ages: 1 } : index === 13 ? { buildings: [{ kind: 'monastery', count: 1 }, { kind: 'siege', count: 1 }], villagers: 0, soldiers: 0, ages: 2, units: { ram: 2, gal: 3 }, attack: true } : index === 14 ? { buildings: [{ kind: 'siege', count: 1 }, { kind: 'univ', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'stable', count: 1 }], villagers: 8, soldiers: 0, ages: 3, units: { bomb: 2, ram: 2, knight: 5, xbow: 8, spear: 6 }, attack: true } : index === 15 ? { buildings: [{ kind: 'tower', count: 2 }, { kind: 'wall', count: 6 }], villagers: 0, soldiers: 0, ages: 2 } : index === 16 ? { buildings: [{ kind: 'dock', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }, { kind: 'market', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }], villagers: 10, soldiers: 0, ages: 2, units: { gal: 3, ram: 3, spear: 8, skirm: 5 }, attack: true } : index === 17 ? { buildings: [{ kind: 'castle', count: 2 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'stable', count: 1 }], villagers: 12, soldiers: 0, ages: 3, units: { treb: 3, bomb: 2, knight: 8, xbow: 12, spear: 10 }, attack: true } : index === 18 ? { buildings: [{ kind: 'house', count: 3 }, { kind: 'bar', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'house', count: 4 }], villagers: 0, soldiers: 24, ages: 1 } : null;
+    const plan = index === 0 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'lumber', count: 1 }, { kind: 'bar', count: 1 }], villagers: 10, soldiers: 4, ages: 1 } : index === 1 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 10, ages: 1 } : index === 2 ? { buildings: [{ kind: 'lumber', count: 1 }, { kind: 'mill', count: 1 }, { kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }], villagers: 0, soldiers: 4, ages: 2 } : index === 3 ? { buildings: [{ kind: 'monastery', count: 1 }], villagers: 0, soldiers: 0, ages: 2 } : index === 11 ? { buildings: [{ kind: 'monastery', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }], villagers: 8, soldiers: 0, ages: 2, units: { mon: 2, mil: 8, arc: 8 } } : index === 4 ? { buildings: [], villagers: 0, soldiers: 0, ages: 2, units: { ram: 1 }, attack: true } : index === 8 ? { buildings: [{ kind: 'house', count: 4 }, { kind: 'bar', count: 1 }, { kind: 'siege', count: 1 }], villagers: 0, soldiers: 0, ages: 2, units: { ram: 4 }, attack: true } : index === 9 ? { buildings: [{ kind: 'house', count: 5 }, { kind: 'bar', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'market', count: 1 }, { kind: 'stable', count: 1 }], villagers: 12, soldiers: 0, ages: 2, units: { ram: 4, xbow: 10, knight: 5 }, attack: true } : index === 5 ? { buildings: [{ kind: 'house', count: 2 }, { kind: 'bar', count: 1 }, { kind: 'stable', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'house', count: 5 }], villagers: 14, soldiers: 0, ages: 2, units: { knight: 6, ram: 3, spear: 5, xbow: 6 }, attack: true } : index === 6 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'tower', count: 1 }, { kind: 'house', count: 3 }], villagers: 8, soldiers: 0, ages: 1, units: { spear: 6, skirm: 10 } } : index === 7 ? { buildings: [{ kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 4, ages: 1 } : index === 12 ? { buildings: [{ kind: 'dock', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'market', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }], villagers: 14, soldiers: 0, ages: 2, units: { fire: 3, gal: 4, ram: 2, spear: 8, skirm: 5 }, attack: true } : index === 10 ? { buildings: [{ kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 4, ages: 1 } : index === 13 ? { buildings: [{ kind: 'monastery', count: 1 }, { kind: 'siege', count: 1 }], villagers: 0, soldiers: 0, ages: 2, units: { ram: 2, gal: 3 }, attack: true } : index === 14 ? { buildings: [{ kind: 'siege', count: 1 }, { kind: 'univ', count: 1 }, { kind: 'market', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'stable', count: 1 }], villagers: 14, soldiers: 0, ages: 3, units: { bomb: 2, treb: 3, ram: 2, knight: 6, xbow: 10, spear: 8 }, attack: true } : index === 15 ? { buildings: [{ kind: 'tower', count: 2 }, { kind: 'wall', count: 6 }], villagers: 0, soldiers: 0, ages: 2 } : index === 16 ? { buildings: [{ kind: 'dock', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }, { kind: 'market', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }], villagers: 10, soldiers: 0, ages: 2, units: { gal: 3, ram: 3, spear: 8, skirm: 5 }, attack: true } : index === 17 ? { buildings: [{ kind: 'castle', count: 2 }, { kind: 'siege', count: 1 }, { kind: 'market', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'stable', count: 1 }], villagers: 16, soldiers: 0, ages: 3, units: { treb: 4, bomb: 2, knight: 10, xbow: 14, spear: 12 }, attack: true } : index === 18 ? { buildings: [{ kind: 'house', count: 3 }, { kind: 'bar', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'house', count: 4 }], villagers: 0, soldiers: 24, ages: 1 } : null;
     if (!plan) throw new Error('No scripted-player plan exists for campaign mission ' + (index + 1));
     const tc = S.bs.find(building => building.t === 0 && building.k === 'tc' && building.done && building.hp > 0);
     if (!tc) throw new Error('Campaign bot requires a live Town Centre');
@@ -108,11 +108,11 @@ globalThis.__CK_TEST__ = {
     const crownHomeGuardIds=new Set();
     let trainingGate = null;
     let peakRanged=0,peakVillagers=0;
-    let goldenCoastAssaultStarted=false,causewayAssaultStarted=false,ashfordAssaultStarted=false;
+    let goldenCoastNavalSortie=false,goldenCoastAssaultStarted=false,causewayAssaultStarted=false,ashfordAssaultStarted=false;
     let goldenCoastHomeReserveAssigned=false,goldenCoastStaging=null,goldenCoastCapitalBreach=false;const goldenCoastHomeGuardIds=new Set();
     let causewayHomeReserveAssigned=false;const causewayHomeGuardIds=new Set();
     let tidewatchAssaultStarted=false,straitAssaultStarted=false,tidewatchHomeAssigned=false;
-    const tidewatchHomeGuards=new Set();let greywatchLastTrade=-100,causewayLastTrade=-100;
+    const tidewatchHomeGuards=new Set();let greywatchLastTrade=-100,causewayLastTrade=-100,coastLastTrade=-100,tidewatchLastTrade=-100,crownLastTrade=-100;
     let greywatchAssaultStarted=false,greywatchOrders=0,greywatchOrdersAfterRamLoss=0,greywatchPeakRams=0,greywatchWorkshopCompleted=false,greywatchGuardOrders=0,greywatchAssaultTime=null;
 
 
@@ -161,6 +161,7 @@ globalThis.__CK_TEST__ = {
       const causewayFleetSecure=index===16&&!!cmp.d.dock&&aliveUnits(0,'gal').length>=3;
       if(index===12&&!cb('dock')&&!coastFleetSecure)placeBuilding('dock',1);
       else if(index===12&&cb('dock')&&!cb('bar'))placeBuilding('bar',1);
+      else if(index===12&&cb('bar')&&!cb('market'))placeBuilding('market',1);
       else if(index===12&&cb('bar')&&!cb('siege'))placeBuilding('siege',1);
       else if(index===16&&!cb('dock')&&!causewayFleetSecure)placeBuilding('dock',1);
       else for (const entry of plan.buildings) {
@@ -292,14 +293,20 @@ globalThis.__CK_TEST__ = {
       // Regicide's final assault must pay for Castle Age, a Siege Workshop,
       // rams and escort. Train the economy through ordinary worker gathering.
       if(index===5){
-        assignMiners('w',3,500);
-        assignMiners('g',2,300);
+        assignMiners('w',4,700);
+        assignMiners('g',4,900);
       }
       // Greywatch must fund its replacements and muster a paid escort, rather
       // than send the fast cavalry ahead of two unsupported starting rams.
       if(index===12){
         // Keep an actual ten-worker economy supporting navy and land siege.
-        assignMiners('w',4,1400);assignMiners('g',2,850);
+        assignMiners('w',6,1600);assignMiners('g',3,1000);
+        if(cb('market')&&S.t-coastLastTrade>=16){
+          if(S.res[0].w<250&&S.res[0].g>=170&&trade(0,'w','buy'))coastLastTrade=S.t;
+          else if(S.res[0].g<150&&S.res[0].f>=250&&trade(0,'f','sell'))coastLastTrade=S.t;
+        }
+        const dock=S.bs.find(b=>b.t===0&&b.k==='dock'&&b.done&&b.hp>0);
+        if(dock&&!S.tech[0].warHulk&&!dock.rs&&!dock.q.length&&aliveUnits(0,'fire').length>=1)research(dock,'warHulk');
       }
       if(index===17){assignMiners('w',4,2000);assignMiners('g',2,1800)}
       if(index===16){
@@ -323,7 +330,12 @@ globalThis.__CK_TEST__ = {
           const labour=aliveUnits(0,'vil').filter(v=>!v.ld&&v.o!=='b'&&v.o!=='B'&&v.car===0).slice(0,2);
           for(const v of labour){v.o='b';v.tg=tc;v.p=[];v.rp=0}
         }
-        assignMiners('w',4,650);assignMiners('g',3,500);
+        assignMiners('w',6,1000);assignMiners('g',4,1000);
+        if(cb('market')&&S.t-tidewatchLastTrade>=16){
+          if(S.res[0].g<350&&S.res[0].s>=180&&trade(0,'s','sell'))tidewatchLastTrade=S.t;
+          else if(S.res[0].w<250&&S.res[0].g>=220&&trade(0,'w','buy'))tidewatchLastTrade=S.t;
+          else if(S.res[0].g<200&&S.res[0].f>=350&&trade(0,'f','sell'))tidewatchLastTrade=S.t;
+        }
         // Bombard Cannons require completed Chemistry, not merely Imperial
         // Age. Build the real Blacksmith/University prerequisites and pay
         // for the technology before queueing the two mandatory Bombards.
@@ -335,8 +347,13 @@ globalThis.__CK_TEST__ = {
         if(range&&!range.rs&&!S.tech[0].xbow)research(range,'xbow');
         // Replace destroyed siege using gathered resources, not free grants.
         // The assault exhausts its starting wood/gold after enemy waves.
-        assignMiners('g',4,650);
-        assignMiners('w',4,550);
+        assignMiners('g',5,1050);
+        assignMiners('w',6,1100);
+        if(cb('market')&&S.t-crownLastTrade>=16){
+          if(S.res[0].g<350&&S.res[0].s>=180&&trade(0,'s','sell'))crownLastTrade=S.t;
+          else if(S.res[0].w<250&&S.res[0].g>=220&&trade(0,'w','buy'))crownLastTrade=S.t;
+          else if(S.res[0].g<200&&S.res[0].f>=350&&trade(0,'f','sell'))crownLastTrade=S.t;
+        }
       }
       if(index===10&&cb('market')>=1&&cb('tower')>=2&&S.t>=300&&!cmp.d.roadsupply){
         // Pay through the game's actual market when late mining cannot
@@ -373,7 +390,8 @@ globalThis.__CK_TEST__ = {
         }
       }
       for (const [unitKind, targetCount] of Object.entries(plan.units || {})) {
-        if(index===12&&cmp.d.blockade&&aliveUnits(1,'gal').length===0&&['gal','fire'].includes(unitKind))continue;
+        if(index===12&&cmp.d.blockade&&aliveUnits(1,'gal').length===0&&unitKind==='fire')continue;
+        if(index===12&&!S.tech[0].warHulk&&aliveUnits(0,'fire').length>=1&&['fire','gal'].includes(unitKind))continue;
         // The completed blockade stops sea reinforcements; conserve actual
         // player resources for the Siege Workshop and land replacements.
         if(index===5&&S.age[0]<2)continue; // Save the real 800 food and 200 gold for Castle Age before siege training.
@@ -410,21 +428,34 @@ globalThis.__CK_TEST__ = {
           }
         }
       }
-      // Give real attack orders to the starting navy immediately. Waiting for
-      // the land Workshop previously left three War Galleys motionless.
+      // The first two galleys are an escort, not a scouting suicide squad.
+      // Defend the home harbour until the real Fire Ships and paid medium
+      // hull upgrade arrive, then concentrate on one reachable enemy ship.
       if(index===12){
+        const ships=aliveUnits(0).filter(u=>U[u.k].sh&&U[u.k].dmg>0&&!u.ld);
         const hostileShips=aliveUnits(1,'gal').filter(u=>!u.ld);
         const hostileDock=S.bs.find(b=>b&&b.t===1&&b.k==='dock'&&b.hp>0);
-        for(const ship of aliveUnits(0).filter(u=>U[u.k].sh&&U[u.k].dmg>0&&!u.ld)){
-          const target=hostileShips.slice().sort((a,b)=>
-            Math.hypot(a.x-ship.x,a.y-ship.y)-Math.hypot(b.x-ship.x,b.y-ship.y))[0]||hostileDock;
-          if(target&&(ship.o!=='a'||ship.tg!==target)){
-            ship.o='a';ship.tg=target;ship.p=[];ship.rp=0;
+        const homeDock=S.bs.find(b=>b.t===0&&b.k==='dock'&&b.hp>0);
+        goldenCoastNavalSortie ||= !!S.tech[0].warHulk&&aliveUnits(0,'gal').length>=3&&aliveUnits(0,'fire').length>=2;
+        if(!goldenCoastNavalSortie){
+          for(const ship of ships){
+            ship.st=2;
+            if(homeDock&&d2(ship.x,ship.y,homeDock)>5&&ship.o!=='m'){
+              const route=path(ship,goalNear(homeDock,2));
+              if(route?.length){ship.o='m';ship.tg=null;ship.p=route;ship.rp=1;}
+            }else if(!homeDock&&ship.o==='a'){ship.o='i';ship.tg=null;ship.p=[];}
+          }
+        }else if(ships.length){
+          const lead=ships.find(u=>u.k==='fire')||ships[0];
+          const target=hostileShips.slice().sort((a,b)=>Math.hypot(a.x-lead.x,a.y-lead.y)-Math.hypot(b.x-lead.x,b.y-lead.y))[0]||hostileDock;
+          for(const ship of ships){
+            ship.st=0;
+            if(target&&(ship.o!=='a'||ship.tg!==target)){ship.o='a';ship.tg=target;ship.p=[];ship.rp=0;}
           }
         }
       }
       // Keep the Causeway rams together until the paid third ram arrives. The Dock may already have fallen.
-      if (plan.attack && (index===5&&regicideAssault||index===8&&ashfordAssaultStarted||index===12&&(goldenCoastAssaultStarted||cb('dock')>=1&&cmil(0)>=12&&(aliveUnits(0,'ram').length>=2||cmp.d.blockade&&aliveUnits(0,'ram').length>=1)&&(aliveUnits(0,'gal').length>=3||S.t>=270))||index===9&&(greywatchAssaultStarted||S.t>=25&&aliveUnits(0,'ram').length>=2)||index===16&&(causewayAssaultStarted||cb('tower')>=2&&aliveUnits(0,'ram').length>=3)||index===14&&(tidewatchAssaultStarted||cb('siege')>=1&&aliveUnits(0,'bomb').length>=1&&aliveUnits(0,'ram').length>=1)||index===13&&(straitAssaultStarted||!!cmp.d.relics&&S.us.some(u=>u&&u.t===0&&u.k==='ram'&&u.hp>0))||index===17&&(crownAssaultStarted||cb('castle')>=2&&cb('siege')>=1&&aliveUnits(0,'bomb').length>=2&&aliveUnits(0,'treb').length>=2)||index!==12&&index!==17&&Object.entries(plan.units || {}).every(([unitKind, targetCount]) => S.us.filter(unit => unit && unit.t === 0 && unit.k === unitKind && unit.hp > 0).length >= targetCount))) {
+      if (plan.attack && (index===5&&(regicideAssault||aliveUnits(0,'ram').length>=2&&aliveUnits(0,'knight').length>=3&&cmil(0)>=10)||index===8&&ashfordAssaultStarted||index===12&&(goldenCoastAssaultStarted||cb('dock')>=1&&cmil(0)>=12&&(aliveUnits(0,'ram').length>=2||cmp.d.blockade&&aliveUnits(0,'ram').length>=1)&&(aliveUnits(0,'gal').length>=3||S.t>=270))||index===9&&(greywatchAssaultStarted||S.t>=25&&aliveUnits(0,'ram').length>=2)||index===16&&(causewayAssaultStarted||cb('tower')>=2&&aliveUnits(0,'ram').length>=3)||index===14&&(tidewatchAssaultStarted||cb('siege')>=1&&aliveUnits(0,'treb').length>=2&&cmil(0)>=18||cb('siege')>=1&&aliveUnits(0,'bomb').length>=2&&aliveUnits(0,'ram').length>=1)||index===13&&(straitAssaultStarted||!!cmp.d.relics&&S.us.some(u=>u&&u.t===0&&u.k==='ram'&&u.hp>0))||index===17&&(crownAssaultStarted||cb('castle')>=2&&cb('siege')>=1&&aliveUnits(0,'bomb').length>=2&&aliveUnits(0,'treb').length>=2)||index!==12&&index!==17&&Object.entries(plan.units || {}).every(([unitKind, targetCount]) => S.us.filter(unit => unit && unit.t === 0 && unit.k === unitKind && unit.hp > 0).length >= targetCount))) {
         if(index===5)regicideAssault=true;
         if(index===8)ashfordAssaultStarted=true;
         if(index===12){
@@ -486,7 +517,7 @@ globalThis.__CK_TEST__ = {
            if(index===14&&!tidewatchHomeGuards.has(unit.netId)&&!U[unit.k].sh&&!['ram','treb','bomb'].includes(unit.k)){
              // Infantry screens the emerging artillery while it is stationary
              // during setup. Keep the siege focused on the enemy Castle.
-             const gun=aliveUnits(0,'treb').sort((a,b)=>d2(unit.x,unit.y,a)-d2(unit.x,unit.y,b))[0];
+             const gun=aliveUnits(0).filter(v=>['treb','bomb','ram'].includes(v.k)).sort((a,b)=>d2(unit.x,unit.y,a)-d2(unit.x,unit.y,b))[0];
              if(gun){
                const threat=S.us.filter(e=>e.t===1&&e.hp>0&&!e.ld&&!U[e.k]?.sh&&U[e.k]?.dmg>0&&
                  e.k!=='vil'&&d2(gun.x,gun.y,e)<11).sort((a,b)=>d2(unit.x,unit.y,a)-d2(unit.x,unit.y,b))[0];
