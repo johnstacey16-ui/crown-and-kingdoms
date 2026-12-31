@@ -169,7 +169,7 @@ const battleTiming={pending:null,last:null,window:[],stages:[],session:null};
 // outer UNIT clock and subtract the six nested timers at the two sites that
 // can run them. No allocation, array traversal or extra readback per soldier.
 function newUnitParts(){
- return {last:0,nested:0,pose:0,lookup:0,fallbackFx:0,ground:0,sprite:0,marks:0,hud:0};
+ return {last:0,nested:0,pose:0,lookup:0,fallbackFx:0,ground:0,sprite:0,marks:0,maxHealth:0,barMs:0,teardown:0,damaged:0,bars:0,hud:0};
 }
 function unitNestedMs(f){
  return f.unitReadMs+f.unitTintMs+f.unitCanvasMs+f.unitWriteMs+f.unitCropMs+f.unitDrawMs;
@@ -186,31 +186,62 @@ function unitMark(f,key,nested=false){
 // Replay empty boundaries in a batch to estimate clock + bookkeeping cost.
 // This is a CPU estimate, not a correction to UNIT. Charge actual calibration
 // time to collection too, including on frames with coarse timer resolution.
-function unitClockEstimate(){
+function unitClockEstimate(barFraction){
  const f={unitParts:newUnitParts(),unitReadMs:0,unitTintMs:0,unitCanvasMs:0,unitWriteMs:0,unitCropMs:0,unitDrawMs:0};
  const start=performance.now();
  for(let i=0;i<64;i++){
   f.unitParts.last=start;
   unitMark(f,'pose');unitMark(f,'lookup',true);unitMark(f,'fallbackFx');
   unitMark(f,'ground');unitMark(f,'sprite',true);unitMark(f,'marks');
+  const hpStart=performance.now();f.unitParts.maxHealth+=performance.now()-hpStart;
+  if(i<64*barFraction){
+   const barStart=performance.now();f.unitParts.barMs+=performance.now()-barStart;
+  }
+  const exitStart=performance.now();f.unitParts.teardown+=performance.now()-exitStart;
  }
  return (performance.now()-start)/64;
 }
-const unitPhaseFields=['unitMs','unitReadMs','unitTintMs','unitCanvasMs','unitWriteMs','unitCropMs','unitDrawMs','gap','simMs','tile','fog'];
+const unitPhaseFields=['interval','loop','drawMs','unitMs','unitReadMs','unitTintMs','unitCanvasMs',
+ 'unitWriteMs','unitCropMs','unitDrawMs','gap','simMs','chunk','tile','fog'];
+const unitExclusiveParts=['pose','lookup','fallbackFx','ground','sprite','marks','maxHealth','barMs','teardown'];
+// Exact order statistics without sorting the entire history on each draw.
+// Bound memory on long sessions. All late columns use the same window.
+const LATE_UNIT_LIMIT=2048;
+function addLateValue(a,key,value){
+ const series=a.series[key]??={ring:new Float64Array(LATE_UNIT_LIMIT),sorted:[],sum:0};
+ const slot=(a.n-1)%LATE_UNIT_LIMIT,sorted=series.sorted;
+ if(sorted.length===LATE_UNIT_LIMIT){
+  const old=series.ring[slot];
+  sorted.splice(sorted.indexOf(old),1);series.sum-=old;
+ }
+ series.ring[slot]=value;series.sum+=value;
+ let lo=0,hi=sorted.length;
+ while(lo<hi){
+  const mid=(lo+hi)>>>1;
+  if(sorted[mid]<value)lo=mid+1;else hi=mid;
+ }
+ sorted.splice(lo,0,value);
+}
+function addUnitValue(a,key,value){
+ a[key]=(a[key]||0)+value;
+ if(a.series)addLateValue(a,key,value);
+}
 function collectUnitParts(stage,f){
  const start=performance.now(),p=f.unitParts;
- const a=stage.parts??={n:0,units:0,clock:0,samples:0,collect:0,hud:0,tail:0};
- if(a.n%30===0){a.clock+=unitClockEstimate();a.samples++}
- a.n++;a.units+=f.visibleUnits;a.hud+=p.hud;
- for(const key of unitPhaseFields)a[key]=(a[key]||0)+f[key];
- let tail=f.unitMs-unitNestedMs(f);
- for(const key of ['pose','lookup','fallbackFx','ground','sprite','marks']){
-  a[key]=(a[key]||0)+p[key];tail-=p[key];
+ const a=stage.parts??={n:0,clock:0,samples:0,series:f.tick>360?{}:null};
+ if(a.n%30===0){a.clock+=unitClockEstimate(p.bars/Math.max(1,f.visibleUnits));a.samples++}
+ a.n++;
+ for(const key of unitPhaseFields)addUnitValue(a,key,f[key]??0);
+ let remainder=f.unitMs-unitNestedMs(f);
+ for(const key of unitExclusiveParts){
+  addUnitValue(a,key,p[key]);remainder-=p[key];
  }
- // From the final mark to the existing outer end timestamp, including
- // health bars and trace teardown. Keep signed rounding error visible.
- a.tail+=tail;
- a.collect+=performance.now()-start;
+ // Branches, timing bookkeeping and return between measured spans.
+ addUnitValue(a,'remainder',remainder);
+ addUnitValue(a,'damaged',p.damaged);addUnitValue(a,'bars',p.bars);
+ addUnitValue(a,'clockMs',a.clock/a.samples*f.visibleUnits);
+ addUnitValue(a,'hud',p.hud);
+ addUnitValue(a,'collect',performance.now()-start);
 }
 function timingTotals(){
  return {glFrames:0,glFallbacks:0,glPixels:0,glMs:0,n:0,ms:0,max:0,lookups:0,hits:0,saved:0,crops:0,evictions:0,read:0,cleanup:0};
@@ -267,7 +298,7 @@ function stageBattleSample(record){
   nodeCount:perfNodeCount,buildingCount:perfBuildingCount,width:cv.width,height:cv.height,
   tintHits:TEAM_FRAME_CACHE.hits,tintNew:TEAM_FRAME_CACHE.creations,tintEvicted:TEAM_FRAME_CACHE.evictions,
   cropCount:TROOP_TEXTURE_LRU.size,cropPixels:troopTexturePixels,
-  bitmap:UNIT_READ_MODE==='bitmap'?bitmapSummary():null,
+  bitmap:typeof battleBitmaps!=='undefined'&&battleBitmaps?bitmapSummary():null,
   glStatus:UNIT_READ_MODE==='gpu'?TROOP_GL.state+' '+TROOP_GL.reason:'',
   glSetup:UNIT_READ_MODE==='gpu'?TROOP_GL.setupMs:0,rawBytes:UNIT_READ_TEST.bytes,probeMeans:UNIT_READ_TEST.windows.map(g=>({n:g.samples.length,mean:g.mean}))};
 }

@@ -886,38 +886,52 @@ function drawCompletedBattlePanel(b){
   f.probeMeans.forEach(({mean:a,n},i)=>row((i?'SYNC':'DIRECT')+(a?' n='+n+' '+Math.round(a.pixels/1000)+'k px   A '+ms(a.drawMs)+' S '+ms(a.syncMs)+' FULL '+ms(a.fullMs)+' REP '+ms(a.repeatMs)+' CPU '+ms(a.controlMs):' waiting')));
  }
  const detail=f.unitParts&&GRAPHICS_TRACE.frame.unitParts;
- const stacked=detail&&CW<980;
- const width=Math.min(570,CW-24),spacing=Math.min(18,(CH-84)/(rows.length+(stacked?23:0)));
+ if(detail)row('HP BARS '+(battleBitmaps.barsOff?'OFF':'ON')+'   AVG early/mid/late   LATE stats n='+Math.min(b.stages[2].parts?.n||0,LATE_UNIT_LIMIT),true);
+ const stacked=detail&&CW<1080,slots=unitPhaseRows.length+1;
+ const width=Math.min(570,CW-24),spacing=Math.min(18,(CH-84)/(rows.length+(stacked?slots:0)));
  if(detail)drawUnitPhases(b.stages,stacked?12:590,stacked?76+rows.length*spacing:62,
-  stacked?width:370,stacked?23*spacing:CH-74);
+  stacked?width:Math.min(550,CW-602),stacked?slots*spacing:CH-74);
  X.fillStyle='rgba(5,8,14,.92)';X.fillRect(12,62,width,rows.length*spacing+12);
  rows.forEach(([label,accent],i)=>tx(label,21,68+(i+.8)*spacing,Math.min(12,spacing*.78,(width-18)/(.64*label.length)),accent?'#f8e6b5':'#e2e8f0','left',width-18));
 }
 
-// Completed-frame averages, including zero-cost frames and cache hits.
-// At console width the second panel leaves the existing report unchanged.
+// The first three columns are means. The final three describe late frames
+// only, including frames with no damaged troops or no chunk work.
+const unitPhaseRows=[
+ ['ms/frame'],['Frame','interval'],['LOOP','loop'],['DRAW total','drawMs'],
+ ['UNIT','unitMs'],['Pose + setup','pose'],['Atlas + cache','lookup'],
+ ['Fallback + FX','fallbackFx'],['Ground','ground'],['Sprite setup','sprite'],
+ ['Marks + cargo','marks'],['Max HP lookup','maxHealth'],['HP bar draw','barMs'],
+ ['Teardown','teardown'],['Remainder','remainder'],['Read','unitReadMs'],
+ ['Tint','unitTintMs'],['Canvas','unitCanvasMs'],['Write','unitWriteMs'],
+ ['Crop','unitCropMs'],['Draw','unitDrawMs'],['Damaged #','damaged'],['Bars drawn #','bars'],
+ ['GAP','gap'],['SIM','simMs'],['CHUNK','chunk'],['TILE','tile'],['FOG','fog'],
+ ['Timers est.','clockMs'],['Collect + probe','collect'],['Extra HUD','hud']
+];
 function drawUnitPhases(stages,left,top,width,available){
- const start=performance.now();
- const fields=[
-  ['AVG ms/frame'],['UNIT','unitMs'],['Pose + setup','pose'],['Atlas + cache','lookup'],
-  ['Fallback + FX','fallbackFx'],['Ground','ground'],['Sprite setup','sprite'],
-  ['Marks + cargo','marks'],['HP + exit','tail'],['Read','unitReadMs'],['Tint','unitTintMs'],
-  ['Canvas','unitCanvasMs'],['Write','unitWriteMs'],['Crop','unitCropMs'],['Draw','unitDrawMs'],
-  ['GAP','gap'],['SIM','simMs'],['TILE','tile'],['FOG','fog'],
-  ['Timers est.','clock'],['Collect + probe','collect'],['Extra HUD','hud']
- ];
- const step=Math.min(18,(available-8)/fields.length),size=Math.min(12,step*.78,width/31);
- X.fillStyle='rgba(5,8,14,.92)';X.fillRect(left,top,width,fields.length*step+8);
+ const start=performance.now(),late=stages[2].parts;
+ const step=Math.min(18,(available-8)/unitPhaseRows.length),size=Math.min(12,step*.78,width/41);
+ X.fillStyle='rgba(5,8,14,.92)';X.fillRect(left,top,width,unitPhaseRows.length*step+8);
  X.save();X.font='bold '+size+'px monospace';X.textAlign='left';
- fields.forEach(([label,key],i)=>{
-  const y=top+4+(i+.8)*step,color=!i||i===1||i===15||i>=19?'#f8e6b5':'#e2e8f0';
+ unitPhaseRows.forEach(([label,key],i)=>{
+  const y=top+4+(i+.8)*step;
+  const cost=key==='clockMs'||key==='collect'||key==='hud';
+  const digits=cost||key==='maxHealth'||key==='barMs'||key==='teardown'||key==='remainder'?2:1;
   let line=label.padEnd(16);
   stages.forEach(({parts:a},j)=>{
-   let value=['EARLY','MID','LATE'][j];
-   if(key)value=!a?'-':(key==='clock'?a.clock/a.samples*a.units/a.n:a[key]/a.n).toFixed(i>=19?2:1);
-   line+=value.padStart(9);
+   const s=a?.series?.[key];
+   const avg=s?s.sum/s.sorted.length:a?.n?a[key]/a.n:null;
+   const value=!key?['EARLY','MID','LATE'][j]:avg==null?'-':avg.toFixed(digits);
+   line+=value.padStart(8);
   });
-  X.fillStyle=color;X.fillText(line,left+6,y,width-12);
+  const v=late?.series?.[key]?.sorted,n=v?.length;
+  if(!key)line+=' LATE MED     P95     MAX';
+  else if(n){
+   const median=(v[(n-1)>>1]+v[n>>1])/2;
+   for(const x of [median,v[Math.ceil(.95*n)-1],v[n-1]])line+=x.toFixed(digits).padStart(8);
+  }else line+='       -       -       -';
+  X.fillStyle=!i||key==='unitMs'||key==='gap'||key==='chunk'||cost?'#f8e6b5':'#e2e8f0';
+  X.fillText(line,left+6,y,width-12);
  });
  X.restore();
  GRAPHICS_TRACE.frame.unitParts.hud=performance.now()-start;

@@ -218,7 +218,7 @@ test('bitmap UNIT boundaries exclude nested leaves and average only completed fr
  submit(180,1);submit(181,2);submit(360,4);submit(361,5);
  const [a,b,d]=c.b.stages.map(g=>g.parts);
  assert.deepEqual([a.n,b.n,d.n],[1,2,1]);
- assert.deepEqual([a.lookup,a.sprite,a.tail],[3,7,13]);
+ assert.deepEqual([a.lookup,a.sprite,a.remainder],[3,7,13]);
  assert.deepEqual([b.unitMs/b.n,b.gap/b.n,b.simMs/b.n,b.tile/b.n,b.fog/b.n],[180,25,8,4,3]);
  assert.equal(d.unitReadMs,25);
  c.resetBattleTiming();assert.equal(c.b.stages[0].parts,undefined);
@@ -243,4 +243,65 @@ test('bitmap fixture adds phase HUD, timer calibration and rendering cost only f
  assert.ok(run("labels.some(s=>/EARLY +MID +LATE/.test(s))"));
  run("closeBattleBitmaps();frame2(1400)");
  assert.equal(run('battleTiming.pending.unitParts'),undefined);
+});
+
+test('bitmap HP comparison keeps lookup and damage counts, gates only bar painting to this world',async()=>{
+ const {loadCoreGameSource}=await import('../scripts/runtime-sources.mjs');
+ const source=loadCoreGameSource({includeAssets:true,includeUI:true});
+ for(const search of ['?unitRead=bitmap','?unitRead=bitmap&hpBars=off','?hpBars=off']){
+  const {sandbox}=headlessGame();
+  let clock=0;
+  sandbox.performance.now=()=>clock+=.01;
+  sandbox.delay=ms=>{clock+=ms};
+  sandbox.location={search};sandbox.URLSearchParams=URLSearchParams;
+  sandbox.document.getElementById('c').getContext().isContextLost=()=>false;
+  vm.createContext(sandbox);
+  vm.runInContext(source+`
+   globalThis.run=code=>eval(code);
+   artScope.fetching=false;loadSeriesSLargeBattleSave();mode='play';last=1000;
+   gs=1;acc=.001;readPad=()=>{};ctl=()=>{};
+   for(const u of S.us)u.hp=1;
+   const maxBefore=unitMaxHealth,barBefore=bar;
+   globalThis.calls=0;
+   unitMaxHealth=(...args)=>{delay(2);return maxBefore(...args)};
+   bar=(...args)=>{if(unitTrace){calls++;delay(3)}return barBefore(...args)};
+   frame2(1001);
+  `,sandbox);
+  const run=sandbox.run,f=run('battleTiming.pending'),p=f.unitParts,off=search.includes('off');
+  assert.ok(f.bitmap&&p.damaged>0);
+  assert.equal(p.damaged,f.visibleUnits);
+  assert.equal(p.bars,off?0:p.damaged);
+  assert.equal(run('calls'),p.bars);
+  assert.ok(Math.abs(p.maxHealth-2.01*f.visibleUnits)<.001);
+  assert.ok(Math.abs(p.barMs-3.01*p.bars)<.001);
+  assert.ok(Math.abs(p.teardown-.01*f.visibleUnits)<.001);
+  run('calls=0;perfTestMatch=0;frame2(1002)');
+  assert.ok(run('calls')>0,'the same URL must keep bars outside the fixture');
+  assert.equal(run('battleBitmaps'),null);
+ }
+});
+
+test('late HUD shows per-frame means, median, nearest rank p95 and max with zero frames',()=>{
+ const labels=[];
+ const c=vm.createContext({performance:{now:()=>0},GRAPHICS_TRACE:{frame:{unitParts:{}}},
+  X:{save(){},restore(){},fillRect(){},fillText(line){labels.push(line)}}});
+ vm.runInContext(picture.slice(picture.indexOf('const battleTiming='),picture.indexOf('function stageBattleSample'))+
+  ui.slice(ui.indexOf('const unitPhaseRows='))+`
+   const late={};
+   for(let i=0;i<20;i++){
+    const unitParts=newUnitParts();unitParts.barMs=i===19?100:0;
+    collectUnitParts(late,{unitParts,tick:361+i,interval:100+i,chunk:i,visibleUnits:1,unitMs:unitParts.barMs,
+     unitReadMs:0,unitTintMs:0,unitCanvasMs:0,unitWriteMs:0,unitCropMs:0,unitDrawMs:0});
+   }
+   drawUnitPhases([{},{},late],0,0,550,700);
+   const a={series:{}};
+   for(let i=0;i<=LATE_UNIT_LIMIT;i++){a.n=i+1;addLateValue(a,'chunk',i)}
+   globalThis.values=a.series.chunk.sorted;
+  `,c);
+ const row=label=>labels.find(x=>x.startsWith(label)).trim().split(/\s+/).slice(-4).map(Number);
+ assert.deepEqual(row('HP bar draw'),[5,0,0,100]);
+ assert.deepEqual(row('CHUNK'),[9.5,9.5,18,19]);
+ assert.deepEqual(row('Frame'),[109.5,109.5,118,119]);
+ assert.deepEqual(row('Remainder'),[0,0,0,0]);
+ assert.equal(c.values.length,2048);assert.equal(c.values[0],1);
 });
