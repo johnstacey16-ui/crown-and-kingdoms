@@ -208,11 +208,12 @@ function loadSeriesSLargeBattleSave(){
  const previous={seedOv,mapLayout,mt,msz,kingdoms,startAge,startRes,startVillagers,
   startArmy,gameMode,vm,cmp,civ,aiCiv,diff,aip};
  try{
+  const {size,perTeam,targets}=battlePreset();
+  beginBattleReport(size,perTeam,targets);
   cmp=null;seedOv=202692;mapLayout=0;mt=3;msz=2;kingdoms=4;
   startAge=3;startRes=5;startVillagers=2;startArmy=0;gameMode=0;
   vm=0;civ=0;aiCiv=1;diff=1;aip=0;start();
   if(S.teamN!==4)throw Error('Large battle requires four kingdoms');
-  const {size,perTeam,targets}=battlePreset();
   // Build around each established Town Centre, preserving unobstructed
   // terrain and never placing a building over any previous footprint.
   const roster=['house','house','bar','rng','stable','smith','market',
@@ -339,7 +340,7 @@ function currentBattleReport(){
 }
 function saveBattleReport(reason,frame,force=false,surfaces=null){
  const r=currentBattleReport();
- if(!r)return;
+ if(!r||r.reason==='complete')return;
  const now=Date.now();
  if(frame)r.frame=frame;
  if(!force&&now-r.savedAt<1000&&r.reason===reason)return;
@@ -348,18 +349,102 @@ function saveBattleReport(reason,frame,force=false,surfaces=null){
   r.readMode=typeof UNIT_READ_MODE==='undefined'?'default':UNIT_READ_MODE||'default';
   const stats=surfaces||frame||graphicsSurfaceEstimate();
   r.memory=stats.liveCanvases+' canvases · graphics est. '+(stats.nativeEstimateBytes/1048576).toFixed(1)+' MiB';
-  r.savedAt=now;r.reason=reason;
-  if(reason==='context lost')r.loss={at:now,frame:r.frame,memory:r.memory,renderer:r.renderer};
+  delete r.exitAt;r.savedAt=now;r.reason=reason;
+  if(reason==='context lost'){
+   const tick=Math.round(S.t*30);
+   r.lossTicks.push(tick);
+   r.loss={at:now,tick,frame:r.frame,memory:r.memory,renderer:r.renderer};
+  }
   r.status='saved';
   localStorage.setItem(battleReportKey,JSON.stringify(r));
  }catch(_){r.status='save failed'}
 }
+function beginBattleReport(size,perTeam,targets){
+ const record={size,reason:'building',savedAt:Date.now(),renderer:'unconfirmed',
+  units:4*perTeam,buildings:targets.reduce((a,b)=>a+b,0),memory:'pending'};
+ try{localStorage.setItem(battleReportKey,JSON.stringify(record))}
+ catch(_){try{localStorage.removeItem(battleReportKey)}catch(_){}}
+}
 function startBattleReport(size){
- const r={size,renderer:'unconfirmed',memory:'estimating',status:'pending',savedAt:0};
+ const r={size,checkpoints:[],lossTicks:[],renderer:'unconfirmed',memory:'estimating',status:'pending',savedAt:0};
  battleReports.set(S,r);
  saveBattleReport('preparing',null,true);
  r.renderer=battleRenderer();
  saveBattleReport('paused',null,true);
+}
+const battleTicks=[180,360,600];
+function nextBattleCheckpoint(){
+ const r=currentBattleReport();
+ return r&&battleTicks[r.checkpoints.length]||0;
+}
+function recordBattleCheckpoint(b){
+ const r=currentBattleReport();
+ if(!r||r.reason==='complete')return;
+ const f=b.last,target=battleTicks[r.checkpoints.length];
+ if(f.tick!==target){saveBattleReport('playing',f);return}
+ // Copy rolling and cumulative counters before later frames or recovery reset them.
+ r.checkpoints.push({frame:f,losses:r.lossTicks.length,summary:{...b.summary,max:b.worst.interval},
+  session:{...b.session},stages:JSON.parse(JSON.stringify(b.stages))});
+ const done=target===600;
+ saveBattleReport(done?'complete':'playing',f,true);
+ if(done){
+  mode='pause';pm=0;acc=0;
+  openBattleReport(r);
+ }
+}
+function battleScorecard(r){
+ const shots=r.checkpoints;
+ const last=shots[shots.length-1].frame;
+ const adapter=r.renderer.match(/Microsoft Basic Render Driver|SraKmd_arden|SwiftShader|llvmpipe/i);
+ const renderer=adapter?r.renderer.split(' · ')[0]+' · '+adapter[0]:r.renderer.slice(0,56);
+ const lines=['LARGE BATTLE   /   '+r.size.toUpperCase()+'   /   '+r.reason.toUpperCase()+'   /   '+r.status,
+  renderer,last.width+' × '+last.height+'   Zoom '+last.zoom.toFixed(2)+'   '+r.readMode+
+  (r.lossTicks.length?'   Loss ticks '+r.lossTicks.slice(-3).join(', '):'')];
+ function row(label,get){
+  lines.push(label.padEnd(20)+battleTicks.map((_,i)=>String(shots[i]?get(shots[i].frame,shots[i]):'—').padStart(12)).join(''));
+ }
+ row('TICK',f=>f.tick);
+ row('FPS',f=>(1000/f.interval).toFixed(2));
+ for(const [label,key] of [['Frame','interval'],['Simulation','simMs'],['Draw','drawMs'],['Units draw','unitMs'],['Chunk','chunk'],['Gap','gap']])
+  row(label+' ms',f=>f[key].toFixed(1));
+ for(const key of ['mean','median','p95','max'])row('Recent '+key+' ms',(_,s)=>s.summary[key].toFixed(1));
+ row('Units / buildings',f=>f.units+' / '+f.buildings);
+ row('Visible units',f=>f.visibleUnits);
+ row('Canvases',f=>f.liveCanvases);
+ row('Graphics est. MiB',f=>(f.nativeEstimateBytes/1048576).toFixed(1));
+ row('Interruptions',(_,s)=>s.losses);
+ return lines.join('\n');
+}
+// Use the union of fields so optional bitmap, GPU and phase measurements
+// remain comparable when they were present at only one checkpoint.
+function battleDetails(report){
+ const lines=['FULL RESULTS   /   '+report.size.toUpperCase(),report.renderer,
+  'Captured '+new Date(report.savedAt).toISOString(),
+  'Canvas loss ticks   '+(report.lossTicks.join(', ')||'none')];
+ const values=report.checkpoints;
+ function table(name,columns){
+  const fields=new Set();
+  for(const value of columns)if(value)for(const key of Object.keys(value))fields.add(key);
+  if(!fields.size)return;
+  const sub=[];
+  lines.push('',name,'Metric'.padEnd(29)+battleTicks.map(t=>String(t).padStart(15)).join(''));
+  for(const key of fields){
+   const cells=battleTicks.map((_,i)=>columns[i]?.[key]);
+   if(cells.some(v=>v&&typeof v==='object')){sub.push([key,cells]);continue}
+   if(cells.every(v=>v==null||v===''))continue;
+   const label=key.replace(/([a-z])([A-Z])/g,'$1 $2');
+   const display=cells.map(v=>v==null?'—':typeof v==='number'&&!Number.isInteger(v)?v.toFixed(3):String(v));
+   if(label.length>28||display.some(v=>v.length>14)){
+    lines.push(label,...display.map((v,i)=>'  '+battleTicks[i]+'   '+v));
+   }else lines.push(label.padEnd(29)+display.map(v=>v.padStart(15)).join(''));
+  }
+  for(const [key,cells] of sub)table(name+' / '+key,cells);
+ }
+ table('Frame',values.map(s=>s.frame));
+ table('Recent frames',values.map(s=>s.summary));
+ table('Session totals',values.map(s=>s.session));
+ ['Early','Middle','Late'].forEach((label,i)=>table(label+' totals',values.map(s=>s.stages[i])));
+ return lines.join('\n');
 }
 function formatBattleReport(report){
  if(!report)return 'No Large Battle Test saved on this origin.';
@@ -373,16 +458,69 @@ function formatBattleReport(report){
  else lines.push('No completed gameplay frame recorded.');
  return lines.join('\n')+'\n\nDetails\n'+JSON.stringify(report,null,2);
 }
-if(typeof window!=='undefined'&&window.addEventListener){
- window.addEventListener('pagehide',()=>saveBattleReport('page hidden',null,true));
- // DOM output remains readable even if the game canvas cannot be restored.
- if(typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'&&new URLSearchParams(location.search).get('battleReport')==='1'){
-  const panel=document.createElement('pre');
-  panel.style.cssText='position:fixed;inset:0;overflow:auto;white-space:pre-wrap;background:#111;color:white;z-index:99999;margin:0;padding:20px';
-  try{
-   const report=JSON.parse(localStorage.getItem(battleReportKey));
-   panel.textContent=formatBattleReport(report);
-  }catch(_){panel.textContent='Battle report unavailable.'}
-  document.body.appendChild(panel);
+let battleReportView=null;
+function openBattleReport(completed=null){
+ const panel=document.createElement('section'),close=document.createElement('button'),body=document.createElement('pre');
+ panel.style.cssText='position:fixed;inset:0;display:flex;flex-direction:column;background:#111;color:white;z-index:99999;padding:min(2vh,2vw)';
+ close.textContent='Back to title (Esc / B)  ·  Scroll with wheel, arrows, D-pad or right stick';
+ close.style.cssText='padding:12px;font:18px system-ui;cursor:pointer';
+ body.style.cssText='overflow:auto;min-height:0;white-space:pre-wrap;overflow-wrap:anywhere;font:16px monospace;overscroll-behavior:contain';
+ try{
+  const report=completed||JSON.parse(localStorage.getItem(battleReportKey));
+  if(report?.checkpoints?.length){
+   body.style.cssText+=';margin:1vh 0 0;white-space:pre;overflow:auto;font:bold min(3.15vh,2.55vw)/1.2 monospace';
+   body.textContent=battleScorecard(report);
+   const details=document.createElement('span');
+   details.style.cssText='display:block;margin-top:8vh;font:normal min(2.75vh,2vw)/1.35 monospace;white-space:pre-wrap;overflow-wrap:anywhere';
+   details.textContent=battleDetails(report);
+   if(!completed)details.textContent+='\n\n'+formatBattleReport(report);
+   body.append(details);
+   if(completed)close.textContent='Test complete · Scroll for full results · Back to title (Esc / B)';
+  }else body.textContent=formatBattleReport(report);
  }
+ catch(_){body.textContent='Battle report unavailable.'}
+ panel.append(close,body);document.body.appendChild(panel);close.focus();
+ // Capture before game handlers. Leave native wheel and touch scrolling intact.
+ const events=['wheel','keydown','keyup','click','pointerdown','pointerup','pointermove','touchstart','touchend','contextmenu'];
+ function exit(){
+  for(const name of events)window.removeEventListener(name,input,true);
+  panel.remove();battleReportView=null;
+  if(completed){mode='title';perfTestMatch=0}
+  quarantineGamepadInput();cv.focus();
+  try{
+   const url=new URL(location.href);url.searchParams.delete('battleReport');
+   history.replaceState(history.state,'',url);
+  }catch(_){}
+ }
+ function input(e){
+  e.stopImmediatePropagation();
+  if(e.type==='click'&&e.target===close){exit();return}
+  if(e.type!=='keydown')return;
+  const page=body.clientHeight*.85;
+  const delta={ArrowDown:64,ArrowUp:-64,PageDown:page,PageUp:-page,Home:-body.scrollHeight,End:body.scrollHeight,' ':e.shiftKey?-page:page}[e.key];
+  if(typeof delta==='number'){e.preventDefault();body.scrollTop+=delta}
+  if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();if(!e.repeat)exit()}
+ }
+ for(const name of events)window.addEventListener(name,input,true);
+ let previous=0;
+ battleReportView=now=>{
+  const dt=Math.min(50,now-previous);previous=now;
+  let controller;
+  try{controller=Array.from(navigator.getGamepads()).find(p=>p?.connected)}catch(_){return}
+  if(!controller)return;
+  const down=i=>!!controller.buttons[i]?.pressed;
+  if(down(1)){exit();return}
+  const stick=controller.axes[3]||0;
+  const direction=Number(down(13))-Number(down(12))||(Math.abs(stick)>.25?stick:0);
+  if(direction)body.scrollTop+=direction*dt*.9;
+ };
+}
+if(typeof window!=='undefined'&&window.addEventListener){
+ window.addEventListener('pagehide',()=>{
+  const report=currentBattleReport();
+  if(!report)return;
+  report.exitAt=Date.now();
+  try{localStorage.setItem(battleReportKey,JSON.stringify(report))}catch(_){}
+ });
+ if(typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'&&new URLSearchParams(location.search).get('battleReport')==='1')openBattleReport();
 }

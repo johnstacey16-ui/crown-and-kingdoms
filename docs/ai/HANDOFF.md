@@ -2,7 +2,23 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
-## Current checkpoint · 31 December 2026 · Series S renderer and stability
+## Current checkpoint · 31 December 2026 · Automatic battle results
+
+Large Battle Test with the default performance overlay and standard rendering stops on tick 600. Multi-step frames break at 180, 360 and 600 so each sample uses the actual completed frame at that tick. A forced local checkpoint stores the frame, recent timing summary, session and stage counters. Recent statistics cover up to 60 frames since the latest diagnostics reset. Graphics estimates are in MiB.
+
+After release, run small, medium, then full. Resume after a graphics interruption. Captured columns survive the timing reset. Photograph the one-screen results at 600, then close with B, Escape or Back to title. After a crash use `?battleReport=1` before starting another fixture. Both automatic and reopened reports show detailed three-column tables below the comparison. Scroll for every recorded frame, timing, session and stage field. Interruption counts are canvas loss events, so simultaneous HUD and world losses may count twice. The summary shows the last three loss ticks.
+
+Local simulated multi-step and recovery coverage added. Verify timing, full-screen fit, controller exit and real recovery on Xbox. Production remains on hold.
+
+## Previous checkpoint · 31 December 2026 · Battle report controls
+
+Based on development a4a27dcb after #323. Release #324 is on hold. Keep health bar work paused. No main merge or deployment.
+
+- Open `?battleReport=1` on the same origin before another test. Wheel, arrows, Page Up/Down, D-pad up/down and right stick scroll. Click Back to title, press Escape or use B to close. The game loop skips input while the report owns the screen.
+- A building checkpoint with intended counts replaces the previous local report before generation. A page exit adds exitAt without replacing the reason or savedAt. Local storage remains best effort.
+- 58 Node checks passed locally across picture presets, cache and network startup. On physical Series S verify native wheel and key scrolling, D-pad and right stick direction and speed, no input reaching the title, B exit without a second action, and report retention after Edge exits, crashes or loses context. Browser artwork and desktop controls checks on #324 need separate verification.
+
+## Previous checkpoint · 31 December 2026 · Series S renderer and stability
 
 **Health bar investigation paused.** Keep the shipped single-selection behaviour. All earlier experiment instructions are historical. One diagnostic PR from development 6c1aabb4. Wait for approval before merge or deployment.
 
