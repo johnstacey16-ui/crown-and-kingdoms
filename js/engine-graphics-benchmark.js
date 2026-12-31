@@ -208,11 +208,12 @@ function loadSeriesSLargeBattleSave(){
  const previous={seedOv,mapLayout,mt,msz,kingdoms,startAge,startRes,startVillagers,
   startArmy,gameMode,vm,cmp,civ,aiCiv,diff,aip};
  try{
+  const {size,perTeam,targets}=battlePreset();
+  beginBattleReport(size,perTeam,targets);
   cmp=null;seedOv=202692;mapLayout=0;mt=3;msz=2;kingdoms=4;
   startAge=3;startRes=5;startVillagers=2;startArmy=0;gameMode=0;
   vm=0;civ=0;aiCiv=1;diff=1;aip=0;start();
   if(S.teamN!==4)throw Error('Large battle requires four kingdoms');
-  const {size,perTeam,targets}=battlePreset();
   // Build around each established Town Centre, preserving unobstructed
   // terrain and never placing a building over any previous footprint.
   const roster=['house','house','bar','rng','stable','smith','market',
@@ -348,11 +349,17 @@ function saveBattleReport(reason,frame,force=false,surfaces=null){
   r.readMode=typeof UNIT_READ_MODE==='undefined'?'default':UNIT_READ_MODE||'default';
   const stats=surfaces||frame||graphicsSurfaceEstimate();
   r.memory=stats.liveCanvases+' canvases · graphics est. '+(stats.nativeEstimateBytes/1048576).toFixed(1)+' MiB';
-  r.savedAt=now;r.reason=reason;
+  delete r.exitAt;r.savedAt=now;r.reason=reason;
   if(reason==='context lost')r.loss={at:now,frame:r.frame,memory:r.memory,renderer:r.renderer};
   r.status='saved';
   localStorage.setItem(battleReportKey,JSON.stringify(r));
  }catch(_){r.status='save failed'}
+}
+function beginBattleReport(size,perTeam,targets){
+ const record={size,reason:'building',savedAt:Date.now(),renderer:'unconfirmed',
+  units:4*perTeam,buildings:targets.reduce((a,b)=>a+b,0),memory:'pending'};
+ try{localStorage.setItem(battleReportKey,JSON.stringify(record))}
+ catch(_){try{localStorage.removeItem(battleReportKey)}catch(_){}}
 }
 function startBattleReport(size){
  const r={size,renderer:'unconfirmed',memory:'estimating',status:'pending',savedAt:0};
@@ -373,16 +380,56 @@ function formatBattleReport(report){
  else lines.push('No completed gameplay frame recorded.');
  return lines.join('\n')+'\n\nDetails\n'+JSON.stringify(report,null,2);
 }
-if(typeof window!=='undefined'&&window.addEventListener){
- window.addEventListener('pagehide',()=>saveBattleReport('page hidden',null,true));
- // DOM output remains readable even if the game canvas cannot be restored.
- if(typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'&&new URLSearchParams(location.search).get('battleReport')==='1'){
-  const panel=document.createElement('pre');
-  panel.style.cssText='position:fixed;inset:0;overflow:auto;white-space:pre-wrap;background:#111;color:white;z-index:99999;margin:0;padding:20px';
+let battleReportView=null;
+function openBattleReport(){
+ const panel=document.createElement('section'),close=document.createElement('button'),body=document.createElement('pre');
+ panel.style.cssText='position:fixed;inset:0;display:flex;flex-direction:column;background:#111;color:white;z-index:99999;padding:20px';
+ close.textContent='Back to title (Esc / B)  ·  Scroll with wheel, arrows, D-pad or right stick';
+ close.style.cssText='padding:12px;font:18px system-ui;cursor:pointer';
+ body.style.cssText='overflow:auto;min-height:0;white-space:pre-wrap;overflow-wrap:anywhere;font:16px monospace;overscroll-behavior:contain';
+ try{body.textContent=formatBattleReport(JSON.parse(localStorage.getItem(battleReportKey)))}
+ catch(_){body.textContent='Battle report unavailable.'}
+ panel.append(close,body);document.body.appendChild(panel);close.focus();
+ // Capture before game handlers. Leave native wheel and touch scrolling intact.
+ const events=['wheel','keydown','keyup','click','pointerdown','pointerup','pointermove','touchstart','touchend','contextmenu'];
+ function exit(){
+  for(const name of events)window.removeEventListener(name,input,true);
+  panel.remove();battleReportView=null;
+  quarantineGamepadInput();cv.focus();
   try{
-   const report=JSON.parse(localStorage.getItem(battleReportKey));
-   panel.textContent=formatBattleReport(report);
-  }catch(_){panel.textContent='Battle report unavailable.'}
-  document.body.appendChild(panel);
+   const url=new URL(location.href);url.searchParams.delete('battleReport');
+   history.replaceState(history.state,'',url);
+  }catch(_){}
  }
+ function input(e){
+  e.stopImmediatePropagation();
+  if(e.type==='click'&&e.target===close){exit();return}
+  if(e.type!=='keydown')return;
+  const page=body.clientHeight*.85;
+  const delta={ArrowDown:64,ArrowUp:-64,PageDown:page,PageUp:-page,Home:-body.scrollHeight,End:body.scrollHeight,' ':e.shiftKey?-page:page}[e.key];
+  if(typeof delta==='number'){e.preventDefault();body.scrollTop+=delta}
+  if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();if(!e.repeat)exit()}
+ }
+ for(const name of events)window.addEventListener(name,input,true);
+ let previous=0;
+ battleReportView=now=>{
+  const dt=Math.min(50,now-previous);previous=now;
+  let controller;
+  try{controller=Array.from(navigator.getGamepads()).find(p=>p?.connected)}catch(_){return}
+  if(!controller)return;
+  const down=i=>!!controller.buttons[i]?.pressed;
+  if(down(1)){exit();return}
+  const stick=controller.axes[3]||0;
+  const direction=Number(down(13))-Number(down(12))||(Math.abs(stick)>.25?stick:0);
+  if(direction)body.scrollTop+=direction*dt*.9;
+ };
+}
+if(typeof window!=='undefined'&&window.addEventListener){
+ window.addEventListener('pagehide',()=>{
+  const report=currentBattleReport();
+  if(!report)return;
+  report.exitAt=Date.now();
+  try{localStorage.setItem(battleReportKey,JSON.stringify(report))}catch(_){}
+ });
+ if(typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'&&new URLSearchParams(location.search).get('battleReport')==='1')openBattleReport();
 }

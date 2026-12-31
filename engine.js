@@ -129,6 +129,7 @@ function exitGameError(){
  menu=place=null;CK_ERR=null;acc=0;
 }
 function frame2(now){
+ if(typeof battleReportView==='function'){battleReportView(now);last=now;return}
  const timing=!!perfHud,loopStart=timing?performance.now():0,rafMs=Math.max(0,now-last);
  if(typeof finishBattleSample==='function'&&(battleTiming.pending||battleTiming.last))
   finishBattleSample(rafMs,battleTimingActive());

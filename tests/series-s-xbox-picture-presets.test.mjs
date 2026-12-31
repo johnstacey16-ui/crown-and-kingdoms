@@ -10,7 +10,7 @@ const engine=readFileSync(new URL('../engine.js',import.meta.url),'utf8');
 const picture=readFileSync(new URL('../js/engine-picture.js',import.meta.url),'utf8');
 const ui=readFileSync(new URL('../js/ui.js',import.meta.url),'utf8');
 function game(sharpHud=false,userAgent){
- const {source,sandbox,storage}=headlessGame();
+ const {source,sandbox,storage,listeners}=headlessGame();
  if(userAgent)sandbox.navigator.userAgent=userAgent;
  const events=new Map();sandbox.document.getElementById('c').addEventListener=(name,fn)=>events.set(name,fn);
  const create=sandbox.document.createElement;sandbox.document.createElement=tag=>{
@@ -27,7 +27,7 @@ function game(sharpHud=false,userAgent){
  vm.runInContext(readFileSync(new URL('../js/assets.js',import.meta.url),'utf8')+'\n'+source+'\n'+ui+'\nglobalThis.evalGame=code=>eval(code);',sandbox);
  // This synchronous fixture supplies its own scene before fetch microtasks run.
  vm.runInContext('artScope.fetching=false;ui=1;rs()',sandbox); // Measure pixel ratios at native UI scale.
- return {run:sandbox.evalGame,storage,events,hud};
+ return {run:sandbox.evalGame,storage,events,hud,listeners};
 }
 const snap=run=>JSON.parse(run('JSON.stringify({scale:perfRenderScale,sharp:perfSharpHud,dpr:DPR,canvas:[cv.width,cv.height],logical:[CW,CH],mode,selected:currentXboxPicturePreset()})'));
 function nativeRecoveryScene(run){
@@ -452,4 +452,52 @@ test('Xbox defaults to native world pixels, keeps manual control and native diag
  const desktop=game(true,'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edg/130');
  desktop.run('start();updateXboxPictureForFrame()');
  assert.equal(snap(desktop.run).scale,1);
+});
+
+test('battle checkpoint precedes world creation and exit preserves the final reason',()=>{
+ const {run,storage,listeners}=game(),key='ck_large_battle_latest_v1';
+ storage.set(key,'{"reason":"old"}');
+ run(`const realStart=start;
+  globalThis.atStart=null;
+  start=()=>{atStart=localStorage.getItem(battleReportKey);realStart()}`);
+ assert.equal(run('loadSeriesSLargeBattleSave()'),true);
+ assert.equal(JSON.parse(run('atStart')).reason,'building');
+ for(const reason of ['paused','playing','context lost']){
+  run(`saveBattleReport('${reason}',null,true)`);
+  const before=JSON.parse(storage.get(key));
+  listeners.get('pagehide')();
+  const {exitAt,...rest}=JSON.parse(storage.get(key));
+  assert.ok(exitAt>=before.savedAt);
+  assert.deepEqual(rest,before);
+ }
+});
+
+test('report owns wheel, keys, mouse and gamepad until close',()=>{
+ const {run}=game();
+ run(`const capture=new Map(),buttons=Array.from({length:16},()=>({pressed:false}));
+  const controller={connected:true,buttons,axes:[0,0,0,0]};
+  navigator.getGamepads=()=>[controller];
+  window.addEventListener=(name,fn,c)=>{if(c)capture.set(name,fn)};
+  window.removeEventListener=name=>capture.delete(name);
+  const nodes={};
+  document.createElement=tag=>nodes[tag]={style:{},scrollTop:0,scrollHeight:2500,clientHeight:500,
+   focus(){},append(){},remove(){}};
+  cv.focus=()=>{};
+  readPad=()=>{throw Error('game polled controller')};
+  const send=(type,key,target)=>{let stopped=false,prevented=false;
+   capture.get(type)({type,key,target,stopImmediatePropagation(){stopped=true},preventDefault(){prevented=true}});
+   return +stopped+2*prevented};
+  Object.assign(globalThis,{capture,buttons,controller,nodes,send});openBattleReport()`);
+ assert.equal(run("send('wheel')"),1,'native scrolling allowed, game handler blocked');
+ assert.equal(run("send('pointerdown')"),1);
+ assert.equal(run("send('click',null,cv)"),1);
+ assert.equal(run("send('keydown','PageDown')"),3);
+ assert.equal(run('nodes.pre.scrollTop'),425);
+ assert.ok(run('buttons[13].pressed=true;frame2(50);nodes.pre.scrollTop')>425);
+ assert.equal(run('buttons[13].pressed=false;controller.axes[3]=-1;frame2(100);nodes.pre.scrollTop'),425);
+ assert.equal(run("buttons[1].pressed=true;frame2(150);mode"),'title');
+ assert.equal(run('capture.size'),0);
+ assert.equal(run('padNeedsNeutral'),true);
+ assert.equal(run("openBattleReport();send('keydown','Escape');battleReportView"),null);
+ assert.equal(run("openBattleReport();send('click',null,nodes.button);battleReportView"),null);
 });
