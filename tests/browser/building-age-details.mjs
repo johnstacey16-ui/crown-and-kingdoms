@@ -27,8 +27,8 @@ export async function checkBuildingAgeDetails(page,output){
   }finally{drawBuildingAgeDetails=original;S.age=saved.age;S.vs=saved.vs;S.bs=saved.bs;S.sel=saved.sel}
   return {samples,solo,map,regionalDrawn,before,after:CK_SIM_SYNC.worldCheckpoint(S,1).hash,data:preview.toDataURL()};
  });
- assert.equal(result.before,result.after);assert.equal(result.samples.length,26*4*4);
- assert.equal(result.regionalDrawn.length,8,'all eight faction-locked buildings must render using native/fallback artwork');
+ assert.equal(result.before,result.after);assert.equal(result.samples.length,27*4*4);
+ assert.equal(result.regionalDrawn.length,9,'all nine faction-locked buildings must render using native/fallback artwork');
  for(const kind of [...new Set(result.samples.map(s=>s.kind))])for(let team=0;team<4;team++){
   const set=result.samples.filter(s=>s.kind===kind&&s.team===team);assert.equal(new Set(set.map(s=>s.hash)).size,kind==='mule'?1:4);assert.ok(set.every(s=>s.opaque>250));
   assert.ok(set.every(s=>JSON.stringify(s.base)===JSON.stringify(set[0].base)),'native source frame remains fixed across ages');

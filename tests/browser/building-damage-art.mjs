@@ -4,7 +4,7 @@ export async function checkBuildingDamage(page,output){
  const result=await page.evaluate(()=>{
   const before=CK_SIM_SYNC.worldCheckpoint(S,1).hash,c=BUILDING_DAMAGE_CACHE;
   c.entries.clear();c.pixels=0;
-  const samples=[],contact=document.createElement('canvas');contact.width=1200;contact.height=2800;
+  const samples=[],contact=document.createElement('canvas');contact.width=1200;contact.height=3080;
   const cg=contact.getContext('2d');cg.fillStyle='#435541';cg.fillRect(0,0,contact.width,contact.height);
   let alphaDifferences=0,healthyDifferences=0,peakPixels=0,peakCanvases=0;
   // Audit each painted building and then smoke-test the regional rendering paths.
@@ -26,8 +26,8 @@ export async function checkBuildingDamage(page,output){
    // Repair and healthy rendering bypass the overlay completely.
    if(damagedBuildingArtwork(art,0)!==art)healthyDifferences++;
    samples.push({kind,age,team,changedPixels:changes});
-   if(team===0&&(age===undefined||age===3)&&['house','tc','castle','dock','feitoria','krepost','donjon','folwark','fchurch','mule'].includes(kind)){
-    const row=['house','tc','castle','dock','feitoria','krepost','donjon','folwark','fchurch','mule'].indexOf(kind),scale=Math.min(240/f.w,225/f.h);
+   if(team===0&&(age===undefined||age===3)&&['house','tc','castle','dock','feitoria','krepost','donjon','folwark','fchurch','mule','settlement'].includes(kind)){
+    const row=['house','tc','castle','dock','feitoria','krepost','donjon','folwark','fchurch','mule','settlement'].indexOf(kind),scale=Math.min(240/f.w,225/f.h);
     for(let col=0;col<4;col++){
      drawBuildingArtwork(cg,art,col*300+150,row*280+265,scale,true,1,false,[0,1,2,0][col],2.4);
      cg.fillStyle='#fff0ce';cg.font='16px system-ui';cg.fillText(kind+' '+['healthy','damaged','critical','repaired'][col],col*300+15,row*280+20);
@@ -74,8 +74,8 @@ export async function checkBuildingDamage(page,output){
  await writeFile(output+'/building-damage.png',Buffer.from(result.image.split(',')[1],'base64'));delete result.image;
  await writeFile(output+'/building-damage.json',JSON.stringify(result,null,2));
  assert.equal(result.before,result.after);assert.equal(result.alphaDifferences,0);assert.equal(result.healthyDifferences,0);
- assert.ok(result.samples.length===136&&result.samples.every(s=>s.changedPixels.every(n=>n>100)));
- assert.equal(result.regionalDrawn.length,8,'eight civilization-specific buildings must use supported native/fallback rendering');
+ assert.ok(result.samples.length===140&&result.samples.every(s=>s.changedPixels.every(n=>n>100)));
+ assert.equal(result.regionalDrawn.length,9,'nine civilization-specific buildings must use supported native/fallback rendering');
  assert.ok(result.peakPixels<=result.limit&&result.peakCanvases>0);assert.equal(result.warmAllocations,0);
  assert.ok(result.hiddenRetained&&result.hiddenRepairRetained&&result.unknownFallback&&result.allocationFallback);
  assert.deepEqual(result.soloStages,[2,0]);assert.ok(result.mapStages.includes(2)&&result.mapStages.at(-1)===0);

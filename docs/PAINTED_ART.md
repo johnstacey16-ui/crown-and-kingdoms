@@ -389,3 +389,7 @@ Verified code: [3e2bac3](https://github.com/johnstacey16-ui/crown-and-kingdoms/c
 These automated and staged rendering checks do not establish full directional
 animation, physical Xbox frame budgets or independent human multiplayer acceptance.
 No deployment was performed.
+
+### Settlement native artwork — 31 December 2026
+
+The previously procedural South American Settlement now has a dedicated original 1254px transparent base: a textured stone supply depot with layered thatch, a side work shelter, grain baskets and a team-colour textile. The local reproducible authoring source is `scripts/author-settlement-art.py` (Pillow); rebuild the native source, then use the normal `scripts/build-regional-building-atlas.mjs --source settlement` import. No external artwork was used. All four ages retain the native frame with the existing shared age fittings, construction reveal, damage states and original fallback if an image is unavailable. The asset is included in the offline revision list. The Chromium tests retain mandatory actual native art for Settlement and now enumerate the added building in age, construction and damage checks; device and visual acceptance are separate.
