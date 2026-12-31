@@ -131,7 +131,7 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Wu lesson archived at bcd1a39c8f2c695341391f89d27ee4f714b3607f.
 
-2026-12-31 · Demolition lesson archived at dc63a2f.
+2026-12-31 · Demolition dc63a2f.
 
 2026-12-31 · Naval University/economy 18415d3.
 
@@ -154,4 +154,5 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · AI hunts b27f133.
 2026-12-31 · M20 f409bd1.
 2026-12-31 · Sun Road M21 d5b77d4.
-2026-12-31 · M22 Forest Gate: compact siege, paid Rams, two living musters and real sorties; natural 363.5s.
+2026-12-31 · M22 Forest Gate 38c822b; 363.5s.
+2026-12-31 · M23 Winter Sound, real ship combat and fishing; 300s.
