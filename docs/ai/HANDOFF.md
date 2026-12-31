@@ -2,6 +2,12 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## #331 Xbox Medium deferred · 31 December 12:28 UTC
+
+Owner reported three crashes, completed tick 600. SraKmd_arden at start, end adapter unavailable in both runs. Deferred play recorded zero speculative attempts and creations across all stages versus 646 attempts and 53 creations normally. Still three incidents, five canvas losses. World at 238 (567 ms), world and HUD at 318 (541 ms) and 321 (543 ms). Just three simulation ticks but 7283 ms between final loss onsets. No losses after 321. Camera stable, visible units 76/65/38. Visual map status and fresh start unconfirmed.
+
+Ticks 180/360/600. FPS 1.33/4.28/8.57, frame ms 750.1/233.5/116.7, sim 160.3/16.6/14.2, draw 326/183.7/25.3, units 175.9/125.7/14, canvases 797/800/1040, graphics estimates MiB 573.7/563.5/585.3. Stage untracked peaks 3494/2581.2/115.9 ms. Stage unit reads 4722.7/8170/1207.5 ms. Recovery resets some counters. Avoid inferring a sustained speedup from tick 600. Active speculative tint work is unnecessary for loss. Next reverse order with fresh Edge starts, deferred first. Investigate recovery timing if clustering repeats.
+
 ## #331 Xbox Medium normal · 31 December 12:23 UTC
 
 SraKmd_arden, normal warmup, completed. Owner reported three crashes. World loss at 302, paired world/HUD losses at 394 and 573. All restored (754/536/571 ms from first loss to last restore per incident). Five canvas losses across three incidents. Camera stable, visible units 76/65/38. Map appearance and fresh start unconfirmed.
