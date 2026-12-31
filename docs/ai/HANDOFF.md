@@ -2,6 +2,39 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## Medium follow-up · 31 December 2026 · New diagnostics confirmed
+
+Requested InPrivate with acceleration ON. Owner reported zero crashes. No canvas losses. Both adapter probes unavailable, so actual rendering path unknown. Camera held at (-800, 1642.5). Queued units 76/65/38, resources 18/22/24, buildings 0/0/0. No empty queues. Late 45 frames in 9142.2 ms (4.92 FPS) versus 51 in 8842 ms (5.77 FPS) on prior interrupted run. Do not attribute stability to cache or profile from one run. Compare the same updated report in regular Edge after a full restart with the same settings.
+
+```text
+LARGE BATTLE   /   MEDIUM   /   COMPLETE   /   saved
+unconfirmed · adapter unavailable
+1920 × 959   Zoom 1.00   default
+TICK                         180         360         600
+FPS                         9.99        6.66        5.45
+Frame ms                   100.1       150.2       183.5
+Simulation ms               15.7        20.7         7.1
+Draw ms                     67.8        65.0        96.3
+Units draw ms               45.7        46.8        79.8
+Chunk ms                     0.2         0.6         1.0
+Gap ms                      16.4        63.6        79.6
+Recent mean ms             131.7       132.1       212.4
+Recent median ms            66.7        91.8       175.2
+Recent p95 ms              383.8       333.6       417.2
+Recent max ms              900.9       517.2       600.6
+Units / buildings      192 / 121   173 / 123   132 / 124
+Visible units                 76          65          38
+Canvases                     804        1013        1038
+Graphics est. MiB          574.0       582.8       585.7
+Interruptions                  0           0           0
+FULL RESULTS   /   MEDIUM
+unconfirmed · adapter unavailable
+Captured 2026-12-31T07:56:16.150Z
+Canvas loss ticks   none
+End adapter probe   unconfirmed · adapter unavailable
+First world view   {"tick":1,"cameraX":-800,"cameraY":1642.5,"zoom":1,"screenWidth":1600,"screenHeight":799,"x0":37,"x1":90,"y0":37,"y1":90,"alive":192,"positioned":192,"inBounds":152,"visible":38,"onScreen":38,"queuedUnits":38,"queuedBuildings":0,"queuedResources":6,"emptyQueue":false}
+```
+
 ## Xbox Medium follow-up · 31 December 2026 · Legacy report format confirmed
 
 Owner reported three recoverable black screens, the first before pressing Resume. Five canvas losses at ticks 0, 127, 127, 219, 219. A tick-zero loss also appeared on the prior hardware Medium retry. Active combat was not required for this first observed interruption. All three captures completed. No end adapter, camera, queue or per-canvas event rows in the pasted scorecard despite capture after #328. Reopened report matched the original text and capture time exactly. Parsed raw JSON lacks startedMs, contextEvents, firstView, endRenderer and all checkpoint view objects. This run used the older report format. Cache or tab reuse is possible but unproven. The last stored loss at 219 references a prior completed frame at tick 211 (951 ms interval, 530.3 ms draw, 765 canvases). The separate 3-canvas snapshot at loss may reflect recovery cleanup. No causal attribution. Next isolate the client with a fresh InPrivate Medium run, preserving normal-profile data. Do not infer canvas identity or adapter continuity from this paste.
