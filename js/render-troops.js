@@ -152,19 +152,21 @@ function troopFrameTexture(art,mirror=false,lod=1){
   const logical=unitTrace.sourceKey?unitTrace.sourceKey+'/'+ratio+'/'+mirror:key;
   recordUnitDemand(unitCropKeys,logical,dw*dh,'cropDemand','cropDemandPixels');
  }
+ const hinted=typeof battleCacheHintActive==='function'&&battleCacheHintActive();
  let cv=TROOP_TEXTURE_LRU.get(key),prepared=false,accounted=false;
  if(cv){
   // Context acquisition on each soldier was unnecessary. Keep the original
   // Canvas2D context so an independently lost cached texture is still detected.
   let usable=false;
   try{const ctx=TROOP_TEXTURE_CONTEXTS.get(cv)||cv.getContext('2d');usable=!!ctx&&!ctx.isContextLost?.()}catch(_){}
+  if(typeof battleCacheReadHint!=='undefined'&&battleCacheReadHint&&hintedBattleCaches.has(cv)!==hinted)usable=false;
   if(!usable){TROOP_TEXTURE_LRU.delete(key);troopTexturePixels-=cv.width*cv.height;if(typeof retireGraphicsSurface==='function')retireGraphicsSurface(cv);cv=null}
  }
  if(cv){TROOP_TEXTURE_LRU.delete(key);TROOP_TEXTURE_LRU.set(key,cv);return cv}
  try{
   const canvasStart=trace?performance.now():0;
   cv=document.createElement('canvas');cv.width=dw;cv.height=dh;
-  const ctx=cv.getContext('2d');
+  const ctx=hinted?hintedBattleContext(cv,'crop'):cv.getContext('2d');
   if(trace)trace.unitCanvasMs+=performance.now()-canvasStart;if(!ctx||ctx.isContextLost?.())return null;
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   if(mirror){ctx.translate(dw,0);ctx.scale(-1,1)}

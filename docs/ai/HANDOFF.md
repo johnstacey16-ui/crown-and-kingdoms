@@ -2,6 +2,10 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## Pending unit cache comparison · 31 December 2026
+
+Development experiment only until released. Compare normal Medium with ?battleSize=medium&battleCache=read using fresh Edge starts, acceleration on, normal warmup. Only retained troop tint and crop contexts request willReadFrequently at creation. Scratch already requests it. World, HUD, cache limits and source art unchanged. Report creation requests and returned true attributes separately. Neither proves CPU backing. Compare visual quality, frame times, losses and same-session edge://gpu texture allocation failures. Upload costs could offset any gains. Physical acceptance outstanding.
+
 ## Xbox Edge GPU evidence · 31 December 2026 after Medium normal repeat
 
 Owner supplied edge://gpu after the 12:38 run. Three GPU process crashes. At 12:37:51.114, 12:38:06.635 and 12:38:26.833 ANGLE D3D11 ResourceManager11 failed to allocate Texture2D (HRESULT 0x8007000E). Each led to GL_OUT_OF_MEMORY, shared context loss and RESULT_CODE_GPU_EXIT_ON_CONTEXT_LOST. These are browser process events, distinct from five individual canvas losses. Subsequent shared context creation failures. Current Canvas, compositing and rasterization software only, WebGL disabled. Hardware section still identifies SraKmd_arden. Do not treat late speedups as confirmed hardware performance.

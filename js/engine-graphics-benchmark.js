@@ -375,11 +375,29 @@ function recordBattleContext(canvas,event){
   elapsedMs:Math.round(performance.now()-r.startedMs)});
  saveBattleReport(event==='lost'?'context lost':'context restored',null,true);
 }
+// A context attribute is a request, not evidence of GPU or CPU residency.
+const battleCacheReadHint=typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'&&
+ new URLSearchParams(location.search).get('battleCache')==='read';
+const hintedBattleCaches=battleCacheReadHint?new WeakSet():null;
+function battleCacheHintActive(){
+ return battleCacheReadHint&&!!currentBattleReport();
+}
+function hintedBattleContext(canvas,kind){
+ const counts=currentBattleReport().cacheHints[kind];
+ counts.requested++;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ if(ctx){
+  hintedBattleCaches.add(canvas);
+  try{if(ctx.getContextAttributes?.()?.willReadFrequently===true)counts.reported++}catch(_){}
+ }
+ return ctx;
+}
 function startBattleReport(size){
  const r={size,startedMs:performance.now(),contextEvents:[],checkpoints:[],lossTicks:[],renderer:'unconfirmed',memory:'estimating',status:'pending',savedAt:0};
  const defer=typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'&&
   new URLSearchParams(location.search).get('battleWarmup')==='defer';
  r.warmupMode=defer?'defer':'normal';
+ r.cacheHints={mode:battleCacheReadHint?'read':'default',tint:{requested:0,reported:0},crop:{requested:0,reported:0}};
  r.gapPeaks=[null,null,null];
  r.warmupStages=battleTicks.map(()=>({frames:0,attempts:0,created:0,warmMs:0,readMs:0}));
  battleReports.set(S,r);
@@ -457,6 +475,15 @@ function battleDetails(report){
   'Captured '+new Date(report.savedAt).toISOString(),
   'Canvas loss ticks   '+(report.lossTicks.join(', ')||'none')];
  if(report.warmupStages)table('Stage warmup and unit reads',report.warmupStages);
+ if(report.cacheHints){
+  const {mode,tint,crop}=report.cacheHints;
+  lines.push('Unit cache read hint   '+mode+'   requested / reported true   tint '+tint.requested+'/'+tint.reported+'   crop '+crop.requested+'/'+crop.reported);
+  lines.push('Estimated RGBA MiB per checkpoint (not GPU residency)');
+  for(const {frame:f} of report.checkpoints||[]){
+   const mb=n=>Number.isFinite(n)?(n/1048576).toFixed(1):'—';
+   lines.push('Tick '+f.tick+'   tint '+mb(f.troopTintPixels*4)+'   crop '+mb(f.cropPixels*4)+'   all canvases '+mb(f.canvasBytes)+'   atlases '+mb(f.atlasBytes));
+  }
+ }
  if(report.warmupMode)lines.push('Play tint warmup   '+report.warmupMode);
  for(const [i,peak] of (report.gapPeaks||[]).entries()){
   if(!peak)continue;
