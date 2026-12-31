@@ -370,7 +370,7 @@ test('a Khmer House at 20% health evacuates around blocked exits and rejects new
 
 test('advanced mining uses eligible depots, prerequisite research and shared controller/host prices',()=>{
  const run=uiGame();
- run("globalThis.mine=addB(0,'mine',12,31,true);globalThis.cartDepot=addB(0,'mule',25,31,true);S.sel=[mine];mode='play'");
+ run("globalThis.mine=addB(0,'mine',12,31,true);globalThis.cartDepot=addB(0,'mule',25,31,true);globalThis.sDepot=addB(0,'settlement',35,31,true);S.sel=[mine];mode='play'");
  for(const key of ['veinSurvey','quarryHaulage']){
   const pre=run('TE.'+key+'.pre');
   const entry=world=>snapshot(run,"technologyTreeModel(0,"+world+").buildings.find(b=>b.id==='mine').research.find(r=>r.id==='"+key+"')");
@@ -404,12 +404,13 @@ test('advanced mining uses eligible depots, prerequisite research and shared con
  // structures do not expose the new technologies through any research path.
  for(let civId=0;civId<run('CIV.length');civId++){
   run('S.civ[0]='+civId);
-  const mule=[41,42].includes(civId);
+  const mule=[41,42].includes(civId),settlement=civId===21;
   for(const key of ['veinSurvey','quarryHaulage']){
-   assert.equal(run("rsOf(mine).includes('"+key+"')"),!mule);
+   assert.equal(run("rsOf(mine).includes('"+key+"')"),!mule&&!settlement);
    assert.equal(run("rsOf(cartDepot).includes('"+key+"')"),mule);
+   assert.equal(run("rsOf(sDepot).includes('"+key+"')"),settlement);
    assert.equal(run("technologyTreeModel(0,S).buildings.find(b=>b.id==='"+
-    (mule?'mule':'mine')+"').research.some(r=>r.id==='"+key+"')"),true);
+    (mule?'mule':settlement?'settlement':'mine')+"').research.some(r=>r.id==='"+key+"')"),true);
   }
  }
  run("S.civ[0]=41;S.age[0]=2;S.tech[0]={gmine:1};mine.rs=null");
@@ -1109,4 +1110,77 @@ test('Frankish berry gatherers, castle prices and allied Knight sight use shared
  run('S.res[0].s++');
  assert.equal(run('buildCastle()'),true,'host accepts the exact discounted price');
  assert.deepEqual(snapshot(run,'S.res[0]'),{f:0,w:0,g:0,s:0});
+});
+
+test('Inca Settlements replace three economic buildings and supply ten population plus age advancement',()=>{
+ const run=uiGame();
+ run(`S.civ=[21,0];S.age=[0,0];S.tech=[{},{}];S.us=[worker];S.bs=[tc];S.nodes=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.el.fill(0);S.ex.fill(1);S.vs.fill(1);S.sel=[worker];mode='play';worker.x=18.5;worker.y=22.5;
+  globalThis.buildSettlement=kind=>CK_GAME_COMMANDS.execute({type:'build',value:kind,entities:[worker.netId],point:{x:17,y:23}},0,2)`);
+ assert.equal(run('B.settlement.hp'),1000);
+ assert.equal(run('B.settlement.s'),3);
+ assert.equal(run('B.settlement.bt'),40);
+ assert.equal(run('capOf(0)'),10);
+ for(const kind of ['mill','mine','lumber']){
+  assert.match(run("buildingUnlock('"+kind+"',0,S).reason"),/Settlement/);
+  assert.equal(run("buildSettlement('"+kind+"')"),false);
+ }
+ assert.equal(run("okPlace(0,'settlement',17,23)"),true);
+ assert.equal(run("civilizationBuildingAllowed('settlement',1)"),false);
+ assert.equal(run("buildingUnlock('farm',0,S).pre"),'settlement');
+ run('openMenu()');
+ assert.equal(run("menu.items.some(i=>i.value==='settlement'&&!i.lk)"),true);
+ assert.equal(run("menu.items.some(i=>['mill','mine','lumber'].includes(i.value))"),false);
+ assert.deepEqual(snapshot(run,"CK_GAME_COMMANDS.buildOptions(S,0).flat().find(o=>o.value==='settlement').cost"),{w:125});
+ assert.match(run("CK_GAME_COMMANDS.buildOptions({...S,civ:[0,0]},0).flat().find(o=>o.value==='settlement').locked"),/Only Incas/);
+ assert.equal(run("technologyTreeModel(0,S).buildings.some(b=>b.id==='settlement'&&b.state==='available')"),true);
+ run('S.res[0].w=124');
+ assert.equal(run("buildSettlement('settlement')"),false);
+ assert.equal(run('S.res[0].w'),124);
+ run('S.res[0].w++');
+ assert.equal(run("buildSettlement('settlement')"),true);
+ assert.equal(run('S.res[0].w'),0);
+ run('globalThis.settlement=worker.tg');
+ assert.equal(run('capOf(0)'),10,'foundations provide no room');
+ assert.equal(run('ageRequirements(0).ready'),false);
+ run('worker.x=settlement.x-.5;worker.y=settlement.y+.5;upU(worker,B.settlement.bt+1)');
+ assert.equal(run('settlement.done'),true);
+ assert.equal(run('capOf(0)'),20);
+ assert.equal(run('buildingSight(settlement)'),6);
+ assert.equal(run("combatArmor(settlement,'p')"),7);
+ assert.equal(run('ageRequirements(0).ready'),true);
+ assert.equal(run("buildingUnlock('farm',0,S).state"),'available');
+ assert.equal(run("research(tc,'age')"),true);
+ run('upB(tc,AG[1].t+1)');
+ assert.equal(run('S.age[0]'),1);
+ for(const kind of ['w','g','s','f']){
+  const before=run('S.res[0].'+kind);
+  run("Object.assign(worker,{o:'g',ct:'"+kind+"',car:7,ret:1,dropKey:dropoffKey(settlement),tg:null});upU(worker,.1)");
+  assert.equal(run('S.res[0].'+kind),before+7);
+  assert.equal(run('worker.car'),0);
+ }
+ assert.equal(run("dropoffCompatible({t:1,ct:'w',sh:false},settlement)"),false);
+ assert.equal(run("dropoffCompatible({t:0,ct:'f',sh:true},settlement)"),false);
+ run("S.res[0]={f:10000,w:10000,g:10000,s:10000};S.age[0]=3");
+ for(const key of ['coll','plow','crop','axe','saw','gmine','smine']){
+  assert.equal(run("research(settlement,'"+key+"')"),true,key);
+  run('upB(settlement,settlement.rs.t+1)');
+  assert.equal(run('S.tech[0].'+key),1);
+ }
+ assert.equal(run("saveG(false,'inca_settlement')&&loadG(false,'inca_settlement')"),true);
+ assert.equal(run('capOf(0)'),20);
+ run("S.bs.find(b=>b.k==='settlement').hp=0");
+ assert.equal(run('capOf(0)'),10);
+ assert.equal(run("buildingUnlock('farm',0,S).state"),'locked');
+});
+
+test('Inca AI chooses Settlements instead of impossible resource camps',()=>{
+ const run=game();
+ run(`S.civ[1]=21;S.age[1]=0;S.t=0;diff=2;S.ai[1].cd=0;S.el.fill(0);
+  addB(1,'tc',32,32,true);for(let i=0;i<12;i++)addU(1,'vil',29+i%4,36+Math.floor(i/4));
+  globalThis.siteCalls=[];globalThis.originalNear=aiNear;
+  aiNear=(workers,kind,resources,team)=>{if(team===1)siteCalls.push(kind)};
+  aiTeam(1,1)`);
+ assert.ok(run("siteCalls.includes('settlement')"));
+ assert.equal(run("siteCalls.some(k=>['mill','lumber','mine'].includes(k))"),false);
+ run('aiNear=originalNear');
 });

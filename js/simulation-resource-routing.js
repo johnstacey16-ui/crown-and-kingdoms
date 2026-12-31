@@ -113,7 +113,7 @@ function nearbyResourceOrder(u,target,sight){
  return null;
 }
 function dropoffKey(q){return [q.t,q.k,q.x,q.y].join(':')}
-function dropoffCompatible(u,q){return q.t===u.t&&q.hp>0&&q.done&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&q.x>=0&&q.y>=0&&q.x<W&&q.y<H&&(u.sh?q.k==='dock':q.k==='tc'||(q.k==='mule'&&(u.ct==='w'||u.ct==='g'||u.ct==='s'||
+function dropoffCompatible(u,q){return q.t===u.t&&q.hp>0&&q.done&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&q.x>=0&&q.y>=0&&q.x<W&&q.y<H&&(u.sh?q.k==='dock':q.k==='tc'||q.k==='settlement'&&['f','w','g','s'].includes(u.ct)||(q.k==='mule'&&(u.ct==='w'||u.ct==='g'||u.ct==='s'||
  (u.ct==='f'&&!!u.tg?.an)))||(q.k==='dock'&&u.ct==='f'&&u.tg?.shoreFish===1)||(q.k==='lumber'&&u.ct==='w')||(q.k==='mine'&&(u.ct==='g'||u.ct==='s'))||((q.k==='mill'||q.k==='folwark')&&u.ct==='f'))}
 function skipDropoff(u,q){if(!u||!q)return;const key=dropoffKey(q);if(!Array.isArray(u.dropSkipKeys))u.dropSkipKeys=[];if(!u.dropSkipKeys.includes(key)){if(u.dropSkipKeys.length>=32)u.dropSkipKeys.shift();u.dropSkipKeys.push(key)}}
 function findDropoffRoute(u){

@@ -76,9 +76,9 @@ function aiRepairImportantBuildings(t,A,bl,vil){
  const idle=vil.filter(v=>v.o==='i'&&v.hp>0&&!v.ld&&!v.aiEvac&&!v.retreating&&
   v.x>=0&&v.y>=0&&v.x<W&&v.y<H);
  if(!idle.length)return;
- const priority={tc:10,castle:9,tower:8,gate:7,palisade:6,wall:6,monastery:5,market:5,feitoria:5,lumber:4,mine:4,mill:4,folwark:4,dock:4,bar:3,rng:3,stable:3,siege:3,house:2};
+ const priority={tc:10,castle:9,tower:8,gate:7,palisade:6,wall:6,monastery:5,market:5,feitoria:5,lumber:4,mine:4,mill:4,folwark:4,settlement:6,dock:4,bar:3,rng:3,stable:3,siege:3,house:2};
  const allied=S.bs.filter(b=>b.t!==t&&diplomacyRelation(t,b.t)==='ally'&&
-  ['tc','castle','tower','market','feitoria','mill','folwark','lumber','mine','dock','palisade','wall','gate'].includes(b.k));
+  ['tc','castle','tower','market','feitoria','mill','folwark','settlement','lumber','mine','dock','palisade','wall','gate'].includes(b.k));
  const rank=b=>(priority[b.k]||1)+(1-b.hp/b.mh)*3;
  const targets=bl.concat(allied).filter(b=>b.done&&b.hp>0&&b.hp<b.mh*.65&&
   !vil.some(v=>v.o==='b'&&v.tg===b&&v.hp>0&&!v.ld)&&aiCanSupplyRepair(t,b))

@@ -156,7 +156,7 @@ if(s.k==='mule')it.push(
   {l:'Move Mule Cart',c:{},lk:'',fn:()=>{menu=null;pat=6;note(buttonHint('Choose a land tile and press A to move (B cancels)','Click a target or right-click to cancel'))}},
   {l:'Follow nearby resources',c:{},lk:'',fn:()=>{if(resumeMuleCart(s))note('Mule Cart following nearby resources');menu=null}},
   {l:'Stop Mule Cart',c:{},lk:'',fn:()=>{if(stopMuleCart(s))note('Mule Cart stopped');menu=null}});
- if(s.k==='tc'){it.push({l:'Town Bell: Garrison villagers',c:{},lk:'',fn:()=>{townBell(s.t);menu=null}});const g=ageAdvanceOffer(s.t);it.push({type:'research',value:'age',l:g?'Advance: '+g.n:'Imperial Age reached',c:g?g.cost:{},lk:g?(ageRequirements(0).ready?'':'Needs two different current-age buildings'+(g.single?' or one Castle':'')):'Done',fn:()=>{if(g&&research(s,'age'))note('Advancing to '+g.n+'...')}})}
+ if(s.k==='tc'){it.push({l:'Town Bell: Garrison villagers',c:{},lk:'',fn:()=>{townBell(s.t);menu=null}});const g=ageAdvanceOffer(s.t);it.push({type:'research',value:'age',l:g?'Advance: '+g.n:'Imperial Age reached',c:g?g.cost:{},lk:g?(ageRequirements(0).ready?'':'Needs two different current-age buildings'+(g.single?' or one '+B[g.single].n:'')):'Done',fn:()=>{if(g&&research(s,'age'))note('Advancing to '+g.n+'...')}})}
  for(const k of rsOf(s)){
   const e=TE[k],progress=researchProgress(s,k,S);
   const lk=progress.state==='researched'?'Done':progress.requirement?'Needs '+progress.requirement:'';
@@ -200,7 +200,7 @@ let aDown=null,lastTap=0,lastTapK=null,boxR=null,cgo=null,vpWheel=null,yc=0,yDow
 function cancelSelectionGesture(){aDown=boxR=null;lastTap=0;lastTapK=null}
 function cancelShortcutGesture(){yDown=false;yc=0}
 function cancelGameplayGestures(){cancelSelectionGesture();cancelShortcutGesture();vpWheel=null;window.CK_AUTH_LOBBY?.suspend?.()}
-const isSiegeOrderUnit=k=>k==='petard'||LAND_SIEGE_WEAPONS.has(k),ECO=['house','farm','lumber','mine','mill','market','dock','palisade','wall','gate','outpost','feitoria','donjon','folwark','mule','caravanserai'];
+const isSiegeOrderUnit=k=>k==='petard'||LAND_SIEGE_WEAPONS.has(k),ECO=['house','farm','lumber','mine','mill','market','dock','palisade','wall','gate','outpost','feitoria','donjon','folwark','mule','caravanserai','settlement'];
 const isMil=u=>u&&u.t===0&&u.hp>0&&!u.ld&&U[u.k]&&!['vil','fish','trn','king','mon','cart','cog'].includes(u.k);
 const onScr=(x,y)=>{const p=w2s(x,y);return p[0]>-20&&p[0]<CW+20&&p[1]>-20&&p[1]<CH+20};
 const focus=a=>ctr(a.x+(a.s||0)/2,a.y+(a.s||0)/2);
@@ -261,7 +261,7 @@ if(t&&t.t>0){mk('Attack with military',()=>give(mil(),()=>orderSel(t,wx,wy)));
 if(hasSiege)mk('Attack with siege',()=>give(S.us.filter(siege),()=>orderSel(t,wx,wy)));
 if(hasNavy)mk('Attack with navy',()=>give(S.us.filter(navy),()=>orderSel(t,wx,wy)));
 if(!t.q)mk('Send Monk to convert',()=>give(S.us.filter(u=>u.t===0&&!u.ld&&u.k==='mon'),()=>orderSel(t,wx,wy)))}
-else if(t&&t.amt>0){const selected=S.sel.filter(u=>u.t===0&&u.k==='vil'&&u.hp>0&&!u.ld);mk(selected.length?'Send selected villagers to gather ('+selected.length+')':'Send Villager to gather',()=>{if(selected.length)give(selected,()=>orderSel(t,wx,wy));else{const v=nearV(wx,wy);if(v)give([v],()=>orderSel(t,wx,wy));else note('No villagers')}});const dk=[41,42].includes(S.civ?.[0])&&(['w','g','s'].includes(t.k)||t.k==='f'&&t.an)?'mule':t.k==='w'?'lumber':(t.k==='g'||t.k==='s')?'mine':'mill';mk('Build '+B[dk].n+' here',()=>{const v=nearV(wx,wy);if(!v)return note('No villagers');S.sel=[v];place={k:dk}});mk('Send flare',()=>{S.flare={x:wx,y:wy,t:S.t};note('Flare sent')})}
+else if(t&&t.amt>0){const selected=S.sel.filter(u=>u.t===0&&u.k==='vil'&&u.hp>0&&!u.ld);mk(selected.length?'Send selected villagers to gather ('+selected.length+')':'Send Villager to gather',()=>{if(selected.length)give(selected,()=>orderSel(t,wx,wy));else{const v=nearV(wx,wy);if(v)give([v],()=>orderSel(t,wx,wy));else note('No villagers')}});const dk=S.civ?.[0]===21?'settlement':[41,42].includes(S.civ?.[0])&&(['w','g','s'].includes(t.k)||t.k==='f'&&t.an)?'mule':t.k==='w'?'lumber':(t.k==='g'||t.k==='s')?'mine':'mill';mk('Build '+B[dk].n+' here',()=>{const v=nearV(wx,wy);if(!v)return note('No villagers');S.sel=[v];place={k:dk}});mk('Send flare',()=>{S.flare={x:wx,y:wy,t:S.t};note('Flare sent')})}
 else{if(t&&t.t===0&&t.sh&&t.hp<U[t.k].hp)mk('Repair damaged ship',()=>{const vs=S.sel.filter(u=>u.k==='vil');if(vs.length)give(vs,()=>orderSel(t,wx,wy));else note('Select villagers to repair the ship')});mk('Build...',()=>{const v=nearV(wx,wy);if(!v)return note('No villagers');S.sel=[v];openMenu();if(menu){menu.rad=1;menu.pg=0}});mk('Send military here',()=>give(mil(),()=>orderSel(null,wx,wy)));mk('Attack-move military here',()=>give(mil(),()=>patrol(wx,wy,true)));
 if(hasSiege)mk('Attack-move siege here',()=>give(S.us.filter(siege),()=>patrol(wx,wy,true)));
 if(hasNavy)mk('Attack-move navy here',()=>give(S.us.filter(navy),()=>patrol(wx,wy,true)));

@@ -81,11 +81,12 @@ test('a single read-only tree model describes each existing civilization unique 
  for(let id=0;id<26;id++){
   const model=JSON.parse(run('JSON.stringify(technologyTreeModel(0,{civ:['+id+'],age:[1],tech:[{}]}))'));
   assert.equal(model.civilizationId,id);
-  const regionalBuildings=['feitoria','krepost','donjon','folwark','fchurch','mule','caravanserai'];
+  const regionalBuildings=['feitoria','krepost','donjon','folwark','fchurch','mule','caravanserai','settlement'];
   const availableRegional=model.buildings.filter(b=>regionalBuildings.includes(b.id));
-  assert.deepEqual(availableRegional.map(b=>b.id),[4,13].includes(id)?['caravanserai']:[],
-   'only Persians and Hindustanis have a regional building among these civilizations');
-  if(availableRegional.length)assert.equal(availableRegional[0].state,'locked','Caravanserai requires Imperial Age');
+  assert.deepEqual(availableRegional.map(b=>b.id),[4,13].includes(id)?['caravanserai']:id===21?['settlement']:[],
+   'Persians and Hindustanis have Caravanserais; Incas have Settlements');
+  if([4,13].includes(id))assert.equal(availableRegional[0].state,'locked','Caravanserai requires Imperial Age');
+  if(id===21)assert.equal(availableRegional[0].state,'available','Settlement is available from Founding Age');
   const castle=model.buildings.find(b=>b.id==='castle');
   const unique=JSON.parse(run('JSON.stringify(CIV['+id+'])'));
   assert.ok(castle.units.some(u=>u.id===unique.uu));

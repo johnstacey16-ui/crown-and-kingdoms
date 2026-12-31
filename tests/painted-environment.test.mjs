@@ -33,7 +33,7 @@ test('relic projection uses carrier coordinates, excludes hidden/garrisoned reli
 });
 test('all graphics categories remain explicitly tracked with complete unit/building coverage',()=>{
  const inventory=JSON.parse(read('docs/graphics-inventory.json'));
- assert.equal(inventory.complete,false);assert.equal(inventory.units.length,100);assert.equal(inventory.buildings.length,30);
+ assert.equal(inventory.complete,false);assert.equal(inventory.units.length,100);assert.equal(inventory.buildings.length,31);
  assert.equal(inventory.units.filter(x=>x.paintedBase).length,93,'only integrated painted units count toward coverage');
  assert.deepEqual(inventory.units.filter(x=>!x.paintedBase).map(x=>x.kind).sort(),['camelArcher','fireLancer','genitour','karambit','mountedXbow','rocketCart','varangian']);
  assert.ok(inventory.units.filter(u=>u.paintedBase).every(u=>u.walkFrames===8&&u.attackFrames===8),'base motion coverage never implies independent direction/death coverage');

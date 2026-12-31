@@ -4,7 +4,7 @@ const pcGrid=(()=>{
  const rows='qwertasdfgzxcvb';
  const build={
   q:['house','mill folwark','mine','lumber','dock','farm','smith','market','monastery fchurch','univ','tc','wonder','caravanserai','mule','feitoria'],
-  w:['bar','rng','stable','siege',null,'outpost','palisade','wall','tower donjon','bombardTower','gate',null,'castle','krepost','donjon']
+  w:['bar','rng','stable','siege','settlement','outpost','palisade','wall','tower donjon','bombardTower','gate',null,'castle','krepost','donjon']
  };
  const train={
   tc:['vil'],bar:['mil legionary','spear','varangian','eagle'],rng:['arc xbow','skirm','cavarch mountedXbow','hcan','eled'],
@@ -32,6 +32,7 @@ const pcGrid=(()=>{
    z:'careening dryDock',x:'clinkerConstruction carvelHull',c:'heatedShot'},
   mill:{q:'coll plow crop'},folwark:{q:'coll plow crop'},lumber:{q:'axe saw twoManSaw'},
   mine:{q:'gmine veinSurvey',w:'smine quarryHaulage'},
+  settlement:{q:'coll plow crop',w:'axe saw twoManSaw',e:'gmine veinSurvey',r:'smine quarryHaulage'},
   smith:{q:'atkR bodkin atkR2',w:'armR armR2 armR3',a:'forging ironCasting blastFurnace',s:'armI armI2 armI3',d:'armC armC2 armC3'}
  };
  const jump={h:'tc',b:'bar',a:'rng',l:'stable',k:'siege',v:'castle',s:'smith',u:'univ',y:'monastery',

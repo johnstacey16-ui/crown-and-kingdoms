@@ -2,7 +2,7 @@
  * Original classic-script declarations, unchanged; loaded before simulation.js.
  * Building completion/research effects remain with upB in simulation.js. */
 function ageRequirements(t,world=S){
- const g=AG[world.age[t]+1];if(!g)return {ready:false,count:0};
+ const g=ageAdvanceOffer(t,world);if(!g)return {ready:false,count:0};
  const completed=world.bs.filter(b=>b.t===t&&b.done&&b.hp>0);
  const needs=agePrerequisiteKinds(t,world);
  const count=new Set(completed.filter(b=>needs.includes(b.k)).map(b=>b.k)).size;
@@ -10,11 +10,13 @@ function ageRequirements(t,world=S){
 }
 function agePrerequisiteKinds(t,world=S){
  const age=world.age[t],needs=AG[age+1]?.needs||[];
+ if(age===0&&world.civ?.[t]===21)return ['settlement','bar','dock'];
  return age===1&&world.civ?.[t]===31?[...needs,'siege']:needs;
 }
 // Use the requesting team's world for both projected menus and actual payment.
 function ageAdvanceOffer(team,world=S){
  const target=world.age[team]+1,entry=AG[target];
+ if(target===1&&world.civ?.[team]===21)return {...entry,single:'settlement'};
  if(entry?.cost&&world.civ?.[team]===15)
   return {...entry,cost:Object.fromEntries(Object.entries(entry.cost).map(([r,n])=>[r,Math.round(n*.85)]))};
  if(target!==3||world.civ?.[team]!==3)return entry;
@@ -172,7 +174,7 @@ function research(b,k){
   if(!d)return reject('Already Imperial Age');
   const gate=ageRequirements(t);
   if(!gate.ready){
-   const alternative=d.single?' or a completed Castle':'';
+   const alternative=d.single?' or a completed '+B[d.single].n:'';
    return reject('Needs 2 different current-age buildings ('+gate.count+'/2)'+alternative);
   }
  }else{

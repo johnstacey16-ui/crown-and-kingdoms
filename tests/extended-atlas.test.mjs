@@ -40,11 +40,12 @@ test('the gallery and tree use one compact sheet without loading combat poses',(
  const sheet=pack.atlases.find(a=>a.id==='menu-portraits');
  assert.ok(sheet&&sheet.meta.width<=2048&&sheet.meta.height<=2048);
  assert.ok(Object.keys(sheet.meta.anims).every(key=>key.startsWith('menu_')));
- const requests=[],portraits=[];
+ const requests=[],portraits=[],buildingPortraits=[];
  const ctx=vm.createContext({
   X:{drawImage(){},save(){},restore(){},translate(){},scale(){}},
   teamColor:()=> '#467ccd',
   paintUnit:(_,kind)=>portraits.push(kind),
+  paintBld:(_,kind)=>buildingPortraits.push(kind),
   drawEliteUniqueUnitMark:(_,kind)=>portraits.push(kind+'_elite'),
   SHIP_ART_FALLBACK:vm.runInContext('SHIP_ART_FALLBACK',sandbox),
   assetFrame(key){
@@ -78,6 +79,7 @@ test('the gallery and tree use one compact sheet without loading combat poses',(
   assert.equal(portraits.at(-1),kind+'_elite');
  }
  for(const b of graphics.buildings)assert.ok(ctx.menuPortrait(b.kind,0,0,100,100,true),b.kind);
+ assert.deepEqual(buildingPortraits,['settlement'],'new procedural building is previewed without a full atlas load');
  for(const b of ['house','tc'])for(let age=0;age<4;age++){
   assert.ok(ctx.menuPortrait(b,0,0,100,100,true,false,age));
   assert.equal(requests.at(-1),'menu_bld_'+b+'_age_'+age);

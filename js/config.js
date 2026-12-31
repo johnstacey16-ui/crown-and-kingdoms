@@ -330,6 +330,9 @@ B.fchurch={...B.monastery,n:'Fortified Church',hp:2400,cost:{w:200},bt:50,
 /* Regional mobile economic building; never the merchant Trade Cart unit. */
 B.mule={n:'Mule Cart',s:1,hp:300,cost:{f:20,w:80},bt:25,age:0,
  rs:['axe','saw','gmine','smine','veinSurvey','quarryHaulage'],onlyCivs:[41,42]};
+/* South American universal economic depot; only Incas are currently playable. */
+B.settlement={n:'Settlement',s:3,hp:1000,cost:{w:125},bt:40,age:0,sight:6,
+ rs:[...B.mill.rs,...B.lumber.rs,...B.mine.rs],onlyCivs:[21],armor:{m:0,p:7},structureTechArmor:true,masonryMultiplier:1.1};
 B.caravanserai={n:'Caravanserai',s:4,hp:2700,cost:{w:175,s:50},bt:60,age:3,
  onlyCivs:[4,13],armor:{m:3,p:10},tradeAura:{radius:8,speed:1.2,healPerSecond:1}};
 B.bombardTower={n:'Bombard Tower',s:1,hp:2220,cost:{g:100,s:125},bt:80,age:3,

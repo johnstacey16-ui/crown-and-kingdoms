@@ -92,37 +92,7 @@ Check both the research site and the training site. Reinforced Siege Engines aff
 
 Use building IDs for minimum range and weapon IDs for projectile bonuses. Compare AI demand and priority with damaged, unfinished and destroyed sites. Test chained shortcuts after the earlier research completes.
 
-### 27 December 2026 — Monastery
-
-Count Warrior Priests for Sanctity and Fervor only. Check conversion targeting after eligibility filtering. Exercise nearby allies, enemies and mechanical units together when changing field healing.
-
-### 28 December 2026 — Blacksmith
-
-Keep weapon counts separate from armour classes. A Hand Cannoneer benefits from archer armour but cannot use Fletching. Test the actual planner too, since a zero priority can still win when all other options are unavailable.
-
-### 28 December 2026 — Castle research
-
-Match civilisation research to the projected menu by key. Check desktop rally and unload handlers before assigning shortcuts. For production bonuses, distinguish a working site from a paid queue indicating active recruitment.
-
-### 28 December 2026 — Dock orders
-
-Reserve T for rally. Check Shift research separately from batch training. Count paid orders toward recruitment limits but only deployed escorts toward coastal siege support. Read hull and weapon recipients from the technology catalogue.
-
-### 28 December 2026 — Market decisions
-
-Use the live quote for both ranking and settlement. Keep automatic purchases separate from player orders. Reuse the first reachable merchant path and preserve manual routes when diplomacy changes.
-
-### 28 December 2026 — Interrupted gathering
-
-Check the deposited resource and amount across job changes. Rank distance before scanning worker claims. Resolve duplicate farm claims by simulation order only for existing claimants. A newly assigned worker must wait for an unclaimed plot.
-
-### 28 December 2026 — Resource orders
-
-Keep cargo type and requested worksite separate until delivery. Choose replacement nodes near the ordered patch using the issuing team's visibility. Never reuse a route computed before a depot detour.
-
-### 28 December 2026 — Repair crews
-
-Rank safe sites before testing routes. Reserve path checks for fallback targets. Test Town Centre repairs with no stone and a blocked route to the highest priority site.
+[27–28 December detailed research, combat and economy lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/15b44d5981f73d1c0f65b0e6d799c54772e7a1c6/.github/skills/browser-rts-game-dev/references/journal.md). Preserve recipient eligibility, paid queue budgets, cargo types and reachable routes when changing shared mechanics.
 
 ### 29 December 2026 — Evacuation
 
@@ -144,3 +114,5 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · 9ae51e8 base. Count repeated atlas reads across team colours without extra pixel reads. Test Xbox defaults separately in ordinary play.
 
 2026-12-31 · Frankish bonus batch, base 54fe2e5, tested tree c890fd157dc9b17dfef17882095732bc1f3d5840. Scale current mounted rank health before/after paid upgrades to retain wounds; grant automatic farm tiers only with a live completed Mill, sharing the crop-capacity update with paid research. Quick 5/5, focused 2,485 pass/1 skipped. Physical acceptance remains open.
+
+2026-12-31 · Inca Settlement, base 15b44d5, tested source tree b1f718638. A combined depot must share construction, resource deposit, research, housing and age gates, not just visual labels. Original procedural art and roster preview. AI reached Feudal at seed 123456 by 600s with a completed Settlement and no forbidden camps. Quick 5/5; 2,487 focused passed, one skipped. Xbox not yet verified.

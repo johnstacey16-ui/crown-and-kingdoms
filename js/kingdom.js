@@ -215,7 +215,8 @@ function automaticFarmAllowed(){
 }
 function tryAutomaticFarm(u){
  if(!automaticFarmAllowed()||!u||u.t!==0||u.k!=='vil'||u.hp<=0||u.ld||u.retreating)return false;
- const centres=(S.bs||[]).filter(b=>b&&b.t===0&&b.done&&b.hp>0&&(b.k==='tc'||b.k==='mill'||b.k==='folwark')&&
+ if(S.civ?.[0]===21&&buildingUnlock('farm',0,S).state!=='available')return false;
+ const centres=(S.bs||[]).filter(b=>b&&b.t===0&&b.done&&b.hp>0&&(b.k==='tc'||b.k==='mill'||b.k==='folwark'||b.k==='settlement')&&
   Math.hypot(b.x+b.s/2-u.x,b.y+b.s/2-u.y)<=24)
   .sort((a,b)=>Math.hypot(a.x+a.s/2-u.x,a.y+a.s/2-u.y)-
    Math.hypot(b.x+b.s/2-u.x,b.y+b.s/2-u.y)||a.x-b.x||a.y-b.y);
@@ -345,6 +346,7 @@ const hpbF=(t,k,v)=>{const T0=S.tech[t];T0.hpb=T0.hpb||{};T0.hpb[k]=(T0.hpb[k]||
 function civilizationBuildingAllowed(kind,team,civs=S?.civ){
  const d=B[kind],id=civs?.[team];return !!d&&
   !(kind==='mill'&&id===35)&&
+  !(id===21&&['mill','mine','lumber'].includes(kind))&&
   !(kind==='house'&&id===17)&&
   !(kind==='stable'&&[19,20,21].includes(id))&&
   !(kind==='monastery'&&(id===41||id===42))&&
@@ -365,11 +367,13 @@ function buildingUnlock(kind,team,world=S){
  const age=id===17&&kind==='outpost'?0:id===31&&(kind==='tc'||kind==='siege')?1:Number.isInteger(d?.age)?d.age:0;
  const donjonAccess=id===34&&['rng','stable'].includes(kind)&&
   world?.bs?.some(b=>b?.t===team&&b.k==='donjon'&&b.done&&b.hp>0);
- const pre=id===12||donjonAccess?null:kind==='farm'?(id===35?'folwark':'mill'):d?.req||null;
+ const pre=id===12||donjonAccess?null:kind==='farm'?(id===35?'folwark':id===21?'settlement':'mill'):d?.req||null;
  const reason=!d?'Building unavailable':
   !civilizationBuildingAllowed(kind,team,civs)?
    (kind==='house'&&id===17?'Build Camp Outposts instead of Houses':
     kind==='stable'?'This civilization does not build Stables':
+    id===21&&['mill','mine','lumber'].includes(kind)?'Build a Settlement instead':
+    kind==='settlement'?'Only Incas can construct a Settlement':
     kind==='donjon'?'Only Sicilians can construct a Donjon':
     kind==='folwark'?'Only Poles can construct a Folwark':
     kind==='mill'&&id===35?'Poles build Folwarks instead of Mills':
