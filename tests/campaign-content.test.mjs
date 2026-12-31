@@ -247,13 +247,13 @@ test('Greywatch spawns its full declared army and keeps the enemy stronghold int
  assert.equal(vm.runInContext("CAMP[9].goals.find(g=>g.id==='relay').optional",sandbox),true);
 });
 
-test('twenty-four campaigns have unique playable mission names and deterministic mission seeds',()=>{
+test('twenty-five campaigns have unique playable mission names and deterministic mission seeds',()=>{
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
  vm.runInContext(source,sandbox);
  const missions=Array.from(vm.runInContext('CAMP.map(m=>({title:m.t,seed:m.seed}))',sandbox),
   m=>({title:m.title,seed:m.seed}));
- assert.equal(missions.length,24);
+ assert.equal(missions.length,25);
  assert.ok(missions.every(m=>typeof m.title==='string'&&m.title.trim()===m.title&&m.title.length>0),'titles must not be blank or padded');
  assert.equal(new Set(missions.map(m=>m.title)).size,missions.length,'campaign menu must distinguish all missions by name');
  assert.ok(missions.every(m=>Number.isSafeInteger(m.seed)&&m.seed>0),'mission seeds are deterministic positive integers');
@@ -264,6 +264,7 @@ test('twenty-four campaigns have unique playable mission names and deterministic
  assert.equal(missions[21].title,'The Forest Gate');
  assert.equal(missions[22].title,'The Winter Sound');
  assert.equal(missions[23].title,'The Beacon Passage');
+ assert.equal(missions[24].title,'The Varangian Oath');
 });
 
 test('coastal campaign maps retain legal land-reachable Dock sites after exploration',()=>{
@@ -517,7 +518,7 @@ test('a completed one-time objective stays recorded when its wording starts with
 test('campaign milestones stay one-shot except explicit Blackwood living fortifications and existing sustained goals',()=>{
  const {source,sandbox}=headlessGame();vm.createContext(sandbox);
  vm.runInContext(source+';globalThis.liveGoals=CAMP.flatMap((sc,i)=>sc.goals.filter(g=>g.sustained===true).map(g=>[i,g.id]));',sandbox);
- assert.deepEqual(JSON.parse(JSON.stringify(sandbox.liveGoals)),[[0,'v'],[3,'r'],[6,'t'],[6,'a'],[11,'relics'],[12,'fleet'],[12,'army'],[13,'relics'],[15,'tower'],[15,'wall'],[16,'fleet'],[18,'towers'],[18,'army'],[19,'settlement'],[19,'kona'],[19,'bolas'],[20,'monastery'],[20,'relics'],[20,'temple'],[20,'guecha'],[21,'blackwood'],[21,'ibirapema'],[22,'dock'],[22,'fleet'],[22,'warriors'],[22,'fishers'],[23,'dock'],[23,'towers'],[23,'hearth'],[23,'fleet']]);
+ assert.deepEqual(JSON.parse(JSON.stringify(sandbox.liveGoals)),[[0,'v'],[3,'r'],[6,'t'],[6,'a'],[11,'relics'],[12,'fleet'],[12,'army'],[13,'relics'],[15,'tower'],[15,'wall'],[16,'fleet'],[18,'towers'],[18,'army'],[19,'settlement'],[19,'kona'],[19,'bolas'],[20,'monastery'],[20,'relics'],[20,'temple'],[20,'guecha'],[21,'blackwood'],[21,'ibirapema'],[22,'dock'],[22,'fleet'],[22,'warriors'],[22,'fishers'],[23,'dock'],[23,'towers'],[23,'hearth'],[23,'fleet'],[24,'jarls'],[24,'guards']]);
 });
 
 test('scripted construction resumes the same paid foundation after its builder is lost',()=>{
@@ -687,4 +688,28 @@ test('Beacon Passage dispatches two real saved merchant cogs, awards only physic
  assert.equal(run("CAMP[23].goals.find(g=>g.id==='delivery').ok()"),false);
  run("aliveUnits(0,'cog').find(u=>u.netId===cmp.d.beaconShips[1]).hp=0;campaignBeaconFleetAdvance()");
  assert.equal(run('S.over'),'lose');
+});
+
+test('The Varangian Oath requires both paid Imperial reforms and living Jarls and Varangian Guards',()=>{
+ const {source,sandbox}=headlessGame();vm.createContext(sandbox);vm.runInContext(source+';startScenario(24);globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ assert.equal(run('S.civ.join()'),'50,48');assert.equal(run('S.age[0]'),3);
+ assert.equal(run('CAMP[24].goals.every(g=>!g.ok())'),true);
+ run("globalThis.castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done);globalThis.home=tcOf(0);globalThis.bar=put(0,'bar',home.x+6,home.y+6);globalThis.gold=S.res[0].g");
+ assert.equal(run("trOf(castle).includes('jarl')&&trOf(bar).includes('varangian')&&rsOf(castle).includes('ut50')&&rsOf(castle).includes('ut50p')"),true);
+ assert.equal(run("research(castle,'ut50')"),true);assert.ok(run('S.res[0].g<gold'));
+ assert.equal(run("CAMP[24].goals.find(g=>g.id==='vendel').ok()"),false,'queued reform does not count');
+ run("globalThis.cid=castle.netId");
+ assert.equal(run("saveG(false,'varangian-oath')&&loadG(false,'varangian-oath')"),true);
+ run("globalThis.castle=S.bs.find(b=>b.netId===cid);globalThis.home=tcOf(0);globalThis.bar=S.bs.find(b=>b.t===0&&b.k==='bar');upB(castle,TE.ut50.t+1)");
+ assert.equal(run("CAMP[24].goals.find(g=>g.id==='vendel').ok()"),true);
+ assert.equal(run("research(castle,'ut50p')"),true);run('upB(castle,TE.ut50p.t+1)');
+ assert.equal(run("CAMP[24].goals.find(g=>g.id==='gothikon').ok()"),true);
+ assert.equal(run("train(castle,'jarl')&&train(bar,'varangian')"),true);
+ run("grp(0,'jarl',3);grp(0,'varangian',3);cmpTick(75);for(let i=0;i<14;i++)cmpTick(1/30)");
+ assert.equal(run('cmp.d.jarls'),1);assert.equal(run('cmp.d.guards'),1);
+ assert.ok(run("aliveUnits(1,'jomsviking').length>=5"));
+ run("for(const u of aliveUnits(0,'jarl'))u.hp=0;for(let i=0;i<15;i++)cmpTick(1/30)");
+ assert.equal(run('!!cmp.d.jarls'),false);assert.equal(run('S.over'),null);
+ run('home.hp=0;cmpTick(1)');assert.equal(run('S.over'),'lose');
 });

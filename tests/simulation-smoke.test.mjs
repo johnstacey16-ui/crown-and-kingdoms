@@ -52,7 +52,7 @@ globalThis.__CK_TEST__ = {
     }
     const causewayRecon={waypoint:0,orders:0};
     // Budget a paid reserve for casualties during the final ford raid.
-    const plan = index === 0 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'lumber', count: 1 }, { kind: 'bar', count: 1 }], villagers: 10, soldiers: 4, ages: 1 } : index === 1 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 10, ages: 1 } : index === 2 ? { buildings: [{ kind: 'lumber', count: 1 }, { kind: 'mill', count: 1 }, { kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }], villagers: 0, soldiers: 4, ages: 2 } : index === 3 ? { buildings: [{ kind: 'monastery', count: 1 }], villagers: 0, soldiers: 0, ages: 2 } : index === 11 ? { buildings: [{ kind: 'monastery', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }], villagers: 8, soldiers: 0, ages: 2, units: { mon: 2, mil: 8, arc: 8 } } : index === 4 ? { buildings: [], villagers: 0, soldiers: 0, ages: 2, units: { ram: 1 }, attack: true } : index === 8 ? { buildings: [{ kind: 'house', count: 4 }, { kind: 'bar', count: 1 }, { kind: 'siege', count: 1 }], villagers: 0, soldiers: 0, ages: 2, units: { ram: 4 }, attack: true } : index === 9 ? { buildings: [{ kind: 'house', count: 5 }, { kind: 'bar', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'market', count: 1 }, { kind: 'stable', count: 1 }], villagers: 12, soldiers: 0, ages: 2, units: { ram: 4, xbow: 10, knight: 5 }, attack: true } : index === 5 ? { buildings: [{ kind: 'house', count: 2 }, { kind: 'bar', count: 1 }, { kind: 'stable', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'house', count: 5 }], villagers: 14, soldiers: 0, ages: 2, units: { knight: 6, ram: 3, spear: 5, xbow: 6 }, attack: true } : index === 6 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'tower', count: 1 }, { kind: 'house', count: 3 }], villagers: 8, soldiers: 0, ages: 1, units: { spear: 6, skirm: 10 } } : index === 7 ? { buildings: [{ kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 4, ages: 1 } : index === 12 ? { buildings: [{ kind: 'dock', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'market', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }], villagers: 14, soldiers: 0, ages: 2, units: { fire: 3, gal: 4, ram: 2, spear: 8, skirm: 5 }, attack: true } : index === 10 ? { buildings: [{ kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 4, ages: 1 } : index === 13 ? { buildings: [{ kind: 'monastery', count: 1 }, { kind: 'siege', count: 1 }], villagers: 0, soldiers: 0, ages: 2, units: { ram: 2, gal: 3 }, attack: true } : index === 14 ? { buildings: [{ kind: 'siege', count: 1 }, { kind: 'univ', count: 1 }, { kind: 'market', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'stable', count: 1 }], villagers: 14, soldiers: 0, ages: 3, units: { bomb: 2, treb: 3, ram: 2, knight: 6, xbow: 10, spear: 8 }, attack: true } : index === 15 ? { buildings: [{ kind: 'tower', count: 2 }, { kind: 'wall', count: 6 }], villagers: 0, soldiers: 0, ages: 2 } : index === 16 ? { buildings: [{ kind: 'dock', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }, { kind: 'market', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'smith', count: 1 }], villagers: 18, soldiers: 0, ages: 2, units: { gal: 3, ram: 4, spear: 10, skirm: 6 }, attack: true } : index === 17 ? { buildings: [{ kind: 'castle', count: 2 }, { kind: 'siege', count: 1 }, { kind: 'market', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'stable', count: 1 }], villagers: 16, soldiers: 0, ages: 3, units: { treb: 4, bomb: 2, knight: 10, xbow: 14, spear: 12 }, attack: true } : index === 18 ? { buildings: [{ kind: 'house', count: 3 }, { kind: 'bar', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'house', count: 4 }], villagers: 0, soldiers: 24, ages: 1 } : index === 19 ? {buildings:[{kind:'settlement',count:1},{kind:'house',count:6},{kind:'bar',count:1},{kind:'rng',count:1}],villagers:8,soldiers:0,ages:2,units:{kona:5,bolas:5,champi:8,slinger:6}} : index === 20 ? {buildings:[{kind:'monastery',count:1},{kind:'house',count:6},{kind:'bar',count:1},{kind:'rng',count:1}],villagers:9,soldiers:0,ages:2,units:{mon:3,templeGuard:5,guecha:5,champi:8,slinger:7}} : index === 21 ? {buildings:[{kind:'bar',count:1},{kind:'siege',count:1},{kind:'bar',count:2},{kind:'siege',count:2},{kind:'settlement',count:1},{kind:'market',count:1},{kind:'house',count:12}],villagers:20,soldiers:0,ages:2,units:{ram:6,ibirapema:9,blackwood:11,champi:6,spear:6},attack:true} : index === 22 ? {buildings:[{kind:'dock',count:2},{kind:'house',count:9}],villagers:10,soldiers:0,ages:2,units:{longship:6,jomsviking:5,fish:3}} : index===23 ? {buildings:[{kind:'dock',count:1},{kind:'tower',count:2},{kind:'house',count:9}],villagers:12,soldiers:0,ages:2,units:{longship:6,hearth:5,fire:3}} : null;
+    const plan = index === 0 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'lumber', count: 1 }, { kind: 'bar', count: 1 }], villagers: 10, soldiers: 4, ages: 1 } : index === 1 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 10, ages: 1 } : index === 2 ? { buildings: [{ kind: 'lumber', count: 1 }, { kind: 'mill', count: 1 }, { kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }], villagers: 0, soldiers: 4, ages: 2 } : index === 3 ? { buildings: [{ kind: 'monastery', count: 1 }], villagers: 0, soldiers: 0, ages: 2 } : index === 11 ? { buildings: [{ kind: 'monastery', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }], villagers: 8, soldiers: 0, ages: 2, units: { mon: 2, mil: 8, arc: 8 } } : index === 4 ? { buildings: [], villagers: 0, soldiers: 0, ages: 2, units: { ram: 1 }, attack: true } : index === 8 ? { buildings: [{ kind: 'house', count: 4 }, { kind: 'bar', count: 1 }, { kind: 'siege', count: 1 }], villagers: 0, soldiers: 0, ages: 2, units: { ram: 4 }, attack: true } : index === 9 ? { buildings: [{ kind: 'house', count: 5 }, { kind: 'bar', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'market', count: 1 }, { kind: 'stable', count: 1 }], villagers: 12, soldiers: 0, ages: 2, units: { ram: 4, xbow: 10, knight: 5 }, attack: true } : index === 5 ? { buildings: [{ kind: 'house', count: 2 }, { kind: 'bar', count: 1 }, { kind: 'stable', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'house', count: 5 }], villagers: 14, soldiers: 0, ages: 2, units: { knight: 6, ram: 3, spear: 5, xbow: 6 }, attack: true } : index === 6 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'tower', count: 1 }, { kind: 'house', count: 3 }], villagers: 8, soldiers: 0, ages: 1, units: { spear: 6, skirm: 10 } } : index === 7 ? { buildings: [{ kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 4, ages: 1 } : index === 12 ? { buildings: [{ kind: 'dock', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'market', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }], villagers: 14, soldiers: 0, ages: 2, units: { fire: 3, gal: 4, ram: 2, spear: 8, skirm: 5 }, attack: true } : index === 10 ? { buildings: [{ kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 4, ages: 1 } : index === 13 ? { buildings: [{ kind: 'monastery', count: 1 }, { kind: 'siege', count: 1 }], villagers: 0, soldiers: 0, ages: 2, units: { ram: 2, gal: 3 }, attack: true } : index === 14 ? { buildings: [{ kind: 'siege', count: 1 }, { kind: 'univ', count: 1 }, { kind: 'market', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'stable', count: 1 }], villagers: 14, soldiers: 0, ages: 3, units: { bomb: 2, treb: 3, ram: 2, knight: 6, xbow: 10, spear: 8 }, attack: true } : index === 15 ? { buildings: [{ kind: 'tower', count: 2 }, { kind: 'wall', count: 6 }], villagers: 0, soldiers: 0, ages: 2 } : index === 16 ? { buildings: [{ kind: 'dock', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }, { kind: 'market', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'smith', count: 1 }], villagers: 18, soldiers: 0, ages: 2, units: { gal: 3, ram: 4, spear: 10, skirm: 6 }, attack: true } : index === 17 ? { buildings: [{ kind: 'castle', count: 2 }, { kind: 'siege', count: 1 }, { kind: 'market', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'stable', count: 1 }], villagers: 16, soldiers: 0, ages: 3, units: { treb: 4, bomb: 2, knight: 10, xbow: 14, spear: 12 }, attack: true } : index === 18 ? { buildings: [{ kind: 'house', count: 3 }, { kind: 'bar', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'house', count: 4 }], villagers: 0, soldiers: 24, ages: 1 } : index === 19 ? {buildings:[{kind:'settlement',count:1},{kind:'house',count:6},{kind:'bar',count:1},{kind:'rng',count:1}],villagers:8,soldiers:0,ages:2,units:{kona:5,bolas:5,champi:8,slinger:6}} : index === 20 ? {buildings:[{kind:'monastery',count:1},{kind:'house',count:6},{kind:'bar',count:1},{kind:'rng',count:1}],villagers:9,soldiers:0,ages:2,units:{mon:3,templeGuard:5,guecha:5,champi:8,slinger:7}} : index === 21 ? {buildings:[{kind:'bar',count:1},{kind:'siege',count:1},{kind:'bar',count:2},{kind:'siege',count:2},{kind:'settlement',count:1},{kind:'market',count:1},{kind:'house',count:12}],villagers:20,soldiers:0,ages:2,units:{ram:6,ibirapema:9,blackwood:11,champi:6,spear:6},attack:true} : index === 22 ? {buildings:[{kind:'dock',count:2},{kind:'house',count:9}],villagers:10,soldiers:0,ages:2,units:{longship:6,jomsviking:5,fish:3}} : index===23 ? {buildings:[{kind:'dock',count:1},{kind:'tower',count:2},{kind:'house',count:9}],villagers:12,soldiers:0,ages:2,units:{longship:6,hearth:5,fire:3}} : index===24 ? {buildings:[{kind:'bar',count:1},{kind:'stable',count:1},{kind:'siege',count:1},{kind:'house',count:12}],villagers:14,soldiers:0,ages:3,units:{treb:3,ram:4,jarl:5,varangian:9,knight:9,spear:6},attack:true} : null;
     if (!plan) throw new Error('No scripted-player plan exists for campaign mission ' + (index + 1));
     const tc = S.bs.find(building => building.t === 0 && building.k === 'tc' && building.done && building.hp > 0);
     if (!tc) throw new Error('Campaign bot requires a live Town Centre');
@@ -100,7 +100,7 @@ globalThis.__CK_TEST__ = {
     const goldenCoastProgress=[];
     const redwaterProgress=[];
     const ironPassProgress=[];
-    let northFishingWorked=false,northNavalOrders=0;let ironEscortIssued=false;let forestAssaultStarted=false,forestGuardAssigned=false,forestTradeAt=-100,forestStaging=null;const forestHomeGuards=new Set(),forestProgress=[];
+    let oathAssault=false;const oathHomeGuard=new Set();let oathGuardAssigned=false;let northFishingWorked=false,northNavalOrders=0;let ironEscortIssued=false;let forestAssaultStarted=false,forestGuardAssigned=false,forestTradeAt=-100,forestStaging=null;const forestHomeGuards=new Set(),forestProgress=[];
     const frontierProgress=[];
     const reliquaryProgress=[];
     const relicRoadProgress=[];
@@ -126,6 +126,14 @@ globalThis.__CK_TEST__ = {
       // Bot decisions run once per simulated second; simulation still runs at 30 Hz.
       if(tick%30===0){
       if(index===16)campaignScoutCauseway(causewayRecon);
+      if(index===24){
+        assignMiners('w',5,1400);assignMiners('g',4,1400);
+        const castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done&&b.hp>0&&!b.rs&&!b.q.length);
+        if(castle){if(!S.tech[0].ut50)research(castle,'ut50');else if(!S.tech[0].ut50p)research(castle,'ut50p')}
+        if(!oathGuardAssigned){for(const u of [...aliveUnits(0,'spear').slice(0,3),...aliveUnits(0,'xbow').slice(0,3)]){oathHomeGuard.add(u.netId);u.o='G';u.tg=tc;u.guardTarget=null;u.p=[];u.rp=0}oathGuardAssigned=true}
+        for(const kind of ['jarl','varangian']){const count=aliveUnits(0,kind).filter(u=>oathHomeGuard.has(u.netId)).length;for(const u of aliveUnits(0,kind).filter(u=>!oathHomeGuard.has(u.netId)).slice(0,Math.max(0,3-count))){oathHomeGuard.add(u.netId);u.o='G';u.tg=tc;u.guardTarget=null;u.p=[];u.rp=0}}
+        if(S.tech[0].ut50&&S.tech[0].ut50p&&aliveUnits(0,'treb').length>=2&&aliveUnits(0,'ram').length>=2&&cmil(0)>=23)oathAssault=true;
+      }
       if(index===23){
         assignMiners('w',5,1300);assignMiners('g',3,900);
         const dock=campaignBeaconHarbour()||tc,cogs=aliveUnits(0,'cog').filter(u=>u.campaignConvoy==='beacon-passage'&&!cmp.d.beaconDelivered?.includes(u.netId));
@@ -468,6 +476,7 @@ globalThis.__CK_TEST__ = {
         // The completed blockade stops sea reinforcements; conserve actual
         // player resources for the Siege Workshop and land replacements.
         if(index===5&&S.age[0]<2)continue; // Save the real 800 food and 200 gold for Castle Age before siege training.
+        if(index===24&&['treb','jarl'].includes(unitKind)&&!(S.tech[0].ut50&&S.tech[0].ut50p))continue;
         if (U[unitKind] && U[unitKind].age > S.age[0]) { trainingGate = unitKind + ' requires age ' + U[unitKind].age; continue; }
         if(index===16&&['spear','skirm'].includes(unitKind)&&S.res[0].w<300&&
           cmp.d.castle===1)continue; // Final assault saves its real wood for Ram replacements.
@@ -549,7 +558,7 @@ globalThis.__CK_TEST__ = {
           }
         }
       }
-      if (plan.attack && (index===5&&(regicideAssault||aliveUnits(0,'ram').length>=2&&aliveUnits(0,'knight').length>=3&&cmil(0)>=10)||index===8&&ashfordAssaultStarted||index===12&&(goldenCoastAssaultStarted||cb('dock')>=1&&cmil(0)>=12&&(aliveUnits(0,'ram').length>=2||cmp.d.blockade&&aliveUnits(0,'ram').length>=1)&&(aliveUnits(0,'gal').length>=3||S.t>=270))||index===9&&(greywatchAssaultStarted||S.t>=25&&aliveUnits(0,'ram').length>=2)||index===16&&(causewayAssaultStarted||cb('tower')>=2&&aliveUnits(0,'ram').length>=3&&cmil(0)>=16&&aliveUnits(0,'gal').length>=3)||index===14&&(tidewatchAssaultStarted||cb('siege')>=1&&aliveUnits(0,'treb').length>=2&&cmil(0)>=18||cb('siege')>=1&&aliveUnits(0,'bomb').length>=2&&aliveUnits(0,'ram').length>=1)||index===13&&(straitAssaultStarted||!!cmp.d.relics&&S.us.some(u=>u&&u.t===0&&u.k==='ram'&&u.hp>0))||index===17&&(crownAssaultStarted||cb('castle')>=2&&cb('siege')>=1&&aliveUnits(0,'bomb').length>=2&&aliveUnits(0,'treb').length>=2)||index===21&&forestAssaultStarted||index!==12&&index!==17&&index!==21&&Object.entries(plan.units || {}).every(([unitKind, targetCount]) => S.us.filter(unit => unit && unit.t === 0 && unit.k === unitKind && unit.hp > 0).length >= targetCount))) {
+      if (plan.attack && (index===5&&(regicideAssault||aliveUnits(0,'ram').length>=2&&aliveUnits(0,'knight').length>=3&&cmil(0)>=10)||index===8&&ashfordAssaultStarted||index===12&&(goldenCoastAssaultStarted||cb('dock')>=1&&cmil(0)>=12&&(aliveUnits(0,'ram').length>=2||cmp.d.blockade&&aliveUnits(0,'ram').length>=1)&&(aliveUnits(0,'gal').length>=3||S.t>=270))||index===9&&(greywatchAssaultStarted||S.t>=25&&aliveUnits(0,'ram').length>=2)||index===16&&(causewayAssaultStarted||cb('tower')>=2&&aliveUnits(0,'ram').length>=3&&cmil(0)>=16&&aliveUnits(0,'gal').length>=3)||index===14&&(tidewatchAssaultStarted||cb('siege')>=1&&aliveUnits(0,'treb').length>=2&&cmil(0)>=18||cb('siege')>=1&&aliveUnits(0,'bomb').length>=2&&aliveUnits(0,'ram').length>=1)||index===13&&(straitAssaultStarted||!!cmp.d.relics&&S.us.some(u=>u&&u.t===0&&u.k==='ram'&&u.hp>0))||index===17&&(crownAssaultStarted||cb('castle')>=2&&cb('siege')>=1&&aliveUnits(0,'bomb').length>=2&&aliveUnits(0,'treb').length>=2)||index===21&&forestAssaultStarted||index===24&&oathAssault||index!==12&&index!==17&&index!==21&&index!==24&&Object.entries(plan.units || {}).every(([unitKind, targetCount]) => S.us.filter(unit => unit && unit.t === 0 && unit.k === unitKind && unit.hp > 0).length >= targetCount))) {
         if(index===5)regicideAssault=true;
         if(index===8)ashfordAssaultStarted=true;
         if(index===12){
@@ -597,6 +606,9 @@ globalThis.__CK_TEST__ = {
            // Rams exist to demolish the real enemy capital. Do not recycle
            // infantry target selection to chase enemy Knights or hostile Rams;
            // that stalled the Golden Coast siege while the Town Centre survived.
+           if(index===24&&oathHomeGuard.has(unit.netId))continue;
+           if(index===24&&['treb','ram'].includes(unit.k)&&(enemyCastle||enemyTC)){const target=enemyCastle||enemyTC;if(unit.o!=='a'||unit.tg!==target){unit.o='a';unit.tg=target;unit.p=[];unit.rp=0}continue}
+           if(index===24&&!U[unit.k].sh&&!['treb','ram'].includes(unit.k)){const siege=aliveUnits(0).filter(u=>['treb','ram'].includes(u.k)).sort((a,b)=>d2(unit.x,unit.y,a)-d2(unit.x,unit.y,b))[0];if(siege){const threat=aliveUnits(1).filter(e=>U[e.k]?.dmg>0&&!U[e.k]?.sh&&Math.hypot(e.x-siege.x,e.y-siege.y)<10).sort((a,b)=>d2(unit.x,unit.y,a)-d2(unit.x,unit.y,b))[0];if(threat){if(unit.o!=='a'||unit.tg!==threat){unit.o='a';unit.tg=threat;unit.p=[];unit.rp=0}}else if(unit.o!=='G'||unit.tg!==siege){unit.o='G';unit.tg=siege;unit.p=[];unit.rp=0}continue}}
            if((index===8||index===9||index===16||index===21)&&unit.k==='ram'&&(enemyCastle||enemyTC)){
              // Massed Rams must keep targeting enemy fortifications, rather
              // than repeatedly acquiring distant foot soldiers and stalling.
@@ -809,6 +821,7 @@ globalThis.__CK_TEST__ = {
     return {
       over: S.over, reason:S.why||null, time: S.t, campaignTime: cmp.t, mode,
       missionTitle:CAMP[index].t,missionSeed:CAMP[index].seed,
+      varangianOath:index===24?{recorded:campDone()[24]===1,vendel:!!S.tech[0].ut50,gothikon:!!S.tech[0].ut50p,castle:S.bs.some(b=>b.t===1&&b.k==='castle'&&b.hp>0),jarls:aliveUnits(0,'jarl').length,guards:aliveUnits(0,'varangian').length}:null,
       beaconPassage:index===23?{recorded:campDone()[23]===1,delivered:cmp.d.beaconDelivered?.length||0,dispatched:cmp.d.beaconShips?.length||0,pursuit:cmp.e[3]===1,alive:aliveUnits(0,'cog').length}:null,
       winterSound:index===22?{recorded:campDone()[22]===1,fishingWorked:northFishingWorked,navalOrders:northNavalOrders,raids:[1,2,3].every(i=>cmp.e[i]===1),docks:cb('dock')}:null,
       forestGate:index===21?{recorded:campDone()[21]===1,enemyTownAlive:!!tcOf(1),enemyCastleAlive:S.bs.some(b=>b.t===1&&b.k==='castle'&&b.hp>0),blackwood:aliveUnits(0,'blackwood').length,ibirapema:aliveUnits(0,'ibirapema').length,ramPeak:productionPeak.ram,progress:forestProgress}:null,
@@ -1052,6 +1065,9 @@ globalThis.__CK_TEST__ = {
         if (/living Longships/.test(title)) addUnits('longship', 3);
         if (/living Jomsvikings/.test(title)) addUnits('jomsviking', 3);
         if (/living Hearth Troops/.test(title)) addUnits('hearth', 3);
+        if (/living Jarls/.test(title)) addUnits('jarl', 3);
+        if (/living Varangian Guards/.test(title)) addUnits('varangian', 3);
+        if (/Research Vendel Legacy|Research Gothikon/.test(title)){const castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done&&b.hp>0),key=/Vendel/.test(title)?'ut50':'ut50p';if(!research(castle,key))throw Error('Oath technology must be paid');upB(castle,TE[key].t+1);}
         if (/living Fishing Ships/.test(title)) addUnits('fish', 2);
         if (/Monastery/.test(title)) addBuilding('monastery', 1);
         if (/Dock/.test(title)){if(index===23){S.ex.fill(1);const home=tcOf(0);if(!put(0,'dock',home.x+8,home.y))throw Error('Beacon Passage needs a valid harbour');}else addBuilding('dock', /2 completed Docks/.test(title)?2:1);}
@@ -2148,6 +2164,7 @@ const playCampaignScenarioTimed = (index, maxSeconds) => {
     ...(index===21?{forestGate:result.forestGate}:{}),
     ...(index===22?{winterSound:result.winterSound}:{}),
     ...(index===23?{beaconPassage:result.beaconPassage}:{}),
+    ...(index===24?{varangianOath:result.varangianOath}:{}),
     ...(index===9?{greywatch:result.greywatch}:{}),
     ...(index===1?{raidersFord:result.raidersFord}:{}),
     ...(index===4?{kronburg:result.kronburg}:{}),
@@ -2167,7 +2184,7 @@ const playCampaignScenarioTimed = (index, maxSeconds) => {
   return result;
 };
 const requestedMission = process.env.CK_MISSION === undefined ? null : Number(process.env.CK_MISSION);
-if (requestedMission !== null) assert.ok(Number.isInteger(requestedMission) && requestedMission >= 0 && requestedMission < 24, 'CK_MISSION must be an integer from 0 to 23');
+if (requestedMission !== null) assert.ok(Number.isInteger(requestedMission) && requestedMission >= 0 && requestedMission < 25, 'CK_MISSION must be an integer from 0 to 24');
 const selectedGroup = process.env.CK_SMOKE_GROUP;
 if (selectedGroup !== undefined) {
   assert.ok(simulationGroups.includes(selectedGroup), 'Unknown CK_SMOKE_GROUP: ' + selectedGroup);
@@ -2183,7 +2200,7 @@ const skipCampaignPlaythroughs = selectedGroup !== undefined || process.env.CK_S
 assert.ok(!(skipCampaignPlaythroughs && requestedMission !== null), 'CK_MISSION cannot be combined with CK_SKIP_CAMPAIGN=1');
 const shouldRunCampaignMission = index => !skipCampaignPlaythroughs && (requestedMission === null || requestedMission === index);
 if (selectedGroup) console.log('simulation-smoke group: ' + selectedGroup);
-else if (skipCampaignPlaythroughs) console.log('campaign-playthrough-mode: skipped all 24 scripted playthroughs (CK_SKIP_CAMPAIGN=1)');
+else if (skipCampaignPlaythroughs) console.log('campaign-playthrough-mode: skipped all 25 scripted playthroughs (CK_SKIP_CAMPAIGN=1)');
 else if (requestedMission !== null) console.log('campaign-playthrough-mode: running mission '+(requestedMission+1)+' only (CK_MISSION='+requestedMission+')');
 
 if (runGroup('rules')) {
@@ -2548,7 +2565,7 @@ console.log('causeway-campaign-smoke: mission 17 loaded on layout 12 with connec
 // for one simulated second. This catches mission-specific setup/runtime crashes
 // without pretending that a startup smoke test is a completed playthrough.
 const campaignBoots = [];
-for (let mission = 0; mission < 24; mission += 1) {
+for (let mission = 0; mission < 25; mission += 1) {
   const before = game.startCampaign(mission);
   assert.equal(before.campaign?.index, mission, `Campaign mission ${mission + 1} should initialise the requested scenario`);
   const objectiveAudit = game.auditCurrentCampaignObjectives();
@@ -2574,13 +2591,13 @@ for (let mission = 0; mission < 24; mission += 1) {
   assert.ok(Number.isFinite(after.time), `Campaign mission ${mission + 1} should retain finite simulation time`);
   campaignBoots.push({ mission: mission + 1, units: after.units, buildings: after.buildings });
 }
-console.log('campaign-matrix-smoke: all 24 campaign missions started and survived 40 simulated seconds: ' +
+console.log('campaign-matrix-smoke: all 25 campaign missions started and survived 40 simulated seconds: ' +
   campaignBoots.map((m) => `M${m.mission}=${m.units}u/${m.buildings}b`).join(', '));
 
 // Directly exercise every campaign goal predicate, mission victory, and both defeat routes.
 
-const campaignGoalAudit = timed('campaign-goal-reachability-24-missions', () => game.auditCampaignGoalReachability());
-assert.equal(campaignGoalAudit.results.length, 24, 'All 24 campaign missions must be audited');
+const campaignGoalAudit = timed('campaign-goal-reachability-25-missions', () => game.auditCampaignGoalReachability());
+assert.equal(campaignGoalAudit.results.length, 25, 'All 25 campaign missions must be audited');
 const incompleteCampaignGoals=campaignGoalAudit.results.filter(m=>
   m.initialTrue.length||m.failedPredicates.length||!m.won);
 if(incompleteCampaignGoals.length)
@@ -2590,10 +2607,10 @@ for (const mission of campaignGoalAudit.results) {
   assert.equal(mission.failedPredicates.length, 0, `Mission ${mission.index + 1} goals must be satisfiable through direct game-state changes: ${mission.failedPredicates.join(', ')}`);
   assert.equal(mission.won, true, `Mission ${mission.index + 1} must reach victory when every goal condition is satisfied`);
 }
-assert.equal(campaignGoalAudit.defeats.length, 24, 'Every mission must have its Town Centre defeat route checked');
+assert.equal(campaignGoalAudit.defeats.length, 25, 'Every mission must have its Town Centre defeat route checked');
 for (const mission of campaignGoalAudit.defeats) assert.equal(mission.lost, true, `Mission ${mission.index + 1} must reach defeat when its Town Centre is destroyed`);
 assert.equal(campaignGoalAudit.kingDefeat, true, 'The Last Crown must also defeat when the player King is killed');
-console.log('campaign-goal-reachability: 24 missions; every goal predicate satisfied directly; all Town Centre defeat routes and the Last Crown King defeat route passed');
+console.log('campaign-goal-reachability: 25 missions; every goal predicate satisfied directly; all Town Centre defeat routes and the Last Crown King defeat route passed');
 }
 
 // Mission runs must remain outside the general standalone-only checks.
@@ -2737,6 +2754,7 @@ for (const [index, label, limit] of [
   [21, 'The Forest Gate', 1500],
   [22, 'The Winter Sound', 600],
   [23, 'The Beacon Passage', 700],
+  [24, 'The Varangian Oath', 1000],
 ]) {
   if (!shouldRunCampaignMission(index)) continue;
   const result = playCampaignScenarioTimed(index, limit);
@@ -2824,6 +2842,12 @@ for (const [index, label, limit] of [
     assert.ok(result.objectives.filter(o=>!o.title.startsWith('Optional:')).every(o=>o.complete&&o.predicate),
       'optional bridge placement cannot replace sustained fortifications or actual timed survival');
     assert.ok(result.townCentreHp>0,'the home Town Centre must remain alive at the forest relief signal');
+  }
+  if(index===24){
+    assert.equal(result.over,'win','Varangian Oath must win naturally: '+JSON.stringify(result));
+    assert.ok(result.objectives.every(g=>g.complete&&g.predicate));
+    assert.ok(result.varangianOath.vendel&&result.varangianOath.gothikon&&result.varangianOath.recorded&&!result.varangianOath.castle);
+    assert.ok(result.productionPeak.treb>=2&&result.varangianOath.jarls>=3&&result.varangianOath.guards>=3);
   }
   if(index===23){
     assert.equal(result.over,'win','Beacon Passage must win naturally: '+JSON.stringify(result));
@@ -3135,7 +3159,7 @@ console.log('four-kingdom-mass-battle: '+massBattle.requestedTotal+' units, 500/
 assert.deepEqual([...executedGroups], requestedMission !== null ? [] : selectedGroup ? [selectedGroup] : simulationGroups,
   'Every requested simulation group must run');
 const expectedMissions = skipCampaignPlaythroughs ? [] : requestedMission === null
-  ? Array.from({length:24}, (_, index) => index) : [requestedMission];
+  ? Array.from({length:25}, (_, index) => index) : [requestedMission];
 assert.deepEqual(campaignPlaythroughResults.map(result => result.mission).sort((a,b) => a-b), expectedMissions,
   'Every requested campaign must execute exactly one real playthrough');
 console.log('campaign-suite-result: '+JSON.stringify({
