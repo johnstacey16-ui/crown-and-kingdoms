@@ -247,13 +247,13 @@ test('Greywatch spawns its full declared army and keeps the enemy stronghold int
  assert.equal(vm.runInContext("CAMP[9].goals.find(g=>g.id==='relay').optional",sandbox),true);
 });
 
-test('twenty-five campaigns have unique playable mission names and deterministic mission seeds',()=>{
+test('twenty-six campaigns have unique playable mission names and deterministic mission seeds',()=>{
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
  vm.runInContext(source,sandbox);
  const missions=Array.from(vm.runInContext('CAMP.map(m=>({title:m.t,seed:m.seed}))',sandbox),
   m=>({title:m.title,seed:m.seed}));
- assert.equal(missions.length,25);
+ assert.equal(missions.length,26);
  assert.ok(missions.every(m=>typeof m.title==='string'&&m.title.trim()===m.title&&m.title.length>0),'titles must not be blank or padded');
  assert.equal(new Set(missions.map(m=>m.title)).size,missions.length,'campaign menu must distinguish all missions by name');
  assert.ok(missions.every(m=>Number.isSafeInteger(m.seed)&&m.seed>0),'mission seeds are deterministic positive integers');
@@ -265,6 +265,7 @@ test('twenty-five campaigns have unique playable mission names and deterministic
  assert.equal(missions[22].title,'The Winter Sound');
  assert.equal(missions[23].title,'The Beacon Passage');
  assert.equal(missions[24].title,'The Varangian Oath');
+ assert.equal(missions[25].title,'The Northern Granaries');
 });
 
 test('coastal campaign maps retain legal land-reachable Dock sites after exploration',()=>{
@@ -518,7 +519,7 @@ test('a completed one-time objective stays recorded when its wording starts with
 test('campaign milestones stay one-shot except explicit Blackwood living fortifications and existing sustained goals',()=>{
  const {source,sandbox}=headlessGame();vm.createContext(sandbox);
  vm.runInContext(source+';globalThis.liveGoals=CAMP.flatMap((sc,i)=>sc.goals.filter(g=>g.sustained===true).map(g=>[i,g.id]));',sandbox);
- assert.deepEqual(JSON.parse(JSON.stringify(sandbox.liveGoals)),[[0,'v'],[3,'r'],[6,'t'],[6,'a'],[11,'relics'],[12,'fleet'],[12,'army'],[13,'relics'],[15,'tower'],[15,'wall'],[16,'fleet'],[18,'towers'],[18,'army'],[19,'settlement'],[19,'kona'],[19,'bolas'],[20,'monastery'],[20,'relics'],[20,'temple'],[20,'guecha'],[21,'blackwood'],[21,'ibirapema'],[22,'dock'],[22,'fleet'],[22,'warriors'],[22,'fishers'],[23,'dock'],[23,'towers'],[23,'hearth'],[23,'fleet'],[24,'jarls'],[24,'guards']]);
+ assert.deepEqual(JSON.parse(JSON.stringify(sandbox.liveGoals)),[[0,'v'],[3,'r'],[6,'t'],[6,'a'],[11,'relics'],[12,'fleet'],[12,'army'],[13,'relics'],[15,'tower'],[15,'wall'],[16,'fleet'],[18,'towers'],[18,'army'],[19,'settlement'],[19,'kona'],[19,'bolas'],[20,'monastery'],[20,'relics'],[20,'temple'],[20,'guecha'],[21,'blackwood'],[21,'ibirapema'],[22,'dock'],[22,'fleet'],[22,'warriors'],[22,'fishers'],[23,'dock'],[23,'towers'],[23,'hearth'],[23,'fleet'],[24,'jarls'],[24,'guards'],[25,'workers'],[25,'tigers'],[25,'raiders']]);
 });
 
 test('scripted construction resumes the same paid foundation after its builder is lost',()=>{
@@ -712,4 +713,28 @@ test('The Varangian Oath requires both paid Imperial reforms and living Jarls an
  run("for(const u of aliveUnits(0,'jarl'))u.hp=0;for(let i=0;i<15;i++)cmpTick(1/30)");
  assert.equal(run('!!cmp.d.jarls'),false);assert.equal(run('S.over'),null);
  run('home.hp=0;cmpTick(1)');assert.equal(run('S.over'),'lose');
+});
+
+test('Northern Granaries pays Wei economic research, grants real villagers, and uses living regional cavalry',()=>{
+ const {source,sandbox}=headlessGame();vm.createContext(sandbox);vm.runInContext(source+';startScenario(25);globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ assert.equal(run('S.civ.join()'),'54,53');assert.equal(run('CAMP[25].goals.every(g=>!g.ok())'),true);
+ run("globalThis.home=tcOf(0);globalThis.castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done);globalThis.mill=put(0,'mill',home.x+7,home.y+5);globalThis.lumber=put(0,'lumber',home.x-7,home.y-5);globalThis.range=put(0,'rng',home.x-6,home.y+6);globalThis.wood=S.res[0].w");
+ assert.equal(run("trOf(castle).includes('tigerCav')&&trOf(range).includes('xianbei')"),true);
+ assert.equal(run("research(castle,'ut54')&&research(mill,'coll')&&research(lumber,'axe')"),true);
+ assert.ok(run('S.res[0].w<wood'));assert.equal(run("CAMP[25].goals.find(g=>g.id==='economy').ok()"),false);
+ run("globalThis.before=aliveUnits(0,'vil').length;upB(castle,TE.ut54.t+1);upB(mill,TE.coll.t+1);upB(lumber,TE.axe.t+1)");
+ assert.equal(run("aliveUnits(0,'vil').length+(S.tech[0].weiVillagersDue||0)"),run('before')+2,'both paid upgrades earn real or deferred villagers');
+ run("for(const u of aliveUnits(0).filter(u=>u.k!=='vil')){u.o='G';u.tg=castle;u.guardTarget=null;u.p=[];u.rp=0}for(let i=0;i<1200;i++)step(1/30)");
+ assert.equal(run("aliveUnits(0,'vil').length"),run('before')+2,'both bonus villagers spawn after the crowded rally clears, without a TC train order');
+ assert.equal(run("CAMP[25].goals.find(g=>g.id==='economy').ok()"),true);
+ assert.equal(run("train(castle,'tigerCav')&&train(range,'xianbei')"),true);
+ run("grp(0,'tigerCav',3);grp(0,'xianbei',3);cmpTick(65);for(let i=0;i<14;i++)cmpTick(1/30)");
+ assert.equal(run('cmp.d.tigers'),1);assert.equal(run('cmp.d.raiders'),1);
+ assert.ok(run("aliveUnits(1,'whiteFeather').length>=4"));
+ assert.equal(run("saveG(false,'grain-frontier')&&loadG(false,'grain-frontier')"),true);
+ assert.equal(run('cmp.i'),25);assert.equal(run('cmp.d.tuntian'),1);
+ run("for(const u of aliveUnits(0,'xianbei'))u.hp=0;for(let i=0;i<15;i++)cmpTick(1/30)");
+ assert.equal(run('!!cmp.d.raiders'),false);
+ run('tcOf(0).hp=0;cmpTick(1)');assert.equal(run('S.over'),'lose');
 });
