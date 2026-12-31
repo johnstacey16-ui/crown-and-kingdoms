@@ -36,7 +36,7 @@ jobs:
       - name: Source and standalone regression checks
         if: ${{ inputs.scope == 'regressions' }}
         run: node scripts/run-checks.mjs --regressions
-      - name: Full source, AI, 19 missions and regression checks
+      - name: Full source, AI, 20 missions and regression checks
         if: ${{ inputs.scope == 'full' }}
         run: node scripts/run-checks.mjs --full
       - name: Install Playwright 1.56.1

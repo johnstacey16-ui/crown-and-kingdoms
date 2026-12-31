@@ -28,21 +28,21 @@ test('campaign data, progression, objective checks and controller handlers remai
   assert.match(ui, /function cmpHud\(\)\{[\s\S]*?const pending=sc\.goals\.filter\(q=>!cmp\.d\[q\.id\]\),g=pending\.slice\(0,5\),more=pending\.length-g\.length/,
     'the campaign HUD retains a bounded five-row list and records overflow');
 });
-test('scrollable campaign briefings keep all nineteen mission goals readable above fixed Xbox controls',()=>{
+test('scrollable campaign briefings keep all twenty mission goals readable above fixed Xbox controls',()=>{
  const start=ui.indexOf('let briefScroll='),end=ui.indexOf('/* Main title',start);
  const campStart=campaign.indexOf('function campaignMeasure('),campEnd=campaign.indexOf('\n];',campStart);
  const ctlStart=campaign.indexOf('function briefCtl(){');
  assert.ok(start>0&&end>start&&campStart>0&&campEnd>campStart&&ctlStart>0);
  const missions=vm.runInNewContext(campaign.slice(campStart,campEnd+3)+
   '\nCAMP.map(m=>({t:m.t,b:m.b,civ:m.civ,en:m.en,diff:m.diff,goals:m.goals.map(g=>({t:g.t}))}));');
- assert.equal(missions.length,19);
+ assert.equal(missions.length,20);
  const wrap=mainUi.slice(mainUi.indexOf('function infoWrap('),mainUi.indexOf('function infoPages('));
  const measure=ui.slice(ui.indexOf('function menuMeasure('),ui.indexOf('function menuFit('));
  for(const [width,height] of [[1920,1080],[1280,720],[854,480],[480,720],[390,360],[320,640]]){
   const lines=[],clips=[];
   const context=vm.createContext({
    CW:width,CH:height,bi:0,CAMP:missions,
-   CIV:Array.from({length:26},(_,i)=>({n:'Kingdom '+i})),
+   CIV:Array.from({length:56},(_,i)=>({n:'Kingdom '+i})),
    difficultyName:()=>'Normal',titleBg(){},panel(){},campItems:()=>[],ci:0,drawList(){},
    tx:(value,x,y,size,color,align)=>lines.push({text:String(value),x,y,size,align}),
    X:{font:'',fillRect(){},save(){},restore(){},beginPath(){},clip(){},
@@ -83,7 +83,7 @@ test('scrollable campaign briefings keep all nineteen mission goals readable abo
 });
 
 test('campaign switching works from a mission row and Back wins over launch',()=>{
- const context=vm.createContext({CAMP:Array.from({length:19},(_,i)=>({t:'Mission '+i,b:'Story'})),
+ const context=vm.createContext({CAMP:Array.from({length:20},(_,i)=>({t:'Mission '+i,b:'Story'})),
   campDone:()=>[],ca:0,ci:1,bi:0,E:[],mode:'camp',launches:[],
   leaveCampaign(){context.mode='title'},startScenario(i){context.launches.push(i)}});
  vm.runInContext(campaign.slice(campaign.indexOf('const CAMP_ARCS=')),context);

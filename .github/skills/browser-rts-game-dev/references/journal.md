@@ -151,10 +151,9 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · 7977e20.
 
-2026-12-31 · AI d9bc35e
-2026-12-31 · Celts 8ff41b7.
+2026-12-31 · d9bc35e/8ff41b7.
 2026-12-31 · Sheep 96298b8/d9049e4/b821630.
 2026-12-31 · Scouts c61087b.
-2026-12-31 · Hunt 54add18.
-2026-12-31 · Lures 2e5d8c1.
-2026-12-31 · Paid group hunts.
+2026-12-31 · Hunt/lures 54add18/2e5d8c1.
+2026-12-31 · Group hunts b27f133.
+2026-12-31 · Southern Watch M20.

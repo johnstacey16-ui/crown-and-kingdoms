@@ -247,18 +247,19 @@ test('Greywatch spawns its full declared army and keeps the enemy stronghold int
  assert.equal(vm.runInContext("CAMP[9].goals.find(g=>g.id==='relay').optional",sandbox),true);
 });
 
-test('nineteen campaigns have unique playable mission names and deterministic mission seeds',()=>{
+test('twenty campaigns have unique playable mission names and deterministic mission seeds',()=>{
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
  vm.runInContext(source,sandbox);
  const missions=Array.from(vm.runInContext('CAMP.map(m=>({title:m.t,seed:m.seed}))',sandbox),
   m=>({title:m.title,seed:m.seed}));
- assert.equal(missions.length,19);
+ assert.equal(missions.length,20);
  assert.ok(missions.every(m=>typeof m.title==='string'&&m.title.trim()===m.title&&m.title.length>0),'titles must not be blank or padded');
  assert.equal(new Set(missions.map(m=>m.title)).size,missions.length,'campaign menu must distinguish all missions by name');
  assert.ok(missions.every(m=>Number.isSafeInteger(m.seed)&&m.seed>0),'mission seeds are deterministic positive integers');
  assert.equal(missions[3].title,'The Relic Road','original relic mission keeps its title');
  assert.equal(missions[11].title,'The Reliquary Trail','the second relic mission is distinguishable');
+ assert.equal(missions[19].title,'The Southern Watch');
 });
 
 test('coastal campaign maps retain legal land-reachable Dock sites after exploration',()=>{
@@ -512,7 +513,7 @@ test('a completed one-time objective stays recorded when its wording starts with
 test('campaign milestones stay one-shot except explicit Blackwood living fortifications and existing sustained goals',()=>{
  const {source,sandbox}=headlessGame();vm.createContext(sandbox);
  vm.runInContext(source+';globalThis.liveGoals=CAMP.flatMap((sc,i)=>sc.goals.filter(g=>g.sustained===true).map(g=>[i,g.id]));',sandbox);
- assert.deepEqual(JSON.parse(JSON.stringify(sandbox.liveGoals)),[[0,'v'],[3,'r'],[6,'t'],[6,'a'],[11,'relics'],[12,'fleet'],[12,'army'],[13,'relics'],[15,'tower'],[15,'wall'],[16,'fleet'],[18,'towers'],[18,'army']]);
+ assert.deepEqual(JSON.parse(JSON.stringify(sandbox.liveGoals)),[[0,'v'],[3,'r'],[6,'t'],[6,'a'],[11,'relics'],[12,'fleet'],[12,'army'],[13,'relics'],[15,'tower'],[15,'wall'],[16,'fleet'],[18,'towers'],[18,'army'],[19,'settlement'],[19,'kona'],[19,'bolas']]);
 });
 
 test('scripted construction resumes the same paid foundation after its builder is lost',()=>{
@@ -560,4 +561,29 @@ test('campaign counters follow living forces and round remaining seconds up with
   assert.equal(g.ok(),true);
  }
  assert.deepEqual(ctx.cmp.d,{});
+});
+
+test('The Southern Watch has genuine Mapuche training, living objectives, Muisca raids and a permanent capital defeat route',()=>{
+ const {source,sandbox}=headlessGame();vm.createContext(sandbox);vm.runInContext(source+';startScenario(19);globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ assert.equal(run('S.civ.join()'),'45,46');
+ assert.equal(run('S.age[0]'),2);
+ assert.equal(run('CAMP[19].goals.every(g=>!g.ok())'),true);
+ run("globalThis.castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done);globalThis.home=tcOf(0);globalThis.range=put(0,'rng',home.x-6,home.y+6);globalThis.stock=S.res[0].g");
+ assert.equal(run("trOf(castle).includes('kona')&&trOf(range).includes('bolas')"),true);
+ assert.equal(run("train(castle,'kona')&&train(range,'bolas')"),true);
+ assert.ok(run('S.res[0].g<stock'),'unique units pay actual gold');
+ run("globalThis.settle=put(0,'settlement',home.x+6,home.y+6);cmpTick(65);for(let i=0;i<14;i++)cmpTick(1/30)");
+ assert.equal(run('cmp.d.settlement'),1);
+ assert.ok(run("S.us.some(u=>u.t===1&&u.k==='guecha'&&u.o==='a')"),'first scripted raid creates living attacking Muisca units');
+ run("globalThis.settleId=settle.netId;globalThis.enemyCount=S.us.filter(u=>u.t===1&&u.k==='guecha').length");
+ assert.equal(run("saveG(false,'southern-watch')&&loadG(false,'southern-watch')"),true);
+ assert.equal(run('cmp.i'),19);assert.equal(run('cmp.d.settlement'),1);
+ run("globalThis.settle=S.bs.find(b=>b.netId===settleId);globalThis.home=tcOf(0);cmpTick(1/30)");
+ assert.equal(run("S.us.filter(u=>u.t===1&&u.k==='guecha').length"),run('enemyCount'),'restored event does not spawn another raid');
+ run('settle.hp=0;for(let i=0;i<15;i++)cmpTick(1/30)');
+ assert.equal(run('!!cmp.d.settlement'),false,'destroyed Settlement loses sustained objective credit');
+ assert.equal(run('S.over'),null);
+ run('home.hp=0;cmpTick(1)');
+ assert.equal(run('S.over'),'lose');
 });

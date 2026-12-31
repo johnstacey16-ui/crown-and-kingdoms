@@ -12,7 +12,7 @@ Use a short-lived `release/YYYY-MM-DD` branch for the reviewed development revis
 
 The owner can request a release with `https://github.com/johnstacey16-ui/crown-and-kingdoms deploy`. The normal cadence is about one tested release per week when ready.
 
-1. Review the exact candidate and its changes since the last public release. Run quick, focused, full standalone, seeded AI, all 19 campaign, Chromium and Xbox software checks as required for the candidate. Fix and rerun required failures before merging.
+1. Review the exact candidate and its changes since the last public release. Run quick, focused, full standalone, seeded AI, all 20 campaign, Chromium and Xbox software checks as required for the candidate. Fix and rerun required failures before merging.
 2. Create the temporary release branch at the reviewed development commit. After current-head checks pass, merge the reviewed development tree into `main` through that branch with one normal merge commit marked `[deploy]`. Verify its tree matches the tested candidate and fast-forward `development` to the release merge with an expected-head check.
 3. Check GitHub deployment evidence and the public production revision where accessible. Run a bounded smoke test for startup, offline assets and affected features. Report the release SHA, observed results and any outstanding live or physical Xbox verification.
 4. If publication fails, stop further deployments and report the observed failure. The owner manages Vercel quotas, billing, retention and rollback. Preserve rollback history and record a restored alias only after it has been verified.
