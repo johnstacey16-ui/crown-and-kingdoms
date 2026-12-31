@@ -54,12 +54,17 @@ test('Scout changes 3 attack in Dark Age to 5 in Feudal and 7 as Light Cavalry',
  const c=fixture();
  c("globalThis.scout=addU(0,'scout',15.5,20.5);globalThis.archer=addU(1,'arc',16.5,20.5);globalThis.monk=addU(1,'mon',17.5,20.5)");
  const dmg=target=>{c(target+'.hp=1000;dmgT(scout,'+target+')');return 1000-c(target+'.hp')};
- assert.equal(c('unitSpeed(scout)'),1.55);
+ assert.equal(c('unitSpeed(scout)'),1.2);
+ assert.equal(c('unitSight(scout)'),4);
  assert.equal(dmg('archer'),3,'no hidden scout bonus against Archers');
  assert.equal(dmg('monk'),9,'Dark scout deals 3+6 to Monk');
  c('S.age[0]=1');
+ assert.equal(c('unitSpeed(scout)'),1.55);
+ assert.equal(c('unitSight(scout)'),6);
  assert.equal(dmg('archer'),5,'age advancement grants +2 to scout attack');
  assert.equal(dmg('monk'),11);
+ c('S.age[0]=2');assert.equal(c('unitSight(scout)'),8);
+ c('S.age[0]=3');assert.equal(c('unitSight(scout)'),10);
  c('S.tech[0].lcav=1;S.tech[0].atkb={scout:2}');
  assert.equal(c('unitSpeed(scout)'),1.5,'Light Cavalry speed becomes 1.5');
  assert.equal(dmg('archer'),7);

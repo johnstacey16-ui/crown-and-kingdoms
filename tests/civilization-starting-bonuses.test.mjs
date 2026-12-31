@@ -397,3 +397,24 @@ test('legacy free upgrades refund pending orders once and Elite War Wagons retai
   assert.equal(run("saveG(false,'new-wagon')"),true);
  }
 });
+
+test('all 56 civilizations receive exactly one appropriate starting scout in standard Dark Age openings',()=>{
+ const run=match(0,1);
+ for(let id=0;id<56;id++){
+  run('civ='+id+';aiCiv='+((id+1)%56)+';seedOv=123456;startAge=0;gameMode=0;start()');
+  const kind=[19,20].includes(id)?'eagleScout':[21,45,46,47].includes(id)?'champi':id===39?'camelscout':'scout';
+  const roster=JSON.parse(run("JSON.stringify(S.us.filter(u=>u.t===0&&['scout','eagleScout','champi','camelscout'].includes(u.k)).map(u=>u.k))"));
+  assert.deepEqual(roster,[kind],run('CIV['+id+'].n'));
+  run('applyStartingCivilizationBonuses(0)');
+  assert.equal(run("S.us.filter(u=>u.t===0&&['scout','eagleScout','champi','camelscout'].includes(u.k)).length"),1);
+ }
+});
+
+test('custom scout patrols add exactly two scouts of the correct faction and age',()=>{
+ const run=match(0,1);
+ for(const [id,age,kind] of [[0,0,'scout'],[19,0,'eagleScout'],[21,0,'champi'],[39,0,'camelscout'],[39,2,'camel']]){
+  run('civ='+id+';aiCiv=1;seedOv=123456;startAge='+age+';startArmy=1;gameMode=0;start()');
+  assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='"+kind+"').length"),3,run('CIV['+id+'].n')+' age '+age);
+  assert.equal(run("S.us.filter(u=>u.t===0&&['scout','eagleScout','champi','camelscout','camel'].includes(u.k)).length"),3);
+ }
+});

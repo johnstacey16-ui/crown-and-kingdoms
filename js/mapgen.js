@@ -81,6 +81,7 @@ function applyMapLayout(){const p=[null,{mt:0,seed:202611},{mt:7,seed:202612},{m
 // No markers on entities or save data: each newly generated world is tracked
 // externally, and each team's reconciliation can run only once for that world.
 const appliedStartingCivilizationBonuses=new WeakMap();
+function startingScoutKind(id){return settlementCivilization(id)?'champi':id===19||id===20?'eagleScout':id===39?'camelscout':'scout'}
 function applyStartingCivilizationBonuses(team){
  if(!S||!Number.isInteger(team)||team<0||team>=S.teamN)return;
  let applied=appliedStartingCivilizationBonuses.get(S);
@@ -105,12 +106,14 @@ function applyStartingCivilizationBonuses(team){
    }
   }
  }
- if([19,20,21,45,46,47].includes(S.civ?.[team])&&!cmp&&gameMode===0){
+ // Each ordinary opening starts with one scout appropriate to the faction.
+ // Gurjara camels use the existing separate grant with their forage and pen.
+ if(!cmp&&gameMode===0&&S.civ?.[team]!==39){
   const tc=S.bs.find(b=>b.t===team&&b.k==='tc'&&b.done&&b.hp>0);
   if(tc){
    let p=spawnPos(tc);
    for(let r=1;!p&&r<=3;r++)p=spawnPos({...tc,x:tc.x-r,y:tc.y-r,s:tc.s+r*2});
-   if(p)addU(team,settlementCivilization(S.civ[team])?'champi':'eagleScout',p[0],p[1]);
+   if(p)addU(team,startingScoutKind(S.civ[team]),p[0],p[1]);
   }
  }
  if(S.civ?.[team]===39){

@@ -167,8 +167,8 @@ test('Mongol Scout patrols receive the starting age bonus once',()=>{
  run('seedOv=34251;msz=0;civ=2;aiCiv=1;startArmy=1;gameMode=0');
  for(const [age,expected] of [[1,45],[2,54],[3,59]]){
   run('startAge='+age+';start()');
-  assert.deepEqual(JSON.parse(run("JSON.stringify(S.us.filter(u=>u.k==='scout'&&u.t===0).map(u=>u.hp))")),[expected,expected]);
-  assert.deepEqual(JSON.parse(run("JSON.stringify(S.us.filter(u=>u.k==='scout'&&u.t===1).map(u=>u.hp))")),[45,45]);
+  assert.deepEqual(JSON.parse(run("JSON.stringify(S.us.filter(u=>u.k==='scout'&&u.t===0).map(u=>u.hp))")),[expected,expected,expected]);
+  assert.deepEqual(JSON.parse(run("JSON.stringify(S.us.filter(u=>u.k==='scout'&&u.t===1).map(u=>u.hp))")),[45,45,45]);
  }
 });
 
