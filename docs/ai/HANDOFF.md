@@ -2,6 +2,12 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## #333 physical Series S Medium cache read · 31 December 12:58 UTC
+
+Owner reports zero crashes. Completed tick 600, no canvas losses, SraKmd_arden at both probes. Normal warmup. Tint 595/595 and crop 598/598 requests reported true. Four preceding #331 runs each logged three episodes and ended with unavailable adapter. Peak untracked gap 473 ms versus 2324.8–5124.6 ms previously. One run only. Same-session edge://gpu log and visual map confirmation pending. No direct evidence of reduced GPU memory usage.
+
+Ticks 180/360/600. FPS 19.96/6.66/7.50, frame ms 50.1/150.2/133.3, simulation 9.7/16.6/9.0, drawing 29.5/67.7/30.2, unit drawing 14.7/38.8/10.7, canvases 837/1010/1034, estimated graphics MiB 574.1/582.6/585.8. Stable camera, visible units 76/65/38. Stage averages 25.26/12.94/5.94 FPS, overall 319 frames in 23890.8 ms. Late performance still poor.
+
 ## Production #333 unit cache comparison · 31 December 2026
 
 #332 candidate 422f1ecad427d16abeb423ecfbdefbb6608e3f28 passed development 52967941228 and release 52967963260 with 2479 focused tests each. Local Series S suite 40/40. Production 7980a7a444177f4c9dc4ceb5271bab80d2704a36 matched with zero file differences. [Vercel success via GitHub](https://vercel.com/acme-a675/crown-and-kingdoms/AARdAHjtc9MmuQ6UWCpoCv1NHKGn), direct lookup 404. Development fast-forward verified before this note. Rollback rollback/pre-333-7a8a917 at 7a8a917173294798735517f96eff76a6e513c4e1. Public Chrome Small saved report after tick 180 showed read mode with 306/306 tint and 190/190 crop requests reported true, normal warmup, adapter unavailable. Offline operation and physical Xbox performance unverified.
