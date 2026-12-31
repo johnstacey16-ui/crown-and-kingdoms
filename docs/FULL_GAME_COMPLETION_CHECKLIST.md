@@ -110,6 +110,8 @@ The source owners are `js/civilizations.js` (definitions), `js/kingdom.js` (elig
 
 | 49 | Saxons | 31 Dec PARTIAL. Shared northern roster, Hearth Troop and Elite with charged javelin, dropsite grant, foot troop discount, fortification arrows, naval HP, repair rate, Clerical Recruitment and Shield Wall. | Dedicated Hearth motion/Elite art missing; exact ranged profile, Shield Wall density and foot class parity, Siphons, scenarios and hardware remain open. |
 
+| 50 | Varangians | 31 Dec PARTIAL. Shared northern roster, Jarl and Elite, source-food gold, stronger Bloodlines and Caravan, Guard and naval attack rates, allied Knight infantry counters, Vendel Legacy trample and Gothikon axes. | Dedicated Jarl motion/Elite art missing; review exact source-gold fractions, Gothikon range/cooldown/axe lethality, trample parameters, Siphons and further regional technology, original scenarios and device acceptance. |
+
 ### Series S checks for the first rank batch
 
 The first batch covers unique troop names on the peer map, Elite Ghulam portraits and the Elite Caravel and Turtle Ship. The ships retain their painted motion and gain individual rank details. The Ghulam uses its in-game shield on its portrait. Dedicated Elite sheets remain outstanding.
@@ -129,7 +131,7 @@ The named medieval-roster gaps below are checked against the active roster by `t
 | --- | --- | --- |
 | AUD-036 | Shu, Wei, Wu, Jurchens, Khitans | Five separate factions, regional units, passive leaders/abilities as applicable, their mechanics and original scenarios |
 | AUD-036 | Last Chieftains remaining content | Dedicated architecture, missing painted art and original scenarios; playable faction rules above remain partial |
-| AUD-036 | Varangians | One faction, northern regional units/architecture, naval/economy mechanics and original scenarios |
+| AUD-036 | Viking Sagas remaining content | Original regional architecture, painted unit art, exact naval and faction mechanics and original scenarios |
 | AUD-038 | Return of Rome ruleset | Entire separate antiquity ruleset: 17 reference civilizations, ages, unit/building/economy/research/AI data and original campaigns; medieval Romans are not this ruleset |
 | AUD-039 | Chronicles: Battle for Greece | Separate rules for Achaemenids, Athenians, Spartans; naval/trade/political choices and original scenario equivalents |
 | AUD-040 | Chronicles: Alexander the Great | Macedonians, Thracians, Puru; distinct units/armies/choices and original scenario equivalents |

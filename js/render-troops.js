@@ -280,7 +280,7 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
  if(!(projectedElite??researched?.(kind,team)))return false;
  const rankedFoot=kind==='hearth'||kind==='jomsviking'||kind==='blackwood'||kind==='ibirapema'||kind==='guecha'||kind==='templeGuard'||kind==='eagle'||kind==='champi'||kind==='fireLancer'||kind==='karambit'||kind==='varangian'||kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa'||kind==='huskarl'||kind==='jaguar'||kind==='plumed'||kind==='kamayuk'||kind==='shotel'||kind==='gbeto'||kind==='rattan';
- const z=(rankedFoot||kind==='kona'||kind==='bolas'||kind==='caravel'||kind==='turtle'||kind==='rocketCart'||kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow'||kind==='orgun'||kind==='arambai'||kind==='wagon'||kind==='huszar'||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
+ const z=(rankedFoot||kind==='jarl'||kind==='kona'||kind==='bolas'||kind==='caravel'||kind==='turtle'||kind==='rocketCart'||kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow'||kind==='orgun'||kind==='arambai'||kind==='wagon'||kind==='huszar'||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
  if(rankedFoot){
@@ -505,7 +505,7 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   pg(ctx,[[-10,-20],[4,-20],[3,-13],[-3,-9],[-9,-13]],'#135961','#f2c168',1);
   pg(ctx,[[-6,-16],[-3,-19],[0,-16],[-3,-12]],'#ffe49d','#754321',.6);
   pg(ctx,[[-6,-39],[3,-39],[5,-42],[-5,-42]],'#efb449','#583820',.7);
- }else if(kind==='kona'||kind==='bolas'){
+ }else if(kind==='jarl'||kind==='kona'||kind==='bolas'){
   ctx.translate(-2,-20);ctx.fillStyle='#d9b16d';ctx.fillRect(-7,-3,14,3);
   ctx.fillStyle='#864830';ctx.fillRect(-6,0,12,2);
   ctx.beginPath();ctx.arc(0,-4,2.5,0,7);ctx.fillStyle='#f4d38a';ctx.fill();

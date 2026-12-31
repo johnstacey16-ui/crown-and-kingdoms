@@ -210,7 +210,13 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  fx:t=>{},
  ut:{k:'ut49',n:'Clerical Recruitment',cost:{f:350,g:200},t:35,age:2,fx:t=>{}},
  ut2:{k:'ut49p',n:'Shield Wall',cost:{f:525,g:475},t:45,age:3,fx:t=>{}},
- elite:{k:'eliteHearth',n:'Elite Hearth Troop',cost:{w:750,g:700},t:45,age:3,hpb:{hearth:10},atkb:{hearth:3},sight:8,trainingTime:14}}];
+ elite:{k:'eliteHearth',n:'Elite Hearth Troop',cost:{w:750,g:700},t:45,age:3,hpb:{hearth:10},atkb:{hearth:3},sight:8,trainingTime:14}},
+{n:'Varangians',uu:'jarl',teamEconomic:{knightInfantryAttack:1},
+ d:'Shepherding, hunting and fishing also generate gold. Bloodlines and Caravan have 50% stronger effects. Varangian Guards attack 25% faster and generate 50% extra gold. Longships and Catapult Galleons attack 15% faster. Allied Knights gain 1 attack against infantry.',
+ fx:t=>{},
+ ut:{k:'ut50',n:'Vendel Legacy',cost:{f:500,g:300},t:35,age:2,fx:t=>{}},
+ ut2:{k:'ut50p',n:'Gothikon',cost:{f:475,g:400},t:50,age:3,fx:t=>{}},
+ elite:{k:'eliteJarl',n:'Elite Jarl',cost:{f:825,g:725},t:45,age:3,hpb:{jarl:10},atkb:{jarl:1},range:1}}];
 CIV.forEach(c=>{TE[c.ut.k]=c.ut;if(c.ut2)TE[c.ut2.k]=c.ut2;if(c.elite)TE[c.elite.k]=c.elite});
 // Already paid Castle research can finish in older saves.
 TE.ut8={k:'ut8',n:'Zealotry',cost:{f:300,g:250},t:50,age:2,hpb:{camel:20,mamel:20}};
@@ -262,7 +268,7 @@ function eliteCaravelActive(team,world=S){
  return world?.civ?.[team]===26&&!!world?.tech?.[team]?.eliteCaravel;
 }
 function eliteLongshipActive(team,world=S){
- return [7,48,49].includes(world?.civ?.[team])&&!!world?.tech?.[team]?.eliteLongship;
+ return [7,48,49,50].includes(world?.civ?.[team])&&!!world?.tech?.[team]?.eliteLongship;
 }
 function eliteTurtleActive(team,world=S){
  return world?.civ?.[team]===24&&!!world.tech?.[team]?.eliteTurtle;

@@ -210,10 +210,10 @@ function guardGame(){
  return run;
 }
 
-test('Only Byzantine, Viking, Danish and Saxon Barracks accept Varangian orders at the required ages',()=>{
+test('Only Byzantine, Viking, Danish, Saxon and Varangian Barracks accept Varangian orders at the required ages',()=>{
  const run=guardGame();
  for(let id=0;id<run('CIV.length');id++){
-  const eligible=[3,7,48,49].includes(id);
+  const eligible=[3,7,48,49,50].includes(id);
   run('S.civ[0]='+id);
   assert.equal(run("trOf(bar).includes('varangian')"),eligible,'training civ '+id);
   assert.equal(run("rsOf(bar).includes('eliteVarangian')"),eligible,'research civ '+id);
@@ -222,7 +222,7 @@ test('Only Byzantine, Viking, Danish and Saxon Barracks accept Varangian orders 
    assert.equal(run("order('research','eliteVarangian')"),false);
   }
  }
- for(const id of [3,7,48,49]){
+ for(const id of [3,7,48,49,50]){
   run('S.civ[0]='+id+';S.age[0]=1');
   assert.equal(run("order('train','varangian')"),false);
   run('S.age[0]=2');
@@ -270,15 +270,16 @@ test('Guards earn gold during hostile combat and only Byzantines gain Logistica 
   enemy.hp=500;near.hp=100;guard.o='a';guard.tg=enemy;S.res[0].g=0`);
  run('dmgT(enemy,guard)');
  assert.equal(run('70-guard.hp'),run("U.mil.dmg+2-combatArmor(guard,'m')"));
- for(const id of [3,7,48,49]){
+ for(const id of [3,7,48,49,50]){
   run('S.civ[0]='+id+';S.res[0].g=0;upU(guard,.5);upU(guard,.5)');
-  assert.ok(Math.abs(run('S.res[0].g')-.4)<1e-9);
+  assert.ok(Math.abs(run('S.res[0].g')-(id===50?.6:.4))<1e-9);
  }
  assert.equal(run('near.hp'),100);
  run('S.tech[0].ut3p=1;S.tech[0].logistica=1;hit(guard,enemy)');
  assert.equal(run('near.hp'),100);
  run('S.civ[0]=3;hit(guard,enemy)');
  assert.equal(run('near.hp'),95);
+ const prior=run('S.res[0].g');
  run("S.dip[0][1]='ally';upU(guard,1)");
- assert.ok(Math.abs(run('S.res[0].g')-.4)<1e-9);
+ assert.equal(run('S.res[0].g'),prior);
 });

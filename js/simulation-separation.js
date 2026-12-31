@@ -5,7 +5,7 @@
 function unitSpeed(u){return baseUnitSpeed(u)*(S.civ?.[u.t]===48&&['varangian','longship'].includes(u.k)?1.1:1)*(S.civ?.[u.t]===46&&S.tech?.[u.t]?.ut46&&['arc','xbow','champi'].includes(u.k)?1.15:1)*(Number.isFinite(u.bolasSlowedUntil)&&u.bolasSlowedUntil>S.t?0.65:1)}
 function baseUnitSpeed(u){
  const tech=S.tech[u.t]||{};
- const caravan=tech.caravan&&(u.k==='cart'||u.k==='cog')?1.2:1;
+ const caravan=tech.caravan&&(u.k==='cart'||u.k==='cog')?(S.civ?.[u.t]===50?1.3:1.2):1;
  if(U[u.k]?.sh&&typeof navalOverhaulActive==='function'&&navalOverhaulActive(S.civ?.[u.t])){
   const base=u.k==='hulk'?HULK_TIERS[hulkTier(u.t)].speed:
    burmeseWarshipProfile(u.k,u.t)?.speed??U[u.k].sp;

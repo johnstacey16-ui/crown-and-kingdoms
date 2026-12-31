@@ -194,6 +194,7 @@ function applyTechnologyUnitStats(b,e){
    const frank=S.civ?.[b.t]===0&&S.age?.[b.t]>=1&&typeof frankMountedHealthBonus==='function';
    const priorFrank=frank?frankMountedHealthBonus(q,b.t):0;
    let amount=q==='hulk'&&[47,48].includes(S.civ?.[b.t])&&e===TE.carrack?0:e.hpb[q];
+   if(S.civ?.[b.t]===50&&e===TE.blood)amount*=1.5;
    if(S.civ?.[b.t]===26&&PORTUGUESE_SHIP_RANKS[q]&&e===TE[PORTUGUESE_SHIP_RANKS[q]]){
     const age=S.age[b.t];
     amount+=portugueseShipHealthBonus(q,age,T0)-portugueseShipHealthBonus(q,age,{});

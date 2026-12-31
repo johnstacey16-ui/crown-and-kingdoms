@@ -225,7 +225,7 @@ if(dist<=range){u.p=[];
  if(u.k==='demo'){if(u.cd<=0)detonateShip(u);return}
  if(u.k==='flamecamel'){if(u.cd<=0)detonateFlamingCamel(u);return}
  if((u.k==='varangian'||u.k==='keshik'&&S.civ?.[u.t]===30)&&u.hp>0&&tg.hp>0&&!tg.dead&&!tg.s&&!tg.ld&&isHostile(u.t,tg.t)&&S.us.includes(tg))
-  S.res[u.t].g+=d.goldPerCombatSecond*dt;
+  if(u.k!=='varangian'||!gothikonTarget(u,tg))S.res[u.t].g+=d.goldPerCombatSecond*dt*(u.k==='varangian'&&S.civ?.[u.t]===50?1.5:1);
  const attackDelay=u.k==='jan'?(eliteUniqueUnitUpgrade(u.k,u.t)?.attackDelay??d.delay):d.delay;
  if(u.wind>0){
   u.wind=Math.max(0,u.wind-dt);
@@ -246,6 +246,8 @@ if(u.ret){
  if(u.k==='vil'&&u.ct==='f'&&S.civ?.[u.t]===45)
   S.res[u.t].f+=Math.min(u.car,Math.max(0,u.mapucheBerryCarry||0))*.25;
  if(u.mapucheBerryCarry!==undefined)u.mapucheBerryCarry=0;
+ if(S.civ?.[u.t]===50&&u.ct==='f')S.res[u.t].g+=Math.min(u.car*.1,Math.max(0,u.varangianGoldCarry||0));
+ if(u.varangianGoldCarry!==undefined)u.varangianGoldCarry=0;
  if(u.k==='vil'&&u.ct==='g'&&S.civ?.[u.t]===23)
   S.res[u.t].g+=u.car*.1;
  if(u.k==='vil'&&u.ct==='f'&&u.tg?.fm&&S.civ?.[u.t]===33&&S.tech[u.t]?.ut33)
@@ -291,6 +293,14 @@ if(d2(u.x,u.y,tg)<=1.1){
   if(u.k==='vil'&&S.civ?.[u.t]===45){
    u.mapucheBerryCarry=u.ct==='f'&&tg.k==='f'?Math.min(u.car,Math.max(0,u.mapucheBerryCarry||0)):0;
    if(tg.k==='f'&&!tg.an&&!tg.fm&&!tg.fi)u.mapucheBerryCarry+=gathered;
+  }
+  if(S.civ?.[u.t]===50&&['vil','fish'].includes(u.k)){
+   u.varangianGoldCarry=u.ct==='f'&&tg.k==='f'?Math.min(u.car*.1,Math.max(0,u.varangianGoldCarry||0)):0;
+   if(tg.k==='f'&&!tg.fm){
+    // Original provisional food-source gold rates: preserve amount per actual cargo source.
+    if(tg.fi||tg.trap||u.k==='fish')u.varangianGoldCarry+=gathered*.05;
+    else if(tg.herdable||tg.an)u.varangianGoldCarry+=gathered*.1;
+   }
   }
   u.car+=gathered;
   u.ct=tg.k;

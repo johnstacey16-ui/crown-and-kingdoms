@@ -588,7 +588,7 @@ test('Tarkan melee damage and fortification counters scale independently on Elit
 test('Barracks research follows projected factions, live costs and rank-specific armour',()=>{
  const run=game(3);
  run("globalThis.hall=addB(0,'bar',32,32,true);S.age[0]=1");
- const eligible=[0,1,3,4,5,6,8,11,14,16,19,26,27,29,34,37,38,41,42,48,49];
+ const eligible=[0,1,3,4,5,6,8,11,14,16,19,26,27,29,34,37,38,41,42,48,49,50];
  for(let id=0;id<run('CIV.length');id++){
   const keys=JSON.parse(run("JSON.stringify(rsOf(hall,["+id+"]))"));
   assert.equal(keys.includes('arson'),![18,40].includes(id),'Arson '+id);

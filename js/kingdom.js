@@ -511,8 +511,8 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  const eligible=core==null?l:l.filter(k=>!CORE_MILITARY_UNIT_KEYS[k]||core.includes(CORE_MILITARY_UNIT_KEYS[k]));
  // AoE2 Archery Range recruits Archer until the Crossbowman tech replaces it.
  // Do not expose the legacy standalone Crossbowman before it is researched.
- if(b.k==='rng')return eligible.filter(k=>k!=='arc'&&k!=='xbow'&&(![46,47,48,49].includes(civs?.[b.t])||k!=='hcan')).concat(techs?.[b.t]?.xbow?'xbow':'arc');
- if(b.k==='siege'&&[45,46,47,48,49].includes(civs?.[b.t]))return eligible.filter(k=>!['bomb','houfnice'].includes(k));
+ if(b.k==='rng')return eligible.filter(k=>k!=='arc'&&k!=='xbow'&&(![46,47,48,49,50].includes(civs?.[b.t])||k!=='hcan')).concat(techs?.[b.t]?.xbow?'xbow':'arc');
+ if(b.k==='siege'&&[45,46,47,48,49,50].includes(civs?.[b.t]))return eligible.filter(k=>!['bomb','houfnice'].includes(k));
  if(b.k==='siege')return civs?.[b.t]===36&&techs?.[b.t]?.houfniceUpgrade?
   [...eligible.filter(k=>k!=='bomb'),'houfnice']:eligible.filter(k=>k!=='houfnice');
  if(b.k==='stable'&&civs?.[b.t]===39){
@@ -548,7 +548,7 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  // Chemistry is a real training prerequisite, also for authenticated peers.
  if(b.k==='dock'){
   const id=civs?.[b.t];
-  return eligible.filter(k=>(!CATAPULT_GALLEON_CIVILIZATIONS.includes(id)||k!=='cgal')&&(![7,26,48,49].includes(id)||k!=='demo')&&
+  return eligible.filter(k=>(!CATAPULT_GALLEON_CIVILIZATIONS.includes(id)||k!=='cgal')&&(![7,26,48,49,50].includes(id)||k!=='demo')&&
    (k!=='cgal'||!DROMON_CIVILIZATIONS.includes(id)&&!!techs?.[b.t]?.chem));
  }
  return eligible;
@@ -562,6 +562,7 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  * x: Crossbowman unit ID 24; a: Arbalester unit ID 492; t: Thumb Ring tech ID 437.
  * This controls only these three verified techs; other faction parity is open. */
 const CIV_ARCHERY_RESEARCH=Object.freeze({
+ 'Varangians':'x',
  'Saxons':'xat',
  'Danes':'xt',
  'Tupi':'xa',
@@ -618,6 +619,7 @@ const CIV_ARCHERY_RESEARCH=Object.freeze({
 // Hussar u: unit 441 / upgrade 428 in the same pinned source.
 // Persians use the separately gated Savar upgrade, not the Paladin capability.
 const CIV_CORE_MILITARY=Object.freeze({
+ 'Varangians':'mltphvaesku',
  'Saxons':'mltcphvaesku',
  'Danes':'mltcphvesk',
  'Tupi':'phe',
@@ -671,6 +673,7 @@ const CIV_CORE_MILITARY=Object.freeze({
  * completes; newly requested forbidden research is rejected.
  */
 const CIV_FIELD_RESEARCH=Object.freeze({
+ 'Varangians':'rbh',
  'Saxons':'rbh',
  'Danes':'rbh',
  'Tupi':'r',
@@ -706,6 +709,7 @@ const FIELD_RESEARCH_KEYS=Object.freeze({atkR2:'r',blood:'b',husb:'h'});
  * Only new research is filtered; legacy in-flight work remains loadable.
  */
 const CIV_MONASTERY_RESEARCH=Object.freeze({
+ 'Varangians':'dfavitm',
  'Saxons':'dfhrasbitm',
  'Danes':'drsvbit',
  'Tupi':'dfrhsitm',
@@ -759,6 +763,7 @@ const MONASTERY_RESEARCH_KEYS=Object.freeze({devotion:'d',faith:'f',heresy:'h',r
  * needs an independent verification before changing legacy saved research.
  */
 const CIV_UNIVERSITY_RESEARCH=Object.freeze({
+ 'Varangians':'mgfcbh',
  'Saxons':'msgkfcbh',
  'Danes':'msgkcbh',
  'Tupi':'sgkcbh',
@@ -807,7 +812,7 @@ const CIV_UNIVERSITY_RESEARCH=Object.freeze({
 const SIEGE_ENGINEERS_CIVS=new Set([
  'Franks','Britons','Mongols','Teutons','Celts','Vikings','Saracens','Japanese','Khmer',
  'Hindustanis','Slavs','Aztecs','Incas','Ethiopians','Koreans','Magyars','Portuguese','Burmese',
- 'Vietnamese','Bulgarians','Tatars','Sicilians','Poles','Bohemians','Bengalis','Romans','Georgians','Berbers','Malay','Mapuche','Muisca','Danes','Saxons'
+ 'Vietnamese','Bulgarians','Tatars','Sicilians','Poles','Bohemians','Bengalis','Romans','Georgians','Berbers','Malay','Mapuche','Muisca','Danes','Saxons','Varangians'
 ]);
 const UNIVERSITY_RESEARCH_KEYS=Object.freeze({mas:'m',slit:'s',gtow:'g',keep:'k',fw:'f',chem:'c',ballistics:'b',murderHoles:'h'});
 /* DE build 185872, SiegeEngineers tech tree blob
@@ -818,6 +823,7 @@ const UNIVERSITY_RESEARCH_KEYS=Object.freeze({mas:'m',slit:'s',gtow:'g',keep:'k'
  * separately modeled by CIV_MELEE_RESEARCH below.
  */
 const CIV_BLACKSMITH_RESEARCH=Object.freeze({
+ 'Varangians':'irc',
  'Saxons':'irc',
  'Danes':'irc',
  'Tupi':'ir',
@@ -871,6 +877,7 @@ const BLACKSMITH_RESEARCH_KEYS=Object.freeze({armI:'i',armR:'r',armC:'c'});
  * Keep old paid/finished saves loadable; only new requests are gated.
  */
 const CIV_INFANTRY_ARMOR_RESEARCH=Object.freeze({
+ 'Varangians':'cp',
  'Saxons':'cp',
  'Danes':'cp',
  'Tupi':'cp',
@@ -924,6 +931,7 @@ const INFANTRY_ARMOR_RESEARCH_KEYS=Object.freeze({armI2:'c',armI3:'p'});
  * Only new purchases are gated; old queued saves remain loadable.
  */
 const CIV_ARCHER_ARMOR_RESEARCH=Object.freeze({
+ 'Varangians':'lr',
  'Saxons':'lr',
  'Danes':'lr',
  'Tupi':'lr',
@@ -978,6 +986,7 @@ const ARCHER_ARMOR_RESEARCH_KEYS=Object.freeze({armR2:'l',armR3:'r'});
  * remains covered by CIV_BLACKSMITH_RESEARCH (armC).
  */
 const CIV_CAVALRY_ARMOR_RESEARCH=Object.freeze({
+ 'Varangians':'cp',
  'Saxons':'c',
  'Danes':'cp',
  'Tupi':'',
@@ -1028,6 +1037,7 @@ const CAVALRY_ARMOR_RESEARCH_KEYS=Object.freeze({armC2:'c',armC3:'p'});
  * Byzantines, Malians and Koreans lack Blast Furnace.
  */
 const CIV_MELEE_RESEARCH=Object.freeze({
+ 'Varangians':'fib',
  'Saxons':'fi',
  'Danes':'fib',
  'Tupi':'fi',
@@ -1082,25 +1092,25 @@ const PARTHIAN_TACTICS_CIVILIZATIONS=new Set(['Bulgarians','Burmese','Cumans','G
 const GUILDS_EXCLUSIONS=new Set(['Aztecs','Chinese','Danes','Franks','Gurjaras','Hindustanis','Khmer',
  'Magyars','Malay','Mongols','Poles','Saracens','Slavs','Tupi','Vikings']);
 // Barracks research access, https://aoe2guide.com/en/techs/
-const GAMBESONS_CIVS=new Set(['Danes','Saxons','Armenians','Aztecs','Bengalis','Britons','Bulgarians','Burmese',
+const GAMBESONS_CIVS=new Set(['Danes','Saxons','Varangians','Armenians','Aztecs','Bengalis','Britons','Bulgarians','Burmese',
  'Byzantines','Celts','Dravidians','Franks','Georgians','Japanese','Persians','Portuguese',
  'Saracens','Sicilians','Slavs','Spanish','Teutons']);
 const NO_SQUIRES=new Set(['Celts','Gurjaras','Khmer','Magyars','Portuguese']);
 const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civs})=>{
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
  const naval=typeof navalOverhaulActive==='function'?navalOverhaulActive(index):index===27;
- const l=(B[b.k]?.rs||[]).filter(k=>(![45,47,49].includes(index)||!['siegeOnager','paladin','eliteCgal'].includes(k))&&(b.k!=='settlement'||index===45||!['pike','halb','elsk'].includes(k))&&(!TE[k]?.miningResource||civilizationBuildingAllowed(b.k,b.t,civs))&&(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index)&&!CATAPULT_GALLEON_CIVILIZATIONS.includes(index))&&
+ const l=(B[b.k]?.rs||[]).filter(k=>(![45,47,49,50].includes(index)||!['siegeOnager','paladin','eliteCgal'].includes(k))&&(b.k!=='settlement'||index===45||!['pike','halb','elsk'].includes(k))&&(!TE[k]?.miningResource||civilizationBuildingAllowed(b.k,b.t,civs))&&(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index)&&!CATAPULT_GALLEON_CIVILIZATIONS.includes(index))&&
   (k!=='bombardTower'||BOMBARD_TOWER_CIVILIZATIONS.includes(index))&&
   (k!=='squires'||!NO_SQUIRES.has(c?.n))&&
   (k!=='arson'||index!==18&&index!==40)&&
   (k!=='gambesons'||GAMBESONS_CIVS.has(c?.n))&&
   (k!=='parthianTactics'||PARTHIAN_TACTICS_CIVILIZATIONS.has(c?.n))&&
-  (index===27||index===28||[47,49].includes(index)&&k==='twoManSaw'||index===44&&k!=='twoManSaw'||naval&&['fishingLines','gillnets'].includes(k)||!['twoManSaw','fishingLines','gillnets'].includes(k))&&
+  (index===27||index===28||[47,49,50].includes(index)&&k==='twoManSaw'||index===44&&k!=='twoManSaw'||naval&&['fishingLines','gillnets'].includes(k)||!['twoManSaw','fishingLines','gillnets'].includes(k))&&
   (naval||!['careening','dryDock','clinkerConstruction','carvelHull','demolitionShip','heatedShot'].includes(k))&&
   (!naval||!['galleon','fastFire','navalAtk','navalHull'].includes(k))&&
-  (k!=='dryDock'||!naval||[7,21,27,46,47,48,49].includes(index))&&
-  (k!=='carvelHull'||[7,27,45,48].includes(index))&&
-  (k!=='demolitionShip'||![7,48,49].includes(index))&&(k!=='clinkerConstruction'||index!==49)&&
+  (k!=='dryDock'||!naval||[7,21,27,46,47,48,49,50].includes(index))&&
+  (k!=='carvelHull'||[7,27,45,48,50].includes(index))&&
+  (k!=='demolitionShip'||![7,48,49,50].includes(index))&&(k!=='clinkerConstruction'||index!==49)&&
   (k!=='heatedShot'||![45,46].includes(index)));
  const allowed=c&&CIV_ARCHERY_RESEARCH[c.n];
  const available=b.k==='rng'&&allowed!==undefined
