@@ -170,7 +170,7 @@ function civilizationProfile(id,l){
  tx(c.ruleset==='rome'?'Shared ancient tech tree · view for details':'UNIQUE RESEARCH',left,divider+font*1.22,font*.88,MENU_GOLD);
  upgrades.forEach((entry,i)=>{
   const cy=divider+font*1.6+row*(i+.72);
-  const age=AG[entry.age].n;
+  const age=typeof rulesetAgeName==='function'?rulesetAgeName(id,entry.age):AG[entry.age].n;
   const name=menuValueFit(entry.n,room*.67,font);
   tx(name.text,left,cy,name.font,'#f2f3ec');
   tx(age,x+w-pad,cy,font*.86,'#b0c8d9','right');

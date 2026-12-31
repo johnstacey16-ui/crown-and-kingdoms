@@ -247,13 +247,13 @@ test('Greywatch spawns its full declared army and keeps the enemy stronghold int
  assert.equal(vm.runInContext("CAMP[9].goals.find(g=>g.id==='relay').optional",sandbox),true);
 });
 
-test('twenty-eight campaigns have unique playable mission names and deterministic mission seeds',()=>{
+test('thirty-four campaigns have unique playable mission names and deterministic mission seeds',()=>{
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
  vm.runInContext(source,sandbox);
  const missions=Array.from(vm.runInContext('CAMP.map(m=>({title:m.t,seed:m.seed}))',sandbox),
   m=>({title:m.title,seed:m.seed}));
- assert.equal(missions.length,28);
+ assert.equal(missions.length,34);
  assert.ok(missions.every(m=>typeof m.title==='string'&&m.title.trim()===m.title&&m.title.length>0),'titles must not be blank or padded');
  assert.equal(new Set(missions.map(m=>m.title)).size,missions.length,'campaign menu must distinguish all missions by name');
  assert.ok(missions.every(m=>Number.isSafeInteger(m.seed)&&m.seed>0),'mission seeds are deterministic positive integers');
@@ -268,6 +268,7 @@ test('twenty-eight campaigns have unique playable mission names and deterministi
  assert.equal(missions[25].title,'The Northern Granaries');
  assert.equal(missions[26].title,'The Mountain Arsenal');
  assert.equal(missions[27].title,'The River Flames');
+ assert.deepEqual(missions.slice(28).map(m=>m.title),['The Bronze Road','The Chariot Road','The Purple Harbour','The Immortal Charter','The League’s Oath','The Far Rampart']);
 });
 
 test('coastal campaign maps retain legal land-reachable Dock sites after exploration',()=>{
@@ -521,7 +522,7 @@ test('a completed one-time objective stays recorded when its wording starts with
 test('campaign milestones stay one-shot except explicit Blackwood living fortifications and existing sustained goals',()=>{
  const {source,sandbox}=headlessGame();vm.createContext(sandbox);
  vm.runInContext(source+';globalThis.liveGoals=CAMP.flatMap((sc,i)=>sc.goals.filter(g=>g.sustained===true).map(g=>[i,g.id]));',sandbox);
- assert.deepEqual(JSON.parse(JSON.stringify(sandbox.liveGoals)),[[0,'v'],[3,'r'],[6,'t'],[6,'a'],[11,'relics'],[12,'fleet'],[12,'army'],[13,'relics'],[15,'tower'],[15,'wall'],[16,'fleet'],[18,'towers'],[18,'army'],[19,'settlement'],[19,'kona'],[19,'bolas'],[20,'monastery'],[20,'relics'],[20,'temple'],[20,'guecha'],[21,'blackwood'],[21,'ibirapema'],[22,'dock'],[22,'fleet'],[22,'warriors'],[22,'fishers'],[23,'dock'],[23,'towers'],[23,'hearth'],[23,'fleet'],[24,'jarls'],[24,'guards'],[25,'workers'],[25,'tigers'],[25,'raiders'],[26,'commander'],[26,'guards'],[26,'barrage'],[27,'dock'],[27,'commander'],[27,'archers'],[27,'fleet']]);
+ assert.deepEqual(JSON.parse(JSON.stringify(sandbox.liveGoals)),[[0,'v'],[3,'r'],[6,'t'],[6,'a'],[11,'relics'],[12,'fleet'],[12,'army'],[13,'relics'],[15,'tower'],[15,'wall'],[16,'fleet'],[18,'towers'],[18,'army'],[19,'settlement'],[19,'kona'],[19,'bolas'],[20,'monastery'],[20,'relics'],[20,'temple'],[20,'guecha'],[21,'blackwood'],[21,'ibirapema'],[22,'dock'],[22,'fleet'],[22,'warriors'],[22,'fishers'],[23,'dock'],[23,'towers'],[23,'hearth'],[23,'fleet'],[24,'jarls'],[24,'guards'],[25,'workers'],[25,'tigers'],[25,'raiders'],[26,'commander'],[26,'guards'],[26,'barrage'],[27,'dock'],[27,'commander'],[27,'archers'],[27,'fleet'],[28,'build-bar'],[28,'build-lumber'],[28,'build-rng'],[28,'build-stable'],[28,'unit-rorClub'],[28,'unit-rorBow'],[29,'build-bar'],[29,'build-stable'],[29,'build-rng'],[29,'build-market'],[29,'build-rorGovernment'],[29,'unit-rorChariot'],[29,'unit-rorChariotArcher'],[30,'build-dock'],[30,'unit-rorScoutShip'],[30,'unit-rorCatapultShip'],[31,'build-bar'],[31,'build-stable'],[31,'unit-immortal'],[31,'unit-immortalBow'],[31,'unit-persChariot'],[32,'build-bar'],[32,'build-siege'],[32,'unit-hoplite'],[32,'unit-strategos'],[32,'unit-ram'],[33,'build-bar'],[33,'build-outpost'],[33,'build-siege'],[33,'unit-phalangite'],[33,'unit-companion'],[33,'unit-ram']]);
 });
 
 test('scripted construction resumes the same paid foundation after its builder is lost',()=>{

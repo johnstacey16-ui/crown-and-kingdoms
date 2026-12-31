@@ -39,6 +39,7 @@ const FOCUSED=[
  "tests/webrtc-transport.test.mjs",
  // Campaign progression, shoreline layout and map/naval AI contracts.
  "tests/campaign-arc-coverage.test.mjs",
+ "tests/ancient-campaigns.test.mjs",
  "tests/classical-preview.test.mjs",
  "tests/rome-preview.test.mjs",
  "tests/campaign-content.test.mjs",
@@ -336,8 +337,8 @@ const SKIRMISHES=[
  {label:'Active-player AI reload',file:'scripts/run-skirmish.mjs',args:[],
   env:{CK_PLAYER:'active',CK_DIFFICULTY:'3',CK_RELOAD_AT:'900',CK_MAX_SECONDS:'2700'}}
 ];
-const CAMPAIGNS=Array.from({length:28},(_,i)=>({
- label:'Campaign '+i,file:'tests/simulation-smoke.test.mjs',args:[],env:{CK_MISSION:String(i),CK_REQUIRE_CAMPAIGN_VICTORY:'1'}
+const CAMPAIGNS=Array.from({length:34},(_,i)=>({
+ label:'Campaign '+i,file:i<28?'tests/simulation-smoke.test.mjs':'scripts/run-ancient-campaign.mjs',args:[],env:{CK_MISSION:String(i),CK_REQUIRE_CAMPAIGN_VICTORY:'1'}
 }));
 const BROWSER=[
  {label:'Battlefield artwork in Chromium',file:'tests/browser/battlefield-art.mjs',args:[]},

@@ -118,7 +118,7 @@ function treeRows(model){
  for(const entry of model.buildings){
   const tr=entry.units.map(u=>u.name);
   const research=entry.research.map(t=>t.name);
-  rows.push([entry.name+(entry.age?' ('+AG[entry.age].n+')':' (Founding Age)'),
+  rows.push([entry.name+' ('+(typeof rulesetAgeName==='function'?rulesetAgeName(model.civilizationId,entry.age):AG[entry.age].n)+')',
    (entry.reason?'Unlock: '+entry.reason+'. ':'')+
    (tr.length?'Units: '+tr.join(', ')+'. ':'')+
    (research.length?'Tech: '+research.join(', '):'')]);
@@ -294,7 +294,7 @@ function treeEffect(item){
  }
  return DS[item.name]||item.name.match(/\(([^)]+)\)$/)?.[1]||'';
 }
-function treeDetail(b,slot){
+function treeDetail(b,slot,civId=typeof S!=='undefined'?S?.civ?.[0]:undefined){
  const count=1+b.units.length+b.research.length;
  if(slot<0||slot>=count)slot=0;
  const item=slot===0?b:slot<=b.units.length?b.units[slot-1]:b.research[slot-1-b.units.length];
@@ -303,7 +303,7 @@ function treeDetail(b,slot){
  const status=item.reason||(slot&&b.reason)||'Unlocked';
  return [
   (slot+1)+'/'+count+'  '+item.name,
-  kind+' · '+AG[item.age].n+' · '+treeCostLabel(item.cost)+timing,
+  kind+' · '+(typeof rulesetAgeName==='function'?rulesetAgeName(civId,item.age):AG[item.age].n)+' · '+treeCostLabel(item.cost)+timing,
   status,kind==='Research'?treeEffect(item):''
  ];
 }
