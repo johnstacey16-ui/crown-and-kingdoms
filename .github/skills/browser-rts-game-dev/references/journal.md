@@ -141,4 +141,4 @@ Count incoming occupants. Recheck danger.
 
 31 December 2026 · Based on 0c3d47b. After three D3D11 Texture2D allocation failures, isolate context creation for retained troop tints and crops. Report requests and acknowledged attributes separately. Only physical tests and Edge logs can establish whether crashes stop.
 
-31 December 2026 · Based on 9ae51e8. Compare repeated source rectangles across colours using bounded per-match metadata and existing read timings. Xbox fallback unitCache=default preserves the previous context choice. Verify normal gameplay separately from benchmark results.
+2026-12-31 · 9ae51e8 base. Count repeated atlas reads across team colours without extra pixel reads. Test Xbox defaults separately in ordinary play.
