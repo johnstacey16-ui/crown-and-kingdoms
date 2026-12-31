@@ -365,6 +365,11 @@ for(const [k,kind] of [['cart','market'],['cog','dock']]){
   ['config','civilizations','kingdom'].map(read).join('\n')+
   '\n;({roster:CIV,access:CIV_ARCHERY_RESEARCH,offers:rsOf})',{S:{}});
  for(const [id,civ] of roster.entries()){
+  if(civ.ruleset==='rome'||civ.ruleset==='classical'){
+   assert.ok(!offers({t:0,k:'siege'},[id]).includes('houfniceUpgrade'));
+   assert.ok(!offers({t:0,k:'rng'},[id]).some(k=>['heavyMountedXbow','imperialSkirmisher'].includes(k)));
+   continue;
+  }
   const siege=offers({t:0,k:'siege'},[id]);
   for(const key of siege)if(TE[key].pre)
    assert.ok(siege.includes(TE[key].pre)||offers({t:0,k:'univ'},[id]).includes(TE[key].pre),civ.n+' siege prerequisite '+TE[key].pre);
@@ -412,7 +417,7 @@ for(const [k,kind] of [['cart','market'],['cog','dock']]){
  const groundKinds=read('simulation-logistics').match(/const GROUND_ATTACK_UNITS=[^;]+;/)[0];
  const tick=vm.runInNewContext([read('config'),groundKinds,read('simulation-combat-bonuses'),
   'dmgT=(a,t)=>hits.push(t);pjs'].join('\n'),{
-  S:world,hits,isHostile:(a,b)=>a!==b,cutTreesAtImpact:()=>false,
+  S:world,hits,isHostile:(a,b)=>a!==b,diplomacyRelation:(a,b)=>a===b?'self':'enemy',cutTreesAtImpact:()=>false,
   compactNotFlag:items=>{world.pj=items.filter(p=>!p.dead)}
  });
  const unit=(x,extra={})=>({x,y:10,k:'mil',hp:30,t:1,...extra});
@@ -428,7 +433,7 @@ for(const [k,kind] of [['cart','market'],['cog','dock']]){
   assert.equal(world.pj[0].ground,true);
   assert.equal(world.pj[0].t,null);
   tick(1);
-  assert.deepEqual(hits,[near,edge]);
+  assert.deepEqual(hits,[near,edge,ally],'in-flight siege splash still hits enemies and friendly collateral');
   assert.equal(world.pj.length,0);
   fire(lost,'arc');tick(1);
   assert.deepEqual(hits,[]);

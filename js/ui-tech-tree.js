@@ -36,6 +36,7 @@ function civilizationPreview(id){
 // These are unit families for drawing only. Research prerequisites always
 // come from the projected entry and take priority over a family connection.
 const TREE_LINES_FROM_UNIT={
+ rorAxeman:'rorClub',rorBroadSword:'rorClub',rorLongSword:'rorClub',rorLegion:'rorClub',rorImprovedBow:'rorBow',rorCompositeBow:'rorBow',rorHeavyCavalry:'rorCavalry',rorCataphract:'rorCavalry',rorScythedChariot:'rorChariot',rorArmoredElephant:'rorElephant',rorPhalanx:'rorHoplite',rorCenturion:'rorHoplite',rorCatapult:'rorStoneThrower',rorHelepolis:'rorBallista',rorWarGalley:'rorScoutShip',rorTrireme:'rorScoutShip',rorJuggernaut:'rorCatapultShip',
  man:'mil',pike:'spear',champiRunner:'champi',eliteIbirapema:'ibirapema',eliteTempleGuard:'templeGuard',eagleWarrior:'eagleScout',eliteEagle:'eagle',eliteBolas:'bolas',eliteFireLancer:'fireLancer',heavyRocketCart:'rocketCart',eliteVarangian:'varangian',eliteGenitour:'genitour',xbow:'arc',elsk:'skirm',heavyCavArch:'cavarch',heavyMountedXbow:'mountedXbow',cranequins:'mountedXbow',
  lcav:'scout',cavl:'knight',hcamel:'camel',eliteSteppe:'steppe',heavyBatele:'batele',
  eliteShrivamsha:'shrivamsha',cappedRam:'ram',onager:'mang',heavyScorp:'scor',
@@ -190,7 +191,7 @@ function drawTreeBranches(model,chosen){
  const side=wide?Math.min(305,w*.23):0,b=model.buildings[chosen-1];
  menuBox(0,0,CW,CH,'#09141e');
  treeText('TECHNOLOGY TREE',x,margin+font,w*.58,font,MENU_PAPER);
- const right=model.civilization+(wide?(model.preview?'   ·   Imperial prices':'   ·   '+(typeof rulesetAgeName==='function'?rulesetAgeName(model.civilizationId,model.age):AG[model.age].n)):'');
+ const right=model.civilization+(wide?(model.preview?'   ·   '+(typeof rulesetAgeName==='function'?rulesetAgeName(model.civilizationId,3):AG[3].n)+' prices':'   ·   '+(typeof rulesetAgeName==='function'?rulesetAgeName(model.civilizationId,model.age):AG[model.age].n)):'');
  treeText(right,x+w,margin+font,w*.41,font*.79,MENU_GOLD,'right');
  if(wide){
   const count=model.buildings.length+1,visible=Math.min(count,treePageRows(CH)+1,Math.max(1,Math.floor(h/30)));
@@ -217,7 +218,7 @@ function drawTreeBranches(model,chosen){
  else treeAgePath(model,main,top+head,room,h-head);
 }
 function drawTreeInspector(b,slot,left,y,width,model){
- let [name,description,status,effect]=treeDetail(b,slot);
+ let [name,description,status,effect]=treeDetail(b,slot,model.civilizationId);
  const {order}=treeBranches(b,model.civilizationId);
  name=name.replace(/^\d+\//,(order.indexOf(slot)+1)+'/');
  const item=[b,...b.units,...b.research][slot]||b;

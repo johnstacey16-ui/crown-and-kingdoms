@@ -150,4 +150,4 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · M28 River Flames d0c8517; 168.5s.
 2026-12-31 · d99efd8: Classical solo factions, paid choices and AI.
 2026-12-31 · Alexander extension: 6 classical factions; original balance.
-2026-12-31 · Antiquity: 17 distinct factions, native ranks, solo preview.
+2026-12-31 · 09b889b: 17 Antiquity factions; six ancient missions.

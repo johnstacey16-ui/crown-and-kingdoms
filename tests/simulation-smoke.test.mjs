@@ -970,6 +970,19 @@ globalThis.__CK_TEST__ = {
       this.startCampaign(index);
       const scenario = CAMP[index];
       const initialTrue = scenario.goals.filter(goal => goal.ok()).map(goal => goal.t);
+      if(scenario.plan){
+       const p=scenario.plan;
+       if(p.age!==undefined)S.age[0]=p.age;
+       for(const [kind,count] of p.build||[])addBuilding(kind,count);
+       for(const [kind,key] of p.research||[]){const site=S.bs.find(b=>b.t===0&&b.k===kind&&b.done&&b.hp>0);if(!site||!research(site,key))throw Error('Ancient paid technology '+key);upB(site,TE[key].t+1);}
+       for(const [kind,count] of p.units||[])addUnits(kind,count);
+       if(p.target){const target=S.bs.find(b=>b.netId===cmp.d.ancientTargetId&&b.hp>0);if(!target)throw Error('Ancient marked target missing');target.hp=0;}
+       cmp.t=Math.max(cmp.t,p.hold||0,4);
+       const failedPredicates=scenario.goals.filter(g=>!g.ok()).map(g=>g.t);
+       for(let tick=0;tick<15;tick++)cmpTick(.05);
+       results.push({index,initialTrue,failedPredicates,won:S.over==='win',goals:scenario.goals.length});
+       continue;
+      }
       const observed=new Set();
       const observe=()=>{for(const goal of scenario.goals)if(goal.ok()===true)observed.add(goal.id)};
       // Stage temporal optional goals first: for example, Kronburg flank
@@ -2620,7 +2633,7 @@ console.log('causeway-campaign-smoke: mission 17 loaded on layout 12 with connec
 // for one simulated second. This catches mission-specific setup/runtime crashes
 // without pretending that a startup smoke test is a completed playthrough.
 const campaignBoots = [];
-for (let mission = 0; mission < 28; mission += 1) {
+for (let mission = 0; mission < 34; mission += 1) {
   const before = game.startCampaign(mission);
   assert.equal(before.campaign?.index, mission, `Campaign mission ${mission + 1} should initialise the requested scenario`);
   const objectiveAudit = game.auditCurrentCampaignObjectives();
@@ -2646,13 +2659,13 @@ for (let mission = 0; mission < 28; mission += 1) {
   assert.ok(Number.isFinite(after.time), `Campaign mission ${mission + 1} should retain finite simulation time`);
   campaignBoots.push({ mission: mission + 1, units: after.units, buildings: after.buildings });
 }
-console.log('campaign-matrix-smoke: all 28 campaign missions started and survived 40 simulated seconds: ' +
+console.log('campaign-matrix-smoke: all 34 campaign missions started and survived 40 simulated seconds: ' +
   campaignBoots.map((m) => `M${m.mission}=${m.units}u/${m.buildings}b`).join(', '));
 
 // Directly exercise every campaign goal predicate, mission victory, and both defeat routes.
 
-const campaignGoalAudit = timed('campaign-goal-reachability-28-missions', () => game.auditCampaignGoalReachability());
-assert.equal(campaignGoalAudit.results.length, 28, 'All 28 campaign missions must be audited');
+const campaignGoalAudit = timed('campaign-goal-reachability-34-missions', () => game.auditCampaignGoalReachability());
+assert.equal(campaignGoalAudit.results.length, 34, 'All 34 campaign missions must be audited');
 const incompleteCampaignGoals=campaignGoalAudit.results.filter(m=>
   m.initialTrue.length||m.failedPredicates.length||!m.won);
 if(incompleteCampaignGoals.length)
@@ -2662,10 +2675,10 @@ for (const mission of campaignGoalAudit.results) {
   assert.equal(mission.failedPredicates.length, 0, `Mission ${mission.index + 1} goals must be satisfiable through direct game-state changes: ${mission.failedPredicates.join(', ')}`);
   assert.equal(mission.won, true, `Mission ${mission.index + 1} must reach victory when every goal condition is satisfied`);
 }
-assert.equal(campaignGoalAudit.defeats.length, 28, 'Every mission must have its Town Centre defeat route checked');
+assert.equal(campaignGoalAudit.defeats.length, 34, 'Every mission must have its Town Centre defeat route checked');
 for (const mission of campaignGoalAudit.defeats) assert.equal(mission.lost, true, `Mission ${mission.index + 1} must reach defeat when its Town Centre is destroyed`);
 assert.equal(campaignGoalAudit.kingDefeat, true, 'The Last Crown must also defeat when the player King is killed');
-console.log('campaign-goal-reachability: 28 missions; every goal predicate satisfied directly; all Town Centre defeat routes and the Last Crown King defeat route passed');
+console.log('campaign-goal-reachability: 34 missions; every goal predicate satisfied directly; all Town Centre defeat routes and the Last Crown King defeat route passed');
 }
 
 // Mission runs must remain outside the general standalone-only checks.
