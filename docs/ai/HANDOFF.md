@@ -2,6 +2,46 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## Pending unit cache comparison · 31 December 2026
+
+Development experiment only until released. Compare normal Medium with ?battleSize=medium&battleCache=read using fresh Edge starts, acceleration on, normal warmup. Only retained troop tint and crop contexts request willReadFrequently at creation. Scratch already requests it. World, HUD, cache limits and source art unchanged. Report creation requests and returned true attributes separately. Neither proves CPU backing. Compare visual quality, frame times, losses and same-session edge://gpu texture allocation failures. Upload costs could offset any gains. Physical acceptance outstanding.
+
+## Xbox Edge GPU evidence · 31 December 2026 after Medium normal repeat
+
+Owner supplied edge://gpu after the 12:38 run. Three GPU process crashes. At 12:37:51.114, 12:38:06.635 and 12:38:26.833 ANGLE D3D11 ResourceManager11 failed to allocate Texture2D (HRESULT 0x8007000E). Each led to GL_OUT_OF_MEMORY, shared context loss and RESULT_CODE_GPU_EXIT_ON_CONTEXT_LOST. These are browser process events, distinct from five individual canvas losses. Subsequent shared context creation failures. Current Canvas, compositing and rasterization software only, WebGL disabled. Hardware section still identifies SraKmd_arden. Do not treat late speedups as confirmed hardware performance.
+
+Failure mechanism established for this session. Exact texture, allocation budget and fallback tick unknown. Game estimates are not actual GPU residency. Next audit peak simultaneous texture use, atlas uploads, temporary surfaces and release/rebuild overlap during recovery. Preserve artwork quality and simulation. No need to repeat warmup comparison.
+
+## #331 Medium normal repeat and paired result · 31 December 12:38 UTC
+
+Owner saw three or four interruptions. Three logged episodes. Check same-session edge://gpu Problems Detected and Log Messages before restart if available. Normal completed. World loss 64 (534 ms), world and HUD 250 (653 ms) and 308 (553 ms). Stage warm attempts 104/408/243 and creations 44/22/0. Peak untracked gaps 2673.7/1379.4/127.8 ms. Late 104 frames in 8208 ms (12.67 FPS). Camera stable. Visible units 76/65/38.
+
+Ticks 180/360/600. FPS 5.45/5.99/8.57, frame ms 183.6/166.9/116.7, simulation 14.2/16.6/5.4, drawing 48.8/93.2/34.5, units 29.7/76.5/7.5, canvases 675/815/1034, estimated MiB 553.4/566.5/585.2.
+
+All four runs normal/defer/defer/normal show three distinct episodes each, world only then twice world + HUD. SraKmd_arden initially and adapter unavailable at end on all four. No evidence to ship deferral as a fix. Late improvement also occurred with normal warmup. Check loss counting and adapter evidence before assuming renderer fallback. Fresh starts and map appearance unconfirmed.
+
+## #331 Medium deferred repeat · 31 December 12:33 UTC
+
+Owner corrected the count to three crashes. Three logged loss episodes, five canvas losses. World only at tick 57 (576 ms), world and HUD at 79 (558 ms) and 234 (580 ms). Completed 600. SraKmd_arden initially, end probe unavailable. Camera stable, 76/65/38 visible units. Map appearance and fresh start unconfirmed. Zero speculative attempts or creations. Stage peak untracked gaps 2324.8/470.7/136.2 ms. No late losses in either deferred run, but late frame rate fell from 117 frames in 8091.2 ms (14.46 FPS) to 52 in 9375.9 ms (5.55 FPS). Next normal Medium to complete reverse order.
+
+Ticks 180/360/600. FPS 9.98/20.00/5.99, frame ms 100.2/50/166.9, simulation 23/3.7/10, draw 34.1/14.9/59.5, unit draw 19.3/4.5/26.9, canvases 759/991/1024, estimated graphics MiB 558.2/581.3/585.1.
+
+## #331 Xbox Medium deferred · 31 December 12:28 UTC
+
+Owner reported three crashes, completed tick 600. SraKmd_arden at start, end adapter unavailable in both runs. Deferred play recorded zero speculative attempts and creations across all stages versus 646 attempts and 53 creations normally. Still three incidents, five canvas losses. World at 238 (567 ms), world and HUD at 318 (541 ms) and 321 (543 ms). Just three simulation ticks but 7283 ms between final loss onsets. No losses after 321. Camera stable, visible units 76/65/38. Visual map status and fresh start unconfirmed.
+
+Ticks 180/360/600. FPS 1.33/4.28/8.57, frame ms 750.1/233.5/116.7, sim 160.3/16.6/14.2, draw 326/183.7/25.3, units 175.9/125.7/14, canvases 797/800/1040, graphics estimates MiB 573.7/563.5/585.3. Stage untracked peaks 3494/2581.2/115.9 ms. Stage unit reads 4722.7/8170/1207.5 ms. Recovery resets some counters. Avoid inferring a sustained speedup from tick 600. Active speculative tint work is unnecessary for loss. Next reverse order with fresh Edge starts, deferred first. Investigate recovery timing if clustering repeats.
+
+## #331 Xbox Medium normal · 31 December 12:23 UTC
+
+SraKmd_arden, normal warmup, completed. Owner reported three crashes. World loss at 302, paired world/HUD losses at 394 and 573. All restored (754/536/571 ms from first loss to last restore per incident). Five canvas losses across three incidents. Camera stable, visible units 76/65/38. Map appearance and fresh start unconfirmed.
+
+Ticks 180/360/600 respectively. FPS 1.36/5.00/3.53, frame ms 734.1/200.2/283.6, sim 88.8/2.8/9.7, draw 484.8/75.8/255.5, units 319.9/29.1/217.5, canvases 734/865/635, graphics MiB estimated 565.3/574.2/544.0. Stage warm attempts 47/349/250, created 27/10/16. Untracked gaps 5124.6 ms at 294 and 3468.4 ms at 550, zero warm creations on both frames. Cause unknown. Next Medium deferred with acceleration on.
+
+## Production #331 · 31 December 2026
+
+#330 candidate 11ddd6553b7dff81d7deede23060181f53bba0c9 passed development 52962787813 and release 52962820846 with 2478 focused tests each. Production 7a8a917173294798735517f96eff76a6e513c4e1 matched with zero file differences. [Vercel success via GitHub](https://vercel.com/acme-a675/crown-and-kingdoms/8KtVYqgMb74wniHM873Q2V9TcHCj), direct lookup 404. Development fast-forwarded before this note. Rollback rollback/pre-331-1518295 at 1518295fb10dc6028c4d7d2766a24b7a7b4ec400. Public Chrome Small saved report through tick 221 showed defer, zero warm attempts, stage gaps and no loss. Much of the view was black with terrain and units visible on the left. Offline operation unverified. Physical Series S Medium hardware normal then deferred on fresh Edge starts pending.
+
 ## Development experiment · 31 December 2026 · Background tint preparation
 
 The tick 128 figure 99.7% describes occupancy of the troop tint pixel budget. No cache hit rate or GPU limit can be inferred. The long unattributed interval is a timing residual, not a GPU measurement.

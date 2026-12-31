@@ -417,7 +417,8 @@ function paintedTeamFrame(atlas,team,f,kind,sourceProvider,allowTransient=false)
   recordUnitDemand(unitTintKeys,key,f.w*f.h,'tintDemand','tintDemandPixels');
  }
  let canvas=cache.get(key),overflow=false,prepared=false,accounted=false;
- if(canvas&&!healthyTeamFrame(canvas)){removeTeamFrameEntry(key,canvas,group);canvas=null}
+ const hinted=category==='troop'&&typeof battleCacheHintActive==='function'&&battleCacheHintActive();
+ if(canvas&&(!healthyTeamFrame(canvas)||(typeof battleCacheReadHint!=='undefined'&&battleCacheReadHint&&hintedBattleCaches.has(canvas)!==hinted))){removeTeamFrameEntry(key,canvas,group);canvas=null}
  if(canvas){
   if(forgetTeamFramePrediction(key,canvas,group)){TEAM_FRAME_CACHE.predictionClaims++;GRAPHICS_TRACE.frame.predictClaims++}
   group.entries.delete(key);group.entries.set(key,canvas);TEAM_FRAME_CACHE.hits++;group.hits++;
@@ -462,7 +463,7 @@ function paintedTeamFrame(atlas,team,f,kind,sourceProvider,allowTransient=false)
    }
    const canvasStart=unitTraceStart();
    canvas=document.createElement('canvas');canvas.width=f.w;canvas.height=f.h;
-   ctx=canvas.getContext('2d');
+   ctx=hinted?hintedBattleContext(canvas,'tint'):canvas.getContext('2d');
    unitTraceEnd('unitCanvasMs',canvasStart);if(!ctx||ctx.isContextLost?.())throw paintedTintFailure();
    const writeStart=unitTraceStart();
    ctx.putImageData(pixels,0,0);

@@ -674,3 +674,38 @@ test('peak gaps retain only the preceding samples and measured frame in their ow
  assert.deepEqual(peaks[0].frames.map(f=>f.tick),[176,177,178,179,180]);
  assert.equal(peaks[0].frames.at(-1).readbackPixels,106);
 });
+
+test('battle cache read hint is isolated to new troop tints and crops and leaves ordinary play clean',()=>{
+ for(const search of ['','?battleCache=read']){
+  const {run}=game(false,null,search);
+  nativeRecoveryScene(run);
+  run(`perfTestMatch=1;mode='pause';startBattleReport('medium');
+   globalThis.cacheReport=currentBattleReport();
+   const make=document.createElement;
+   document.createElement=tag=>{
+    const c=make(tag);
+    if(tag==='canvas'){
+     const get=c.getContext.bind(c);
+     c.getContext=(type,options)=>{
+      const ctx=get(type,options);
+      ctx.getContextAttributes=()=>({willReadFrequently:options?.willReadFrequently===true});
+      return ctx;
+     };
+    }
+    return c;
+   };
+   globalThis.firstArt=assetFrame('mil',0,0,0,0);
+   globalThis.firstCrop=troopFrameTexture(firstArt,false,.5)`);
+  const expected=search?1:0;
+  assert.equal(run('cacheReport.cacheHints.tint.requested'),expected);
+  assert.equal(run('cacheReport.cacheHints.crop.requested'),expected);
+  assert.equal(run('cacheReport.cacheHints.tint.reported'),expected);
+  assert.equal(run('cacheReport.cacheHints.crop.reported'),expected);
+  assert.equal(run('firstCrop.width'),1);
+  assert.equal(run("mode='play';troopFrameTexture(assetFrame('mil',0,0,0,0),false,.5)===firstCrop"),true);
+  assert.equal(run('cacheReport.cacheHints.crop.requested'),expected);
+  assert.match(run('battleDetails(cacheReport)'),/Unit cache read hint/);
+  assert.equal(run("perfTestMatch=0;assetFrame('mil',0,0,0,0).img===firstArt.img"),!search);
+  assert.equal(run('troopFrameTexture(firstArt,false,.5)===firstCrop'),!search);
+ }
+});
