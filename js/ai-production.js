@@ -14,8 +14,9 @@ function aiLandCounterOrder(civ,composition,powderThreat,owned){
  if(civ===10||civ===24)antiInfantry.unshift('rocketCart');
  const plans=[
   {threat:powderThreat,minimum:2,units:['condottiero']},
-  {threat:humanCav,minimum:2,units:civ===45?['bolas',...antiCavalry]:antiCavalry},
+  {threat:humanCav,minimum:2,units:civ===46?['templeGuard',...antiCavalry]:civ===45?['bolas',...antiCavalry]:antiCavalry},
   {threat:meso?humanRanged:0,minimum:3,units:['eagleScout','eagle']},
+  {threat:civ===46?humanRanged:0,minimum:2,units:['guecha','champi']},
   {threat:civ===21||civ===45?humanRanged:0,minimum:3,units:['champi']},
   {threat:civ===18?humanRanged:0,minimum:3,units:['huskarl']},
   {threat:humanRanged,minimum:3,units:['ghulam']},

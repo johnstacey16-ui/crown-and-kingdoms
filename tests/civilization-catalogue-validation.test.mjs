@@ -10,8 +10,8 @@ const altered=change=>{const copy=structuredClone(catalogue);change(copy);return
 
 test('all active civilization IDs and unique units/technologies match actual game code',()=>{
  assert.deepEqual(inspectCivilizationCatalogue(catalogue,runtime),[]);
- assert.equal(catalogue.civilizations.length,46);
- assert.equal(runtime.civilizations.length,46);
+ assert.equal(catalogue.civilizations.length,47);
+ assert.equal(runtime.civilizations.length,47);
 });
 
 test('reordering, dropping or duplicating civs fails instead of changing save/network IDs silently',()=>{
@@ -54,7 +54,7 @@ test('Camel Rider regional availability and indexed source/running rules match',
  assert.deepEqual(flamingCamel.civilizations,[30]);
  assert.deepEqual(flamingCamel.buildings,['siege']);
  assert.deepEqual(catalogue.regionalUnitAccess.entries[camelIndex].civilizations,[2,3,4,8,9,13,22,23,39,43]);
- assert.deepEqual(catalogue.regionalUnitAccess.entries.find(entry=>entry.unit==='slinger').civilizations,[21,45]);
+ assert.deepEqual(catalogue.regionalUnitAccess.entries.find(entry=>entry.unit==='slinger').civilizations,[21,45,46]);
  assert.ok(altered(c=>{c.regionalUnitAccess.entries[camelIndex].civilizations=[0,1]})
   .some(e=>/Regional production runtime differs/.test(e)));
  assert.ok(altered(c=>{c.regionalUnitAccess.entries.push({unit:'spear',civilizations:[0,1],buildings:['bar']})})

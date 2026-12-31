@@ -544,6 +544,24 @@
       "deathArt": "base-art fall transform"
     },
     {
+      "kind": "guecha",
+      "name": "Guecha Warrior",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
+      "kind": "templeGuard",
+      "name": "Temple Guard",
+      "paintedBase": false,
+      "walkFrames": 0,
+      "attackFrames": 0,
+      "directionalArt": "unfinished",
+      "deathArt": "base-art fall transform"
+    },
+    {
       "kind": "kona",
       "name": "Kona",
       "paintedBase": false,
@@ -1642,14 +1660,14 @@
     {
       "category": "Unit base artwork",
       "state": "present",
-      "evidence": "105 playable kinds; see catalogue",
+      "evidence": "107 playable kinds; see catalogue",
       "remaining": "play-scale faction/direction review"
     },
     {
       "category": "Unit animation",
       "state": "partial",
-      "evidence": "93 of 105 kinds have painted multi-frame movement/activity art",
-      "remaining": "12 kinds, independent directions, work variants and dedicated death sheets"
+      "evidence": "93 of 107 kinds have painted multi-frame movement/activity art",
+      "remaining": "14 kinds, independent directions, work variants and dedicated death sheets"
     },
     {
       "category": "Elite unit visuals",

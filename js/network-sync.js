@@ -360,6 +360,7 @@
       ...(u.k==='treb'?{packed:u.trebPacked!==false,setup:u.trebSwitch||null}:{}),
       ...(u.mercKipchak===true?{mercKipchak:true}:{}),
       ...(u.k==='urumi'?{urumiReadyAt:u.urumiReadyAt}:{}),
+      ...(u.templeStacks!==undefined?{templeStacks:u.templeStacks,templeLastHit:u.templeLastHit}:{}),
       ...(u.bolasReadyAt!==undefined?{bolasReadyAt:u.bolasReadyAt}:{}),
       ...(u.bolasSlowedUntil!==undefined?{bolasSlowedUntil:u.bolasSlowedUntil}:{}),
       ...(u.mapucheBerryCarry!==undefined?{mapucheBerryCarry:u.mapucheBerryCarry}:{}),
@@ -382,6 +383,7 @@
       queue:b.q, researching:b.rs, cooldown:b.cd,
       ...(b.k==='mule'?{muleAuto:b.muleAuto!==false,mulePath:b.mulePath||[],
         muleProgress:b.muleProgress||0,muleCheck:b.muleCheck||0}:{}),
+      ...(b.muiscaHealClock!==undefined?{muiscaHealClock:b.muiscaHealClock}:{}),
       ...(b.livestockCount?{livestock:b.livestockCount,livestockFood:b.livestockFood}:{}),
       rally:b.rally ? {x:b.rally.x,y:b.rally.y,target:ref(b.rally.t),merchantOnly:!!b.rally.merchantOnly} : null,
       garrisoned:(b.cg || []).map(ref)

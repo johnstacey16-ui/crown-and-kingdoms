@@ -28,9 +28,7 @@ Use the same recipient lists for AI demand and combat. Test reload separately fr
 
 [Archived regional infantry lessons, 26 December](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/6629f0e22348c18e7bb06e673beafdd55b3e9ecf/.github/skills/browser-rts-game-dev/references/journal.md): share host/projection rules, preserve wounds, and test art separately.
 
-## 2026-12-26 — Mounted crossbow line
-
-[9704f00](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/9704f00878152a7b33ea488df3e70c10328dd353) passed host availability, Heavy upgrade, projectile and payment tests. Check base access separately from each research option. Refund the paid price across discount changes and cancel the windup if a target escapes. Procedural animation is available. Painted motion, balance and Series S play remain open.
+[Archived mounted crossbow line lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/c4064bf636df822b30f192d2b0c8d14963edbb01/.github/skills/browser-rts-game-dev/references/journal.md) cover independent availability, paid-price refunds and escaped targets.
 
 ## Recording new methods
 
@@ -114,3 +112,5 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · Catapult Galleon, base 975dbfe, source tree a7b2c6dd400a. A regional artillery replacement shares solo, host, AI and ground-attack legality, but unlike the replaced ship has no Chemistry requirement. Preserve historical actors and paid queues; do not classify a stone catapult as gunpowder. Painted motion and Xbox review remain open.
 
 2026-12-31 · Shared naval ranks, base 6629f0e, source tree 7d278d138c5c. Use one hull-profile owner with per-faction capped lines. Maintain original paid work and living wounds, migrate old rank purchases once, apply ship discounts after source base prices. Remaining fleet cohorts and physical/play acceptance stay open.
+
+2026-12-31 · Muisca integration, base c4064bf, source tree 594ec28d7630. Share regional rules without leaking personal bonuses. Test paid ranks, source yield, healing and tempo in AI, authority and saves. Provisional tuning and art/device gaps remain.

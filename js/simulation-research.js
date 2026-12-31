@@ -16,6 +16,7 @@ function agePrerequisiteKinds(t,world=S){
 // Use the requesting team's world for both projected menus and actual payment.
 function ageAdvanceOffer(team,world=S){
  const target=world.age[team]+1,entry=AG[target];
+ if(entry?.cost&&world.civ?.[team]===46)return {...entry,...(target===1?{single:'settlement'}:{}),cost:Object.fromEntries(Object.entries(entry.cost).map(([r,n])=>[r,r==='g'?Math.round(n*.5):n]))};
  if(target===1&&settlementCivilization(world.civ?.[team]))return {...entry,single:'settlement'};
  if(entry?.cost&&world.civ?.[team]===15)
   return {...entry,cost:Object.fromEntries(Object.entries(entry.cost).map(([r,n])=>[r,Math.round(n*.85)]))};
@@ -208,7 +209,9 @@ function instantResearch(civ,k){return civ===18&&k==='loom'}
 
 const FRANK_MILL_AGES=Object.freeze({coll:1,plow:2,crop:3});
 const FRANK_MILL_RESEARCH=Object.freeze(Object.keys(FRANK_MILL_AGES));
+const MUISCA_AUTO_RESEARCH=Object.freeze(['caravan','guilds']);
 function automaticAgeResearch(civ){
+ if(civ===46)return MUISCA_AUTO_RESEARCH;
  if(civ===0)return FRANK_MILL_RESEARCH;
  if(civ===24)return KOREAN_AGE_RESEARCH;
  if(civ===5)return TEUTON_AGE_RESEARCH;

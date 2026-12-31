@@ -91,6 +91,12 @@ const a=st===2?(sw?.6:-1.6):-.5;g.save();g.translate(hx,hyv);g.rotate(a);g.strok
 case'spear':{const t=st===2&&sw?7:0;g.strokeStyle='#8a6a3a';g.lineWidth=1.8;g.beginPath();g.moveTo(hx-2-t*.2,hyv+9);g.lineTo(hx+2+t,hyv-24);g.stroke();pg(g,[[hx+1+t,hyv-24],[hx+3+t,hyv-24],[hx+2+t,hyv-31]],'#d8dae0',E,.6);break}
 case'jav':{if(k==='arambai'&&sw)break;const t=st===2&&sw?6:0;g.strokeStyle='#8a6a3a';g.lineWidth=1.5;g.beginPath();g.moveTo(hx-3,hyv+6);g.lineTo(hx+3+t,hyv-16);g.stroke();pg(g,[[hx+2+t,hyv-16],[hx+4+t,hyv-16],[hx+3+t,hyv-21]],'#d0d2d8',E,.5);break}
 case'bow':case'lbow':{const tall=o.wpn==='lbow'?15:11,pull=st===2?(sw?-3:3):0;g.strokeStyle='#6a4a22';g.lineWidth=1.8;g.beginPath();g.moveTo(hx+2,hyv-tall);g.quadraticCurveTo(hx+7-pull*.3,hyv,hx+2,hyv+tall);g.stroke();g.strokeStyle='#eee';g.lineWidth=.6;g.beginPath();g.moveTo(hx+2,hyv-tall);g.lineTo(hx+pull,hyv);g.lineTo(hx+2,hyv+tall);g.stroke();if(st===2&&!sw){g.strokeStyle='#d8c890';g.lineWidth=1;g.beginPath();g.moveTo(hx+pull,hyv);g.lineTo(hx+14,hyv);g.stroke()}break}
+case'templePick':{
+ const angle=st===2&&sw?.45:-.75;
+ g.save();g.translate(hx,hyv);g.rotate(angle);
+ g.strokeStyle='#584128';g.lineWidth=2.4;g.beginPath();g.moveTo(-5,0);g.lineTo(15,0);g.stroke();
+ pg(g,[[12,-5],[18,-4],[20,0],[17,4],[12,3]],'#b89a4b','#5d4327',.9);
+ g.restore();break}
 case'bolas':{
  const swing=st===2&&sw?1:-.5;
  g.save();g.translate(hx,hyv);g.rotate(swing);
@@ -387,6 +393,8 @@ function paintUnit(g,k,tc,st,fr,elite=false){
  if(k==='ratha'||k==='rathaM'){paintRatha(g,k,tc,st,fr);return}
  if(U[k].sh)shp(g,k,tc,st,fr,elite);else if(k==='ram'||k==='mang'||k==='scor'||k==='treb'||k==='bomb'||k==='cart'||k==='wagon'||k==='orgun'||k==='husswagon'||k==='houfnice')sgp(g,k,tc,st,fr);else if(U[k].mt||k==='scout'||k==='knight'||k==='camel'||k==='mgd'||k==='cata'||k==='ele'||k==='mamel'||k==='eled'||k==='conq')mnt(g,k,tc,st,fr);else man(g,k,tc,st,fr)}
 Object.assign(MP,{
+ guecha:{cloth:'#c5934d',pant:'#5e4b3a',helm:'band',wpn:'jav',shield:'round',cape:'#84533b',tab:1},
+ templeGuard:{cloth:'#7e9a7e',pant:'#433c32',helm:'band',wpn:'templePick',shield:'round',cape:'#b79a59',tab:1},
  kona:{cloth:'#a26d46',pant:'#3c342a',helm:'band',wpn:'spear',shield:'round',cape:'#69503a',tab:1},
  bolas:{cloth:'#5e7862',pant:'#413c30',helm:'band',wpn:'bolas',cape:'#a16b37',tab:1},
  tarkan:{cloth:'#754121',pant:'#502f1a',helm:'cone',wpn:'torch',shield:'round',tab:1},

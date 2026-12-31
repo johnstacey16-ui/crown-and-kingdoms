@@ -404,7 +404,7 @@ test('advanced mining uses eligible depots, prerequisite research and shared con
  // structures do not expose the new technologies through any research path.
  for(let civId=0;civId<run('CIV.length');civId++){
   run('S.civ[0]='+civId);
-  const mule=[41,42].includes(civId),settlement=[21,45].includes(civId);
+  const mule=[41,42].includes(civId),settlement=[21,45,46].includes(civId);
   for(const key of ['veinSurvey','quarryHaulage']){
    assert.equal(run("rsOf(mine).includes('"+key+"')"),!mule&&!settlement);
    assert.equal(run("rsOf(cartDepot).includes('"+key+"')"),mule);
@@ -956,10 +956,10 @@ test('civilizations without cavalry cannot construct an empty Stable in solo or 
  run("S.age=[1,1];S.bs=S.bs.filter(b=>b!==stable);S.nodes=[];S.el.fill(0);S.vs.fill(1);worker.x=18.5;worker.y=22.5;S.sel=[worker];mode='play';globalThis.stableOrder=()=>CK_GAME_COMMANDS.execute({type:'build',value:'stable',entities:[worker.netId],point:{x:17,y:23}},0,2)");
  const allowed=id=>run("civilizationBuildingAllowed('stable',0,["+id+"])");
  for(let id=0;id<run('CIV.length');id++){
-  const forbidden=[19,20,21,45].includes(id);
+  const forbidden=[19,20,21,45,46].includes(id);
   assert.equal(allowed(id),!forbidden,run('CIV['+id+'].n'));
  }
- for(const id of [19,20,21,45]){
+ for(const id of [19,20,21,45,46]){
   run('S.civ[0]='+id+';openMenu()');
   assert.equal(run("menu.items.some(i=>i.value==='stable')"),false,'solo build wheel omits Stable');
   assert.match(run("bLock('stable')"),/does not build Stables/);
@@ -1534,4 +1534,153 @@ test('Catapult Galleon is offered in solo wheel and actual host orders before Ch
  run('upB(dock,56);globalThis.ship=S.us.find(u=>u.k==="catapultGalleon"&&u.t===0);S.sel=[ship]');
  assert.equal(run("CK_GAME_COMMANDS.unitOptions(S,0,ship).some(o=>o.type==='attack-ground'&&!o.locked)"),true);
  assert.equal(run("CK_GAME_COMMANDS.execute({type:'attack-ground',entities:[ship.netId],point:{x:ship.x+6,y:ship.y}},0,2)"),true);
+});
+
+test('Muisca are playable with source South American buildings, two unique lines and naval eligibility',()=>{
+ const run=uiGame();
+ run("civ=46;startAge=0;startArmy=0;gameMode=0;cmp=null;seedOv=88233;start()");
+ assert.equal(run('S.civ[0]'),46);
+ assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='champi').length"),1);
+ run(`S.civ=[46,45];S.age=[0,0];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.el.fill(0);S.ex.fill(1);S.vs.fill(1);
+ S.res[0]={f:10000,w:10000,g:10000,s:10000};globalThis.tc=addB(0,'tc',9,9,true);globalThis.bar=addB(0,'bar',18,9,true);globalThis.worker=addU(0,'vil',18.5,21.5);S.sel=[worker];mode='play';openMenu()`);
+ assert.equal(run("civilizationBuildingAllowed('stable',0)"),false);
+ assert.equal(run("civilizationBuildingAllowed('mill',0)"),false);
+ assert.equal(run("civilizationBuildingAllowed('settlement',0)"),true);
+ assert.deepEqual(snapshot(run,"civilizationBuildingCost('settlement',0)"),{w:83});
+ assert.deepEqual(snapshot(run,"civilizationBuildingCost('settlement',1)"),{w:125});
+ assert.ok(run("menu.items.some(i=>i.value==='settlement'&&!i.lk&&i.c.w===83)"));
+ const before=run('S.res[0].w');
+ assert.equal(run("CK_GAME_COMMANDS.execute({type:'build',value:'settlement',entities:[worker.netId],point:{x:17,y:22}},0,2)"),true);
+ assert.equal(run('S.res[0].w'),before-83);
+ run('globalThis.settlement=worker.tg;worker.x=settlement.x-.5;worker.y=settlement.y+.5;upU(worker,41)');
+ assert.equal(run('capOf(0)'),15);
+ assert.deepEqual(snapshot(run,'trOf(settlement)'),[]);
+ assert.deepEqual(snapshot(run,"trOf({k:'settlement',t:1})"),['spear','skirm']);
+ assert.equal(run("trOf(bar).includes('champi')&&!trOf(bar).includes('mil')"),true);
+ run("S.age[0]=2;globalThis.castle=addB(0,'castle',25,21,true);globalThis.monastery=addB(0,'monastery',35,21,true);globalThis.range=addB(0,'rng',44,21,true);globalThis.siege=addB(0,'siege',50,21,true)");
+ assert.equal(run("trOf(castle).includes('guecha')"),true);
+ assert.equal(run("trOf(bar).includes('templeGuard')&&trOf(monastery).includes('templeGuard')"),true);
+ assert.equal(run("trOf({k:'bar',t:1}).includes('templeGuard')"),false);
+ assert.equal(run("rsOf(bar).includes('eliteTempleGuard')&&rsOf(monastery).includes('eliteTempleGuard')"),true);
+ assert.equal(run("trOf(range).includes('slinger')&&!trOf(range).includes('hcan')"),true);
+ assert.equal(run("trOf(siege).includes('bomb')"),false);
+ assert.equal(run("trOf({k:'dock',t:0}).includes('hulk')&&trOf({k:'dock',t:0}).includes('catapultGalleon')"),true);
+ assert.equal(run("rsOf({k:'univ',t:0}).includes('dryDock')&&!rsOf({k:'univ',t:0}).includes('heatedShot')"),true);
+});
+
+test('Muisca age gold, age armor, free market technology, faith and settlement healing are live',()=>{
+ const run=uiGame();
+ run(`S.civ=[46,0];S.age=[0,0];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);
+ S.res[0]={f:10000,w:10000,g:10000,s:10000};globalThis.tc=addB(0,'tc',9,9,true);globalThis.settlement=addB(0,'settlement',20,20,true);
+ globalThis.ch=addU(0,'champi',22,22);globalThis.sk=addU(0,'skirm',23,22);globalThis.temple=addU(0,'templeGuard',24,22);
+ globalThis.enemy=addU(1,'mil',22,24);globalThis.monk=addU(0,'mon',30,30);ch.hp-=10;enemy.hp-=10;monk.st=4;monk.faith=0`);
+ assert.equal(run('ageRequirements(0).ready'),true);
+ assert.equal(run("research(tc,'age')"),true);
+ run('upB(tc,AG[1].t+1)');
+ assert.equal(run('S.age[0]'),1);
+ assert.equal(run("combatArmor(ch,'m')"),1);
+ assert.equal(run("combatArmor(sk,'m')"),1);
+ assert.equal(run("combatArmor(temple,'m')"),1);
+ assert.equal(run('ageAdvanceOffer(0).cost.g'),run('AG[2].cost.g/2'));
+ assert.equal(run('ageAdvanceOffer(1,{...S,age:[1,1]}).cost.g'),run('AG[2].cost.g'));
+ run('globalThis.old=ch.hp;globalThis.foreignHP=enemy.hp;upB(settlement,1)');
+ assert.ok(run('ch.hp')>run('old'));
+ assert.equal(run('enemy.hp'),run('foreignHP'));
+ run('upU(monk,1)');
+ assert.ok(Math.abs(run('monk.faith')-2.4)<1e-9);
+ run("tc.rs={k:'age',t:.1};upB(tc,1)");
+ assert.equal(run('S.tech[0].caravan'),1);
+ assert.equal(run("combatArmor(ch,'m')"),2);
+ assert.equal(run('ageAdvanceOffer(0).cost.g'),run('AG[3].cost.g/2'));
+ run("tc.rs={k:'age',t:.1};upB(tc,1)");
+ assert.equal(run('S.tech[0].guilds'),1);
+ assert.equal(run("combatArmor(sk,'m')"),3);
+ assert.equal(run("combatArmor(temple,'m')"),1);
+ assert.equal(run("combatArmor(ch,'p')"),2);
+});
+
+test('Muisca team natural gold depletion and paid Herbalism/Huaracas use shared live rules',()=>{
+ const run=uiGame();
+ run(`S.civ=[46,0];S.age=[3,3];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);
+ globalThis.castle=addB(0,'castle',9,9,true);globalThis.range=addB(0,'rng',18,9,true);globalThis.mine=addB(1,'mine',24,20,true);
+ globalThis.w=addU(1,'vil',22.5,20.5);globalThis.gold=addN('g',22,20,200);w.o='g';w.tg=gold;w.ct='g';w.car=0;w.ret=0;
+ setDiplomacy(0,1,'ally');upU(w,1)`);
+ assert.ok(run('w.car')>0);
+ assert.ok(Math.abs(run('w.car/(200-gold.amt)')-1.15)<1e-6);
+ run("setDiplomacy(0,1,'enemy');gold.amt=200;w.car=0;upU(w,1)");
+ assert.ok(Math.abs(run('w.car/(200-gold.amt)')-1)<1e-6);
+ run("globalThis.arc=addU(0,'arc',30,30);globalThis.ch=addU(0,'champi',31,30);globalThis.sl=addU(0,'slinger',32,30)");
+ const a=run('unitSpeed(arc)'),ch=run('unitSpeed(ch)'),r=run('attackRange(sl)'),t=run("trainRate(range,'slinger')");
+ assert.equal(run("research(castle,'ut46')"),true);
+ run('upB(castle,41)');
+ assert.ok(Math.abs(run('unitSpeed(arc)')-a*1.15)<1e-8);
+ assert.ok(Math.abs(run('unitSpeed(ch)')-ch*1.15)<1e-8);
+ assert.equal(run("research(castle,'ut46p')"),true);
+ run('upB(castle,46)');
+ assert.equal(run('attackRange(sl)'),r+1);
+ assert.equal(run("trainRate(range,'slinger')"),t*1.5);
+});
+
+test('Muisca unique units preserve paid ranks and enact bounded death-heal and sustained combat',()=>{
+ const run=uiGame();
+ run(`S.civ=[46,0];S.age=[3,3];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);
+ globalThis.castle=addB(0,'castle',9,9,true);globalThis.bar=addB(0,'bar',18,9,true);globalThis.monastery=addB(0,'monastery',28,9,true);
+ globalThis.guard=addU(0,'templeGuard',20,20);globalThis.guecha=addU(0,'guecha',22,20);globalThis.doomed=addU(0,'guecha',23,20);
+ globalThis.away=addU(0,'guecha',30,30);globalThis.enemyUnit=addU(1,'mil',21,20);guard.hp-=7;guecha.hp-=20;away.hp-=20;enemyUnit.hp=500`);
+ const reload=run('attackReload(guard)');
+ assert.equal(reload,2);
+ run('dmgT(guard,enemyUnit);S.t+=1;dmgT(guard,enemyUnit)');
+ assert.ok(run('attackReload(guard)')<reload);
+ assert.equal(run('guard.templeStacks'),2);
+ run('S.t+=1;dmgT(guard,enemyUnit);S.t+=1;dmgT(guard,enemyUnit);S.t+=1;dmgT(guard,enemyUnit)');
+ assert.equal(run('guard.templeStacks'),4);
+ assert.ok(Math.abs(run('attackReload(guard)')-reload/1.4)<1e-8);
+ run('S.t+=5');
+ assert.equal(run('attackReload(guard)'),reload);
+ const near=run('guecha.hp'),far=run('away.hp');
+ run('doomed.hp=1;dmgT(enemyUnit,doomed)');
+ assert.equal(run('guecha.hp'),near+15);
+ assert.equal(run('away.hp'),far);
+ run('S.us=S.us.filter(u=>u.hp>0)');
+ assert.equal(run("research(monastery,'eliteTempleGuard')"),true);
+ assert.equal(run("research(bar,'eliteTempleGuard')"),false);
+ run('upB(monastery,61)');
+ assert.equal(run('mhp(guard)'),115);
+ assert.equal(run('guard.hp'),108);
+ assert.equal(run("unitName('templeGuard',0)"),'Elite Temple Guard');
+ assert.equal(run("combatArmor(guard,'m')"),2);
+ assert.equal(run('unitTrainingWork(guard.k,0)'),24);
+ assert.equal(run("research(castle,'eliteGuecha')"),true);
+ run('upB(castle,46)');
+ assert.equal(run('mhp(guecha)'),60);
+ assert.equal(run("unitName('guecha',0)"),'Elite Guecha Warrior');
+ assert.equal(run('attackRange(guecha)'),4);
+ assert.equal(run("combatArmor(guecha,'p')"),5);
+ run('dmgT(guard,enemyUnit)');
+ assert.equal(run('guard.templeStacks'),1);
+ assert.equal(run("saveG(false,'muisca_combat')&&loadG(false,'muisca_combat')"),true);
+ run("globalThis.guard=S.us.find(u=>u.k==='templeGuard')");
+ assert.equal(run('guard.templeStacks'),1);
+ assert.ok(run('attackReload(guard)')<2);
+});
+
+test('Muisca AI recruits Temple Guards and Guecha Warriors against appropriate enemies',()=>{
+ const run=game();
+ run(`S.civ=[0,46];S.age=[2,2];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);
+ S.res[1]={f:10000,w:10000,g:10000,s:10000};globalThis.aiTC=addB(1,'tc',8,8,true);globalThis.aiBar=addB(1,'bar',14,8,true);globalThis.aiCastle=addB(1,'castle',20,8,true);
+ globalThis.v=addU(1,'vil',12,14);globalThis.aiContext={my:[v],vil:[v],arm:[],bl:[aiTC,aiBar,aiCastle],tc:aiTC,R:S.res[1],humanArmy:[],humanShips:[],navalThreatCount:0,composition:{humanCav:6,humanRanged:5,humanSiege:0,humanInf:0},relicHunt:false};
+ aiPlanMilitaryTraining(1,aiContext)`);
+ assert.equal(run('aiBar.q[0].k'),'templeGuard');
+ assert.equal(run('aiCastle.q[0].k'),'guecha');
+});
+
+test('Muisca settlement healing timer survives save and only heals live owned units',()=>{
+ const run=game();
+ run("S.civ=[46,0];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);globalThis.settlement=addB(0,'settlement',20,20,true);globalThis.s=addU(0,'champi',21,21);s.hp-=10;upB(settlement,.4)");
+ const hp=run('s.hp');
+ assert.equal(run('settlement.muiscaHealClock'),.4);
+ assert.equal(run("saveG(false,'muisca_pulse')&&loadG(false,'muisca_pulse')"),true);
+ run("globalThis.s=S.us.find(u=>u.t===0&&u.k==='champi');globalThis.settlement=S.bs.find(b=>b.k==='settlement');upB(settlement,.6)");
+ assert.equal(run('s.hp'),hp+1.5);
+ assert.ok(run('settlement.muiscaHealClock')<1e-9);
 });
