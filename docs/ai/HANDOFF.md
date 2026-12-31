@@ -2,9 +2,9 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
-## Xbox Medium follow-up · 31 December 2026 · Report version unconfirmed
+## Xbox Medium follow-up · 31 December 2026 · Legacy report format confirmed
 
-Owner reported three recoverable black screens, the first before pressing Resume. Five canvas losses at ticks 0, 127, 127, 219, 219. A tick-zero loss also appeared on the prior hardware Medium retry. Active combat was not required for this first observed interruption. All three captures completed. No end adapter, camera, queue or per-canvas event rows in the pasted scorecard despite capture after #328. Possible older client or mixed assets. Reopen saved report on same origin/profile before another run to inspect raw Details for contextEvents, firstView and endRenderer. Do not infer canvas identity or adapter continuity from this paste.
+Owner reported three recoverable black screens, the first before pressing Resume. Five canvas losses at ticks 0, 127, 127, 219, 219. A tick-zero loss also appeared on the prior hardware Medium retry. Active combat was not required for this first observed interruption. All three captures completed. No end adapter, camera, queue or per-canvas event rows in the pasted scorecard despite capture after #328. Reopened report matched the original text and capture time exactly. Parsed raw JSON lacks startedMs, contextEvents, firstView, endRenderer and all checkpoint view objects. This run used the older report format. Cache or tab reuse is possible but unproven. The last stored loss at 219 references a prior completed frame at tick 211 (951 ms interval, 530.3 ms draw, 765 canvases). The separate 3-canvas snapshot at loss may reflect recovery cleanup. No causal attribution. Next isolate the client with a fresh InPrivate Medium run, preserving normal-profile data. Do not infer canvas identity or adapter continuity from this paste.
 
 ```text
 LARGE BATTLE   /   MEDIUM   /   COMPLETE   /   saved
