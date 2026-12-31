@@ -23,8 +23,8 @@ function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
   try{X.translate(x+w/2,y+h/2+62*scale);X.scale(scale,scale);paintBld(X,kind,3,teamColor(0),1,0)}finally{X.restore()}
   return true;
  }
- if(!building&&['hoplite','immortal','immortalBow','persChariot','strategos','hippeus','polemarch'].includes(kind)){
-  const mounted=kind==='persChariot',scale=Math.min(w/(mounted?70:38),h/(mounted?52:46));X.save();
+ if(!building&&['hoplite','immortal','immortalBow','persChariot','strategos','hippeus','polemarch','phalangite','companion','rhomphaia','sannahya','pattiyodha','lembos'].includes(kind)){
+  const mounted=['persChariot','companion','sannahya','lembos'].includes(kind),scale=Math.min(w/(mounted?70:38),h/(mounted?52:46));X.save();
   try{X.translate(x+w/2,y+h/2+16*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);if(elite)drawEliteUniqueUnitMark(X,kind,0,0,0,1,true,false,true)}finally{X.restore()}return true;
  }
  if(!building&&(kind==='catapultGalleon'||kind==='louChuan')){const scale=Math.min(w/78,h/50);X.save();try{X.translate(x+w/2,y+h/2+13*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0)}finally{X.restore()}return true;}

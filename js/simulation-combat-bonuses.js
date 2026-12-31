@@ -109,7 +109,7 @@ function combatArmor(t,cls){
  const infantry=(INFARM.has(t.k)||t.k==='vil'&&incaVillagerBlacksmith(t.t))?blacksmithArmorTierBonus(ta.armI,ta.armI2,ta.armI3,cls):0;
  const archer=ARCHARM.has(t.k)?blacksmithArmorTierBonus(ta.armR,ta.armR2,ta.armR3,cls):0;
  const cavalry=CAVARM.has(t.k)&&t.k!=='ratha'&&t.k!=='rathaM'?
-  blacksmithArmorTierBonus(ta.armC,ta.armC2,ta.armC3,cls):0;
+  S.civ?.[t.t]===59?blacksmithArmorTierBonus(ta.armI,ta.armI2,ta.armI3,cls):blacksmithArmorTierBonus(ta.armC,ta.armC2,ta.armC3,cls):0;
  const ib=infantry+archer+cavalry;
  // Ironclad grants the Teutons' siege weapons +4 melee armour. This combat
  // model resolves siege-class hits against melee armour as well; pierce armour
@@ -308,10 +308,10 @@ function terrainElevation(e){
 function civilizationElevationDamageFactor(a,t){
  const tatar=S?.civ?.[a.t]===30&&a.k!=='tca';
  const georgian=S?.civ?.[t.t]===42;
- if(!tatar&&!georgian)return 1;
+ const macedonian=S?.civ?.[t.t]===59;if(!tatar&&!georgian&&!macedonian)return 1;
  const difference=terrainElevation(a)-terrainElevation(t);
- if(tatar&&difference>0)return 1.25;
- return georgian&&difference<0?.85:1;
+ if(tatar&&difference>0)return 1.25*(macedonian?.9:1);
+ return georgian&&difference<0?.85:macedonian&&difference>0?.9:1;
 }
 const SIEGE_ENGINEER_RANGED=new Set(['tractionTreb','warChariot','mountedTreb','louChuan','catapultGalleon','rocketCart',
  'mang','scor','treb','bomb','houfnice','ballistaEle','orgun','husswagon','cgal','turtle','dromon'
@@ -564,7 +564,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  const minorSkirmisherJavelin=a.skirmisherSecondary===true&&a.k==='skirm'&&S.civ?.[a.t]===20&&tk.ut20;
   const eliteMercenaryBonus=a.k==='kipchak'&&a.mercKipchak&&
     !(S.civ?.[a.t]===31&&tk.eliteKipchak)?1:0;
-  const baseAttack=(warship?.damage??(a.k==='louChuan'&&!louChuanStone(a,t)?5:['camelscout','jian','heiGuang'].includes(a.k)?unitBaseAttack(a.k,a.t):ak.dmg))+eliteMercenaryBonus+hamaskBonus(a)+(a.k==='tigerCav'?(a.tigerKills||0):0)+(a.k==='jian'&&a.hp<45?3:0);
+  const baseAttack=(warship?.damage??(a.k==='louChuan'&&!louChuanStone(a,t)?5:['camelscout','jian','heiGuang','lembos'].includes(a.k)?unitBaseAttack(a.k,a.t):ak.dmg))+eliteMercenaryBonus+hamaskBonus(a)+(a.k==='tigerCav'?(a.tigerKills||0):0)+(a.k==='jian'&&a.hp<45?3:0);
   const attack=(baseAttack+bd+classicalAttackBonus(a,t))*(!t.s&&ak.du?ak.du:1);
   const boltAttack=a.doubleCrossbowSecondary===true?Math.floor(attack/2):attack;
   // The building class bonus is resolved separately from ordinary pierce attack.
@@ -589,8 +589,9 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  // Provisional original tuning: up to five extra damage in proportion to missing hit points.
  const konaBonus=a.k==='kona'&&!t.s&&S.civ?.[a.t]===45?Math.floor(5*Math.max(0,Math.min(1,1-t.hp/Math.max(1,mhp(t))))):0;
  const northmen=t.s&&S.civ?.[a.t]===48&&tk.ut48p&&(LAND_SIEGE_WEAPONS.has(a.k)||a.k==='catapultGalleon')?1.4:1;
- const actualDamage=minorLongshipArrow?1:(a.gothikonShot===true?Math.max(1,damage*.5):damage+konaBonus)*northmen*civilizationElevationDamageFactor(a,t);
+ const actualDamage=minorLongshipArrow?1:(a.gothikonShot===true?Math.max(1,damage*.5):damage+konaBonus)*northmen*civilizationElevationDamageFactor(a,t)*(t.s&&S.civ?.[a.t]===59&&LAND_SIEGE_WEAPONS.has(a.k)?1.3:1)*(a.classicalPeltast===true&&S.civ?.[a.t]===60?.5:1);
  t.hp-=friendly&&!t.s&&S.civ?.[t.t]===51?actualDamage*.5:actualDamage;
+ if(!friendly&&t.s&&S.civ?.[a.t]===60&&tk.chronDii){const kind=a.k==='spear'?'w':['mil','hoplite'].includes(a.k)?'f':a.k==='rhomphaia'?'g':null;if(kind)S.res[a.t][kind]+=Math.min(hpBeforeHit,actualDamage)*.1}
  if(friendly){
   // Collateral damage runs normal destruction, but cannot grant hostile-hit
   // rewards, status effects, attack pings, or recursively generate splash.
@@ -605,6 +606,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  if(S.civ?.[a.t]===55&&S.tech?.[a.t]?.ut55&&['fireArcher','demo'].includes(a.k)&&(t.s||U[t.k]?.sh)&&t.hp>0&&t.hp<hpBeforeHit){const rate=a.k==='demo'?5:1;if(!t.redCliffs||rate>=t.redCliffs.rate)t.redCliffs={team:a.t,kind:a.k,rate,left:5};}
  const directMelee=ak.rng<2&&S.us.includes(a)&&!a[CK_TRAMPLE_DAMAGE]&&!a[CK_PROJECTILE_SPLASH]&&!a[CK_MELEE_TRAMPLE]&&!a[CK_GHULAM_SECONDARY]&&!a[CK_URUMI_BLAST];
  if(directMelee&&!t.s&&S.us.includes(t)){
+  if(S.civ?.[a.t]===60&&tk.chronBessian&&['mil','knight','rhomphaia'].includes(a.k)&&t.hp>0)t.obuchArmorShred=Math.min(3,(t.obuchArmorShred||0)+1);
   if(a.k==='whiteFeather'&&S.civ?.[a.t]===53&&t.hp>0&&!t.ld)t.whiteSlowUntil=Math.max(t.whiteSlowUntil||0,S.t+10);
   if(a.k==='liaoDao'&&S.civ?.[a.t]===52&&t.hp>0&&!t.ld){const wounds=t.liaoWounds||(t.liaoWounds=[]);if(wounds.length<128)wounds.push({team:a.t,left:3});}
   if(S.civ?.[t.t]===52&&S.tech?.[t.t]?.ut52&&(INFARM.has(t.k)||t.k==='skirm')&&a.hp>0){a.hp-=Math.max(0,hpBeforeHit-t.hp)*.25;finishCombatDeath(t,a);}
@@ -734,6 +736,7 @@ function queueIncendiaryDeath(ship){
 function finishCombatDeath(a,t){if(t.hp<=0&&!t.dead){t.dead=1;
  if(!t.s)queueIncendiaryDeath(t);
  if(!t.s)refundTupiDeath(t);
+ if(!t.s&&S.civ?.[a.t]===60&&S.tech?.[a.t]?.chronOdomantian&&isHostile(a.t,t.t)&&U[t.k]?.dmg>3&&(INFARM.has(a.k)||isMountedUnit(a.k)))S.res[a.t].g+=3;
  if(!t.s&&a.k==='tigerCav'&&S.civ?.[a.t]===54&&S.us.includes(a)&&a.hp>0&&isHostile(a.t,t.t)&&U[t.k]?.dmg>0&&!['vil','fish','trn','cart','cog','king'].includes(t.k)&&!(a.tigerKills>=4)){a.tigerKills=(a.tigerKills||0)+1;a.hp+=10;}
  if(!t.s&&jurchenThunderclap(t))jurchenBlast(t,t.x,t.y,1.2,6);
  if(t.s&&t.done&&S.civ?.[a.t]===48&&isHostile(a.t,t.t)){
@@ -987,6 +990,7 @@ function rangedAccuracy(a){
 // One live minimum-range rule drives both wind-up legality and retreat.
 function attackMinimumRange(u){
  let base=U[u.k]?.minR||0;
+ if(u.k==='phalangite'&&S.civ?.[u.t]===59&&S.tech?.[u.t]?.chronPezhetairoi)base*=.5;
  if(u.k==='mang'&&S.tech?.[u.t]?.onager)base=3;
  else if(u.k==='scor')base=romanScorpionMinimumRange(u);
  const reduction=typeof uniqueTechnologyUnitBonus==='function'
@@ -1020,14 +1024,17 @@ function classicalNear(u,kind,radius){return S.us.some(v=>v!==u&&v.t===u.t&&v.k=
 function classicalArmorBonus(u,cls){
  const id=S.civ?.[u.t],tech=S.tech?.[u.t]||{};if(u.s||!(typeof isClassicalCivilization==='function'&&isClassicalCivilization(id)))return 0;
  if(u.k==='hoplite'&&classicalNear(u,'hoplite',2.4))return 1;
+ if(id===59&&cls==='p'&&LAND_SIEGE_WEAPONS.has(u.k))return 1;
  if(id===56&&cls==='p'&&tech.chronSparabaras&&classicalNear(u,'spear',3))return 1;
  return 0;
 }
-function classicalCounterBonus(a,target){const id=S.civ?.[a.t];return !target.s&&INFARM.has(target.k)&&(id===56&&a.k==='persChariot'||id===57&&a.k==='strategos')?4:0;}
+function classicalCounterBonus(a,target){const id=S.civ?.[a.t];if(target.s)return 0;if(id===59&&a.k==='phalangite'&&isMountedUnit(target.k))return 6;if(id===60&&a.k==='rhomphaia'&&INFARM.has(target.k))return 3;return INFARM.has(target.k)&&(id===56&&a.k==='persChariot'||id===57&&a.k==='strategos')?4:0;}
 function classicalAttackBonus(a,target){
  const id=S.civ?.[a.t],tech=S.tech?.[a.t]||{};if(!(typeof isClassicalCivilization==='function'&&isClassicalCivilization(id)))return 0;
  let bonus=0;
- if(id===57&&U[a.k]?.dmg>3&&a.k!=='vil'&&classicalNear(a,'strategos',tech.chronTaxiarchs?6:4))bonus+=tech.chronTaxiarchs&&U[a.k].rng<2?2:1;
+ if(id===59&&a.k==='companion'&&tech.chronSarissophoroi&&S.us.includes(a)&&S.t>=(a.companionChargeAt||0)&&!target.s){bonus+=5;a.companionChargeAt=S.t+12}
+ if(id===61&&a.k==='pattiyodha'&&!target.s&&Math.hypot(a.x-target.x,a.y-target.y)<2.2)bonus+=tech.chronLeafShafts?6:3;
+  if(id===57&&U[a.k]?.dmg>3&&a.k!=='vil'&&classicalNear(a,'strategos',tech.chronTaxiarchs?6:4))bonus+=tech.chronTaxiarchs&&U[a.k].rng<2?2:1;
  if(id===57&&a.k==='skirm'&&a.classicalCharge===true&&tech.chronIphicratean)bonus+=3;
  if(id===58&&tech.chronXyphos&&['hoplite','gal'].includes(a.k)){
   let nearby=0;for(const enemy of S.us)if(enemy.hp>0&&!enemy.ld&&isHostile(a.t,enemy.t)&&U[enemy.k]?.dmg>3&&Math.hypot(a.x-enemy.x,a.y-enemy.y)<=4&&++nearby>=4)break;
@@ -1090,7 +1097,7 @@ function buildingSight(b,world=S){
  const teamSight=b?.k==='outpost'?civilizationTeamBonusAdd(b.t,'outpostSight',world):
   b?.k==='dock'?civilizationTeamBonusAdd(b.t,'dockSight',world):0;
  const tech=world?.tech?.[b?.t]||{};
- return base+teamSight+(b?.k==='tc'&&world?.civ?.[b.t]===10?7:0)+(b?arrowSightBonus(b,world):0)+(tech.townWatch?4:0)+(tech.townPatrol&&tech.townWatch?4:0);
+ return base+teamSight+(b?civilizationTeamBonusAdd(b.t,'buildingSight',world):0)+(b?.classicalFortified?3:0)+(b?.k==='tc'&&world?.civ?.[b.t]===10?7:0)+(b?arrowSightBonus(b,world):0)+(tech.townWatch?4:0)+(tech.townPatrol&&tech.townWatch?4:0);
 }
 function fireLanceReady(a){
  return a.k==='fireLancer'&&(a.fireLanceReadyAt===undefined||S.t>=a.fireLanceReadyAt);
@@ -1102,7 +1109,7 @@ function hearthJavelinTarget(a,t){return hearthReady(a)&&t&&!t.s&&t.hp>0&&!t.ld&
 function jomsvikingTorchTarget(a,t){return a.k==='jomsviking'&&t&&t.hp>0&&!t.ld&&(t.s||U[t.k]?.sh)&&isHostile(a.t,t.t)}
 function louChuanStone(a,t){return a.louStone!==undefined?a.louStone:!!(t&&(t.s||LAND_SIEGE_WEAPONS.has(t.k)))}
 function fireArcherLong(a,t){return !!(t&&(t.s||U[t.k]?.sh))}
-function attackRange(a){if(a.k==='fireArcher'&&fireArcherLong(a,a.tg))return 9+(eliteUniqueUnitUpgrade(a.k,a.t)?.range||0)+arrowBonus(a);if(a.k==='louChuan')return a.tg&&!louChuanStone(a,a.tg)?10:10+(S.tech?.[a.t]?.siegeEngineers&&siegeEngineersActive(a.t)?1:0);if(gothikonTarget(a,a.tg))return 4;
+function attackRange(a){if(a.k==='phalangite')return 2.5;if(a.k==='fireArcher'&&fireArcherLong(a,a.tg))return 9+(eliteUniqueUnitUpgrade(a.k,a.t)?.range||0)+arrowBonus(a);if(a.k==='louChuan')return a.tg&&!louChuanStone(a,a.tg)?10:10+(S.tech?.[a.t]?.siegeEngineers&&siegeEngineersActive(a.t)?1:0);if(gothikonTarget(a,a.tg))return 4;
  if(hearthJavelinTarget(a,a.tg))return 9;
  if(jomsvikingTorchTarget(a,a.tg))return 3;
  if(fireLanceReady(a))return eliteUniqueUnitUpgrade(a.k,a.t)?.chargeRange??U.fireLancer.chargeRange;
@@ -1254,7 +1261,8 @@ function launchProjectile(a,t){
   S.pj.push(shot,{...shot,a:{...shot.a},x:cl(a.x-dy/len*.12,0,W-.001),y:cl(a.y+dx/len*.12,0,H-.001),tx:cl(aim.tx-dy/len*.12,0,W-.001),ty:cl(aim.ty+dx/len*.12,0,H-.001)});
   return;
  }
- S.pj.push(shot);if(S.civ?.[a.t]===55)launchWuSittingTiger(shot);
+ S.pj.push(shot);if(S.civ?.[a.t]===60&&a.k==='skirm'&&S.tech?.[a.t]?.chronPeltasts&&!t.s){const dx=t.x-a.x,dy=t.y-a.y,len=Math.hypot(dx,dy)||1;const extra=S.us.find(e=>e!==t&&e.hp>0&&!e.ld&&isHostile(a.t,e.t)&&Math.hypot(e.x-t.x,e.y-t.y)<2&&(e.x-t.x)*dx+(e.y-t.y)*dy>0&&Math.abs((e.x-t.x)*dy-(e.y-t.y)*dx)/len<.65);if(extra)S.pj.push({...shot,t:extra,tx:extra.x,ty:extra.y,a:{...shot.a,classicalPeltast:true}})}
+ if(S.civ?.[a.t]===55)launchWuSittingTiger(shot);
  if(t.k==='w')return;
  if(S.civ?.[a.t]===53&&S.tech?.[a.t]?.ut53p&&['arc','xbow'].includes(a.k)){
   for(const side of [-1,1]){const dx=aim.tx-a.x,dy=aim.ty-a.y,len=Math.hypot(dx,dy)||1,spread=side*.18;S.pj.push({...shot,a:{...shot.a,shuBolt:true},tx:cl(aim.tx-dy/len*spread,0,W-.001),ty:cl(aim.ty+dx/len*spread,0,H-.001)});}
@@ -1356,6 +1364,7 @@ const hit=(a,t)=>{
   dmgT(a,t);
   ibirapemaSweep(a,t);
   if(splash)trampleAdjacentEnemies(a,t);
+  if(a.k==='sannahya'&&S.civ?.[a.t]===61&&!t.s&&isHostile(a.t,t.t))trampleAdjacentEnemies(a,t,S.tech?.[a.t]?.chronVadhavadha?6:3,S.tech?.[a.t]?.chronVadhavadha?1.3:.9);
   if(a.k==='persChariot'&&S.civ?.[a.t]===56&&!t.s&&isHostile(a.t,t.t))trampleAdjacentEnemies(a,t,4,S.tech?.[a.t]?.chronScythed?1.5:1);
   if(a.k==='knight'&&S.civ?.[a.t]===50&&S.tech?.[a.t]?.ut50&&!t.s&&isHostile(a.t,t.t))trampleAdjacentEnemies(a,t,5,.75);
    if(druzhina)trampleAdjacentEnemies(a,t,5,.75);

@@ -372,25 +372,33 @@ const hpbF=(t,k,v)=>{const T0=S.tech[t];T0.hpb=T0.hpb||{};T0.hpb[k]=(T0.hpb[k]||
 const CLASSICAL_BUILDINGS=new Set(['tc','house','mill','lumber','mine','farm','bar','rng','stable','smith','siege','market','dock','palisade','wall','gate','tower','castle','monastery','univ','outpost','wonder']);
 const CLASSICAL_BASE_TRAIN=Object.freeze({
  tc:['vil'],bar:['mil','spear'],rng:['arc','skirm'],stable:['scout','knight'],siege:['ram','mang','scor'],
- monastery:['mon'],market:['cart'],dock:['fish','gal','fire','hulk','trn','cog'],castle:[]
+ monastery:['mon'],market:['cart'],dock:['fish','gal','fire','hulk','trn','cog','lembos'],castle:[]
 });
 function classicalTrainables(kind,id,tech={}){
  if(!CLASSICAL_BUILDINGS.has(kind))return [];
  const result=[...(CLASSICAL_BASE_TRAIN[kind]||[])];
- if(kind==='bar'&&id!==56)result.push('hoplite');
+ if(kind==='bar'&&[57,58,60].includes(id))result.push('hoplite');
+ if(kind==='bar'&&id===59)result.push('phalangite');
  if(kind==='rng'&&tech.xbow){const i=result.indexOf('arc');if(i>=0)result[i]='xbow'}
  if(kind==='rng'&&id===56)result.push('cavarch');
  if(kind==='stable'&&id===56)result.push('camel','persChariot');
+ if(kind==='stable'&&id===61)result.push('sannahya');
  if(kind==='stable'&&id===58)return result.filter(k=>k!=='knight');
  if(kind==='castle')result.push(CIV[id].uu);
  return result;
 }
 const CLASSICAL_RESEARCH_KEYS=new Set(['loom','wheel','handcart','gath','carry','townWatch','townPatrol','coll','plow','crop','axe','saw','gmine','smine','mn','wd','man','longs','twohand','champ','pike','halb','squires','arson','xbow','arb','thumb','lcav','huss','cavl','pala','blood','husb','forging','ironCasting','blastFurnace','atkR','bodkin','atkR2','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3','mas','arch','bal','siegeEngineers','cartography','caravan','guilds','faith','sanctity','fervor','redemption','atonement','heresy','devotion','herbalMedicine','navalAtk','navalHull','galleon','fastFire','cons','hoardings']);
-function classicalResearchList(b,id){
+function classicalResearchList(b,id,world={civ:[id]}){
  if(!CLASSICAL_BUILDINGS.has(b.k))return [];
  const list=(B[b.k]?.rs||[]).filter(k=>CLASSICAL_RESEARCH_KEYS.has(k)&&!(id===57&&['pala','huss'].includes(k))&&!(id===58&&['cavl','pala'].includes(k)));
  if(b.k==='castle')list.push(CIV[id].ut.k,CIV[id].ut2.k,CIV[id].elite.k,...Object.keys(CLASSICAL_ALTERNATIVES).filter(k=>CLASSICAL_ALTERNATIVES[k].civ===id&&CLASSICAL_ALTERNATIVES[k].exclusive));
- if(b.k==='bar'&&id!==56)list.push('eliteHoplite');
+ if(b.k==='bar'&&[57,58,60].includes(id))list.push('eliteHoplite');
+ if(b.k==='bar'&&id===59)list.push('elitePhalangite');
+ if(b.k==='stable'&&id===61)list.push('eliteSannahya');
+ if(b.k==='bar'&&id===60)list.push('chronBattleDrills');
+ if(id===59&&['bar','rng','stable'].includes(b.k))list.push('macDoctrine');
+ if(b.k==='outpost'&&(id===59||world.civ?.some((c,t)=>c===59&&world.dip?.[b.t]?.[t]==='ally')))list.push('macFortOutpost');
+ if(b.k==='castle'&&id===61)list.push('purEmplacement');
  if(b.k==='tc'&&id===56)list.push('persEconomicTown','persMilitaryTown','persDefensiveTown');
  if(b.k==='tc'&&id===57)list.push('athEconomicPolicy','athNavalPolicy','athMilitaryPolicy');
  return [...new Set(list)];
@@ -1212,7 +1220,7 @@ function intelligenceResearchMode(world=S){
 }
 const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civs})=>{
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
- if((typeof isClassicalCivilization==='function'&&isClassicalCivilization(index)))return classicalResearchList(b,index);
+ if((typeof isClassicalCivilization==='function'&&isClassicalCivilization(index)))return classicalResearchList(b,index,world);
  const naval=typeof navalOverhaulActive==='function'?navalOverhaulActive(index):index===27;
  const l=(B[b.k]?.rs||[]).filter(k=>(index!==51||!['onager','siegeOnager','eliteCgal','parthianTactics'].includes(k))&&(index!==55||!['siegeOnager','eliteCgal','cappedRam','siegeRam','crop','heavyCavArch'].includes(k))&&(index!==54||!['siegeOnager','eliteCgal'].includes(k))&&(index!==53||!['siegeOnager','heavyScorp','eliteCgal'].includes(k))&&(index!==52||!['onager','siegeOnager','eliteCgal','coll','plow','crop','heavyScorp'].includes(k))&&(index===52||!['domestication','pastoralism','transhumance'].includes(k))&&(![45,47,49,50].includes(index)||!['siegeOnager','paladin','eliteCgal'].includes(k))&&(b.k!=='settlement'||index===45||!['pike','halb','elsk'].includes(k))&&(!TE[k]?.miningResource||civilizationBuildingAllowed(b.k,b.t,civs))&&(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||ELITE_CANNON_GALLEON_CIVS.includes(index))&&
   (k!=='bombardTower'||BOMBARD_TOWER_CIVILIZATIONS.includes(index))&&

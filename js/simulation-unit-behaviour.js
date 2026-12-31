@@ -50,6 +50,9 @@ function tickWarriorPriestHealing(priest,dt){
  target.hp=Math.min(mhp(target),target.hp+healPerSecond*rate);
 }
 function upU(u,dt){if(u.redCliffs){tickRedCliffs(u,dt);if(u.hp<=0)return}if(u.liaoWounds?.length){tickLiaoWounds(u,dt);if(u.hp<=0)return}if(u.curare?.length){tickCurare(u,dt);if(u.hp<=0)return}const d=U[u.k];
+ if(u.hp>0&&!u.ld&&S.civ?.[u.t]===60&&u.k==='skirm'&&S.age?.[u.t]>=1)u.hp=Math.min(mhp(u),u.hp+(S.age[u.t]>=2?10:5)*dt/60);
+ if(u.hp>0&&!u.ld&&S.civ?.[u.t]===61&&S.age?.[u.t]>=2&&['scout','knight','sannahya','camel'].includes(u.k)&&u.hp<mhp(u)&&!S.us.some(e=>e.hp>0&&!e.ld&&isHostile(u.t,e.t)&&U[e.k]?.dmg>0&&Math.hypot(e.x-u.x,e.y-u.y)<10))u.hp=Math.min(mhp(u),u.hp+25*dt/60);
+ if(u.hp>0&&!u.ld&&typeof isClassicalCivilization==='function'&&isClassicalCivilization(S.civ?.[u.t])&&u.k!=='vil'&&U[u.k]?.dmg>0&&u.hp<mhp(u)){const heal=macedonianOutpostAura(u.t,u.x,u.y);if(heal)u.hp=Math.min(mhp(u),u.hp+heal*dt)}
  if(S.civ?.[u.t]===54&&S.tech?.[u.t]?.ut54&&u.hp>0&&!u.ld&&!d.hero&&!d.sh&&!LAND_SIEGE_WEAPONS.has(u.k)&&(INFARM.has(u.k)||ARCHARM.has(u.k)||isMountedUnit(u.k)))S.res[u.t].f+=.03*dt;
  u.cd-=dt;u.rp-=dt;if(u.o!=='a'&&u.wind>0){u.wind=0;u.windTarget=null}let tg=u.tg;if(u.k==='mon'){u.faith=Math.min(100,(u.faith??100)+dt*1.6*(S.tech[u.t].illumination?2:1)*(S.civ?.[u.t]===46?1.5:1));if(u.o!=='v')resetConversion(u);}if(u.ld)return;
 if(u.hp>0&&S.civ?.[u.t]===55&&INFARM.has(u.k)&&S.age?.[u.t]>0)u.hp=Math.min(mhp(u),u.hp+([0,10,15,30][S.age[u.t]]||0)*dt/60);
@@ -286,11 +289,13 @@ if(d2(u.x,u.y,tg)<=1.1){
  const rate=baseGatherRate(u,tg)*gm(u,tg);
  // Scale depletion per gatherer. Shared sources keep their original stock
  // and other kingdoms still harvest their own share at normal efficiency.
- const yieldFactor=(S.civ?.[u.t]===20?1.15:gothHunter(u,tg)?1.2:1)*(tg.k==='g'&&typeof civilizationTeamBonusFactor==='function'?civilizationTeamBonusFactor(u.t,'goldSourceYield'):1);
+ const yieldFactor=(S.civ?.[u.t]===20?1.15:gothHunter(u,tg)?1.2:1)*(S.civ?.[u.t]===61&&tg.k==='s'?1.3:1)*(tg.k==='g'&&typeof civilizationTeamBonusFactor==='function'?civilizationTeamBonusFactor(u.t,'goldSourceYield'):1);
  const consumed=Math.min(tg.amt,rate*(directFarm&&!tg.pasture?.95:1)*dt/yieldFactor);
  const gathered=consumed*yieldFactor;
  if(consumed>0)beginMeatHarvest(u,tg);
  tg.amt-=consumed;
+ if(u.k==='vil'&&S.civ?.[u.t]===60&&tg.an&&tg.k==='f')S.res[u.t].g+=gathered*.05;
+ if(u.k==='vil'&&S.civ?.[u.t]===61&&tg.k==='s')S.res[u.t].f+=gathered*.08;
  if(u.k==='vil'&&tg.k==='w'&&S.civ?.[u.t]===28&&S.tech[u.t]?.ut28p)
   S.res[u.t].g+=gathered*TE.ut28p.woodGoldRate;
  if(S.civ?.[u.t]===26&&u.k==='vil'&&tg.k==='f'&&!tg.an&&!tg.fm&&!tg.fi)

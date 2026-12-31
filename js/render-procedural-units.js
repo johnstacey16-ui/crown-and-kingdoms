@@ -8,7 +8,10 @@ Object.assign(MP,{
  immortalBow:{cloth:'#719077',pant:'#565d47',helm:'band',wpn:'bow',quiv:1,tab:1},
  strategos:{cloth:'#557fa2',pant:'#66513b',helm:'helm',wpn:'sword',shield:'round',cape:'#c6b68d',mail:1,tab:1},
  hippeus:{cloth:'#b48b4f',pant:'#66513b',helm:'great',wpn:'spear',shield:'round',cape:'#a33e36',mail:1,tab:1},
- polemarch:{cloth:'#b0935c',pant:'#5d4d3a',helm:'cone',wpn:'sword',shield:'round',cape:'#8c2d2c',mail:1,tab:1}
+ polemarch:{cloth:'#b0935c',pant:'#5d4d3a',helm:'cone',wpn:'sword',shield:'round',cape:'#8c2d2c',mail:1,tab:1},
+ phalangite:{cloth:'#b8a165',pant:'#6e5639',helm:'cone',wpn:'spear',shield:'round',mail:1,tab:1},
+ rhomphaia:{cloth:'#a37857',pant:'#4d3c2f',helm:'band',wpn:'sword',cape:'#7d5439',tab:1},
+ pattiyodha:{cloth:'#719569',pant:'#615237',helm:'band',wpn:'lbow',quiv:1,tab:1}
 });
 function man(g,k,tc,st,fr,sit){const o=MP[k]||MP.mil,ph=fr/4*6.2832,mv=st===1,lg=mv?Math.sin(ph)*4.5:0,bob=mv?Math.abs(Math.sin(ph))*1.4:0,hy=-28-bob,sw=st===2?(fr?1:0):0,wk=st===3?(fr?1:-1):0,E='#1a1410';
 if(o.cape)pg(g,[[-5,hy+4],[5,hy+4],[7,-6],[-7-lg*.3,-6]],shd(o.cape,.8),E,.6);
@@ -428,6 +431,15 @@ function paintSiegeTower(g,team,walking,frame){
 }
 function paintUnit(g,k,tc,st,fr,elite=false){
  if(k==='jian'&&elite){man(g,'jianBroken',tc,st,fr);return;}
+ if(k==='phalangite'){
+  g.save();man(g,k,tc,st,fr);g.strokeStyle='#816044';g.lineWidth=2.4;g.beginPath();g.moveTo(-4,-15);g.lineTo(st===2&&fr?36:30,-23);g.stroke();pg(g,[[29,-24],[36,-24],[30,-20]],'#ded5b8','#453b28',.6);g.restore();return;
+ }
+ if(k==='rhomphaia'){
+  g.save();man(g,k,tc,st,fr);pg(g,[[6,-17],[11,-29],[15,-35],[14,-25],[9,-16]],'#c5c9bb','#473a2b',.8);g.restore();return;
+ }
+ if(k==='companion'){g.save();mnt(g,'knight',tc,st,fr);g.fillStyle=tc;g.beginPath();g.moveTo(-5,-22);g.lineTo(-13,-13);g.lineTo(4,-11);g.fill();g.restore();return;}
+ if(k==='sannahya'){g.save();mnt(g,'batele',tc,st,fr);g.fillStyle=tc;g.fillRect(-12,-31,23,5);g.restore();return;}
+ if(k==='lembos'){g.save();shp(g,'gal',tc,st,fr);g.strokeStyle='#e9d9ab';g.lineWidth=2;g.beginPath();g.moveTo(7,-9);g.lineTo(21,-8);g.stroke();g.restore();return;}
  if(k==='persChariot'){
   const phase=st===1?Math.sin(fr*1.57):0;g.save();
   // Light horse-drawn scythed vehicle, with visible team cloth and bronze blades.

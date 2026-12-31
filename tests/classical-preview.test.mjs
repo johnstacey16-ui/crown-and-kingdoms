@@ -9,13 +9,13 @@ function fixture(civId=56,enemy=57,age=3){
  return sandbox.run;
 }
 
-test('Classical preview is a separate three-faction solo pool with unchanged medieval IDs and no mixed rivals',()=>{
+test('Classical preview is a separate six-faction solo pool with unchanged medieval IDs and no mixed rivals',()=>{
  const run=fixture(57,0);
  assert.equal(run('MEDIEVAL_CIV_COUNT'),56);
- assert.equal(run('CIV.length'),59);
- assert.equal(run('CIV.slice(56).map(c=>c.n).join()'),'Achaemenids,Athenians,Spartans');
+ assert.equal(run('CIV.length'),62);
+ assert.equal(run('CIV.slice(56).map(c=>c.n).join()'),'Achaemenids,Athenians,Spartans,Macedonians,Thracians,Puru');
  assert.equal(run("civilizationMatchPool(0).length"),56);
- assert.equal(run("civilizationMatchPool(56).join()"),'56,57,58');
+ assert.equal(run("civilizationMatchPool(56).join()"),'56,57,58,59,60,61');
  assert.equal(run("S.civ.every(id=>isClassicalCivilization(id))"),true);
  run("mode='setup';openCivilizations(true)");
  assert.equal(run("civilizationPicker.ids.every(id=>id===-1||isClassicalCivilization(id))"),true);
@@ -90,7 +90,7 @@ test('Spartan age rewards, early Elite Hoplites, infantry roles and commander au
 });
 
 test('Each classical preview rival recruits its real unique unit through the shared AI and legal queues',()=>{
- for(const [id,kind,hero] of [[56,'immortal','persChariot'],[57,'strategos','hoplite'],[58,'hippeus','hoplite']]){
+ for(const [id,kind,hero] of [[56,'immortal','persChariot'],[57,'strategos','hoplite'],[58,'hippeus','hoplite'],[59,'companion','phalangite'],[60,'rhomphaia','hoplite'],[61,'pattiyodha','sannahya']]){
   const run=fixture(id===56?57:56,id,3);
   run(`globalThis.aiHome=tcOf(1);for(let i=0;i<7;i++)put(1,'house',aiHome.x-4-(i%3)*3,aiHome.y+5+Math.floor(i/3)*3);globalThis.aiCastle=put(1,'castle',aiHome.x-6,aiHome.y+6);globalThis.aiBar=put(1,'bar',aiHome.x-9,aiHome.y+3);globalThis.aiStable=put(1,'stable',aiHome.x-10,aiHome.y+9);S.res[1]={f:4000,w:4000,g:4000,s:1000};`);
   assert.ok(run('!!aiCastle&&!!aiBar&&!!aiStable'),'the seeded rival has real reachable production buildings');
@@ -113,4 +113,51 @@ test('Classical combat handles Spartan counter resistance, Persian trample and p
  run("globalThis.bad=JSON.parse(localStorage.getItem('classical-combat'));bad.tech[1].chronPelLeague=1;localStorage.setItem('classical-corrupt',JSON.stringify(bad));globalThis.originalWorld=S");
  assert.equal(run("loadG(false,'classical-corrupt')"),false,'conflicting exclusive reforms are invalid even in a save');
  assert.equal(run('S===originalWorld'),true);
+});
+
+test('Macedonian recruitment doctrines, fortified outposts and pike/charge mechanics are paid and local',()=>{
+ const run=fixture(59,56,3);
+ run("globalThis.bar=addB(0,'bar',20,20,true);globalThis.out=addB(0,'outpost',24,24,true);globalThis.castle=addB(0,'castle',18,25,true);globalThis.cavalry=addU(0,'companion',23,24);globalThis.pike=addU(0,'phalangite',20,24);globalThis.rate=trainRate(bar,'phalangite');globalThis.hp=out.hp");
+ assert.equal(run("trOf(bar).includes('phalangite')&&trOf(castle).includes('companion')"),true);
+ assert.equal(run("research(bar,'macDoctrine')&&research(out,'macFortOutpost')"),true);
+ run("upB(bar,TE.macDoctrine.t+1);upB(out,TE.macFortOutpost.t+1)");
+ assert.equal(run('bar.classicalDoctrine'),1);assert.equal(run('out.classicalFortified'),1);assert.ok(run('out.hp>hp'));
+ assert.ok(run("trainRate(bar,'phalangite')>rate"));assert.ok(run("macedonianOutpostAura(0,cavalry.x,cavalry.y)>0"));
+ assert.equal(run("research(bar,'macDoctrine')"),false);
+ assert.equal(run("research(castle,'chronSarissophoroi')"),true);run("upB(castle,TE.chronSarissophoroi.t+1)");
+ assert.equal(run("research(castle,'chronPezhetairoi')"),false);
+ run("globalThis.enemy=addU(1,'mil',25,24);globalThis.before=enemy.hp;dmgT(cavalry,enemy);globalThis.charged=before-enemy.hp;globalThis.enemy=addU(1,'mil',26,24);globalThis.before=enemy.hp;dmgT(cavalry,enemy)");
+ assert.ok(run('charged>before-enemy.hp'),'charge applies once, then recharges');
+ assert.equal(run('attackRange(pike)'),2.5);assert.ok(run('attackMinimumRange(pike)>0'));
+ assert.equal(run("saveG(false,'macedonian-outpost')&&loadG(false,'macedonian-outpost')"),true);
+ assert.equal(run("S.bs.find(b=>b.k==='outpost'&&b.t===0).classicalFortified"),1);
+});
+
+test('Thracian free Elite Skirmishers, raiding choices, resource dropsites and recovery are active',()=>{
+ const run=fixture(60,59,3);
+ assert.ok(run('S.tech[0].elsk'));
+ run("globalThis.castle=addB(0,'castle',20,20,true);globalThis.tower=addB(0,'tower',15,15,true);globalThis.sk=addU(0,'skirm',23,20);sk.hp-=10;globalThis.hp=sk.hp;globalThis.worker=addU(0,'vil',16,16);worker.ct='w'");
+ assert.equal(run('dropoffCompatible(worker,tower)'),true);run('upU(sk,1)');assert.ok(run('sk.hp>hp'));
+ assert.equal(run("trOf(castle).includes('rhomphaia')"),true);
+ assert.equal(run("research(castle,'chronOdomantian')"),true);run("upB(castle,TE.chronOdomantian.t+1)");
+ assert.equal(run("research(castle,'chronDii')"),false);
+ run("globalThis.a=addU(0,'rhomphaia',20,24);globalThis.e=addU(1,'mil',21,24);e.hp=1;globalThis.gold=S.res[0].g;dmgT(a,e)");
+ assert.ok(run('S.res[0].g>gold'));
+ assert.equal(run("research(castle,'chronBessian')"),true);run("upB(castle,TE.chronBessian.t+1);globalThis.e=addU(1,'mil',21,24);dmgT(a,e)");
+ assert.equal(run('e.obuchArmorShred'),1);
+});
+
+test('Puru elephants, point-blank longbows, Lembos age bonus and Fort emplacements have real effects',()=>{
+ const run=fixture(61,59,3);
+ run("globalThis.castle=addB(0,'castle',20,20,true);globalThis.stable=addB(0,'stable',17,20,true);globalThis.dock=addB(0,'dock',23,20,true);globalThis.elephant=addU(0,'sannahya',21,24);globalThis.archer=addU(0,'pattiyodha',23,24);elephant.hp-=10;globalThis.before=elephant.hp");
+ assert.ok(run("trOf(stable).includes('sannahya')&&trOf(castle).includes('pattiyodha')&&trOf(dock).includes('lembos')"));
+ assert.ok(run("unitTrainingCost(0,'lembos').w<U.lembos.cost.w"));assert.equal(run("unitBaseAttack('lembos',0)"),run('U.lembos.dmg')+3);
+ run('upU(elephant,1)');assert.ok(run('elephant.hp>before'));
+ run("globalThis.enemy=addU(1,'mil',24,24);globalThis.near=classicalAttackBonus(archer,enemy);enemy.x=30");
+ assert.ok(run('near>classicalAttackBonus(archer,enemy)'));
+ assert.equal(run("research(castle,'chronSkandhavaras')"),true);run("upB(castle,TE.chronSkandhavaras.t+1)");
+ assert.equal(run("research(castle,'purEmplacement')"),true);run("upB(castle,TE.purEmplacement.t+1)");
+ assert.equal(run('castle.classicalEmplacement'),1);
+ assert.equal(run("saveG(false,'puru-fort')&&loadG(false,'puru-fort')"),true);
+ assert.equal(run("S.bs.find(b=>b.t===0&&b.k==='castle').classicalEmplacement"),1);
 });

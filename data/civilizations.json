@@ -1642,6 +1642,39 @@
           "rulepack": "chronicles",
           "implementation": "partial",
           "reference": "https://www.ageofempires.com/games/aoeiide/civilizations/spartans/"
+      },
+      {
+          "id": 59,
+          "name": "Macedonians",
+          "uniqueUnit": "companion",
+          "uniqueTechnology": "chronVeteranChiliarchs",
+          "secondUniqueTechnology": "chronPezhetairoi",
+          "eliteUpgrade": "eliteCompanion",
+          "rulepack": "chronicles",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/games/aoeiide/chronicles-alexander-the-great/"
+      },
+      {
+          "id": 60,
+          "name": "Thracians",
+          "uniqueUnit": "rhomphaia",
+          "uniqueTechnology": "chronOdomantian",
+          "secondUniqueTechnology": "chronBessian",
+          "eliteUpgrade": "eliteRhomphaia",
+          "rulepack": "chronicles",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/games/aoeiide/chronicles-alexander-the-great/"
+      },
+      {
+          "id": 61,
+          "name": "Puru",
+          "uniqueUnit": "pattiyodha",
+          "uniqueTechnology": "chronVadhavadha",
+          "secondUniqueTechnology": "chronVedic",
+          "eliteUpgrade": "elitePattiyodha",
+          "rulepack": "chronicles",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/games/aoeiide/chronicles-alexander-the-great/"
       }
   ]
 }

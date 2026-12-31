@@ -96,9 +96,9 @@ const ARCHARM=new Set(['fireArcher','xianbei','grenadier','blackwood','guecha','
 const CAVARM=new Set(['sunJian','tigerCav','caoCao','warChariot','heiGuang','ironPagoda','jarl','kona','bolas','scout','knight','camel','mamel','cata','ele','mgd','eled','conq','boyar','tarkan','batele','ballistaEle','konnik','keshik','steppe','flamecamel','leitis','coust','winged','centurion','ratha','rathaM','shrivamsha','camelscout','monaspa']);
 Object.assign(MA,{boyar:3,tarkan:1,huskarl:1,kamayuk:1,huszar:1,wagon:0,serjeant:1,obuch:2,husswagon:1,houfnice:0,urumi:1,composite:1,centurion:2,legionary:2,thirisadai:2,ratha:3,rathaM:3,chakram:0,shrivamsha:0,camelscout:0,monaspa:3,warpriest:1});Object.assign(PRA,{boyar:3,tarkan:3,huskarl:6,kamayuk:2,huszar:2,wagon:2,jaguar:1,gbeto:1,serjeant:2,obuch:2,husswagon:6,houfnice:0,urumi:0,centurion:3,legionary:2,thirisadai:11,ratha:1,rathaM:1,chakram:1,shrivamsha:1,camelscout:0,monaspa:2,warpriest:1});
 
-for(const kind of ['hoplite','immortal','strategos','hippeus','polemarch'])INFARM.add(kind);ARCHARM.add('immortalBow');CAVARM.add('persChariot');
-Object.assign(MA,{hoplite:2,immortal:1,immortalBow:1,persChariot:1,strategos:2,hippeus:2,polemarch:2});
-Object.assign(PRA,{hoplite:2,immortal:1,immortalBow:1,persChariot:1,strategos:2,hippeus:2,polemarch:2});
+for(const kind of ['hoplite','immortal','strategos','hippeus','polemarch','phalangite','rhomphaia'])INFARM.add(kind);for(const kind of ['immortalBow','pattiyodha'])ARCHARM.add(kind);for(const kind of ['persChariot','companion','sannahya'])CAVARM.add(kind);
+Object.assign(MA,{hoplite:2,immortal:1,immortalBow:1,persChariot:1,strategos:2,hippeus:2,polemarch:2,phalangite:2,companion:2,rhomphaia:0,sannahya:1,pattiyodha:0,lembos:1});
+Object.assign(PRA,{hoplite:2,immortal:1,immortalBow:1,persChariot:1,strategos:2,hippeus:2,polemarch:2,phalangite:2,companion:2,rhomphaia:1,sannahya:3,pattiyodha:1,lembos:1});
 /* ===== MAIN LOOP (fixed 30Hz step, clamped delta for tab suspension) ===== */
 /* Runtime exceptions used to be painted as a thin red strip while the same failing simulation kept running every frame. Halt immediately and expose useful diagnostics instead of repeatedly executing a broken step. */
 let CK_ERR=null;

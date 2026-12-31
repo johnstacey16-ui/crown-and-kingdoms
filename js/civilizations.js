@@ -262,6 +262,21 @@ CIV.push(
   ut2:{k:'chronKrypteia',n:'Krypteia',cost:{f:450,g:350},t:45,age:3,fx:t=>{}},
   elite:{k:'eliteHippeus',n:'Elite Hippeus',cost:{f:750,g:650},t:45,age:3,hpb:{hippeus:25},atkb:{hippeus:2}}}
 );
+// Alexander-era extension of the same original Classical solo preview.
+CIV.push(
+ {n:'Macedonians',uu:'companion',ruleset:'classical',teamEconomic:{fortifiedOutposts:true},d:'Classical preview • Phalangites use a long pike and minimum range. Companion Cavalry lead charges. Military recruitment doctrines and Fortified Outposts support the army; cavalry share infantry armour and siege hits structures harder.',
+  fx:t=>{},ut:{k:'chronVeteranChiliarchs',n:'Veteran Chiliarchs',cost:{f:350,g:250},t:40,age:2,fx:t=>{}},
+  ut2:{k:'chronPezhetairoi',n:'Pezhetairoi',cost:{f:500,g:350},t:45,age:3,fx:t=>{}},
+  elite:{k:'eliteCompanion',n:'Elite Companion Cavalry',cost:{f:850,g:700},t:50,age:3,hpb:{companion:20},atkb:{companion:2}}},
+ {n:'Thracians',uu:'rhomphaia',ruleset:'classical',teamEconomic:{buildingSight:3},d:'Classical preview • Fast Rhomphaia Warriors, free Elite Skirmisher upgrade and recovering Skirmishers. Hunters and shepherds generate gold; paid raiding reforms reward kills, building damage or armour-stripping attacks.',
+  fx:t=>{},ut:{k:'chronOdomantian',n:'Odomantian Raiders',cost:{f:300,g:250},t:40,age:2,fx:t=>{}},
+  ut2:{k:'chronBessian',n:'Bessian Metalworking',cost:{f:500,g:350},t:45,age:3,fx:t=>{}},
+  elite:{k:'eliteRhomphaia',n:'Elite Rhomphaia Warrior',cost:{f:700,g:550},t:45,age:3,hpb:{rhomphaia:15},atkb:{rhomphaia:2}}},
+ {n:'Puru',uu:'pattiyodha',ruleset:'classical',teamEconomic:{cartSpeed:1.15},d:'Classical preview • Stone mining supplies extra food and depletes deposits more slowly. Sannahya elephants and Pattiyodha Longbowmen excel in close-combat support; stable troops recover away from enemies. Lembos gain a cheaper hull and stronger attack with age.',
+  fx:t=>{},ut:{k:'chronVadhavadha',n:'Vadhavadha',cost:{f:350,g:300},t:40,age:2,fx:t=>{}},
+  ut2:{k:'chronVedic',n:'Vedic Teachings',cost:{f:500,g:400},t:45,age:3,fx:t=>{}},
+  elite:{k:'elitePattiyodha',n:'Elite Pattiyodha Longbowman',cost:{f:750,g:650},t:45,age:3,hpb:{pattiyodha:10},atkb:{pattiyodha:2}}}
+);
 const CLASSICAL_ALTERNATIVES=Object.freeze({
  chronReed:{n:'Reed Arrows',cost:{f:250,g:200},t:40,age:2,exclusive:'chronSparabaras',civ:56},
  chronKarda:{n:'Karda',cost:{f:400,g:350},t:45,age:3,exclusive:'chronScythed',civ:56,hpb:{mil:10,spear:10,arc:10,xbow:10,immortal:10,immortalBow:10}},
@@ -275,13 +290,26 @@ const CLASSICAL_ALTERNATIVES=Object.freeze({
  persEconomicTown:{n:'Economic Town Centre',cost:{w:150,g:75},t:25,age:1,townRole:'economic',civ:56},
  persMilitaryTown:{n:'Military Town Centre',cost:{w:150,g:75},t:25,age:1,townRole:'military',civ:56},
  persDefensiveTown:{n:'Defensive Town Centre',cost:{w:100,s:100},t:25,age:1,townRole:'defensive',civ:56},
- eliteHoplite:{n:'Elite Hoplite',cost:{f:700,g:500},t:45,age:3,civs:[57,58],hpb:{hoplite:20},atkb:{hoplite:2}}
+ chronEnds:{n:'Ends of the World',cost:{f:350,g:250},t:40,age:2,exclusive:'chronVeteranChiliarchs',civ:59},
+ chronSarissophoroi:{n:'Sarissophoroi',cost:{f:500,g:350},t:45,age:3,exclusive:'chronPezhetairoi',civ:59},
+ chronDii:{n:'Dii Plunderers',cost:{f:300,g:250},t:40,age:2,exclusive:'chronOdomantian',civ:60},
+ chronPeltasts:{n:'Peltasts',cost:{f:500,g:350},t:45,age:3,exclusive:'chronBessian',civ:60},
+ chronLeafShafts:{n:'Leaf-Headed Shafts',cost:{f:350,g:300},t:40,age:2,exclusive:'chronVadhavadha',civ:61},
+ chronSkandhavaras:{n:'Skandhavaras',cost:{f:500,g:400},t:45,age:3,exclusive:'chronVedic',civ:61},
+ macDoctrine:{n:'Recruitment Doctrine',cost:{w:100,g:75},t:25,age:1,siteDoctrine:true,civ:59},
+ macFortOutpost:{n:'Fortified Outpost',cost:{w:75,s:50},t:20,age:1,fortifiedOutpost:true},
+ purEmplacement:{n:'Fort Emplacement',cost:{w:100,s:100},t:25,age:3,fortEmplacement:true,civ:61,pre:'chronSkandhavaras'},
+ elitePhalangite:{n:'Elite Phalangite',cost:{f:750,g:550},t:45,age:3,hpb:{phalangite:20},atkb:{phalangite:2},civs:[59]},
+ eliteSannahya:{n:'Elite Sannahya',cost:{f:850,g:650},t:50,age:3,hpb:{sannahya:40},atkb:{sannahya:3},civs:[61]},
+ chronBattleDrills:{n:'Battle Drills',cost:{f:250,g:150},t:40,age:3,civs:[60]},
+ eliteHoplite:{n:'Elite Hoplite',cost:{f:700,g:500},t:45,age:3,civs:[57,58,60],hpb:{hoplite:20},atkb:{hoplite:2}}
 });
 Object.assign(TE,CLASSICAL_ALTERNATIVES);
 function classicalResearchConflict(key,team,techs=S?.tech,buildings=S?.bs){
  const alt=CLASSICAL_ALTERNATIVES[key]?.exclusive||Object.keys(CLASSICAL_ALTERNATIVES).find(k=>CLASSICAL_ALTERNATIVES[k].exclusive===key);
  return !!(alt&&(techs?.[team]?.[alt]||(buildings||[]).some(b=>b.t===team&&b.hp>0&&b.rs?.k===alt)));
 }
+function macedonianOutpostAura(team,x,y,world=S){let best=0;for(const b of world.bs||[])if(b.kind!=='none'&&b.k==='outpost'&&b.done&&b.hp>0&&b.classicalFortified&&(b.t===team||world.dip?.[b.t]?.[team]==='ally')){const enhanced=world.civ?.[b.t]===59&&world.tech?.[b.t]?.chronEnds;if(Math.hypot(x-b.x-b.s/2,y-b.y-b.s/2)<=(enhanced?8:6))best=Math.max(best,enhanced?.8:.5)}return best}
 function classicalTownAura(team,x,y,role,world=S){return world?.civ?.[team]===56&&(world.bs||[]).some(b=>b.t===team&&b.k==='tc'&&b.done&&b.hp>0&&b.classicalTownRole===role&&Math.hypot(x-b.x-b.s/2,y-b.y-b.s/2)<=10);}
 function classicalPolicy(team,world=S){
  if(world?.civ?.[team]!==57)return null;
@@ -310,7 +338,9 @@ function uniqueTechnologyRangeBonus(kind,team,world=S){
  * Research is authorized through rsOf; these helpers only read the team's
  * confirmed research and matching unique unit. */
 function eliteUniqueUnitUpgrade(k,t,world=S){
- if(k==='hoplite')return [57,58].includes(world?.civ?.[t])&&world?.tech?.[t]?.eliteHoplite?TE.eliteHoplite:null;
+ if(k==='hoplite')return [57,58,60].includes(world?.civ?.[t])&&world?.tech?.[t]?.eliteHoplite?TE.eliteHoplite:null;
+ if(k==='phalangite')return world?.civ?.[t]===59&&world.tech?.[t]?.elitePhalangite?TE.elitePhalangite:null;
+ if(k==='sannahya')return world?.civ?.[t]===61&&world.tech?.[t]?.eliteSannahya?TE.eliteSannahya:null;
  if(k==='heiGuang')return world?.tech?.[t]?.heavyHeiGuang&&REGIONAL_UNIT_ACCESS.some(r=>r.unit===k&&r.civilizations.includes(world.civ?.[t]))?TE.heavyHeiGuang:null;
  if(k==='ibirapema')return world?.civ?.[t]===47&&world?.tech?.[t]?.eliteIbirapema?TE.eliteIbirapema:null;
  if(k==='templeGuard')return world?.civ?.[t]===46&&world?.tech?.[t]?.eliteTempleGuard?TE.eliteTempleGuard:null;

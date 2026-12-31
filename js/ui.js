@@ -174,6 +174,14 @@ function treeCtl(){
 }
 // Supplement command tooltips for effects applied by simulation rules.
 const TREE_EFFECTS={
+ chronVeteranChiliarchs:'Recruitment Doctrines give 33% more training speed.',chronEnds:'Fortified Outposts gain larger healing auras.',
+ chronPezhetairoi:'Phalangite minimum range is halved.',chronSarissophoroi:'Companion Cavalry gain a speed and damage charge.',
+ chronOdomantian:'Infantry and cavalry earn gold from hostile military kills.',chronDii:'Spearmen, infantry and Rhomphaia Warriors gain resources from building damage.',
+ chronBessian:'Melee infantry and cavalry strip armour from enemy troops.',chronPeltasts:'Skirmisher javelins pierce to a target behind the first.',
+ chronVadhavadha:'Sannahya elephant trample is stronger and wider.',chronLeafShafts:'Pattiyodha Longbowmen deal extra damage at close range.',
+ chronVedic:'Each paid Academy technology adds 2% villager work rate, up to 20%.',chronSkandhavaras:'Unlock Emplacements at individual Forts.',
+ macDoctrine:'This production building recruits military 15% faster.',macFortOutpost:'Upgrade this Outpost into a defensive healing position.',purEmplacement:'Upgrade this Fort to gain another arrow and extra range.',
+ elitePhalangite:'Phalangites gain health and attack.',eliteSannahya:'Sannahyas gain health and attack.',eliteCompanion:'Companions gain health and attack.',eliteRhomphaia:'Rhomphaia Warriors gain health and attack.',elitePattiyodha:'Pattiyodha Longbowmen gain health and attack.',chronBattleDrills:'Infantry move 10% faster.',
  chronSparabaras:'Nearby Spearmen grant pierce armour. Excludes Reed Arrows.',
  chronScythed:'Persian Chariots trample a wider radius. Excludes Karda.',
  chronReed:'Bowmen, ranged Immortals and Galleys attack faster. Excludes Sparabaras.',

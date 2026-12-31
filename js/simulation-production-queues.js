@@ -33,6 +33,7 @@ function unitTrainingUnlock(b,kind,world=S){
 }
 function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip,world=S){
  let cost=baseUnitTrainingCost(team,kind,civs,techs,ages,dip);
+ if(civs?.[team]===61&&kind==='lembos')cost=Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.ceil(n*.9)]));
  if(civs?.[team]===57&&classicalPolicy(team,{civ:civs,tech:techs})==='naval'&&U[kind]?.sh)cost=Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.ceil(n*.85)]));
  if(civs?.[team]===57&&kind==='hoplite'&&techs?.[team]?.chronEisphora){const shifted=Math.floor((cost.g||0)*.5);cost={...cost,g:(cost.g||0)-shifted,f:(cost.f||0)+shifted};}
  if(cost.w&&U[kind]?.sh&&typeof navalUniversityTechActive==='function'&&navalUniversityTechActive(team,'shipwright',{civ:civs,tech:techs}))cost={...cost,w:Math.round(cost.w*.8)};

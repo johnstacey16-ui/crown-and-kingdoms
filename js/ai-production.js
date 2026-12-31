@@ -163,7 +163,7 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
   if(!options.length)continue;
 
   let choice=['mercKipchak','siegeTower','petard'].find(k=>options.includes(k));
-  if(!choice&&(typeof isClassicalCivilization==='function'&&isClassicalCivilization(S.civ?.[t]))){const unique=CIV[S.civ[t]].uu;if(options.includes(unique)&&total(unique)<4)choice=unique;else if(options.includes('hoplite')&&total('hoplite')<8)choice='hoplite';else if(options.includes('persChariot')&&total('persChariot')<4)choice='persChariot';}
+  if(!choice&&(typeof isClassicalCivilization==='function'&&isClassicalCivilization(S.civ?.[t]))){const unique=CIV[S.civ[t]].uu;if(options.includes(unique)&&total(unique)<4)choice=unique;else if(options.includes('hoplite')&&total('hoplite')<8)choice='hoplite';else if(options.includes('phalangite')&&total('phalangite')<8)choice='phalangite';else if(options.includes('sannahya')&&total('sannahya')<4)choice='sannahya';else if(options.includes('persChariot')&&total('persChariot')<4)choice='persChariot';}
   if(!choice&&raidTarget&&total('tarkan')<3&&options.includes('tarkan'))choice='tarkan';
   if(!choice&&b.k==='dock'){
    choice=aiDockTrainingChoice(t,options,humanShips,owned,total);
