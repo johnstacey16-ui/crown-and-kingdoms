@@ -97,6 +97,7 @@ function buildingBaseMaximum(t,k){
 }
 function buildingMaximum(t,k){
  const base=buildingBaseMaximum(t,k);
+ if(typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[t]))return base+romeKindAdd(t,'buildingHP',k)+(k==='house'?civilizationTeamBonusAdd(t,'romeHouseHP'):0);
  return k==='palisade'?Math.round(base*(1+civilizationTeamBonusAdd(t,'palisadeHealth'))):base;
 }
 // Recompute from the catalogue so repeated grants and advanced starts never stack.
@@ -126,6 +127,7 @@ function addB(t,k,x,y,done){const d=B[k],mh=buildingMaximum(t,k),
  b={netId:nextNetworkEntityId('b'),t,k,x,y,s:d.s,hp:done?mh:1,mh,pr:done?d.bt:0,done:!!done,q:[]};
  if(!done&&k==='tc'&&S.civ?.[t]===31&&S.age[t]===1)b.buildTime=CUMAN_FEUDAL_TOWN_CENTRE_TIME;
  S.bs.push(b);
+ if(done&&typeof romeFreeSiteResearch==='function')romeFreeSiteResearch(b);
  if(k==='tc')grantLithuanianTownFood(b);if(done)grantSaxonDropsite(b);
  for(let j=0;j<b.s;j++)for(let i=0;i<b.s;i++)S.g[(y+j)*W+x+i]=1;if(k==='gate')S.gt[y*W+x]=t+1;
  if(done&&k==='mill'&&S.civ?.[t]===0)grantFrankishMillResearch(t);

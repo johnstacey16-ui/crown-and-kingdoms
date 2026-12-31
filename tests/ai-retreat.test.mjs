@@ -72,7 +72,7 @@ test('shelter proximity no longer grants free hit-point healing',()=>{
 });
 
 test('retreating units are excluded from coordinated AI attack waves',()=>{
- assert.match(ai,/else if\(!u\.ld&&!U\[u\.k\]\.sh&&u\.k!=='scout'&&u\.k!=='king'&&u\.k!=='cart'&&!u\.retreating\)arm\.push\(u\)/);
+ assert.match(ai,/else if\(!u\.ld&&!U\[u\.k\]\.sh&&u\.k!=='scout'&&u\.k!=='rorScout'&&u\.k!=='king'&&u\.k!=='cart'&&!u\.retreating\)arm\.push\(u\)/);
  assert.match(aiOffence,/\(A\.wu\|\|\[\]\)\.filter\(u=>u&&u\.t===t&&u\.hp>0&&!u\.ld&&u\.k!=='mon'&&!u\.retreating/);
 });
 

@@ -1144,7 +1144,7 @@ test('Hunnic AI pays for a Stable raiding group against scouted enemy economy an
 test('Bloodlines covers the full mounted roster across training, wounds and saved games',()=>{
  const {run,storage}=fixture();
  run(`S.civ=[38,33];S.age=[1,1];globalThis.stable=addB(0,'stable',35,35,true);
- globalThis.riders=Object.keys(U).filter(isMountedUnit);
+ globalThis.riders=Object.keys(U).filter(k=>!k.startsWith('ror')&&isMountedUnit(k));
  globalThis.troops=riders.filter(k=>!['persChariot','companion','sannahya'].includes(k)).map((k,i)=>addU(0,k,12+i,40));
  troops.forEach(u=>u.hp-=5);globalThis.original=troops.map(u=>u.hp);
  globalThis.footsoldier=addU(0,'footkonnik',18,42)`);

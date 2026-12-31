@@ -76,6 +76,7 @@ const HUNNIC_SETTLEMENT=Object.freeze({base:20,kind:'outpost',room:8,cost:Object
 function populationSupportKind(team,world=S){return world?.civ?.[team]===17?HUNNIC_SETTLEMENT.kind:'house'}
 function populationSupportRoom(team,world=S){
  const civ=world?.civ?.[team];
+ if(typeof isRomeCivilization==='function'&&isRomeCivilization(civ))return world.tech?.[team]?.rorUrbanization?8:4;
  return civ===17?HUNNIC_SETTLEMENT.room:civ===21?10:5;
 }
 function populationSupportLabel(kind,team,world=S){
@@ -92,10 +93,12 @@ const capOf=t=>{
   fortRoom+=CIV[id]?.teamEconomic?.fortificationPopulation||0;
  }
  let capacity=(S.civ?.[t]===17?HUNNIC_SETTLEMENT.base:10)+retainedNomadCapacity(t);
+ const ancient=typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[t]);if(ancient){capacity=4;fortRoom+=civilizationTeamBonusAdd(t,'romeTowerPop');}
  if(S.civ?.[t]===18&&S.age?.[t]===3)capacity+=10;
  for(const b of S.bs){
   if(!b||b.t!==t||!b.done||!(b.hp>0))continue;
   if(b.k==='tower'||b.k==='castle')capacity+=fortRoom;
+  if(ancient&&b.k==='tc')capacity+=civilizationTeamBonusAdd(t,'romeTownPop');
   if(b.k==='krepost')capacity+=20;
   else if(b.k==='tc'&&S.civ?.[t]===10)capacity+=15;
   else if(b.k===support)capacity+=room;

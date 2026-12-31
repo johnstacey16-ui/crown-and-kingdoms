@@ -108,7 +108,7 @@ if(b.k==='castle'&&S.civ?.[b.t]===6&&S.tech[b.t]?.ut6p){
    Math.hypot(u.x-cx,u.y-cy)<=7)u.hp=Math.min(mhp(u),u.hp+.5);
  }
 }
-const ak=b.classicalFortified&&b.k==='outpost'?'tw':b.k==='donjon'&&S.age[b.t]<1?null:B[b.k].atk;
+const ak=typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[b.t])&&['tc','dock'].includes(b.k)?null:b.classicalFortified&&b.k==='outpost'?'tw':b.k==='donjon'&&S.age[b.t]<1?null:B[b.k].atk;
  const dockShips=b.k==='dock'?(b.cg||[]).filter(u=>u?.hp>0&&u.ld===b&&buildingGarrisonAccepts(b,u)).length:0;
  const dockArrows=dockShips+Number(b.k==='dock'&&S.civ?.[b.t]===44&&!!S.tech[b.t]?.ut44);
  const churchVillagers=b.k==='fchurch'?(b.cg||[]).filter(u=>u?.hp>0&&u.k==='vil'&&u.ld===b).length:0;
@@ -236,8 +236,9 @@ function applyTechnologyUnitStats(b,e){
     const age=S.age[b.t];
     amount+=portugueseShipHealthBonus(q,age,T0)-portugueseShipHealthBonus(q,age,{});
    }
+   const priorRome=typeof romeProfile==='function'&&romeProfile(b.t)?unitMaxHealth(q,b.t):null;
    T0.hpb[q]=(T0.hpb[q]||0)+amount;
-   const gain=amount+(celtic?celticSiegeHealthBonus(q,b.t)-priorCeltic:0)+(viking?vikingInfantryBonus(q,b.t)-prior:0)+(frank?frankMountedHealthBonus(q,b.t)-priorFrank:0);
+   const gain=(priorRome!==null?unitMaxHealth(q,b.t)-priorRome:amount)+(celtic?celticSiegeHealthBonus(q,b.t)-priorCeltic:0)+(viking?vikingInfantryBonus(q,b.t)-prior:0)+(frank?frankMountedHealthBonus(q,b.t)-priorFrank:0);
    const saxonGain=q==='longship'&&S.civ?.[b.t]===49&&e===TE.eliteLongship?Math.round(amount*.2):0;
    for(const x of S.us){
     if(q==='kipchak'&&x.mercKipchak&&e===TE.eliteKipchak)continue;

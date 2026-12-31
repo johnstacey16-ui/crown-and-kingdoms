@@ -106,12 +106,14 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
  const fightingArmy=firstPush||finishPush?arm.filter(u=>U[u.k]?.dmg>0&&!u.ld&&!u.retreating).length:arm.length;
  const savingCastleAge=S.age[t]===1&&vil.length>=22&&fightingArmy>=minimumReserveArmy&&ageRequirements(t).ready&&
   !humanArmy.some(u=>d2(u.x,u.y,tc)<15);
- const ageReserve=savingCastleAge&&ageAdvanceOffer(t).cost;
+ const ancient=typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[t]);
+ const ancientSaving=ancient&&S.age[t]<3&&vil.length>=(S.age[t]===0?12:16)&&(S.age[t]===0||arm.length>=8)&&ageRequirements(t).ready&&!humanArmy.some(u=>d2(u.x,u.y,tc)<15);
+ const ageReserve=(savingCastleAge||ancientSaving)&&ageAdvanceOffer(t).cost;
  const affordable=k=>{
   const cost=unitTrainingCost(t,k);
   if(!can(t,cost)||ageSiteReserve&&cost.w&&R.w-cost.w<(ageSiteReserve.cost.w||0))return false;
-  return !savingCastleAge||k==='mercKipchak'||(!cost.f&&!cost.g)||
-   (R.f-(cost.f||0)>=ageReserve.f&&R.g-(cost.g||0)>=ageReserve.g);
+  return !ageReserve||k==='mercKipchak'||(!cost.f&&!cost.g)||
+   Object.keys(ageReserve).every(r=>R[r]-(cost[r]||0)>=ageReserve[r]);
  };
 
  function withinLimit(b,k){
@@ -119,7 +121,12 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
    case 'trn': return false;
    case 'mon': return !relicHunt;
    case 'champi':
-   case 'mil': return S.age[t]>0||total(k)<3;
+   case 'mil':
+   case 'rorClub': return S.age[t]>0||total(k)<3;
+   case 'rorScoutShip': return total(k)<Math.min(12,Math.max(4,2+2*navalThreatCount));
+   case 'rorFireShip': return total(k)<6;
+   case 'rorCatapultShip': return total(k)<4;
+   case 'rorScout': return total(k)<2;
    case 'fish':
    case 'demo': return total(k)<3;
    case 'gal': return total(k)<Math.min(12,Math.max(4,2+2*navalThreatCount));
@@ -164,6 +171,7 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
 
   let choice=['mercKipchak','siegeTower','petard'].find(k=>options.includes(k));
   if(!choice&&(typeof isClassicalCivilization==='function'&&isClassicalCivilization(S.civ?.[t]))){const unique=CIV[S.civ[t]].uu;if(options.includes(unique)&&total(unique)<4)choice=unique;else if(options.includes('hoplite')&&total('hoplite')<8)choice='hoplite';else if(options.includes('phalangite')&&total('phalangite')<8)choice='phalangite';else if(options.includes('sannahya')&&total('sannahya')<4)choice='sannahya';else if(options.includes('persChariot')&&total('persChariot')<4)choice='persChariot';}
+  if(!choice&&typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[t])){const preferred=b.k==='dock'?['rorScoutShip','rorFireShip','rorCatapultShip']:b.k==='stable'?(composition.humanCav>=2?['rorCamel','rorCavalry','rorChariot']:['rorCavalry','rorChariot','rorElephant','rorScout']):b.k==='rng'?['rorBow','rorChariotArcher']:b.k==='siege'?['rorStoneThrower','rorBallista']:['rorHoplite','rorClub'];choice=preferred.filter(k=>options.includes(k)).sort((a,b)=>total(a)-total(b))[0];}
   if(!choice&&raidTarget&&total('tarkan')<3&&options.includes('tarkan'))choice='tarkan';
   if(!choice&&b.k==='dock'){
    choice=aiDockTrainingChoice(t,options,humanShips,owned,total);

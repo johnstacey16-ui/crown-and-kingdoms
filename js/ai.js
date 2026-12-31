@@ -9,10 +9,11 @@ function aiTeamRoster(t){
  for(const u of S.us)if(u&&u.t===t&&u.hp>0&&U[u.k]){
   my.push(u);
   if(u.k==='vil'&&!u.ld)vil.push(u);
-  else if(!u.ld&&!U[u.k].sh&&u.k!=='scout'&&u.k!=='king'&&u.k!=='cart'&&!u.retreating)arm.push(u);
+  else if(!u.ld&&!U[u.k].sh&&u.k!=='scout'&&u.k!=='rorScout'&&u.k!=='king'&&u.k!=='cart'&&!u.retreating)arm.push(u);
   if(u.k==='fish'&&!u.ld)fish.push(u);
-  if((['scout','camelscout'].includes(u.k)||['champi','eagleScout'].includes(u.k)&&S.age[t]===0&&!scouts.length)&&!u.ld)scouts.push(u);
-  if(['gal','fire','demo','cgal','turtle','caravel','thirisadai','dromon','longship','hulk'].includes(u.k)&&!u.ld)galleys.push(u)
+  if((['scout','camelscout','rorScout'].includes(u.k)||['champi','eagleScout'].includes(u.k)&&S.age[t]===0&&!scouts.length)&&!u.ld)scouts.push(u);
+  if(['gal','fire','demo','cgal','turtle','caravel','thirisadai','dromon','longship','hulk'].includes(u.k)&&!u.ld)galleys.push(u);
+  else if(['rorScoutShip','rorFireShip','rorCatapultShip'].includes(u.k)&&!u.ld)galleys.push(u)
  }
  for(const b of S.bs)if(b&&b.t===t&&b.hp>0){
   bl.push(b);
@@ -97,7 +98,7 @@ if(canSpareAgeWood('bar')&&vil.length>=7&&S.bs.filter(b=>b.t===t&&b.k==='bar'&&b
   else if((!cnt('mine')||canSpareAgeWood('mine'))&&vil.length>=11&&cnt('mine')<1+(S.t>600)+(S.t>1200)+(S.t>1800))aiNear(vil,'mine',['g','s'],t);
  }
  if((!cnt(S.civ?.[t]===35?'folwark':'mill')||canSpareAgeWood(S.civ?.[t]===35?'folwark':'mill'))&&S.civ?.[t]!==21&&vil.length>=8&&cnt(S.civ?.[t]===35?'folwark':'mill')<1+(S.t>900)+(S.t>1800))aiNear(vil,S.civ?.[t]===35?'folwark':'mill',['f'],t);
-else if(stableAllowed&&cnt('rng')&&S.age[t]>=1&&vil.length>=12&&!cnt('stable')&&(arm.length>=4))aiBuild(vil,'stable',t);else if(cnt('bar')&&S.age[t]>=1&&vil.length>=12&&!cnt('smith')&&(arm.length>=4))aiBuild(vil,'smith',t);else if(S.age[t]>=1&&cnt('tower')<PERS[aip].tw&&vil.length>=12)aiBuild(vil,'tower',t);else if(S.age[t]>=2&&!cnt('castle')&&vil.length>=14)aiBuild(vil,'castle',t);else if(S.age[t]>=2&&!cnt([41,42].includes(S.civ?.[t])?'fchurch':'monastery')&&vil.length>=14)aiBuild(vil,[41,42].includes(S.civ?.[t])?'fchurch':'monastery',t);else if(!cnt('siege')&&buildingUnlock('siege',t,S).state==='available'&&vil.length>=16)aiBuild(vil,'siege',t);else if(S.age[t]>=2&&!cnt('univ')&&cnt('smith')&&vil.length>=18)aiBuild(vil,'univ',t);else if(vm===1&&S.age[t]>=3&&!cnt('wonder')&&vil.length>=20)aiBuild(vil,'wonder',t);
+else if(stableAllowed&&cnt('rng')&&S.age[t]>=1&&vil.length>=12&&!cnt('stable')&&(arm.length>=4))aiBuild(vil,'stable',t);else if(cnt('bar')&&S.age[t]>=1&&vil.length>=12&&!cnt('smith')&&(arm.length>=4))aiBuild(vil,'smith',t);else if(S.age[t]>=1&&cnt('tower')<PERS[aip].tw&&vil.length>=12)aiBuild(vil,'tower',t);else if(S.age[t]>=2&&typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[t])&&!cnt('rorAcademy')&&vil.length>=14)aiBuild(vil,'rorAcademy',t);else if(S.age[t]>=2&&typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[t])&&cnt('market')&&!cnt('rorGovernment')&&vil.length>=14)aiBuild(vil,'rorGovernment',t);else if(S.age[t]>=2&&civilizationBuildingAllowed('castle',t)&&!cnt('castle')&&vil.length>=14)aiBuild(vil,'castle',t);else if(S.age[t]>=2&&civilizationBuildingAllowed([41,42].includes(S.civ?.[t])?'fchurch':'monastery',t)&&!cnt([41,42].includes(S.civ?.[t])?'fchurch':'monastery')&&vil.length>=14)aiBuild(vil,[41,42].includes(S.civ?.[t])?'fchurch':'monastery',t);else if(!cnt('siege')&&buildingUnlock('siege',t,S).state==='available'&&vil.length>=16)aiBuild(vil,'siege',t);else if(S.age[t]>=2&&civilizationBuildingAllowed('univ',t)&&!cnt('univ')&&cnt('smith')&&vil.length>=18)aiBuild(vil,'univ',t);else if(vm===1&&S.age[t]>=3&&!cnt('wonder')&&vil.length>=20)aiBuild(vil,'wonder',t);
  else if(S.age[t]>=3&&S.civ?.[t]===26&&buildingUnlock('feitoria',t).state==='available'&&cnt('feitoria')<2&&vil.length>=18&&popOf(t)+20<=capOf(t)&&can(t,B.feitoria.cost))aiBuild(vil,'feitoria',t);else if(S.age[t]>=1&&!cnt('market')&&vil.length>=14)aiBuild(vil,'market',t);
 if(S.tech[t]?.bombardTower&&cnt('tower')&&!cnt('bombardTower')&&vil.length>=18)aiBuild(vil,'bombardTower',t);
 if(S.age[t]>=3&&civilizationBuildingAllowed('caravanserai',t)&&!cnt('caravanserai')&&can(t,B.caravanserai.cost)){

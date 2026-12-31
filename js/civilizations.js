@@ -277,6 +277,63 @@ CIV.push(
   ut2:{k:'chronVedic',n:'Vedic Teachings',cost:{f:500,g:400},t:45,age:3,fx:t=>{}},
   elite:{k:'elitePattiyodha',n:'Elite Pattiyodha Longbowman',cost:{f:750,g:650},t:45,age:3,hpb:{pattiyodha:10},atkb:{pattiyodha:2}}}
 );
+// Antiquity preview: historically inspired profiles. The pinned launch-era
+// team effects are represented directly; other tunings are original C&K balance.
+const ROME_PROFILES=Object.freeze([
+ {n:'Assyrians',uu:'rorChariotArcher',d:'Bowmen and mounted archers attack faster by age. Siege upgrades cost half. Allied siege workshops work 20% faster.',rome:{archerRate:[1,1.11,1.22,1.33],siegeResearch:.5},teamWork:{siege:1.2}},
+ {n:'Babylonians',uu:'rorChariot',d:'Chariots +1 pierce armour, stone miners work faster. Allied builders work 10% faster.',rome:{pierce:{rorChariot:1,rorChariotArcher:1},gather:{s:1.2}},teamEconomic:{romeBuild:1.1}},
+ {n:'Carthaginians',uu:'rorElephant',d:'Elephants and Hoplites have 25% more health. Free Nobility upon completing the Government Center. Allied Fire Galleys +1 pierce armour.',rome:{hp:{rorElephant:1.25,rorHoplite:1.25},freeGovernment:true},teamEconomic:{romeFireArmour:1}},
+ {n:'Choson',uu:'rorClub',d:'Clubman line 30% more health; Priests cost 30% less. Allied walls +4 sight.',rome:{hp:{rorClub:1.3},cost:{mon:.7}},teamEconomic:{romeWallSight:4}},
+ {n:'Egyptians',uu:'rorChariot',d:'Chariots 33% more health and faster gold mining. Allied Priests +1 pierce armour.',rome:{hp:{rorChariot:1.33,rorChariotArcher:1.33},gather:{g:1.2}},teamEconomic:{romePriestArmour:1}},
+ {n:'Greeks',uu:'rorHoplite',d:'Hoplites move 30% faster. Free Astrology and Polytheism with first Temple. Allied Markets cost half wood.',rome:{speed:{rorHoplite:1.3},freeTemple:true},teamEconomic:{romeMarketWood:.5}},
+ {n:'Hittites',uu:'rorStoneThrower',d:'Stone Throwers have 50% more health, Bowmen +1 attack. Wheel costs half and researches twice as fast. Allied towers +4 population.',rome:{hp:{rorStoneThrower:1.5},attack:{rorBow:1,rorChariotArcher:1},wheelCost:.5,wheelRate:2},teamEconomic:{romeTowerPop:4}},
+ {n:'Lac Viet',uu:'rorBow',d:'Foragers work 20% faster; military trains 25% faster; archers +2 pierce armour. Allied houses build 50% faster.',rome:{forage:1.2,train:1.25,pierce:{rorBow:2,rorChariotArcher:2}},teamEconomic:{houseBuildRate:1.5}},
+ {n:'Macedonians (Antiquity)',uu:'rorHoplite',d:'Hoplites +2 pierce armour; siege units cost half. No Priests. Allied houses +25 health.',rome:{pierce:{rorHoplite:2},cost:{rorStoneThrower:.5,rorBallista:.5},noPriests:true},teamEconomic:{romeHouseHP:25}},
+ {n:'Minoans',uu:'rorBow',d:'Farms work 10% faster; Composite Bowmen +2 range. Allied docks cost 20 less wood.',rome:{farm:1.1,compositeRange:2},teamEconomic:{romeDockWood:20}},
+ {n:'Palmyrans',uu:'rorCamel',d:'Villagers work 25% faster but cost 50% more. Traders carry 20% extra gold. Allied research 30% faster.',rome:{worker:1.25,cost:{vil:1.5}},teamEconomic:{tradeGold:1.2},teamResearch:1.3},
+ {n:'Persians (Antiquity)',uu:'rorElephant',d:'Warships fire 15/20/25% faster by age; stone walls cost 20% less. Hunters and elephants are faster. Allied stables work 20% faster.',rome:{shipRate:[1,1.15,1.2,1.25],wallStone:.8,hunt:1.3,speed:{rorElephant:1.5}},teamWork:{stable:1.2}},
+ {n:'Phoenicians',uu:'rorElephant',d:'Elephants cost 25% less, woodcutters faster. Docks +150 health and +4 sight. Allied archers +2 sight.',rome:{cost:{rorElephant:.75},gather:{w:1.15},buildingHP:{dock:150},buildingSight:{dock:4}},teamEconomic:{romeArcherSight:2}},
+ {n:'Romans (Antiquity)',uu:'rorClub',d:'Sword infantry attack faster, construction costs less, Ballistae +1 range. Allied Priests heal 50% faster.',rome:{attackRate:{rorClub:1.33},buildingCost:.85,range:{rorBallista:1}},teamEconomic:{monkHealing:1.5}},
+ {n:'Shang',uu:'rorCavalry',d:'Villagers cost 20% less; Cavalry attack 10% faster. Allied Town Centers support 4 extra population.',rome:{cost:{vil:.8},attackRate:{rorCavalry:1.1}},teamEconomic:{romeTownPop:4}},
+ {n:'Sumerians',uu:'rorCamel',d:'Villagers +15 health, farms hold 100 extra food; Camels +1 pierce armour. Allied Town Centers cost 25% less wood.',rome:{hpAdd:{vil:15},farmFood:100,pierce:{rorCamel:1}},teamEconomic:{romeTownWood:.75}},
+ {n:'Yamato',uu:'rorCavalry',d:'Fishing boats work 20% faster; cavalry cheaper and ships healthier. Stable and archery upgrades cost 30% less. Allied stables and ranges cost 33% less wood.',rome:{fish:1.2,cost:{rorScout:.75,rorCavalry:.75},hp:{rorScoutShip:1.3,rorFireShip:1.3,rorCatapultShip:1.3},militaryResearch:.7},teamEconomic:{romeStableWood:.67}}
+].map(p=>Object.freeze({...p,ruleset:'rome',d:'Antiquity preview • '+p.d,fx:()=>{}})));
+CIV.push(...ROME_PROFILES);
+function romeProfile(team,world=S){return CIV[world?.civ?.[team]]?.rome||null;}
+function romeFactor(team,key,world=S){return romeProfile(team,world)?.[key]||1;}
+function romeKindFactor(team,key,kind,world=S){return romeProfile(team,world)?.[key]?.[kind]||1;}
+function romeKindAdd(team,key,kind,world=S){return romeProfile(team,world)?.[key]?.[kind]||0;}
+function romeIsArcher(k){return k==='rorBow'||k==='rorChariotArcher';}
+function romeIsWarship(k){return ['rorScoutShip','rorFireShip','rorCatapultShip'].includes(k);}
+function romeFreeSiteResearch(b,world=S){
+ if(!b.done||b.hp<=0)return;const p=romeProfile(b.t,world),q=world.tech[b.t];if(!p||!q)return;
+ if(b.k==='rorGovernment'&&p.freeGovernment&&!q.rorNobility){q.rorNobility=1;const add=TE.rorNobility.hpb;for(const [k,v] of Object.entries(add)){const before=unitMaxHealth(k,b.t,world);q.hpb??={};q.hpb[k]=(q.hpb[k]||0)+v;const gain=unitMaxHealth(k,b.t,world)-before;for(const u of world.us||[])if(u.t===b.t&&u.k===k&&u.hp>0)u.hp+=gain;}}
+ if(b.k==='monastery'&&p.freeTemple){q.rorAstrology=1;q.rorPolytheism=1;}
+}
+const ROME_TECHS=Object.freeze({
+ rorAxeman:{n:'Axeman',cost:{f:100},t:30,age:1,hpb:{rorClub:10},atkb:{rorClub:2}},
+ rorBroadSword:{n:'Broad Swordsman',cost:{f:150,g:70},t:35,age:2,pre:'rorAxeman',hpb:{rorClub:15},atkb:{rorClub:2}},
+ rorLongSword:{n:'Long Swordsman',cost:{f:200,g:100},t:40,age:3,pre:'rorBroadSword',hpb:{rorClub:15},atkb:{rorClub:2}},
+ rorLegion:{n:'Legion',cost:{f:350,g:200},t:45,age:3,pre:'rorLongSword',hpb:{rorClub:20},atkb:{rorClub:3}},
+ rorImprovedBow:{n:'Improved Bow',cost:{f:100,w:80},t:30,age:2,hpb:{rorBow:10},atkb:{rorBow:1}},
+ rorCompositeBow:{n:'Composite Bow',cost:{f:150,g:120},t:35,age:3,pre:'rorImprovedBow',atkb:{rorBow:2}},
+ rorHeavyCavalry:{n:'Heavy Cavalry',cost:{f:200,g:160},t:40,age:3,hpb:{rorCavalry:25},atkb:{rorCavalry:2}},
+ rorCataphract:{n:'Cataphract',cost:{f:350,g:300},t:45,age:3,pre:'rorHeavyCavalry',hpb:{rorCavalry:35},atkb:{rorCavalry:3}},
+ rorScythedChariot:{n:'Scythed Chariot',cost:{w:200,g:150},t:40,age:3,pre:'wheel',hpb:{rorChariot:25},atkb:{rorChariot:3}},
+ rorPhalanx:{n:'Phalanx',cost:{f:200,g:180},t:35,age:3,hpb:{rorHoplite:20},atkb:{rorHoplite:2}},
+ rorCenturion:{n:'Centurion',cost:{f:350,g:300},t:45,age:3,pre:'rorPhalanx',hpb:{rorHoplite:20},atkb:{rorHoplite:3}},
+ rorArmoredElephant:{n:'Armored Elephant',cost:{f:450,g:250},t:50,age:3,hpb:{rorElephant:50},atkb:{rorElephant:3}},
+ rorCatapult:{n:'Catapult',cost:{w:220,g:175},t:40,age:3,hpb:{rorStoneThrower:25},atkb:{rorStoneThrower:6}},
+ rorHelepolis:{n:'Helepolis',cost:{w:250,g:200},t:45,age:3,hpb:{rorBallista:15},atkb:{rorBallista:4}},
+ rorWarGalley:{n:'War Galley',cost:{w:150,g:85},t:32,age:2,hpb:{rorScoutShip:30},atkb:{rorScoutShip:3}},
+ rorTrireme:{n:'Trireme',cost:{w:250,g:175},t:40,age:3,pre:'rorWarGalley',hpb:{rorScoutShip:35},atkb:{rorScoutShip:3}},
+ rorJuggernaut:{n:'Juggernaut',cost:{w:250,g:250},t:45,age:3,hpb:{rorCatapultShip:35},atkb:{rorCatapultShip:7}},
+ rorNobility:{n:'Nobility',cost:{f:175,g:120},t:35,age:2,hpb:{rorScout:10,rorCavalry:20,rorChariot:15,rorChariotArcher:15}},
+ rorUrbanization:{n:'Urbanization',cost:{w:200,g:150},t:35,age:3},
+ rorAstrology:{n:'Astrology',cost:{g:150},t:30,age:2},
+ rorPolytheism:{n:'Polytheism',cost:{g:120},t:25,age:2}
+});
+Object.assign(TE,ROME_TECHS);
 const CLASSICAL_ALTERNATIVES=Object.freeze({
  chronReed:{n:'Reed Arrows',cost:{f:250,g:200},t:40,age:2,exclusive:'chronSparabaras',civ:56},
  chronKarda:{n:'Karda',cost:{f:400,g:350},t:45,age:3,exclusive:'chronScythed',civ:56,hpb:{mil:10,spear:10,arc:10,xbow:10,immortal:10,immortalBow:10}},
@@ -315,7 +372,7 @@ function classicalPolicy(team,world=S){
  if(world?.civ?.[team]!==57)return null;
  const t=world.tech?.[team]||{};return t.athEconomicPolicy?'economic':t.athNavalPolicy?'naval':t.athMilitaryPolicy?'military':null;
 }
-CIV.forEach(c=>{TE[c.ut.k]=c.ut;if(c.ut2)TE[c.ut2.k]=c.ut2;if(c.elite)TE[c.elite.k]=c.elite});
+CIV.forEach(c=>{if(c.ut)TE[c.ut.k]=c.ut;if(c.ut2)TE[c.ut2.k]=c.ut2;if(c.elite)TE[c.elite.k]=c.elite});
 // Already paid Castle research can finish in older saves.
 TE.ut8={k:'ut8',n:'Zealotry',cost:{f:300,g:250},t:50,age:2,hpb:{camel:20,mamel:20}};
 
@@ -324,7 +381,7 @@ TE.ut8={k:'ut8',n:'Zealotry',cost:{f:300,g:250},t:50,age:2,hpb:{camel:20,mamel:2
 function uniqueTechnologyUnitBonus(field,kind,team,world=S){
  const id=world?.civ?.[team],civ=Number.isInteger(team)&&Number.isInteger(id)?CIV[id]:null,known=world?.tech?.[team];
  if(!civ||!known)return 0;
- const first=known[civ.ut.k]&&civ.ut[field]?.[kind];
+ const first=civ.ut&&known[civ.ut.k]&&civ.ut[field]?.[kind];
  const second=civ.ut2&&known[civ.ut2.k]&&civ.ut2[field]?.[kind];
  return (Number.isFinite(first)?first:0)+(Number.isFinite(second)?second:0);
 }
@@ -385,7 +442,7 @@ function eliteUniqueUnitAppearance(k,t,world=S){
  return !!eliteUniqueUnitUpgrade(k,t,world);
 }
 // Modeled land units whose pinned armour data includes Siege Weapon (20).
-const LAND_SIEGE_WEAPONS=new Set(['tractionTreb','warChariot','mountedTreb','rocketCart','siegeTower','ram','mang','scor','treb','bomb','houfnice','ballistaEle','orgun','husswagon']);
+const LAND_SIEGE_WEAPONS=new Set(['rorStoneThrower','rorBallista','tractionTreb','warChariot','mountedTreb','rocketCart','siegeTower','ram','mang','scor','treb','bomb','houfnice','ballistaEle','orgun','husswagon']);
 function civilizationUniqueUnitTargetBonus(a,target){
  if(a?.k==='mgd'&&!target.s){
   if(!LAND_SIEGE_WEAPONS.has(target.k))return 0;

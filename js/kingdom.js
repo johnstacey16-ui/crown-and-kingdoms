@@ -403,8 +403,25 @@ function classicalResearchList(b,id,world={civ:[id]}){
  if(b.k==='tc'&&id===57)list.push('athEconomicPolicy','athNavalPolicy','athMilitaryPolicy');
  return [...new Set(list)];
 }
+// Antiquity has its own roster and advancement chain; the shared engine is not
+// permitted to expose the medieval Castle, gunpowder or faction-specific units.
+const ROME_BUILDINGS=new Set(['tc','house','mill','lumber','mine','farm','bar','rng','stable','smith','siege','market','dock','palisade','wall','gate','tower','monastery','outpost','wonder','rorAcademy','rorGovernment']);
+const ROME_TRAIN=Object.freeze({tc:['vil'],bar:['rorClub'],rng:['rorBow','rorChariotArcher'],stable:['rorScout','rorCavalry','rorChariot','rorCamel','rorElephant'],siege:['rorStoneThrower','rorBallista'],monastery:['mon'],market:['cart'],dock:['fish','trn','cog','rorScoutShip','rorFireShip','rorCatapultShip'],rorAcademy:['rorHoplite']});
+const ROME_RESEARCH=Object.freeze({tc:['loom','wheel','handcart','townWatch'],bar:['rorAxeman','rorBroadSword','rorLongSword','rorLegion'],rng:['rorImprovedBow','rorCompositeBow'],stable:['rorHeavyCavalry','rorCataphract','rorScythedChariot','rorArmoredElephant'],siege:['rorCatapult','rorHelepolis'],rorAcademy:['rorPhalanx','rorCenturion'],rorGovernment:['rorNobility','rorUrbanization'],monastery:['sanctity','rorAstrology','rorPolytheism','redemption','atonement'],lumber:['axe','saw'],mine:['gmine','smine'],mill:['coll','plow','crop'],smith:['forging','ironCasting','blastFurnace','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3'],market:['caravan','guilds'],dock:['rorWarGalley','rorTrireme','rorJuggernaut','navalHull']});
+const ROME_RESTRICTED_UNITS=Object.freeze({
+ rorChariot:[62,63,64,66,68,69,71,72,73,74,75,76,77],
+ rorChariotArcher:[62,63,66,68,69,71,72,73,74,76,77],
+ rorCamel:[62,63,64,66,68,72,73,74,77],
+ rorElephant:[64,66,68,69,72,73,74,77],
+ rorFireShip:[64,66,67,69,71,74,75,78],
+ rorCatapultShip:[62,64,66,67,68,70,71,73,74,75,78]
+});
+const ROME_RANK_ACCESS=Object.freeze({rorLegion:[65,67,70,75,76,78],rorCataphract:[62,67,70,72,73,76,78],rorCenturion:[64,67,70,71,75,78],rorJuggernaut:[64,67,71,74,75]});
+function romeTrainables(kind,id){if(!ROME_BUILDINGS.has(kind)||kind==='monastery'&&id===70)return [];return (ROME_TRAIN[kind]||[]).filter(k=>!ROME_RESTRICTED_UNITS[k]||ROME_RESTRICTED_UNITS[k].includes(id));}
+function romeResearchList(b,id){if(!ROME_BUILDINGS.has(b.k)||b.k==='monastery'&&id===70)return [];
+ const units=romeTrainables(b.k,id);return (ROME_RESEARCH[b.k]||[]).filter(k=>(!ROME_RANK_ACCESS[k]||ROME_RANK_ACCESS[k].includes(id))&&(k!=='rorScythedChariot'||units.includes('rorChariot'))&&(k!=='rorArmoredElephant'||units.includes('rorElephant'))&&(k!=='rorJuggernaut'||units.includes('rorCatapultShip')));}
 function civilizationBuildingAllowed(kind,team,civs=S?.civ){
- const d=B[kind],id=civs?.[team];if((typeof isClassicalCivilization==='function'&&isClassicalCivilization(id)))return !!d&&CLASSICAL_BUILDINGS.has(kind)&&!(id===58&&['wall','gate'].includes(kind));return !!d&&
+ const d=B[kind],id=civs?.[team];if(typeof isRomeCivilization==='function'&&isRomeCivilization(id))return !!d&&ROME_BUILDINGS.has(kind)&&!(kind==='monastery'&&id===70);if((typeof isClassicalCivilization==='function'&&isClassicalCivilization(id)))return !!d&&CLASSICAL_BUILDINGS.has(kind)&&!(id===58&&['wall','gate'].includes(kind));return !!d&&
   !(kind==='mill'&&id===35)&&
   !(settlementCivilization(id)&&['mill','mine','lumber'].includes(kind))&&
   !(kind==='house'&&id===17)&&
@@ -424,13 +441,14 @@ function cumanFeudalTownCentreLimit(team,world=S){
 }
 function buildingUnlock(kind,team,world=S){
  const d=B[kind],civs=world?.civ,id=civs?.[team];
- const age=(id===17||settlementCivilization(id))&&kind==='outpost'?0:id===31&&(kind==='tc'||kind==='siege')?1:Number.isInteger(d?.age)?d.age:0;
+ const ancient=typeof isRomeCivilization==='function'&&isRomeCivilization(id);
+ const age=ancient&&['farm','market'].includes(kind)?1:(id===17||settlementCivilization(id))&&kind==='outpost'?0:id===31&&(kind==='tc'||kind==='siege')?1:Number.isInteger(d?.age)?d.age:0;
  const donjonAccess=id===34&&['rng','stable'].includes(kind)&&
   world?.bs?.some(b=>b?.t===team&&b.k==='donjon'&&b.done&&b.hp>0);
  const pre=id===12||donjonAccess?null:kind==='market'&&[45,46,47].includes(id)?'settlement':kind==='farm'?(id===35?'folwark':settlementCivilization(id)?'settlement':'mill'):d?.req||null;
  const reason=!d?'Building unavailable':
   !civilizationBuildingAllowed(kind,team,civs)?
-   (kind==='house'&&id===17?'Build Camp Outposts instead of Houses':
+   (ancient?'Unavailable in the Antiquity ruleset':kind==='house'&&id===17?'Build Camp Outposts instead of Houses':
     kind==='stable'?'This civilization does not build Stables':
     settlementCivilization(id)&&['mill','mine','lumber'].includes(kind)?'Build a Settlement instead':
     kind==='settlement'?'Only Incas, Mapuche, Muisca and Tupi can construct a Settlement':
@@ -444,7 +462,7 @@ function buildingUnlock(kind,team,world=S){
     kind==='bombardTower'?'This civilization cannot construct Bombard Towers':
     kind==='caravanserai'?'Only Persians and Hindustanis can construct a Caravanserai':
     'Only Portuguese can construct a Feitoria'):
-  age>(world?.age?.[team]??0)?'Requires '+(AG[age]?.n||'later age'):
+  age>(world?.age?.[team]??0)?'Requires '+(typeof rulesetAgeName==='function'?rulesetAgeName(id,age):AG[age]?.n||'later age'):
   kind==='tc'&&cumanFeudalTownCentreLimit(team,world)?'Feudal Town Centre limit reached':
   d.tech&&!researchIsCompleted(team,d.tech,world)?'Requires University research: '+TE[d.tech].n:
   pre&&!world?.bs?.some(b=>b&&b.t===team&&b.k===pre&&b.done&&b.hp>0)?
@@ -500,6 +518,11 @@ function buildingGarrisonCanBoard(b,u,world=S){
 /* Shared faction-adjusted construction prices for UI, AI and host commands. */
 function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip){
  const cost=B[kind]?.cost||{};
+ if(typeof isRomeCivilization==='function'&&isRomeCivilization(civs?.[team])){
+  const world={civ:civs,dip,tech:techs,age:ages},p=romeProfile(team,world);
+  const factor=p.buildingCost||1;
+  return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.max(0,Math.round(n*factor*(r==='s'&&['wall','gate'].includes(kind)?p.wallStone||1:1)*(r==='w'&&kind==='market'?civilizationTeamBonusFactor(team,'romeMarketWood',world):r==='w'&&['stable','rng'].includes(kind)?civilizationTeamBonusFactor(team,'romeStableWood',world):r==='w'&&kind==='tc'?civilizationTeamBonusFactor(team,'romeTownWood',world):1)-(r==='w'&&kind==='dock'?civilizationTeamBonusAdd(team,'romeDockWood',world):0)))]));
+ }
  if(kind==='farm'&&civs?.[team]===52)return {w:110};
  if(kind==='settlement'&&civs?.[team]===46)return {...cost,w:Math.round(cost.w*2/3)};
  if(kind==='castle'&&civs?.[team]===0&&ages?.[team]>=2){
@@ -562,6 +585,8 @@ function hasCircumnavigation(team,world=S){
 }
 
 const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
+ if(typeof isRomeCivilization==='function'&&isRomeCivilization(civs?.[b.t]))return romeTrainables(b.k,civs[b.t]);
+ if(b.k==='rorAcademy'||b.k==='rorGovernment')return [];
  if((typeof isClassicalCivilization==='function'&&isClassicalCivilization(civs?.[b.t])))return classicalTrainables(b.k,civs[b.t],techs?.[b.t]);
  if((b.k==='krepost'&&civs?.[b.t]!==29)||(b.k==='donjon'&&civs?.[b.t]!==34))return [];
  const l=regionalTrainables(b.k,civs?.[b.t]).filter(kind=>{
@@ -1220,6 +1245,8 @@ function intelligenceResearchMode(world=S){
 }
 const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civs})=>{
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
+ if(typeof isRomeCivilization==='function'&&isRomeCivilization(index))return romeResearchList(b,index);
+ if(b.k==='rorAcademy'||b.k==='rorGovernment')return [];
  if((typeof isClassicalCivilization==='function'&&isClassicalCivilization(index)))return classicalResearchList(b,index,world);
  const naval=typeof navalOverhaulActive==='function'?navalOverhaulActive(index):index===27;
  const l=(B[b.k]?.rs||[]).filter(k=>(index!==51||!['onager','siegeOnager','eliteCgal','parthianTactics'].includes(k))&&(index!==55||!['siegeOnager','eliteCgal','cappedRam','siegeRam','crop','heavyCavArch'].includes(k))&&(index!==54||!['siegeOnager','eliteCgal'].includes(k))&&(index!==53||!['siegeOnager','heavyScorp','eliteCgal'].includes(k))&&(index!==52||!['onager','siegeOnager','eliteCgal','coll','plow','crop','heavyScorp'].includes(k))&&(index===52||!['domestication','pastoralism','transhumance'].includes(k))&&(![45,47,49,50].includes(index)||!['siegeOnager','paladin','eliteCgal'].includes(k))&&(b.k!=='settlement'||index===45||!['pike','halb','elsk'].includes(k))&&(!TE[k]?.miningResource||civilizationBuildingAllowed(b.k,b.t,civs))&&(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||ELITE_CANNON_GALLEON_CIVS.includes(index))&&

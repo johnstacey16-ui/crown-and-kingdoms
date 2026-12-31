@@ -499,6 +499,146 @@
       "equipment": "Full hull and pointed bow, oars in sync, flag and horizontal waterline anchor.",
       "motion": "Smooth rocking travel and close-quarters ram attack, with hull and oars intact.",
       "reference": "assets/painted-motion-gal.webp"
+    },
+    {
+      "kind": "rorBallista",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
+      "identity": "Original ancient Ballista with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use timber torsion frame, spoked wheels and bronze-tipped bolt; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; roll forward then release a horizontal bolt from the drawstring in eight attack phases.",
+      "reference": "assets/painted-motion-scor.webp"
+    },
+    {
+      "kind": "rorBow",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
+      "identity": "Original ancient Bowman with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use simple wooden bow, cloth tunic, wooden quiver; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; draw and release an arrow before returning to the walking pose in eight attack phases.",
+      "reference": "assets/painted-motion-arc.webp"
+    },
+    {
+      "kind": "rorCamel",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
+      "identity": "Original ancient Camel Rider with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use camel tack, leather harness and bronze-tipped spear; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; stride on the long legs and thrust the spear from the saddle in eight attack phases.",
+      "reference": "assets/painted-motion-camel.webp"
+    },
+    {
+      "kind": "rorCatapultShip",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
+      "identity": "Original ancient Catapult Trireme with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use timber hull, oars, torsion stone-thrower and bronze rail; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; row with synchronized oars before releasing a catapult shot in eight attack phases.",
+      "reference": "assets/painted-motion-gal.webp"
+    },
+    {
+      "kind": "rorCavalry",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
+      "identity": "Original ancient Cavalry with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use bronze helmet, spear, wicker shield and cavalry harness; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; gallop and follow through a low stabbing spear motion in eight attack phases.",
+      "reference": "assets/painted-motion-knight.webp"
+    },
+    {
+      "kind": "rorChariot",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
+      "identity": "Original ancient Chariot with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use two spoked wheels, open wooden cart, horse and spear; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; roll on indexed wheel phases before a forward spear thrust in eight attack phases.",
+      "reference": "assets/painted-motion-knight.webp"
+    },
+    {
+      "kind": "rorChariotArcher",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
+      "identity": "Original ancient Chariot Archer with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use two spoked wheels, horse tack and archer with bow; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; roll steadily with synchronized horse movement before releasing a bow shot in eight attack phases.",
+      "reference": "assets/painted-motion-knight.webp"
+    },
+    {
+      "kind": "rorClub",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
+      "identity": "Original ancient Clubman with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use wooden club and hide shield set; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; swing the raised club with a shield-led recovery in eight attack phases.",
+      "reference": "assets/painted-motion-mil.webp"
+    },
+    {
+      "kind": "rorElephant",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
+      "identity": "Original ancient War Elephant with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use elephant harness, padded cloth, crew with short spear; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; walk with heavy footfalls followed by a trunk and tusk sweep in eight attack phases.",
+      "reference": "assets/painted-motion-batele.webp"
+    },
+    {
+      "kind": "rorFireShip",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
+      "identity": "Original ancient Fire Galley with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use oared galley with bronze fittings and an incendiary thrower; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; row in deliberate rhythm before a short forward deck attack in eight attack phases.",
+      "reference": "assets/painted-motion-gal.webp"
+    },
+    {
+      "kind": "rorHoplite",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
+      "identity": "Original ancient Hoplite with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use bronze helmet, round aspis, linen armour and long spear; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; walk with shield forward, plant feet and thrust the spear in eight attack phases.",
+      "reference": "assets/painted-motion-spear.webp"
+    },
+    {
+      "kind": "rorScout",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
+      "identity": "Original ancient Scout with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use light rider with short spear, cloth and horse harness; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; gallop lightly before a quick spear jab and withdrawal in eight attack phases.",
+      "reference": "assets/painted-motion-scout.webp"
+    },
+    {
+      "kind": "rorScoutShip",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
+      "identity": "Original ancient Scout Ship with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use light oared wooden galley with forward bow and archer; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; row smoothly then release a clearly readable deck arrow in eight attack phases.",
+      "reference": "assets/painted-motion-gal.webp"
+    },
+    {
+      "kind": "rorStoneThrower",
+      "batch": 7,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
+      "identity": "Original ancient Stone Thrower with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use timber frame, twisted rope tension and stone throwing arm; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; roll forward then release a swinging stone arm with visible recovery in eight attack phases.",
+      "reference": "assets/painted-motion-mang.webp"
     }
   ],
   "completedBaseSheets": [

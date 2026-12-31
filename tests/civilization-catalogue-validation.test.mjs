@@ -36,7 +36,7 @@ test('one civilization module supplies the browser, headless and offline runtime
   assert.ok(paths.indexOf('./js/civilizations.js')<paths.indexOf('./engine.js'));
  }
  assert.doesNotMatch(engine,/const CIV=\[/);assert.ok(worker.includes("'./js/civilizations.js'"));
- const registered=vm.runInNewContext(config+'\n'+roster+'\nCIV.every(c=>TE[c.ut.k]===c.ut)');
+ const registered=vm.runInNewContext(config+'\n'+roster+'\nCIV.filter(c=>c.ut).every(c=>TE[c.ut.k]===c.ut)');
  assert.equal(registered,true,'each unique technology is registered as the original live object');
 });
 

@@ -38,6 +38,11 @@ The read-only `technologyTreeModel(team,world)` in `js/kingdom.js` now packages 
 
 The Xbox technology-tree screen consumes the same model, presents the chosen building's first three units/technologies with locks and resource costs, and scrolls through the entire building roster via the existing D-pad Up/Down; A/B still return. At the 10 November 2026 checkpoint, targeted tests covered unique Castle options for the then-existing 26 civilizations; this is historical evidence, not a current coverage count. This does **not** complete missing civilizations, art, all tech exclusions, new rulesets or physical Xbox inspection.
 
+### Antiquity preview (31 December 2026)
+
+IDs 62–78 are a third isolated solo pool: Assyrians, Babylonians, Carthaginians, Choson, Egyptians, Greeks, Hittites, Lac Viet, Macedonians, Minoans, Palmyrans, Persians, Phoenicians, Romans, Shang, Sumerians and Yamato. Fourteen distinct native troops and ships (not medieval unit IDs), 21 paid rank/site technologies, Academy and Government Center, Wheel prerequisite, four ages, restricted training and research, prototype faction/ally modifiers and save validation. Existing medieval and classical IDs and network boundary remain stable. The [official Return of Rome roster](https://www.ageofempires.com/games/aoeiide/return-of-rome/) and [launch-era 83607 balance update](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/) inform the qualitative profiles and selected team effects. This is an original C&K preview, not current-patch numerical or complete tree parity. House build rates are modeled; instant farms have no separate build-rate timer. Additional original campaigns, assets, economy/technology depth and hardware checks remain open.
+
+
 ## Implementation checklist by faction and system
 
 **Current status:** Each row owns the remaining work for that faction or system. The [roadmap](../ROADMAP.md) alone owns the latest integrated batch, execution order and revision-scoped acceptance.
@@ -149,7 +154,7 @@ No named medieval roster gaps remain. The medieval-roster inventory below is che
 | --- | --- | --- |
 | AUD-036 | Last Chieftains remaining content | Dedicated architecture, missing painted art and original scenarios; playable faction rules above remain partial |
 | AUD-036 | Viking Sagas remaining content | Original regional architecture, painted unit art, exact naval and faction mechanics and original scenarios |
-| AUD-038 | Return of Rome ruleset | Entire separate antiquity ruleset: 17 reference civilizations, ages, unit/building/economy/research/AI data and original campaigns; medieval Romans are not this ruleset |
+| AUD-038 | Return of Rome ruleset | PARTIAL: 17 Antiquity factions, separate ages, native troops/buildings, paid ranks, live faction bonuses and same-rules AI. Complete reference tech trees, original campaigns, architecture and device acceptance remain open |
 | AUD-039 | Chronicles: Battle for Greece | PARTIAL: three playable separate solo factions, paid civic choice mechanics and unique units. Full ancient technology/naval/trade rules and original scenario equivalents remain open |
 | AUD-040 | Chronicles: Alexander the Great | PARTIAL: three playable classical factions with six new units and paid/prototype bonuses; full distinct tech trees, customizable campaign army, naval mechanics, art and original campaigns remain open |
 

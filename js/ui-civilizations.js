@@ -18,11 +18,12 @@ function menuHeading(label,x,y,w,size,align='left'){
  X.fillText(label,x,y,w);
 }
 function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
- if(building&&kind==='settlement'&&typeof paintBld==='function'){
+ if(building&&['settlement','rorAcademy','rorGovernment'].includes(kind)&&typeof paintBld==='function'){
   const scale=Math.min(w/208,h/145);X.save();
   try{X.translate(x+w/2,y+h/2+62*scale);X.scale(scale,scale);paintBld(X,kind,3,teamColor(0),1,0)}finally{X.restore()}
   return true;
  }
+ if(!building&&kind.startsWith('ror')){const wide=!['rorClub','rorBow','rorHoplite'].includes(kind),scale=Math.min(w/(wide?76:38),h/(wide?52:46));X.save();try{X.translate(x+w/2,y+h/2+14*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);}finally{X.restore()}return true;}
  if(!building&&['hoplite','immortal','immortalBow','persChariot','strategos','hippeus','polemarch','phalangite','companion','rhomphaia','sannahya','pattiyodha','lembos'].includes(kind)){
   const mounted=['persChariot','companion','sannahya','lembos'].includes(kind),scale=Math.min(w/(mounted?70:38),h/(mounted?52:46));X.save();
   try{X.translate(x+w/2,y+h/2+16*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);if(elite)drawEliteUniqueUnitMark(X,kind,0,0,0,1,true,false,true)}finally{X.restore()}return true;
@@ -132,7 +133,7 @@ function civilizationProfile(id,l){
  const left=x+pad,room=w-2*pad,artW=Math.min(w*.39,hero*1.08);
  const titleW=room-artW;
  menuHeading(c?.n||'Random',left,y+hero*.40,titleW,titleSize);
- const subtitle=c?c.ruleset==='classical'?'Classical preview · '+U[c.uu].n:U[c.uu].n:'First rival';
+ const subtitle=c?c.ruleset==='rome'?'Antiquity preview · '+U[c.uu].n:c.ruleset==='classical'?'Classical preview · '+U[c.uu].n:U[c.uu].n:'First rival';
  const fit=menuValueFit(subtitle,titleW,font*1.16);
  tx(fit.text,left,y+hero*.64,fit.font,MENU_GOLD);
  if(!c){
@@ -166,7 +167,7 @@ function civilizationProfile(id,l){
   tx(label,left,base+i*size*1.3,size,'#e0e8ef');
  }
  menuBox(left,divider,room,1,'#675734');
- tx('UNIQUE RESEARCH',left,divider+font*1.22,font*.88,MENU_GOLD);
+ tx(c.ruleset==='rome'?'Shared ancient tech tree · view for details':'UNIQUE RESEARCH',left,divider+font*1.22,font*.88,MENU_GOLD);
  upgrades.forEach((entry,i)=>{
   const cy=divider+font*1.6+row*(i+.72);
   const age=AG[entry.age].n;

@@ -467,8 +467,10 @@ function gm(u,tg){const t=S.tech[u.t];let m=(t.gath?1.25:1)*(typeof georgianChur
  if(u.k==='vil'&&S.civ?.[u.t]===60&&['w','g','s'].includes(tg.k)&&S.bs.some(b=>b.t===u.t&&b.hp>0&&b.done&&['castle','tower'].includes(b.k)&&Math.hypot(u.x-b.x-b.s/2,u.y-b.y-b.s/2)<8))m*=1.15;
  if(u.k==='vil'&&S.civ?.[u.t]===61&&S.tech?.[u.t]?.chronVedic)m*=1+.02*Math.min(10,(B.univ.rs||[]).filter(k=>S.tech[u.t][k]).length);
  if(u.k==='vil'&&S.civ?.[u.t]===56&&typeof classicalTownAura==='function'&&classicalTownAura(u.t,u.x,u.y,'economic'))m*=1.15;
- return m}
-/* AoE-style farm capacity upgrades add food, rather than incorrectly increasing the harvest rate. */
+ if(typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[u.t])){
+  const p=romeProfile(u.t);if(u.k==='vil'){m*=p.worker||1;m*=p.gather?.[k]||1;if(k==='f'&&tg.fm)m*=p.farm||1;else if(k==='f'&&tg.an&&!tg.herdable)m*=p.hunt||1;else if(k==='f'&&!tg.an&&!tg.fi&&!tg.shoreFish)m*=p.forage||1;}else if(u.k==='fish')m*=p.fish||1;
+ }return m}
+ /* AoE-style farm capacity upgrades add food, rather than incorrectly increasing the harvest rate. */
 // Pastures are the faction-specific resource-field form; original grid uses one cell per food plot.
 const PASTURE_UPGRADES=Object.freeze({domestication:1,pastoralism:2,transhumance:3});
 function pastureCapacity(t){const q=S.tech[t]||{};return 115*(3+Object.entries(PASTURE_UPGRADES).reduce((animals,[key,count])=>animals+(q[key]?count:0),0))}
@@ -481,7 +483,7 @@ function farmCapacity(t,bonus){
  if(S.civ?.[t]===52)return pastureCapacity(t);
  const q=S.tech[t]||{};
  const extra=(q.coll?75:0)+(q.plow?125:0)+(q.crop?175:0);
- const base=175+Math.round(extra*(S.civ?.[t]===34?2.25:1));
+ const base=175+Math.round(extra*(S.civ?.[t]===34?2.25:1))+(typeof romeProfile==='function'?romeProfile(t)?.farmFood||0:0);
  return bonus?Math.round(base*CIV[10].teamEconomic.farmFood):base;
 }
 // Paid and automatic Mill upgrades expand existing crops without restoring harvested food.

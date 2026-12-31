@@ -10,12 +10,14 @@ function ageRequirements(t,world=S){
 }
 function agePrerequisiteKinds(t,world=S){
  const age=world.age[t],needs=AG[age+1]?.needs||[];
+ if(typeof isRomeCivilization==='function'&&isRomeCivilization(world.civ?.[t]))return [['lumber','mill','mine','bar','dock'],['rng','stable','smith','market','tower'],['rorAcademy','rorGovernment','siege','monastery']][age]||[];
  if(age===0&&settlementCivilization(world.civ?.[t]))return ['settlement','bar','dock'];
  return age===1&&world.civ?.[t]===31?[...needs,'siege']:needs;
 }
 // Use the requesting team's world for both projected menus and actual payment.
 function ageAdvanceOffer(team,world=S){
  const target=world.age[team]+1,entry=AG[target];
+ if(entry&&typeof isRomeCivilization==='function'&&isRomeCivilization(world.civ?.[team]))return {...entry,n:rulesetAgeName(world.civ[team],target),cost:[null,{f:500},{f:800},{f:1000,g:800}][target],needs:agePrerequisiteKinds(team,world),single:null};
  if(entry?.cost&&world.civ?.[team]===46)return {...entry,...(target===1?{single:'settlement'}:{}),cost:Object.fromEntries(Object.entries(entry.cost).map(([r,n])=>[r,r==='g'?Math.round(n*.5):n]))};
  if(target===1&&settlementCivilization(world.civ?.[team]))return {...entry,single:'settlement'};
  if(entry?.cost&&world.civ?.[team]===15)
@@ -36,6 +38,7 @@ const VIETNAMESE_ECONOMIC_TECHS=new Set(['wheel','handcart','gath','carry','axe'
 const JURCHEN_FORTIFICATION_TECHS=new Set(['mas','arch','fw','gtow','keep','slit','murderHoles','bombardTower','hoardings','siegeEngineers']);
 function jurchenUpgrade(b,k){return b?.k==='siege'||JURCHEN_FORTIFICATION_TECHS.has(k)}
 function civilizationResearchRate(b,k,civs=S?.civ){
+ if(typeof isRomeCivilization==='function'&&isRomeCivilization(civs?.[b?.t]))return k==='wheel'?romeFactor(b.t,'wheelRate',{civ:civs}):1;
  if(civs?.[b?.t]===52&&['pike','halb','elsk','imperialSkirmisher','lcav','huss'].includes(k))return 1.15;
  if(civs?.[b?.t]===51&&jurchenUpgrade(b,k))return 2;
  if(civs?.[b?.t]===44&&b.k==='tc'&&k==='age')return 1.66;
@@ -146,6 +149,10 @@ function activeTreasonKings(team,world=S){
 function researchCost(b,k,civs=S?.civ,world=S){
  if(k==='treason')return {g:400}; // repeatable fee, not a civilization-discounted upgrade
  const cost=k==='spies'?{g:intelligenceCost(b.t,world)}:TE[k]?.cost||{},index=civs?.[b?.t];
+ if(typeof isRomeCivilization==='function'&&isRomeCivilization(index)){
+  const p=romeProfile(b.t,{civ:civs}),factor=k==='wheel'?p.wheelCost||1:b.k==='siege'?p.siegeResearch||1:['stable','rng'].includes(b.k)?p.militaryResearch||1:1;
+  return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*factor)]));
+ }
  if(b?.k==='smith'&&Number.isInteger(index)&&CIV[index]?.n==='Spanish'&&cost.g)
   return {...cost,g:0};
  if(automaticAgeResearch(index).includes(k))return {};

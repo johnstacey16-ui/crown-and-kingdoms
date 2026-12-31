@@ -3,6 +3,7 @@
  * Loaded after js/ui.js so the shared text and drawing primitives remain single-owned. */
 /* In-game radial commands, control groups, quick-select strip and unit tooltip labels. */
 const DS={
+ 'Nobility':'Improves the health of Scouts, Cavalry and Chariots.','Urbanization':'Houses provide eight population instead of four.','Astrology':'Priests convert hostile targets 25% faster.','Polytheism':'Priests move 20% faster.',
 'Jarl':'Mounted axe-thrower dealing melee-type damage, strong against infantry.',
 'Hearth Troop':'Heavy shield infantry with a periodic long-range javelin attack.',
 'Jomsviking':'Durable anti-cavalry infantry that throws torches at enemy ships and buildings.',

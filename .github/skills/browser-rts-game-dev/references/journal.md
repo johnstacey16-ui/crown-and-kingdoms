@@ -6,7 +6,6 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 - Share rules across simulation, UI, saves and AI. Use focused batch checks and reserve broader runs for risks and milestones. Verify all release gates on the release revision, including Chromium and Series S.
 
-2026-12-30 · 2efe2a97. Use 1× HUD and zoom on fresh profiles. Check the 20px hints from the sofa.
 - Verify original art, animation, offline fallback and multiplayer separately.
 - Check default mappings in software and responsiveness on hardware.
 - Validate host commands and preserve deterministic saves.
@@ -150,4 +149,5 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · M26 04c5fa3 / M27 cea30b8.
 2026-12-31 · M28 River Flames d0c8517; 168.5s.
 2026-12-31 · d99efd8: Classical solo factions, paid choices and AI.
-2026-12-31 · Alexander: 6 classical factions, reload and AI pass.
+2026-12-31 · Alexander extension: 6 classical factions; original balance.
+2026-12-31 · Antiquity: 17 distinct factions, native ranks, solo preview.
