@@ -391,7 +391,7 @@ function townBell(t){
 
 /* Player unit-order helpers, relocated unchanged from the main simulation.
  * Classic globals stay callable from input, controller menus and network orders. */
-function stopSel(){for(const u of S.sel)if(!u.q){u.o='i';u.p=[];u.tg=null;u.pt=null;u.autoWorker=0;u.guardTarget=null;if(u.k==='treb')u.trebSwitch=null;if(u.k==='cart'||u.k==='cog'){u.tradePaused=true;u.manualTradeMove=false;}}note('Stopped')}
+function stopSel(){for(const u of S.sel)if(!u.q){u.o='i';u.p=[];u.tg=null;u.pt=null;u.autoWorker=0;u.guardTarget=null;if(u.k==='treb')u.trebSwitch=null;if(u.k==='cart'||u.k==='cog'){u.tradePaused=true;u.manualTradeMove=false;}}if(!S.sel.length&&S.herdSelected&&stopHerdable(S.herdSelected,0)){note('Sheep stopped');return}note('Stopped')}
 function regroup(){const us=S.sel.filter(u=>!u.q);if(!us.length)return;orderSel(null,us.reduce((a,u)=>a+u.x,0)/us.length,us.reduce((a,u)=>a+u.y,0)/us.length);note('Regrouping')}
 // Buildings do not have a unit movement type. Land troops keep their existing
 // building targets; ships may protect completed naval buildings such as Docks.

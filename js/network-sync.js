@@ -7,7 +7,7 @@
   const VERSION = 2;
   const MAX_UNITS_PER_ORDER = 96;
   const MAX_ORDER_BYTES = 1024;
-  const VALID_TYPES = new Set(['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'follow', 'guard', 'attack', 'convert', 'relic', 'gather', 'build', 'train', 'research', 'stance', 'rally', 'cancel', 'market', 'tribute', 'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'formation','ratha-mode','chariot-mode','trade-mode','trebuchet-mode','livestock','mule-auto','flare','trade-route']);
+  const VALID_TYPES = new Set(['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'follow', 'guard', 'attack', 'convert', 'relic', 'gather', 'build', 'train', 'research', 'stance', 'rally', 'cancel', 'market', 'tribute', 'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'formation','ratha-mode','chariot-mode','trade-mode','trebuchet-mode','livestock','mule-auto','flare','trade-route','herd-move','herd-stop']);
   const HEX = n => (n >>> 0).toString(16).padStart(8, '0');
 
   function isRecord(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
@@ -28,6 +28,8 @@
     if (!isRecord(order) || !VALID_TYPES.has(order.type) || !Number.isInteger(mapSize) || mapSize < 1 || mapSize > 1024) return false;
     if(order.type==='flare')return Array.isArray(order.entities)&&order.entities.length===0&&validPoint(order.point,mapSize)&&
       Object.keys(order).every(k=>['type','entities','point'].includes(k));
+    if(order.type==='herd-stop')return Array.isArray(order.entities)&&order.entities.length===0&&validResourceId(order.target)&&Object.keys(order).every(k=>['type','entities','target'].includes(k));
+    if(order.type==='herd-move')return Array.isArray(order.entities)&&order.entities.length===0&&validResourceId(order.target)&&validPoint(order.point,mapSize)&&Object.keys(order).every(k=>['type','entities','target','point'].includes(k));
     if (!Array.isArray(order.entities) || !order.entities.length || order.entities.length > MAX_UNITS_PER_ORDER ||
         !order.entities.every(validId) || new Set(order.entities).size !== order.entities.length) return false;
     if (['move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'build', 'rally', 'disembark'].includes(order.type) && !validPoint(order.point, mapSize)) return false;
@@ -200,6 +202,7 @@
     function allowed(order, team) {
       if (!validOrder(order, mapSize)) return false;
       if(order.type==='flare')return true;
+      if(order.type==='herd-move'||order.type==='herd-stop'){const n=lookupEntity(order.target);return !!n&&n.netId===order.target&&n.k==='f'&&n.herdable===1&&n.carcass!==1&&n.herdTeam===team&&n.amt>0;}
       if(order.type==='unload'){
         if(order.entities.length!==1)return false;
         const id=order.entities[0],carrier=lookupEntity(id);
@@ -421,7 +424,7 @@
       nodes:world.nodes.map(n => ({
         id:n.netId || null, kind:n.k, x:n.x, y:n.y, amount:n.amt, owner:n.t,
         farm:n.fm,...(n.pasture===true?{pasture:true}:{}), ...(n.farmBonus===true?{farmBonus:true}:{}), animal:n.an, fish:n.fi, ...(n.whale===1?{whale:true}:{}), ...(n.shoreFish===1?{shoreFish:true}:{}), trap:n.trap,
-        ...(n.herdable===1?{herdable:true}:{}),...(n.herdTeam!==undefined?{herdTeam:n.herdTeam}:{}),...(n.carcass===1?{carcass:true}:{}),...(n.preservedBy!==undefined?{preservedBy:n.preservedBy}:{}),...(n.tatarFoodBonus===1?{tatarFoodBonus:true}:{}),
+        ...(n.herdable===1?{herdable:true}:{}),...(n.herdTeam!==undefined?{herdTeam:n.herdTeam}:{}),...(n.herdHold===1?{herdHold:1}:{}),...(n.herdRoute?{herdRoute:n.herdRoute,herdStep:n.herdStep}:{}),...(n.carcass===1?{carcass:true}:{}),...(n.preservedBy!==undefined?{preservedBy:n.preservedBy}:{}),...(n.tatarFoodBonus===1?{tatarFoodBonus:true}:{}),
         ...(n.folwarkClaimed===1?{folwarkClaimed:true}:{})
       })),
       units, buildings, flares:activeFlares(world),

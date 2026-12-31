@@ -2031,3 +2031,37 @@ test('host rejects harvesting a protected Celtic flock and projects ownership on
  assert.equal(c.run('sheep.herdTeam'),1);assert.notEqual(c.worldHash(),before);
  assert.equal(c.act(order,1),true);
 });
+
+test('peer sheep selection submits an authenticated move with no client mutation; the host checks ownership and terrain',()=>{
+ const c=fixture();
+ c.run("globalThis.sheep=addN('f',24,26,100);sheep.an=1;sheep.herdable=1;sheep.herdTeam=0;S.vt=1");
+ const id=c.run('sheep.netId'),before=c.worldHash(),ui=mapFixture(c);
+ const point={x:29.5,y:27.5},order={type:'herd-move',entities:[],target:id,point};
+ ui.map.choose({x:24.5,y:26.5},false,true);
+ assert.match(ui.description.textContent,/Sheep selected/);
+ ui.map.choose(point,false,true);
+ assert.deepEqual(JSON.parse(JSON.stringify(ui.orders[0])),order);
+ assert.equal(c.worldHash(),before,'the client cannot move the sheep before host execution');
+ assert.equal(c.CK_SIM_SYNC.validOrder({...order,entities:[c.ids.worker]},72),false);
+ assert.equal(c.CK_SIM_SYNC.validOrder({...order,extra:1},72),false);
+ assert.equal(c.act(order,1),false);
+ assert.equal(c.act(order,0),true);
+ assert.notEqual(c.worldHash(),before,'live route is part of the world hash');
+ assert.equal(c.run('sheep.x'),24);
+ c.run('for(let i=0;i<12;i++)WL(HERD_STEP_TIME)');
+ assert.equal(c.run('sheep.x===29&&sheep.y===27'),true);
+ assert.equal(c.view(0).battlefield.tiles.find(t=>t.node?.id===id).node.herdTeam,0);
+ const stop={type:'herd-stop',entities:[],target:id};
+ assert.equal(c.CK_SIM_SYNC.validOrder({...stop,point},72),false);
+ assert.equal(c.act({type:'herd-move',entities:[],target:id,point:{x:34.5,y:27.5}},0),true);
+ ui.refresh();ui.map.choose({x:29.5,y:27.5},false,true);
+ assert.deepEqual(JSON.parse(JSON.stringify(ui.orders.at(-1))),stop);
+ assert.equal(c.act(stop,1),false);
+ assert.equal(c.act(stop,0),true);
+ assert.equal(c.run('sheep.herdRoute'),undefined);
+ c.run('WL(10)');assert.equal(c.run('sheep.x'),29);
+ c.run("globalThis.herdHost=CK_SIM_SYNC.createCommandHost({roster:CK_SIM_SYNC.lockRoster('host','guest',2),mapSize:W,lookupEntity:CK_GAME_COMMANDS.lookup,execute:CK_GAME_COMMANDS.execute,delayFrames:2})");
+ assert.equal(c.run(`herdHost.receive({v:CK_SIM_SYNC.VERSION,sid:'guest',team:1,seq:1,frame:6,order:${JSON.stringify(order)}},'guest',2).ok`),false);
+ assert.equal(c.run(`herdHost.receive({v:CK_SIM_SYNC.VERSION,sid:'host',team:0,seq:1,frame:6,order:${JSON.stringify(order)}},'host',2).ok`),true);
+ assert.equal(c.run('herdHost.applyFrame(6)[0].ok'),true);
+});

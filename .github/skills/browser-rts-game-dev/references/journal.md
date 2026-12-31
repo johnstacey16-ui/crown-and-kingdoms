@@ -151,6 +151,7 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Campaign 7977e20: paid strategies, unchanged victory predicates.
 
-2026-12-31 · AI d9bc35e archived.
+2026-12-31 · AI d9bc35e
 2026-12-31 · Celts 8ff41b7 archived.
-2026-12-31 · Shepherd carry and first AI wave.
+2026-12-31 · Shepherds 96298b8.
+2026-12-31 · Sheep orders.

@@ -36,6 +36,7 @@
     }
     for (const u of world.us) reveal(u,unitSight(u,world));
     for (const b of world.bs) reveal(b,buildingSight(b,world));
+    for(const n of world.nodes||[])if(n?.herdable===1&&n.carcass!==1&&n.amt>0&&world.nd?.[n.y*width+n.x]===n&&Number.isInteger(n.herdTeam))reveal({x:n.x+.5,y:n.y+.5,t:n.herdTeam,hp:1},2);
     return cells;
   }
   function inSight(entity, cells, width, height) {
@@ -263,6 +264,8 @@
       (S.minimapFlares??=[])[team]={...order.point,team,expires:S.t+3};
       return true;
     }
+    if(order.type==='herd-stop')return stopHerdable(lookup(order.target),team);
+    if(order.type==='herd-move')return orderHerdable(lookup(order.target),team,order.point.x,order.point.y);
     const entities = owned(order, team);
     if (!entities) return false;
 

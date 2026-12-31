@@ -160,7 +160,7 @@ function drawNode(n){const P=w2s(n.x+.5,n.y+.5),v=hsh(n.x,n.y),i=n.y*W+n.x;X.glo
 if(n.whale===1){const art=spr('whale',76,42,paintWhale);blit(art,P[0],P[1]+4*zm,76,42,false);X.globalAlpha=1;return;}
 if(n.pasture){const rank=Math.min(9,Math.ceil(n.amt/115));const art=spr('pasture|'+rank,70,45,g=>paintPasture(g,rank*115));blit(art,P[0],P[1]+4*zm,70,45,false);X.globalAlpha=1;return;}
 if(n.carcass===1){drawCarcass(X,P[0],P[1]+4*zm,36*zm,n.herdable===1,S.civ?.[n.preservedBy]===51,v<.5);X.globalAlpha=1;return}
-if(n.herdable===1){drawHerdable(X,P[0],P[1]+4*zm,36*zm,v<.5,Number.isInteger(n.herdTeam)&&(n.herdTeam===0||S.vs[i])&&typeof teamColor==='function'?teamColor(n.herdTeam):null);X.globalAlpha=1;return}
+if(n.herdable===1){if(S.herdSelected===n&&!S.sel.length&&n.herdTeam===0){X.strokeStyle='#f4e2a4';X.lineWidth=2;X.beginPath();X.ellipse(P[0],P[1]+3*zm,17*zm,7*zm,0,0,Math.PI*2);X.stroke()}drawHerdable(X,P[0],P[1]+4*zm,36*zm,v<.5,Number.isInteger(n.herdTeam)&&(n.herdTeam===0||S.vs[i])&&typeof teamColor==='function'?teamColor(n.herdTeam):null);X.globalAlpha=1;return}
 const painted=paintedEnvironmentFrame(n,S.t)||paintedResourceFrame(n.k,n.x,n.y,n.an||n.fi||n.fm||n.trap,resourceVisualAmount(n,!!S.vs[i]))||(ASSET.n?assetFrame(n.fm?'bld_farm':n.k==='w'?'node_tree':'none',n.t||0,0,0,gt):null);if(painted?.painted){const f=painted.f,sc=paintedResourceWidth(n,painted)/(painted.referenceWidth||f.w)*zm,flip=!n.fm&&v<.5,
  dx=flip?-f.ax*sc:P[0]-f.ax*sc,dy=flip?-f.ay*sc:P[1]+4*zm-f.ay*sc;
  const cached=paintedNodeTexture(painted,paintedResourceWidth(n,painted));

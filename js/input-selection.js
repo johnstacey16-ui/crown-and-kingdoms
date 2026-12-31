@@ -4,7 +4,15 @@
 function pick(wx,wy){if(!S||!Number.isFinite(wx)||!Number.isFinite(wy)||wx<0||wy<0||wx>=W||wy>=H)return null;let b=null,bd=.9;for(const u of S.us)if(u&&u.hp>0&&vis(u)&&!u.ld){const d=Math.hypot(u.x-wx,u.y-wy);if(d<bd){bd=d;b=u}}if(b)return b;
 for(const q of S.bs)if(q&&q.hp>0&&(q.t===0||S.ex[q.y*W+q.x])&&wx>=q.x-.3&&wx<=q.x+q.s+.3&&wy>=q.y-.3&&wy<=q.y+q.s+.3)return q;
 const i=(wy|0)*W+(wx|0),n=S.nd[i];if(n&&S.ex[i]&&n.amt>0)return n;return S.rel.find(q=>!q.m&&!q.c&&S.ex[(q.y|0)*W+(q.x|0)]&&Math.hypot(q.x-wx,q.y-wy)<.9)||null}
-function orderSel(tg,wx,wy){if(!S||!Number.isFinite(wx)||!Number.isFinite(wy)||wx<0||wy<0||wx>=W||wy>=H)return false;const us=S.sel.filter(e=>e&&!e.q&&e.hp>0&&!e.ld&&e.t===0);if(!us.length){
+function orderSel(tg,wx,wy){if(!S||!Number.isFinite(wx)||!Number.isFinite(wy)||wx<0||wy<0||wx>=W||wy>=H)return false;
+ if(!S.sel.length&&S.herdSelected){
+  const sheep=S.herdSelected;
+  if(!liveHerdable(sheep)||sheep.herdTeam!==0||!S.nodes.includes(sheep)){S.herdSelected=null;return false}
+  const moved=orderHerdable(sheep,0,wx,wy);
+  note(moved?'Sheep move ordered':'Sheep needs a reachable empty land tile');return true;
+ }
+ if(S.sel.length)S.herdSelected=null;
+ const us=S.sel.filter(e=>e&&!e.q&&e.hp>0&&!e.ld&&e.t===0);if(!us.length){
  const mule=S.sel.find(b=>b&&b.k==='mule'&&b.t===0&&b.hp>0&&b.done&&S.bs.includes(b));
  if(mule){const moved=orderMuleCart(mule,Math.floor(wx),Math.floor(wy));if(moved)note('Mule Cart moving');return moved}
  const buildings=[...new Set(S.sel.filter(b=>b&&S.bs.includes(b)&&b.hp>0&&b.t===0&&b.done&&Array.isArray(b.q)&&B[b.k]?.tr?.length))];if(!buildings.length)return false;const rallyTarget=tg&&(tg.amt>0||validTradePartner(0,tg))&&(tg.herdable!==1||livestockGatherAllowed(0,tg))?tg:null;for(const b of buildings)b.rally={x:wx,y:wy,t:rallyTarget};fx.push({x:wx,y:wy,l:.5,k:'p'});note(buildings.length>1?'Rally point set for '+buildings.length+' buildings':'Rally point set');return true}
@@ -236,12 +244,17 @@ if(k==='idle')return S.us.filter(u=>u&&u.t===0&&u.hp>0&&!u.ld&&(u.k==='vil'||u.k
 if(k==='support')return S.us.filter(u=>u&&u.t===0&&u.hp>0&&!u.ld&&u.k==='mon');
 if(k==='tc')return S.bs.filter(b=>b&&b.t===0&&b.hp>0&&b.done&&b.k==='tc');
 return S.us.filter(isMil)}
-function qsel(k){cancelGameplayGestures();const l=quickSelectionChoices(k);if(k==='idle'){if(!l.length)return note('No idle villagers');const u=l[idleI++%l.length];S.sel=[u];focus(u);return}
+function qsel(k){S.herdSelected=null;cancelGameplayGestures();const l=quickSelectionChoices(k);if(k==='idle'){if(!l.length)return note('No idle villagers');const u=l[idleI++%l.length];S.sel=[u];focus(u);return}
 if(k==='support'){if(!l.length)return note('No support units');S.sel=l;focus(l[0]);return}
 if(k==='tc'){if(!l.length)return note('No completed town centres');const b=l[tcI++%l.length];S.sel=[b];focus(b);return}
 if(!l.length)return note('No military units');S.sel=l;focus(l[0])}
-function boxSel(r,add){cancelSelectionGesture();S.sel=controlGroupMembers(S.sel);const x0=Math.min(r.x0,r.x1),x1=Math.max(r.x0,r.x1),y0=Math.min(r.y0,r.y1),y1=Math.max(r.y0,r.y1),inb=(x,y,dy)=>{const p=w2s(x,y);return p[0]>=x0&&p[0]<=x1&&p[1]-dy>=y0&&p[1]-dy<=y1};let l=controlGroupMembers(S.us).filter(u=>inb(u.x,u.y,14*zm));if(!l.length)l=controlGroupMembers(S.bs).filter(b=>inb(b.x+b.s/2,b.y+b.s/2,0));if(add)l=controlGroupMembers(S.sel.concat(l));if(l.length){S.sel=l;ack(l[0])}}
+function boxSel(r,add){S.herdSelected=null;cancelSelectionGesture();S.sel=controlGroupMembers(S.sel);const x0=Math.min(r.x0,r.x1),x1=Math.max(r.x0,r.x1),y0=Math.min(r.y0,r.y1),y1=Math.max(r.y0,r.y1),inb=(x,y,dy)=>{const p=w2s(x,y);return p[0]>=x0&&p[0]<=x1&&p[1]-dy>=y0&&p[1]-dy<=y1};let l=controlGroupMembers(S.us).filter(u=>inb(u.x,u.y,14*zm));if(!l.length)l=controlGroupMembers(S.bs).filter(b=>inb(b.x+b.s/2,b.y+b.s/2,0));if(add)l=controlGroupMembers(S.sel.concat(l));if(l.length){S.sel=l;ack(l[0])}}
 function tapA(wx,wy,add,selectOnly=false){S.sel=controlGroupMembers(S.sel);const now=performance.now(),t=pick(wx,wy),own=t&&controlGroupMembers([t]).length>0;
+if(!add&&liveHerdable(t)&&t.herdTeam===0&&(selectOnly||!S.sel.length)){
+ S.sel=[];S.herdSelected=t;lastTap=0;lastTapK=null;
+ note(buttonHint('Sheep selected. A on empty land moves it; B deselects.','Sheep selected. Right-click empty land to move.'));return;
+}
+if(selectOnly||own||S.sel.length)S.herdSelected=null;
 const carrier=S.sel.length===1?S.sel[0]:null;
 if(selectOnly&&!own){if(!add)S.sel=[];lastTap=0;lastTapK=null;return}
 if(!selectOnly&&own&&t.q&&!add&&carrier?.rel&&canCarryRelics(carrier)&&relicHomeFor(carrier,t)){
@@ -273,7 +286,7 @@ if(t&&t.t>0){mk('Attack with military',()=>give(mil(),()=>orderSel(t,wx,wy)));
 if(hasSiege)mk('Attack with siege',()=>give(S.us.filter(siege),()=>orderSel(t,wx,wy)));
 if(hasNavy)mk('Attack with navy',()=>give(S.us.filter(navy),()=>orderSel(t,wx,wy)));
 if(!t.q)mk('Send Monk to convert',()=>give(S.us.filter(u=>u.t===0&&!u.ld&&u.k==='mon'),()=>orderSel(t,wx,wy)))}
-else if(t&&t.amt>0){const selected=S.sel.filter(u=>u.t===0&&u.k==='vil'&&u.hp>0&&!u.ld);mk(selected.length?'Send selected villagers to gather ('+selected.length+')':'Send Villager to gather',()=>{if(selected.length)give(selected,()=>orderSel(t,wx,wy));else{const v=nearV(wx,wy);if(v)give([v],()=>orderSel(t,wx,wy));else note('No villagers')}});const dk=settlementCivilization(S.civ?.[0])?'settlement':[41,42].includes(S.civ?.[0])&&(['w','g','s'].includes(t.k)||t.k==='f'&&t.an)?'mule':t.k==='w'?'lumber':(t.k==='g'||t.k==='s')?'mine':'mill';mk('Build '+B[dk].n+' here',()=>{const v=nearV(wx,wy);if(!v)return note('No villagers');S.sel=[v];place={k:dk}});mk('Send flare',()=>{S.flare={x:wx,y:wy,t:S.t};note('Flare sent')})}
+else if(t&&t.amt>0){if(liveHerdable(t)&&t.herdTeam===0){mk('Select sheep',()=>{S.sel=[];S.herdSelected=t;note(buttonHint('A on empty land moves the sheep','Right-click empty land to move the sheep'))});mk('Stop sheep',()=>{stopHerdable(t,0)})}const selected=S.sel.filter(u=>u.t===0&&u.k==='vil'&&u.hp>0&&!u.ld);mk(selected.length?'Send selected villagers to gather ('+selected.length+')':'Send Villager to gather',()=>{if(selected.length)give(selected,()=>orderSel(t,wx,wy));else{const v=nearV(wx,wy);if(v)give([v],()=>orderSel(t,wx,wy));else note('No villagers')}});const dk=settlementCivilization(S.civ?.[0])?'settlement':[41,42].includes(S.civ?.[0])&&(['w','g','s'].includes(t.k)||t.k==='f'&&t.an)?'mule':t.k==='w'?'lumber':(t.k==='g'||t.k==='s')?'mine':'mill';mk('Build '+B[dk].n+' here',()=>{const v=nearV(wx,wy);if(!v)return note('No villagers');S.sel=[v];place={k:dk}});mk('Send flare',()=>{S.flare={x:wx,y:wy,t:S.t};note('Flare sent')})}
 else{if(t&&t.t===0&&t.sh&&t.hp<U[t.k].hp)mk('Repair damaged ship',()=>{const vs=S.sel.filter(u=>u.k==='vil');if(vs.length)give(vs,()=>orderSel(t,wx,wy));else note('Select villagers to repair the ship')});mk('Build...',()=>{const v=nearV(wx,wy);if(!v)return note('No villagers');S.sel=[v];openMenu();if(menu){menu.rad=1;menu.pg=0}});mk('Send military here',()=>give(mil(),()=>orderSel(null,wx,wy)));mk('Attack-move military here',()=>give(mil(),()=>patrol(wx,wy,true)));
 if(hasSiege)mk('Attack-move siege here',()=>give(S.us.filter(siege),()=>patrol(wx,wy,true)));
 if(hasNavy)mk('Attack-move navy here',()=>give(S.us.filter(navy),()=>patrol(wx,wy,true)));
@@ -281,7 +294,7 @@ if(hasNavy)mk('Send navy here',()=>give(S.us.filter(navy),()=>orderSel(null,wx,w
 if(hasSiege)mk('Send siege here',()=>give(S.us.filter(siege),()=>orderSel(null,wx,wy)));
 mk('Send Villager here',()=>{const v=nearV(wx,wy);if(v)give([v],()=>orderSel(null,wx,wy))})}
 return{title:t&&t.t>0?'Target':t&&t.amt>0?'Resource':'Command',i:0,items:it}}
-function openRadial(wx,wy){cancelGameplayGestures();const target=pick(wx,wy),hasVillagers=S.sel.some(u=>u.t===0&&u.k==='vil'&&u.hp>0&&!u.ld);if(target&&target.amt>0&&canGatherResource('vil',target)&&hasVillagers){menu=siteMenu(wx,wy)}else if(S.sel.length){openMenu()}else{menu=siteMenu(wx,wy)}if(menu){menu.rad=1;menu.pg=0}}
+function openRadial(wx,wy){cancelGameplayGestures();const target=pick(wx,wy),hasVillagers=S.sel.some(u=>u.t===0&&u.k==='vil'&&u.hp>0&&!u.ld);if(!S.sel.length&&S.herdSelected&&liveHerdable(S.herdSelected)&&S.herdSelected.herdTeam===0){menu={title:'Sheep',i:0,items:[{l:'Stop sheep',c:{},lk:'',fn:()=>{stopSel();menu=null}}]}}else if(target&&target.amt>0&&canGatherResource('vil',target)&&hasVillagers){menu=siteMenu(wx,wy)}else if(S.sel.length){openMenu()}else{menu=siteMenu(wx,wy)}if(menu){menu.rad=1;menu.pg=0}}
 function openVillagerPriorityWheel(){
  if(!S||!S.vp)return false;
  cancelGameplayGestures();vpWheel={manual:false,sel:0};return true;

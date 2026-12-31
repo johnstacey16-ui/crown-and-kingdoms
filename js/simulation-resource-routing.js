@@ -47,6 +47,61 @@ function autoHarvestable(u,n){
  if(n.herdable===1)return n.herdTeam===u.t&&S.civ?.[u.t]!==39;
  return S.civ?.[u.t]===51;
 }
+// A sheep is still a food node, not a soldier. Keep its integer map occupancy
+// stable while moving along a bounded, four-neighbour land-only route.
+const HERD_STEP_TIME=1/.7,HERD_ROUTE_LIMIT=256;
+function clearHerdOrder(n,hold=false){
+ delete n.herdRoute;delete n.herdStep;
+ if(hold)n.herdHold=1;else delete n.herdHold;
+}
+function herdRoute(n,x,y){
+ if(!Number.isInteger(x)||!Number.isInteger(y)||x<1||y<1||x>=W-1||y>=H-1)return null;
+ const start=n.y*W+n.x,end=y*W+x;
+ if(S.nd[start]!==n)return null;
+ if(start===end)return [];
+ if(S.g[end]||S.wt[end]||S.nd[end])return null;
+ const prev=new Int32Array(W*H).fill(-1),queue=new Int32Array(W*H);
+ prev[start]=start;queue[0]=start;let head=0,tail=1;
+ while(head<tail&&prev[end]===-1){
+  const i=queue[head++],px=i%W,py=i/W|0;
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const nx=px+dx,ny=py+dy,j=ny*W+nx;
+   if(nx<1||ny<1||nx>=W-1||ny>=H-1||prev[j]!==-1||S.g[j]||S.wt[j]||S.nd[j])continue;
+   prev[j]=i;queue[tail++]=j;
+  }
+ }
+ if(prev[end]===-1)return null;
+ const route=[];
+ for(let i=end;i!==start;i=prev[i]){
+  if(route.length>=HERD_ROUTE_LIMIT)return null;
+  route.push([i%W,i/W|0]);
+ }
+ return route.reverse();
+}
+function orderHerdable(n,team,wx,wy){
+ if(!liveHerdable(n)||n.herdTeam!==team||!Number.isFinite(wx)||!Number.isFinite(wy)||!S.nodes.includes(n))return false;
+ const route=herdRoute(n,Math.floor(wx),Math.floor(wy));
+ if(!route)return false;
+ clearHerdOrder(n,true);
+ if(route.length){n.herdRoute=route;n.herdStep=HERD_STEP_TIME}
+ return true;
+}
+function stopHerdable(n,team){
+ if(!liveHerdable(n)||n.herdTeam!==team||!S.nodes.includes(n))return false;
+ clearHerdOrder(n,true);return true;
+}
+function advanceHerdOrder(n,dt){
+ if(!n.herdRoute?.length)return;
+ n.herdStep=Math.max(0,n.herdStep-dt);
+ if(n.herdStep>0)return;
+ const [x,y]=n.herdRoute[0],i=y*W+x,old=n.y*W+n.x;
+ if(x<1||y<1||x>=W-1||y>=H-1||Math.abs(n.x-x)+Math.abs(n.y-y)!==1||S.nd[old]!==n||S.g[i]||S.wt[i]||S.nd[i]){
+  clearHerdOrder(n,true);return;
+ }
+ S.g[old]=0;S.nd[old]=null;n.x=x;n.y=y;S.g[i]=1;S.nd[i]=n;
+ n.herdRoute.shift();
+ if(n.herdRoute.length)n.herdStep=HERD_STEP_TIME;else clearHerdOrder(n,true);
+}
 function canGatherResource(kind,node){
  return kind==='vil'?(!node.fi||node.shoreFish===1):kind==='fish'&&!!node.fi&&(node.k==='f'||node.k==='g'&&node.whale===1);
 }
@@ -202,7 +257,7 @@ function updateHerdableOwnership(world=S){
    const d=distance(u);
    if(d<best||d===best&&(!nearest||u.t<nearest.t)){nearest=u;best=d}
   }
-  if(nearest)n.herdTeam=nearest.t;
+  if(nearest&&nearest.t!==owner){if(n.herdRoute||n.herdHold)clearHerdOrder(n,true);n.herdTeam=nearest.t;}
  }
 }
 
@@ -210,6 +265,7 @@ function meatResource(n){return n?.k==='f'&&(n.an===1||n.herdable===1)&&!n.fm&&!
 function beginMeatHarvest(u,n){
  if(u.k!=='vil'||!meatResource(n)||n.amt<=0||n.herdable===1&&!livestockGatherAllowed(u.t,n))return;
  if(liveHerdable(n)&&n.herdTeam===undefined)n.herdTeam=u.t;
+ if(n.herdable===1)clearHerdOrder(n);
  if(n.carcass!==1){n.carcass=1;delete n.w}
  if(S.civ?.[u.t]===51)n.preservedBy=u.t;
 }
@@ -222,6 +278,7 @@ function WL(dt){
    if(n.amt<=0)expired.push(n);
    continue;
   }
+  if(liveHerdable(n)&&n.herdHold===1){advanceHerdOrder(n,dt);continue;}
   if(n.an&&(n.w=(n.w||0)-dt)<=0){
    n.w=3+S.r()*4;
    const [dx,dy]=D8[(S.r()*4)|0],x=n.x+dx,y=n.y+dy;

@@ -229,3 +229,45 @@ test('automatic shepherds take owned live sheep but do not kill neutral, allied 
  run('sheep.carcass=1');
  assert.equal(run("findNode(v,'f',18)===sheep"),true);
 });
+
+test('owned sheep move along a real land route, hold after arrival and reveal two tiles',()=>{
+ const run=fixture();
+ run("seedOv=546;civ=0;aiCiv=6;start();S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.wt.fill(0);S.g.fill(0);S.ex.fill(0);S.vt=1;globalThis.sheep=addN('f',24,24,100);sheep.an=1;sheep.herdable=1;sheep.herdTeam=0;globalThis.barrier=addN('w',25,24,100);S.wt[24*W+26]=1;fog()");
+ assert.equal(run('S.vs[24*W+26]'),1);
+ assert.equal(run('S.vs[24*W+27]'),0);
+ assert.equal(run('orderHerdable(sheep,1,28,24)'),false);
+ assert.equal(run('orderHerdable(sheep,0,26,24)'),false,'cannot order into water');
+ assert.equal(run('orderHerdable(sheep,0,25,24)'),false,'cannot order into occupied tile');
+ run('tapA(24.5,24.5,false,true)');
+ assert.equal(run('S.herdSelected===sheep'),true);
+ run('orderSel(null,28.5,24.5)');
+ assert.equal(run('sheep.herdRoute.length'),6);
+ run('WL(HERD_STEP_TIME)');
+ assert.equal(run('sheep.x===24&&sheep.y!==24'),true);
+ assert.equal(run('S.nd[24*W+24]'),null);
+ const mid=run('JSON.stringify(sheep.herdRoute)');
+ assert.equal(run("saveG(false,'sheep-march')&&loadG(false,'sheep-march')"),true);
+ run("globalThis.sheep=S.nodes.find(n=>n.herdable===1);S.vt=1");
+ assert.equal(run('JSON.stringify(sheep.herdRoute)'),mid);
+ run('for(let i=0;i<8;i++)WL(HERD_STEP_TIME);fog()');
+ assert.equal(run('sheep.x===28&&sheep.y===24&&S.nd[24*W+28]===sheep'),true);
+ assert.equal(run('sheep.herdHold'),1);
+ assert.equal(run('sheep.herdRoute'),undefined);
+ assert.equal(run('sheep.amt'),100);
+ assert.equal(run('S.vs[24*W+30]'),1);
+ run('WL(20)');
+ assert.equal(run('sheep.x===28&&sheep.y===24'),true);
+ assert.equal(run("validSavedMeat({...sheep,herdRoute:[[31,24]],herdStep:1},S.civ,W)"),false);
+});
+test('capture and meat gathering cancel sheep routes without teleportation or lost food',()=>{
+ const run=fixture();
+ run("seedOv=546;civ=0;aiCiv=6;start();S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.wt.fill(0);S.g.fill(0);S.vt=1;globalThis.sheep=addN('f',24,24,100);sheep.an=1;sheep.herdable=1;sheep.herdTeam=0;orderHerdable(sheep,0,30,24);globalThis.rival=addU(1,'vil',24.5,25.5);updateHerdableOwnership()");
+ assert.equal(run('sheep.herdTeam'),1);
+ assert.equal(run('sheep.herdRoute'),undefined);
+ assert.equal(run('sheep.x'),24);
+ run("orderHerdable(sheep,1,30,24);beginMeatHarvest(rival,sheep)");
+ assert.equal(run('sheep.carcass'),1);
+ assert.equal(run('sheep.herdRoute'),undefined);
+ assert.equal(run('sheep.herdHold'),undefined);
+ assert.equal(run('sheep.amt'),100);
+});

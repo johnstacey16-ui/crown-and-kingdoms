@@ -20,7 +20,7 @@
   function create({canvas,description,submit,leave,stopButton,previousButton,nextButton,townButton,nameOf=()=> 'unit',now=()=>Date.now()}) {
     const context=canvas.getContext('2d');
     if(!context)throw Error('Unit map canvas unavailable');
-    let view=null,selected=null,selection=[],cursor=null,enabled=false,wheel=false,wheelIndex=0,buildPage=0,placement=null,targetAction=null,lastTap=null,aGesture=null,blockedA=false,yGesture=null;
+    let view=null,selected=null,herdSelected=null,selection=[],cursor=null,enabled=false,wheel=false,wheelIndex=0,buildPage=0,placement=null,targetAction=null,lastTap=null,aGesture=null,blockedA=false,yGesture=null;
     let buildShortcut=shortcutBuildings[0];
     const trainShortcuts=new Map();
     const terrainMemory=new Map(),navigationWaypoints=[];
@@ -30,6 +30,7 @@
     const selectable=b=>b.rallyable||b.selectable;
     const isBuilding=id=>view?.buildings.some(b=>b.id===id&&selectable(b));
     function options(){
+      if(herdSelected)return [{type:'stop',label:'Stop sheep',cost:{},locked:''}];
       const b=view?.buildings.find(b=>b.id===selected);
       if(b)return b.commands||[{type:'train',value:'vil',label:'Train villager',cost:{},locked:''}];
       if(view?.battlefield&&selection.length){
@@ -248,12 +249,12 @@
       if(result.ok)enabled=false;
     }
     function cancelShortcut(){yGesture=null;}
-    function setSelection(ids){const next=[...new Set(ids)],changed=next.length!==selection.length||next.some((id,i)=>id!==selection[i]);selection=next;selected=selection[0]||null;if(changed){desktopPage=null;closeGroup();cancelShortcut();wheelIndex=0;buildPage=0;placement=null;targetAction=null;}}
+    function setSelection(ids,preserveHerd=false){if(!preserveHerd)herdSelected=null;const next=[...new Set(ids)],changed=next.length!==selection.length||next.some((id,i)=>id!==selection[i]);selection=next;selected=selection[0]||null;if(changed){desktopPage=null;closeGroup();cancelShortcut();wheelIndex=0;buildPage=0;placement=null;targetAction=null;}}
     canvas.width=canvas.height=680;canvas.tabIndex=0;
     canvas.setAttribute('aria-label',mapHint('Your kingdom unit map. Click or drag to select. Right-click to order. H finds a Town Centre. Q trains villagers. Left stick pans the camera; right stick up/down zooms. Press L3 to snap to your selection or Town Centre. Hold LT and click the right stick to add or remove a navigation waypoint. While holding LT, flick the right stick left or right to snap between waypoints. Tap A to select or order; hold A and drag with the left stick for a selection box. Double A on a unit or completed town centre selects your visible eligible entities of that type. Hold LT to add units or boxes to selection. Press LT+B to remove a selected unit or building at the reticle. Hold LT and press X to set a rally point for selected production buildings at the reticle. D-pad Up selects an idle villager, Right support, Down a town centre, Left military. With LT held, D-pad Up selects melee, Right ranged, Down cavalry and Left siege. Hold LB and choose a slot with the left stick; X assigns selection, Y focuses the group and releasing LB recalls it. RB opens the expanded minimap; Y focuses its cursor. D-pad Up signals a flare, Right changes detail and Left changes display mode. Hold D-pad Down there to clear your navigation waypoints. Hold LT before pressing RT to open Find. Left stick chooses a category, A selects and X focuses the next match. Open commands with RT first, then LT+A to train five. In Queue march waypoints, press A to add each point and B to finish. Y opens a building preview for villagers, trains at a production building, or switches a military group between Line and Split. Hold Y and press D-pad Left to change a build or train shortcut. Hold LT when releasing Y to train five. B cancels a box, clears selection or closes the command menu.'));
     canvas.style.cssText='display:block;width:min(100%,680px);height:auto;aspect-ratio:1;border:2px solid #c9a24a;background:#090d16;touch-action:manipulation';
     const {drawTerrain,drawEntity}=root.CK_NETWORK_MAP_RENDER.create({
-      context,terrainMemory,getView:()=>view,getSelection:()=>selection,viewport
+      context,terrainMemory,getView:()=>view,getSelection:()=>herdSelected?[herdSelected]:selection,viewport
     });
     function draw() {
       if(typeof beginGraphicsSurfaceUse==='function')beginGraphicsSurfaceUse();
@@ -407,22 +408,29 @@
         !view.buildings.some(b=>b.id===lastTap.id&&b.kind===lastTap.kind&&b.rallyable))lastTap=null;
       const previousCount=selection.length;
       const blueprint=placement;
-      setSelection(selection.filter(id=>view.units.some(u=>u.id===id)||view.buildings.some(b=>b.id===id&&selectable(b))));
+      setSelection(selection.filter(id=>view.units.some(u=>u.id===id)||view.buildings.some(b=>b.id===id&&selectable(b))),true);
+      if(herdSelected&&!view.battlefield?.tiles.some(tile=>tile.node?.id===herdSelected&&tile.node.herdTeam===view.team&&tile.node.herdable&&!tile.node.carcass))herdSelected=null;
       if(blueprint&&selection.length===previousCount&&selection.every(id=>view.battlefield?.builders.includes(id)))placement=blueprint;
       if(selected&&selection.length!==previousCount){
         const towns=view.buildings.some(b=>b.id===selected);
         description.textContent=selection.length+' '+(towns?'town centre':'unit')+(selection.length===1?' remains':'s remain')+mapHint(' selected. Hold RT for commands; B deselects.');
       }
-      if(!selected)wheel=false;
+      if(!selected&&!herdSelected)wheel=false;
       if(!cursor){const first=view.units[0]||view.buildings[0];cursor=first?{x:first.x,y:first.y}:{x:width/2,y:height/2};}
       canvas.setAttribute('aria-disabled',String(!enabled));
-      if(!selected)description.textContent=mapHint('Click or drag to select. Right-click orders. H finds a Town Centre. Q trains a villager. D-pad: Up idle villager, Right support, Down town centre, Left military. Left stick pans; right stick up/down zooms. Tap A to select or order; hold A and drag to box-select units. LT adds units or boxes; hold RT for commands. ')+(view.battlefield?mapHint('Explore to reveal terrain, resources and opponents. A on a visible enemy attacks with selected units.'):'Enemy positions and terrain are not shown.')+'';
+      if(!selected&&!herdSelected)description.textContent=mapHint('Click or drag to select. Right-click orders. H finds a Town Centre. Q trains a villager. D-pad: Up idle villager, Right support, Down town centre, Left military. Left stick pans; right stick up/down zooms. Tap A to select or order; hold A and drag to box-select units. LT adds units or boxes; hold RT for commands. ')+(view.battlefield?mapHint('Explore to reveal terrain, resources and opponents. A on a visible enemy attacks with selected units.'):'Enemy positions and terrain are not shown.')+'';
       draw();
     }
     function buildPoint(point){return {x:Math.max(0,Math.min(view.width-placement.size,Math.round(point.x-placement.size/2))),y:Math.max(0,Math.min(view.height-placement.size,Math.round(point.y-placement.size/2)))}}
     function resourceAt(point){
       const index=Math.floor(point.y)*view.width+Math.floor(point.x);
       return view.battlefield?.tiles.find(tile=>tile.index===index)?.node;
+    }
+    function submitHerdMove(point){
+      if(!herdSelected||!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
+      const result=submit({type:'herd-move',entities:[],target:herdSelected,point:{...point}});
+      description.textContent=result.ok?'Sheep move submitted. The host checks ownership and the route.':'Sheep move not submitted.';
+      if(result.ok)enabled=false;draw();
     }
     function tradeDepotAt(point,kind){
       return [...(view.battlefield?.allies||[]),...(view.battlefield?.enemies||[])].find(e=>
@@ -508,6 +516,13 @@
       }
       const radius=Math.max(.8/viewport().zoom,viewport().width*8/680);
       const nearest=unitAt(point),town=buildingAt(point);
+      const sheep=!nearest&&!town&&resourceAt(point);
+      if(!add&&sheep?.herdable&&!sheep.carcass&&sheep.herdTeam===view.team&&(selectOnly||!selected)){
+        if(!selectOnly&&herdSelected===sheep.id){stop();return;}
+        setSelection([]);herdSelected=sheep.id;
+        description.textContent=mapHint('Sheep selected. A on empty land moves it; B deselects.','Sheep selected. Right-click empty land to move.');draw();return;
+      }
+      if(!selectOnly&&!add&&herdSelected&&!nearest&&!town){submitHerdMove(point);return;}
       if(selectOnly&&!nearest&&!town){if(!add)setSelection([]);draw();return;}
       if(!selectOnly&&!nearest&&!add&&tradeTarget){
         if(!enabled){description.textContent='Wait for the previous order to execute.';draw();return;}
@@ -589,7 +604,9 @@
       draw();
     }
     function canStop() {
-      if(!enabled||overview||groupWheel||!view||!selection.length)return false;
+      if(!enabled||overview||groupWheel||!view)return false;
+      if(herdSelected)return true;
+      if(!selection.length)return false;
       return selection.every(id=>view.units.some(u=>u.id===id)) ||
         (selection.length===1&&view.buildings.some(b=>b.id===selected&&b.kind==='mule'&&b.complete));
     }
@@ -621,6 +638,7 @@
     function stop() {
       cancelGesture();
       if(!canStop())return;
+      if(herdSelected){const result=submit({type:'herd-stop',entities:[],target:herdSelected});description.textContent=result.ok?'Sheep stop submitted.':'Sheep stop not submitted.';if(result.ok)enabled=false;draw();return;}
       const result=submit({type:'stop',entities:selection.slice()});
       const subject=selected?.[0]==='b'?'The Mule Cart stops':'Selected units stop';
       description.textContent=result.ok?'Stop submitted. '+subject+' after host execution.':'Stop not submitted. Wait for the previous order.';
@@ -735,6 +753,7 @@
       if(event.button===2){
         if(desktopPage){desktopPage=null;return}
         if(placement||targetAction){control({1:true});return}
+        if(herdSelected){submitHerdMove(point);return;}
         if(!selected)return;
         const building=view.buildings.find(b=>point.x>=b.x&&point.x<b.x+b.size&&point.y>=b.y&&point.y<b.y+b.size),unit=unitAt(point);
         if(selection.every(isBuilding)){if(enabled)submitRally(point);draw();return}
@@ -825,7 +844,7 @@
         cancelGesture();
         if(wheel){wheel=false;description.textContent='Command menu closed.';draw();}
         else if(held[6]){if(!held[4]&&!held[5]&&!held[7]&&!held[3])removeAtCursor();draw();}
-        else if(selected){setSelection([]);description.textContent='Selection cleared.';draw();}
+        else if(selected||herdSelected){setSelection([]);description.textContent='Selection cleared.';draw();}
         else leave();
         return;
       }
@@ -892,7 +911,7 @@
         description.textContent=mapHint('Find. Choose a category with the left stick. A selects; X focuses the next match.');
         useFindMenu({},axes);draw();return;
       }
-      if(buttons[7]&&selected){wheel=true;wheelIndex=0;}
+      if(buttons[7]&&(selected||herdSelected)){wheel=true;wheelIndex=0;}
       if(wheel){
         cancelShortcut();cancelGesture();
         if(buttons[3]&&view.battlefield&&selection.every(id=>view.battlefield.builders.includes(id))){buildPage=1-buildPage;wheelIndex=0;}
