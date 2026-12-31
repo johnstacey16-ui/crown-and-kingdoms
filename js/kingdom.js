@@ -556,8 +556,7 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  // Chemistry is a real training prerequisite, also for authenticated peers.
  if(b.k==='dock'){
   const id=civs?.[b.t];
-  return eligible.filter(k=>(!(CATAPULT_GALLEON_CIVILIZATIONS.includes(id)||[51,53,54,55].includes(id))||k!=='cgal')&&(k!=='demo'||demolitionLineActive(id))&&
-   (k!=='cgal'||!DROMON_CIVILIZATIONS.includes(id)&&!!techs?.[b.t]?.chem));
+  return eligible.filter(k=>(k!=='cgal'||CANNON_GALLEON_CIVS.includes(id)&&!!techs?.[b.t]?.chem)&&(k!=='demo'||demolitionLineActive(id)));
  }
  return eligible;
 };
@@ -1157,7 +1156,7 @@ const NO_SQUIRES=new Set(['Celts','Gurjaras','Khmer','Magyars','Portuguese']);
 const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civs})=>{
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
  const naval=typeof navalOverhaulActive==='function'?navalOverhaulActive(index):index===27;
- const l=(B[b.k]?.rs||[]).filter(k=>(index!==51||!['onager','siegeOnager','eliteCgal','parthianTactics'].includes(k))&&(index!==55||!['siegeOnager','eliteCgal','cappedRam','siegeRam','crop','heavyCavArch'].includes(k))&&(index!==54||!['siegeOnager','eliteCgal'].includes(k))&&(index!==53||!['siegeOnager','heavyScorp','eliteCgal'].includes(k))&&(index!==52||!['onager','siegeOnager','eliteCgal','coll','plow','crop','heavyScorp'].includes(k))&&(index===52||!['domestication','pastoralism','transhumance'].includes(k))&&(![45,47,49,50].includes(index)||!['siegeOnager','paladin','eliteCgal'].includes(k))&&(b.k!=='settlement'||index===45||!['pike','halb','elsk'].includes(k))&&(!TE[k]?.miningResource||civilizationBuildingAllowed(b.k,b.t,civs))&&(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index)&&!CATAPULT_GALLEON_CIVILIZATIONS.includes(index))&&
+ const l=(B[b.k]?.rs||[]).filter(k=>(index!==51||!['onager','siegeOnager','eliteCgal','parthianTactics'].includes(k))&&(index!==55||!['siegeOnager','eliteCgal','cappedRam','siegeRam','crop','heavyCavArch'].includes(k))&&(index!==54||!['siegeOnager','eliteCgal'].includes(k))&&(index!==53||!['siegeOnager','heavyScorp','eliteCgal'].includes(k))&&(index!==52||!['onager','siegeOnager','eliteCgal','coll','plow','crop','heavyScorp'].includes(k))&&(index===52||!['domestication','pastoralism','transhumance'].includes(k))&&(![45,47,49,50].includes(index)||!['siegeOnager','paladin','eliteCgal'].includes(k))&&(b.k!=='settlement'||index===45||!['pike','halb','elsk'].includes(k))&&(!TE[k]?.miningResource||civilizationBuildingAllowed(b.k,b.t,civs))&&(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||ELITE_CANNON_GALLEON_CIVS.includes(index))&&
   (k!=='bombardTower'||BOMBARD_TOWER_CIVILIZATIONS.includes(index))&&
   (k!=='squires'||!NO_SQUIRES.has(c?.n))&&
   (k!=='arson'||index!==18&&index!==40)&&

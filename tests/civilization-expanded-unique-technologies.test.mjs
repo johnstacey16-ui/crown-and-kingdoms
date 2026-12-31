@@ -463,14 +463,14 @@ test('Stand Ground Cannon Galleons acquire legal Artillery targets past a blocke
  run(`S.wt.fill(1);S.el.fill(0);S.g.fill(0);
   globalThis.ship=addU(0,'cgal',30.5,30.5);ship.st=2;
   globalThis.nearby=addU(1,'gal',31.5,30.5);
-  globalThis.fleet=addU(1,'gal',42,30.5);
+  globalThis.fleet=addU(1,'gal',45,30.5);
   globalThis.wall=addB(1,'wall',32,30,true);
   globalThis.findTarget=()=>{rebuildFoeGrid();return foe(ship,attackRange(ship))}`);
  assert.equal(run('findTarget()===null'),true,'neither the wall nor the ship can be shot at this distance');
  run("research(castle,'ut9p');upB(castle,TE.ut9p.t)");
  assert.equal(run('findTarget()===fleet'),true);
  assert.equal(run('nearby.x=33.5;findTarget()===nearby'),true,'minimum range is inclusive');
- run(`nearby.x=31.5;globalThis.harbour=addB(1,'dock',42,30,true);
+ run(`nearby.x=31.5;globalThis.harbour=addB(1,'dock',45,30,true);
   ship.o='p';rebuildFoeGrid();upU(ship,DT)`);
  assert.equal(run('ship.tg===harbour'),true,'siege prioritises a legal structure');
  run(`wall.hp=0;for(let i=0;i<60&&!S.pj.length;i++)upU(ship,DT)`);

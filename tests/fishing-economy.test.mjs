@@ -90,7 +90,7 @@ test('Japanese Galley sight applies once to current allies and stacks with arrow
  run("S.civ=[11,1];S.tech=[{},{}];globalThis.galley={t:0,k:'gal'}");
  assert.equal(run('unitSight(galley)'),11);
  assert.equal(run("unitSight({t:0,k:'fish'})"),5);
- assert.equal(run("unitSight({t:0,k:'cgal'})"),8);
+ assert.equal(run("unitSight({t:0,k:'cgal'})"),15);
  run("globalThis.host={civ:[1,11,11],tech:[{atkR2:1},{},{}],dip:[['self','ally','ally']]}");
  assert.equal(run('unitSight(galley,host)'),14);
  assert.ok(run('FOG_OFFSETS[unitSight(galley,host)]?.length>0'));

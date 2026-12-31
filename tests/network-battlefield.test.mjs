@@ -1087,7 +1087,7 @@ test('Burmese Cannon Galleons use the paid Elite tier in production and projecti
  const gun=c.run('gun.netId'),target=c.run('fort.netId');
  const stats=()=>Array.from(c.run("[gun.hp,mhp(gun),attackRange(gun),attackReload(gun),unitSight(gun),unitSpeed(gun),combatArmor(gun,'p')]"));
  assert.deepEqual(stats(),[112,120,13,10,15,1.05,5]);
- assert.equal(c.run('attackRange(foreign)'),10);
+ assert.equal(c.run('attackRange(foreign)'),13);
  assert.equal(c.act({type:'attack',entities:[gun],target}),true);
  c.run('upU(gun,1/30)');
  assert.equal(c.run('S.pj.length'),1,'base ship fires immediately at the edge of its long range');

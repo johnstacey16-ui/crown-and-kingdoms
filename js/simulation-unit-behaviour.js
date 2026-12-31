@@ -236,7 +236,7 @@ if(dist<=range){u.p=[];
   u.wind=Math.max(0,u.wind-dt);
   if(u.wind===0){u.windTarget=null;hit(u,tg);u.cd=Math.max(0,attackReload(u)-(attackDelay||0))}
  }else if(u.cd<=0){
-  if(attackDelay&&!(u.k==='cgal'&&S.civ?.[u.t]===27)){u.wind=attackDelay;u.windTarget=tg.netId||null}
+  if(attackDelay&&!(u.k==='cgal'&&CANNON_GALLEON_CIVS.includes(S.civ?.[u.t]))){u.wind=attackDelay;u.windTarget=tg.netId||null}
   else{hit(u,tg);u.cd=attackReload(u)}
  }
 }

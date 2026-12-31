@@ -105,10 +105,10 @@
       },
       {
         "unit": "louChuan",
-        "civilizations": [51,53,54,55],
+        "civilizations": [10,51,53,54,55],
         "buildings": ["dock"],
-        "source": "https://www.ageofempires.com/games/aoeiide/civilizations/jurchens/",
-        "note": "Imperial Age siege ship; no Elite rank."
+        "source": "https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json",
+        "note": "Source unit 1948: Chinese, Jurchens, Shu, Wei and Wu receive the Imperial siege ship without an Elite rank."
       },
       {
         "unit": "varangian",

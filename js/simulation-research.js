@@ -145,7 +145,6 @@ function researchCost(b,k,civs=S?.civ,world=S){
  }
  if(index===9&&['eliteCgal','bombardTower'].includes(k))return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,Math.ceil(amount/2)]));
  if(index===27){
-  if(k==='eliteCgal')return BURMESE_ELITE_CANNON_RESEARCH.cost;
   if(isMonasteryResearchSite(b))return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,amount*.5]));
  }
  if(index===53&&(b?.k==='rng'||b?.k==='smith'&&['atkR','bodkin','atkR2','armR','armR2','armR3'].includes(k)))return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*.75)]));
@@ -201,7 +200,6 @@ function research(b,k){
   if(automaticAgeResearch(civ).includes(k))return reject(civ===0?'Granted automatically with a completed Mill':'Granted automatically on age advance');
   if(researchProgress(b,k,S).state!=='available')return reject('Locked');
   if(typeof researchCost==='function')d={...d,cost:researchCost(b,k)};
-  if(k==='eliteCgal'&&civ===27)d={...d,t:BURMESE_ELITE_CANNON_RESEARCH.time};
  }
 
  if(!can(t,d.cost))return reject('Not enough resources');

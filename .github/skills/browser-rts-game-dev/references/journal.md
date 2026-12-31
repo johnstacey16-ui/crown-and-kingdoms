@@ -121,7 +121,7 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · b586faf: contact-sheet fallback keys must match inventoried, explicitly queued missing art exactly; exercise every team, pose and facing without mutating the world. Raster availability and art acceptance remain separate.
 
-2026-12-31 · Jurchens base 570c685: charge blocks only genuine melee; ships snapshot target-dependent attack type, shared blast finalizer triggers once; early research uses the common policy. Document shared-rule gaps.
+2026-12-31 · Jurchen lesson archived at 67fec98ea529f352782293d254087c7fb3386dcb.
 
 2026-12-31 · Khitans lesson archived at bcd1a39c8f2c695341391f89d27ee4f714b3607f.
 
@@ -137,4 +137,6 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Naval economy lesson archived at 18415d3f70911f05a2268a97506e252b33202763.
 
-2026-12-31 · Fleet rollout base 18415d3: derive rank caps per line; preserve rate/range passives and rank-scaled HP, not obsolete base values.
+2026-12-31 · Fleet rollout lesson archived at 67fec98ea529f352782293d254087c7fb3386dcb.
+
+2026-12-31 · Artillery base 67fec98: source-defined cohorts and shared profile own the rank; preserve distinct local/peer hull visuals and unique rate/range bonuses.
