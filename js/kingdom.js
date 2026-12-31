@@ -192,7 +192,7 @@ function findReachableAutoNode(u,k,r=18){
   // this villager comes first in the simulation's duplicate-claim order.
   if(n.k!==k||!knownResource(u,n))continue;
   const distance=Math.hypot(n.x-u.x,n.y-u.y);
-  if(distance<r&&resourceHasWorksite(u,n)&&(!n.fm||!resourceClaimCount(n,u)))all.push({n,distance});
+  if(distance<r&&resourceHasWorksite(u,n)&&(!n.fm||resourceClaimCount(n,u)<resourceApproachCapacity(n,u)))all.push({n,distance});
  }
  u.autoSkipNodes=(Array.isArray(u.autoSkipNodes)?u.autoSkipNodes:[]).filter(e=>e&&typeof e==='object'&&typeof e.key==='string'&&Number.isFinite(e.until)&&e.until>now&&live.has(e.key)).slice(-64);
  const skipped=new Set(u.autoSkipNodes.map(e=>e.key));
@@ -440,6 +440,7 @@ function buildingGarrisonCanBoard(b,u,world=S){
 /* Shared faction-adjusted construction prices for UI, AI and host commands. */
 function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip){
  const cost=B[kind]?.cost||{};
+ if(kind==='farm'&&civs?.[team]===52)return {w:110};
  if(kind==='settlement'&&civs?.[team]===46)return {...cost,w:Math.round(cost.w*2/3)};
  if(kind==='castle'&&civs?.[team]===0&&ages?.[team]>=2){
   const percent=ages[team]>=3?75:85;
@@ -511,9 +512,9 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  const eligible=core==null?l:l.filter(k=>!CORE_MILITARY_UNIT_KEYS[k]||core.includes(CORE_MILITARY_UNIT_KEYS[k]));
  // AoE2 Archery Range recruits Archer until the Crossbowman tech replaces it.
  // Do not expose the legacy standalone Crossbowman before it is researched.
- if(b.k==='rng')return eligible.filter(k=>k!=='arc'&&k!=='xbow'&&(![46,47,48,49,50,51].includes(civs?.[b.t])||k!=='hcan')).concat(techs?.[b.t]?.xbow?'xbow':'arc');
+ if(b.k==='rng')return eligible.filter(k=>k!=='arc'&&k!=='xbow'&&(![46,47,48,49,50,51,52].includes(civs?.[b.t])||k!=='hcan')).concat(techs?.[b.t]?.xbow?'xbow':'arc');
  if(b.k==='siege'&&[45,46,47,48,49,50].includes(civs?.[b.t]))return eligible.filter(k=>!['bomb','houfnice'].includes(k));
- if(b.k==='siege'&&civs?.[b.t]===51)return eligible.filter(k=>!['mang','houfnice'].includes(k));
+ if(b.k==='siege'&&[51,52].includes(civs?.[b.t]))return eligible.filter(k=>!['mang','houfnice',...(civs?.[b.t]===52?['bomb']:[])].includes(k));
  if(b.k==='siege')return civs?.[b.t]===36&&techs?.[b.t]?.houfniceUpgrade?
   [...eligible.filter(k=>k!=='bomb'),'houfnice']:eligible.filter(k=>k!=='houfnice');
  if(b.k==='stable'&&civs?.[b.t]===39){
@@ -565,6 +566,7 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
 const CIV_ARCHERY_RESEARCH=Object.freeze({
  'Varangians':'x',
  'Jurchens':'x',
+ 'Khitans':'xt',
  'Saxons':'xat',
  'Danes':'xt',
  'Tupi':'xa',
@@ -623,6 +625,7 @@ const CIV_ARCHERY_RESEARCH=Object.freeze({
 const CIV_CORE_MILITARY=Object.freeze({
  'Varangians':'mltphvaesku',
  'Jurchens':'mphvesu',
+ 'Khitans':'mltcpvesu',
  'Saxons':'mltcphvaesku',
  'Danes':'mltcphvesk',
  'Tupi':'phe',
@@ -678,6 +681,7 @@ const CIV_CORE_MILITARY=Object.freeze({
 const CIV_FIELD_RESEARCH=Object.freeze({
  'Varangians':'rbh',
  'Jurchens':'rbh',
+ 'Khitans':'rh',
  'Saxons':'rbh',
  'Danes':'rbh',
  'Tupi':'r',
@@ -715,6 +719,7 @@ const FIELD_RESEARCH_KEYS=Object.freeze({atkR2:'r',blood:'b',husb:'h'});
 const CIV_MONASTERY_RESEARCH=Object.freeze({
  'Varangians':'dfavitm',
  'Jurchens':'dasvbitm',
+ 'Khitans':'dfhasvit',
  'Saxons':'dfhrasbitm',
  'Danes':'drsvbit',
  'Tupi':'dfrhsitm',
@@ -770,6 +775,7 @@ const MONASTERY_RESEARCH_KEYS=Object.freeze({devotion:'d',faith:'f',heresy:'h',r
 const CIV_UNIVERSITY_RESEARCH=Object.freeze({
  'Varangians':'mgfcbh',
  'Jurchens':'msgkfcbh',
+ 'Khitans':'mgfcbh',
  'Saxons':'msgkfcbh',
  'Danes':'msgkcbh',
  'Tupi':'sgkcbh',
@@ -818,7 +824,7 @@ const CIV_UNIVERSITY_RESEARCH=Object.freeze({
 const SIEGE_ENGINEERS_CIVS=new Set([
  'Franks','Britons','Mongols','Teutons','Celts','Vikings','Saracens','Japanese','Khmer',
  'Hindustanis','Slavs','Aztecs','Incas','Ethiopians','Koreans','Magyars','Portuguese','Burmese',
- 'Vietnamese','Bulgarians','Tatars','Sicilians','Poles','Bohemians','Bengalis','Romans','Georgians','Berbers','Malay','Mapuche','Muisca','Danes','Saxons','Varangians','Jurchens'
+ 'Vietnamese','Bulgarians','Tatars','Sicilians','Poles','Bohemians','Bengalis','Romans','Georgians','Berbers','Malay','Mapuche','Muisca','Danes','Saxons','Varangians','Jurchens','Khitans'
 ]);
 const UNIVERSITY_RESEARCH_KEYS=Object.freeze({mas:'m',slit:'s',gtow:'g',keep:'k',fw:'f',chem:'c',ballistics:'b',murderHoles:'h'});
 /* DE build 185872, SiegeEngineers tech tree blob
@@ -831,6 +837,7 @@ const UNIVERSITY_RESEARCH_KEYS=Object.freeze({mas:'m',slit:'s',gtow:'g',keep:'k'
 const CIV_BLACKSMITH_RESEARCH=Object.freeze({
  'Varangians':'irc',
  'Jurchens':'irc',
+ 'Khitans':'irc',
  'Saxons':'irc',
  'Danes':'irc',
  'Tupi':'ir',
@@ -886,6 +893,7 @@ const BLACKSMITH_RESEARCH_KEYS=Object.freeze({armI:'i',armR:'r',armC:'c'});
 const CIV_INFANTRY_ARMOR_RESEARCH=Object.freeze({
  'Varangians':'cp',
  'Jurchens':'c',
+ 'Khitans':'cp',
  'Saxons':'cp',
  'Danes':'cp',
  'Tupi':'cp',
@@ -941,6 +949,7 @@ const INFANTRY_ARMOR_RESEARCH_KEYS=Object.freeze({armI2:'c',armI3:'p'});
 const CIV_ARCHER_ARMOR_RESEARCH=Object.freeze({
  'Varangians':'lr',
  'Jurchens':'lr',
+ 'Khitans':'lr',
  'Saxons':'lr',
  'Danes':'lr',
  'Tupi':'lr',
@@ -997,6 +1006,7 @@ const ARCHER_ARMOR_RESEARCH_KEYS=Object.freeze({armR2:'l',armR3:'r'});
 const CIV_CAVALRY_ARMOR_RESEARCH=Object.freeze({
  'Varangians':'cp',
  'Jurchens':'cp',
+ 'Khitans':'cp',
  'Saxons':'c',
  'Danes':'cp',
  'Tupi':'',
@@ -1049,6 +1059,7 @@ const CAVALRY_ARMOR_RESEARCH_KEYS=Object.freeze({armC2:'c',armC3:'p'});
 const CIV_MELEE_RESEARCH=Object.freeze({
  'Varangians':'fib',
  'Jurchens':'fib',
+ 'Khitans':'fi',
  'Saxons':'fi',
  'Danes':'fib',
  'Tupi':'fi',
@@ -1098,29 +1109,29 @@ const CORE_MILITARY_RESEARCH_KEYS=Object.freeze({man:'m',longs:'l',twohand:'t',c
 const CORE_MILITARY_UNIT_KEYS=Object.freeze({scout:'s',knight:'k'});
 const ARCHERY_RESEARCH_KEYS=new Set(['xbow','arb','thumb']);
 const PARTHIAN_TACTICS_CIVILIZATIONS=new Set(['Bulgarians','Burmese','Cumans','Georgians','Huns','Japanese',
- 'Khmer','Magyars','Mongols','Persians','Saracens','Tatars','Turks']);
+ 'Khmer','Khitans','Magyars','Mongols','Persians','Saracens','Tatars','Turks']);
 // Update 188329 technology 15.
 const GUILDS_EXCLUSIONS=new Set(['Aztecs','Chinese','Danes','Jurchens','Franks','Gurjaras','Hindustanis','Khmer',
  'Magyars','Malay','Mongols','Poles','Saracens','Slavs','Tupi','Vikings']);
 // Barracks research access, https://aoe2guide.com/en/techs/
-const GAMBESONS_CIVS=new Set(['Danes','Saxons','Varangians','Jurchens','Armenians','Aztecs','Bengalis','Britons','Bulgarians','Burmese',
+const GAMBESONS_CIVS=new Set(['Danes','Saxons','Varangians','Jurchens','Khitans','Armenians','Aztecs','Bengalis','Britons','Bulgarians','Burmese',
  'Byzantines','Celts','Dravidians','Franks','Georgians','Japanese','Persians','Portuguese',
  'Saracens','Sicilians','Slavs','Spanish','Teutons']);
 const NO_SQUIRES=new Set(['Celts','Gurjaras','Khmer','Magyars','Portuguese']);
 const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civs})=>{
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
  const naval=typeof navalOverhaulActive==='function'?navalOverhaulActive(index):index===27;
- const l=(B[b.k]?.rs||[]).filter(k=>(index!==51||!['onager','siegeOnager','eliteCgal','parthianTactics'].includes(k))&&(![45,47,49,50].includes(index)||!['siegeOnager','paladin','eliteCgal'].includes(k))&&(b.k!=='settlement'||index===45||!['pike','halb','elsk'].includes(k))&&(!TE[k]?.miningResource||civilizationBuildingAllowed(b.k,b.t,civs))&&(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index)&&!CATAPULT_GALLEON_CIVILIZATIONS.includes(index))&&
+ const l=(B[b.k]?.rs||[]).filter(k=>(index!==51||!['onager','siegeOnager','eliteCgal','parthianTactics'].includes(k))&&(index!==52||!['onager','siegeOnager','eliteCgal','coll','plow','crop','heavyScorp'].includes(k))&&(index===52||!['domestication','pastoralism','transhumance'].includes(k))&&(![45,47,49,50].includes(index)||!['siegeOnager','paladin','eliteCgal'].includes(k))&&(b.k!=='settlement'||index===45||!['pike','halb','elsk'].includes(k))&&(!TE[k]?.miningResource||civilizationBuildingAllowed(b.k,b.t,civs))&&(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index)&&!CATAPULT_GALLEON_CIVILIZATIONS.includes(index))&&
   (k!=='bombardTower'||BOMBARD_TOWER_CIVILIZATIONS.includes(index))&&
   (k!=='squires'||!NO_SQUIRES.has(c?.n))&&
   (k!=='arson'||index!==18&&index!==40)&&
   (k!=='gambesons'||GAMBESONS_CIVS.has(c?.n))&&
   (k!=='parthianTactics'||PARTHIAN_TACTICS_CIVILIZATIONS.has(c?.n))&&
-  (index===27||index===28||[47,49,50,51].includes(index)&&k==='twoManSaw'||index===44&&k!=='twoManSaw'||naval&&['fishingLines','gillnets'].includes(k)||!['twoManSaw','fishingLines','gillnets'].includes(k))&&
+  (index===27||index===28||[47,49,50,51,52].includes(index)&&k==='twoManSaw'||index===44&&k!=='twoManSaw'||naval&&['fishingLines','gillnets'].includes(k)||!['twoManSaw','fishingLines','gillnets'].includes(k))&&
   (naval||!['careening','dryDock','clinkerConstruction','carvelHull','demolitionShip','heatedShot'].includes(k))&&
   (!naval||!['galleon','fastFire','navalAtk','navalHull'].includes(k))&&
   (k!=='dryDock'||!naval||[7,21,27,46,47,48,49,50].includes(index))&&
-  (k!=='carvelHull'||[7,27,45,48,50,51].includes(index))&&
+  (k!=='carvelHull'||[7,27,45,48,50,51,52].includes(index))&&
   (k!=='demolitionShip'||![7,48,49,50].includes(index))&&(k!=='clinkerConstruction'||index!==49)&&
   (k!=='heatedShot'||![45,46].includes(index)));
  const allowed=c&&CIV_ARCHERY_RESEARCH[c.n];

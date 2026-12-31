@@ -71,7 +71,8 @@ function step(dt){
       delete n.folwarkClaimed;
       collected=grantFolwarkFarmFood(n,n.t);
     }
-    if(n.t===0)note('Farm reseeded (-'+wood+' wood)'+(collected?' · Folwark collected '+collected+' food':''));
+    if(n.t===0&&n.pasture)note('Pasture replenished (-'+wood+' wood)');
+    else if(n.t===0)note('Farm reseeded (-'+wood+' wood)'+(collected?' · Folwark collected '+collected+' food':''));
   }
   for(const u of S.us)upU(u,dt);
   if(S.civ?.some((civ,team)=>civ===8&&S.tech[team]?.bimaristan))tickBimaristan(dt);
@@ -114,6 +115,7 @@ for(const s of S.us)if(s.cg&&s.cg.length){
   if(typeof tickMuleCarts==='function')tickMuleCarts(dt);
   tickLivestockMills(dt);
    for(const b of S.bs)upB(b,dt);
+  if(S.khitansFire?.length)tickKhitanFire(dt);
   pjs(dt);
   if(!(cmp&&CAMP[cmp.i].noai))ai(dt);
   

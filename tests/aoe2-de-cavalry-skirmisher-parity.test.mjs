@@ -85,7 +85,7 @@ test('Knight loses invented bonuses, uses real 2/2 armor and Cavalier upgrade',(
 
 test('Skirmishers counter foot Archers and Spearmen, not Knights; Elite upgrade improves armor, range and train speed',()=>{
  const c=fixture();
- c("globalThis.skirm=addU(0,'skirm',15.5,20.5);globalThis.arc=addU(1,'arc',16.5,20.5);globalThis.spear=addU(1,'spear',17.5,20.5);globalThis.knight=addU(1,'knight',18.5,20.5);globalThis.mgd=addU(1,'mgd',19.5,20.5);globalThis.rng=addB(0,'rng',9,9,true)");
+ c("S.civ=[0,0];globalThis.skirm=addU(0,'skirm',15.5,20.5);globalThis.arc=addU(1,'arc',16.5,20.5);globalThis.spear=addU(1,'spear',17.5,20.5);globalThis.knight=addU(1,'knight',18.5,20.5);globalThis.mgd=addU(1,'mgd',19.5,20.5);globalThis.rng=addB(0,'rng',9,9,true)");
  const dmg=(attacker,target)=>{c(target+'.hp=1000;dmgT('+attacker+','+target+')');return 1000-c(target+'.hp')};
  assert.equal(dmg('skirm','arc'),5);
  assert.equal(dmg('skirm','spear'),5);

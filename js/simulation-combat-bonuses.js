@@ -81,7 +81,7 @@ function skirmisherBonus(a,t){
 // Blast Furnace +2. Saved games from the current rules keep these flags.
 function meleeResearchAttackBonus(tech,kind,team){
  if(kind==='petard'||kind==='vil'&&!incaVillagerBlacksmith(team))return 0;
- return (tech.forging?1:0)+(tech.ironCasting?1:0)+(tech.blastFurnace?2:0);
+ return ((tech.forging?1:0)+(tech.ironCasting?1:0))*(typeof S!=='undefined'&&S.civ?.[team]===52?2:1)+(tech.blastFurnace?2:0);
 }
 
 // Villagers inherit the Blacksmith tiers without becoming infantry for counters.
@@ -135,7 +135,7 @@ function combatArmor(t,cls){
  // Packing retains the last completed form until the transition finishes.
  const trebuchet=t.k==='treb',deployed=trebuchet&&t.trebPacked===false;
  const warship=typeof burmeseWarshipProfile==='function'?burmeseWarshipProfile(t.k,t.t):null;
- const baseArmor=t.k==='ironPagoda'?(cls==='p'?3:1):t.k==='grenadier'?1:t.k==='louChuan'?(cls==='p'?9:0):t.k==='guecha'?(cls==='p'?3:0):t.k==='templeGuard'?1:t.k==='ibirapema'?(cls==='p'?1:2):t.k==='jomsviking'?2:t.k==='jarl'?(cls==='p'?1:2):t.k==='hearth'?(cls==='p'?4:1):t.k==='catapultGalleon'?(cls==='p'?6:0):t.k==='kona'?(cls==='p'?3:0):t.k==='bolas'?(cls==='p'?1:0):t.k==='eagleScout'?(cls==='p'?2:0):t.k==='eagle'?(cls==='p'?(ta.eliteEagle?4:3):0):t.k==='champi'?(cls==='p'?CHAMPI_RANKS[champiTier(t.t)].pierce:0):warship?(cls==='p'?warship.pierceArmor:warship.meleeArmor):t.k==='hulk'?(cls==='p'?1:HULK_TIERS[hulkTier(t.t)].meleeArmor):cls==='p'?(trebuchet?(deployed?150:8):(PRA[t.k]||0)):(trebuchet?(deployed?1:2):(MA[t.k]||0));
+ const baseArmor=t.k==='liaoDao'?(cls==='p'?1:3):t.k==='mountedTreb'?(cls==='p'?4:2):t.k==='ironPagoda'?(cls==='p'?3:1):t.k==='grenadier'?1:t.k==='louChuan'?(cls==='p'?9:0):t.k==='guecha'?(cls==='p'?3:0):t.k==='templeGuard'?1:t.k==='ibirapema'?(cls==='p'?1:2):t.k==='jomsviking'?2:t.k==='jarl'?(cls==='p'?1:2):t.k==='hearth'?(cls==='p'?4:1):t.k==='catapultGalleon'?(cls==='p'?6:0):t.k==='kona'?(cls==='p'?3:0):t.k==='bolas'?(cls==='p'?1:0):t.k==='eagleScout'?(cls==='p'?2:0):t.k==='eagle'?(cls==='p'?(ta.eliteEagle?4:3):0):t.k==='champi'?(cls==='p'?CHAMPI_RANKS[champiTier(t.t)].pierce:0):warship?(cls==='p'?warship.pierceArmor:warship.meleeArmor):t.k==='hulk'?(cls==='p'?1:HULK_TIERS[hulkTier(t.t)].meleeArmor):cls==='p'?(trebuchet?(deployed?150:8):(PRA[t.k]||0)):(trebuchet?(deployed?1:2):(MA[t.k]||0));
  const building=t.s&&typeof B!=='undefined'?B[t.k]:null;
  const armorUpgrade=building?.structureTechArmor?Number(!!ta.mas)+Number(!!ta.arch):ta.arch?(cls==='s'?3:1):0;
  const armor=t.s?((building?.armor?.[cls==='p'?'p':'m']??(cls==='p'?8:2))+armorUpgrade):cls==='p'?baseArmor+ib+(t.k==='knight'&&S.civ?.[t.t]===4&&ta.savar?2:t.k==='knight'&&ta.pala?1:0)+(t.k==='skirm'?(ta.imperialSkirmisher?2:ta.elsk?1:0):0)+(elite?.armor?.p||0)+incaShield+regionalArmor+lastKhansArmor+lithShields+sicilianHauberk+(t.k==='turtle'&&eliteTurtleActive(t.t)?5:0)+(t.k==='caravel'&&eliteCaravelActive(t.t)?1:0)+(t.k==='batele'&&ta.heavyBatele?1:0):baseArmor+ib+teutonArmor+(t.k==='knight'&&S.civ?.[t.t]===4&&ta.savar?1:0)+(t.k==='mil'&&ta.longs?1:0)+(elite?.armor?.m||0)+ironclad+incaShield+regionalArmor+lastKhansArmor+lithShields+sicilianHauberk+gurjaraGuard+(t.k==='turtle'&&eliteTurtleActive(t.t)?1:0);
@@ -302,7 +302,7 @@ function civilizationElevationDamageFactor(a,t){
  if(tatar&&difference>0)return 1.25;
  return georgian&&difference<0?.85:1;
 }
-const SIEGE_ENGINEER_RANGED=new Set(['louChuan','catapultGalleon','rocketCart',
+const SIEGE_ENGINEER_RANGED=new Set(['mountedTreb','louChuan','catapultGalleon','rocketCart',
  'mang','scor','treb','bomb','houfnice','ballistaEle','orgun','husswagon','cgal','turtle','dromon'
 ]);
 function siegeEngineersActive(team){
@@ -410,7 +410,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  }
  const rocketBonus=a.k!=='rocketCart'?0:(tk.heavyRocketCart?5:0)+
   (t.k==='castle'||t.k==='krepost'?7:t.k==='wall'||t.k==='gate'?(tk.heavyRocketCart?7:6):0);
- const baseBuildingCounter=(t.s&&a.k==='hearth'?(tk.eliteHearth?2:1):0)+(t.s&&a.k==='jomsviking'?(tk.eliteJomsviking?9:6):0)+(t.s&&a.k==='ibirapema'?(tk.eliteIbirapema?2:1):0)+(t.s&&a.k==='templeGuard'&&tk.eliteTempleGuard?2:0)+(t.s&&a.k==='champi'?CHAMPI_RANKS[champiTier(a.t)].building:0)+(t.s?rocketBonus:0)+(t.s&&(a.k==='louChuan'&&!louChuanStone(a,t)?0:warship?(warship.buildingBonus??6):ak.bb)||0)+(t.s&&a.k==='ram'?((tk.siegeRam?65:tk.cappedRam?25:0)+(a.cg?.length?ramInfantryCount(a)*10:0)):0)+(t.s&&a.k==='scor'&&tk.heavyScorp?3:0)+(t.s&&ak.rng<2&&INFARM.has(a.k)&&tk.arson?2:0)
+ const baseBuildingCounter=(t.s&&a.k==='liaoDao'&&tk.eliteLiaoDao?1:0)+(t.s&&a.k==='hearth'?(tk.eliteHearth?2:1):0)+(t.s&&a.k==='jomsviking'?(tk.eliteJomsviking?9:6):0)+(t.s&&a.k==='ibirapema'?(tk.eliteIbirapema?2:1):0)+(t.s&&a.k==='templeGuard'&&tk.eliteTempleGuard?2:0)+(t.s&&a.k==='champi'?CHAMPI_RANKS[champiTier(a.t)].building:0)+(t.s?rocketBonus:0)+(t.s&&(a.k==='louChuan'&&!louChuanStone(a,t)?0:warship?(warship.buildingBonus??6):ak.bb)||0)+(t.s&&a.k==='ram'?((tk.siegeRam?65:tk.cappedRam?25:0)+(a.cg?.length?ramInfantryCount(a)*10:0)):0)+(t.s&&a.k==='scor'&&tk.heavyScorp?3:0)+(t.s&&ak.rng<2&&INFARM.has(a.k)&&tk.arson?2:0)
   +(t.s&&S.civ?.[a.t]===18&&INFARM.has(a.k)?S.age?.[a.t]||0:0)
   +(t.s&&a.k==='petard'?(PETARD_FORTIFICATION_BONUS[t.k]||0):0)
   +(t.s&&a.k==='tarkan'?tarkanFortificationBonus(a,t.k):0)
@@ -461,6 +461,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
    else if(HIGH_PIERCE_SIEGE.has(t.k))
     siegeClassBonus=t.k==='ram'?(S.tech[t.t]?.siegeRam?2:S.tech[t.t]?.cappedRam?3:4):4;
   }
+  else if(a.k==='mountedTreb'&&LAND_SIEGE_WEAPONS.has(t.k))siegeClassBonus=30;
   else if((a.k==='catapultGalleon'||a.k==='louChuan'&&louChuanStone(a,t))&&LAND_SIEGE_WEAPONS.has(t.k))siegeClassBonus=10;
   else if(warship&&a.k==='cgal'&&LAND_SIEGE_WEAPONS.has(t.k))siegeClassBonus=25;
   else if(a.k==='gal'&&(t.k==='hulk'||t.k==='caravel'))siegeClassBonus=(warship?warship.name==='Galleon':tk.galleon)?9:5;
@@ -529,7 +530,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  const knightAlly=!t.s&&a.k==='knight'&&INFARM.has(t.k)&&typeof civilizationTeamBonusAdd==='function'?civilizationTeamBonusAdd(a.t,'knightInfantryAttack'):0;
  const counter=!t.s&&typeof factionCounterBonus==='function'?factionCounterBonus(a,t,baseCounter+knightAlly):baseCounter+knightAlly;
  const cranequinBonus=a.k==='mountedXbow'&&!t.s&&INFARM.has(t.k)&&cranequinsActive(a.t)?TE.cranequins.infantryBonus:0;
- const classAttack=counter+cranequinBonus+(a.k==='grenadier'&&!t.s?(t.k==='spear'?1:U[t.k]?.sh?3:0):0)+(a.k==='mil'&&t.k==='varangian'?2:0)+(a.k==='slinger'&&!t.s?slingerCounter(t):0)+
+ const classAttack=counter+cranequinBonus+(!t.s&&INFARM.has(a.k)&&ARCHARM.has(t.k)&&typeof civilizationTeamBonusAdd==='function'?civilizationTeamBonusAdd(a.t,'infantryRangedAttack'):0)+(a.k==='liaoDao'&&!t.s&&['champi','eagle','eagleScout','karambit','templeGuard','ibirapema','varangian'].includes(t.k)?tk.eliteLiaoDao?3:2:0)+(a.k==='grenadier'&&!t.s?(t.k==='spear'?1:U[t.k]?.sh?3:0):0)+(a.k==='mil'&&t.k==='varangian'?2:0)+(a.k==='slinger'&&!t.s?slingerCounter(t):0)+
   (a.k==='condottiero'&&!t.s&&GUNPOWDER_UNITS.has(t.k)?10:0)+uniqueOrdinaryBonus;
  const charge=burgundianChargeDamage(a),romanCharge=romanChargeDamage(a),bd=(ak.rng<2||a.k==='jarl'?meleeResearchAttackBonus(tk,a.k,a.t):arrowBonus(a))+(a.k==='scout'&&(S.age?.[a.t]||0)>=1?2:0)+(classAttack>0?classAttack*counterFactor:classAttack)+(buildingCounter+siegeBonus+counterweightsBuilding)*buildingCounterFactor+researchedUnitAttackBonus(a.k,a.t,tk)+(S.civ?.[a.t]===19&&tk.ut19&&INFARM.has(a.k)?4:0)+(S.civ?.[a.t]===19&&tk.ut19p&&a.k==='skirm'?1:0)+(S.civ?.[a.t]===10&&tk.ut10p?(a.k==='chuko'?2:a.k==='scor'?4:0):0)+(S.civ?.[a.t]===7&&tk.ut7p&&(a.k==='arc'||a.k==='xbow'||a.k==='longship')?1:0)+
  (S.civ?.[a.t]===25&&tk.ut25p&&a.k==='cavarch'?1:0)+
@@ -579,6 +580,11 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  // Pay ranged combat gold only for a real axe impact, never fake wind-ups.
  if(a.gothikonShot===true&&S.civ?.[a.t]===50&&!t.s)S.res[a.t].g+=.48;
  applyCurare(a,t);
+ const directMelee=ak.rng<2&&S.us.includes(a)&&!a[CK_TRAMPLE_DAMAGE]&&!a[CK_PROJECTILE_SPLASH]&&!a[CK_MELEE_TRAMPLE]&&!a[CK_GHULAM_SECONDARY]&&!a[CK_URUMI_BLAST];
+ if(directMelee&&!t.s&&S.us.includes(t)){
+  if(a.k==='liaoDao'&&S.civ?.[a.t]===52&&t.hp>0&&!t.ld){const wounds=t.liaoWounds||(t.liaoWounds=[]);if(wounds.length<128)wounds.push({team:a.t,left:3});}
+  if(S.civ?.[t.t]===52&&S.tech?.[t.t]?.ut52&&(INFARM.has(t.k)||t.k==='skirm')&&a.hp>0){a.hp-=Math.max(0,hpBeforeHit-t.hp)*.25;finishCombatDeath(t,a);}
+ }
  // Original provisional tempo: successful strikes build up to four charges,
  // not missed wind-ups or repeated UI reads. The next hit after idle resets.
  if(a.k==='templeGuard'&&S.civ?.[a.t]===46&&S.us.includes(a)&&a.hp>0){
@@ -694,6 +700,25 @@ function applyCurare(a,t){
  if(!total)return;
  const effects=t.curare||(t.curare=[]);
  if(effects.length<CURARE_CAP)effects.push({team:a.t,left:15,total});
+}
+function tickLiaoWounds(u,dt){
+ const still=[];for(const wound of u.liaoWounds||[]){if(!isHostile(wound.team,u.t))continue;const elapsed=Math.min(dt,wound.left);wound.left-=elapsed;if(!u.ld)u.hp-=3*elapsed;if(u.hp<=0){delete u.liaoWounds;finishCombatDeath({t:wound.team,k:'liaoDao'},u);return}if(wound.left>1e-8)still.push(wound)}
+ if(still.length)u.liaoWounds=still;else delete u.liaoWounds;
+}
+// Bounded lingering game areas, not a physical simulation. Overlaps do not stack; hostile targets entering later take damage.
+function addKhitanFire(a,x,y){
+ if(a.k!=='mountedTreb'||S.civ?.[a.t]!==52)return;const zones=S.khitansFire||(S.khitansFire=[]);
+ const existing=zones.find(z=>z.team===a.t&&Math.hypot(z.x-x,z.y-y)<.3);if(existing){existing.left=8;return}
+ if(zones.length>=128)zones.shift();zones.push({team:a.t,x,y,left:8});
+}
+function tickKhitanFire(dt){
+ if(!S.khitansFire?.length)return;const exposure=new Map(),still=[];
+ for(const z of S.khitansFire){const elapsed=Math.min(dt,z.left);z.left-=elapsed;
+  for(const group of [S.us,S.bs])for(const target of group)if(target.hp>0&&!target.ld&&isHostile(z.team,target.t)&&projectileImpactDistanceSquared(target,z.x,z.y)<.49){
+   const damage=elapsed*(target.s?4:2),old=exposure.get(target);if(!old||damage>old.damage)exposure.set(target,{team:z.team,damage});
+  }if(z.left>1e-8)still.push(z);
+ }
+ S.khitansFire=still;for(const [target,effect] of exposure){if(target.hp<=0)continue;target.hp-=effect.damage;finishCombatDeath({t:effect.team,k:'mountedTreb'},target);}
 }
 function tickCurare(u,dt){
  if(!u.curare?.length||u.hp<=0||!Number.isFinite(dt)||dt<=0)return;
@@ -1339,6 +1364,7 @@ function pjs(dt){
    for(const e of S.bs)if((e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&
     projectileImpactDistanceSquared(e,ix,iy)<splash2)dmgT(p.a,e);
   }
+  if(p.a.k==='mountedTreb')addKhitanFire(p.a,p.tx,p.ty);
   if(jurchenThunderclap(p.a)){const seen=new Set();const ang=Math.atan2(p.ty-(p.a.y??p.y),p.tx-(p.a.x??p.x));for(const side of [-1,1])jurchenBlast(p.a,p.tx+side*Math.cos(ang+Math.PI/2)*1.1,p.ty+side*Math.sin(ang+Math.PI/2)*1.1,.6,4,seen);}
   p.dead=1;
  }

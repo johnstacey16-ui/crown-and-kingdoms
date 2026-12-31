@@ -77,6 +77,7 @@ case'shotel':{
  g.beginPath();g.moveTo(2,-1);g.quadraticCurveTo(15,-2,14,-12);
  g.quadraticCurveTo(20,2,2,2);g.closePath();g.fill();g.stroke();
  g.fillStyle='#deb564';g.fillRect(0,-2,3,5);g.restore();break}
+case'liaoBlade':{g.save();g.translate(hx,hyv);g.rotate(st===2?(sw?.5:-1.55):-.7);g.fillStyle='#835437';g.fillRect(-4,-1.5,8,3);pg(g,[[3,-2],[15,-3],[23,-1],[19,3],[5,2]],lin(g,4,-4,20,4,'#e3dfd2','#7f929a'),E,.7);g.strokeStyle='#e9cb81';g.lineWidth=2;g.beginPath();g.moveTo(3,-4);g.lineTo(3,4);g.stroke();g.restore();break;}
 case'sword':{const a=st===2?(sw?.4:-1.5):-.45;g.save();g.translate(hx,hyv);g.rotate(a);pg(g,[[0,-1.1],[14,-.8],[16.5,0],[14,.8],[0,1.1]],lin(g,0,-1,0,1,'#f4f4f8','#9a9aa6'),E,.5);g.fillStyle='#c9a24a';g.fillRect(-1.2,-3.2,2.4,6.4);g.restore();break}
 case'axe':{if(k==='varangian'){
  // Long bearded axe with a hooked lower edge and copper socket.
@@ -154,7 +155,7 @@ case'urumi':{
 case'staff':g.strokeStyle='#8a6a3a';g.lineWidth=2;g.beginPath();g.moveTo(hx,hyv+9);g.lineTo(hx+1,hyv-26);g.stroke();g.strokeStyle='#f2c14e';g.lineWidth=1.6;g.beginPath();g.moveTo(hx-3,hyv-22);g.lineTo(hx+5,hyv-22);g.moveTo(hx+1,hyv-27);g.lineTo(hx+1,hyv-17);g.stroke();break;
 case'scepter':g.strokeStyle='#f2c14e';g.lineWidth=1.8;g.beginPath();g.moveTo(hx,hyv+5);g.lineTo(hx+1,hyv-14);g.stroke();g.fillStyle='#e04040';g.beginPath();g.arc(hx+1,hyv-15,2.4,0,7);g.fill();break;
 case'pick':{const a=st===3?(wk>0?-1.2:.3):-.7;g.save();g.translate(hx,hyv);g.rotate(a);g.strokeStyle='#7a5a2a';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(11,0);g.stroke();g.strokeStyle='#9aa0aa';g.lineWidth=2.4;g.beginPath();g.moveTo(9,-4);g.lineTo(11,0);g.lineTo(9,4);g.stroke();g.restore();break}}}
-function mnt(g,k,tc,st,fr){const sourceKind=k;k=U[k].lk||k;const ph=fr/4*6.2832,mv=st===1,lg=mv?Math.sin(ph)*5:0,bob=mv?Math.abs(Math.sin(ph))*1.6:0,E='#1a1410',ele=k==='ele'||k==='eled'||sourceKind==='ballistaEle',cam=k==='camel'||k==='mamel'||sourceKind==='flamecamel',arm=k==='knight'||k==='cata'||k==='ironPagoda',bc=ele?'#8a8a90':cam?'#c9a46a':k==='knight'?'#cfd0d6':k==='cata'?'#b8b8c4':k==='mgd'?'#8a5a34':'#7a5230',sc=ele?1.5:1;
+function mnt(g,k,tc,st,fr){const sourceKind=k;k=U[k].lk||k;const ph=fr/4*6.2832,mv=st===1,lg=mv?Math.sin(ph)*5:0,bob=mv?Math.abs(Math.sin(ph))*1.6:0,E='#1a1410',ele=k==='ele'||k==='eled'||sourceKind==='ballistaEle',cam=k==='camel'||k==='mamel'||sourceKind==='flamecamel'||sourceKind==='mountedTreb',arm=k==='knight'||k==='cata'||k==='ironPagoda',bc=ele?'#8a8a90':cam?'#c9a46a':k==='knight'?'#cfd0d6':k==='cata'?'#b8b8c4':k==='mgd'?'#8a5a34':'#7a5230',sc=ele?1.5:1;
 g.save();g.scale(sc,sc);for(const q of[[-9,-1],[-4,1],[4,-1],[9,1]]){g.strokeStyle=shd(bc,.55);g.lineWidth=ele?5:3.4;g.beginPath();g.moveTo(q[0],-12-bob);g.lineTo(q[0]+q[1]*lg*.5,-6);g.lineTo(q[0]+q[1]*lg,-1);g.stroke();g.fillStyle='#2a1c10';g.beginPath();g.ellipse(q[0]+q[1]*lg+1,-.8,2.6,1.4,0,0,7);g.fill()}
 g.strokeStyle=shd(bc,.6);g.lineWidth=2;g.beginPath();g.moveTo(-13,-17-bob);g.quadraticCurveTo(-18,-12,-17,-6);g.stroke();
 g.fillStyle=lin(g,0,-24,0,-8,shd(bc,1.2),shd(bc,.7));g.beginPath();g.ellipse(0,-15-bob,14,6.5,0,0,7);g.fill();g.strokeStyle=E;g.lineWidth=.8;g.stroke();
@@ -192,6 +193,12 @@ if(sourceKind==='winged'){
   }
  }
 }
+if(sourceKind==='mountedTreb'){
+ const y=-28-bob;pg(g,[[-10,y+8],[10,y+8],[8,y+3],[-8,y+3]],'#986339',E,1);
+ pg(g,[[-5,y+3],[0,y-12],[6,y+3]],'#b99362',E,1);g.strokeStyle='#654329';g.lineWidth=3;g.beginPath();g.moveTo(0,y-8);g.lineTo(15,y+(st===2&&fr?0:-14));g.stroke();
+ g.strokeStyle='#d2ae7a';g.lineWidth=1;g.beginPath();g.moveTo(-6,y+5);g.lineTo(0,y-9);g.lineTo(6,y+5);g.stroke();
+ g.fillStyle=tc;g.fillRect(-7,y+5,14,3);g.restore();return;
+}
 if(sourceKind==='flamecamel'){
  const flicker=st===1?Math.sin(ph)*2:st===2?fr:0;
  pg(g,[[-9,-20-bob],[-5,-33-bob-flicker],[0,-24-bob],[4,-35-bob+flicker],[9,-19-bob]],
@@ -199,7 +206,7 @@ if(sourceKind==='flamecamel'){
  pg(g,[[-6,-20-bob],[-2,-29-bob-flicker*.5],[1,-21-bob],[4,-30-bob],[6,-19-bob]],
   '#ffd16c',null);
 }
-g.restore();const rk=sourceKind==='kona'||sourceKind==='bolas'||sourceKind==='genitour'||sourceKind==='camelArcher'||sourceKind==='mountedXbow'||sourceKind==='conq'||sourceKind==='tarkan'||sourceKind==='huszar'||sourceKind==='arambai'?sourceKind:k==='cavarch'?'cavarch':k==='mgd'||k==='eled'?'arc':k==='cata'?'tk':k==='ele'?'arc':k==='camel'||k==='mamel'?'spear':k==='knight'?'tk':'spear';g.save();g.translate(-1,(ele?-33:-12));g.scale(.88,.88);man(g,rk,tc,st===2?2:0,fr,true);g.restore()}
+g.restore();const rk=sourceKind==='jarl'||sourceKind==='ironPagoda'||sourceKind==='kona'||sourceKind==='bolas'||sourceKind==='genitour'||sourceKind==='camelArcher'||sourceKind==='mountedXbow'||sourceKind==='conq'||sourceKind==='tarkan'||sourceKind==='huszar'||sourceKind==='arambai'?sourceKind:k==='cavarch'?'cavarch':k==='mgd'||k==='eled'?'arc':k==='cata'?'tk':k==='ele'?'arc':k==='camel'||k==='mamel'?'spear':k==='knight'?'tk':'spear';g.save();g.translate(-1,(ele?-33:-12));g.scale(.88,.88);man(g,rk,tc,st===2?2:0,fr,true);g.restore()}
 function sgp(g,k,tc,st,fr,packed=false){const E='#1a1410',ph=fr/4*6.2832,mv=st===1,wood=lin(g,0,-16,0,-6,'#8a6232','#4a3018'),at=st===2&&fr;const wheel=(x,y,r)=>{g.fillStyle='#3a2a18';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='#7a5a2a';g.lineWidth=1.2;for(let i=0;i<4;i++){const a=i*1.57+(mv?ph:0);g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*r*.9,y+Math.sin(a)*r*.9);g.stroke()}g.beginPath();g.arc(x,y,r,0,7);g.stroke()};
 if(k==='orgun'){
  pg(g,[[-18,-11],[18,-11],[16,-5],[-16,-5]],wood,E,1);
@@ -406,6 +413,7 @@ function paintUnit(g,k,tc,st,fr,elite=false){
  if(k==='ratha'||k==='rathaM'){paintRatha(g,k,tc,st,fr);return}
  if(U[k].sh)shp(g,k,tc,st,fr,elite);else if(k==='ram'||k==='mang'||k==='scor'||k==='treb'||k==='bomb'||k==='cart'||k==='wagon'||k==='orgun'||k==='husswagon'||k==='houfnice')sgp(g,k,tc,st,fr);else if(U[k].mt||k==='scout'||k==='knight'||k==='camel'||k==='mgd'||k==='cata'||k==='ele'||k==='mamel'||k==='eled'||k==='conq')mnt(g,k,tc,st,fr);else man(g,k,tc,st,fr)}
 Object.assign(MP,{
+ liaoDao:{cloth:'#976e45',pant:'#49443d',helm:'cone',wpn:'liaoBlade',shield:'round',mail:1,tab:1,cape:'#623e38'},
  ironPagoda:{cloth:'#747d83',pant:'#49443d',helm:'great',wpn:'spear',shield:'round',mail:1,tab:1,cape:'#885b43'},
  grenadier:{cloth:'#9b6947',pant:'#523e2f',helm:'band',wpn:'kit',tab:1},
  jarl:{cloth:'#52687b',pant:'#4d4232',helm:'helm',wpn:'axe',shield:'round',mail:1,cape:'#8d5940',tab:1},

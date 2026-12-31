@@ -333,7 +333,7 @@ function easternGame(civ=28){
 test('Eastern Barracks and Siege Workshops enforce faction and age rules on host orders',()=>{
  const run=easternGame();
  for(const [site,kind,rank,eligible] of [
-  ['bar','fireLancer','eliteFireLancer',[10,24,28,51]],['workshop','rocketCart','heavyRocketCart',[10,24,51]]
+  ['bar','fireLancer','eliteFireLancer',[10,24,28,51,52]],['workshop','rocketCart','heavyRocketCart',[10,24,51,52]]
  ]){
   for(let id=0;id<run('CIV.length');id++){
    run('S.civ[0]='+id);

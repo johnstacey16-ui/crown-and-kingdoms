@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {headlessGame} from './helpers/headless-game.mjs';
 
-const ALLOWED=new Set([2,3,4,8,9,13,22,23,39,43]);
+const ALLOWED=new Set([2,3,4,8,9,13,22,23,39,43,52]);
 function fixture(){
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);

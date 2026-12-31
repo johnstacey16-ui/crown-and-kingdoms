@@ -8,7 +8,7 @@ function resourceGatherRate(n){
  if(n.k==='w')return .39;
  if(n.k==='g')return .38;
  if(n.k==='s')return .36;
- if(n.k==='f')return n.fm?.32:n.an?.41:.31;
+ if(n.k==='f')return n.pasture?.31:n.fm?.32:n.an?.41:.31;
  return GR;
 }
 function baseGatherRate(u,n){return u.k==='vil'||n.fi?resourceGatherRate(n):GR}
@@ -31,7 +31,8 @@ function farmAvailableTo(u,n){
  if(!n?.fm)return true;
  if(!u||u.k!=='vil'||!Number.isInteger(n.t)||n.t!==u.t)return false;
  const workers=Array.isArray(S?.us)?S.us:[],at=u.o==='g'&&u.tg===n?workers.indexOf(u):-1;
- return !workers.some((v,i)=>v&&v!==u&&v.k==='vil'&&v.hp>0&&!v.ld&&!v.retreating&&v.o==='g'&&v.tg===n&&(at<0||i<at));
+ let occupied=0;for(let i=0;i<workers.length;i++){const v=workers[i];if(v&&v!==u&&v.k==='vil'&&v.hp>0&&!v.ld&&!v.retreating&&v.o==='g'&&v.tg===n&&(at<0||i<at))occupied++;}
+ return occupied<(n.pasture?2:1);
 }
 function canGatherResource(kind,node){
  return kind==='vil'?(!node.fi||node.shoreFish===1):kind==='fish'&&node.k==='f'&&!!node.fi;
@@ -39,7 +40,7 @@ function canGatherResource(kind,node){
 // A farm has one owner, including on a return trip; other sites have
 // capacity based on genuinely reachable adjacent approach spaces.
 function resourceApproachCapacity(n,u){
- if(n.fm)return 1;
+ if(n.fm)return n.pasture?2:1;
  let slots=0;
  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
   if(!dx&&!dy)continue;
@@ -226,7 +227,16 @@ function gm(u,tg){const t=S.tech[u.t];let m=(t.gath?1.25:1)*(typeof georgianChur
  if(u.k==='vil'&&S.civ?.[u.t]===40)m*=1.05;
  return m}
 /* AoE-style farm capacity upgrades add food, rather than incorrectly increasing the harvest rate. */
+// Pastures are the faction-specific resource-field form; original grid uses one cell per food plot.
+const PASTURE_UPGRADES=Object.freeze({domestication:1,pastoralism:2,transhumance:3});
+function pastureCapacity(t){const q=S.tech[t]||{};return 115*(3+Object.entries(PASTURE_UPGRADES).reduce((animals,[key,count])=>animals+(q[key]?count:0),0))}
+function completePastureResearch(team,key){
+ if(S.tech[team][key])return;S.tech[team][key]=1;
+ // The reference grants less food to existing plots; original bounded 25 food per additional animal.
+ for(const n of S.nodes)if(n.pasture&&n.t===team&&n.amt>0&&S.nd[n.y*W+n.x]===n)n.amt+=25*PASTURE_UPGRADES[key];
+}
 function farmCapacity(t,bonus){
+ if(S.civ?.[t]===52)return pastureCapacity(t);
  const q=S.tech[t]||{};
  const extra=(q.coll?75:0)+(q.plow?125:0)+(q.crop?175:0);
  const base=175+Math.round(extra*(S.civ?.[t]===34?2.25:1));
@@ -245,7 +255,9 @@ function completeFarmResearch(team,key){
 // Only planting and paid reseeds consult live diplomacy. Research retains
 // the current crop's multiplier even if its owner changes allies.
 function farmFood(t,field=null){
- const bonus=!!S.civ&&civilizationTeamBonusFactor(t,'farmFood')>1;
+ const pasture=S.civ?.[t]===52;
+ const bonus=!pasture&&!!S.civ&&civilizationTeamBonusFactor(t,'farmFood')>1;
+ if(field&&pasture)field.pasture=true;
  if(field)field.farmBonus=bonus;
  return farmCapacity(t,bonus);
 }

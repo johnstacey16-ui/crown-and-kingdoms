@@ -117,6 +117,7 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
    case 'cgal': return total(k)<4;
    case 'siegeTower': return needSiegeTower&&!queuedUnits(k);
    case 'petard': return breaching&&total(k)<2;
+   case 'mountedTreb': return total(k)<3;
    case 'scout': return total(k)<2;
    case 'cart':
    case 'cog': return aiCanExpandTrade(t,b,my,bl);

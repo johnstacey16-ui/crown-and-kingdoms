@@ -49,7 +49,7 @@ function tickWarriorPriestHealing(priest,dt){
  const rate=S.tech[priest.t]?.ut41p?TE.ut41p.priestHealRate:1;
  target.hp=Math.min(mhp(target),target.hp+healPerSecond*rate);
 }
-function upU(u,dt){if(u.curare?.length){tickCurare(u,dt);if(u.hp<=0)return}const d=U[u.k];u.cd-=dt;u.rp-=dt;if(u.o!=='a'&&u.wind>0){u.wind=0;u.windTarget=null}let tg=u.tg;if(u.k==='mon'){u.faith=Math.min(100,(u.faith??100)+dt*1.6*(S.tech[u.t].illumination?2:1)*(S.civ?.[u.t]===46?1.5:1));if(u.o!=='v')resetConversion(u);}if(u.ld)return;
+function upU(u,dt){if(u.liaoWounds?.length){tickLiaoWounds(u,dt);if(u.hp<=0)return}if(u.curare?.length){tickCurare(u,dt);if(u.hp<=0)return}const d=U[u.k];u.cd-=dt;u.rp-=dt;if(u.o!=='a'&&u.wind>0){u.wind=0;u.windTarget=null}let tg=u.tg;if(u.k==='mon'){u.faith=Math.min(100,(u.faith??100)+dt*1.6*(S.tech[u.t].illumination?2:1)*(S.civ?.[u.t]===46?1.5:1));if(u.o!=='v')resetConversion(u);}if(u.ld)return;
 // Apply passive regeneration once before orders such as retreat or auto-work can return.
 if(S.civ?.[u.t]===43&&S.tech?.[u.t]?.ut43p&&
    (u.k==='camel'||u.k==='camelArcher')&&u.hp>0&&u.hp<mhp(u))
@@ -215,11 +215,12 @@ if((u.k==='trn'||u.k==='fish')&&unitBaseAttack(u.k,u.t)===0){u.o='i';u.tg=null;u
 const liveTarget=tg?.k==='w'?canCutTree(u,S.tech)&&isStandingTree(tg):tg?.hp>0&&tg.t!==u.t;
 if(!liveTarget){const guard=u.guardTarget&&u.guardTarget.hp>0?u.guardTarget:null;u.o=guard?'G':u.pt?'p':'i';u.tg=guard;u.guardTarget=null;u.p=[];u.wind=0;u.windTarget=null;return}
 // Deliberate siege orders survive nearby pressure, including enemy warships.
-if(u.k!=='vil'&&u.k!=='treb'&&u.k!=='petard'&&u.k!=='dromon'&&tg.q&&(u.ac=(u.ac||0)-dt)<=0){u.ac=.6;const e=foe(u,4);if(e&&!e.q)u.tg=tg=e}
+if(u.k!=='vil'&&u.k!=='treb'&&u.k!=='petard'&&u.k!=='dromon'&&u.k!=='mountedTreb'&&tg.q&&(u.ac=(u.ac||0)-dt)<=0){u.ac=.6;const e=foe(u,4);if(e&&!e.q)u.tg=tg=e}
 const dist=d2(u.x,u.y,tg),minR=attackMinimumRange(u),range=attackRange(u);
 if(u.wind>0&&(u.windTarget!==tg.netId||dist>range||minR&&dist<minR)){u.wind=0;u.windTarget=null}
 if(minR&&dist<minR){if(u.st===2){u.p=[];return}if(!u.p.length||u.rp<=0){const p=path(u,goalNear(tg,Math.max(minR+.5,range-.4),minR));u.rp=.7;if(!p){u.o='i';return}u.p=p}walk(u,dt);return}
 if(dist<=range){u.p=[];
+ if(S.civ?.[u.t]===52&&S.tech?.[u.t]?.ut52p&&isMountedUnit(u.k)&&d.rng<2&&!LAND_SIEGE_WEAPONS.has(u.k)&&tg.hp>0&&!tg.ld&&isHostile(u.t,tg.t))u.hp=Math.min(mhp(u),u.hp+mhp(u)*1.5*dt/60);
  if(u.k==='treb'&&!trebuchetReady(u,false,dt))return;
  if(u.k==='petard'){detonatePetard(u);return}
  if(u.k==='demo'){if(u.cd<=0)detonateShip(u);return}
@@ -269,7 +270,7 @@ if(u.ret){
 if(!tg||tg.amt<=0||S.nd[tg.y*W+tg.x]!==tg||!canGatherResource(u.k,tg)||tg.trap&&tg.t!==u.t||!resourceHasWorksite(u,tg)){const a=u.autoWorker&&u.t===0?findReachableAutoNode(u,u.ct,36):null,n=a?a.n:(!u.autoWorker?findNode(u,u.ct):null);if(n){u.tg=n;u.p=a?a.route:[];u.rp=a?1:0}else if(u.car>0){u.ret=1;u.p=[]}else{u.o='i';u.tg=null;u.p=[]}return}
 if(d2(u.x,u.y,tg)<=1.1){
  u.p=[];u.rp=0;
- const directFarm=u.k==='vil'&&tg.k==='f'&&tg.fm&&S.civ?.[u.t]===12;
+ const directFarm=u.k==='vil'&&tg.k==='f'&&tg.fm&&(S.civ?.[u.t]===12||tg.pasture&&S.civ?.[u.t]===52);
  if(u.k==='vil'&&S.civ?.[u.t]===30&&tg.k==='f'&&tg.herdable===1&&!tg.tatarFoodBonus){
   tg.amt*=1.5;
   tg.tatarFoodBonus=1;
@@ -278,7 +279,7 @@ if(d2(u.x,u.y,tg)<=1.1){
  // Scale depletion per gatherer. Shared sources keep their original stock
  // and other kingdoms still harvest their own share at normal efficiency.
  const yieldFactor=(S.civ?.[u.t]===20?1.15:gothHunter(u,tg)?1.2:1)*(tg.k==='g'&&typeof civilizationTeamBonusFactor==='function'?civilizationTeamBonusFactor(u.t,'goldSourceYield'):1);
- const consumed=Math.min(tg.amt,rate*(directFarm?.95:1)*dt/yieldFactor);
+ const consumed=Math.min(tg.amt,rate*(directFarm&&!tg.pasture?.95:1)*dt/yieldFactor);
  const gathered=consumed*yieldFactor;
  tg.amt-=consumed;
  if(u.k==='vil'&&tg.k==='w'&&S.civ?.[u.t]===28&&S.tech[u.t]?.ut28p)
@@ -313,7 +314,7 @@ if(d2(u.x,u.y,tg)<=1.1){
  }
  if(tg.amt<=0){
   if(tg.trap){tg.amt=900;if(u.t===0)note('Fish trap replenished')}
-  else if(tg.fm){tg.amt=0;if(u.t===0)note('Farm exhausted. Reseeding costs '+civilizationBuildingCost('farm',u.t).w+' wood.')}
+  else if(tg.fm){tg.amt=0;if(u.t===0)note((tg.pasture?'Pasture':'Farm')+' exhausted. Reseeding costs '+civilizationBuildingCost('farm',u.t).w+' wood.')}
   else{killNode(tg);if(u.t===0)note(NM[tg.k]+' depleted')}
  }
  if(u.car>=gatherCapacity(u)){u.ret=1;u.p=[]}

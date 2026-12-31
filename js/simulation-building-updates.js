@@ -144,7 +144,7 @@ if(b.rs){b.rs.t-=dt*(typeof buildingResearchRate==='function'?buildingResearchRa
  const previousMongolBonus=mongolTier?mongolCavalryHealthBonus(mongolTier,b.t):0;
  const previousCamelBonus=camelTier?saracenCamelHealthBonus(camelTier,b.t):0;
  if(k==='eliteShrivamsha')upgradeShrivamshaShields(b.t);
- if(['coll','plow','crop'].includes(k))completeFarmResearch(b.t,k);else T0[k]=1;
+ if(['coll','plow','crop'].includes(k))completeFarmResearch(b.t,k);else if(['domestication','pastoralism','transhumance'].includes(k))completePastureResearch(b.t,k);else T0[k]=1;
  if(k==='chem'&&S.civ?.[b.t]===24)T0.bombardTower=1;
  applyTechnologyUnitStats(b,e);
  if(mongolTier)updateMongolCavalryHealth(b.t,mongolTier,previousMongolBonus);
