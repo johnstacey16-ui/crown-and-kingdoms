@@ -354,6 +354,9 @@ function saveBattleReport(reason,frame,force=false,surfaces=null){
    const tick=Math.round(S.t*30);
    r.lossTicks.push(tick);
    r.loss={at:now,tick,frame:r.frame,memory:r.memory,renderer:r.renderer};
+   // The last staged draw may not yet have a measured RAF interval.
+   if(typeof battleTiming!=='undefined'&&battleTiming.pending?.tick===tick)
+    r.loss.pendingDraw=battleGapFrame(battleTiming.pending);
   }
   r.status='saved';
   localStorage.setItem(battleReportKey,JSON.stringify(r));
@@ -374,6 +377,11 @@ function recordBattleContext(canvas,event){
 }
 function startBattleReport(size){
  const r={size,startedMs:performance.now(),contextEvents:[],checkpoints:[],lossTicks:[],renderer:'unconfirmed',memory:'estimating',status:'pending',savedAt:0};
+ const defer=typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'&&
+  new URLSearchParams(location.search).get('battleWarmup')==='defer';
+ r.warmupMode=defer?'defer':'normal';
+ r.gapPeaks=[null,null,null];
+ r.warmupStages=battleTicks.map(()=>({frames:0,attempts:0,created:0,warmMs:0,readMs:0}));
  battleReports.set(S,r);
  saveBattleReport('preparing',null,true);
  r.renderer=battleRenderer();
@@ -384,9 +392,26 @@ function nextBattleCheckpoint(){
  const r=currentBattleReport();
  return r&&battleTicks[r.checkpoints.length]||0;
 }
+// Reuse the existing rolling window. Keep just five scalar snapshots per
+// stage including the frame whose interval ended on the following callback.
+function battleGapFrame(f){
+ return {tick:f.tick,interval:f.interval,untrackedGap:f.untrackedGap,loop:f.loop,traceMs:f.traceMs,
+  warmAttempts:f.warmAttempts,warmCreations:f.warmCreations,warmMs:f.warmMs,
+  remaining:f.tintWarmRemaining,tints:f.tints,crops:f.crops,readbackPixels:f.readbackPixels,
+  unitReadMs:f.unitReadMs,liveCanvases:f.liveCanvases};
+}
+function recordBattleGap(r,b){
+ const f=b.last,i=f.tick<=180?0:f.tick<=360?1:2;
+ const totals=r.warmupStages[i];
+ totals.frames++;totals.attempts+=f.warmAttempts||0;totals.created+=f.warmCreations||0;
+ totals.warmMs+=f.warmMs||0;totals.readMs+=f.unitReadMs||0;
+ if(!Number.isFinite(f.untrackedGap)||r.gapPeaks[i]?.ms>=f.untrackedGap)return;
+ r.gapPeaks[i]={ms:f.untrackedGap,tick:f.tick,frames:b.window.slice(-5).map(battleGapFrame)};
+}
 function recordBattleCheckpoint(b){
  const r=currentBattleReport();
  if(!r||r.reason==='complete')return;
+ recordBattleGap(r,b);
  const f=b.last,target=battleTicks[r.checkpoints.length];
  if(f.tick!==target){saveBattleReport('playing',f);return}
  // Copy rolling and cumulative counters before later frames or recovery reset them.
@@ -431,6 +456,14 @@ function battleDetails(report){
  const lines=['FULL RESULTS   /   '+report.size.toUpperCase(),report.renderer,
   'Captured '+new Date(report.savedAt).toISOString(),
   'Canvas loss ticks   '+(report.lossTicks.join(', ')||'none')];
+ if(report.warmupStages)table('Stage warmup and unit reads',report.warmupStages);
+ if(report.warmupMode)lines.push('Play tint warmup   '+report.warmupMode);
+ for(const [i,peak] of (report.gapPeaks||[]).entries()){
+  if(!peak)continue;
+  lines.push('Largest untracked gap through tick '+battleTicks[i]+' (stage only)   '+peak.ms.toFixed(1)+' ms at tick '+peak.tick);
+  for(const frame of peak.frames)lines.push(JSON.stringify(frame,(_,v)=>typeof v==='number'?Math.round(v*100)/100:v));
+ }
+ if(report.loss?.pendingDraw)lines.push('Last staged draw at loss (interval unknown)   '+JSON.stringify(report.loss.pendingDraw));
  if(report.endRenderer)lines.push('End adapter probe   '+report.endRenderer);
  if(report.firstView)lines.push('First world view   '+JSON.stringify(report.firstView));
  for(const e of report.contextEvents||[])lines.push(e.elapsedMs+' ms · tick '+e.tick+' · '+e.canvas+' '+e.event);
