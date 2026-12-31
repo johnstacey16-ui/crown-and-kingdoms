@@ -377,13 +377,24 @@ function recordBattleContext(canvas,event){
 }
 // A context attribute is a request, not evidence of GPU or CPU residency.
 // Session overrides do not modify saves. Only retained troop tints and crops
-// use this policy. A masked Xbox user agent can opt in with unitCache=read.
+// use this policy. Xbox Edge may present an ordinary desktop user agent.
+// Probe once before match artwork allocation; only the observed Xbox adapter
+// qualifies, not generic AMD/Microsoft graphics or a connected gamepad.
+function xboxCacheDetection(nav,probe){
+ const ua=nav?.userAgent||'';
+ if(/\bXbox\b/i.test(ua))return 'user-agent';
+ const edge=/\b(?:Edg|Edge)\//i.test(ua)||nav?.userAgentData?.brands?.some(b=>b.brand==='Microsoft Edge');
+ if(!edge)return 'none';
+ const renderer=probe();
+ return /^hardware · .*\bSraKmd_arden\b/i.test(renderer)?'adapter':'none';
+}
 const unitCachePolicy=(()=>{
  const q=typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'?new URLSearchParams(location.search):null;
- const xbox=typeof navigator!=='undefined'&&/\bXbox\b/i.test(navigator.userAgent||'');
+ const detection=xboxCacheDetection(typeof navigator==='undefined'?null:navigator,battleRenderer);
+ const xbox=detection!=='none';
  const override=q?.get('unitCache'),battle=q?.get('battleCache');
  const ordinary=override==='read'||(override!=='default'&&xbox);
- return {ordinary,battle:battle==='read'||(battle!=='default'&&ordinary),xbox};
+ return {ordinary,battle:battle==='read'||(battle!=='default'&&ordinary),xbox,detection};
 })();
 const separateBattleCachePolicy=unitCachePolicy.ordinary!==unitCachePolicy.battle;
 const hintedBattleCaches=separateBattleCachePolicy?new WeakSet():null;
@@ -423,7 +434,7 @@ function startBattleReport(size){
  const defer=typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'&&
   new URLSearchParams(location.search).get('battleWarmup')==='defer';
  r.warmupMode=defer?'defer':'normal';
- r.cacheHints={mode:unitCachePolicy.battle?'read':'default',xbox:unitCachePolicy.xbox,tint:{requested:0,reported:0},crop:{requested:0,reported:0}};
+ r.cacheHints={mode:unitCachePolicy.battle?'read':'default',xbox:unitCachePolicy.xbox,detection:unitCachePolicy.detection,tint:{requested:0,reported:0},crop:{requested:0,reported:0}};
  r.sourceReads=battleTicks.map(()=>({first:0,firstMs:0,firstPixels:0,repeat:0,repeatMs:0,repeatPixels:0,unclassified:0}));
  battleReadHistory.set(r,{images:new WeakMap(),count:0});
  r.gapPeaks=[null,null,null];
@@ -506,6 +517,7 @@ function battleDetails(report){
  if(report.sourceReads)table('Traced source reads by stage (same atlas rectangle across teams)',report.sourceReads);
  if(report.cacheHints){
   lines.push('Xbox browser detected   '+(report.cacheHints.xbox??'unknown'));
+  if(report.cacheHints.detection)lines.push('Xbox detection evidence   '+report.cacheHints.detection);
   const {mode,tint,crop}=report.cacheHints;
   lines.push('Unit cache read hint   '+mode+'   requested / reported true   tint '+tint.requested+'/'+tint.reported+'   crop '+crop.requested+'/'+crop.reported);
   lines.push('Estimated RGBA MiB per checkpoint (not GPU residency)');
