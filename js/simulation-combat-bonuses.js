@@ -690,7 +690,7 @@ function unitSight(u,world=S){
  const base=u.k==='hulk'?HULK_TIERS[burmeseWarshipTier(u.t,world)].sight:u.k==='vil'?4:u.k==='wagon'?(eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.wagon.sight)+arrowSightBonus(u,world):u.k==='skirm'&&world?.tech?.[u.t]?.imperialSkirmisher?7+arrowSightBonus(u,world):u.k==='mon'?11+(world?.tech?.[u.t]?.blockPrinting?3:0):((world?.civ?.[u.t]===27?burmeseWarshipProfile(u.k,u.t,world)?.sight:undefined)??(u.k==='camelscout'?camelScoutFeudalProfile(u.k,u.t,world)?.sight:undefined)??(u.k==='tarkan'||u.k==='fireLancer'||u.k==='varangian'||u.k==='genitour'?eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight:undefined)??U[u.k]?.sight??8)+arrowSightBonus(u,world);
  // Read the supplied host world so diplomacy also applies to peer visibility.
  const sightBonus=u.k==='vil'?'villagerSight':u.k==='gal'?'galleySight':u.k==='trn'?'transportSight':
-  u.k==='scout'||u.k==='winged'?'scoutSight':
+  u.k==='scout'||u.k==='winged'?'scoutSight':u.k==='knight'?'knightSight':
   INFARM.has(u.k)?'infantrySight':MOUNTED_ARCHER_KINDS.has(u.k)?'mountedArcherSight':null;
  const team=sightBonus&&typeof civilizationTeamBonusAdd==='function'?
   civilizationTeamBonusAdd(u.t,sightBonus,world):0;
@@ -751,7 +751,8 @@ function completeConversion(u,target){
  if(target.rel){target.rel.c=null;target.rel=null;}
  if(target.s){
   if(target.mercKipchakClaims)target.mercKipchakClaims=Math.max(0,target.mercKipchakClaims-(target.q||[]).filter(q=>q.mercKipchak===true).length);
-  target.q=[];target.rs=null;target.rally=null;target.cd=0;}
+  target.q=[];target.rs=null;target.rally=null;target.cd=0;
+  if(target.k==='mill'&&S.civ?.[team]===0)grantFrankishMillResearch(team);}
  else{target.car=0;target.ct=null;target.ret=0;resetConversion(target);
   if(target.k==='mon')target.faith=0;
   if(['cart','cog'].includes(target.k)){target.tradeFromKey=null;target.tradeDestKey=null;target.tradeCargo=0;target.tradePaused=true;target.manualTradeMove=false;}

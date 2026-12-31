@@ -214,6 +214,7 @@ function gm(u,tg){const t=S.tech[u.t];let m=(t.gath?1.25:1)*(typeof georgianChur
  // Sheep use the animal renderer but only wild game benefits from hunting.
  if(u.k==='vil'&&k==='f'&&tg.an&&!tg.herdable&&(S.civ?.[u.t]===2||t.hunt))m*=1.4;
  if(u.k==='vil'&&k==='f'&&tg.herdable===1&&S.civ?.[u.t]===1)m*=1.25;
+ if(u.k==='vil'&&k==='f'&&!tg.an&&!tg.fm&&!tg.fi&&!tg.shoreFish&&S.civ?.[u.t]===0)m*=1.15;
  if(u.k==='vil'&&k==='s'&&S.civ?.[u.t]===24)m*=CIV[24].fortificationEconomy.stoneWorkRate;
  if(u.k==='vil'&&k==='g'&&t.veinSurvey===1&&t.gmine===1)m*=TE.veinSurvey.gatherFactor;
  if(u.k==='fish'){
@@ -230,6 +231,16 @@ function farmCapacity(t,bonus){
  const extra=(q.coll?75:0)+(q.plow?125:0)+(q.crop?175:0);
  const base=175+Math.round(extra*(S.civ?.[t]===34?2.25:1));
  return bonus?Math.round(base*CIV[10].teamEconomic.farmFood):base;
+}
+// Paid and automatic Mill upgrades expand existing crops without restoring harvested food.
+function completeFarmResearch(team,key){
+ if(S.tech[team][key])return;
+ const previous=farmCapacity(team,false);
+ S.tech[team][key]=1;
+ const current=farmCapacity(team,false),added=current-previous;
+ const factor=CIV[10].teamEconomic.farmFood;
+ const boosted=Math.round(current*factor)-Math.round(previous*factor);
+ for(const n of S.nodes)if(n.k==='f'&&n.fm&&n.t===team&&S.nd[n.y*W+n.x]===n)n.amt+=n.farmBonus===true?boosted:added;
 }
 // Only planting and paid reseeds consult live diplomacy. Research retains
 // the current crop's multiplier even if its owner changes allies.

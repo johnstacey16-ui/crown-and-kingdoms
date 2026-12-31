@@ -99,6 +99,9 @@ if(b.rs){b.rs.t-=dt*(typeof buildingResearchRate==='function'?buildingResearchRa
  if(k==='age'){S.age[b.t]++;
  if(typeof grantCivilizationAgeResearch==='function')grantCivilizationAgeResearch(b.t);
  if(S.civ?.[b.t]===39&&S.age[b.t]===2)promoteGurjaraCamelScouts(b.t);
+ if(S.civ?.[b.t]===0&&S.age[b.t]===1){
+  for(const u of S.us)if(u.t===b.t&&u.hp>0)u.hp+=frankMountedHealthBonus(u.k,b.t,S,1,u.mercKipchak);
+ }
  if(S.civ?.[b.t]===7){
   for(const u of S.us)if(u.t===b.t&&u.hp>0&&INFARM.has(u.k))
    u.hp+=vikingInfantryBonus(u.k,b.t)-vikingInfantryBonus(u.k,b.t,S,S.age[b.t]-1);
@@ -127,16 +130,8 @@ if(b.rs){b.rs.t-=dt*(typeof buildingResearchRate==='function'?buildingResearchRa
  const previousMongolBonus=mongolTier?mongolCavalryHealthBonus(mongolTier,b.t):0;
  const previousCamelBonus=camelTier?saracenCamelHealthBonus(camelTier,b.t):0;
  if(k==='eliteShrivamsha')upgradeShrivamshaShields(b.t);
- const previousFarm=['coll','plow','crop'].includes(k)?farmCapacity(b.t,false):null;
- T0[k]=1;
+ if(['coll','plow','crop'].includes(k))completeFarmResearch(b.t,k);else T0[k]=1;
  if(k==='chem'&&S.civ?.[b.t]===24)T0.bombardTower=1;
- if(previousFarm!==null){
-  // Apply only the capacity gained, preserving food already gathered.
-  const current=farmCapacity(b.t,false),added=current-previousFarm;
-  const factor=CIV[10].teamEconomic.farmFood;
-  const boosted=Math.round(current*factor)-Math.round(previousFarm*factor);
-  for(const n of S.nodes)if(n.k==='f'&&n.fm&&n.t===b.t&&S.nd[n.y*W+n.x]===n)n.amt+=n.farmBonus===true?boosted:added;
- }
  applyTechnologyUnitStats(b,e);
  if(mongolTier)updateMongolCavalryHealth(b.t,mongolTier,previousMongolBonus);
 if(camelTier){
@@ -183,13 +178,15 @@ function applyTechnologyUnitStats(b,e){
   for(const q in e.hpb){
    const viking=S.civ?.[b.t]===7;
    const prior=viking?vikingInfantryBonus(q,b.t):0;
+   const frank=S.civ?.[b.t]===0&&S.age?.[b.t]>=1&&typeof frankMountedHealthBonus==='function';
+   const priorFrank=frank?frankMountedHealthBonus(q,b.t):0;
    let amount=e.hpb[q];
    if(S.civ?.[b.t]===26&&PORTUGUESE_SHIP_RANKS[q]&&e===TE[PORTUGUESE_SHIP_RANKS[q]]){
     const age=S.age[b.t];
     amount+=portugueseShipHealthBonus(q,age,T0)-portugueseShipHealthBonus(q,age,{});
    }
    T0.hpb[q]=(T0.hpb[q]||0)+amount;
-   const gain=amount+(viking?vikingInfantryBonus(q,b.t)-prior:0);
+   const gain=amount+(viking?vikingInfantryBonus(q,b.t)-prior:0)+(frank?frankMountedHealthBonus(q,b.t)-priorFrank:0);
    for(const x of S.us){
     if(q==='kipchak'&&x.mercKipchak&&e===TE.eliteKipchak)continue;
     if(x.t===b.t&&x.k===q&&x.hp>0)x.hp+=gain;

@@ -74,7 +74,7 @@ const checks = [
   ['farm capacity uses researched technologies', /function farmCapacity\(t,bonus\)[\s\S]{0,180}q\.coll\?75[\s\S]{0,80}q\.plow\?125[\s\S]{0,80}q\.crop\?175/.test(source)],
   ['player-built farms record ownership and charge only after creation', /plantFarm\(0,place\.x,place\.y\);\s*if\(!n\)return note\('Cannot build there'\);\s*pay\(0,civilizationBuildingCost\(k,0\)\)/.test(source)],
   ['AI-built farms record ownership', /const farm=plantFarm\(t,x,y\);if\(!farm\)continue;pay\(t,civilizationBuildingCost\('farm',t\)\);/.test(source) && source.includes('field.t=t;field.amt=farmFood(t,field)')],
-  ['farm technology only affects the researching kingdom', /n\.k==='f'&&n\.fm&&n\.t===b\.t&&S\.nd\[n\.y\*W\+n\.x\]===n/.test(source)],
+  ['farm technology only affects the researching kingdom', /n\.k==='f'&&n\.fm&&n\.t===team&&S\.nd\[n\.y\*W\+n\.x\]===n/.test(source)],
   ['infantry armour upgrades use explicit unit classes', source.includes("const INFARM=new Set(['fireLancer','karambit','varangian','condottiero','mil','spear','tk','woad','bers','saml','huskarl','jaguar','kamayuk','shotel','axe','gbeto','eagle','footkonnik','flemish','serjeant','obuch','urumi','legionary','chakram','warpriest','ghulam'])")],
   ['archer armour upgrades use explicit unit classes', source.includes("const ARCHARM=new Set(['genitour','camelArcher','mountedXbow','slinger','arc','xbow','lbow','skirm','genoa','plumed','chuko','jan','hcan','conq','wagon','eled','mgd','cavarch','arambai','rattan','kipchak','ratha','rathaM','composite'])")],
   ['Caucasus mounted class receives actual cavalry Blacksmith armour',/const CAVARM=new Set\(\[[^\]]*'monaspa'[^\]]*\]\)/.test(source)],

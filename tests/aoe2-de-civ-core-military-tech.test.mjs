@@ -175,12 +175,12 @@ test('paid Cavalier to Paladin upgrades existing and newly trained units without
  const c=fixture();c("globalThis.rider=addU(0,'knight',16.5,30.5);rider.hp=80;globalThis.dead=addU(0,'knight',18.5,30.5);dead.hp=0;globalThis.foreign=addU(1,'knight',20.5,30.5)");
  assert.equal(c("research(structures.stable,'pala')"),false,'Cavalier is required');
  assert.equal(c("research(structures.stable,'cavl')"),true);c('upB(structures.stable,80)');
- assert.equal(c('rider.hp'),100);assert.equal(c('mhp(rider)'),120);
+ assert.equal(c('rider.hp'),104);assert.equal(c('mhp(rider)'),144);
  assert.equal(c("research(structures.stable,'pala')"),true);c('upB(structures.stable,169)');
  assert.equal(c("unitName('knight',0)"),'Cavalier');c('upB(structures.stable,1)');
- assert.equal(c("unitName('knight',0)"),'Paladin');assert.equal(c('rider.hp'),140);assert.equal(c('mhp(rider)'),160);
+ assert.equal(c("unitName('knight',0)"),'Paladin');assert.equal(c('rider.hp'),152);assert.equal(c('mhp(rider)'),192);
  assert.equal(c('dead.hp'),0);assert.equal(c('foreign.hp'),100);assert.equal(c('attackReload(rider)'),1.9);assert.equal(c('unitSpeed(rider)'),1.35);
- c("globalThis.newRider=addU(0,'knight',22.5,30.5)");assert.equal(c('newRider.hp'),160);
+ c("globalThis.newRider=addU(0,'knight',22.5,30.5)");assert.equal(c('newRider.hp'),192);
  assert.equal(c('S.res[0].f'),8400);assert.equal(c('S.res[0].g'),8950);
  c("globalThis.victim=addU(1,'vil',24.5,30.5);victim.hp=1000;dmgT(rider,victim)");assert.equal(c('1000-victim.hp'),14);
  c("globalThis.bow=addU(1,'arc',26.5,30.5);rider.hp=1000;dmgT(bow,rider)");assert.equal(c('1000-rider.hp'),1,'Paladin has three base pierce armor');
@@ -200,7 +200,7 @@ test('in-progress Paladin research and completed unit stats survive current-buil
  const c=fixture();c("S.tech[0].cavl=1;S.tech[0].hpb={knight:20};S.tech[0].atkb={knight:2};globalThis.rider=addU(0,'knight',16.5,30.5);globalThis.stableId=structures.stable.netId;globalThis.riderId=rider.netId;research(structures.stable,'pala');upB(structures.stable,60)");
  assert.equal(c('saveG()'),true);assert.equal(c('loadG()'),true);
  c('structures.stable=S.bs.find(b=>b.netId===stableId);rider=S.us.find(u=>u.netId===riderId)');assert.equal(c('structures.stable.rs.t'),110);
- c('upB(structures.stable,110)');assert.equal(c('mhp(rider)'),160);assert.equal(c("unitName('knight',0)"),'Paladin');
+ c('upB(structures.stable,110)');assert.equal(c('mhp(rider)'),192);assert.equal(c("unitName('knight',0)"),'Paladin');
  assert.equal(c('saveG()'),true);assert.equal(c('loadG()'),true);assert.equal(c('S.tech[0].hpb.knight'),60);assert.equal(c('S.tech[0].atkb.knight'),4);
 });
 
@@ -271,7 +271,7 @@ test('Persian Savar replaces Paladin and upgrades living and future cavalry',()=
  assert.equal(c("combatArmor(rider,'m')"),3);
  assert.equal(c("combatArmor(rider,'p')"),4);
  assert.equal(c('attackReload(rider)'),1.8);
- assert.equal(c('foreign.hp'),100);
+ assert.equal(c('foreign.hp'),120);
  assert.equal(c("factionCounterBonus(rider,{k:'arc',t:1},0)"),4);
  assert.equal(c("factionCounterBonus(foreign,{k:'arc',t:0},0)"),0);
  c("S.dip[0][1]=S.dip[1][0]='ally'");

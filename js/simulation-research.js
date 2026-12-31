@@ -42,6 +42,10 @@ function grantBurmeseLumberResearch(team){
  for(const [key,age] of Object.entries(BURMESE_LUMBER_AGES))
   if(S.age[team]>=age)S.tech[team][key]=1;
 }
+function grantFrankishMillResearch(team){
+ if(S.civ?.[team]!==0||!S.bs.some(b=>b.t===team&&b.k==='mill'&&b.done&&b.hp>0))return;
+ for(const key of FRANK_MILL_RESEARCH)if(S.age[team]>=FRANK_MILL_AGES[key])completeFarmResearch(team,key);
+}
 const TEUTON_AGE_RESEARCH=Object.freeze(['murderHoles','herbalMedicine']);
 const VIKING_AGE_RESEARCH=Object.freeze(['wheel','handcart']);
 const KOREAN_AGE_RESEARCH=Object.freeze(['armR','armR2','gtow','armR3','keep']);
@@ -58,6 +62,7 @@ function grantCivilizationAgeResearch(team){
  if(civ===3&&S.tech[team].bz)refreshByzantineBuildings(team);
  // Burmese lumber tiers use their own ages instead of the standard camp unlocks.
  if(civ===27)return grantBurmeseLumberResearch(team);
+ if(civ===0)return grantFrankishMillResearch(team);
  const tech=S.tech[team];
  for(const key of automaticAgeResearch(civ)){
   if(tech[key]||S.age[team]<TE[key].age)continue;
@@ -91,6 +96,7 @@ function upgradeBurmeseDemolition(team){
 }
 function researchEffectiveAge(b,k,civs=S?.civ){
  const age=TE[k]?.age||0;
+ if(civs?.[b?.t]===0&&b.k==='mill'&&Object.hasOwn(FRANK_MILL_AGES,k))return FRANK_MILL_AGES[k];
  if(civs?.[b?.t]===31&&b.k==='siege'&&k==='cappedRam')return 2;
  if(civs?.[b?.t]===4&&k==='parthianTactics')return 2;
  if(civs?.[b?.t]===27&&b.k==='lumber'&&Object.hasOwn(BURMESE_LUMBER_AGES,k))return BURMESE_LUMBER_AGES[k];
@@ -177,7 +183,7 @@ function research(b,k){
   }
   const trigger=researchAutomaticPrerequisite(civ,k);
   if(trigger)return reject('Granted automatically with '+TE[trigger].n);
-  if(automaticAgeResearch(civ).includes(k))return reject('Granted automatically on age advance');
+  if(automaticAgeResearch(civ).includes(k))return reject(civ===0?'Granted automatically with a completed Mill':'Granted automatically on age advance');
   if(researchProgress(b,k,S).state!=='available')return reject('Locked');
   if(typeof researchCost==='function')d={...d,cost:researchCost(b,k)};
   if(k==='eliteCgal'&&civ===27)d={...d,t:BURMESE_ELITE_CANNON_RESEARCH.time};
@@ -198,7 +204,10 @@ function research(b,k){
 
 function instantResearch(civ,k){return civ===18&&k==='loom'}
 
+const FRANK_MILL_AGES=Object.freeze({coll:1,plow:2,crop:3});
+const FRANK_MILL_RESEARCH=Object.freeze(Object.keys(FRANK_MILL_AGES));
 function automaticAgeResearch(civ){
+ if(civ===0)return FRANK_MILL_RESEARCH;
  if(civ===24)return KOREAN_AGE_RESEARCH;
  if(civ===5)return TEUTON_AGE_RESEARCH;
  if(civ===7)return VIKING_AGE_RESEARCH;
@@ -235,6 +244,7 @@ function researchProgress(b,k,world=S){
  if(researchIsCompleted(team,k,world))return {age,pre,state:'researched',requirement:''};
  const currentAge=world.age?.[team]??0;
  if(age>currentAge)return {age,pre,state:'locked',requirement:AG[age].n};
+ if(world.civ?.[team]===0&&b.k==='mill'&&FRANK_MILL_RESEARCH.includes(k))return {age,pre,state:'locked',requirement:'completed Mill (automatic)'};
  if(pre&&!world.tech?.[team]?.[pre])return {age,pre,state:'locked',requirement:TE[pre]?.n||pre};
  return {age,pre,state:'available',requirement:''};
 }

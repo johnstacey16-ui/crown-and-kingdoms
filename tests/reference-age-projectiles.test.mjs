@@ -186,7 +186,7 @@ test('Ballista Elephant armour, Stable and Chemistry research change actual comb
  assert.equal(c.run("combatArmor(elephant,'p')"),7);
  assert.equal(c.run("combatArmor(elephant,'m')"),3);
  assert.equal(c.run('damage(enemy)'),10);
- assert.equal(c.run("addU(1,'ballistaEle',30,30).hp"),250,'enemy elephant remains at base HP');
+ assert.equal(c.run("addU(1,'ballistaEle',30,30).hp"),300,'enemy elephant retains its Frankish mounted HP only');
 });
 
 test('Siege Engineers follows the pinned civilization roster in the host and projected tech tree',()=>{

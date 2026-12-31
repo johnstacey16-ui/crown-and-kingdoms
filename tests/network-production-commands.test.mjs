@@ -347,7 +347,7 @@ test('both authenticated players research Paladin only at the host frame and pay
  assert.deepEqual(Array.from(out.accepted),[true,true]);assert.equal(out.deferred,true);assert.deepEqual(Array.from(out.results),[true,true]);
  assert.deepEqual(JSON.parse(JSON.stringify(out.paid)),[[700,250],[700,250]]);
  assert.deepEqual(Array.from(out.gold),[250,270],'only the Spanish guest receives gold on completion');
- assert.deepEqual(Array.from(out.hp),[160,160]);assert.deepEqual(Array.from(out.names),['Paladin','Paladin']);
+ assert.deepEqual(Array.from(out.hp),[192,160]);assert.deepEqual(Array.from(out.names),['Paladin','Paladin']);
 });
 
 for(const [civ,key,kind]of [[6,'ut6','ram'],[14,'ut14','vil']]){

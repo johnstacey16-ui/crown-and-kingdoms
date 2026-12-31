@@ -64,7 +64,7 @@ test('paid standard regional upgrades change existing troops and future troop st
   run('S.civ[0]='+id+';S.age[0]=2;S.tech[0]={};S.res[0]={f:10000,w:10000,g:10000,s:10000};S.us=[];bar.rs=null;range.rs=null;dock.rs=null');
   const tech=JSON.parse(run('JSON.stringify(TE['+JSON.stringify(key)+'])'));
   run("globalThis.hero=addU(0,"+JSON.stringify(kind)+",22,26)");
-  const prior=run('mhp(hero)');
+  const prior=run('mhp(hero)'),foreign=run('mhp({k:'+JSON.stringify(kind)+',t:1})');
   assert.equal(run('research('+building+','+JSON.stringify(key)+')'),false,'needs Imperial '+key);
   run('S.age[0]=3');
   assert.equal(run('research('+building+','+JSON.stringify(key)+')'),true,key+' paid');
@@ -73,7 +73,7 @@ test('paid standard regional upgrades change existing troops and future troop st
   run('upB('+building+','+(tech.t+.1)+')');
   assert.equal(run('hero.hp'),prior+tech.hpb[kind],key+' existing unit heals');
   assert.equal(run('mhp({k:'+JSON.stringify(kind)+',t:0})'),prior+tech.hpb[kind],key+' future unit');
-  assert.equal(run('mhp({k:'+JSON.stringify(kind)+',t:1})'),run('U['+JSON.stringify(kind)+'].hp'),key+' foreign HP');
+  assert.equal(run('mhp({k:'+JSON.stringify(kind)+',t:1})'),foreign,key+' foreign HP');
   assert.equal(run('research('+building+','+JSON.stringify(key)+')'),false,key+' no duplicate research');
  }
 });
@@ -236,22 +236,22 @@ test('Paid Heavy Mounted Crossbowmen retain wounds and faster training through r
  assert.equal(run('range.q[0].t'),40);
  assert.deepEqual(read(run).resources,{f:10000,w:9960,g:9935,s:10000});
  run("upB(range,40);globalThis.rider=S.us.find(u=>u.k==='mountedXbow');S.age[0]=3");
- assert.equal(run('rider.hp'),45);
+ assert.equal(run('rider.hp'),54);
  assert.equal(run("combatArmor(rider,'m')"),2);
  assert.equal(run("combatArmor(rider,'p')"),0);
  run('rider.hp-=7');
  assert.equal(run("order('heavyMountedXbow')"),true);
  assert.deepEqual(read(run).resources,{f:9000,w:9960,g:9285,s:10000});
  run('upB(range,TE.heavyMountedXbow.t-1)');
- assert.equal(run('rider.hp'),38);
+ assert.equal(run('rider.hp'),47);
  run('upB(range,1)');
- assert.equal(run('rider.hp'),48);
+ assert.equal(run('rider.hp'),59);
  assert.equal(run("order('mountedXbow')"),true);
  assert.equal(run('range.q[0].t'),30);
  assert.equal(run("saveG(false,'mounted-rank')&&loadG(false,'mounted-rank')"),true);
  run("rider=S.us.find(u=>u.k==='mountedXbow');range=S.bs.find(b=>b.k==='rng');upB(range,30)");
- assert.equal(run('rider.hp'),48);
- assert.equal(run("S.us.find(u=>u!==rider&&u.k==='mountedXbow').hp"),55);
+ assert.equal(run('rider.hp'),59);
+ assert.equal(run("S.us.find(u=>u!==rider&&u.k==='mountedXbow').hp"),66);
  assert.equal(run("unitName(rider.k,0)"),'Heavy Mounted Crossbowman');
  assert.equal(run("CK_UNIT_PROJECTION.project(S,0,W,H).units.find(u=>u.id===rider.netId).label"),'Heavy Mounted Crossbowman');
  assert.equal(run('U.mountedXbow.dmg+researchedUnitAttackBonus(rider.k,0,S.tech[0])'),8);

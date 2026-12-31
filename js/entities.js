@@ -70,6 +70,7 @@ function addB(t,k,x,y,done){const d=B[k],mh=buildingMaximum(t,k),
  S.bs.push(b);
  if(k==='tc')grantLithuanianTownFood(b);
  for(let j=0;j<b.s;j++)for(let i=0;i<b.s;i++)S.g[(y+j)*W+x+i]=1;if(k==='gate')S.gt[y*W+x]=t+1;
+ if(done&&k==='mill'&&S.civ?.[t]===0)grantFrankishMillResearch(t);
  if(done&&k==='fchurch'&&typeof grantArmenianFirstChurchRelic==='function')grantArmenianFirstChurchRelic(b);
  return b}
 function addU(t,k,x,y,mercenary=false){

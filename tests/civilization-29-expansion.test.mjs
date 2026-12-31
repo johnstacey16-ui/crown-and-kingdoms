@@ -763,12 +763,12 @@ test('Vietnamese Chatras pays the Castle price and updates both Battle Elephant 
  run('upB(castle,39)');
  assert.equal(run('elephant.hp'),227);
  run('upB(castle,1)');
- assert.deepEqual(json(run,'[elephant.hp,mhp(elephant),foreign.hp]'),[327,350,250]);
+ assert.deepEqual(json(run,'[elephant.hp,mhp(elephant),foreign.hp]'),[327,350,300]);
  assert.equal(run("buy('ut28')"),false);
  run('S.age[0]=3');
  assert.equal(run("research(stable,'heavyBatele')"),true);
  run("upB(stable,TE.heavyBatele.t);globalThis.next=addU(0,'batele',25,29)");
- assert.deepEqual(json(run,'[elephant.hp,mhp(elephant),next.hp,foreign.hp]'),[377,400,400,250]);
+ assert.deepEqual(json(run,'[elephant.hp,mhp(elephant),next.hp,foreign.hp]'),[377,400,400,300]);
  assert.equal(run("saveG(false,'ck-chatras')&&loadG(false,'ck-chatras')"),true);
  assert.equal(run("S.us.find(u=>u.netId===elephant.netId).hp"),377);
 });

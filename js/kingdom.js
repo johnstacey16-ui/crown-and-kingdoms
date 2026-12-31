@@ -434,6 +434,10 @@ function buildingGarrisonCanBoard(b,u,world=S){
 /* Shared faction-adjusted construction prices for UI, AI and host commands. */
 function civilizationBuildingCost(kind,team,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip){
  const cost=B[kind]?.cost||{};
+ if(kind==='castle'&&civs?.[team]===0&&ages?.[team]>=2){
+  const percent=ages[team]>=3?75:85;
+  return Object.fromEntries(Object.entries(cost).map(([resource,value])=>[resource,Math.round(value*percent/100)]));
+ }
  // Malian construction excludes farms. Combine allied discounts before rounding.
  const wood=civs?.[team]===23&&kind!=='farm'?.85:1;
  if(kind==='dock'){

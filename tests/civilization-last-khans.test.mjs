@@ -599,7 +599,7 @@ test('Cuman Mercenaries grants five free Elite Kipchaks per Castle with save-saf
  assert.equal(run("saveG(false,'cuman-mercenaries')&&loadG(false,'cuman-mercenaries')"),true);
  run("globalThis.restored=S.bs.find(b=>b.k==='castle'&&b.t===1&&b.x===10);upB(restored,20)");
  assert.equal(run('restored.mercKipchakClaims'),4);
- assert.equal(run("S.us.some(u=>u.k==='kipchak'&&u.t===1&&u.mercKipchak&&u.hp===45&&mhp(u)===45)"),true);
+ assert.equal(run("S.us.some(u=>u.k==='kipchak'&&u.t===1&&u.mercKipchak&&u.hp===54&&mhp(u)===54)"),true);
  run("globalThis.merc=S.us.find(u=>u.t===1&&u.mercKipchak);globalThis.enemy=addU(0,'mil',merc.x+3,merc.y);S.pj=[];launchProjectile(merc,enemy)");
  assert.equal(run('S.pj.length'),4);
  assert.equal(run('CK_UNIT_PROJECTION.project(S,1,W,H).units.find(u=>u.id===merc.netId).label'),'Elite Kipchak');

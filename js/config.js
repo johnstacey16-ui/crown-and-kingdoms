@@ -265,11 +265,18 @@ function vikingInfantryBonus(kind,team,world=S,age=world?.age?.[team]){
  const hp=U[kind].hp+(world.tech?.[team]?.hpb?.[kind]||0);
  return Math.round(hp*(age+1)/20);
 }
+// Frankish mounted health scales with the current rank, not a one-time spawn flag.
+function frankMountedHealthBonus(kind,team,world=S,age=world?.age?.[team],mercenary=false){
+ if(world?.civ?.[team]!==0||!(age>=1)||typeof isMountedUnit!=='function'||!isMountedUnit(kind))return 0;
+ const tech=world.tech?.[team]||{};
+ const hp=U[kind].hp+(tech.hpb?.[kind]||0)+(mercenary&&kind==='kipchak'?5:0);
+ return Math.round(hp*.2);
+}
 function unitMaxHealth(kind,team,world=S,mercenary=false){
  const base=burmeseWarshipProfile(kind,team,world)?.hp??U[kind]?.hp??0;
  const transportBonus=kind==='trn'&&world?.civ?.[team]===8?base:0;
  const mercenaryBonus=mercenary&&kind==='kipchak'&&!(world?.civ?.[team]===31&&world.tech?.[team]?.eliteKipchak)?5:0;
- return base+vikingInfantryBonus(kind,team,world)+transportBonus+mercenaryBonus+saracenCamelHealthBonus(kind,team,world)+mongolCavalryHealthBonus(kind,team,world)+(world?.tech?.[team]?.hpb?.[kind]||0);
+ return base+frankMountedHealthBonus(kind,team,world,world?.age?.[team],mercenary)+vikingInfantryBonus(kind,team,world)+transportBonus+mercenaryBonus+saracenCamelHealthBonus(kind,team,world)+mongolCavalryHealthBonus(kind,team,world)+(world?.tech?.[team]?.hpb?.[kind]||0);
 }
 const ELEPHANT_UNITS=new Set(['batele','ballistaEle','ele','eled']);
 const PAIKS_UNITS=new Set(['ratha','rathaM',...ELEPHANT_UNITS]);

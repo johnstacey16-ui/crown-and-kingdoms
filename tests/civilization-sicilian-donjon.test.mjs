@@ -213,7 +213,7 @@ test('ending an alliance restores transport prices and refunds only the wood pai
 });
 
 test('each farm upgrade preserves harvested food and leaves neighbouring enemy farms alone',()=>{
- for(const civ of [34,0]){
+ for(const civ of [34,1]){
   const run=fixture();
   run(`S.civ[0]=${civ};globalThis.mill=addB(0,'mill',40,40,true);
    globalThis.farm=addN('f',44,44,135,1);Object.assign(farm,{fm:true,t:0});
