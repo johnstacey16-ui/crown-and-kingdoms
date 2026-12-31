@@ -247,13 +247,13 @@ test('Greywatch spawns its full declared army and keeps the enemy stronghold int
  assert.equal(vm.runInContext("CAMP[9].goals.find(g=>g.id==='relay').optional",sandbox),true);
 });
 
-test('twenty-seven campaigns have unique playable mission names and deterministic mission seeds',()=>{
+test('twenty-eight campaigns have unique playable mission names and deterministic mission seeds',()=>{
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
  vm.runInContext(source,sandbox);
  const missions=Array.from(vm.runInContext('CAMP.map(m=>({title:m.t,seed:m.seed}))',sandbox),
   m=>({title:m.title,seed:m.seed}));
- assert.equal(missions.length,27);
+ assert.equal(missions.length,28);
  assert.ok(missions.every(m=>typeof m.title==='string'&&m.title.trim()===m.title&&m.title.length>0),'titles must not be blank or padded');
  assert.equal(new Set(missions.map(m=>m.title)).size,missions.length,'campaign menu must distinguish all missions by name');
  assert.ok(missions.every(m=>Number.isSafeInteger(m.seed)&&m.seed>0),'mission seeds are deterministic positive integers');
@@ -267,6 +267,7 @@ test('twenty-seven campaigns have unique playable mission names and deterministi
  assert.equal(missions[24].title,'The Varangian Oath');
  assert.equal(missions[25].title,'The Northern Granaries');
  assert.equal(missions[26].title,'The Mountain Arsenal');
+ assert.equal(missions[27].title,'The River Flames');
 });
 
 test('coastal campaign maps retain legal land-reachable Dock sites after exploration',()=>{
@@ -520,7 +521,7 @@ test('a completed one-time objective stays recorded when its wording starts with
 test('campaign milestones stay one-shot except explicit Blackwood living fortifications and existing sustained goals',()=>{
  const {source,sandbox}=headlessGame();vm.createContext(sandbox);
  vm.runInContext(source+';globalThis.liveGoals=CAMP.flatMap((sc,i)=>sc.goals.filter(g=>g.sustained===true).map(g=>[i,g.id]));',sandbox);
- assert.deepEqual(JSON.parse(JSON.stringify(sandbox.liveGoals)),[[0,'v'],[3,'r'],[6,'t'],[6,'a'],[11,'relics'],[12,'fleet'],[12,'army'],[13,'relics'],[15,'tower'],[15,'wall'],[16,'fleet'],[18,'towers'],[18,'army'],[19,'settlement'],[19,'kona'],[19,'bolas'],[20,'monastery'],[20,'relics'],[20,'temple'],[20,'guecha'],[21,'blackwood'],[21,'ibirapema'],[22,'dock'],[22,'fleet'],[22,'warriors'],[22,'fishers'],[23,'dock'],[23,'towers'],[23,'hearth'],[23,'fleet'],[24,'jarls'],[24,'guards'],[25,'workers'],[25,'tigers'],[25,'raiders'],[26,'commander'],[26,'guards'],[26,'barrage']]);
+ assert.deepEqual(JSON.parse(JSON.stringify(sandbox.liveGoals)),[[0,'v'],[3,'r'],[6,'t'],[6,'a'],[11,'relics'],[12,'fleet'],[12,'army'],[13,'relics'],[15,'tower'],[15,'wall'],[16,'fleet'],[18,'towers'],[18,'army'],[19,'settlement'],[19,'kona'],[19,'bolas'],[20,'monastery'],[20,'relics'],[20,'temple'],[20,'guecha'],[21,'blackwood'],[21,'ibirapema'],[22,'dock'],[22,'fleet'],[22,'warriors'],[22,'fishers'],[23,'dock'],[23,'towers'],[23,'hearth'],[23,'fleet'],[24,'jarls'],[24,'guards'],[25,'workers'],[25,'tigers'],[25,'raiders'],[26,'commander'],[26,'guards'],[26,'barrage'],[27,'dock'],[27,'commander'],[27,'archers'],[27,'fleet']]);
 });
 
 test('scripted construction resumes the same paid foundation after its builder is lost',()=>{
@@ -762,5 +763,28 @@ test('Mountain Arsenal requires paid Bolt Magazine, real Liu Bei production and 
  assert.equal(run("orderChariotMode([aliveUnits(0,'warChariot')[0]],'focus',0)"),true);
  run('for(let i=0;i<15;i++)cmpTick(1/30)');
  assert.equal(run('!!cmp.d.barrage'),false,'switching stance revokes the living objective');
+ run('tcOf(0).hp=0;cmpTick(1)');assert.equal(run('S.over'),'lose');
+});
+
+test('River Flames uses paid Wu research, actual Sun Jian and Lou Chuan production, and a specific living blockade Dock',()=>{
+ const {source,sandbox}=headlessGame();vm.createContext(sandbox);vm.runInContext(source+';startScenario(27);globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ assert.equal(run('S.civ.join()'),'55,54');assert.equal(run('CAMP[27].goals.every(g=>!g.ok())'),true);
+ run("globalThis.blockade=S.bs.find(b=>b.netId===cmp.d.riverDockId);globalThis.castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done);S.ex.fill(1);globalThis.dock=put(0,'dock',tcOf(0).x+9,tcOf(0).y);globalThis.gold=S.res[0].g");
+ assert.equal(run("blockade.t===1&&blockade.k==='dock'&&blockade.hp>0"),true);
+ assert.equal(run("trOf(dock).includes('louChuan')&&trOf(castle).includes('sunJian')&&trOf(castle).includes('fireArcher')"),true);
+ assert.equal(run("research(castle,'ut55')"),true);assert.ok(run('S.res[0].g<gold'));
+ run('upB(castle,TE.ut55.t+1)');
+ assert.equal(run("train(castle,'sunJian')&&train(dock,'louChuan')"),true);
+ assert.equal(run("train(castle,'sunJian')"),false);
+ run("upB(castle,U.sunJian.t+1);upB(dock,U.louChuan.t+1);grp(0,'louChuan',1);grp(0,'fireArcher',3);cmpTick(120);for(let i=0;i<14;i++)cmpTick(1/30)");
+ assert.equal(run('cmp.d.commander'),1);assert.equal(run('cmp.d.fleet'),1);
+ assert.equal(run('!!cmp.d.blockade'),false);
+ assert.equal(run("saveG(false,'river-flames')&&loadG(false,'river-flames')"),true);
+ assert.equal(run('cmp.i'),27);assert.equal(run('cmp.e[1]'),1);
+ run("for(const u of aliveUnits(0,'louChuan'))u.hp=0;for(let i=0;i<15;i++)cmpTick(1/30)");
+ assert.equal(run('!!cmp.d.fleet'),false);
+ run("S.bs.find(b=>b.netId===cmp.d.riverDockId).hp=0;for(let i=0;i<15;i++)cmpTick(1/30)");
+ assert.equal(run('cmp.d.blockade'),1);assert.equal(run('S.over'),null);
  run('tcOf(0).hp=0;cmpTick(1)');assert.equal(run('S.over'),'lose');
 });
