@@ -886,7 +886,7 @@ function drawCompletedBattlePanel(b){
   f.probeMeans.forEach(({mean:a,n},i)=>row((i?'SYNC':'DIRECT')+(a?' n='+n+' '+Math.round(a.pixels/1000)+'k px   A '+ms(a.drawMs)+' S '+ms(a.syncMs)+' FULL '+ms(a.fullMs)+' REP '+ms(a.repeatMs)+' CPU '+ms(a.controlMs):' waiting')));
  }
  const detail=f.unitParts&&GRAPHICS_TRACE.frame.unitParts;
- if(detail)row('HP BARS '+(battleBitmaps.barsOff?'OFF':'ON')+'   AVG early/mid/late   LATE stats n='+Math.min(b.stages[2].parts?.n||0,LATE_UNIT_LIMIT),true);
+ if(detail)row('HP BARS '+(battleBitmaps.barsOff?'OFF':'SINGLE')+'   AVG early/mid/late   LATE stats n='+Math.min(b.stages[2].parts?.n||0,LATE_UNIT_LIMIT),true);
  const stacked=detail&&CW<1080,slots=unitPhaseRows.length+1;
  const width=Math.min(570,CW-24),spacing=Math.min(18,(CH-84)/(rows.length+(stacked?slots:0)));
  if(detail)drawUnitPhases(b.stages,stacked?12:590,stacked?76+rows.length*spacing:62,
@@ -904,7 +904,7 @@ const unitPhaseRows=[
  ['Marks + cargo','marks'],['Max HP lookup','maxHealth'],['HP bar draw','barMs'],
  ['Teardown','teardown'],['Remainder','remainder'],['Read','unitReadMs'],
  ['Tint','unitTintMs'],['Canvas','unitCanvasMs'],['Write','unitWriteMs'],
- ['Crop','unitCropMs'],['Draw','unitDrawMs'],['Damaged #','damaged'],['Bars drawn #','bars'],
+ ['Crop','unitCropMs'],['Draw','unitDrawMs'],['Selected dmg #','damaged'],['Bars drawn #','bars'],
  ['GAP','gap'],['SIM','simMs'],['CHUNK','chunk'],['TILE','tile'],['FOG','fog'],
  ['Timers est.','clockMs'],['Collect + probe','collect'],['Extra HUD','hud']
 ];

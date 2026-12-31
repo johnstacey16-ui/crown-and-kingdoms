@@ -849,17 +849,15 @@ if((k==='knight'&&T.pala)||(k==='scout'&&T.huss)){
 if(k==='vil'&&st===3&&gq>0)drawWorkImpact(X,u,sx,sy,z,mirror,pose.time,af);
 if(u.car>0&&u.ct&&(k!=='vil'||st!==3))drawWorkerCargo(X,u.ct,sx,sy-(sz[1]-16)*z*.55,z,k==='vil',mirror,st===1?pose.time*10:0);
 if(detail)unitMark(detail,'marks');
+// Only a single selection gets a bar. Group orders keep the field clear.
+if(selectedUnits?selectedUnits.size!==1||!selectedUnits.has(u):S.sel.length!==1||S.sel[0]!==u)return;
 const parts=detail?.unitParts;
 const hpStart=parts?performance.now():0;
 const mh=mhp(u);
 if(parts)parts.maxHealth+=performance.now()-hpStart;
-if(u.hp<mh){
- if(parts)parts.damaged++;
- // Keep the lookup, comparison and all other paint work in the off arm.
- if(typeof battleBitmaps!=='undefined'&&battleBitmaps?.barsOff&&bitmapWorldActive(battleBitmaps))return;
- const barStart=parts?performance.now():0;
- bar(sx-13*z,sy-(sz[1]-6)*z*.9,26*z,u.hp/mh,'#6e6');
- if(parts){parts.barMs+=performance.now()-barStart;parts.bars++}
+if(parts&&u.hp<mh)parts.damaged++;
+if(typeof battleBitmaps!=='undefined'&&battleBitmaps?.barsOff&&bitmapWorldActive(battleBitmaps))return;
+const barStart=parts?performance.now():0;
+bar(sx-13*z,sy-(sz[1]-6)*z*.9,26*z,u.hp/mh,'#6e6');
+if(parts){parts.barMs+=performance.now()-barStart;parts.bars++}
 }
-}
-

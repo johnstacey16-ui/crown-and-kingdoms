@@ -2,7 +2,13 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
-## Current checkpoint · 31 December 2026 · health bar diagnostics
+## Current checkpoint · 31 December 2026 · single-unit health bars
+
+John superseded the mass health bar experiment in [PR #321](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/321). Show one overhead bar only when a single unit is selected, even at full health. No selection and group selections show none. Mouse and controller share the existing selection state. Building and construction bars are unchanged. The renderer skips the bar-specific max HP lookup for unselected units.
+
+The bitmap diagnostic now reports SINGLE or OFF. The fixture-only override still hides the selected bar. Selected dmg # counts only damaged single selections. The old counts and four-run test plan below are historical. No more performance experiments requested. Local subset passed 109 tests with Chrome skipped locally. Covered single damaged, full, deselected, grouped, and fixture-only override behaviour. No Xbox speed claim. Await John before merging or deploying.
+
+## Historical checkpoint · health bar diagnostics before selection change
 
 John authorised one diagnostic PR from development `2d5c1558` only. No optimisation, merge, release or default change. Earlier instructions below are historical. Stop after this PR and wait for John.
 

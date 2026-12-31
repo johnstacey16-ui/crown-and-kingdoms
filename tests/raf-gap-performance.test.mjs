@@ -245,7 +245,7 @@ test('bitmap fixture adds phase HUD, timer calibration and rendering cost only f
  assert.equal(run('battleTiming.pending.unitParts'),undefined);
 });
 
-test('bitmap HP comparison keeps lookup and damage counts, gates only bar painting to this world',async()=>{
+test('single selection shows one unit bar and the bitmap override stays in its fixture',async()=>{
  const {loadCoreGameSource}=await import('../scripts/runtime-sources.mjs');
  const source=loadCoreGameSource({includeAssets:true,includeUI:true});
  for(const search of ['?unitRead=bitmap','?unitRead=bitmap&hpBars=off','?hpBars=off']){
@@ -265,19 +265,31 @@ test('bitmap HP comparison keeps lookup and damage counts, gates only bar painti
    globalThis.calls=0;
    unitMaxHealth=(...args)=>{delay(2);return maxBefore(...args)};
    bar=(...args)=>{if(unitTrace){calls++;delay(3)}return barBefore(...args)};
+   const paint=drawUnit;
+   drawUnit=(u,...args)=>{globalThis.visible??=u;return paint(u,...args)};
    frame2(1001);
+   globalThis.unselected=battleTiming.pending.unitParts;
+   S.sel=[visible];frame2(1002);
   `,sandbox);
   const run=sandbox.run,f=run('battleTiming.pending'),p=f.unitParts,off=search.includes('off');
   assert.ok(f.bitmap&&p.damaged>0);
-  assert.equal(p.damaged,f.visibleUnits);
+  assert.equal(run('unselected.maxHealth'),0);
+  assert.equal(run('unselected.bars'),0);
+  assert.equal(p.damaged,1);
   assert.equal(p.bars,off?0:p.damaged);
   assert.equal(run('calls'),p.bars);
-  assert.ok(Math.abs(p.maxHealth-2.01*f.visibleUnits)<.001);
+  assert.ok(Math.abs(p.maxHealth-2.01)<.001);
   assert.ok(Math.abs(p.barMs-3.01*p.bars)<.001);
   assert.ok(Math.abs(p.teardown-.01*f.visibleUnits)<.001);
-  run('calls=0;perfTestMatch=0;frame2(1002)');
+  run('calls=0;perfTestMatch=0;frame2(1003)');
   assert.ok(run('calls')>0,'the same URL must keep bars outside the fixture');
   assert.equal(run('battleBitmaps'),null);
+  run('calls=0;S.sel=[visible,S.us.find(u=>u!==visible)];frame2(1004)');
+  assert.equal(run('calls'),0,'group selection hides bars');
+  run('S.sel=[visible];visible.hp=mhp(visible);frame2(1005)');
+  assert.equal(run('calls'),1,'full health is visible on single selection');
+  run('S.sel=[];frame2(1006)');
+  assert.equal(run('calls'),1,'clearing selection removes the bar');
  }
 });
 
