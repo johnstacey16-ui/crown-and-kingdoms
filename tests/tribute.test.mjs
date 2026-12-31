@@ -107,3 +107,57 @@ test('Completed civic research remains effective through current-build save and 
  assert.equal(run('tributeQuote(0,100).total'),100);
  assert.equal(run("buildingSight(S.bs.find(b=>b.t===0&&b.k==='tc'))"),19);
 });
+
+test('Spies dynamically counts foreign living economic units, respects age and unlocks real sight',()=>{
+ const run=world();run("gameMode=0;vm=0;S.civ[0]=0;S.age[0]=2;setDiplomacy(0,1,'enemy');S.us=[];globalThis.hidden=addU(1,'vil',60.5,60.5);addU(1,'fish',61,60);addU(1,'cart',61,61);addU(1,'trn',62,61);addU(1,'cog',61,62);addU(1,'mil',62,62);addU(1,'vil',60,61).hp=0");
+ assert.equal(run("researchCost(castle,'spies').g"),1000);
+ assert.equal(run("rsOf(castle).includes('spies')&&!rsOf(castle).includes('treason')"),true);
+ assert.equal(run("research(castle,'spies')"),false);
+ run("S.age[0]=3;S.res[0].g=999;fog()");
+ assert.equal(run('S.vs[60*W+60]'),0);
+ assert.equal(run("research(castle,'spies')"),false);
+ run("S.res[0].g=1000");assert.equal(run("research(castle,'spies')"),true);
+ assert.equal(run('castle.rs.t'),1);assert.equal(run('S.res[0].g'),0);
+ run('fog()');assert.equal(run('S.vs[60*W+60]'),0);
+ run('upB(castle,1);fog()');assert.equal(run('S.vs[60*W+60]'),1);
+ assert.equal(run("research(castle,'spies')"),false);
+ assert.equal(run("saveG(false,'spies-check')&&loadG(false,'spies-check')"),true);
+ assert.equal(run('S.tech[0].spies'),1);assert.equal(run('S.vs[60*W+60]'),1);
+ run("setDiplomacy(0,1,'ally')");assert.equal(run("intelligenceCost(0)"),200);
+ run("setDiplomacy(0,1,'enemy');S.us=Array.from({length:200},()=>({k:'vil',t:1,hp:25}))");
+ assert.equal(run("intelligenceCost(0)"),30000);
+});
+
+test('Treason is mode-exclusive, immediately repeatable, expires and never grants sight',()=>{
+ const run=world();run("gameMode=0;vm=3;S.civ[0]=10;S.age[0]=3;S.t=100;setDiplomacy(0,1,'enemy');S.us=[];globalThis.hidden=addU(1,'king',60.5,60.5);S.res[0].g=800");
+ assert.equal(run("rsOf(castle).includes('treason')&&!rsOf(castle).includes('spies')"),true);
+ assert.equal(run("researchCost(castle,'treason').g"),400);
+ assert.equal(run("research(castle,'treason')"),true);
+ assert.equal(run("!!castle.rs"),false);assert.equal(run('S.res[0].g'),400);
+ assert.equal(run("JSON.stringify(activeTreasonKings(0))"),'[{"x":60.5,"y":60.5}]');
+ assert.equal(run("activeTreasonKings(1).length"),0);
+ run('fog()');assert.equal(run('S.vs[60*W+60]'),0);
+ run('S.t=103');assert.equal(run("research(castle,'treason')"),true);
+ assert.equal(run('S.res[0].g'),0);assert.equal(run('S.tech[0].treason'),undefined);
+ assert.equal(run('S.tech[0].treasonUntil'),108);
+ assert.equal(run("research(castle,'treason')"),false);
+ assert.equal(run("saveG(false,'treason-check')&&loadG(false,'treason-check')"),true);
+ assert.equal(run('activeTreasonKings(0).length'),1);
+ run('S.t=108');assert.equal(run('activeTreasonKings(0).length'),0);
+ run('gameMode=1;vm=0');assert.equal(run("rsOf(castle).some(k=>k==='spies'||k==='treason')"),false);
+});
+
+
+test('An allied intelligence purchase is shared only while the alliance exists',()=>{
+ const run=world();run("gameMode=0;vm=0;S.tech=[{}, {}, {}];S.teamN=3;S.dip=createDiplomacy(3);S.civ=[0,0,0];setDiplomacy(0,1,'ally');S.tech[1].spies=1;S.us=[];addU(2,'vil',60.5,60.5);fog()");
+ assert.equal(run('S.vs[60*W+60]'),1);assert.equal(run('hasSharedSpies(2)'),false);
+ run("setDiplomacy(0,1,'enemy');fog()");assert.equal(run('S.vs[60*W+60]'),0);
+ run("vm=3;S.tech=[{}, {treasonUntil:105}, {}];setDiplomacy(0,1,'ally');S.t=100;globalThis.king=addU(2,'king',60,60)");
+ assert.equal(run('activeTreasonKings(0).length'),1);
+ run("setDiplomacy(0,1,'enemy')");assert.equal(run('activeTreasonKings(0).length'),0);
+ run("setDiplomacy(0,1,'ally');king.hp=0");assert.equal(run('activeTreasonKings(0).length'),0);
+ assert.equal(run("validSavedIntelligence({vm:3,t:100,tech:[{treasonUntil:106}]})"),false);
+ assert.equal(run("validSavedIntelligence({vm:0,t:100,tech:[{treasonUntil:104}]})"),false);
+ assert.equal(run("validSavedIntelligence({vm:3,t:100,tech:[{treason:1}]})"),false);
+ assert.equal(run("validSavedIntelligence({vm:0,t:100,tech:[{spies:1}]})"),true);
+});

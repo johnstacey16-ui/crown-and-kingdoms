@@ -1966,3 +1966,32 @@ test('Paid Town Centre sight expands authoritative peer fog beyond the previous 
  c.run('delete S.tech[0].townPatrol;fog()');
  assert.equal(c.run('S.vs[26*W+53]'),0);
 });
+
+test('authenticated Spies quotes the requesting team and reveals actual current enemy sight only after research',()=>{
+ const c=fixture();
+ const id=c.run("S.bs=[];S.civ[1]=0;S.age[1]=3;globalThis.spyCastle=addB(1,'castle',43,43,true);spyCastle.netId");
+ const order={type:'research',entities:[id],value:'spies'};
+ assert.equal(c.act(order,0),false);
+ assert.equal(c.view(1).buildings.find(b=>b.id===id).commands.find(o=>o.value==='spies').cost.g,200);
+ c.run("S.res[1].g=200;globalThis.removedSight=addU(0,'vil',63,12)");
+ assert.equal(c.act(order,1),false,'the stale price cannot authorize payment');
+ c.run('S.res[1].g=400');assert.equal(c.act(order,1),true);
+ assert.equal(c.view(1).battlefield.visible.includes(12*c.run('W')+63),false);
+ c.run('upB(spyCastle,1)');
+ assert.equal(c.view(1).battlefield.visible.includes(12*c.run('W')+63),true);
+ assert.equal(c.view(1).battlefield.visible.includes(0),false,'Spies is shared sight, not full map reveal');
+});
+
+test('authenticated Treason publishes only team-specific king marks without exposing hidden unit or sight',()=>{
+ const c=fixture();
+ const id=c.run("vm=3;S.bs=[];S.civ[1]=0;S.age[1]=3;S.t=100;globalThis.spyCastle=addB(1,'castle',43,43,true);globalThis.enemyKing=addU(0,'king',63.5,12.5);spyCastle.netId");
+ const order={type:'research',entities:[id],value:'treason'},kingId=c.run('enemyKing.netId'),before=c.worldHash();
+ assert.equal(c.act(order,0),false);assert.equal(c.worldHash(),before);
+ assert.equal(c.act(order,1),true);assert.notEqual(c.worldHash(),before);
+ const field=c.view(1).battlefield;
+ assert.equal(JSON.stringify(field.treasonKings),'[{"x":63.5,"y":12.5}]');
+ assert.equal(field.enemies.some(e=>e.id===kingId),false);
+ assert.equal(field.visible.includes(12*c.run('W')+63),false);
+ assert.equal(c.view(0).battlefield.treasonKings.length,0);
+ c.run('S.t=105');assert.equal(c.view(1).battlefield.treasonKings.length,0);
+});

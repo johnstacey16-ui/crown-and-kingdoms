@@ -143,6 +143,6 @@ test('AI reserves the exact Imperial Age budget using the Spanish Blacksmith pri
 test('controller menu and host use shared actual research cost',()=>{
  const input=readFileSync(new URL('../js/input-selection.js',import.meta.url),'utf8');
  const net=readFileSync(new URL('../js/network-commands.js',import.meta.url),'utf8');
- assert.match(input,/it\.push\(\{l:e\.n,c:researchCost\(s,k\),lk/);
+ assert.match(input,/it\.push\(\{l:e\.n,get c\(\)\{return researchCost\(s,k\)\},lk/);
  assert.match(net,/cost:\{\.\.\.researchCost\(building,key,world\.civ,world\)\}/);
 });

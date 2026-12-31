@@ -160,9 +160,9 @@ if(s.k==='mule')it.push(
  for(const k of rsOf(s)){
   const e=TE[k],progress=researchProgress(s,k,S);
   const lk=progress.state==='researched'?'Done':progress.requirement?'Needs '+progress.requirement:'';
-  it.push({l:e.n,c:researchCost(s,k),lk,type:'research',value:k,completed:progress.state==='researched',fn:()=>{
+  it.push({l:e.n,get c(){return researchCost(s,k)},lk,type:'research',value:k,completed:progress.state==='researched',fn:()=>{
    if(lk)return note(lk);
-   if(research(s,k))note('Researching '+e.n);
+   if(research(s,k)&&k!=='treason')note('Researching '+e.n);
   }});
  }
 if(d.tx)for(const r of mkTrades())it.push(r);

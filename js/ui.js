@@ -201,6 +201,7 @@ const TREE_EFFECTS={
  gtow:'Tower weapons gain 3 attack.',keep:'Tower weapons gain 3 attack.',slit:'Towers gain 2 attack.',
  warHulk:'Upgrades Galleys, Fire Galleys and Hulks to their Castle Age hulls.',carrack:'Upgrades all available third-rank main warships together.',
  townWatch:'Buildings gain 4 line of sight.',townPatrol:'Buildings gain 4 additional line of sight.',sappers:'Villagers gain 15 anti-building attack and 3 attack against Rams.',coinage:'Tribute fees fall from 30% to 20%.',banking:'Tribute fees are removed.',
+ spies:'Share rival line of sight. Gold cost scales with the foreign workforce.',treason:'Pay 400 gold to mark enemy Kings on your team’s minimap for five seconds.',
  siphons:'Fire Ships discharge a short-range explosive volley when charged.',incendiaries:'Fire Ships produce a small blast when sunk.',shipwright:'Ships cost 20% less wood and build 50% faster.',
  heatedShot:'Tower weapons, castles and docks deal extra damage to ships.',
  murderHoles:'Towers, castles and bombard towers can fire at point-blank range.',ballistics:'Ranged attacks lead moving targets.',
