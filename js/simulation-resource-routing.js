@@ -14,7 +14,7 @@ function resourceGatherRate(n){
 function baseGatherRate(u,n){return u.k==='vil'||n.fi?resourceGatherRate(n):GR}
 function fishingResearchLevel(team,world=S){
  const id=world.civ?.[team],tech=world.tech?.[team];
- return (id===27||id===28)&&tech?.fishingLines?(tech.gillnets?2:1):0;
+ return (id===27||id===28||id===44||typeof navalOverhaulActive==='function'&&navalOverhaulActive(id))&&tech?.fishingLines?(tech.gillnets?2:1):0;
 }
 function gatherCapacity(u){const tech=S.tech[u.t]||{},hunt=u.k==='vil'&&!!u.tg?.an;return (hunt?35:CAP)+(tech.carry?5:0)+(u.k==='vil'&&tech.wheel?(hunt?9:3):0)+(u.k==='vil'&&tech.handcart?(hunt?22:7):0)+
  (gothHunter(u,u.tg)?15:0)+

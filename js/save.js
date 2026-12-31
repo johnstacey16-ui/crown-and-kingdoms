@@ -9,7 +9,7 @@ function saveG(auto=false,keyOverride=null){if(!S||auto&&typeof perfTestMatch!==
 const sample=typeof perfHud!=='undefined'&&!!perfHud&&typeof perfSaveMetrics!=='undefined'&&typeof performance!=='undefined'&&typeof performance.now==='function';
 const started=sample?performance.now():0;let serializedAt=started,verifiedAt=started,payloadBytes=0;
 try{const ni=new Map(S.nodes.map((n,i)=>[n,'n'+i])),bi=new Map(S.bs.map((n,i)=>[n,'b'+i])),ui=new Map(S.us.map((n,i)=>[n,'u'+i])),ri=new Map(S.rel.map((n,i)=>[n,'r'+i])),rf=t=>t?ni.get(t)||bi.get(t)||ui.get(t)||ri.get(t)||null:null;
-const payload=JSON.stringify({v:1,eagleRankProgression:1,mountedBloodlines:1,tarkanBalance:1,portugueseShipRanks:1,maliKoreaMagyarBalance:1,mayanIncaEthiopianBalance:1,gothAztecBalance:1,spanishResearchGold:1,japaneseBalance:1,slavInfantry:1,feudalArson:1,steppeBalance:1,saracenCamelHealth:1,caravelBalance:1,organGunBalance:1,feitoriaDurability:1,vietnameseEliteSkirmHealth:1,vietnameseArcherBalance:1,when:Date.now(),netNext:S.netNext,rngState:typeof S.r?.state==='function'?S.r.state():undefined,konnikDismounts:S.konnikDismounts?.length?S.konnikDismounts:undefined,controlGroups:savedControlGroups(rf),sz:W,vm,scoreLimit,aip,pal:S.pal,kh:S.kh,cmp:cmp?{i:cmp.i,t:cmp.t,k:cmp.k||0,d:cmp.d,e:cmp.e}:null,vc:S.vc,px:S.px,civ:S.civ,dip:S.dip,vp:S.vp,diff,aiDifficultyVersion:2,cam,t:S.t,res:S.res,age:S.age,tech:S.tech,pl:S.pl,ai:S.ai.map(a=>({cd:a.cd,wave:a.wave,nx:a.nx,rn:a.rn,lastMarketTrade:a.lastMarketTrade,lastTributeAt:a.lastTributeAt,lastRaidDefense:a.lastRaidDefense,georgianRidgeAt:a.georgianRidgeAt,lastAllyHelp:a.lastAllyHelp,lastBuildingRepair:a.lastBuildingRepair,gu:a.gu,nextWaveObjectiveAt:a.nextWaveObjectiveAt,targetRetryAt:a.targetRetryAt,waveProbeAt:a.waveProbeAt,waveProgressAt:a.waveProgressAt,waveBestDistance:a.waveBestDistance,waveTargetHP:a.waveTargetHP,waveTargetKey:a.waveTargetKey,waveRecoveries:a.waveRecoveries,on:a.on||0,ws:a.ws||0,wu:(a.wu||[]).map(rf).filter(Boolean),kn:[...(a.kn||[])].map(rf).filter(Boolean),stg:a.stg?{t:a.stg.t,tg:rf(a.stg.tg),hill:a.stg.tg?.k==='hill',siegeT:rf(a.stg.siegeT)}:null,rd:a.rd?{t:a.rd.t,u:(a.rd.u||[]).map(rf).filter(Boolean)}:null})),vt:S.vt,wt:Array.from(S.wt).join(''),el:Array.from(S.el||new Uint8Array(S.wt.length)).join(''),ex:Array.from(S.ex).join(''),startingTownCenters:S.startingTownCenters,startingRelics:S.startingRelics,rel:S.rel.map(q=>({x:q.x,y:q.y,c:rf(q.c),m:rf(q.m)})),nodes:S.nodes,pj:(S.pj||[]).filter(p=>p&&!p.dead&&p.a&&(p.ground===true||p.a.k==='orgun'||p.t&&rf(p.t))).map(p=>({x:p.x,y:p.y,tx:p.tx,ty:p.ty,t:rf(p.t),...(p.ground===true?{ground:true}:{}),...(p.speedBonus>0?{speedBonus:p.speedBonus}:{}),a:{k:p.a.k,t:p.a.t,...(Number.isFinite(p.a.x)&&Number.isFinite(p.a.y)?{x:p.a.x,y:p.a.y}:{}),...(p.a.galleySecondary===true?{galleySecondary:true}:{}),...(p.a.longshipSecondary===true?{longshipSecondary:true}:{}),...(p.a.thirisadaiSecondary===true?{thirisadaiSecondary:true}:{}),...(p.a.skirmisherSecondary===true?{skirmisherSecondary:true}:{}),...(p.a.doubleCrossbowSecondary===true?{doubleCrossbowSecondary:true}:{}),...(p.a.warwolf===true?{warwolf:true}:{}),...(p.a.svanPiercing===true?{svanPiercing:true}:{}),...(p.a.mercKipchak===true?{mercKipchak:true}:{}),...(p.a.fireLanceShot===true?{fireLanceShot:true}:{}),...(p.a.bolasSlow===true?{bolasSlow:true}:{}),...(p.a.malon===true?{malon:true}:{}),...(p.a.kipchakSecondary===true?{kipchakSecondary:true}:{})},aRef:rf(p.a)})),bs:S.bs.map(b=>({...b,rally:b.rally?{x:b.rally.x,y:b.rally.y,t:rf(b.rally.t),...(b.rally.merchantOnly?{merchantOnly:true}:{})}:null,cg:(b.cg||[]).map(rf)})),us:S.us.map(u=>({...u,tg:rf(u.tg),guardTarget:rf(u.guardTarget),rel:null,ld:rf(u.ld),retreatTarget:rf(u.retreatTarget),aiEvac:u.aiEvac?{...u.aiEvac,tg:rf(u.aiEvac.tg),shelter:rf(u.aiEvac.shelter)}:null,cg:u.cg?u.cg.map(rf):undefined,ag:u.o==='ag'?u.ag:undefined}))});
+const payload=JSON.stringify({v:1,regionalNavalRanks:1,eagleRankProgression:1,mountedBloodlines:1,tarkanBalance:1,portugueseShipRanks:1,maliKoreaMagyarBalance:1,mayanIncaEthiopianBalance:1,gothAztecBalance:1,spanishResearchGold:1,japaneseBalance:1,slavInfantry:1,feudalArson:1,steppeBalance:1,saracenCamelHealth:1,caravelBalance:1,organGunBalance:1,feitoriaDurability:1,vietnameseEliteSkirmHealth:1,vietnameseArcherBalance:1,when:Date.now(),netNext:S.netNext,rngState:typeof S.r?.state==='function'?S.r.state():undefined,konnikDismounts:S.konnikDismounts?.length?S.konnikDismounts:undefined,controlGroups:savedControlGroups(rf),sz:W,vm,scoreLimit,aip,pal:S.pal,kh:S.kh,cmp:cmp?{i:cmp.i,t:cmp.t,k:cmp.k||0,d:cmp.d,e:cmp.e}:null,vc:S.vc,px:S.px,civ:S.civ,dip:S.dip,vp:S.vp,diff,aiDifficultyVersion:2,cam,t:S.t,res:S.res,age:S.age,tech:S.tech,pl:S.pl,ai:S.ai.map(a=>({cd:a.cd,wave:a.wave,nx:a.nx,rn:a.rn,lastMarketTrade:a.lastMarketTrade,lastTributeAt:a.lastTributeAt,lastRaidDefense:a.lastRaidDefense,georgianRidgeAt:a.georgianRidgeAt,lastAllyHelp:a.lastAllyHelp,lastBuildingRepair:a.lastBuildingRepair,gu:a.gu,nextWaveObjectiveAt:a.nextWaveObjectiveAt,targetRetryAt:a.targetRetryAt,waveProbeAt:a.waveProbeAt,waveProgressAt:a.waveProgressAt,waveBestDistance:a.waveBestDistance,waveTargetHP:a.waveTargetHP,waveTargetKey:a.waveTargetKey,waveRecoveries:a.waveRecoveries,on:a.on||0,ws:a.ws||0,wu:(a.wu||[]).map(rf).filter(Boolean),kn:[...(a.kn||[])].map(rf).filter(Boolean),stg:a.stg?{t:a.stg.t,tg:rf(a.stg.tg),hill:a.stg.tg?.k==='hill',siegeT:rf(a.stg.siegeT)}:null,rd:a.rd?{t:a.rd.t,u:(a.rd.u||[]).map(rf).filter(Boolean)}:null})),vt:S.vt,wt:Array.from(S.wt).join(''),el:Array.from(S.el||new Uint8Array(S.wt.length)).join(''),ex:Array.from(S.ex).join(''),startingTownCenters:S.startingTownCenters,startingRelics:S.startingRelics,rel:S.rel.map(q=>({x:q.x,y:q.y,c:rf(q.c),m:rf(q.m)})),nodes:S.nodes,pj:(S.pj||[]).filter(p=>p&&!p.dead&&p.a&&(p.ground===true||p.a.k==='orgun'||p.t&&rf(p.t))).map(p=>({x:p.x,y:p.y,tx:p.tx,ty:p.ty,t:rf(p.t),...(p.ground===true?{ground:true}:{}),...(p.speedBonus>0?{speedBonus:p.speedBonus}:{}),a:{k:p.a.k,t:p.a.t,...(Number.isFinite(p.a.x)&&Number.isFinite(p.a.y)?{x:p.a.x,y:p.a.y}:{}),...(p.a.galleySecondary===true?{galleySecondary:true}:{}),...(p.a.longshipSecondary===true?{longshipSecondary:true}:{}),...(p.a.thirisadaiSecondary===true?{thirisadaiSecondary:true}:{}),...(p.a.skirmisherSecondary===true?{skirmisherSecondary:true}:{}),...(p.a.doubleCrossbowSecondary===true?{doubleCrossbowSecondary:true}:{}),...(p.a.warwolf===true?{warwolf:true}:{}),...(p.a.svanPiercing===true?{svanPiercing:true}:{}),...(p.a.mercKipchak===true?{mercKipchak:true}:{}),...(p.a.fireLanceShot===true?{fireLanceShot:true}:{}),...(p.a.bolasSlow===true?{bolasSlow:true}:{}),...(p.a.malon===true?{malon:true}:{}),...(p.a.kipchakSecondary===true?{kipchakSecondary:true}:{})},aRef:rf(p.a)})),bs:S.bs.map(b=>({...b,rally:b.rally?{x:b.rally.x,y:b.rally.y,t:rf(b.rally.t),...(b.rally.merchantOnly?{merchantOnly:true}:{})}:null,cg:(b.cg||[]).map(rf)})),us:S.us.map(u=>({...u,tg:rf(u.tg),guardTarget:rf(u.guardTarget),rel:null,ld:rf(u.ld),retreatTarget:rf(u.retreatTarget),aiEvac:u.aiEvac?{...u.aiEvac,tg:rf(u.aiEvac.tg),shelter:rf(u.aiEvac.shelter)}:null,cg:u.cg?u.cg.map(rf):undefined,ag:u.o==='ag'?u.ag:undefined}))});
 if(sample){payloadBytes=payload.length;serializedAt=performance.now()}
 const key=auto?'ck_autosave':skey(slot);
 // Commit and verify the primary save before scheduling its optional IndexedDB mirror.
@@ -213,6 +213,48 @@ function migratePortugueseShipRanks(world){
    if(!delta)continue;
    hpbF(team,kind,delta);
    for(const ship of world.us)if(ship.t===team&&ship.k===kind&&ship.hp>0)ship.hp+=delta;
+  }
+ }
+}
+// Preserve the old paid Galley/Fire purchases when a civilization enters the
+// source naval research bundle. New games pay for Medium and Heavy normally.
+function migrateRegionalNavalRanks(world){
+ for(const [team,id] of world.civ.entries()){
+  if(id===27||!navalOverhaulActive(id))continue;
+  const tech=world.tech[team];
+  if(!tech)continue;
+  const kinds=new Set(['gal','fire','demo','hulk','fish','cog','trn']);
+  const ships=world.us.filter(u=>u.t===team&&u.hp>0&&kinds.has(u.k));
+  const maxima=new Map(ships.map(u=>[u,U[u.k].hp+(tech.hpb?.[u.k]||0)]));
+  tech.hpb??={};tech.atkb??={};
+  const previous=['galleon','fastFire'];
+  const paid=previous.some(key=>tech[key]);
+  for(const key of previous)if(tech[key]){
+   for(const field of ['hpb','atkb'])for(const [kind,value] of Object.entries(TE[key][field]||{})){
+    const next=Math.max(0,(tech[field][kind]||0)-value);
+    if(next)tech[field][kind]=next;else delete tech[field][kind];
+   }
+   delete tech[key];
+  }
+  const pending=world.bs.filter(b=>b.t===team&&previous.includes(b.rs?.k));
+  if(paid||pending.length){
+   if(!tech.warHulk){tech.warHulk=1;tech.hpb.hulk=(tech.hpb.hulk||0)+25;}
+   if(paid&&!tech.carrack){tech.carrack=1;tech.hpb.hulk=(tech.hpb.hulk||0)+25;}
+   let kept=false;
+   for(const b of pending){
+    if(!tech.carrack&&!kept){b.rs.k='carrack';kept=true;}
+    else{
+     // The two old orders are now one bundle; refund the redundant legacy quote.
+     for(const [r,n] of Object.entries(TE[b.rs.k].cost||{}))world.res[team][r]+=n;
+     b.rs=null;
+    }
+   }
+  }
+  // The old hull/attack technologies retain paid ledger benefits in old saves.
+  // Only the rank-specific deltas above were removed to avoid double ranks.
+  for(const u of ships){
+   const newMax=unitMaxHealth(u.k,team,world);
+   u.hp=Math.max(1,Math.min(newMax,u.hp+newMax-maxima.get(u)));
   }
  }
 }
@@ -429,6 +471,7 @@ if(j.organGunBalance===undefined)migrateOrganGunBalance(S);
 if(j.caravelBalance===undefined&&S.civ.includes(26))migrateCaravelBalance(S);
 if(j.portugueseShipRanks===undefined&&S.civ.includes(26))migratePortugueseShipRanks(S);
 if(j.saracenCamelHealth===undefined&&S.civ.includes(8))migrateSaracenCamelHealth(S);
+if(j.regionalNavalRanks===undefined)migrateRegionalNavalRanks(S);
 // Preserve immutable unit/building IDs across save/load and never reuse a
 // previously assigned ID, even if its former entity has been destroyed.
 for(const e of [...S.us,...S.bs,...S.nodes])if(e.netId)S.netNext=Math.max(S.netNext,Number(e.netId.slice(1))+1);

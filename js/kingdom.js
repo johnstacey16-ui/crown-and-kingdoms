@@ -545,7 +545,7 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  // Chemistry is a real training prerequisite, also for authenticated peers.
  if(b.k==='dock'){
   const id=civs?.[b.t];
-  return eligible.filter(k=>(!CATAPULT_GALLEON_CIVILIZATIONS.includes(id)||k!=='cgal')&&(id!==26||k!=='demo')&&
+  return eligible.filter(k=>(!CATAPULT_GALLEON_CIVILIZATIONS.includes(id)||k!=='cgal')&&(![7,26].includes(id)||k!=='demo')&&
    (k!=='cgal'||!DROMON_CIVILIZATIONS.includes(id)&&!!techs?.[b.t]?.chem));
  }
  return eligible;
@@ -1045,14 +1045,20 @@ const GAMBESONS_CIVS=new Set(['Armenians','Aztecs','Bengalis','Britons','Bulgari
 const NO_SQUIRES=new Set(['Celts','Gurjaras','Khmer','Magyars','Portuguese']);
 const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civs})=>{
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
+ const naval=typeof navalOverhaulActive==='function'?navalOverhaulActive(index):index===27;
  const l=(B[b.k]?.rs||[]).filter(k=>(index!==45||!['siegeOnager','paladin','eliteCgal'].includes(k))&&(b.k!=='settlement'||index===45||!['pike','halb','elsk'].includes(k))&&(!TE[k]?.miningResource||civilizationBuildingAllowed(b.k,b.t,civs))&&(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index)&&!CATAPULT_GALLEON_CIVILIZATIONS.includes(index))&&
   (k!=='bombardTower'||BOMBARD_TOWER_CIVILIZATIONS.includes(index))&&
   (k!=='squires'||!NO_SQUIRES.has(c?.n))&&
   (k!=='arson'||index!==18&&index!==40)&&
   (k!=='gambesons'||GAMBESONS_CIVS.has(c?.n))&&
   (k!=='parthianTactics'||PARTHIAN_TACTICS_CIVILIZATIONS.has(c?.n))&&
-  (index===27||index===28||index===44&&k!=='twoManSaw'||!['twoManSaw','fishingLines','gillnets'].includes(k))&&
-  (index===27||!['careening','dryDock','clinkerConstruction','carvelHull','demolitionShip','heatedShot'].includes(k))&&!(index===27&&['galleon','fastFire','navalAtk','navalHull'].includes(k)));
+  (index===27||index===28||index===44&&k!=='twoManSaw'||naval&&['fishingLines','gillnets'].includes(k)||!['twoManSaw','fishingLines','gillnets'].includes(k))&&
+  (naval||!['careening','dryDock','clinkerConstruction','carvelHull','demolitionShip','heatedShot'].includes(k))&&
+  (!naval||!['galleon','fastFire','navalAtk','navalHull'].includes(k))&&
+  (k!=='dryDock'||!naval||[7,21,27].includes(index))&&
+  (k!=='carvelHull'||[7,27,45].includes(index))&&
+  (k!=='demolitionShip'||index!==7)&&
+  (k!=='heatedShot'||index!==45));
  const allowed=c&&CIV_ARCHERY_RESEARCH[c.n];
  const available=b.k==='rng'&&allowed!==undefined
   ?l.filter(k=>!ARCHERY_RESEARCH_KEYS.has(k)||allowed.includes(k==='xbow'?'x':k==='arb'?'a':'t'))

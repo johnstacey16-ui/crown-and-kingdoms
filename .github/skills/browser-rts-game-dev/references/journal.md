@@ -26,9 +26,7 @@ Use the same recipient lists for AI demand and combat. Test reload separately fr
 
 [Archived 26 December army-composition and Ratha lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/ef15d9cceea51f5758256740b414a75257d18e17/.github/skills/browser-rts-game-dev/references/journal.md) cover paid queues, captured churches, stance transitions and regeneration.
 
-## 2026-12-26 — Regional infantry
-
-[b28e392](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/b28e3924b92342da331cc638eb3b5988929811d5) passed all 13 Byzantine tests. Exercise both host and projected orders, preserve wounds across rank changes and distinguish live combat from building attacks when awarding gold. Test procedural portraits separately from painted inventory. Painted Guard motion and console acceptance remain open.
+[Archived regional infantry lessons, 26 December](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/6629f0e22348c18e7bb06e673beafdd55b3e9ecf/.github/skills/browser-rts-game-dev/references/journal.md): share host/projection rules, preserve wounds, and test art separately.
 
 ## 2026-12-26 — Mounted crossbow line
 
@@ -114,3 +112,5 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · Mapuche integration, base ef15d9c, source tree 46e509bca824. Append stable IDs; share regional buildings and ranks without personal bonus leakage. Track berry cargo rather than source selection; retain charge markers in saves and world hashes. Separate original provisional combat tuning and missing naval/art/device acceptance from verified rules.
 
 2026-12-31 · Catapult Galleon, base 975dbfe, source tree a7b2c6dd400a. A regional artillery replacement shares solo, host, AI and ground-attack legality, but unlike the replaced ship has no Chemistry requirement. Preserve historical actors and paid queues; do not classify a stone catapult as gunpowder. Painted motion and Xbox review remain open.
+
+2026-12-31 · Shared naval ranks, base 6629f0e, source tree 7d278d138c5c. Use one hull-profile owner with per-faction capped lines. Maintain original paid work and living wounds, migrate old rank purchases once, apply ship discounts after source base prices. Remaining fleet cohorts and physical/play acceptance stay open.

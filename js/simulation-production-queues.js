@@ -6,8 +6,8 @@
 function unitEffectiveAge(team,kind,civs=S?.civ){
  if(kind==='mercKipchak')return U.kipchak.age;
  if(civs?.[team]===31&&kind==='ram')return 1;
- if(civs?.[team]===27&&kind==='trn')return 0;
- if(civs?.[team]===27&&(kind==='demo'||Object.hasOwn(BURMESE_WARSHIPS,kind)))return 1;
+ if(kind==='trn'&&typeof navalOverhaulActive==='function'&&navalOverhaulActive(civs?.[team]))return 0;
+ if(['gal','fire','demo'].includes(kind)&&typeof navalOverhaulActive==='function'&&navalOverhaulActive(civs?.[team]))return 1;
  const age=Number.isInteger(U[kind]?.age)?U[kind].age:0;
  return civs?.[team]===36&&kind==='hcan'?Math.max(0,age-1):([37,38,39].includes(civs?.[team]))&&kind==='eled'?Math.max(0,age-1):age;
 }
@@ -35,7 +35,8 @@ function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?
 }
 function baseUnitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip){
  if(kind==='mercKipchak')return {};
- const cost=U[kind]?.cost||{};
+ const cohort=typeof navalOverhaulActive==='function'&&navalOverhaulActive(civs?.[team]);
+ const cost=cohort&&kind==='gal'?{w:90,g:30}:cohort&&kind==='demo'?{w:45,g:80}:U[kind]?.cost||{};
  const unit=U[kind],age=ages?.[team];
  if(civs?.[team]===44){
   if(kind==='mil'&&techs?.[team]?.ut44p)return {f:cost.f+15};
@@ -64,12 +65,8 @@ function baseUnitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,di
  // Hunnic mobile archers retain their wood cost; only gold falls with age.
  if(civs?.[team]===17&&kind==='cavarch'&&age>=2)
   return {...cost,g:Math.ceil(cost.g*(age>=3?.75:.8))};
- if(civs?.[team]===27){
-  if(kind==='gal')return {...cost,g:30};
-  if(kind==='demo')return {w:45,g:80};
- }
  if(kind==='trn'){
-  const price=civs?.[team]===27?BURMESE_TRANSPORT.cost:cost;
+  const price=cohort?BURMESE_TRANSPORT.cost:cost;
   const factor=civilizationTeamBonusFactor(team,'transportCost',{civ:civs,dip});
   return factor===1?price:Object.fromEntries(Object.entries(price).map(([r,n])=>[r,Math.ceil(n*factor)]));
  }
@@ -126,7 +123,7 @@ function unitTrainingWork(kind,t,world=S){
  if(kind==='eagle'&&world.tech?.[t]?.eliteEagle)return 20;
  if(kind==='champi')return CHAMPI_RANKS[champiTier(t,world)].trainTime;
  if(kind==='hulk')return HULK_TIERS[burmeseWarshipTier(t,world)].trainTime;
- const ship=world.civ?.[t]===27?burmeseWarshipProfile(kind,t,world):null;
+ const ship=typeof burmeseWarshipProfile==='function'?burmeseWarshipProfile(kind,t,world):null;
  const elite=typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade(kind,t,world):null;
  return ship?.trainTime??elite?.trainingTime??(
   kind==='camel'&&imperialCamelActive(t,world)?20:

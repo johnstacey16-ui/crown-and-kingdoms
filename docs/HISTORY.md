@@ -10,6 +10,7 @@ Several pre-November journals duplicated dated checkpoints or contained supersed
 
 | Prior path | Original content and retrieval |
 | --- | --- |
+| `.github/skills/browser-rts-game-dev/references/journal.md` | [31 Dec pre-shared-naval-ranks journal](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/6629f0e22348c18e7bb06e673beafdd55b3e9ecf/.github/skills/browser-rts-game-dev/references/journal.md) preserves archived entries. |
 | `.github/skills/browser-rts-game-dev/references/journal.md` | [31 December 2026 pre-Mapuche build journal](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/ef15d9cceea51f5758256740b414a75257d18e17/.github/skills/browser-rts-game-dev/references/journal.md) preserves archived 26 December entries. |
 | `MASTER_AUDIT_AND_DELIVERY_REGISTER.md` | [Frozen implementation register and original CK-### task identifiers](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/763caa425a2684f4d79de1b2c21f14639aefb6d8/MASTER_AUDIT_AND_DELIVERY_REGISTER.md) |
 | `AOE2_PARITY_ROADMAP.md` | [Frozen October AoE II parity/implementation journal](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/763caa425a2684f4d79de1b2c21f14639aefb6d8/AOE2_PARITY_ROADMAP.md) |

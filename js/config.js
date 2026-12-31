@@ -165,17 +165,20 @@ Object.assign(U,{
  monaspa:{n:'Monaspa',hp:70,sp:1.4,dmg:12,rng:.9,cd:1.8,arm:3,mt:1,lk:'knight',
   cost:{f:60,g:45},t:14,c:'#6e8b68',r:11,age:2}
 });
-// Burmese share a stable Hulk unit identity across the three researched hulls.
+// Integrated source naval cohorts. Keep current ship keys stable for saves and orders.
+const NAVAL_PROFILE_CIVILIZATIONS=Object.freeze([7,19,20,21,27,31,45]);
+function navalOverhaulActive(id){return NAVAL_PROFILE_CIVILIZATIONS.includes(id)}
+// Shared Hulk identity across the three paid hulls.
 const HULK_TIERS=Object.freeze([
  Object.freeze({name:U.hulk.n,meleeArmor:3,sight:U.hulk.sight,speed:U.hulk.sp,reload:U.hulk.cd,trainTime:U.hulk.t}),
  Object.freeze({name:'War Hulk',meleeArmor:4,sight:5,speed:1.42,reload:1.5,trainTime:27}),
  Object.freeze({name:'Carrack',meleeArmor:6,sight:6,speed:1.52,reload:1.5,trainTime:27})
 ]);
 function burmeseWarshipTier(team,world=S){
- const tech=world?.civ?.[team]===27?world.tech?.[team]:null;
+ const tech=navalOverhaulActive(world?.civ?.[team])?world.tech?.[team]:null;
  return tech?.carrack?2:tech?.warHulk?1:0;
 }
-// Update 188329 mainline profiles. The Burmese Dock is the first consumer.
+// Update 188329 mainline profiles. Burmese and the six Catapult cohort fleets share these.
 const BURMESE_WARSHIPS=Object.freeze({
  gal:Object.freeze([
   {name:'Galley',hp:110,damage:6,range:5,reload:3,sight:7,speed:1.36,meleeArmor:0,pierceArmor:3,trainTime:45},
@@ -184,7 +187,8 @@ const BURMESE_WARSHIPS=Object.freeze({
  ]),
  fire:Object.freeze([
   {name:'Fire Galley',buildingBonus:0,hp:110,damage:2,range:2.5,reload:.25,sight:5,speed:1.36,meleeArmor:1,pierceArmor:4,trainTime:49},
-  {name:'Fire Ship',buildingBonus:2,hp:120,damage:3,range:2.5,reload:.25,sight:5,speed:1.47,meleeArmor:2,pierceArmor:4,trainTime:27}
+  {name:'Fire Ship',buildingBonus:2,hp:120,damage:3,range:2.5,reload:.25,sight:5,speed:1.47,meleeArmor:2,pierceArmor:4,trainTime:27},
+  {name:'Fast Fire Ship',buildingBonus:3,hp:140,damage:4,range:2.5,reload:.25,sight:6,speed:1.56,meleeArmor:3,pierceArmor:7,trainTime:27}
  ])
 });
 // Update 188329 units 1104 and 527. This line upgrades independently of mainline warships.
@@ -203,9 +207,10 @@ const BURMESE_ELITE_CANNON_GALLEON=Object.freeze({
 });
 const BURMESE_ELITE_CANNON_RESEARCH=Object.freeze({cost:Object.freeze({w:525,g:500}),time:30});
 // Each line can end before the last shared Dock research tier.
-function burmeseMainlineHull(kind,tier){
+function burmeseMainlineHull(kind,tier,civId=27){
  const hulls=Object.hasOwn(BURMESE_WARSHIPS,kind)?BURMESE_WARSHIPS[kind]:null;
- return hulls?hulls[Math.min(tier,hulls.length-1)]:null;
+ const cap=kind==='gal'&&civId===19||kind==='fire'&&(civId===7||civId===27)?1:2;
+ return hulls?hulls[Math.max(0,Math.min(tier,hulls.length-1,cap))]:null;
 }
 // Update 188329 transport unit 545.
 const BURMESE_TRANSPORT=Object.freeze({
@@ -222,18 +227,18 @@ const BURMESE_FISHING_SHIP=Object.freeze({
  meleeArmor:1,pierceArmor:1,trainTime:40
 });
 function burmeseWarshipProfile(kind,team,world=S){
- if(kind==='fish'&&world?.civ?.[team]===27)return BURMESE_FISHING_SHIP;
- if(kind==='cog'&&world?.civ?.[team]===27)return BURMESE_TRADE_COG;
- if(kind==='trn'&&world?.civ?.[team]===27)return BURMESE_TRANSPORT;
+ if(kind==='fish'&&navalOverhaulActive(world?.civ?.[team]))return BURMESE_FISHING_SHIP;
+ if(kind==='cog'&&navalOverhaulActive(world?.civ?.[team]))return BURMESE_TRADE_COG;
+ if(kind==='trn'&&navalOverhaulActive(world?.civ?.[team]))return BURMESE_TRANSPORT;
  if(kind==='cgal'&&world?.civ?.[team]===27)return world.tech?.[team]?.eliteCgal?
   BURMESE_ELITE_CANNON_GALLEON:BURMESE_CANNON_GALLEON;
- if(kind==='demo'&&world?.civ?.[team]===27)return BURMESE_DEMOLITION[world.tech?.[team]?.demolitionShip?1:0];
- return world?.civ?.[team]===27?burmeseMainlineHull(kind,burmeseWarshipTier(team,world)):null;
+ if(kind==='demo'&&navalOverhaulActive(world?.civ?.[team]))return BURMESE_DEMOLITION[world.tech?.[team]?.demolitionShip?1:0];
+ return navalOverhaulActive(world?.civ?.[team])?burmeseMainlineHull(kind,burmeseWarshipTier(team,world),world.civ[team]):null;
 }
 function transportCapacity(unit,world=S){
  if(unit?.k!=='trn')return U[unit?.k]?.cap||0;
  const civ=world?.civ?.[unit.t];
- if(civ===27)return BURMESE_TRANSPORT.capacity;
+ if(navalOverhaulActive(civ))return BURMESE_TRANSPORT.capacity;
  return U.trn.cap+(civ===8?20:0);
 }
 function camelScoutFeudalProfile(kind,team,world=S){
@@ -310,7 +315,7 @@ const REGIONAL_UNIT_ACCESS=Object.freeze([
  Object.freeze({unit:'rocketCart',civilizations:Object.freeze([10,24]),buildings:Object.freeze(['siege'])}),
  Object.freeze({unit:'varangian',civilizations:Object.freeze([3,7]),buildings:Object.freeze(['bar'])}),
  Object.freeze({unit:'flamecamel',civilizations:Object.freeze([30]),buildings:Object.freeze(['siege'])}),
- Object.freeze({unit:'hulk',civilizations:Object.freeze([27]),buildings:Object.freeze(['dock'])}),
+ Object.freeze({unit:'hulk',civilizations:NAVAL_PROFILE_CIVILIZATIONS,buildings:Object.freeze(['dock'])}),
  Object.freeze({unit:'longship',civilizations:Object.freeze([7]),buildings:Object.freeze(['dock'])}),
  Object.freeze({unit:'dromon',civilizations:DROMON_CIVILIZATIONS,buildings:Object.freeze(['dock'])}),
  Object.freeze({unit:'catapultGalleon',civilizations:CATAPULT_GALLEON_CIVILIZATIONS,buildings:Object.freeze(['dock'])}),

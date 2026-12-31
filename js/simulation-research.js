@@ -88,7 +88,7 @@ function upgradeBurmeseWarships(team){
  if(!tier)return;
  for(const unit of S.us){
   if(unit.t!==team||unit.hp<=0)continue;
-  const hull=burmeseMainlineHull(unit.k,tier),previous=burmeseMainlineHull(unit.k,tier-1);
+  const hull=burmeseMainlineHull(unit.k,tier,S.civ?.[team]),previous=burmeseMainlineHull(unit.k,tier-1,S.civ?.[team]);
   if(hull!==previous)unit.hp+=hull.hp-previous.hp;
  }
 }
