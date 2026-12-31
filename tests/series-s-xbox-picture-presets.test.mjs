@@ -540,23 +540,33 @@ test('multi-step battle captures 180, 360 and 600 across recovery and stops on t
   document.createElement=tag=>['section','button','pre','span'].includes(tag)?
    nodes[tag]={style:{},append(){},focus(){},remove(){}}:make(tag);
   cv.focus=()=>{};
+  globalThis.probes=0;
+  battleRenderer=()=>{probes++;return 'unconfirmed · adapter unavailable'};
   draw=()=>{GRAPHICS_TRACE.frame.battleRendered=true};
   step=dt=>S.t+=dt;
   ctl=()=>{};syncArtScope=()=>{};mode='play';acc=0`);
+ let eventTick;
  for(const tick of [180,360,600]){
   run(`S.t=(${tick}-2)/30;frame2(last+220)`);
   assert.equal(run('Math.round(S.t*30)'),tick);
   run('frame2(last+40)');
   assert.deepEqual(report().checkpoints.map(c=>c.frame.tick),[180,360,600].filter(t=>t<=tick));
   if(tick===180){
+   eventTick=run('Math.round(S.t*30)');
    events.get('contextlost')();
    assert.equal(report().lossTicks.length,1);
+   assert.equal(run('probes'),0);
    events.get('contextrestored')();
    run("GRAPHICS_RECOVERY.preparing=false;mode='play'");
   }
  }
  assert.equal(report().reason,'complete');
  assert.deepEqual(report().checkpoints.map(c=>c.losses),[0,1,1]);
+ assert.equal(run('probes'),1);
+ assert.equal(report().endRenderer,'unconfirmed · adapter unavailable');
+ assert.deepEqual(report().contextEvents.map(e=>[e.canvas,e.event,e.tick]),[['world','lost',eventTick],['world','restored',eventTick]]);
+ assert.ok(report().contextEvents.every(e=>e.elapsedMs>=0));
+ assert.match(run('nodes.span.textContent'),/world lost[\s\S]*world restored/);
  assert.equal(run('mode'),'pause');
  assert.match(run('nodes.pre.textContent'),/TICK +180 +360 +600/);
  assert.match(run('nodes.span.textContent'),/FULL RESULTS[\s\S]*Metric +180 +360 +600[\s\S]*native Estimate Bytes[\s\S]*Late totals/);
@@ -564,4 +574,39 @@ test('multi-step battle captures 180, 360 and 600 across recovery and stops on t
  assert.equal(run('Math.round(S.t*30)'),600);
  listeners.get('pagehide')();
  assert.equal(report().reason,'complete');
+});
+
+test('fixture records first camera and flags an empty view without changing unit state',()=>{
+ const {run}=game();
+ assert.equal(run('loadSeriesSLargeBattleSave()'),true);
+ run("mode='play';drawWorld()");
+ const view=()=>JSON.parse(run('JSON.stringify(GRAPHICS_TRACE.frame.view)'));
+ const first=view();
+ assert.ok(first.alive>=first.positioned&&first.positioned>=first.inBounds&&first.inBounds>=first.visible);
+ assert.ok(first.visible>=first.onScreen&&first.onScreen>0);
+ assert.equal(first.onScreen,first.queuedUnits);
+ assert.equal(first.emptyQueue,false);
+ assert.equal(first.cameraX,run('cam.x'));
+ assert.equal(first.screenWidth,run('CW'));
+ const units=run('S.us.length');
+ run('S.t=6;cam.x=1e7;drawWorld()');
+ assert.equal(view().tick,180);
+ assert.equal(view().emptyQueue,true);
+ assert.equal(view().inBounds,0);
+ assert.equal(run('S.us.length'),units);
+ assert.equal(run('currentBattleReport().firstView.cameraX'),first.cameraX);
+});
+
+test('paired canvas events survive partial restoration without extra adapter probes',()=>{
+ const {run,events,storage}=game();
+ assert.equal(run('loadSeriesSLargeBattleSave()'),true);
+ run(`globalThis.hudEvents={};installCanvasRecovery({addEventListener:(name,fn)=>hudEvents[name]=fn});
+  battleRenderer=()=>{throw Error('unexpected recovery probe')}`);
+ events.get('contextlost')();
+ run('hudEvents.contextlost();hudEvents.contextrestored()');
+ const report=()=>JSON.parse(storage.get('ck_large_battle_latest_v1'));
+ assert.deepEqual(report().contextEvents.map(e=>e.canvas+' '+e.event),['world lost','HUD lost','HUD restored']);
+ events.get('contextrestored')();
+ assert.equal(report().contextEvents.at(-1).event,'restored');
+ assert.equal(report().lossTicks.length,2);
 });

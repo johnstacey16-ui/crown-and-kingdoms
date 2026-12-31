@@ -2,6 +2,14 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## Development diagnostics · 31 December 2026 · Pending physical verification
+
+John confirmed the first ON Medium attempt followed ON Small without restarting Edge and he did not touch the sticks. The black map with visible UI remains unexplained. The prior run’s losses could matter. Camera coordinates and actual queue lengths were not captured then, so neither camera state nor adapter fallback is established.
+
+The first sampled world frame and checkpoint frames now record camera, logical dimensions, zoom, tile bounds, unit filter counts and queued units, buildings and resource nodes. The screen test uses the existing drawing margin. An empty queue is evidence about submitted objects, not proof of black pixels. Compare a fresh Medium start against Medium following Small in the same session. Record each visible interruption separately from per-canvas loss and restore events timed from report startup.
+
+The temporary WebGL adapter probe runs at startup and after saving tick 600, never during recovery. Neither reading establishes Canvas2D acceleration or the renderer between samples. Unavailable means unknown. No gameplay or quality changes intended.
+
 ## Xbox Series S · 6 of 6 · ON Full and comparison
 
 Owner saw the map and three recoverable black screens. Five canvas losses at ticks 23, 90 and 148 preceded the first checkpoint. Visible unit counts matched OFF at every capture. Raw RAF intervals were 183.6, 200.2 and 200.2 ms. Unit reads took 1.3, 42.1 and 186.6 ms. Late totals were 50 frames in 9826.4 ms, 2773.8 ms read and 289 evictions.
