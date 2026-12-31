@@ -376,28 +376,56 @@ function recordBattleContext(canvas,event){
  saveBattleReport(event==='lost'?'context lost':'context restored',null,true);
 }
 // A context attribute is a request, not evidence of GPU or CPU residency.
-const battleCacheReadHint=typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'&&
- new URLSearchParams(location.search).get('battleCache')==='read';
-const hintedBattleCaches=battleCacheReadHint?new WeakSet():null;
+// Session overrides do not modify saves. Only retained troop tints and crops
+// use this policy. A masked Xbox user agent can opt in with unitCache=read.
+const unitCachePolicy=(()=>{
+ const q=typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'?new URLSearchParams(location.search):null;
+ const xbox=typeof navigator!=='undefined'&&/\bXbox\b/i.test(navigator.userAgent||'');
+ const override=q?.get('unitCache'),battle=q?.get('battleCache');
+ const ordinary=override==='read'||(override!=='default'&&xbox);
+ return {ordinary,battle:battle==='read'||(battle!=='default'&&ordinary),xbox};
+})();
+const separateBattleCachePolicy=unitCachePolicy.ordinary!==unitCachePolicy.battle;
+const hintedBattleCaches=separateBattleCachePolicy?new WeakSet():null;
 function battleCacheHintActive(){
- return battleCacheReadHint&&!!currentBattleReport();
+ return separateBattleCachePolicy&&currentBattleReport()?unitCachePolicy.battle:unitCachePolicy.ordinary;
 }
 function hintedBattleContext(canvas,kind){
- const counts=currentBattleReport().cacheHints[kind];
- counts.requested++;
+ const counts=currentBattleReport()?.cacheHints?.[kind];
+ if(counts)counts.requested++;
  const ctx=canvas.getContext('2d',{willReadFrequently:true});
  if(ctx){
-  hintedBattleCaches.add(canvas);
-  try{if(ctx.getContextAttributes?.()?.willReadFrequently===true)counts.reported++}catch(_){}
+  hintedBattleCaches?.add(canvas);
+  try{if(counts&&ctx.getContextAttributes?.()?.willReadFrequently===true)counts.reported++}catch(_){}
  }
  return ctx;
+}
+// Count existing traced reads only. Never retain images in the saved report.
+const battleReadHistory=new WeakMap();
+function recordBattleSourceRead(img,f,ms){
+ const r=currentBattleReport();
+ if(!r||r.reason==='complete'||!r.sourceReads)return;
+ const history=battleReadHistory.get(r);
+ let frames=history.images.get(img);
+ const key=f.x+'/'+f.y+'/'+f.w+'/'+f.h;
+ const repeat=frames?.has(key);
+ const stage=r.sourceReads[Math.min(r.checkpoints.length,2)];
+ if(!repeat){
+  if(history.count>=4096){stage.unclassified++;return}
+  if(!frames){frames=new Set();history.images.set(img,frames)}
+  frames.add(key);history.count++;
+ }
+ const type=repeat?'repeat':'first';
+ stage[type]++;stage[type+'Ms']+=ms;stage[type+'Pixels']+=f.w*f.h;
 }
 function startBattleReport(size){
  const r={size,startedMs:performance.now(),contextEvents:[],checkpoints:[],lossTicks:[],renderer:'unconfirmed',memory:'estimating',status:'pending',savedAt:0};
  const defer=typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'&&
   new URLSearchParams(location.search).get('battleWarmup')==='defer';
  r.warmupMode=defer?'defer':'normal';
- r.cacheHints={mode:battleCacheReadHint?'read':'default',tint:{requested:0,reported:0},crop:{requested:0,reported:0}};
+ r.cacheHints={mode:unitCachePolicy.battle?'read':'default',xbox:unitCachePolicy.xbox,tint:{requested:0,reported:0},crop:{requested:0,reported:0}};
+ r.sourceReads=battleTicks.map(()=>({first:0,firstMs:0,firstPixels:0,repeat:0,repeatMs:0,repeatPixels:0,unclassified:0}));
+ battleReadHistory.set(r,{images:new WeakMap(),count:0});
  r.gapPeaks=[null,null,null];
  r.warmupStages=battleTicks.map(()=>({frames:0,attempts:0,created:0,warmMs:0,readMs:0}));
  battleReports.set(S,r);
@@ -475,7 +503,9 @@ function battleDetails(report){
   'Captured '+new Date(report.savedAt).toISOString(),
   'Canvas loss ticks   '+(report.lossTicks.join(', ')||'none')];
  if(report.warmupStages)table('Stage warmup and unit reads',report.warmupStages);
+ if(report.sourceReads)table('Traced source reads by stage (same atlas rectangle across teams)',report.sourceReads);
  if(report.cacheHints){
+  lines.push('Xbox browser detected   '+(report.cacheHints.xbox??'unknown'));
   const {mode,tint,crop}=report.cacheHints;
   lines.push('Unit cache read hint   '+mode+'   requested / reported true   tint '+tint.requested+'/'+tint.reported+'   crop '+crop.requested+'/'+crop.reported);
   lines.push('Estimated RGBA MiB per checkpoint (not GPU residency)');

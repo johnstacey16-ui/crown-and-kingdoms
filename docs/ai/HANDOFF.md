@@ -2,9 +2,45 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
-## Pending unit cache comparison · 31 December 2026
+## Pending Xbox default and read timing · 31 December 2026
 
-Development experiment only until released. Compare normal Medium with ?battleSize=medium&battleCache=read using fresh Edge starts, acceleration on, normal warmup. Only retained troop tint and crop contexts request willReadFrequently at creation. Scratch already requests it. World, HUD, cache limits and source art unchanged. Report creation requests and returned true attributes separately. Neither proves CPU backing. Compare visual quality, frame times, losses and same-session edge://gpu texture allocation failures. Upload costs could offset any gains. Physical acceptance outstanding.
+Xbox user agents request willReadFrequently for retained troop tints and crops in ordinary play and benchmarks. Use ?unitCache=default to revert or ?unitCache=read if Xbox identification is masked. battleCache overrides only benchmarks. No changes to world/HUD, art sizes, simulation or cache budgets. Reports classify traced source reads across teams by image and rectangle, bounded to 4096 keys. Check actual Xbox detection, ordinary play graphics, losses and frame times before accepting. No FPS improvement established.
+
+## #333 Series S Medium default control · 31 December 13:15 UTC
+
+Owner saw map and reported three crashes. Completed 600. Default cache, zero hint requests. SraKmd_arden initially, end adapter unavailable. Three separate recovered episodes across five canvas losses. World only at 77 (539 ms), world and HUD twice at 374 (959 and 553 ms). Last two started 7448 ms apart without simulation advancing. Camera stable, visible units 76/65/38. Peak untracked gap 6816.6 ms at 351 versus 473 and 219.6 ms in the two same-build Medium read runs with zero losses and hardware at both ends. Edge export at 13:16:46 UTC confirms three GPU process crashes. At 13:14:04.764, 13:14:43.782 and 13:15:04.010 D3D11 Texture2D allocation failed (0x8007000E), each followed by GL_OUT_OF_MEMORY and RESULT_CODE_GPU_EXIT_ON_CONTEXT_LOST. Canvas, compositing and rasterization software only afterward, WebGL disabled. Browser and game counts agree but event spacing differs, so do not assign process exits to exact ticks. Same-release Medium and Full read-hint GPU exports showed zero crashes and no such failures. Strong support for Xbox-specific validation in ordinary play. Exact failed texture and GPU residency unknown. Recovery reset session counters.
+
+Ticks 180/360/600. FPS 6.00/0.51/20.00, frame ms 166.8/1968.9/50, simulation 12.6/16.1/3.6, drawing 75.9/1842.3/13, unit drawing 55.1/1476/4.2, canvases 677/916/1015, graphics estimates MiB 553.9/558.9/583.9.
+
+## #333 Series S Full cache read repeat · 31 December 13:10 UTC
+
+Owner saw map and reported zero crashes. Completed tick 600, no canvas losses, SraKmd_arden both probes, normal warmup. No separate Edge log for this repeat. Stable camera, visible units 162/130/94. Tint 751/751 and crop 910/910 requests reported true. Largest untracked gap 203.1 ms. Overall 198 frames in 35802.7 ms (5.53 FPS), late 36 in 13880.3 ms (2.59 FPS). Unit reads 2240.5/6609/3524.6 ms, 34.6% of elapsed frame time. Investigate repeated versus first source reads before changing cache budgets.
+
+Ticks 180/360/600. FPS 19.92/2.07/7.50, frame ms 50.2/484/133.4, simulation 19.3/43.1/8.5, drawing 31.7/388.8/67.6, unit drawing 15.9/300.2/37.6, canvases 1043/1134/1099, graphics estimates MiB 581.3/588.9/589.1. Two Medium and two Full clean with hint. Earlier failing controls on #331. Keep opt-in pending same-build control and ordinary play checks.
+
+## #333 Series S Full cache read · 31 December 13:05 UTC
+
+Owner saw map and reported no crash. Completed tick 600, zero canvas losses, SraKmd_arden on both probes. Edge GPU export 13:07:37 UTC after Full shows GPU process crash count 0, SraKmd_arden and accelerated Canvas, compositing, rasterization and WebGL. No Texture2D allocation failure, 0x8007000E or GL_OUT_OF_MEMORY logged. One unsupported EGL context version error as in Medium. Repeat Full before generalizing. Normal warmup. Tint 738/738 and crop 895/895 requests reported true. Camera stable. Visible units 162/130/94. Session 209 frames in 33150.2 ms (6.30 FPS). Stage averages 14.95/5.86/2.46 FPS. Late unit reads 4010.7 ms over 35 frames in 14247.7 ms. Largest untracked gap 285.8 ms. Two Medium runs and one Full without reported crashes. Late slowdown unresolved. Opt-in only.
+
+Ticks 180/360/600. FPS 14.95/3.33/5.45, frame ms 66.9/300.3/183.5, simulation 17.5/65/55.2, drawing 33.8/190.1/29.2, unit drawing 10.7/118.8/10.7, canvases 1039/1143/1102, graphics estimates MiB 581.1/588.9/588.8.
+
+## #333 Xbox Medium cache read repeat · 31 December 13:02 UTC
+
+Owner saw the map and reported no crashes. Completed 600 with zero canvas losses and SraKmd_arden at both probes for the second consecutive run. No separate Edge GPU log for this repeat. Tint 611/611 and crop 622/622 reported true. Camera stable. Visible units 76/65/38. Largest untracked gap 219.6 ms versus 473.0 ms previously. Session 367 frames in 21421.6 ms (17.13 FPS vs 13.35 before), late 51 frames in 8525.2 ms (5.98 FPS vs 5.94). Late slowdown remains. Next Full with battleCache=read. No default change.
+
+Ticks 180/360/600. FPS 60.24/6.66/11.99, frame ms 16.6/150.1/83.4, simulation 4.1/7.1/8.2, drawing 20.4/48.8/25.0, unit drawing 11.6/15.7/8.2, canvases 836/1018/1043, estimated graphics MiB 574.0/582.8/585.9.
+
+## #333 physical Series S Medium cache read · 31 December 12:58 UTC
+
+Owner reports zero crashes. Completed tick 600, no canvas losses, SraKmd_arden at both probes. Normal warmup. Tint 595/595 and crop 598/598 requests reported true. Four preceding #331 runs each logged three episodes and ended with unavailable adapter. Peak untracked gap 473 ms versus 2324.8–5124.6 ms previously. One run only. Owner confirmed map visible throughout. Edge GPU export 12:59:45 UTC shows 0 GPU process crashes, SraKmd_arden and accelerated Canvas, compositing, rasterization and WebGL. No 0x8007000E, Texture2D allocation errors or GL_OUT_OF_MEMORY logged. An unsupported EGL context version was logged separately. Repeat Medium read after fresh Edge restart to check reproducibility before Full. No direct evidence of reduced GPU memory usage.
+
+Ticks 180/360/600. FPS 19.96/6.66/7.50, frame ms 50.1/150.2/133.3, simulation 9.7/16.6/9.0, drawing 29.5/67.7/30.2, unit drawing 14.7/38.8/10.7, canvases 837/1010/1034, estimated graphics MiB 574.1/582.6/585.8. Stable camera, visible units 76/65/38. Stage averages 25.26/12.94/5.94 FPS, overall 319 frames in 23890.8 ms. Late performance still poor.
+
+## Production #333 unit cache comparison · 31 December 2026
+
+#332 candidate 422f1ecad427d16abeb423ecfbdefbb6608e3f28 passed development 52967941228 and release 52967963260 with 2479 focused tests each. Local Series S suite 40/40. Production 7980a7a444177f4c9dc4ceb5271bab80d2704a36 matched with zero file differences. [Vercel success via GitHub](https://vercel.com/acme-a675/crown-and-kingdoms/AARdAHjtc9MmuQ6UWCpoCv1NHKGn), direct lookup 404. Development fast-forward verified before this note. Rollback rollback/pre-333-7a8a917 at 7a8a917173294798735517f96eff76a6e513c4e1. Public Chrome Small saved report after tick 180 showed read mode with 306/306 tint and 190/190 crop requests reported true, normal warmup, adapter unavailable. Offline operation and physical Xbox performance unverified.
+
+ Compare normal Medium with ?battleSize=medium&battleCache=read using fresh Edge starts, acceleration on, normal warmup. Only retained troop tint and crop contexts request willReadFrequently at creation. Scratch already requests it. World, HUD, cache limits and source art unchanged. Report creation requests and returned true attributes separately. Neither proves CPU backing. Compare visual quality, frame times, losses and same-session edge://gpu texture allocation failures. Upload costs could offset any gains. Physical acceptance outstanding.
 
 ## Xbox Edge GPU evidence · 31 December 2026 after Medium normal repeat
 

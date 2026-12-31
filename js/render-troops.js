@@ -159,7 +159,7 @@ function troopFrameTexture(art,mirror=false,lod=1){
   // Canvas2D context so an independently lost cached texture is still detected.
   let usable=false;
   try{const ctx=TROOP_TEXTURE_CONTEXTS.get(cv)||cv.getContext('2d');usable=!!ctx&&!ctx.isContextLost?.()}catch(_){}
-  if(typeof battleCacheReadHint!=='undefined'&&battleCacheReadHint&&hintedBattleCaches.has(cv)!==hinted)usable=false;
+  if(typeof separateBattleCachePolicy!=='undefined'&&separateBattleCachePolicy&&hintedBattleCaches.has(cv)!==hinted)usable=false;
   if(!usable){TROOP_TEXTURE_LRU.delete(key);troopTexturePixels-=cv.width*cv.height;if(typeof retireGraphicsSurface==='function')retireGraphicsSurface(cv);cv=null}
  }
  if(cv){TROOP_TEXTURE_LRU.delete(key);TROOP_TEXTURE_LRU.set(key,cv);return cv}

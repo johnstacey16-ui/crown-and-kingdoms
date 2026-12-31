@@ -398,7 +398,12 @@ function readTeamFrameSource(atlas,f,uploadOnly=false){
  }else{
   const readStart=unitTraceStart();
   pixels=read.getImageData(0,0,f.w,f.h);
-  unitTraceEnd('unitReadMs',readStart);
+  if(unitTrace){
+   const elapsed=performance.now()-readStart;
+   unitTrace.unitReadMs+=elapsed;
+   if(typeof perfTestMatch!=='undefined'&&perfTestMatch&&typeof recordBattleSourceRead==='function')
+    recordBattleSourceRead(atlas.img,f,elapsed);
+  }
  }
  if(read.isContextLost?.())return null;
  complete=true;
@@ -418,7 +423,7 @@ function paintedTeamFrame(atlas,team,f,kind,sourceProvider,allowTransient=false)
  }
  let canvas=cache.get(key),overflow=false,prepared=false,accounted=false;
  const hinted=category==='troop'&&typeof battleCacheHintActive==='function'&&battleCacheHintActive();
- if(canvas&&(!healthyTeamFrame(canvas)||(typeof battleCacheReadHint!=='undefined'&&battleCacheReadHint&&hintedBattleCaches.has(canvas)!==hinted))){removeTeamFrameEntry(key,canvas,group);canvas=null}
+ if(canvas&&(!healthyTeamFrame(canvas)||(typeof separateBattleCachePolicy!=='undefined'&&separateBattleCachePolicy&&hintedBattleCaches.has(canvas)!==hinted))){removeTeamFrameEntry(key,canvas,group);canvas=null}
  if(canvas){
   if(forgetTeamFramePrediction(key,canvas,group)){TEAM_FRAME_CACHE.predictionClaims++;GRAPHICS_TRACE.frame.predictClaims++}
   group.entries.delete(key);group.entries.set(key,canvas);TEAM_FRAME_CACHE.hits++;group.hits++;
