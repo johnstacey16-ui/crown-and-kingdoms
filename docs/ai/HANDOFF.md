@@ -2,7 +2,9 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
-## Pending Xbox default and read timing · 31 December 2026
+## Production #335 Xbox default and read timing · 31 December 2026
+
+#334 candidate f2007714fada5d80b6f3bfb7df919e38abd5afc9 passed development 52994034309 and release 52994057366 with 2481 focused tests each. Local Series S suite 42/42. Production 361c61406a45932fce06700f3847843b0c109bb9 matched with zero file differences. [Vercel success via GitHub](https://vercel.com/acme-a675/crown-and-kingdoms/6vjDrSndMp4iFZ37N4v7iU5AiN75), direct lookup 404. Development fast-forward verified before this note. Rollback rollback/pre-335-7980a7a at 7980a7a444177f4c9dc4ceb5271bab80d2704a36. Public Chrome Small with unitCache=read correctly reported Xbox false and read mode. At tick 180 recorded 81 first and 46 repeated reads. Offline operation, visual parity and physical Xbox verification still outstanding.
 
 Xbox user agents request willReadFrequently for retained troop tints and crops in ordinary play and benchmarks. Use ?unitCache=default to revert or ?unitCache=read if Xbox identification is masked. battleCache overrides only benchmarks. No changes to world/HUD, art sizes, simulation or cache budgets. Reports classify traced source reads across teams by image and rectangle, bounded to 4096 keys. Check actual Xbox detection, ordinary play graphics, losses and frame times before accepting. No FPS improvement established.
 
