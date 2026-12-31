@@ -2,6 +2,10 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## Pending Xbox default and read timing · 31 December 2026
+
+Xbox user agents request willReadFrequently for retained troop tints and crops in ordinary play and benchmarks. Use ?unitCache=default to revert or ?unitCache=read if Xbox identification is masked. battleCache overrides only benchmarks. No changes to world/HUD, art sizes, simulation or cache budgets. Reports classify traced source reads across teams by image and rectangle, bounded to 4096 keys. Check actual Xbox detection, ordinary play graphics, losses and frame times before accepting. No FPS improvement established.
+
 ## #333 Series S Medium default control · 31 December 13:15 UTC
 
 Owner saw map and reported three crashes. Completed 600. Default cache, zero hint requests. SraKmd_arden initially, end adapter unavailable. Three separate recovered episodes across five canvas losses. World only at 77 (539 ms), world and HUD twice at 374 (959 and 553 ms). Last two started 7448 ms apart without simulation advancing. Camera stable, visible units 76/65/38. Peak untracked gap 6816.6 ms at 351 versus 473 and 219.6 ms in the two same-build Medium read runs with zero losses and hardware at both ends. Edge export at 13:16:46 UTC confirms three GPU process crashes. At 13:14:04.764, 13:14:43.782 and 13:15:04.010 D3D11 Texture2D allocation failed (0x8007000E), each followed by GL_OUT_OF_MEMORY and RESULT_CODE_GPU_EXIT_ON_CONTEXT_LOST. Canvas, compositing and rasterization software only afterward, WebGL disabled. Browser and game counts agree but event spacing differs, so do not assign process exits to exact ticks. Same-release Medium and Full read-hint GPU exports showed zero crashes and no such failures. Strong support for Xbox-specific validation in ordinary play. Exact failed texture and GPU residency unknown. Recovery reset session counters.
