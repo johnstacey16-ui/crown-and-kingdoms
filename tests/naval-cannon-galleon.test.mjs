@@ -36,7 +36,7 @@ test('Cannon Galleon is a distinct Imperial artillery ship, locked until paid Ch
  assert.ok(B.dock.rs.includes('eliteCgal'));
  assert.equal(TE.eliteCgal.pre,'chem');
  assert.equal(TE.eliteCgal.age,3);
- assert.deepEqual(asJSON(TE.eliteCgal.cost),{w:400,g:500});
+ assert.deepEqual(asJSON(TE.eliteCgal.cost),{w:525,g:500});
  const c=fixture();
  c('S.age[0]=2');
  assert.equal(c("trOf(dock).includes('cgal')"),false);
@@ -67,7 +67,7 @@ test('Cannon Galleons fire actual long-range cannonballs for heavy anti-building
  const c=fixture();
  c("S.tech[0].chem=1;globalThis.gun=addU(0,'cgal',32.5,33.5);globalThis.target=addB(1,'tower',36,35,true);globalThis.ally=addU(0,'gal',37,36)");
  const targetHP=c('target.hp'),allyHP=c('ally.hp');
- assert.equal(c('attackRange(gun)'),10);
+ assert.equal(c('attackRange(gun)'),13);
  assert.equal(c('projectileSpeed(gun)'),9);
  c('hit(gun,target)');
  assert.equal(c('S.pj.length'),1);
@@ -293,26 +293,26 @@ test('Minimum range blocks close fire while Stand Ground preserves the ship posi
 
 test('Elite Cannon Galleon research costs resources and upgrades fielded/new ships only for its owner',()=>{
  const c=fixture();
- c("S.tech[0].chem=1;globalThis.gun=addU(0,'cgal',31.5,31.5);globalThis.foe=addU(1,'cgal',33.5,31.5)");
+ c("S.civ[0]=4;S.tech[0].chem=1;globalThis.gun=addU(0,'cgal',31.5,31.5);globalThis.foe=addU(1,'cgal',33.5,31.5)");
  assert.equal(c("unitName('cgal',0)"),'Cannon Galleon');
  assert.equal(c('mhp(gun)'),120);
- assert.equal(c('attackRange(gun)'),10);
+ assert.equal(c('attackRange(gun)'),13);
  const w=c('S.res[0].w'),g=c('S.res[0].g');
  assert.equal(c("research(dock,'eliteCgal')"),true);
- assert.equal(c('S.res[0].w'),w-400);
+ assert.equal(c('S.res[0].w'),w-525);
  assert.equal(c('S.res[0].g'),g-500);
- assert.equal(c('dock.rs.t'),65);
+ assert.equal(c('dock.rs.t'),30);
  assert.equal(c("research(otherDock,'eliteCgal')"),false,'no parallel duplicate research');
- c('upB(dock,65)');
+ c('upB(dock,30)');
  assert.equal(c('S.tech[0].eliteCgal'),1);
  assert.equal(c("unitName('cgal',0)"),'Elite Cannon Galleon');
  assert.equal(c("unitName('cgal',1)"),'Cannon Galleon');
  assert.equal(c('mhp(gun)'),150);
  assert.equal(c('gun.hp'),150,'existing ships benefit without changing IDs');
  assert.equal(c('mhp(foe)'),120,'enemy tech remains independent');
- assert.equal(c('attackRange(gun)'),11);
- assert.equal(c('attackRange(foe)'),10);
- assert.equal(c('S.tech[0].atkb.cgal'),15);
+ assert.equal(c('attackRange(gun)'),15);
+ assert.equal(c('attackRange(foe)'),13);
+ assert.equal(c('S.tech[0].atkb.cgal'),10);
  c("globalThis.newGun=addU(0,'cgal',38.5,31.5)");
  assert.equal(c('newGun.hp'),150);
  assert.equal(c('newGun.k'),'cgal','stable unit kind for saves, replay and network IDs');
@@ -321,14 +321,14 @@ test('Elite Cannon Galleon research costs resources and upgrades fielded/new shi
 
 test('Elite research increases cannon blast radius without damaging allies',()=>{
  const c=fixture();
- c("S.tech[0].chem=1;globalThis.gun=addU(0,'cgal',36.5,36.5);globalThis.enemy=addU(1,'gal',41.5,36.5);globalThis.near=addU(1,'gal',42.7,36.5);globalThis.ally=addU(0,'gal',42.7,36.5)");
+ c("S.civ[0]=4;S.tech[0].chem=1;globalThis.gun=addU(0,'cgal',36.5,36.5);globalThis.enemy=addU(1,'gal',41.5,36.5);globalThis.near=addU(1,'gal',41.78,36.5);globalThis.ally=addU(0,'gal',41.78,36.5)");
  const blast=()=>{
   c('enemy.hp=500;near.hp=500;S.pj=[];hit(gun,enemy);pjs(2)');
   return 500-c('near.hp');
  };
  const baseline=blast();
  assert.equal(baseline,0,'base radius cannot reach the outer target');
- c("research(dock,'eliteCgal');upB(dock,65)");
+ c("research(dock,'eliteCgal');upB(dock,30)");
  assert.ok(blast()>0,'Elite Cannon Galleon reaches an additional enemy at the outer splash edge');
  assert.equal(c('ally.hp'),110);
 });
@@ -369,7 +369,7 @@ test('Turks retain gunpowder HP after upgrading, pay half for Elite Cannon Galle
  const c=fixture();
  c(`S.civ=[9,1];CIV[9].fx(0);grantCivilizationAgeResearch(0);S.el.fill(0);
   globalThis.gun=addU(0,'cgal',30.5,30.5);
-  globalThis.enemy=addU(1,'gal',43,30.5);
+  globalThis.enemy=addU(1,'gal',46.5,30.5);
   globalThis.castle=addB(0,'castle',10,25,true);
   gun.hp-=12;
   globalThis.volley=()=>{
@@ -379,20 +379,20 @@ test('Turks retain gunpowder HP after upgrading, pay half for Elite Cannon Galle
   };`);
  assert.deepEqual(asJSON(c("['hcan','bomb','jan','cgal','arc','gal'].map(k=>unitMaxHealth(k,0)-unitMaxHealth(k,1))")),[9,20,9,30,0,0]);
  const cost=()=>asJSON(c("researchCost(dock,'eliteCgal')"));
- assert.deepEqual(cost(),{w:200,g:250});
+ assert.deepEqual(cost(),{w:263,g:250});
  assert.deepEqual(asJSON(c("technologyTreeModel(0).buildings.find(b=>b.id==='dock').research.find(r=>r.id==='eliteCgal').cost")),cost());
  assert.equal(c("research(dock,'eliteCgal')"),true);
- assert.deepEqual(asJSON(c('[S.res[0].w,S.res[0].g]')),[7800,7750]);
+ assert.deepEqual(asJSON(c('[S.res[0].w,S.res[0].g]')),[7737,7750]);
  c('upB(dock,TE.eliteCgal.t)');
- assert.deepEqual(asJSON(c('[gun.hp,mhp(gun),attackRange(gun)]')),[176,188,11]);
+ assert.deepEqual(asJSON(c('[gun.hp,mhp(gun),attackRange(gun)]')),[176,188,15]);
  assert.equal(c('volley()'),0);
  assert.equal(c("research(castle,'ut9p')"),true);
  assert.deepEqual(asJSON(c('[S.res[0].f,S.res[0].g,castle.rs.t]')),[7400,7100,40]);
  c('upB(castle,40)');
- assert.equal(c('attackRange(gun)'),13);
+ assert.equal(c('attackRange(gun)'),17);
  assert.equal(c('volley()'),1);
  assert.equal(c("saveG(false,'turkish-naval-artillery')&&loadG(false,'turkish-naval-artillery')"),true);
- assert.deepEqual(asJSON(c("S.us.filter(u=>u.k==='cgal').map(u=>[u.hp,mhp(u),attackRange(u)])")),[[176,188,13]]);
+ assert.deepEqual(asJSON(c("S.us.filter(u=>u.k==='cgal').map(u=>[u.hp,mhp(u),attackRange(u)])")),[[176,188,17]]);
  assert.equal(c("addU(0,'cgal',32,25).hp"),188);
  assert.equal(c("research(S.bs.find(b=>b.k==='dock'&&b.t===0),'eliteCgal')"),false);
 });
@@ -516,7 +516,7 @@ test('Burmese AI buys only the warship tiers its live or queued fleet can use',(
 });
 
 test('AI waits for each matching ship before funding single-line Dock research',()=>{
- for(const [civ,key,kind] of [[0,'warHulk','gal'],[0,'carrack','fire'],[0,'eliteCgal','cgal'],
+ for(const [civ,key,kind] of [[0,'warHulk','gal'],[0,'carrack','fire'],[4,'eliteCgal','cgal'],
   [24,'eliteTurtle','turtle'],[26,'eliteCaravel','caravel'],[7,'eliteLongship','longship']]){
   const c=fixture();
   c(`S.civ[0]=${civ};S.tech[0].chem=1;
@@ -769,4 +769,34 @@ test('Mainline class damage and faction passives use source hulls rather than le
  assert.equal(c("attackRange({k:'fire',t:1})"),3.5);
  c("S.civ[0]=41;S.tech[0]={ut41:1}");assert.equal(c("attackRange({k:'gal',t:0})"),6);
  c("S.civ[0]=43;S.tech[0]={}");assert.ok(Math.abs(c("unitSpeed({k:'gal',t:0})")-1.36*1.1)<1e-9);
+});
+
+test('Every faction trains exactly its source naval artillery line and only 20 get Elite Cannon Galleon',()=>{
+ const c=fixture();
+ const cannon=[0,1,2,4,5,6,8,9,11,12,13,14,15,16,22,23,24,25,26,27,28,29,30,32,33,34,35,36,37,38,39,42,43,44,52];
+ const elite=[4,8,9,11,12,13,14,15,24,26,27,28,30,32,33,36,37,38,43,44],dromon=[3,17,18,40,41],lou=[10,51,53,54,55];
+ for(let id=0;id<56;id++){
+  c(`S.civ[0]=${id};S.age[0]=3;S.tech[0]={chem:1}`);
+  const expected=cannon.includes(id)?'cgal':dromon.includes(id)?'dromon':lou.includes(id)?'louChuan':'catapultGalleon';
+  assert.deepEqual(asJSON(c("trOf(dock).filter(k=>['cgal','dromon','louChuan','catapultGalleon'].includes(k))")),[expected],`civ ${id}`);
+  assert.equal(c("rsOf(dock).includes('eliteCgal')"),elite.includes(id),`Elite civ ${id}`);
+  if(cannon.includes(id)){
+   assert.deepEqual(asJSON(c("(()=>{const s=burmeseWarshipProfile('cgal',0);return [s.name,s.damage,s.range,s.reload,s.speed,s.sight,s.meleeArmor,s.pierceArmor,s.blast,s.trainTime]})()")),['Cannon Galleon',50,13,10,1.05,15,0,5,.25,46]);
+   c("S.tech[0].eliteCgal=1");
+   assert.equal(c("unitName('cgal',0)"),elite.includes(id)?'Elite Cannon Galleon':'Cannon Galleon');
+  }
+ }
+});
+
+test('Chinese Docks receive Lou Chuan artillery, with no Chemistry or Elite Cannon Galleon loophole',()=>{
+ const c=fixture();c("S.civ[0]=10;S.age[0]=2;S.tech[0]={}");
+ assert.equal(c("train(dock,'louChuan')"),false);
+ c('S.age[0]=3');assert.equal(c("train(dock,'louChuan')"),true);
+ assert.equal(c('dock.q[0].t'),60);
+ assert.deepEqual(asJSON(c('dock.q[0].paidCost')),{w:250,g:225});
+ assert.equal(c("trOf(dock).includes('cgal')"),false);
+ c("S.tech[0].chem=1");assert.equal(c("trOf(dock).includes('cgal')"),false);
+ assert.equal(c("research(otherDock,'eliteCgal')"),false);
+ c("upB(dock,60);globalThis.lou=S.us.find(u=>u.k==='louChuan');globalThis.foe=addU(1,'gal',lou.x+5,lou.y);launchProjectile(lou,foe)");
+ assert.equal(c('S.pj.length'),10);
 });

@@ -233,7 +233,7 @@ test('Siege Engineers boosts eligible building counters and ranged fire without 
  const before=Object.fromEntries(units.map(unit=>[unit,[damage(unit,'house'),damage(unit,'worker'),c.run(`attackRange({k:'${unit}',t:0})`)]]));
  assert.equal(c.run('tryShot()'),0);
  c.run('S.tech[0].siegeEngineers=1;S.tech[1].siegeEngineers=1');
- const extra={ballistaEle:.6,scor:.6,ram:4,treb:8,cgal:10,demo:102,turtle:0,arc:0};
+ const extra={ballistaEle:.6,scor:.6,ram:4,treb:8,cgal:40,demo:102,turtle:0,arc:0};
  const moreRange=new Set(['ballistaEle','scor','treb','cgal','turtle']);
  for(const unit of units){
   assert.ok(Math.abs(damage(unit,'house')-before[unit][0]-extra[unit])<1e-8,unit);

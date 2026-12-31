@@ -38,6 +38,7 @@
       if(e.k==='jian'&&e.hp<45)visual.broken=true;
       if(e.k==='hulk')visual.hulkTier=hulkTier(e.t,world);
       if(e.k==='demo'&&demolitionLineActive(world.civ?.[e.t]))visual.demoTier=demolitionTier(e.t,world);
+      if(e.k==='cgal'&&CANNON_GALLEON_CIVS.includes(world.civ?.[e.t]))visual.cannonTier=cannonGalleonTier(e.t,world);
       return visual;
     };
     const architecture=b=>Number.isInteger(world.age?.[b.t])&&world.age[b.t]>=0&&world.age[b.t]<4?{architectureAge:world.age[b.t]}:{};

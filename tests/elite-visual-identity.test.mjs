@@ -286,3 +286,13 @@ test('Siphon cooldown changes the authoritative world hash and Shipwright update
  assert.equal(run("CK_GAME_COMMANDS.buildingOptions(S,0,uni).some(o=>o.type==='research'&&o.value==='incendiaries')"),true);
  assert.ok(Math.abs(run("technologyTreeModel(0).buildings.find(b=>b.id==='dock').units.find(u=>u.id==='fire').duration")-49/1.5)<1e-9);
 });
+
+test('Cannon Galleons use distinct authoritative base and Elite procedural hull poses on host and peer',()=>{
+ const run=rankFixture();run("S.civ=[4,1];S.tech=[{},{}];globalThis.gun=addU(0,'cgal',20,20);globalThis.hulls=[];const drawShip=paintUnit;paintUnit=(...args)=>{hulls.push([args[1],args[5]]);return drawShip(...args)}");
+ for(let tier=0;tier<=1;tier++){
+  run(`S.tech[0]=${JSON.stringify(tier?{eliteCgal:1}:{})};hulls=[];drawUnit(gun,new Set());globalThis.projected=getMap().units.find(e=>e.kind==='cgal');renderPeer.drawEntity(projected,10,10,'#246',false)`);
+  assert.equal(run('projected.pose.cannonTier'),tier);
+  assert.equal(run('projected.label'),tier?'Elite Cannon Galleon':'Cannon Galleon');
+  assert.deepEqual(JSON.parse(run('JSON.stringify(hulls)')),[['cgal',tier+1],['cgal',tier+1]]);
+ }
+});

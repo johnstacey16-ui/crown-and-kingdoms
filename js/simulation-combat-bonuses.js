@@ -356,9 +356,9 @@ function heatedShotBonus(weapon,tech){
  return weapon==='cs'||weapon==='dka'?4:0;
 }
 function researchedUnitAttackBonus(kind,team,tech){
- // For Burmese cannon hulls the reference profile supplies the full base
+ // For source cannon hulls the reference profile supplies the full base
  // attack. Chemistry unlocks production and Elite switches the profile.
- if(kind==='cgal'&&S.civ?.[team]===27)return 0;
+ if(kind==='cgal'&&CANNON_GALLEON_CIVS.includes(S.civ?.[team]))return 0;
  const ballistas=kind==='gal'&&S.civ?.[team]===40&&tech.ut40?TE.ut40.attackBonus.gal:0;
  const researched=(tech.atkb?.[kind]||0)+ballistas;
  if(kind!=='mang'||S.civ?.[team]!==8||!tech.ut8p)return researched;
@@ -1003,7 +1003,7 @@ function baseAttackReload(u){
  if(u.k==='hulk')return HULK_TIERS[hulkTier(u.t)].reload;
  if(u.k==='rocketCart')return eliteUniqueUnitUpgrade(u.k,u.t)?.cd??U.rocketCart.cd;
  if(u.k==='shrivamsha')return eliteUniqueUnitUpgrade(u.k,u.t)?.reload??U.shrivamsha.cd;
- const warship=typeof burmeseWarshipProfile==='function'?burmeseWarshipProfile(u.k,u.t):null;if(warship?.reload!==undefined)return warship.reload/((u.k==='gal'&&S.civ?.[u.t]===8||u.k==='fire'&&S.civ?.[u.t]===3)?1.25:1);
+ const warship=typeof burmeseWarshipProfile==='function'?burmeseWarshipProfile(u.k,u.t):null;if(warship?.reload!==undefined)return warship.reload/((u.k==='gal'&&S.civ?.[u.t]===8||u.k==='fire'&&S.civ?.[u.t]===3)?1.25:1)/(S.civ?.[u.t]===14&&GUNPOWDER_UNITS.has(u.k)?1.18:1);
  if(u.k==='camel'&&S.civ?.[u.t]===13)return U.camel.cd/1.2;
  const base=u.k==='skirm'&&S.tech[u.t]?.imperialSkirmisher?3.05:(u.k==='knight'&&S.tech[u.t]?.pala)||(u.k==='scout'&&S.tech[u.t]?.huss)?1.9:u.k==='fire'&&S.tech[u.t]?.fastFire?.25:U[u.k]?.cd||2;
  // Celtic cadence uses the Furor Celtica roster even before research.
@@ -1056,7 +1056,7 @@ function attackRange(a){if(a.k==='fireArcher'&&fireArcherLong(a,a.tg))return 9+(
  if(hearthJavelinTarget(a,a.tg))return 9;
  if(jomsvikingTorchTarget(a,a.tg))return 3;
  if(fireLanceReady(a))return eliteUniqueUnitUpgrade(a.k,a.t)?.chargeRange??U.fireLancer.chargeRange;
- const warship=typeof burmeseWarshipProfile==='function'?burmeseWarshipProfile(a.k,a.t):null;if(warship?.range!==undefined)return warship.range+arrowBonus(a)+(a.k==='fire'&&S.civ?.[a.t]===3&&S.tech[a.t]?.gf?1:0)+(a.k==='gal'&&S.civ?.[a.t]===41&&S.tech[a.t]?.ut41?1:0)+(S.tech[a.t]?.siegeEngineers&&SIEGE_ENGINEER_RANGED.has(a.k)&&siegeEngineersActive(a.t)?1:0);return (U[a.k]?.rng||0)+(a.k==='tca'||a.k==='dka'?0:arrowBonus(a))+(a.k==='cs'&&S.civ?.[a.t]===5&&S.tech[a.t]?.ut5?3:0)+(a.k==='skirm'&&S.civ?.[a.t]===19&&S.tech[a.t]?.ut19p?1:0)+(a.k==='skirm'&&S.tech[a.t]?.elsk?1:0)+(a.k==='mang'&&S.tech[a.t]?.onager?1:0)+(a.k==='cgal'&&S.tech[a.t]?.eliteCgal?1:0)+(a.k==='longship'&&eliteLongshipActive(a.t)?1:0)+(a.k==='caravel'&&eliteCaravelActive(a.t)?1:0)+(a.k==='gal'&&S.tech[a.t]?.galleon?1:0)+(a.k==='fire'&&S.tech[a.t]?.fastFire?.5:0)+(a.k==='fire'&&S.civ?.[a.t]===3&&S.tech[a.t]?.gf?1:0)
+ const warship=typeof burmeseWarshipProfile==='function'?burmeseWarshipProfile(a.k,a.t):null;if(warship?.range!==undefined)return warship.range+arrowBonus(a)+(a.k==='fire'&&S.civ?.[a.t]===3&&S.tech[a.t]?.gf?1:0)+(a.k==='gal'&&S.civ?.[a.t]===41&&S.tech[a.t]?.ut41?1:0)+(S.tech[a.t]?.siegeEngineers&&SIEGE_ENGINEER_RANGED.has(a.k)&&siegeEngineersActive(a.t)?1:0)+(typeof uniqueTechnologyRangeBonus==='function'?uniqueTechnologyRangeBonus(a.k,a.t):0);return (U[a.k]?.rng||0)+(a.k==='tca'||a.k==='dka'?0:arrowBonus(a))+(a.k==='cs'&&S.civ?.[a.t]===5&&S.tech[a.t]?.ut5?3:0)+(a.k==='skirm'&&S.civ?.[a.t]===19&&S.tech[a.t]?.ut19p?1:0)+(a.k==='skirm'&&S.tech[a.t]?.elsk?1:0)+(a.k==='mang'&&S.tech[a.t]?.onager?1:0)+(a.k==='cgal'&&S.tech[a.t]?.eliteCgal?1:0)+(a.k==='longship'&&eliteLongshipActive(a.t)?1:0)+(a.k==='caravel'&&eliteCaravelActive(a.t)?1:0)+(a.k==='gal'&&S.tech[a.t]?.galleon?1:0)+(a.k==='fire'&&S.tech[a.t]?.fastFire?.5:0)+(a.k==='fire'&&S.civ?.[a.t]===3&&S.tech[a.t]?.gf?1:0)
  +(a.k==='mountedXbow'&&cranequinsActive(a.t)?TE.cranequins.rangeBonus.mountedXbow:0)
  +(a.k==='bolas'&&S.tech?.[a.t]?.eliteBolas?1:0)+(a.k==='guecha'&&S.tech?.[a.t]?.eliteGuecha?1:0)
  +britonArcherRange(a,S)
@@ -1418,7 +1418,7 @@ function pjs(dt){
   }
   // Siege Onager upgrades extend the existing deterministic impact radius;
   // the ordinary Mangonel radius remains unchanged.
-  const cannonBlast=p.a.k==='cgal'&&S.civ?.[p.a.t]===27?burmeseWarshipProfile(p.a.k,p.a.t).blast:null;
+  const cannonBlast=p.a.k==='cgal'?burmeseWarshipProfile(p.a.k,p.a.t)?.blast:null;
   const sp=cannonBlast??((p.a.k==='louChuan'&&p.a.louStone===false?0:U[p.a.k].spl||0)+(p.a.k==='rocketCart'&&st.heavyRocketCart?.25:0)+(p.a.k==='dromon'&&S.civ?.[p.a.t]===3&&st.gf?.2:0)+(p.a.k==='mang'?(st.siegeOnager?.4:st.onager?.2:0):p.a.k==='cgal'&&st.eliteCgal?.35:0)+
    (p.a.warwolf&&warwolfActive(p.a)?TE.ut1p.blast:0)+
    (S.civ?.[p.a.t]===22&&st.ut22p&&['mang','treb','bomb','scor'].includes(p.a.k)?.65:0));
