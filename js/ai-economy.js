@@ -50,7 +50,7 @@ function aiRebal(vil,R,t=1){
 
 // Allied-resource transfer policy. Preserve its original reserve and cooldown rules.
 function aiShareResources(t,A,R){
-if(S.t-(A.lastTributeAt??-90)>=90){
+if(canTributeFrom(t)&&S.t-(A.lastTributeAt??-90)>=90){
  const allies=[];
  for(let ally=0;ally<S.teamN;ally++)if(ally!==t&&diplomacyRelation(t,ally)==='ally'&&(S.bs.some(b=>b.t===ally&&b.hp>0)||S.us.some(u=>u.t===ally&&u.hp>0)))allies.push(ally);
  const reserves={f:900,w:800,g:650,s:500};
@@ -58,10 +58,10 @@ if(S.t-(A.lastTributeAt??-90)>=90){
  let transfer=null;
  for(const ally of allies){
   const shortage=['f','w','g','s'].map(k=>({k,deficit:needs[k]-(S.res[ally]?.[k]||0)})).filter(q=>q.deficit>0).sort((a,b)=>b.deficit-a.deficit);
-  for(const q of shortage){const amount=Math.min(250,Math.floor(q.deficit/100)*100);if(amount>=100&&R[q.k]>=reserves[q.k]+amount){transfer={ally,k:q.k,amount};break}}
+  for(const q of shortage){const amount=Math.min(250,Math.floor(q.deficit/100)*100);if(amount>=100&&R[q.k]>=reserves[q.k]+tributeQuote(t,amount).total){transfer={ally,k:q.k,amount};break}}
   if(transfer)break;
  }
- if(transfer&&Number.isSafeInteger(R[transfer.k])&&Number.isSafeInteger(S.res[transfer.ally]?.[transfer.k])&&Number.isSafeInteger(S.res[transfer.ally][transfer.k]+transfer.amount)&&R[transfer.k]>=transfer.amount&&diplomacyRelation(t,transfer.ally)==='ally'){R[transfer.k]-=transfer.amount;S.res[transfer.ally][transfer.k]+=transfer.amount;A.lastTributeAt=S.t}
+ if(transfer&&sendTribute(t,transfer.ally,TRIBUTE_RESOURCES.findIndex(r=>r.k===transfer.k),transfer.amount))A.lastTributeAt=S.t
 }
 }
 

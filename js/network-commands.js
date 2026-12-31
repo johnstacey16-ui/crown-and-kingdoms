@@ -79,6 +79,14 @@
           label:(selling?'Sell 100 ':'Buy 100 ')+RN[resource]+' for '+quote.gold+' Gold',
           cost:selling?{[resource]:100}:{g:quote.gold},locked:''});
       }
+      if(typeof tributeQuote==='function')for(let ally=0;ally<world.teamN;ally++){
+        if(ally===team||world.dip?.[team]?.[ally]!=='ally'||!world.res?.[ally])continue;
+        for(const {k,n} of TRIBUTE_RESOURCES)for(const amount of [100,500]){
+          const quote=tributeQuote(team,amount,world);
+          options.push({type:'tribute',value:ally+':'+k+':'+amount,label:'Send '+amount+' '+n+' to Kingdom '+(ally+1),
+            cost:{[k]:quote.total},locked:''});
+        }
+      }
     }
     if(building.k==='mule')options.push({type:'move',label:'Move Mule Cart',targeted:true,cost:{},locked:''},{type:'mule-auto',label:'Follow nearby resources',cost:{},locked:''},{type:'stop',label:'Stop Mule Cart',cost:{},locked:''});
      if(building.k==='mill'&&world.civ?.[team]===39)
@@ -307,6 +315,11 @@
       return true;
     }
 
+    if(order.type==='tribute'){
+      if(entities.length!==1||!activeBuildings(entities)||entities[0].k!=='market')return false;
+      const [ally,resource,amount]=order.value.split(':');
+      return sendTribute(team,Number(ally),TRIBUTE_RESOURCES.findIndex(r=>r.k===resource),Number(amount));
+    }
     if(order.type==='market'){
       if(entities.length!==1||!activeBuildings(entities)||entities[0].k!=='market')return false;
       const [direction,resource]=order.value.split('-');
@@ -548,7 +561,7 @@
     lookup, visibility, inSight, buildingOptions, unitOptions, buildOptions, militaryUnit,
     execute,
     implementedTypes: Object.freeze([
-      'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'gather', 'build', 'move', 'stop', 'patrol', 'march-waypoint', 'follow', 'guard', 'convert', 'relic', 'attack-move', 'attack-ground', 'attack', 'train', 'research', 'market', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'chariot-mode', 'trade-mode', 'trebuchet-mode', 'livestock', 'mule-auto', 'flare', 'trade-route'
+      'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'gather', 'build', 'move', 'stop', 'patrol', 'march-waypoint', 'follow', 'guard', 'convert', 'relic', 'attack-move', 'attack-ground', 'attack', 'train', 'research', 'market', 'tribute', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'chariot-mode', 'trade-mode', 'trebuchet-mode', 'livestock', 'mule-auto', 'flare', 'trade-route'
     ])
   });
 })(typeof window !== 'undefined' ? window : globalThis);

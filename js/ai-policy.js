@@ -418,6 +418,11 @@ function aiResearchHasDemand(t,k,{my,arm,vil,bl,humanShips},resources){
    return elapsed>=0&&elapsed<=120&&S.civ?.[t]!==8&&!(S.civ?.[t]===13&&S.tech?.[t]?.ut13p);
   }
   case 'ut15': return bl.some(site=>aiCanExpandTrade(t,site,my,bl));
+  case 'coinage':
+  case 'banking': return bl.some(b=>b.k==='market'&&b.done&&b.hp>0)&&S.res.some((bank,ally)=>ally!==t&&diplomacyRelation(t,ally)==='ally'&&['f','w','g','s'].some(r=>bank[r]<250&&resources[r]>=650));
+  case 'sappers': return vil.some(u=>u.hp>0&&!u.ld&&u.o==='a'&&u.tg&&(u.tg.s||u.tg.k==='ram'));
+  case 'townWatch':
+  case 'townPatrol': return bl.some(b=>b.k==='tc'&&b.done&&b.hp>0);
   case 'caravan':
    return my.some(u=>(u.k==='cart'||u.k==='cog')&&u.hp>0&&!u.ld&&u.tradeDestKey&&!u.tradePaused);
 
@@ -495,6 +500,9 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,smithCou
  const eliteCiv=typeof CIV==='undefined'?null:CIV.find(c=>c.elite?.k===k);
  const secondCiv=typeof CIV==='undefined'?null:CIV.find(c=>c.ut2?.k===k);
  let score=AI_BASE_RESEARCH_PRIORITY[k]||((eliteCiv||secondCiv)?52:20);
+ if(k==='townWatch')score+=12;
+ if(k==='townPatrol')score+=8;
+ if(['coinage','banking'].includes(k))score+=18;
  if(k==='siegeEngineers'&&arm.some(u=>u.k==='ram'||SIEGE_ENGINEER_RANGED.has(u.k)))score+=60;
  if(k==='pike'&&humanCav>=2)score+=90;
  if(k==='halb'&&humanCav>=2)score+=85;

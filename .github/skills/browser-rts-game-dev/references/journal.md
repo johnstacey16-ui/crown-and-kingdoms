@@ -119,7 +119,7 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Varangians archived at 15dc039.
 
-2026-12-31 · b586faf: contact-sheet fallback keys must match inventoried, explicitly queued missing art exactly; exercise every team, pose and facing without mutating the world. Raster availability and art acceptance remain separate.
+2026-12-31 · b586faf: fallback audit exercises every team, pose and facing; raster acceptance remains separate.
 
 2026-12-31 · Jurchen lesson archived at 67fec98ea529f352782293d254087c7fb3386dcb.
 
@@ -139,4 +139,6 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Fleet rollout lesson archived at 67fec98ea529f352782293d254087c7fb3386dcb.
 
-2026-12-31 · Artillery base 67fec98: source-defined cohorts and shared profile own the rank; preserve distinct local/peer hull visuals and unique rate/range bonuses.
+2026-12-31 · Artillery 54a00e0: source cohorts and shared profiles own rank, local/peer hull visuals and unique bonuses.
+
+2026-12-31 · Civic base 54a00e0: derive extended sight consistently; quote tribute fees atomically, preserve Market gate and reserves; paid research and save checks.

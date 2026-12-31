@@ -18,11 +18,11 @@ const pcGrid=(()=>{
  const dockShift={z:'demolitionShip heavyDemolition',x:'eliteCgal',c:'eliteTurtle eliteCaravel eliteLongship'};
  const marketOrders={a:'sell-f',s:'sell-w',d:'sell-s',z:'buy-f',x:'buy-w',c:'buy-s'};
  const upgrades={
-  market:{w:'caravan',e:'guilds'},
+  market:{w:'caravan',e:'guilds',r:'coinage banking'},
   dock:{z:'fishingLines gillnets',x:'navalAtk',c:'navalHull',v:'warHulk carrack galleon',b:'fastFire'},
-  castle:{f:'cons',z:'hoardings'},
+  castle:{f:'cons',z:'hoardings',x:'sappers'},
   monastery:monastic,fchurch:monastic,
-  tc:{a:'loom',s:'wheel handcart',z:'age'},
+  tc:{a:'loom',s:'wheel handcart',r:'townWatch townPatrol',z:'age'},
   bar:{v:'eliteFireLancer',a:'man longs twohand champ legionaryUpgrade champiRunner champiWarrior eliteChampi',s:'pike halb',d:'eliteVarangian',f:'eagleWarrior eliteEagle',g:'eliteTempleGuard eliteIbirapema',z:'squires',x:'arson',b:'gambesons'},
   rng:{a:'xbow arb',s:'elsk imperialSkirmisher',d:'heavyCavArch heavyMountedXbow eliteBolas',f:'cranequins',v:'eliteGenitour',z:'thumb',x:'parthianTactics'},
   stable:{a:'lcav huss wingedHussar',s:'cavl pala savar heavyHeiGuang',d:'hcamel imperialCamel',z:'blood',x:'husb'},

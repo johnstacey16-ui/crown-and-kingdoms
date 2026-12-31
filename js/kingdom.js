@@ -91,18 +91,32 @@ function diplomacyMenuItems(){
 const TRIBUTE_RESOURCES=[{k:'f',n:'Food'},{k:'w',n:'Wood'},{k:'g',n:'Gold'},{k:'s',n:'Stone'}];
 const TRIBUTE_AMOUNT_STEP=50,TRIBUTE_AMOUNT_MAX=5000;
 let tributeResource=0,tributeAmount=100;
+// Market tribute uses the received amount plus the research-dependent fee.
+function tributeQuote(from,amount,world=S){
+ if(!Number.isSafeInteger(amount)||amount<=0||amount>TRIBUTE_AMOUNT_MAX)return null;
+ const tech=world?.tech?.[from]||{},percent=tech.banking&&tech.coinage?0:tech.coinage?20:30;
+ const fee=Math.ceil(amount*percent/100);
+ return {amount,fee,total:amount+fee};
+}
+function canTributeFrom(from,world=S){
+ return !!world?.bs?.some(b=>b.t===from&&b.k==='market'&&b.done&&b.hp>0);
+}
 function sendTribute(from,to,resourceIndex,amount=100){
  if(!S||!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=S.teamN||to>=S.teamN||from===to)return false;
- const resource=TRIBUTE_RESOURCES[resourceIndex];
- if(!resource||!Number.isInteger(amount)||amount<=0)return false;
+ const resource=Number.isInteger(resourceIndex)?TRIBUTE_RESOURCES[resourceIndex]:null,q=tributeQuote(from,amount);
+ if(!resource||!q)return false;
+ if(!canTributeFrom(from)){if(from===0)note('Tribute requires a completed Market');return false}
  if(diplomacyRelation(from,to)!=='ally'){if(from===0)note('Tribute requires an alliance');return false}
- if(!S.res[from]||!S.res[to]||S.res[from][resource.k]<amount){if(from===0)note('Not enough '+resource.n+' for tribute');return false}
- S.res[from][resource.k]-=amount;S.res[to][resource.k]+=amount;
- if(from===0)note('Sent '+amount+' '+resource.n+' to Kingdom '+(to+1));
+ const sender=S.res[from],recipient=S.res[to],r=resource.k;
+ if(!Number.isFinite(sender?.[r])||!Number.isFinite(recipient?.[r])||sender[r]<q.total||sender[r]>Number.MAX_SAFE_INTEGER||recipient[r]<0||recipient[r]>Number.MAX_SAFE_INTEGER-q.amount){
+  if(from===0)note('Not enough '+resource.n+' for tribute and fee');return false;
+ }
+ sender[r]-=q.total;recipient[r]+=q.amount;
+ if(from===0)note('Sent '+q.amount+' '+resource.n+' to Kingdom '+(to+1)+(q.fee?' (fee '+q.fee+')':''));
  return true;
 }
 function tributeMenuItems(){
- if(!S||cmp)return [];
+ if(!S||cmp||!canTributeFrom(0))return [];
  const allies=[];
  for(let t=1;t<S.teamN;t++)if(diplomacyRelation(0,t)==='ally'&&(S.bs.some(b=>b.t===t&&b.hp>0)||S.us.some(u=>u.t===t&&u.hp>0)))allies.push(t);
  if(!allies.length)return [];
@@ -110,7 +124,7 @@ function tributeMenuItems(){
   {n:'Tribute resource',v:()=>TRIBUTE_RESOURCES[tributeResource].n,l:()=>{tributeResource=(tributeResource+TRIBUTE_RESOURCES.length-1)%TRIBUTE_RESOURCES.length},r:()=>{tributeResource=(tributeResource+1)%TRIBUTE_RESOURCES.length},a:()=>{tributeResource=(tributeResource+1)%TRIBUTE_RESOURCES.length}},
   {n:'Tribute amount',v:()=>tributeAmount,l:()=>{tributeAmount=Math.max(TRIBUTE_AMOUNT_STEP,tributeAmount-TRIBUTE_AMOUNT_STEP)},r:()=>{tributeAmount=Math.min(TRIBUTE_AMOUNT_MAX,tributeAmount+TRIBUTE_AMOUNT_STEP)},a:()=>{tributeAmount=Math.min(TRIBUTE_AMOUNT_MAX,tributeAmount+TRIBUTE_AMOUNT_STEP)}}
  ];
- for(const t of allies)items.push({n:'Send tribute: Kingdom '+(t+1),v:()=>TRIBUTE_RESOURCES[tributeResource].n+' / '+tributeAmount,a:()=>sendTribute(0,t,tributeResource,tributeAmount)});
+ for(const t of allies)items.push({n:'Send tribute: Kingdom '+(t+1),v:()=>{const q=tributeQuote(0,tributeAmount);return TRIBUTE_RESOURCES[tributeResource].n+' / '+tributeAmount+(q.fee?' (fee '+q.fee+')':'')},a:()=>sendTribute(0,t,tributeResource,tributeAmount)});
  return items;
 }
 
@@ -1169,7 +1183,7 @@ const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civ
   (k!=='carvelHull'||CARVEL_HULL_CIVS.includes(index))&&
   (k!=='demolitionShip'||demolitionLineActive(index))&&(k!=='heavyDemolition'||HEAVY_DEMOLITION_CIVS.includes(index))&&(k!=='clinkerConstruction'||index!==49)&&
   (k!=='heatedShot'||HEATED_SHOT_CIVS.includes(index))&&
-  (k!=='siphons'||SIPHONS_CIVS.includes(index))&&(k!=='incendiaries'||INCENDIARIES_CIVS.includes(index))&&(k!=='shipwright'||SHIPWRIGHT_CIVS.includes(index)));
+  (k!=='siphons'||SIPHONS_CIVS.includes(index))&&(k!=='incendiaries'||INCENDIARIES_CIVS.includes(index))&&(k!=='shipwright'||SHIPWRIGHT_CIVS.includes(index))&&(k!=='sappers'||SAPPERS_CIVS.includes(index)));
  const allowed=c&&CIV_ARCHERY_RESEARCH[c.n];
  const available=b.k==='rng'&&allowed!==undefined
   ?l.filter(k=>!ARCHERY_RESEARCH_KEYS.has(k)||allowed.includes(k==='xbow'?'x':k==='arb'?'a':'t'))
