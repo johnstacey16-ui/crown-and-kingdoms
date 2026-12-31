@@ -62,7 +62,7 @@ function planTradeRoute(u,target,producer=null){
 }
 function applyTradeRoute(u,{home,target,route}){
  const key=b=>[b.t,b.k,b.x,b.y].join(':');
- u.tradeFromKey=key(home);u.tradeDestKey=key(target);u.tradeReturning=false;u.tradeCargo=0;
+ u.tradeFromKey=key(home);u.tradeDestKey=key(target);u.tradeReturning=false;clearTradeCargo(u);
  u.tradePaused=false;u.manualTradeMove=false;u.tradeSourceWait=0;u.trWait=0;u.tg=null;u.o='m';u.p=route;u.rp=1;
  u.pt=null;u.as=0;u.guardTarget=null;
  return true;
@@ -71,12 +71,45 @@ function assignTradeRoute(u,target,producer=null){
  const plan=planTradeRoute(u,target,producer);
  return !!plan&&applyTradeRoute(u,plan);
 }
-// Trade income for a completed trip is computed when cargo is earned.
-function tradeTripGold(u,distance){
+function clearTradeCargo(u){u.tradeCargo=0;if(u.k==='cog'||u.tradeCargoWood!==undefined)u.tradeCargoWood=0}
+function orderCogTradeMode(units,mode,team){
+ if(!['gold','wood','split'].includes(mode)||!units?.length||units.some(u=>!u||u.t!==team||u.k!=='cog'||u.hp<=0||u.ld||!S.us.includes(u)))return false;
+ for(const u of units)u.tradeMode=mode;
+ return true;
+}
+// The resource split is chosen when the ship loads, not when it delivers.
+// Integer rounding leaves an odd extra base unit in gold. Gold bonuses never
+// turn into wood; an already earned load does not change when mode changes.
+function tradeBaseCargo(u,distance){
  if(!Number.isFinite(distance)||distance<0)return 0;
  const base=Math.max(2,Math.round(distance*.35));
- const own=grandTrunkRoadActive(u.t)?Math.round(base*1.1):base;
- return Math.round(own*(typeof civilizationTeamBonusFactor==='function'?civilizationTeamBonusFactor(u.t,'tradeGold'):1));
+ return grandTrunkRoadActive(u.t)?Math.round(base*1.1):base;
+}
+function tradeCargoGoldMultiplier(team){
+ return typeof civilizationTeamBonusFactor==='function'?civilizationTeamBonusFactor(team,'tradeGold'):1;
+}
+function loadTradeCargo(u,distance){
+ const base=tradeBaseCargo(u,distance),mode=u.k==='cog'?u.tradeMode:'gold';
+ const wood=mode==='wood'?base:mode==='split'?Math.floor(base/2):0;
+ u.tradeCargo=wood+Math.round((base-wood)*tradeCargoGoldMultiplier(u.t));
+ if(u.k==='cog')u.tradeCargoWood=wood;
+}
+function deliverTradeCargo(u){
+ const total=Number.isSafeInteger(u.tradeCargo)&&u.tradeCargo>0?u.tradeCargo:0;
+ if(u.tradeCargoWood!==undefined&&(u.k!=='cog'||!Number.isSafeInteger(u.tradeCargoWood)||u.tradeCargoWood<0||u.tradeCargoWood>total)){clearTradeCargo(u);return}
+ const wood=u.k==='cog'?u.tradeCargoWood||0:0;
+ const gold=total-wood,bank=S.res[u.t],canAdd=(r,n)=>!n||Number.isFinite(bank?.[r])&&bank[r]>=0&&bank[r]<=Number.MAX_SAFE_INTEGER-n;
+ if(total&&bank&&canAdd('g',gold)&&canAdd('w',wood)){
+  if(gold)bank.g+=gold;if(wood)bank.w+=wood;
+  const fraction=typeof civilizationTeamBonusAdd==='function'?civilizationTeamBonusAdd(u.t,'tradeFood'):0;
+  const food=gold>0&&fraction>0?Math.round(gold*fraction):0;if(food&&canAdd('f',food))bank.f+=food;
+  if(u.t===0)note(U[u.k].n+' delivered '+[gold?'+'+gold+' gold':'',wood?'+'+wood+' wood':''].filter(Boolean).join(' and '));
+ }
+ clearTradeCargo(u);
+}
+// Trade income for a completed trip is computed when cargo is earned.
+function tradeTripGold(u,distance){
+ return Math.round(tradeBaseCargo(u,distance)*tradeCargoGoldMultiplier(u.t));
 }
 function tickTrader(u,dt){
  const player=u.t===0||S.humanTeams?.includes(u.t);
@@ -86,22 +119,22 @@ function tickTrader(u,dt){
  let src=u.tradeFromKey?S.bs.find(b=>keyOf(b)===u.tradeFromKey&&b.t===u.t&&b.k===endpoint&&b.done&&b.hp>0):null;
  if(!src){
   // A lost home depot must not silently reassign the player's trade route.
-  if(player){u.tradePaused=true;u.tradeFromKey=null;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.o='i';u.p=[];u.rp=0;return}
+  if(player){u.tradePaused=true;u.tradeFromKey=null;u.tradeDestKey=null;u.tradeReturning=false;clearTradeCargo(u);u.o='i';u.p=[];u.rp=0;return}
   if((u.tradeSourceWait||0)>0){u.tradeSourceWait=Math.max(0,u.tradeSourceWait-dt);u.o='i';u.p=[];u.rp=0;return}
   const footprintSq=b=>{const sz=b.s||0,dx=Math.max(b.x-u.x,0,u.x-(b.x+sz)),dy=Math.max(b.y-u.y,0,u.y-(b.y+sz));return dx*dx+dy*dy};
   const sources=S.bs.filter(b=>b.t===u.t&&b.k===endpoint&&b.done&&b.hp>0).map(b=>({b,dist2:footprintSq(b)})).sort((a,b)=>a.dist2-b.dist2);
   src=null;
   for(let i=0;i<Math.min(24,sources.length);i++){const depot=sources[i].b;if(path(u,goalNear(depot,1))){src=depot;break}}
-  u.tradeFromKey=src?keyOf(src):null;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.p=[];u.rp=0;
+  u.tradeFromKey=src?keyOf(src):null;u.tradeDestKey=null;u.tradeReturning=false;clearTradeCargo(u);u.p=[];u.rp=0;
  }
- if(!src){if(player&&u.tradeDestKey){u.tradePaused=true;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0}u.tradeSourceWait=4;u.o='i';u.p=[];u.rp=0;return}
+ if(!src){if(player&&u.tradeDestKey){u.tradePaused=true;u.tradeDestKey=null;u.tradeReturning=false;clearTradeCargo(u)}u.tradeSourceWait=4;u.o='i';u.p=[];u.rp=0;return}
  u.tradeSourceWait=0;
  let dest=u.tradeDestKey?S.bs.find(b=>keyOf(b)===u.tradeDestKey&&validTradePartner(u.t,b,endpoint)):null;
  if(!dest){
   // Player trade routes require an explicit foreign market/dock order.
   // Do not silently pick a replacement destination on the player's behalf.
-  if(player){u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.p=[];u.rp=0;u.o='i';u.tradePaused=true;return}
-  u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;u.p=[];u.trWait=(u.trWait||0)-dt;
+  if(player){u.tradeDestKey=null;u.tradeReturning=false;clearTradeCargo(u);u.p=[];u.rp=0;u.o='i';u.tradePaused=true;return}
+  u.tradeDestKey=null;u.tradeReturning=false;clearTradeCargo(u);u.p=[];u.trWait=(u.trWait||0)-dt;
   if(u.trWait>0){u.o='i';u.p=[];u.rp=0;return}
   /* Filter threats once per trade route selection, and use squared corridor checks. */
   const threats=S.us.filter(e=>e&&e.hp>0&&!e.ld&&isHostile(u.t,e.t)&&U[e.k]?.dmg>0&&!!U[e.k].sh===!!U[u.k].sh);
@@ -131,20 +164,17 @@ function tickTrader(u,dt){
  const goal=u.tradeReturning?src:dest;
  if(d2(u.x,u.y,goal)<=1.1){
   u.p=[];u.rp=0;
-  if(u.tradeReturning){const earned=Number.isSafeInteger(u.tradeCargo)&&u.tradeCargo>0?u.tradeCargo:0,bank=S.res[u.t];if(earned&&bank&&Number.isFinite(bank.g)&&bank.g>=0&&bank.g<=Number.MAX_SAFE_INTEGER-earned){bank.g+=earned;
- const fraction=typeof civilizationTeamBonusAdd==='function'?civilizationTeamBonusAdd(u.t,'tradeFood'):0;
- if(fraction>0&&Number.isFinite(bank.f))bank.f+=Math.round(earned*fraction);
- if(u.t===0)note(U[u.k].n+' delivered +'+earned+' gold')}u.tradeCargo=0;u.tradeReturning=false;u.tradeSourceWait=0;}
+  if(u.tradeReturning){deliverTradeCargo(u);u.tradeReturning=false;u.tradeSourceWait=0;}
   else{
    const distance=Math.hypot((src.x+src.s/2)-(dest.x+dest.s/2),(src.y+src.s/2)-(dest.y+dest.s/2));
-   u.tradeCargo=tradeTripGold(u,distance);
+   loadTradeCargo(u,distance);
    u.tradeReturning=true;u.rp=0;
   }
   u.o='i';return;
  }
  if(!u.p.length||u.rp<=0){
   const p=path(u,goalNear(goal,1));u.rp=1;
-  if(!p){if(u.tradeReturning){u.tradeFromKey=null;u.tradeCargo=0;u.tradeReturning=false}else u.tradeDestKey=null;u.p=[];u.rp=0;u.trWait=5;u.o='i';return}
+  if(!p){if(u.tradeReturning){u.tradeFromKey=null;clearTradeCargo(u);u.tradeReturning=false}else u.tradeDestKey=null;u.p=[];u.rp=0;u.trWait=5;u.o='i';return}
   u.p=p;
  }
  // Trade delivery uses a tighter footprint range than ordinary ground moves.

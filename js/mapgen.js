@@ -158,6 +158,31 @@ function applyStartingCivilizationBonuses(team){
  applied.add(team);
 }
 
+/* Marine gold is placed only in substantial open water. Derive candidate
+ * order from the existing seed state without consuming RNG or replacing fish.
+ * Site amount/spacing are original scenario-generation tuning. */
+function placeWhaleSites(salt){
+ const candidates=[];
+ for(let y=3;y<H-3;y++)for(let x=3;x<W-3;x++){
+  const i=y*W+x;if(S.wt[i]!==1||S.nd[i])continue;
+  let deep=true,adjacent=0;
+  for(let dy=-3;dy<=3&&deep;dy++)for(let dx=-3;dx<=3;dx++){
+   const at=i+dy*W+dx;if(S.wt[at]!==1){deep=false;break}
+   if((dx||dy)&&Math.abs(dx)<=1&&Math.abs(dy)<=1&&!S.nd[at])adjacent++;
+  }
+  if(deep&&adjacent>=5){const h=Math.imul(i^salt,0x45d9f3b);candidates.push({i,x,y,rank:(h^(h>>>16))>>>0})}
+ }
+ if(candidates.length<16)return 0;
+ const count=Math.min(12,Math.max(1,Math.floor(candidates.length/80))),placed=[];
+ candidates.sort((a,b)=>a.rank-b.rank||a.i-b.i);
+ for(const c of candidates){
+  if(placed.length>=count)break;
+  if(placed.some(p=>Math.hypot(p.x-c.x,p.y-c.y)<8))continue;
+  const whale={k:'g',x:c.x,y:c.y,s:1,amt:350,fi:1,whale:1};
+  S.nodes.push(whale);S.nd[c.i]=whale;placed.push(c);
+ }
+ return placed.length;
+}
 /* Map construction, game-state initialisation and starting-world seeding. */
 function newGame(tries,options){'use strict';if(tries===undefined)tries=0;setSize(SZ[msz]);const r=mk(seedOv!=null?(seedOv+tries)&0xffffff:(Date.now()+tries*104729)&0xffffff),teamN=cmp?2:cl(kingdoms,2,4);
 S={t:0,teamN,r,netNext:1,g:new Uint8Array(W*H),gt:new Uint8Array(W*H),wt:new Uint8Array(W*H),el:new Uint8Array(W*H),nd:new Array(W*H).fill(null),nodes:[],us:[],bs:[],pj:[],ex:new Uint8Array(W*H),vs:new Uint8Array(W*H),
@@ -226,7 +251,8 @@ for(const i of shoreCandidates){
  const n={k:'f',x:i%W,y:i/W|0,s:1,amt:200,fi:1,shoreFish:1};
  S.nodes.push(n);S.nd[i]=n;
 }
-// Preserve the resource budget, positions and RNG stream until factions are assigned.
+if(!cmp&&(MT[mt].cs||MT[mt].sea||MT[mt].arch||MT[mt].lake||mapLayout===11))placeWhaleSites(r.state());
+// Preserve the land resource budget, positions and RNG stream until factions are assigned.
 const startingFood=[];
 if(vm===5)prepareHillMap(bs);
 generateElevation(bs);

@@ -132,7 +132,18 @@ function paintPasture(g,amount){
  for(let i=0;i<Math.min(positions.length,Math.ceil(amount/115));i++){const [x,y]=positions[i];g.fillStyle='#e4d7b3';g.beginPath();g.ellipse(x,y-2,4.2,2.8,0,0,7);g.fill();g.fillStyle='#4b3d30';g.fillRect(x+2,y-4,2.5,2.5);g.fillRect(x-2,y,1,2);g.fillRect(x+1,y,1,2)}
  g.restore();
 }
+// An original marine animal silhouette; no land-gold or fish-school alias.
+function paintWhale(g){
+ g.fillStyle='rgba(157,205,213,.3)';g.beginPath();g.ellipse(0,0,28,9,0,0,7);g.fill();
+ g.fillStyle=lin(g,0,-17,0,3,'#63818b','#253e50');g.strokeStyle='#253545';g.lineWidth=1.1;
+ g.beginPath();g.moveTo(-25,-3);g.bezierCurveTo(-20,-9,-18,-17,0,-16);g.bezierCurveTo(22,-15,30,-7,25,-1);g.bezierCurveTo(18,5,-2,5,-18,0);g.closePath();g.fill();g.stroke();
+ pg(g,[[-19,-5],[-31,-13],[-29,-5],[-35,-3],[-26,2]],'#426270','#253545',.8);
+ pg(g,[[0,-7],[10,1],[3,5],[-4,0]],'#77939b','#344c59',.7);
+ g.fillStyle='#cce5df';g.beginPath();g.arc(20,-7,1.3,0,7);g.fill();
+ g.strokeStyle='rgba(201,232,231,.8)';g.lineWidth=1.3;g.beginPath();g.moveTo(4,-17);g.quadraticCurveTo(1,-24,-3,-22);g.moveTo(4,-17);g.quadraticCurveTo(8,-24,12,-22);g.stroke();
+}
 function drawNode(n){const P=w2s(n.x+.5,n.y+.5),v=hsh(n.x,n.y),i=n.y*W+n.x;X.globalAlpha=S.vs[i]?1:.65;
+if(n.whale===1){const art=spr('whale',76,42,paintWhale);blit(art,P[0],P[1]+4*zm,76,42,false);X.globalAlpha=1;return;}
 if(n.pasture){const rank=Math.min(9,Math.ceil(n.amt/115));const art=spr('pasture|'+rank,70,45,g=>paintPasture(g,rank*115));blit(art,P[0],P[1]+4*zm,70,45,false);X.globalAlpha=1;return;}
 if(n.herdable===1){drawHerdable(X,P[0],P[1]+4*zm,36*zm,v<.5);X.globalAlpha=1;return}
 const painted=paintedEnvironmentFrame(n,S.t)||paintedResourceFrame(n.k,n.x,n.y,n.an||n.fi||n.fm||n.trap,resourceVisualAmount(n,!!S.vs[i]))||(ASSET.n?assetFrame(n.fm?'bld_farm':n.k==='w'?'node_tree':'none',n.t||0,0,0,gt):null);if(painted?.painted){const f=painted.f,sc=paintedResourceWidth(n,painted)/(painted.referenceWidth||f.w)*zm,flip=!n.fm&&v<.5,

@@ -197,7 +197,12 @@ if(menu&&menu.title==='Soldiers'&&S.civ?.[0]===38&&
   fn:()=>{let count=0;for(const u of S.sel)if(typeof setRathaMode==='function'&&setRathaMode(u,targetMode))count++;
    menu=null;note(count+' Ratha'+(count===1?'':'s')+' switched to '+targetMode)}});
 }
-if(menu&&menu.title==='Soldiers'&&S.sel.some(u=>u.k==='cart'||u.k==='cog'))menu.items.splice(1,0,{l:'Resume automatic trading',c:{},lk:'',fn:()=>{let n=0;for(const u of S.sel)if(u.k==='cart'||u.k==='cog'){u.tradePaused=false;u.manualTradeMove=false;u.o='i';u.p=[];u.rp=0;u.tradeFromKey=null;u.tradeDestKey=null;u.tradeReturning=false;u.tradeCargo=0;n++}menu=null;note('Automatic trading resumed for '+n+' merchant'+(n===1?'':'s'))}});
+if(menu&&menu.title==='Soldiers'&&S.sel.some(u=>u.k==='cog'&&u.t===0&&u.hp>0&&!u.ld)){
+ const cogs=S.sel.filter(u=>u.k==='cog'&&u.t===0&&u.hp>0&&!u.ld);
+ const modes=[['gold','Gold'],['wood','Wood'],['split','Gold + Wood']];
+ for(const [mode,label] of modes.reverse())menu.items.splice(1,0,{l:'Trade: '+label+(cogs.every(u=>(u.tradeMode||'gold')===mode)?' (active)':''),c:{},lk:'',fn:()=>{if(orderCogTradeMode(cogs,mode,0))note('Trade Cogs: '+label);menu=null}});
+}
+if(menu&&menu.title==='Soldiers'&&S.sel.some(u=>u.k==='cart'||u.k==='cog'))menu.items.splice(1,0,{l:'Resume automatic trading',c:{},lk:'',fn:()=>{let n=0;for(const u of S.sel)if(u.k==='cart'||u.k==='cog'){u.tradePaused=false;u.manualTradeMove=false;u.o='i';u.p=[];u.rp=0;u.tradeFromKey=null;u.tradeDestKey=null;u.tradeReturning=false;clearTradeCargo(u);n++}menu=null;note('Automatic trading resumed for '+n+' merchant'+(n===1?'':'s'))}});
 if(menu&&menu.title==='Build'){const stop=Math.min(ECO.length,menu.items.length);menu.items.splice(stop,0,{l:'Stop (go idle)',c:{},lk:'',fn:()=>{stopSel();menu=null}});menu.pr=Array.from({length:Math.ceil(menu.items.length/12)},(_,i)=>[i*12,Math.min(menu.items.length,(i+1)*12)])}}
 
 /* Xbox controller interaction state and selection policy helpers.

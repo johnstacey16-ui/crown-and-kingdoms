@@ -6,6 +6,8 @@ const mmc=document.createElement('canvas');mmc.width=W;mmc.height=H;const mmx=mm
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),note=s=>{uis('note');notes.push({s,t:3.5});if(notes.length>4)notes.shift()};
 const mk=s=>{s|=0;const next=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};next.state=()=>s>>>0;return next};
 
+function isWhalingShip(u){return u?.k==='fish'&&(u.tg?.whale===1||u.ct==='g'&&u.car>0)}
+function unitActorName(u,world=S){return isWhalingShip(u)?'Whaling Ship':unitName(u.k,u.t,world,u.mercKipchak)}
 /* Resolve the visible name of a researched unit in one shared presentation helper. */
 function unitName(k,t,world=S,mercenary=false){
  const tech=world?.tech?.[t]||{};
