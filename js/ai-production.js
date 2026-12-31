@@ -94,7 +94,7 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
  // A visibly damaged capital is the next real objective, not a reason
  // to freeze reinforcements while the surviving first wave is weakened.
  const finishPush=standardSkirmish&&vm===0&&S.ai?.[t]?.wave>0&&known&&[...known].some(b=>b&&b.k==='tc'&&b.done&&b.hp>0&&b.hp<=b.mh*.4&&isHostile(t,b.t));
- const baseWave=Math.round([12,14,18,22,26,30][diff]*PERS[aip].n);
+ const baseWave=firstPush||finishPush?Math.round([12,14,18,22,26,30][diff]*PERS[aip].n):8;
  const minimumReserveArmy=firstPush?aiOpeningWaveNeed(baseWave,1,0):finishPush?baseWave:8;
  const fightingArmy=firstPush||finishPush?arm.filter(u=>U[u.k]?.dmg>0&&!u.ld&&!u.retreating).length:arm.length;
  const savingCastleAge=S.age[t]===1&&vil.length>=22&&fightingArmy>=minimumReserveArmy&&ageRequirements(t).ready&&
