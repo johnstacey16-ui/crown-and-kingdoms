@@ -1,12 +1,30 @@
-# Series S performance handoff · 30 December 2026
+# Series S performance handoff · 31 December 2026
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## Current checkpoint · 31 December 2026 · single-unit health bars
+
+John superseded the mass health bar experiment in [PR #321](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/321). Show one overhead bar only when a single unit is selected, even at full health. No selection and group selections show none. Mouse and controller share the existing selection state. Building and construction bars are unchanged. The renderer skips the bar-specific max HP lookup for unselected units.
+
+The bitmap diagnostic now reports SINGLE or OFF. The fixture-only override still hides the selected bar. Selected dmg # counts only damaged single selections. The old counts and four-run test plan below are historical. No more performance experiments requested. Local subset passed 109 tests with Chrome skipped locally. Covered single damaged, full, deselected, grouped, and fixture-only override behaviour. No Xbox speed claim. Await John before merging or deploying.
+
+## Historical checkpoint · health bar diagnostics before selection change
+
+John authorised one diagnostic PR from development `2d5c1558` only. No optimisation, merge, release or default change. Earlier instructions below are historical. Stop after this PR and wait for John.
+
+- After a separately approved release, compare Large Battle Test with `?unitRead=bitmap` (HP BARS ON) and `?unitRead=bitmap&hpBars=off` (OFF). Bare `?hpBars=off` also selects the bitmap fixture. Do not mix with other unitRead experiments. Check BITMAP ready 11/11 on both. Use a fresh load for ON, OFF, OFF, ON at seed 202692, zoom 0.89, unchanged camera, near tick 610. Capture both panels including frame counts and overhead.
+- OFF suppresses only the visible unit health bar draw in this fixture. Both arms run mhp and count damaged units. Damaged # and Bars drawn # are counts per completed frame. No save, simulation, AI, building bars or cache changes.
+- Direct wall timers bracket mhp, the conditional bar call and the final per-unit trace cleanup in the render loop. Earlier tint-scope cleanup stays in Sprite setup. Remainder is signed UNIT less all timed parts, including time between spans and instrumentation. The old HP + exit residual was never a direct health bar timer.
+- The table retains phase means and adds frame interval, LOOP, DRAW total and CHUNK. Late starts at tick 361. Late mean, median (midpoint for even n), nearest-rank P95 and max include zeros and use the same most recent 2,048 late frames at most, with n displayed. The original BATTLE TIME summary covers the entire phase. Calibration estimates the extra clock pairs using sampled bar frequency. Collection includes late statistics maintenance and calibration. HUD cost covers the phase table. These costs overlap the existing frame measurements.
+- Compare frame interval with UNIT, CHUNK, SIM, GAP and drawing costs. A faster bar timer alone cannot establish a net win. Waits may shift to another call. No Xbox timing for this PR yet.
+
+Local tests passed 109 with Chrome skipped locally. Temporary headless before/after fixture at 0.89 and seven ticks per callback reproduced all 13,872 unit draws across 120 callbacks and the same final 80-draw totals (395 tints, 617 crops, 19,433,617 read pixels) in the baseline and both arms. Across 119 completed frames early/mid/late damaged counts were 272/2,373/6,024 for both arms. Bars drawn totalled 8,669 ON versus 0 OFF. Mock clock and canvases provide counts only. [PR #321](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/321) [hosted focused validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52872277930) passed 2,469 tests at `4ec61890`, zero skipped. Real Chrome 159 ran the four-team pixel comparison. All 44 sheet/colour combinations passed with zero mismatches across 101,056,512 pixels.
+
 ## Claude review, 30 December 2026 (reviewed at 3fe8d146)
 
-This checkpoint supersedes earlier plans. Stop developing tint-and-copy WebGL. CPU stays default. Waiting for John's approval overrides autonomous continuation in AGENTS.md for performance work. One approved step per PR to development, then stop. John approved #317 and [release #318](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/318). Production `a52a86e4f6f6137f11a75c867da1978ff0665014` shipped after [release checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52831531000) and [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/8P6CtReKaEF99mys6rLXML3wvpBf). Previous production preserved at `rollback/pre-317-d2952c3`. Live [bitmap trial](https://crown-and-kingdoms.vercel.app/?unitRead=bitmap) in cloud Chrome showed BITMAP ready 11/11 sheets, est 96.4 MiB. John supplied all four Xbox runs below. John subsequently approved one diagnostic PR only. No optimisation, merge or deployment approved.
+This checkpoint supersedes earlier plans. Stop developing tint-and-copy WebGL. CPU stays default. Waiting for John's approval overrides autonomous continuation in AGENTS.md for performance work. One approved step per PR to development, then stop. John approved #317 and [release #318](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/318). Production `a52a86e4f6f6137f11a75c867da1978ff0665014` shipped after [release checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52831531000) and [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/8P6CtReKaEF99mys6rLXML3wvpBf). Previous production preserved at `rollback/pre-317-d2952c3`. Live [bitmap trial](https://crown-and-kingdoms.vercel.app/?unitRead=bitmap) in cloud Chrome showed BITMAP ready 11/11 sheets, est 96.4 MiB. John supplied all four Xbox runs below. John subsequently approved one diagnostic PR only. John approved merging #319 and deploying [release #320](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/320). Production `fc53daf994b4e4c5b6d652cdefc317e627c19595` passed [release checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52838622514) on the release branch and [Vercel deployment](https://vercel.com/acme-a675/crown-and-kingdoms/5BfyMUs56MWsYjQiWPieA3QFsovn) succeeded. Rollback #318 verified at `rollback/pre-319-a52a86e`. Live cloud Chrome showed BITMAP ready 11/11 and values in EARLY, MID and LATE including all three overhead rows. John supplied the original Series S photo. Corrected readings below. No optimisation or further release approved.
 
-### Bitmap UNIT diagnostics · awaiting review
+### Bitmap UNIT diagnostics · live for Xbox testing
 
 Based on development `cdb63456`. Large Battle Test with `?unitRead=bitmap` only, including labelled bitmap fallback. No new cache, rendering, gameplay or simulation changes. The previous normal/bitmap runs below predate this instrumentation. Keep CPU default.
 
@@ -16,7 +34,40 @@ The second HUD table shows ms per completed frame including zeros. Early ends at
 - Read, tint, canvas, write, crop and draw are the original leaf timers. Their elapsed increments are subtracted from atlas and sprite sections before aggregation. Add the 13 components once. Small display rounding differences are expected. None of these wall timers isolate driver or GPU execution.
 - Six new clock reads per visible unit, no per-unit records. Timers est. replays 64 empty sequences every 30 completed samples starting with the first per phase, scaled by mean visible units. Collect + probe measures the added aggregation and calibration. Extra HUD measures drawing the new table. These overlap existing times. Do not add them to frame time or mistake the pre-existing trace timer for the extra cost. Calibration is an estimate and excludes asynchronous presentation.
 - Seed 202692, zoom 0.89, 120 synthetic callbacks at seven ticks each. A temporary headless harness using mock bitmaps gave identical baseline and diagnostic output, 13,872 unit draws in the same order and 119 completed frames (25/26/68). Both measured 395 tints, 617 crops and 19,433,617 read pixels over the final 80 draws. Mock clocks supply no performance evidence. Local subset passed 107 checks and skipped Chrome. [PR #319](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/319) [hosted focused checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/52837375308) passed 2,467 tests at `0091cd47`, none skipped. Confirmed real Chrome 159 ran the four-team comparison on all 11 sheets. All 44 comparisons passed with 101,056,512 pixels checked and zero differing RGBA bytes.
-- After separate release approval capture the whole bitmap panel near tick 610 at zoom 0.89 with the same camera. Include the cost rows and bitmap count. No Xbox results for this change yet. Stop for John.
+### Release #320 · Series S capture #791, tick 620
+
+Zoom 0.89, 2400×1198, DPR 1.20, 229 units, 94 drawn, 240 buildings. Bitmap ready 11/11, estimated 699.7 MiB total, no context losses. Last 60 mean/median/P95/max 226.6/233.6/350.4/467.2 ms. Session 159 frames, mean READ 4.1 ms, FREE 1.3 ms. Captured frame RAF 367.1, CHUNK 134.8 of DRAW 184.8, UNIT 17.6 (six original parts 11.3), GAP 115.8 ms. One CHUNK spike does not establish its average.
+
+| Per-frame ms unless noted | Early | Mid | Late |
+|---|---:|---:|---:|
+| Frames | 71 | 52 | 36 |
+| Mean / max | 84.4 / 200.3 | 124.5 / 350.3 | 278.5 / 467.2 |
+| BATTLE TIME READ | 1.4 | 4.6 | 8.7 |
+| GAP | 39.0 | 51.3 | 74.7 |
+| SIM | 10.5 | 23.4 | 56.9 |
+| TILE / FOG | 1.8 / 8.7 | 0.7 / 4.0 | 1.8 / 14.8 |
+| Timers est. / collect / extra HUD | 0.48 / 0.03 / 2.09 | 0.12 / 0.05 / 2.09 | 0.42 / 0.11 / 2.53 |
+
+Verified against John's original photo 1000001504.jpg. Worst #784 shows SIM 62.3, DRAW 276.4, READ 19.5, FREE 1.7 and GAP 127.9 ms.
+
+| UNIT breakdown, ms/frame | Early | Mid | Late |
+|---|---:|---:|---:|
+| UNIT total | 12.2 | 32.7 | 95.1 |
+| Pose + setup | 1.0 | 1.3 | 2.2 |
+| Atlas + cache | 1.6 | 3.0 | 4.5 |
+| Fallback + FX | 0.1 | 0.1 | 0.1 |
+| Ground | 0.3 | 7.0 | 6.1 |
+| Sprite setup | 1.3 | 2.1 | 3.5 |
+| Marks + cargo | 0.2 | 0.2 | 0.4 |
+| HP + exit | 0.2 | 0.4 | 46.2 |
+| Read | 1.4 | 4.6 | 8.6 |
+| Tint | 0.2 | 0.7 | 0.8 |
+| Canvas | 0.5 | 1.5 | 3.1 |
+| Write | 0.6 | 2.2 | 4.2 |
+| Crop | 0.9 | 2.0 | 4.5 |
+| Draw | 4.0 | 7.5 | 11.0 |
+
+Right-hand late Read appears to show 8.6 versus 8.7 in BATTLE TIME. Keep the small discrepancy unresolved. HP + exit accounts for 48.6% of late UNIT and 16.6% of late frame time. It is a residual after the marks checkpoint, including mhp(u), conditional bar drawing and exit/trace cleanup. The cause is unconfirmed. Proposed diagnostic only, pending John’s approval: time maximum HP lookup and bar drawing separately, count damaged units/bars, retain independent exit residual and record spikes versus typical frames. No optimisation or release approved.
 
 ### Xbox Series S · release #318 · results received
 

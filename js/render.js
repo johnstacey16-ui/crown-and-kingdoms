@@ -171,7 +171,12 @@ for(const it of L){
  else if(k===2&&timed&&typeof unitTrace!=='undefined'){
   unitTrace=GRAPHICS_TRACE.frame;
   if(unitTrace.unitParts)unitTrace.unitParts.last=ts;
-  try{drawUnit(o,selectedUnits,it[3])}finally{unitTrace.sourceKey=null;unitTrace=null}
+  try{drawUnit(o,selectedUnits,it[3])}finally{
+   const parts=unitTrace.unitParts;
+   const exitStart=parts?performance.now():0;
+   unitTrace.sourceKey=null;unitTrace=null;
+   if(parts)parts.teardown+=performance.now()-exitStart;
+  }
  }
  else if(k===2)drawUnit(o,selectedUnits,it[3]);
  else if(k===3)drawRelic(o);

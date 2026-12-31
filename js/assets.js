@@ -314,8 +314,11 @@ function closeBattleBitmaps(){
 }
 function beginBattleBitmaps(world){
  closeBattleBitmaps();
- if(UNIT_READ_MODE!=='bitmap')return;
- battleBitmaps={world,images:new Map(),bytes:0,status:'waiting',total:0};
+ // A bare ?hpBars=off also selects the bitmap baseline for this fixture.
+ const barsOff=typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'&&
+  new URLSearchParams(location.search).get('hpBars')==='off';
+ if(UNIT_READ_MODE!=='bitmap'&&(UNIT_READ_MODE||!barsOff))return;
+ battleBitmaps={world,barsOff,images:new Map(),bytes:0,status:'waiting',total:0};
 }
 function bitmapWorldActive(q){
  return q&&q.world===S&&perfTestMatch&&(mode==='pause'||mode==='play'||mode==='tree'||mode==='obj')&&
