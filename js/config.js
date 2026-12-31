@@ -62,6 +62,7 @@ Object.assign(U,{conq:{n:'Conquistador',hp:55,sp:1.3,dmg:16,rng:5.5,cd:3.2,arm:0
 /* Regional units use real authoritative unit kinds, not visual substitutions.
  * Painted atlases remain optional; procedural originals serve as fallback. */
 Object.assign(U,{
+ champi:{n:'Champi Scout',hp:35,sp:1,dmg:3,rng:.9,cd:2,sight:5,arm:0,cost:{f:50,g:25},t:42,c:'#a87951',r:9,age:0},
  eagle:{n:'Eagle Warrior',hp:55,sp:1.35,dmg:7,rng:.9,cd:2,arm:0,cost:{f:20,g:50},t:35,c:'#8f7846',r:9,age:2,bn:{mon:8,ram:3,mang:3,scor:3,bomb:3,treb:3,arc:2,xbow:2,skirm:2}},
  karambit:{n:'Karambit Warrior',hp:30,sp:1.2,dmg:7,rng:.9,cd:2,sight:3,arm:0,bn:{eagle:2,varangian:2,fireLancer:2},cost:{f:25,g:15},t:6,c:'#b5814e',r:8,age:2},
  genitour:{n:'Genitour',hp:50,sp:1.35,dmg:3,rng:4,minR:1,cd:3,delay:.5,ps:7,acc:.9,arm:0,mt:1,lk:'cavarch',sight:5,cost:{f:40,w:35},t:25,c:'#487e86',r:10,age:2},
@@ -281,6 +282,20 @@ function unitMaxHealth(kind,team,world=S,mercenary=false){
 const ELEPHANT_UNITS=new Set(['batele','ballistaEle','ele','eled']);
 const PAIKS_UNITS=new Set(['ratha','rathaM',...ELEPHANT_UNITS]);
 const DROMON_CIVILIZATIONS=Object.freeze([3,17,18,40,41]);
+// Pinned AoE II DE Champi line: paid research, not automatic age upgrades.
+const CHAMPI_RANKS=Object.freeze([
+ {name:'Champi Scout',speed:1,sight:5,pierce:2,trainTime:42,outpostTime:30,siege:2,shock:3,building:0},
+ {name:'Champi Runner',speed:1.1,sight:5,pierce:2,trainTime:34,outpostTime:25,siege:2,shock:1,building:0},
+ {name:'Champi Warrior',speed:1.1,sight:6,pierce:3,trainTime:26,outpostTime:20,siege:3,shock:1,building:2},
+ {name:'Elite Champi Warrior',speed:1.1,sight:6,pierce:4,trainTime:21,outpostTime:15,siege:3,shock:1,building:3}
+].map(Object.freeze));
+function champiTier(team,world=S){
+ const tech=world?.tech?.[team]||{};
+ return world?.civ?.[team]!==21?0:tech.eliteChampi?3:tech.champiWarrior?2:tech.champiRunner?1:0;
+}
+function champiCanBuildOutpost(unit,kind,world=S){
+ return unit?.k==='champi'&&kind==='outpost'&&world?.civ?.[unit.t]===21;
+}
 const REGIONAL_UNIT_ACCESS=Object.freeze([
  Object.freeze({unit:'fireLancer',civilizations:Object.freeze([10,24,28]),buildings:Object.freeze(['bar'])}),
  Object.freeze({unit:'rocketCart',civilizations:Object.freeze([10,24]),buildings:Object.freeze(['siege'])}),
@@ -291,7 +306,8 @@ const REGIONAL_UNIT_ACCESS=Object.freeze([
  Object.freeze({unit:'dromon',civilizations:DROMON_CIVILIZATIONS,buildings:Object.freeze(['dock'])}),
  Object.freeze({unit:'slinger',civilizations:Object.freeze([21]),buildings:Object.freeze(['rng'])}),
  Object.freeze({unit:'camel',civilizations:Object.freeze([2,3,4,8,9,13,22,23,39,43]),buildings:Object.freeze(['stable'])}),
- Object.freeze({unit:'eagle',civilizations:Object.freeze([19,20,21]),buildings:Object.freeze(['bar'])}),
+ Object.freeze({unit:'champi',civilizations:Object.freeze([21]),buildings:Object.freeze(['bar'])}),
+ Object.freeze({unit:'eagle',civilizations:Object.freeze([19,20]),buildings:Object.freeze(['bar'])}),
  Object.freeze({unit:'cavarch',civilizations:Object.freeze([2,3,4,8,9,10,11,12,13,16,17,18,22,23,24,25,27,28,29,30,31,32,43,44]),buildings:Object.freeze(['rng'])}),
  Object.freeze({unit:'mountedXbow',civilizations:Object.freeze([0,1,5,6,7,14,15,26,33,34,35,36]),buildings:Object.freeze(['rng'])}),
  Object.freeze({unit:'turtle',civilizations:Object.freeze([24]),buildings:Object.freeze(['dock'])}),
@@ -314,7 +330,7 @@ const BOMBARD_TOWER_CIVILIZATIONS=Object.freeze([3,5,9,10,14,15,24,26,28,30,32,3
 // must be purchased by builders after Castle Age, on both solo and online paths.
 const B={tc:{n:'Town Centre',s:3,hp:900,cost:{w:275,s:100},bt:1,age:2,tr:['vil'],rs:['loom','wheel','handcart','gath','carry'],atk:'tca'},house:{n:'House',s:2,hp:200,cost:{w:25},bt:12},
 lumber:{n:'Lumber Camp',s:2,hp:250,cost:{w:100},bt:15,rs:['axe','saw','twoManSaw']},mine:{n:'Mining Camp',s:2,hp:250,cost:{w:100},bt:15,rs:['gmine','smine','veinSurvey','quarryHaulage']},mill:{n:'Mill',s:2,hp:250,cost:{w:100},bt:15,rs:['coll','plow','crop']},farm:{n:'Farm',s:1,hp:480,cost:{w:60},bt:15},
-bar:{n:'Barracks',s:3,hp:500,cost:{w:150},bt:25,tr:['mil','spear','eagle','flemish','legionary','condottiero','varangian','fireLancer'],rs:['man','longs','twohand','champ','legionaryUpgrade','pike','halb','squires','arson','gambesons','eliteEagle','eliteVarangian','eliteFireLancer'],age:0},rng:{n:'Archery Range',s:3,hp:500,cost:{w:150},bt:25,tr:['arc','skirm','xbow','hcan','cavarch','mountedXbow','eled','slinger','genitour'],rs:['xbow','elsk','imperialSkirmisher','eliteGenitour','thumb','arb','heavyCavArch','heavyMountedXbow','cranequins','parthianTactics'],req:'bar',age:1},
+bar:{n:'Barracks',s:3,hp:500,cost:{w:150},bt:25,tr:['mil','spear','champi','eagle','flemish','legionary','condottiero','varangian','fireLancer'],rs:['man','longs','twohand','champ','legionaryUpgrade','pike','halb','squires','arson','gambesons','eliteEagle','eliteVarangian','eliteFireLancer','champiRunner','champiWarrior','eliteChampi'],age:0},rng:{n:'Archery Range',s:3,hp:500,cost:{w:150},bt:25,tr:['arc','skirm','xbow','hcan','cavarch','mountedXbow','eled','slinger','genitour'],rs:['xbow','elsk','imperialSkirmisher','eliteGenitour','thumb','arb','heavyCavArch','heavyMountedXbow','cranequins','parthianTactics'],req:'bar',age:1},
 stable:{n:'Stable',s:3,hp:500,cost:{w:150},bt:25,tr:['scout','camel','knight','batele','steppe','winged','shrivamsha','camelscout'],rs:['lcav','cavl','hcamel','imperialCamel','blood','husb','pala','savar','huss','wingedHussar','heavyBatele','eliteShrivamsha','eliteSteppe'],req:'bar',age:1},smith:{n:'Blacksmith',s:3,hp:400,cost:{w:150},bt:25,rs:['forging','ironCasting','blastFurnace','atkR','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3','atkR2','bodkin'],req:'bar',age:1},
 market:{n:'Market',s:3,hp:400,cost:{w:175},bt:25,tr:['cart'],rs:['caravan','guilds'],tx:1,age:1},palisade:{n:'Palisade Wall',s:1,hp:150,cost:{w:3},bt:3,age:0},wall:{n:'Stone Wall',s:1,hp:300,cost:{s:5},bt:3,age:1},dock:{n:'Dock',s:2,hp:600,cost:{w:150},bt:25,tr:['fish','gal','fire','demo','cgal','trn','cog','turtle','caravel','thirisadai','dromon','longship','hulk'],rs:['navalAtk','navalHull','galleon','fastFire','eliteCgal','eliteTurtle','eliteCaravel','eliteLongship','warHulk','carrack','fishingLines','gillnets','demolitionShip'],age:0,wat:1,atk:'dka'},siege:{n:'Siege Workshop',s:3,hp:500,cost:{w:200},bt:30,tr:['ram','mang','scor','bomb','houfnice','siegeTower','rocketCart'],rs:['siegeup','onager','siegeOnager','cappedRam','siegeRam','heavyScorp','houfniceUpgrade','heavyRocketCart'],req:'bar',age:2},univ:{n:'University',s:3,hp:550,cost:{w:200,s:50},bt:35,rs:['crane','mas','arch','slit','gtow','keep','fw','chem','bombardTower','ballistics','siegeEngineers','murderHoles','careening','dryDock','clinkerConstruction','carvelHull','heatedShot'],req:'smith',age:2},gate:{n:'Gate',s:1,hp:300,cost:{s:20},bt:6,age:1},outpost:{n:'Outpost',s:1,hp:150,cost:{w:25,s:10},bt:8,age:1},wonder:{n:'Wonder',s:4,hp:2400,cost:{f:400,w:600,g:600,s:600},bt:120,age:3},monastery:{n:'Monastery',s:3,hp:500,cost:{w:175,g:50},bt:30,tr:['mon'],rs:['devotion','faith','heresy','redemption','atonement','sanctity','fervor','blockPrinting','illumination','theocracy','herbalMedicine'],req:'bar',age:2},tower:{n:'Watch Tower',s:2,hp:400,cost:{w:50,s:100},bt:20,age:1,atk:'tw'},castle:{n:'Castle',s:4,hp:1400,cost:{w:200,s:350},bt:60,age:2,atk:'cs',tr:['knight','xbow','treb','petard'],rs:['cons','hoardings']}};
 B.feitoria={n:'Feitoria',s:3,hp:2700,cost:{g:350,s:300},bt:120,age:3,req:'market',pop:20,onlyCiv:26,
@@ -389,6 +405,9 @@ axe:{n:'Double-bit Axe',cost:{f:100,w:50},t:25,age:0},saw:{n:'Bow Saw',cost:{f:1
 eliteFireLancer:{n:'Elite Fire Lancer',cost:{f:750,g:400},t:50,age:3,hpb:{fireLancer:20},atkb:{fireLancer:1},armor:{m:1,p:1},sight:6,trainingTime:25,chargeDamage:4,chargeRange:5,chargeTargets:3},
 heavyRocketCart:{n:'Heavy Rocket Cart',cost:{w:800,g:600},t:75,age:3,hpb:{rocketCart:20},range:1,armor:{p:2},sight:10,projectiles:10,cd:5.35,spl:1.25},
 eliteVarangian:{n:'Elite Varangian Guard',cost:{f:750,g:475},t:30,age:3,hpb:{varangian:10},atkb:{varangian:4},armor:{p:1},sight:6},
+champiRunner:{n:'Champi Runner',cost:{f:90,g:60},t:40,age:1,hpb:{champi:5},atkb:{champi:2}},
+champiWarrior:{n:'Champi Warrior',cost:{f:150,g:175},t:50,age:2,pre:'champiRunner',hpb:{champi:15},atkb:{champi:4}},
+eliteChampi:{n:'Elite Champi Warrior',cost:{f:650,g:450},t:50,age:3,pre:'champiWarrior',hpb:{champi:10},atkb:{champi:2}},
 eliteEagle:{n:'Elite Eagle Warrior',cost:{f:800,g:500},t:40,age:3,hpb:{eagle:5},atkb:{eagle:2}},
 imperialCamel:{n:'Imperial Camel Rider',cost:{f:1000,g:500},t:125,age:3,pre:'hcamel',hpb:{camel:20},atkb:{camel:1}},
 heavyMountedXbow:{n:'Heavy Mounted Crossbowman',cost:{f:1000,g:650},t:50,age:3,hpb:{mountedXbow:10},atkb:{mountedXbow:1},trainingTime:30,civilizations:[0,1,5,6,14,34,35]},

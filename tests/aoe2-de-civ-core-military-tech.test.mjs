@@ -20,7 +20,7 @@ const EXPECTED=Object.freeze({
  Khmer:'mltphvaesku',Hindustanis:'mltcpvesu',Spanish:'mltcphvaeskdu',
  Italians:'mltcpvaesku',Slavs:'mltcphvaesku',Huns:'mltphvaeskdu',
  Goths:'mltcphvaesku',Aztecs:'mltcpe',Mayans:'mltphe',
- Incas:'mltcphe',Ethiopians:'mltphvaesku',Malians:'mltcpvaesk',
+ Incas:'phe',Ethiopians:'mltphvaesku',Malians:'mltcpvaesk',
  Koreans:'mltcphvaesku',Magyars:'mltcphvaeskdu'
 });
 const TECHS=Object.freeze({
