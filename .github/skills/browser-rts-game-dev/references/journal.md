@@ -15,7 +15,6 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 [25 December records](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/e5d87bdff65c336a01db002d06e1f72b21944dc8/.github/skills/browser-rts-game-dev/references/journal.md) cover queued units, dismounted ranks and starting bonuses. Check both seats and reserve paid population.
 
-2026-12-30 · 7a9af6ea. Recheck available forces at confirmation. Fit multi-line commands without changing buttons.
 
 ## 2026-12-27 — Ranged research
 
@@ -116,3 +115,5 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · Tupi pairs reserve 1 exact population and charge once, then release 2 half-slot units only when both exits are clear. Live refunds share the paid cost; timed combat effects share the death finalizer and persist in save/hash. Source restrictions and bounded provisional tuning stay explicit.
 
 2026-12-31 · Danes: loot once at destruction, food bonus on deposit; targeted torch and wound bonus survive save/hash. Record source gaps.
+
+2026-12-31 · Saxons: use projected live structures for discounts; preserve dropsite grant and javelin cooldown in save/hash.

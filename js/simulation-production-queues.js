@@ -27,8 +27,12 @@ function unitTrainingUnlock(b,kind,world=S){
   pre&&!techs?.[team]?.[pre]?'Requires '+TE[pre].n:'';
  return {age:requiredAge,pre,state:reason?'locked':'available',reason};
 }
-function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip){
- const cost=baseUnitTrainingCost(team,kind,civs,techs,ages,dip);
+function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip,world=S){
+ let cost=baseUnitTrainingCost(team,kind,civs,techs,ages,dip);
+ if(civs?.[team]===49&&(INFARM.has(kind)||ARCHARM.has(kind)&&!isMountedUnit(kind)&&!U[kind]?.sh)){
+  const centres=(world?.bs||[]).filter(b=>b.t===team&&b.done&&b.hp>0&&(b.k==='tc'||b.k==='castle')).length;
+  const rate=1-.05*Math.min(4,centres);cost=Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*rate)]));
+ }
  const ally=civs?.some((id,i)=>id===45&&techs?.[i]?.ut45p&&(i===team||dip?.[team]?.[i]==='ally'));
  const discount=ally&&(kind==='bolas'||kind===CIV[civs?.[team]]?.uu);
  return discount?Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*.85)])):cost;

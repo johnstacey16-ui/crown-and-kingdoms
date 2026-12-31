@@ -399,6 +399,7 @@ function paintUnit(g,k,tc,st,fr,elite=false){
  if(k==='ratha'||k==='rathaM'){paintRatha(g,k,tc,st,fr);return}
  if(U[k].sh)shp(g,k,tc,st,fr,elite);else if(k==='ram'||k==='mang'||k==='scor'||k==='treb'||k==='bomb'||k==='cart'||k==='wagon'||k==='orgun'||k==='husswagon'||k==='houfnice')sgp(g,k,tc,st,fr);else if(U[k].mt||k==='scout'||k==='knight'||k==='camel'||k==='mgd'||k==='cata'||k==='ele'||k==='mamel'||k==='eled'||k==='conq')mnt(g,k,tc,st,fr);else man(g,k,tc,st,fr)}
 Object.assign(MP,{
+ hearth:{cloth:'#817851',pant:'#4f4939',helm:'helm',wpn:'sword',shield:'round',mail:1,tab:1,cape:'#9d7049'},
  jomsviking:{cloth:'#708896',pant:'#4f4537',helm:'helm',wpn:'spear',shield:'round',mail:1,tab:1,cape:'#765134'},
  blackwood:{cloth:'#c89a48',pant:'#4d4931',helm:'band',wpn:'bow',cape:'#536f45',tab:1},
  ibirapema:{cloth:'#76904a',pant:'#4b3832',helm:'band',wpn:'ibiraClub',cape:'#b56a42',tab:1},
