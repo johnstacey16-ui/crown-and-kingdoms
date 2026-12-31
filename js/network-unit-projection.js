@@ -37,6 +37,7 @@
       if(e.mercKipchak||researched&&researched(e.k,e.t,world))visual.elite=true;
       if(e.k==='jian'&&e.hp<45)visual.broken=true;
       if(e.k==='hulk')visual.hulkTier=hulkTier(e.t,world);
+      if(e.k==='demo'&&demolitionLineActive(world.civ?.[e.t]))visual.demoTier=demolitionTier(e.t,world);
       return visual;
     };
     const architecture=b=>Number.isInteger(world.age?.[b.t])&&world.age[b.t]>=0&&world.age[b.t]<4?{architectureAge:world.age[b.t]}:{};

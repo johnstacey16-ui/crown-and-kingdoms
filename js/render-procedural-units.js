@@ -277,6 +277,17 @@ if(k==='turtle'){
  g.fillStyle='#2b3032';g.fillRect(13,-20,11,4);
  if(st===2&&fr){g.fillStyle='#ffcc69';g.beginPath();g.arc(27,-18,4,0,7);g.fill()}
 }
+else if(k==='demo'){
+ const rank=Math.max(0,Math.min(2,Number(elite)-1||0)),deck=rank===0?-12:rank===1?-17:-21;
+ pg(g,[[-21,deck],[-16,deck-4],[19,deck-4],[24,deck], [18,-7],[-18,-7]],lin(g,0,deck-4,0,-6,'#c49a62','#674329'),E,1);
+ g.fillStyle=tc;g.fillRect(-19,deck+2,38,3);
+ for(const x of rank===0?[-10,8]:rank===1?[-14,0,14]:[-16,-5,6,17]){
+  g.fillStyle='#956b3c';g.strokeStyle='#352921';g.lineWidth=1;
+  g.beginPath();g.ellipse(x,deck-5,5,7,0,0,7);g.fill();g.stroke();
+  g.fillStyle='#d7b47b';g.fillRect(x-5,deck-7,10,2);
+ }
+ if(rank===2){g.fillStyle='#a79d88';g.fillRect(-22,-11,44,2);pg(g,[[-18,deck-11],[-12,deck-24],[-6,deck-11]],tc,E,.8);}
+}
 else if(k==='hulk'){
  const rank=Number(elite),boom=st===2&&fr?8:0;
  pg(g,[[-26,-11],[-22,-22],[-14,-22],[-12,-15],[15,-15],[19,-23],[25,-23],[28,-12],[18,-4],[-19,-4]],

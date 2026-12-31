@@ -556,7 +556,7 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  // Chemistry is a real training prerequisite, also for authenticated peers.
  if(b.k==='dock'){
   const id=civs?.[b.t];
-  return eligible.filter(k=>(!(CATAPULT_GALLEON_CIVILIZATIONS.includes(id)||[51,53,54,55].includes(id))||k!=='cgal')&&(![7,26,48,49,50].includes(id)||k!=='demo')&&
+  return eligible.filter(k=>(!(CATAPULT_GALLEON_CIVILIZATIONS.includes(id)||[51,53,54,55].includes(id))||k!=='cgal')&&(k!=='demo'||demolitionLineActive(id))&&
    (k!=='cgal'||!DROMON_CIVILIZATIONS.includes(id)&&!!techs?.[b.t]?.chem));
  }
  return eligible;
@@ -1164,11 +1164,11 @@ const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civ
   (k!=='gambesons'||GAMBESONS_CIVS.has(c?.n))&&
   (k!=='parthianTactics'||PARTHIAN_TACTICS_CIVILIZATIONS.has(c?.n))&&
   (index===27||index===28||[47,49,50,51,52,53,55].includes(index)&&k==='twoManSaw'||index===44&&k!=='twoManSaw'||naval&&['fishingLines','gillnets'].includes(k)||!['twoManSaw','fishingLines','gillnets'].includes(k))&&
-  (naval||!['careening','dryDock','clinkerConstruction','carvelHull','demolitionShip','heatedShot'].includes(k))&&
+  (naval||!['careening','dryDock','clinkerConstruction','carvelHull','heatedShot'].includes(k))&&
   (!naval||!['galleon','fastFire','navalAtk','navalHull'].includes(k))&&
   (k!=='dryDock'||!naval||[7,21,27,46,47,48,49,50,53,55].includes(index))&&
   (k!=='carvelHull'||[7,27,45,48,50,51,52,53,54,55].includes(index))&&
-  (k!=='demolitionShip'||![7,48,49,50].includes(index))&&(k!=='clinkerConstruction'||index!==49)&&
+  (k!=='demolitionShip'||demolitionLineActive(index))&&(k!=='heavyDemolition'||HEAVY_DEMOLITION_CIVS.includes(index))&&(k!=='clinkerConstruction'||index!==49)&&
   (k!=='heatedShot'||![45,46].includes(index)));
  const allowed=c&&CIV_ARCHERY_RESEARCH[c.n];
  const available=b.k==='rng'&&allowed!==undefined

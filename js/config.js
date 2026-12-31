@@ -215,10 +215,19 @@ const BURMESE_WARSHIPS=Object.freeze({
   {name:'Fast Fire Ship',buildingBonus:3,hp:140,damage:4,range:2.5,reload:.25,sight:6,speed:1.56,meleeArmor:3,pierceArmor:7,trainTime:27}
  ])
 });
-// Update 188329 units 1104 and 527. This line upgrades independently of mainline warships.
+// Update 188329 units 1104, 527 and 528. Demolition ranks ignore mainline warship research.
+const NO_DEMOLITION_LINE=Object.freeze([7,26,48,49,50]);
+const HEAVY_DEMOLITION_CIVS=Object.freeze([0,1,2,3,4,5,6,8,9,10,14,17,18,20,23,28,34,37,39,41,43,46,51,53,55]);
+function demolitionLineActive(id){return Number.isInteger(id)&&id>=0&&id<56&&!NO_DEMOLITION_LINE.includes(id)}
+function demolitionTier(team,world=S){
+ const id=world?.civ?.[team],tech=world?.tech?.[team];
+ if(!demolitionLineActive(id)||!tech?.demolitionShip)return 0;
+ return HEAVY_DEMOLITION_CIVS.includes(id)&&tech.heavyDemolition?2:1;
+}
 const BURMESE_DEMOLITION=Object.freeze([
  Object.freeze({name:'Demolition Raft',hp:40,damage:75,buildingBonus:180,blast:2.5,sight:6,speed:1.42,meleeArmor:0,pierceArmor:0,trainTime:45}),
- Object.freeze({name:'Demolition Ship',hp:50,damage:95,buildingBonus:220,blast:3,sight:6,speed:1.52,meleeArmor:1,pierceArmor:0,trainTime:31})
+ Object.freeze({name:'Demolition Ship',hp:50,damage:95,buildingBonus:220,blast:3,sight:6,speed:1.52,meleeArmor:1,pierceArmor:0,trainTime:31}),
+ Object.freeze({name:'Heavy Demolition Ship',hp:70,damage:120,buildingBonus:280,blast:3.25,sight:6,speed:1.52,meleeArmor:2,pierceArmor:0,trainTime:31})
 ]);
 // Update 188329 naval artillery. The existing Elite research grants the HP delta.
 const BURMESE_CANNON_GALLEON=Object.freeze({
@@ -256,7 +265,7 @@ function burmeseWarshipProfile(kind,team,world=S){
  if(kind==='trn'&&navalOverhaulActive(world?.civ?.[team]))return BURMESE_TRANSPORT;
  if(kind==='cgal'&&world?.civ?.[team]===27)return world.tech?.[team]?.eliteCgal?
   BURMESE_ELITE_CANNON_GALLEON:BURMESE_CANNON_GALLEON;
- if(kind==='demo'&&navalOverhaulActive(world?.civ?.[team]))return BURMESE_DEMOLITION[world.tech?.[team]?.demolitionShip?1:0];
+ if(kind==='demo'&&demolitionLineActive(world?.civ?.[team]))return BURMESE_DEMOLITION[demolitionTier(team,world)];
  return navalOverhaulActive(world?.civ?.[team])?burmeseMainlineHull(kind,burmeseWarshipTier(team,world),world.civ[team]):null;
 }
 function transportCapacity(unit,world=S){
@@ -391,7 +400,7 @@ const B={tc:{n:'Town Centre',s:3,hp:900,cost:{w:275,s:100},bt:1,age:2,tr:['vil']
 lumber:{n:'Lumber Camp',s:2,hp:250,cost:{w:100},bt:15,rs:['axe','saw','twoManSaw']},mine:{n:'Mining Camp',s:2,hp:250,cost:{w:100},bt:15,rs:['gmine','smine','veinSurvey','quarryHaulage']},mill:{n:'Mill',s:2,hp:250,cost:{w:100},bt:15,rs:['coll','plow','crop','domestication','pastoralism','transhumance']},farm:{n:'Farm',s:1,hp:480,cost:{w:60},bt:15},
 bar:{n:'Barracks',s:3,hp:500,cost:{w:150},bt:25,tr:['mil','spear','champi','templeGuard','ibirapema','eagleScout','eagle','flemish','legionary','condottiero','varangian','fireLancer','jian'],rs:['man','longs','twohand','champ','legionaryUpgrade','pike','halb','squires','arson','gambesons','eagleWarrior','eliteEagle','eliteVarangian','eliteFireLancer','champiRunner','champiWarrior','eliteChampi','eliteTempleGuard','eliteIbirapema'],age:0},rng:{n:'Archery Range',s:3,hp:500,cost:{w:150},bt:25,tr:['arc','skirm','xbow','hcan','cavarch','mountedXbow','eled','slinger','genitour','bolas','grenadier','xianbei'],rs:['xbow','elsk','imperialSkirmisher','eliteGenitour','thumb','arb','heavyCavArch','heavyMountedXbow','cranequins','parthianTactics','eliteBolas'],req:'bar',age:1},
 stable:{n:'Stable',s:3,hp:500,cost:{w:150},bt:25,tr:['scout','camel','knight','batele','steppe','winged','shrivamsha','camelscout','heiGuang'],rs:['lcav','cavl','hcamel','imperialCamel','blood','husb','pala','savar','huss','wingedHussar','heavyBatele','eliteShrivamsha','eliteSteppe','heavyHeiGuang'],req:'bar',age:1},smith:{n:'Blacksmith',s:3,hp:400,cost:{w:150},bt:25,rs:['forging','ironCasting','blastFurnace','atkR','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3','atkR2','bodkin'],req:'bar',age:1},
-market:{n:'Market',s:3,hp:400,cost:{w:175},bt:25,tr:['cart'],rs:['caravan','guilds'],tx:1,age:1},palisade:{n:'Palisade Wall',s:1,hp:150,cost:{w:3},bt:3,age:0},wall:{n:'Stone Wall',s:1,hp:300,cost:{s:5},bt:3,age:1},dock:{n:'Dock',s:2,hp:600,cost:{w:150},bt:25,tr:['fish','gal','fire','demo','cgal','trn','cog','turtle','caravel','thirisadai','dromon','longship','hulk','catapultGalleon','louChuan'],rs:['navalAtk','navalHull','galleon','fastFire','eliteCgal','eliteTurtle','eliteCaravel','eliteLongship','warHulk','carrack','fishingLines','gillnets','demolitionShip'],age:0,wat:1,atk:'dka'},siege:{n:'Siege Workshop',s:3,hp:500,cost:{w:200},bt:30,tr:['ram','mang','scor','bomb','houfnice','siegeTower','rocketCart','warChariot'],rs:['siegeup','onager','siegeOnager','cappedRam','siegeRam','heavyScorp','houfniceUpgrade','heavyRocketCart'],req:'bar',age:2},univ:{n:'University',s:3,hp:550,cost:{w:200,s:50},bt:35,rs:['crane','mas','arch','slit','gtow','keep','fw','chem','bombardTower','ballistics','siegeEngineers','murderHoles','careening','dryDock','clinkerConstruction','carvelHull','heatedShot'],req:'smith',age:2},gate:{n:'Gate',s:1,hp:300,cost:{s:20},bt:6,age:1},outpost:{n:'Outpost',s:1,hp:150,cost:{w:25,s:10},bt:8,age:1},wonder:{n:'Wonder',s:4,hp:2400,cost:{f:400,w:600,g:600,s:600},bt:120,age:3},monastery:{n:'Monastery',s:3,hp:500,cost:{w:175,g:50},bt:30,tr:['mon','templeGuard'],rs:['eliteTempleGuard','devotion','faith','heresy','redemption','atonement','sanctity','fervor','blockPrinting','illumination','theocracy','herbalMedicine'],req:'bar',age:2},tower:{n:'Watch Tower',s:2,hp:400,cost:{w:50,s:100},bt:20,age:1,atk:'tw'},castle:{n:'Castle',s:4,hp:1400,cost:{w:200,s:350},bt:60,age:2,atk:'cs',tr:['knight','xbow','treb','petard','mountedTreb','tractionTreb','liuBei','caoCao','sunJian'],rs:['cons','hoardings']}};
+market:{n:'Market',s:3,hp:400,cost:{w:175},bt:25,tr:['cart'],rs:['caravan','guilds'],tx:1,age:1},palisade:{n:'Palisade Wall',s:1,hp:150,cost:{w:3},bt:3,age:0},wall:{n:'Stone Wall',s:1,hp:300,cost:{s:5},bt:3,age:1},dock:{n:'Dock',s:2,hp:600,cost:{w:150},bt:25,tr:['fish','gal','fire','demo','cgal','trn','cog','turtle','caravel','thirisadai','dromon','longship','hulk','catapultGalleon','louChuan'],rs:['navalAtk','navalHull','galleon','fastFire','eliteCgal','eliteTurtle','eliteCaravel','eliteLongship','warHulk','carrack','fishingLines','gillnets','demolitionShip','heavyDemolition'],age:0,wat:1,atk:'dka'},siege:{n:'Siege Workshop',s:3,hp:500,cost:{w:200},bt:30,tr:['ram','mang','scor','bomb','houfnice','siegeTower','rocketCart','warChariot'],rs:['siegeup','onager','siegeOnager','cappedRam','siegeRam','heavyScorp','houfniceUpgrade','heavyRocketCart'],req:'bar',age:2},univ:{n:'University',s:3,hp:550,cost:{w:200,s:50},bt:35,rs:['crane','mas','arch','slit','gtow','keep','fw','chem','bombardTower','ballistics','siegeEngineers','murderHoles','careening','dryDock','clinkerConstruction','carvelHull','heatedShot'],req:'smith',age:2},gate:{n:'Gate',s:1,hp:300,cost:{s:20},bt:6,age:1},outpost:{n:'Outpost',s:1,hp:150,cost:{w:25,s:10},bt:8,age:1},wonder:{n:'Wonder',s:4,hp:2400,cost:{f:400,w:600,g:600,s:600},bt:120,age:3},monastery:{n:'Monastery',s:3,hp:500,cost:{w:175,g:50},bt:30,tr:['mon','templeGuard'],rs:['eliteTempleGuard','devotion','faith','heresy','redemption','atonement','sanctity','fervor','blockPrinting','illumination','theocracy','herbalMedicine'],req:'bar',age:2},tower:{n:'Watch Tower',s:2,hp:400,cost:{w:50,s:100},bt:20,age:1,atk:'tw'},castle:{n:'Castle',s:4,hp:1400,cost:{w:200,s:350},bt:60,age:2,atk:'cs',tr:['knight','xbow','treb','petard','mountedTreb','tractionTreb','liuBei','caoCao','sunJian'],rs:['cons','hoardings']}};
 B.feitoria={n:'Feitoria',s:3,hp:2700,cost:{g:350,s:300},bt:120,age:3,req:'market',pop:20,onlyCiv:26,
  sight:6,armor:{m:3,p:10},masonryMultiplier:1.1,structureTechArmor:true,repairRate:12.5};
 B.krepost={n:'Krepost',s:3,hp:2600,cost:{s:350},bt:150,age:2,tr:['konnik'],rs:[],atk:'cs',onlyCiv:29};
@@ -492,6 +501,7 @@ guilds:{n:'Guilds',cost:{f:300,g:200},t:50,age:3},
 fishingLines:{n:'Fishing Lines',cost:{f:50,w:100},t:20,age:1},
 gillnets:{n:'Gillnets',cost:{f:100,w:125},t:30,age:2,pre:'fishingLines'},
 demolitionShip:{n:'Demolition Ship',cost:{w:25,g:75},t:20,age:2,fx:team=>upgradeBurmeseDemolition(team)},
+heavyDemolition:{n:'Heavy Demolition Ship',cost:{w:250,g:300},t:50,age:3,pre:'demolitionShip',fx:team=>upgradeBurmeseDemolition(team)},
 clinkerConstruction:{n:'Clinker Construction',cost:{f:150,w:100},t:50,age:2},
 carvelHull:{n:'Carvel Hull',cost:{f:350,w:200},t:60,age:3,pre:'clinkerConstruction'},
 warHulk:{n:'Medium Warships',cost:{w:150,g:100},t:50,age:2,hpb:{hulk:25},fx:t=>upgradeBurmeseWarships(t)},

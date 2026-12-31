@@ -185,7 +185,7 @@ const TREE_EFFECTS={
  eliteSteppe:'+15 base HP, +3 attack, +1 pierce armour. Trains in 20s before bonuses.',
  eliteLongbowman:'+5 HP, +1 attack, +1 range and +1 pierce armour.',
  sanctity:'Monks and Warrior Priests gain 15 HP.',gath:'Workers gather 25% faster.',carry:'Workers carry 5 more resources.',
- demolitionShip:'Demolition Ships gain HP.',ordonnanceCompanies:'Mounted Crossbowmen cost 40% less gold.',ut2p:'Siege Workshop units move 50% faster.',
+ demolitionShip:'Demolition Rafts become stronger Demolition Ships.',heavyDemolition:'Demolition Ships gain HP, attack, hull armour and blast radius.',ordonnanceCompanies:'Mounted Crossbowmen cost 40% less gold.',ut2p:'Siege Workshop units move 50% faster.',
  ut13p:'Reduces the market fee to 10%.',ut15p:'Hand Cannoneer shots hit units behind the target.',
  ut24:'Turtle Ships gain 1 range and fire extra rockets.',eliteKonnik:'Mounted and dismounted Konniks gain HP and attack.',
  ut38p:'Villagers and Monks use 10% less population.',eliteRatha:'Both Ratha modes gain HP and attack.',

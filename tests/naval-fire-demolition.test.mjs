@@ -21,7 +21,7 @@ function fixture(){
  return code=>sandbox.runShip(code);
 }
 
-test('Fire and Demolition Ships are separately trainable in Castle Age using ordinary paid queues',()=>{
+test('Fire Ships and Demolition Rafts are separately trainable through ordinary paid queues',()=>{
  const {U,B,TE}=catalogue;
  assert.deepEqual(json(B.dock.tr.slice(0,7)),['fish','gal','fire','demo','cgal','trn','cog']);
  assert.ok(B.dock.tr.includes('turtle'),'regional ships extend rather than replace naval roster');
@@ -35,13 +35,14 @@ test('Fire and Demolition Ships are separately trainable in Castle Age using ord
  assert.equal(TE.navalAtk.atkb.fire,3);
  const c=fixture();
  c('S.age[0]=1');
- assert.equal(c("train(dock,'fire')"),false,'cannot train before Castle Age');
+ assert.equal(c("train(dock,'fire')"),false,'legacy Fire Ship cannot train before Castle Age');
+ assert.equal(c("unitTrainingUnlock(dock,'demo').state"),'available','Demolition Raft unlocks in Feudal Age');
  c('S.age[0]=2');
  const wood=c('S.res[0].w'),gold=c('S.res[0].g');
  assert.equal(c("train(dock,'fire')"),true);
  assert.equal(c("train(dock,'demo')"),true);
- assert.equal(c('S.res[0].w'),wood-U.fire.cost.w-U.demo.cost.w);
- assert.equal(c('S.res[0].g'),gold-U.fire.cost.g-U.demo.cost.g);
+ assert.equal(c('S.res[0].w'),wood-U.fire.cost.w-45);
+ assert.equal(c('S.res[0].g'),gold-U.fire.cost.g-80);
  assert.equal(c("JSON.stringify(dock.q.map(q=>q.k))"),'["fire","demo"]');
  assert.equal(c("train(enemyDock,'demo')"),true,'each kingdom pays from its own resources');
 });
@@ -83,7 +84,7 @@ test('Demolition attack order is target-gated, and allies cannot trigger explosi
  c("globalThis.bomber=addU(0,'demo',40.5,40.5);globalThis.enemy=addU(1,'gal',45.5,40.5);globalThis.ally=addU(0,'gal',41,40.5)");
  c("bomber.o='a';bomber.tg=enemy;bomber.cd=0");
  assert.equal(c('detonateShip(bomber)'),false,'out-of-range attack cannot explode');
- assert.equal(c('bomber.hp'),70);
+ assert.equal(c('bomber.hp'),40);
  c('bomber.tg=ally');
  assert.equal(c('detonateShip(bomber)'),false,'allied target cannot trigger explosion');
  c('bomber.tg=enemy;enemy.x=41.5;enemy.ld={};');
@@ -144,4 +145,50 @@ test('Saracen Galleys fire 25% faster in live combat as the Galley line advances
  }
  for(const kind of ['fire','cgal','trn'])
   assert.equal(c(`attackReload({k:'${kind}',t:0})`),c(`attackReload({k:'${kind}',t:1})`),kind);
+});
+
+test('All 56 civilizations use the source Demolition line availability and exact Imperial rank cohort',()=>{
+ const c=fixture();
+ const excluded=[7,26,48,49,50],heavy=[0,1,2,3,4,5,6,8,9,10,14,17,18,20,23,28,34,37,39,41,43,46,51,53,55];
+ for(let id=0;id<56;id++){
+  c(`S.civ[0]=${id};S.age[0]=3;S.tech[0]={}`);
+  assert.equal(c("trOf(dock).includes('demo')"),!excluded.includes(id));
+  assert.equal(c("rsOf(dock).includes('demolitionShip')"),!excluded.includes(id));
+  assert.equal(c("rsOf(dock).includes('heavyDemolition')"),heavy.includes(id));
+ }
+});
+
+test('Paid Demolition Ship and Heavy Demolition ranks preserve wounds, paid orders and current saves',()=>{
+ const c=fixture();
+ c("S.civ=[55,54];S.age=[1,3];globalThis.ship=addU(0,'demo',31.5,30.5);ship.hp-=7;globalThis.foe=addU(1,'demo',37,35);globalThis.second=addB(0,'dock',16,20,true)");
+ const profile=()=>json(c("JSON.stringify([unitName('demo',0),ship.hp,mhp(ship),unitBaseAttack('demo',0),combatArmor(ship,'m'),unitSpeed(ship),unitSight(ship),burmeseWarshipProfile('demo',0).blast,unitTrainingWork('demo',0)])"));
+ assert.deepEqual(JSON.parse(profile()),['Demolition Raft',33,40,75,0,1.42,6,2.5,45]);
+ assert.equal(c("train(second,'demo')"),true);const price=json(c('second.q[0].paidCost'));
+ assert.deepEqual(price,{w:45,g:80});
+ assert.equal(c("research(dock,'demolitionShip')"),false);
+ c('S.age[0]=3');assert.equal(c("research(dock,'heavyDemolition')"),false,'paid Castle prerequisite required');
+ c('S.age[0]=2');assert.equal(c("research(dock,'demolitionShip')"),true);c('upB(dock,21)');
+ assert.deepEqual(JSON.parse(profile()),['Demolition Ship',43,50,95,1,1.52,6,3,31]);
+ assert.equal(c("research(dock,'heavyDemolition')"),false,'Imperial age required');
+ c('S.age[0]=3');const wood=c('S.res[0].w'),gold=c('S.res[0].g');
+ assert.equal(c("research(dock,'heavyDemolition')"),true);
+ assert.equal(c('S.res[0].w'),wood-250);assert.equal(c('S.res[0].g'),gold-300);
+ assert.equal(c('dock.rs.t'),50);c('upB(dock,51)');
+ assert.deepEqual(JSON.parse(profile()),['Heavy Demolition Ship',63,70,120,2,1.52,6,3.25,31]);
+ assert.deepEqual(json(c('second.q[0].paidCost')),price);assert.equal(c('second.q[0].t'),45);
+ assert.equal(c("unitName('demo',1)"),'Demolition Raft');
+ assert.equal(c("saveG(false,'demoRanks')&&loadG(false,'demoRanks')"),true);
+ assert.ok(c("S.us.some(u=>u.k==='demo'&&u.t===0&&u.hp===63&&mhp(u)===70)"));
+ assert.ok(c("S.bs.some(b=>b.k==='dock'&&b.t===0&&b.q[0]?.t===45&&b.q[0]?.paidCost.w===45)"));
+});
+
+test('Heavy Demolition blast uses upgraded profile and never damages allies or hits twice',()=>{
+ const c=fixture();
+ c("S.civ=[55,54];S.age=[3,3];S.tech[0]={demolitionShip:1,heavyDemolition:1};globalThis.ship=addU(0,'demo',40.5,40.5);globalThis.target=addU(1,'gal',41.5,40.5);target.hp=1000;globalThis.edge=addU(1,'gal',43.7,40.5);edge.hp=1000;globalThis.outside=addU(1,'gal',43.9,40.5);outside.hp=1000;globalThis.ally=addU(0,'gal',42,40.5);ally.hp=1000;ship.o='a';ship.tg=target;ship.cd=0");
+ assert.equal(c('detonateShip(ship)'),true);
+ assert.equal(c('1000-target.hp'),120);
+ assert.equal(c('1000-edge.hp'),120);
+ assert.equal(c('outside.hp'),1000);
+ assert.equal(c('ally.hp'),1000);
+ assert.equal(c('detonateShip(ship)'),false);
 });

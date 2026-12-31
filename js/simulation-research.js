@@ -98,7 +98,8 @@ function upgradeBurmeseWarships(team){
  }
 }
 function upgradeBurmeseDemolition(team){
- const healthGain=BURMESE_DEMOLITION[1].hp-BURMESE_DEMOLITION[0].hp;
+ const tier=demolitionTier(team);if(!tier)return;
+ const healthGain=BURMESE_DEMOLITION[tier].hp-BURMESE_DEMOLITION[tier-1].hp;
  for(const unit of S.us)if(unit.t===team&&unit.k==='demo'&&unit.hp>0)unit.hp+=healthGain;
 }
 function researchEffectiveAge(b,k,civs=S?.civ){

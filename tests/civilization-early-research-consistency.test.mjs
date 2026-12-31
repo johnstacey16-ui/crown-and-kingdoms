@@ -873,8 +873,8 @@ test('Malian miners deposit ten percent extra gold once on successful return wit
 test('Korean soldiers and warships discount only wood while Magyar Scouts retain the food discount across upgrades',()=>{
  const run=uiGame();
  run("S.civ=[24,25];S.age=[3,3];S.tech[1]={lcav:1,huss:1}");
- for(const [kind,wood] of Object.entries({spear:13,arc:13,xbow:13,skirm:18,cavarch:20,wagon:100,gal:72,fire:60,demo:56,cgal:160,turtle:152})){
-  const base=snapshot(run,"U."+kind+".cost");
+ for(const [kind,wood] of Object.entries({spear:13,arc:13,xbow:13,skirm:18,cavarch:20,wagon:100,gal:72,fire:60,demo:36,cgal:160,turtle:152})){
+  const base=kind==='demo'?{w:45,g:80}:snapshot(run,"U."+kind+".cost");
   assert.deepEqual(snapshot(run,"unitTrainingCost(0,'"+kind+"')"),{...base,w:wood},kind);
   assert.deepEqual(snapshot(run,"unitTrainingCost(1,'"+kind+"')"),base);
  }
