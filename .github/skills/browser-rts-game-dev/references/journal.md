@@ -137,3 +137,6 @@ Count incoming occupants. Recheck danger.
 2026-12-29 · f51e7f6 base. Test lost siege targets mid-flight and blast distance to building edges.
 
 2026-12-31 · eef9d80 base. Separate pending draws from completed RAF intervals. Compare speculative tint work by stage to detect costs shifted into later demand draws.
+
+
+31 December 2026 · Based on 0c3d47b. After three D3D11 Texture2D allocation failures, isolate context creation for retained troop tints and crops. Report requests and acknowledged attributes separately. Only physical tests and Edge logs can establish whether crashes stop.
