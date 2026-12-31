@@ -378,7 +378,14 @@ try{
      ctx.save();ctx.translate(x+80,y+65+team*60);const scale=kind==='caravanserai'?.31:.65;ctx.scale(scale,scale);
      if(kind)paintBld(ctx,kind,B[kind].s,teamColor(team),1,0);
      else paintUnit(ctx,names[i],teamColor(team),0,0);
-     ctx.restore();fallbacks++;fallbackKeys.push(names[i]+'/'+team);
+     ctx.restore();
+     // Verify both team renders actually changed pixels in their own cell.
+     const pixels=ctx.getImageData(x+8,y+20+team*60,144,54).data;
+     let ink=0;
+     for(let j=0;j<pixels.length;j+=4)
+      if(pixels[j]!==21||pixels[j+1]!==35||pixels[j+2]!==43)ink++;
+     if(ink<8)throw Error('Empty procedural sprite '+names[i]+'/'+team);
+     fallbacks++;fallbackKeys.push(names[i]+'/'+team);
     }
     count++;
    }
@@ -388,7 +395,11 @@ try{
  });
  assert.ok(contact.icons>=69,'the expanded roster includes the original painted units/buildings');
  assert.equal(contact.sprites,contact.icons*2,'every roster member renders for both teams');
- assert.deepEqual(contact.fallbackKeys,[],'both teams use painted base art for the full contact sheet');
+ // These seven regional units have dedicated procedural art. All other
+ // contact sheet entries still require atlas art on both teams.
+ const regional=['karambit','genitour','camelArcher','mountedXbow','fireLancer','rocketCart','varangian'];
+ const allowed=new Set(regional.flatMap(k=>[k+'/0',k+'/1']));
+ assert.deepEqual(contact.fallbackKeys.filter(k=>!allowed.has(k)),[],'unexpected missing atlas art');
  assert.equal(contact.fallbacks,contact.fallbackKeys.length);
  assert.equal(contact.unchanged,true);
  await page.setViewportSize({width:1320,height:1450});
@@ -483,4 +494,3 @@ try{
 }finally{
  await browser.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));
 }
-

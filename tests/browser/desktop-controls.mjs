@@ -67,6 +67,9 @@ try{
  assert.equal(await read(()=>mode),'play');
  // All guides are reachable mid-match, even without a connected pad.
  await page.setViewportSize({width:1024,height:576}); // Force the guide to span multiple pages at 0.8x.
+ // Wait for the debounced canvas resize before opening and measuring the guide.
+ await page.waitForFunction(()=>CW===Math.floor(innerWidth/ui)&&CH===Math.floor(innerHeight/ui)&&
+  cv.getBoundingClientRect().width===innerWidth&&cv.getBoundingClientRect().height===innerHeight);
  await press('F3');
  for(let i=0;i<3;i++)await press('ArrowDown');
  await press('Enter');
