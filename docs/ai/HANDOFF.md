@@ -2,6 +2,12 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## Xbox Edge GPU evidence · 31 December 2026 after Medium normal repeat
+
+Owner supplied edge://gpu after the 12:38 run. Three GPU process crashes. At 12:37:51.114, 12:38:06.635 and 12:38:26.833 ANGLE D3D11 ResourceManager11 failed to allocate Texture2D (HRESULT 0x8007000E). Each led to GL_OUT_OF_MEMORY, shared context loss and RESULT_CODE_GPU_EXIT_ON_CONTEXT_LOST. These are browser process events, distinct from five individual canvas losses. Subsequent shared context creation failures. Current Canvas, compositing and rasterization software only, WebGL disabled. Hardware section still identifies SraKmd_arden. Do not treat late speedups as confirmed hardware performance.
+
+Failure mechanism established for this session. Exact texture, allocation budget and fallback tick unknown. Game estimates are not actual GPU residency. Next audit peak simultaneous texture use, atlas uploads, temporary surfaces and release/rebuild overlap during recovery. Preserve artwork quality and simulation. No need to repeat warmup comparison.
+
 ## #331 Medium normal repeat and paired result · 31 December 12:38 UTC
 
 Owner saw three or four interruptions. Three logged episodes. Check same-session edge://gpu Problems Detected and Log Messages before restart if available. Normal completed. World loss 64 (534 ms), world and HUD 250 (653 ms) and 308 (553 ms). Stage warm attempts 104/408/243 and creations 44/22/0. Peak untracked gaps 2673.7/1379.4/127.8 ms. Late 104 frames in 8208 ms (12.67 FPS). Camera stable. Visible units 76/65/38.
