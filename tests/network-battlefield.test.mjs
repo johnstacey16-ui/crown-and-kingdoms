@@ -2080,3 +2080,19 @@ test('peer wild boar projection and authenticated hunter orders preserve live he
  assert.equal(c.run('boar.huntTarget===worker.netId'),true);
  const attacked=c.worldHash();c.run('WL(1)');assert.notEqual(c.worldHash(),attacked,'movement or retaliation is authoritative checkpoint state');
 });
+
+test('peer scouts submit visible boar lure attacks; the host rejects ineligible troops',()=>{
+ const c=fixture();
+ c.run("globalThis.boar=addWildHunt('boar',24,27);globalThis.lurer=addU(0,'scout',23.5,27.5);globalThis.archer=addU(0,'arc',23.5,29.5)");
+ const id=c.run('boar.netId'),actor=c.run('lurer.netId'),ui=mapFixture(c),before=c.worldHash();
+ ui.map.choose({x:23.5,y:27.5},false,true);ui.map.choose({x:24.5,y:27.5},false,true);
+ const order={type:'attack',entities:[actor],target:id};
+ assert.deepEqual(JSON.parse(JSON.stringify(ui.orders[0])),order);
+ assert.equal(c.worldHash(),before);
+ assert.equal(c.act(order,1),false);
+ assert.equal(c.act({...order,entities:[c.run('archer.netId')]},0),false);
+ assert.equal(c.act(order,0),true);
+ c.run('upU(lurer,1)');
+ assert.equal(c.run('boar.huntTarget===lurer.netId'),true);assert.ok(c.run('boar.huntHp<75'));
+ assert.equal(c.run('boar.amt'),340);
+});

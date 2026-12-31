@@ -344,3 +344,62 @@ test('deer are hunted in two real shots, and Jurchen automatic hunters avoid liv
  assert.equal(run('deer.preservedBy'),0);
  const left=run('deer.amt');run('WL(2)');assert.equal(run('deer.amt'),left);
 });
+
+test('scouts push live deer away along open land, preserving the occupied tile and flee clock in saves',()=>{
+ const run=fixture();
+ run("seedOv=546;civ=0;aiCiv=6;start();S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.wt.fill(0);S.g.fill(0);S.vt=0;globalThis.deer=addWildHunt('deer',24,24);globalThis.scout=addU(0,'scout',23,24.5);WL(1/30)");
+ assert.equal(run('deer.x'),25);assert.equal(run('deer.y'),24);
+ assert.equal(run('S.nd[24*W+24]'),null);assert.equal(run('S.nd[24*W+25]===deer'),true);
+ assert.equal(run('deer.huntHp'),5);assert.equal(run('deer.amt'),140);
+ const clock=run('deer.huntFleeLeft');
+ assert.equal(run("saveG(false,'pushed-deer')&&loadG(false,'pushed-deer')"),true);
+ run("globalThis.deer=S.nodes.find(n=>n.huntKind==='deer');globalThis.scout=S.us.find(u=>u.k==='scout');S.vt=0");
+ assert.equal(run('deer.huntFleeLeft'),clock);
+ run('scout.x=24.5;WL(.25)');
+ assert.equal(run('deer.x'),25,'movement is paced, not teleported by repeated scout approach');
+ run("addN('w',26,24,100);S.wt[23*W+25]=1;S.wt[23*W+26]=1;WL(2)");
+ assert.equal(run('deer.x'),25);assert.equal(run('deer.y'),25,'blocked forward route takes open side rather than entering water or trees');
+ assert.equal(run('S.nd[25*W+25]===deer'),true);
+ assert.equal(run("validSavedWildHunt({...deer,huntFleeLeft:9})"),false);
+});
+test('the first deer arrow triggers flight even outside proximity, and the second kills without stale movement',()=>{
+ const run=fixture();
+ run("seedOv=546;civ=0;aiCiv=6;start();S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.wt.fill(0);S.g.fill(0);S.vt=1;globalThis.deer=addWildHunt('deer',24,24);globalThis.hunter=addU(0,'vil',21.5,24.5);orderResourceWork(hunter,deer);upU(hunter,1)");
+ assert.equal(run('deer.huntHp'),2);
+ assert.equal(run('deer.huntFleeFrom===hunter.netId'),true);
+ run('WL(1/30)');
+ assert.equal(run('deer.x'),25);
+ assert.equal(run('deer.huntFleeFrom'),undefined);
+ run('hunter.x=24.5;upU(hunter,2)');
+ assert.equal(run('deer.carcass'),1);assert.equal(run('deer.huntFleeLeft'),undefined);assert.equal(run('deer.huntFleeFrom'),undefined);
+ assert.equal(run('deer.amt'),140);
+});
+
+test('a starting scout can bait a wild boar, retreat while pursued, but loses food if it deals the killing blow',()=>{
+ const run=fixture();
+ run("seedOv=546;civ=0;aiCiv=6;start();S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.wt.fill(0);S.g.fill(0);S.vt=1;globalThis.boar=addWildHunt('boar',24,24);globalThis.scout=addU(0,'scout',23.5,24.5);S.sel=[scout];orderSel(boar,24.5,24.5)");
+ assert.equal(run('scout.o'),'a');
+ run('upU(scout,1)');
+ assert.equal(run('boar.huntHp'),72);assert.equal(run('boar.huntTarget===scout.netId'),true);
+ run('S.sel=[scout];orderSel(null,19.5,24.5);scout.x=21.5;WL(1)');
+ assert.equal(run('boar.x'),23);assert.equal(run('boar.huntTarget===scout.netId'),true);
+ assert.equal(run("saveG(false,'scout-lure')&&loadG(false,'scout-lure')"),true);
+ run("globalThis.boar=S.nodes.find(n=>n.huntKind==='boar');globalThis.scout=S.us.find(u=>u.k==='scout');scout.x=22.5;scout.y=24.5;scout.cd=0;boar.huntHp=3;S.sel=[scout];orderSel(boar,boar.x+.5,boar.y+.5);globalThis.food=S.res[0].f;upU(scout,1)");
+ assert.equal(run('S.nodes.includes(boar)'),false,'a military kill does not leave harvestable meat');
+ assert.equal(run('S.res[0].f'),run('food'));
+ assert.equal(run('scout.o'),'i');
+});
+
+test('a boar losing its lure returns along free land to its original site and survives a mid-return reload',()=>{
+ const run=fixture();
+ run("seedOv=546;civ=0;aiCiv=6;start();S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.wt.fill(0);S.g.fill(0);S.vt=1;globalThis.boar=addWildHunt('boar',24,24);globalThis.hunter=addU(0,'vil',21.5,24.5);orderResourceWork(hunter,boar);upU(hunter,1);WL(1)");
+ assert.equal(run('boar.x'),23);assert.equal(run('boar.huntHomeX'),24);
+ run('hunter.x=2;hunter.y=2;WL(1)');
+ assert.equal(run('boar.huntReturning'),1);assert.equal(run('boar.huntTarget'),undefined);
+ assert.equal(run("saveG(false,'returning-boar')&&loadG(false,'returning-boar')"),true);
+ run("globalThis.boar=S.nodes.find(n=>n.huntKind==='boar');S.vt=1;WL(1);WL(1)");
+ assert.equal(run('boar.x===24&&boar.y===24&&S.nd[24*W+24]===boar'),true);
+ assert.equal(run('boar.huntReturning'),undefined);
+ assert.equal(run('boar.amt'),340);
+ assert.equal(run("validSavedWildHunt({...boar,huntReturning:1,huntMoveLeft:1,huntHomeX:-2},W)"),false);
+});

@@ -77,20 +77,27 @@ function validSavedTrebuchet(u){
  return typeof setup.packed==='boolean'&&setup.packed!==trebuchetPacked(u)&&
   Number.isFinite(setup.left)&&setup.left>0&&setup.left<=TREBUCHET_SETUP_TIME;
 }
-function validSavedWildHunt(n){
- const fields=['huntHp','huntTarget','huntMoveLeft','huntAttackLeft'];
+function validSavedWildHunt(n,size=1024){
+ const fields=['huntHp','huntTarget','huntMoveLeft','huntAttackLeft','huntFleeFrom','huntFleeLeft','huntHomeX','huntHomeY','huntReturning'];
  if(n.huntKind===undefined)return fields.every(k=>n[k]===undefined);
  if(typeof n.huntKind!=='string'||!Object.hasOwn(WILD_HUNT_STATS,n.huntKind)||!meatResource(n)||n.an!==1||n.herdable===1)return false;
  const stats=WILD_HUNT_STATS[n.huntKind];
  if(!Number.isInteger(n.huntHp)||n.huntHp<0||n.huntHp>stats.hp||n.amt>stats.food||
   (n.carcass===1)!==(n.huntHp===0))return false;
+ if(n.huntKind==='deer'&&n.huntHp>0){
+  if(n.huntFleeFrom!==undefined&&(typeof n.huntFleeFrom!=='string'||!/^u[1-9][0-9]{0,11}$/.test(n.huntFleeFrom)))return false;
+  if(n.huntFleeLeft!==undefined&&(!Number.isFinite(n.huntFleeLeft)||n.huntFleeLeft<0||n.huntFleeLeft>Math.SQRT2/stats.speed))return false;
+ }else if(n.huntFleeFrom!==undefined||n.huntFleeLeft!==undefined)return false;
+ const hasHome=n.huntHomeX!==undefined||n.huntHomeY!==undefined;
+ if(hasHome&&(n.huntKind!=='boar'||n.huntHp===0||![n.huntHomeX,n.huntHomeY].every(q=>Number.isInteger(q)&&q>0&&q<size-1)))return false;
+ if(n.huntReturning!==undefined)return n.huntKind==='boar'&&n.huntHp>0&&hasHome&&n.huntReturning===1&&n.huntTarget===undefined&&n.huntAttackLeft===undefined&&Number.isFinite(n.huntMoveLeft)&&n.huntMoveLeft>=0&&n.huntMoveLeft<=stats.step;
  if(n.huntKind!=='boar'||n.huntHp===0||n.huntTarget===undefined)return ['huntTarget','huntMoveLeft','huntAttackLeft'].every(k=>n[k]===undefined);
  return typeof n.huntTarget==='string'&&/^u[1-9][0-9]{0,11}$/.test(n.huntTarget)&&
   Number.isFinite(n.huntMoveLeft)&&n.huntMoveLeft>=0&&n.huntMoveLeft<=stats.step&&
   Number.isFinite(n.huntAttackLeft)&&n.huntAttackLeft>=0&&n.huntAttackLeft<=stats.reload;
 }
 function validSavedMeat(n,civs,size){
- if(!validSavedWildHunt(n))return false;
+ if(!validSavedWildHunt(n,size))return false;
  if(n.herdTeam!==undefined&&(!Number.isInteger(n.herdTeam)||n.herdTeam<0||n.herdTeam>=civs?.length||!Number.isInteger(civs?.length)||n.herdable!==1||!meatResource(n)))return false;
  if(n.herdHold!==undefined||n.herdRoute!==undefined||n.herdStep!==undefined){
   if(!liveHerdable(n)||n.herdHold!==1)return false;

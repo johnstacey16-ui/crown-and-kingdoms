@@ -583,10 +583,11 @@
         const conversion=enemy&&selection.every(id=>view.units.find(u=>u.id===id)?.kind==='mon');
         const attack=enemy&&selection.every(id=>view.battlefield.attackers.includes(id));
         const cutTree=!enemy&&deposit?.kind==='w'&&deposit.id&&selection.every(id=>view.battlefield.treeCutters.includes(id));
+        const huntBoar=!enemy&&deposit?.huntKind==='boar'&&!deposit.carcass&&deposit.id&&selection.every(id=>view.units.some(u=>u.id===id&&['scout','winged','eagleScout','eagle','champi','camelscout','camel'].includes(u.kind)));
         if(enemy&&!attack&&!conversion){description.textContent='Selected units cannot attack this target.';draw();return;}
         if(isBuilding(selected)){description.textContent=mapHint('This building has no rally point. Hold RT for its available commands.');draw();return;}
-        const result=submit(conversion?{type:'convert',entities:selection.slice(),target:enemy.id}:gathering?{type:'gather',entities:selection.slice(),target:deposit.id}:attack||cutTree?{type:'attack',entities:selection.slice(),target:cutTree?deposit.id:enemy.id}:{type:'move',entities:selection.slice(),point:{...point}});
-        description.textContent=result.ok?(conversion?'Conversion submitted.':gathering?'Gathering submitted.':cutTree?'Tree cutting submitted.':attack?'Attack submitted.':'Move submitted.')+' Changes apply only after host execution.':'Order not submitted. Select fewer units if the group is too large, or wait for the previous order.';
+        const result=submit(conversion?{type:'convert',entities:selection.slice(),target:enemy.id}:gathering?{type:'gather',entities:selection.slice(),target:deposit.id}:attack||cutTree||huntBoar?{type:'attack',entities:selection.slice(),target:cutTree||huntBoar?deposit.id:enemy.id}:{type:'move',entities:selection.slice(),point:{...point}});
+        description.textContent=result.ok?(conversion?'Conversion submitted.':gathering?'Gathering submitted.':cutTree?'Tree cutting submitted.':huntBoar?'Boar lure submitted.':attack?'Attack submitted.':'Move submitted.')+' Changes apply only after host execution.':'Order not submitted. Select fewer units if the group is too large, or wait for the previous order.';
         if(result.ok)enabled=false;
       }else if(selected)description.textContent='Wait for the previous order to execute.';
       else description.textContent='Select one of your blue units or completed town centres first.';

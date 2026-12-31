@@ -75,6 +75,7 @@ else if(treeTarget&&treeCuttingAttack(u.k,S.tech[u.t])){
 }
 else if(u.rel&&relicHomeFor(u,tg)&&canCarryRelics(u)){u.o='r';u.tg=tg;u.rp=0}
 else if(tg?.rl&&!u.rel&&!tg.c&&!tg.m&&canCarryRelics(u)){u.o='r';u.tg=tg;u.rp=0}
+else if(tg?.huntKind==='boar'&&liveWildHunt(tg)&&canLureWildBoar(u)){if(u.st===2)u.st=0;u.o='a';u.tg=tg;u.rp=0}
 else if(tg&&tg.amt>0&&canGatherResource(u.k,tg)&&(!tg.trap||tg.t===u.t)){
   if(tg.herdable===1&&!livestockGatherAllowed(u.t,tg)){note('Rival livestock: scout nearby to claim it');continue}
   if(resourceHasWorksite(u,tg))orderResourceWork(u,tg);
