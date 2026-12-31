@@ -545,7 +545,7 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  (S.civ?.[a.t]===23&&tk.ut23p&&['scout','knight','camel'].includes(a.k)?5:0)+
  (S.civ?.[a.t]===1&&tk.ut1&&a.k==='tw'?2:0)+
  (a.k==='tw'?(tk.slit?2:0)+(tk.gtow?3:0)+(tk.keep?3:0):0)+
- (S.civ?.[a.t]===42&&tk.ut42&&(a.k==='tw'||a.k==='cs'||a.k==='tca')?2:0),cls=a.k==='tractionTreb'?'m':a.k==='louChuan'?(louChuanStone(a,t)?'m':'p'):a.hearthShot===true?'p':a.k==='jarl'?'m':a.k==='catapultGalleon'||a.k==='chakram'||warship&&(a.k==='fire'||a.k==='cgal')?'m':ak.sg&&a.k!=='orgun'?'s':ak.rng>2?'p':'m',ar=!t.s&&((a.k==='leitis'&&S.civ?.[a.t]===32)||(a.k==='composite'&&S.civ?.[a.t]===41&&!U[t.k]?.sh&&!LAND_SIEGE_WEAPONS.has(t.k))||wootzSteelBypassesArmor(a,t))?0:combatArmor(t,cls);const hpBeforeHit=t.hp,secondaryDamage=Number.isFinite(a[CK_TRAMPLE_DAMAGE])&&a[CK_TRAMPLE_DAMAGE]>0&&a[CK_TRAMPLE_DAMAGE]<=(a.k==='bta'?31:a.k==='ele'&&S.civ?.[a.t]===4?20:8);
+ (S.civ?.[a.t]===42&&tk.ut42&&(a.k==='tw'||a.k==='cs'||a.k==='tca')?2:0),cls=a.k==='tractionTreb'?'m':a.k==='louChuan'?(louChuanStone(a,t)?'m':'p'):a.hearthShot===true?'p':a.k==='jarl'?'m':a.k==='catapultGalleon'||a.k==='chakram'||warship&&(a.k==='fire'||a.k==='cgal')?'m':ak.sg&&a.k!=='orgun'?'s':ak.rng>2?'p':'m',ar=!t.s&&((a.k==='leitis'&&S.civ?.[a.t]===32)||(a.k==='composite'&&S.civ?.[a.t]===41&&!U[t.k]?.sh&&!LAND_SIEGE_WEAPONS.has(t.k))||wootzSteelBypassesArmor(a,t))?0:combatArmor(t,cls);const hpBeforeHit=t.hp,secondaryDamage=Number.isFinite(a[CK_TRAMPLE_DAMAGE])&&a[CK_TRAMPLE_DAMAGE]>0&&a[CK_TRAMPLE_DAMAGE]<=(a.k==='bta'?31:a.k==='ele'&&S.civ?.[a.t]===4?20:a.k==='fire'?10:8);
  const minorThirisadaiArrow=a.thirisadaiSecondary===true&&a.k==='thirisadai'&&S.civ?.[a.t]===37;
  const minorLongshipArrow=a.longshipSecondary===true&&a.k==='longship';
  const minorGalleyArrow=a.galleySecondary===true&&a.k==='gal'&&S.civ?.[a.t]===41;
@@ -672,7 +672,46 @@ function jurchenThunderclap(a){return S.civ?.[a.t]===51&&S.tech?.[a.t]?.ut51p&&[
 function jurchenBlast(a,x,y,r,damage,seen=new Set()){
  for(const group of [S.us,S.bs])for(const target of group)if(target.hp>0&&!target.ld&&!seen.has(target)&&isHostile(a.t,target.t)&&projectileImpactDistanceSquared(target,x,y)<r*r){seen.add(target);dmgT({k:a.k,t:a.t,[CK_TRAMPLE_DAMAGE]:damage,[CK_PROJECTILE_SPLASH]:true},target);}
 }
+// Source confirms a seven-hit charged burst around the target, approximately every
+// 20 seconds. Use the observed half-tile radius; no projectile/visual object owns damage.
+function siphonStrike(a,t){
+ if(a.k!=='fire'||a.hp<=0||a.ld||!S.us.includes(a)||!t||t.hp<=0||t.ld||!isHostile(a.t,t.t)||
+    !navalUniversityTechActive(a.t,'siphons')||Number.isFinite(a.siphonReadyAt)&&S.t<a.siphonReadyAt)return false;
+ a.siphonReadyAt=S.t+20;
+ const x=t.x+(t.s||0)/2,y=t.y+(t.s||0)/2;
+ const targets=[t];
+ for(const group of [S.us,S.bs])for(const e of group)
+  if(e!==t&&e.hp>0&&!e.ld&&isHostile(a.t,e.t)&&projectileImpactDistanceSquared(e,x,y)<=.25)targets.push(e);
+ const extra={k:'fire',t:a.t,x:a.x,y:a.y,[CK_PROJECTILE_SPLASH]:true};
+ dmgT(a,t);
+ for(const e of targets)for(let i=e===t?1:0;i<7&&e.hp>0;i++)dmgT(extra,e);
+ emit('spark',x,y,8,{s:2,vz:2,l:.45,c:'#ffac55',r:2});
+ return true;
+}
+// Drain death bursts in stable world-list order instead of recursing through a fleet.
+const incendiaryDeaths=[];
+let drainingIncendiaryDeaths=false;
+function queueIncendiaryDeath(ship){
+ if(ship.k!=='fire'||!navalUniversityTechActive(ship.t,'incendiaries')||!Number.isFinite(ship.x)||!Number.isFinite(ship.y))return;
+ incendiaryDeaths.push({k:'fire',t:ship.t,x:ship.x,y:ship.y});
+ if(drainingIncendiaryDeaths)return;
+ drainingIncendiaryDeaths=true;
+ try{
+  for(let i=0;i<incendiaryDeaths.length;i++){
+   const blast=incendiaryDeaths[i];
+   for(const group of [S.us,S.bs])for(const e of group){
+    if(e.hp<=0||e.ld||!isHostile(blast.t,e.t))continue;
+    const distance=Math.sqrt(projectileImpactDistanceSquared(e,blast.x,blast.y));
+    // Community observations: about ten damage at contact and six at one tile.
+    const damage=Math.max(0,Math.round(10-4*distance));
+    if(distance<=2.5&&damage>0)dmgT({...blast,[CK_TRAMPLE_DAMAGE]:damage,[CK_PROJECTILE_SPLASH]:true},e);
+   }
+   emit('spark',blast.x,blast.y,12,{s:2.4,vz:3,l:.55,c:'#ff9f42',r:3});
+  }
+ }finally{incendiaryDeaths.length=0;drainingIncendiaryDeaths=false}
+}
 function finishCombatDeath(a,t){if(t.hp<=0&&!t.dead){t.dead=1;
+ if(!t.s)queueIncendiaryDeath(t);
  if(!t.s)refundTupiDeath(t);
  if(!t.s&&a.k==='tigerCav'&&S.civ?.[a.t]===54&&S.us.includes(a)&&a.hp>0&&isHostile(a.t,t.t)&&U[t.k]?.dmg>0&&!['vil','fish','trn','cart','cog','king'].includes(t.k)&&!(a.tigerKills>=4)){a.tigerKills=(a.tigerKills||0)+1;a.hp+=10;}
  if(!t.s&&jurchenThunderclap(t))jurchenBlast(t,t.x,t.y,1.2,6);
@@ -1244,6 +1283,7 @@ function ibirapemaSweep(a,primary){
  }
 }
 const hit=(a,t)=>{
+ if(siphonStrike(a,t))return;
  if(gothikonTarget(a,t)){sfx('launch',a.x,a.y);launchProjectile(a,t);return}
  if(hearthJavelinTarget(a,t)){sfx('launch',a.x,a.y);launchProjectile(a,t);return}
  if(jomsvikingTorchTarget(a,t)){sfx('launch',a.x,a.y);launchProjectile(a,t);return}

@@ -426,6 +426,9 @@ function aiResearchHasDemand(t,k,{my,arm,vil,bl,humanShips},resources){
     resources.g>=B.bombardTower.cost.g&&resources.s>=B.bombardTower.cost.s;
 
   case 'ut26': return bl.some(b=>b.k==='dock'&&b.done&&b.hp>0);
+  case 'shipwright': return bl.some(b=>b.k==='dock'&&b.done&&b.hp>0)&&my.filter(u=>!u.ld&&u.hp>0&&U[u.k]?.sh).length>=2;
+  case 'siphons':
+  case 'incendiaries': return my.some(u=>u.hp>0&&!u.ld&&u.k==='fire');
   case 'careening':
   case 'dryDock': return my.some(u=>u.hp>0&&!u.ld&&U[u.k]?.sh&&U[u.k].dmg>0);
   case 'clinkerConstruction':
@@ -600,6 +603,8 @@ function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,smithCou
  }
  if(['demolitionShip','heavyDemolition'].includes(k)&&humanShips.length)score+=55;
  if(k==='navalHull'&&humanShips.length)score+=95;
+ if(['siphons','incendiaries'].includes(k))score+=my.filter(u=>u.hp>0&&!u.ld&&u.k==='fire').length*12+(humanShips.length?45:0);
+ if(k==='shipwright')score+=Math.min(60,my.filter(u=>u.hp>0&&!u.ld&&U[u.k]?.sh).length*9);
  if(['careening','dryDock','clinkerConstruction','carvelHull'].includes(k)&&humanShips.length)score+=55;
  if(k==='navalAtk'&&humanShips.length)score+=105;
  if(AI_DOCK_LINES.has(k)){

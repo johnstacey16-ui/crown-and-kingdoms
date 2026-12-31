@@ -29,7 +29,7 @@ const pcGrid=(()=>{
   siege:{z:'siegeup',v:'heavyRocketCart',a:'cappedRam siegeRam',s:'onager siegeOnager',d:'heavyScorp',f:'houfniceUpgrade'},
   univ:{q:'mas arch',w:'crane',e:'fw',r:'gtow keep',t:'slit',
    a:'murderHoles',s:'ballistics',d:'chem',f:'bombardTower',g:'siegeEngineers',
-   z:'careening dryDock',x:'clinkerConstruction carvelHull',c:'heatedShot'},
+   z:'careening dryDock',x:'clinkerConstruction carvelHull',c:'heatedShot',v:'siphons incendiaries',b:'shipwright'},
   mill:{q:'coll plow crop domestication pastoralism transhumance'},folwark:{q:'coll plow crop'},lumber:{q:'axe saw twoManSaw'},
   mine:{q:'gmine veinSurvey',w:'smine quarryHaulage'},
   settlement:{q:'coll plow crop',w:'axe saw twoManSaw',e:'gmine veinSurvey',r:'smine quarryHaulage',a:'pike halb',s:'elsk'},

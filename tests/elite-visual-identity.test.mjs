@@ -276,3 +276,13 @@ test('Demolition ranks and wounded Jian use authoritative distinct host and peer
  assert.ok(run("getMap().units.find(e=>e.kind==='jian').pose.broken"));
  assert.deepEqual(JSON.parse(run('JSON.stringify(ranks)')),[['jian',true],['jian',true],['fireArcher',false],['sunJian',false]]);
 });
+
+test('Siphon cooldown changes the authoritative world hash and Shipwright updates peer offers',()=>{
+ const run=rankFixture();
+ run("S.civ=[24,55];S.age=[3,3];S.tech=[{siphons:1,shipwright:1},{}];globalThis.fire=addU(0,'fire',20,20);globalThis.dock=addB(0,'dock',22,20,true);globalThis.uni=addB(0,'univ',40,20,true);globalThis.hash=()=>CK_SIM_SYNC.worldCheckpoint(S,Math.round(S.t/DT)).hash");
+ const before=run('hash()');run('fire.siphonReadyAt=S.t+20');assert.notEqual(run('hash()'),before);
+ const offer=JSON.parse(run("JSON.stringify(CK_GAME_COMMANDS.buildingOptions(S,0,dock).find(o=>o.type==='train'&&o.value==='fire'))"));
+ assert.deepEqual(offer.cost,{w:48,g:45});
+ assert.equal(run("CK_GAME_COMMANDS.buildingOptions(S,0,uni).some(o=>o.type==='research'&&o.value==='incendiaries')"),true);
+ assert.ok(run("technologyTreeModel(0).buildings.find(b=>b.id==='dock').units.find(u=>u.id==='fire').duration<24"));
+});

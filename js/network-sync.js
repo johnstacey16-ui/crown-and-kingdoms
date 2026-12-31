@@ -361,7 +361,7 @@
       ...(u.k==='treb'?{packed:u.trebPacked!==false,setup:u.trebSwitch||null}:{}),
       ...(u.mercKipchak===true?{mercKipchak:true}:{}),
       ...(u.k==='urumi'?{urumiReadyAt:u.urumiReadyAt}:{}),
-      ...(u.redCliffs!==undefined?{redCliffs:u.redCliffs}:{}),
+      ...(u.redCliffs!==undefined?{redCliffs:u.redCliffs}:{}),...(u.siphonReadyAt!==undefined?{siphonReadyAt:u.siphonReadyAt}:{}),
       ...(u.tigerKills!==undefined?{tigerKills:u.tigerKills}:{}),...(u.xianbeiReadyAt!==undefined?{xianbeiReadyAt:u.xianbeiReadyAt}:{}),
       ...(u.coiledHp!==undefined?{coiledHp:u.coiledHp}:{}),...(u.whiteSlowUntil!==undefined?{whiteSlowUntil:u.whiteSlowUntil}:{}),...(u.chariotMode!==undefined?{chariotMode:u.chariotMode}:{}),
       ...(u.liaoWounds!==undefined?{liaoWounds:u.liaoWounds}:{}),

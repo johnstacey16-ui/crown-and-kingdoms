@@ -123,12 +123,14 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Jurchens base 570c685: charge blocks only genuine melee; ships snapshot target-dependent attack type, shared blast finalizer triggers once; early research uses the common policy. Document shared-rule gaps.
 
-2026-12-31 · Khitans base 66127bd: renewable plots carry their own capacity/worker rules; area fire and wounds are persistent, bounded and diplomacy-safe. Preserve current-build saves and exact source gaps.
+2026-12-31 · Khitans lesson archived at bcd1a39c8f2c695341391f89d27ee4f714b3607f.
 
-2026-12-31 · Shu base 249b006: one hero across paid queues; snapshot fire modes at launch and keep formation HP changes wound-preserving. New regional keys must share host, solo, AI, save and art audits.
+2026-12-31 · Shu lessons archived at bcd1a39c8f2c695341391f89d27ee4f714b3607f.
 
 2026-12-31 · Wei lessons archived at 7324702726a8e00dc1f405dfddfe0b715c1d8c7f.
 
 2026-12-31 · Wu lesson archived at bcd1a39c8f2c695341391f89d27ee4f714b3607f.
 
 2026-12-31 · Demolition base bcd1a39: independent ranks preserve wounds and paid work; derive peer hull poses from research.
+
+2026-12-31 · Naval University base dc63a2f: keep charge cooldown in save/hash; drain chained deaths in world-list order. Prices are immutable once paid; live work uses current research.
