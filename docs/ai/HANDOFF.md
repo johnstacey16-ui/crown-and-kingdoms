@@ -2,6 +2,39 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## Medium follow-up · 31 December 2026 · Both probes SraKmd_arden, no losses
+
+Normal Edge ON requested. Owner reported no crashes. New report format. Both WebGL probes identified SraKmd_arden, which does not establish the Canvas2D path. Camera and queues matched the preceding InPrivate test (units 76/65/38 and resources 18/22/24). Late stage 32 frames in 17250.6 ms (1.86 FPS versus 4.92 InPrivate with unknown adapter). Late unit reads 2112.3 ms, cleanup 376.4 ms. Tick 360 unit read 173.4 ms and unit canvas 98.9 ms. Tick 600 had a 334.4 ms untracked gap. Stability and slow frames remain separate issues. Repeat Medium in the same session to test carry-over.
+
+```text
+LARGE BATTLE   /   MEDIUM   /   COMPLETE   /   saved
+hardware · SraKmd_arden
+1920 × 959   Zoom 1.00   default
+TICK                         180         360         600
+FPS                         3.00        1.58        2.31
+Frame ms                   333.4       634.0       433.7
+Simulation ms               28.4        66.6        39.2
+Draw ms                    205.5       476.3        57.5
+Units draw ms              147.7       362.8        37.1
+Chunk ms                     0.3         1.2         0.4
+Gap ms                      99.4        89.2       336.1
+Recent mean ms             154.6       369.5       567.2
+Recent median ms           100.1       250.3       442.1
+Recent p95 ms              500.4      1000.8      1201.1
+Recent max ms              583.9      1952.0      1952.0
+Units / buildings      192 / 121   173 / 123   132 / 124
+Visible units                 76          65          38
+Canvases                     825         964        1007
+Graphics est. MiB          573.4       582.5       585.9
+Interruptions                  0           0           0
+FULL RESULTS   /   MEDIUM
+hardware · ANGLE (Microsoft, SraKmd_arden (0x0000D000) Direct3D11 vs_5_0 ps_5_0, D3D11)
+Captured 2026-12-31T10:36:46.970Z
+Canvas loss ticks   none
+End adapter probe   hardware · ANGLE (Microsoft, SraKmd_arden (0x0000D000) Direct3D11 vs_5_0 ps_5_0, D3D11)
+First world view   {"tick":0,"cameraX":-800,"cameraY":1642.5,"zoom":1,"screenWidth":1600,"screenHeight":799,"x0":37,"x1":90,"y0":37,"y1":90,"alive":192,"positioned":192,"inBounds":152,"visible":38,"onScreen":38,"queuedUnits":38,"queuedBuildings":0,"queuedResources":6,"emptyQueue":false}
+```
+
 ## Medium follow-up · 31 December 2026 · New diagnostics confirmed
 
 Requested InPrivate with acceleration ON. Owner reported zero crashes. No canvas losses. Both adapter probes unavailable, so actual rendering path unknown. Camera held at (-800, 1642.5). Queued units 76/65/38, resources 18/22/24, buildings 0/0/0. No empty queues. Late 45 frames in 9142.2 ms (4.92 FPS) versus 51 in 8842 ms (5.77 FPS) on prior interrupted run. Do not attribute stability to cache or profile from one run. Compare the same updated report in regular Edge after a full restart with the same settings.
