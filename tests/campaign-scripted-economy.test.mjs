@@ -8,7 +8,7 @@ const start=source.indexOf('    const assignResource =');
 const end=source.indexOf('    const builder = createCampaignBuilder',start);
 assert.ok(start>=0&&end>start);
 function bot(nodes){
- const context={S:{nodes}};vm.createContext(context);
+ const context={index:0,S:{nodes}};vm.createContext(context);
  return vm.runInContext(source.slice(start,end)+'\n({assignFood,assignWood,assignGold,assignStone})',context);
 }
 for(const [kind,name] of [['f','assignFood'],['w','assignWood'],['g','assignGold'],['s','assignStone']]){

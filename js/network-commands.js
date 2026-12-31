@@ -308,7 +308,7 @@
             !Number.isInteger(target.x)||!Number.isInteger(target.y)||target.x<0||target.y<0||target.x>=W||target.y>=H||
             S.nd[target.y*W+target.x]!==target||!sight[target.y*W+target.x]||
             !['w','f','g','s'].includes(target.k)||target.fi&&target.k!=='f'||
-            (target.fm||target.trap)&&target.t!==team||
+            (target.fm||target.trap)&&target.t!==team||target.herdable===1&&!livestockGatherAllowed(team,target)||
             Math.floor(order.point.x)!==target.x||Math.floor(order.point.y)!==target.y||
             entities.some(b=>!trOf(b).some(kind=>canGatherResource(kind,target))))return false;
       }
@@ -446,7 +446,7 @@
       if(!node||!(node.amt>0)||!Number.isInteger(node.x)||!Number.isInteger(node.y)||
           node.x<0||node.y<0||node.x>=W||node.y>=H||S.nd[node.y*W+node.x]!==node||
           !sight[node.y*W+node.x]||(node.fm||node.trap)&&Number.isInteger(node.t)&&node.t!==team||
-          entities.some(u=>!canGatherResource(u.k,node)))return false;
+          node.herdable===1&&!livestockGatherAllowed(team,node)||entities.some(u=>!canGatherResource(u.k,node)))return false;
       const routes=entities.map(u=>path(u,goalNear(node,1)));
       if(routes.some(route=>!route))return false;
       entities.forEach((u,i)=>{

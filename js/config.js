@@ -342,12 +342,19 @@ function weiHealthBonus(kind,team,world=S,age=world?.age?.[team],heavy=!!world?.
 function mapucheInfantryHealthBonus(kind,team,world=S,age=world?.age?.[team]){
  return world?.civ?.[team]===45&&(INFARM.has(kind)||kind==='slinger'||kind==='skirm')?5*Math.max(0,Math.min(3,age||0)):0;
 }
+// Source Furor Celtica applies a percentage to the current siege rank, including
+// Siege Towers and Trebuchets. Its derived amount never pollutes paid HP ledgers.
+const CELTIC_SIEGE_KINDS=Object.freeze(['ram','mang','scor','bomb','treb','siegeTower','houfnice','rocketCart','tractionTreb','mountedTreb','warChariot','ballistaEle','orgun','husswagon','batele']);
+function celticSiegeHealthBonus(kind,team,world=S){
+ return world?.civ?.[team]===6&&world.tech?.[team]?.ut6&&CELTIC_SIEGE_KINDS.includes(kind)?
+  Math.round(((U[kind]?.hp||0)+(world.tech?.[team]?.hpb?.[kind]||0))*.4):0;
+}
 function unitMaxHealth(kind,team,world=S,mercenary=false){
  const base=burmeseWarshipProfile(kind,team,world)?.hp??U[kind]?.hp??0;
  const transportBonus=kind==='trn'&&world?.civ?.[team]===8?base:0;
  const mercenaryBonus=mercenary&&kind==='kipchak'&&!(world?.civ?.[team]===31&&world.tech?.[team]?.eliteKipchak)?5:0;
  const saxon=world?.civ?.[team]===49&&['longship','catapultGalleon'].includes(kind)?Math.round((base+(kind==='longship'&&world.tech?.[team]?.eliteLongship?TE.eliteLongship.hpb.longship:0))*.2):0;
- return base+saxon+weiHealthBonus(kind,team,world)+frankMountedHealthBonus(kind,team,world,world?.age?.[team],mercenary)+vikingInfantryBonus(kind,team,world)+mapucheInfantryHealthBonus(kind,team,world)+transportBonus+mercenaryBonus+saracenCamelHealthBonus(kind,team,world)+mongolCavalryHealthBonus(kind,team,world)+(world?.tech?.[team]?.hpb?.[kind]||0);
+ return base+saxon+celticSiegeHealthBonus(kind,team,world)+weiHealthBonus(kind,team,world)+frankMountedHealthBonus(kind,team,world,world?.age?.[team],mercenary)+vikingInfantryBonus(kind,team,world)+mapucheInfantryHealthBonus(kind,team,world)+transportBonus+mercenaryBonus+saracenCamelHealthBonus(kind,team,world)+mongolCavalryHealthBonus(kind,team,world)+(world?.tech?.[team]?.hpb?.[kind]||0);
 }
 const ELEPHANT_UNITS=new Set(['batele','ballistaEle','ele','eled']);
 const PAIKS_UNITS=new Set(['ratha','rathaM',...ELEPHANT_UNITS]);

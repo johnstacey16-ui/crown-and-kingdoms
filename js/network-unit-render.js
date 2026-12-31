@@ -52,7 +52,7 @@
         }else if(n?.pasture&&sx>=3&&typeof paintPasture==='function'){context.save();try{context.translate(px+sx/2,py+sy);context.scale(sx/60,sx/60);paintPasture(context,n.amount)}finally{context.restore()}
         }else if(n?.carcass&&sx>=3&&typeof drawCarcass==='function'){drawCarcass(context,px+sx/2,py+sy,Math.max(10,sx*1.25),n.herdable,n.preserved);
         }else if(n?.herdable&&sx>=3&&typeof drawHerdable==='function'){
-          drawHerdable(context,px+sx/2,py+sy,Math.max(10,sx*1.25),false);
+          drawHerdable(context,px+sx/2,py+sy,Math.max(10,sx*1.25),false,Number.isInteger(n.herdTeam)&&typeof teamColor==='function'?teamColor(n.herdTeam):null);
         }else if(n&&sx>=3){
           const environmentArt=typeof paintedEnvironmentFrame==='function'?paintedEnvironmentFrame({k:n.kind,x,y,an:n.animal,fi:n.fish,fm:n.farm,trap:n.trap},field.time):null;
           const resourceArt=environmentArt||(typeof paintedResourceFrame==='function'?paintedResourceFrame(n.kind,x,y,n.animal||n.fish||n.farm||n.trap,n.amount):null);

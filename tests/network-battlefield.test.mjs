@@ -2018,3 +2018,16 @@ test('authenticated explicit siege ground fire permits own collateral but cannot
  c.run('updateGroundAttack(catapult,.1);pjs(10)');
  assert.ok(c.run('friend.hp')<1000);
 });
+
+test('host rejects harvesting a protected Celtic flock and projects ownership only in current sight',()=>{
+ const c=fixture();
+ c.run("S.civ[0]=6;globalThis.sheep=addN('f',25,25,100);sheep.an=1;sheep.herdable=1;sheep.herdTeam=0;globalThis.guard=addU(0,'scout',21.5,25.5);guest.x=25.5;guest.y=26.5;updateHerdableOwnership()");
+ const id=c.run('sheep.netId'),before=c.worldHash();
+ assert.equal(c.run('sheep.herdTeam'),0);
+ const order={type:'gather',entities:[c.ids.guest],target:id};
+ assert.equal(c.act(order,1),false);assert.equal(c.worldHash(),before);
+ assert.equal(c.view(1).battlefield.tiles.find(t=>t.node?.id===id).node.herdTeam,0);
+ c.run("guard.x=10;worker.x=10;soldier.x=10;updateHerdableOwnership()");
+ assert.equal(c.run('sheep.herdTeam'),1);assert.notEqual(c.worldHash(),before);
+ assert.equal(c.act(order,1),true);
+});

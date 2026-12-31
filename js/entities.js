@@ -28,7 +28,7 @@ function spawnHerdableSheep(center,count){
     if(x<2||y<2||x>=W-2||y>=H-2||S.g[i]||S.wt[i]||S.nd[i]||
      S.us.some(u=>u.hp>0&&!u.ld&&Math.floor(u.x)===x&&Math.floor(u.y)===y))continue;
     const animal=addN('f',x,y,100);
-    if(animal){animal.an=1;animal.herdable=1;placed++}
+    if(animal){animal.an=1;animal.herdable=1;if(Number.isInteger(center.t))animal.herdTeam=center.t;placed++}
    }
  return placed;
 }

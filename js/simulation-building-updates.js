@@ -189,6 +189,10 @@ function updateMongolCavalryHealth(team,kind,previous){
 // Paid research and automatic age grants share the same stat ledger.
 function applyTechnologyUnitStats(b,e){
  const T0=S.tech[b.t];
+ if(S.civ?.[b.t]===6&&e===TE.ut6){
+  for(const u of S.us)if(u.t===b.t&&u.hp>0)u.hp+=celticSiegeHealthBonus(u.k,b.t);
+  return;
+ }
  if(S.civ?.[b.t]===9){
   const kind=e===TE.eliteJanissary?'jan':e===TE.eliteCgal?'cgal':null;
   if(kind){
@@ -212,6 +216,7 @@ function applyTechnologyUnitStats(b,e){
    const prior=viking?vikingInfantryBonus(q,b.t):0;
    const frank=S.civ?.[b.t]===0&&S.age?.[b.t]>=1&&typeof frankMountedHealthBonus==='function';
    const priorFrank=frank?frankMountedHealthBonus(q,b.t):0;
+   const celtic=S.civ?.[b.t]===6,priorCeltic=celtic?celticSiegeHealthBonus(q,b.t):0;
    let amount=q==='hulk'&&NO_CARRACK_CIVS.includes(S.civ?.[b.t])&&e===TE.carrack?0:e.hpb[q];
    if(S.civ?.[b.t]===50&&e===TE.blood)amount*=1.5;
    if(S.civ?.[b.t]===26&&q==='hulk'&&(e===TE.warHulk||e===TE.carrack)){
@@ -222,7 +227,7 @@ function applyTechnologyUnitStats(b,e){
     amount+=portugueseShipHealthBonus(q,age,T0)-portugueseShipHealthBonus(q,age,{});
    }
    T0.hpb[q]=(T0.hpb[q]||0)+amount;
-   const gain=amount+(viking?vikingInfantryBonus(q,b.t)-prior:0)+(frank?frankMountedHealthBonus(q,b.t)-priorFrank:0);
+   const gain=amount+(celtic?celticSiegeHealthBonus(q,b.t)-priorCeltic:0)+(viking?vikingInfantryBonus(q,b.t)-prior:0)+(frank?frankMountedHealthBonus(q,b.t)-priorFrank:0);
    const saxonGain=q==='longship'&&S.civ?.[b.t]===49&&e===TE.eliteLongship?Math.round(amount*.2):0;
    for(const x of S.us){
     if(q==='kipchak'&&x.mercKipchak&&e===TE.eliteKipchak)continue;

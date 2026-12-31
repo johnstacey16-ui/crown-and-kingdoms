@@ -151,4 +151,5 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Campaign 7977e20: paid strategies, unchanged victory predicates.
 
-2026-12-31 · AI base 7977e20: reserve prerequisite timber when safe; compare identical seeds.
+2026-12-31 · AI d9bc35e: save age-site timber.
+2026-12-31 · Celts: derive paid siege HP; retain sheep in owner LOS.
