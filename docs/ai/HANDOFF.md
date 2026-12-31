@@ -2,9 +2,42 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## Xbox Series S · 5 of 6 · ON Medium retry · Visible map
+
+Owner observed four recoverable interruptions and a visible map. Five canvas losses at three distinct ticks cannot independently identify all four incidents. All logged losses preceded tick 180. All captures survived and matched OFF Medium visible unit counts. Next ON Full after a fresh Edge start.
+
+```text
+LARGE BATTLE   /   MEDIUM   /   COMPLETE   /   saved
+hardware · SraKmd_arden
+1920 × 959   Zoom 1.00   default   Loss ticks 140, 179, 179
+TICK                         180         360         600
+FPS                         1.82       14.99        7.49
+Frame ms                   550.6        66.7       133.5
+Simulation ms               16.4         7.1        19.8
+Draw ms                    461.0        15.3        30.8
+Units draw ms              328.2         7.5        13.6
+Chunk ms                    49.6         0.2         0.8
+Gap ms                      73.0        44.0        82.2
+Recent mean ms             550.6       170.3       124.0
+Recent median ms           550.6        66.7       133.4
+Recent p95 ms              550.6       934.2       200.2
+Recent max ms              550.6      1634.9       600.6
+Units / buildings      192 / 121   173 / 123   132 / 124
+Visible units                 76          65          38
+Canvases                     373         905         939
+Graphics est. MiB          515.1       573.3       577.3
+Interruptions                  5           5           5
+FULL RESULTS   /   MEDIUM
+hardware · ANGLE (Microsoft, SraKmd_arden (0x0000D000) Direct3D11 vs_5_0 ps_5_0, D3D11)
+Captured 2026-12-31T07:10:47.541Z
+Canvas loss ticks   0, 140, 140, 179, 179
+```
+
+At 180 unit reads took 308.9 ms of 328.2 ms unit rendering immediately following the loss at 179. No causal conclusion. Raw RAF intervals were 2118.7, 133.4 and 150.2 ms. Late stage 70 frames in 8641.9 ms (8.10 FPS versus 5.41 OFF), 1166.7 ms read and 122 evictions. Building Count was zero even with the map visible, so that field alone cannot identify a black map.
+
 ## Xbox Series S · 5 of 6 · ON Medium attempt 1 · Black map
 
-Owner reported no crash, black map and visible outer UI. Acceleration ON requested, adapter unavailable. Simulation completed. Preserve this rendering failure separately and exclude its FPS from normal gameplay comparisons. Restart Edge with acceleration ON and retry Medium before Full.
+Owner reported no crash, black map and visible outer UI. Acceleration ON requested, adapter unavailable. Simulation completed. Preserve this rendering failure separately and exclude its FPS from normal gameplay comparisons.
 
 ```text
 LARGE BATTLE   /   MEDIUM   /   COMPLETE   /   saved
@@ -165,7 +198,7 @@ Owner approved #324. This supersedes the release holds below. Tested candidate 6
 
 [Production merge](https://github.com/johnstacey16-ui/crown-and-kingdoms/commit/986f901e4fdb4e33af001697b0c50f15d2eeb579) 986f901e4fdb4e33af001697b0c50f15d2eeb579 carried [deploy]. GitHub comparison showed one commit ahead and zero files changed from the candidate. GitHub reported [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/8EAakXDbb5UiL8SfssedUobESYjs). Public Edge test URL ?battleSize=small loaded in cloud Chrome, showed 96 units and 60 buildings and opened paused with adapter, canvases, graphics estimate and saved checkpoint. Direct Vercel lookup returned 404 so the public SHA was not independently read. Offline graph passed CI. Live offline mode and full completion remain unverified. Fast-forwarded development with expected head and verified the merge before this docs change. Rollback branch rollback/pre-323-027331e verified at 027331ebc77d20dea189853e985a5c498d149cb1.
 
-All OFF runs and ON Small recorded above. Retry ON Medium after restarting Edge. Compare FPS, frame times, simulation, draw, unit rendering, canvases, estimated graphics MiB, renderer and context losses at all three ticks. Keep health bars and new optimisations paused.
+All OFF runs and ON Small and Medium recorded above. Next ON Full. Compare FPS, frame times, simulation, draw, unit rendering, canvases, estimated graphics MiB, renderer and context losses at all three ticks. Keep health bars and new optimisations paused.
 
 ## Previous checkpoint · 31 December 2026 · Automatic battle results
 
