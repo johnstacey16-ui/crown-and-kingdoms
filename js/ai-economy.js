@@ -8,7 +8,7 @@ function aiRebal(vil,R,t=1){
  const assigned={f:0,w:0,g:0,s:0};
  for(const u of active)if(u.o==='g'&&Object.prototype.hasOwnProperty.call(assigned,u.ct))assigned[u.ct]++;
  const move=(kind,sources)=>{
-  const workers=active.filter(u=>u.o==='g'&&sources.includes(u.ct)&&!u.car&&!u.ret&&Number.isFinite(u.x)&&Number.isFinite(u.y)&&u.x>=0&&u.y>=0&&u.x<W&&u.y<H).sort((a,b)=>sources.indexOf(a.ct)-sources.indexOf(b.ct));
+  const workers=active.filter(u=>u.o==='g'&&sources.includes(u.ct)&&!u.car&&!u.ret&&!(u.tg?.huntKind==='boar'&&liveWildHunt(u.tg))&&Number.isFinite(u.x)&&Number.isFinite(u.y)&&u.x>=0&&u.y>=0&&u.x<W&&u.y<H).sort((a,b)=>sources.indexOf(a.ct)-sources.indexOf(b.ct));
   if(!workers.length)return false;
   const nodes=S.nodes.filter(n=>n&&n.k===kind&&n.amt>0&&!n.an&&!n.fi&&Number.isInteger(n.x)&&Number.isInteger(n.y)&&n.x>=0&&n.y>=0&&n.x<W&&n.y<H&&!S.wt[n.y*W+n.x]);
   if(!nodes.length)return false;
@@ -129,6 +129,48 @@ function aiRepairSiege(villagers,army,buildings,home,threats){
 /* Assign idle villagers to outstanding construction, economy nodes and farm
  * placement without changing existing resource ratios, safe-path fallback,
  * bounded node searches or the farm payment/order sequence. */
+// Early aggressive hunt is a coordinated economic order, never a lone
+// idle worker's fallback. Use only actually seen animals and paid workers.
+function aiGroupHunt(t,vil,my,tc,R,humanArmy){
+ if(cmp||!tc?.done||tc.hp<=0)return 0;
+ const engaged=vil.filter(u=>u.k==='vil'&&u.hp>0&&!u.ld&&!u.ret&&u.o==='g'&&u.tg?.huntKind==='boar'&&liveWildHunt(u.tg));
+ if(engaged.length){
+  const boar=engaged[0].tg;
+  const bait=engaged.find(u=>u.netId===boar.huntTarget&&u.hp<=14);
+  if(bait&&engaged.filter(u=>u.tg===boar).length>=4){
+   const route=path(bait,goalNear(tc,1));
+   if(route?.length){bait.o='m';bait.tg=null;bait.p=route;bait.rp=1;bait.autoWorker=0;return 1}
+  }
+  return 0;
+ }
+ if(vil.some(u=>u.o==='g'&&u.tg?.huntKind==='boar'&&u.tg.carcass===1&&u.tg.amt>0))return 0;
+ const sees=(x,y,u)=>u.hp>0&&!u.ld&&Math.hypot(u.x-x,u.y-y)<=unitSight(u);
+ const combat=e=>e.hp>0&&!e.ld&&!e.sh&&e.k!=='vil'&&U[e.k]?.dmg>0;
+ const seenThreat=e=>d2(e.x,e.y,tc)<=buildingSight(tc)||my.some(u=>sees(e.x,e.y,u));
+ if(S.age[t]>1||R.f>=220||vil.length<6||humanArmy.some(e=>combat(e)&&d2(e.x,e.y,tc)<15&&seenThreat(e)))return 0;
+ const workers=vil.filter(u=>u.k==='vil'&&u.hp>=20&&!u.ld&&!u.retreating&&!u.aiEvac&&!u.car&&!u.ret&&['i','g'].includes(u.o));
+ if(workers.length<5)return 0;
+ const visible=n=>d2(n.x+.5,n.y+.5,tc)<=buildingSight(tc)||my.some(u=>sees(n.x+.5,n.y+.5,u));
+ const boars=S.nodes.filter(n=>n.huntKind==='boar'&&liveWildHunt(n)&&!n.huntTarget&&!n.huntReturning&&
+  d2(n.x+.5,n.y+.5,tc)<=22&&visible(n)&&resourceApproachCapacity(n,workers[0])>=5&&
+  !humanArmy.some(e=>combat(e)&&d2(e.x,e.y,n)<10&&seenThreat(e)))
+ .sort((a,b)=>d2(a.x+.5,a.y+.5,tc)-d2(b.x+.5,b.y+.5,tc));
+ for(const boar of boars.slice(0,3)){
+  const plans=[];
+  const nearby=workers.map(worker=>({worker,d:d2(worker.x,worker.y,boar)}))
+   .filter(p=>p.d<=22).sort((a,b)=>a.d-b.d).slice(0,12);
+  for(const {worker} of nearby){
+   const route=path(worker,goalNear(boar,3));
+   if(route?.length)plans.push({worker,route,priority:worker.o==='i'?0:worker.ct==='f'?1:2});
+  }
+  plans.sort((a,b)=>a.route.length-b.route.length||a.priority-b.priority);
+  const group=plans.filter(p=>p.route.length<=(plans[0]?.route.length??0)+4).slice(0,6);
+  if(group.length<5)continue;
+  for(const {worker,route} of group)orderResourceWork(worker,boar,route);
+  return group.length;
+ }
+ return 0;
+}
 function aiAssignIdleVillagers(t,vil,bl,arm,tc,R,cnt){
 const wk=k=>vil.filter(u=>u.o==='g'&&u.ct===k&&!u.aiEvac&&!u.retreating&&Number.isFinite(u.x)&&Number.isFinite(u.y)&&u.x>=0&&u.y>=0&&u.x<W&&u.y<H).length;
 

@@ -403,3 +403,36 @@ test('a boar losing its lure returns along free land to its original site and su
  assert.equal(run('boar.amt'),340);
  assert.equal(run("validSavedWildHunt({...boar,huntReturning:1,huntMoveLeft:1,huntHomeX:-2},W)"),false);
 });
+
+test('AI groups healthy empty-handed hunters on a seen boar and redirects a wounded lure without free food',()=>{
+ const run=fixture();
+ run("seedOv=546;civ=0;aiCiv=6;start();S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.wt.fill(0);S.g.fill(0);S.ex.fill(1);S.vt=1;S.age[1]=0;S.res[1].f=60;globalThis.tc=addB(1,'tc',20,20,true);globalThis.boar=addWildHunt('boar',32,24);globalThis.workers=Array.from({length:7},(_,i)=>addU(1,'vil',28.5+i%3,22.5+(i/3|0)));globalThis.scout=addU(1,'scout',30.5,24.5);workers[6].car=5;workers[6].ct='w';globalThis.raid=addU(0,'mil',23.5,22.5);globalThis.plan=(enemies=[])=>aiGroupHunt(1,workers,[...workers,scout],tc,S.res[1],enemies)");
+ assert.equal(run('plan([raid])'),0,'home attack overrides aggressive hunt');
+ run('raid.x=5;raid.y=5');
+ assert.equal(run('plan()'),6);
+ assert.equal(run("workers.filter(u=>u.o==='g'&&u.tg===boar).length"),6);
+ assert.equal(run('workers[6].car'),5);
+ assert.equal(run('S.res[1].f'),60,'orders do not grant food');
+ run("addN('w',27,25,100);S.res[1].f=400;S.res[1].w=0;aiRebal(workers,S.res[1],1);S.res[1].f=60");
+ assert.equal(run("workers.filter(u=>u.o==='g'&&u.tg===boar).length"),6,'economic rebalance cannot split a live boar party');
+ run("for(let i=0;i<90&&!boar.huntTarget;i++){for(const u of workers)upU(u,1/30);WL(1/30);S.vt++;S.t+=1/30}");
+ assert.ok(run('boar.huntHp<75'));
+ run("globalThis.bait=workers.find(u=>u.netId===boar.huntTarget);bait.hp=14");
+ assert.equal(run('plan()'),1);
+ assert.equal(run('bait.o'),'m');
+ assert.equal(run('bait.hp'),14,'retreat is not healing');
+ run("for(let i=0;i<600&&boar.huntHp>0;i++){for(const u of workers)if(u.hp>0)upU(u,1/30);WL(1/30);S.vt++;S.t+=1/30}");
+ assert.equal(run('boar.huntHp'),0);
+ assert.equal(run('boar.carcass'),1);
+ assert.ok(run('workers.some(u=>u.hp>0)'));
+});
+
+test('AI needs actual sight and a viable coordinated party before beginning aggressive hunt',()=>{
+ const run=fixture();
+ run("seedOv=546;civ=0;aiCiv=6;start();S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.wt.fill(0);S.g.fill(0);S.ex.fill(0);S.age[1]=0;S.res[1].f=60;globalThis.tc=addB(1,'tc',20,20,true);globalThis.boar=addWildHunt('boar',39,24);globalThis.workers=Array.from({length:6},(_,i)=>addU(1,'vil',24.5+i%3,24.5+(i/3|0)));globalThis.scout=addU(1,'scout',20.5,24.5);globalThis.plan=()=>aiGroupHunt(1,workers,[...workers,scout],tc,S.res[1],[])");
+ assert.equal(run('plan()'),0);
+ run('scout.x=38;scout.y=24.5;workers[4].car=4;workers[5].car=4');
+ assert.equal(run('plan()'),0,'four available hunters are not a safe group');
+ run('workers[4].car=0;workers[5].car=0');
+ assert.ok(run('plan()')>=5);
+});
