@@ -709,3 +709,49 @@ test('battle cache read hint is isolated to new troop tints and crops and leaves
   assert.equal(run('troopFrameTexture(firstArt,false,.5)===firstCrop'),!search);
  }
 });
+
+test('Xbox normal play and battle caches default to read with independent URL controls',()=>{
+ for(const [ua,query,ordinary,battle] of [
+  ['Xbox','',true,true],['Xbox','?unitCache=default',false,false],
+  ['Xbox','?battleCache=default',true,false],['Windows','',false,false],
+  ['Windows','?unitCache=read',true,true],['Windows','?battleCache=read',false,true]
+ ]){
+  const {run}=game(false,'Mozilla/5.0 ('+ua+') Edg/130',query);
+  nativeRecoveryScene(run);
+  run(`globalThis.optionsSeen=[];
+   const make=document.createElement;
+   document.createElement=tag=>{
+    const c=make(tag);
+    if(tag==='canvas'){
+     const get=c.getContext.bind(c);
+     c.getContext=(type,opts)=>{if(opts?.willReadFrequently)optionsSeen.push(c);return get(type,opts)};
+    }
+    return c;
+   };
+   globalThis.checkHint=()=>{
+    const art=assetFrame('mil',0,0,0,0),crop=troopFrameTexture(art,false,.5);
+    return [optionsSeen.includes(art.img),optionsSeen.includes(crop)];
+   };`);
+  assert.deepEqual([...run("mode='play';perfTestMatch=0;checkHint()")],[ordinary,ordinary]);
+  assert.deepEqual([...run("mode='pause';perfTestMatch=1;startBattleReport('medium');checkHint()")],[battle,battle]);
+  assert.deepEqual([...run("perfTestMatch=0;mode='play';checkHint()")],[ordinary,ordinary]);
+ }
+});
+
+test('battle source read counts distinguish repeated atlas rectangles across stages and reset per match',()=>{
+ const {run}=game();nativeRecoveryScene(run);
+ run(`perfTestMatch=1;mode='play';startBattleReport('medium');
+  globalThis.report1=currentBattleReport();
+  unitTrace=GRAPHICS_TRACE.frame;
+  const a=ASSET.atl.recovery,f={x:0,y:0,w:2,h:2};
+  readTeamFrameSource(a,f);report1.checkpoints.push({frame:{tick:180},stages:[{},{},{}]});
+  readTeamFrameSource(a,f);readTeamFrameSource(a,{...f,x:2});
+  recordBattleSourceRead({width:16,height:2},f,5);
+  unitTrace=null;`);
+ assert.equal(run('report1.sourceReads[0].first'),1);
+ assert.equal(run('report1.sourceReads[1].repeatPixels'),4);
+ assert.equal(run('report1.sourceReads[1].first'),2);
+ assert.equal(run('report1.sourceReads[1].firstMs'),5);
+ assert.match(run('battleDetails(report1)'),/Traced source reads/);
+ assert.equal(run("startBattleReport('medium');recordBattleSourceRead(ASSET.atl.recovery.img,{x:0,y:0,w:2,h:2},1);currentBattleReport().sourceReads[0].first"),1);
+});
