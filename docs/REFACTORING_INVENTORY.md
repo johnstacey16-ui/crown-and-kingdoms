@@ -39,7 +39,7 @@ Run `node tests/helpers/simulation-groups.mjs` to run the five standalone groups
 |---|---|
 | rules | Hill control, save RNG, upgrades, economy, construction, naval commands, First Hearth |
 | ai | 1,200 simulated seconds, defence, siege, relics and farm reseeding |
-| maps | Layouts, scenario boot and goals for all 21 missions, events, victory and defeat, ship retargeting |
+| maps | Layouts, scenario boot and goals for all 22 missions, events, victory and defeat, ship retargeting |
 | war | Skirmish, four-kingdom war, autosave, campaign reload, Town Bell |
 | stress | Separation, combat sampling and 2,000-unit mass battle |
 

@@ -247,13 +247,13 @@ test('Greywatch spawns its full declared army and keeps the enemy stronghold int
  assert.equal(vm.runInContext("CAMP[9].goals.find(g=>g.id==='relay').optional",sandbox),true);
 });
 
-test('twenty-one campaigns have unique playable mission names and deterministic mission seeds',()=>{
+test('twenty-two campaigns have unique playable mission names and deterministic mission seeds',()=>{
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
  vm.runInContext(source,sandbox);
  const missions=Array.from(vm.runInContext('CAMP.map(m=>({title:m.t,seed:m.seed}))',sandbox),
   m=>({title:m.title,seed:m.seed}));
- assert.equal(missions.length,21);
+ assert.equal(missions.length,22);
  assert.ok(missions.every(m=>typeof m.title==='string'&&m.title.trim()===m.title&&m.title.length>0),'titles must not be blank or padded');
  assert.equal(new Set(missions.map(m=>m.title)).size,missions.length,'campaign menu must distinguish all missions by name');
  assert.ok(missions.every(m=>Number.isSafeInteger(m.seed)&&m.seed>0),'mission seeds are deterministic positive integers');
@@ -261,6 +261,7 @@ test('twenty-one campaigns have unique playable mission names and deterministic 
  assert.equal(missions[11].title,'The Reliquary Trail','the second relic mission is distinguishable');
  assert.equal(missions[19].title,'The Southern Watch');
  assert.equal(missions[20].title,'Guardians of the Sun Road');
+ assert.equal(missions[21].title,'The Forest Gate');
 });
 
 test('coastal campaign maps retain legal land-reachable Dock sites after exploration',()=>{
@@ -514,7 +515,7 @@ test('a completed one-time objective stays recorded when its wording starts with
 test('campaign milestones stay one-shot except explicit Blackwood living fortifications and existing sustained goals',()=>{
  const {source,sandbox}=headlessGame();vm.createContext(sandbox);
  vm.runInContext(source+';globalThis.liveGoals=CAMP.flatMap((sc,i)=>sc.goals.filter(g=>g.sustained===true).map(g=>[i,g.id]));',sandbox);
- assert.deepEqual(JSON.parse(JSON.stringify(sandbox.liveGoals)),[[0,'v'],[3,'r'],[6,'t'],[6,'a'],[11,'relics'],[12,'fleet'],[12,'army'],[13,'relics'],[15,'tower'],[15,'wall'],[16,'fleet'],[18,'towers'],[18,'army'],[19,'settlement'],[19,'kona'],[19,'bolas'],[20,'monastery'],[20,'relics'],[20,'temple'],[20,'guecha']]);
+ assert.deepEqual(JSON.parse(JSON.stringify(sandbox.liveGoals)),[[0,'v'],[3,'r'],[6,'t'],[6,'a'],[11,'relics'],[12,'fleet'],[12,'army'],[13,'relics'],[15,'tower'],[15,'wall'],[16,'fleet'],[18,'towers'],[18,'army'],[19,'settlement'],[19,'kona'],[19,'bolas'],[20,'monastery'],[20,'relics'],[20,'temple'],[20,'guecha'],[21,'blackwood'],[21,'ibirapema']]);
 });
 
 test('scripted construction resumes the same paid foundation after its builder is lost',()=>{
@@ -611,4 +612,28 @@ test('Guardians of the Sun Road requires actual Muisca units, living relic depos
  assert.equal(run('!!cmp.d.monastery||!!cmp.d.relics'),false);
  assert.equal(run('S.over'),null);
  run('home.hp=0;cmpTick(1)');assert.equal(run('S.over'),'lose');
+});
+
+test('The Forest Gate has paid Tupi production, living muster goals and repeat-safe Portuguese siege sorties',()=>{
+ const {source,sandbox}=headlessGame();vm.createContext(sandbox);vm.runInContext(source+';startScenario(21);globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ assert.equal(run('S.civ.join()'),'47,26');assert.equal(run('S.age[0]'),2);
+ assert.equal(run('CAMP[21].goals.length'),5);
+ assert.equal(run('CAMP[21].goals.every(g=>!g.ok())'),true);
+ run("globalThis.home=tcOf(0);globalThis.castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done);globalThis.bar=put(0,'bar',home.x-6,home.y+6);globalThis.gold=S.res[0].g");
+ assert.equal(run("trOf(castle).includes('blackwood')&&trOf(bar).includes('ibirapema')"),true);
+ assert.equal(run("train(castle,'blackwood')&&train(bar,'ibirapema')"),true);
+ assert.ok(run('S.res[0].g<gold'));
+ run("grp(0,'blackwood',3);grp(0,'ibirapema',3);cmpTick(210);for(let i=0;i<14;i++)cmpTick(1/30)");
+ assert.equal(run('cmp.d.blackwood'),1);assert.equal(run('cmp.d.ibirapema'),1);
+ assert.equal(run("aliveUnits(1,'orgun').length"),2);
+ assert.equal(run('!!cmp.d.castle||!!cmp.d.hold'),false);
+ run("globalThis.guns=aliveUnits(1,'orgun').length");
+ assert.equal(run("saveG(false,'forest-gate')&&loadG(false,'forest-gate')"),true);
+ assert.equal(run('cmp.i'),21);assert.equal(run('cmp.e[2]'),1);
+ run("cmpTick(1/30);for(const u of aliveUnits(0,'blackwood'))u.hp=0;for(let i=0;i<15;i++)cmpTick(1/30)");
+ assert.equal(run("aliveUnits(1,'orgun').length"),run('guns'));
+ assert.equal(run('!!cmp.d.blackwood'),false);assert.equal(run('S.over'),null);
+ run('tcOf(0).hp=0;cmpTick(1)');
+ assert.equal(run('S.over'),'lose');
 });

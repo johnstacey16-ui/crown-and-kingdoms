@@ -133,9 +133,7 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Demolition lesson archived at dc63a2f.
 
-2026-12-31 · Naval University lesson archived at 18415d3f70911f05a2268a97506e252b33202763.
-
-2026-12-31 · Naval economy lesson archived at 18415d3f70911f05a2268a97506e252b33202763.
+2026-12-31 · Naval University/economy 18415d3.
 
 2026-12-31 · Fleet rollout lesson archived at 67fec98ea529f352782293d254087c7fb3386dcb.
 
@@ -155,4 +153,5 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · Hunt/lures 54add18/2e5d8c1.
 2026-12-31 · AI hunts b27f133.
 2026-12-31 · M20 f409bd1.
-2026-12-31 · Sun Road M21.
+2026-12-31 · Sun Road M21 d5b77d4.
+2026-12-31 · M22 Forest Gate: compact siege, paid Rams, two living musters and real sorties; natural 363.5s.
