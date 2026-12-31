@@ -409,8 +409,18 @@ test('the real 372-unit Original-picture battle recovers without fitting every a
  run('setXboxPicturePreset(0);queueRosterTintWarmup(S);performance.now=()=>0');
  assert.ok(run('TINT_WARMUP.skipped')>0,'full-animation preparation cannot fit the actual battle roster');
  const state=()=>run('JSON.stringify([S.t,S.us.map(u=>[u.netId,u.k,u.t,u.x,u.y,u.hp,u.o,u.tg?.netId]),S.bs.map(b=>[b.netId,b.k,b.t,b.x,b.y,b.hp]),S.res,S.tech])');
- const before=state(),saved=gameStorage(storage);
+ // This fixture also checkpoints diagnostics. Compare every other saved entry.
+ const key='ck_large_battle_latest_v1';
+ const saves=()=>gameStorage([...storage].filter(([name])=>name!==key));
+ const report=()=>JSON.parse(storage.get(key));
+ assert.equal(report().reason,'paused');
+ assert.equal(report().size,'full');
+ const before=state(),saved=saves();
  events.get('contextlost')();
+ assert.equal(report().reason,'context lost');
+ assert.equal(report().units,372);
+ assert.equal(report().buildings,238);
+ assert.match(report().loss.memory,/canvases.*MiB/);
  assert.equal(run('TEAM_FRAME_CACHE.entries.size'),0);
  assert.equal(run('TINT_WARMUP.source'),null);
  events.get('contextrestored')();
@@ -420,7 +430,7 @@ test('the real 372-unit Original-picture battle recovers without fitting every a
  run('rebuildAssetAnimationIndex()');assert.equal(run('TINT_WARMUP.skipped'),0);
  let frames=0;while(run('TINT_WARMUP.status')==='pending'&&frames++<50)assert.ok(run('advanceRosterTintWarmup().created')<=4);
  assert.ok(frames<=11);assert.equal(run('checkGraphicsRestoreReadiness()'),false);
- assert.equal(run('mode'),'pause');assert.equal(state(),before);assert.equal(gameStorage(storage),saved);
+ assert.equal(run('mode'),'pause');assert.equal(state(),before);assert.equal(saves(),saved);
  assert.equal(run('currentXboxPicturePreset()'),0);assert.equal(run('perfRenderScale'),1);
  run('pmItems()[0].a()');assert.equal(run('mode'),'play','Resume is usable once the bounded plan is ready');
 });

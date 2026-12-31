@@ -212,7 +212,7 @@ function loadSeriesSLargeBattleSave(){
   startAge=3;startRes=5;startVillagers=2;startArmy=0;gameMode=0;
   vm=0;civ=0;aiCiv=1;diff=1;aip=0;start();
   if(S.teamN!==4)throw Error('Large battle requires four kingdoms');
-  const targets=[60,60,59,59];
+  const {size,perTeam,targets}=battlePreset();
   // Build around each established Town Centre, preserving unobstructed
   // terrain and never placing a building over any previous footprint.
   const roster=['house','house','bar','rng','stable','smith','market',
@@ -270,13 +270,13 @@ function loadSeriesSLargeBattleSave(){
     return null;
    }
    const initial=S.us.filter(u=>u.t===t&&u.hp>0).length;
-   for(let i=0;i<93-initial;i++){
+   for(let i=0;i<perTeam-initial;i++){
     const p=stagingTile(),kind=kinds[i%kinds.length];
     if(!p)throw Error('No clear large battle staging tile: '+t);
     addU(t,kind,p[0],p[1]);
    }
   }
-  if(S.bs.length!==238||S.us.length!==372)throw Error('Wrong large battle scene size');
+  if(S.bs.length!==targets.reduce((a,b)=>a+b,0)||S.us.length!==4*perTeam)throw Error('Wrong large battle scene size');
   // Genuine hostile attack orders survive normal save/reload. After the
   // owner resumes, each army advances to meet its counterpart.
   for(let t=0;t<4;t++){
@@ -295,8 +295,8 @@ function loadSeriesSLargeBattleSave(){
   // Never resume the combat until the owner presses A/B on Resume.
   perfTestMatch=1;mode='pause';pm=0;lastAutoSaveAt=0;
   if(typeof beginBattleBitmaps==='function')beginBattleBitmaps(S);
-  note(saved?'Large Battle Test saved: 372 units, 238 buildings - resume when ready':
-   'Large Battle Test ready in memory: 372 units, 238 buildings');
+  startBattleReport(size);
+  note('Large Battle Test '+size+(saved?' saved':' ready in memory')+' · '+S.us.length+' units, '+S.bs.length+' buildings');
   return true;
  }catch(error){
   console.warn('[Crown & Kingdoms] Large battle test failed',error);
@@ -304,5 +304,85 @@ function loadSeriesSLargeBattleSave(){
  }finally{
   ({seedOv,mapLayout,mt,msz,kingdoms,startAge,startRes,startVillagers,
    startArmy,gameMode,civ,aiCiv,aip}=previous);
+ }
+}
+
+// Only worlds created by the title fixture participate. Do not retain old saves.
+const battleReports=new WeakMap();
+const battleReportKey='ck_large_battle_latest_v1';
+function battlePreset(){
+ const size=typeof location==='undefined'||typeof URLSearchParams==='undefined'?null:new URLSearchParams(location.search).get('battleSize');
+ if(size==='small')return {size,perTeam:24,targets:[15,15,15,15]};
+ if(size==='medium')return {size,perTeam:48,targets:[30,30,30,30]};
+ return {size:'full',perTeam:93,targets:[60,60,59,59]};
+}
+function battleRenderer(){
+ // Probe the browser adapter once, never request GL from the game canvas.
+ let gl;
+ try{
+  const probe=document.createElement('canvas');
+  probe.width=probe.height=1;
+  gl=probe.getContext('webgl2')||probe.getContext('webgl');
+  const info=gl?.getExtension('WEBGL_debug_renderer_info');
+  const name=info&&gl.getParameter(info.UNMASKED_RENDERER_WEBGL);
+  if(name){
+   const kind=/Microsoft Basic Render Driver|SwiftShader|llvmpipe|WARP/i.test(name)?'software':
+    /SraKmd_arden/i.test(name)?'hardware':'unconfirmed';
+   return kind+' · '+name;
+  }
+ }catch(_){}
+ finally{try{gl?.getExtension('WEBGL_lose_context')?.loseContext()}catch(_){}}
+ return 'unconfirmed · adapter unavailable';
+}
+function currentBattleReport(){
+ return typeof S!=='undefined'&&S&&perfTestMatch&&['play','pause'].includes(mode)&&!window.CK_NET?.isRunning?.()&&battleReports.get(S);
+}
+function saveBattleReport(reason,frame,force=false,surfaces=null){
+ const r=currentBattleReport();
+ if(!r)return;
+ const now=Date.now();
+ if(frame)r.frame=frame;
+ if(!force&&now-r.savedAt<1000&&r.reason===reason)return;
+ try{
+  r.units=S.us.length;r.buildings=S.bs.length;
+  r.readMode=typeof UNIT_READ_MODE==='undefined'?'default':UNIT_READ_MODE||'default';
+  const stats=surfaces||frame||graphicsSurfaceEstimate();
+  r.memory=stats.liveCanvases+' canvases · graphics est. '+(stats.nativeEstimateBytes/1048576).toFixed(1)+' MiB';
+  r.savedAt=now;r.reason=reason;
+  if(reason==='context lost')r.loss={at:now,frame:r.frame,memory:r.memory,renderer:r.renderer};
+  r.status='saved';
+  localStorage.setItem(battleReportKey,JSON.stringify(r));
+ }catch(_){r.status='save failed'}
+}
+function startBattleReport(size){
+ const r={size,renderer:'unconfirmed',memory:'estimating',status:'pending',savedAt:0};
+ battleReports.set(S,r);
+ saveBattleReport('preparing',null,true);
+ r.renderer=battleRenderer();
+ saveBattleReport('paused',null,true);
+}
+function formatBattleReport(report){
+ if(!report)return 'No Large Battle Test saved on this origin.';
+ const lines=['Large Battle Test · '+new Date(report.savedAt).toISOString(),
+  report.size+' · '+report.units+' units · '+report.buildings+' buildings · '+report.reason,
+  'Adapter '+report.renderer,report.memory];
+ if(report.loss)lines.push('Context lost · '+new Date(report.loss.at).toISOString()+' · '+report.loss.memory);
+ const f=report.frame;
+ if(f?.interval>0)lines.push('Last completed frame · tick '+f.tick+' · '+(1000/f.interval).toFixed(2)+' FPS',
+  'Frame '+f.interval.toFixed(1)+' ms · draw '+f.drawMs.toFixed(1)+' ms · sim '+f.simMs.toFixed(1)+' ms');
+ else lines.push('No completed gameplay frame recorded.');
+ return lines.join('\n')+'\n\nDetails\n'+JSON.stringify(report,null,2);
+}
+if(typeof window!=='undefined'&&window.addEventListener){
+ window.addEventListener('pagehide',()=>saveBattleReport('page hidden',null,true));
+ // DOM output remains readable even if the game canvas cannot be restored.
+ if(typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'&&new URLSearchParams(location.search).get('battleReport')==='1'){
+  const panel=document.createElement('pre');
+  panel.style.cssText='position:fixed;inset:0;overflow:auto;white-space:pre-wrap;background:#111;color:white;z-index:99999;margin:0;padding:20px';
+  try{
+   const report=JSON.parse(localStorage.getItem(battleReportKey));
+   panel.textContent=formatBattleReport(report);
+  }catch(_){panel.textContent='Battle report unavailable.'}
+  document.body.appendChild(panel);
  }
 }
