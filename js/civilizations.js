@@ -228,7 +228,12 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  fx:t=>{},
  ut:{k:'ut52',n:'Lamellar Armor',cost:{f:450,g:300},t:45,age:2,fx:t=>{}},
  ut2:{k:'ut52p',n:'Ordo Cavalry',cost:{f:600,g:300},t:45,age:3,fx:t=>{}},
- elite:{k:'eliteLiaoDao',n:'Elite Liao Dao',cost:{f:800,g:650},t:45,age:3,hpb:{liaoDao:10},atkb:{liaoDao:4}}}];
+ elite:{k:'eliteLiaoDao',n:'Elite Liao Dao',cost:{f:800,g:650},t:45,age:3,hpb:{liaoDao:10},atkb:{liaoDao:4}}},
+{n:'Shu',uu:'whiteFeather',teamEconomic:{footArcherSight:2},
+ d:'Lumberjacks produce 7% additional food on wood deposit. Archery unit upgrades at the Archery Range and Blacksmith cost 25% less. Siege and siege ships move 10/15% faster in Castle/Imperial Age. Allied foot archers gain 2 sight.',fx:t=>{},
+ ut:{k:'ut53',n:'Coiled Serpent Array',cost:{f:350,g:300},t:40,age:2,fx:t=>{}},
+ ut2:{k:'ut53p',n:'Bolt Magazine',cost:{f:650,g:750},t:40,age:3,fx:t=>{}},
+ elite:{k:'eliteWhiteFeather',n:'Elite White Feather Guard',cost:{f:900,g:500},t:45,age:3,hpb:{whiteFeather:5},atkb:{whiteFeather:1},armor:{p:1},sight:5}}];
 CIV.forEach(c=>{TE[c.ut.k]=c.ut;if(c.ut2)TE[c.ut2.k]=c.ut2;if(c.elite)TE[c.elite.k]=c.elite});
 // Already paid Castle research can finish in older saves.
 TE.ut8={k:'ut8',n:'Zealotry',cost:{f:300,g:250},t:50,age:2,hpb:{camel:20,mamel:20}};
@@ -252,6 +257,7 @@ function uniqueTechnologyRangeBonus(kind,team,world=S){
  * Research is authorized through rsOf; these helpers only read the team's
  * confirmed research and matching unique unit. */
 function eliteUniqueUnitUpgrade(k,t,world=S){
+ if(k==='heiGuang')return world?.tech?.[t]?.heavyHeiGuang&&REGIONAL_UNIT_ACCESS.some(r=>r.unit===k&&r.civilizations.includes(world.civ?.[t]))?TE.heavyHeiGuang:null;
  if(k==='ibirapema')return world?.civ?.[t]===47&&world?.tech?.[t]?.eliteIbirapema?TE.eliteIbirapema:null;
  if(k==='templeGuard')return world?.civ?.[t]===46&&world?.tech?.[t]?.eliteTempleGuard?TE.eliteTempleGuard:null;
  if(k==='bolas')return world?.civ?.[t]===45&&world?.tech?.[t]?.eliteBolas?TE.eliteBolas:null;
@@ -295,7 +301,7 @@ function eliteUniqueUnitAppearance(k,t,world=S){
  return !!eliteUniqueUnitUpgrade(k,t,world);
 }
 // Modeled land units whose pinned armour data includes Siege Weapon (20).
-const LAND_SIEGE_WEAPONS=new Set(['mountedTreb','rocketCart','siegeTower','ram','mang','scor','treb','bomb','houfnice','ballistaEle','orgun','husswagon']);
+const LAND_SIEGE_WEAPONS=new Set(['tractionTreb','warChariot','mountedTreb','rocketCart','siegeTower','ram','mang','scor','treb','bomb','houfnice','ballistaEle','orgun','husswagon']);
 function civilizationUniqueUnitTargetBonus(a,target){
  if(a?.k==='mgd'&&!target.s){
   if(!LAND_SIEGE_WEAPONS.has(target.k))return 0;

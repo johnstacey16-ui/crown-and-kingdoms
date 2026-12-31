@@ -215,7 +215,7 @@ if((u.k==='trn'||u.k==='fish')&&unitBaseAttack(u.k,u.t)===0){u.o='i';u.tg=null;u
 const liveTarget=tg?.k==='w'?canCutTree(u,S.tech)&&isStandingTree(tg):tg?.hp>0&&tg.t!==u.t;
 if(!liveTarget){const guard=u.guardTarget&&u.guardTarget.hp>0?u.guardTarget:null;u.o=guard?'G':u.pt?'p':'i';u.tg=guard;u.guardTarget=null;u.p=[];u.wind=0;u.windTarget=null;return}
 // Deliberate siege orders survive nearby pressure, including enemy warships.
-if(u.k!=='vil'&&u.k!=='treb'&&u.k!=='petard'&&u.k!=='dromon'&&u.k!=='mountedTreb'&&tg.q&&(u.ac=(u.ac||0)-dt)<=0){u.ac=.6;const e=foe(u,4);if(e&&!e.q)u.tg=tg=e}
+if(u.k!=='vil'&&u.k!=='treb'&&u.k!=='petard'&&u.k!=='dromon'&&u.k!=='mountedTreb'&&u.k!=='tractionTreb'&&tg.q&&(u.ac=(u.ac||0)-dt)<=0){u.ac=.6;const e=foe(u,4);if(e&&!e.q)u.tg=tg=e}
 const dist=d2(u.x,u.y,tg),minR=attackMinimumRange(u),range=attackRange(u);
 if(u.wind>0&&(u.windTarget!==tg.netId||dist>range||minR&&dist<minR)){u.wind=0;u.windTarget=null}
 if(minR&&dist<minR){if(u.st===2){u.p=[];return}if(!u.p.length||u.rp<=0){const p=path(u,goalNear(tg,Math.max(minR+.5,range-.4),minR));u.rp=.7;if(!p){u.o='i';return}u.p=p}walk(u,dt);return}
@@ -243,6 +243,7 @@ if(u.ret){
  const b=u.dropKey?S.bs.find(q=>dropoffCompatible(u,q)&&dropoffKey(q)===u.dropKey):
   S.bs.find(q=>dropoffCompatible(u,q)&&d2(u.x,u.y,q)<=1.1);
  if(b&&d2(u.x,u.y,b)<=1.1){S.res[u.t][u.ct]+=u.car;
+ if(u.k==='vil'&&u.ct==='w'&&S.civ?.[u.t]===53)S.res[u.t].f+=u.car*.07;
  if(u.ct==='f'&&S.civ?.[u.t]===48&&['vil','fish'].includes(u.k))S.res[u.t].f+=u.car*.05;
  if(u.k==='vil'&&u.ct==='f'&&S.civ?.[u.t]===45)
   S.res[u.t].f+=Math.min(u.car,Math.max(0,u.mapucheBerryCarry||0))*.25;

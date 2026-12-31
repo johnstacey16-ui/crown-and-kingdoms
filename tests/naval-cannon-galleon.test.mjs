@@ -610,7 +610,7 @@ test('Coastal siege AI buys the actual Catapult Galleon without Chemistry',()=>{
 
 test('Medium and Heavy Warships are shared in the newly ported navies, with source exceptions',()=>{
  const c=fixture();
- const cohort=[7,19,20,21,27,31,45,46,47,48,49,50,51,52];
+ const cohort=[7,19,20,21,27,31,45,46,47,48,49,50,51,52,53];
  assert.deepEqual(asJSON(c("Array.from(CIV.keys()).filter(id=>trOf(dock,[id],[{}],[3]).includes('hulk'))")),cohort);
  for(const id of cohort){
   c(`S.civ[0]=${id};S.age[0]=1;S.tech[0]={};S.us=[];S.res[0]={f:10000,w:10000,g:10000,s:10000};dock.q=[];dock.rs=null;otherDock.q=[];otherDock.rs=null;globalThis.h=addU(0,'hulk',30,30);globalThis.g=addU(0,'gal',31,30);globalThis.f=addU(0,'fire',32,30);h.hp-=5;g.hp-=5;f.hp-=5`);
@@ -645,15 +645,15 @@ test('Medium and Heavy Warships are shared in the newly ported navies, with sour
   assert.equal(c('mhp(h)'),[47,48].includes(id)?110:135);assert.equal(c('h.hp'),[47,48].includes(id)?105:130);
   assert.equal(c('mhp(g)'),id===19?125:155);
   assert.equal(c('g.hp'),id===19?120:150);
-  assert.equal(c('mhp(f)'),[7,27,46,49,51].includes(id)?120:140);
-  assert.equal(c('f.hp'),[7,27,46,49,51].includes(id)?115:135);
+  assert.equal(c('mhp(f)'),[7,27,46,49,51,53].includes(id)?120:140);
+  assert.equal(c('f.hp'),[7,27,46,49,51,53].includes(id)?115:135);
   assert.equal(c("unitName(h.k,0)"),[47,48].includes(id)?'War Hulk':'Carrack');
   assert.equal(c("unitName(g.k,0)"),id===19?'War Galley':'Galleon');
-  assert.equal(c("unitName(f.k,0)"),[7,27,46,49,51].includes(id)?'Fire Ship':'Fast Fire Ship');
+  assert.equal(c("unitName(f.k,0)"),[7,27,46,49,51,53].includes(id)?'Fire Ship':'Fast Fire Ship');
   assert.equal(c('unitSpeed(h)'),[47,48].includes(id)?1.42:1.52);
   assert.equal(c("combatArmor(h,'m')"),[47,48].includes(id)?4:6);
   assert.equal(c('attackRange(g)'),id===19?6:7);
-  assert.equal(c("combatArmor(f,'p')"),[7,27,46,49,51].includes(id)?4:7);
+  assert.equal(c("combatArmor(f,'p')"),[7,27,46,49,51,53].includes(id)?4:7);
   assert.equal(c('unitTrainingWork(h.k,0)'),27);
   assert.equal(c('unitTrainingWork(f.k,0)'),27);
  }

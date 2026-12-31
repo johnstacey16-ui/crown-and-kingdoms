@@ -21,6 +21,56 @@
   },
   "items": [
     {
+      "kind": "whiteFeather",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural spear guard available.",
+      "identity": "Shu armored infantry in pale feathered helmet, light cloth and distinctive protective plated torso.",
+      "equipment": "Long spear, small kite shield, layered light cloth and broad contrasting feather trim.",
+      "motion": "Guarded marching steps, spear thrust, impact pose and recovery while maintaining footing.",
+      "reference": "assets/painted-motion-spear.webp"
+    },
+    {
+      "kind": "warChariot",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural ranged siege vehicle available.",
+      "identity": "A mobile Shu timber turret with reinforced sides and a low team-marked shielded crossbow platform.",
+      "equipment": "Sturdy broad wheels, decorated armoured housing and a stylized repeating bow assembly.",
+      "motion": "Rolling movement, repeated bow action in focus and broad barrage visual poses, then recovery.",
+      "reference": "assets/painted-motion-wagon.webp"
+    },
+    {
+      "kind": "liuBei",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural hero artwork available.",
+      "identity": "Shu leader in an embroidered gold-toned robe with jade accents, noble headpiece and red-brown cloak.",
+      "equipment": "A distinctive sword, formal layered textiles, ornamental belt and tiered headwear.",
+      "motion": "Measured walk, sword strike and return to poised stance; benign healing appearance separate from damage.",
+      "reference": "assets/painted-motion-king.webp"
+    },
+    {
+      "kind": "heiGuang",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural armored cavalry available.",
+      "identity": "East Asian heavily armored rider in dark iron lamellar plate, balanced posture and painted team details.",
+      "equipment": "Riding horse, dark protective horse tack, long sword, layered steel shoulder guards and small shield.",
+      "motion": "Strong mounted gait, sweeping sword strike and return to guard; readable horse anatomy and anchors.",
+      "reference": "assets/painted-motion-knight.webp"
+    },
+    {
+      "kind": "tractionTreb",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural mobile siege frame available.",
+      "identity": "Shu mobile timber siege frame with raised throwing arm, braced base and team heraldry.",
+      "equipment": "Broad timber chassis, wheels, rope accents and a stylized deck-mounted arm with game-safe silhouette.",
+      "motion": "Move with visible wheel rotation, arm draws and releases, then settles; retain consistent wheel anchor.",
+      "reference": "assets/painted-motion-treb.webp"
+    },
+    {
       "kind": "liaoDao",
       "batch": 5,
       "state": "pending-generation",

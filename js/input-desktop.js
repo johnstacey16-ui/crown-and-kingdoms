@@ -125,6 +125,7 @@ const desktopInput=(()=>{
    return;
   }
   if(!isMil(first))return;
+  if(first.k==='warChariot'&&(key==='q'||key==='w')){orderChariotMode(S.sel,key==='q'?'focus':'barrage',0);return;}
   if(first.k==='treb'&&(key==='q'||key==='w')){
    orderTrebuchetMode(S.sel,key==='q'?'unpack':'pack',0);return;
   }

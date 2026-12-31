@@ -54,12 +54,24 @@ function tickBimaristan(dt){
  }
 }
 
+// Dynamic formation HP is bounded and never erases pre-existing wounds.
+function tickShuFormationAndHero(){
+ for(const u of S.us){if(u.hp<=0)continue;
+  const eligible=S.civ?.[u.t]===53&&S.tech?.[u.t]?.ut53&&!u.ld&&['spear','whiteFeather'].includes(u.k);let count=0;
+  if(eligible)for(const mate of S.us)if(mate!==u&&mate.t===u.t&&mate.hp>0&&!mate.ld&&['spear','whiteFeather'].includes(mate.k)&&Math.hypot(mate.x-u.x,mate.y-u.y)<=4){if(++count===30)break}
+  if(!eligible&&!u.coiledHp)continue;
+  const base=unitMaxHealth(u.k,u.t,S,u.mercKipchak),bonus=eligible?Math.round(base*.005*count):0,prior=u.coiledHp||0;
+  if(bonus!==prior){u.hp=Math.max(1,Math.min(base+bonus,u.hp+bonus-prior));if(bonus)u.coiledHp=bonus;else delete u.coiledHp;}
+ }
+ for(const hero of S.us)if(hero.k==='liuBei'&&hero.hp>0&&!hero.ld&&S.civ?.[hero.t]===53)for(const u of S.us)if(u!==hero&&u.hp>0&&!u.ld&&!U[u.k]?.sh&&(u.t===hero.t||diplomacyRelation(hero.t,u.t)==='ally')&&Math.hypot(u.x-hero.x,u.y-hero.y)<=10)u.hp=Math.min(mhp(u),u.hp+.75);
+}
 /* ===== SIMULATION STEP ===== */
 // Preserve this coordinator's call ordering and 30 Hz tick cadence.
 function step(dt){
   foeGridDirty=true;
   S.t+=dt;
   if(S.konnikDismounts?.length)tickKonnikDismounts();
+  if(S.vt%30===0&&S.civ?.includes(53))tickShuFormationAndHero();
   if(S.vt%30===0)retryAutomaticFarmWorkers();
   for(const n of S.nodes)if(n&&n.fm&&n.amt<=0&&Number.isInteger(n.t)&&S.res[n.t]){
     const wood=civilizationBuildingCost('farm',n.t).w;

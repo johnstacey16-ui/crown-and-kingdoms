@@ -8,8 +8,8 @@ const pcGrid=(()=>{
  };
  const train={
   tc:['vil'],bar:['mil legionary champi','spear','varangian','eagleScout eagle','templeGuard ibirapema'],rng:['arc xbow','skirm','cavarch mountedXbow bolas','hcan','eled'],
-  stable:['scout winged camelscout','knight shrivamsha','camel','batele','steppe'],
-  siege:['ram','mang','scor','bomb houfnice','siegeTower'],castle:['unique','treb','petard','mountedTreb'],
+  stable:['scout winged camelscout','knight shrivamsha heiGuang','camel','batele','steppe'],
+  siege:['ram','mang','scor warChariot','bomb houfnice','siegeTower'],castle:['unique','treb tractionTreb','petard','mountedTreb','liuBei'],
   monastery:['mon','templeGuard'],fchurch:['mon','warpriest'],market:['cart'],dock:['fish','cog','trn','gal',null,'fire','demo','cgal dromon catapultGalleon louChuan','hulk longship turtle caravel thirisadai'],
   krepost:['konnik'],donjon:['serjeant']
  };
@@ -25,7 +25,7 @@ const pcGrid=(()=>{
   tc:{a:'loom',s:'wheel handcart',z:'age'},
   bar:{v:'eliteFireLancer',a:'man longs twohand champ legionaryUpgrade champiRunner champiWarrior eliteChampi',s:'pike halb',d:'eliteVarangian',f:'eagleWarrior eliteEagle',g:'eliteTempleGuard eliteIbirapema',z:'squires',x:'arson',b:'gambesons'},
   rng:{a:'xbow arb',s:'elsk imperialSkirmisher',d:'heavyCavArch heavyMountedXbow eliteBolas',f:'cranequins',v:'eliteGenitour',z:'thumb',x:'parthianTactics'},
-  stable:{a:'lcav huss wingedHussar',s:'cavl pala savar',d:'hcamel imperialCamel',z:'blood',x:'husb'},
+  stable:{a:'lcav huss wingedHussar',s:'cavl pala savar heavyHeiGuang',d:'hcamel imperialCamel',z:'blood',x:'husb'},
   siege:{z:'siegeup',v:'heavyRocketCart',a:'cappedRam siegeRam',s:'onager siegeOnager',d:'heavyScorp',f:'houfniceUpgrade'},
   univ:{q:'mas arch',w:'crane',e:'fw',r:'gtow keep',t:'slit',
    a:'murderHoles',s:'ballistics',d:'chem',f:'bombardTower',g:'siegeEngineers',
@@ -70,7 +70,7 @@ const pcGrid=(()=>{
    return;
   }
   const values=train[kind]?.[rows.indexOf(key)];
-  if(values==='unique')return options.find(o=>o.type==='train'&&!['knight','petard','treb','mercKipchak','mountedTreb'].includes(o.value));
+  if(values==='unique')return options.find(o=>o.type==='train'&&!['knight','petard','treb','mercKipchak','mountedTreb','tractionTreb','liuBei'].includes(o.value));
   return find(options,'train',values)||find(options,'research',upgrades[kind]?.[key]);
  }
  function construction(options,page,key){

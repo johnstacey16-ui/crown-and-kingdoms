@@ -677,6 +677,7 @@
       let entry;
       if(building)entry=key==='g'?list.find(o=>o.type==='unload'):pcGrid.building(list,building.kind,key);
       else if(stance)entry=list.find(o=>o.type==='stance'&&o.value===stance);
+      else if(unit.kind==='warChariot'&&(key==='q'||key==='w'))entry=list.find(o=>o.type==='chariot-mode'&&o.value===(key==='q'?'focus':'barrage'));
       else if(unit.kind==='treb'&&(key==='q'||key==='w'))entry=list.find(o=>o.type==='trebuchet-mode'&&o.value===(key==='q'?'unpack':'pack'));
       else{
         const type=builders&&key==='e'?'repair':unit.kind==='mon'&&key==='q'?'convert':
