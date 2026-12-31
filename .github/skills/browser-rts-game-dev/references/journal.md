@@ -141,13 +141,11 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Civic 3fd2d87.
 
-2026-12-31 · Intelligence lesson archived at 16b3261.
+2026-12-31 · Intelligence 16b3261.
 
 2026-12-31 · f139770 wildlife.
 
-2026-12-31 · 60450c7.
-
-2026-12-31 · 7977e20/d9bc35e/8ff41b7.
+2026-12-31 · 60450c7/7977e20/d9bc35e/8ff41b7.
 2026-12-31 · Sheep 96298b8/d9049e4/b821630.
 2026-12-31 · c61087b scouts.
 2026-12-31 · Hunt/lures 54add18/2e5d8c1.
@@ -156,4 +154,5 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · Sun Road M21 d5b77d4.
 2026-12-31 · M22 Forest Gate 38c822b; 363.5s.
 2026-12-31 · M23 Winter Sound 195269c; 300s.
-2026-12-31 · M24 Beacon Passage: two saved cargo arrivals; 237.5s.
+2026-12-31 · M24 Beacon Passage 1f1d0e8; 237.5s.
+2026-12-31 · M25 Varangian Oath, paid reforms and siege; 274.5s.
