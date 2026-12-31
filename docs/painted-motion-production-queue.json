@@ -369,6 +369,76 @@
       "equipment": "A short sword, lamellar armor, fitted horse tack and a large visible kingdom standard.",
       "motion": "Keep the mounted footpoint fixed; use a decisive sweeping attack and restrained idle command pose.",
       "reference": "assets/painted-motion-knight.webp"
+    },
+    {
+      "kind": "hoplite",
+      "batch": 6,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Classical preview available.",
+      "identity": "Bronze Greek infantry with broad circular aspis and long spear. Distinct Classical-era silhouette distinguishable from the medieval roster.",
+      "equipment": "Round shield with original geometric team motif, bronze helmet and long ash spear. Preserve full equipment and original team-colour cloth in every pose.",
+      "motion": "Stable shield-front footfall, spear thrust and return. Keep the footfall or vehicle anchor identical across all sixteen frames.",
+      "reference": "assets/painted-motion-spear.webp"
+    },
+    {
+      "kind": "immortal",
+      "batch": 6,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Classical preview available.",
+      "identity": "Persian guard in layered woven tunic and scale armour. Distinct Classical-era silhouette distinguishable from the medieval roster.",
+      "equipment": "Tall spear, wicker-faced shield, cloth cap and team sash. Preserve full equipment and original team-colour cloth in every pose.",
+      "motion": "Measured step, thrust, recover shield. Keep the footfall or vehicle anchor identical across all sixteen frames.",
+      "reference": "assets/painted-motion-spear.webp"
+    },
+    {
+      "kind": "immortalBow",
+      "batch": 6,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Classical preview available.",
+      "identity": "Persian guard with same equipment and distinct bow stance. Distinct Classical-era silhouette distinguishable from the medieval roster.",
+      "equipment": "Composite bow, quiver, layered cloth and team sash. Preserve full equipment and original team-colour cloth in every pose.",
+      "motion": "Walking and drawn-bow release, recover to ready. Keep the footfall or vehicle anchor identical across all sixteen frames.",
+      "reference": "assets/painted-motion-arc.webp"
+    },
+    {
+      "kind": "persChariot",
+      "batch": 6,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Classical preview available.",
+      "identity": "Light horse-drawn chariot with bronze-toned wheels and scythed hubs. Distinct Classical-era silhouette distinguishable from the medieval roster.",
+      "equipment": "Complete horse, reins, open wooden vehicle and protective team cloth. Preserve full equipment and original team-colour cloth in every pose.",
+      "motion": "Horse gait, rolling wheels and contact sweep, all equipment retained. Keep the footfall or vehicle anchor identical across all sixteen frames.",
+      "reference": "assets/painted-motion-knight.webp"
+    },
+    {
+      "kind": "strategos",
+      "batch": 6,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Classical preview available.",
+      "identity": "Greek general with bronze cuirass, blue team cloak and crested helm. Distinct Classical-era silhouette distinguishable from the medieval roster.",
+      "equipment": "Sword, circular shield and readable commander crest. Preserve full equipment and original team-colour cloth in every pose.",
+      "motion": "Commanding stride and sword attack. Keep the footfall or vehicle anchor identical across all sixteen frames.",
+      "reference": "assets/painted-motion-mil.webp"
+    },
+    {
+      "kind": "hippeus",
+      "batch": 6,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Classical preview available.",
+      "identity": "High-health Spartan elite infantry with red cloak and bronze aspis. Distinct Classical-era silhouette distinguishable from the medieval roster.",
+      "equipment": "Long spear, deep shield and layered armour. Preserve full equipment and original team-colour cloth in every pose.",
+      "motion": "Heavy deliberate footfall and braced spear stroke. Keep the footfall or vehicle anchor identical across all sixteen frames.",
+      "reference": "assets/painted-motion-spear.webp"
+    },
+    {
+      "kind": "polemarch",
+      "batch": 6,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural Classical preview available.",
+      "identity": "Spartan battlefield commander with distinctive high crest and cloak. Distinct Classical-era silhouette distinguishable from the medieval roster.",
+      "equipment": "Sword, circular shield, team sash and bronze armour. Preserve full equipment and original team-colour cloth in every pose.",
+      "motion": "Commanding march and guarded sword swing. Keep the footfall or vehicle anchor identical across all sixteen frames.",
+      "reference": "assets/painted-motion-mil.webp"
     }
   ],
   "completedBaseSheets": [

@@ -39,6 +39,7 @@ const FOCUSED=[
  "tests/webrtc-transport.test.mjs",
  // Campaign progression, shoreline layout and map/naval AI contracts.
  "tests/campaign-arc-coverage.test.mjs",
+ "tests/classical-preview.test.mjs",
  "tests/campaign-content.test.mjs",
  "tests/campaign-story-events.test.mjs",
  "tests/campaign-tidewatch-harbour.test.mjs",

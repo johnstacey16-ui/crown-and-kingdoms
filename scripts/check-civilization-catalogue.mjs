@@ -9,7 +9,9 @@ const readHere=relative=>readFileSync(new URL(relative,import.meta.url),'utf8');
 export function currentCivilizationRuntime(roster=readHere('../js/civilizations.js'),config=readHere('../js/config.js'),kingdom=readHere('../js/kingdom.js')){
  // Evaluate the live definitions/selectors, rather than a copied tech tree.
  return vm.runInNewContext(config+'\n'+kingdom+'\n'+roster+`\n({
-  civilizations:CIV.map((c,id)=>({id,name:c.n,uniqueUnit:c.uu,uniqueTechnology:c.ut?.k,secondUniqueTechnology:c.ut2?.k,eliteUpgrade:c.elite?.k,fx:c.fx,ut:c.ut,ut2:c.ut2,elite:c.elite})),
+  civilizations:CIV.slice(0,MEDIEVAL_CIV_COUNT).map((c,id)=>({id,name:c.n,uniqueUnit:c.uu,uniqueTechnology:c.ut?.k,secondUniqueTechnology:c.ut2?.k,eliteUpgrade:c.elite?.k,fx:c.fx,ut:c.ut,ut2:c.ut2,elite:c.elite})),
+  classicalCivilizations:CIV.slice(MEDIEVAL_CIV_COUNT).map((c,i)=>({id:MEDIEVAL_CIV_COUNT+i,name:c.n,uniqueUnit:c.uu,uniqueTechnology:c.ut.k,secondUniqueTechnology:c.ut2.k,eliteUpgrade:c.elite.k,ruleset:c.ruleset})),
+  classicalResearchAvailability:CIV.slice(MEDIEVAL_CIV_COUNT).map((c,i)=>Object.fromEntries(Object.keys(B).map(kind=>[kind,rsOf({k:kind,t:0},[MEDIEVAL_CIV_COUNT+i])]))),
   units:U,buildings:B,technologies:TE,regionalUnitAccess:REGIONAL_UNIT_ACCESS,
   researchGroups:[
    ['archery',CIV_ARCHERY_RESEARCH,{xbow:'x',arb:'a',thumb:'t'}],
@@ -23,7 +25,7 @@ export function currentCivilizationRuntime(roster=readHere('../js/civilizations.
    ['cavalryArmor',CIV_CAVALRY_ARMOR_RESEARCH,CAVALRY_ARMOR_RESEARCH_KEYS],
    ['melee',CIV_MELEE_RESEARCH,MELEE_RESEARCH_KEYS]
   ].map(([id,flags,techKeys,unitKeys={}])=>({id,flags,techKeys,unitKeys})),
-  researchAvailability:CIV.map((c,id)=>Object.fromEntries(Object.keys(B).map(kind=>[kind,rsOf({k:kind,t:0},[id])])) )
+  researchAvailability:CIV.slice(0,MEDIEVAL_CIV_COUNT).map((c,id)=>Object.fromEntries(Object.keys(B).map(kind=>[kind,rsOf({k:kind,t:0},[id])])) )
  })`,{}, {timeout:1000});
 }
 
@@ -187,6 +189,14 @@ export function inspectCivilizationCatalogue(catalogue,runtime){
   };
   for(const key of Object.keys(technologies))visit(key);
  }
+ const classical=catalogue.classicalCivilizations,actualClassical=runtime.classicalCivilizations;
+ if(!Array.isArray(classical)||!Array.isArray(actualClassical)||classical.length!==actualClassical.length)errors.push('Classical preview roster mismatch');
+ else for(let i=0;i<classical.length;i++){
+  const c=classical[i],r=actualClassical[i],availability=runtime.classicalResearchAvailability?.[i];
+  if(c.id!==r.id||c.name!==r.name||c.uniqueUnit!==r.uniqueUnit||c.uniqueTechnology!==r.uniqueTechnology||c.secondUniqueTechnology!==r.secondUniqueTechnology||c.eliteUpgrade!==r.eliteUpgrade||c.rulepack!=='chronicles'||r.ruleset!=='classical'||c.implementation!=='partial'||!units[c.uniqueUnit])errors.push('Invalid Classical preview faction '+c.name);
+  const all=new Set(Object.values(availability||{}).flat());
+  for(const k of all)if(!technologies[k]||technologies[k].pre&&!all.has(technologies[k].pre))errors.push('Invalid Classical research prerequisite '+c.name+' / '+k);
+ }
  if(!Array.isArray(runtime.researchAvailability)||runtime.researchAvailability.length!==civs.length)errors.push('Missing compiled research availability');
  else for(let id=0;id<civs.length;id++){
   const availability=runtime.researchAvailability[id];
@@ -230,7 +240,7 @@ function main(){
  const runtime=currentCivilizationRuntime(),errors=inspectCivilizationCatalogue(catalogue,runtime);
  if(errors.length){for(const error of errors)console.error('[civilization catalogue] '+error);process.exitCode=1;return}
  console.log('Civilization catalogue valid:',catalogue.civilizations.length,
-  'current civs,',catalogue.rulesets.length,'ruleset status families,',
+  'medieval civs,',catalogue.classicalCivilizations.length,'classical preview civs,',catalogue.rulesets.length,'ruleset status families,',
   catalogue.regionalUnitAccess.entries.length,'implemented regional-unit entries,',
   runtime.researchGroups.length*runtime.civilizations.length,'restriction rows,',
   runtime.researchAvailability.reduce((n,entry)=>n+Object.keys(entry).length,0),'compiled research contexts');

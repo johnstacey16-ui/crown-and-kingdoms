@@ -212,7 +212,7 @@ function guardGame(){
 
 test('Only Byzantine, Viking, Danish, Saxon and Varangian Barracks accept Varangian orders at the required ages',()=>{
  const run=guardGame();
- for(let id=0;id<run('CIV.length');id++){
+ for(let id=0;id<run('MEDIEVAL_CIV_COUNT');id++){
   const eligible=[3,7,48,49,50].includes(id);
   run('S.civ[0]='+id);
   assert.equal(run("trOf(bar).includes('varangian')"),eligible,'training civ '+id);

@@ -19,7 +19,7 @@ const json=(run,expr)=>JSON.parse(run('JSON.stringify('+expr+')'));
 
 test('32 appended factions preserve old IDs, have independent paid Castle lines and Elite upgrades',()=>{
  const run=fixture();
- assert.equal(run('CIV.length'),56);
+ assert.equal(run('MEDIEVAL_CIV_COUNT'),56);
  assert.equal(run('CIV[28].n'),'Vietnamese');
  for(const [id,name,kind] of [[29,'Bulgarians','konnik'],[30,'Tatars','keshik'],[31,'Cumans','kipchak']]){
   assert.equal(run('CIV['+id+'].n'),name);
@@ -622,7 +622,7 @@ test('Stable research and host orders restrict Elite Steppe Lancers to their reg
  const run=fixture(30);
  run(`globalThis.rankOrder=()=>CK_GAME_COMMANDS.execute({type:'research',entities:[stable.netId],value:'eliteSteppe'},0,2);
   globalThis.rankOption=()=>CK_GAME_COMMANDS.buildingOptions(S,0,stable).find(o=>o.value==='eliteSteppe')`);
- for(let id=0;id<run('CIV.length');id++){
+ for(let id=0;id<run('MEDIEVAL_CIV_COUNT');id++){
   const allowed=[2,30,31,51,52].includes(id);
   run('S.civ[0]='+id);
   assert.equal(run("rsOf(stable).includes('eliteSteppe')"),allowed,'Stable for civ '+id);

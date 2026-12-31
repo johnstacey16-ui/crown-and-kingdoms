@@ -148,6 +148,13 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
   }
  }
 
+ if(S.civ?.[t]===56&&typeof orderImmortalMode==='function'&&(composition.humanCav||composition.humanInf)){
+  const weapon=(composition.humanCav||0)>=(composition.humanInf||0)?'spear':'bow';
+  for(const u of my.filter(u=>u.hp>0&&!u.ld&&['immortal','immortalBow'].includes(u.k)&&S.t>=(u.classicalSwitchAt||0))){
+   if((weapon==='spear')===(u.k==='immortal'))continue;
+   if(orderImmortalMode([u],weapon,t))u.classicalSwitchAt=S.t+12;
+  }
+ }
  let landCounters;
  for(const b of bl){
   if(!b.done||!(b.hp>0)||!B[b.k]?.tr||b.k==='tc'||b.rs||!Array.isArray(b.q)||b.q.length>=2)continue;
@@ -156,6 +163,7 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
   if(!options.length)continue;
 
   let choice=['mercKipchak','siegeTower','petard'].find(k=>options.includes(k));
+  if(!choice&&(typeof isClassicalCivilization==='function'&&isClassicalCivilization(S.civ?.[t]))){const unique=CIV[S.civ[t]].uu;if(options.includes(unique)&&total(unique)<4)choice=unique;else if(options.includes('hoplite')&&total('hoplite')<8)choice='hoplite';else if(options.includes('persChariot')&&total('persChariot')<4)choice='persChariot';}
   if(!choice&&raidTarget&&total('tarkan')<3&&options.includes('tarkan'))choice='tarkan';
   if(!choice&&b.k==='dock'){
    choice=aiDockTrainingChoice(t,options,humanShips,owned,total);

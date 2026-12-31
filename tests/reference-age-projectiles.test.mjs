@@ -192,7 +192,7 @@ test('Ballista Elephant armour, Stable and Chemistry research change actual comb
 test('Siege Engineers follows the pinned civilization roster in the host and projected tech tree',()=>{
  const c=fixture();
  const excluded=new Set(['Byzantines','Persians','Turks','Chinese','Spanish','Italians','Huns','Goths','Mayans','Malians','Cumans','Lithuanians','Burgundians','Dravidians','Gurjaras','Armenians','Tupi','Wei','Wu']);
- const availability=JSON.parse(c.run("JSON.stringify(CIV.map(({n},i)=>[n,rsOf({k:'univ',t:0},[i]).includes('siegeEngineers')]))"));
+ const availability=JSON.parse(c.run("JSON.stringify(CIV.slice(0,MEDIEVAL_CIV_COUNT).map(({n},i)=>[n,rsOf({k:'univ',t:0},[i]).includes('siegeEngineers')]))"));
  assert.equal(availability.length,56);
  for(const [name,allowed] of availability)assert.equal(allowed,!excluded.has(name),name);
  c.run("S.civ=[12,3];mode='play';S.age[0]=2;globalThis.univ=addB(0,'univ',6,6,true);globalThis.foreign=addB(1,'univ',40,6,true)");
@@ -505,9 +505,9 @@ test('Mangudai and Elite Mangudai apply siege damage outside ordinary pierce arm
  assert.equal(c.run('damage(treb)'),3,'a foreign research flag cannot grant the Elite bonus');
 });
 
-test('every live civilization can buy Castle Age Petards through the authoritative Castle queue',()=>{
+test('every medieval civilization can buy Castle Age Petards through the authoritative Castle queue',()=>{
  const c=fixture();
- const roster=Array.from(c.run("CIV.map((_,i)=>trOf({k:'castle',t:0},[i],[{}],[2]).includes('petard'))"));
+ const roster=Array.from(c.run("CIV.slice(0,MEDIEVAL_CIV_COUNT).map((_,i)=>trOf({k:'castle',t:0},[i],[{}],[2]).includes('petard'))"));
  assert.equal(roster.length,56);assert.ok(roster.every(Boolean));
  c.run(`mode='play';S.civ=[0,0];S.tech=[{},{}];S.age[0]=1;
   globalThis.castle=addB(0,'castle',12,12,true);

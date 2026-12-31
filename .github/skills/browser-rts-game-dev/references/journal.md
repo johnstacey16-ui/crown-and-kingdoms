@@ -145,10 +145,8 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · Sheep 96298b8/d9049e4/b821630; scouts c61087b.
 2026-12-31 · Hunting 54add18/2e5d8c1/b27f133.
 2026-12-31 · M20 f409bd1; M21 d5b77d4.
-2026-12-31 · M22 Forest Gate 38c822b; 363.5s.
-2026-12-31 · M23 Winter Sound 195269c; 300s.
-2026-12-31 · M24 Beacon Passage 1f1d0e8; 237.5s.
-2026-12-31 · M25 Varangian Oath 8fec88e; 274.5s.
-2026-12-31 · M26 Granaries 04c5fa3; 300s.
-2026-12-31 · M27 Mountain Arsenal cea30b8; 354.5s.
-2026-12-31 · M28 River Flames; 168.5s.
+2026-12-31 · M22 38c822b / M23 195269c.
+2026-12-31 · M24 1f1d0e8 / M25 8fec88e.
+2026-12-31 · M26 04c5fa3 / M27 cea30b8.
+2026-12-31 · M28 River Flames d0c8517; 168.5s.
+2026-12-31 · Classical preview: three solo factions, paid choices and seeded AI; no full antique parity.

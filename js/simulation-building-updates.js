@@ -50,7 +50,16 @@ function tickWeiVillagers(team){
  }
  if(!q.weiVillagersDue)delete q.weiVillagersDue;
 }
+function tickClassicalPolemarchs(team){
+ const q=S.tech?.[team];if(S.civ?.[team]!==58||!Number.isInteger(q?.chronPolemarchDue)||q.chronPolemarchDue<=0)return;
+ for(const tc of S.bs.filter(b=>b.t===team&&b.k==='tc'&&b.done&&b.hp>0)){
+  while(q.chronPolemarchDue>0&&unitFitsPopulation(team,'polemarch',popOf(team),capOf(team))){const pos=spawnPos(tc);if(!pos)break;const unit=addU(team,'polemarch',pos[0],pos[1]);if(!unit)break;q.chronPolemarchDue--;if(tc.rally)applyProductionRally(unit,tc.rally,tc)}
+  if(!q.chronPolemarchDue)break;
+ }
+ if(!q.chronPolemarchDue)delete q.chronPolemarchDue;
+}
 function upB(b,dt){if(!b||!Number.isFinite(dt)||dt<=0)return;if(b.redCliffs){tickRedCliffs(b,dt);if(b.hp<=0)return}if(!b.done)return;
+ if(b.k==='castle'&&S.civ?.[b.t]===58&&S.tech?.[b.t]?.chronPelLeague)S.res[b.t].g+=.2*dt;
  // One bounded one-second healing check per completed Muisca Settlement.
  // The exact reference radius/rate is not published in the pinned data.
  if(b.k==='settlement'&&S.civ?.[b.t]===46&&b.hp>0){
@@ -107,7 +116,7 @@ const ak=b.k==='donjon'&&S.age[b.t]<1?null:B[b.k].atk;
  if(ak&&(b.k!=='dock'||dockArrows>0)&&(b.k!=='fchurch'||churchVillagers+churchRelics>0)){b.cd=(b.cd||0)-dt;if(b.cd<=0){const o={k:ak,t:b.t,x:b.x+b.s/2,y:b.y+b.s/2},e=foe(o,attackRange(o),b);if(e&&!e.q){const teutonInfantry=b.k==='castle'&&S.civ?.[b.t]===5&&S.tech[b.t]?.ut5;
  const yasama=b.k==='tower'&&S.civ?.[b.t]===11&&S.tech[b.t]?.ut11;
  const na=ak==='bta'?1:b.k==='dock'?dockArrows:b.k==='fchurch'?(churchVillagers?1:0)+Math.min(5,churchRelics):
-  1+(S.civ?.[b.t]===49&&S.age?.[b.t]>=2&&['tower','castle'].includes(b.k)?1:0)+(yasama?2:0)+Math.min(8,(b.cg||[]).filter(c=>c&&c.hp>0&&c.ld===b&&c.t===b.t&&U[c.k]&&((U[c.k].rng>2&&U[c.k].dmg>3)||(teutonInfantry&&INFARM.has(c.k)))).length);
+  1+(S.civ?.[b.t]===56&&b.k==='tc'&&b.classicalTownRole==='defensive'?2:0)+(S.civ?.[b.t]===49&&S.age?.[b.t]>=2&&['tower','castle'].includes(b.k)?1:0)+(yasama?2:0)+Math.min(8,(b.cg||[]).filter(c=>c&&c.hp>0&&c.ld===b&&c.t===b.t&&U[c.k]&&((U[c.k].rng>2&&U[c.k].dmg>3)||(teutonInfantry&&INFARM.has(c.k)))).length);
  if(b.k==='tower'&&S.civ?.[b.t]===42&&S.tech[b.t].ut42)o.svanPiercing=true;
  for(let q=0;q<na;q++){
   // Fan the bonus arrows out from the battlements. Target selection and
@@ -150,7 +159,7 @@ if(b.rs){b.rs.t-=dt*(typeof buildingResearchRate==='function'?buildingResearchRa
     addU(b.t,'vil',slot[0],slot[1]);
    }
   }
- }if(b.t===0){note(AG[S.age[0]].n+' reached!');rumble(500,.7,.7);{const tc0=S.bs.find(x=>x.t===0&&x.k==='tc');if(tc0)emit('spark',tc0.x+1.5,tc0.y+1.5,40,{s:4,vz:5,l:1.2,c:'#f2c14e',r:2.4})}if(b.t===0)sfx('age')}}else{
+ }if(b.t===0){note(rulesetAgeName(S.civ[0],S.age[0])+' reached!');rumble(500,.7,.7);{const tc0=S.bs.find(x=>x.t===0&&x.k==='tc');if(tc0)emit('spark',tc0.x+1.5,tc0.y+1.5,40,{s:4,vz:5,l:1.2,c:'#f2c14e',r:2.4})}if(b.t===0)sfx('age')}}else{
  const T0=S.tech[b.t],e=TE[k],weiPaid=S.civ?.[b.t]===54&&!T0[k]&&WEI_ECONOMIC_RESEARCH.has(k);
  if(S.civ?.[b.t]===19&&isMonasteryResearchSite(b)&&!T0[k]&&B.monastery.rs.includes(k))
   applyTechnologyUnitStats(b,{hpb:{mon:5}});
@@ -160,7 +169,8 @@ if(b.rs){b.rs.t-=dt*(typeof buildingResearchRate==='function'?buildingResearchRa
  const previousCamelBonus=camelTier?saracenCamelHealthBonus(camelTier,b.t):0;
  const previousWei=k==='heavyHeiGuang'&&S.civ?.[b.t]===54?weiHealthBonus('heiGuang',b.t):0;
  if(k==='eliteShrivamsha')upgradeShrivamshaShields(b.t);
- if(['coll','plow','crop'].includes(k))completeFarmResearch(b.t,k);else if(['domestication','pastoralism','transhumance'].includes(k))completePastureResearch(b.t,k);else T0[k]=1;
+ if(['coll','plow','crop'].includes(k))completeFarmResearch(b.t,k);else if(['domestication','pastoralism','transhumance'].includes(k))completePastureResearch(b.t,k);else if(e.townRole&&S.civ?.[b.t]===56&&b.k==='tc'){b.classicalTownRole=e.townRole;if(e.townRole==='defensive')scaleBuildingHealth(b,1.25)}else T0[k]=1;
+ if(e.policy&&S.civ?.[b.t]===57)for(const policy of ['athEconomicPolicy','athNavalPolicy','athMilitaryPolicy'])if(policy!==k)delete T0[policy];
  if(k==='chem'&&S.civ?.[b.t]===24)T0.bombardTower=1;
  applyTechnologyUnitStats(b,e);
  if(k==='heavyHeiGuang'&&S.civ?.[b.t]===54){const gain=weiHealthBonus('heiGuang',b.t)-previousWei;for(const u of S.us)if(u.t===b.t&&u.k==='heiGuang'&&u.hp>0)u.hp+=gain;}

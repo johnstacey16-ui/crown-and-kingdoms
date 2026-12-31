@@ -44,6 +44,13 @@ function orderChariotMode(units,mode,team){
  if(!['focus','barrage'].includes(mode)||S.civ?.[team]!==53||!units?.length||units.some(u=>!u||u.t!==team||u.k!=='warChariot'||u.hp<=0||u.ld||!S.us.includes(u)))return false;
  for(const u of units){if(u.chariotMode!==mode){u.chariotMode=mode;u.wind=0;u.windTarget=null;}}return true;
 }
+// Immortals can change weapons without spawning a second unit or healing damage.
+function orderImmortalMode(units,weapon,team){
+ if(!['spear','bow'].includes(weapon)||S.civ?.[team]!==56||!units?.length||units.some(u=>!u||u.t!==team||u.hp<=0||u.ld||!S.us.includes(u)||!['immortal','immortalBow'].includes(u.k)))return false;
+ const kind=weapon==='bow'?'immortalBow':'immortal';
+ for(const u of units){if(u.k===kind)continue;u.k=kind;u.wind=0;u.windTarget=null;u.o='i';u.tg=null;u.p=[];u.rp=0;u.cd=Math.max(0,u.cd||0)}
+ return true;
+}
 /* Ratha stance is an authoritative kind swap, not a client-controlled stat. */
 function setRathaMode(u,mode){
  if(!u||!S?.us?.includes(u)||u.hp<=0||u.ld||S.civ?.[u.t]!==38||
@@ -361,8 +368,35 @@ function villagerPriorityMenuItems(){
 const hpbF=(t,k,v)=>{const T0=S.tech[t];T0.hpb=T0.hpb||{};T0.hpb[k]=(T0.hpb[k]||0)+v},atkbF=(t,k,v)=>{const T0=S.tech[t];T0.atkb=T0.atkb||{};T0.atkb[k]=(T0.atkb[k]||0)+v};
 /* Civilization-restricted structures are validated by both local placement
  * and the authoritative host. Never rely on a hidden menu item as legality. */
+// Separate classical preview tech tree; no gunpowder or medieval unique-unit leakage.
+const CLASSICAL_BUILDINGS=new Set(['tc','house','mill','lumber','mine','farm','bar','rng','stable','smith','siege','market','dock','palisade','wall','gate','tower','castle','monastery','univ','outpost','wonder']);
+const CLASSICAL_BASE_TRAIN=Object.freeze({
+ tc:['vil'],bar:['mil','spear'],rng:['arc','skirm'],stable:['scout','knight'],siege:['ram','mang','scor'],
+ monastery:['mon'],market:['cart'],dock:['fish','gal','fire','hulk','trn','cog'],castle:[]
+});
+function classicalTrainables(kind,id,tech={}){
+ if(!CLASSICAL_BUILDINGS.has(kind))return [];
+ const result=[...(CLASSICAL_BASE_TRAIN[kind]||[])];
+ if(kind==='bar'&&id!==56)result.push('hoplite');
+ if(kind==='rng'&&tech.xbow){const i=result.indexOf('arc');if(i>=0)result[i]='xbow'}
+ if(kind==='rng'&&id===56)result.push('cavarch');
+ if(kind==='stable'&&id===56)result.push('camel','persChariot');
+ if(kind==='stable'&&id===58)return result.filter(k=>k!=='knight');
+ if(kind==='castle')result.push(CIV[id].uu);
+ return result;
+}
+const CLASSICAL_RESEARCH_KEYS=new Set(['loom','wheel','handcart','gath','carry','townWatch','townPatrol','coll','plow','crop','axe','saw','gmine','smine','mn','wd','man','longs','twohand','champ','pike','halb','squires','arson','xbow','arb','thumb','lcav','huss','cavl','pala','blood','husb','forging','ironCasting','blastFurnace','atkR','bodkin','atkR2','armI','armI2','armI3','armR','armR2','armR3','armC','armC2','armC3','mas','arch','bal','siegeEngineers','cartography','caravan','guilds','faith','sanctity','fervor','redemption','atonement','heresy','devotion','herbalMedicine','navalAtk','navalHull','galleon','fastFire','cons','hoardings']);
+function classicalResearchList(b,id){
+ if(!CLASSICAL_BUILDINGS.has(b.k))return [];
+ const list=(B[b.k]?.rs||[]).filter(k=>CLASSICAL_RESEARCH_KEYS.has(k)&&!(id===57&&['pala','huss'].includes(k))&&!(id===58&&['cavl','pala'].includes(k)));
+ if(b.k==='castle')list.push(CIV[id].ut.k,CIV[id].ut2.k,CIV[id].elite.k,...Object.keys(CLASSICAL_ALTERNATIVES).filter(k=>CLASSICAL_ALTERNATIVES[k].civ===id&&CLASSICAL_ALTERNATIVES[k].exclusive));
+ if(b.k==='bar'&&id!==56)list.push('eliteHoplite');
+ if(b.k==='tc'&&id===56)list.push('persEconomicTown','persMilitaryTown','persDefensiveTown');
+ if(b.k==='tc'&&id===57)list.push('athEconomicPolicy','athNavalPolicy','athMilitaryPolicy');
+ return [...new Set(list)];
+}
 function civilizationBuildingAllowed(kind,team,civs=S?.civ){
- const d=B[kind],id=civs?.[team];return !!d&&
+ const d=B[kind],id=civs?.[team];if((typeof isClassicalCivilization==='function'&&isClassicalCivilization(id)))return !!d&&CLASSICAL_BUILDINGS.has(kind)&&!(id===58&&['wall','gate'].includes(kind));return !!d&&
   !(kind==='mill'&&id===35)&&
   !(settlementCivilization(id)&&['mill','mine','lumber'].includes(kind))&&
   !(kind==='house'&&id===17)&&
@@ -520,6 +554,7 @@ function hasCircumnavigation(team,world=S){
 }
 
 const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
+ if((typeof isClassicalCivilization==='function'&&isClassicalCivilization(civs?.[b.t])))return classicalTrainables(b.k,civs[b.t],techs?.[b.t]);
  if((b.k==='krepost'&&civs?.[b.t]!==29)||(b.k==='donjon'&&civs?.[b.t]!==34))return [];
  const l=regionalTrainables(b.k,civs?.[b.t]).filter(kind=>{
   if(kind==='condottiero')return alliedCivilizationIds(b.t,{civ:civs,dip}).includes(15);
@@ -1177,6 +1212,7 @@ function intelligenceResearchMode(world=S){
 }
 const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civs})=>{
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
+ if((typeof isClassicalCivilization==='function'&&isClassicalCivilization(index)))return classicalResearchList(b,index);
  const naval=typeof navalOverhaulActive==='function'?navalOverhaulActive(index):index===27;
  const l=(B[b.k]?.rs||[]).filter(k=>(index!==51||!['onager','siegeOnager','eliteCgal','parthianTactics'].includes(k))&&(index!==55||!['siegeOnager','eliteCgal','cappedRam','siegeRam','crop','heavyCavArch'].includes(k))&&(index!==54||!['siegeOnager','eliteCgal'].includes(k))&&(index!==53||!['siegeOnager','heavyScorp','eliteCgal'].includes(k))&&(index!==52||!['onager','siegeOnager','eliteCgal','coll','plow','crop','heavyScorp'].includes(k))&&(index===52||!['domestication','pastoralism','transhumance'].includes(k))&&(![45,47,49,50].includes(index)||!['siegeOnager','paladin','eliteCgal'].includes(k))&&(b.k!=='settlement'||index===45||!['pike','halb','elsk'].includes(k))&&(!TE[k]?.miningResource||civilizationBuildingAllowed(b.k,b.t,civs))&&(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||ELITE_CANNON_GALLEON_CIVS.includes(index))&&
   (k!=='bombardTower'||BOMBARD_TOWER_CIVILIZATIONS.includes(index))&&

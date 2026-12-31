@@ -7,9 +7,10 @@ const inventory=read('data/civilizations.json'),graphics=read('docs/graphics-inv
 test('readiness metrics report actual content without claiming full completion',()=>{
  const r=professionalReadiness(inventory,graphics,atlas);
  assert.equal(r.metrics.civilizations,56);
+ assert.equal(r.metrics.classicalPreviewCivilizations,3);assert.equal(r.metrics.totalPlayableCivilizations,59);
  assert.equal(r.metrics.eliteResearchLines,56);
  assert.equal(r.metrics.secondUniqueTechnologies,56);
- assert.equal(r.metrics.totalUnits,128);
+ assert.equal(r.metrics.totalUnits,135);
  assert.equal(r.metrics.paintedUnitBases,93);
  assert.equal(r.metrics.movementAndAttackSheets,93);
  assert.equal(r.metrics.independentDirectionArt,0);

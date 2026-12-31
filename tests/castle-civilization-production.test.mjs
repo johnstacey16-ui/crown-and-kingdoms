@@ -13,7 +13,7 @@ function fixture(){
 
 test('every implemented civilization can train its own castle unit and research its unique technology',()=>{
  const {run}=fixture();
- for(let c=0;c<run('CIV.length');c++){
+ for(let c=0;c<run('MEDIEVAL_CIV_COUNT');c++){
   run(`S.civ[0]=${c};S.tech[0]={};S.res[0]={f:10000,w:10000,g:10000,s:10000};castles[0].q=[];castles[0].rs=null;S.us=[]`);
   const budget=run('JSON.stringify(S.res[0])');
   assert.equal(run('train(castles[0],CIV[S.civ[0]].uu)'),true,'unit for civilization '+c);
@@ -1145,7 +1145,7 @@ test('Bloodlines covers the full mounted roster across training, wounds and save
  const {run,storage}=fixture();
  run(`S.civ=[38,33];S.age=[1,1];globalThis.stable=addB(0,'stable',35,35,true);
  globalThis.riders=Object.keys(U).filter(isMountedUnit);
- globalThis.troops=riders.map((k,i)=>addU(0,k,12+i,40));
+ globalThis.troops=riders.filter(k=>k!=='persChariot').map((k,i)=>addU(0,k,12+i,40));
  troops.forEach(u=>u.hp-=5);globalThis.original=troops.map(u=>u.hp);
  globalThis.footsoldier=addU(0,'footkonnik',18,42)`);
  assert.equal(run('JSON.stringify(riders.sort())===JSON.stringify(Object.keys(TE.blood.hpb).sort())'),true);

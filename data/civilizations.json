@@ -13,7 +13,7 @@
     },
     {
       "id": "chronicles",
-      "implementation": "missing"
+      "implementation": "partial"
     }
   ],
   "regionalUnitAccess": {
@@ -1608,5 +1608,40 @@
         "melee": "fib"
       }
     }
+  ],
+  "classicalCivilizations": [
+      {
+          "id": 56,
+          "name": "Achaemenids",
+          "uniqueUnit": "immortal",
+          "uniqueTechnology": "chronSparabaras",
+          "secondUniqueTechnology": "chronScythed",
+          "eliteUpgrade": "eliteImmortal",
+          "rulepack": "chronicles",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/games/aoeiide/civilizations/achaemenids"
+      },
+      {
+          "id": 57,
+          "name": "Athenians",
+          "uniqueUnit": "strategos",
+          "uniqueTechnology": "chronTaxiarchs",
+          "secondUniqueTechnology": "chronEisphora",
+          "eliteUpgrade": "eliteStrategos",
+          "rulepack": "chronicles",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/games/aoeiide/civilizations/athenians/"
+      },
+      {
+          "id": 58,
+          "name": "Spartans",
+          "uniqueUnit": "hippeus",
+          "uniqueTechnology": "chronHelot",
+          "secondUniqueTechnology": "chronKrypteia",
+          "eliteUpgrade": "eliteHippeus",
+          "rulepack": "chronicles",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/games/aoeiide/civilizations/spartans/"
+      }
   ]
 }

@@ -67,6 +67,7 @@ const MALAY_AGE_RESEARCH=Object.freeze(['armI','armI2','armI3']);
 const BOHEMIAN_AGE_RESEARCH=Object.freeze(['gmine','smine']);
 function grantCivilizationAgeResearch(team){
  const civ=S.civ?.[team];
+ if(civ===58){const q=S.tech[team];for(const age of [1,2])if(S.age[team]>=age&&!q['chronPolemarch'+age]){q['chronPolemarch'+age]=1;q.chronPolemarchDue=(q.chronPolemarchDue||0)+1;}if(typeof tickClassicalPolemarchs==='function')tickClassicalPolemarchs(team);}
  if(civ===3&&S.tech[team].bz)refreshByzantineBuildings(team);
  // Burmese lumber tiers use their own ages instead of the standard camp unlocks.
  if(civ===27)return grantBurmeseLumberResearch(team);
@@ -106,6 +107,7 @@ function upgradeBurmeseDemolition(team){
  for(const unit of S.us)if(unit.t===team&&unit.k==='demo'&&unit.hp>0)unit.hp+=healthGain;
 }
 function researchEffectiveAge(b,k,civs=S?.civ){
+ if(civs?.[b?.t]===58&&k==='eliteHoplite')return 2;
  const age=TE[k]?.age||0;
  if(civs?.[b?.t]===0&&b.k==='mill'&&Object.hasOwn(FRANK_MILL_AGES,k))return FRANK_MILL_AGES[k];
  if(civs?.[b?.t]===31&&b.k==='siege'&&k==='cappedRam')return 2;
@@ -195,7 +197,7 @@ function research(b,k){
  }
  if(b.q?.length)return reject('Finish or cancel training before researching');
  if(b.rs)return reject('Already researching here');
- if(S.bs.some(x=>x!==b&&x.t===t&&x.hp>0&&x.rs&&x.rs.k===k)){
+ if(!TE[k]?.townRole&&S.bs.some(x=>x!==b&&x.t===t&&x.hp>0&&x.rs&&x.rs.k===k)){
   return reject(k==='age'?'Age advance already in progress':'Technology already being researched');
  }
 
@@ -285,9 +287,12 @@ function researchProgress(b,k,world=S){
  const team=b.t,entry=TE[k],pre=entry.pre||null;
  const age=typeof researchEffectiveAge==='function'
   ?researchEffectiveAge(b,k,world.civ):entry.age??0;
- if(researchIsCompleted(team,k,world))return {age,pre,state:'researched',requirement:''};
+ if(entry.townRole&&b.classicalTownRole)return {age,pre,state:b.classicalTownRole===entry.townRole?'researched':'locked',requirement:'Town Centre already specialized'};
+ if(!entry.townRole&&researchIsCompleted(team,k,world))return {age,pre,state:'researched',requirement:''};
+ if((typeof isClassicalCivilization==='function'&&isClassicalCivilization(world.civ?.[team]))&&classicalResearchConflict(k,team,world.tech,world.bs))return {age,pre,state:'locked',requirement:'Contrary reform chosen'};
+ if(entry.policy&&(world.bs||[]).some(site=>site.t===team&&site.hp>0&&TE[site.rs?.k]?.policy))return {age,pre,state:'locked',requirement:'Policy change in progress'};
  const currentAge=world.age?.[team]??0;
- if(age>currentAge)return {age,pre,state:'locked',requirement:AG[age].n};
+ if(age>currentAge)return {age,pre,state:'locked',requirement:typeof rulesetAgeName==='function'?rulesetAgeName(world.civ?.[team],age):AG[age].n};
  if(world.civ?.[team]===0&&b.k==='mill'&&FRANK_MILL_RESEARCH.includes(k))return {age,pre,state:'locked',requirement:'completed Mill (automatic)'};
  if(pre&&!world.tech?.[team]?.[pre])return {age,pre,state:'locked',requirement:TE[pre]?.n||pre};
  return {age,pre,state:'available',requirement:''};

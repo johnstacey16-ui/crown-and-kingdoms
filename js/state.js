@@ -11,6 +11,8 @@ function unitActorName(u,world=S){return isWhalingShip(u)?'Whaling Ship':unitNam
 /* Resolve the visible name of a researched unit in one shared presentation helper. */
 function unitName(k,t,world=S,mercenary=false){
  const tech=world?.tech?.[t]||{};
+ if(typeof isClassicalCivilization==='function'&&isClassicalCivilization(world?.civ?.[t])){const names={mil:tech.champ?'Elite Swordsman':tech.twohand?'Heavy Swordsman':'Swordsman',spear:tech.halb?'Elite Spearman':tech.pike?'Veteran Spearman':'Spearman',arc:'Bowman',xbow:tech.arb?'Elite Gastraphetes':'Gastraphetes',scout:tech.huss?'Elite Light Horseman':'Light Horseman',knight:tech.pala?'Elite Heavy Horseman':'Heavy Horseman',cavarch:'Mounted Bowman',mang:'Stone Thrower',scor:'Ballista',mon:'Priest',gal:tech.galleon?'Trireme':'Monoreme',fire:'Incendiary Ship',hulk:'Boarding Ship'};if(names[k])return names[k];}
+ if(k==='immortal'||k==='immortalBow')return (tech.eliteImmortal?'Elite Immortal':'Immortal')+' ('+(k==='immortal'?'Spear':'Bow')+')';
  if(k==='mercKipchak')return 'Elite Kipchak (free)';
  if(k==='kipchak'&&mercenary)return 'Elite Kipchak';
  const warship=burmeseWarshipProfile(k,t,world);

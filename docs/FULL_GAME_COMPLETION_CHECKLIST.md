@@ -18,6 +18,12 @@
 
 
 
+### Classical preview (31 December 2026)
+
+The original medieval roster remains IDs 0–55. IDs 56–58 are a distinct, selectable **solo-only** classical pool: Achaemenids, Athenians and Spartans. No medieval/antique mixing or ranked/peer claims. New original prototype profiles include Hoplites with a non-stacking neighbour armour bonus; Immortals with a genuine spear/bow swap; trample chariots; Strategos attack aura; high-health Hippeis and free, once-per-age Polemarchs. Each Persian Town Centre can pay for a permanent local economic, military or defensive specialization. Athens pays for switchable economic, naval and military policies, wood-to-food deposits and naval research; Spartans cannot construct stone walls and unlock Elite Hoplites earlier. Two exclusive research choices in each tier are actual paid orders with exclusive prerequisites. Seven new unit kinds use original procedural silhouettes; their dedicated painted assets remain open.
+
+Reference scope: the official [Achaemenids](https://www.ageofempires.com/games/aoeiide/civilizations/achaemenids), [Athenians](https://www.ageofempires.com/games/aoeiide/civilizations/athenians/) and [Spartans](https://www.ageofempires.com/games/aoeiide/civilizations/spartans/) profiles for the November 2024 Battle for Greece release, checked 31 December 2026. Qualitative unit roles and mechanics are source-backed; the preview percentages, costs, HP, timings, age names and reused base archetypes are original C&K balance, **not exact reference statistics**. Full antique technology/ship/building families, mutually exclusive age-specific architecture, Alexander factions, Return of Rome, original antique campaigns, physical Xbox and independent network acceptance remain incomplete. Local preview evidence: seven focused faction tests (paid research, actual units, combat, independent role effects, malformed-save rejection and real AI recruitment); three natural passive-kingdom defeats at 1535.6, 1124.2 and 1495.4 simulated seconds, plus an active scripted skirmish with real construction, age advances, training, attacks and a verified 480s save/load (natural loss at 1976.9s). Existing medieval seeded skirmishes passed. Chromium launch was unavailable on the development computer; no browser or hardware claim.
+
 ### Per-civilization completion contract
 
 A civilization is **partial** until all of the following work in the live game: both unique technologies, Elite unique-unit upgrades, core/regional unit eligibility, research prerequisites, castle/barracks/stable/dock production as applicable, age gates, unit and building stats, economic/team bonuses, AI recruitment/research, host command validation, readable technology-tree display and current-build save/reload. Do not mark it complete based only on names or JSON metadata.
@@ -142,7 +148,7 @@ No named medieval roster gaps remain. The medieval-roster inventory below is che
 | AUD-036 | Last Chieftains remaining content | Dedicated architecture, missing painted art and original scenarios; playable faction rules above remain partial |
 | AUD-036 | Viking Sagas remaining content | Original regional architecture, painted unit art, exact naval and faction mechanics and original scenarios |
 | AUD-038 | Return of Rome ruleset | Entire separate antiquity ruleset: 17 reference civilizations, ages, unit/building/economy/research/AI data and original campaigns; medieval Romans are not this ruleset |
-| AUD-039 | Chronicles: Battle for Greece | Separate rules for Achaemenids, Athenians, Spartans; naval/trade/political choices and original scenario equivalents |
+| AUD-039 | Chronicles: Battle for Greece | PARTIAL: three playable separate solo factions, paid civic choice mechanics and unique units. Full ancient technology/naval/trade rules and original scenario equivalents remain open |
 | AUD-040 | Chronicles: Alexander the Great | Macedonians, Thracians, Puru; distinct units/armies/choices and original scenario equivalents |
 
 ### Units, buildings and shared systems
@@ -222,7 +228,7 @@ Bloodlines now covers all mounted forms, including both Ratha stances. The [Stab
 
 ### Exact current art gaps
 
-The [graphics inventory](graphics-inventory.json) reports **93/93** painted bases and movement/attack sheets, **30/30** painted building bases, and **0** independently verified directional-art, dedicated-death-art or faction-architecture sets. The procedural fallback remains available.
+The [graphics inventory](graphics-inventory.json) reports **93/135** painted bases and movement/attack sheets, **31/31** painted building bases, and **0** independently verified directional-art, dedicated-death-art or faction-architecture sets. The procedural fallback remains available.
 
 **Base motion coverage.** The final eight base sheets have one facing plus reflection. The three specialised Galley variants share the Galley sheet. Upgraded Hulk and Longship silhouettes retain their distinct procedural art. See the [live graphics checklist](GRAPHICS_OVERHAUL_CHECKLIST.md) and [art production queue](painted-motion-production-queue.json).
 

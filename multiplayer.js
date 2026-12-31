@@ -125,8 +125,8 @@
     if (!Number.isInteger(raw.msz) || raw.msz < 0 || raw.msz > 3) return null;
     if (!Number.isInteger(raw.mt) || raw.mt < 0 || raw.mt >= MT.length) return null;
     if (raw.kingdoms !== 2 && raw.kingdoms !== 4) return null;
-    if (!Number.isInteger(raw.civ) || raw.civ < 0 || raw.civ >= CIV.length) return null;
-    if (!Number.isInteger(raw.aiCiv) || raw.aiCiv < -1 || raw.aiCiv >= CIV.length) return null;
+    if (!Number.isInteger(raw.civ) || raw.civ < 0 || raw.civ >= (typeof MEDIEVAL_CIV_COUNT==='number'?MEDIEVAL_CIV_COUNT:CIV.length)) return null;
+    if (!Number.isInteger(raw.aiCiv) || raw.aiCiv < -1 || raw.aiCiv >= (typeof MEDIEVAL_CIV_COUNT==='number'?MEDIEVAL_CIV_COUNT:CIV.length)) return null;
     if (!Number.isInteger(raw.diff) || raw.diff < 0 || raw.diff > 2) return null;
     if (!Number.isInteger(raw.aip) || raw.aip < 0 || raw.aip > 6) return null;
     if (!Number.isInteger(raw.vm) || raw.vm < 0 || raw.vm > 3) return null;

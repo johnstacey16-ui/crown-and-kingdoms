@@ -547,7 +547,7 @@ test('Korean Villager sight follows allied and projected worlds without stacking
 test('Catapult Galleons replace Cannon Galleons for seven source-backed civilizations without Chemistry',()=>{
  const c=fixture();
  const expected=[7,19,20,21,31,45,46,47,48,49,50];
- assert.deepEqual(asJSON(c("Array.from(CIV.keys()).filter(id=>trOf(dock,[id],[{}],[3]).includes('catapultGalleon'))")),expected);
+ assert.deepEqual(asJSON(c("Array.from({length:MEDIEVAL_CIV_COUNT},(_,id)=>id).filter(id=>trOf(dock,[id],[{}],[3]).includes('catapultGalleon'))")),expected);
  for(const id of expected){
   c('S.civ[0]='+id+';S.age[0]=2;S.tech[0]={};dock.q=[]');
   assert.equal(c("train(dock,'catapultGalleon')"),false,'Imperial only');
@@ -612,7 +612,7 @@ test('Coastal siege AI buys the actual Catapult Galleon without Chemistry',()=>{
 test('Medium and Heavy Warships are shared across all medieval factions, with source exceptions',()=>{
  const c=fixture();
  const cohort=Array.from({length:56},(_,id)=>id),noGal=[19,23,52],noFire=[6,7,8,9,10,13,17,22,26,27,28,29,36,39,41,46,49,51,53],noHulk=[1,2,17,32,40,42,47,48];
- assert.deepEqual(asJSON(c("Array.from(CIV.keys()).filter(id=>trOf(dock,[id],[{}],[3]).includes('hulk'))")),cohort);
+ assert.deepEqual(asJSON(c("Array.from({length:MEDIEVAL_CIV_COUNT},(_,id)=>id).filter(id=>trOf(dock,[id],[{}],[3]).includes('hulk'))")),cohort);
  for(const id of cohort){
   const max=(base,age)=>base+(id===26?Math.round(base*[0,.1,.15,.2][age]):0);
   c(`S.civ[0]=${id};S.age[0]=1;S.tech[0]={};S.us=[];if(${id}===26)applyPortugueseShipHitPoints(0,0);S.res[0]={f:10000,w:10000,g:10000,s:10000};dock.q=[];dock.rs=null;otherDock.q=[];otherDock.rs=null;globalThis.h=addU(0,'hulk',30,30);globalThis.g=addU(0,'gal',31,30);globalThis.f=addU(0,'fire',32,30);h.hp-=5;g.hp-=5;f.hp-=5`);
