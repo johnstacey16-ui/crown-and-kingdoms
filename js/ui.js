@@ -174,6 +174,7 @@ function treeCtl(){
 }
 // Supplement command tooltips for effects applied by simulation rules.
 const TREE_EFFECTS={
+ rorWoodworking:'Wood gathering +10%, carry +2, missile attack +1.',rorArtisanship:'Another +10% wood work, +2 carry and +1 missile attack.',rorCraftsmanship:'Another +10% wood work, +2 carry and +1 missile attack.',rorStoneMining:'Stone work +15%, carry +3; Slingers +1 attack.',rorSiegecraft:'Stone work and carry increase again; stronger Slingers and stone throwers.',rorGoldMining:'Gold gathering +15% and carry +3.',rorCoinage:'Gold gathering and carry increase again; trade gold +15%.',rorDomestication:'Farms hold 50 additional food.',rorPlow:'Farms hold 75 additional food.',rorIrrigation:'Farms hold 100 additional food.',rorSmallWalls:'Unlocks stone Walls and Gates.',rorMediumWalls:'Walls and Gates gain 50% base health.',rorFortifiedWalls:'Walls and Gates have twice base health.',rorWatchTower:'Unlocks Watch Towers with 5 attack.',rorSentryTower:'6 attack; improved tower health and range.',rorGuardTower:'8 attack; improved tower health and range.',rorBallistaTower:'18 attack; improved tower health and range.',
  chronVeteranChiliarchs:'Recruitment Doctrines give 33% more training speed.',chronEnds:'Fortified Outposts gain larger healing auras.',
  chronPezhetairoi:'Phalangite minimum range is halved.',chronSarissophoroi:'Companion Cavalry gain a speed and damage charge.',
  chronOdomantian:'Infantry and cavalry earn gold from hostile military kills.',chronDii:'Spearmen, infantry and Rhomphaia Warriors gain resources from building damage.',
@@ -701,7 +702,7 @@ function topbar(r){
  const matchText=hudTopStatus(difficultyName(diff),gs,clock,l.statusWidth-18,matchFont);
  tx(matchText,CW-l.edge-9,l.summaryY,matchFont,CK_HUD_THEME.secondary,'right');
 }
-function researchNameForHud(rs){return rs?.k==='age'?'next age':(TE[rs?.k]?.n||'unknown technology')}
+function researchNameForHud(rs){return rs?.k==='age'?'next age':(typeof romeResearchName==='function'?romeResearchName(rs?.k,0):TE[rs?.k]?.n)||'unknown technology'}
 /* Narrow-view HUD docking: keep selected-unit text above the quick-select
  * row, not behind its buttons or the minimap. Wide Xbox presentation retains
  * the existing layout and exact informational strings. */
@@ -748,7 +749,7 @@ if(!s.length&&S.vp&&S.t<30&&!menu&&!place&&
 if(s.length){
  const a=s[0],building=a.q!=null,queue=Array.isArray(a.q)?a.q:[],def=building&&typeof B[a.k]?.n==='string'?B[a.k]:null;
  if(building){
-  l=`${def?.n||'Building'}  HP ${a.hp|0}/${a.mh||0}`;
+  l=`${def&&typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[a.t])?populationSupportLabel(a.k,a.t):def?.n||'Building'}  HP ${a.hp|0}/${a.mh||0}`;
   if(a.k==='dock'&&a.done)l+=`  Sheltered ${Array.isArray(a.cg)?a.cg.filter(u=>u?.hp>0&&u.ld===a).length:0}/${civilizationGarrisonCapacity(a)}`;
   if(a.done&&queue.length){
    const names=queue.map(q=>q&&U[q.k]?(unitName(q.k,a.t,S,q.mercKipchak)?.[0]||'?'):'?').join('');
@@ -875,7 +876,7 @@ function drawGameOverlays(dt){if(mode==='play'){const[wx,wy]=s2w(cur.x,cur.y);hu
 if(typeof desktopInput==='undefined'||!desktopInput.active){
 X.strokeStyle='#fff';X.lineWidth=3;X.beginPath();X.arc(cur.x,cur.y,12,0,7);X.moveTo(cur.x-20,cur.y);X.lineTo(cur.x+20,cur.y);X.moveTo(cur.x,cur.y-20);X.lineTo(cur.x,cur.y+20);X.stroke();X.lineWidth=1;}
 if(pat&&!(typeof desktopInput!=='undefined'&&desktopInput.active))tx(buttonHint(pat===2?'ATTACK MOVE: A set point, B cancel':pat===3?'FOLLOW: select a friendly target, B cancel':pat===4?'GUARD: select a friendly target, B cancel':pat===5?'WAYPOINT: A add next point, B finish':pat===7?'ATTACK GROUND: A fire, B cancel':pat===8?'GARRISON: A board siege carrier, B cancel':'PATROL: A set point, B cancel'),cur.x+22,cur.y+30,20,'#ffd24a');
-if(h&&!(menu&&menu.rad)&&!cgo&&!vpWheel)tx(h.rl?'Relic':h.q?(B[h.k]?.n||'Building')+(h.t?' (enemy)':'')+' '+(h.hp|0)+'/'+h.mh:h.k in NM&&!U[h.k]?(h.whale===1?'Whale':h.fi?'Fish':h.huntKind==='boar'&&h.carcass!==1?'Wild Boar ('+h.huntHp+' HP)':h.huntKind==='deer'&&h.carcass!==1?'Deer ('+h.huntHp+' HP)':h.carcass===1?(S.civ?.[h.preservedBy]===51?'Preserved meat':'Carcass'):h.herdable===1?(h.herdTeam===0?'Your sheep':!S.vs[h.y*W+h.x]?'Sheep':Number.isInteger(h.herdTeam)?(diplomacyRelation(0,h.herdTeam)==='ally'?'Allied sheep':'Rival sheep'):'Wild sheep'):h.an?'Deer':h.pasture?'Pasture':h.fm?'Farm':NM[h.k])+' '+(h.amt|0):(h.t?'Enemy ':'')+unitActorName(h,S)+' '+(h.hp|0)+'/'+mhp(h),cur.x+22,cur.y-14,20,h.t?'#f99':'#fff')}
+if(h&&!(menu&&menu.rad)&&!cgo&&!vpWheel)tx(h.rl?'Relic':h.q?(B[h.k]&&typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[h.t])?populationSupportLabel(h.k,h.t):B[h.k]?.n||'Building')+(h.t?' (enemy)':'')+' '+(h.hp|0)+'/'+h.mh:h.k in NM&&!U[h.k]?(h.whale===1?'Whale':h.fi?'Fish':h.huntKind==='boar'&&h.carcass!==1?'Wild Boar ('+h.huntHp+' HP)':h.huntKind==='deer'&&h.carcass!==1?'Deer ('+h.huntHp+' HP)':h.carcass===1?(S.civ?.[h.preservedBy]===51?'Preserved meat':'Carcass'):h.herdable===1?(h.herdTeam===0?'Your sheep':!S.vs[h.y*W+h.x]?'Sheep':Number.isInteger(h.herdTeam)?(diplomacyRelation(0,h.herdTeam)==='ally'?'Allied sheep':'Rival sheep'):'Wild sheep'):h.an?'Deer':h.pasture?'Pasture':h.fm?'Farm':NM[h.k])+' '+(h.amt|0):(h.t?'Enemy ':'')+unitActorName(h,S)+' '+(h.hp|0)+'/'+mhp(h),cur.x+22,cur.y-14,20,h.t?'#f99':'#fff')}
 else hud();
 if(mode==='pause')drawPause();if(perfHud)drawPerfOverlay(dt);
 if(mode==='end'){const p=S.pl;shade(S.over==='win'?(cmp?'MISSION COMPLETE':'VICTORY'):S.over==='draw'?'DRAW':'DEFEAT',[...(S.why?[S.why]:[]),`Time ${(S.t/60|0)}:${String(S.t%60|0).padStart(2,'0')}   Units trained ${p.tr}   Enemies defeated ${p.kills}`,`Buildings built ${p.bl}   Resources gathered ${p.gath|0}`],cmp?(S.over==='win'?(nextCampaignMission(cmp.i)!==null?'A Next mission    B Mission list':'A Mission list    B Main menu'):'A Retry mission    B Mission list'):(window.CK_NET&&window.CK_NET.snapshot().roomCode?'A or B: leave multiplayer and return to title':'A Play again    B Main menu'),S.over==='win'?'#9ae6b4':S.over==='draw'?'#f2d28a':'#f99')}if(window.CK_NET&&(mode==='play'||mode==='pause'))window.CK_NET.drawMatchStatus()}

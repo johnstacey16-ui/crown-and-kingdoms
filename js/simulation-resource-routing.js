@@ -22,7 +22,8 @@ function gatherCapacity(u){const tech=S.tech[u.t]||{},hunt=u.k==='vil'&&!!u.tg?.
  (S.civ?.[u.t]===19&&u.k==='vil'?3:0)+
  (S.civ?.[u.t]===37&&(u.k==='fish'||u.k==='vil'&&u.tg?.shoreFish===1)?15:0)+
  (u.k==='fish'?5*fishingResearchLevel(u.t):0)+
- (u.k==='vil'&&u.tg?.k==='s'&&tech.quarryHaulage===1&&tech.smine===1?TE.quarryHaulage.carryBonus:0)}
+ (u.k==='vil'&&u.tg?.k==='s'&&tech.quarryHaulage===1&&tech.smine===1?TE.quarryHaulage.carryBonus:0)+(typeof romeGatherCarry==='function'?romeGatherCarry(u,tech):0)}
+function romeGatherCarry(u,q){if(typeof isRomeCivilization!=='function'||!isRomeCivilization(S.civ?.[u.t])||u.k!=='vil')return 0;return u.tg?.k==='w'?2*(Number(!!q.rorWoodworking)+Number(!!q.rorArtisanship)+Number(!!q.rorCraftsmanship)):u.tg?.k==='s'?3*(Number(!!q.rorStoneMining)+Number(!!q.rorSiegecraft)):u.tg?.k==='g'?3*(Number(!!q.rorGoldMining)+Number(!!q.rorCoinage)):0;}
 
 function gothHunter(u,n){
  return u.k==='vil'&&S.civ?.[u.t]===18&&n?.k==='f'&&n.an&&!n.herdable;
@@ -268,7 +269,7 @@ function returnVillagerLoad(u){
 // The carried resource stays unchanged until the depot credits it.
 function orderResourceWork(u,node,route=null){
  u.autoWorker=0;u.pt=null;u.as=0;u.guardTarget=null;
- if(['vil','fish'].includes(u.k)&&u.car>0&&u.ct!==node?.k&&['f','w','g','s'].includes(u.ct)){
+ if(['vil','fish'].includes(u.k)&&u.car>0&&(u.ct!==node?.k||typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[u.t])&&u.k==='vil'&&u.ct==='f'&&u.romeFoodKind&&u.romeFoodKind!==romeFoodCategory(node))&&['f','w','g','s'].includes(u.ct)){
   returnVillagerLoad(u);
   u.tg=node||null;
   return;
@@ -296,7 +297,9 @@ function nearbyResourceOrder(u,target,sight){
  return null;
 }
 function dropoffKey(q){return [q.t,q.k,q.x,q.y].join(':')}
-function dropoffCompatible(u,q){return q.t===u.t&&q.hp>0&&q.done&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&q.x>=0&&q.y>=0&&q.x<W&&q.y<H&&(u.sh?q.k==='dock':q.k==='tc'||S.civ?.[u.t]===60&&['castle','tower'].includes(q.k)&&['w','g','s'].includes(u.ct)||q.k==='settlement'&&['f','w','g','s'].includes(u.ct)||(q.k==='mule'&&(u.ct==='w'||u.ct==='g'||u.ct==='s'||
+function romeFoodCategory(n){return !n||n.k!=='f'?null:n.fm?'granary':n.fi||n.shoreFish?'fish':n.an||n.herdable?'hunt':'granary';}
+function romeDropoffCompatible(u,q){if(u.sh)return q.k==='dock';if(q.k==='tc')return true;if(u.ct==='f'){const source=u.romeFoodKind||romeFoodCategory(u.tg);return q.k==='mill'&&source==='granary'||q.k==='lumber'&&['hunt','fish'].includes(source)||q.k==='dock'&&source==='fish';}return q.k==='lumber'&&['w','g','s'].includes(u.ct);}
+function dropoffCompatible(u,q){return q.t===u.t&&q.hp>0&&q.done&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&q.x>=0&&q.y>=0&&q.x<W&&q.y<H&&(typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[u.t])?romeDropoffCompatible(u,q):u.sh?q.k==='dock':q.k==='tc'||S.civ?.[u.t]===60&&['castle','tower'].includes(q.k)&&['w','g','s'].includes(u.ct)||q.k==='settlement'&&['f','w','g','s'].includes(u.ct)||(q.k==='mule'&&(u.ct==='w'||u.ct==='g'||u.ct==='s'||
  (u.ct==='f'&&!!u.tg?.an)))||(q.k==='dock'&&u.ct==='f'&&u.tg?.shoreFish===1)||(q.k==='lumber'&&u.ct==='w')||(q.k==='mine'&&(u.ct==='g'||u.ct==='s'))||((q.k==='mill'||q.k==='folwark')&&u.ct==='f'))}
 function skipDropoff(u,q){if(!u||!q)return;const key=dropoffKey(q);if(!Array.isArray(u.dropSkipKeys))u.dropSkipKeys=[];if(!u.dropSkipKeys.includes(key)){if(u.dropSkipKeys.length>=32)u.dropSkipKeys.shift();u.dropSkipKeys.push(key)}}
 function findDropoffRoute(u){
@@ -468,7 +471,7 @@ function gm(u,tg){const t=S.tech[u.t];let m=(t.gath?1.25:1)*(typeof georgianChur
  if(u.k==='vil'&&S.civ?.[u.t]===61&&S.tech?.[u.t]?.chronVedic)m*=1+.02*Math.min(10,(B.univ.rs||[]).filter(k=>S.tech[u.t][k]).length);
  if(u.k==='vil'&&S.civ?.[u.t]===56&&typeof classicalTownAura==='function'&&classicalTownAura(u.t,u.x,u.y,'economic'))m*=1.15;
  if(typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[u.t])){
-  const p=romeProfile(u.t);if(u.k==='vil'){m*=p.worker||1;m*=p.gather?.[k]||1;if(k==='f'&&tg.fm)m*=p.farm||1;else if(k==='f'&&tg.an&&!tg.herdable)m*=p.hunt||1;else if(k==='f'&&!tg.an&&!tg.fi&&!tg.shoreFish)m*=p.forage||1;}else if(u.k==='fish')m*=p.fish||1;
+  const p=romeProfile(u.t);if(u.k==='vil'){m*=p.worker||1;if(k==='w')m*=1+.1*(Number(!!t.rorWoodworking)+Number(!!t.rorArtisanship)+Number(!!t.rorCraftsmanship));else if(k==='s')m*=1+.15*(Number(!!t.rorStoneMining)+Number(!!t.rorSiegecraft));else if(k==='g')m*=1+.15*(Number(!!t.rorGoldMining)+Number(!!t.rorCoinage));m*=p.gather?.[k]||1;if(k==='f'&&tg.fm)m*=p.farm||1;else if(k==='f'&&tg.an&&!tg.herdable)m*=p.hunt||1;else if(k==='f'&&!tg.an&&!tg.fi&&!tg.shoreFish)m*=p.forage||1;}else if(u.k==='fish')m*=p.fish||1;
  }return m}
  /* AoE-style farm capacity upgrades add food, rather than incorrectly increasing the harvest rate. */
 // Pastures are the faction-specific resource-field form; original grid uses one cell per food plot.
@@ -482,7 +485,7 @@ function completePastureResearch(team,key){
 function farmCapacity(t,bonus){
  if(S.civ?.[t]===52)return pastureCapacity(t);
  const q=S.tech[t]||{};
- const extra=(q.coll?75:0)+(q.plow?125:0)+(q.crop?175:0);
+ const extra=(q.coll?75:0)+(q.plow?125:0)+(q.crop?175:0)+(q.rorDomestication?50:0)+(q.rorPlow?75:0)+(q.rorIrrigation?100:0);
  const base=175+Math.round(extra*(S.civ?.[t]===34?2.25:1))+(typeof romeProfile==='function'?romeProfile(t)?.farmFood||0:0);
  return bonus?Math.round(base*CIV[10].teamEconomic.farmFood):base;
 }

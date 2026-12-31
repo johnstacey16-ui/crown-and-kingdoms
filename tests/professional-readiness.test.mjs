@@ -10,7 +10,7 @@ test('readiness metrics report actual content without claiming full completion',
  assert.equal(r.metrics.classicalPreviewCivilizations,6);assert.equal(r.metrics.romePreviewCivilizations,17);assert.equal(r.metrics.totalPlayableCivilizations,79);
  assert.equal(r.metrics.eliteResearchLines,56);
  assert.equal(r.metrics.secondUniqueTechnologies,56);
- assert.equal(r.metrics.totalUnits,155);
+ assert.equal(r.metrics.totalUnits,156);
  assert.equal(r.metrics.paintedUnitBases,93);
  assert.equal(r.metrics.movementAndAttackSheets,93);
  assert.equal(r.metrics.independentDirectionArt,0);

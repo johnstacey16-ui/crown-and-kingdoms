@@ -169,10 +169,11 @@ if(b.rs){b.rs.t-=dt*(typeof buildingResearchRate==='function'?buildingResearchRa
  const previousCamelBonus=camelTier?saracenCamelHealthBonus(camelTier,b.t):0;
  const previousWei=k==='heavyHeiGuang'&&S.civ?.[b.t]===54?weiHealthBonus('heiGuang',b.t):0;
  if(k==='eliteShrivamsha')upgradeShrivamshaShields(b.t);
- if(['coll','plow','crop'].includes(k))completeFarmResearch(b.t,k);else if(['domestication','pastoralism','transhumance'].includes(k))completePastureResearch(b.t,k);else if(e.siteDoctrine&&S.civ?.[b.t]===59&&['bar','rng','stable'].includes(b.k))b.classicalDoctrine=1;else if(e.fortifiedOutpost&&b.k==='outpost'){b.classicalFortified=1;scaleBuildingHealth(b,2)}else if(e.fortEmplacement&&S.civ?.[b.t]===61&&b.k==='castle')b.classicalEmplacement=1;else if(e.townRole&&S.civ?.[b.t]===56&&b.k==='tc'){b.classicalTownRole=e.townRole;if(e.townRole==='defensive')scaleBuildingHealth(b,1.25)}else T0[k]=1;
+ if(['coll','plow','crop','rorDomestication','rorPlow','rorIrrigation'].includes(k))completeFarmResearch(b.t,k);else if(['domestication','pastoralism','transhumance'].includes(k))completePastureResearch(b.t,k);else if(e.siteDoctrine&&S.civ?.[b.t]===59&&['bar','rng','stable'].includes(b.k))b.classicalDoctrine=1;else if(e.fortifiedOutpost&&b.k==='outpost'){b.classicalFortified=1;scaleBuildingHealth(b,2)}else if(e.fortEmplacement&&S.civ?.[b.t]===61&&b.k==='castle')b.classicalEmplacement=1;else if(e.townRole&&S.civ?.[b.t]===56&&b.k==='tc'){b.classicalTownRole=e.townRole;if(e.townRole==='defensive')scaleBuildingHealth(b,1.25)}else T0[k]=1;
  if(e.policy&&S.civ?.[b.t]===57)for(const policy of ['athEconomicPolicy','athNavalPolicy','athMilitaryPolicy'])if(policy!==k)delete T0[policy];
  if(k==='chem'&&S.civ?.[b.t]===24)T0.bombardTower=1;
  applyTechnologyUnitStats(b,e);
+ if(['rorMediumWalls','rorFortifiedWalls','rorSentryTower','rorGuardTower','rorBallistaTower'].includes(k))refreshByzantineBuildings(b.t);
  if(k==='heavyHeiGuang'&&S.civ?.[b.t]===54){const gain=weiHealthBonus('heiGuang',b.t)-previousWei;for(const u of S.us)if(u.t===b.t&&u.k==='heiGuang'&&u.hp>0)u.hp+=gain;}
  if(weiPaid){T0.weiVillagersDue=(T0.weiVillagersDue||0)+1;tickWeiVillagers(b.t);}
  if(mongolTier)updateMongolCavalryHealth(b.t,mongolTier,previousMongolBonus);

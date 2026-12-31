@@ -79,8 +79,7 @@ function populationSupportRoom(team,world=S){
  if(typeof isRomeCivilization==='function'&&isRomeCivilization(civ))return world.tech?.[team]?.rorUrbanization?8:4;
  return civ===17?HUNNIC_SETTLEMENT.room:civ===21?10:5;
 }
-function populationSupportLabel(kind,team,world=S){
- return kind==='farm'&&world?.civ?.[team]===52?'Pasture':kind==='settlement'&&world?.civ?.[team]===21?'Settlement (+10 room)':kind==='outpost'&&populationSupportKind(team,world)==='outpost'?'Camp Outpost (+'+populationSupportRoom(team,world)+' room)':B[kind].n;
+function populationSupportLabel(kind,team,world=S){if(typeof isRomeCivilization==='function'&&isRomeCivilization(world?.civ?.[team])){const names={lumber:'Storage Pit',mill:'Granary',monastery:'Temple',tower:world.tech?.[team]?.rorBallistaTower?'Ballista Tower':world.tech?.[team]?.rorGuardTower?'Guard Tower':world.tech?.[team]?.rorSentryTower?'Sentry Tower':'Watch Tower',wall:world.tech?.[team]?.rorFortifiedWalls?'Fortified Wall':world.tech?.[team]?.rorMediumWalls?'Medium Wall':'Small Wall'};if(names[kind])return names[kind];}return kind==='farm'&&world?.civ?.[team]===52?'Pasture':kind==='settlement'&&world?.civ?.[team]===21?'Settlement (+10 room)':kind==='outpost'&&populationSupportKind(team,world)==='outpost'?'Camp Outpost (+'+populationSupportRoom(team,world)+' room)':B[kind].n;
 }
 const MILITARY_HOUSING=new Set(['bar','rng','stable','siege']);
 const capOf=t=>{

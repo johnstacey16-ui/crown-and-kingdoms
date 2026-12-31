@@ -86,7 +86,7 @@ function tradeBaseCargo(u,distance){
  return grandTrunkRoadActive(u.t)?Math.round(base*1.1):base;
 }
 function tradeCargoGoldMultiplier(team){
- return typeof civilizationTeamBonusFactor==='function'?civilizationTeamBonusFactor(team,'tradeGold'):1;
+ return (typeof civilizationTeamBonusFactor==='function'?civilizationTeamBonusFactor(team,'tradeGold'):1)*(S.tech?.[team]?.rorCoinage?1.15:1);
 }
 function loadTradeCargo(u,distance){
  const base=tradeBaseCargo(u,distance),mode=u.k==='cog'?u.tradeMode:'gold';

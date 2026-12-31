@@ -11,7 +11,7 @@ function scriptedPlayerTick(){
  const build=k=>{const before=S.bs.length;aiBuild(workers,k,0);if(S.bs.length>before)playerStats.buildOrders++};
  const support=populationSupportKind(0);
  if(popOf(0)+4>=capOf(0)&&capOf(0)<popLimit&&!bs.some(b=>b.k===support&&!b.done))build(support);
- for(const k of ['lumber','mill','mine'])if(!count(k)){build(k);break}
+ for(const k of (typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ[0])?['lumber','mill']:['lumber','mill','mine']))if(!count(k)){build(k);break}
  if(typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ[0])&&!count('bar'))build('bar');
  if(S.age[0]>=1){
   if(!count('bar'))build('bar');

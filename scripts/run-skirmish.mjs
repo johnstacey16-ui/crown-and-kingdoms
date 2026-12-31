@@ -22,7 +22,7 @@ vm.runInContext(`
 ${scriptedPlayer}
 restoreCampaignPrefs();cmp=null;seedOv=options.seed;kingdoms=2;msz=0;mt=3;mapLayout=0;
 gameMode=0;startAge=0;startArmy=0;startRes=0;startVillagers=1;popLimit=200;
-diff=options.difficulty;aip=0;vm=0;civ=options.playerCiv;aiCiv=options.rivalCiv;if(!CIV[civ]||!CIV[aiCiv]||!sameCivilizationRuleset(civ,aiCiv))throw Error('Unknown or mixed ruleset civilizations');start();seedOv=null;aiCiv=-1;
+diff=options.difficulty;aip=0;vm=0;civ=options.playerCiv;aiCiv=options.rivalCiv;if(isRomeCivilization(civ))startVillagers=0;if(!CIV[civ]||!CIV[aiCiv]||!sameCivilizationRuleset(civ,aiCiv))throw Error('Unknown or mixed ruleset civilizations');start();seedOv=null;aiCiv=-1;
 globalThis.snapshot=()=>({seconds:S.t,result:S.over,mode,reason:S.why||null,
  playerOrders:{...playerStats},projectiles:S.pj.length,age:[...S.age],teams:[0,1].map(t=>({team:t,resources:{...S.res[t]},
  units:S.us.filter(u=>u.t===t&&u.hp>0).length,

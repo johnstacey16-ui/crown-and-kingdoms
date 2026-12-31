@@ -138,7 +138,7 @@ function aiCastleSiteReserve(t,vil,bl,tc,humanArmy){
   .sort((a,b)=>Object.values(a.cost).reduce((n,v)=>n+v,0)-Object.values(b.cost).reduce((n,v)=>n+v,0));
  return available[0]||null;
 }
-function aiTownTechReady(t,tc,villagers){if(villagers<8||!tc.done||tc.hp<=0||tc.rs||!Array.isArray(tc.q)||!S.tech[t])return false;for(const k of ['loom','wheel','handcart']){const e=TE[k];if(e&&B.tc.rs&&B.tc.rs.includes(k)&&!S.tech[t][k]&&!S.bs.some(other=>other!==tc&&other.t===t&&other.hp>0&&other.rs&&other.rs.k===k)&&e.age<=S.age[t]&&(!e.pre||S.tech[t][e.pre])&&can(t,e.cost))return true}return false}
+function aiTownTechReady(t,tc,villagers){if(typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[t]))return false;if(villagers<8||!tc.done||tc.hp<=0||tc.rs||!Array.isArray(tc.q)||!S.tech[t])return false;for(const k of ['loom','wheel','handcart']){const e=TE[k];if(e&&B.tc.rs&&B.tc.rs.includes(k)&&!S.tech[t][k]&&!S.bs.some(other=>other!==tc&&other.t===t&&other.hp>0&&other.rs&&other.rs.k===k)&&e.age<=S.age[t]&&(!e.pre||S.tech[t][e.pre])&&can(t,e.cost))return true}return false}
 
 /* AI strategy selectors are shared by solo and host-authoritative simulations.
  * Code below was relocated verbatim from ai.js; preserve its dependencies. */
@@ -407,7 +407,7 @@ function aiUniversityDefences(k,bl,humanShips){
 // The production planner checks availability and budget. These rules decide
 // whether the army, workforce or buildings can use an available upgrade.
 function aiResearchHasDemand(t,k,{my,arm,vil,bl,humanShips},resources){
- if(typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[t])&&k.startsWith('ror'))return k==='rorUrbanization'?vil.length>=12:k==='rorAstrology'||k==='rorPolytheism'?my.some(u=>u.k==='mon'):Object.keys(TE[k]?.hpb||TE[k]?.atkb||{}).some(kind=>my.some(u=>u.k===kind))||arm.length>=8;
+ if(typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[t])&&k.startsWith('ror'))return ['rorSmallWalls','rorWatchTower'].includes(k)?vil.length>=8:/^ror(Woodworking|Artisanship|Craftsmanship|StoneMining|Siegecraft|GoldMining|Coinage|Domestication|Plow|Irrigation)$/.test(k)?vil.length>=8:k==='rorUrbanization'?vil.length>=12:k==='rorAstrology'||k==='rorPolytheism'?my.some(u=>u.k==='mon'):Object.keys(TE[k]?.hpb||TE[k]?.atkb||{}).some(kind=>my.some(u=>u.k===kind))||arm.length>=8;
  if(typeof TE!=='undefined'&&TE[k]?.policy)return S.civ?.[t]===57&&!classicalPolicy(t);
  if(TE[k]?.townRole)return S.civ?.[t]===56;
  if(TE[k]?.siteDoctrine||TE[k]?.fortifiedOutpost||TE[k]?.fortEmplacement)return true;
@@ -518,7 +518,7 @@ const AI_BASE_RESEARCH_PRIORITY=Object.freeze({
  murderHoles:38,
 });
 function aiTechnologyPriority(k,{civId,atheismPriority=0,arm,armyCounts,smithCounts,vil,bl,my,humanCav,humanRanged,humanSiege,humanInf,humanShips}){
- if(typeof isRomeCivilization==='function'&&isRomeCivilization(civId)&&k.startsWith('ror'))return k==='rorUrbanization'?60:65;
+ if(typeof isRomeCivilization==='function'&&isRomeCivilization(civId)&&k.startsWith('ror'))return ['rorSmallWalls','rorWatchTower','rorWoodworking','rorGoldMining','rorDomestication'].includes(k)?70:k==='rorUrbanization'?60:65;
  if(civId===59&&TE[k]?.siteDoctrine)return 72;
  if(typeof isClassicalCivilization==='function'&&isClassicalCivilization(civId)&&(TE[k]?.fortifiedOutpost||TE[k]?.fortEmplacement))return 65;
  if(civId===56&&TE[k]?.townRole){const used=(bl||[]).some(b=>b.k==='tc'&&b.classicalTownRole===TE[k].townRole);return (k==='persEconomicTown'?68:k==='persMilitaryTown'?58:48)-(used?30:0)}

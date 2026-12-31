@@ -149,5 +149,6 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · M26 04c5fa3 / M27 cea30b8.
 2026-12-31 · M28 River Flames d0c8517; 168.5s.
 2026-12-31 · d99efd8: Classical solo factions, paid choices and AI.
-2026-12-31 · Alexander extension: 6 classical factions; original balance.
-2026-12-31 · 09b889b: 17 Antiquity factions; six ancient missions.
+2026-12-31 · b9c6341: 6 classical factions; tested reload.
+2026-12-31 · 09b889b: 17 Antiquity factions; 0d774a9: six campaigns.
+2026-12-31 · Ancient economy: storage, Market, wall/tower tiers.

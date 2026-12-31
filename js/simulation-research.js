@@ -10,7 +10,7 @@ function ageRequirements(t,world=S){
 }
 function agePrerequisiteKinds(t,world=S){
  const age=world.age[t],needs=AG[age+1]?.needs||[];
- if(typeof isRomeCivilization==='function'&&isRomeCivilization(world.civ?.[t]))return [['lumber','mill','mine','bar','dock'],['rng','stable','smith','market','tower'],['rorAcademy','rorGovernment','siege','monastery']][age]||[];
+ if(typeof isRomeCivilization==='function'&&isRomeCivilization(world.civ?.[t]))return [['lumber','mill','bar','dock'],['rng','stable','market','tower'],['rorAcademy','rorGovernment','siege','monastery']][age]||[];
  if(age===0&&settlementCivilization(world.civ?.[t]))return ['settlement','bar','dock'];
  return age===1&&world.civ?.[t]===31?[...needs,'siege']:needs;
 }
@@ -291,6 +291,7 @@ function researchIsCompleted(team,k,world=S){
 // Read-only progression for a technology already listed by rsOf. A preview
 // can supply a different world. Site ownership, automatic grants, queues
 // and spending are checked separately when the simulation accepts an order.
+function romeResearchName(k,team,world=S){return typeof isRomeCivilization==='function'&&isRomeCivilization(world?.civ?.[team])&&k==='wheel'?'Wheel':TE[k]?.n||k;}
 function researchProgress(b,k,world=S){
  const team=b.t,entry=TE[k],pre=entry.pre||null;
  const age=typeof researchEffectiveAge==='function'
@@ -303,6 +304,6 @@ function researchProgress(b,k,world=S){
  const currentAge=world.age?.[team]??0;
  if(age>currentAge)return {age,pre,state:'locked',requirement:typeof rulesetAgeName==='function'?rulesetAgeName(world.civ?.[team],age):AG[age].n};
  if(world.civ?.[team]===0&&b.k==='mill'&&FRANK_MILL_RESEARCH.includes(k))return {age,pre,state:'locked',requirement:'completed Mill (automatic)'};
- if(pre&&!world.tech?.[team]?.[pre])return {age,pre,state:'locked',requirement:TE[pre]?.n||pre};
+ if(pre&&!world.tech?.[team]?.[pre])return {age,pre,state:'locked',requirement:romeResearchName(pre,team,world)};
  return {age,pre,state:'available',requirement:''};
 }

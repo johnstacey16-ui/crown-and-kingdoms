@@ -95,9 +95,10 @@ function buildingBaseMaximum(t,k){
  const d=B[k];
  return Math.round(d.hp*(S.civ?.[t]===4&&(k==='tc'||k==='dock')?2:1)*(S.tech[t].mas?buildingMasonryMultiplier(k):1)*(S.civ?.[t]===3&&S.tech[t].bz?(11+S.age[t])/10:1)*(S.tech[t].fw&&(k==='wall'||k==='gate')?1.8:1)*(S.tech[t].arch?1.1:1)*(greatWallApplies(t,k)?1.5:1))+(S.tech[t].hoardings&&k==='castle'?HOARDINGS_HEALTH:0);
 }
+function romeFortificationHealth(t,k,world=S){const q=world.tech?.[t]||{};return k==='tower'?q.rorBallistaTower?1.65:q.rorGuardTower?1.45:q.rorSentryTower?1.2:1:['wall','gate'].includes(k)?q.rorFortifiedWalls?2:q.rorMediumWalls?1.5:1:1;}
 function buildingMaximum(t,k){
  const base=buildingBaseMaximum(t,k);
- if(typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[t]))return base+romeKindAdd(t,'buildingHP',k)+(k==='house'?civilizationTeamBonusAdd(t,'romeHouseHP'):0);
+ if(typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[t]))return Math.round(base*romeFortificationHealth(t,k))+romeKindAdd(t,'buildingHP',k)+(k==='house'?civilizationTeamBonusAdd(t,'romeHouseHP'):0);
  return k==='palisade'?Math.round(base*(1+civilizationTeamBonusAdd(t,'palisadeHealth'))):base;
 }
 // Recompute from the catalogue so repeated grants and advanced starts never stack.

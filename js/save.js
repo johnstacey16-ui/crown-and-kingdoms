@@ -134,6 +134,7 @@ function validSavedRome(j){
  // train that type; only rulepack identity, not trainability, is checked here.
  const allowed=new Set([...Object.values(ROME_TRAIN).flat(),'king']);
  if(Array.isArray(j.us)&&j.us.some(u=>u&&typeof u.k==='string'&&(isRomeCivilization(j.civ?.[u.t])?!allowed.has(u.k):u.k.startsWith('ror'))))return false;
+ if(Array.isArray(j.us)&&j.us.some(u=>u?.romeFoodKind!==undefined&&(!isRomeCivilization(j.civ?.[u.t])||u.k!=='vil'||!['granary','hunt','fish'].includes(u.romeFoodKind)||u.ct!=='f'||!(u.car>0))))return false;
  if(Array.isArray(j.bs)&&j.bs.some(b=>b&&typeof b.k==='string'&&(isRomeCivilization(j.civ?.[b.t])?!ROME_BUILDINGS.has(b.k):b.k.startsWith('ror'))))return false;
  if(!Array.isArray(j.tech))return true;
  return j.tech.every((q,t)=>!q||Object.keys(ROME_TECHS).every(k=>q[k]===undefined||q[k]===1&&isRomeCivilization(j.civ?.[t])&&Object.keys(B).some(kind=>romeResearchList({k:kind,t},j.civ[t]).includes(k))));

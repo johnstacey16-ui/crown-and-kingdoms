@@ -225,7 +225,7 @@ function drawTreeInspector(b,slot,left,y,width,model){
  const unit=slot>0&&slot<=b.units.length;
  if(model.preview){
   const requires=item===b?B[b.pre]?.n||TE[B[b.id].tech]?.n:TE[item.pre]?.n;
-  status=requires?'Needs '+requires:item===b?'Construction':'At '+b.name;
+  status=item===b&&typeof isRomeCivilization==='function'&&isRomeCivilization(model.civilizationId)&&item.reason?.includes('Granary research')?item.reason:requires?'Needs '+requires:item===b?'Construction':'At '+b.name;
  }
  if(!effect&&unit){
   const data=U[trainingUnitKind(item.id)];
