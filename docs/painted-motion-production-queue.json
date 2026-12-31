@@ -21,6 +21,16 @@
   },
   "items": [
     {
+      "kind": "jarl",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural mounted axe thrower and projectile available.",
+      "identity": "Northern mounted Jarl with a slate-blue mail hauberk, weathered red cloak and round shield.",
+      "equipment": "Bearded throwing axe and round wooden shield; horse with cloth saddle blanket and bridle.",
+      "motion": "Mounted walk with steady saddle posture, draw, hurl axe and recover to guard; distinct ranged attack pose.",
+      "reference": "assets/painted-motion-knight.webp"
+    },
+    {
       "kind": "hearth",
       "batch": 5,
       "state": "pending-generation",

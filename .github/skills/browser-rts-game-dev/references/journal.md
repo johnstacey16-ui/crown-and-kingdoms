@@ -87,7 +87,6 @@ Count incoming occupants. Recheck danger.
 
 2026-12-29 · 09939a5 base. Test final stops, turns and volley bounds on rectangular maps.
 
-2026-12-29 · f51e7f6 base. Test lost siege targets mid-flight and blast distance to building edges.
 
 2026-12-31 · eef9d80 base. Separate pending draws from completed RAF intervals. Compare speculative tint work by stage to detect costs shifted into later demand draws.
 
@@ -117,3 +116,5 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · Danes: loot once at destruction, food bonus on deposit; targeted torch and wound bonus survive save/hash. Record source gaps.
 
 2026-12-31 · Saxons: use projected live structures for discounts; preserve dropsite grant and javelin cooldown in save/hash.
+
+2026-12-31 · Varangians: track gold on actual deposits and axe hits; Bloodlines keeps wounds.

@@ -10,6 +10,7 @@ Several pre-November journals duplicated dated checkpoints or contained supersed
 
 | Prior path | Original content and retrieval |
 | --- | --- |
+| `.github/skills/browser-rts-game-dev/references/journal.md` | [31 Dec pre-Varangians journal](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/692bf17add5a8adfc1199c119b5ffa1ec64eb800/.github/skills/browser-rts-game-dev/references/journal.md) | Earlier retained gameplay lessons including Saxons. |
 | `.github/skills/browser-rts-game-dev/references/journal.md` | [31 Dec pre-Saxons journal](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/479126adb59661184077c94a862d201a4793b071/.github/skills/browser-rts-game-dev/references/journal.md) | Prior Danes and earlier retained lessons. |
 | `.github/skills/browser-rts-game-dev/references/journal.md` | [31 Dec pre-Danes journal](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/160b52cd079b1ff841d3b3da2893d78a75d21ed0/.github/skills/browser-rts-game-dev/references/journal.md) | Earlier retained lessons and Tupi checkpoint. |
 | `.github/skills/browser-rts-game-dev/references/journal.md` | [31 Dec pre-Tupi journal](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/ea6845a78547f60be3d30123299d8c29c9987177/.github/skills/browser-rts-game-dev/references/journal.md) | Earlier retained lessons, including Muisca integration checkpoint. |

@@ -63,6 +63,7 @@ Object.assign(U,{conq:{n:'Conquistador',hp:55,sp:1.3,dmg:16,rng:5.5,cd:3.2,arm:0
 /* Regional units use real authoritative unit kinds, not visual substitutions.
  * Painted atlases remain optional; procedural originals serve as fallback. */
 Object.assign(U,{
+ jarl:{n:'Jarl',hp:65,sp:1.35,dmg:9,rng:4,cd:2,sight:7,arm:2,acc:1,delay:.736667,ps:8,mt:1,cost:{f:75,g:55},t:23,c:'#6c795f',r:11,age:2},
  hearth:{n:'Hearth Troop',hp:75,sp:.9,dmg:9,rng:.9,cd:2,sight:7,arm:1,delay:.8944,ps:7.5,cost:{w:80,g:35},t:16,c:'#746c51',r:10,age:2},
  jomsviking:{n:'Jomsviking',hp:70,sp:.96,dmg:8,rng:.9,cd:1.8,sight:5,arm:2,delay:.833,ps:7.5,cost:{f:65,g:15},t:10,c:'#657f94',r:10,age:2},
  blackwood:{n:'Blackwood Archer',hp:20,sp:1.1,dmg:4,rng:5,cd:1.5,sight:6,arm:0,acc:.8,delay:.35,ps:7,cost:{w:40,g:45},t:18,c:'#856f43',r:8,age:2},
@@ -172,7 +173,7 @@ Object.assign(U,{
   cost:{f:60,g:45},t:14,c:'#6e8b68',r:11,age:2}
 });
 // Integrated source naval cohorts. Keep current ship keys stable for saves and orders.
-const NAVAL_PROFILE_CIVILIZATIONS=Object.freeze([7,19,20,21,27,31,45,46,47,48,49]);
+const NAVAL_PROFILE_CIVILIZATIONS=Object.freeze([7,19,20,21,27,31,45,46,47,48,49,50]);
 function navalOverhaulActive(id){return NAVAL_PROFILE_CIVILIZATIONS.includes(id)}
 // Shared Hulk identity across the three paid hulls.
 const HULK_TIERS=Object.freeze([
@@ -301,7 +302,7 @@ function unitMaxHealth(kind,team,world=S,mercenary=false){
 }
 const ELEPHANT_UNITS=new Set(['batele','ballistaEle','ele','eled']);
 const PAIKS_UNITS=new Set(['ratha','rathaM',...ELEPHANT_UNITS]);
-const CATAPULT_GALLEON_CIVILIZATIONS=Object.freeze([7,19,20,21,31,45,46,47,48,49]);
+const CATAPULT_GALLEON_CIVILIZATIONS=Object.freeze([7,19,20,21,31,45,46,47,48,49,50]);
 const DROMON_CIVILIZATIONS=Object.freeze([3,17,18,40,41]);
 // Pinned AoE II DE Champi line: paid research, not automatic age upgrades.
 const CHAMPI_RANKS=Object.freeze([
@@ -321,10 +322,10 @@ function champiCanBuildOutpost(unit,kind,world=S){
 const REGIONAL_UNIT_ACCESS=Object.freeze([
  Object.freeze({unit:'fireLancer',civilizations:Object.freeze([10,24,28]),buildings:Object.freeze(['bar'])}),
  Object.freeze({unit:'rocketCart',civilizations:Object.freeze([10,24]),buildings:Object.freeze(['siege'])}),
- Object.freeze({unit:'varangian',civilizations:Object.freeze([3,7,48,49]),buildings:Object.freeze(['bar'])}),
+ Object.freeze({unit:'varangian',civilizations:Object.freeze([3,7,48,49,50]),buildings:Object.freeze(['bar'])}),
  Object.freeze({unit:'flamecamel',civilizations:Object.freeze([30]),buildings:Object.freeze(['siege'])}),
  Object.freeze({unit:'hulk',civilizations:NAVAL_PROFILE_CIVILIZATIONS,buildings:Object.freeze(['dock'])}),
- Object.freeze({unit:'longship',civilizations:Object.freeze([7,48,49]),buildings:Object.freeze(['dock'])}),
+ Object.freeze({unit:'longship',civilizations:Object.freeze([7,48,49,50]),buildings:Object.freeze(['dock'])}),
  Object.freeze({unit:'dromon',civilizations:DROMON_CIVILIZATIONS,buildings:Object.freeze(['dock'])}),
  Object.freeze({unit:'catapultGalleon',civilizations:CATAPULT_GALLEON_CIVILIZATIONS,buildings:Object.freeze(['dock'])}),
  Object.freeze({unit:'slinger',civilizations:Object.freeze([21,45,46,47]),buildings:Object.freeze(['rng'])}),
@@ -336,7 +337,7 @@ const REGIONAL_UNIT_ACCESS=Object.freeze([
  Object.freeze({unit:'eagleScout',civilizations:Object.freeze([19,20]),buildings:Object.freeze(['bar'])}),
  Object.freeze({unit:'eagle',civilizations:Object.freeze([19,20]),buildings:Object.freeze(['bar'])}),
  Object.freeze({unit:'cavarch',civilizations:Object.freeze([2,3,4,8,9,10,11,12,13,16,17,18,22,23,24,25,27,28,29,30,31,32,43,44]),buildings:Object.freeze(['rng'])}),
- Object.freeze({unit:'mountedXbow',civilizations:Object.freeze([0,1,5,6,7,14,15,26,33,34,35,36,48,49]),buildings:Object.freeze(['rng'])}),
+ Object.freeze({unit:'mountedXbow',civilizations:Object.freeze([0,1,5,6,7,14,15,26,33,34,35,36,48,49,50]),buildings:Object.freeze(['rng'])}),
  Object.freeze({unit:'turtle',civilizations:Object.freeze([24]),buildings:Object.freeze(['dock'])}),
  Object.freeze({unit:'caravel',civilizations:Object.freeze([26]),buildings:Object.freeze(['dock'])}),
  Object.freeze({unit:'batele',civilizations:Object.freeze([12,27,28,37,38,44]),buildings:Object.freeze(['stable'])}),
@@ -396,7 +397,7 @@ const NM={w:'Tree',f:'Food',g:'Gold',s:'Stone'},TASK={i:'Idle',m:'Moving',a:'Att
 const RN={f:'Food',w:'Wood',g:'Gold',s:'Stone'},TR=[['w',100,'g',70],['f',100,'g',70],['g',80,'w',100],['g',80,'f',100],['g',90,'s',100]];
 const AG=[{n:'Founding Age'},{n:'Feudal Age',cost:{f:500},t:130,needs:['lumber','mill','folwark','mine','mule','bar','dock']},{n:'Castle Age',cost:{f:800,g:200},t:160,needs:['rng','stable','smith','market','donjon']},{n:'Imperial Age',cost:{f:1000,g:800},t:190,needs:['siege','univ','monastery','fchurch'],single:'castle'}];
 // Keep legacy additions explicit so old saves receive only the missing HP.
-const BLOODLINES_ADDITIONS=Object.freeze(['kona','bolas','conq','boyar','wagon','huszar','batele','konnik','keshik','kipchak',
+const BLOODLINES_ADDITIONS=Object.freeze(['jarl','kona','bolas','conq','boyar','wagon','huszar','batele','konnik','keshik','kipchak',
  'flamecamel','coust','ratha','rathaM','shrivamsha','camelscout','centurion','monaspa']);
 const TE={devotion:{n:'Devotion',cost:{f:100,g:200},t:40,age:2},faith:{n:'Faith',cost:{f:550,g:750},t:60,age:3,pre:'devotion'},heresy:{n:'Heresy',cost:{g:1000},t:60,age:2},redemption:{n:'Redemption',cost:{g:475},t:50,age:2},atonement:{n:'Atonement',cost:{g:325},t:40,age:2},sanctity:{n:'Sanctity',cost:{g:175},t:60,age:2,hpb:{mon:15,warpriest:15}},fervor:{n:'Fervor',cost:{g:140},t:50,age:2},blockPrinting:{n:'Block Printing',cost:{g:200},t:55,age:3},illumination:{n:'Illumination',cost:{g:120},t:65,age:3},theocracy:{n:'Theocracy',cost:{g:200},t:75,age:3},herbalMedicine:{n:'Herbal Medicine',cost:{g:200},t:35,age:2},
 bombardTower:{n:'Bombard Tower',cost:{f:800,w:400},t:60,age:3,pre:'chem'},
@@ -449,8 +450,8 @@ eagleWarrior:{n:'Eagle Warrior',cost:{f:200,g:200},t:50,age:2,fx:team=>{
 }},
 eliteEagle:{n:'Elite Eagle Warrior',cost:{f:800,g:500},t:50,age:3,pre:'eagleWarrior',hpb:{eagle:5},atkb:{eagle:2}},
 imperialCamel:{n:'Imperial Camel Rider',cost:{f:1000,g:500},t:125,age:3,pre:'hcamel',hpb:{camel:20},atkb:{camel:1}},
-heavyMountedXbow:{n:'Heavy Mounted Crossbowman',cost:{f:1000,g:650},t:50,age:3,hpb:{mountedXbow:10},atkb:{mountedXbow:1},trainingTime:30,civilizations:[0,1,5,6,14,34,35,48,49]},
-cranequins:{n:'Cranequins',cost:{f:300,g:200},t:70,age:3,rangeBonus:{mountedXbow:1},infantryBonus:2,civilizations:[0,1,34,48,49]},
+heavyMountedXbow:{n:'Heavy Mounted Crossbowman',cost:{f:1000,g:650},t:50,age:3,hpb:{mountedXbow:10},atkb:{mountedXbow:1},trainingTime:30,civilizations:[0,1,5,6,14,34,35,48,49,50]},
+cranequins:{n:'Cranequins',cost:{f:300,g:200},t:70,age:3,rangeBonus:{mountedXbow:1},infantryBonus:2,civilizations:[0,1,34,48,49,50]},
 heavyCavArch:{n:'Heavy Cavalry Archer',cost:{f:900,g:500},t:50,age:3,hpb:{cavarch:10},atkb:{cavarch:1}},
 careening:{n:'Careening',cost:{f:100,g:200},t:50,age:2},
 dryDock:{n:'Dry Dock',cost:{f:200,g:400},t:60,age:3,pre:'careening'},

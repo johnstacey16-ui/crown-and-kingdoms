@@ -57,7 +57,7 @@ test('the gallery and tree use one compact sheet without loading combat poses',(
  });
  vm.runInContext(readFileSync(new URL('../js/ui-civilizations.js',import.meta.url),'utf8'),ctx);
  for(const u of graphics.units)assert.ok(ctx.menuPortrait(u.kind,0,0,100,100),u.kind);
- assert.deepEqual(portraits.sort(),['blackwood','bolas','camelArcher','catapultGalleon','champi','eagleScout','fireLancer','genitour','guecha','hearth','ibirapema','jomsviking','karambit','kona','mountedXbow','rocketCart','templeGuard','varangian']);
+ assert.deepEqual(portraits.sort(),['blackwood','bolas','camelArcher','catapultGalleon','champi','eagleScout','fireLancer','genitour','guecha','hearth','ibirapema','jarl','jomsviking','karambit','kona','mountedXbow','rocketCart','templeGuard','varangian']);
  for(const u of graphics.eliteUnits){
   assert.ok(ctx.menuPortrait(u.kind,0,0,100,100,false,true),u.kind);
   assert.equal(requests.at(-1),'menu_'+u.kind+'_elite');

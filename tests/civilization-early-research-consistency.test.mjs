@@ -1912,3 +1912,101 @@ test('Saxons actual camp completion grants once and Castle Age tower base volley
  run('S.age[0]=2;S.pj=[];tower.cd=0;upB(tower,1)');
  assert.equal(run('S.pj.length'),2);
 });
+
+test('Varangians field northern regional units and a paid melee-type ranged Jarl line',()=>{
+ const run=game();
+ run("S.civ=[50,0];S.age=[3,3];S.tech=[{},{}];globalThis.castle=addB(0,'castle',40,15,true);globalThis.range=addB(0,'rng',45,22,true);globalThis.dock=addB(0,'dock',50,24,true);globalThis.siege=addB(0,'siege',36,25,true)");
+ assert.equal(run("trOf(castle).includes('jarl')&&trOf(bar).includes('varangian')&&trOf(range).includes('mountedXbow')&&!trOf(range).includes('cavarch')&&!trOf(range).includes('hcan')"),true);
+ assert.equal(run("trOf(dock).includes('longship')&&trOf(dock).includes('catapultGalleon')&&trOf(dock).includes('hulk')&&!trOf(dock).includes('demo')"),true);
+ assert.equal(run("rsOf(dock).includes('eliteLongship')&&rsOf(range).includes('cranequins')&&rsOf(range).includes('heavyMountedXbow')&&!rsOf(range).includes('thumb')"),true);
+ assert.equal(run("trOf(siege).includes('bomb')||rsOf(siege).includes('siegeOnager')"),false);
+ run("globalThis.j=addU(0,'jarl',30,30);j.hp-=7");
+ assert.equal(run('j.hp'),58);
+ assert.equal(run('attackRange(j)'),4);
+ assert.equal(run("combatArmor(j,'m')"),2);
+ assert.equal(run("combatArmor(j,'p')"),1);
+ assert.equal(run("research(stable,'blood')"),true);run('upB(stable,51)');
+ assert.equal(run('mhp(j)'),95);assert.equal(run('j.hp'),88);
+ assert.equal(run("S.tech[0].hpb.knight"),30);
+ assert.equal(run("research(castle,'eliteJarl')"),true);run('upB(castle,46)');
+ assert.equal(run('mhp(j)'),105);assert.equal(run('j.hp'),98);
+ assert.equal(run('attackRange(j)'),5);
+ assert.equal(run("unitName('jarl',0)"),'Elite Jarl');
+ run("globalThis.husk=addU(1,'huskarl',33,30)");const hp=run('husk.hp'),pierce=run("combatArmor(husk,'p')");
+ run('dmgT(j,husk)');assert.ok(hp-run('husk.hp')>Math.max(1,14-pierce),'axe uses melee damage rather than arrow armour');
+});
+
+test('Varangian real shepherd/hunt food generates gold but mixed berries do not',()=>{
+ const run=game();
+ run("S.civ=[50,0];S.age=[1,1];S.tech=[{},{}];globalThis.worker=addU(0,'vil',22.5,22.5);globalThis.hunt=addN('f',23,22,100);hunt.an=1;globalThis.berry=addN('f',24,22,100);worker.o='g';worker.ct='f';worker.tg=hunt;upU(worker,1)");
+ const food=run('worker.car'),gold=run('worker.varangianGoldCarry');
+ assert.ok(food>0);assert.ok(Math.abs(gold-food*.1)<1e-9);
+ run('worker.x=23.5;worker.y=22.5;worker.tg=berry;worker.ret=0;upU(worker,1)');
+ assert.ok(run('worker.car')>food);
+ assert.ok(Math.abs(run('worker.varangianGoldCarry')-gold)<1e-9);
+ const stock=run('S.res[0].g');
+ run("worker.x=9.5;worker.y=12.5;worker.ret=1;worker.dropKey=dropoffKey(tc);upU(worker,1)");
+ assert.ok(Math.abs(run('S.res[0].g')-stock-gold)<1e-9);
+ assert.equal(run('worker.varangianGoldCarry'),0);
+});
+
+test('Varangian Gothikon axes use charged range, save state and only award real impact gold',()=>{
+ const run=game();
+ run("S.civ=[50,0];S.age=[3,3];S.tech=[{ut50p:1},{}];globalThis.guard=addU(0,'varangian',20,20);globalThis.target=addU(1,'mil',23,20);guard.tg=target");
+ const gold=run('S.res[0].g');
+ assert.equal(run('attackRange(guard)'),4);
+ assert.ok(Math.abs(run('attackReload(guard)')-1.6)<1e-9);
+ run("guard.o='a';guard.cd=5;upU(guard,.1);guard.o='i';guard.cd=0");
+ assert.equal(run('S.res[0].g'),gold,'cancelled ranged windup cannot generate gold');
+ run('hit(guard,target)');
+ assert.equal(run('S.pj.length'),2);
+ assert.equal(run('S.pj[0].a.gothikonShot'),true);
+ assert.equal(run('S.res[0].g'),gold);
+ assert.equal(run('attackRange(guard)'),.9);
+ assert.equal(run('guard.gothikonReadyAt-S.t'),12);
+ assert.equal(run("saveG(false,'gothikon')&&loadG(false,'gothikon')"),true);
+ run("globalThis.guard=S.us.find(u=>u.k==='varangian');globalThis.target=S.us.find(u=>u.t===1&&u.k==='mil')");
+ const hp=run('target.hp');run('pjs(2)');
+ assert.ok(run('target.hp')<hp);
+ assert.ok(Math.abs(run('S.res[0].g')-(gold+.96))<1e-9);
+ assert.equal(run('S.pj.length'),0);
+});
+
+test('Varangian team infantry counter and Vendel cavalry trample are real combat effects',()=>{
+ const run=game();
+ run("S.civ=[50,1];S.age=[3,3];S.tech=[{ut50:1},{}];S.dip=[['self','enemy'],['enemy','self']];S.el.fill(0);globalThis.k=addU(0,'knight',20,20);globalThis.foe1=addU(1,'mil',20.8,20);globalThis.foe2=addU(1,'mil',21.1,20);globalThis.friend=addU(0,'mil',21.1,20.2)");
+ const primary=run('foe1.hp'),nearby=run('foe2.hp'),friendly=run('friend.hp');
+ run('hit(k,foe1)');
+ assert.ok(run('foe1.hp')<primary);assert.ok(run('foe2.hp')<nearby);assert.equal(run('friend.hp'),friendly);
+ run("S.tech[0]={};globalThis.cart=addU(0,'cart',30,30);globalThis.ship=addU(0,'longship',35,30);globalThis.cat=addU(0,'catapultGalleon',36,30)");
+ const speed=run('unitSpeed(cart)');run('S.tech[0].caravan=1');
+ assert.ok(Math.abs(run('unitSpeed(cart)')/speed-1.3)<1e-9);
+ assert.ok(Math.abs(run('attackReload(ship)')-run('baseAttackReload(ship)')/1.15)<1e-9);
+ assert.ok(Math.abs(run('attackReload(cat)')-run('baseAttackReload(cat)')/1.15)<1e-9);
+});
+
+test('Varangian allied Knight infantry bonus deduplicates and does not affect other targets',()=>{
+ const run=game();
+ run("S.civ=[1,50,0];S.age=[3,3,3];S.tech=[{},{},{}];S.teamN=3;S.res[2]={f:10000,w:10000,g:10000,s:10000};S.dip=[['self','enemy','enemy'],['enemy','self','enemy'],['enemy','enemy','self']];S.el.fill(0);globalThis.k=addU(0,'knight',20,20);globalThis.a=addU(2,'mil',21,20);globalThis.b=addU(2,'mil',21,21);globalThis.c=addU(2,'arc',21,22)");
+ const h=run('a.hp');
+ run('dmgT(k,a);S.dip[0][1]="ally";S.dip[1][0]="ally";dmgT(k,b)');
+ assert.equal(h-run('b.hp'),h-run('a.hp')+1);
+ run("globalThis.d=addU(2,'arc',22,22);dmgT(k,c);S.dip[0][1]='enemy';S.dip[1][0]='enemy';dmgT(k,d)");
+ assert.equal(run('c.hp'),run('d.hp'));
+});
+
+test('Varangian fishing earns gold on actual dock delivery',()=>{
+ const run=game();
+ run("S.civ=[50,0];S.age=[1,1];S.tech=[{},{}];globalThis.node=addN('f',25,25,100);node.fi=1;for(let y=20;y<30;y++)for(let x=20;x<30;x++)S.wt[y*W+x]=1;globalThis.dock=addB(0,'dock',20,23,true);globalThis.ship=addU(0,'fish',24.5,25.5);ship.o='g';ship.ct='f';ship.tg=node;upU(ship,1)");
+ const food=run('ship.car'),gold=run('ship.varangianGoldCarry'),stock=run('S.res[0].g');
+ assert.ok(food>0);assert.ok(Math.abs(gold-food*.05)<1e-9);
+ run("ship.x=19.5;ship.y=23.5;ship.ret=1;ship.dropKey=dropoffKey(dock);upU(ship,1)");
+ assert.ok(Math.abs(run('S.res[0].g')-stock-gold)<1e-9);
+ assert.equal(run('ship.varangianGoldCarry'),0);
+});
+
+test('Varangians AI selects Jarls against hostile infantry pressure',()=>{
+ const run=game();
+ run("S.civ=[0,50];S.age=[2,2];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.res[1]={f:10000,w:10000,g:10000,s:10000};globalThis.aiTC=addB(1,'tc',8,8,true);globalThis.aiCastle=addB(1,'castle',20,8,true);globalThis.worker=addU(1,'vil',12,14);globalThis.aiContext={my:[worker],vil:[worker],arm:[],bl:[aiTC,aiCastle],tc:aiTC,R:S.res[1],humanArmy:[],humanShips:[],navalThreatCount:0,composition:{humanCav:0,humanRanged:0,humanSiege:0,humanInf:6},relicHunt:false};aiPlanMilitaryTraining(1,aiContext)");
+ assert.equal(run('aiCastle.q[0].k'),'jarl');
+});
