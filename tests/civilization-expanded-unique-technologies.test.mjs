@@ -363,7 +363,7 @@ test('Warwolf changes aim only at completion and never homes in on moving target
  assert.equal(run('rangedAccuracy(engine)'),.15);
 });
 
-test('Warwolf impacts spare allies, loaded troops and distant targets and never double hit',()=>{
+test('Warwolf impacts cause friendly splash but spare loaded troops and distant targets',()=>{
  const run=warwolfGame();
  run(`S.tech[0].ut1p=1;
   globalThis.friend=addU(0,'mil',30.1,30);
@@ -372,7 +372,8 @@ test('Warwolf impacts spare allies, loaded troops and distant targets and never 
   launchProjectile(engine,mark);pjs(2)`);
  assert.equal(run('mark.hp'),run('nearby.hp'));
  assert.ok(run('mark.hp<U.mil.hp'));
- for(const k of ['friend','loaded','far'])assert.equal(run(k+'.hp'),run('U.mil.hp'));
+ assert.equal(run('friend.hp'),run('nearby.hp'),'allied troops suffer one impact');
+ for(const k of ['loaded','far'])assert.equal(run(k+'.hp'),run('U.mil.hp'));
 });
 
 test('ground stones hit one enemy until Warwolf, then clip building edges and survive reload',()=>{

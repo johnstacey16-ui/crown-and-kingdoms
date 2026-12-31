@@ -162,6 +162,16 @@ const CK_TRAMPLE_DAMAGE=Symbol('ck.trample');
 const CK_URUMI_BLAST=Symbol('ck.urumi.blast');
 const CK_MELEE_TRAMPLE=Symbol('ck.melee-trample');
 const CK_PROJECTILE_SPLASH=Symbol('ck.projectile-splash');
+const CK_FRIENDLY_SPLASH=Symbol('ck.friendly-splash');
+// Only the explicitly modelled game siege families can produce collateral damage.
+const FRIENDLY_FIRE_SIEGE=new Set(['mang','bomb','houfnice','rocketCart']);
+function friendlyFireWeapon(a,world=S){return FRIENDLY_FIRE_SIEGE.has(a?.k)||a?.k==='treb'&&(a.warwolf===true||warwolfActive(a,world))}
+function alliedSplashTarget(a,t){return t.t===a.t||diplomacyRelation(a.t,t.t)==='ally'}
+function friendlyFireSource(a){return friendlyFireWeapon(a)&&typeof a.netId==='string'?{sourceId:a.netId}:{}}
+function friendlySplashAllowed(a,t){
+ return a[CK_FRIENDLY_SPLASH]===true&&a[CK_PROJECTILE_SPLASH]===true&&friendlyFireWeapon(a)&&alliedSplashTarget(a,t)&&
+  (!a.sourceId||a.sourceId!==t.netId);
+}
 const SHRIVAMSHA_FULL_RECHARGE=20;
 function shrivamshaDodgeCapacity(team){
  return eliteUniqueUnitUpgrade('shrivamsha',team)?.dodgeCapacity??U.shrivamsha.dodgeCapacity;
@@ -395,7 +405,7 @@ function tickKonnikDismounts(){
  }
  pending.length=kept;
 }
-function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||t.hp<=0||t.ld||!S.tech[a.t]||!isHostile(a.t,t.t))return;const ak=U[a.k],tk=S.tech[a.t],warship=typeof burmeseWarshipProfile==='function'?burmeseWarshipProfile(a.k,a.t):null;
+function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||t.hp<=0||t.ld||!S.tech[a.t]||(!isHostile(a.t,t.t)&&!friendlySplashAllowed(a,t)))return;const friendly=!isHostile(a.t,t.t),ak=U[a.k],tk=S.tech[a.t],warship=typeof burmeseWarshipProfile==='function'?burmeseWarshipProfile(a.k,a.t):null;
  if(a.k==='siegeTower'||warship?.damage===0)return;
  // A Jurchen Pagoda blocks one genuine melee strike, not thrown weapons, splash or trample.
  if(t.k==='ironPagoda'&&S.civ?.[t.t]===51&&S.us.includes(t)&&S.us.includes(a)&&ak.rng<2&&!a[CK_TRAMPLE_DAMAGE]&&!a[CK_PROJECTILE_SPLASH]&&!a[CK_GHULAM_SECONDARY]&&(!Number.isFinite(t.pagodaReadyAt)||S.t>=t.pagodaReadyAt)){t.pagodaReadyAt=S.t+(S.tech[t.t]?.eliteIronPagoda?30:40);return;}
@@ -579,7 +589,16 @@ function dmgT(a,t){if(!a||!t||!U[a.k]||(!t.s&&!U[t.k])||!Number.isFinite(t.hp)||
  // Provisional original tuning: up to five extra damage in proportion to missing hit points.
  const konaBonus=a.k==='kona'&&!t.s&&S.civ?.[a.t]===45?Math.floor(5*Math.max(0,Math.min(1,1-t.hp/Math.max(1,mhp(t))))):0;
  const northmen=t.s&&S.civ?.[a.t]===48&&tk.ut48p&&(LAND_SIEGE_WEAPONS.has(a.k)||a.k==='catapultGalleon')?1.4:1;
- t.hp-=minorLongshipArrow?1:(a.gothikonShot===true?Math.max(1,damage*.5):damage+konaBonus)*northmen*civilizationElevationDamageFactor(a,t);
+ const actualDamage=minorLongshipArrow?1:(a.gothikonShot===true?Math.max(1,damage*.5):damage+konaBonus)*northmen*civilizationElevationDamageFactor(a,t);
+ t.hp-=friendly&&!t.s&&S.civ?.[t.t]===51?actualDamage*.5:actualDamage;
+ if(friendly){
+  // Collateral damage runs normal destruction, but cannot grant hostile-hit
+  // rewards, status effects, attack pings, or recursively generate splash.
+  fx.push({x:t.x+(t.s||0)/2,y:t.y+(t.s||0)/2,l:.2,k:'h'});
+  if(!t.s)t.hit=gt;
+  finishCombatDeath(a,t);
+  return;
+ }
  // Pay ranged combat gold only for a real axe impact, never fake wind-ups.
  if(a.gothikonShot===true&&S.civ?.[a.t]===50&&!t.s)S.res[a.t].g+=.48;
  applyCurare(a,t);
@@ -724,11 +743,11 @@ function finishCombatDeath(a,t){if(t.hp<=0&&!t.dead){t.dead=1;
  if(!t.s&&t.k==='guecha'&&S.civ?.[t.t]===46)for(const mate of S.us)
   if(mate!==t&&mate.t===t.t&&mate.k==='guecha'&&mate.hp>0&&!mate.ld&&Math.hypot(mate.x-t.x,mate.y-t.y)<=3)
    mate.hp=Math.min(mhp(mate),mate.hp+15);
- if(S.civ?.[a.t]===45&&isMountedUnit(a.k)&&!t.s&&!['vil','fish','cart','cog','trn','king'].includes(t.k))S.res[a.t].g+=3;
+ if(S.civ?.[a.t]===45&&isHostile(a.t,t.t)&&isMountedUnit(a.k)&&!t.s&&!['vil','fish','cart','cog','trn','king'].includes(t.k))S.res[a.t].g+=3;
  if(t.cg?.length&&siegeCarrierCapacity(t.k))unload(t,true,true);
  if(typeof retainNomadHousing==='function')retainNomadHousing(t);
  if(!t.s&&t.k==='konnik')queueKonnikDismount(t);
- if(t.s){for(let j=0;j<t.s;j++)for(let i=0;i<t.s;i++){S.g[(t.y+j)*W+t.x+i]=0;S.gt[(t.y+j)*W+t.x+i]=0}if(t.cg?.length&&t.k==='dock')unload(t,true,true);else if(t.cg)for(const c of t.cg)c.ld=null;rub.push({x:t.x,y:t.y,s:t.s,t:gt});emit('smk',t.x+t.s/2,t.y+t.s/2,18,{s:1.6,vz:1.4,l:2.4,c:'#777',r:5});emit('deb',t.x+t.s/2,t.y+t.s/2,14,{s:3,vz:4,l:1,c:'#8a7a62',r:2.2});sfx('collapse',t.x+t.s/2,t.y+t.s/2);if(t.t===0)rumble(400,.9,.5);if(t.k==='tc'&&tcEnds(t)){if(cmp){if(t.t===0)endGame('lose','Your Town Centre fell');else if(CAMP[cmp.i].tcw)endGame('win','The enemy Town Centre fell')}else if(vm===0){if(t.t===0)endGame('lose','Your Town Centre fell');else if(!S.bs.some(b=>b.k==='tc'&&isHostile(0,b.t)&&b.hp>0))endGame('win','All hostile Town Centres have fallen');else note('A rival Town Centre has fallen')}else if(vm===6){if(t.t===0)endGame('lose','Your Town Centre fell in Sudden Death');else{for(const b of S.bs)if(b.t===t.t)b.hp=0;for(const u of S.us)if(u.t===t.t)u.hp=0;S.pj=S.pj.filter(p=>!p.a||p.a.t!==t.t);if(S.konnikDismounts)S.konnikDismounts=S.konnikDismounts.filter(entry=>entry.t!==t.t);note(CIV[S.civ[t.t]].n+' was eliminated — Town Centre destroyed');if(!S.bs.some(b=>b.k==='tc'&&isHostile(0,b.t)&&b.hp>0))endGame('win','All hostile Town Centres have fallen in Sudden Death')}}}}else{sfx(U[t.k].sh?'sink':'death',t.x,t.y,{k:t.k});corp.push({x:t.x,y:t.y,k:t.k,tm:t.t,fd:t.fd||1,sh:!!U[t.k].sh,t:gt});emit('puff',t.x,t.y,6,{s:1.2,vz:1,l:.8,c:'#c8c0b0',r:3});if(corp.length>60)corp.shift();if(a.t===0)S.pl.kills++}}}
+ if(t.s){for(let j=0;j<t.s;j++)for(let i=0;i<t.s;i++){S.g[(t.y+j)*W+t.x+i]=0;S.gt[(t.y+j)*W+t.x+i]=0}if(t.cg?.length&&t.k==='dock')unload(t,true,true);else if(t.cg)for(const c of t.cg)c.ld=null;rub.push({x:t.x,y:t.y,s:t.s,t:gt});emit('smk',t.x+t.s/2,t.y+t.s/2,18,{s:1.6,vz:1.4,l:2.4,c:'#777',r:5});emit('deb',t.x+t.s/2,t.y+t.s/2,14,{s:3,vz:4,l:1,c:'#8a7a62',r:2.2});sfx('collapse',t.x+t.s/2,t.y+t.s/2);if(t.t===0)rumble(400,.9,.5);if(t.k==='tc'&&tcEnds(t)){if(cmp){if(t.t===0)endGame('lose','Your Town Centre fell');else if(CAMP[cmp.i].tcw)endGame('win','The enemy Town Centre fell')}else if(vm===0){if(t.t===0)endGame('lose','Your Town Centre fell');else if(!S.bs.some(b=>b.k==='tc'&&isHostile(0,b.t)&&b.hp>0))endGame('win','All hostile Town Centres have fallen');else note(diplomacyRelation(0,t.t)==='ally'?'An allied Town Centre has fallen':'A rival Town Centre has fallen')}else if(vm===6){if(t.t===0)endGame('lose','Your Town Centre fell in Sudden Death');else{for(const b of S.bs)if(b.t===t.t)b.hp=0;for(const u of S.us)if(u.t===t.t)u.hp=0;S.pj=S.pj.filter(p=>!p.a||p.a.t!==t.t);if(S.konnikDismounts)S.konnikDismounts=S.konnikDismounts.filter(entry=>entry.t!==t.t);note(CIV[S.civ[t.t]].n+' was eliminated — Town Centre destroyed');if(!S.bs.some(b=>b.k==='tc'&&isHostile(0,b.t)&&b.hp>0))endGame('win','All hostile Town Centres have fallen in Sudden Death')}}}}else{sfx(U[t.k].sh?'sink':'death',t.x,t.y,{k:t.k});corp.push({x:t.x,y:t.y,k:t.k,tm:t.t,fd:t.fd||1,sh:!!U[t.k].sh,t:gt});emit('puff',t.x,t.y,6,{s:1.2,vz:1,l:.8,c:'#c8c0b0',r:3});if(corp.length>60)corp.shift();if(a.t===0&&isHostile(a.t,t.t))S.pl.kills++}}}
 
 // Tupi's combat refund: pair cost is split evenly between the two units.
 function refundTupiDeath(u){
@@ -1172,7 +1191,7 @@ function launchProjectile(a,t){
   aim.ty=Math.max(0,Math.min(H-.001,aim.ty+dx/distance*deviation));
  }
  const shot={x:a.x,y:a.y,t,
-  a:{k:a.k,t:a.t,x:a.x,y:a.y,...(a.k==='louChuan'?{louStone:louChuanStone(a,t)}:{}),...(a.k==='varangian'?{gothikonShot:true}:{}),...(a.k==='hearth'?{hearthShot:true}:{}),...(a.k==='jomsviking'?{hamaskExtra:hamaskBonus(a)}:{}),...(a.svanPiercing===true?{svanPiercing:true}:{}),...(a.mercKipchak===true?{mercKipchak:true}:{})},...aim,...(speedBonus>0?{speedBonus}:{})};
+  a:{k:a.k,t:a.t,x:a.x,y:a.y,...friendlyFireSource(a),...(a.k==='louChuan'?{louStone:louChuanStone(a,t)}:{}),...(a.k==='varangian'?{gothikonShot:true}:{}),...(a.k==='hearth'?{hearthShot:true}:{}),...(a.k==='jomsviking'?{hamaskExtra:hamaskBonus(a)}:{}),...(a.svanPiercing===true?{svanPiercing:true}:{}),...(a.mercKipchak===true?{mercKipchak:true}:{})},...aim,...(speedBonus>0?{speedBonus}:{})};
  if(a.k==='fireLancer'){
   shot.a.fireLanceShot=true;
   launchFireLanceVolley(shot);
@@ -1285,7 +1304,16 @@ function ibirapemaSweep(a,primary){
   if(r>0&&r<=1.4&&(x*dx+y*dy)>=.5*r*len)dmgT(a,victim);
  }
 }
+function friendlyFireRisk(a,t){
+ if(!friendlyFireWeapon(a)||!t)return false;
+ const tech=S.tech[a.t]||{},radius=(U[a.k].spl||0)+(a.k==='mang'?(tech.siegeOnager?.4:tech.onager?.2:0):a.k==='rocketCart'&&tech.heavyRocketCart?.25:0)+
+  (a.k==='treb'&&warwolfActive(a)?TE.ut1p.blast:0)+(S.civ?.[a.t]===22&&tech.ut22p&&['mang','bomb','treb'].includes(a.k)?.65:0)+(a.k==='rocketCart'?1.45:0);
+ const x=t.x+(t.s||0)/2,y=t.y+(t.s||0)/2;
+ for(const group of [S.us,S.bs])for(const e of group)if(e!==a&&e.hp>0&&!e.ld&&alliedSplashTarget(a,e)&&projectileImpactDistanceSquared(e,x,y)<radius*radius)return true;
+ return false;
+}
 const hit=(a,t)=>{
+ if(a.t!==0&&!S.humanTeams?.includes(a.t)&&friendlyFireRisk(a,t))return;
  if(siphonStrike(a,t))return;
  if(gothikonTarget(a,t)){sfx('launch',a.x,a.y);launchProjectile(a,t);return}
  if(hearthJavelinTarget(a,t)){sfx('launch',a.x,a.y);launchProjectile(a,t);return}
@@ -1329,6 +1357,12 @@ function projectilePassThrough(shot,extension){
   const x=unit.x-a.x,y=unit.y-a.y,along=(x*dx+y*dy)/length;
   if(along>0&&along<=limit&&Math.abs(x*dy-y*dx)/length<.35)dmgT(a,unit);
  }
+}
+function applyFriendlySiegeSplash(p,radius){
+ if(!friendlyFireWeapon(p.a))return;
+ const a={...p.a,[CK_PROJECTILE_SPLASH]:true,[CK_FRIENDLY_SPLASH]:true};
+ for(const group of [S.us,S.bs])for(const e of group)
+  if(e.hp>0&&!e.ld&&friendlySplashAllowed(a,e)&&projectileImpactDistanceSquared(e,p.tx,p.ty)<radius*radius)dmgT(a,e);
 }
 function pjs(dt){
  if(!Number.isFinite(dt)||dt<=0)return;
@@ -1446,6 +1480,7 @@ function pjs(dt){
    for(const e of S.us)if((e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&!e.ld&&(e.x-ix)*(e.x-ix)+(e.y-iy)*(e.y-iy)<splash2)dmgT(splash,e);
    for(const e of S.bs)if((e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&
     projectileImpactDistanceSquared(e,ix,iy)<splash2)dmgT(p.a,e);
+   applyFriendlySiegeSplash(p,sp);
   }
   if(p.a.k==='mountedTreb')addKhitanFire(p.a,p.tx,p.ty);
   if(jurchenThunderclap(p.a)){const seen=new Set();const ang=Math.atan2(p.ty-(p.a.y??p.y),p.tx-(p.a.x??p.x));for(const side of [-1,1])jurchenBlast(p.a,p.tx+side*Math.cos(ang+Math.PI/2)*1.1,p.ty+side*Math.sin(ang+Math.PI/2)*1.1,.6,4,seen);}

@@ -218,7 +218,7 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  ut2:{k:'ut50p',n:'Gothikon',cost:{f:475,g:400},t:50,age:3,fx:t=>{}},
  elite:{k:'eliteJarl',n:'Elite Jarl',cost:{f:825,g:725},t:45,age:3,hpb:{jarl:10},atkb:{jarl:1},range:1}},
 {n:'Jurchens',uu:'ironPagoda',earlyResearch:{techs:['siegeEngineers']},teamEconomic:{gunpowderSight:2},
- d:'Mounted troops and Fire Lancers attack 25% faster from Feudal Age. Siege Engineers are available in Castle Age. Siege and fortification upgrades cost 75% less wood and research twice as fast. Allied gunpowder units gain 2 sight. Meat gathered from hunted animals and livestock does not decay. Friendly fire remains a pending shared rule.',
+ d:'Mounted troops and Fire Lancers attack 25% faster from Feudal Age. Siege Engineers are available in Castle Age. Siege and fortification upgrades cost 75% less wood and research twice as fast. Allied gunpowder units gain 2 sight. Meat gathered from hunted animals and livestock does not decay. Units take 50% less friendly siege splash damage.',
  fx:t=>{},
  ut:{k:'ut51',n:'Fortified Bastions',cost:{f:350,w:250},t:40,age:2,fx:t=>{}},
  ut2:{k:'ut51p',n:'Thunderclap Bombs',cost:{f:900,g:600},t:50,age:3,fx:t=>{}},

@@ -181,7 +181,7 @@ if(menu?.title==='Soldiers'&&S.sel.every(u=>champiCanBuildOutpost(u,'outpost')))
  if(!can(0,civilizationBuildingCost('outpost',0)))return note('Not enough resources');menu=null;place={k:'outpost'}}
 });
 if(menu?.title==='Soldiers'&&S.sel.every(groundAttackUnit))menu.items.push({l:'Attack Ground',c:{},lk:'',
- fn:()=>{menu=null;pat=7;note(buttonHint('Aim at the ground and press A to fire (B cancels)','Click a target or right-click to cancel'))}});
+ fn:()=>{menu=null;pat=7;note(buttonHint('Aim at the ground and press A to fire (B cancels)','Click a target or right-click to cancel')+(S.sel.some(u=>friendlyFireWeapon(u))?' · Friendly splash possible':''))}});
 if(menu&&(menu.title==='Soldiers'||s.k==='vil')&&S.sel.every(u=>siegePassengerKind(u.k)))menu.items.push({l:'Garrison in siege carrier',c:{},lk:'',
  fn:()=>{menu=null;pat=8;note(buttonHint('Aim at your ram or Siege Tower and press A to board (B cancels)','Click a target or right-click to cancel'))}});
 if(menu?.title==='Soldiers'&&S.sel.length===1&&siegeCarrierCapacity(s.k)&&s.cg?.length)menu.items.unshift({l:(s.k==='ram'?'Unload ram (':'Unload Siege Tower (')+s.cg.length+')',c:{},lk:'',
