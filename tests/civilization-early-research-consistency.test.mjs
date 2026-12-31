@@ -2184,3 +2184,60 @@ test('War Chariot modes are authoritative and every projectile retains the chose
  assert.equal(run('S.pj.length'),12);run("S.pj=[];globalThis.arch=addU(0,'arc',20,21);launchProjectile(arch,target)");
  assert.equal(run('S.pj.length'),3);assert.equal(run('S.pj.filter(p=>p.a.shuBolt===true).length'),2);
 });
+
+test('Wei regional units replace western cavalry and artillery, with paid rank and age health preserving wounds',()=>{
+ const run=game();
+ run("S.civ=[54,0];S.age=[2,2];S.tech=[{},{}];globalThis.castle=addB(0,'castle',40,15,true);globalThis.range=addB(0,'rng',45,22,true);globalThis.dock=addB(0,'dock',50,24,true);globalThis.siege=addB(0,'siege',36,25,true)");
+ assert.ok(run("trOf(castle).includes('tigerCav')&&trOf(castle).includes('tractionTreb')&&trOf(castle).includes('caoCao')&&!trOf(castle).includes('treb')"));
+ assert.ok(run("trOf(stable).includes('heiGuang')&&!trOf(stable).includes('knight')&&trOf(range).includes('xianbei')&&!trOf(range).includes('cavarch')"));
+ assert.ok(run("trOf(dock).includes('louChuan')&&!trOf(dock).includes('cgal')&&rsOf(stable).includes('blood')&&!rsOf(univ).includes('siegeEngineers')"));
+ assert.equal(run("unitTrainingCost(0,'tractionTreb').w"),131);
+ assert.equal(run("unitTrainingCost(0,'louChuan').g"),169);
+ run("globalThis.h=addU(0,'heiGuang',40,18);globalThis.x=addU(0,'xianbei',41,20);h.hp-=5;x.hp-=5");
+ assert.equal(run('mhp(h)'),72);assert.equal(run('mhp(x)'),36);
+ assert.equal(run("research(tc,'age')"),true);run('upB(tc,191)');
+ assert.equal(run('S.age[0]'),3);assert.equal(run('mhp(h)'),78);assert.equal(run('h.hp'),73);assert.equal(run('mhp(x)'),39);assert.equal(run('x.hp'),34);
+ assert.equal(run("research(stable,'heavyHeiGuang')"),true);run('upB(stable,71)');
+ assert.equal(run('mhp(h)'),117);assert.equal(run('h.hp'),112);
+ const m=run("combatArmor(h,'m')"),p=run("combatArmor(h,'p')");run('S.tech[0].ut54p=1');
+ assert.equal(run("combatArmor(h,'m')"),m+4);assert.equal(run("combatArmor(h,'p')"),p);
+});
+
+test('Wei economic research grants exactly one Villager, with blocked rewards surviving a save',()=>{
+ const run=game();
+ run("S.civ=[54,0];S.age=[3,3];S.tech=[{},{}];S.nodes=[];globalThis.mill=addB(0,'mill',15,20,true)");
+ const count=()=>run("S.us.filter(u=>u.t===0&&u.k==='vil').length");
+ const initial=count();assert.equal(run("research(mill,'coll')"),true);run("upB(mill,TE.coll.t+1)");assert.equal(count(),initial+1);
+ assert.equal(run("research(tc,'loom')"),true);run("upB(tc,TE.loom.t+1)");assert.equal(count(),initial+1);
+ run("for(let i=-1;i<=tc.s;i++)for(const [x,y] of [[tc.x+i,tc.y-1],[tc.x+i,tc.y+tc.s],[tc.x-1,tc.y+i],[tc.x+tc.s,tc.y+i]])S.g[y*W+x]=1");
+ assert.equal(run("research(mill,'plow')"),true);run("upB(mill,TE.plow.t+1)");assert.equal(run('S.tech[0].weiVillagersDue'),1);assert.equal(count(),initial+1);
+ assert.equal(run("saveG(false,'weiReward')&&loadG(false,'weiReward')"),true);
+ assert.equal(run('S.tech[0].weiVillagersDue'),1);run('tickWeiVillagers(0)');assert.equal(count(),initial+2);assert.equal(run('S.tech[0].weiVillagersDue'),undefined);
+ run('tickWeiVillagers(0)');assert.equal(count(),initial+2);
+});
+
+test('Tiger Cavalry gains four bounded military kill levels, not civilian rewards, and retains veterancy through saves',()=>{
+ const run=game();
+ run("S.civ=[54,0];S.age=[3,3];S.tech=[{},{}];globalThis.castle=addB(0,'castle',40,15,true);globalThis.tiger=addU(0,'tigerCav',20,20);tiger.hp-=5;globalThis.worker=addU(1,'vil',21,20);worker.hp=0;finishCombatDeath(tiger,worker)");
+ assert.equal(run('tiger.tigerKills'),undefined);
+ run("for(let i=0;i<6;i++){const u=addU(1,'mil',22+i,20);u.hp=0;finishCombatDeath(tiger,u);finishCombatDeath(tiger,u)}");
+ assert.equal(run('tiger.tigerKills'),4);assert.equal(run('mhp(tiger)'),150);assert.equal(run('tiger.hp'),145);
+ run("globalThis.fresh=addU(0,'tigerCav',30,20);globalThis.ram=addU(1,'ram',31,20);ram.hp=1000;dmgT(tiger,ram);globalThis.veteranDamage=1000-ram.hp;ram.hp=1000;dmgT(fresh,ram)");assert.equal(run('veteranDamage-(1000-ram.hp)'),4);
+ run('S.civ[0]=0;ram.hp=1000;dmgT(fresh,ram);globalThis.foreignDamage=1000-ram.hp;S.civ[0]=54;ram.hp=1000;dmgT(fresh,ram)');assert.equal(run('(1000-ram.hp)-foreignDamage'),2);
+ assert.equal(run("research(castle,'eliteTigerCav')"),true);run('upB(castle,51)');assert.equal(run('mhp(tiger)'),165);assert.equal(run('tiger.hp'),160);
+ assert.equal(run("saveG(false,'tiger')&&loadG(false,'tiger')"),true);
+ assert.equal(run("S.us.find(u=>u.k==='tigerCav').tigerKills"),4);
+});
+
+test('Xianbei six-shot cooldown, Cao Cao nearby attack speed, and Tuntian food are live owner-scoped',()=>{
+ const run=game();
+ run("S.civ=[54,0];S.age=[3,3];S.tech=[{},{}];globalThis.x=addU(0,'xianbei',20,20);globalThis.target=addU(1,'knight',24,20)");
+ run('launchProjectile(x,target)');assert.equal(run('S.pj.length'),6);assert.equal(run('x.xianbeiReadyAt-S.t'),30);
+ run('launchProjectile(x,target)');assert.equal(run('S.pj.length'),7);
+ const old=run('attackReload(x)');run("globalThis.hero=addU(0,'caoCao',20,21)");assert.ok(Math.abs(run('attackReload(x)')-old/1.1)<1e-9);
+ run('hero.x=40');assert.equal(run('attackReload(x)'),old);
+ run("S.tech[0].ut54=1;x.o='i';x.cd=6;hero.o='i'");const f=run('S.res[0].f');run('upU(x,1);upU(hero,1)');assert.ok(Math.abs(run('S.res[0].f')-f-.03)<1e-8);
+ assert.equal(run("saveG(false,'xianbei')&&loadG(false,'xianbei')"),true);
+ run("globalThis.x=S.us.find(u=>u.k==='xianbei');globalThis.target=S.us.find(u=>u.k==='knight');S.pj=[];launchProjectile(x,target)");
+ assert.equal(run('S.pj.length'),1);run('S.t+=31;S.pj=[];launchProjectile(x,target)');assert.equal(run('S.pj.length'),6);
+});

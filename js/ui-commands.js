@@ -75,7 +75,7 @@ function stt(a){
   (a.k==='scout'&&(S.age?.[a.t]||0)>=1?2:0)+researchedUnitAttackBonus(a.k,a.t,t)+
   (typeof lithuanianRelicAttack==='function'?lithuanianRelicAttack(a):0)+
   (typeof georgianMonaspaFormationBonus==='function'?georgianMonaspaFormationBonus(a):0)+(typeof hamaskBonus==='function'?hamaskBonus(a):0);
- const baseAttack=unitBaseAttack(a.k,a.t);
+ const baseAttack=unitBaseAttack(a.k,a.t)+(a.k==='tigerCav'?(a.tigerKills||0):0);
  return 'Atk '+baseAttack+(b?'+'+b:'')+'  Armor '+combatArmor(a,'m')+'/'+combatArmor(a,'p')+
   (d.rng>2?'  Rng '+attackRange(a):'');
 }

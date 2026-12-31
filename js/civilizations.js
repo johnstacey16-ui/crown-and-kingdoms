@@ -233,7 +233,12 @@ elite:{k:'eliteRattanArcher',n:'Elite Rattan Archer',cost:{f:800,g:750},t:45,age
  d:'Lumberjacks produce 7% additional food on wood deposit. Archery unit upgrades at the Archery Range and Blacksmith cost 25% less. Siege and siege ships move 10/15% faster in Castle/Imperial Age. Allied foot archers gain 2 sight.',fx:t=>{},
  ut:{k:'ut53',n:'Coiled Serpent Array',cost:{f:350,g:300},t:40,age:2,fx:t=>{}},
  ut2:{k:'ut53p',n:'Bolt Magazine',cost:{f:650,g:750},t:40,age:3,fx:t=>{}},
- elite:{k:'eliteWhiteFeather',n:'Elite White Feather Guard',cost:{f:900,g:500},t:45,age:3,hpb:{whiteFeather:5},atkb:{whiteFeather:1},armor:{p:1},sight:5}}];
+ elite:{k:'eliteWhiteFeather',n:'Elite White Feather Guard',cost:{f:900,g:500},t:45,age:3,hpb:{whiteFeather:5},atkb:{whiteFeather:1},armor:{p:1},sight:5}},
+{n:'Wei',uu:'tigerCav',teamEconomic:{cavalrySiegeAttack:2},
+ d:'Completed economic upgrades grant a free Villager. Hei Guang Cavalry and Xianbei Raiders gain 20/30% base HP in Castle/Imperial Age. Traction Trebuchets and Lou Chuans cost 25% less. Allied cavalry gain 2 attack against siege.',fx:t=>{},
+ ut:{k:'ut54',n:'Tuntian',cost:{f:250,w:300},t:40,age:2,fx:t=>{}},
+ ut2:{k:'ut54p',n:'Ming Guang Armor',cost:{f:600,g:450},t:65,age:3,fx:t=>{}},
+ elite:{k:'eliteTigerCav',n:'Elite Tiger Cavalry',cost:{f:1000,g:800},t:50,age:3,hpb:{tigerCav:15},atkb:{tigerCav:2},armor:{p:1}}}];
 CIV.forEach(c=>{TE[c.ut.k]=c.ut;if(c.ut2)TE[c.ut2.k]=c.ut2;if(c.elite)TE[c.elite.k]=c.elite});
 // Already paid Castle research can finish in older saves.
 TE.ut8={k:'ut8',n:'Zealotry',cost:{f:300,g:250},t:50,age:2,hpb:{camel:20,mamel:20}};

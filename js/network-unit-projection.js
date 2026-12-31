@@ -70,7 +70,7 @@
       const visible=e=>root.CK_GAME_COMMANDS.inSight(e,sight,width,height);
       const tradePartner=e=>e.done&&['market','dock'].includes(e.k);
       const details=e=>({...(tradePartner(e)?{tradePartner:true}:{}),id:e.netId,kind:e.k,team:e.t,x:e.x,y:e.y,size:e.s||0,...(e.s?construction(e):{pose:pose(e)}),
-        overviewRole:overviewRole(e,!!e.s),hp:e.hp,maxHp:e.mh||Math.max(e.hp,unitMaxHealth(e.k,e.t,world,e.mercKipchak)+(e.coiledHp||0)),
+        overviewRole:overviewRole(e,!!e.s),hp:e.hp,maxHp:e.mh||Math.max(e.hp,unitMaxHealth(e.k,e.t,world,e.mercKipchak)+(e.coiledHp||0)+(e.k==='tigerCav'?(e.tigerKills||0)*10:0)),
         label:e.s?(B[e.k]?.n||e.k):((rankLabels.has(e.k)||e.k==='mil'||e.k==='hulk'||burmeseWarshipProfile(e.k,e.t,world)||e.k==='longship'||e.k==='camel'||e.k==='leitis'||e.k==='skirm'&&world.tech?.[e.t]?.imperialSkirmisher||e.k==='batele'&&world.tech?.[e.t]?.heavyBatele||e.k==='steppe'&&world.tech?.[e.t]?.eliteSteppe)&&typeof unitName==='function'?unitName(e.k,e.t,world,e.mercKipchak):U[e.k]?.n||e.k),hostile:world.dip?.[team]?.[e.t]!=='neutral'&&world.dip?.[team]?.[e.t]!=='ally'});
       view.battlefield={time:Number.isFinite(world.t)?world.t:0,resources:{...world.res?.[team]},visible:[],tiles:[],enemies:[],allies:[],health:{},attackers:[],treeCutters:[],builders:[],gatherers:{},construction:root.CK_GAME_COMMANDS.buildOptions(world,team),paths:{},projectiles:[],relics:[]};
       const field=view.battlefield;

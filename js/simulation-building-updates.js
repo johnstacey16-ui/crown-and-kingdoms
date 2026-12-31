@@ -36,6 +36,15 @@ function tickLivestockMills(dt){
  // The 15 food/minute coefficient applies to total livestock across the kingdom.
  for(const [team,food] of foodByTeam)S.res[team].f+=Math.log1p(food/200)*dt/4;
 }
+const WEI_ECONOMIC_RESEARCH=new Set(['wheel','handcart','coll','plow','crop','axe','saw','twoManSaw','gmine','smine','veinSurvey','quarryHaulage','fishingLines','gillnets','caravan','guilds']);
+function tickWeiVillagers(team){
+ const q=S.tech?.[team];if(S.civ?.[team]!==54||!q?.weiVillagersDue)return;
+ for(const tc of S.bs){if(tc.t!==team||tc.k!=='tc'||!tc.done||tc.hp<=0)continue;
+  while(q.weiVillagersDue>0&&unitFitsPopulation(team,'vil',popOf(team),capOf(team))){const pos=spawnPos(tc);if(!pos)break;const villager=addU(team,'vil',pos[0],pos[1]);if(!villager)break;q.weiVillagersDue--;if(tc.rally)applyProductionRally(villager,tc.rally,tc);}
+  if(!q.weiVillagersDue)break;
+ }
+ if(!q.weiVillagersDue)delete q.weiVillagersDue;
+}
 function upB(b,dt){if(!b||!b.done||!Number.isFinite(dt)||dt<=0)return;
  // One bounded one-second healing check per completed Muisca Settlement.
  // The exact reference radius/rate is not published in the pinned data.
@@ -115,6 +124,7 @@ if(b.rs){b.rs.t-=dt*(typeof buildingResearchRate==='function'?buildingResearchRa
  if(S.civ?.[b.t]===0&&S.age[b.t]===1){
   for(const u of S.us)if(u.t===b.t&&u.hp>0)u.hp+=frankMountedHealthBonus(u.k,b.t,S,1,u.mercKipchak);
  }
+ if(S.civ?.[b.t]===54)for(const u of S.us)if(u.t===b.t&&u.hp>0)u.hp+=weiHealthBonus(u.k,b.t,S,S.age[b.t])-weiHealthBonus(u.k,b.t,S,S.age[b.t]-1);
  if(S.civ?.[b.t]===45)for(const u of S.us)if(u.t===b.t&&u.hp>0)u.hp+=mapucheInfantryHealthBonus(u.k,b.t)-mapucheInfantryHealthBonus(u.k,b.t,S,S.age[b.t]-1);
  if(S.civ?.[b.t]===7){
   for(const u of S.us)if(u.t===b.t&&u.hp>0&&INFARM.has(u.k))
@@ -136,17 +146,20 @@ if(b.rs){b.rs.t-=dt*(typeof buildingResearchRate==='function'?buildingResearchRa
    }
   }
  }if(b.t===0){note(AG[S.age[0]].n+' reached!');rumble(500,.7,.7);{const tc0=S.bs.find(x=>x.t===0&&x.k==='tc');if(tc0)emit('spark',tc0.x+1.5,tc0.y+1.5,40,{s:4,vz:5,l:1.2,c:'#f2c14e',r:2.4})}if(b.t===0)sfx('age')}}else{
- const T0=S.tech[b.t],e=TE[k];
+ const T0=S.tech[b.t],e=TE[k],weiPaid=S.civ?.[b.t]===54&&!T0[k]&&WEI_ECONOMIC_RESEARCH.has(k);
  if(S.civ?.[b.t]===19&&isMonasteryResearchSite(b)&&!T0[k]&&B.monastery.rs.includes(k))
   applyTechnologyUnitStats(b,{hpb:{mon:5}});
  const camelTier=S.civ?.[b.t]===8?(k==='hcamel'?'camel':k==='eliteMameluke'?'mamel':null):null;
  const mongolTier=S.civ?.[b.t]===2?(k==='lcav'||k==='huss'?'scout':k==='eliteSteppe'?'steppe':null):null;
  const previousMongolBonus=mongolTier?mongolCavalryHealthBonus(mongolTier,b.t):0;
  const previousCamelBonus=camelTier?saracenCamelHealthBonus(camelTier,b.t):0;
+ const previousWei=k==='heavyHeiGuang'&&S.civ?.[b.t]===54?weiHealthBonus('heiGuang',b.t):0;
  if(k==='eliteShrivamsha')upgradeShrivamshaShields(b.t);
  if(['coll','plow','crop'].includes(k))completeFarmResearch(b.t,k);else if(['domestication','pastoralism','transhumance'].includes(k))completePastureResearch(b.t,k);else T0[k]=1;
  if(k==='chem'&&S.civ?.[b.t]===24)T0.bombardTower=1;
  applyTechnologyUnitStats(b,e);
+ if(k==='heavyHeiGuang'&&S.civ?.[b.t]===54){const gain=weiHealthBonus('heiGuang',b.t)-previousWei;for(const u of S.us)if(u.t===b.t&&u.k==='heiGuang'&&u.hp>0)u.hp+=gain;}
+ if(weiPaid){T0.weiVillagersDue=(T0.weiVillagersDue||0)+1;tickWeiVillagers(b.t);}
  if(mongolTier)updateMongolCavalryHealth(b.t,mongolTier,previousMongolBonus);
 if(camelTier){
  const bonusGain=saracenCamelHealthBonus(camelTier,b.t)-previousCamelBonus;

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "inventoryVersion": "ck-current-medieval-roster-54-v1",
-  "description": "54 partial medieval civilizations (stable IDs 0–53), including Armenian and Georgian unique troops, research and combat mechanics. Mule Cart dedicated artwork and detailed automation balance, finished Fortified Church artwork, exact patch rules, original painted art and Xbox hardware acceptance remain incomplete.",
+  "inventoryVersion": "ck-current-medieval-roster-55-v1",
+  "description": "55 partial medieval civilizations (stable IDs 0–54), including Armenian and Georgian unique troops, research and combat mechanics. Mule Cart dedicated artwork and detailed automation balance, finished Fortified Church artwork, exact patch rules, original painted art and Xbox hardware acceptance remain incomplete.",
   "rulesets": [
     {
       "id": "medieval",
@@ -35,17 +35,31 @@
       },
       {
         "unit": "heiGuang",
-        "civilizations": [53],
+        "civilizations": [53,54],
         "buildings": ["stable"],
         "source": "https://www.ageofempires.com/games/aoeiide/civilizations/shu/",
         "note": "Regional Castle Age cavalry with Heavy rank."
       },
       {
         "unit": "tractionTreb",
-        "civilizations": [53],
+        "civilizations": [53,54],
         "buildings": ["castle"],
         "source": "https://www.ageofempires.com/games/aoeiide/civilizations/shu/",
         "note": "Imperial mobile anti-building siege unit."
+      },
+      {
+        "unit": "xianbei",
+        "civilizations": [54],
+        "buildings": ["rng"],
+        "source": "https://www.ageofempires.com/games/aoeiide/civilizations/wei/",
+        "note": "Castle Age mounted archer with a charged volley."
+      },
+      {
+        "unit": "caoCao",
+        "civilizations": [54],
+        "buildings": ["castle"],
+        "source": "https://www.ageofempires.com/games/aoeiide/civilizations/wei/",
+        "note": "Imperial hero, limited to one alive or queued."
       },
       {
         "unit": "warChariot",
@@ -77,7 +91,7 @@
       },
       {
         "unit": "louChuan",
-        "civilizations": [51,53],
+        "civilizations": [51,53,54],
         "buildings": ["dock"],
         "source": "https://www.ageofempires.com/games/aoeiide/civilizations/jurchens/",
         "note": "Imperial Age siege ship; no Elite rank."
@@ -98,7 +112,7 @@
       },
       {
         "unit": "hulk",
-        "civilizations": [7,19,20,21,27,31,45,46,47,48,49,50,51,52,53],
+        "civilizations": [7,19,20,21,27,31,45,46,47,48,49,50,51,52,53,54],
         "buildings": ["dock"],
         "source": "https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json",
         "note": "Units 2626, 2627 and 2628 in Update 188329. Shared Medium/Heavy Warships for Burmese and the current Catapult Galleon civilizations."
@@ -1534,6 +1548,28 @@
         "archerArmor": "lr",
         "cavalryArmor": "cp",
         "melee": "f"
+      }
+    },
+    {
+      "id": 54,
+      "name": "Wei",
+      "uniqueUnit": "tigerCav",
+      "uniqueTechnology": "ut54",
+      "secondUniqueTechnology": "ut54p",
+      "eliteUpgrade": "eliteTigerCav",
+      "rulepack": "medieval",
+      "status": "partial",
+      "researchFlags": {
+        "archery": "xt",
+        "coreMilitary": "mltphvesu",
+        "field": "rbh",
+        "monastery": "dfsvbit",
+        "university": "mgkfcbh",
+        "blacksmith": "irc",
+        "infantryArmor": "c",
+        "archerArmor": "lr",
+        "cavalryArmor": "c",
+        "melee": "fib"
       }
     }
   ]

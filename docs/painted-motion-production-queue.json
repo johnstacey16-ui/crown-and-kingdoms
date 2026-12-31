@@ -21,6 +21,36 @@
   },
   "items": [
     {
+      "kind": "tigerCav",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural striped saddle-cloth heavy cavalry available.",
+      "identity": "Wei heavy cavalry in ochre and dark patterned tiger-inspired cloth with protective lamellar armor.",
+      "equipment": "Sword, round shield and strong saddle cloth with team heraldry; veteran markers need a separate future review.",
+      "motion": "Mounted steps, sword impact and guard recovery; visual veterancy marks remain to be authored.",
+      "reference": "assets/painted-motion-knight.webp"
+    },
+    {
+      "kind": "xianbei",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural mounted archer available.",
+      "identity": "Steppe cavalry bowman with layered woven cloth, leather belt, compact headwear and thick horse tack.",
+      "equipment": "A recurved bow and quiver with contrasting team saddle blanket and sturdy bridle.",
+      "motion": "Fast mounted gait, repeated bow draw and release, then return to the ready pose.",
+      "reference": "assets/painted-motion-cavarch.webp"
+    },
+    {
+      "kind": "caoCao",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural cavalry hero available.",
+      "identity": "A stately northern Chinese commander with deep slate-blue cloth, ornate headpiece and decorated riding armor.",
+      "equipment": "Ceremonial sword, decorated shield and distinct horse blanket with contrasting royal color.",
+      "motion": "Measured mounted gait, confident sword action, and return to a clear commanding stance.",
+      "reference": "assets/painted-motion-knight.webp"
+    },
+    {
       "kind": "whiteFeather",
       "batch": 5,
       "state": "pending-generation",
