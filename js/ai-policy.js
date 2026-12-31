@@ -125,6 +125,19 @@ function aiSavingAgeFood(t,villagers){
  const needed=S.age[t]===0?(diff>=3?16:12):16;
  return !!(next&&villagers>=needed&&ageRequirements(t).ready);
 }
+// A peaceful Feudal economy must not pour every log into additional ships,
+// towers and production sites while neither Castle prerequisite exists.
+function aiCastleSiteReserve(t,vil,bl,tc,humanArmy){
+ if(typeof cmp!=='undefined'&&cmp||S.age[t]!==1||vil.length<12||ageRequirements(t).ready||
+  humanArmy.some(u=>d2(u.x,u.y,tc)<15))return null;
+ const needs=agePrerequisiteKinds(t),sites=bl.filter(b=>b.hp>0&&needs.includes(b.k));
+ // Distinct existing foundations already reserve their own paid construction.
+ if(new Set(sites.map(b=>b.k)).size>=2)return null;
+ const available=[...new Set(needs)].filter(k=>!sites.some(b=>b.k===k)&&buildingUnlock(k,t,S).state==='available')
+  .map(k=>({k,cost:civilizationBuildingCost(k,t)}))
+  .sort((a,b)=>Object.values(a.cost).reduce((n,v)=>n+v,0)-Object.values(b.cost).reduce((n,v)=>n+v,0));
+ return available[0]||null;
+}
 function aiTownTechReady(t,tc,villagers){if(villagers<8||!tc.done||tc.hp<=0||tc.rs||!Array.isArray(tc.q)||!S.tech[t])return false;for(const k of ['loom','wheel','handcart']){const e=TE[k];if(e&&B.tc.rs&&B.tc.rs.includes(k)&&!S.tech[t][k]&&!S.bs.some(other=>other!==tc&&other.t===t&&other.hp>0&&other.rs&&other.rs.k===k)&&e.age<=S.age[t]&&(!e.pre||S.tech[t][e.pre])&&can(t,e.cost))return true}return false}
 
 /* AI strategy selectors are shared by solo and host-authoritative simulations.

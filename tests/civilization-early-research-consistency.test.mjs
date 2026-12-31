@@ -675,6 +675,8 @@ test('AI defensive tower budget follows Korean and researched Detinets prices af
    S.nodes=[];S.t=421;S.civ[1]=${civ};S.tech[1].ut16=${+detinets};
    S.res[1]={f:0,g:0,w:${w},s:${s}};S.age[1]=${detinets?2:1};
    addB(1,'tc',55,55,true);addB(1,'bar',48,55,true);
+   // Isolate the defensive price after the paid Castle-age site budget is satisfied.
+   if(S.age[1]===1){addB(1,'smith',42,52,true);addB(1,'market',40,55,true)}
    for(let i=0;i<4;i++)addB(1,'house',44+i*3,46,true);
    for(let i=0;i<12;i++)addU(1,'vil',52+i,60);
    S.ai[1].cd=0;aiTeam(1,1/30)

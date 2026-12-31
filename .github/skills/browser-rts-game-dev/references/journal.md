@@ -145,8 +145,10 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Intelligence lesson archived at 16b3261.
 
-2026-12-31 · Wildlife f139770: archive carcass and preservation lesson.
+2026-12-31 · Wildlife archived at f139770.
 
-2026-12-31 · Collateral 60450c7: private impact marker, launcher ID and no hostile credit.
+2026-12-31 · Collateral lesson archived at 60450c7.
 
-2026-12-31 · Campaign base 60450c7: adapt paid strategies to live ranks and counters; never weaken victory predicates.
+2026-12-31 · Campaign 7977e20: paid strategies, unchanged victory predicates.
+
+2026-12-31 · AI base 7977e20: reserve prerequisite timber when safe; compare identical seeds.
