@@ -269,8 +269,12 @@ const BURMESE_ELITE_CANNON_GALLEON=Object.freeze({
  ...BURMESE_CANNON_GALLEON,name:'Elite Cannon Galleon',damage:60,range:15,
  sight:17,pierceArmor:6,buildingBonus:275,blast:.3
 });
+// Chinese source unit 1302 replaces the final Fire Ship hull, not the basic line.
+const CHINESE_DRAGON_SHIP=Object.freeze({name:'Dragon Ship',hp:135,damage:5,range:3,reload:.25,sight:6,speed:1.56,meleeArmor:3,pierceArmor:7,trainTime:27,buildingBonus:3});
+function dragonShipActive(team,world=S){return world?.civ?.[team]===10&&burmeseWarshipTier(team,world)===2}
 // Each line can end before the last shared Dock research tier.
 function burmeseMainlineHull(kind,tier,civId=27){
+ if(kind==='fire'&&tier>=2&&civId===10)return CHINESE_DRAGON_SHIP;
  const hulls=Object.hasOwn(BURMESE_WARSHIPS,kind)?BURMESE_WARSHIPS[kind]:null;
  const cap=kind==='gal'&&NO_GALLEON_CIVS.includes(civId)||kind==='fire'&&NO_FAST_FIRE_CIVS.includes(civId)?1:2;
  return hulls?hulls[Math.max(0,Math.min(tier,hulls.length-1,cap))]:null;

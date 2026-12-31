@@ -36,6 +36,7 @@
       const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
       if(e.mercKipchak||researched&&researched(e.k,e.t,world))visual.elite=true;
       if(e.k==='jian'&&e.hp<45)visual.broken=true;
+      if(e.k==='fire'&&dragonShipActive(e.t,world))visual.dragonShip=true;
       if(e.k==='hulk')visual.hulkTier=hulkTier(e.t,world);
       if(e.k==='demo'&&demolitionLineActive(world.civ?.[e.t]))visual.demoTier=demolitionTier(e.t,world);
       if(e.k==='cgal'&&CANNON_GALLEON_CIVS.includes(world.civ?.[e.t]))visual.cannonTier=cannonGalleonTier(e.t,world);

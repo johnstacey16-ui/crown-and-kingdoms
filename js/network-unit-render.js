@@ -123,9 +123,9 @@
       const rankedFoot=e.kind==='tk'||e.kind==='woad'||e.kind==='bers'||e.kind==='jan'||e.kind==='chuko'||e.kind==='saml'||e.kind==='ghulam'||e.kind==='genoa'||e.kind==='huskarl'||e.kind==='jaguar'||e.kind==='plumed'||e.kind==='kamayuk'||e.kind==='shotel'||e.kind==='gbeto'||e.kind==='rattan';
       const rankedRider=e.kind==='mamel'||e.kind==='steppe'||e.kind==='cata'||e.kind==='conq'||e.kind==='boyar'||e.kind==='tarkan'||e.kind==='huszar'||e.kind==='arambai';
       const rankedSiege=e.kind==='wagon'||e.kind==='orgun';
-      const rankedShip=e.kind==='caravel'||e.kind==='turtle';
+      const rankedShip=e.kind==='caravel'||e.kind==='turtle'||e.kind==='fire'&&e.pose?.dragonShip===true;
       const procedural=(rankedShip||rankedFoot||rankedRider||rankedSiege||['missionary','petard','siegeTower','slinger','condottiero','dromon','longship','hulk','demo','cgal','fireArcher','jian','sunJian','ballistaEle','ele'].includes(e.kind))&&typeof paintUnit==='function';
-      const rankedHull=(e.kind==='hulk'&&e.pose?.hulkTier>0)||(e.kind==='longship'&&e.pose?.elite)||(e.kind==='demo'&&Number.isInteger(e.pose?.demoTier))||(e.kind==='cgal'&&Number.isInteger(e.pose?.cannonTier))||(e.kind==='jian'&&e.pose?.broken);
+      const rankedHull=(e.kind==='fire'&&e.pose?.dragonShip===true)||(e.kind==='hulk'&&e.pose?.hulkTier>0)||(e.kind==='longship'&&e.pose?.elite)||(e.kind==='demo'&&Number.isInteger(e.pose?.demoTier))||(e.kind==='cgal'&&Number.isInteger(e.pose?.cannonTier))||(e.kind==='jian'&&e.pose?.broken);
       if(!packed&&!rankedHull)atlas=drawAtlas(e,x,y,sx,sy);
       if(!atlas&&(packed||procedural)){
         const scale=Math.max(20,Math.min(34,sx*3.4))/(packed||rankedSiege?49:rankedFoot?39:e.kind==='siegeTower'?53:(e.kind==='ele'||e.kind==='ballistaEle')?60:rankedRider?42:36);
@@ -135,7 +135,7 @@
           context.scale(Math.cos(e.pose?.heading||0)<0?-scale:scale,scale);
           const tint=typeof teamColor==='function'?teamColor(e.team):color;
           const state=e.pose?.state||0,frame=Math.floor((e.pose?.time||0)*8)&3;
-          if(packed)sgp(context,'treb',tint,state,frame,true);else paintUnit(context,e.kind,tint,state,frame,e.kind==='hulk'?e.pose?.hulkTier:e.kind==='demo'?1+Math.max(0,Math.min(2,e.pose?.demoTier||0)):e.kind==='cgal'?1+Number(e.pose?.cannonTier===1):e.kind==='jian'?e.pose?.broken===true:e.pose?.elite===true);
+          if(packed)sgp(context,'treb',tint,state,frame,true);else paintUnit(context,e.kind,tint,state,frame,e.kind==='fire'&&e.pose?.dragonShip?3:e.kind==='hulk'?e.pose?.hulkTier:e.kind==='demo'?1+Math.max(0,Math.min(2,e.pose?.demoTier||0)):e.kind==='cgal'?1+Number(e.pose?.cannonTier===1):e.kind==='jian'?e.pose?.broken===true:e.pose?.elite===true);
           atlas=true;proceduralScale=scale;
         }catch(_){atlas=false;}finally{context.restore()}
       }else if(!atlas&&size&&['caravanserai','bombardTower'].includes(e.kind)&&typeof paintBld==='function'){

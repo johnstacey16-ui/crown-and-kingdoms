@@ -290,6 +290,20 @@ if(k==='turtle'){
  g.fillStyle='#2b3032';g.fillRect(13,-20,11,4);
  if(st===2&&fr){g.fillStyle='#ffcc69';g.beginPath();g.arc(27,-18,4,0,7);g.fill()}
 }
+else if(k==='fire'&&Number(elite)===3){
+ // Original Chinese dragon-prowed oar vessel. Rank 3 is presentation only.
+ pg(g,[[-28,-12],[-21,-21],[17,-21],[25,-13],[20,-5],[-21,-5]],lin(g,0,-23,0,-6,'#993b34','#5b321d'),E,1);
+ g.fillStyle=tc;g.fillRect(-20,-17,40,3);
+ g.strokeStyle='#d0ac59';g.lineWidth=2;g.beginPath();g.moveTo(-22,-19);g.lineTo(-20,-32);g.moveTo(0,-19);g.lineTo(0,-38);g.stroke();
+ pg(g,[[0,-37],[12,-31],[14,-19],[0,-22]],'#e9d5a4',E,.8);
+ for(const x of[-18,-10,-2,6,14]){
+  g.strokeStyle='#d4b47b';g.lineWidth=1.7;g.beginPath();g.moveTo(x,-9);g.lineTo(x-4-Math.sin(ph+x)*3,3);g.stroke();
+ }
+ pg(g,[[17,-19],[21,-31],[28,-33],[32,-27],[27,-24],[23,-25],[22,-17]],'#ca9b44',E,1);
+ pg(g,[[22,-31],[20,-39],[25,-33],[28,-39],[28,-32]],'#b68b41',E,.6);
+ g.fillStyle='#2f2923';g.fillRect(26,-30,2,2);
+ if(st===2&&fr)pg(g,[[31,-27],[40,-31],[37,-26],[43,-23],[31,-23]],'#ffbe53','#bd5b2a',.5);
+}
 else if(k==='cgal'){
  const ranked=Number(elite)>1,deck=ranked?-22:-18;
  pg(g,[[-28,-10],[-22,deck],[-15,deck-4],[20,deck-4],[28,-10],[20,-5],[-20,-5]],

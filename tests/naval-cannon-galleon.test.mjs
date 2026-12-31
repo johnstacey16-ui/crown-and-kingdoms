@@ -647,15 +647,15 @@ test('Medium and Heavy Warships are shared across all medieval factions, with so
   assert.equal(c('mhp(h)'),max(noHulk.includes(id)?110:135,3));assert.equal(c('h.hp'),max(noHulk.includes(id)?110:135,3)-5);
   assert.equal(c('mhp(g)'),max(noGal.includes(id)?125:155,3));
   assert.equal(c('g.hp'),max(noGal.includes(id)?125:155,3)-5);
-  assert.equal(c('mhp(f)'),max(noFire.includes(id)?120:140,3));
-  assert.equal(c('f.hp'),max(noFire.includes(id)?120:140,3)-5);
+  assert.equal(c('mhp(f)'),max(id===10?135:noFire.includes(id)?120:140,3));
+  assert.equal(c('f.hp'),max(id===10?135:noFire.includes(id)?120:140,3)-5);
   assert.equal(c("unitName(h.k,0)"),noHulk.includes(id)?'War Hulk':'Carrack');
   assert.equal(c("unitName(g.k,0)"),noGal.includes(id)?'War Galley':'Galleon');
-  assert.equal(c("unitName(f.k,0)"),noFire.includes(id)?'Fire Ship':'Fast Fire Ship');
+  assert.equal(c("unitName(f.k,0)"),id===10?'Dragon Ship':noFire.includes(id)?'Fire Ship':'Fast Fire Ship');
   assert.equal(c('unitSpeed(h)'),(noHulk.includes(id)?1.42:1.52)*(id===43?1.1:1));
   assert.equal(c("combatArmor(h,'m')"),noHulk.includes(id)?4:6);
   assert.equal(c('attackRange(g)'),noGal.includes(id)?6:7);
-  assert.equal(c("combatArmor(f,'p')"),noFire.includes(id)?4:7);
+  assert.equal(c("combatArmor(f,'p')"),id===10?7:noFire.includes(id)?4:7);
   assert.equal(c('unitTrainingWork(h.k,0)'),27);
   assert.equal(c('unitTrainingWork(f.k,0)'),27);
  }
@@ -799,4 +799,30 @@ test('Chinese Docks receive Lou Chuan artillery, with no Chemistry or Elite Cann
  assert.equal(c("research(otherDock,'eliteCgal')"),false);
  c("upB(dock,60);globalThis.lou=S.us.find(u=>u.k==='louChuan');globalThis.foe=addU(1,'gal',lou.x+5,lou.y);launchProjectile(lou,foe)");
  assert.equal(c('S.pj.length'),10);
+});
+
+test('Chinese Heavy Warships pays for a real Dragon Ship rank, without granting it to other factions',()=>{
+ const c=fixture();
+ c("S.civ=[10,0];S.age[0]=2;globalThis.dragon=addU(0,'fire',24,24);globalThis.rival=addU(1,'fire',25,24)");
+ assert.equal(c("unitName('fire',0)"),'Fire Galley');
+ assert.equal(c("research(dock,'warHulk')"),true);c("upB(dock,TE.warHulk.t+1)");
+ assert.equal(c("unitName('fire',0)"),'Fire Ship');
+ assert.equal(c("research(dock,'carrack')"),false);
+ c("S.age[0]=3;dragon.hp-=7;globalThis.stock={...S.res[0]};globalThis.quote=researchCost(dock,'carrack')");
+ assert.equal(c("research(dock,'carrack')"),true);
+ assert.equal(c("stock.w-S.res[0].w"),c('quote.w'));
+ assert.equal(c("stock.g-S.res[0].g"),c('quote.g'));
+ c("upB(dock,TE.carrack.t+1)");
+ assert.equal(c("unitName('fire',0)"),'Dragon Ship');assert.equal(c('mhp(dragon)'),135);assert.equal(c('dragon.hp'),128);
+ assert.equal(c("unitBaseAttack('fire',0)"),5);assert.equal(c('attackRange(dragon)'),3);
+ assert.equal(c('attackReload(dragon)'),.25);assert.equal(c('unitSpeed(dragon)'),1.56);
+ assert.equal(c("combatArmor(dragon,'m')"),3);assert.equal(c("combatArmor(dragon,'p')"),7);
+ assert.equal(c("unitTrainingWork('fire',0)"),27);
+ assert.equal(c("mhp(addU(0,'fire',30,24))"),135);
+ assert.equal(c("unitName('fire',1)"),'Fire Galley');
+ assert.equal(c("burmeseMainlineHull('fire',2,0).name"),'Fast Fire Ship');
+ assert.equal(c("unitName('fire',0,{civ:[10],tech:[{warHulk:1}]})"),'Fire Ship');
+ assert.equal(c("saveG(false,'dragon-rank')&&loadG(false,'dragon-rank')"),true);
+ assert.equal(c("unitName('fire',0)"),'Dragon Ship');
+ assert.ok(c("S.us.some(u=>u.k==='fire'&&u.t===0&&u.hp===128)"));
 });
