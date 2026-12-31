@@ -91,10 +91,12 @@ function promoteGurjaraCamelScouts(team){
 function upgradeBurmeseWarships(team){
  const tier=burmeseWarshipTier(team);
  if(!tier)return;
- for(const unit of S.us){
-  if(unit.t!==team||unit.hp<=0)continue;
-  const hull=burmeseMainlineHull(unit.k,tier,S.civ?.[team]),previous=burmeseMainlineHull(unit.k,tier-1,S.civ?.[team]);
-  if(hull!==previous)unit.hp+=hull.hp-previous.hp;
+ for(const kind of ['gal','fire']){
+  const hull=burmeseMainlineHull(kind,tier,S.civ?.[team]),previous=burmeseMainlineHull(kind,tier-1,S.civ?.[team]);
+  if(hull===previous)continue;
+  const bonus=S.civ?.[team]===26?Math.round(hull.hp*PORTUGUESE_SHIP_HP_FRACTIONS[S.age[team]])-Math.round(previous.hp*PORTUGUESE_SHIP_HP_FRACTIONS[S.age[team]]):0;
+  if(bonus)hpbF(team,kind,bonus);
+  for(const unit of S.us)if(unit.k===kind&&unit.t===team&&unit.hp>0)unit.hp+=hull.hp-previous.hp+bonus;
  }
 }
 function upgradeBurmeseDemolition(team){

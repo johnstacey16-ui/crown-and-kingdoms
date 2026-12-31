@@ -268,14 +268,14 @@ test('Portuguese Circumnavigation charts terrain with fog and speeds only their 
 test('Portuguese ship HP scales on live age advancement and preserves damage',()=>{
  const run=game();
  run("S.age[0]=1;CIV[26].fx(0);globalThis.ship=addU(0,'gal',24,23);ship.hp-=9;globalThis.nextAge=addB(0,'tc',15,25,true)");
- const expected=age=>run('U.gal.hp')+Math.round(run('U.gal.hp')*age);
+ const expected=age=>110+Math.round(110*age);
  assert.equal(run('mhp(ship)'),expected(.10));
  run("nextAge.rs={k:'age',t:.1};upB(nextAge,.1)");
  assert.equal(run('mhp(ship)'),expected(.15));assert.equal(run('ship.hp'),expected(.15)-9);
  run("nextAge.rs={k:'age',t:.1};upB(nextAge,.1);globalThis.newShip=addU(0,'gal',25,23)");
  assert.equal(run('mhp(ship)'),expected(.20));assert.equal(run('ship.hp'),expected(.20)-9);
  assert.equal(run('newShip.hp'),expected(.20));
- assert.equal(run("mhp({t:1,k:'gal'})"),run('U.gal.hp'));
+ assert.equal(run("mhp({t:1,k:'gal'})"),110);
 });
 
 test('Portuguese foragers earn wood from berries alone',()=>{
@@ -860,23 +860,26 @@ test('Burmese infantry benefits follow the current age even with a fresh scenari
  }
 });
 
-test('Portuguese age HP follows promoted hulls, preserves wounds on conversion and leaves Reinforced Hulls flat',()=>{
+test('Portuguese age HP scales with shared naval hull ranks and preserves wounds on conversion',()=>{
  const run=game();
  run(`S.tech[0].chem=1;CIV[26].fx(0);
   globalThis.shipResearch=k=>{if(!research(dock,k))throw Error(k);upB(dock,TE[k].t)};
-  shipResearch('navalHull');
-  globalThis.ours=addU(0,'mon',30,30);globalThis.theirs=addU(1,'mon',31,30)`);
- for(const [kind,key] of [['gal','galleon'],['fire','fastFire'],['cgal','eliteCgal']]){
-  const base=run('U.'+kind+'.hp'),flat=run('TE.navalHull.hpb.'+kind);
-  const ranked=base+run('TE.'+key+'.hpb.'+kind),expected=ranked+Math.round(ranked*.2)+flat;
-  run("globalThis.boat=addU(0,'"+kind+"',24,25);boat.hp-=8;shipResearch('"+key+"')");
-  assert.deepEqual(json(run,'[boat.hp,mhp(boat)]'),[expected-8,expected]);
+  globalThis.ours=addU(0,'mon',30,30);globalThis.theirs=addU(1,'mon',32,30);
+  globalThis.boats=['gal','fire','hulk'].map(k=>addU(0,k,24,25));boats.forEach(b=>b.hp-=8);
+  shipResearch('warHulk');shipResearch('carrack');`);
+ for(const [i,kind,base,ranked] of [[0,'gal',110,155],[1,'fire',110,120],[2,'hulk',85,135]]){
+  const expected=ranked+Math.round(ranked*.2);
+  run('globalThis.boat=boats['+i+']');
+  assert.deepEqual(json(run,'[boat.hp,mhp(boat)]'),[expected-8,expected],kind);
   assert.equal(run("addU(0,'"+kind+"',24,26).hp"),expected);
   run('completeConversion(theirs,boat)');
   assert.deepEqual(json(run,'[boat.hp,mhp(boat)]'),[base-8,base]);
   run('completeConversion(ours,boat)');
   assert.deepEqual(json(run,'[boat.hp,mhp(boat)]'),[expected-8,expected]);
  }
+ run("globalThis.boat=addU(0,'cgal',24,25);boat.hp-=8;shipResearch('eliteCgal')");
+ const ranked=run('U.cgal.hp+TE.eliteCgal.hpb.cgal'),expected=ranked+Math.round(ranked*.2);
+ assert.deepEqual(json(run,'[boat.hp,mhp(boat)]'),[expected-8,expected]);
 });
 
 test('Portuguese naval promotion migration applies only the missing percentage once',()=>{
@@ -888,7 +891,7 @@ test('Portuguese naval promotion migration applies only the missing percentage o
   delete old.portugueseShipRanks;localStorage.setItem('old-ships',JSON.stringify(old))`);
  for(const slot of ['old-ships','new-ships']){
   assert.equal(run("loadG(false,'"+slot+"')"),true);
-  assert.deepEqual(json(run,"S.us.map(u=>[u.hp,mhp(u)])"),[[137,144],[149,156],[173,180],[173,180]]);
+  assert.deepEqual(json(run,"S.us.map(u=>[u.hp,mhp(u)])"),[[153,160],[149,156],[173,180],[173,180]]);
   assert.equal(run("saveG(false,'new-ships')"),true);
  }
 });

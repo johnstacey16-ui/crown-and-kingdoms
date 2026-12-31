@@ -22,7 +22,7 @@ test('Armenian team bonus grants +2 LoS to infantry without boosting archers, vi
  assert.equal(run("unitSight(archer)"),8);
  for(const kind of ['vil','gal','mon']){
   const unit=run("addU(1,'"+kind+"',50.5,50.5)");
-  assert.equal(run("unitSight(S.us.find(u=>u.k==='"+kind+"'))"),kind==='vil'?4:kind==='mon'?11:8);
+  assert.equal(run("unitSight(S.us.find(u=>u.k==='"+kind+"'))"),kind==='vil'?4:kind==='mon'?11:7);
  }
 });
 test('Allied Armenian civilizations do not stack or leak across enemy diplomacy',()=>{

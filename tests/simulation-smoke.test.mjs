@@ -1232,12 +1232,14 @@ globalThis.__CK_TEST__ = {
   auditHusbandrySpeeds() {
     const previous = S.tech[0].husb;
     try {
+      delete S.tech[0].husb;
+      const transportBase = unitSpeed({ t: 0, k: 'trn' });
       S.tech[0].husb = 1;
       return {
         knight: unitSpeed({ t: 0, k: 'knight' }),
         infantry: unitSpeed({ t: 0, k: 'mil' }),
         transport: unitSpeed({ t: 0, k: 'trn' }),
-        transportBase: U.trn.sp,
+        transportBase,
         conqMounted: CAVARM.has('conq'),
       };
     } finally {

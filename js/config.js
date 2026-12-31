@@ -189,7 +189,15 @@ Object.assign(U,{
   cost:{f:60,g:45},t:14,c:'#6e8b68',r:11,age:2}
 });
 // Integrated source naval cohorts. Keep current ship keys stable for saves and orders.
-const NAVAL_PROFILE_CIVILIZATIONS=Object.freeze([7,19,20,21,27,31,45,46,47,48,49,50,51,52,53,54,55]);
+// The 188329 data gives every medieval civilization the first two mainline hulls.
+const NAVAL_PROFILE_CIVILIZATIONS=Object.freeze(Array.from({length:56},(_,id)=>id));
+const NO_GALLEON_CIVS=Object.freeze([19,23,52]);
+const NO_FAST_FIRE_CIVS=Object.freeze([6,7,8,9,10,13,17,22,26,27,28,29,36,39,41,46,49,51,53]);
+const NO_CARRACK_CIVS=Object.freeze([1,2,17,32,40,42,47,48]);
+const DRY_DOCK_CIVS=Object.freeze([0,1,3,4,6,7,8,9,10,11,12,14,15,16,17,21,22,23,24,25,26,27,28,30,32,34,37,38,41,43,44,46,47,48,49,50,53,55]);
+const CARVEL_HULL_CIVS=Object.freeze([0,1,2,3,4,5,6,7,8,9,11,12,13,14,15,16,17,18,23,24,26,27,28,30,32,33,34,35,37,38,39,40,41,43,44,45,48,50,51,52,53,54,55]);
+const HEATED_SHOT_CIVS=Object.freeze([1,4,5,6,7,9,10,12,15,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,34,37,38,39,41,43,44,47,48,49,50,52,53,54,55]);
+
 function navalOverhaulActive(id){return NAVAL_PROFILE_CIVILIZATIONS.includes(id)}
 // Shared Hulk identity across the three paid hulls.
 const HULK_TIERS=Object.freeze([
@@ -201,7 +209,7 @@ function burmeseWarshipTier(team,world=S){
  const tech=navalOverhaulActive(world?.civ?.[team])?world.tech?.[team]:null;
  return tech?.carrack?2:tech?.warHulk?1:0;
 }
-function hulkTier(team,world=S){return Math.min(burmeseWarshipTier(team,world),[47,48].includes(world?.civ?.[team])?1:2)}
+function hulkTier(team,world=S){return Math.min(burmeseWarshipTier(team,world),NO_CARRACK_CIVS.includes(world?.civ?.[team])?1:2)}
 // Update 188329 mainline profiles. Burmese and the six Catapult cohort fleets share these.
 const BURMESE_WARSHIPS=Object.freeze({
  gal:Object.freeze([
@@ -250,7 +258,7 @@ const BURMESE_ELITE_CANNON_RESEARCH=Object.freeze({cost:Object.freeze({w:525,g:5
 // Each line can end before the last shared Dock research tier.
 function burmeseMainlineHull(kind,tier,civId=27){
  const hulls=Object.hasOwn(BURMESE_WARSHIPS,kind)?BURMESE_WARSHIPS[kind]:null;
- const cap=kind==='gal'&&civId===19||kind==='fire'&&[7,27,46,49,51,53].includes(civId)?1:2;
+ const cap=kind==='gal'&&NO_GALLEON_CIVS.includes(civId)||kind==='fire'&&NO_FAST_FIRE_CIVS.includes(civId)?1:2;
  return hulls?hulls[Math.max(0,Math.min(tier,hulls.length-1,cap))]:null;
 }
 // Update 188329 transport unit 545.
@@ -279,7 +287,7 @@ function burmeseWarshipProfile(kind,team,world=S){
 function transportCapacity(unit,world=S){
  if(unit?.k!=='trn')return U[unit?.k]?.cap||0;
  const civ=world?.civ?.[unit.t];
- if(navalOverhaulActive(civ))return BURMESE_TRANSPORT.capacity;
+ if(navalOverhaulActive(civ))return BURMESE_TRANSPORT.capacity+(civ===8?20:0);
  return U.trn.cap+(civ===8?20:0);
 }
 function camelScoutFeudalProfile(kind,team,world=S){

@@ -168,7 +168,7 @@ test('Maghrebi Camels heals both Berber camel lines but excludes Knights and for
 
 test('Berber Villagers accelerate at Feudal and the naval bonus excludes land troops',()=>{
  const run=berbers();
- run("globalThis.relativeSpeed=(k,t=0)=>unitSpeed({k,t,x:20,y:20})/U[k].sp");
+ run("globalThis.relativeSpeed=(k,t=0)=>unitSpeed({k,t,x:20,y:20})/(burmeseWarshipProfile(k,t)?.speed??U[k].sp)");
  for(const age of [0,1,2,3]){
   run('S.age[0]='+age);
   for(const [kind,expected] of [['vil',age?1.1:1.05],['gal',1.1],['fish',1.1],['knight',1]]){

@@ -165,7 +165,7 @@ test('Paid Ballistas improves Scorpion fire rate and Galley attack only, includi
  assert.equal(run('attackReload(dromon)'),rates[2]);
  assert.equal(hit('gal'),galley+2);
  assert.equal(hit('dromon'),dromon);
- assert.match(run('stt(gal)'),/^Atk 8\+2 /);
+ assert.match(run('stt(gal)'),/^Atk 6\+2 /);
  assert.doesNotMatch(run('stt(dromon)'),/\+2 /);
  run("target.hp=1000;S.pj=[];launchProjectile(dromon,target)");
  assert.equal(run('S.pj.length'),5);

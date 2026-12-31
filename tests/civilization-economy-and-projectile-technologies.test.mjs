@@ -480,9 +480,9 @@ test('Italian age offers charge the discounted price once and keep foreign offer
 test('Italian Dock and University research and unit queues pay the displayed price and refund trained orders exactly',()=>{
  const run=game(15);run(commands);
  run("addB(0,'house',10,10,true);S.tech[0].chem=1");
- for(const [kind,key,cost] of [['dock','navalAtk',{w:188,g:150}],['univ','ballistics',{w:225,g:131}],
+ for(const [kind,key,cost] of [['dock','warHulk',{w:113,g:75}],['univ','ballistics',{w:225,g:131}],
   ['dock','fish',{w:64}],['rng','hcan',{f:36,g:40}],['siege','bomb',{w:180,g:180}],['dock','cgal',{w:160,g:120}]]){
-  const action=['navalAtk','ballistics'].includes(key)?'research':'train';
+  const action=['warHulk','ballistics'].includes(key)?'research':'train';
   run(`globalThis.site=addB(0,'${kind}',20+S.bs.length*4,25,true);S.res[0]={f:0,w:0,g:0,s:0,...${JSON.stringify(cost)}}`);
   assert.deepEqual(JSON.parse(run(`JSON.stringify(window.CK_GAME_COMMANDS.buildingOptions(S,0,site).find(o=>o.value==='${key}').cost)`)),cost,key);
   assert.equal(run(`${action}(site,'${key}')`),true,key);

@@ -8,9 +8,14 @@ const PORTUGUESE_SHIP_HP_FRACTIONS=[0,.10,.15,.20];
 // Age bonuses scale with the current hull rank. Reinforced Hulls stays additive.
 const PORTUGUESE_SHIP_RANKS=Object.freeze({gal:'galleon',fire:'fastFire',cgal:'eliteCgal',caravel:'eliteCaravel'});
 function portugueseShipHealthBonus(kind,age,tech){
- const key=PORTUGUESE_SHIP_RANKS[kind];
+ const key=PORTUGUESE_SHIP_RANKS[kind],world={civ:[26],tech:[tech]};
  const rankHealth=key&&tech[key]?TE[key].hpb[kind]:0;
- return Math.round((U[kind].hp+rankHealth)*PORTUGUESE_SHIP_HP_FRACTIONS[age]);
+ // Older ledger flags still describe their former hull, but live paid shared
+ // ranks use the authoritative profile and preserve the percentage on each tier.
+ const base=(kind==='gal'||kind==='fire')&&tech[key]&&!tech.warHulk?U[kind].hp+rankHealth:
+  kind==='hulk'&&typeof hulkTier==='function'?U.hulk.hp+25*hulkTier(0,world):
+  (typeof burmeseWarshipProfile==='function'?burmeseWarshipProfile(kind,0,world)?.hp:undefined)??U[kind].hp+rankHealth;
+ return Math.round(base*PORTUGUESE_SHIP_HP_FRACTIONS[age]);
 }
 function applyPortugueseShipHitPoints(team,previousAge,updateExisting=false){
  const current=PORTUGUESE_SHIP_HP_FRACTIONS[S.age[team]],previous=PORTUGUESE_SHIP_HP_FRACTIONS[previousAge];
@@ -207,9 +212,12 @@ function applyTechnologyUnitStats(b,e){
    const prior=viking?vikingInfantryBonus(q,b.t):0;
    const frank=S.civ?.[b.t]===0&&S.age?.[b.t]>=1&&typeof frankMountedHealthBonus==='function';
    const priorFrank=frank?frankMountedHealthBonus(q,b.t):0;
-   let amount=q==='hulk'&&[47,48].includes(S.civ?.[b.t])&&e===TE.carrack?0:e.hpb[q];
+   let amount=q==='hulk'&&NO_CARRACK_CIVS.includes(S.civ?.[b.t])&&e===TE.carrack?0:e.hpb[q];
    if(S.civ?.[b.t]===50&&e===TE.blood)amount*=1.5;
-   if(S.civ?.[b.t]===26&&PORTUGUESE_SHIP_RANKS[q]&&e===TE[PORTUGUESE_SHIP_RANKS[q]]){
+   if(S.civ?.[b.t]===26&&q==='hulk'&&(e===TE.warHulk||e===TE.carrack)){
+    const age=S.age[b.t],previous={...T0,[e===TE.warHulk?'warHulk':'carrack']:0};
+    amount+=portugueseShipHealthBonus(q,age,T0)-portugueseShipHealthBonus(q,age,previous);
+   }else if(S.civ?.[b.t]===26&&PORTUGUESE_SHIP_RANKS[q]&&e===TE[PORTUGUESE_SHIP_RANKS[q]]){
     const age=S.age[b.t];
     amount+=portugueseShipHealthBonus(q,age,T0)-portugueseShipHealthBonus(q,age,{});
    }

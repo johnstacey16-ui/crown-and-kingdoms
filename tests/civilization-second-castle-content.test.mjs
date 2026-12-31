@@ -270,7 +270,7 @@ test('Celtic siege attacks 25% faster before and after Furor Celtica, including 
  for(const researched of [0,1]){
   run('S.tech[0].ut6='+researched);
   for(const k of ['ram','mang','scor','treb','bomb','gal','woad','cs','knight']){
-   const base=run('U.'+k+'.cd');
+   const base=k==='gal'?3:run('U.'+k+'.cd');
    const siege=['ram','mang','scor','treb','bomb'].includes(k);
    assert.equal(run(`attackReload({k:'${k}',t:0})`),siege?base/1.25:base,k);
    assert.equal(run(`attackReload({k:'${k}',t:1})`),base,k);

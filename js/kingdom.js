@@ -1166,10 +1166,10 @@ const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civ
   (index===27||index===28||[47,49,50,51,52,53,55].includes(index)&&k==='twoManSaw'||index===44&&k!=='twoManSaw'||naval&&['fishingLines','gillnets'].includes(k)||!['twoManSaw','fishingLines','gillnets'].includes(k))&&
   (naval||!['careening','dryDock','clinkerConstruction','carvelHull','heatedShot'].includes(k))&&
   (!naval||!['galleon','fastFire','navalAtk','navalHull'].includes(k))&&
-  (k!=='dryDock'||!naval||[7,21,27,46,47,48,49,50,53,55].includes(index))&&
-  (k!=='carvelHull'||[7,27,45,48,50,51,52,53,54,55].includes(index))&&
+  (k!=='dryDock'||DRY_DOCK_CIVS.includes(index))&&
+  (k!=='carvelHull'||CARVEL_HULL_CIVS.includes(index))&&
   (k!=='demolitionShip'||demolitionLineActive(index))&&(k!=='heavyDemolition'||HEAVY_DEMOLITION_CIVS.includes(index))&&(k!=='clinkerConstruction'||index!==49)&&
-  (k!=='heatedShot'||![45,46].includes(index))&&
+  (k!=='heatedShot'||HEATED_SHOT_CIVS.includes(index))&&
   (k!=='siphons'||SIPHONS_CIVS.includes(index))&&(k!=='incendiaries'||INCENDIARIES_CIVS.includes(index))&&(k!=='shipwright'||SHIPWRIGHT_CIVS.includes(index)));
  const allowed=c&&CIV_ARCHERY_RESEARCH[c.n];
  const available=b.k==='rng'&&allowed!==undefined

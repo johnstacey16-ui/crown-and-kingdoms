@@ -462,8 +462,8 @@ if(j.spanishResearchGold===undefined){
 if(j.japaneseBalance===undefined){
  for(const [team,id] of S.civ.entries())if(id===11){
   for(const key of ['mil','spear','saml'])if(S.tech[team].atkb?.[key]>0)atkbF(team,key,-1);
-  hpbF(team,'fish',U.fish.hp);
-  for(const unit of S.us)if(unit.t===team&&unit.k==='fish'&&unit.hp>0)unit.hp+=U.fish.hp;
+  hpbF(team,'fish',BURMESE_FISHING_SHIP.hp);
+  for(const unit of S.us)if(unit.t===team&&unit.k==='fish'&&unit.hp>0)unit.hp+=BURMESE_FISHING_SHIP.hp;
  }
 }
 if(j.slavInfantry===undefined||j.feudalArson===undefined){

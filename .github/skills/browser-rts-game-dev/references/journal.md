@@ -133,6 +133,8 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Demolition base bcd1a39: independent ranks preserve wounds and paid work; derive peer hull poses from research.
 
-2026-12-31 · Naval University base dc63a2f: keep charge cooldown in save/hash; drain chained deaths in world-list order. Prices are immutable once paid; live work uses current research.
+2026-12-31 · Naval University lesson archived at 18415d3f70911f05a2268a97506e252b33202763.
 
-2026-12-31 · Naval economy base 15dc039: snapshot each trade cargo at loading; aquatic gold uses boat-only routing, original ledger and stable seeded placement.
+2026-12-31 · Naval economy lesson archived at 18415d3f70911f05a2268a97506e252b33202763.
+
+2026-12-31 · Fleet rollout base 18415d3: derive rank caps per line; preserve rate/range passives and rank-scaled HP, not obsolete base values.

@@ -38,7 +38,7 @@ test('Fletching, Bodkin and Bracer research in sequence, charge once and affect 
  }
  assert.equal(c.run("arrowBonus({k:'arc',t:1})"),0);
  for(const kind of ['jan','hcan','conq','bomb','mang','axe','gbeto','scor','ballistaEle'])assert.equal(c.run(`arrowBonus({k:'${kind}',t:0})`),0,kind);
- for(const kind of ['arc','gal','tw','cs'])assert.equal(c.run(`attackRange({k:'${kind}',t:0})-U.${kind}.rng`),3,kind);
+ for(const kind of ['arc','gal','tw','cs'])assert.equal(c.run(`attackRange({k:'${kind}',t:0})`)-(kind==='gal'?5:c.run('U.'+kind+'.rng')),3,kind);
  assert.equal(c.run("attackRange({k:'tca',t:0})"),c.run('U.tca.rng'),'town centre gains attack/sight, not range');
  assert.equal(c.run("arrowSightBonus({k:'tc',t:0})"),3);
  c.run('archer.o=\'a\';archer.tg=victim;archer.cd=0;for(let i=0;i<12;i++)upU(archer,DT)');assert.equal(c.run('S.pj.length'),1,'combat uses upgraded range after Archer windup');

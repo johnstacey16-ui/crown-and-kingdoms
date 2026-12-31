@@ -38,7 +38,7 @@ test('paid Castle research unlocks Fire Ship range only after completion',()=>{
  run("globalThis.castle={k:'castle',t:0,x:9,y:9,s:4,hp:1400,mh:1400,done:true,pr:60,q:[],rs:null,cd:999};S.bs.push(castle);");
  run("globalThis.fire={k:'fire',t:0,x:27,y:27,hp:110,p:[],o:'i',cd:0};S.us.push(fire);");
  const before=run('attackRange(fire)');
- assert.equal(before,1.75);
+ assert.equal(before,2.5);
  assert.equal(run("research(castle,'ut3')"),true);
  assert.equal(run('S.res[0].f'),9750);
  assert.equal(run('S.res[0].g'),9700);
@@ -48,37 +48,37 @@ test('paid Castle research unlocks Fire Ship range only after completion',()=>{
  assert.equal(run('S.tech[0].gf'),1);
  assert.equal(run('S.tech[0].ut3'),1);
  assert.equal(run('attackRange(fire)'),before+1);
- assert.equal(run("attackRange({k:'fire',t:1})"),1.75);
- assert.equal(run("attackRange({k:'gal',t:0})"),6);
+ assert.equal(run("attackRange({k:'fire',t:1})"),2.5);
+ assert.equal(run("attackRange({k:'gal',t:0})"),5);
  assert.equal(run("research(castle,'ut3')"),false);
 });
 
 test('Greek Fire permits actual direct flames from the new range without creating a projectile',()=>{
  const run=game();
  run("globalThis.fire={k:'fire',t:0,x:30,y:30,hp:110,p:[],o:'a',cd:0,st:0,rp:1};"+
-     "globalThis.galley={k:'gal',t:1,x:32.25,y:30,hp:400,p:[]};"+
+     "globalThis.galley={k:'gal',t:1,x:33.25,y:30,hp:400,p:[]};"+
      "S.us.push(fire,galley);fire.tg=galley;");
- assert.ok(run('Math.hypot(fire.x-galley.x,fire.y-galley.y)')>1.75);
+ assert.ok(run('Math.hypot(fire.x-galley.x,fire.y-galley.y)')>2.5);
  run("S.tech[0].gf=1;S.tech[0].ut3=1;");
- assert.equal(run('attackRange(fire)'),2.75);
+ assert.equal(run('attackRange(fire)'),3.5);
  run('upU(fire,.1)');
  assert.ok(run('galley.hp')<400,'real attack order damages a distant enemy');
  assert.equal(run('S.pj.length'),0,'a Fire Ship remains direct flame, not artillery');
- assert.equal(run("attackRange({k:'fire',t:1})"),1.75);
+ assert.equal(run("attackRange({k:'fire',t:1})"),2.5);
  run('S.tech[0].gf=0');
- assert.equal(run('attackRange(fire)'),1.75,'range immediately derives from actual research state');
+ assert.equal(run('attackRange(fire)'),2.5,'range immediately derives from actual research state');
 });
 
 test('Byzantine Fire Ship rate bonus is faction-specific and independent from Greek Fire',()=>{
  const run=game();
- assert.equal(run("attackReload({k:'fire',t:1})"),.42);
- assert.ok(Math.abs(run("attackReload({k:'fire',t:0})")-.336)<1e-9);
- assert.equal(run("attackReload({k:'gal',t:0})"),1.8);
+ assert.equal(run("attackReload({k:'fire',t:1})"),.25);
+ assert.ok(Math.abs(run("attackReload({k:'fire',t:0})")-.2)<1e-9);
+ assert.equal(run("attackReload({k:'gal',t:0})"),3);
  run('S.tech[0].gf=1');
- assert.ok(Math.abs(run("attackReload({k:'fire',t:0})")-.336)<1e-9,'research affects range, not reload again');
+ assert.ok(Math.abs(run("attackReload({k:'fire',t:0})")-.2)<1e-9,'research affects range, not reload again');
  run('S.civ[0]=1');
- assert.equal(run("attackReload({k:'fire',t:0})"),.42);
- assert.equal(run("attackRange({k:'fire',t:0})"),1.75,'foreign team cannot spoof Greek Fire from a saved tech flag');
+ assert.equal(run("attackReload({k:'fire',t:0})"),.25);
+ assert.equal(run("attackRange({k:'fire',t:0})"),2.5,'foreign team cannot spoof Greek Fire from a saved tech flag');
 });
 
 test('Greek Fire no longer grants unrelated arrow towers or castles extra damage',()=>{

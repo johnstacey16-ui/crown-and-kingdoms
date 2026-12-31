@@ -193,8 +193,8 @@ test('Hulk tiers retain the same ship, paid queue and missing health through a s
  const c=fixture();
  c("S.civ[0]=27;S.age[0]=0;S.el.fill(0)");
  assert.equal(c("train(dock,'hulk')"),false);
- assert.equal(c("train(enemyDock,'hulk')"),false);
- assert.equal(c("research(enemyDock,'warHulk')"),false);
+ assert.equal(c("unitTrainingUnlock(enemyDock,'hulk').state"),'available');
+ assert.equal(c("researchProgress(enemyDock,'warHulk').state"),'available');
  c('S.age[0]=1');
  assert.equal(c("train(dock,'hulk')"),true);
  assert.deepEqual(asJSON(c('dock.q[0].paidCost')),{w:75,g:35});
@@ -213,7 +213,8 @@ test('Hulk tiers retain the same ship, paid queue and missing health through a s
  assert.equal(c("saveG(false,'ck-hulk-line')&&loadG(false,'ck-hulk-line')"),true);
  assert.equal(c("S.us.find(u=>u.netId===shipId).hp"),125);
  assert.equal(c("unitName('hulk',0)"),'Carrack');
- assert.equal(c("unitName('hulk',1,{civ:[27,0],tech:[{}, {carrack:1}]})"),'Hulk');
+ assert.equal(c("unitName('hulk',1,{civ:[27,0],tech:[{},{}]})"),'Hulk');
+ assert.equal(c("unitName('hulk',1,{civ:[27,1],tech:[{}, {warHulk:1,carrack:1}]})"),'War Hulk');
  c("upB(S.bs.find(b=>b.q?.some(q=>q.k==='hulk')),27)");
  assert.equal(c("S.us.some(u=>u.k==='hulk'&&u.netId!==shipId&&u.hp===135)"),true);
 });
@@ -222,7 +223,7 @@ test('Burmese Dock research respects each line’s last available hull and retai
  const c=fixture();
  c("S.civ[0]=27;S.age[0]=1; globalThis.statusFor=u=>[unitName(u.k,u.t),u.hp,mhp(u),combatArmor(u,'m'),combatArmor(u,'p'),attackRange(u),unitSight(u),attackReload(u)];");
  assert.equal(c("rsOf(dock).includes('galleon')||rsOf(dock).includes('fastFire')"),false);
- assert.equal(c("rsOf(enemyDock).includes('galleon')&&rsOf(enemyDock).includes('fastFire')"),true);
+ assert.equal(c("rsOf(enemyDock).includes('warHulk')&&rsOf(enemyDock).includes('carrack')"),true);
  assert.equal(c("research(dock,'warHulk')"),false);
  assert.equal(c("train(dock,'gal')&&train(otherDock,'fire')"),true);
  assert.deepEqual(asJSON(c("[dock.q[0].paidCost,otherDock.q[0].paidCost,dock.q[0].t,otherDock.q[0].t]")),[{w:90,g:30},{w:75,g:45},45,49]);
@@ -242,13 +243,13 @@ test('Burmese Dock research respects each line’s last available hull and retai
  c("S.age[0]=3;research(dock,'carrack');upB(dock,65)");
  assert.deepEqual(asJSON(c('statusFor(galley)')),['Galleon',143,155,0,6,7,9,3]);
  assert.deepEqual(asJSON(c('statusFor(fire)')),['Fire Ship',110,120,2,4,2.5,5,.25]);
- assert.equal(c('mhp(foreign)'),90);
+ assert.equal(c('mhp(foreign)'),110);
  assert.deepEqual(asJSON(c('statusFor(aux)').slice(0,3)),['Demolition Raft',40,40]);
  c(`globalThis.enemyHulk=addU(1,'hulk',27,27);
   globalThis.regularGalley=addU(1,'gal',26,27);
   hit(galley,enemyHulk);pjs(5);hit(fire,regularGalley);`);
- assert.equal(c('mhp(enemyHulk)-enemyHulk.hp'),17,'Galleons deal 9 attack minus one pierce armour plus nine class damage');
- assert.equal(c('mhp(regularGalley)-regularGalley.hp'),3,'Fire Ship uses melee armour plus its ranged-ship counter');
+ assert.equal(c('mhp(enemyHulk)-enemyHulk.hp'),8,'Galleons deal 9 attack minus one pierce armour; Hulk is not a long-ranged ship');
+ assert.equal(c('mhp(regularGalley)-regularGalley.hp'),4,'Fire Ship uses melee armour plus its ranged-ship counter');
  assert.equal(c("research(dock,'warHulk')||research(dock,'carrack')"),false);
  assert.equal(c("train(dock,'fire')"),true);
  assert.equal(c('dock.q[0].t'),27);
@@ -270,8 +271,8 @@ test('Hulks take and deal naval counter damage and Burmese AI recruits them agai
  c('S.tech[0].forging=1');
  assert.equal(c('damage(ship,fireShip)'),before+1);
  const shot=c('damage(galley,ship)');
- c('S.tech[1].galleon=1');
- assert.equal(c('damage(galley,ship)'),shot+4);
+ c('S.tech[1].warHulk=1;S.tech[1].carrack=1');
+ assert.equal(c('damage(galley,ship)'),shot+3);
  assert.equal(c("damage(fireShip,ship)<=damage(galley,ship)"),true);
  c(`aiPlanMilitaryTraining(0,{my:[ship],vil:[],arm:[],bl:[dock],tc:dock,R:S.res[0],humanArmy:[],
   humanShips:[fireShip],navalThreatCount:1,composition:{humanCav:0,humanRanged:0,humanSiege:0,humanInf:0}})`);
@@ -329,7 +330,7 @@ test('Elite research increases cannon blast radius without damaging allies',()=>
  assert.equal(baseline,0,'base radius cannot reach the outer target');
  c("research(dock,'eliteCgal');upB(dock,65)");
  assert.ok(blast()>0,'Elite Cannon Galleon reaches an additional enemy at the outer splash edge');
- assert.equal(c('ally.hp'),90);
+ assert.equal(c('ally.hp'),110);
 });
 
 test('Coastal artillery AI acquires enemy Docks, but cannot target allied or destroyed fortifications',()=>{
@@ -461,7 +462,7 @@ test('Korean AI values naval and defensive research according to their actual be
 
 test('Korean AI bounds expensive naval recruitment using living and paid queued hulls',()=>{
  const c=fixture();
- c("S.civ[0]=24;S.age[0]=2;B.dock.tr=['turtle'];globalThis.planFleet=()=>{const r=aiTeamRoster(0);aiPlanMilitaryTraining(0,{...r,bl:[dock,otherDock],R:S.res[0],humanArmy:[],humanShips:[],navalThreatCount:0,composition:aiHostileComposition([]),relicHunt:false})};for(let i=0;i<3;i++)addU(0,'turtle',30+i,30)");
+ c("S.civ[0]=24;S.age[0]=2;B.dock.tr=['turtle'];globalThis.planFleet=()=>{const r=aiTeamRoster(0);aiPlanMilitaryTraining(0,{...r,bl:[dock,otherDock],R:S.res[0],humanArmy:[],humanShips:[],navalThreatCount:0,composition:aiHostileComposition([]),relicHunt:false})};for(let i=0;i<3;i++){addU(0,'turtle',30+i,30);addU(0,'hulk',30+i,33)}");
  const before=asJSON(c('S.res[0]'));
  c('planFleet()');
  assert.equal(c('dock.q.length+otherDock.q.length'),0);
@@ -515,11 +516,11 @@ test('Burmese AI buys only the warship tiers its live or queued fleet can use',(
 });
 
 test('AI waits for each matching ship before funding single-line Dock research',()=>{
- for(const [civ,key,kind] of [[0,'galleon','gal'],[0,'fastFire','fire'],[0,'eliteCgal','cgal'],
+ for(const [civ,key,kind] of [[0,'warHulk','gal'],[0,'carrack','fire'],[0,'eliteCgal','cgal'],
   [24,'eliteTurtle','turtle'],[26,'eliteCaravel','caravel'],[7,'eliteLongship','longship']]){
   const c=fixture();
   c(`S.civ[0]=${civ};S.tech[0].chem=1;
-   for(const k of rsOf(dock))if(k!=='${key}')S.tech[0][k]=1;
+   for(const k of rsOf(dock))if(k!=='${key}'&&('${key}'!=='warHulk'||k!=='carrack'))S.tech[0][k]=1;
    globalThis.plan=()=>aiPlanResearch(0,{my:S.us,vil:[],arm:[],bl:[dock],tc:dock,R:S.res[0],humanShips:[],composition:{}});
    addU(0,'fish',28,30);plan()`);
   assert.equal(c('dock.rs?.k'),undefined,key+' cannot help fishing ships');
@@ -608,52 +609,53 @@ test('Coastal siege AI buys the actual Catapult Galleon without Chemistry',()=>{
  assert.equal(c('dock.q[0]?.k'),'catapultGalleon');
 });
 
-test('Medium and Heavy Warships are shared in the newly ported navies, with source exceptions',()=>{
+test('Medium and Heavy Warships are shared across all medieval factions, with source exceptions',()=>{
  const c=fixture();
- const cohort=[7,19,20,21,27,31,45,46,47,48,49,50,51,52,53,54,55];
+ const cohort=Array.from({length:56},(_,id)=>id),noGal=[19,23,52],noFire=[6,7,8,9,10,13,17,22,26,27,28,29,36,39,41,46,49,51,53],noHulk=[1,2,17,32,40,42,47,48];
  assert.deepEqual(asJSON(c("Array.from(CIV.keys()).filter(id=>trOf(dock,[id],[{}],[3]).includes('hulk'))")),cohort);
  for(const id of cohort){
-  c(`S.civ[0]=${id};S.age[0]=1;S.tech[0]={};S.us=[];S.res[0]={f:10000,w:10000,g:10000,s:10000};dock.q=[];dock.rs=null;otherDock.q=[];otherDock.rs=null;globalThis.h=addU(0,'hulk',30,30);globalThis.g=addU(0,'gal',31,30);globalThis.f=addU(0,'fire',32,30);h.hp-=5;g.hp-=5;f.hp-=5`);
+  const max=(base,age)=>base+(id===26?Math.round(base*[0,.1,.15,.2][age]):0);
+  c(`S.civ[0]=${id};S.age[0]=1;S.tech[0]={};S.us=[];if(${id}===26)applyPortugueseShipHitPoints(0,0);S.res[0]={f:10000,w:10000,g:10000,s:10000};dock.q=[];dock.rs=null;otherDock.q=[];otherDock.rs=null;globalThis.h=addU(0,'hulk',30,30);globalThis.g=addU(0,'gal',31,30);globalThis.f=addU(0,'fire',32,30);h.hp-=5;g.hp-=5;f.hp-=5`);
   for(const kind of ['gal','fire','hulk']){
    assert.equal(c("unitTrainingUnlock(dock,'"+kind+"').state"),'available');
    assert.equal(c("unitEffectiveAge(0,'"+kind+"')"),1);
   }
-  assert.equal(c("trOf(dock).includes('demo')"),![7,48,49,50].includes(id));
-  assert.equal(c("rsOf(dock).includes('demolitionShip')"),![7,48,49,50].includes(id));
+  assert.equal(c("trOf(dock).includes('demo')"),![7,26,48,49,50].includes(id));
+  assert.equal(c("rsOf(dock).includes('demolitionShip')"),![7,26,48,49,50].includes(id));
   assert.equal(c("rsOf(dock).includes('galleon')||rsOf(dock).includes('fastFire')||rsOf(dock).includes('navalHull')"),false);
-  assert.equal(c('mhp(h)'),85);assert.equal(c('mhp(g)'),110);assert.equal(c('mhp(f)'),110);
+  assert.equal(c('mhp(h)'),max(85,1));assert.equal(c('mhp(g)'),max(110,1));assert.equal(c('mhp(f)'),max(110,1));
   assert.equal(c("unitName(g.k,0)"),'Galley');assert.equal(c("unitName(f.k,0)"),'Fire Galley');
   assert.equal(c("train(otherDock,'hulk')"),true);
   const price=asJSON(c('otherDock.q[0].paidCost'));
   assert.equal(c('otherDock.q[0].t'),42);
   assert.equal(c("research(dock,'warHulk')"),false);
-  c('S.age[0]=2');
+  c('S.age[0]=2;if(S.civ[0]===26)applyPortugueseShipHitPoints(0,1,true)');
   assert.equal(c("research(dock,'warHulk')"),true);
   c('upB(dock,51)');
-  assert.equal(c('mhp(h)'),110);assert.equal(c('h.hp'),105);
-  assert.equal(c('mhp(g)'),125);assert.equal(c('g.hp'),120);
-  assert.equal(c('mhp(f)'),120);assert.equal(c('f.hp'),115);
+  assert.equal(c('mhp(h)'),max(110,2));assert.equal(c('h.hp'),max(110,2)-5);
+  assert.equal(c('mhp(g)'),max(125,2));assert.equal(c('g.hp'),max(125,2)-5);
+  assert.equal(c('mhp(f)'),max(120,2));assert.equal(c('f.hp'),max(120,2)-5);
   assert.equal(c("unitName(h.k,0)"),'War Hulk');
   assert.equal(c("unitName(g.k,0)"),'War Galley');
   assert.equal(c("unitName(f.k,0)"),'Fire Ship');
   assert.deepEqual(asJSON(c('otherDock.q[0].paidCost')),price);
   assert.equal(c('otherDock.q[0].t'),42,'paid work does not change under rank research');
   assert.equal(c("research(dock,'carrack')"),false);
-  c('S.age[0]=3');
+  c('S.age[0]=3;if(S.civ[0]===26)applyPortugueseShipHitPoints(0,2,true)');
   assert.equal(c("research(dock,'carrack')"),true);
   c('upB(dock,66)');
-  assert.equal(c('mhp(h)'),[47,48].includes(id)?110:135);assert.equal(c('h.hp'),[47,48].includes(id)?105:130);
-  assert.equal(c('mhp(g)'),id===19?125:155);
-  assert.equal(c('g.hp'),id===19?120:150);
-  assert.equal(c('mhp(f)'),[7,27,46,49,51,53].includes(id)?120:140);
-  assert.equal(c('f.hp'),[7,27,46,49,51,53].includes(id)?115:135);
-  assert.equal(c("unitName(h.k,0)"),[47,48].includes(id)?'War Hulk':'Carrack');
-  assert.equal(c("unitName(g.k,0)"),id===19?'War Galley':'Galleon');
-  assert.equal(c("unitName(f.k,0)"),[7,27,46,49,51,53].includes(id)?'Fire Ship':'Fast Fire Ship');
-  assert.equal(c('unitSpeed(h)'),[47,48].includes(id)?1.42:1.52);
-  assert.equal(c("combatArmor(h,'m')"),[47,48].includes(id)?4:6);
-  assert.equal(c('attackRange(g)'),id===19?6:7);
-  assert.equal(c("combatArmor(f,'p')"),[7,27,46,49,51,53].includes(id)?4:7);
+  assert.equal(c('mhp(h)'),max(noHulk.includes(id)?110:135,3));assert.equal(c('h.hp'),max(noHulk.includes(id)?110:135,3)-5);
+  assert.equal(c('mhp(g)'),max(noGal.includes(id)?125:155,3));
+  assert.equal(c('g.hp'),max(noGal.includes(id)?125:155,3)-5);
+  assert.equal(c('mhp(f)'),max(noFire.includes(id)?120:140,3));
+  assert.equal(c('f.hp'),max(noFire.includes(id)?120:140,3)-5);
+  assert.equal(c("unitName(h.k,0)"),noHulk.includes(id)?'War Hulk':'Carrack');
+  assert.equal(c("unitName(g.k,0)"),noGal.includes(id)?'War Galley':'Galleon');
+  assert.equal(c("unitName(f.k,0)"),noFire.includes(id)?'Fire Ship':'Fast Fire Ship');
+  assert.equal(c('unitSpeed(h)'),(noHulk.includes(id)?1.42:1.52)*(id===43?1.1:1));
+  assert.equal(c("combatArmor(h,'m')"),noHulk.includes(id)?4:6);
+  assert.equal(c('attackRange(g)'),noGal.includes(id)?6:7);
+  assert.equal(c("combatArmor(f,'p')"),noFire.includes(id)?4:7);
   assert.equal(c('unitTrainingWork(h.k,0)'),27);
   assert.equal(c('unitTrainingWork(f.k,0)'),27);
  }
@@ -740,4 +742,31 @@ test('AI uses new hulls against hostile Fire Ships and values only available hea
   assert.equal(c("aiDockRecipients('carrack',[ownGal],[dock])"),id===19?0:1);
   assert.equal(c("aiDockRecipients('warHulk',[ownFire,ownGal],[dock])"),2);
  }
+});
+
+test('All 56 factions receive only their exact source naval armor, speed and defense technologies',()=>{
+ const c=fixture();c("globalThis.uni=addB(0,'univ',36,23,true)");
+ const dry=[0,1,3,4,6,7,8,9,10,11,12,14,15,16,17,21,22,23,24,25,26,27,28,30,32,34,37,38,41,43,44,46,47,48,49,50,53,55];
+ const carvel=[0,1,2,3,4,5,6,7,8,9,11,12,13,14,15,16,17,18,23,24,26,27,28,30,32,33,34,35,37,38,39,40,41,43,44,45,48,50,51,52,53,54,55];
+ const heated=[1,4,5,6,7,9,10,12,15,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,34,37,38,39,41,43,44,47,48,49,50,52,53,54,55];
+ for(let id=0;id<56;id++){
+  c(`S.civ[0]=${id};S.tech[0]={};S.age[0]=3`);
+  for(const [k,expected] of [['careening',true],['dryDock',dry.includes(id)],['clinkerConstruction',id!==49],['carvelHull',carvel.includes(id)],['heatedShot',heated.includes(id)]])
+   assert.equal(c(`rsOf(uni).includes('${k}')`),expected,`${id} ${k}`);
+  assert.ok(c("rsOf(dock).includes('fishingLines')&&rsOf(dock).includes('gillnets')"));
+ }
+});
+
+test('Mainline class damage and faction passives use source hulls rather than legacy base statistics',()=>{
+ const c=fixture();
+ c("S.civ=[0,1];S.tech=[{warHulk:1,carrack:1},{}];S.age=[3,3];S.el.fill(0);globalThis.gal=addU(0,'gal',20,20);globalThis.hulk=addU(1,'hulk',21,20);globalThis.enemyGal=addU(1,'gal',22,20);globalThis.enemyFire=addU(1,'fire',23,20);globalThis.deal=(a,b)=>{b.hp=1000;dmgT(a,b);return 1000-b.hp}");
+ assert.equal(c('deal(gal,hulk)'),8);
+ assert.equal(c('deal(gal,enemyGal)'),15);
+ assert.equal(c('deal(gal,enemyFire)'),5);
+ c("S.civ=[8,3];S.tech=[{},{gf:1}]");
+ assert.equal(c("attackReload({k:'gal',t:0})"),2.4);
+ assert.equal(c("attackReload({k:'fire',t:1})"),.2);
+ assert.equal(c("attackRange({k:'fire',t:1})"),3.5);
+ c("S.civ[0]=41;S.tech[0]={ut41:1}");assert.equal(c("attackRange({k:'gal',t:0})"),6);
+ c("S.civ[0]=43;S.tech[0]={}");assert.ok(Math.abs(c("unitSpeed({k:'gal',t:0})")-1.36*1.1)<1e-9);
 });
