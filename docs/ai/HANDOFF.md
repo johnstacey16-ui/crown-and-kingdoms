@@ -2,6 +2,41 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+## Medium repeat · 31 December 2026 · Passive edge scrolling fix in development
+
+Owner reported black map without crashes. Hardware probe both ends, zero canvas losses. Exclude FPS from rendered comparisons. Initial camera Y 1572.43 versus centred 1642.5. At ticks 180/360/600 X stayed -800, Y reached -383.5, both tile bounds 0–27, ten units in bounds, none visible and all three object queues empty.
+
+At logical 1600 × 799 a stationary top-edge mouse pointer with a 100.1 ms first input step reproduced both Y values, bounds and empty queue in headless Medium. This demonstrates a mechanism, not the original input source. Suppress passive pointer and idle controller cursor edge scrolling only while a Large Battle report is active. Preserve explicit pan controls and regular gameplay. Retest after release with the pointer at the top edge. Separate from unresolved graphics context losses.
+
+```text
+LARGE BATTLE   /   MEDIUM   /   COMPLETE   /   saved
+hardware · SraKmd_arden
+1920 × 959   Zoom 1.00   default
+TICK                         180         360         600
+FPS                        59.88       59.88       30.40
+Frame ms                    16.7        16.7        32.9
+Simulation ms                3.7         5.0         7.5
+Draw ms                      4.1        11.9        14.9
+Units draw ms                0.0         0.0         0.0
+Chunk ms                     0.0         0.2         0.4
+Gap ms                       8.5         0.0         9.8
+Recent mean ms              16.7        23.4        41.4
+Recent median ms            16.7        17.1        33.7
+Recent p95 ms               16.7        33.9        83.5
+Recent max ms               16.8        83.2       133.4
+Units / buildings      192 / 121   173 / 123   132 / 124
+Visible units                  0           0           0
+Canvases                     701         701         701
+Graphics est. MiB          558.9       558.9       558.9
+Interruptions                  0           0           0
+FULL RESULTS   /   MEDIUM
+hardware · ANGLE (Microsoft, SraKmd_arden (0x0000D000) Direct3D11 vs_5_0 ps_5_0, D3D11)
+Captured 2026-12-31T10:40:26.703Z
+Canvas loss ticks   none
+End adapter probe   hardware · ANGLE (Microsoft, SraKmd_arden (0x0000D000) Direct3D11 vs_5_0 ps_5_0, D3D11)
+First world view   {"tick":3,"cameraX":-800,"cameraY":1572.4299999999998,"zoom":1,"screenWidth":1600,"screenHeight":799,"x0":35,"x1":88,"y0":35,"y1":88,"alive":192,"positioned":192,"inBounds":152,"visible":38,"onScreen":38,"queuedUnits":38,"queuedBuildings":0,"queuedResources":6,"emptyQueue":false}
+```
+
 ## Medium follow-up · 31 December 2026 · Both probes SraKmd_arden, no losses
 
 Normal Edge ON requested. Owner reported no crashes. New report format. Both WebGL probes identified SraKmd_arden, which does not establish the Canvas2D path. Camera and queues matched the preceding InPrivate test (units 76/65/38 and resources 18/22/24). Late stage 32 frames in 17250.6 ms (1.86 FPS versus 4.92 InPrivate with unknown adapter). Late unit reads 2112.3 ms, cleanup 376.4 ms. Tick 360 unit read 173.4 ms and unit canvas 98.9 ms. Tick 600 had a 334.4 ms untracked gap. Stability and slow frames remain separate issues. Repeat Medium in the same session to test carry-over.
