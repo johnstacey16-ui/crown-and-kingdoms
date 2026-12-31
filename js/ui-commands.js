@@ -3,6 +3,7 @@
  * Loaded after js/ui.js so the shared text and drawing primitives remain single-owned. */
 /* In-game radial commands, control groups, quick-select strip and unit tooltip labels. */
 const DS={
+'Hearth Troop':'Heavy shield infantry with a periodic long-range javelin attack.',
 'Jomsviking':'Durable anti-cavalry infantry that throws torches at enemy ships and buildings.',
 'Blackwood Archer':'Trained in pairs for one price; each uses half a population slot.',
 'Ibirapema Warrior':'Heavy infantry with a sweeping attack against nearby enemies in front.',

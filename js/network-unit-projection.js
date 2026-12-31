@@ -6,7 +6,7 @@
   'use strict';
   const economicUnits=new Set(['vil','fish','cart','cog']);
   // Derive unique troop labels from the same roster as the local tech tree.
-  const rankLabels=new Set(['jomsviking','blackwood','ibirapema','guecha','templeGuard','kona','bolas','eagle','eagleScout','champi','fireLancer','rocketCart','genitour','mountedXbow','varangian',
+  const rankLabels=new Set(['hearth','jomsviking','blackwood','ibirapema','guecha','templeGuard','kona','bolas','eagle','eagleScout','champi','fireLancer','rocketCart','genitour','mountedXbow','varangian',
     'knight','footkonnik','rathaM','longship','turtle','caravel','shrivamsha']);
   if(typeof CIV!=='undefined')for(const civ of CIV)rankLabels.add(civ.uu);
   function overviewRole(entity,isBuilding){

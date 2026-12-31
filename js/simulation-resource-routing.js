@@ -372,7 +372,7 @@ function repairSiegeWithResources(worker,target,dt){
   (unit.t===target.t||diplomacyRelation(unit.t,target.t)==='ally')&&
   d2(unit.x,unit.y,target)<=SIEGE_REPAIR_RANGE&&pricePerHP.every(([k])=>S.res[unit.t]?.[k]>0));
  // A Villager restores 187.5 HP per minute. Additional workers contribute half.
- let gain=Math.min(maximum-target.hp,(lead===worker?3.125:1.5625)*dt);
+ let gain=Math.min(maximum-target.hp,(lead===worker?3.125:1.5625)*dt*(typeof civilizationTeamBonusFactor==='function'?civilizationTeamBonusFactor(worker.t,'repairWorkRate'):1));
  for(const [k,value] of pricePerHP)gain=Math.min(gain,stock[k]/value);
  if(!Number.isFinite(gain)||gain<=0||target.hp+gain===target.hp)return 0;
  for(const [k,value] of pricePerHP)stock[k]=Math.max(0,stock[k]-gain*value);
@@ -417,6 +417,7 @@ function repairBuildingWithResources(worker,building,dt){
    (worker.k==='vil'&&S.civ?.[worker.t]===40?1.05:1)*
    (typeof georgianChurchWorkRate==='function'?georgianChurchWorkRate(worker):1);
  }
+ rate*=typeof civilizationTeamBonusFactor==='function'?civilizationTeamBonusFactor(worker.t,'repairWorkRate'):1;
  let gain=Math.min(building.mh-building.hp,Math.max(0,rate));
  for(const [k,unit] of Object.entries(cost))gain=Math.min(gain,Math.max(0,resource[k])/unit);
  if(gain<=1e-9)return 0;

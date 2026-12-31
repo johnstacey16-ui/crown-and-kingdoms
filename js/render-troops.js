@@ -279,7 +279,7 @@ function drawNavalClassMark(ctx,kind,x,y,scale,time=0){
 function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=false,procedural=false){
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
  if(!(projectedElite??researched?.(kind,team)))return false;
- const rankedFoot=kind==='jomsviking'||kind==='blackwood'||kind==='ibirapema'||kind==='guecha'||kind==='templeGuard'||kind==='eagle'||kind==='champi'||kind==='fireLancer'||kind==='karambit'||kind==='varangian'||kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa'||kind==='huskarl'||kind==='jaguar'||kind==='plumed'||kind==='kamayuk'||kind==='shotel'||kind==='gbeto'||kind==='rattan';
+ const rankedFoot=kind==='hearth'||kind==='jomsviking'||kind==='blackwood'||kind==='ibirapema'||kind==='guecha'||kind==='templeGuard'||kind==='eagle'||kind==='champi'||kind==='fireLancer'||kind==='karambit'||kind==='varangian'||kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa'||kind==='huskarl'||kind==='jaguar'||kind==='plumed'||kind==='kamayuk'||kind==='shotel'||kind==='gbeto'||kind==='rattan';
  const z=(rankedFoot||kind==='kona'||kind==='bolas'||kind==='caravel'||kind==='turtle'||kind==='rocketCart'||kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow'||kind==='orgun'||kind==='arambai'||kind==='wagon'||kind==='huszar'||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
@@ -292,7 +292,7 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   if(kind==='fireLancer'){
    pg(ctx,[[0,-7],[6,-14],[5,-19],[10,-15],[9,-9]],'#df3f22','#703519',.7);
    ctx.fillStyle='#ffce70';ctx.fillRect(1,-10,9,2);
-  }else if(kind==='jomsviking'||kind==='blackwood'||kind==='ibirapema'||kind==='guecha'||kind==='templeGuard'){
+  }else if(kind==='hearth'||kind==='jomsviking'||kind==='blackwood'||kind==='ibirapema'||kind==='guecha'||kind==='templeGuard'){
    pg(ctx,[[0,-2],[5,-5],[9,-2],[7,3],[2,4]],'#cba94e','#774d28',.7);
    ctx.strokeStyle='#efd581';ctx.beginPath();ctx.moveTo(2,-1);ctx.lineTo(7,1);ctx.stroke();
   }else if(kind==='eagle'){

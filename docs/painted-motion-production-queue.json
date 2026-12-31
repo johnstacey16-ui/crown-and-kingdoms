@@ -21,6 +21,16 @@
   },
   "items": [
     {
+      "kind": "hearth",
+      "batch": 5,
+      "state": "pending-generation",
+      "artStatus": "Painted motion missing. Original procedural sword and shield warrior with javelin effect available.",
+      "identity": "Saxon Hearth Troop wearing a worn mail coat, brown-green tunic and gold woven cloak edging.",
+      "equipment": "Sword, broad round shield, and throwing javelin in the alternate ranged action state.",
+      "motion": "Shielded heavy walk, committed sword strike and guarded recovery; distinct long-range throwing stance remains to paint.",
+      "reference": "assets/painted-motion-tk.webp"
+    },
+    {
       "kind": "jomsviking",
       "batch": 5,
       "state": "pending-generation",

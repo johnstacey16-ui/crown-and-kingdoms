@@ -64,11 +64,15 @@ function grantLithuanianTownFood(b){
  S.res[b.t].f+=100;
  b.lithFoodGranted=true;
 }
+function grantSaxonDropsite(b){
+ if(!b.done||b.hp<=0||b.saxonDropGranted||S.civ?.[b.t]!==49||!['mill','lumber','mine'].includes(b.k))return;
+ S.res[b.t].f+=35;S.res[b.t].s+=10;b.saxonDropGranted=true;
+}
 function addB(t,k,x,y,done){const d=B[k],mh=buildingMaximum(t,k),
  b={netId:nextNetworkEntityId('b'),t,k,x,y,s:d.s,hp:done?mh:1,mh,pr:done?d.bt:0,done:!!done,q:[]};
  if(!done&&k==='tc'&&S.civ?.[t]===31&&S.age[t]===1)b.buildTime=CUMAN_FEUDAL_TOWN_CENTRE_TIME;
  S.bs.push(b);
- if(k==='tc')grantLithuanianTownFood(b);
+ if(k==='tc')grantLithuanianTownFood(b);if(done)grantSaxonDropsite(b);
  for(let j=0;j<b.s;j++)for(let i=0;i<b.s;i++)S.g[(y+j)*W+x+i]=1;if(k==='gate')S.gt[y*W+x]=t+1;
  if(done&&k==='mill'&&S.civ?.[t]===0)grantFrankishMillResearch(t);
  if(done&&k==='fchurch'&&typeof grantArmenianFirstChurchRelic==='function')grantArmenianFirstChurchRelic(b);

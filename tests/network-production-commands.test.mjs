@@ -472,7 +472,7 @@ test('both authenticated players research Hussar only at the host frame and pay 
 
 test('authenticated group resource rally stays deferred and newly trained guest Villager gathers at its live target',()=>{
  const out=world(`
-  S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.g.fill(0);S.wt.fill(0);S.ex.fill(0);S.res[1]={f:1000,w:1000,g:1000,s:1000};
+  S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.g.fill(0);S.wt.fill(0);S.ex.fill(0);S.civ[1]=0;S.res[1]={f:1000,w:1000,g:1000,s:1000};
   const a=addB(1,'tc',20,20,true),b=addB(1,'tc',28,20,true),node=addN('w',25,24,100);
   const command={type:'rally',entities:[a.netId,b.netId],point:{x:25.5,y:24.5},target:node.netId};
   const before=JSON.stringify(S.res),received=host.receive(packet('guest-session',1,1,6,command),'guest-session',2);

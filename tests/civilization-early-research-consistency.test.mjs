@@ -1846,3 +1846,69 @@ test('Danes AI selects Jomsvikings for hostile cavalry pressure',()=>{
  run("S.civ=[0,48];S.age=[2,2];S.tech=[{},{}];S.us=[];S.bs=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.res[1]={f:10000,w:10000,g:10000,s:10000};globalThis.aiTC=addB(1,'tc',8,8,true);globalThis.aiCastle=addB(1,'castle',20,8,true);globalThis.worker=addU(1,'vil',12,14);globalThis.aiContext={my:[worker],vil:[worker],arm:[],bl:[aiTC,aiCastle],tc:aiTC,R:S.res[1],humanArmy:[],humanShips:[],navalThreatCount:0,composition:{humanCav:6,humanRanged:0,humanSiege:0,humanInf:0},relicHunt:false};aiPlanMilitaryTraining(1,aiContext)");
  assert.equal(run('aiCastle.q[0].k'),'jomsviking');
 });
+
+test('Saxons build the northern roster, grant dropsites once and discount foot troops from owned finished centres',()=>{
+ const run=game();
+ run("S.civ=[49,0];S.age=[3,3];S.tech=[{},{}];globalThis.castle=addB(0,'castle',40,15,true);globalThis.range=addB(0,'rng',45,22,true);globalThis.dock=addB(0,'dock',50,24,true);globalThis.siege=addB(0,'siege',36,25,true)");
+ assert.equal(run("trOf(castle).includes('hearth')&&trOf(bar).includes('varangian')&&trOf(range).includes('mountedXbow')&&!trOf(range).includes('cavarch')&&!trOf(range).includes('hcan')"),true);
+ assert.equal(run("trOf(dock).includes('longship')&&trOf(dock).includes('catapultGalleon')&&trOf(dock).includes('hulk')&&!trOf(dock).includes('demo')"),true);
+ assert.deepEqual(snapshot(run,"unitTrainingCost(0,'hearth')"),{w:72,g:32});
+ assert.deepEqual(snapshot(run,"unitTrainingCost(0,'knight')"),snapshot(run,"U.knight.cost"));
+ assert.deepEqual(snapshot(run,"unitTrainingCost(0,'hearth',S.civ,S.tech,S.age,S.dip,{...S,bs:[tc]})"),{w:76,g:33});
+ assert.equal(run("CK_GAME_COMMANDS.buildingOptions({...S,bs:[castle]},0,castle).find(o=>o.type==='train'&&o.value==='hearth').cost.w"),76);
+ run("globalThis.drop=addB(0,'mill',25,30,true)");
+ assert.equal(run('S.res[0].f'),10035);assert.equal(run('S.res[0].s'),10010);
+ run('grantSaxonDropsite(drop)');
+ assert.equal(run('S.res[0].f'),10035);assert.equal(run('S.res[0].s'),10010);
+ assert.equal(run("saveG(false,'saxon_drop')&&loadG(false,'saxon_drop')"),true);
+ run("globalThis.drop=S.bs.find(b=>b.k==='mill');grantSaxonDropsite(drop)");
+ assert.equal(run('S.res[0].f'),10035);
+});
+
+test('Saxons Hearth Troop charge and Shield Wall preserve melee, save and reload behaviour',()=>{
+ const run=game();
+ run("S.civ=[49,0];S.age=[3,3];S.tech=[{ut49p:1},{}];globalThis.h=addU(0,'hearth',20,20);globalThis.archer=addU(1,'arc',27,20);globalThis.mate=addU(0,'mil',21,20);globalThis.distant=addU(0,'mil',25,25);h.tg=archer");
+ assert.equal(run('attackRange(h)'),9);
+ assert.equal(run('saxonShieldWallArmor(h)'),1);
+ assert.equal(run("combatArmor(h,'p')"),5);
+ run('hit(h,archer)');
+ assert.equal(run('S.pj.length'),1);
+ assert.equal(run('S.pj[0].a.hearthShot'),true);
+ assert.equal(run('attackRange(h)'),.9);
+ assert.equal(run('h.hearthReadyAt-S.t'),15);
+ assert.equal(run("saveG(false,'hearth_charge')&&loadG(false,'hearth_charge')"),true);
+ run("globalThis.h=S.us.find(a=>a.k==='hearth');globalThis.archer=S.us.find(a=>a.t===1&&a.k==='arc')");
+ assert.equal(run('S.pj[0].a.hearthShot'),true);
+ const hp=run('archer.hp');run('pjs(2)');assert.ok(run('archer.hp')<hp);
+ run('S.t+=15;h.tg=archer');
+ assert.equal(run('attackRange(h)'),9);
+});
+
+test('Saxons clerical recruitment, naval health and allied repair speed work on live units',()=>{
+ const run=game();
+ run("S.civ=[49,0];S.age=[3,3];S.tech=[{ut49:1},{}];globalThis.mon=addU(0,'mon',25,25);globalThis.monastery=addB(0,'monastery',25,15,true);globalThis.dock=addB(0,'dock',40,25,true);globalThis.ship=addU(0,'longship',42,28);globalThis.cat=addU(0,'catapultGalleon',43,28);ship.hp-=7");
+ assert.equal(run('conversionRange(mon,null)'),10);
+ assert.ok(Math.abs(run("trainRate(monastery,'mon')")-4/3)<1e-9);
+ assert.equal(run('mhp(ship)'),150);
+ assert.equal(run('mhp(cat)'),run('Math.round(U.catapultGalleon.hp*1.2)'));
+ assert.equal(run("research(dock,'eliteLongship')"),true);run('upB(dock,61)');
+ assert.equal(run('mhp(ship)'),156);
+ assert.equal(run('ship.hp'),149);
+ run("globalThis.worker=addU(1,'vil',9,13);globalThis.ownHouse=addB(1,'house',15,15,true);ownHouse.hp-=60;S.res[1].w=10000;S.dip=[['self','enemy'],['enemy','self']]");
+ const normal=run('repairBuildingWithResources(worker,ownHouse,1)');
+ run("ownHouse.hp-=60;S.dip=[['self','ally'],['ally','self']]");
+ const allied=run('repairBuildingWithResources(worker,ownHouse,1)');
+ assert.ok(Math.abs(allied/normal-1.25)<1e-9);
+});
+
+test('Saxons actual camp completion grants once and Castle Age tower base volley doubles',()=>{
+ const run=game();
+ run("S.civ=[49,0];S.age=[1,1];S.tech=[{},{}];S.vs.fill(1);globalThis.camp=addB(0,'lumber',20,25,false);globalThis.worker=addU(0,'vil',19.5,25.5);worker.o='b';worker.tg=camp;upU(worker,100)");
+ assert.equal(run('camp.done'),true);
+ assert.equal(run('S.res[0].f'),10035);
+ assert.equal(run('S.res[0].s'),10010);
+ run("globalThis.tower=addB(0,'tower',30,25,true);globalThis.enemy=addU(1,'mil',34,25);S.pj=[];upB(tower,1)");
+ assert.equal(run('S.pj.length'),1);
+ run('S.age[0]=2;S.pj=[];tower.cd=0;upB(tower,1)');
+ assert.equal(run('S.pj.length'),2);
+});

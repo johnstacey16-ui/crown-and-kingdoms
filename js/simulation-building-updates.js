@@ -92,7 +92,7 @@ const ak=b.k==='donjon'&&S.age[b.t]<1?null:B[b.k].atk;
  if(ak&&(b.k!=='dock'||dockArrows>0)&&(b.k!=='fchurch'||churchVillagers+churchRelics>0)){b.cd=(b.cd||0)-dt;if(b.cd<=0){const o={k:ak,t:b.t,x:b.x+b.s/2,y:b.y+b.s/2},e=foe(o,attackRange(o),b);if(e&&!e.q){const teutonInfantry=b.k==='castle'&&S.civ?.[b.t]===5&&S.tech[b.t]?.ut5;
  const yasama=b.k==='tower'&&S.civ?.[b.t]===11&&S.tech[b.t]?.ut11;
  const na=ak==='bta'?1:b.k==='dock'?dockArrows:b.k==='fchurch'?(churchVillagers?1:0)+Math.min(5,churchRelics):
-  1+(yasama?2:0)+Math.min(8,(b.cg||[]).filter(c=>c&&c.hp>0&&c.ld===b&&c.t===b.t&&U[c.k]&&((U[c.k].rng>2&&U[c.k].dmg>3)||(teutonInfantry&&INFARM.has(c.k)))).length);
+  1+(S.civ?.[b.t]===49&&S.age?.[b.t]>=2&&['tower','castle'].includes(b.k)?1:0)+(yasama?2:0)+Math.min(8,(b.cg||[]).filter(c=>c&&c.hp>0&&c.ld===b&&c.t===b.t&&U[c.k]&&((U[c.k].rng>2&&U[c.k].dmg>3)||(teutonInfantry&&INFARM.has(c.k)))).length);
  if(b.k==='tower'&&S.civ?.[b.t]===42&&S.tech[b.t].ut42)o.svanPiercing=true;
  for(let q=0;q<na;q++){
   // Fan the bonus arrows out from the battlements. Target selection and
@@ -200,9 +200,10 @@ function applyTechnologyUnitStats(b,e){
    }
    T0.hpb[q]=(T0.hpb[q]||0)+amount;
    const gain=amount+(viking?vikingInfantryBonus(q,b.t)-prior:0)+(frank?frankMountedHealthBonus(q,b.t)-priorFrank:0);
+   const saxonGain=q==='longship'&&S.civ?.[b.t]===49&&e===TE.eliteLongship?Math.round(amount*.2):0;
    for(const x of S.us){
     if(q==='kipchak'&&x.mercKipchak&&e===TE.eliteKipchak)continue;
-    if(x.t===b.t&&x.k===q&&x.hp>0)x.hp+=gain;
+    if(x.t===b.t&&x.k===q&&x.hp>0)x.hp+=gain+saxonGain;
    }
   }
  }
