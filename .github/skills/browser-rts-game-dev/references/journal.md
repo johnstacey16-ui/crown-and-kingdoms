@@ -133,15 +133,11 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · Demolition dc63a2f.
 
-2026-12-31 · Naval University/economy 18415d3.
+2026-12-31 · Naval 18415d3.
 
 2026-12-31 · Fleet rollout lesson archived at 67fec98ea529f352782293d254087c7fb3386dcb.
 
-2026-12-31 · Artillery 54a00e0.
-
-2026-12-31 · Civic 3fd2d87.
-
-2026-12-31 · Intelligence 16b3261.
+2026-12-31 · 54a00e0 artillery, 3fd2d87 civic, 16b3261 intelligence.
 
 2026-12-31 · f139770 wildlife.
 
@@ -155,4 +151,5 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · M22 Forest Gate 38c822b; 363.5s.
 2026-12-31 · M23 Winter Sound 195269c; 300s.
 2026-12-31 · M24 Beacon Passage 1f1d0e8; 237.5s.
-2026-12-31 · M25 Varangian Oath, paid reforms and siege; 274.5s.
+2026-12-31 · M25 Varangian Oath 8fec88e; 274.5s.
+2026-12-31 · M26 Granaries: paid Wei research and defence; 300s.
