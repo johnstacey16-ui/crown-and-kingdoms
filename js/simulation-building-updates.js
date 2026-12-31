@@ -102,6 +102,7 @@ if(b.rs){b.rs.t-=dt*(typeof buildingResearchRate==='function'?buildingResearchRa
  if(S.civ?.[b.t]===0&&S.age[b.t]===1){
   for(const u of S.us)if(u.t===b.t&&u.hp>0)u.hp+=frankMountedHealthBonus(u.k,b.t,S,1,u.mercKipchak);
  }
+ if(S.civ?.[b.t]===45)for(const u of S.us)if(u.t===b.t&&u.hp>0)u.hp+=mapucheInfantryHealthBonus(u.k,b.t)-mapucheInfantryHealthBonus(u.k,b.t,S,S.age[b.t]-1);
  if(S.civ?.[b.t]===7){
   for(const u of S.us)if(u.t===b.t&&u.hp>0&&INFARM.has(u.k))
    u.hp+=vikingInfantryBonus(u.k,b.t)-vikingInfantryBonus(u.k,b.t,S,S.age[b.t]-1);

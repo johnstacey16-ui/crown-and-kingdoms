@@ -215,7 +215,7 @@ function automaticFarmAllowed(){
 }
 function tryAutomaticFarm(u){
  if(!automaticFarmAllowed()||!u||u.t!==0||u.k!=='vil'||u.hp<=0||u.ld||u.retreating)return false;
- if(S.civ?.[0]===21&&buildingUnlock('farm',0,S).state!=='available')return false;
+ if(settlementCivilization(S.civ?.[0])&&buildingUnlock('farm',0,S).state!=='available')return false;
  const centres=(S.bs||[]).filter(b=>b&&b.t===0&&b.done&&b.hp>0&&(b.k==='tc'||b.k==='mill'||b.k==='folwark'||b.k==='settlement')&&
   Math.hypot(b.x+b.s/2-u.x,b.y+b.s/2-u.y)<=24)
   .sort((a,b)=>Math.hypot(a.x+a.s/2-u.x,a.y+a.s/2-u.y)-
@@ -346,9 +346,9 @@ const hpbF=(t,k,v)=>{const T0=S.tech[t];T0.hpb=T0.hpb||{};T0.hpb[k]=(T0.hpb[k]||
 function civilizationBuildingAllowed(kind,team,civs=S?.civ){
  const d=B[kind],id=civs?.[team];return !!d&&
   !(kind==='mill'&&id===35)&&
-  !(id===21&&['mill','mine','lumber'].includes(kind))&&
+  !(settlementCivilization(id)&&['mill','mine','lumber'].includes(kind))&&
   !(kind==='house'&&id===17)&&
-  !(kind==='stable'&&[19,20,21].includes(id))&&
+  !(kind==='stable'&&[19,20,21,45].includes(id))&&
   !(kind==='monastery'&&(id===41||id===42))&&
   !(('lumber'===kind||'mine'===kind)&&(id===41||id===42))&&
   (!Number.isInteger(d.onlyCiv)||id===d.onlyCiv)&&
@@ -364,16 +364,16 @@ function cumanFeudalTownCentreLimit(team,world=S){
 }
 function buildingUnlock(kind,team,world=S){
  const d=B[kind],civs=world?.civ,id=civs?.[team];
- const age=(id===17||id===21)&&kind==='outpost'?0:id===31&&(kind==='tc'||kind==='siege')?1:Number.isInteger(d?.age)?d.age:0;
+ const age=(id===17||settlementCivilization(id))&&kind==='outpost'?0:id===31&&(kind==='tc'||kind==='siege')?1:Number.isInteger(d?.age)?d.age:0;
  const donjonAccess=id===34&&['rng','stable'].includes(kind)&&
   world?.bs?.some(b=>b?.t===team&&b.k==='donjon'&&b.done&&b.hp>0);
- const pre=id===12||donjonAccess?null:kind==='farm'?(id===35?'folwark':id===21?'settlement':'mill'):d?.req||null;
+ const pre=id===12||donjonAccess?null:kind==='market'&&id===45?'settlement':kind==='farm'?(id===35?'folwark':settlementCivilization(id)?'settlement':'mill'):d?.req||null;
  const reason=!d?'Building unavailable':
   !civilizationBuildingAllowed(kind,team,civs)?
    (kind==='house'&&id===17?'Build Camp Outposts instead of Houses':
     kind==='stable'?'This civilization does not build Stables':
-    id===21&&['mill','mine','lumber'].includes(kind)?'Build a Settlement instead':
-    kind==='settlement'?'Only Incas can construct a Settlement':
+    settlementCivilization(id)&&['mill','mine','lumber'].includes(kind)?'Build a Settlement instead':
+    kind==='settlement'?'Only Incas and Mapuche can construct a Settlement':
     kind==='donjon'?'Only Sicilians can construct a Donjon':
     kind==='folwark'?'Only Poles can construct a Folwark':
     kind==='mill'&&id===35?'Poles build Folwarks instead of Mills':
@@ -509,6 +509,7 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  // AoE2 Archery Range recruits Archer until the Crossbowman tech replaces it.
  // Do not expose the legacy standalone Crossbowman before it is researched.
  if(b.k==='rng')return eligible.filter(k=>k!=='arc'&&k!=='xbow').concat(techs?.[b.t]?.xbow?'xbow':'arc');
+ if(b.k==='siege'&&civs?.[b.t]===45)return eligible.filter(k=>!['bomb','houfnice'].includes(k));
  if(b.k==='siege')return civs?.[b.t]===36&&techs?.[b.t]?.houfniceUpgrade?
   [...eligible.filter(k=>k!=='bomb'),'houfnice']:eligible.filter(k=>k!=='houfnice');
  if(b.k==='stable'&&civs?.[b.t]===39){
@@ -525,24 +526,26 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  }
  // Anarchy unlocks the real Huskarl production option in Gothic Barracks.
  // This same trainability policy is shared by AI, solo and network validation.
+ if(b.k==='settlement')return civs?.[b.t]===45?eligible:[];
+ if(civs?.[b.t]===45&&b.k==='stable')return [];
  if(b.k==='bar'){
   if([19,20].includes(civs?.[b.t])){
    const upgraded=techs?.[b.t]?.eagleWarrior||techs?.[b.t]?.eliteEagle;
    return eligible.filter(k=>k!=='legionary'&&k!==(upgraded?'eagleScout':'eagle'));
   }
-  if(civs?.[b.t]===21)return eligible.filter(k=>k!=='mil'&&k!=='legionary');
+  if(settlementCivilization(civs?.[b.t]))return eligible.filter(k=>k!=='mil'&&k!=='legionary');
   if(civs?.[b.t]===40)return techs?.[b.t]?.legionaryUpgrade?
     [...eligible.filter(k=>k!=='mil'),'legionary']:eligible.filter(k=>k!=='legionary');
   if(civ?.n!=='Goths'||!techs?.[b.t]?.ut18)return eligible.filter(k=>k!=='legionary');
 }
  if(b.k==='bar'&&civ?.n==='Goths'&&techs?.[b.t]?.ut18)return [...new Set([...eligible.filter(k=>k!=='legionary'),civ.uu])];
  // Castles cannot independently create foot Crossbowmen; scripted units may still exist.
- if(b.k==='castle')return c?[...new Set([...eligible.filter(k=>k!=='xbow'),c.uu,
+ if(b.k==='castle')return c?[...new Set([...eligible.filter(k=>k!=='xbow'&&(civs?.[b.t]!==45||k!=='knight')),c.uu,
   ...(mercenaryKipchakAvailable(b,civs,techs,dip)?['mercKipchak']:[])])]:eligible.filter(k=>k!=='xbow');
  // Chemistry is a real training prerequisite, also for authenticated peers.
  if(b.k==='dock'){
   const id=civs?.[b.t];
-  return eligible.filter(k=>(id!==26||k!=='demo')&&
+  return eligible.filter(k=>(id!==45||k!=='cgal')&&(id!==26||k!=='demo')&&
    (k!=='cgal'||!DROMON_CIVILIZATIONS.includes(id)&&!!techs?.[b.t]?.chem));
  }
  return eligible;
@@ -556,6 +559,7 @@ const trOf=(b,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip)=>{
  * x: Crossbowman unit ID 24; a: Arbalester unit ID 492; t: Thumb Ring tech ID 437.
  * This controls only these three verified techs; other faction parity is open. */
 const CIV_ARCHERY_RESEARCH=Object.freeze({
+ 'Mapuche':'x',
  'Franks':'x',
  'Britons':'xa',
  'Mongols':'xat',
@@ -607,6 +611,7 @@ const CIV_ARCHERY_RESEARCH=Object.freeze({
 // Hussar u: unit 441 / upgrade 428 in the same pinned source.
 // Persians use the separately gated Savar upgrade, not the Paladin capability.
 const CIV_CORE_MILITARY=Object.freeze({
+ 'Mapuche':'phe',
  'Franks':'mltcphvaeskd',
  'Britons':'mltcphvaesk',
  'Mongols':'mltcpvaesku',
@@ -655,6 +660,7 @@ const CIV_CORE_MILITARY=Object.freeze({
  * completes; newly requested forbidden research is rejected.
  */
 const CIV_FIELD_RESEARCH=Object.freeze({
+ 'Mapuche':'',
  'Franks':'h','Britons':'rh','Mongols':'rbh','Byzantines':'rh',
  'Persians':'bh','Teutons':'b','Celts':'h','Vikings':'r',
  'Saracens':'rbh','Turks':'rbh','Chinese':'rbh','Japanese':'rbh',
@@ -685,6 +691,7 @@ const FIELD_RESEARCH_KEYS=Object.freeze({atkR2:'r',blood:'b',husb:'h'});
  * Only new research is filtered; legacy in-flight work remains loadable.
  */
 const CIV_MONASTERY_RESEARCH=Object.freeze({
+ 'Mapuche':'dfhastm',
  'Franks':'dfhsvbitm',
  'Britons':'dfsvbitm',
  'Mongols':'dfhavm',
@@ -733,6 +740,7 @@ const MONASTERY_RESEARCH_KEYS=Object.freeze({devotion:'d',faith:'f',heresy:'h',r
  * needs an independent verification before changing legacy saved research.
  */
 const CIV_UNIVERSITY_RESEARCH=Object.freeze({
+ 'Mapuche':'mscbh',
  'Franks':'msgfcbh',
  'Britons':'msgkfcbh',
  'Mongols':'mgfcbh',
@@ -776,7 +784,7 @@ const CIV_UNIVERSITY_RESEARCH=Object.freeze({
 const SIEGE_ENGINEERS_CIVS=new Set([
  'Franks','Britons','Mongols','Teutons','Celts','Vikings','Saracens','Japanese','Khmer',
  'Hindustanis','Slavs','Aztecs','Incas','Ethiopians','Koreans','Magyars','Portuguese','Burmese',
- 'Vietnamese','Bulgarians','Tatars','Sicilians','Poles','Bohemians','Bengalis','Romans','Georgians','Berbers','Malay'
+ 'Vietnamese','Bulgarians','Tatars','Sicilians','Poles','Bohemians','Bengalis','Romans','Georgians','Berbers','Malay','Mapuche'
 ]);
 const UNIVERSITY_RESEARCH_KEYS=Object.freeze({mas:'m',slit:'s',gtow:'g',keep:'k',fw:'f',chem:'c',ballistics:'b',murderHoles:'h'});
 /* DE build 185872, SiegeEngineers tech tree blob
@@ -787,6 +795,7 @@ const UNIVERSITY_RESEARCH_KEYS=Object.freeze({mas:'m',slit:'s',gtow:'g',keep:'k'
  * separately modeled by CIV_MELEE_RESEARCH below.
  */
 const CIV_BLACKSMITH_RESEARCH=Object.freeze({
+ 'Mapuche':'ir',
  'Franks':'irc',
  'Britons':'irc',
  'Mongols':'irc',
@@ -835,6 +844,7 @@ const BLACKSMITH_RESEARCH_KEYS=Object.freeze({armI:'i',armR:'r',armC:'c'});
  * Keep old paid/finished saves loadable; only new requests are gated.
  */
 const CIV_INFANTRY_ARMOR_RESEARCH=Object.freeze({
+ 'Mapuche':'cp',
  'Franks':'cp',
  'Britons':'cp',
  'Mongols':'cp',
@@ -883,6 +893,7 @@ const INFANTRY_ARMOR_RESEARCH_KEYS=Object.freeze({armI2:'c',armI3:'p'});
  * Only new purchases are gated; old queued saves remain loadable.
  */
 const CIV_ARCHER_ARMOR_RESEARCH=Object.freeze({
+ 'Mapuche':'lr',
  'Franks':'l',
  'Britons':'lr',
  'Mongols':'l',
@@ -932,6 +943,7 @@ const ARCHER_ARMOR_RESEARCH_KEYS=Object.freeze({armR2:'l',armR3:'r'});
  * remains covered by CIV_BLACKSMITH_RESEARCH (armC).
  */
 const CIV_CAVALRY_ARMOR_RESEARCH=Object.freeze({
+ 'Mapuche':'',
  'Franks':'cp',
  'Britons':'cp',
  'Mongols':'c',
@@ -977,6 +989,7 @@ const CAVALRY_ARMOR_RESEARCH_KEYS=Object.freeze({armC2:'c',armC3:'p'});
  * Byzantines, Malians and Koreans lack Blast Furnace.
  */
 const CIV_MELEE_RESEARCH=Object.freeze({
+ 'Mapuche':'fib',
  'Franks':'fib',
  'Britons':'fib',
  'Mongols':'fib',
@@ -1032,7 +1045,7 @@ const GAMBESONS_CIVS=new Set(['Armenians','Aztecs','Bengalis','Britons','Bulgari
 const NO_SQUIRES=new Set(['Celts','Gurjaras','Khmer','Magyars','Portuguese']);
 const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civs})=>{
  const index=civs?.[b.t],c=Number.isInteger(index)?CIV[index]:null;
- const l=(B[b.k]?.rs||[]).filter(k=>(!TE[k]?.miningResource||civilizationBuildingAllowed(b.k,b.t,civs))&&(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index))&&
+ const l=(B[b.k]?.rs||[]).filter(k=>(index!==45||!['siegeOnager','paladin','eliteCgal'].includes(k))&&(b.k!=='settlement'||index===45||!['pike','halb','elsk'].includes(k))&&(!TE[k]?.miningResource||civilizationBuildingAllowed(b.k,b.t,civs))&&(k!=='guilds'||!GUILDS_EXCLUSIONS.has(c?.n))&&(k!=='eliteCgal'||!DROMON_CIVILIZATIONS.includes(index))&&
   (k!=='bombardTower'||BOMBARD_TOWER_CIVILIZATIONS.includes(index))&&
   (k!=='squires'||!NO_SQUIRES.has(c?.n))&&
   (k!=='arson'||index!==18&&index!==40)&&
@@ -1074,7 +1087,7 @@ const rsOf=(b,civs=S?.civ,world=typeof S!=='undefined'&&civs===S?.civ?S:{civ:civ
   if(k==='eliteGenitour')return !!world?.tech?.[b.t]?.eliteGenitour||alliedCivilizationIds(b.t,world).includes(43);
   if(index===44&&k==='heavyCavArch')return false;
   if((k==='heavyMountedXbow'||k==='cranequins')&&!TE[k].civilizations.includes(index))return false;
-  const upgradeUnit={eagleWarrior:'eagleScout',champiRunner:'champi',champiWarrior:'champi',eliteChampi:'champi',eliteFireLancer:'fireLancer',heavyRocketCart:'rocketCart',heavyMountedXbow:'mountedXbow',cranequins:'mountedXbow',warHulk:'hulk',carrack:'hulk',wingedHussar:'winged',hcamel:'camel',eliteEagle:'eagle',eliteVarangian:'varangian',heavyCavArch:'cavarch',eliteTurtle:'turtle',eliteCaravel:'caravel',eliteLongship:'longship',heavyBatele:'batele',eliteShrivamsha:'shrivamsha',eliteSteppe:'steppe'}[k];
+  const upgradeUnit={eliteBolas:'bolas',eagleWarrior:'eagleScout',champiRunner:'champi',champiWarrior:'champi',eliteChampi:'champi',eliteFireLancer:'fireLancer',heavyRocketCart:'rocketCart',heavyMountedXbow:'mountedXbow',cranequins:'mountedXbow',warHulk:'hulk',carrack:'hulk',wingedHussar:'winged',hcamel:'camel',eliteEagle:'eagle',eliteVarangian:'varangian',heavyCavArch:'cavarch',eliteTurtle:'turtle',eliteCaravel:'caravel',eliteLongship:'longship',heavyBatele:'batele',eliteShrivamsha:'shrivamsha',eliteSteppe:'steppe'}[k];
   return !upgradeUnit||REGIONAL_UNIT_ACCESS.some(rule=>rule.unit===upgradeUnit&&
    rule.buildings.includes(b.k)&&rule.civilizations.includes(index));
  });

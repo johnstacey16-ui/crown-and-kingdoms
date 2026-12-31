@@ -288,6 +288,7 @@
         if(overview&&mode!=='military')for(const center of view.battlefield.startingEnemyTownCenters||[]){
           drawStartingTownCenterMarker(context,center.x*sx,center.y*sy,5);
         }
+        if(overview&&mode!=='economy')for(const castle of view.battlefield.revealedEnemyCastles||[])drawStartingTownCenterMarker(context,castle.x*sx,castle.y*sy,6);
         if(overview&&mode==='all')for(const relic of view.battlefield.startingRelics||[]){
           drawRelicMapMarker(context,relic.x*sx,relic.y*sy,5,true);
         }

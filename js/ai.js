@@ -80,7 +80,7 @@ aiDisengageDamagedWarships(my,hostileFleet);
 aiAssignCannonTargets(t,galleys);
 aiAssignWarshipTargets(t,tc,galleys,hostileShips);
 if(vil.length>=7&&S.bs.filter(b=>b.t===t&&b.k==='bar'&&b.hp>0).length<1+(arm.length>=8)+(arm.length>=16))aiBuild(vil,'bar',t);else if(cnt('bar')&&vil.length>=10&&cnt('rng')<1+(arm.length>=12)&&(arm.length>=4))aiBuild(vil,'rng',t);
- if(S.civ?.[t]===21){
+ if(settlementCivilization(S.civ?.[t])){
   if(vil.length>=6&&cnt('settlement')<1+(S.t>650)+(S.t>1300))aiNear(vil,'settlement',['w','g','s','f'],t);
  }else if([41,42].includes(S.civ?.[t])){
   if(vil.length>=6&&cnt('mule')<1+(S.t>650)+(S.t>1300))aiNear(vil,'mule',['w','g','s'],t);

@@ -10,13 +10,13 @@ function ageRequirements(t,world=S){
 }
 function agePrerequisiteKinds(t,world=S){
  const age=world.age[t],needs=AG[age+1]?.needs||[];
- if(age===0&&world.civ?.[t]===21)return ['settlement','bar','dock'];
+ if(age===0&&settlementCivilization(world.civ?.[t]))return ['settlement','bar','dock'];
  return age===1&&world.civ?.[t]===31?[...needs,'siege']:needs;
 }
 // Use the requesting team's world for both projected menus and actual payment.
 function ageAdvanceOffer(team,world=S){
  const target=world.age[team]+1,entry=AG[target];
- if(target===1&&world.civ?.[team]===21)return {...entry,single:'settlement'};
+ if(target===1&&settlementCivilization(world.civ?.[team]))return {...entry,single:'settlement'};
  if(entry?.cost&&world.civ?.[team]===15)
   return {...entry,cost:Object.fromEntries(Object.entries(entry.cost).map(([r,n])=>[r,Math.round(n*.85)]))};
  if(target!==3||world.civ?.[team]!==3)return entry;

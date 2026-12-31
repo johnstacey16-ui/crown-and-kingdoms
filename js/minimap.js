@@ -29,6 +29,12 @@ function startingEnemyTownCenters(world,team,sight,width){
  return (world.startingTownCenters||[]).filter(({t,x,y})=>t!==team&&
   (world.dip?.[team]?.[t]??'enemy')==='enemy'&&!sight[Math.floor(y)*width+Math.floor(x)]);
 }
+function revealedEnemyCastles(world,team,sight,width){
+ if(world.civ?.[team]!==45)return [];
+ return (world.bs||[]).filter(b=>b.k==='castle'&&b.done&&b.hp>0&&b.t!==team&&
+  (world.dip?.[team]?.[b.t]??'enemy')==='enemy').map(b=>({x:b.x+b.s/2,y:b.y+b.s/2}))
+  .filter(({x,y})=>!sight[Math.floor(y)*width+Math.floor(x)]);
+}
 function drawStartingTownCenterMarker(context,x,y,size){
  context.strokeStyle='#f08276';context.lineWidth=1.5;
  context.strokeRect(x-size,y-size,size*2,size*2);
@@ -49,6 +55,9 @@ for(const u of S.us)if(vis(u)&&!u.ld&&mmOk(u.k,0)){const P=w2m(r,u.x,u.y);X.fill
 if(mmM!==2)for(const center of startingEnemyTownCenters(S,0,S.vs,W)){
  const [x,y]=w2m(r,center.x,center.y);
  drawStartingTownCenterMarker(X,x,y,3+big);
+}
+if(mmM!==1)for(const center of revealedEnemyCastles(S,0,S.vs,W)){
+ const [x,y]=w2m(r,center.x,center.y);drawStartingTownCenterMarker(X,x,y,4+big);
 }
 if(mmM===0){
  for(const relic of startingRelicMarkers(S,0,S.vs,W)){
