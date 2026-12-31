@@ -247,13 +247,13 @@ test('Greywatch spawns its full declared army and keeps the enemy stronghold int
  assert.equal(vm.runInContext("CAMP[9].goals.find(g=>g.id==='relay').optional",sandbox),true);
 });
 
-test('twenty-six campaigns have unique playable mission names and deterministic mission seeds',()=>{
+test('twenty-seven campaigns have unique playable mission names and deterministic mission seeds',()=>{
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
  vm.runInContext(source,sandbox);
  const missions=Array.from(vm.runInContext('CAMP.map(m=>({title:m.t,seed:m.seed}))',sandbox),
   m=>({title:m.title,seed:m.seed}));
- assert.equal(missions.length,26);
+ assert.equal(missions.length,27);
  assert.ok(missions.every(m=>typeof m.title==='string'&&m.title.trim()===m.title&&m.title.length>0),'titles must not be blank or padded');
  assert.equal(new Set(missions.map(m=>m.title)).size,missions.length,'campaign menu must distinguish all missions by name');
  assert.ok(missions.every(m=>Number.isSafeInteger(m.seed)&&m.seed>0),'mission seeds are deterministic positive integers');
@@ -266,6 +266,7 @@ test('twenty-six campaigns have unique playable mission names and deterministic 
  assert.equal(missions[23].title,'The Beacon Passage');
  assert.equal(missions[24].title,'The Varangian Oath');
  assert.equal(missions[25].title,'The Northern Granaries');
+ assert.equal(missions[26].title,'The Mountain Arsenal');
 });
 
 test('coastal campaign maps retain legal land-reachable Dock sites after exploration',()=>{
@@ -519,7 +520,7 @@ test('a completed one-time objective stays recorded when its wording starts with
 test('campaign milestones stay one-shot except explicit Blackwood living fortifications and existing sustained goals',()=>{
  const {source,sandbox}=headlessGame();vm.createContext(sandbox);
  vm.runInContext(source+';globalThis.liveGoals=CAMP.flatMap((sc,i)=>sc.goals.filter(g=>g.sustained===true).map(g=>[i,g.id]));',sandbox);
- assert.deepEqual(JSON.parse(JSON.stringify(sandbox.liveGoals)),[[0,'v'],[3,'r'],[6,'t'],[6,'a'],[11,'relics'],[12,'fleet'],[12,'army'],[13,'relics'],[15,'tower'],[15,'wall'],[16,'fleet'],[18,'towers'],[18,'army'],[19,'settlement'],[19,'kona'],[19,'bolas'],[20,'monastery'],[20,'relics'],[20,'temple'],[20,'guecha'],[21,'blackwood'],[21,'ibirapema'],[22,'dock'],[22,'fleet'],[22,'warriors'],[22,'fishers'],[23,'dock'],[23,'towers'],[23,'hearth'],[23,'fleet'],[24,'jarls'],[24,'guards'],[25,'workers'],[25,'tigers'],[25,'raiders']]);
+ assert.deepEqual(JSON.parse(JSON.stringify(sandbox.liveGoals)),[[0,'v'],[3,'r'],[6,'t'],[6,'a'],[11,'relics'],[12,'fleet'],[12,'army'],[13,'relics'],[15,'tower'],[15,'wall'],[16,'fleet'],[18,'towers'],[18,'army'],[19,'settlement'],[19,'kona'],[19,'bolas'],[20,'monastery'],[20,'relics'],[20,'temple'],[20,'guecha'],[21,'blackwood'],[21,'ibirapema'],[22,'dock'],[22,'fleet'],[22,'warriors'],[22,'fishers'],[23,'dock'],[23,'towers'],[23,'hearth'],[23,'fleet'],[24,'jarls'],[24,'guards'],[25,'workers'],[25,'tigers'],[25,'raiders'],[26,'commander'],[26,'guards'],[26,'barrage']]);
 });
 
 test('scripted construction resumes the same paid foundation after its builder is lost',()=>{
@@ -736,5 +737,30 @@ test('Northern Granaries pays Wei economic research, grants real villagers, and 
  assert.equal(run('cmp.i'),25);assert.equal(run('cmp.d.tuntian'),1);
  run("for(const u of aliveUnits(0,'xianbei'))u.hp=0;for(let i=0;i<15;i++)cmpTick(1/30)");
  assert.equal(run('!!cmp.d.raiders'),false);
+ run('tcOf(0).hp=0;cmpTick(1)');assert.equal(run('S.over'),'lose');
+});
+
+test('Mountain Arsenal requires paid Bolt Magazine, real Liu Bei production and two living barrage-mode chariots',()=>{
+ const {source,sandbox}=headlessGame();vm.createContext(sandbox);vm.runInContext(source+';startScenario(26);globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ assert.equal(run('S.civ.join()'),'53,55');assert.equal(run('CAMP[26].goals.every(g=>!g.ok())'),true);
+ run("globalThis.home=tcOf(0);globalThis.castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done);globalThis.siege=put(0,'siege',home.x+6,home.y+6);globalThis.gold=S.res[0].g");
+ assert.equal(run("trOf(castle).includes('liuBei')&&trOf(castle).includes('whiteFeather')&&trOf(siege).includes('warChariot')"),true);
+ assert.equal(run("research(castle,'ut53p')"),true);assert.ok(run('S.res[0].g<gold'));
+ assert.equal(run("CAMP[26].goals.find(g=>g.id==='magazine').ok()"),false);
+ run('upB(castle,TE.ut53p.t+1)');
+ assert.equal(run("train(castle,'liuBei')&&train(siege,'warChariot')"),true);
+ assert.equal(run("train(castle,'liuBei')"),false,'hero is not duplicable in the same queue');
+ run("upB(castle,U.liuBei.t+1);upB(siege,U.warChariot.t+1);grp(0,'whiteFeather',3);grp(0,'warChariot',1)");
+ assert.equal(run("aliveUnits(0,'liuBei').length"),1);
+ assert.equal(run("CAMP[26].goals.find(g=>g.id==='barrage').ok()"),false);
+ assert.equal(run("orderChariotMode(aliveUnits(0,'warChariot'),'barrage',0)"),true);
+ run('cmpTick(75);for(let i=0;i<14;i++)cmpTick(1/30)');
+ assert.equal(run('cmp.d.barrage'),1);assert.equal(run('cmp.d.commander'),1);
+ assert.equal(run("saveG(false,'mountain-arsenal')&&loadG(false,'mountain-arsenal')"),true);
+ assert.equal(run("aliveUnits(0,'warChariot').every(u=>u.chariotMode==='barrage')"),true);
+ assert.equal(run("orderChariotMode([aliveUnits(0,'warChariot')[0]],'focus',0)"),true);
+ run('for(let i=0;i<15;i++)cmpTick(1/30)');
+ assert.equal(run('!!cmp.d.barrage'),false,'switching stance revokes the living objective');
  run('tcOf(0).hp=0;cmpTick(1)');assert.equal(run('S.over'),'lose');
 });

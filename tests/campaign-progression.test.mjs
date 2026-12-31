@@ -19,9 +19,9 @@ test('campaign arcs define the actual mission progression order', () => {
   assert.ok(arcOrder, 'The named campaign arcs must remain identifiable');
   const ids = [...arcOrder.matchAll(/ids:\[([0-9,]+)\]/g)]
     .flatMap((match) => match[1].split(',').map(Number));
-  assert.deepEqual(ids, [0, 1, 2, 3, 4, 5, 8, 6, 7, 9, 10, 11, 12, 13, 14, 15, 18, 16, 17, 19, 20, 21, 22, 23, 24, 25],
+  assert.deepEqual(ids, [0, 1, 2, 3, 4, 5, 8, 6, 7, 9, 10, 11, 12, 13, 14, 15, 18, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26],
     'Natural mission progression must follow the displayed arc sequence, not raw array order');
-  assert.equal(new Set(ids).size, 26, 'Each of the 26 missions must occur once in the progression');
+  assert.equal(new Set(ids).size, 27, 'Each of the 27 missions must occur once in the progression');
 });
 
 test('mission completion follows the next item in the campaign arc', () => {
@@ -39,7 +39,7 @@ test('mission completion follows the next item in the campaign arc', () => {
 
 test('campaign-list lock rules use the filtered previous mission in the same arc', () => {
   assert.match(html,
-    /const CAMP_ARCS=\[\{n:'The Crown of Ashford',ids:\[0,1,2,3,4,5,8\]\},\{n:'Frontier Wars',ids:\[6,7\]\},\{n:'The Royal Campaign',ids:\[9,10,11\]\},\{n:'Coastal War',ids:\[12,13,14\]\},\{n:'Northern March',ids:\[15,18\]\},\{n:'The Causeway Campaign',ids:\[16,17\]\},\{n:'The Southern Frontier',ids:\[19,20,21\]\},\{n:'The Northern Seas',ids:\[22,23,24\]\},\{n:'The River Kingdoms',ids:\[25\]\}\]/,
+    /const CAMP_ARCS=\[\{n:'The Crown of Ashford',ids:\[0,1,2,3,4,5,8\]\},\{n:'Frontier Wars',ids:\[6,7\]\},\{n:'The Royal Campaign',ids:\[9,10,11\]\},\{n:'Coastal War',ids:\[12,13,14\]\},\{n:'Northern March',ids:\[15,18\]\},\{n:'The Causeway Campaign',ids:\[16,17\]\},\{n:'The Southern Frontier',ids:\[19,20,21\]\},\{n:'The Northern Seas',ids:\[22,23,24\]\},\{n:'The River Kingdoms',ids:\[25,26\]\}\]/,
     'Arc groupings must remain explicit and consistent');
   assert.match(html,
     /locked=j>0&&!done\[ids\[j-1\]\]/,
@@ -51,7 +51,7 @@ test('campaign-list lock rules use the filtered previous mission in the same arc
 
 test('destroy-castle objectives ignore destroyed castle records', () => {
   const castleGoals = html.split('\n').filter(line => /t:'(?:Destroy the enemy Castle|Destroy Tidewatch Castle)'/.test(line));
-  assert.equal(castleGoals.length, 6, 'All six castle-destruction objectives must remain covered');
+  assert.equal(castleGoals.length, 7, 'All seven castle-destruction objectives must remain covered');
   for (const goal of castleGoals) {
     assert.match(goal, /b\.hp>0/, 'A castle with zero health must count as destroyed even if its record remains in S.bs');
   }

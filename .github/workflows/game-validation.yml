@@ -18,7 +18,7 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 30 # Covers explicit one-off 26-mission verification; normal pushes remain quick.
+    timeout-minutes: 30 # Covers explicit one-off 27-mission verification; normal pushes remain quick.
     steps:
       # A merged PR from the permanent development branch can be auto-deleted
       # by GitHub. Production PRs must use disposable release/* branches.
@@ -50,8 +50,8 @@ jobs:
         env:
           CK_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: node scripts/verify-campaign-opt-ins.mjs
-      # Full campaign acceptance remains a separate, explicitly requested 26-mission gate.
-      - name: Verify all twenty-six complete scripted campaign playthroughs (explicit opt-in only)
+      # Full campaign acceptance remains a separate, explicitly requested 27-mission gate.
+      - name: Verify all twenty-seven complete scripted campaign playthroughs (explicit opt-in only)
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[verify-campaign-matrix]')
         run: node scripts/run-checks.mjs --campaigns
 
@@ -97,7 +97,7 @@ jobs:
           node tests/civilization-bengali-ratha.test.mjs
           node tests/civilization-gurjara-camel.test.mjs
           node tests/network-battlefield-live.test.mjs
-      - name: Audit all twenty-six campaign goal predicates without scripted playthroughs
+      - name: Audit all twenty-seven campaign goal predicates without scripted playthroughs
         env:
           CK_SKIP_CAMPAIGN: '1'
         run: node tests/simulation-smoke.test.mjs
