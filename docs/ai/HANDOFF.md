@@ -2,7 +2,56 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
-## Medium repeat · 31 December 2026 · Passive edge scrolling fix in development
+## Development experiment · 31 December 2026 · Background tint preparation
+
+The tick 128 figure 99.7% describes occupancy of the troop tint pixel budget. No cache hit rate or GPU limit can be inferred. The long unattributed interval is a timing residual, not a GPU measurement.
+
+After release, compare Medium default with `?battleSize=medium&battleWarmup=defer`. The latter skips roster tint and prediction processing only during fixture play. Paused preparation, required recovery, procedural sprite preparation and demand rendering stay enabled. Use matching settings, same delay before Resume and fresh Edge starts, alternating modes. Check Play tint warmup, attempts, creations and reads by stage. Warm time includes procedural work. If control has no speculative work the comparison is inconclusive.
+
+Compare the largest untracked gap through tick 180 and its five-frame history, then later stages through 600 for displaced stalls. Each interval belongs to the frame ending at the next callback. A pending draw at loss lacks a completed interval. Track observed interruptions separately. Require repeated evidence before adopting any default change.
+
+## Xbox Medium retest after #329 · 31 December 2026
+
+Owner reported one interruption. Only the world canvas logged loss and restoration at tick 135, 548 ms between events. This interval excludes any additional delay before gameplay resumed. No HUD loss logged. Both WebGL probes identified SraKmd_arden. Camera (-800, 1642.5) held from the first sample through all checkpoints. Queued units 76/65/38, resources 18/22/24. No empty queues in this run. Late stage 44 frames in 15950.1 ms (2.76 FPS). Stability and performance remain open. Reopened raw report matched the completed capture. The last completed sample (sequence 549 at tick 128) began 11358.2 ms after report start. Its 4097.9 ms animation-frame interval included 573.2 ms measured loop and 105.6 ms tracing, leaving 3419.1 ms unattributed. Next callback timestamp approximately 15456.1 ms, world loss event at 15929 ms (tick 135) with 744 canvases and 563.0 MiB estimated. No completed timing for tick 135. Tick 128 draw 464.9 ms including units 246.2 ms, unit read 142.5 ms, UI 128.8 ms. Troop tint cache 16728778/16777216 pixels, four evictions, 110 warmup entries pending. Ticks 360 and 600 had higher cache occupancy and more canvases without further loss. No established cause. Prioritise capturing frame phase and timing at loss without extra readbacks. Compare active warmup against completed warmup separately.
+
+```text
+LARGE BATTLE   /   MEDIUM   /   COMPLETE   /   saved
+hardware · SraKmd_arden
+1920 × 959   Zoom 1.00   default   Loss ticks 135
+TICK                         180         360         600
+FPS                         2.22        1.93        3.51
+Frame ms                   450.4       517.3       284.5
+Simulation ms                6.5        10.0         4.7
+Draw ms                     94.3        52.5       218.3
+Units draw ms               18.9        25.0        69.2
+Chunk ms                     2.9         0.9         0.3
+Gap ms                     348.8       446.9        61.3
+Recent mean ms             681.6       739.5       518.3
+Recent median ms           483.9       533.9       367.1
+Recent p95 ms             1468.1      1651.6      1351.4
+Recent max ms             1468.1      1968.7      1968.7
+Units / buildings      192 / 121   173 / 123   132 / 124
+Visible units                 76          65          38
+Canvases                     634         955        1036
+Graphics est. MiB          550.1       581.8       585.9
+Interruptions                  1           1           1
+FULL RESULTS   /   MEDIUM
+hardware · ANGLE (Microsoft, SraKmd_arden (0x0000D000) Direct3D11 vs_5_0 ps_5_0, D3D11)
+Captured 2026-12-31T11:34:13.463Z
+Canvas loss ticks   135
+End adapter probe   hardware · ANGLE (Microsoft, SraKmd_arden (0x0000D000) Direct3D11 vs_5_0 ps_5_0, D3D11)
+First world view   {"tick":7,"cameraX":-800,"cameraY":1642.5,"zoom":1,"screenWidth":1600,"screenHeight":799,"x0":37,"x1":90,"y0":37,"y1":90,"alive":192,"positioned":192,"inBounds":152,"visible":38,"onScreen":38,"queuedUnits":38,"queuedBuildings":0,"queuedResources":6,"emptyQueue":false}
+15929 ms · tick 135 · world lost
+16477 ms · tick 135 · world restored
+```
+
+## Camera fix released · 31 December 2026
+
+PR #329 released 1518295fb10dc6028c4d7d2766a24b7a7b4ec400 from bc39adc748e0c28280e4f1ef7ebd8e18099535a6 with zero file differences. Development run 52950204551 and release run 52952302857 passed 2476 focused tests each. GitHub reported [Vercel success](https://vercel.com/acme-a675/crown-and-kingdoms/7amGHmK1QV2trkTEDrLTg5C2d8yf). Direct deployment lookup returned 404. Previous production b14f945f06556f1fb5ed1123cfa51ab46c4611dd. Verified development fast-forward before this note.
+
+Public Chrome Medium with mouse Resume and pointer parked at the top edge completed and saved. Camera (-681.5, 1574) remained fixed at 180, 360 and 600 with 76, 65 and 42 queued units and no interruptions. Repeat on Series S with acceleration ON. This addresses passive scrolling only. Earlier context losses and frame stalls remain open.
+
+## Medium repeat · 31 December 2026 · Passive edge scrolling
 
 Owner reported black map without crashes. Hardware probe both ends, zero canvas losses. Exclude FPS from rendered comparisons. Initial camera Y 1572.43 versus centred 1642.5. At ticks 180/360/600 X stayed -800, Y reached -383.5, both tile bounds 0–27, ten units in bounds, none visible and all three object queues empty.
 

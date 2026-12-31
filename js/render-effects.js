@@ -256,11 +256,14 @@ function queueWarm(){WQ=[];cancelTintPredictions();queueRosterTintWarmup(S);cons
 function warm(){
  const t0=performance.now();
  const restoring=typeof graphicsRestorePending==='function'&&graphicsRestorePending();
+ // The opt-in fixture changes only background tint preparation during play.
+ const defer=!restoring&&typeof mode==='string'&&mode==='play'&&typeof currentBattleReport==='function'&&
+  currentBattleReport()?.warmupMode==='defer';
  let nativeCreated=0;
  if(typeof mode==='string'&&mode!=='play'&&mode!=='pause'&&!restoring)cancelRosterTintWarmup();
- else nativeCreated=advanceRosterTintWarmup(Math.max(0,3-(performance.now()-t0))).created;
+ else if(!defer)nativeCreated=advanceRosterTintWarmup(Math.max(0,3-(performance.now()-t0))).created;
  if(restoring)return;
- if(TINT_WARMUP.status!=='pending')advanceTintPredictions(Math.max(0,3-(performance.now()-t0)),4-nativeCreated);
+ if(!defer&&TINT_WARMUP.status!=='pending')advanceTintPredictions(Math.max(0,3-(performance.now()-t0)),4-nativeCreated);
  while(WQ.length&&performance.now()-t0<3){const q=WQ.pop(),k=q[0];if(typeof hasReadyAssetPose==='function'&&hasReadyAssetPose(k,q[1],q[2]))continue;const sz=USZ(k);spr(k+'|'+q[1]+'|'+q[2]+'|'+q[3],sz[0],sz[1],g=>paintUnit(g,k,teamColor(q[1]),q[2],q[3]))}
 }
 
