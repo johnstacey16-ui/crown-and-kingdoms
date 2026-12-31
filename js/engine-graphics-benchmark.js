@@ -311,7 +311,7 @@ function loadSeriesSLargeBattleSave(){
 const battleReports=new WeakMap();
 const battleReportKey='ck_large_battle_latest_v1';
 function battlePreset(){
- const size=typeof location==='undefined'?null:new URLSearchParams(location.search).get('battleSize');
+ const size=typeof location==='undefined'||typeof URLSearchParams==='undefined'?null:new URLSearchParams(location.search).get('battleSize');
  if(size==='small')return {size,perTeam:24,targets:[15,15,15,15]};
  if(size==='medium')return {size,perTeam:48,targets:[30,30,30,30]};
  return {size:'full',perTeam:93,targets:[60,60,59,59]};
@@ -376,7 +376,7 @@ function formatBattleReport(report){
 if(typeof window!=='undefined'&&window.addEventListener){
  window.addEventListener('pagehide',()=>saveBattleReport('page hidden',null,true));
  // DOM output remains readable even if the game canvas cannot be restored.
- if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('battleReport')==='1'){
+ if(typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'&&new URLSearchParams(location.search).get('battleReport')==='1'){
   const panel=document.createElement('pre');
   panel.style.cssText='position:fixed;inset:0;overflow:auto;white-space:pre-wrap;background:#111;color:white;z-index:99999;margin:0;padding:20px';
   try{
