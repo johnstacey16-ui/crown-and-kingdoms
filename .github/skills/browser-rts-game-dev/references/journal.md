@@ -151,3 +151,4 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · fc2bdb0: 40/40 campaigns; 298 regression files passed on 0d774a9. Spanish Missionary candidate.
 2026-12-31 · 736595f: Spanish Missionaries; 40 campaign wins, 2667 focused. Chinese Dragon Ship rank candidate.
 2026-12-31 · a43d802: Dragon Ship, 40 campaign wins; Spanish gunpowder source-profile candidate.
+2027-01-01 · Native Academy/Government Center, 33/33 building bases; preserve procedural failover.

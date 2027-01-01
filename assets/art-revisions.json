@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "revision": "3d9cefc9aaa57ab2dba819ceba9654dab6e1fced0ca07eeca911b2e043432232",
+  "revision": "c0f046d1a728b917c57885c561b43f99110dd36ff8665124d3ea58487e73252a",
   "files": {
-    "./assets/menu-portraits.webp": "94381d59bd8be6f29ef973aa4d7f20af6baa61eba8eca4d107739b7bebf72cf8",
+    "./assets/menu-portraits.webp": "7a1371d62be2203617b879a67ac1f9d35f138ab074c8d7e192d77c1eed4d2a41",
     "./assets/painted-building-bombardtower.webp": "3f61f2951198947e26c5aaf0d4cad147527a2c1719cf93961ced221913600efa",
     "./assets/painted-building-caravanserai.webp": "87d2f5c42d90b12943f1aeb548d8aafba3914debe53d29deba4899bea264ab1b",
     "./assets/painted-building-donjon.webp": "5cf619683d1ea36a8a0e3770839a9879c4b12e1851c6bc113032242bb18b0d9d",
@@ -12,6 +12,8 @@
     "./assets/painted-building-krepost.webp": "f7283faf179c1bb0d3df0f6d7d34fe6104a262d58032342710e504618a61a757",
     "./assets/painted-building-mule-motion.webp": "27d06bb2e4dbb518419cfce8a8f802dcdc50952cbfe441560a6fdc7fcff9b871",
     "./assets/painted-building-mule.webp": "4cf2d7dd6315d5392eda754a151402c87ca009fb12a708850e77267c12e9e4ab",
+    "./assets/painted-building-roracademy.webp": "70ee8a553ee4429004fad508c60a7e29b38ec211bf02987c6782bfd8c0e99ba6",
+    "./assets/painted-building-rorgovernment.webp": "9ee78804156cb6a873d672a45447dee16f311118b2d7c9b26353388aa814969d",
     "./assets/painted-building-settlement.webp": "a7797fdcc9aef9a425b9b5b34ee3550d48d2e6deef69f39df382c753f300e07c",
     "./assets/painted-buildings.webp": "f3102a598ed37934444ab0ca7cda447d9bf33446d4734147593ef18b5d01c8d0",
     "./assets/painted-elite-arambai.webp": "789b992ad1015e2a7ecd4476de8294c794c6bc1573f09cc06ec2848d1de58d44",

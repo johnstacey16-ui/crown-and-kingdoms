@@ -25,9 +25,9 @@ test('painted units retain full frames and the Varangian uses original procedura
  for(const entry of graphics.units.filter(entry=>entry.paintedBase)){
   assert.equal(entry.walkFrames,8);assert.equal(entry.attackFrames,8);
  }
- for(const kind of ['feitoria','krepost','donjon','folwark','fchurch','mule'])
+ for(const kind of ['feitoria','krepost','donjon','folwark','fchurch','mule','settlement','rorAcademy','rorGovernment'])
   assert.equal(graphics.buildings.find(b=>b.kind===kind)?.paintedBase,true);
- assert.deepEqual(graphics.buildings.filter(b=>!b.paintedBase).map(b=>b.kind),['rorAcademy','rorGovernment']);
+ assert.deepEqual(graphics.buildings.filter(b=>!b.paintedBase).map(b=>b.kind),[],'every current building has a dedicated base; procedural fallback is still available if loading fails');
  assert.equal(graphics.complete,false,'base sheet coverage does not establish complete graphics acceptance');
 });
 

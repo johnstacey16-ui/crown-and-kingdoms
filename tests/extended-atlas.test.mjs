@@ -47,6 +47,7 @@ test('the gallery and tree use one compact sheet without loading combat poses',(
   paintUnit:(_,kind)=>portraits.push(kind),
   paintBld:(_,kind)=>buildingPortraits.push(kind),
   drawEliteUniqueUnitMark:(_,kind)=>portraits.push(kind+'_elite'),
+  paintedBuildingFrame:()=>null,
   SHIP_ART_FALLBACK:vm.runInContext('SHIP_ART_FALLBACK',sandbox),
   assetFrame(key){
    const clip=sheet.meta.anims[key+'/idle/0'];
@@ -79,7 +80,11 @@ test('the gallery and tree use one compact sheet without loading combat poses',(
   assert.equal(portraits.at(-1),kind+'_elite');
  }
  for(const b of graphics.buildings)assert.ok(ctx.menuPortrait(b.kind,0,0,100,100,true),b.kind);
- assert.deepEqual(buildingPortraits,['settlement','rorAcademy','rorGovernment'],'new procedural building is previewed without a full atlas load');
+ assert.deepEqual(buildingPortraits,[],'all building portraits resolve from the compact painted sheet without full atlas loading');
+ for(const kind of ['settlement','rorAcademy','rorGovernment'])assert.ok(requests.includes('menu_bld_'+kind));
+ const originalAsset=ctx.assetFrame;ctx.assetFrame=()=>null;
+ for(const kind of ['settlement','rorAcademy','rorGovernment'])assert.equal(ctx.menuPortrait(kind,0,0,100,100,true),true);
+ assert.deepEqual(buildingPortraits,['settlement','rorAcademy','rorGovernment'],'the original fallback remains available while the native sheets are missing');ctx.assetFrame=originalAsset;
  for(const b of ['house','tc'])for(let age=0;age<4;age++){
   assert.ok(ctx.menuPortrait(b,0,0,100,100,true,false,age));
   assert.equal(requests.at(-1),'menu_bld_'+b+'_age_'+age);
