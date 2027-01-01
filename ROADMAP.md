@@ -56,7 +56,7 @@ The following automated checks passed locally on the audited gameplay revision. 
 
 ## Implementation order for the next conversation
 
-The owner approves autonomous work on `development` with GitHub CI; merge accepted work into production `main` only for an explicit tested `[deploy]` release. `vercel.json` disables automatic `development` previews. **Prioritize full-game content completion** over cleanup. Keep VERIFIED / PARTIAL / UNVERIFIED status accurate. See [controlled releases](docs/VERCEL_RELEASES.md).
+John grants [standing approval](AGENTS.md) to continue, merge and release tested batches through the controlled `[deploy]` gate. `vercel.json` disables automatic `development` previews. **Prioritize full-game content completion** over cleanup. Keep VERIFIED / PARTIAL / UNVERIFIED status accurate. See [controlled releases](docs/VERCEL_RELEASES.md).
 
 **Integrated content:** The [per-civilization checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) owns current remaining mechanics; the [dated build journal](.github/skills/browser-rts-game-dev/references/journal.md) owns implementation evidence. The [pre-consolidation 7 December progress narrative](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/2c879299ddb9cd94d313bcba8f6ba12722cbb515/ROADMAP.md#implementation-order-for-the-next-conversation) preserves the full prior description. Do not restart implemented content from historical snapshots.
 
@@ -118,10 +118,10 @@ Xbox starts at native resolution. Reduced picture presets require explicit selec
 1. Read `AGENTS.md` and the starting position above. Inspect the relevant priority and backlog rows, current code and Git status. Use the linked implementation guides and archived evidence only when they concern the task.
 2. Address an actionable crash, correctness or acceptance blocker first. Continue the next content batch when those gates are clear. Check the relevant branch and CI evidence. Verify the public production revision after an intentional release.
 3. Follow the [completion workflow](AGENTS.md#standing-delivery-instructions). Batch related features, split independent work across the swarm and reuse targeted results. Run quick and focused validation once per integrated revision. Repeat affected tests after changes. Report commits, checks and deployment separately.
-4. Do not request approval for routine incremental implementation. Do not authorize payments, paid infrastructure, force-push, protected-content copying or destructive deployment changes without permission.
+4. Continue implementation, reviewed merges and verified releases without repeated prompts. Do not authorize payments, paid infrastructure, force-push, protected-content copying or destructive deployment changes without permission.
 5. Run: `node scripts/run-checks.mjs --quick`, `--focused`, `--regression-files`, `--skirmishes`, `--campaigns`, `--browser`, `--xbox-contracts` or `--full` as relevant. Headless/browser tests do not substitute for real Series S acceptance.
 6. The owner monitors Vercel account usage, billing, readiness and rollback; avoid unnecessary hosted traffic. Do not gate code acceptance on unavailable Vercel project APIs.
-7. **Release only after tests pass:** An owner deploy request authorizes a single `[deploy]` commit after required code gates pass. Do not check owner-managed Vercel usage/storage; verify public/GitHub release evidence where available and disclose anything unverifiable.
+7. **Release only after tests pass:** Standing approval covers a single `[deploy]` commit after required code gates pass. Do not check owner-managed Vercel usage/storage; verify public/GitHub release evidence where available and disclose anything unverifiable.
 
 ---
 
