@@ -18,11 +18,15 @@
       "kind": "sannahya",
       "reference": "assets/painted-motion-batele.webp",
       "prototype": "assets/painted-motion-sannahya.webp",
-      "generatedSha256": "b7b4aac3e5623d1598434abf54c3c75fefc5cb0376a1f791b039c728d764ba61",
-      "importSha256": "b7b4aac3e5623d1598434abf54c3c75fefc5cb0376a1f791b039c728d764ba61",
+      "generatedSha256": "6fd14168ba10863b0c33df43ec7ee2613ed4bc1919cf0391d7c30a852214b067",
+      "importSha256": "6fd14168ba10863b0c33df43ec7ee2613ed4bc1919cf0391d7c30a852214b067",
       "commonPrompt": "unit",
       "promptSuffix": "Sannahya Indian war elephant: more ornate protective layered hammered bronze scales, embroidered deep-blue drape and gilded anklet cuffs, bronze brow and cheek plates, carved raised riding platform with one realistically proportioned mahout and short complete spear. No roof canopy; retain a distinct ancient historical Indian armored profile.",
-      "transparentBackgroundRequested": true
+      "transparentBackgroundRequested": true,
+      "firstPassGeneratedSha256": "b7b4aac3e5623d1598434abf54c3c75fefc5cb0376a1f791b039c728d764ba61",
+      "firstPassImportSha256": "b7b4aac3e5623d1598434abf54c3c75fefc5cb0376a1f791b039c728d764ba61",
+      "paletteCorrectionPrompt": "Use case: precise-object-edit. Image 1 is the exact approved painted 16-frame Sannahya game sprite sheet. Image 2 is the game's existing original Battle Elephant sprite; use ONLY its vivid royal-blue team fabric as the colour reference. Change ONLY the blue parts of the cloth caparison and blue rider head-wrap of every single elephant in Image 1. The fabric in the approved sheet is too grey/desaturated for the game's four-team recolour mask. Make the fabric deep saturated royal blue (midtone around RGB 40, 85, 160; substantially blue-channel higher than red and green), like Image 2, retaining the weathered embroidered texture, natural paint variations, light and shadows. Keep gold thread, bronze scales, ivory, skin, wood, all character identity/equipment, all sixteen camera angles/poses and EXACT 4×4 grid positions, scale, feet baseline, margins, and full spear/trunk/tusks unchanged. No redraw, no duplicate figures, no removal of detail, no change to neutral anatomy/lighting/materials. Preserve native 1536×1024 dimensions and actual transparent alpha, with no background or labels. This is purely an accurate blue team cloth colour correction of Image 1, while maintaining the same rich original game painting.",
+      "paletteCorrectionReason": "Initial painted sheet passed source/manifest checks but failed the existing browser visible-team-colour threshold; repaired blue fabric only using built-in image edit, not by lowering test thresholds or modifying the renderer."
     },
     {
       "kind": "rorAcademy",

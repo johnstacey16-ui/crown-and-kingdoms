@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "revision": "0db17d08385475b9b13a50a83840bebd7e2952e50f4279ef0e7c289dbd84acd0",
+  "revision": "e8985e05b9a69184571da3d6c5b788341a6900f4829718da319f6e57854ffaa4",
   "files": {
-    "./assets/menu-portraits.webp": "029c43dbd5e323b59985ddaaf9f3259f02b9a9e0f8fb4c85b57f38201fa77171",
+    "./assets/menu-portraits.webp": "a7f4965ad32a5835d766eef1fcaa55ad230708d759f6cc8097086a1d9d2651e3",
     "./assets/painted-building-bombardtower.webp": "3f61f2951198947e26c5aaf0d4cad147527a2c1719cf93961ced221913600efa",
     "./assets/painted-building-caravanserai.webp": "87d2f5c42d90b12943f1aeb548d8aafba3914debe53d29deba4899bea264ab1b",
     "./assets/painted-building-donjon.webp": "5cf619683d1ea36a8a0e3770839a9879c4b12e1851c6bc113032242bb18b0d9d",
@@ -132,7 +132,7 @@
     "./assets/painted-motion-rattan.webp": "3d6a8f94f772d248a1db92c8e21d2966341bcb06ae782f8ebd1a19f0ad285647",
     "./assets/painted-motion-ror-elephant.webp": "de03a145925b86dfb83a717acd2ad31c33bca17badf14dfa1f54bda5a70cec2e",
     "./assets/painted-motion-saml.webp": "56bb11a694ee47143558b2d472cf9921bda75c3edaadb8be7ba073ef1f163570",
-    "./assets/painted-motion-sannahya.webp": "729b9b3006e5415f1f73b582ffbfa5786693c44e3ba5873f217a26947875f295",
+    "./assets/painted-motion-sannahya.webp": "469a352f6d0614cb8c9aa8d1755985b500a9a406f70e751692df1706e4d658cf",
     "./assets/painted-motion-scor.webp": "969f26b2dce131bc51dc963ace6df6fa2d13783f02b7e8fb4d2aee81c9105191",
     "./assets/painted-motion-scout.webp": "ed856f6b387e93fe7b6686743b4cb4fdc7e892d0deb22d5b28596e7d12f7db84",
     "./assets/painted-motion-serjeant.webp": "c074d0de88171d3a0a0f2ac7e0b4e2691dfcd973d236c2970777b511ec0a0102",

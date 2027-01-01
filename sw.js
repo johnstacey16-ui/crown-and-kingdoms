@@ -4,7 +4,7 @@
    Cross-origin Supabase traffic and non-GET requests are never intercepted. */
 'use strict';
 
-const ART_REVISION = '0db17d08385475b9b13a50a83840bebd7e2952e50f4279ef0e7c289dbd84acd0';
+const ART_REVISION = 'e8985e05b9a69184571da3d6c5b788341a6900f4829718da319f6e57854ffaa4';
 const CACHE_NAME = 'ck-shell-v369-painted-style-' + ART_REVISION;
 const CORE_ASSETS = [
   './assets/menu-portraits.webp',
