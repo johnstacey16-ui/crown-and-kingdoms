@@ -186,12 +186,16 @@ for(const kind of ['monastery','fchurch']){
 }
 {
  const source=read('simulation-unit-behaviour');
- const units=['mon','mil','mil','mil','ram','gal','mil','mil'].map((k,i)=>({k,t:[0,0,1,2,1,1,1,1][i],hp:8,x:i===7?5:0,y:0,ld:i===6}));
- const pulse=source.slice(source.indexOf("if(u.k==='mon'&&u.hp>0"),source.indexOf("if(u.k==='mon'&&u.o==='a')"));
- assert.ok(pulse.length);
- vm.runInNewContext(source.slice(source.indexOf('function canReceiveFieldHealing'),source.indexOf('function tickWarriorPriestHealing'))+pulse,
- {U,S:{us:units},u:units[0],dt:1,mhp:()=>10,mechanicalSiege:k=>k==='ram',civilizationTeamBonusFactor:()=>1,diplomacyRelation:(a,b)=>b===1?'ally':'enemy'});
- assert.deepEqual(units.map(u=>u.hp),[8,10,10,8,8,8,8,8]);
+ const start=source.indexOf("if((u.k==='mon'||u.k==='missionary')&&u.hp>0");
+ const end=source.indexOf("if((u.k==='mon'||u.k==='missionary')&&u.o==='a')",start);
+ assert.ok(start>=0&&end>start,'shared monk and missionary healing pulse is present');
+ const pulse=source.slice(start,end);
+ for(const healer of ['mon','missionary']){
+  const units=[healer,'mil','mil','mil','ram','gal','mil','mil'].map((k,i)=>({k,t:[0,0,1,2,1,1,1,1][i],hp:8,x:i===7?5:0,y:0,ld:i===6}));
+  vm.runInNewContext(source.slice(source.indexOf('function canReceiveFieldHealing'),source.indexOf('function tickWarriorPriestHealing'))+pulse,
+   {U,S:{us:units},u:units[0],dt:1,mhp:()=>10,mechanicalSiege:k=>k==='ram',civilizationTeamBonusFactor:()=>1,diplomacyRelation:(a,b)=>b===1?'ally':'enemy'});
+  assert.deepEqual(units.map(u=>u.hp),[8,10,10,8,8,8,8,8],healer);
+ }
 }
 
 {

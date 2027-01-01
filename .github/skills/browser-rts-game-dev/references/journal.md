@@ -88,7 +88,6 @@ Count incoming occupants. Recheck danger.
 
 31 December 2026 · Based on 0c3d47b. After three D3D11 Texture2D allocation failures, isolate context creation for retained troop tints and crops. Report requests and acknowledged attributes separately. Only physical tests and Edge logs can establish whether crashes stop.
 
-2026-12-31 · 9ae51e8 base. Count repeated atlas reads across team colours without extra pixel reads. Test Xbox defaults separately in ordinary play.
 
 2026-12-31 · Frankish bonus batch, base 54fe2e5, tested tree c890fd157dc9b17dfef17882095732bc1f3d5840. Scale current mounted rank health before/after paid upgrades to retain wounds; grant automatic farm tiers only with a live completed Mill, sharing the crop-capacity update with paid research. Quick 5/5, focused 2,485 pass/1 skipped. Physical acceptance remains open.
 
@@ -151,3 +150,4 @@ Count incoming occupants. Recheck danger.
 2026-12-31 · 33897aa: Antiquity economy/fortifications, 34 campaign wins; six further original missions tested.
 2026-12-31 · fc2bdb0: 40/40 campaigns; 298 regression files passed on 0d774a9. Spanish Missionary candidate.
 2026-12-31 · 736595f: Spanish Missionaries; 40 campaign wins, 2667 focused. Chinese Dragon Ship rank candidate.
+2026-12-31 · a43d802: Dragon Ship, 40 campaign wins; Spanish gunpowder source-profile candidate.
