@@ -4,13 +4,13 @@ Read this from `development`. The owner resumed this handoff for the Xbox invest
 
 ## Current production · 1 January 2027
 
-Masked Xbox Edge detection (#343) shipped in [New Year release #392](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/392) at main `8b1db89ea701125ed8dd756d4d1468fcbfbe48da`. The combined software gates passed and public source bytes and title startup were verified. The blocker below is historical, not a reason to release again. Physical Series S detection, stability and FPS are still unverified. Art #393 and subsequent art are development-only.
+[Release #401](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/401) is live at `0797245390c5272903f846c273822367b29f8fd8`. It includes #399 terrain clipping and offline bitmap controls, painted art through #400 and the earlier #343 detection fix. [Combined checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/53200777980) passed on f95751b with 2,672 focused passes, 302/302 standalone files, 40/40 campaign checks, seeded AI, Chromium and Xbox software checks. The production tree matched exactly. Vercel reported success. Seven public files matched Git blobs including the renderer, input and service worker. Both new unit sheets loaded and Chrome displayed the title menu. Rollback branch `rollback/pre-399-8b1db89`. Physical Series S stability, FPS and detection remain unverified.
 
 Next physical baseline: fresh online Xbox Edge on the plain [live URL](https://crown-and-kingdoms.vercel.app/), without cache query overrides; Large Battle Test → Full → Resume, zoom 1.00 and steady camera if practical. Capture the full report (or photo) and whether the map stayed visible. Both `adapter` and `user-agent` detection are valid; record cache read mode, hint counts, losses and end adapter. If detection is none, save that report before trying `?unitCache=read` in a separately labelled run. Do not infer ordinary-play stability or higher FPS from one fixture.
 
-## Combined validation of #397 and #398
+## Combined validation of #397 and #398 (shipped in #401)
 
-Based on development `35defb8a`. Both branches passed individual quick and focused checks. The combined branch includes both test files (302 standalone files total). Use this candidate for combined review. Do not apply the two original PRs again. The offline bitmap fixture now blocks gameplay commands while preparing. Check Menu, disconnect and recovery after loading or fallback on Series S. Physical FPS and crash recovery remain unverified.
+Based on development `35defb8a`. Both branches passed individual quick and focused checks. The combined branch includes both test files (302 standalone files total). Do not apply the two original PRs again. The offline bitmap fixture now blocks gameplay commands while preparing. Check Menu, disconnect and recovery after loading or fallback on Series S. Physical FPS and crash recovery remain unverified.
 
 ## Terrain scan experiment on `perf/series-s-terrain-rows`
 
