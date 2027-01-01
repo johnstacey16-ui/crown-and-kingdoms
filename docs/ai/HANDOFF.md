@@ -6,13 +6,13 @@ Follow [standing approval](../../AGENTS.md) for continued work, reviewed merges 
 
 ## Current production · 1 January 2027
 
-[Release #401](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/401) is live at `0797245390c5272903f846c273822367b29f8fd8`. It includes #399 terrain clipping and offline bitmap controls, painted art through #400 and the earlier #343 detection fix. [Combined checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/53200777980) passed on f95751b with 2,672 focused passes, 302/302 standalone files, 40/40 campaign checks, seeded AI, Chromium and Xbox software checks. The production tree matched exactly. Vercel reported success. Seven public files matched Git blobs including the renderer, input and service worker. Both new unit sheets loaded and Chrome displayed the title menu. Rollback branch `rollback/pre-399-8b1db89`. Physical Series S stability, FPS and detection remain unverified.
+[Release #404](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/404) is live at `6131e7d5cbe03942d767af5ba7086bddbd131e90` with #402 artwork and #403 bitmap cleanup. [Validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/53213999324) passed on d6b5719 with 2,672 focused passes, 302 standalone files, 40 campaigns, seeded AI, Chromium and Xbox software checks. The release tree matched. Vercel succeeded, eight public files matched Git, seven bitmap and control tests passed on public source, and Chrome rendered the title. Rollback branch `rollback/pre-403-0797245`. Physical FPS and stability remain unverified.
 
 Next physical baseline: fresh online Xbox Edge on the plain [live URL](https://crown-and-kingdoms.vercel.app/), without cache query overrides; Large Battle Test → Full → Resume, zoom 1.00 and steady camera if practical. Capture the full report (or photo) and whether the map stayed visible. Both `adapter` and `user-agent` detection are valid; record cache read mode, hint counts, losses and end adapter. If detection is none, save that report before trying `?unitCache=read` in a separately labelled run. Do not infer ordinary-play stability or higher FPS from one fixture.
 
-## Pending bitmap lifetime checks
+## Bitmap lifetime checks shipped in #404
 
-The optional offline bitmap fixture can retain a released atlas until exit and can request duplicate bitmaps for a shared source. Synthetic image tests reproduced both cases. The fix retires the released copy, updates held bytes, and leaves other conversions running. Late results after timeout or exit are closed. These checks measure ownership, not physical GPU memory or FPS. No change to the plain production baseline.
+The optional offline bitmap fixture could retain a released atlas until exit and can request duplicate bitmaps for a shared source. Synthetic image tests reproduced both cases. The fix retires the released copy, updates held bytes, and leaves other conversions running. Late results after timeout or exit are closed. These checks measure ownership, not physical GPU memory or FPS. No change to the plain production baseline.
 
 ## Combined validation of #397 and #398 (shipped in #401)
 
