@@ -71,11 +71,14 @@
     {
       "kind": "eagleScout",
       "reference": "assets/painted-motion-eagle.webp",
-      "generatedSha256": "8942ebbd43f814745ecab2158056bfe938cd333b5e4f3af75ed84df73ec80224",
-      "importSha256": "8942ebbd43f814745ecab2158056bfe938cd333b5e4f3af75ed84df73ec80224",
+      "generatedSha256": "08b68b95d1dfd747cb3cc8092819bf7c7e98dc293da02e188f8ce1ea5a47234b",
+      "importSha256": "08b68b95d1dfd747cb3cc8092819bf7c7e98dc293da02e188f8ce1ea5a47234b",
       "promptSuffix": "Create a native TRANSPARENT 1536×1024 4×4 animation sheet for Crown & Kingdoms. The game-owned reference Eagle Warrior establishes original realistic richly textured hand-painted style, warm upper-left lighting, raised isometric 3/4 southeast view, natural anatomy, crisp silhouettes, tactile leather and woven fabric, and rich blue team cloth. Do NOT copy that Eagle Warrior, make a new historically inspired character. Exactly 16 equal cells 384×256, one complete isolated consistent soldier per cell, consistent camera, anatomy, costume and ground anchor. First 8 in reading order are distinct running/walk phases alternating both legs realistically. Next 8 are distinct attack windup, strike and recovery poses; full contact at cell 13 index 12. Keep all weapons within their individual cell, full feet/head/weapon/shield, generous transparent gaps, no effects; no duplicate poses, no labels, borders, grid, landscape, floor or backdrop. Actual alpha. Deep saturated royal blue shield/cloth in all poses, not slate/grey, visibly recolourable with existing game's blue mask. Natural human size, no toy-like 3D or vector. Character: light Mesoamerican Eagle Scout, younger alert realistic indigenous warrior wearing ochre woven sleeveless tunic with modest gold diamond patterns, slim cloth belt, warm leather sandal wraps, small modest reddish brown feather crest headband (not full eagle head helmet, distinct from heavy Eagle Warrior), short slender wooden spear with stone point and compact round wicker shield painted vivid cobalt-blue with original ochre geometric motif. Quick light running steps, then plant and thrust short spear forward, recover alert. No European armor.",
       "transparentBackgroundRequested": true,
-      "observedImpactCell": 12
+      "observedImpactCell": 12,
+      "firstPassGeneratedSha256": "8942ebbd43f814745ecab2158056bfe938cd333b5e4f3af75ed84df73ec80224",
+      "paletteCorrectionGeneratedSha256": "32a8fb6d5a768ab2adb3e687ee90237e9018276329d2c5a5dbaf5c2dbe7c0390",
+      "paletteCorrectionReason": "Initial source passed native checks but failed the actual browser four-team visible-pixel floor. Built-in image edit corrected the shield and waist cloth to saturated cobalt while preserving character and poses; second edit cleared faint nonzero alpha background. Final source passed native pose/alpha checks. Existing team tint threshold unchanged."
     },
     {
       "kind": "champi",

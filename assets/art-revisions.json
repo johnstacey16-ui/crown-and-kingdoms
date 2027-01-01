@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "revision": "afb877cf06583eedd6a250334732f9b9b2df49f48fbfee6d312c5866d26b6121",
+  "revision": "67530a969b6dbecbafc18e461a0e393903553e16ae0273a985f310059edd71cf",
   "files": {
-    "./assets/menu-portraits.webp": "cf28e5852393e744d85bcfc3dc5cb67738a390567013a3403f6eeff23c6451ce",
+    "./assets/menu-portraits.webp": "a2177a73b8934bca41cdae7b2109d819a5193b7fec327746d8b1435e403f6c02",
     "./assets/painted-building-bombardtower.webp": "3f61f2951198947e26c5aaf0d4cad147527a2c1719cf93961ced221913600efa",
     "./assets/painted-building-caravanserai.webp": "87d2f5c42d90b12943f1aeb548d8aafba3914debe53d29deba4899bea264ab1b",
     "./assets/painted-building-donjon.webp": "5cf619683d1ea36a8a0e3770839a9879c4b12e1851c6bc113032242bb18b0d9d",
@@ -88,7 +88,7 @@
     "./assets/painted-motion-conq.webp": "8b00ada2d9dc0b83da6cb9457946df9c5ead5156f1fbbcbddfc80d04bc2c5af2",
     "./assets/painted-motion-coust.webp": "877a6e6d3f4e48331c42b3caf24d1b186ba9d5300f6bdb3e90ee5cdc608d4e2c",
     "./assets/painted-motion-dromon.webp": "927d01056c983afe2ee1ef94a59f068ec26faf7a6fe6c47d79d7ca95a6bde6fd",
-    "./assets/painted-motion-eagle-scout.webp": "45c45d5e2d48fa74d433a50214cba3a5e709a1b3b3279728191b444abe01568b",
+    "./assets/painted-motion-eagle-scout.webp": "11296a85d105703f333496a36a57fe25bf542ac09d1c8429dc0a5641b968572e",
     "./assets/painted-motion-eagle.webp": "90e6f196d3e61b748e97d2f4d10a6ffa57fd1a3d8984377c462ab439c519dff4",
     "./assets/painted-motion-ele.webp": "c74d0d342ee68bef19abbde59ed2134ee17617d0a64a67d990026baea653400e",
     "./assets/painted-motion-eled.webp": "dd07cd83cc5e0826c15d961cd429ec7dc4df42cb7729d5049126dacc223f827b",
