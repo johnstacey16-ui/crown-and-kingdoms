@@ -2,6 +2,32 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Eagle Scout and Champi · 1 January 2027
+
+The original game-owned Eagle Warrior provides the reference for these two distinct new historical infantry characters: a light spear-and-wicker-shield Eagle Scout and an Andean mace-and-round-shield Champi. Both have eight running/walking and eight attack poses (observed strike cell 12). A Champi background correction preserved its native source composition while producing true alpha. Four-team tint and original fallback remain; separate rank/Elite appearances, independent directions and death sheets remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
+## White Feather Guard and Settlement repaint · 1 January 2027
+
+A native White Feather Guard sheet adds eight marching and eight spear-attack poses (observed impact cell 12), with Han-style lamellar armour, ivory plume and blue feather shield. The South American Settlement was repainted against the game-owned Folwark and Academy. Original fallback and shared building states remain; dedicated Elite, independent facings and death sheets remain open. [Source provenance](painted-style-repaint-prompts.json).
+
+## Original Antiquity / Classical elephant motion · 1 January 2027
+
+The [initial offline 3D prototype](https://github.com/johnstacey16-ui/crown-and-kingdoms/tree/d3429aaff34625b7868bab993819bac8dc54664b) was replaced after owner review by original richly painted sprites matched to the existing War Elephant and Battle Elephant. The built-in image tool repainted the 16-pose prototypes; [reference prompts and provenance](painted-style-repaint-prompts.json) retain the distinct ancient identities. No runtime 3D dependency. War Elephant (`rorElephant`) has indigo diamond embroidery, a bronze brow guard and seated spearman; Sannahya (`sannahya`) adds overlapping bronze lamellae, gold cuffs and cheek plates. Each has eight independently posed heavy steps and eight trunk/tusk sweep poses (source cell 12 is the contact pose). Team cloth is recolourable across four palettes. Fixed perspective, native alpha, stable anchors, original fallback and offline digests are preserved. Dedicated reverse/independent facings and death frames remain open.
+
+For historical prototype reconstruction only, the original Blender/Pillow sources remain available. Do not overwrite accepted painted art with a prototype. The normal no-source atlas and portrait rebuilds preserve the accepted raster assets. The prototype authoring commands were:
+
+```sh
+blender -b -t 4 --python scripts/author-elephant-motion.py -- /tmp/elephant-poses
+python scripts/assemble-elephant-motion.py /tmp/elephant-poses
+node scripts/check-motion-source.mjs /tmp/elephant-poses/rorElephant-source.png --vehicle
+node scripts/check-motion-source.mjs /tmp/elephant-poses/sannahya-source.png --vehicle
+node scripts/build-motion-atlas.mjs --source rorElephant /tmp/elephant-poses/rorElephant-source.png --source sannahya /tmp/elephant-poses/sannahya-source.png
+node scripts/build-menu-portraits.mjs
+node scripts/audit-graphics.mjs
+```
+
+No imported models, copyrighted commercial sprites, paid asset services or new game dependencies. The optional authoring tools are not required by runtime or CI. Verification is software-only; physical Xbox readability and performance remain open.
+
 # Core painted unit motion — 21 October 2026
 
 The [ranged and spear increment](PAINTED_ART.md#archived-checkpoint-painted-ranged) extends current coverage to

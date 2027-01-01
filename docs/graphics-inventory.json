@@ -1,7 +1,7 @@
 {
   "scope": "All currently implemented graphics categories; future gameplay/DLC additions require new art coverage",
   "complete": false,
-  "atlases": 156,
+  "atlases": 163,
   "units": [
     {
       "kind": "vil",
@@ -618,9 +618,9 @@
     {
       "kind": "whiteFeather",
       "name": "White Feather Guard",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
@@ -780,18 +780,18 @@
     {
       "kind": "champi",
       "name": "Champi Scout",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
     {
       "kind": "eagleScout",
       "name": "Eagle Scout",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
@@ -1239,9 +1239,9 @@
     {
       "kind": "rorElephant",
       "name": "War Elephant",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
@@ -1392,9 +1392,9 @@
     {
       "kind": "sannahya",
       "name": "Sannahya War Elephant",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
@@ -2108,7 +2108,7 @@
     {
       "kind": "rorAcademy",
       "name": "Academy",
-      "paintedBase": false,
+      "paintedBase": true,
       "factionArchitecture": "unfinished",
       "ageArt": "four shared original vector age fittings over native art",
       "constructionArt": "shared scaffolding overlay",
@@ -2117,7 +2117,7 @@
     {
       "kind": "rorGovernment",
       "name": "Government Center",
-      "paintedBase": false,
+      "paintedBase": true,
       "factionArchitecture": "unfinished",
       "ageArt": "four shared original vector age fittings over native art",
       "constructionArt": "shared scaffolding overlay",
@@ -2134,8 +2134,8 @@
     {
       "category": "Unit animation",
       "state": "partial",
-      "evidence": "93 of 157 kinds have painted multi-frame movement/activity art",
-      "remaining": "64 kinds, independent directions, work variants and dedicated death sheets"
+      "evidence": "98 of 157 kinds have painted multi-frame movement/activity art",
+      "remaining": "59 kinds, independent directions, work variants and dedicated death sheets"
     },
     {
       "category": "Elite unit visuals",
@@ -2146,7 +2146,7 @@
     {
       "category": "Building artwork",
       "state": "partial",
-      "evidence": "33 building kinds; 31 painted, 2 original procedural fallback; fog-safe age presentation",
+      "evidence": "33 building kinds; 33 painted, 0 original procedural fallback; fog-safe age presentation",
       "remaining": "faction architecture and dedicated age/construction/damage sheets (shared age fittings, staged reveals/scaffolds and native damage overlays now implemented)"
     },
     {

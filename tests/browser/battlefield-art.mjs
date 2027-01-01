@@ -22,6 +22,7 @@ import { checkHorseMotion } from './horse-motion.mjs';
 import { checkCamelMotion } from './camel-motion.mjs';
 import { checkGunMotion } from './gun-motion.mjs';
 import { checkLightMotion } from './light-motion.mjs';
+import { checkQueuedMotion } from './queued-motion.mjs';
 import { checkRangedMotion } from './ranged-motion.mjs';
 import { checkPaintedWildlife } from './painted-wildlife.mjs';
 import { checkPaintedFishtraps } from './painted-fishtraps.mjs';
@@ -136,6 +137,7 @@ try{
  const camelMotion=await checkCamelMotion(page,output);
  const gunMotion=await checkGunMotion(page,output);
  const lightMotion=await checkLightMotion(page,output);
+ const queuedMotion=await checkQueuedMotion(page,output);
  const rangedMotion=await checkRangedMotion(page,output);
  const townCentreAges=await checkTownCentreAges(page,output);
  const houseAges=await checkHouseAges(page,output);
@@ -196,7 +198,7 @@ try{
    fingerprints.push(court.toDataURL());
   }
   if(fingerprints[0]===fingerprints[1])invalidProcedural.push('bombardTower: identical to Watch Tower');
-  for(const k of Object.keys(B).filter(kind=>!['caravanserai','bombardTower','rorAcademy','rorGovernment'].includes(kind)))
+  for(const k of Object.keys(B).filter(kind=>!['caravanserai','bombardTower'].includes(kind)))
    for(let t=0;t<4;t++)if(!assetFrame('bld_'+k,t,0,0,.1))missingBuildings.push(k+'/'+t);
   const a=assetFrame('mil',0,0,0,0),b=assetFrame('mil',1,0,0,0);
   const pixels=a.img.getContext('2d').getImageData(0,0,a.img.width,a.img.height).data;
@@ -404,7 +406,7 @@ try{
  const briefs=new Set(queue.items.filter(u=>u.state==='pending-generation'&&u.artStatus.includes('missing')).map(u=>u.kind));
  for(const kind of missing)assert.ok(briefs.has(kind),'untracked missing native motion art: '+kind);
  const missingBuildings=inventory.buildings.filter(b=>!b.paintedBase).map(b=>b.kind).sort();
- assert.deepEqual(missingBuildings,['rorAcademy','rorGovernment'],'only inventoried Antiquity buildings may use procedural artwork');
+ assert.deepEqual(missingBuildings,[],'all 33 building bases must have native painted artwork');
  const expected=[...missing,...missingBuildings.map(k=>'bld_'+k)].flatMap(k=>[k+'/0',k+'/1']).sort();
  assert.deepEqual(contact.fallbackKeys.sort(),expected,'unexpected missing atlas art or stale fallback inventory');
  assert.equal(contact.fallbacks,expected.length);
@@ -514,7 +516,7 @@ try{
  assert.ok(colours>20,'procedural fallback remains visible when painted image requests fail');
  await fallback.locator('#battlefield-art').screenshot({path:output+'/fallback.png'});
  assert.deepEqual(errors,[]);
- await writeFile(output+'/metrics.json',JSON.stringify({spriteWarmup,musicScheduling,fogMask,graphicsRecovery,frameTints,townCentreAges,houseAges,artCacheUpgrade,navalTerrainCache,mapTerrainCache,siegeMotion,civicMotion,horseMotion,camelMotion,gunMotion,lightMotion,rangedMotion,paintedEnvironment,paintedWildlife,paintedFishtraps,paintedResources,scarceResources,terrainBlending,campaignNavies,terrainViewport,initial,diagnostics,motion,motionPixels,weaponEdge,rendering,teamOne,contact,militaryMenu,militaryOrders,ballisticsMenu,monkResearch,monkMenu,conversionTargeting,groups,camera,cacheUpgrade,timing,fallbackColours:colours},null,2));
+ await writeFile(output+'/metrics.json',JSON.stringify({spriteWarmup,musicScheduling,fogMask,graphicsRecovery,frameTints,townCentreAges,houseAges,artCacheUpgrade,navalTerrainCache,mapTerrainCache,siegeMotion,civicMotion,horseMotion,camelMotion,gunMotion,lightMotion,queuedMotion,rangedMotion,paintedEnvironment,paintedWildlife,paintedFishtraps,paintedResources,scarceResources,terrainBlending,campaignNavies,terrainViewport,initial,diagnostics,motion,motionPixels,weaponEdge,rendering,teamOne,contact,militaryMenu,militaryOrders,ballisticsMenu,monkResearch,monkMenu,conversionTargeting,groups,camera,cacheUpgrade,timing,fallbackColours:colours},null,2));
  console.log('Real Chromium: transparent painted WebP sprites, team heraldry, both teams, fog, checksum isolation, cache upgrades and external-asset failure passed');
  console.log(JSON.stringify(timing));
 }finally{

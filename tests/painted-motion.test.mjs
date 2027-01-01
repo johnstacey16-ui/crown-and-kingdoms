@@ -145,7 +145,7 @@ test('stopping retains visual facing while solo rendering leaves the entity unto
 });
 
 test('every motion kind has a single ready pose at the same body scale as its walk cycle',()=>{
- const kinds=['mil','knight','vil','arc','xbow','spear','scout','skirm','mon','axe','lbow','woad','bers','saml','tk','huskarl','jaguar','kamayuk','shotel','jan','genoa','plumed','gbeto','chuko','hcan','camel','mamel','mgd','cata','conq','boyar','tarkan','huszar','fish','gal','trn','cog','cart','king','eled','ele','ram','bomb','treb','mang','scor','wagon','eagle','cavarch','rattan','composite','serjeant','obuch','legionary','footkonnik','flemish','warpriest','konnik','keshik','leitis','urumi','chakram','centurion','monaspa','coust','winged','kipchak','steppe','arambai','shrivamsha','camelscout','flamecamel','ratha','rathaM','batele','orgun','husswagon','houfnice','turtle','caravel','thirisadai','ballistaEle','hulk','petard','siegeTower','slinger','ghulam','condottiero','longship','dromon'];
+ const kinds=['mil','knight','vil','arc','xbow','spear','scout','skirm','mon','axe','lbow','woad','bers','saml','tk','huskarl','jaguar','kamayuk','shotel','jan','genoa','plumed','gbeto','chuko','hcan','camel','mamel','mgd','cata','conq','boyar','tarkan','huszar','fish','gal','trn','cog','cart','king','eled','ele','ram','bomb','treb','mang','scor','wagon','eagle','cavarch','rattan','composite','serjeant','obuch','legionary','footkonnik','flemish','warpriest','konnik','keshik','leitis','urumi','chakram','centurion','monaspa','coust','winged','kipchak','steppe','arambai','shrivamsha','camelscout','flamecamel','ratha','rathaM','batele','orgun','husswagon','houfnice','turtle','caravel','thirisadai','ballistaEle','hulk','petard','siegeTower','slinger','ghulam','condottiero','longship','dromon','rorElephant','sannahya','whiteFeather','eagleScout','champi'];
  assert.equal(pack.atlases.filter(a=>a.meta.motion&&!a.meta.elite).length,kinds.length);
  assert.equal(pack.atlases.filter(a=>a.meta.elite).length,45,'Elite sheets are inventoried separately from base units');
  for(const kind of kinds){const a=pack.atlases.find(a=>a.id==='painted-motion-'+kind);
@@ -214,13 +214,13 @@ test('ship and trade cart sheets fit the existing vehicle envelopes without chan
 
 
 test('elephant and siege sheets retain vehicle envelopes and reviewed impact source cells',()=>{
- for(const kind of ['eled','ele','ram','bomb','treb','mang','scor','wagon']){
+ for(const kind of ['eled','ele','ram','bomb','treb','mang','scor','wagon','rorElephant','sannahya']){
   const a=pack.atlases.find(a=>a.id==='painted-motion-'+kind),walk=a.meta.anims[kind+'/walk/0'],attack=a.meta.anims[kind+'/attack/0'];
-  const elephant=['ele','eled'].includes(kind),f=attack.frames[0];
+  const elephant=['ele','eled','rorElephant','sannahya'].includes(kind),f=attack.frames[0];
   assert.ok(walk.frames.every(f=>f.w*walk.scale<=(elephant?76:86)+1e-8));
   assert.ok(walk.scale*walk.referenceHeight<=(elephant?74:60)+1e-8);
   assert.equal(Math.floor(f.x/(a.meta.width/4))+4*Math.floor(f.y/(a.meta.height/4)),a.meta.sourceActionFrame);
-  assert.equal(a.meta.sourceActionFrame,kind==='ele'?10:11);
+  assert.equal(a.meta.sourceActionFrame,['rorElephant','sannahya'].includes(kind)?12:kind==='ele'?10:11);
  }
 });
 

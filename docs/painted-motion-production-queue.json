@@ -51,16 +51,6 @@
       "reference": "assets/painted-motion-knight.webp"
     },
     {
-      "kind": "whiteFeather",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural spear guard available.",
-      "identity": "Shu armored infantry in pale feathered helmet, light cloth and distinctive protective plated torso.",
-      "equipment": "Long spear, small kite shield, layered light cloth and broad contrasting feather trim.",
-      "motion": "Guarded marching steps, spear thrust, impact pose and recovery while maintaining footing.",
-      "reference": "assets/painted-motion-spear.webp"
-    },
-    {
       "kind": "warChariot",
       "batch": 5,
       "state": "pending-generation",
@@ -249,26 +239,6 @@
       "equipment": "Three weighted stones on fibre cords, leather reins and a woven saddle blanket.",
       "motion": "Perform a mounted swing, release the linked stone weights and recover the throwing arm to the riding stance.",
       "reference": "assets/painted-motion-cavarch.webp"
-    },
-    {
-      "kind": "eagleScout",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural scout available.",
-      "identity": "Light Mesoamerican scout with woven ochre tunic, small feather crest and sandal wraps.",
-      "equipment": "Short spear, compact round shield and simple team-coloured woven cloth.",
-      "motion": "Fast light steps, shield braced on the near shoulder; thrust spear and withdraw to an alert stance.",
-      "reference": "assets/painted-motion-eagle.webp"
-    },
-    {
-      "kind": "champi",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Andean infantry available.",
-      "identity": "Andean foot scout with woven red tunic, ochre sash and cloth headband.",
-      "equipment": "Compact mace, round team-coloured shield and woven shoulder cloth.",
-      "motion": "Walk lightly with shield forward; raise the mace and descend into a controlled strike before recovering.",
-      "reference": "assets/painted-motion-eagle.webp"
     },
     {
       "kind": "camelArcher",
@@ -471,16 +441,6 @@
       "reference": "assets/painted-motion-mil.webp"
     },
     {
-      "kind": "sannahya",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural classical preview available.",
-      "identity": "Indian war elephant with a bronze and woven protective harness and elevated crew.",
-      "equipment": "Complete elephant, rider and armour plates, tusks, team cloth and visible trunk.",
-      "motion": "Heavy elephant gait, sweeping close-combat attack, steady foot anchors and rider posture.",
-      "reference": "assets/painted-motion-batele.webp"
-    },
-    {
       "kind": "pattiyodha",
       "batch": 7,
       "state": "pending-generation",
@@ -579,16 +539,6 @@
       "equipment": "Use wooden club and hide shield set; use restrained original team-color fabric or fittings.",
       "motion": "Independently animate eight walk phases; swing the raised club with a shield-led recovery in eight attack phases.",
       "reference": "assets/painted-motion-mil.webp"
-    },
-    {
-      "kind": "rorElephant",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient War Elephant with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use elephant harness, padded cloth, crew with short spear; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; walk with heavy footfalls followed by a trunk and tusk sweep in eight attack phases.",
-      "reference": "assets/painted-motion-batele.webp"
     },
     {
       "kind": "rorFireShip",
@@ -717,6 +667,47 @@
       "equipment": "A timber throwing arm, paired oars, bronze hull detail, and team-colour shield panels.",
       "motion": "Oars and wake move together, then a springing deck arm releases a volley from a fixed hull anchor.",
       "reference": "assets/painted-motion-gal.webp"
+    },
+    {
+      "kind": "sannahya",
+      "identity": "Indian war elephant with a bronze and woven protective harness and elevated crew.",
+      "equipment": "Complete elephant, rider and armour plates, tusks, team cloth and visible trunk.",
+      "motion": "Heavy elephant gait, sweeping close-combat attack, steady foot anchors and rider posture.",
+      "reference": "assets/painted-motion-batele.webp"
+    },
+    {
+      "kind": "rorElephant",
+      "identity": "Original ancient War Elephant with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use elephant harness, padded cloth, crew with short spear; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; walk with heavy footfalls followed by a trunk and tusk sweep in eight attack phases.",
+      "reference": "assets/painted-motion-batele.webp"
+    },
+    {
+      "kind": "whiteFeather",
+      "identity": "Shu armored infantry in pale feathered helmet, light cloth and distinctive protective plated torso.",
+      "equipment": "Long spear, small kite shield, layered light cloth and broad contrasting feather trim.",
+      "motion": "Guarded marching steps, spear thrust, impact pose and recovery while maintaining footing.",
+      "reference": "assets/painted-motion-spear.webp",
+      "batch": 5,
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "eagleScout",
+      "batch": 5,
+      "identity": "Light Mesoamerican scout with woven ochre tunic, small feather crest and sandal wraps.",
+      "equipment": "Short spear, compact round shield and simple team-coloured woven cloth.",
+      "motion": "Fast light steps, shield braced on the near shoulder; thrust spear and withdraw to an alert stance.",
+      "reference": "assets/painted-motion-eagle.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "champi",
+      "batch": 5,
+      "identity": "Andean foot scout with woven red tunic, ochre sash and cloth headband.",
+      "equipment": "Compact mace, round team-coloured shield and woven shoulder cloth.",
+      "motion": "Walk lightly with shield forward; raise the mace and descend into a controlled strike before recovering.",
+      "reference": "assets/painted-motion-eagle.webp",
+      "sourceActionFrame": 12
     }
   ]
 }

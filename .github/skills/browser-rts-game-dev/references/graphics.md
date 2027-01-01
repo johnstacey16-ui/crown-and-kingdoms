@@ -2,6 +2,8 @@
 
 Build the visual identity **alongside** the mechanic. Ground the art style in [original painted sources](../../../../docs/PAINTED_ART.md), [motion history](../../../../docs/PAINTED_MOTION.md), [current graphics checklist](../../../../docs/GRAPHICS_OVERHAUL_CHECKLIST.md) and `docs/graphics-inventory.json`. Historical asset counts in old docs are not a fresh audit.
 
+**Owner art direction, 1 January 2027:** Use the existing original painted RTS sprites as the visual standard for every new building, unit and state. Use repository-owned references and compare actual native output side by side at play scale before integration; match detailed anatomy, materials, warm lighting, isometric camera, palette and quality. A 3D or vector prototype is not acceptable as final art if its style diverges. Preserve original art and use the existing transparent-sheet, scale, tint and fallback gates.
+
 ## A complete new unit or Elite appearance
 
 1. **Art brief:** original silhouette, faction armour/weapons/shield, grounded isometric perspective, consistent lighting, feet anchor, shadow, team tint mask and readability at game scale. Keep source and rights/provenance; do not rip other games' art.

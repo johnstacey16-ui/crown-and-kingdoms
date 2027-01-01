@@ -4,8 +4,8 @@
    Cross-origin Supabase traffic and non-GET requests are never intercepted. */
 'use strict';
 
-const ART_REVISION = '3d9cefc9aaa57ab2dba819ceba9654dab6e1fced0ca07eeca911b2e043432232';
-const CACHE_NAME = 'ck-shell-v367-battle-menu-' + ART_REVISION;
+const ART_REVISION = '67530a969b6dbecbafc18e461a0e393903553e16ae0273a985f310059edd71cf';
+const CACHE_NAME = 'ck-shell-v371-painted-style-' + ART_REVISION;
 const CORE_ASSETS = [
   './assets/menu-portraits.webp',
   './assets/painted-motion-hulk.webp',
@@ -16,6 +16,11 @@ const CORE_ASSETS = [
   './assets/painted-motion-condottiero.webp',
   './assets/painted-motion-longship.webp',
   './assets/painted-motion-dromon.webp',
+  './assets/painted-motion-ror-elephant.webp',
+  './assets/painted-motion-sannahya.webp',
+  './assets/painted-motion-white-feather.webp',
+  './assets/painted-motion-eagle-scout.webp',
+  './assets/painted-motion-champi.webp',
   './assets/painted-elite-footkonnik.webp',
   './assets/painted-elite-orgun.webp',
   './assets/painted-elite-husswagon.webp',
@@ -64,6 +69,8 @@ const CORE_ASSETS = [
   './assets/painted-building-caravanserai.webp',
   './assets/painted-building-bombardtower.webp',
   './assets/painted-building-settlement.webp',
+  './assets/painted-building-roracademy.webp',
+  './assets/painted-building-rorgovernment.webp',
   './assets/painted-building-feitoria.webp',
   './assets/painted-building-krepost.webp',
   './assets/painted-building-donjon.webp',

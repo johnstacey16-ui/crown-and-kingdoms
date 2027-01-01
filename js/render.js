@@ -113,11 +113,16 @@ beginGraphicsSurfaceUse();try{
 const selectedUnits=new Set(S.sel);X.imageSmoothingEnabled=true;X.imageSmoothingQuality='high';const cs4=[[0,0],[CW,0],[0,CH],[CW,CH]].map(p=>s2w(p[0],p[1])),xs=cs4.map(p=>p[0]),ys=cs4.map(p=>p[1]),x0=Math.max(0,Math.floor(Math.min(...xs))-1),x1=Math.min(W-1,Math.ceil(Math.max(...xs))+1),y0=Math.max(0,Math.floor(Math.min(...ys))-1),y1=Math.min(H-1,Math.ceil(Math.max(...ys))+1),hw=TW/2,hh2=TH/2,L=[],fogHidden=[],fogExplored=[],timed=!!perfHud,startChunk=timed?performance.now():0;const charted=hasCircumnavigation(0),useChunks=CHK&&perfLayerMode!==2&&drawChunks(x0,x1,y0,y1,charted)!==false;
 if(timed)perfChunksMs=performance.now()-startChunk;
 const startTiles=timed?performance.now():0;
+// Bound each row by the screen-space diamond centre limits below.
+ // Round outwards so fractional zoom cannot drop a boundary tile.
+ const left=Math.floor((cam.x-hw)/hw),right=Math.ceil((cam.x+CW+hw)/hw);
+ const top=Math.floor((cam.y-hh2-50)/hh2)-1,bottom=Math.ceil((cam.y+CH+hh2+50+28*zm)/hh2)-1;
 for(let y=y0;y<=y1;y++){
+ const first=Math.max(x0,y+left,top-y),lastTile=Math.min(x1,y+right,bottom-y);
  // Adjacent diamonds share an edge. A clipped or fully visible cached tile
  // breaks the run, so only reuse samples from the immediate left neighbour.
  let previousX=x0-2,previousEast,previousSouth;
- for(let x=x0;x<=x1;x++){const i=y*W+x,cx=(x-y)*hw-cam.x,cy=(x+y+1)*hh2-cam.y;if(cx<-hw||cx>CW+hw||cy<-hh2-50||cy>CH+hh2+50+28*zm)continue;const wv=S.wt[i],hv=useChunks?0:hsh(x,y);
+ for(let x=first;x<=lastTile;x++){const i=y*W+x,cx=(x-y)*hw-cam.x,cy=(x+y+1)*hh2-cam.y;if(cx<-hw||cx>CW+hw||cy<-hh2-50||cy>CH+hh2+50+28*zm)continue;const wv=S.wt[i],hv=useChunks?0:hsh(x,y);
 if(perfLayerMode!==2){
  // Cached terrain already includes elevation. Only fog and uncached tiles need corners.
  const fog=!S.ex[i]&&!charted?fogHidden:!S.vs[i]?fogExplored:null;
