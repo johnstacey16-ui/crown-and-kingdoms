@@ -4,9 +4,9 @@ At this historical checkpoint, animation coverage was 19 playable kinds. See [th
 
 ## Original Antiquity / Classical elephant motion · 1 January 2027
 
-Original on-repository procedural 3D authoring, rendered as native painted-style sprites, not a runtime 3D dependency. War Elephant (`rorElephant`) has indigo diamond embroidery, a bronze brow guard and seated spearman; Sannahya (`sannahya`) adds overlapping bronze lamellae, gold cuffs and cheek plates. Each has eight independently posed heavy steps and eight trunk/tusk sweep poses (source cell 12 is the contact pose). Team cloth is recolourable across four palettes. Fixed perspective, native alpha, stable anchors, original fallback and offline digests are preserved. Dedicated reverse/independent facings and death frames remain open.
+The [initial offline 3D prototype](https://github.com/johnstacey16-ui/crown-and-kingdoms/tree/d3429aaff34625b7868bab993819bac8dc54664b) was replaced after owner review by original richly painted sprites matched to the existing War Elephant and Battle Elephant. The built-in image tool repainted the 16-pose prototypes; [reference prompts and provenance](painted-style-repaint-prompts.json) retain the distinct ancient identities. No runtime 3D dependency. War Elephant (`rorElephant`) has indigo diamond embroidery, a bronze brow guard and seated spearman; Sannahya (`sannahya`) adds overlapping bronze lamellae, gold cuffs and cheek plates. Each has eight independently posed heavy steps and eight trunk/tusk sweep poses (source cell 12 is the contact pose). Team cloth is recolourable across four palettes. Fixed perspective, native alpha, stable anchors, original fallback and offline digests are preserved. Dedicated reverse/independent facings and death frames remain open.
 
-Rebuild the original source entirely offline using Blender 4.x and Python/Pillow:
+For historical prototype reconstruction only, the original Blender/Pillow sources remain available. Do not overwrite accepted painted art with a prototype. The normal no-source atlas and portrait rebuilds preserve the accepted raster assets. The prototype authoring commands were:
 
 ```sh
 blender -b -t 4 --python scripts/author-elephant-motion.py -- /tmp/elephant-poses

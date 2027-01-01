@@ -138,3 +138,5 @@ Count incoming occupants. Recheck danger.
 2027-01-01 · Native Academy/Government Center, 33/33 building bases; preserve procedural failover.
 
 2027-01-01 · Development b13fd7e baseline: sculpt and supersample two original elephant models offline; compact 16-pose per-kind sheets, authored impact cell 12, preserve four palettes and procedural fallback.
+
+2027-01-01 · d3429aa: owner preferred original rich painted game style; repaint elephant and Antiquity building prototypes against repository-owned art; visually compare before packing and verify all native poses, palettes and shared building states. Preserve historic prototypes separately.
