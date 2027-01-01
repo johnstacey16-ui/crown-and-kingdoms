@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import {existsSync,readFileSync,writeFileSync} from 'node:fs';
 const sharp=createRequire(import.meta.url)('sharp'),root=new URL('../',import.meta.url);
 import {extractSpriteGrid,reflowSpriteGrid} from './sprite-grid.mjs';
-const kinds=['mil','knight','vil','arc','xbow','spear','scout','skirm','mon','axe','lbow','woad','bers','saml','tk','huskarl','jaguar','kamayuk','shotel','jan','genoa','plumed','gbeto','chuko','hcan','camel','mamel','mgd','cata','conq','boyar','tarkan','huszar','fish','gal','trn','cog','cart','king','eled','ele','ram','bomb','treb','mang','scor','wagon','eagle','cavarch','rattan','composite','serjeant','obuch','legionary','footkonnik','flemish','warpriest','konnik','keshik','leitis','urumi','chakram','centurion','monaspa','coust','winged','kipchak','steppe','arambai','shrivamsha','camelscout','flamecamel','ratha','rathaM','batele','orgun','husswagon','houfnice','turtle','caravel','thirisadai','ballistaEle','hulk','petard','siegeTower','slinger','ghulam','condottiero','longship','dromon','rorElephant','sannahya','whiteFeather','eagleScout','champi'],args=process.argv.slice(2),sources={},atlases=[];
+const kinds=['mil','knight','vil','arc','xbow','spear','scout','skirm','mon','axe','lbow','woad','bers','saml','tk','huskarl','jaguar','kamayuk','shotel','jan','genoa','plumed','gbeto','chuko','hcan','camel','mamel','mgd','cata','conq','boyar','tarkan','huszar','fish','gal','trn','cog','cart','king','eled','ele','ram','bomb','treb','mang','scor','wagon','eagle','cavarch','rattan','composite','serjeant','obuch','legionary','footkonnik','flemish','warpriest','konnik','keshik','leitis','urumi','chakram','centurion','monaspa','coust','winged','kipchak','steppe','arambai','shrivamsha','camelscout','flamecamel','ratha','rathaM','batele','orgun','husswagon','houfnice','turtle','caravel','thirisadai','ballistaEle','hulk','petard','siegeTower','slinger','ghulam','condottiero','longship','dromon','rorElephant','sannahya','whiteFeather','eagleScout','champi','ibirapema','guecha'],args=process.argv.slice(2),sources={},atlases=[];
 // Additional graphics are opt-in until their approved original PNG/WebP exists.
 // The source-authored queue owns unit IDs; normal rebuilds preserve the exact
 // published sheets and do not fabricate missing assets.
@@ -28,7 +28,7 @@ function compactMotionGrid(grid,w,h){
  });
  return {data,width,height};
 }
-const baseAdditions=new Set(["hulk","petard","siegeTower","slinger","ghulam","condottiero","longship","dromon","rorElephant","sannahya","whiteFeather","eagleScout","champi"]);
+const baseAdditions=new Set(["hulk","petard","siegeTower","slinger","ghulam","condottiero","longship","dromon","rorElephant","sannahya","whiteFeather","eagleScout","champi","ibirapema","guecha"]);
 const availableKinds=new Set([...kinds,...upcomingKinds]);
 const assetSource=kind=>'./assets/painted-motion-'+(kind==='siegeTower'?'siege-tower':kind==='rathaM'?'ratha-melee':kind==='ballistaEle'?'ballista-ele':kind==='rorElephant'?'ror-elephant':kind==='whiteFeather'?'white-feather':kind==='eagleScout'?'eagle-scout':kind)+'.webp';
 if(args[0]?.startsWith('--')){
@@ -43,7 +43,7 @@ const large=new Set(['siegeTower','ballistaEle','eled','ele','ram','bomb','treb'
 const multipart=new Set(['conq','tarkan','konnik','keshik','leitis','centurion','arambai','kipchak','steppe','flamecamel','coust','winged','shrivamsha','camelscout','monaspa',...vehicles,...large]);
 const mounted=new Set(['knight','scout','camel','mamel','mgd','cata','conq','boyar','tarkan','huszar','cavarch','konnik','keshik','leitis','centurion','arambai','kipchak','steppe','flamecamel','coust','winged','shrivamsha','camelscout','monaspa']);
 // Source review locates the actual release/recoil/thrust pose in each sheet.
-const impactSource={eagleScout:12,champi:12,whiteFeather:12,rorElephant:12,sannahya:12,ghulam:8,condottiero:8,petard:11,slinger:12,hulk:11,siegeTower:12,longship:12,dromon:11,ballistaEle:12,ele:10,eled:11,ram:11,bomb:11,treb:11,mang:11,scor:11,wagon:11,eagle:12,cavarch:12,rattan:12,composite:12,serjeant:12,obuch:12,legionary:12,footkonnik:12,flemish:12,warpriest:12,konnik:12,keshik:12,leitis:12,urumi:12,chakram:12,centurion:12,monaspa:12,coust:12,winged:12,kipchak:12,steppe:12,arambai:12,shrivamsha:12,camelscout:12,flamecamel:12,ratha:12,rathaM:12,batele:12,orgun:12,husswagon:12,houfnice:12,turtle:12,caravel:12,thirisadai:12};
+const impactSource={ibirapema:12,guecha:12,eagleScout:12,champi:12,whiteFeather:12,rorElephant:12,sannahya:12,ghulam:8,condottiero:8,petard:11,slinger:12,hulk:11,siegeTower:12,longship:12,dromon:11,ballistaEle:12,ele:10,eled:11,ram:11,bomb:11,treb:11,mang:11,scor:11,wagon:11,eagle:12,cavarch:12,rattan:12,composite:12,serjeant:12,obuch:12,legionary:12,footkonnik:12,flemish:12,warpriest:12,konnik:12,keshik:12,leitis:12,urumi:12,chakram:12,centurion:12,monaspa:12,coust:12,winged:12,kipchak:12,steppe:12,arambai:12,shrivamsha:12,camelscout:12,flamecamel:12,ratha:12,rathaM:12,batele:12,orgun:12,husswagon:12,houfnice:12,turtle:12,caravel:12,thirisadai:12};
 // The 4x4 base extractor cannot interpret additional directional rows.
 const publishedMotion=JSON.parse(readFileSync(new URL('assets/motion-manifest.json',root))).atlases;
 for(const kind of selectedKinds){
