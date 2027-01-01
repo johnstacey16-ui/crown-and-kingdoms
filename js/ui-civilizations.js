@@ -18,11 +18,14 @@ function menuHeading(label,x,y,w,size,align='left'){
  X.fillText(label,x,y,w);
 }
 function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
- if(building&&['settlement','rorAcademy','rorGovernment'].includes(kind)&&typeof paintBld==='function'){
+ // Native menu portraits have priority now; keep the same original
+ // procedural rendition available while the compact sheet loads or fails.
+ const fallbackBuilding=()=>{
+  if(!building||!['settlement','rorAcademy','rorGovernment'].includes(kind)||typeof paintBld!=='function')return false;
   const scale=Math.min(w/208,h/145);X.save();
   try{X.translate(x+w/2,y+h/2+62*scale);X.scale(scale,scale);paintBld(X,kind,3,teamColor(0),1,0)}finally{X.restore()}
   return true;
- }
+ };
  if(!building&&kind==='missionary'){const scale=Math.min(w/60,h/50);X.save();try{X.translate(x+w/2,y+h/2+16*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);}finally{X.restore()}return true;}
  if(!building&&kind.startsWith('ror')){const wide=!['rorClub','rorBow','rorHoplite','rorSlinger'].includes(kind),scale=Math.min(w/(wide?76:38),h/(wide?52:46));X.save();try{X.translate(x+w/2,y+h/2+14*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);}finally{X.restore()}return true;}
  if(!building&&['hoplite','immortal','immortalBow','persChariot','strategos','hippeus','polemarch','phalangite','companion','rhomphaia','sannahya','pattiyodha','lembos'].includes(kind)){
@@ -41,7 +44,7 @@ function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
   }finally{X.restore()}
   return true;
  }
- if(typeof assetFrame!=='function')return false;
+ if(typeof assetFrame!=='function')return fallbackBuilding();
  let frame,rankOverlay=false;
  try{
   // The compact sheet keeps menu draws off the full combat animation sheets.
@@ -57,7 +60,7 @@ function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
  }catch(error){
   if(error?.code!=='CK_TEAM_TINT_UNAVAILABLE')throw error;
  }
- if(!frame)return false;
+ if(!frame)return fallbackBuilding();
  const {img,f}=frame,scale=Math.min(w/f.w,h/f.h);
  X.drawImage(img,f.x,f.y,f.w,f.h,x+(w-f.w*scale)/2,y+(h-f.h*scale)/2,f.w*scale,f.h*scale);
  if(rankOverlay&&!frame.elite){

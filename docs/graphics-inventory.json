@@ -1,7 +1,7 @@
 {
   "scope": "All currently implemented graphics categories; future gameplay/DLC additions require new art coverage",
   "complete": false,
-  "atlases": 156,
+  "atlases": 158,
   "units": [
     {
       "kind": "vil",
@@ -2108,7 +2108,7 @@
     {
       "kind": "rorAcademy",
       "name": "Academy",
-      "paintedBase": false,
+      "paintedBase": true,
       "factionArchitecture": "unfinished",
       "ageArt": "four shared original vector age fittings over native art",
       "constructionArt": "shared scaffolding overlay",
@@ -2117,7 +2117,7 @@
     {
       "kind": "rorGovernment",
       "name": "Government Center",
-      "paintedBase": false,
+      "paintedBase": true,
       "factionArchitecture": "unfinished",
       "ageArt": "four shared original vector age fittings over native art",
       "constructionArt": "shared scaffolding overlay",
@@ -2146,7 +2146,7 @@
     {
       "category": "Building artwork",
       "state": "partial",
-      "evidence": "33 building kinds; 31 painted, 2 original procedural fallback; fog-safe age presentation",
+      "evidence": "33 building kinds; 33 painted, 0 original procedural fallback; fog-safe age presentation",
       "remaining": "faction architecture and dedicated age/construction/damage sheets (shared age fittings, staged reveals/scaffolds and native damage overlays now implemented)"
     },
     {

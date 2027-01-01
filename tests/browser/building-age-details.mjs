@@ -4,7 +4,7 @@ import {writeFile} from 'node:fs/promises';
 export async function checkBuildingAgeDetails(page,output){
  const result=await page.evaluate(()=>{
   const before=CK_SIM_SYNC.worldCheckpoint(S,1).hash,regional=Object.keys(B).filter(k=>B[k].onlyCiv!==undefined||Array.isArray(B[k].onlyCivs)),
-    kinds=Object.keys(B).filter(k=>k!=='house'&&k!=='tc'&&!['caravanserai','bombardTower','rorAcademy','rorGovernment'].includes(k)),samples=[];
+    kinds=Object.keys(B).filter(k=>k!=='house'&&k!=='tc'&&!['caravanserai','bombardTower'].includes(k)),samples=[];
   const preview=document.createElement('canvas');preview.width=960;preview.height=1200;const pg=preview.getContext('2d');pg.fillStyle='#314238';pg.fillRect(0,0,preview.width,preview.height);
   for(const [ki,kind] of kinds.entries())for(let age=0;age<4;age++)for(let team=0;team<4;team++){
    const art=paintedBuildingFrame(kind,team,0,age);
@@ -15,12 +15,11 @@ export async function checkBuildingAgeDetails(page,output){
    samples.push({kind,age,team,hash:hash>>>0,opaque,base:art.img.paintedSourceFrame||art.f});
    if(team===0){const col=ki%5,row=Math.floor(ki/5),cell=age%2+(age>1?2:0);if(age===3)pg.drawImage(canvas,col*192,row*200,180,170)}
   }
-  // Antiquity's two newly introduced structures deliberately have original
-  // procedural artwork, not dedicated painted sheets. Verify isolated canvas
-  // pixels for each team and actual construction/damage variants.
+  // Also exercise the original procedural fallback for both Antiquity native
+  // structures independently, in case their painted sheets fail to load.
   const fallbackSamples=[];
   for(const kind of ['rorAcademy','rorGovernment'])for(let team=0;team<4;team++){
-   if(paintedBuildingFrame(kind,team,0,3))throw Error('Fallback inventory is stale for '+kind);
+   if(!paintedBuildingFrame(kind,team,0,3))throw Error('Missing mandatory native sheet for '+kind);
    const canvas=document.createElement('canvas');canvas.width=280;canvas.height=260;
    const g=canvas.getContext('2d');g.translate(140,245);
    const stages=[];
@@ -46,7 +45,7 @@ export async function checkBuildingAgeDetails(page,output){
   }finally{drawBuildingAgeDetails=original;S.age=saved.age;S.vs=saved.vs;S.bs=saved.bs;S.sel=saved.sel}
   return {samples,fallbackSamples,solo,map,regionalDrawn,before,after:CK_SIM_SYNC.worldCheckpoint(S,1).hash,data:preview.toDataURL()};
  });
- assert.equal(result.before,result.after);assert.equal(result.samples.length,27*4*4);
+ assert.equal(result.before,result.after);assert.equal(result.samples.length,29*4*4);
  assert.equal(result.fallbackSamples.length,8);
  for(const {kind,team,stages} of result.fallbackSamples){
   assert.ok(stages.every(s=>s.opaque>250),kind+' team '+team+' fallback has visible artwork');
@@ -58,6 +57,11 @@ export async function checkBuildingAgeDetails(page,output){
   const set=result.samples.filter(s=>s.kind===kind&&s.team===team);assert.equal(new Set(set.map(s=>s.hash)).size,kind==='mule'?1:4);assert.ok(set.every(s=>s.opaque>250));
   assert.ok(set.every(s=>JSON.stringify(s.base)===JSON.stringify(set[0].base)),'native source frame remains fixed across ages');
  }
+ for(const kind of ['rorAcademy','rorGovernment']){
+  const teams=result.samples.filter(s=>s.kind===kind&&s.age===2);
+  assert.equal(new Set(teams.map(s=>s.hash)).size,4,kind+' must visibly recolour between all four teams');
+ }
+ for(const team of [0,1,2,3])assert.notEqual(result.samples.find(s=>s.kind==='rorAcademy'&&s.team===team&&s.age===2).hash,result.samples.find(s=>s.kind==='rorGovernment'&&s.team===team&&s.age===2).hash,'the native Antiquity buildings are visually distinct');
  assert.deepEqual(result.solo.map(s=>s.age),[0,1,2,3]);assert.deepEqual(result.map.map(s=>s.age),[0,1,2,3]);
  await writeFile(output+'/building-age-details.png',Buffer.from(result.data.split(',')[1],'base64'));delete result.data;return result;
 }

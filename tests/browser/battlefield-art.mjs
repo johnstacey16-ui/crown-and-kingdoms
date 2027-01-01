@@ -196,7 +196,7 @@ try{
    fingerprints.push(court.toDataURL());
   }
   if(fingerprints[0]===fingerprints[1])invalidProcedural.push('bombardTower: identical to Watch Tower');
-  for(const k of Object.keys(B).filter(kind=>!['caravanserai','bombardTower','rorAcademy','rorGovernment'].includes(kind)))
+  for(const k of Object.keys(B).filter(kind=>!['caravanserai','bombardTower'].includes(kind)))
    for(let t=0;t<4;t++)if(!assetFrame('bld_'+k,t,0,0,.1))missingBuildings.push(k+'/'+t);
   const a=assetFrame('mil',0,0,0,0),b=assetFrame('mil',1,0,0,0);
   const pixels=a.img.getContext('2d').getImageData(0,0,a.img.width,a.img.height).data;
@@ -404,7 +404,7 @@ try{
  const briefs=new Set(queue.items.filter(u=>u.state==='pending-generation'&&u.artStatus.includes('missing')).map(u=>u.kind));
  for(const kind of missing)assert.ok(briefs.has(kind),'untracked missing native motion art: '+kind);
  const missingBuildings=inventory.buildings.filter(b=>!b.paintedBase).map(b=>b.kind).sort();
- assert.deepEqual(missingBuildings,['rorAcademy','rorGovernment'],'only inventoried Antiquity buildings may use procedural artwork');
+ assert.deepEqual(missingBuildings,[],'all 33 building bases must have native painted artwork');
  const expected=[...missing,...missingBuildings.map(k=>'bld_'+k)].flatMap(k=>[k+'/0',k+'/1']).sort();
  assert.deepEqual(contact.fallbackKeys.sort(),expected,'unexpected missing atlas art or stale fallback inventory');
  assert.equal(contact.fallbacks,expected.length);
