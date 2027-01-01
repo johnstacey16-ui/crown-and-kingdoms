@@ -119,5 +119,8 @@ if(typeof canvasBenchmark!=='undefined'&&canvasBenchmark){
  return;
 }
 if(E[9]){cancelGameplayGestures();mode='pause';return}
+// Keep pause and disconnect available while the offline bitmap fixture loads.
+if(typeof battleBitmaps!=='undefined'&&battleBitmaps&&
+ (battleBitmaps.status==='waiting'||battleBitmaps.status==='loading')&&bitmapWorldActive(battleBitmaps))return;
 playCtl(dt);return;}
 /* ===== RENDERING ===== */
