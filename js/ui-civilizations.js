@@ -20,16 +20,21 @@ function menuHeading(label,x,y,w,size,align='left'){
 function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
  // Native menu portraits have priority now; keep the same original
  // procedural rendition available while the compact sheet loads or fails.
- const fallbackBuilding=()=>{
+ const fallbackPortrait=()=>{
+  if(!building&&['rorElephant','sannahya'].includes(kind)&&typeof paintUnit==='function'){
+   const scale=Math.min(w/76,h/52);X.save();
+   try{X.translate(x+w/2,y+h/2+16*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);if(elite&&kind==='sannahya')drawEliteUniqueUnitMark(X,kind,0,0,0,1,true,false,true)}finally{X.restore()}
+   return true;
+  }
   if(!building||!['settlement','rorAcademy','rorGovernment'].includes(kind)||typeof paintBld!=='function')return false;
   const scale=Math.min(w/208,h/145);X.save();
   try{X.translate(x+w/2,y+h/2+62*scale);X.scale(scale,scale);paintBld(X,kind,3,teamColor(0),1,0)}finally{X.restore()}
   return true;
  };
  if(!building&&kind==='missionary'){const scale=Math.min(w/60,h/50);X.save();try{X.translate(x+w/2,y+h/2+16*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);}finally{X.restore()}return true;}
- if(!building&&kind.startsWith('ror')){const wide=!['rorClub','rorBow','rorHoplite','rorSlinger'].includes(kind),scale=Math.min(w/(wide?76:38),h/(wide?52:46));X.save();try{X.translate(x+w/2,y+h/2+14*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);}finally{X.restore()}return true;}
- if(!building&&['hoplite','immortal','immortalBow','persChariot','strategos','hippeus','polemarch','phalangite','companion','rhomphaia','sannahya','pattiyodha','lembos'].includes(kind)){
-  const mounted=['persChariot','companion','sannahya','lembos'].includes(kind),scale=Math.min(w/(mounted?70:38),h/(mounted?52:46));X.save();
+ if(!building&&kind.startsWith('ror')&&kind!=='rorElephant'){const wide=!['rorClub','rorBow','rorHoplite','rorSlinger'].includes(kind),scale=Math.min(w/(wide?76:38),h/(wide?52:46));X.save();try{X.translate(x+w/2,y+h/2+14*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);}finally{X.restore()}return true;}
+ if(!building&&['hoplite','immortal','immortalBow','persChariot','strategos','hippeus','polemarch','phalangite','companion','rhomphaia','pattiyodha','lembos'].includes(kind)){
+  const mounted=['persChariot','companion','lembos'].includes(kind),scale=Math.min(w/(mounted?70:38),h/(mounted?52:46));X.save();
   try{X.translate(x+w/2,y+h/2+16*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);if(elite)drawEliteUniqueUnitMark(X,kind,0,0,0,1,true,false,true)}finally{X.restore()}return true;
  }
  if(!building&&(kind==='catapultGalleon'||kind==='louChuan')){const scale=Math.min(w/78,h/50);X.save();try{X.translate(x+w/2,y+h/2+13*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0)}finally{X.restore()}return true;}
@@ -44,7 +49,7 @@ function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
   }finally{X.restore()}
   return true;
  }
- if(typeof assetFrame!=='function')return fallbackBuilding();
+ if(typeof assetFrame!=='function')return fallbackPortrait();
  let frame,rankOverlay=false;
  try{
   // The compact sheet keeps menu draws off the full combat animation sheets.
@@ -53,14 +58,14 @@ function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
   const key=building?'bld_'+kind+(aged?'_age_'+age:''):SHIP_ART_FALLBACK[kind]||kind;
   const icon=suffix=>assetFrame('menu_'+key+suffix,0,0,0,0);
   if(elite)frame=icon('_elite');
-  rankOverlay=elite&&!frame&&['ghulam','caravel','turtle'].includes(kind);
+  rankOverlay=elite&&!frame&&['ghulam','caravel','turtle','sannahya'].includes(kind);
   frame=frame||icon('');
   if(!frame)frame=building?paintedBuildingFrame(kind,0,0,age):
-   unitAssetFrame(kind,0,{state:0,time:0,phase:0},elite)||assetFrame(kind,0,2,0,0);
+   (typeof unitAssetFrame==='function'?unitAssetFrame(kind,0,{state:0,time:0,phase:0},elite):null)||assetFrame(kind,0,2,0,0);
  }catch(error){
   if(error?.code!=='CK_TEAM_TINT_UNAVAILABLE')throw error;
  }
- if(!frame)return fallbackBuilding();
+ if(!frame)return fallbackPortrait();
  const {img,f}=frame,scale=Math.min(w/f.w,h/f.h);
  X.drawImage(img,f.x,f.y,f.w,f.h,x+(w-f.w*scale)/2,y+(h-f.h*scale)/2,f.w*scale,f.h*scale);
  if(rankOverlay&&!frame.elite){

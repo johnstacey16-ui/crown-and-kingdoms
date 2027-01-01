@@ -1,8 +1,14 @@
-# Series S performance handoff · 31 December 2026
+# Series S performance handoff · 1 January 2027
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
-## Release blocked after #343 integration · 31 December 2026
+## Current production · 1 January 2027
+
+Masked Xbox Edge detection (#343) shipped in [New Year release #392](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/392) at main `8b1db89ea701125ed8dd756d4d1468fcbfbe48da`. The combined software gates passed and public source bytes and title startup were verified. The blocker below is historical, not a reason to release again. Physical Series S detection, stability and FPS are still unverified. Art #393 and subsequent art are development-only.
+
+Next physical baseline: fresh online Xbox Edge on the plain [live URL](https://crown-and-kingdoms.vercel.app/), without cache query overrides; Large Battle Test → Full → Resume, zoom 1.00 and steady camera if practical. Capture the full report (or photo) and whether the map stayed visible. Both `adapter` and `user-agent` detection are valid; record cache read mode, hint counts, losses and end adapter. If detection is none, save that report before trying `?unitCache=read` in a separately labelled run. Do not infer ordinary-play stability or higher FPS from one fixture.
+
+## Historical release blocker after #343 integration · 31 December 2026
 
 Owner authorized conditional release. PR #343 passed quick/focused on [53013760893](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/53013760893), merged safely into development at `f6093d0d976ea939653158b1aab9f133366809a3` with full acceptance markers. Main remains `361c61406a45932fce06700f3847843b0c109bb9`; rollback branch `rollback/pre-343-361c614` preserves it. No release PR or deployment triggered.
 
