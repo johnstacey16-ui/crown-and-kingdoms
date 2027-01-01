@@ -363,7 +363,7 @@ test('Warwolf changes aim only at completion and never homes in on moving target
  assert.equal(run('rangedAccuracy(engine)'),.15);
 });
 
-test('Warwolf impacts spare allies, loaded troops and distant targets and never double hit',()=>{
+test('Warwolf impacts cause friendly splash but spare loaded troops and distant targets',()=>{
  const run=warwolfGame();
  run(`S.tech[0].ut1p=1;
   globalThis.friend=addU(0,'mil',30.1,30);
@@ -372,7 +372,8 @@ test('Warwolf impacts spare allies, loaded troops and distant targets and never 
   launchProjectile(engine,mark);pjs(2)`);
  assert.equal(run('mark.hp'),run('nearby.hp'));
  assert.ok(run('mark.hp<U.mil.hp'));
- for(const k of ['friend','loaded','far'])assert.equal(run(k+'.hp'),run('U.mil.hp'));
+ assert.equal(run('friend.hp'),run('nearby.hp'),'allied troops suffer one impact');
+ for(const k of ['loaded','far'])assert.equal(run(k+'.hp'),run('U.mil.hp'));
 });
 
 test('ground stones hit one enemy until Warwolf, then clip building edges and survive reload',()=>{
@@ -463,14 +464,14 @@ test('Stand Ground Cannon Galleons acquire legal Artillery targets past a blocke
  run(`S.wt.fill(1);S.el.fill(0);S.g.fill(0);
   globalThis.ship=addU(0,'cgal',30.5,30.5);ship.st=2;
   globalThis.nearby=addU(1,'gal',31.5,30.5);
-  globalThis.fleet=addU(1,'gal',42,30.5);
+  globalThis.fleet=addU(1,'gal',45,30.5);
   globalThis.wall=addB(1,'wall',32,30,true);
   globalThis.findTarget=()=>{rebuildFoeGrid();return foe(ship,attackRange(ship))}`);
  assert.equal(run('findTarget()===null'),true,'neither the wall nor the ship can be shot at this distance');
  run("research(castle,'ut9p');upB(castle,TE.ut9p.t)");
  assert.equal(run('findTarget()===fleet'),true);
  assert.equal(run('nearby.x=33.5;findTarget()===nearby'),true,'minimum range is inclusive');
- run(`nearby.x=31.5;globalThis.harbour=addB(1,'dock',42,30,true);
+ run(`nearby.x=31.5;globalThis.harbour=addB(1,'dock',45,30,true);
   ship.o='p';rebuildFoeGrid();upU(ship,DT)`);
  assert.equal(run('ship.tg===harbour'),true,'siege prioritises a legal structure');
  run(`wall.hp=0;for(let i=0;i<60&&!S.pj.length;i++)upU(ship,DT)`);
@@ -588,8 +589,8 @@ test('Tarkan melee damage and fortification counters scale independently on Elit
 test('Barracks research follows projected factions, live costs and rank-specific armour',()=>{
  const run=game(3);
  run("globalThis.hall=addB(0,'bar',32,32,true);S.age[0]=1");
- const eligible=[0,1,3,4,5,6,8,11,14,16,19,26,27,29,34,37,38,41,42];
- for(let id=0;id<run('CIV.length');id++){
+ const eligible=[0,1,3,4,5,6,8,11,14,16,19,26,27,29,34,37,38,41,42,48,49,50,51,52,53];
+ for(let id=0;id<run('MEDIEVAL_CIV_COUNT');id++){
   const keys=JSON.parse(run("JSON.stringify(rsOf(hall,["+id+"]))"));
   assert.equal(keys.includes('arson'),![18,40].includes(id),'Arson '+id);
   assert.equal(keys.includes('squires'),![6,12,25,26,39].includes(id),'Squires '+id);

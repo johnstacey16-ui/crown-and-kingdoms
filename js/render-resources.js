@@ -102,12 +102,43 @@ function drawPaintedRelic(g,x,y,width){
 }
 
 // A distinct fleece silhouette separates herdables from huntable deer.
-function drawHerdable(g,x,y,width,flip){
+// Original low stationary shapes distinguish a gathered carcass from live wildlife.
+function drawCarcass(g,x,y,width,herdable,preserved,flip=false){
+ g.save();g.translate(x,y);g.scale((flip?-1:1)*width/36,width/36);
+ const oval=(a,b,w,h,c,angle=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(a,b,w,h,angle,0,Math.PI*2);g.fill()};
+ oval(0,1,15,4,'rgba(22,19,15,.35)');
+ oval(-2,-4,13,5,herdable?'#a59c81':'#916142',-.08);
+ oval(-4,-5,10,4,herdable?'#e3d7b9':'#b18159',-.1);
+ oval(10,-3,5,2.5,herdable?'#55443e':'#6d4935',.3);
+ oval(-10,0,5,1.3,herdable?'#746954':'#674230',.3);
+ if(!herdable){oval(1,-2,4,.9,'#6d4935',.6);oval(7,-1,4,.9,'#6d4935',.4)}
+ if(preserved){oval(-3,-9,2,2,'#e8d095');oval(2,-9,2,2,'#e8d095')}
+ g.restore();
+}
+// Original compact wild boar silhouette, separate from deer and sheep.
+function drawWildBoar(g,x,y,width,dead=false,flip=false){
+ g.save();g.translate(x,y);g.scale((flip?-1:1)*width/36,width/36);
+ const oval=(a,b,w,h,c,angle=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(a,b,w,h,angle,0,Math.PI*2);g.fill()};
+ oval(0,1,17,4,'rgba(18,14,10,.35)');
+ if(dead){
+  oval(-1,-4,14,5,'#5c4537',-.08);oval(-4,-5,10,4,'#947252',-.1);oval(12,-3,6,2.5,'#775542',.3);
+  g.fillStyle='#f0d9b0';g.fillRect(15,-3,2,1);g.restore();return;
+ }
+ g.fillStyle='#3f3028';for(const leg of [-11,-7,4,8])g.fillRect(leg,-7,2.8,leg===-7||leg===8?8:6);
+ oval(-3,-11,14,9,'#4c392d',-.08);oval(-5,-12,10,6,'#88644b',-.12);
+ g.fillStyle='#352a23';g.beginPath();g.moveTo(-14,-16);g.lineTo(-10,-23);g.lineTo(-8,-17);g.lineTo(-3,-22);g.lineTo(-1,-17);g.lineTo(5,-20);g.lineTo(8,-14);g.closePath();g.fill();
+ oval(10,-10,8,6,'#6f4c38',.3);oval(15,-7,4,3,'#42302b',.25);
+ oval(6,-17,3,5,'#593d31',-.4);oval(11,-12,1.2,1.2,'#211b17');
+ g.fillStyle='#f2ddaf';g.beginPath();g.moveTo(16,-5);g.lineTo(20,-10);g.lineTo(20,-5);g.closePath();g.fill();
+ g.restore();
+}
+function drawHerdable(g,x,y,width,flip,ownerColor){
  g.save();g.translate(x,y);g.scale((flip?-1:1)*width/36,width/36);
  const oval=(a,b,w,h,colour,angle=0)=>{
   g.fillStyle=colour;g.beginPath();g.ellipse(a,b,w,h,angle,0,Math.PI*2);g.fill();
  };
  oval(0,0,15,4,'rgba(22,19,15,.34)');
+ if(ownerColor)oval(0,2,11,2,ownerColor);
  g.fillStyle='#392c28';
  for(const leg of [-10,-6,4,8])g.fillRect(leg,-8,2.3,leg===-6||leg===8?9:7);
  oval(-2,-10,12,8,'#756557');
@@ -124,8 +155,30 @@ function drawHerdable(g,x,y,width,flip){
  oval(13,-13,.9,.9,'#fff');
  g.restore();
 }
+function paintPasture(g,amount){
+ g.save();pg(g,[[0,4],[30,-9],[0,-23],[-30,-9]],lin(g,0,-23,0,4,'#87a65e','#456139'),'#293e2b',1);
+ for(const [x,y] of [[-26,-9],[-13,-15],[0,-21],[13,-15],[26,-9],[-13,-2],[0,4],[13,-2]]){g.strokeStyle='#74522f';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x,y-5);g.stroke()}
+ g.strokeStyle='#ac8957';g.lineWidth=1.6;g.beginPath();g.moveTo(-26,-13);g.lineTo(0,-25);g.lineTo(26,-13);g.lineTo(0,0);g.closePath();g.stroke();
+ const positions=[[-12,-12],[3,-15],[13,-7],[-5,-5],[-18,-7],[4,-10],[1,0],[16,-11],[-5,-17]];
+ for(let i=0;i<Math.min(positions.length,Math.ceil(amount/115));i++){const [x,y]=positions[i];g.fillStyle='#e4d7b3';g.beginPath();g.ellipse(x,y-2,4.2,2.8,0,0,7);g.fill();g.fillStyle='#4b3d30';g.fillRect(x+2,y-4,2.5,2.5);g.fillRect(x-2,y,1,2);g.fillRect(x+1,y,1,2)}
+ g.restore();
+}
+// An original marine animal silhouette; no land-gold or fish-school alias.
+function paintWhale(g){
+ g.fillStyle='rgba(157,205,213,.3)';g.beginPath();g.ellipse(0,0,28,9,0,0,7);g.fill();
+ g.fillStyle=lin(g,0,-17,0,3,'#63818b','#253e50');g.strokeStyle='#253545';g.lineWidth=1.1;
+ g.beginPath();g.moveTo(-25,-3);g.bezierCurveTo(-20,-9,-18,-17,0,-16);g.bezierCurveTo(22,-15,30,-7,25,-1);g.bezierCurveTo(18,5,-2,5,-18,0);g.closePath();g.fill();g.stroke();
+ pg(g,[[-19,-5],[-31,-13],[-29,-5],[-35,-3],[-26,2]],'#426270','#253545',.8);
+ pg(g,[[0,-7],[10,1],[3,5],[-4,0]],'#77939b','#344c59',.7);
+ g.fillStyle='#cce5df';g.beginPath();g.arc(20,-7,1.3,0,7);g.fill();
+ g.strokeStyle='rgba(201,232,231,.8)';g.lineWidth=1.3;g.beginPath();g.moveTo(4,-17);g.quadraticCurveTo(1,-24,-3,-22);g.moveTo(4,-17);g.quadraticCurveTo(8,-24,12,-22);g.stroke();
+}
 function drawNode(n){const P=w2s(n.x+.5,n.y+.5),v=hsh(n.x,n.y),i=n.y*W+n.x;X.globalAlpha=S.vs[i]?1:.65;
-if(n.herdable===1){drawHerdable(X,P[0],P[1]+4*zm,36*zm,v<.5);X.globalAlpha=1;return}
+if(n.whale===1){const art=spr('whale',76,42,paintWhale);blit(art,P[0],P[1]+4*zm,76,42,false);X.globalAlpha=1;return;}
+if(n.pasture){const rank=Math.min(9,Math.ceil(n.amt/115));const art=spr('pasture|'+rank,70,45,g=>paintPasture(g,rank*115));blit(art,P[0],P[1]+4*zm,70,45,false);X.globalAlpha=1;return;}
+if(n.huntKind==='boar'){drawWildBoar(X,P[0],P[1]+4*zm,42*zm,n.carcass===1,v<.5);X.globalAlpha=1;return}
+if(n.carcass===1){drawCarcass(X,P[0],P[1]+4*zm,36*zm,n.herdable===1,S.civ?.[n.preservedBy]===51,v<.5);X.globalAlpha=1;return}
+if(n.herdable===1){if(S.herdSelected===n&&!S.sel.length&&n.herdTeam===0){X.strokeStyle='#f4e2a4';X.lineWidth=2;X.beginPath();X.ellipse(P[0],P[1]+3*zm,17*zm,7*zm,0,0,Math.PI*2);X.stroke()}drawHerdable(X,P[0],P[1]+4*zm,36*zm,v<.5,Number.isInteger(n.herdTeam)&&(n.herdTeam===0||S.vs[i])&&typeof teamColor==='function'?teamColor(n.herdTeam):null);X.globalAlpha=1;return}
 const painted=paintedEnvironmentFrame(n,S.t)||paintedResourceFrame(n.k,n.x,n.y,n.an||n.fi||n.fm||n.trap,resourceVisualAmount(n,!!S.vs[i]))||(ASSET.n?assetFrame(n.fm?'bld_farm':n.k==='w'?'node_tree':'none',n.t||0,0,0,gt):null);if(painted?.painted){const f=painted.f,sc=paintedResourceWidth(n,painted)/(painted.referenceWidth||f.w)*zm,flip=!n.fm&&v<.5,
  dx=flip?-f.ax*sc:P[0]-f.ax*sc,dy=flip?-f.ay*sc:P[1]+4*zm-f.ay*sc;
  const cached=paintedNodeTexture(painted,paintedResourceWidth(n,painted));

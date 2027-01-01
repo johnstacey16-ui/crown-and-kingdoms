@@ -18,7 +18,7 @@ test('art inventory covers every playable unit and building without phantom comp
  assert.deepEqual(built,buildings,'new buildings must be explicitly inventoried');
 });
 test('painted units retain full frames and the Varangian uses original procedural art',()=>{
- assert.deepEqual(graphics.units.filter(entry=>!entry.paintedBase).map(entry=>entry.kind).sort(),['camelArcher','fireLancer','genitour','karambit','mountedXbow','rocketCart','varangian']);
+ assert.deepEqual(graphics.units.filter(entry=>!entry.paintedBase).map(entry=>entry.kind).sort(),['blackwood','bolas','camelArcher','caoCao','catapultGalleon','champi','companion','eagleScout','fireArcher','fireLancer','genitour','grenadier','guecha','hearth','heiGuang','hippeus','hoplite','ibirapema','immortal','immortalBow','ironPagoda','jarl','jian','jomsviking','karambit','kona','lembos','liaoDao','liuBei','louChuan','missionary','mountedTreb','mountedXbow','pattiyodha','persChariot','phalangite','polemarch','rhomphaia','rocketCart','rorBallista','rorBow','rorCamel','rorCatapultShip','rorCavalry','rorChariot','rorChariotArcher','rorClub','rorElephant','rorFireShip','rorHoplite','rorScout','rorScoutShip','rorSlinger','rorStoneThrower','sannahya','strategos','sunJian','templeGuard','tigerCav','tractionTreb','varangian','warChariot','whiteFeather','xianbei']);
  const source=readFileSync(new URL('../js/render-procedural-units.js',import.meta.url),'utf8');
  assert.match(source,/mountedXbow:\{[^}]*wpn:'mountedXbow'/);
  assert.match(source,/varangian:\{[^}]*wpn:'axe'[^}]*shield:'round'/);
@@ -27,7 +27,7 @@ test('painted units retain full frames and the Varangian uses original procedura
  }
  for(const kind of ['feitoria','krepost','donjon','folwark','fchurch','mule'])
   assert.equal(graphics.buildings.find(b=>b.kind===kind)?.paintedBase,true);
- assert.deepEqual(graphics.buildings.filter(b=>!b.paintedBase).map(b=>b.kind),[]);
+ assert.deepEqual(graphics.buildings.filter(b=>!b.paintedBase).map(b=>b.kind),['rorAcademy','rorGovernment']);
  assert.equal(graphics.complete,false,'base sheet coverage does not establish complete graphics acceptance');
 });
 
@@ -43,7 +43,7 @@ test('original painted art production queue tracks only the remaining genuinely 
  assert.ok(queue.items.every(item=>item.state==='pending-generation'&&item.artStatus.includes('missing')));
  assert.ok(queue.items.every(item=>item.identity.length>55&&item.equipment.length>45&&item.motion.length>48));
  assert.ok(queue.items.every(item=>item.reference.startsWith('assets/painted-motion-')&&item.reference.endsWith('.webp')));
- assert.ok(queue.items.every(item=>Number.isInteger(item.batch)&&item.batch>=1&&item.batch<=5));
+ assert.ok(queue.items.every(item=>Number.isInteger(item.batch)&&item.batch>=1&&item.batch<=7));
  const packer=readFileSync(new URL('../scripts/build-motion-atlas.mjs',import.meta.url),'utf8');
  assert.match(packer,/availableKinds\.has\(kind\)/,'new queued unit names can be admitted by --source');
  assert.match(packer,/sources\[kind\]\|\|existsSync\(/,'approved new art is optional until it exists');

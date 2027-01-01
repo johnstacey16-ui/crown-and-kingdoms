@@ -39,7 +39,7 @@ Run `node tests/helpers/simulation-groups.mjs` to run the five standalone groups
 |---|---|
 | rules | Hill control, save RNG, upgrades, economy, construction, naval commands, First Hearth |
 | ai | 1,200 simulated seconds, defence, siege, relics and farm reseeding |
-| maps | Layouts, scenario boot and goals for all 19 missions, events, victory and defeat, ship retargeting |
+| maps | Layouts, scenario boot and goals for all 28 missions, events, victory and defeat, ship retargeting |
 | war | Skirmish, four-kingdom war, autosave, campaign reload, Town Bell |
 | stress | Separation, combat sampling and 2,000-unit mass battle |
 
@@ -57,3 +57,5 @@ Snapshot relative to development commit `256ebfc0`. Keep all files and branches 
 | Zero commits ahead | `feat/menu-scene-reveal`, `feat/menu-vista-detail`, `release/2026-12-22` | First review candidates. All three tips are ancestors of the base. Check release references. |
 | Unique commits, no file changes from merge base | `acceptance-2026-11-02-full-suite`, `audit/campaign-19-verification-20261103`, `audit/campaign-acceptance-20261103`, `verify/active-ai-reload-2026-11-02`, `verify/current-ai-skirmishes-2026-11-02` | Check verification records and workflow history before retirement. |
 | Unique commits and file changes | `feat/lithuanian-bonuses`, `fix/coastal-campaign-scouting-bot-20261103`, `verify/live-release-2026-12-10`, `work/gameplay-content-completion`, `work/greywatch-siege-verification` | Keep pending individual diffs and owner review. |
+
+Classical preview keeps the same authoritative production, research, movement and damage owners. The three additional faction IDs use a separate solo match pool and curated ancient eligibility; medieval restriction tables and peer room admission remain independently bounded.

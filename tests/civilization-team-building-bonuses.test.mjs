@@ -295,7 +295,7 @@ test('Saracens grant foot archers and Skirmishers building damage through live p
 
 test('Turkish mining, Scout armour and gunpowder training bonuses stay within their eligible units and teams',()=>{
  const run=fixture();
- run(`S.civ=[0,9,9];S.tech[0].gmine=1;S.tech[1].gmine=1;
+ run(`S.civ=[18,9,9];S.tech[0].gmine=1;S.tech[1].gmine=1;
   globalThis.gunRange=range;gunRange.q=[{k:'hcan',t:40}]`);
  const rates=kind=>run(`[gm({k:'vil',t:0},{k:'${kind}'}),gm({k:'vil',t:1},{k:'${kind}'})]`);
  close(rates('g')[1],rates('g')[0]*1.25,'Turkish Gold Mining stacks with the faction rate');
@@ -340,7 +340,7 @@ test('Lithuanian allies accelerate active Monastery queues once until the last a
 
 test('Korean stone mining increases live collection only for its own working villagers',()=>{
  const run=fixture();
- run("S.civ=[24,0,0];S.tech=[{smine:1},{smine:1},{}];S.nodes=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.ex.fill(1);S.vs.fill(1);globalThis.nodes=[addN('s',30,30,300),addN('s',40,30,300)];globalThis.workers=[addU(0,'vil',29.5,30.5),addU(1,'vil',39.5,30.5)];for(let i=0;i<2;i++)Object.assign(workers[i],{o:'g',ct:'s',tg:nodes[i]});setDiplomacy(0,1,'ally');for(const v of workers)upU(v,1)");
+ run("S.civ=[24,18,18];S.tech=[{smine:1},{smine:1},{}];S.nodes=[];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);S.nd.fill(null);S.ex.fill(1);S.vs.fill(1);globalThis.nodes=[addN('s',30,30,300),addN('s',40,30,300)];globalThis.workers=[addU(0,'vil',29.5,30.5),addU(1,'vil',39.5,30.5)];for(let i=0;i<2;i++)Object.assign(workers[i],{o:'g',ct:'s',tg:nodes[i]});setDiplomacy(0,1,'ally');for(const v of workers)upU(v,1)");
  close(run('workers[0].car'),run('workers[1].car')*1.12,'personal stone rate');
  for(let i=0;i<2;i++)close(run('300-nodes['+i+'].amt'),run('workers['+i+'].car'),'finite node extraction');
  for(const kind of ['f','w','g'])close(run("gm({k:'vil',t:0},{k:'"+kind+"'})"),run("gm({k:'vil',t:1},{k:'"+kind+"'})"),kind);

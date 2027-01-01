@@ -14,7 +14,7 @@ const S = { bs: [
   { t: 1, hp: 100, q: [{ k: 'gal' }, { k: 'fish' }] },
   { t: 0, hp: 100 },
 ] };
-const context = { S, unitPopulationTenths: () => 10 };
+const context = { S, unitPopulationTenths: () => 10, unitTrainingPopulationTenths: () => 10 };
 vm.createContext(context);
 vm.runInContext(simulation.slice(begin, end), context);
 const queuedPopulation = vm.runInContext('queuedPopulation', context);

@@ -76,27 +76,32 @@ const HUNNIC_SETTLEMENT=Object.freeze({base:20,kind:'outpost',room:8,cost:Object
 function populationSupportKind(team,world=S){return world?.civ?.[team]===17?HUNNIC_SETTLEMENT.kind:'house'}
 function populationSupportRoom(team,world=S){
  const civ=world?.civ?.[team];
+ if(typeof isRomeCivilization==='function'&&isRomeCivilization(civ))return world.tech?.[team]?.rorUrbanization?8:4;
  return civ===17?HUNNIC_SETTLEMENT.room:civ===21?10:5;
 }
-function populationSupportLabel(kind,team,world=S){
- return kind==='outpost'&&populationSupportKind(team,world)==='outpost'?'Camp Outpost (+'+populationSupportRoom(team,world)+' room)':B[kind].n;
+function populationSupportLabel(kind,team,world=S){if(typeof isRomeCivilization==='function'&&isRomeCivilization(world?.civ?.[team])){const names={lumber:'Storage Pit',mill:'Granary',monastery:'Temple',tower:world.tech?.[team]?.rorBallistaTower?'Ballista Tower':world.tech?.[team]?.rorGuardTower?'Guard Tower':world.tech?.[team]?.rorSentryTower?'Sentry Tower':'Watch Tower',wall:world.tech?.[team]?.rorFortifiedWalls?'Fortified Wall':world.tech?.[team]?.rorMediumWalls?'Medium Wall':'Small Wall'};if(names[kind])return names[kind];}return kind==='farm'&&world?.civ?.[team]===52?'Pasture':kind==='settlement'&&world?.civ?.[team]===21?'Settlement (+10 room)':kind==='outpost'&&populationSupportKind(team,world)==='outpost'?'Camp Outpost (+'+populationSupportRoom(team,world)+' room)':B[kind].n;
 }
 const MILITARY_HOUSING=new Set(['bar','rng','stable','siege']);
 const capOf=t=>{
  const support=populationSupportKind(t),room=populationSupportRoom(t);
  const allies=typeof alliedCivilizationIds==='function'&&typeof CIV!=='undefined'?alliedCivilizationIds(t):[];
- let dockRoom=0,militaryRoom=0;
+ let dockRoom=0,militaryRoom=0,fortRoom=0;
  for(const id of allies){
   dockRoom+=CIV[id]?.teamDockPopulation||0;
   militaryRoom+=CIV[id]?.teamEconomic?.militaryPopulation||0;
+  fortRoom+=CIV[id]?.teamEconomic?.fortificationPopulation||0;
  }
  let capacity=(S.civ?.[t]===17?HUNNIC_SETTLEMENT.base:10)+retainedNomadCapacity(t);
+ const ancient=typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[t]);if(ancient){capacity=4;fortRoom+=civilizationTeamBonusAdd(t,'romeTowerPop');}
  if(S.civ?.[t]===18&&S.age?.[t]===3)capacity+=10;
  for(const b of S.bs){
   if(!b||b.t!==t||!b.done||!(b.hp>0))continue;
+  if(b.k==='tower'||b.k==='castle')capacity+=fortRoom;
+  if(ancient&&b.k==='tc')capacity+=civilizationTeamBonusAdd(t,'romeTownPop');
   if(b.k==='krepost')capacity+=20;
   else if(b.k==='tc'&&S.civ?.[t]===10)capacity+=15;
   else if(b.k===support)capacity+=room;
+  else if(b.k==='settlement')capacity+=S.civ?.[t]===21?10:5;
   else if(b.k==='folwark'&&S.civ?.[t]===35)capacity+=5;
   else if(b.k==='dock')capacity+=dockRoom;
   else if(militaryRoom&&MILITARY_HOUSING.has(b.k))capacity+=militaryRoom;
@@ -105,7 +110,7 @@ const capOf=t=>{
 };
 function isMountedUnit(kind){return !!(U[kind]?.mt||CAVARM.has(kind))}
 function unitPopulationTenths(team,kind){
- if(kind==='karambit')return 5;
+ if(kind==='karambit'||kind==='blackwood')return 5;
  const civ=S.civ?.[team],tech=S.tech?.[team];
  if(civ===38&&tech?.ut38p&&(kind==='vil'||kind==='mon'))return 9;
  if(civ===42&&tech?.ut42p&&isMountedUnit(kind))return 8;
@@ -117,8 +122,9 @@ const livePopulation=t=>S.us.reduce((n,u)=>n+(u&&u.t===t&&u.hp>0?unitPopulationT
  (S.bs?.reduce((n,b)=>n+(b&&b.t===t&&b.hp>0&&b.k==='feitoria'?20:0),0)||0)+
  (S.konnikDismounts?.reduce((n,u)=>n+Number(u.t===t),0)||0);
 const popOf=t=>Math.round((livePopulation(t)+queuedPopulation(t))*10)/10;
+function unitTrainingPopulationTenths(team,kind){return unitPopulationTenths(team,kind)*(kind==='blackwood'?2:1)}
 function unitFitsPopulation(team,kind,used,capacity=capOf(team)){
- return Math.round(used*10)+unitPopulationTenths(team,kind)<=capacity*10;
+ return Math.round(used*10)+unitTrainingPopulationTenths(team,kind)<=capacity*10;
 }
 const can=(t,c)=>Object.keys(c).every(k=>S.res[t][k]>=c[k]),pay=(t,c,m=-1)=>{for(const k in c)S.res[t][k]+=m*c[k]};
 const cs=c=>Object.entries(c).map(([k,v])=>v+k.toUpperCase()).join(' ')||'free';

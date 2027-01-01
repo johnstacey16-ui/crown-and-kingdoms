@@ -57,7 +57,7 @@ test('Imperial Furor Celtica grants +40% base hitpoints to siege including Trebu
 for(const [civ,key,kinds]of [[6,'ut6',['ram','mang','scor','bomb','treb']],[14,'ut14',['vil']]]){
  test(`${key} gives existing and future troops the same HP bonus without healing old damage or applying twice`,()=>{
   const run=game(civ),tech=JSON.parse(run(`JSON.stringify(TE.${key})`));
-  const expected=kind=>civ===6?Math.round(run(`U.${kind}.hp`)*.4):40;
+  const expected=kind=>civ===6?Math.round((run(`U.${kind}.hp`)+7)*.4):40;
   run(`globalThis.kinds=${JSON.stringify(kinds)};S.tech[0].hpb=Object.fromEntries(kinds.map(k=>[k,7]));globalThis.troops=kinds.map((k,i)=>{
    const full=addU(0,k,28+i,28),hurt=addU(0,k,28+i,29),dead=addU(0,k,28+i,30),enemy=addU(1,k,28+i,31);
    hurt.hp-=10;dead.hp=0;return {k,full,hurt,dead,enemy,max:mhp(full)};
@@ -270,7 +270,7 @@ test('Celtic siege attacks 25% faster before and after Furor Celtica, including 
  for(const researched of [0,1]){
   run('S.tech[0].ut6='+researched);
   for(const k of ['ram','mang','scor','treb','bomb','gal','woad','cs','knight']){
-   const base=run('U.'+k+'.cd');
+   const base=k==='gal'?3:run('U.'+k+'.cd');
    const siege=['ram','mang','scor','treb','bomb'].includes(k);
    assert.equal(run(`attackReload({k:'${k}',t:0})`),siege?base/1.25:base,k);
    assert.equal(run(`attackReload({k:'${k}',t:1})`),base,k);
@@ -354,4 +354,23 @@ test('Supremacy gives only Spanish Villagers both armour bonuses after completio
  assert.equal(run("protection(1,'vil')"),initial);
  assert.equal(run("saveG(false,'supremacy')&&loadG(false,'supremacy')"),true);
  assert.equal(run("protection(0,'vil')"),expected);
+});
+
+test('Celts have no free siege HP; paid Furor scales existing wounds, rank upgrades and garrisoned towers in either research order',()=>{
+ const run=game(6);
+ run("S.tech[0]={};CIV[6].fx(0);globalThis.ram=addU(0,'ram',27,27);globalThis.tower=addU(0,'siegeTower',29,27);globalThis.mango=addU(0,'mang',31,27);globalThis.shop={k:'siege',t:0,x:30,y:20,s:3,hp:500,mh:500,done:true,pr:30,q:[],rs:null,cd:999};S.bs.push(shop)");
+ assert.equal(run('ram.hp'),run('U.ram.hp'));assert.equal(run('tower.hp'),run('U.siegeTower.hp'));
+ run("globalThis.passenger=addU(0,'spear',29,27);passenger.ld=tower;tower.cg=[passenger];tower.hp-=15;ram.hp-=10;research(shop,'cappedRam');upB(shop,TE.cappedRam.t+.1)");
+ const before=run('mhp(ram)');
+ assert.equal(run("research(castle,'ut6')"),true);run('upB(castle,TE.ut6.t+.1)');
+ assert.equal(run('mhp(ram)'),before+Math.round(before*.4));
+ assert.equal(run('ram.hp'),run('mhp(ram)-10'));
+ assert.equal(run('tower.hp'),run('mhp(tower)-15'));assert.equal(run('passenger.ld===tower'),true);
+ assert.equal(run('mhp(tower)'),run('Math.round(U.siegeTower.hp*1.4)'));
+ run("research(shop,'siegeRam');upB(shop,TE.siegeRam.t+.1);research(shop,'onager');upB(shop,TE.onager.t+.1)");
+ assert.equal(run('mhp(ram)'),run('Math.round((U.ram.hp+TE.cappedRam.hpb.ram+TE.siegeRam.hpb.ram)*1.4)'));
+ assert.equal(run('ram.hp'),run('mhp(ram)-10'));assert.equal(run('mango.hp'),run('mhp(mango)'));
+ assert.equal(run("addU(0,'ram',27,28).hp"),run('mhp(ram)'));
+ assert.equal(run("saveG(false,'celtic-percent')&&loadG(false,'celtic-percent')"),true);
+ assert.equal(run("S.us.find(u=>u.k==='ram').hp"),run("mhp(S.us.find(u=>u.k==='ram'))-10"));
 });

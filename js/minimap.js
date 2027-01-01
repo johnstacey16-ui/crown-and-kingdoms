@@ -1,9 +1,16 @@
 /* Shared fog-of-war visibility and minimap data. */
 const FOG_OFFSETS={};for(let r=3;r<=21;r++){const a=[];for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<=r*r)a.push([x,y]);FOG_OFFSETS[r]=a}
-function fog(){S.vs.fill(0);const m=(e,r)=>{const h=(e.s||0)/2,cx=(e.x+h)|0,cy=(e.y+h)|0,a=FOG_OFFSETS[r];for(let i=0;i<a.length;i++){const x=cx+a[i][0],y=cy+a[i][1];if(x>=0&&x<W&&y>=0&&y<H)S.vs[y*W+x]=S.ex[y*W+x]=1}};
-const sharesVision=t=>t===0||diplomacyRelation(0,t)==='ally';
-for(const u of S.us)if(sharesVision(u.t)&&u.hp>0)m(u,unitSight(u));
-for(const b of S.bs)if(sharesVision(b.t)&&b.hp>0)m(b,buildingSight(b))}
+// Town Patrol and faction-specific sight can exceed the old precomputed radius.
+function fogOffsets(radius){
+ const r=Math.max(1,Math.min(64,Math.floor(radius)||1));
+ if(!FOG_OFFSETS[r]){const a=[];for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<=r*r)a.push([x,y]);FOG_OFFSETS[r]=a}
+ return FOG_OFFSETS[r];
+}
+function fog(){S.vs.fill(0);const m=(e,r)=>{const h=(e.s||0)/2,cx=(e.x+h)|0,cy=(e.y+h)|0,a=fogOffsets(r);for(let i=0;i<a.length;i++){const x=cx+a[i][0],y=cy+a[i][1];if(x>=0&&x<W&&y>=0&&y<H)S.vs[y*W+x]=S.ex[y*W+x]=1}};
+const spies=hasSharedSpies(0),sharesVision=t=>spies||t===0||diplomacyRelation(0,t)==='ally';
+for(const u of S.us)if(sharesVision(u.t)&&u.hp>0&&!u.ld)m(u,unitSight(u));
+for(const b of S.bs)if(sharesVision(b.t)&&b.hp>0)m(b,buildingSight(b));
+for(const sheep of S.nodes||[])if(liveHerdable(sheep)&&S.nd?.[sheep.y*W+sheep.x]===sheep&&Number.isInteger(sheep.herdTeam)&&sharesVision(sheep.herdTeam))m(sheep,2)}
 const MC={sh:[95,159,196],w:[47,106,153],t:[30,90,30],g:[232,192,48],s:[150,160,160],f:[210,60,60],l:[75,135,60],k:[0,0,0]};
 function mmUp(){const d=mmd.data,charted=hasCircumnavigation(0);for(let i=0;i<W*H;i++){let c=MC.k,f=1;if(S.ex[i]||charted){const n=S.ex[i]?S.nd[i]:null;c=S.wt[i]===2?MC.sh:S.wt[i]?MC.w:n&&n.amt>0?n.k==='w'?MC.t:n.k==='g'?MC.g:n.k==='s'?MC.s:MC.f:MC.l;if(!S.vs[i])f=.6}
 d[i*4]=c[0]*f;d[i*4+1]=c[1]*f;d[i*4+2]=c[2]*f;d[i*4+3]=255}mmx.putImageData(mmd,0,0)}
@@ -29,9 +36,21 @@ function startingEnemyTownCenters(world,team,sight,width){
  return (world.startingTownCenters||[]).filter(({t,x,y})=>t!==team&&
   (world.dip?.[team]?.[t]??'enemy')==='enemy'&&!sight[Math.floor(y)*width+Math.floor(x)]);
 }
+function revealedEnemyCastles(world,team,sight,width){
+ if(world.civ?.[team]!==45)return [];
+ return (world.bs||[]).filter(b=>b.k==='castle'&&b.done&&b.hp>0&&b.t!==team&&
+  (world.dip?.[team]?.[b.t]??'enemy')==='enemy').map(b=>({x:b.x+b.s/2,y:b.y+b.s/2}))
+  .filter(({x,y})=>!sight[Math.floor(y)*width+Math.floor(x)]);
+}
 function drawStartingTownCenterMarker(context,x,y,size){
  context.strokeStyle='#f08276';context.lineWidth=1.5;
  context.strokeRect(x-size,y-size,size*2,size*2);
+}
+function drawTreasonMarker(context,x,y,r,time){
+ if(Math.floor(time*4)%2)return;
+ context.strokeStyle='#ff463a';context.lineWidth=2;
+ context.beginPath();context.moveTo(x-r,y-r);context.lineTo(x+r,y+r);
+ context.moveTo(x-r,y+r);context.lineTo(x+r,y-r);context.stroke();
 }
 function drawRelicMapMarker(context,x,y,r,historical){
  context.beginPath();
@@ -50,6 +69,9 @@ if(mmM!==2)for(const center of startingEnemyTownCenters(S,0,S.vs,W)){
  const [x,y]=w2m(r,center.x,center.y);
  drawStartingTownCenterMarker(X,x,y,3+big);
 }
+if(mmM!==1)for(const center of revealedEnemyCastles(S,0,S.vs,W)){
+ const [x,y]=w2m(r,center.x,center.y);drawStartingTownCenterMarker(X,x,y,4+big);
+}
 if(mmM===0){
  for(const relic of startingRelicMarkers(S,0,S.vs,W)){
   const [x,y]=w2m(r,relic.x,relic.y);
@@ -61,6 +83,7 @@ if(mmM===0){
   drawRelicMapMarker(X,x,y,3+big,false);
  }
 }
+if(mmM!==1)for(const king of activeTreasonKings(0,S)){const [x,y]=w2m(r,king.x,king.y);drawTreasonMarker(X,x,y,4+big,S.t)}
 if(vm===5){const P=w2m(r,W/2,H/2);X.strokeStyle='#f2d28a';X.lineWidth=2;X.beginPath();X.arc(P[0],P[1],3+big,0,Math.PI*2);X.stroke();X.fillStyle='#f2d28a';X.fillRect(P[0]-1-big,P[1]-1-big,2+big*2,2+big*2)}
 if(S.ping&&S.t-S.ping.t<6){const P=w2m(r,S.ping.x,S.ping.y),rr=6+((S.t*6)%10);X.strokeStyle='#ff3030';X.lineWidth=2;X.beginPath();X.arc(P[0],P[1],rr,0,7);X.stroke()}
 if(S.flare&&S.t-S.flare.t<3){const P=w2m(r,S.flare.x,S.flare.y);X.strokeStyle='#fff';X.lineWidth=2;X.beginPath();X.arc(P[0],P[1],5+((S.t*8)%12),0,7);X.stroke()}

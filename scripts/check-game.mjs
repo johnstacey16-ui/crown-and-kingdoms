@@ -74,9 +74,9 @@ const checks = [
   ['farm capacity uses researched technologies', /function farmCapacity\(t,bonus\)[\s\S]{0,180}q\.coll\?75[\s\S]{0,80}q\.plow\?125[\s\S]{0,80}q\.crop\?175/.test(source)],
   ['player-built farms record ownership and charge only after creation', /plantFarm\(0,place\.x,place\.y\);\s*if\(!n\)return note\('Cannot build there'\);\s*pay\(0,civilizationBuildingCost\(k,0\)\)/.test(source)],
   ['AI-built farms record ownership', /const farm=plantFarm\(t,x,y\);if\(!farm\)continue;pay\(t,civilizationBuildingCost\('farm',t\)\);/.test(source) && source.includes('field.t=t;field.amt=farmFood(t,field)')],
-  ['farm technology only affects the researching kingdom', /n\.k==='f'&&n\.fm&&n\.t===b\.t&&S\.nd\[n\.y\*W\+n\.x\]===n/.test(source)],
-  ['infantry armour upgrades use explicit unit classes', source.includes("const INFARM=new Set(['fireLancer','karambit','varangian','condottiero','mil','spear','tk','woad','bers','saml','huskarl','jaguar','kamayuk','shotel','axe','gbeto','eagle','footkonnik','flemish','serjeant','obuch','urumi','legionary','chakram','warpriest','ghulam'])")],
-  ['archer armour upgrades use explicit unit classes', source.includes("const ARCHARM=new Set(['genitour','camelArcher','mountedXbow','slinger','arc','xbow','lbow','skirm','genoa','plumed','chuko','jan','hcan','conq','wagon','eled','mgd','cavarch','arambai','rattan','kipchak','ratha','rathaM','composite'])")],
+  ['farm technology only affects the researching kingdom', /n\.k==='f'&&n\.fm&&n\.t===team&&S\.nd\[n\.y\*W\+n\.x\]===n/.test(source)],
+  ['infantry armour upgrades use explicit unit classes', source.includes("const INFARM=new Set(['jian','whiteFeather','liuBei','liaoDao','hearth','jomsviking','ibirapema','templeGuard','eagleScout','champi','fireLancer','karambit','varangian','condottiero','mil','spear','tk','woad','bers','saml','huskarl','jaguar','kamayuk','shotel','axe','gbeto','eagle','footkonnik','flemish','serjeant','obuch','urumi','legionary','chakram','warpriest','ghulam'])")],
+  ['archer armour upgrades use explicit unit classes', source.includes("const ARCHARM=new Set(['fireArcher','xianbei','grenadier','blackwood','guecha','bolas','genitour','camelArcher','mountedXbow','slinger','arc','xbow','lbow','skirm','genoa','plumed','chuko','jan','hcan','conq','wagon','eled','mgd','cavarch','arambai','rattan','kipchak','ratha','rathaM','composite'])")],
   ['Caucasus mounted class receives actual cavalry Blacksmith armour',/const CAVARM=new Set\(\[[^\]]*'monaspa'[^\]]*\]\)/.test(source)],
   ['combat damage applies all three Blacksmith armour classes and preserves Ratha eligibility', vm.runInNewContext(
    scriptByPath.get('./js/config.js')+'\n'+
@@ -90,7 +90,7 @@ const checks = [
    'S.tech[0]=Object.fromEntries(keys.map(key=>[key,1]));'+
    'if(combatArmor({k:kind,t:0},cls)-baseline!==(eligible?(cls==="p"?4:3):0))return false;'+
    '}}}return true})()', {S:{tech:[{}],civ:[0],age:[3]},MA:{},PRA:{}})],
-  ['siege splash damages hostile units only', source.includes('(e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&!e.ld&&(e.x-ix)*(e.x-ix)+(e.y-iy)*(e.y-iy)<splash2')],
+  ['hostile siege splash resolves independently of collateral damage', source.includes('(e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&!e.ld&&(e.x-ix)*(e.x-ix)+(e.y-iy)*(e.y-iy)<splash2')],
   ['siege splash can damage nearby hostile buildings', source.includes('for(const e of S.bs)if((e!==p.t||!direct)&&isHostile(p.a.t,e.t)&&e.hp>0&&')&&
     source.includes('projectileImpactDistanceSquared(e,ix,iy)<splash2)dmgT(p.a,e)')],
   ['siege auto-targeting prioritises hostile buildings in range', (()=>{const start=source.indexOf('function foe(u,r,building){'),siege=source.indexOf('if(U[u.k]?.sg){',start),indexed=source.indexOf('b=nearestFoeUnit(u,r);if(b)return b;',start),fallback=source.indexOf('for(const q of S.bs)',indexed);return start>=0&&siege>start&&source.indexOf('if(b)return b',siege)<indexed&&indexed>siege&&fallback>indexed})()],

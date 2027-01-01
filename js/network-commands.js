@@ -11,7 +11,7 @@
   });
   function militaryUnit(unit) {
     return !!unit && unit.hp > 0 && !unit.ld && !!U[unit.k] &&
-      !['vil','fish','cart','cog','trn','mon','king'].includes(unit.k);
+      !['vil','fish','cart','cog','trn','mon','missionary','king'].includes(unit.k);
   }
 
   // Team-relative sight is calculated from the authoritative world. Never use
@@ -22,7 +22,8 @@
         width > 1024 || height > 1024 || !Array.isArray(world.us) || !Array.isArray(world.bs))
       throw Error('Invalid team visibility');
     const cells = new Uint8Array(width * height);
-    const shares = t => t === team || world.dip?.[team]?.[t] === 'ally';
+    const spies=hasSharedSpies(team,world);
+    const shares = t => spies || t === team || world.dip?.[team]?.[t] === 'ally';
     function reveal(e, radius) {
       if (!e || !(e.hp > 0) || e.ld || !shares(e.t) ||
           !Number.isFinite(e.x) || !Number.isFinite(e.y)) return;
@@ -35,6 +36,7 @@
     }
     for (const u of world.us) reveal(u,unitSight(u,world));
     for (const b of world.bs) reveal(b,buildingSight(b,world));
+    for(const n of world.nodes||[])if(n?.herdable===1&&n.carcass!==1&&n.amt>0&&world.nd?.[n.y*width+n.x]===n&&Number.isInteger(n.herdTeam))reveal({x:n.x+.5,y:n.y+.5,t:n.herdTeam,hp:1},2);
     return cells;
   }
   function inSight(entity, cells, width, height) {
@@ -55,12 +57,12 @@
     for (const kind of training) if (U[trainingUnitKind(kind)]) {
       const unlock=unitTrainingUnlock(building,kind,world);
       options.push({type:'train',value:kind,label:unitName(kind,team,world),
-        cost:{...unitTrainingCost(team,kind,world.civ,world.tech,world.age,world.dip??null)},locked:unlock.reason});
+        cost:{...unitTrainingCost(team,kind,world.civ,world.tech,world.age,world.dip??null,world)},locked:unlock.reason});
     }
     const research = rsOf(building,world.civ,world);
     if (building.k === 'tc' && AG[world.age[team]+1]) {
       const age = ageAdvanceOffer(team,world);
-      options.push({type:'research',value:'age',label:'Advance: '+age.n,cost:{...age.cost},locked:ageRequirements(team,world).ready?'':'Requires two different current-age buildings'+(age.single?' or one Castle':'')});
+      options.push({type:'research',value:'age',label:'Advance: '+age.n,cost:{...age.cost},locked:ageRequirements(team,world).ready?'':'Requires two different current-age buildings'+(age.single?' or one '+B[age.single].n:'')});
     }
     for (const key of research) if (TE[key]) {
       const entry = TE[key];
@@ -79,6 +81,14 @@
           label:(selling?'Sell 100 ':'Buy 100 ')+RN[resource]+' for '+quote.gold+' Gold',
           cost:selling?{[resource]:100}:{g:quote.gold},locked:''});
       }
+      if(typeof tributeQuote==='function')for(let ally=0;ally<world.teamN;ally++){
+        if(ally===team||world.dip?.[team]?.[ally]!=='ally'||!world.res?.[ally])continue;
+        for(const {k,n} of TRIBUTE_RESOURCES)for(const amount of [100,500]){
+          const quote=tributeQuote(team,amount,world);
+          options.push({type:'tribute',value:ally+':'+k+':'+amount,label:'Send '+amount+' '+n+' to Kingdom '+(ally+1),
+            cost:{[k]:quote.total},locked:''});
+        }
+      }
     }
     if(building.k==='mule')options.push({type:'move',label:'Move Mule Cart',targeted:true,cost:{},locked:''},{type:'mule-auto',label:'Follow nearby resources',cost:{},locked:''},{type:'stop',label:'Stop Mule Cart',cost:{},locked:''});
      if(building.k==='mill'&&world.civ?.[team]===39)
@@ -90,12 +100,18 @@
   function unitOptions(world,team,unit) {
     if (!unit || unit.t!==team || unit.hp<=0 || unit.ld || !world.us.includes(unit) || !U[unit.k]) return [];
     const options=[{type:'stop',label:'Stop',cost:{},locked:''}];
-    if(unit.k==='mon')options.push({type:'convert',label:'Convert',targeted:true,cost:{},locked:unit.rel?'Carrying a relic':(unit.faith??100)<100?'Faith recharging':''});
+    if(unit.k==='mon'||unit.k==='missionary')options.push({type:'convert',label:'Convert',targeted:true,cost:{},locked:unit.rel?'Carrying a relic':(unit.faith??100)<100?'Faith recharging':''});
     if (unit.k==='cart'||unit.k==='cog') options.push({type:'trade-route',label:'Start trade route',targeted:true,cost:{},locked:''});
+    if(unit.k==='cog')for(const [value,label] of [['gold','Trade: Gold'],['wood','Trade: Wood'],['split','Trade: Gold + Wood']])options.push({type:'trade-mode',value,label,cost:{},locked:'',active:(unit.tradeMode||'gold')===value});
     if (unit.k==='fish') options.push({type:'garrison',label:'Shelter in Dock',targeted:true,cost:{},locked:''});
     if (!U[unit.k].sh) options.push({type:'garrison',label:'Garrison / board transport',targeted:true,cost:{},locked:''});
     if (unit.k==='vil' || U[unit.k].sh || unit.k==='serjeant'&&world.civ?.[team]===34)
       options.push({type:'repair',label:unit.k==='serjeant'?'Repair owned Donjon':unit.k==='vil'?'Repair building, ship or siege':'Repair ship',targeted:true,cost:{},locked:''});
+    if (champiCanBuildOutpost(unit,'outpost',world)) {
+      options.push({type:'repair',label:'Repair owned Outpost',targeted:true,cost:{},locked:''});
+      const outpost=buildOptions(world,team).flat().find(entry=>entry.value==='outpost');
+      if(outpost)options.push({...outpost,targeted:true});
+    }
     if (unit.k==='serjeant' && world.civ?.[team]===34) {
       const donjon=buildOptions(world,team).flat().find(entry=>entry.value==='donjon');
       if(donjon)options.push({...donjon,targeted:true});
@@ -115,10 +131,11 @@
       {type:'follow',label:'Follow',targeted:true,cost:{},locked:''},
       {type:'guard',label:'Guard',targeted:true,cost:{},locked:''},
       ...Object.entries(STANCES).map(([value,stance])=>({type:'stance',value,label:'Stance: '+unitStanceName(stance),active:stance===(unit.st|0),cost:{},locked:''})));
+    if(unit.k==='warChariot'&&world.civ?.[team]===53)for(const value of ['focus','barrage'])options.push({type:'chariot-mode',value,label:value==='focus'?'Chariot: Focus Fire':'Chariot: Barrage',cost:{},locked:'',active:(unit.chariotMode||'focus')===value});
     if(unit.k==='treb')options.push(
       {type:'trebuchet-mode',value:'pack',label:'Pack Trebuchet',cost:{},locked:''},
       {type:'trebuchet-mode',value:'unpack',label:'Unpack Trebuchet',cost:{},locked:''});
-    if(GROUND_ATTACK_UNITS.has(unit.k))options.push({type:'attack-ground',label:'Attack Ground',targeted:true,cost:{},locked:unit.st===4?'No Attack stance':''});
+    if(GROUND_ATTACK_UNITS.has(unit.k))options.push({type:'attack-ground',label:'Attack Ground',targeted:true,cost:{},...(friendlyFireWeapon(unit,world)?{collateral:true}:{}),locked:unit.st===4?'No Attack stance':''});
     if(militaryUnit(unit))options.push({type:'march-waypoint',label:'Queue march waypoints',targeted:true,cost:{},
       locked:canQueueMarchWaypoint(unit)?'':'Requires idle or moving military units'});
     return options;
@@ -127,7 +144,7 @@
   const BUILD_PAGES = Object.freeze([
     Object.freeze(['house','farm','lumber','mine','mill','market','dock','palisade','wall','gate','outpost','feitoria']),
     // Append new buildings; never shift existing Xbox RT wheel sectors.
-    Object.freeze(['bar','rng','stable','siege','smith','univ','castle','tower','monastery','wonder','tc','donjon','folwark','fchurch','mule','caravanserai','bombardTower','krepost'])
+    Object.freeze(['bar','rng','stable','siege','smith','univ','castle','tower','monastery','wonder','tc','donjon','folwark','fchurch','mule','caravanserai','bombardTower','krepost','settlement'])
   ]);
   function buildOptions(world,team) {
     return BUILD_PAGES.map(page=>page.map(kind=>{
@@ -140,7 +157,7 @@
     }));
   }
   function construct(units,order,team) {
-    if(!activeUnits(units)||units.some(u=>u.k!=='vil'&&!(order.value==='donjon'&&u.k==='serjeant'&&S.civ?.[team]===34)))return false;
+    if(!activeUnits(units)||units.some(u=>u.k!=='vil'&&!(order.value==='donjon'&&u.k==='serjeant'&&S.civ?.[team]===34)&&!champiCanBuildOutpost(u,order.value)))return false;
     const option=buildOptions(S,team).flat().find(o=>o.value===order.value);
     const point=order.point;
     if(!option||option.locked||!Number.isInteger(point.x)||!Number.isInteger(point.y)||
@@ -247,6 +264,8 @@
       (S.minimapFlares??=[])[team]={...order.point,team,expires:S.t+3};
       return true;
     }
+    if(order.type==='herd-stop')return stopHerdable(lookup(order.target),team);
+    if(order.type==='herd-move')return orderHerdable(lookup(order.target),team,order.point.x,order.point.y);
     const entities = owned(order, team);
     if (!entities) return false;
 
@@ -292,7 +311,7 @@
             !Number.isInteger(target.x)||!Number.isInteger(target.y)||target.x<0||target.y<0||target.x>=W||target.y>=H||
             S.nd[target.y*W+target.x]!==target||!sight[target.y*W+target.x]||
             !['w','f','g','s'].includes(target.k)||target.fi&&target.k!=='f'||
-            (target.fm||target.trap)&&target.t!==team||
+            (target.fm||target.trap)&&target.t!==team||target.herdable===1&&!livestockGatherAllowed(team,target)||
             Math.floor(order.point.x)!==target.x||Math.floor(order.point.y)!==target.y||
             entities.some(b=>!trOf(b).some(kind=>canGatherResource(kind,target))))return false;
       }
@@ -300,6 +319,11 @@
       return true;
     }
 
+    if(order.type==='tribute'){
+      if(entities.length!==1||!activeBuildings(entities)||entities[0].k!=='market')return false;
+      const [ally,resource,amount]=order.value.split(':');
+      return sendTribute(team,Number(ally),TRIBUTE_RESOURCES.findIndex(r=>r.k===resource),Number(amount));
+    }
     if(order.type==='market'){
       if(entities.length!==1||!activeBuildings(entities)||entities[0].k!=='market')return false;
       const [direction,resource]=order.value.split('-');
@@ -390,7 +414,7 @@
         // Allied garrison sharing is deliberately unavailable until unload ownership
         // and passenger restoration are modeled across different owners.
       } else {
-        if (building ? entities.some(u=>u.k!=='vil'&&!(u.k==='serjeant'&&target.k==='donjon'&&S.civ?.[team]===34&&target.t===team)) || target.done&&target.hp>=target.mh :
+        if (building ? entities.some(u=>u.k!=='vil'&&!(u.k==='serjeant'&&target.k==='donjon'&&S.civ?.[team]===34&&target.t===team)&&!(target.t===team&&champiCanBuildOutpost(u,target.k))) || target.done&&target.hp>=target.mh :
             U[target.k]?.sh ? target.hp>=mhp(target)||entities.some(u=>u.k!=='vil'&&!U[u.k].sh) :
             entities.some(u=>!canRepairSiege(u,target))) return false;
       }
@@ -425,7 +449,7 @@
       if(!node||!(node.amt>0)||!Number.isInteger(node.x)||!Number.isInteger(node.y)||
           node.x<0||node.y<0||node.x>=W||node.y>=H||S.nd[node.y*W+node.x]!==node||
           !sight[node.y*W+node.x]||(node.fm||node.trap)&&Number.isInteger(node.t)&&node.t!==team||
-          entities.some(u=>!canGatherResource(u.k,node)))return false;
+          node.herdable===1&&!livestockGatherAllowed(team,node)||entities.some(u=>!canGatherResource(u.k,node)))return false;
       const routes=entities.map(u=>path(u,goalNear(node,1)));
       if(routes.some(route=>!route))return false;
       entities.forEach((u,i)=>{
@@ -462,6 +486,8 @@
         orderMuleCart(entities[0],Math.floor(order.point.x),Math.floor(order.point.y));
       return moveUnits(entities, order.point);
      }
+    if(order.type==='trade-mode')return orderCogTradeMode(entities,order.value,team);
+    if(order.type==='chariot-mode')return orderChariotMode(entities,order.value,team);
     if(order.type==='trebuchet-mode')return orderTrebuchetMode(entities,order.value,team);
     if(order.type==='attack-ground')return orderGroundAttack(entities,order.point,team);
     if (order.type === 'attack-move' || order.type === 'patrol') {
@@ -497,7 +523,7 @@
       if(!route)return false;
       carrier.o='r';carrier.tg=target;carrier.p=route;carrier.rp=1;
       carrier.pt=null;carrier.as=0;carrier.guardTarget=null;
-      if(carrier.k==='mon')resetConversion(carrier);
+      if(carrier.k==='mon'||carrier.k==='missionary')resetConversion(carrier);
       return true;
     }
     if (order.type === 'attack') {
@@ -506,9 +532,10 @@
       const sight=visibility(S,team,W,H);
       const treeOrder=root.CK_SIM_SYNC.validResourceId(order.target);
       if(treeOrder){
-        if(!isStandingTree(target)||!sight[target.y*W+target.x]||!entities.every(u=>canCutTree(u,S.tech)))return false;
+        const boar=target?.huntKind==='boar'&&liveWildHunt(target);
+        if(boar?(!sight[target.y*W+target.x]||!entities.every(canLureWildBoar)):(!isStandingTree(target)||!sight[target.y*W+target.x]||!entities.every(u=>canCutTree(u,S.tech))))return false;
       }else if(!target||target.hp<=0||target.ld||!isHostile(team,target.t)||!inSight(target,sight,W,H)||
-          entities.some(u=>u.k==='mon'||u.st===4||unitBaseAttack(u.k,u.t)<=0))
+          entities.some(u=>u.k==='mon'||u.k==='missionary'||u.st===4||unitBaseAttack(u.k,u.t)<=0))
         return false;
       for (const u of entities) {
         if(treeOrder&&u.st===2)u.st=0;
@@ -539,7 +566,7 @@
     lookup, visibility, inSight, buildingOptions, unitOptions, buildOptions, militaryUnit,
     execute,
     implementedTypes: Object.freeze([
-      'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'gather', 'build', 'move', 'stop', 'patrol', 'march-waypoint', 'follow', 'guard', 'convert', 'relic', 'attack-move', 'attack-ground', 'attack', 'train', 'research', 'market', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'trebuchet-mode', 'livestock', 'mule-auto', 'flare', 'trade-route'
+      'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'gather', 'build', 'move', 'stop', 'patrol', 'march-waypoint', 'follow', 'guard', 'convert', 'relic', 'attack-move', 'attack-ground', 'attack', 'train', 'research', 'market', 'tribute', 'rally', 'stance', 'cancel', 'formation', 'ratha-mode', 'chariot-mode', 'trade-mode', 'trebuchet-mode', 'livestock', 'mule-auto', 'flare', 'trade-route'
     ])
   });
 })(typeof window !== 'undefined' ? window : globalThis);

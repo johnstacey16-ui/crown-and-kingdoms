@@ -20,7 +20,7 @@ const copy=(run,code)=>JSON.parse(run('JSON.stringify('+code+')'));
 
 test('Romans append stable ID 40 with unique technologies and faction-locked Legionary access',()=>{
  const run=game();
- assert.equal(run('CIV.length'),45);
+ assert.equal(run('MEDIEVAL_CIV_COUNT'),56);
  assert.equal(run('CIV[39].n'),'Gurjaras');
  assert.equal(run('CIV[40].uu'),'centurion');
  assert.equal(run("trOf(castle).includes('centurion')"),true);
@@ -165,7 +165,7 @@ test('Paid Ballistas improves Scorpion fire rate and Galley attack only, includi
  assert.equal(run('attackReload(dromon)'),rates[2]);
  assert.equal(hit('gal'),galley+2);
  assert.equal(hit('dromon'),dromon);
- assert.match(run('stt(gal)'),/^Atk 8\+2 /);
+ assert.match(run('stt(gal)'),/^Atk 6\+2 /);
  assert.doesNotMatch(run('stt(dromon)'),/\+2 /);
  run("target.hp=1000;S.pj=[];launchProjectile(dromon,target)");
  assert.equal(run('S.pj.length'),5);

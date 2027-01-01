@@ -25,7 +25,7 @@ A new [Free self-hosted game acceptance workflow](../.github/workflows/free-self
 
 1. Open **repository Settings → Actions → Runners → New self-hosted runner → Windows x64**.
 2. Follow GitHub's *generated* download/configure commands on that PC and run `run.cmd` to listen for jobs. Do **not** share the short-lived registration token.
-3. When the runner is online, open **Actions → Free self-hosted game acceptance → Run workflow**, choose `main` and `quick`, `regressions`, `graphics` or `full`. The `full` option runs 235+ standalone files, seeded AI, 19 campaigns, Chromium battlefield art and room layout.
+3. When the runner is online, open **Actions → Free self-hosted game acceptance → Run workflow**, choose `main` and `quick`, `regressions`, `graphics` or `full`. The `full` option runs 235+ standalone files, seeded AI, 28 campaigns, Chromium battlefield art and room layout.
 4. Keep the runner private and restricted to trusted `main` code, since Actions runs arbitrary repository scripts. The owner's PC supplies electricity, disk and network. If GitHub has locked the entire Actions service, even self-hosted workflow dispatch may be blocked until Support resolves it.
 
 **Local execution without Actions**, in a Git checkout with Node 22:

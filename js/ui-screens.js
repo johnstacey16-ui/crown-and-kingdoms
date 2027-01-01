@@ -233,7 +233,7 @@ function drawBrief(){
  * The controller's existing nine action indices remain unchanged. */
 const CK_TITLE_OPTIONS=Object.freeze([
  ['New Game','Choose a civilization and explore its tech tree.'],
- ['Campaign','Follow the stories of kingdoms across nineteen missions.'],
+ ['Campaign','Follow the stories of kingdoms across twenty-eight missions.'],
  ['Continue','Return to a saved kingdom.'],
  ['Options','Adjust your game, graphics and audio settings.'],
  ['Controls','Learn keyboard, mouse and controller commands.'],
@@ -502,6 +502,6 @@ function drawTitle(){
  tx(menuFit(status,CW-2*edge,statusSize),edge,footer+11,statusSize,pad?'#9ae6b4':'#e7b9a7');
 
 }
-function drawSetup(){titleBg();drawList('NEW GAME',setRows(),si,si===2||si===3?'A  Choose civilization & view tech tree    ‹ ›  Cycle    B  Back':'↑↓  Choose    ‹ ›  Change    A  Select    B  Back')}
+function drawSetup(){titleBg();drawList(typeof isRomeCivilization==='function'&&isRomeCivilization(civ)?'ANTIQUITY PREVIEW':typeof isClassicalCivilization==='function'&&isClassicalCivilization(civ)?'CLASSICAL PREVIEW':'NEW GAME',setRows(),si,si===2||si===3?'A  Choose civilization & view tech tree    ‹ ›  Cycle    B  Back':'↑↓  Choose    ‹ ›  Change    A  Select    B  Back')}
 function drawOpts(){titleBg();drawList('OPTIONS',optsItems(),oi,'D-pad Up/Down: choose    Left/Right: change    A: select    B: back')}
 

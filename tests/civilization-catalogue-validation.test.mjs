@@ -10,8 +10,8 @@ const altered=change=>{const copy=structuredClone(catalogue);change(copy);return
 
 test('all active civilization IDs and unique units/technologies match actual game code',()=>{
  assert.deepEqual(inspectCivilizationCatalogue(catalogue,runtime),[]);
- assert.equal(catalogue.civilizations.length,45);
- assert.equal(runtime.civilizations.length,45);
+ assert.equal(catalogue.civilizations.length,56);
+ assert.equal(runtime.civilizations.length,56);
 });
 
 test('reordering, dropping or duplicating civs fails instead of changing save/network IDs silently',()=>{
@@ -36,7 +36,7 @@ test('one civilization module supplies the browser, headless and offline runtime
   assert.ok(paths.indexOf('./js/civilizations.js')<paths.indexOf('./engine.js'));
  }
  assert.doesNotMatch(engine,/const CIV=\[/);assert.ok(worker.includes("'./js/civilizations.js'"));
- const registered=vm.runInNewContext(config+'\n'+roster+'\nCIV.every(c=>TE[c.ut.k]===c.ut)');
+ const registered=vm.runInNewContext(config+'\n'+roster+'\nCIV.filter(c=>c.ut).every(c=>TE[c.ut.k]===c.ut)');
  assert.equal(registered,true,'each unique technology is registered as the original live object');
 });
 
@@ -53,8 +53,8 @@ test('Camel Rider regional availability and indexed source/running rules match',
  const flamingCamel=catalogue.regionalUnitAccess.entries.find(entry=>entry.unit==='flamecamel');
  assert.deepEqual(flamingCamel.civilizations,[30]);
  assert.deepEqual(flamingCamel.buildings,['siege']);
- assert.deepEqual(catalogue.regionalUnitAccess.entries[camelIndex].civilizations,[2,3,4,8,9,13,22,23,39,43]);
- assert.deepEqual(catalogue.regionalUnitAccess.entries.find(entry=>entry.unit==='slinger').civilizations,[21]);
+ assert.deepEqual(catalogue.regionalUnitAccess.entries[camelIndex].civilizations,[2,3,4,8,9,13,22,23,39,43,52]);
+ assert.deepEqual(catalogue.regionalUnitAccess.entries.find(entry=>entry.unit==='slinger').civilizations,[21,45,46,47]);
  assert.ok(altered(c=>{c.regionalUnitAccess.entries[camelIndex].civilizations=[0,1]})
   .some(e=>/Regional production runtime differs/.test(e)));
  assert.ok(altered(c=>{c.regionalUnitAccess.entries.push({unit:'spear',civilizations:[0,1],buildings:['bar']})})

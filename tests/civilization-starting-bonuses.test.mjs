@@ -183,7 +183,7 @@ test('older saves keep Hindustanis at ID 13 and exchange Japanese attack for shi
  const run=match(13,11);
  run(`S.tech[1].hpb.fish=0;
   S.tech[1].atkb={mil:2,spear:1,saml:1};
-  addU(1,'fish',18,18).hp=U.fish.hp-7;
+  addU(1,'fish',18,18).hp=BURMESE_FISHING_SHIP.hp-7;
   saveG(false,'legacy-japan');
   const saved=JSON.parse(localStorage.getItem('legacy-japan'));
   delete saved.japaneseBalance;
@@ -194,8 +194,8 @@ test('older saves keep Hindustanis at ID 13 and exchange Japanese attack for shi
   assert.equal(run("CIV[S.civ[0]].n"),'Hindustanis');
   assert.equal(run("unitTrainingCost(0,'vil').f"),46);
   assert.equal(run("['mil','spear','saml'].map(k=>S.tech[1].atkb[k]).join(',')"),'1,0,0');
-  assert.equal(run("S.us.find(u=>u.t===1&&u.k==='fish').hp"),run("2*U.fish.hp-7"));
-  assert.equal(run("addU(1,'fish',19,19).hp"),run("2*U.fish.hp"));
+  assert.equal(run("S.us.find(u=>u.t===1&&u.k==='fish').hp"),run("2*BURMESE_FISHING_SHIP.hp-7"));
+  assert.equal(run("addU(1,'fish',19,19).hp"),run("2*BURMESE_FISHING_SHIP.hp"));
   assert.equal(run("saveG(false,'current-japan')"),true);
  }
 });
@@ -301,7 +301,7 @@ test('Mayan standard starts trade 50 food for one extra Villager only once per p
 
 test('Inca herdable and military food prices stay separate from civilian and enemy prices',()=>{
  const run=match(21,0);
- assert.equal(run('S.nodes.filter(n=>n.herdable).length'),1);
+ assert.equal(run('S.nodes.filter(n=>n.herdable&&n.herdTeam===0).length'),5);
  for(let age=0;age<=3;age++){
   run('S.age[0]='+age);
   for(const k of ['mil','spear','skirm','kamayuk','slinger']){
@@ -395,5 +395,26 @@ test('legacy free upgrades refund pending orders once and Elite War Wagons retai
   assert.equal(run('S.res[1].g'),100+run('TE.ironCasting.cost.g'));
   assert.equal(run('S.bs.some(b=>b.rs)'),false);
   assert.equal(run("saveG(false,'new-wagon')"),true);
+ }
+});
+
+test('all 56 civilizations receive exactly one appropriate starting scout in standard Dark Age openings',()=>{
+ const run=match(0,1);
+ for(let id=0;id<56;id++){
+  run('civ='+id+';aiCiv='+((id+1)%56)+';seedOv=123456;startAge=0;gameMode=0;start()');
+  const kind=[19,20].includes(id)?'eagleScout':[21,45,46,47].includes(id)?'champi':id===39?'camelscout':'scout';
+  const roster=JSON.parse(run("JSON.stringify(S.us.filter(u=>u.t===0&&['scout','eagleScout','champi','camelscout'].includes(u.k)).map(u=>u.k))"));
+  assert.deepEqual(roster,[kind],run('CIV['+id+'].n'));
+  run('applyStartingCivilizationBonuses(0)');
+  assert.equal(run("S.us.filter(u=>u.t===0&&['scout','eagleScout','champi','camelscout'].includes(u.k)).length"),1);
+ }
+});
+
+test('custom scout patrols add exactly two scouts of the correct faction and age',()=>{
+ const run=match(0,1);
+ for(const [id,age,kind] of [[0,0,'scout'],[19,0,'eagleScout'],[21,0,'champi'],[39,0,'camelscout'],[39,2,'camel']]){
+  run('civ='+id+';aiCiv=1;seedOv=123456;startAge='+age+';startArmy=1;gameMode=0;start()');
+  assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='"+kind+"').length"),3,run('CIV['+id+'].n')+' age '+age);
+  assert.equal(run("S.us.filter(u=>u.t===0&&['scout','eagleScout','champi','camelscout','camel'].includes(u.k)).length"),3);
  }
 });

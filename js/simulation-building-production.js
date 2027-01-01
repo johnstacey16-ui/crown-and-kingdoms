@@ -1,5 +1,5 @@
 /* Building spawn positions and training-rate policy; unchanged classic-script declarations extracted from simulation.js. */
-function spawnPos(b){const occupied=new Set();for(const u of S.us)if(u.hp>0&&!u.ld&&Number.isFinite(u.x)&&Number.isFinite(u.y)){const x=Math.floor(u.x),y=Math.floor(u.y);if(Math.abs(u.x-(x+.5))<.35&&Math.abs(u.y-(y+.5))<.35)occupied.add(y*W+x)}for(let i=-1;i<=b.s;i++)for(const[x,y]of[[b.x+i,b.y-1],[b.x+i,b.y+b.s],[b.x-1,b.y+i],[b.x+b.s,b.y+i]]){if(x<0||y<0||x>=W||y>=H)continue;const ix=y*W+x;if(!(b.k==='dock'?(S.wt[ix]===1||S.wt[ix]===2)&&!S.nd[ix]:!S.g[ix]&&S.wt[ix]!==1&&!S.nd[ix]))continue;if(occupied.has(ix))continue;return[x+.5,y+.5]}return null}
+function spawnPos(b,excluded=null){const occupied=new Set();if(excluded)occupied.add(Math.floor(excluded[1])*W+Math.floor(excluded[0]));for(const u of S.us)if(u.hp>0&&!u.ld&&Number.isFinite(u.x)&&Number.isFinite(u.y)){const x=Math.floor(u.x),y=Math.floor(u.y);if(Math.abs(u.x-(x+.5))<.35&&Math.abs(u.y-(y+.5))<.35)occupied.add(y*W+x)}for(let i=-1;i<=b.s;i++)for(const[x,y]of[[b.x+i,b.y-1],[b.x+i,b.y+b.s],[b.x-1,b.y+i],[b.x+b.s,b.y+i]]){if(x<0||y<0||x>=W||y>=H)continue;const ix=y*W+x;if(!(b.k==='dock'?(S.wt[ix]===1||S.wt[ix]===2)&&!S.nd[ix]:!S.g[ix]&&S.wt[ix]!==1&&!S.nd[ix]))continue;if(occupied.has(ix))continue;return[x+.5,y+.5]}return null}
 const MILITARY_PRODUCTION_BUILDINGS=new Set(['bar','rng','stable','siege','castle','krepost','monastery','fchurch','dock']);
 /* Faction team bonuses are defined with CIV, not duplicated in the simulation.
  * Apply each allied civilization once, even when several allies choose it.
@@ -16,6 +16,7 @@ function civilizationTeamWorkRate(b,kind='train',researchKey=null,world=S){
    rate*=TE.ut43.castleWorkRate;
   const buildingRate=civ.teamWork?.[b.k];
   if(Number.isFinite(buildingRate)&&buildingRate>0)rate*=buildingRate;
+  if(kind==='research'&&b.k==='dock'&&id===57)rate*=civ.teamEconomic.navalResearch;
   if(kind==='research'&&researchKey!=='age'&&Number.isFinite(civ.teamResearch)&&civ.teamResearch>0)
    rate*=civ.teamResearch;
  }
@@ -37,19 +38,21 @@ function buildingResearchRate(b,key,world=S){
 }
 function trainRate(b,k,world=S){
  const tech=world.tech[b.t]||{};
- const military=MILITARY_PRODUCTION_BUILDINGS.has(b.k)&&!['vil','cart','fish','trn','cog'].includes(k);
+ const military=(MILITARY_PRODUCTION_BUILDINGS.has(b.k)||b.k==='monastery'&&k==='templeGuard')&&!['vil','cart','fish','trn','cog'].includes(k);
  const conscription=tech.cons&&military?4/3:1;
  const aztec=world.civ?.[b.t]===19&&military&&k!=='mon'?1.15:1;
  const cuman=world.civ?.[b.t]===31&&tech.ut31&&['scout','cavarch','steppe'].includes(k)?2:1;
  const allyGurjara=typeof alliedCivilizationIds==='function'&&alliedCivilizationIds(b.t,world).includes(39);
  const gurjara=allyGurjara?(CAMEL_HEALTH_KINDS.has(k)?CIV[39].teamTraining.camel:ELEPHANT_UNITS.has(k)?CIV[39].teamTraining.elephant:1):1;
  const roman=world.civ?.[b.t]===40&&tech.ut40p&&COMITATENSES_UNITS.has(k)?TE.ut40p.trainingRate:1;
+ const shipwright=tech.shipwright&&b.k==='dock'&&typeof navalUniversityTechActive==='function'&&U[k]?.sh&&navalUniversityTechActive(b.t,'shipwright',world)?1.5:1;
  const circumnavigation=tech.circumnavigation&&hasCircumnavigation(b.t,world)&&U[k]?.sh?4/3:1;
  const mountedArcher=typeof MOUNTED_ARCHER_KINDS!=='undefined'&&MOUNTED_ARCHER_KINDS.has(k)&&typeof civilizationTeamBonusFactor==='function'?
   civilizationTeamBonusFactor(b.t,'mountedArcherTraining',world):1;
  const gunpowder=typeof GUNPOWDER_UNITS!=='undefined'&&GUNPOWDER_UNITS.has(k)&&typeof civilizationTeamBonusFactor==='function'?
   civilizationTeamBonusFactor(b.t,'gunpowderTraining',world):1;
- return civilizationOwnWorkRate(b,world)*circumnavigation*roman*conscription*aztec*cuman*mountedArcher*gunpowder*(b.k==='bar'&&tech.perfusion?2:1)*
+ const policy=world.civ?.[b.t]===57&&typeof classicalPolicy==='function'?classicalPolicy(b.t,world):null,classicalRate=policy==='naval'&&U[k]?.sh?1.2:policy==='military'&&U[k]?.dmg>3&&U[k]?.rng<2&&!U[k]?.sh?1.2:world.civ?.[b.t]===58&&tech.chronHelot&&['spear','skirm','vil'].includes(k)?1.2:world.civ?.[b.t]===58&&tech.chronPelLeague&&U[k]?.sh&&U[k]?.dmg>0?1.2:1;
+ return (typeof isRomeCivilization==='function'&&isRomeCivilization(world.civ?.[b.t])&&U[k]?.dmg>3?romeFactor(b.t,'train',world):1)*classicalRate*(world.civ?.[b.t]===59&&b.classicalDoctrine?(tech.chronVeteranChiliarchs?1.2:1.15):1)*(military&&world.civ?.[b.t]===56&&typeof classicalTownAura==='function'&&classicalTownAura(b.t,b.x+b.s/2,b.y+b.s/2,'military',world)?1.2:1)*civilizationOwnWorkRate(b,world)*(world.civ?.[b.t]===52&&['scout','spear','skirm'].includes(k)?1.15:1)*(world.civ?.[b.t]===49&&tech.ut49&&k==='mon'?4/3:1)*(world.civ?.[b.t]===46&&tech.ut46p&&k==='slinger'?1.5:1)*shipwright*circumnavigation*roman*conscription*aztec*cuman*mountedArcher*gunpowder*(b.k==='bar'&&tech.perfusion?2:1)*
    gurjara*civilizationTeamWorkRate(b,'train',k,world)}
 
 /* Shared rally dispatch for newly trained workers, merchants and military.
@@ -85,6 +88,7 @@ function applyProductionRally(u,rally,producer=null){
 function okPlace(t,k,x,y){if(!S||!B[k]||!Number.isInteger(t)||!S.tech[t]||!Number.isInteger(x)||!Number.isInteger(y))return false;if(vm===6&&k==='tc')return false;
 if(k==='tc'&&typeof cumanFeudalTownCentreLimit==='function'&&cumanFeudalTownCentreLimit(t))return false;
 if(B[k].tech&&!S.tech[t][B[k].tech])return false;
+if(typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[t])&&['wall','gate','tower'].includes(k)&&!S.tech[t][k==='tower'?'rorWatchTower':'rorSmallWalls'])return false;
 if(typeof civilizationBuildingAllowed==='function'&&!civilizationBuildingAllowed(k,t))return false;
 if(B[k].pop&&popOf(t)+B[k].pop>capOf(t))return false;
 // Footprint ends are exclusive. A wall can close the last tile on any side.

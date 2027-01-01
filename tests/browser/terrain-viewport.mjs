@@ -86,6 +86,10 @@ export async function checkGraphicsRecovery(page){
   terrainTileTexture(0,0,0,[1,-1,-1,-1]);const terrainBlendBeforeLoss=TERRAIN_BLEND.size;
   mode='play';const lost=new Event('contextlost',{cancelable:true});cv.dispatchEvent(lost);
   const paused=mode==='pause',restorationAllowed=!lost.defaultPrevented,statusVisible=!!document.querySelector('[role="status"]');
+  // Recovery intentionally advances the latest reason to restored/paused.
+  // Check the actual loss at dispatch and its durable evidence after recovery.
+  const lossReport=JSON.parse(localStorage.getItem('ck_large_battle_latest_v1'));
+  const lossRecorded=lossReport.reason==='context lost'&&lossReport.lossTicks.length>0&&lossReport.units===372&&lossReport.buildings===238;
   const releasedWhileLost=TEAM_FRAME_CACHE.pixels===0&&TROOP_TEXTURE_LRU.size===0&&TCH.size===0;
   cv.dispatchEvent(new Event('contextrestored'));const blendReset=TERRAIN_BLEND.size===0&&terrainBlendPixels===0;
   let batches=0,maxCreations=0;
@@ -104,7 +108,9 @@ export async function checkGraphicsRecovery(page){
    draw(0);
   }finally{tx=originalTx}
   const report=JSON.parse(localStorage.getItem('ck_large_battle_latest_v1'));
-  return {lossRecorded:report.reason==='context lost'&&report.lossTicks.length>0&&report.units===372&&report.buildings===238,
+  return {lossRecorded,lossPreserved:report.lossTicks.length===lossReport.lossTicks.length&&
+   report.lossTicks.every((tick,i)=>tick===lossReport.lossTicks[i])&&
+   report.loss?.tick===lossReport.loss?.tick&&report.contextEvents.some(e=>e.event==='restored'),
    initialWarmup,releasedWhileLost,terrainBlendBeforeLoss,blendReset,views,paused,restorationAllowed,statusVisible,
    pausedTelemetry,viewportWidth:CW,
    restored:GRAPHICS_RECOVERY.lost.size===0&&!GRAPHICS_RECOVERY.status,
@@ -113,7 +119,7 @@ export async function checkGraphicsRecovery(page){
    before,after:CK_SIM_SYNC.worldCheckpoint(S,1).hash,savesUnchanged:saves===gameSaves(),stillPaused:mode==='pause'};
  });
  for(const view of result.views){assert.equal(view.units,372);assert.equal(view.buildings,238);assert.ok(view.fogMs>=0&&view.fogMs<=view.tileTotalMs,'fog time is a subset of tile time');assert.ok(view.coloured>1000,'large battle draws world pixels at zoom '+view.zoom)}
- for(const key of ['releasedWhileLost','blendReset','paused','restorationAllowed','statusVisible','restored','lossRecorded','savesUnchanged','stillPaused'])assert.equal(result[key],true,key);
+ for(const key of ['releasedWhileLost','blendReset','paused','restorationAllowed','statusVisible','restored','lossRecorded','lossPreserved','savesUnchanged','stillPaused'])assert.equal(result[key],true,key);
  assert.ok(result.maxCreations<=4);
  assert.equal(result.blocked,false,'the real large battle must unlock Resume after restoration');
  assert.equal(result.skipped,0,'the recovery working set must fit without skipping required poses');

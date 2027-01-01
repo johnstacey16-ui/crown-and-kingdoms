@@ -49,7 +49,7 @@ test('real painted/fallback troop paint invokes Elite accents in regular and spr
 test('every current civilization has a visible researched Elite cue with team isolation',()=>{
  const run=create();
  run('start();S.civ=[0,1];S.tech=[{},{}]');
- for(let id=0;id<run('CIV.length');id++){
+ for(let id=0;id<run('MEDIEVAL_CIV_COUNT');id++){
   run('S.civ[0]='+id+';S.tech[0]={}');
   const [unit,upgrade,name]=JSON.parse(run('JSON.stringify([CIV['+id+'].uu,CIV['+id+'].elite.k,CIV['+id+'].n])'));
   assert.equal(run('drawEliteUniqueUnitMark(X,'+JSON.stringify(unit)+',0,10,10,1)'),false,name+' before Elite');
@@ -240,7 +240,7 @@ test('Arambai throws from horseback and Organ Gun recoils within its siege sprit
 test('all unique troop names follow the owning civilization in peer selection',()=>{
  const run=rankFixture();
  run('S.us=[]');
- for(let id=0;id<run('CIV.length');id++){
+ for(let id=0;id<run('MEDIEVAL_CIV_COUNT');id++){
   run(`S.us=[];S.civ[0]=${id};S.tech[0]={};addU(0,CIV[${id}].uu,20,20)`);
   assert.equal(run('getMap().units[0].label'),run('U[S.us[0].k].n'),'base '+id);
   run(`S.tech[0][CIV[${id}].elite.k]=1`);
@@ -262,4 +262,47 @@ test('Caravel and Turtle Ship show their own upgrades locally and on the peer ma
   run('drawUnit(ship,new Set());renderPeer.drawEntity(getMap().units[0],8,8,"#fff",false)');
   assert.deepEqual(JSON.parse(run('JSON.stringify(calls.map(c=>c[0]))')),[kind,kind]);
  }
+});
+
+test('Demolition ranks and wounded Jian use authoritative distinct host and peer procedural poses',()=>{
+ const run=rankFixture();
+ run("S.civ=[55,54];S.age=[3,3];S.tech=[{},{}];globalThis.ship=addU(0,'demo',20,20);globalThis.jian=addU(0,'jian',21,21);globalThis.archer=addU(0,'fireArcher',23,22);globalThis.sun=addU(0,'sunJian',25,22);globalThis.ranks=[];const actualPaint=paintUnit;paintUnit=(...args)=>{ranks.push([args[1],args[5]]);return actualPaint(...args)}");
+ for(let tier=0;tier<3;tier++){
+  run(`S.tech[0]=${JSON.stringify(tier===0?{}:tier===1?{demolitionShip:1}:{demolitionShip:1,heavyDemolition:1})};ranks=[];drawUnit(ship,new Set());globalThis.shipView=getMap().units.find(e=>e.kind==='demo');renderPeer.drawEntity(shipView,10,10,'#246',false)`);
+  assert.equal(run('shipView.pose.demoTier'),tier);
+  assert.deepEqual(JSON.parse(run('JSON.stringify(ranks)')),[['demo',tier+1],['demo',tier+1]]);
+ }
+ run("jian.hp=44;ranks=[];drawUnit(jian,new Set());for(const k of ['jian','fireArcher','sunJian'])renderPeer.drawEntity(getMap().units.find(e=>e.kind===k),10,10,'#246',false)");
+ assert.ok(run("getMap().units.find(e=>e.kind==='jian').pose.broken"));
+ assert.deepEqual(JSON.parse(run('JSON.stringify(ranks)')),[['jian',true],['jian',true],['fireArcher',false],['sunJian',false]]);
+});
+
+test('Siphon cooldown changes the authoritative world hash and Shipwright updates peer offers',()=>{
+ const run=rankFixture();
+ run("S.civ=[24,55];S.age=[3,3];S.tech=[{siphons:1,shipwright:1},{}];globalThis.fire=addU(0,'fire',20,20);globalThis.dock=addB(0,'dock',22,20,true);globalThis.uni=addB(0,'univ',40,20,true);globalThis.hash=()=>CK_SIM_SYNC.worldCheckpoint(S,Math.round(S.t/DT)).hash");
+ const before=run('hash()');run('fire.siphonReadyAt=S.t+20');assert.notEqual(run('hash()'),before);
+ const offer=JSON.parse(run("JSON.stringify(CK_GAME_COMMANDS.buildingOptions(S,0,dock).find(o=>o.type==='train'&&o.value==='fire'))"));
+ assert.deepEqual(offer.cost,{w:48,g:45});
+ assert.equal(run("CK_GAME_COMMANDS.buildingOptions(S,0,uni).some(o=>o.type==='research'&&o.value==='incendiaries')"),true);
+ assert.ok(Math.abs(run("technologyTreeModel(0).buildings.find(b=>b.id==='dock').units.find(u=>u.id==='fire').duration")-49/1.5)<1e-9);
+});
+
+test('Cannon Galleons use distinct authoritative base and Elite procedural hull poses on host and peer',()=>{
+ const run=rankFixture();run("S.civ=[4,1];S.tech=[{},{}];globalThis.gun=addU(0,'cgal',20,20);globalThis.hulls=[];const drawShip=paintUnit;paintUnit=(...args)=>{hulls.push([args[1],args[5]]);return drawShip(...args)}");
+ for(let tier=0;tier<=1;tier++){
+  run(`S.tech[0]=${JSON.stringify(tier?{eliteCgal:1}:{})};hulls=[];drawUnit(gun,new Set());globalThis.projected=getMap().units.find(e=>e.kind==='cgal');renderPeer.drawEntity(projected,10,10,'#246',false)`);
+  assert.equal(run('projected.pose.cannonTier'),tier);
+  assert.equal(run('projected.label'),tier?'Elite Cannon Galleon':'Cannon Galleon');
+  assert.deepEqual(JSON.parse(run('JSON.stringify(hulls)')),[['cgal',tier+1],['cgal',tier+1]]);
+ }
+});
+
+test('Chinese Dragon Ship rank is visible to host and peer with original procedural hull',()=>{
+ const run=rankFixture();
+ run("S.civ=[10,0];S.age=[3,3];S.tech=[{warHulk:1,carrack:1},{}];globalThis.dragon=addU(0,'fire',20,20);globalThis.hulls=[];const drawShip=paintUnit;paintUnit=(...args)=>{hulls.push([args[1],args[5]]);return drawShip(...args)}");
+ run("drawUnit(dragon,new Set());globalThis.projected=getMap().units.find(e=>e.kind==='fire');renderPeer.drawEntity(projected,10,10,'#246',false)");
+ assert.equal(run('projected.pose.dragonShip'),true);assert.equal(run('projected.label'),'Dragon Ship');
+ assert.deepEqual(JSON.parse(run('JSON.stringify(hulls)')),[['fire',3],['fire',3]]);
+ run("S.tech[0]={warHulk:1};globalThis.unranked=getMap().units.find(e=>e.kind==='fire')");
+ assert.equal(run('unranked.pose.dragonShip'),undefined);assert.equal(run('unranked.label'),'Fire Ship');
 });

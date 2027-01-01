@@ -18,7 +18,7 @@ const asObject=(run,expression)=>JSON.parse(run('JSON.stringify('+expression+')'
 
 test('Sicilians append stable civilization ID 34 with Serjeant, Donjon, and three Castle upgrades',()=>{
  const run=fixture();
- assert.equal(run('CIV.length'),45);
+ assert.equal(run('MEDIEVAL_CIV_COUNT'),56);
  assert.equal(run('CIV[34].n'),'Sicilians');
  assert.equal(run('CIV[33].n'),'Burgundians');
  assert.equal(run("civilizationBuildingAllowed('donjon',0)"),true);
@@ -186,17 +186,17 @@ test('Sicilian farms scale only researched food and round the combined gain once
 
 test('Sicilian transport price and vision follow the supplied alliances without stacking',()=>{
  const run=fixture();
- assert.equal(run("unitTrainingCost(0,'trn').w"),50);
+ assert.equal(run("unitTrainingCost(0,'trn').w"),63);
  const base=run("unitSight({k:'trn',t:1})");
  run("globalThis.preview={...S,civ:[34,0,34],dip:createDiplomacy(3)};preview.dip[1][0]=preview.dip[1][2]='ally'");
  const price=()=>run("unitTrainingCost(1,'trn',preview.civ,preview.tech,preview.age,preview.dip).w");
  const sight=()=>run("unitSight({k:'trn',t:1},preview)");
- assert.equal(price(),50);
+ assert.equal(price(),63);
  assert.equal(sight(),base+5);
  run('preview.civ[1]=27');
  assert.equal(price(),63);
  run("preview.civ[1]=0;preview.dip[1][0]='enemy';preview.dip[1][2]='neutral'");
- assert.equal(price(),100);
+ assert.equal(price(),125);
  assert.equal(sight(),base);
 });
 
@@ -205,15 +205,15 @@ test('ending an alliance restores transport prices and refunds only the wood pai
  run("S.civ=[0,34];S.dip=createDiplomacy(2);setDiplomacy(0,1,'ally');globalThis.port=addB(0,'dock',44,44,true)");
  const wood=run('S.res[0].w');
  assert.equal(run("train(port,'trn')"),true);
- assert.equal(run('S.res[0].w'),wood-50);
+ assert.equal(run('S.res[0].w'),wood-63);
  run("setDiplomacy(0,1,'enemy')");
- assert.equal(run("unitTrainingCost(0,'trn').w"),100);
+ assert.equal(run("unitTrainingCost(0,'trn').w"),125);
  assert.equal(run('cancelQ(port)'),true);
  assert.equal(run('S.res[0].w'),wood);
 });
 
 test('each farm upgrade preserves harvested food and leaves neighbouring enemy farms alone',()=>{
- for(const civ of [34,0]){
+ for(const civ of [34,1]){
   const run=fixture();
   run(`S.civ[0]=${civ};globalThis.mill=addB(0,'mill',40,40,true);
    globalThis.farm=addN('f',44,44,135,1);Object.assign(farm,{fm:true,t:0});

@@ -74,7 +74,7 @@ test('production movement speed upgrades Militia into Man-at-Arms without changi
 });
 test('actual damage separates Militia melee defense, pierce defense, and Long Swordsman armor',()=>{
  const c=game();
- c("globalThis.mil=addU(1,'mil',20.5,20.5);globalThis.spear=addU(1,'spear',21.5,20.5);globalThis.archer=addU(0,'arc',15.5,20.5);globalThis.ourMil=addU(0,'mil',16.5,20.5)");
+ c("S.civ=[0,0];globalThis.mil=addU(1,'mil',20.5,20.5);globalThis.spear=addU(1,'spear',21.5,20.5);globalThis.archer=addU(0,'arc',15.5,20.5);globalThis.ourMil=addU(0,'mil',16.5,20.5)");
  const delta=(target,attacker)=>{c(`${target}.hp=1000;dmgT(${attacker},${target})`);return 1000-c(`${target}.hp`);};
  assert.equal(delta('mil','ourMil'),4,'base Militia melee armor is zero');
  assert.equal(delta('mil','archer'),3,'Militia has one base pierce armor');

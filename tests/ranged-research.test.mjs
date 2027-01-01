@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const read=name=>readFileSync(new URL('../js/'+name+'.js',import.meta.url),'utf8');
 const S={tech:[{},{}],civ:[0,0]};
 const {B,U,TE,rangedAccuracy,attackReload,parthianTacticsApplies}=vm.runInNewContext(
- read('config')+'\n'+read('simulation-combat-bonuses')+
+ read('config')+'\n'+read('civilizations')+'\n'+read('simulation-combat-bonuses')+
  '\n;({B,U,TE,rangedAccuracy,attackReload,parthianTacticsApplies})',{S});
 for(const tech of [TE.thumb,TE.parthianTactics]){
  for(const k of tech.recipients)assert.ok(U[k],k);
@@ -71,6 +71,18 @@ for(const [tech,k,n] of [['lcav','scout',1],['cavl','knight',2],['hcamel','camel
 }
 
 const grid=vm.runInNewContext(read('input-grid')+'\npcGrid');
+const regionalGrid=[
+ ['bar','t','train','templeGuard'],['bar','t','train','ibirapema'],
+ ['bar','g','research','eliteTempleGuard'],['bar','g','research','eliteIbirapema'],
+ ['monastery','w','train','templeGuard'],['monastery','b','research','eliteTempleGuard'],
+ ['rng','g','train','slinger'],['rng','d','research','eliteBolas'],
+ ['settlement','t','train','spear'],['settlement','g','train','skirm'],
+ ['settlement','a','research','pike'],['settlement','a','research','halb'],['settlement','s','research','elsk']
+];
+for(const [kind,key,type,value] of regionalGrid){
+ const option={type,value};assert.equal(grid.building([option],kind,key),option,kind+' '+key+' '+value);
+ assert.equal(grid.building([({...option,completed:true})],kind,key),undefined);
+}
 const workshop=vm.runInNewContext(read('config')+'\nB.siege.rs');
 for(const [key,tech,k] of [
  ['a','cappedRam','ram'],['a','siegeRam','ram'],['s','onager','mang'],['s','siegeOnager','mang'],
@@ -174,12 +186,16 @@ for(const kind of ['monastery','fchurch']){
 }
 {
  const source=read('simulation-unit-behaviour');
- const units=['mon','mil','mil','mil','ram','gal','mil','mil'].map((k,i)=>({k,t:[0,0,1,2,1,1,1,1][i],hp:8,x:i===7?5:0,y:0,ld:i===6}));
- const pulse=source.slice(source.indexOf("if(u.k==='mon'&&u.hp>0"),source.indexOf("if(u.k==='mon'&&u.o==='a')"));
- assert.ok(pulse.length);
- vm.runInNewContext(source.slice(source.indexOf('function canReceiveFieldHealing'),source.indexOf('function tickWarriorPriestHealing'))+pulse,
- {U,S:{us:units},u:units[0],dt:1,mhp:()=>10,mechanicalSiege:k=>k==='ram',civilizationTeamBonusFactor:()=>1,diplomacyRelation:(a,b)=>b===1?'ally':'enemy'});
- assert.deepEqual(units.map(u=>u.hp),[8,10,10,8,8,8,8,8]);
+ const start=source.indexOf("if((u.k==='mon'||u.k==='missionary')&&u.hp>0");
+ const end=source.indexOf("if((u.k==='mon'||u.k==='missionary')&&u.o==='a')",start);
+ assert.ok(start>=0&&end>start,'shared monk and missionary healing pulse is present');
+ const pulse=source.slice(start,end);
+ for(const healer of ['mon','missionary']){
+  const units=[healer,'mil','mil','mil','ram','gal','mil','mil'].map((k,i)=>({k,t:[0,0,1,2,1,1,1,1][i],hp:8,x:i===7?5:0,y:0,ld:i===6}));
+  vm.runInNewContext(source.slice(source.indexOf('function canReceiveFieldHealing'),source.indexOf('function tickWarriorPriestHealing'))+pulse,
+   {U,S:{us:units},u:units[0],dt:1,mhp:()=>10,mechanicalSiege:k=>k==='ram',civilizationTeamBonusFactor:()=>1,diplomacyRelation:(a,b)=>b===1?'ally':'enemy'});
+  assert.deepEqual(units.map(u=>u.hp),[8,10,10,8,8,8,8,8],healer);
+ }
 }
 
 {
@@ -231,7 +247,7 @@ for(const kind of ['monastery','fchurch']){
  const runtime=vm.runInNewContext(['config','civilizations','input-grid','simulation-building-production','ai-policy']
   .map(read).join('\n')+'\n;({CIV,pcGrid,aiTechnologyPriority})',{S});
  const {CIV,pcGrid,aiTechnologyPriority:score}=runtime;
- for(const civ of CIV){
+ for(const civ of CIV.filter(c=>c.ut)){
   const keys={a:civ.elite?.k,s:civ.ut.k,d:civ.ut2?.k,f:'cons',z:'hoardings'};
   const menu=Object.values(keys).filter(Boolean).reverse().map(value=>({type:'research',value}));
   for(const [key,value] of Object.entries(keys)){
@@ -353,6 +369,11 @@ for(const [k,kind] of [['cart','market'],['cog','dock']]){
   ['config','civilizations','kingdom'].map(read).join('\n')+
   '\n;({roster:CIV,access:CIV_ARCHERY_RESEARCH,offers:rsOf})',{S:{}});
  for(const [id,civ] of roster.entries()){
+  if(civ.ruleset==='rome'||civ.ruleset==='classical'){
+   assert.ok(!offers({t:0,k:'siege'},[id]).includes('houfniceUpgrade'));
+   assert.ok(!offers({t:0,k:'rng'},[id]).some(k=>['heavyMountedXbow','imperialSkirmisher'].includes(k)));
+   continue;
+  }
   const siege=offers({t:0,k:'siege'},[id]);
   for(const key of siege)if(TE[key].pre)
    assert.ok(siege.includes(TE[key].pre)||offers({t:0,k:'univ'},[id]).includes(TE[key].pre),civ.n+' siege prerequisite '+TE[key].pre);
@@ -368,7 +389,7 @@ for(const [k,kind] of [['cart','market'],['cog','dock']]){
 
 {
  const world={tech:[{thumb:1},{}],civ:[0,1],pj:[],us:[],r:()=>0};
- const {aim,launch}=vm.runInNewContext(read('config')+'\n'+read('simulation-combat-bonuses')+
+ const {aim,launch}=vm.runInNewContext(read('config')+'\n'+read('civilizations')+'\n'+read('simulation-combat-bonuses')+
   '\n;W=80;H=32;({aim:projectileAim,launch:launchProjectile})',{
    S:world,unitSpeed:()=>4,cl:(n,lo,hi)=>Math.max(lo,Math.min(hi,n)),
    eliteUniqueUnitUpgrade:()=>null
@@ -400,7 +421,7 @@ for(const [k,kind] of [['cart','market'],['cog','dock']]){
  const groundKinds=read('simulation-logistics').match(/const GROUND_ATTACK_UNITS=[^;]+;/)[0];
  const tick=vm.runInNewContext([read('config'),groundKinds,read('simulation-combat-bonuses'),
   'dmgT=(a,t)=>hits.push(t);pjs'].join('\n'),{
-  S:world,hits,isHostile:(a,b)=>a!==b,cutTreesAtImpact:()=>false,
+  S:world,hits,isHostile:(a,b)=>a!==b,diplomacyRelation:(a,b)=>a===b?'self':'enemy',cutTreesAtImpact:()=>false,
   compactNotFlag:items=>{world.pj=items.filter(p=>!p.dead)}
  });
  const unit=(x,extra={})=>({x,y:10,k:'mil',hp:30,t:1,...extra});
@@ -416,7 +437,7 @@ for(const [k,kind] of [['cart','market'],['cog','dock']]){
   assert.equal(world.pj[0].ground,true);
   assert.equal(world.pj[0].t,null);
   tick(1);
-  assert.deepEqual(hits,[near,edge]);
+  assert.deepEqual(hits,[near,edge,ally],'in-flight siege splash still hits enemies and friendly collateral');
   assert.equal(world.pj.length,0);
   fire(lost,'arc');tick(1);
   assert.deepEqual(hits,[]);

@@ -2,14 +2,19 @@
  * Invoked after all classic scripts have loaded. Ordinary movement retains
  * its endpoint tolerance; precise trade approaches opt out at the final tile. */
 /* Unit speed upgrades and terrain-safe movement share one owner. */
-function unitSpeed(u){
+function unitSpeed(u){return baseUnitSpeed(u)*(typeof romeKindFactor==='function'?romeKindFactor(u.t,'speed',u.k):1)*(u.k==='mon'&&S.tech?.[u.t]?.rorPolytheism?1.2:1)*(u.k==='cart'&&typeof civilizationTeamBonusFactor==='function'?civilizationTeamBonusFactor(u.t,'cartSpeed'):1)*(u.k==='companion'&&S.civ?.[u.t]===59&&S.tech?.[u.t]?.chronSarissophoroi&&u.o==='a'&&S.t>=(u.companionChargeAt||0)?1.2:1)*(S.civ?.[u.t]===60&&S.tech?.[u.t]?.chronBattleDrills&&INFARM.has(u.k)?1.1:1)*((S.civ?.[u.t]===57&&u.k==='hoplite')?1.1:1)*((S.civ?.[u.t]===57&&S.tech?.[u.t]?.chronDelian&&['arc','xbow'].includes(u.k))?1.15:1)*sunJianRate(u)*(u.k==='jian'&&u.hp<45?1.1:1)*(S.civ?.[u.t]===53&&S.age?.[u.t]>=2&&(LAND_SIEGE_WEAPONS.has(u.k)||['louChuan','catapultGalleon','dromon','cgal'].includes(u.k))?(S.age[u.t]===3?1.15:1.1):1)*(S.civ?.[u.t]===48&&['varangian','longship'].includes(u.k)?1.1:1)*(S.civ?.[u.t]===46&&S.tech?.[u.t]?.ut46&&['arc','xbow','champi'].includes(u.k)?1.15:1)*(Number.isFinite(u.bolasSlowedUntil)&&u.bolasSlowedUntil>S.t?0.65:Number.isFinite(u.whiteSlowUntil)&&u.whiteSlowUntil>S.t?.85:1)}
+function sunJianRate(u){
+ if(!S.civ?.includes(55)||!u||!Number.isFinite(u.x)||!Number.isFinite(u.y)||!(U[u.k]?.dmg>0)||['vil','tw','cs','tca','dka','bta'].includes(u.k))return 1;
+ return S.us.some(h=>h!==u&&h.k==='sunJian'&&h.hp>0&&!h.ld&&S.civ?.[h.t]===55&&(h.t===u.t||diplomacyRelation(h.t,u.t)==='ally')&&Math.hypot(h.x-u.x,h.y-u.y)<=10)?1.15:1;
+}
+function baseUnitSpeed(u){
  const tech=S.tech[u.t]||{};
- const caravan=tech.caravan&&(u.k==='cart'||u.k==='cog')?1.2:1;
- if(S.civ?.[u.t]===27&&U[u.k]?.sh){
-  const base=u.k==='hulk'?HULK_TIERS[burmeseWarshipTier(u.t)].speed:
+ const caravan=tech.caravan&&(u.k==='cart'||u.k==='cog')?(S.civ?.[u.t]===50?1.3:1.2):1;
+ if(U[u.k]?.sh&&typeof navalOverhaulActive==='function'&&navalOverhaulActive(S.civ?.[u.t])){
+  const base=u.k==='hulk'?HULK_TIERS[hulkTier(u.t)].speed:
    burmeseWarshipProfile(u.k,u.t)?.speed??U[u.k].sp;
   const clinker=tech.clinkerConstruction?1.1:1;
-  return base*caravan*clinker*(tech.clinkerConstruction&&tech.carvelHull?1.1:1);
+  return base*caravan*clinker*(tech.clinkerConstruction&&tech.carvelHull?1.1:1)*(S.civ?.[u.t]===43?1.1:1);
  }
  const berberSpeed=S.civ?.[u.t]!==43?1:
   u.k==='vil'?(S.age?.[u.t]>=1?1.1:1.05):U[u.k]?.sh?1.1:1;
@@ -20,8 +25,8 @@ function unitSpeed(u){
  const infantrySpeed=S.civ?.[u.t]===6&&INFARM.has(u.k)?(105+5*(S.age?.[u.t]??0))/100:
   tech.squires&&INFARM.has(u.k)?1.1:1;
  const dryDock=u.k==='thirisadai'&&tech.dryDock?1.15:1;
- const baseSpeed=u.k==='camelscout'?(camelScoutFeudalProfile(u.k,u.t)?.speed??U[u.k].sp):U[u.k].sp;
- return berberSpeed*dryDock*(u.k==='scout'&&tech.lcav?1.5:baseSpeed+(u.k==='ghulam'?eliteUniqueUnitUpgrade(u.k,u.t)?.speedBonus||0:0))*mountedSpeed*infantrySpeed*((u.k==='mil'&&tech.man)?(.96/.9):1)*(u.k==='vil'?1+(tech.wheel?.1:0)+(tech.handcart?.1:0):1)*((tech.fervor&&(u.k==='mon'||u.k==='warpriest'))?1.15:1)*((tech.drill&&B.siege.tr.includes(u.k))?1.5:1)*
+ const baseSpeed=u.k==='missionary'&&u.rel?U.missionary.sp*(.9/1.1):u.k==='scout'&&S.age?.[u.t]===0?1.2:u.k==='bolas'&&tech.eliteBolas?1.5:u.k==='eagle'&&tech.eliteEagle?1.3:u.k==='champi'?CHAMPI_RANKS[champiTier(u.t)].speed:u.k==='camelscout'?(camelScoutFeudalProfile(u.k,u.t)?.speed??U[u.k].sp):u.k==='demo'?(burmeseWarshipProfile(u.k,u.t)?.speed??U[u.k].sp):U[u.k].sp;
+ return berberSpeed*dryDock*(u.k==='scout'&&tech.lcav?1.5:baseSpeed+(u.k==='ghulam'?eliteUniqueUnitUpgrade(u.k,u.t)?.speedBonus||0:0))*mountedSpeed*infantrySpeed*((u.k==='mil'&&tech.man)?(.96/.9):1)*(u.k==='vil'?1+(tech.wheel?.1:0)+(tech.handcart?.1:0):1)*((tech.fervor&&(u.k==='mon'||u.k==='missionary'||u.k==='warpriest'))?1.15:1)*((tech.drill&&B.siege.tr.includes(u.k))?1.5:1)*
  caravan*(u.k==='cart'&&caravanseraiAuraActive(u)?B.caravanserai.tradeAura.speed:1)*
  (S.civ?.[u.t]===12&&u.k==='batele'?1.1:1)*
  (S.civ?.[u.t]===16&&u.k==='mon'?1.2:1)*

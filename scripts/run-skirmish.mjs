@@ -8,6 +8,7 @@ const seed=Number(process.env.CK_SEED??123456);
 const difficulty=Number(process.env.CK_DIFFICULTY??2);
 const reloadAt=Number(process.env.CK_RELOAD_AT??0);
 const maxSeconds=Number(process.env.CK_MAX_SECONDS??1800);
+const playerCiv=Number(process.env.CK_CIV??0),rivalCiv=Number(process.env.CK_RIVAL_CIV??1);
 assert.ok(Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff,'CK_SEED must be uint32');
 assert.ok(Number.isInteger(difficulty)&&difficulty>=0&&difficulty<=5,'CK_DIFFICULTY must be 0–5');
 assert.ok(Number.isFinite(maxSeconds)&&maxSeconds>0&&maxSeconds<=7200,'Time limit must be 1–7200 seconds');
@@ -15,12 +16,13 @@ assert.ok(Number.isFinite(reloadAt)&&reloadAt>=0&&reloadAt<maxSeconds,'Reload ti
 const {source,sandbox}=headlessGame();
 const context=vm.createContext(sandbox);
 vm.runInContext(source,context,{timeout:15000});
-sandbox.options={seed,difficulty,activePlayer};
+assert.ok(Number.isInteger(playerCiv)&&Number.isInteger(rivalCiv)&&playerCiv>=0&&rivalCiv>=0&&playerCiv!==rivalCiv,'Distinct nonnegative civilization IDs required');
+sandbox.options={seed,difficulty,activePlayer,playerCiv,rivalCiv};
 vm.runInContext(`
 ${scriptedPlayer}
 restoreCampaignPrefs();cmp=null;seedOv=options.seed;kingdoms=2;msz=0;mt=3;mapLayout=0;
 gameMode=0;startAge=0;startArmy=0;startRes=0;startVillagers=1;popLimit=200;
-diff=options.difficulty;aip=0;vm=0;civ=0;aiCiv=1;start();seedOv=null;aiCiv=-1;
+diff=options.difficulty;aip=0;vm=0;civ=options.playerCiv;aiCiv=options.rivalCiv;if(isRomeCivilization(civ))startVillagers=0;if(!CIV[civ]||!CIV[aiCiv]||!sameCivilizationRuleset(civ,aiCiv))throw Error('Unknown or mixed ruleset civilizations');start();seedOv=null;aiCiv=-1;
 globalThis.snapshot=()=>({seconds:S.t,result:S.over,mode,reason:S.why||null,
  playerOrders:{...playerStats},projectiles:S.pj.length,age:[...S.age],teams:[0,1].map(t=>({team:t,resources:{...S.res[t]},
  units:S.us.filter(u=>u.t===t&&u.hp>0).length,
@@ -36,7 +38,7 @@ globalThis.advance=seconds=>{for(let i=0;i<Math.round(seconds*30)&&!S.over;i++){
 globalThis.checkpoint=()=>{if(!saveG())throw Error('Save failed');return localStorage.getItem(skey(slot))};
 globalThis.restore=()=>loadG();
 `,context);
-console.log(JSON.stringify({type:'configuration',seed,difficulty,opponent:'production AI, balanced personality',player:activePlayer?'scripted economy, production and combat orders':'passive; default starting gather orders only',map:'Open Plains (mt=3), smallest size',stepSeconds:1/30,reloadAt,node:process.version}));
+console.log(JSON.stringify({type:'configuration',seed,difficulty,playerCiv,rivalCiv,opponent:'production AI, balanced personality',player:activePlayer?'scripted economy, production and combat orders':'passive; default starting gather orders only',map:'Open Plains (mt=3), smallest size',stepSeconds:1/30,reloadAt,node:process.version}));
 let state=sandbox.snapshot(),reloaded=false;
 console.log(JSON.stringify({type:'start',...state}));
 while(!state.result&&state.seconds<maxSeconds-1/60){

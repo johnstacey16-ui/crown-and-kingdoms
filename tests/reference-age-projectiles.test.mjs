@@ -38,7 +38,7 @@ test('Fletching, Bodkin and Bracer research in sequence, charge once and affect 
  }
  assert.equal(c.run("arrowBonus({k:'arc',t:1})"),0);
  for(const kind of ['jan','hcan','conq','bomb','mang','axe','gbeto','scor','ballistaEle'])assert.equal(c.run(`arrowBonus({k:'${kind}',t:0})`),0,kind);
- for(const kind of ['arc','gal','tw','cs'])assert.equal(c.run(`attackRange({k:'${kind}',t:0})-U.${kind}.rng`),3,kind);
+ for(const kind of ['arc','gal','tw','cs'])assert.equal(c.run(`attackRange({k:'${kind}',t:0})`)-(kind==='gal'?5:c.run('U.'+kind+'.rng')),3,kind);
  assert.equal(c.run("attackRange({k:'tca',t:0})"),c.run('U.tca.rng'),'town centre gains attack/sight, not range');
  assert.equal(c.run("arrowSightBonus({k:'tc',t:0})"),3);
  c.run('archer.o=\'a\';archer.tg=victim;archer.cd=0;for(let i=0;i<12;i++)upU(archer,DT)');assert.equal(c.run('S.pj.length'),1,'combat uses upgraded range after Archer windup');
@@ -65,9 +65,9 @@ test('Ballistics is paid University research and applies to scorpions and Ballis
  for(const kind of ['arc','scor','ballistaEle'])assert.ok(c.run(`projectileAim({k:'${kind}',t:1,x:20.5,y:30.5},target).ty`)>30.5);
  for(const kind of ['bomb','mang','treb','hcan'])assert.equal(c.run(`projectileAim({k:'${kind}',t:1,x:20.5,y:30.5},target).ty`),30.5);
 });
-test('stationary hits and impact-centred hostile-only siege splash survive the non-homing flight',()=>{
+test('stationary hits and impact-centred siege splash survive non-homing flight, including friendly collateral',()=>{
  const c=fixture();c.run("globalThis.attacker=addU(0,'mang',20.5,25.5);globalThis.target=addU(1,'mil',26.5,25.5);globalThis.nearby=addU(1,'mil',26.5,26.5);globalThis.friend=addU(0,'mil',26.5,26.5);globalThis.building=addB(1,'house',25,25,true);launchProjectile(attacker,target);target.x=35.5");
- const friend=c.run('friend.hp'),hp=c.run('nearby.hp'),building=c.run('building.hp');c.run('pjs(1)');assert.equal(c.run('friend.hp'),friend);assert.ok(c.run('nearby.hp')<hp);assert.ok(c.run('building.hp')<building);
+ const friend=c.run('friend.hp'),hp=c.run('nearby.hp'),building=c.run('building.hp');c.run('pjs(1)');assert.ok(c.run('friend.hp')<friend);assert.equal(friend-c.run('friend.hp'),hp-c.run('nearby.hp'));assert.ok(c.run('building.hp')<building);
  c.run("S.pj=[];target.x=26.5;target.hp=100;launchProjectile(attacker,target);pjs(1)");assert.ok(c.run('target.hp')<100);
 });
 test('save/load preserves fixed aim, validates corrupt aims and upgrades legacy shots only once',()=>{
@@ -186,14 +186,14 @@ test('Ballista Elephant armour, Stable and Chemistry research change actual comb
  assert.equal(c.run("combatArmor(elephant,'p')"),7);
  assert.equal(c.run("combatArmor(elephant,'m')"),3);
  assert.equal(c.run('damage(enemy)'),10);
- assert.equal(c.run("addU(1,'ballistaEle',30,30).hp"),250,'enemy elephant remains at base HP');
+ assert.equal(c.run("addU(1,'ballistaEle',30,30).hp"),300,'enemy elephant retains its Frankish mounted HP only');
 });
 
 test('Siege Engineers follows the pinned civilization roster in the host and projected tech tree',()=>{
  const c=fixture();
- const excluded=new Set(['Byzantines','Persians','Turks','Chinese','Spanish','Italians','Huns','Goths','Mayans','Malians','Cumans','Lithuanians','Burgundians','Dravidians','Gurjaras','Armenians']);
- const availability=JSON.parse(c.run("JSON.stringify(CIV.map(({n},i)=>[n,rsOf({k:'univ',t:0},[i]).includes('siegeEngineers')]))"));
- assert.equal(availability.length,45);
+ const excluded=new Set(['Byzantines','Persians','Turks','Chinese','Spanish','Italians','Huns','Goths','Mayans','Malians','Cumans','Lithuanians','Burgundians','Dravidians','Gurjaras','Armenians','Tupi','Wei','Wu']);
+ const availability=JSON.parse(c.run("JSON.stringify(CIV.slice(0,MEDIEVAL_CIV_COUNT).map(({n},i)=>[n,rsOf({k:'univ',t:0},[i]).includes('siegeEngineers')]))"));
+ assert.equal(availability.length,56);
  for(const [name,allowed] of availability)assert.equal(allowed,!excluded.has(name),name);
  c.run("S.civ=[12,3];mode='play';S.age[0]=2;globalThis.univ=addB(0,'univ',6,6,true);globalThis.foreign=addB(1,'univ',40,6,true)");
  const tech=JSON.parse(c.run("JSON.stringify(technologyTreeModel(0).buildings.find(b=>b.id==='univ').research.find(r=>r.id==='siegeEngineers'))"));
@@ -233,7 +233,7 @@ test('Siege Engineers boosts eligible building counters and ranged fire without 
  const before=Object.fromEntries(units.map(unit=>[unit,[damage(unit,'house'),damage(unit,'worker'),c.run(`attackRange({k:'${unit}',t:0})`)]]));
  assert.equal(c.run('tryShot()'),0);
  c.run('S.tech[0].siegeEngineers=1;S.tech[1].siegeEngineers=1');
- const extra={ballistaEle:.6,scor:.6,ram:4,treb:8,cgal:10,demo:12,turtle:0,arc:0};
+ const extra={ballistaEle:.6,scor:.6,ram:4,treb:8,cgal:40,demo:102,turtle:0,arc:0};
  const moreRange=new Set(['ballistaEle','scor','treb','cgal','turtle']);
  for(const unit of units){
   assert.ok(Math.abs(damage(unit,'house')-before[unit][0]-extra[unit])<1e-8,unit);
@@ -384,7 +384,7 @@ test('solo siege wheel targets a fixed ground point, fires on reload and stops o
  c.run(`globalThis.enemy=addU(1,'vil',25.75,25.5);globalThis.friendly=addU(0,'vil',25.75,25.5);
   globalThis.tree=addN('w',26,25,100);pjs(1);`);
  assert.equal(c.run('S.nd[25*W+26]'),null,'Onager clears trees around an empty aim point');
- assert.ok(c.run('enemy.hp<friendly.hp'),'only the hostile unit entering the area takes damage');
+ assert.equal(c.run('enemy.hp'),c.run('friendly.hp'),'both troops entering the impact area take damage');assert.ok(c.run('friendly.hp<U.vil.hp'));
  c.run('upU(siege,DT)');assert.equal(c.run('S.pj.length'),0);
  c.run('upU(siege,attackReload(siege));');assert.equal(c.run('S.pj[0].tx'),25.5);
  c.run('stopSel();pjs(1);upU(siege,attackReload(siege));');
@@ -505,10 +505,10 @@ test('Mangudai and Elite Mangudai apply siege damage outside ordinary pierce arm
  assert.equal(c.run('damage(treb)'),3,'a foreign research flag cannot grant the Elite bonus');
 });
 
-test('every live civilization can buy Castle Age Petards through the authoritative Castle queue',()=>{
+test('every medieval civilization can buy Castle Age Petards through the authoritative Castle queue',()=>{
  const c=fixture();
- const roster=Array.from(c.run("CIV.map((_,i)=>trOf({k:'castle',t:0},[i],[{}],[2]).includes('petard'))"));
- assert.equal(roster.length,45);assert.ok(roster.every(Boolean));
+ const roster=Array.from(c.run("CIV.slice(0,MEDIEVAL_CIV_COUNT).map((_,i)=>trOf({k:'castle',t:0},[i],[{}],[2]).includes('petard'))"));
+ assert.equal(roster.length,56);assert.ok(roster.every(Boolean));
  c.run(`mode='play';S.civ=[0,0];S.tech=[{},{}];S.age[0]=1;
   globalThis.castle=addB(0,'castle',12,12,true);
   globalThis.buy=team=>CK_GAME_COMMANDS.execute({type:'train',entities:[castle.netId],value:'petard'},team,2);`);

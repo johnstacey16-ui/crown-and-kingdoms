@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {headlessGame} from './helpers/headless-game.mjs';
 
-const ALLOWED=new Set([2,3,4,8,9,13,22,23,39,43]);
+const ALLOWED=new Set([2,3,4,8,9,13,22,23,39,43,52]);
 function fixture(){
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
@@ -24,7 +24,7 @@ function fixture(){
 
 test('regional Camel Stable training enforces all civilization IDs without billing rejection',()=>{
  const run=fixture();
- for(let i=0;i<run('CIV.length');i++){
+ for(let i=0;i<run('MEDIEVAL_CIV_COUNT');i++){
   run("S.civ[0]="+i+";stables[0].q=[];S.res[0]={f:10000,w:10000,g:10000,s:10000}");
   const expected=ALLOWED.has(i);
   assert.equal(run("trOf(stables[0]).includes('camel')"),expected,'civilization '+i);
@@ -168,7 +168,7 @@ test('Maghrebi Camels heals both Berber camel lines but excludes Knights and for
 
 test('Berber Villagers accelerate at Feudal and the naval bonus excludes land troops',()=>{
  const run=berbers();
- run("globalThis.relativeSpeed=(k,t=0)=>unitSpeed({k,t,x:20,y:20})/U[k].sp");
+ run("globalThis.relativeSpeed=(k,t=0)=>unitSpeed({k,t,x:20,y:20})/(burmeseWarshipProfile(k,t)?.speed??U[k].sp)");
  for(const age of [0,1,2,3]){
   run('S.age[0]='+age);
   for(const [kind,expected] of [['vil',age?1.1:1.05],['gal',1.1],['fish',1.1],['knight',1]]){
@@ -216,7 +216,7 @@ test('Genitour host orders use current alliances, age and resources while previe
  assert.equal(run('S.res[0].w'),0);
  assert.equal(run('S.res[0].f'),9960);
  run("setDiplomacy(0,1,'neutral');S.res[0].w=10000;upB(range,25)");
- assert.equal(run("S.us.find(u=>u.k==='genitour').hp"),50);
+ assert.equal(run("S.us.find(u=>u.k==='genitour').hp"),60);
  assert.equal(run("send('genitour')"),false);
 });
 
@@ -228,11 +228,11 @@ test('Paid Genitour research survives a broken alliance and reload without reope
  assert.equal(run('S.res[0].w'),9550);
  assert.equal(run('range.rs.t'),60);
  run("setDiplomacy(0,1,'enemy');upB(range,59)");
- assert.equal(run('rider.hp'),43);
+ assert.equal(run('rider.hp'),53);
  assert.equal(run("saveG(false,'genitour-rank')&&loadG(false,'genitour-rank')"),true);
  run(`range=S.bs.find(b=>b.t===0&&b.k==='rng');rider=S.us.find(u=>u.k==='genitour');upB(range,1)`);
- assert.equal(run('rider.hp'),48);
- assert.equal(run('mhp(rider)'),55);
+ assert.equal(run('rider.hp'),59);
+ assert.equal(run('mhp(rider)'),66);
  assert.equal(run('unitSight(rider)'),6);
  assert.equal(run("unitName('genitour',0)"),'Elite Genitour');
  assert.equal(run("send('genitour')"),false);
@@ -241,7 +241,7 @@ test('Paid Genitour research survives a broken alliance and reload without reope
  assert.equal(run("send('genitour')"),true);
  assert.equal(run('range.q[0].t'),23);
  run('upB(range,23)');
- assert.equal(run("S.us.find(u=>u.k==='genitour'&&u!==rider).hp"),55);
+ assert.equal(run("S.us.find(u=>u.k==='genitour'&&u!==rider).hp"),66);
 });
 
 test('Genitour counter damage follows its own rank and keeps the minimum shooting distance',()=>{

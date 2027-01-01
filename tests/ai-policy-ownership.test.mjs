@@ -189,7 +189,10 @@ function fishFixture({trap=false}={}){
    trapDeployments++;
    if(trap)S.nodes.push({k:'f',fi:1,amt:100,x:23,y:20});
   }});
- vm.runInContext(policy+'\n'+maritime+"\n;globalThis.fishing=aiManageFishingShips;",context);
+ const resource=read('js/simulation-resource-routing.js');
+ const gatherRule=resource.slice(resource.indexOf('function canGatherResource('),resource.indexOf('// A farm has one owner'));
+ const routeRule=resource.slice(resource.indexOf('function returnVillagerLoad('),resource.indexOf('// Stay near the selected patch'));
+ vm.runInContext(policy+'\n'+gatherRule+'\n'+routeRule+'\n'+maritime+"\n;globalThis.fishing=aiManageFishingShips;",context);
  const fish={k:'fish',t:1,x:20,y:20,hp:40,o:'i',p:[],rp:0};
  return {S,fish,run:(ships,enemy,resources)=>context.fishing(ships,enemy,resources),
   deployments:()=>trapDeployments,blockPath:()=>{canPath=false}};

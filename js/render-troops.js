@@ -35,7 +35,7 @@ function unitVisualPose(u,time){
  const target=u.o==='ag'?u.ag:['a','g','b','rep','v'].includes(u.o)&&u.tg&&Number.isFinite(u.tg.x)&&Number.isFinite(u.tg.y)?u.tg:null;
  const work=!!(target&&((((u.o==='g'&&!u.ret)||u.o==='b')&&d2(u.x,u.y,target)<=1.1)||
   (u.o==='rep'&&d2(u.x,u.y,target)<=(target.sh?1.5:SIEGE_REPAIR_RANGE))));
- const casting=u.k==='mon'&&u.o==='v'&&Number.isFinite(u.cv)&&u.cv>0;
+ const casting=(u.k==='mon'||u.k==='missionary')&&u.o==='v'&&Number.isFinite(u.cv)&&u.cv>0;
  const packed=u.k==='treb'&&u.trebPacked!==false,settingUp=u.k==='treb'&&!!u.trebSwitch;
  const attacking=!packed&&!settingUp&&(u.o==='a'||u.o==='ag'&&!routed)&&u.cd>0;
  const walking=routed&&!work&&!attacking&&!settingUp&&now-moveTime<=.25;
@@ -279,8 +279,8 @@ function drawNavalClassMark(ctx,kind,x,y,scale,time=0){
 function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=false,procedural=false){
  const researched=typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance:typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade:null;
  if(!(projectedElite??researched?.(kind,team)))return false;
- const rankedFoot=kind==='fireLancer'||kind==='karambit'||kind==='varangian'||kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa'||kind==='huskarl'||kind==='jaguar'||kind==='plumed'||kind==='kamayuk'||kind==='shotel'||kind==='gbeto'||kind==='rattan';
- const z=(rankedFoot||kind==='caravel'||kind==='turtle'||kind==='rocketCart'||kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow'||kind==='orgun'||kind==='arambai'||kind==='wagon'||kind==='huszar'||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
+ const rankedFoot=kind==='hearth'||kind==='jomsviking'||kind==='blackwood'||kind==='ibirapema'||kind==='guecha'||kind==='templeGuard'||kind==='eagle'||kind==='champi'||kind==='fireLancer'||kind==='karambit'||kind==='varangian'||kind==='tk'||kind==='woad'||kind==='bers'||kind==='jan'||kind==='chuko'||kind==='saml'||kind==='ghulam'||kind==='genoa'||kind==='huskarl'||kind==='jaguar'||kind==='plumed'||kind==='kamayuk'||kind==='shotel'||kind==='gbeto'||kind==='rattan';
+ const z=(rankedFoot||kind==='jarl'||kind==='kona'||kind==='bolas'||kind==='caravel'||kind==='turtle'||kind==='rocketCart'||kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow'||kind==='orgun'||kind==='arambai'||kind==='wagon'||kind==='huszar'||kind==='tarkan'||kind==='boyar'||kind==='conq'||kind==='mamel'||kind==='steppe'||kind==='cata'||kind==='ele'||kind==='ballistaEle')?scale:Math.max(.45,Math.min(2.4,scale));
  ctx.save();ctx.translate(x,y);ctx.scale(z,z);
  ctx.lineCap='round';ctx.lineJoin='round';
  if(rankedFoot){
@@ -292,6 +292,15 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   if(kind==='fireLancer'){
    pg(ctx,[[0,-7],[6,-14],[5,-19],[10,-15],[9,-9]],'#df3f22','#703519',.7);
    ctx.fillStyle='#ffce70';ctx.fillRect(1,-10,9,2);
+  }else if(kind==='hearth'||kind==='jomsviking'||kind==='blackwood'||kind==='ibirapema'||kind==='guecha'||kind==='templeGuard'){
+   pg(ctx,[[0,-2],[5,-5],[9,-2],[7,3],[2,4]],'#cba94e','#774d28',.7);
+   ctx.strokeStyle='#efd581';ctx.beginPath();ctx.moveTo(2,-1);ctx.lineTo(7,1);ctx.stroke();
+  }else if(kind==='eagle'){
+   pg(ctx,[[0,0],[4,-9],[6,-14],[9,-8],[5,1]],'#cda546','#754720',.75);
+   ctx.strokeStyle='#f0db91';ctx.beginPath();ctx.moveTo(2,-1);ctx.lineTo(6,-10);ctx.stroke();
+  }else if(kind==='champi'){
+   pg(ctx,[[0,0],[4,-3],[9,0],[5,4],[1,3]],'#d7a83d','#713d21',.7);
+   ctx.fillStyle='#f5d586';ctx.fillRect(2,-1,5,1.2);
   }else if(kind==='karambit'){
    pg(ctx,[[0,0],[4,-3],[10,-1],[8,3],[4,1],[1,4]],'#da9432','#603e16',.8);
    pg(ctx,[[1,-9],[9,-9],[11,-12],[5,-11],[2,-14]],'#f3ce72','#713b22',.65);
@@ -496,6 +505,10 @@ function drawEliteUniqueUnitMark(ctx,kind,team,x,y,scale,projectedElite,mirror=f
   pg(ctx,[[-10,-20],[4,-20],[3,-13],[-3,-9],[-9,-13]],'#135961','#f2c168',1);
   pg(ctx,[[-6,-16],[-3,-19],[0,-16],[-3,-12]],'#ffe49d','#754321',.6);
   pg(ctx,[[-6,-39],[3,-39],[5,-42],[-5,-42]],'#efb449','#583820',.7);
+ }else if(kind==='jarl'||kind==='kona'||kind==='bolas'){
+  ctx.translate(-2,-20);ctx.fillStyle='#d9b16d';ctx.fillRect(-7,-3,14,3);
+  ctx.fillStyle='#864830';ctx.fillRect(-6,0,12,2);
+  ctx.beginPath();ctx.arc(0,-4,2.5,0,7);ctx.fillStyle='#f4d38a';ctx.fill();
  }else if(kind==='mountedXbow'){
   // Brass-bound lamellar barding and a forked red helmet pennant.
   if(mirror)ctx.scale(-1,1);
@@ -752,18 +765,19 @@ const st=pose.state,workerMotion=k==='vil'&&(st===1||st===3);
 // can cancel the animation on a return trip, and wall time runs during pause.
 const fr=workerMotion?(Math.floor(pose.time*(st===1?8:5))&(st===1?3:1)):
  st===1?((gt*8+u.x*3+u.y*2)|0)&3:st===2?(u.cd<.2?1:0):st===3?((gt*5)|0)&1:0,sz=USZ(k),z=zm;
-const shipRank=k==='hulk'?burmeseWarshipTier(u.t):Number(k==='longship'&&eliteLongshipActive(u.t));
+const jianBroken=k==='jian'&&u.hp<45;
+const shipRank=k==='fire'&&dragonShipActive(u.t)?3:k==='hulk'?hulkTier(u.t):k==='demo'&&demolitionLineActive(S.civ?.[u.t])?1+demolitionTier(u.t):k==='cgal'&&CANNON_GALLEON_CIVS.includes(S.civ?.[u.t])?1+cannonGalleonTier(u.t):Number(k==='longship'&&eliteLongshipActive(u.t));
 const detail=typeof unitTrace!=='undefined'&&unitTrace?.unitParts?unitTrace:null;
 let af=null,c=null;const tintScope=typeof beginUnitTintScope==='function'&&beginUnitTintScope();
 try{
 if(detail)unitMark(detail,'pose');
-af=ASSET.n&&!pose.packed&&!shipRank?unitAssetFrame(k,u.t,pose,!!(u.mercKipchak||(typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance(k,u.t):eliteUniqueUnitUpgrade(k,u.t))),true,true):null;
+af=ASSET.n&&!pose.packed&&!shipRank&&!jianBroken?unitAssetFrame(k,u.t,pose,!!(u.mercKipchak||(typeof eliteUniqueUnitAppearance==='function'?eliteUniqueUnitAppearance(k,u.t):eliteUniqueUnitUpgrade(k,u.t))),true,true):null;
 // The base atlas has one still per action while the motion sheet is loading
 // or unavailable. Let the procedural legs and tool animate in that case.
 if(workerMotion&&!af?.animated)af=null;
 if(detail)unitMark(detail,'lookup',true);
-c=af?null:spr((pose.packed?'treb-packed':k)+'|'+u.t+'|'+st+'|'+fr+(shipRank?'|rank'+shipRank:''),sz[0],sz[1],g=>{
- if(pose.packed)sgp(g,k,teamColor(u.t),st,fr,true);else paintUnit(g,k,teamColor(u.t),st,fr,shipRank);
+c=af?null:spr((pose.packed?'treb-packed':k)+'|'+u.t+'|'+st+'|'+fr+(shipRank?'|rank'+shipRank:'')+(jianBroken?'|broken':''),sz[0],sz[1],g=>{
+ if(pose.packed)sgp(g,k,teamColor(u.t),st,fr,true);else paintUnit(g,k,teamColor(u.t),st,fr,shipRank||jianBroken);
 });
 if(st===1&&gq>0&&Math.random()<.04)emit('dust',u.x,u.y,1,{s:.5,vz:.4,l:.55,c:'#c9b080',r:2});
 if(detail)unitMark(detail,'fallbackFx');
@@ -772,7 +786,7 @@ if(detail)unitMark(detail,'ground');
 /* Validated motion frames take priority; generate procedural art only if every atlas misses. */if(af?.painted){drawPaintedTroop(X,af,sx,sy,af.sc*z,st,pose.time,mirror,k,pose.phase)}else if(af){const f=af.f,sc=af.sc,yb=sy-(d.sh?Math.sin(gt*2+u.x)*1.5*z:0);const drawStart=unitTraceStart();X.drawImage(af.img,f.x,f.y,f.w,f.h,sx-f.ax*sc*z,yb-f.ay*sc*z,f.w*sc*z,f.h*sc*z);unitTraceEnd('unitDrawMs',drawStart)}else blit(c,sx,sy-(d.sh?Math.sin(gt*2+u.x)*1.5*z:0),sz[0],sz[1],mirror);
 }finally{if(tintScope)endUnitTintScope()}
 if(detail)unitMark(detail,'sprite',true);
-drawNavalClassMark(X,k,sx,sy,z,pose.time);
+drawNavalClassMark(X,k,sx,sy,z,pose.time);if(u.redCliffs)drawRedCliffsMark(X,sx,sy-12*z,z);
 if(!af?.elite)drawEliteUniqueUnitMark(X,k,u.t,sx,sy,z,u.mercKipchak,mirror,!af);
 if(perfUnitPass===1)return;
 /* At strategic zoom, preserve team readability with a tiny outlined ground marker. */

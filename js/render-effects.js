@@ -3,8 +3,10 @@
  * The world draw dispatcher and viewport caches remain in js/render.js. */
 // Copied visual descriptions only: no entity/target references, RNG or combat
 // state are needed to distinguish the current catalogue's projectile families.
-const PROJECTILE_STYLES=Object.freeze({rocketCart:'rocket',fireLancer:'fire-lance',dromon:'stone',arambai:'dart',slinger:'sling-stone',xbow:'bolt',genoa:'bolt',chuko:'bolt',scor:'heavy-bolt',ballistaEle:'heavy-bolt',skirm:'javelin',genitour:'javelin',jan:'bullet',orgun:'bullet',hcan:'bullet',conq:'bullet',bomb:'cannon',bta:'cannon',houfnice:'cannon',cgal:'cannon',mang:'stone',treb:'stone',axe:'axe',gbeto:'blade'});
-function projectileVisualStyle(kind){const style=typeof kind==='string'?PROJECTILE_STYLES[kind]:null;return typeof style==='string'?style:'arrow'}
+const PROJECTILE_STYLES=Object.freeze({fireArcher:'torch',warChariot:'heavy-bolt',tractionTreb:'stone',mountedTreb:'stone',grenadier:'stone',louChuan:'stone',jarl:'axe',varangian:'axe',hearth:'javelin',jomsviking:'torch',catapultGalleon:'stone',rocketCart:'rocket',fireLancer:'fire-lance',dromon:'stone',arambai:'dart',slinger:'sling-stone',xbow:'bolt',genoa:'bolt',chuko:'bolt',scor:'heavy-bolt',ballistaEle:'heavy-bolt',skirm:'javelin',genitour:'javelin',jan:'bullet',orgun:'bullet',hcan:'bullet',conq:'bullet',bomb:'cannon',bta:'cannon',houfnice:'cannon',cgal:'cannon',mang:'stone',treb:'stone',axe:'axe',gbeto:'blade'});
+// Small original flame marker for a burning ship or structure; presentation only.
+function drawRedCliffsMark(g,x,y,z){g.save();g.translate(x,y);g.scale(z,z);g.fillStyle='#da612f';g.beginPath();g.moveTo(-4,3);g.quadraticCurveTo(-7,-3,1,-11);g.quadraticCurveTo(8,-3,4,3);g.fill();g.fillStyle='#ffd475';g.beginPath();g.moveTo(-2,2);g.quadraticCurveTo(-2,-3,1,-6);g.quadraticCurveTo(4,-2,2,2);g.fill();g.restore()}
+function projectileVisualStyle(kind,louStone){if(kind==='louChuan'&&louStone===false)return 'arrow';const style=typeof kind==='string'?PROJECTILE_STYLES[kind]:null;return typeof style==='string'?style:'arrow'}
 function projectileVisualHeading(p){
  if(!p||![p.x,p.y,p.tx,p.ty].every(Number.isFinite))return null;
  return Math.atan2(p.ty-p.y,p.tx-p.x);
@@ -25,6 +27,10 @@ function drawProjectileArtwork(g,x,y,heading,style,time,scale=1){
    line(-3,0,3,0,'#3c261b',3.8);line(-3,0,3,0,'#c43a23',2.5);
    line(1,-1,1,1,'#f5b955',1);
    g.fillStyle='#e9e3c9';g.beginPath();g.moveTo(3,-1.6);g.lineTo(7,0);g.lineTo(3,1.6);g.closePath();g.fill();
+  }else if(style==='torch'){
+   line(-6,0,2,0,'#513423',2);
+   g.fillStyle='#da6226';g.beginPath();g.arc(2,0,3,0,Math.PI*2);g.fill();
+   line(0,0,4,0,'#ffdc70',2);
   }else if(style==='fire-lance'){
    // A short fan of sparks behind the incandescent pellet.
    if(!reducedCosmeticEffects){

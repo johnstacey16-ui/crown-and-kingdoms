@@ -36,11 +36,12 @@ function civilizationPreview(id){
 // These are unit families for drawing only. Research prerequisites always
 // come from the projected entry and take priority over a family connection.
 const TREE_LINES_FROM_UNIT={
- man:'mil',pike:'spear',eliteEagle:'eagle',eliteFireLancer:'fireLancer',heavyRocketCart:'rocketCart',eliteVarangian:'varangian',eliteGenitour:'genitour',xbow:'arc',elsk:'skirm',heavyCavArch:'cavarch',heavyMountedXbow:'mountedXbow',cranequins:'mountedXbow',
+ rorAxeman:'rorClub',rorBroadSword:'rorClub',rorLongSword:'rorClub',rorLegion:'rorClub',rorImprovedBow:'rorBow',rorCompositeBow:'rorBow',rorHeavyCavalry:'rorCavalry',rorCataphract:'rorCavalry',rorScythedChariot:'rorChariot',rorArmoredElephant:'rorElephant',rorPhalanx:'rorHoplite',rorCenturion:'rorHoplite',rorCatapult:'rorStoneThrower',rorHelepolis:'rorBallista',rorWarGalley:'rorScoutShip',rorTrireme:'rorScoutShip',rorJuggernaut:'rorCatapultShip',
+ man:'mil',pike:'spear',champiRunner:'champi',eliteIbirapema:'ibirapema',eliteTempleGuard:'templeGuard',eagleWarrior:'eagleScout',eliteEagle:'eagle',eliteBolas:'bolas',eliteFireLancer:'fireLancer',heavyRocketCart:'rocketCart',eliteVarangian:'varangian',eliteGenitour:'genitour',xbow:'arc',elsk:'skirm',heavyCavArch:'cavarch',heavyMountedXbow:'mountedXbow',cranequins:'mountedXbow',
  lcav:'scout',cavl:'knight',hcamel:'camel',eliteSteppe:'steppe',heavyBatele:'batele',
  eliteShrivamsha:'shrivamsha',cappedRam:'ram',onager:'mang',heavyScorp:'scor',
  eliteLongship:'longship',eliteCaravel:'caravel',eliteTurtle:'turtle',fastFire:'fire',
- galleon:'gal',warHulk:'hulk',fishingLines:'fish',demolitionShip:'demo',eliteCgal:'cgal'
+ galleon:'gal',warHulk:'hulk',fishingLines:'fish',demolitionShip:'demo',heavyDemolition:'demo',siphons:'fire',incendiaries:'fire',shipwright:'gal',eliteCgal:'cgal'
 };
 function treeBranches(b,id){
  const c=CIV[id],nodes=[];
@@ -87,7 +88,7 @@ function treeAgePath(model,x,y,w,h){
  for(let age=0;age<4;age++){
   const px=x+age*cw,mid=px+cw/2;
   const world={civ:[model.civilizationId],age:[age-1],tech:[{}],bs:[],dip:null};
-  const offer=age?ageAdvanceOffer(0,world):AG[0];
+  const offer=age?ageAdvanceOffer(0,world):{...AG[0],n:typeof rulesetAgeName==='function'?rulesetAgeName(model.civilizationId,0):AG[0].n};
   const active=!model.preview&&age===model.age;
   menuBox(px+3,y,cw-6,h,active?'#384853':'#162633',active?MENU_GOLD:'#465761');
   treeText(small?offer.n.replace(' Age',''):offer.n,mid,y+font+6,cw-10,font,MENU_GOLD,'center');
@@ -163,7 +164,7 @@ function treeChart(model,b,x,y,w,h){
   const age=i+start,cx=x+i*cw;
   menuBox(cx+1,y,cw-2,h,i%2?'#101e29':'#13222f');
   menuBox(cx+1,y,cw-2,head,focus?.age===age?'#5c442c':'#263844');
-  treeText(AG[age].n,cx+cw/2,y+head*.68,cw-8,Math.min(19,head*.55),MENU_GOLD,'center');
+  treeText(typeof rulesetAgeName==='function'?rulesetAgeName(model.civilizationId,age):AG[age].n,cx+cw/2,y+head*.68,cw-8,Math.min(19,head*.55),MENU_GOLD,'center');
  }
  const left=n=>x+(n.age-start)*cw+10,up=n=>top+(n.row-offset)*rh+gap/2;
  const shown=n=>n.age>=start&&n.age<start+cols&&n.row>=offset&&n.row<offset+visible;
@@ -190,7 +191,7 @@ function drawTreeBranches(model,chosen){
  const side=wide?Math.min(305,w*.23):0,b=model.buildings[chosen-1];
  menuBox(0,0,CW,CH,'#09141e');
  treeText('TECHNOLOGY TREE',x,margin+font,w*.58,font,MENU_PAPER);
- const right=model.civilization+(wide?(model.preview?'   ·   Imperial prices':'   ·   '+AG[model.age].n):'');
+ const right=model.civilization+(wide?(model.preview?'   ·   '+(typeof rulesetAgeName==='function'?rulesetAgeName(model.civilizationId,3):AG[3].n)+' prices':'   ·   '+(typeof rulesetAgeName==='function'?rulesetAgeName(model.civilizationId,model.age):AG[model.age].n)):'');
  treeText(right,x+w,margin+font,w*.41,font*.79,MENU_GOLD,'right');
  if(wide){
   const count=model.buildings.length+1,visible=Math.min(count,treePageRows(CH)+1,Math.max(1,Math.floor(h/30)));
@@ -217,14 +218,14 @@ function drawTreeBranches(model,chosen){
  else treeAgePath(model,main,top+head,room,h-head);
 }
 function drawTreeInspector(b,slot,left,y,width,model){
- let [name,description,status,effect]=treeDetail(b,slot);
+ let [name,description,status,effect]=treeDetail(b,slot,model.civilizationId);
  const {order}=treeBranches(b,model.civilizationId);
  name=name.replace(/^\d+\//,(order.indexOf(slot)+1)+'/');
  const item=[b,...b.units,...b.research][slot]||b;
  const unit=slot>0&&slot<=b.units.length;
  if(model.preview){
   const requires=item===b?B[b.pre]?.n||TE[B[b.id].tech]?.n:TE[item.pre]?.n;
-  status=requires?'Needs '+requires:item===b?'Construction':'At '+b.name;
+  status=item===b&&typeof isRomeCivilization==='function'&&isRomeCivilization(model.civilizationId)&&item.reason?.includes('Granary research')?item.reason:requires?'Needs '+requires:item===b?'Construction':'At '+b.name;
  }
  if(!effect&&unit){
   const data=U[trainingUnitKind(item.id)];

@@ -33,9 +33,9 @@ test('relic projection uses carrier coordinates, excludes hidden/garrisoned reli
 });
 test('all graphics categories remain explicitly tracked with complete unit/building coverage',()=>{
  const inventory=JSON.parse(read('docs/graphics-inventory.json'));
- assert.equal(inventory.complete,false);assert.equal(inventory.units.length,100);assert.equal(inventory.buildings.length,30);
+ assert.equal(inventory.complete,false);assert.equal(inventory.units.length,157);assert.equal(inventory.buildings.length,33);
  assert.equal(inventory.units.filter(x=>x.paintedBase).length,93,'only integrated painted units count toward coverage');
- assert.deepEqual(inventory.units.filter(x=>!x.paintedBase).map(x=>x.kind).sort(),['camelArcher','fireLancer','genitour','karambit','mountedXbow','rocketCart','varangian']);
+ assert.deepEqual(inventory.units.filter(x=>!x.paintedBase).map(x=>x.kind).sort(),['blackwood','bolas','camelArcher','caoCao','catapultGalleon','champi','companion','eagleScout','fireArcher','fireLancer','genitour','grenadier','guecha','hearth','heiGuang','hippeus','hoplite','ibirapema','immortal','immortalBow','ironPagoda','jarl','jian','jomsviking','karambit','kona','lembos','liaoDao','liuBei','louChuan','missionary','mountedTreb','mountedXbow','pattiyodha','persChariot','phalangite','polemarch','rhomphaia','rocketCart','rorBallista','rorBow','rorCamel','rorCatapultShip','rorCavalry','rorChariot','rorChariotArcher','rorClub','rorElephant','rorFireShip','rorHoplite','rorScout','rorScoutShip','rorSlinger','rorStoneThrower','sannahya','strategos','sunJian','templeGuard','tigerCav','tractionTreb','varangian','warChariot','whiteFeather','xianbei']);
  assert.ok(inventory.units.filter(u=>u.paintedBase).every(u=>u.walkFrames===8&&u.attackFrames===8),'base motion coverage never implies independent direction/death coverage');
  assert.equal(inventory.units.filter(x=>x.walkFrames>1&&x.attackFrames>1).length,93);assert.ok(inventory.checklist.length>=11);
 });
@@ -90,4 +90,16 @@ test('sheep draw a distinct fleece without touching deer frames or changing the 
  c.drawNode(sheep);
  assert.ok(calls.includes('#fff7df'));
  assert.equal(X.globalAlpha,1);
+});
+
+test('stationary original carcass silhouettes distinguish deer, sheep and preserved meat without changing nodes',()=>{
+ const calls=[],source=read('js/render-resources.js');
+ const X={globalAlpha:1,save(){},restore(){},translate(){},scale(){},beginPath(){},ellipse(){},fill(){calls.push(this.fillStyle)}};
+ const c=vm.createContext({X,W:1,S:{vs:[1],civ:[51]},zm:1,hsh:()=>.4,w2s:()=>[40,20]});
+ vm.runInContext(source,c);
+ const deer=Object.freeze({k:'f',x:0,y:0,an:1,carcass:1,amt:60});
+ c.drawNode(deer);assert.ok(calls.includes('#b18159'));assert.ok(!calls.includes('#e8d095'));
+ calls.length=0;
+ c.drawNode(Object.freeze({...deer,herdable:1,preservedBy:0}));
+ assert.ok(calls.includes('#e3d7b9'));assert.ok(calls.includes('#e8d095'));assert.equal(X.globalAlpha,1);
 });

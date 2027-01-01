@@ -31,7 +31,11 @@ async function livePair(t, defaults = true, extraTown = false) {
     }
     if(!extraTown)return initial;
     game.testAddTown(1);
-    if(extraTown==='both'){game.testAddTown(0);vm.runInContext('S.res.forEach(r=>r.f=1000)',game);}
+    if(extraTown==='both'){game.testAddTown(0);vm.runInContext(`S.res.forEach(r=>r.f=1000);
+      // A standard opening has five villagers and a scout. A second TC
+      // does not supply generic housing, so reserve a real House for each
+      // side before demanding five accepted units.
+      for(const team of [0,1]){let built=false;for(let y=2;y<H-4&&!built;y++)for(let x=2;x<W-4&&!built;x++)if(S.bs.filter(b=>b.t===team&&b.k==='tc').every(b=>Math.hypot(x-b.x,y-b.y)>6)&&okPlace(team,'house',x,y)){addB(team,'house',x,y,true);built=true;}if(!built||capOf(team)-popOf(team)<5)throw Error('Both batch fixtures need five genuine free slots');}`,game);}
     return game.CK_SIM_SYNC.checksum({initial,expanded:game.testHash()});
   };
   const hs=hostGame.CK_MATCH_STARTUP.create({transport:host,validateConfig:hostGame.CK_AUTH_LOBBY.validConfig,prepare:prepare(hostGame,hp)});

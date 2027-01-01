@@ -29,7 +29,7 @@ test('construction and villager counts require living owned entities and complet
  c.S.us=[{k:'vil',t:0,hp:10,ld:{}},{k:'vil',t:0,hp:0},{k:'vil',t:1,hp:10}];
  assert.equal(c.counts.cb('house'),1);assert.equal(c.counts.cu('vil'),1);
 });
-for(const [i,id,n] of [[3,'r',3],[11,'relics',2],[13,'relics',2]])test(`mission ${i} requires relics in surviving completed friendly monasteries`,()=>{
+for(const [i,id,n] of [[3,'r',3],[11,'relics',2],[13,'relics',2],[20,'relics',2]])test(`mission ${i} requires relics in surviving completed friendly monasteries`,()=>{
  const {c,goal}=game(i);const m={t:0,done:true,hp:100};
  c.S.rel=Array.from({length:n},()=>({m}));
  assert.equal(goal(id).ok(),true);
@@ -50,7 +50,7 @@ test('Town Centre destruction takes precedence over completed objectives',()=>{
 });
 test('briefing rejects locked and invalid missions, permits each arc opener and unlocked successor',()=>{
  const {c}=game();const started=[];c.startScenario=i=>started.push(i);c.E[0]=1;
- for(const i of [-1,19,1.5,'0',1]){c.bi=i;c.briefCtl()}
+ for(const i of [-1,40,39,38,36,35,33,30,29,27,26,24,23,21,20,1.5,'0',1]){c.bi=i;c.briefCtl()}
  assert.deepEqual(started,[]);
  for(const arc of c.arcs){c.bi=arc.ids[0];c.briefCtl();c.campMark(arc.ids[0]);c.bi=arc.ids[1];c.briefCtl()}
  assert.deepEqual(started,Array.from(c.arcs).flatMap(a=>Array.from(a.ids).slice(0,2)));

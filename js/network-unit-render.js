@@ -48,8 +48,13 @@
           context.fillStyle=resourceColors[n.kind];
           const size=Math.max(1,Math.min(5,sx*.65));
           context.fillRect(px+(sx-size)/2,py+(sy-size)/2,size,size);
+        }else if(n?.whale&&sx>=3&&typeof paintWhale==='function'){context.save();try{context.translate(px+sx/2,py+sy/2);context.scale(sx/42,sx/42);paintWhale(context)}finally{context.restore()}
+        }else if(n?.pasture&&sx>=3&&typeof paintPasture==='function'){context.save();try{context.translate(px+sx/2,py+sy);context.scale(sx/60,sx/60);paintPasture(context,n.amount)}finally{context.restore()}
+        }else if(n?.huntKind==='boar'&&sx>=3&&typeof drawWildBoar==='function'){drawWildBoar(context,px+sx/2,py+sy,Math.max(12,sx*1.45),n.carcass,false);
+        }else if(n?.carcass&&sx>=3&&typeof drawCarcass==='function'){drawCarcass(context,px+sx/2,py+sy,Math.max(10,sx*1.25),n.herdable,n.preserved);
         }else if(n?.herdable&&sx>=3&&typeof drawHerdable==='function'){
-          drawHerdable(context,px+sx/2,py+sy,Math.max(10,sx*1.25),false);
+          if(selection.includes(n.id)){context.strokeStyle='#f4e2a4';context.lineWidth=2;context.strokeRect(px+1,py+1,Math.max(1,sx-2),Math.max(1,sy-2));}
+          drawHerdable(context,px+sx/2,py+sy,Math.max(10,sx*1.25),false,Number.isInteger(n.herdTeam)&&typeof teamColor==='function'?teamColor(n.herdTeam):null);
         }else if(n&&sx>=3){
           const environmentArt=typeof paintedEnvironmentFrame==='function'?paintedEnvironmentFrame({k:n.kind,x,y,an:n.animal,fi:n.fish,fm:n.farm,trap:n.trap},field.time):null;
           const resourceArt=environmentArt||(typeof paintedResourceFrame==='function'?paintedResourceFrame(n.kind,x,y,n.animal||n.fish||n.farm||n.trap,n.amount):null);
@@ -77,6 +82,8 @@
         if((terrain||n)&&!visible.has(tile.index)){context.fillStyle='rgba(5,12,15,.65)';context.fillRect(px,py,sx+.4,sy+.4);}
       }
       if(!tactical)return;
+      for(const z of field.khitansFire||[]){context.fillStyle='rgba(222,101,40,.36)';context.beginPath();context.ellipse(z.x*sx,z.y*sy,sx*.7,sy*.7,0,0,Math.PI*2);context.fill()}
+      for(const flame of field.redCliffs||[])if(typeof drawRedCliffsMark==='function')drawRedCliffsMark(context,flame.x*sx,flame.y*sy,Math.max(.6,sx/12));
       for(const p of field.projectiles||[]){
         if(typeof drawProjectileArtwork==='function'){const heading=p.heading??0;drawProjectileArtwork(context,p.x*sx,p.y*sy-5,Math.atan2(Math.sin(heading)*sy,Math.cos(heading)*sx),p.style,field.time,Math.max(.6,Math.min(1.25,sx/9)));}
         else{context.fillStyle='#ffe6a4';context.beginPath();context.arc(p.x*sx,p.y*sy,2,0,Math.PI*2);context.fill();}
@@ -89,7 +96,7 @@
     }
     function drawAtlas(e,x,y,sx,sy){
       const view=getView();
-      if(typeof assetFrame!=='function')return false;
+      if(typeof assetFrame!=='function'||e.kind==='jian'&&e.pose?.broken)return false;
       const size=e.size||0,time=view.battlefield?.time||0;
       // Preserve the actual kingdom palette for each player; relation rings
       // identify ownership without repainting the other kingdom's artwork.
@@ -116,9 +123,9 @@
       const rankedFoot=e.kind==='tk'||e.kind==='woad'||e.kind==='bers'||e.kind==='jan'||e.kind==='chuko'||e.kind==='saml'||e.kind==='ghulam'||e.kind==='genoa'||e.kind==='huskarl'||e.kind==='jaguar'||e.kind==='plumed'||e.kind==='kamayuk'||e.kind==='shotel'||e.kind==='gbeto'||e.kind==='rattan';
       const rankedRider=e.kind==='mamel'||e.kind==='steppe'||e.kind==='cata'||e.kind==='conq'||e.kind==='boyar'||e.kind==='tarkan'||e.kind==='huszar'||e.kind==='arambai';
       const rankedSiege=e.kind==='wagon'||e.kind==='orgun';
-      const rankedShip=e.kind==='caravel'||e.kind==='turtle';
-      const procedural=(rankedShip||rankedFoot||rankedRider||rankedSiege||['petard','siegeTower','slinger','condottiero','dromon','longship','hulk','ballistaEle','ele'].includes(e.kind))&&typeof paintUnit==='function';
-      const rankedHull=(e.kind==='hulk'&&e.pose?.hulkTier>0)||(e.kind==='longship'&&e.pose?.elite);
+      const rankedShip=e.kind==='caravel'||e.kind==='turtle'||e.kind==='fire'&&e.pose?.dragonShip===true;
+      const procedural=(rankedShip||rankedFoot||rankedRider||rankedSiege||['missionary','petard','siegeTower','slinger','condottiero','dromon','longship','hulk','demo','cgal','fireArcher','jian','sunJian','ballistaEle','ele'].includes(e.kind))&&typeof paintUnit==='function';
+      const rankedHull=(e.kind==='fire'&&e.pose?.dragonShip===true)||(e.kind==='hulk'&&e.pose?.hulkTier>0)||(e.kind==='longship'&&e.pose?.elite)||(e.kind==='demo'&&Number.isInteger(e.pose?.demoTier))||(e.kind==='cgal'&&Number.isInteger(e.pose?.cannonTier))||(e.kind==='jian'&&e.pose?.broken);
       if(!packed&&!rankedHull)atlas=drawAtlas(e,x,y,sx,sy);
       if(!atlas&&(packed||procedural)){
         const scale=Math.max(20,Math.min(34,sx*3.4))/(packed||rankedSiege?49:rankedFoot?39:e.kind==='siegeTower'?53:(e.kind==='ele'||e.kind==='ballistaEle')?60:rankedRider?42:36);
@@ -128,7 +135,7 @@
           context.scale(Math.cos(e.pose?.heading||0)<0?-scale:scale,scale);
           const tint=typeof teamColor==='function'?teamColor(e.team):color;
           const state=e.pose?.state||0,frame=Math.floor((e.pose?.time||0)*8)&3;
-          if(packed)sgp(context,'treb',tint,state,frame,true);else paintUnit(context,e.kind,tint,state,frame,e.kind==='hulk'?e.pose?.hulkTier:e.pose?.elite===true);
+          if(packed)sgp(context,'treb',tint,state,frame,true);else paintUnit(context,e.kind,tint,state,frame,e.kind==='fire'&&e.pose?.dragonShip?3:e.kind==='hulk'?e.pose?.hulkTier:e.kind==='demo'?1+Math.max(0,Math.min(2,e.pose?.demoTier||0)):e.kind==='cgal'?1+Number(e.pose?.cannonTier===1):e.kind==='jian'?e.pose?.broken===true:e.pose?.elite===true);
           atlas=true;proceduralScale=scale;
         }catch(_){atlas=false;}finally{context.restore()}
       }else if(!atlas&&size&&['caravanserai','bombardTower'].includes(e.kind)&&typeof paintBld==='function'){

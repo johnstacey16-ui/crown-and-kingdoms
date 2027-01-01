@@ -7,7 +7,7 @@
   const VERSION = 2;
   const MAX_UNITS_PER_ORDER = 96;
   const MAX_ORDER_BYTES = 1024;
-  const VALID_TYPES = new Set(['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'follow', 'guard', 'attack', 'convert', 'relic', 'gather', 'build', 'train', 'research', 'stance', 'rally', 'cancel', 'market', 'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'formation','ratha-mode','trebuchet-mode','livestock','mule-auto','flare','trade-route']);
+  const VALID_TYPES = new Set(['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'follow', 'guard', 'attack', 'convert', 'relic', 'gather', 'build', 'train', 'research', 'stance', 'rally', 'cancel', 'market', 'tribute', 'garrison', 'repair', 'unload', 'disembark', 'wall-cross', 'formation','ratha-mode','chariot-mode','trade-mode','trebuchet-mode','livestock','mule-auto','flare','trade-route','herd-move','herd-stop']);
   const HEX = n => (n >>> 0).toString(16).padStart(8, '0');
 
   function isRecord(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
@@ -28,6 +28,8 @@
     if (!isRecord(order) || !VALID_TYPES.has(order.type) || !Number.isInteger(mapSize) || mapSize < 1 || mapSize > 1024) return false;
     if(order.type==='flare')return Array.isArray(order.entities)&&order.entities.length===0&&validPoint(order.point,mapSize)&&
       Object.keys(order).every(k=>['type','entities','point'].includes(k));
+    if(order.type==='herd-stop')return Array.isArray(order.entities)&&order.entities.length===0&&validResourceId(order.target)&&Object.keys(order).every(k=>['type','entities','target'].includes(k));
+    if(order.type==='herd-move')return Array.isArray(order.entities)&&order.entities.length===0&&validResourceId(order.target)&&validPoint(order.point,mapSize)&&Object.keys(order).every(k=>['type','entities','target','point'].includes(k));
     if (!Array.isArray(order.entities) || !order.entities.length || order.entities.length > MAX_UNITS_PER_ORDER ||
         !order.entities.every(validId) || new Set(order.entities).size !== order.entities.length) return false;
     if (['move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'build', 'rally', 'disembark'].includes(order.type) && !validPoint(order.point, mapSize)) return false;
@@ -41,7 +43,14 @@
     if (['build', 'train', 'research', 'stance','ratha-mode'].includes(order.type) &&
         (typeof order.value !== 'string' || !/^[a-z][a-zA-Z0-9_-]{0,39}$/.test(order.value))) return false;
     if(order.type==='market'&&(order.entities.length!==1||typeof order.value!=='string'||!/^(buy|sell)-[fws]$/.test(order.value)))return false;
+    if(order.type==='tribute'){
+      if(order.entities.length!==1||typeof order.value!=='string'||!/^[0-3]:[fwgs]:[1-9][0-9]{0,3}$/.test(order.value))return false;
+      const amount=Number(order.value.split(':')[2]);
+      if(amount>5000||amount%50!==0)return false;
+    }
     if(order.type==='trebuchet-mode'&&!['pack','unpack'].includes(order.value))return false;
+    if(order.type==='chariot-mode'&&!['focus','barrage'].includes(order.value))return false;
+    if(order.type==='trade-mode'&&!['gold','wood','split'].includes(order.value))return false;
     if(order.type==='ratha-mode'&&!['melee','ranged'].includes(order.value))return false;
     if (order.type === 'rally' && order.target != null && !validId(order.target) && !validResourceId(order.target)) return false;
     // Training admits only the ordinary request and the Xbox five-unit batch.
@@ -51,7 +60,7 @@
     const fields = ['type', 'entities'];
     if (['move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'build', 'rally', 'disembark'].includes(order.type)) fields.push('point');
     if (['attack', 'convert', 'relic', 'gather', 'garrison', 'repair', 'follow', 'guard', 'wall-cross', 'trade-route'].includes(order.type) || order.type === 'rally' && order.target != null) fields.push('target');
-    if (['build', 'train', 'research', 'stance', 'formation','ratha-mode','trebuchet-mode','market'].includes(order.type)) fields.push('value');
+    if (['build', 'train', 'research', 'stance', 'formation','ratha-mode','chariot-mode','trade-mode','trebuchet-mode','market','tribute'].includes(order.type)) fields.push('value');
     if (order.type === 'train') fields.push('count');
     return Object.keys(order).every(k => fields.includes(k));
   }
@@ -193,6 +202,7 @@
     function allowed(order, team) {
       if (!validOrder(order, mapSize)) return false;
       if(order.type==='flare')return true;
+      if(order.type==='herd-move'||order.type==='herd-stop'){const n=lookupEntity(order.target);return !!n&&n.netId===order.target&&n.k==='f'&&n.herdable===1&&n.carcass!==1&&n.herdTeam===team&&n.amt>0;}
       if(order.type==='unload'){
         if(order.entities.length!==1)return false;
         const id=order.entities[0],carrier=lookupEntity(id);
@@ -207,8 +217,8 @@
           cart.netId === id && cart.t === team && cart.k === 'mule' && !!cart.done &&
           Number.isFinite(cart.hp) && cart.hp > 0;
       }
-      const buildingAction = ['train', 'research', 'rally', 'cancel', 'market', 'livestock'].includes(order.type);
-      const unitAction = ['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'follow', 'guard', 'attack', 'convert', 'relic', 'gather', 'build', 'stance', 'garrison', 'repair', 'disembark', 'wall-cross', 'formation','trebuchet-mode','ratha-mode','trade-route'].includes(order.type);
+      const buildingAction = ['train', 'research', 'rally', 'cancel', 'market', 'tribute', 'livestock'].includes(order.type);
+      const unitAction = ['stop', 'move', 'attack-move', 'attack-ground', 'patrol', 'march-waypoint', 'follow', 'guard', 'attack', 'convert', 'relic', 'gather', 'build', 'stance', 'garrison', 'repair', 'disembark', 'wall-cross', 'formation','trebuchet-mode','ratha-mode','chariot-mode','trade-mode','trade-route'].includes(order.type);
       if (buildingAction && !['train','rally'].includes(order.type) && order.entities.length !== 1) return false;
       if (!buildingAction && !unitAction) return false;
       return order.entities.every(id => {
@@ -360,11 +370,25 @@
       ...(u.k==='treb'?{packed:u.trebPacked!==false,setup:u.trebSwitch||null}:{}),
       ...(u.mercKipchak===true?{mercKipchak:true}:{}),
       ...(u.k==='urumi'?{urumiReadyAt:u.urumiReadyAt}:{}),
+      ...(u.redCliffs!==undefined?{redCliffs:u.redCliffs}:{}),...(u.siphonReadyAt!==undefined?{siphonReadyAt:u.siphonReadyAt}:{}),
+      ...(u.tigerKills!==undefined?{tigerKills:u.tigerKills}:{}),...(u.xianbeiReadyAt!==undefined?{xianbeiReadyAt:u.xianbeiReadyAt}:{}),
+      ...(u.coiledHp!==undefined?{coiledHp:u.coiledHp}:{}),...(u.whiteSlowUntil!==undefined?{whiteSlowUntil:u.whiteSlowUntil}:{}),...(u.chariotMode!==undefined?{chariotMode:u.chariotMode}:{}),
+      ...(u.liaoWounds!==undefined?{liaoWounds:u.liaoWounds}:{}),
+      ...(u.pagodaReadyAt!==undefined?{pagodaReadyAt:u.pagodaReadyAt}:{}),
+      ...(u.gothikonReadyAt!==undefined?{gothikonReadyAt:u.gothikonReadyAt}:{}),
+      ...(u.varangianGoldCarry!==undefined?{varangianGoldCarry:u.varangianGoldCarry}:{}),
+      ...(u.hearthReadyAt!==undefined?{hearthReadyAt:u.hearthReadyAt}:{}),
+      ...(u.curare!==undefined?{curare:u.curare}:{}),
+      ...(u.tupiPaidCost!==undefined?{tupiPaidCost:u.tupiPaidCost}:{}),
+      ...(u.templeStacks!==undefined?{templeStacks:u.templeStacks,templeLastHit:u.templeLastHit}:{}),
+      ...(u.bolasReadyAt!==undefined?{bolasReadyAt:u.bolasReadyAt}:{}),
+      ...(u.bolasSlowedUntil!==undefined?{bolasSlowedUntil:u.bolasSlowedUntil}:{}),
+      ...(u.mapucheBerryCarry!==undefined?{mapucheBerryCarry:u.mapucheBerryCarry}:{}),
       ...(u.k==='warpriest'?{healCooldown:u.hc||0}:{}),
       ...(u.romanChargeReadyAt!==undefined?{romanChargeReadyAt:u.romanChargeReadyAt}:{}),
       ...(u.k==='shrivamsha'?{dodgeCharges:u.dodgeCharges,dodgeRechargeAt:u.dodgeRechargeAt}:{}),
       formation:u.netFormation === 'split' ? 'split' : 'line',
-      cargo:u.car || 0, cargoType:u.ct, tradeCargo:u.tradeCargo || 0,
+      cargo:u.car || 0, cargoType:u.ct, tradeCargo:u.tradeCargo || 0,...(u.tradeMode!==undefined?{tradeMode:u.tradeMode}:{}),...(u.tradeCargoWood!==undefined?{tradeCargoWood:u.tradeCargoWood}:{}),
       tradeFromKey:u.tradeFromKey, tradeDestKey:u.tradeDestKey, tradeReturning:!!u.tradeReturning, tradePaused:!!u.tradePaused, manualTradeMove:!!u.manualTradeMove, cd:u.cd, wind:u.wind||0, windTarget:u.windTarget||null, retry:u.rp, ret:u.ret,
       autoWorker:u.autoWorker, ut:u.ut, unloadBeach:u.unloadBeach,
       conversion:u.cv,conversionNext:u.cvNext,conversionTarget:u.cvTargetId,conversionOwner:u.cvTeam,faith:u.faith,
@@ -379,6 +403,9 @@
       queue:b.q, researching:b.rs, cooldown:b.cd,
       ...(b.k==='mule'?{muleAuto:b.muleAuto!==false,mulePath:b.mulePath||[],
         muleProgress:b.muleProgress||0,muleCheck:b.muleCheck||0}:{}),
+      ...(b.redCliffs!==undefined?{redCliffs:b.redCliffs}:{}),...(b.wuFoodGranted===true?{wuFoodGranted:true}:{}),
+      ...(b.saxonDropGranted===true?{saxonDropGranted:true}:{}),
+      ...(b.muiscaHealClock!==undefined?{muiscaHealClock:b.muiscaHealClock}:{}),
       ...(b.livestockCount?{livestock:b.livestockCount,livestockFood:b.livestockFood}:{}),
       rally:b.rally ? {x:b.rally.x,y:b.rally.y,target:ref(b.rally.t),merchantOnly:!!b.rally.merchantOnly} : null,
       garrisoned:(b.cg || []).map(ref)
@@ -396,14 +423,15 @@
        elevationGrid:world.el ? world.el.join('') : null,
       nodes:world.nodes.map(n => ({
         id:n.netId || null, kind:n.k, x:n.x, y:n.y, amount:n.amt, owner:n.t,
-        farm:n.fm, ...(n.farmBonus===true?{farmBonus:true}:{}), animal:n.an, fish:n.fi, ...(n.shoreFish===1?{shoreFish:true}:{}), trap:n.trap,
-        ...(n.herdable===1?{herdable:true}:{}),...(n.tatarFoodBonus===1?{tatarFoodBonus:true}:{}),
+        farm:n.fm,...(n.pasture===true?{pasture:true}:{}), ...(n.farmBonus===true?{farmBonus:true}:{}), animal:n.an, fish:n.fi, ...(n.whale===1?{whale:true}:{}), ...(n.shoreFish===1?{shoreFish:true}:{}), trap:n.trap,
+        ...(n.herdable===1?{herdable:true}:{}),...(n.herdTeam!==undefined?{herdTeam:n.herdTeam}:{}),...(n.herdHold===1?{herdHold:1}:{}),...(n.huntKind?{huntKind:n.huntKind,huntHp:n.huntHp}:{}),...(n.huntTarget?{huntTarget:n.huntTarget,huntMoveLeft:n.huntMoveLeft,huntAttackLeft:n.huntAttackLeft}:{}),...(n.huntFleeFrom?{huntFleeFrom:n.huntFleeFrom}:{}),...(n.huntFleeLeft!==undefined?{huntFleeLeft:n.huntFleeLeft}:{}),...(n.huntHomeX!==undefined?{huntHomeX:n.huntHomeX,huntHomeY:n.huntHomeY}:{}),...(n.huntReturning===1?{huntReturning:1,huntMoveLeft:n.huntMoveLeft}:{}),...(n.herdRoute?{herdRoute:n.herdRoute,herdStep:n.herdStep}:{}),...(n.carcass===1?{carcass:true}:{}),...(n.preservedBy!==undefined?{preservedBy:n.preservedBy}:{}),...(n.tatarFoodBonus===1?{tatarFoodBonus:true}:{}),
         ...(n.folwarkClaimed===1?{folwarkClaimed:true}:{})
       })),
       units, buildings, flares:activeFlares(world),
+      ...(world.khitansFire?.length?{khitansFire:world.khitansFire}:{}),
       ...(world.konnikDismounts?.length?{konnikDismounts:world.konnikDismounts}:{}),
       projectiles:(world.pj || []).map(p => ({
-        x:p.x,y:p.y,aimX:p.tx,aimY:p.ty,target:ref(p.t),...(p.ground===true?{ground:true}:{}),...(p.speedBonus>0?{speedBonus:p.speedBonus}:{}),attacker:p.a ? {kind:p.a.k,team:p.a.t,...(p.a.mercKipchak===true?{mercKipchak:true}:{}),...(p.a.kipchakSecondary===true?{kipchakSecondary:true}:{}),secondaryGalleyArrow:p.a.galleySecondary===true,secondarySkirmisherJavelin:p.a.skirmisherSecondary===true,...(p.a.doubleCrossbowSecondary===true?{secondaryDoubleCrossbowBolt:true}:{}),...(p.a.longshipSecondary===true?{secondaryLongshipArrow:true}:{}),...(p.a.thirisadaiSecondary===true?{secondaryThirisadaiArrow:true}:{}),...(p.a.warwolf===true?{warwolf:true}:{}),...(p.a.svanPiercing===true?{svanPiercing:true}:{}),sourceX:p.a.x,sourceY:p.a.y} : null
+        x:p.x,y:p.y,aimX:p.tx,aimY:p.ty,target:ref(p.t),...(p.ground===true?{ground:true}:{}),...(p.speedBonus>0?{speedBonus:p.speedBonus}:{}),attacker:p.a ? {kind:p.a.k,team:p.a.t,...(p.a.sourceId!==undefined?{sourceId:p.a.sourceId}:{}),...(p.a.wuStoneExtra===true?{wuStoneExtra:true}:{}),...(p.a.chariotBarrage!==undefined?{chariotBarrage:p.a.chariotBarrage}:{}),...(p.a.shuBolt===true?{shuBolt:true}:{}),...(p.a.louStone!==undefined?{louStone:p.a.louStone}:{}),...(p.a.gothikonShot===true?{gothikonShot:true}:{}),...(p.a.hearthShot===true?{hearthShot:true}:{}),...(p.a.hamaskExtra!==undefined?{hamaskExtra:p.a.hamaskExtra}:{}),...(p.a.mercKipchak===true?{mercKipchak:true}:{}),...(p.a.kipchakSecondary===true?{kipchakSecondary:true}:{}),secondaryGalleyArrow:p.a.galleySecondary===true,secondarySkirmisherJavelin:p.a.skirmisherSecondary===true,...(p.a.doubleCrossbowSecondary===true?{secondaryDoubleCrossbowBolt:true}:{}),...(p.a.longshipSecondary===true?{secondaryLongshipArrow:true}:{}),...(p.a.thirisadaiSecondary===true?{secondaryThirisadaiArrow:true}:{}),...(p.a.warwolf===true?{warwolf:true}:{}),...(p.a.svanPiercing===true?{svanPiercing:true}:{}),...(p.a.bolasSlow===true?{bolasSlow:true}:{}),...(p.a.malon===true?{malon:true}:{}),sourceX:p.a.x,sourceY:p.a.y} : null
       })),
       relics:(world.rel || []).map(r => ({x:r.x,y:r.y,carrier:ref(r.c),monastery:ref(r.m)})),
       ai:(world.ai || []).map(a => ({

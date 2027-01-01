@@ -25,7 +25,7 @@ test('technology tree reflects regional Camel Rider access for four civilization
  const run=fixture();
  run('S.civ[0]=0');assert.doesNotMatch(row(run,'Stable'),/Camel Rider/);
  run('S.civ[0]=8');assert.match(row(run,'Stable'),/Camel Rider/);
- run('S.civ[0]=19');assert.doesNotMatch(row(run,'Stable'),/Camel Rider/);
+ run('S.civ[0]=19');assert.equal(run("treeLines().some(r=>r[0].startsWith('Stable'))"),false);
  run('S.civ[0]=13');assert.match(row(run,'Stable'),/Camel Rider/);
 });
 
@@ -81,11 +81,12 @@ test('a single read-only tree model describes each existing civilization unique 
  for(let id=0;id<26;id++){
   const model=JSON.parse(run('JSON.stringify(technologyTreeModel(0,{civ:['+id+'],age:[1],tech:[{}]}))'));
   assert.equal(model.civilizationId,id);
-  const regionalBuildings=['feitoria','krepost','donjon','folwark','fchurch','mule','caravanserai'];
+  const regionalBuildings=['feitoria','krepost','donjon','folwark','fchurch','mule','caravanserai','settlement'];
   const availableRegional=model.buildings.filter(b=>regionalBuildings.includes(b.id));
-  assert.deepEqual(availableRegional.map(b=>b.id),[4,13].includes(id)?['caravanserai']:[],
-   'only Persians and Hindustanis have a regional building among these civilizations');
-  if(availableRegional.length)assert.equal(availableRegional[0].state,'locked','Caravanserai requires Imperial Age');
+  assert.deepEqual(availableRegional.map(b=>b.id),[4,13].includes(id)?['caravanserai']:id===21?['settlement']:[],
+   'Persians and Hindustanis have Caravanserais; Incas have Settlements');
+  if([4,13].includes(id))assert.equal(availableRegional[0].state,'locked','Caravanserai requires Imperial Age');
+  if(id===21)assert.equal(availableRegional[0].state,'available','Settlement is available from Founding Age');
   const castle=model.buildings.find(b=>b.id==='castle');
   const unique=JSON.parse(run('JSON.stringify(CIV['+id+'])'));
   assert.ok(castle.units.some(u=>u.id===unique.uu));
@@ -365,8 +366,9 @@ test('all civilization previews expose distinct eligible nodes, real unlocks and
   globalThis.beforeTree=treeState();
   globalThis.inspectBranches=id=>{
    const m=civilizationPreview(id),castle=m.buildings.find(b=>b.id==='castle'),c=CIV[id];
-   const unique=castle.research.map(r=>r.id);
-   if(!castle.units.some(u=>u.id===c.uu)||![c.elite,c.ut,c.ut2].every(t=>!t||unique.includes(t.k)))return c.n;
+   const unique=castle?.research.map(r=>r.id)||[];
+   if(isRomeCivilization(id)){if(castle||!m.buildings.some(b=>b.units.some(u=>u.id===c.uu)))return c.n;}
+   else if(!castle.units.some(u=>u.id===c.uu)||![c.elite,c.ut,c.ut2].every(t=>!t||unique.includes(t.k)))return c.n;
    for(const b of m.buildings){
     const {nodes,order}=treeBranches(b,id);
     const positions=new Set(nodes.map(n=>n.age+'-'+n.row));

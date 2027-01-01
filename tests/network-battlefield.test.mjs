@@ -29,7 +29,7 @@ function fixture(initial=setup){
 function mapFixture(c){
  const orders=[],draws=[],handlers={},canvas={style:{},setAttribute(){},addEventListener(name,fn){handlers[name]=fn},focus(){},
   getBoundingClientRect:()=>({left:0,top:0,width:680,height:680}),
-  getContext:()=>new Proxy({},{get:(_,key)=>(...args)=>draws.push([key,...args])})};
+  getContext:()=>new Proxy({},{get:(_,key)=>key==='createLinearGradient'?()=>({addColorStop(){}}):(...args)=>draws.push([key,...args])})};
  const description={textContent:''};
  const map=c.CK_UNIT_MAP.create({canvas,description,submit:order=>{orders.push(order);return{ok:true}},leave(){}});
  c.run('globalThis.testMap=null');c.testMap=map;c.run('testMap.refresh(S,0,W,H,true)');
@@ -599,7 +599,7 @@ test('Castle Age Siege Towers train and deliver their crew past a living wall af
  c.run('S.age[0]=2;globalThis.wood=S.res[0].w;globalThis.gold=S.res[0].g');
  assert.equal(c.act(train),true);
  assert.equal(c.run('wood-S.res[0].w'),100);assert.equal(c.run('gold-S.res[0].g'),120);
- assert.equal(c.run("CIV.every((_,i)=>trOf(shop,[i],[{}],[2]).includes('siegeTower'))"),true);
+ assert.equal(c.run("CIV.slice(0,MEDIEVAL_CIV_COUNT).every((_,i)=>trOf(shop,[i],[{}],[2]).includes('siegeTower'))"),true);
  const id=c.run('tower.netId'),wall=c.run('wall.netId');
  assert.equal(c.act({type:'garrison',entities:[c.ids.soldier,c.ids.worker],target:id}),true);
  assert.equal(c.run('upU(soldier,1/30);upU(worker,1/30);tower.cg.length'),2);
@@ -749,8 +749,9 @@ test('Burmese Hulk tiers use authenticated Dock orders and project the researche
  c.run("S.civ=[27,0];S.age=[3,3];S.wt.fill(1);globalThis.harbour=addB(0,'dock',20,27,true);globalThis.foreign=addB(1,'dock',30,27,true)");
  const dock=c.run('harbour.netId'),foreign=c.run('foreign.netId');
  const send=(type,value,entity=dock,seat=0)=>c.act({type,entities:[entity],value},seat);
- assert.equal(send('train','hulk',foreign,1),false);
- assert.equal(send('research','warHulk',foreign,1),false);
+ assert.equal(send('train','hulk',foreign,0),false,'cannot train at another player dock');
+ assert.equal(send('train','hulk',foreign,1),true);
+ assert.equal(send('research','warHulk',foreign,0),false);
  const research=c.view(0).buildings.find(b=>b.id===dock).commands.filter(o=>o.type==='research');
  assert.equal(research.find(o=>o.value==='warHulk').label,'Medium Warships');
  assert.equal(research.find(o=>o.value==='carrack').label,'Heavy Warships');
@@ -789,7 +790,8 @@ test('Burmese University naval armour is paid once per tier and persists through
  const send=(key,b='univ',seat=0)=>c.act({type:'research',entities:[c.run(b+'.netId')],value:key},seat);
  assert.equal(send('careening'),false,'Castle Age required');
  assert.equal(send('careening','dock'),false,'University required');
- assert.equal(send('careening','foreign',1),false,'rollout is Burmese only');
+ assert.equal(send('careening','foreign',0),false,'foreign University remains unauthorized');
+ assert.equal(send('careening','foreign',1),true,'Franks have the source tech too');
  c.run('S.age[0]=2');
  const base=c.run('damage()'),melee=c.run("combatArmor(hulk,'m')"),transportArmor=c.run("combatArmor(transport,'p')");
  const funds=JSON.parse(c.run('JSON.stringify(S.res[0])'));
@@ -826,7 +828,8 @@ test('Burmese University ship speed upgrades stack on the current hull and survi
  assert.equal(send('clinkerConstruction'),false);
  c.run('S.age[0]=3');
  assert.equal(send('carvelHull'),false,'requires completed Clinker Construction');
- assert.equal(send('clinkerConstruction','foreign',1),false);
+ assert.equal(send('clinkerConstruction','foreign',0),false);
+ assert.equal(send('clinkerConstruction','foreign',1),true);
  assert.equal(send('clinkerConstruction'),true);
  c.run('upB(univ,49)');
  assert.deepEqual(speeds(),base);
@@ -866,7 +869,8 @@ test('Burmese fishing research changes live harvest and return capacity through 
  assert.equal(c.view(0).battlefield.attackers.includes(boat),false);
  assert.equal(c.act({type:'attack',entities:[boat],target:c.run('guestBoat.netId')}),false);
  assert.equal(send('fishingLines'),false);
- assert.equal(send('fishingLines','foreign',1),false);
+ assert.equal(send('fishingLines','foreign',0),false);
+ assert.equal(send('fishingLines','foreign',1),true);
  c.run('S.age[0]=1');
  assert.equal(c.act({type:'gather',entities:[c.run('boat.netId')],target:c.run('shoal.netId')}),true);
  const capacity=c.run('gatherCapacity(boat)'),base=c.run('harvest()');
@@ -909,7 +913,8 @@ test('Burmese Demolition Rafts upgrade independently and use wider live blasts',
  const label=()=>c.view(0).units.find(u=>u.id===raft).label;
  assert.equal(label(),'Demolition Raft');
  assert.equal(send('research','demolitionShip'),false);
- assert.equal(send('research','demolitionShip',foreign,1),false);
+ assert.equal(send('research','demolitionShip',foreign,0),false,'foreign producer remains unauthorized');
+ assert.equal(send('research','demolitionShip',foreign,1),true,'the Frankish fleet also has the source Castle rank');
  assert.equal(send('train','demo'),true);
  assert.equal(c.run('dock.q[0].t'),45);
  assert.equal(c.run('S.res[0].w'),1955);
@@ -919,7 +924,7 @@ test('Burmese Demolition Rafts upgrade independently and use wider live blasts',
  c.run(`globalThis.spare=addU(0,'demo',22,30);
   spare.o='a';spare.tg=targetShip;`);
  assert.equal(c.run('detonateShip(spare)'),true);
- assert.equal(c.run('mhp(targetShip)-targetShip.hp'),74);
+ assert.equal(c.run('mhp(targetShip)-targetShip.hp'),75);
  assert.equal(c.run('edgeShip.hp'),c.run('mhp(edgeShip)'));
  c.run('S.age[0]=2;targetShip.hp=mhp(targetShip)');
  assert.equal(send('research','warHulk'),true);
@@ -948,8 +953,8 @@ test('Burmese Demolition Rafts upgrade independently and use wider live blasts',
  assert.equal(c.act({type:'attack',entities:[raft],target:c.run('loadedTarget.netId')}),true);
  c.run('upU(loadedRaft,1/30)');
  assert.equal(c.run('loadedRaft.hp'),0);
- assert.equal(c.run('mhp(loadedTarget)-loadedTarget.hp'),94);
- assert.equal(c.run('mhp(loadedEdge)-loadedEdge.hp'),94);
+ assert.equal(c.run('mhp(loadedTarget)-loadedTarget.hp'),95);
+ assert.equal(c.run('mhp(loadedEdge)-loadedEdge.hp'),95);
  assert.equal(c.run('loadedFriendly.hp'),c.run('mhp(loadedFriendly)'));
 });
 
@@ -1082,7 +1087,7 @@ test('Burmese Cannon Galleons use the paid Elite tier in production and projecti
  const gun=c.run('gun.netId'),target=c.run('fort.netId');
  const stats=()=>Array.from(c.run("[gun.hp,mhp(gun),attackRange(gun),attackReload(gun),unitSight(gun),unitSpeed(gun),combatArmor(gun,'p')]"));
  assert.deepEqual(stats(),[112,120,13,10,15,1.05,5]);
- assert.equal(c.run('attackRange(foreign)'),10);
+ assert.equal(c.run('attackRange(foreign)'),13);
  assert.equal(c.act({type:'attack',entities:[gun],target}),true);
  c.run('upU(gun,1/30)');
  assert.equal(c.run('S.pj.length'),1,'base ship fires immediately at the edge of its long range');
@@ -1101,7 +1106,7 @@ test('Burmese Cannon Galleons use the paid Elite tier in production and projecti
  assert.equal(send('research','eliteCgal'),false);
  c.run('fort.hp=fort.mh;gun.x=22;gun.cd=0;upU(gun,1/30);pjs(2)');
  assert.equal(c.run('fort.mh-fort.hp'),333);
- assert.equal(c.run('mhp(edge)-edge.hp'),59);
+ assert.equal(c.run('mhp(edge)-edge.hp'),60);
  assert.equal(c.run('outside.hp'),c.run('mhp(outside)'));
  assert.equal(c.run("saveG(false,'ck-burmese-cgal')&&loadG(false,'ck-burmese-cgal')"),true);
  c.run(`globalThis.gun=S.us.find(u=>u.netId===${JSON.stringify(gun)})`);
@@ -1133,7 +1138,7 @@ test('Burmese Trade Cogs train with the updated hull and complete a saved voyage
  c.run("upB(harbour,1);globalThis.cog=S.us.find(u=>u.k==='cog'&&u.t===0)");
  const id=c.run('cog.netId');
  assert.deepEqual(Array.from(c.run("[mhp(cog),unitSpeed(cog),unitSight(cog),combatArmor(cog,'m'),combatArmor(cog,'p')]")),[80,1.65,6,0,6]);
- assert.equal(c.run('mhp(foreignCog)'),65);
+ assert.equal(c.run('mhp(foreignCog)'),80);
  assert.equal(c.view(0).battlefield.attackers.includes(id),false);
  assert.equal(c.run("cog.tradeDestKey==='1:dock:44:28'"),true);
  assert.equal(order('research','caravan',market),false,'Castle Age is required');
@@ -1142,7 +1147,7 @@ test('Burmese Trade Cogs train with the updated hull and complete a saved voyage
  for(const tech of ['navalAtk','navalHull']){
   assert.equal(order('research',tech),false);
   assert.equal(c.run(`technologyTreeModel(0).buildings.find(b=>b.id==='dock').research.some(t=>t.id==='${tech}')`),false);
-  assert.equal(c.run(`technologyTreeModel(1).buildings.find(b=>b.id==='dock').research.some(t=>t.id==='${tech}')`),true);
+  assert.equal(c.run(`technologyTreeModel(1).buildings.find(b=>b.id==='dock').research.some(t=>t.id==='${tech}')`),false);
  }
  for(const tech of ['careening','dryDock','clinkerConstruction','carvelHull']){
   assert.equal(order('research',tech,univ),true);
@@ -1348,7 +1353,7 @@ test('transport boarding and visible-shore landings preserve manifests, ownershi
  assert.equal(c.act({type:'garrison',entities:ids,target:ship}),true);
  c.run('upU(worker,1/30);upU(soldier,1/30)');
  assert.equal(c.run('ship.cg.length'),2);
- const order={type:'disembark',entities:[ship],point:{x:30.5,y:29.5}};
+ const order={type:'disembark',entities:[ship],point:{x:28.5,y:29.5}};
  const initial=c.worldHash();
  assert.equal(c.act({...order,point:{x:60,y:60}}),false);
  assert.equal(c.act({...order,point:{x:30.5,y:32.5}}),false);
@@ -1364,14 +1369,14 @@ test('transport boarding and visible-shore landings preserve manifests, ownershi
 
 for(const {name,civ,age,cost,time,hp,speed,sight,armor,capacity} of [
  {name:'Burmese',civ:27,age:0,cost:125,time:46,hp:70,speed:1.45,sight:5,armor:2,capacity:20},
- {name:'Saracen',civ:8,age:1,cost:100,time:14,hp:160,speed:1.8,sight:8,armor:2,capacity:25}
+ {name:'Saracen',civ:8,age:0,cost:125,time:46,hp:140,speed:1.45,sight:5,armor:2,capacity:40}
 ]){
 test(`${name} transports board, save and land a full ${capacity}-unit manifest`,()=>{
  const c=fixture();
  c.run(`S.civ=[${civ},0];S.age=[${age},1];
   for(let y=30;y<42;y++)for(let x=18;x<42;x++)S.wt[y*W+x]=1;
   globalThis.dock=addB(0,'dock',20,29,true);
-  for(let i=0;i<6;i++)addB(0,'house',18+i*2,20,true);
+  for(let i=0;i<12;i++)addB(0,'house',18+i*2,20,true);
   globalThis.ship=addU(0,'trn',24.5,30.5);
   globalThis.foreign=addU(1,'trn',28.5,30.5);
   globalThis.crew=Array.from({length:${capacity+1}},()=>addU(0,'mil',24.5,29.5));`);
@@ -1380,7 +1385,7 @@ test(`${name} transports board, save and land a full ${capacity}-unit manifest`,
  assert.equal(c.act({type:'train',entities:[c.run('dock.netId')],value:'trn'}),true);
  assert.equal(c.run('dock.q[0].t'),time);
  assert.equal(c.run('S.res[0].w'),2000-cost);
- assert.deepEqual(Array.from(c.run("[mhp(ship),unitSpeed(ship),unitSight(ship),combatArmor(ship,'p'),transportCapacity(ship),transportCapacity(foreign)]")),[hp,speed,sight,armor,capacity,5]);
+ assert.deepEqual(Array.from(c.run("[mhp(ship),unitSpeed(ship),unitSight(ship),combatArmor(ship,'p'),transportCapacity(ship),transportCapacity(foreign)]")),[hp,speed,sight,armor,capacity,20]);
  assert.equal(c.view(0).battlefield.health[ship].maxHp,hp);
  if(civ===27){
   assert.equal(c.view(0).battlefield.attackers.includes(ship),false);
@@ -1398,7 +1403,7 @@ test(`${name} transports board, save and land a full ${capacity}-unit manifest`,
  assert.equal(c.run('loaded.hp'),hp-17);
  const landing={type:'disembark',entities:[ship],point:{x:25.5,y:29.5}};
  const finish=()=>c.run("for(let i=0;i<500&&loaded.o==='U';i++)upU(loaded,1/30)");
- c.run("for(let x=19;x<=31;x++)addB(1,'wall',x,28,true)");
+ c.run("for(let x=16;x<=35;x++)addB(1,'wall',x,28,true)");
  assert.equal(c.act(landing),true);
  finish();
  assert.ok(c.run(`loaded.cg.length>0&&loaded.cg.length<${capacity}`),'partial shore keeps overflow aboard');
@@ -1891,4 +1896,203 @@ test('PC grid projects training, construction and attack-move without changing t
  assert.equal(f.orders.length,3);assert.equal(c.worldHash(),before);
  assert.equal(c.act(f.orders[2],1),false);
  assert.equal(c.act(f.orders[2],0),true);
+});
+
+test('Trade Cog modes are shown in solo and peer menus, and strict host validation protects ownership and cargo',()=>{
+ const c=fixture();
+ c.run("S.wt.fill(1);globalThis.ship=addU(0,'cog',24,28);globalThis.other=addU(1,'cog',32,28);globalThis.cart=addU(0,'cart',24,29);ship.tradeCargo=10;ship.tradeCargoWood=4;ship.tradeReturning=true");
+ const id=c.run('ship.netId'),other=c.run('other.netId'),cart=c.run('cart.netId');
+ const order={type:'trade-mode',entities:[id],value:'split'};
+ assert.equal(c.CK_SIM_SYNC.validOrder(order,72),true);
+ assert.equal(c.CK_SIM_SYNC.validOrder({...order,value:'food'},72),false);
+ assert.equal(c.CK_SIM_SYNC.validOrder({...order,cargo:999},72),false);
+ assert.equal(c.act({...order,entities:[id,other]}),false);
+ assert.equal(c.act({...order,entities:[cart]}),false);
+ const before=c.worldHash();assert.equal(c.act(order),true);assert.notEqual(c.worldHash(),before);
+ assert.equal(c.run('ship.tradeMode'),'split');assert.equal(c.run('ship.tradeCargoWood'),4);
+ assert.deepEqual(Array.from(c.view(0).units.find(u=>u.id===id).commands.filter(o=>o.type==='trade-mode').map(o=>[o.value,o.active]),a=>Array.from(a)),[['gold',false],['wood',false],['split',true]]);
+ c.run('S.sel=[ship];openMenu()');
+ assert.ok(c.run("menu.items.some(i=>i.l==='Trade: Gold + Wood (active)')"));
+ c.run("menu.items.find(i=>i.l==='Trade: Wood').fn()");
+ assert.equal(c.run('ship.tradeMode'),'wood');assert.equal(c.run('ship.tradeCargoWood'),4);
+ const f=mapFixture(c),entries=c.run('CK_GAME_COMMANDS.unitOptions(S,0,ship)'),angle=entries.findIndex(o=>o.type==='trade-mode'&&o.value==='gold')*Math.PI*2/entries.length;
+ f.map.choose({x:24,y:28});f.map.control({7:true},{7:true});
+ f.map.control({}, {7:true},[Math.sin(angle),-Math.cos(angle)]);f.map.control({0:true},{7:true,0:true});
+ assert.equal(f.orders.length,1);assert.equal(f.orders[0].type,'trade-mode');assert.equal(f.orders[0].value,'gold');
+});
+
+test('Whales project as aquatic gold, and authenticated whaling is exclusive to reachable Fishing Ships',()=>{
+ const c=fixture();
+ c.run("for(let y=23;y<34;y++)for(let x=23;x<34;x++)S.wt[y*W+x]=1;globalThis.boat=addU(0,'fish',24.5,24.5);globalThis.whale={netId:nextNetworkEntityId('n'),k:'g',x:25,y:25,amt:350,fi:1,whale:1};S.nodes.push(whale);S.nd[25*W+25]=whale");
+ const boat=c.run('boat.netId'),whale=c.run('whale.netId');
+ const node=c.view(0).battlefield.tiles.find(t=>t.node?.id===whale).node;
+ assert.equal(node.kind,'g');assert.equal(node.whale,true);assert.equal(node.fish,true);assert.equal(node.label,'Whale');
+ assert.equal(c.act({type:'gather',entities:[c.ids.worker],target:whale}),false);
+ assert.equal(c.act({type:'gather',entities:[boat],target:whale}),true);
+ assert.equal(c.run('boat.ct'),'g');assert.equal(c.view(0).units.find(u=>u.id===boat).label,'Whaling Ship');
+ const f=mapFixture(c);f.map.choose({x:24.5,y:24.5});f.map.choose({x:25.5,y:25.5});
+ assert.equal(f.orders[0].type,'gather');assert.equal(f.orders[0].target,whale);
+});
+
+test('Allied Market tribute quotes match authoritative fees and reject tampered amounts, foreign Markets and enemy transfers',()=>{
+ const c=fixture();
+ c.run("setDiplomacy(0,1,'ally');globalThis.own=addB(0,'market',20,25,true);globalThis.foreign=addB(1,'market',30,25,true);S.res[0].g=1000;S.res[1].g=500");
+ const own=c.run('own.netId'),foreign=c.run('foreign.netId'),order={type:'tribute',entities:[own],value:'1:g:100'};
+ assert.equal(c.CK_SIM_SYNC.validOrder(order,72),true);
+ assert.equal(c.CK_SIM_SYNC.validOrder({...order,value:'1:g:9999'},72),false);
+ assert.equal(c.CK_SIM_SYNC.validOrder({...order,value:'1:g:51'},72),false);
+ assert.equal(c.CK_SIM_SYNC.validOrder({...order,fee:0},72),false);
+ assert.equal(c.act({...order,entities:[foreign]}),false);
+ assert.equal(c.act({...order,value:'0:g:100'}),false);
+ const price=()=>c.view(0).buildings.find(b=>b.id===own).commands.find(o=>o.type==='tribute'&&o.value==='1:g:100').cost.g;
+ assert.equal(price(),130);
+ assert.equal(c.act(order),true);
+ assert.equal(c.run('S.res[0].g'),870);assert.equal(c.run('S.res[1].g'),600);
+ c.run('S.tech[0].coinage=1');assert.equal(price(),120);
+ assert.equal(c.act(order),true);assert.equal(c.run('S.res[0].g'),750);
+ c.run('S.tech[0].banking=1');assert.equal(price(),100);
+ assert.equal(c.act(order),true);assert.equal(c.run('S.res[0].g'),650);assert.equal(c.run('S.res[1].g'),800);
+ c.run("setDiplomacy(0,1,'enemy')");assert.equal(c.act(order),false);
+ assert.equal(c.run('S.res[0].g'),650);
+});
+
+test('Paid Town Centre sight expands authoritative peer fog beyond the previous 21-tile cache',()=>{
+ const c=fixture();
+ c.run("S.civ=[10,1];S.us=[];S.bs=[];S.tech=[{townWatch:1,townPatrol:1,atkR2:1},{}];S.g.fill(0);S.gt.fill(0);S.wt.fill(0);globalThis.city=addB(0,'tc',25,25,true);S.ex.fill(0);S.vs.fill(0);fog()");
+ assert.equal(c.run('buildingSight(city)'),29);
+ assert.equal(c.run('S.vs[26*W+53]'),1);
+ assert.equal(c.run('CK_GAME_COMMANDS.visibility(S,0,W,H)[26*W+53]'),1);
+ assert.equal(c.run('CK_GAME_COMMANDS.visibility(S,1,W,H)[26*W+53]'),0);
+ c.run('delete S.tech[0].townPatrol;fog()');
+ assert.equal(c.run('S.vs[26*W+53]'),0);
+});
+
+test('authenticated Spies quotes the requesting team and reveals actual current enemy sight only after research',()=>{
+ const c=fixture();
+ const id=c.run("S.bs=[];S.civ[1]=0;S.age[1]=3;globalThis.spyCastle=addB(1,'castle',43,43,true);spyCastle.netId");
+ const order={type:'research',entities:[id],value:'spies'};
+ assert.equal(c.act(order,0),false);
+ assert.equal(c.view(1).buildings.find(b=>b.id===id).commands.find(o=>o.value==='spies').cost.g,200);
+ c.run("S.res[1].g=200;globalThis.removedSight=addU(0,'vil',63,12)");
+ assert.equal(c.act(order,1),false,'the stale price cannot authorize payment');
+ c.run('S.res[1].g=400');assert.equal(c.act(order,1),true);
+ assert.equal(c.view(1).battlefield.visible.includes(12*c.run('W')+63),false);
+ c.run('upB(spyCastle,1)');
+ assert.equal(c.view(1).battlefield.visible.includes(12*c.run('W')+63),true);
+ assert.equal(c.view(1).battlefield.visible.includes(0),false,'Spies is shared sight, not full map reveal');
+});
+
+test('authenticated Treason publishes only team-specific king marks without exposing hidden unit or sight',()=>{
+ const c=fixture();
+ const id=c.run("vm=3;S.bs=[];S.civ[1]=0;S.age[1]=3;S.t=100;globalThis.spyCastle=addB(1,'castle',43,43,true);globalThis.enemyKing=addU(0,'king',63.5,12.5);spyCastle.netId");
+ const order={type:'research',entities:[id],value:'treason'},kingId=c.run('enemyKing.netId'),before=c.worldHash();
+ assert.equal(c.act(order,0),false);assert.equal(c.worldHash(),before);
+ assert.equal(c.act(order,1),true);assert.notEqual(c.worldHash(),before);
+ const field=c.view(1).battlefield;
+ assert.equal(JSON.stringify(field.treasonKings),'[{"x":63.5,"y":12.5}]');
+ assert.equal(field.enemies.some(e=>e.id===kingId),false);
+ assert.equal(field.visible.includes(12*c.run('W')+63),false);
+ assert.equal(c.view(0).battlefield.treasonKings.length,0);
+ c.run('S.t=105');assert.equal(c.view(1).battlefield.treasonKings.length,0);
+});
+
+test('Visible farm worker harvest establishes a deterministic carcass and peer-safe preserved-meat view',()=>{
+ const c=fixture();
+ c.run("S.civ[0]=51;globalThis.meat=addN('f',24,25,100);meat.an=1;globalThis.meatWorker=addU(0,'vil',23.5,25.5);Object.assign(meatWorker,{o:'g',tg:meat,ct:'f',ret:0,car:0,autoWorker:0})");
+ const id=c.run('meat.netId'),before=c.worldHash();
+ assert.equal(c.view(0).battlefield.tiles.find(t=>t.node?.id===id).node.carcass,undefined);
+ c.run('upU(meatWorker,1)');assert.notEqual(c.worldHash(),before);
+ const tile=c.view(0).battlefield.tiles.find(t=>t.node?.id===id);
+ assert.equal(tile.node.carcass,true);assert.equal(tile.node.preserved,true);assert.equal(tile.node.preservedBy,undefined);
+ const hash=c.worldHash();c.run('delete meat.preservedBy');assert.notEqual(c.worldHash(),hash);
+});
+
+test('authenticated explicit siege ground fire permits own collateral but cannot directly target allies',()=>{
+ const c=fixture();
+ const id=c.run("globalThis.catapult=addU(0,'mang',20.5,30.5);globalThis.friend=addU(0,'vil',26.5,30.5);catapult.cd=0;friend.hp=1000;catapult.netId");
+ const order={type:'attack-ground',entities:[id],point:{x:26.5,y:30.5}};
+ assert.equal(c.view(0).units.find(u=>u.id===id).commands.find(o=>o.type==='attack-ground').collateral,true);
+ assert.equal(c.act(order,1),false);
+ assert.equal(c.act({type:'attack',entities:[id],target:c.run('friend.netId')},0),false);
+ assert.equal(c.act(order,0),true);
+ c.run('updateGroundAttack(catapult,.1);pjs(10)');
+ assert.ok(c.run('friend.hp')<1000);
+});
+
+test('host rejects harvesting a protected Celtic flock and projects ownership only in current sight',()=>{
+ const c=fixture();
+ c.run("S.civ[0]=6;globalThis.sheep=addN('f',25,25,100);sheep.an=1;sheep.herdable=1;sheep.herdTeam=0;globalThis.guard=addU(0,'scout',21.5,25.5);guest.x=25.5;guest.y=26.5;updateHerdableOwnership()");
+ const id=c.run('sheep.netId'),before=c.worldHash();
+ assert.equal(c.run('sheep.herdTeam'),0);
+ const order={type:'gather',entities:[c.ids.guest],target:id};
+ assert.equal(c.act(order,1),false);assert.equal(c.worldHash(),before);
+ assert.equal(c.view(1).battlefield.tiles.find(t=>t.node?.id===id).node.herdTeam,0);
+ c.run("guard.x=10;worker.x=10;soldier.x=10;updateHerdableOwnership()");
+ assert.equal(c.run('sheep.herdTeam'),1);assert.notEqual(c.worldHash(),before);
+ assert.equal(c.act(order,1),true);
+});
+
+test('peer sheep selection submits an authenticated move with no client mutation; the host checks ownership and terrain',()=>{
+ const c=fixture();
+ c.run("globalThis.sheep=addN('f',24,26,100);sheep.an=1;sheep.herdable=1;sheep.herdTeam=0;S.vt=1");
+ const id=c.run('sheep.netId'),before=c.worldHash(),ui=mapFixture(c);
+ const point={x:29.5,y:27.5},order={type:'herd-move',entities:[],target:id,point};
+ ui.map.choose({x:24.5,y:26.5},false,true);
+ assert.match(ui.description.textContent,/Sheep selected/);
+ ui.map.choose(point,false,true);
+ assert.deepEqual(JSON.parse(JSON.stringify(ui.orders[0])),order);
+ assert.equal(c.worldHash(),before,'the client cannot move the sheep before host execution');
+ assert.equal(c.CK_SIM_SYNC.validOrder({...order,entities:[c.ids.worker]},72),false);
+ assert.equal(c.CK_SIM_SYNC.validOrder({...order,extra:1},72),false);
+ assert.equal(c.act(order,1),false);
+ assert.equal(c.act(order,0),true);
+ assert.notEqual(c.worldHash(),before,'live route is part of the world hash');
+ assert.equal(c.run('sheep.x'),24);
+ c.run('for(let i=0;i<12;i++)WL(HERD_STEP_TIME)');
+ assert.equal(c.run('sheep.x===29&&sheep.y===27'),true);
+ assert.equal(c.view(0).battlefield.tiles.find(t=>t.node?.id===id).node.herdTeam,0);
+ const stop={type:'herd-stop',entities:[],target:id};
+ assert.equal(c.CK_SIM_SYNC.validOrder({...stop,point},72),false);
+ assert.equal(c.act({type:'herd-move',entities:[],target:id,point:{x:34.5,y:27.5}},0),true);
+ ui.refresh();ui.map.choose({x:29.5,y:27.5},false,true);
+ assert.deepEqual(JSON.parse(JSON.stringify(ui.orders.at(-1))),stop);
+ assert.equal(c.act(stop,1),false);
+ assert.equal(c.act(stop,0),true);
+ assert.equal(c.run('sheep.herdRoute'),undefined);
+ c.run('WL(10)');assert.equal(c.run('sheep.x'),29);
+ c.run("globalThis.herdHost=CK_SIM_SYNC.createCommandHost({roster:CK_SIM_SYNC.lockRoster('host','guest',2),mapSize:W,lookupEntity:CK_GAME_COMMANDS.lookup,execute:CK_GAME_COMMANDS.execute,delayFrames:2})");
+ assert.equal(c.run(`herdHost.receive({v:CK_SIM_SYNC.VERSION,sid:'guest',team:1,seq:1,frame:6,order:${JSON.stringify(order)}},'guest',2).ok`),false);
+ assert.equal(c.run(`herdHost.receive({v:CK_SIM_SYNC.VERSION,sid:'host',team:0,seq:1,frame:6,order:${JSON.stringify(order)}},'host',2).ok`),true);
+ assert.equal(c.run('herdHost.applyFrame(6)[0].ok'),true);
+});
+
+test('peer wild boar projection and authenticated hunter orders preserve live health and aggressive pursuit',()=>{
+ const c=fixture();
+ c.run("globalThis.boar=addWildHunt('boar',24,24);worker.x=22.5;worker.y=24.5;guest.x=31;guest.y=31;target.x=31;target.y=32;S.vt=1");
+ const id=c.run('boar.netId'),node=c.view(0).battlefield.tiles.find(t=>t.node?.id===id).node;
+ assert.equal(node.huntKind,'boar');assert.equal(node.huntHp,75);assert.equal(node.amount,340);
+ assert.equal(c.view(1).battlefield.tiles.some(t=>t.node?.id===id),false,'unseen hunt positions remain hidden');
+ const order={type:'gather',entities:[c.ids.worker],target:id};
+ const before=c.worldHash();assert.equal(c.act(order,1),false);assert.equal(c.worldHash(),before);
+ assert.equal(c.act(order,0),true);
+ c.run('upU(worker,1)');
+ assert.equal(c.run('boar.huntHp'),69);assert.equal(c.run('boar.amt'),340);
+ assert.equal(c.run('boar.huntTarget===worker.netId'),true);
+ const attacked=c.worldHash();c.run('WL(1)');assert.notEqual(c.worldHash(),attacked,'movement or retaliation is authoritative checkpoint state');
+});
+
+test('peer scouts submit visible boar lure attacks; the host rejects ineligible troops',()=>{
+ const c=fixture();
+ c.run("globalThis.boar=addWildHunt('boar',24,27);globalThis.lurer=addU(0,'scout',23.5,27.5);globalThis.archer=addU(0,'arc',23.5,29.5)");
+ const id=c.run('boar.netId'),actor=c.run('lurer.netId'),ui=mapFixture(c),before=c.worldHash();
+ ui.map.choose({x:23.5,y:27.5},false,true);ui.map.choose({x:24.5,y:27.5},false,true);
+ const order={type:'attack',entities:[actor],target:id};
+ assert.deepEqual(JSON.parse(JSON.stringify(ui.orders[0])),order);
+ assert.equal(c.worldHash(),before);
+ assert.equal(c.act(order,1),false);
+ assert.equal(c.act({...order,entities:[c.run('archer.netId')]},0),false);
+ assert.equal(c.act(order,0),true);
+ c.run('upU(lurer,1)');
+ assert.equal(c.run('boar.huntTarget===lurer.netId'),true);assert.ok(c.run('boar.huntHp<75'));
+ assert.equal(c.run('boar.amt'),340);
 });

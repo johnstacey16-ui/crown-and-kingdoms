@@ -5,9 +5,12 @@
  * Unit catalogue remains immutable and cancellation refunds the paid amount. */
 function unitEffectiveAge(team,kind,civs=S?.civ){
  if(kind==='mercKipchak')return U.kipchak.age;
+ if(typeof isRomeCivilization==='function'&&isRomeCivilization(civs?.[team])&&['cart','cog'].includes(kind))return 2;
+ if((typeof isClassicalCivilization==='function'&&isClassicalCivilization(civs?.[team]))&&['gal','fire','hulk'].includes(kind))return 1;
  if(civs?.[team]===31&&kind==='ram')return 1;
- if(civs?.[team]===27&&kind==='trn')return 0;
- if(civs?.[team]===27&&(kind==='demo'||Object.hasOwn(BURMESE_WARSHIPS,kind)))return 1;
+ if(kind==='trn'&&typeof navalOverhaulActive==='function'&&navalOverhaulActive(civs?.[team]))return 0;
+ if(kind==='demo'&&typeof demolitionLineActive==='function'&&demolitionLineActive(civs?.[team]))return 1;
+ if(['gal','fire'].includes(kind)&&typeof navalOverhaulActive==='function'&&navalOverhaulActive(civs?.[team]))return 1;
  const age=Number.isInteger(U[kind]?.age)?U[kind].age:0;
  return civs?.[team]===36&&kind==='hcan'?Math.max(0,age-1):([37,38,39].includes(civs?.[team]))&&kind==='eled'?Math.max(0,age-1):age;
 }
@@ -19,18 +22,37 @@ function trainingUnitKind(option){return option==='mercKipchak'?'kipchak':option
 function unitTrainingUnlock(b,kind,world=S){
  const team=b?.t,civs=world?.civ,techs=world?.tech,age=world?.age?.[team];
  const requiredAge=unitEffectiveAge(team,kind,civs);
- const pre=kind==='bomb'||kind==='hcan'&&civs?.[team]!==36?'chem':null;
+ const pre=typeof isRomeCivilization==='function'&&isRomeCivilization(civs?.[team])&&['rorChariot','rorChariotArcher','cart'].includes(kind)?'wheel':kind==='bomb'||kind==='hcan'&&civs?.[team]!==36?'chem':null;
  const offered=!!U[trainingUnitKind(kind)]&&!!B[b?.k]&&
   typeof trOf==='function'&&trOf(b,civs,techs,world?.age,world?.dip??null).includes(kind);
+ const hero=U[kind]?.hero===1,occupied=hero&&((world.us||[]).some(u=>u.k===kind&&u.t===team&&u.hp>0)||(world.bs||[]).some(site=>site.t===team&&site.hp>0&&site.q?.some(q=>q.k===kind)));
  const reason=!offered?'Unit unavailable at this building':
-  requiredAge>age?'Requires '+(AG[requiredAge]?.n||'later age'):
-  pre&&!techs?.[team]?.[pre]?'Requires '+TE[pre].n:'';
+  occupied?'Only one hero at a time':
+  requiredAge>age?'Requires '+(typeof rulesetAgeName==='function'?rulesetAgeName(civs?.[team],requiredAge):AG[requiredAge]?.n||'later age'):
+  pre&&!techs?.[team]?.[pre]?'Requires '+(typeof romeResearchName==='function'?romeResearchName(pre,team,world):TE[pre].n):'';
  return {age:requiredAge,pre,state:reason?'locked':'available',reason};
 }
-function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip){
+function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip,world=S){
+ let cost=baseUnitTrainingCost(team,kind,civs,techs,ages,dip);
+ if(typeof isRomeCivilization==='function'&&isRomeCivilization(civs?.[team])){const factor=romeKindFactor(team,'cost',kind,{civ:civs});return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*factor)]));}
+ if(civs?.[team]===61&&kind==='lembos')cost=Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.ceil(n*.9)]));
+ if(civs?.[team]===57&&classicalPolicy(team,{civ:civs,tech:techs})==='naval'&&U[kind]?.sh)cost=Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.ceil(n*.85)]));
+ if(civs?.[team]===57&&kind==='hoplite'&&techs?.[team]?.chronEisphora){const shifted=Math.floor((cost.g||0)*.5);cost={...cost,g:(cost.g||0)-shifted,f:(cost.f||0)+shifted};}
+ if(cost.w&&U[kind]?.sh&&typeof navalUniversityTechActive==='function'&&navalUniversityTechActive(team,'shipwright',{civ:civs,tech:techs}))cost={...cost,w:Math.round(cost.w*.8)};
+ if(civs?.[team]===49&&(INFARM.has(kind)||ARCHARM.has(kind)&&!isMountedUnit(kind)&&!U[kind]?.sh)){
+  const centres=(world?.bs||[]).filter(b=>b.t===team&&b.done&&b.hp>0&&(b.k==='tc'||b.k==='castle')).length;
+  const rate=1-.05*Math.min(4,centres);cost=Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*rate)]));
+ }
+ const ally=civs?.some((id,i)=>id===45&&techs?.[i]?.ut45p&&(i===team||dip?.[team]?.[i]==='ally'));
+ const discount=ally&&(kind==='bolas'||kind===CIV[civs?.[team]]?.uu);
+ return discount?Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*.85)])):cost;
+}
+function baseUnitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?.dip){
  if(kind==='mercKipchak')return {};
- const cost=U[kind]?.cost||{};
+ const cohort=typeof navalOverhaulActive==='function'&&navalOverhaulActive(civs?.[team]);
+ const cost=cohort&&kind==='gal'?{w:90,g:30}:kind==='demo'&&typeof demolitionLineActive==='function'&&demolitionLineActive(civs?.[team])?{w:45,g:80}:U[kind]?.cost||{};
  const unit=U[kind],age=ages?.[team];
+ if(civs?.[team]===54&&['tractionTreb','louChuan'].includes(kind))return Object.fromEntries(Object.entries(cost).map(([r,n])=>[r,Math.round(n*.75)]));
  if(civs?.[team]===44){
   if(kind==='mil'&&techs?.[team]?.ut44p)return {f:cost.f+15};
   if(kind==='batele'&&(age===2||age===3)){
@@ -58,12 +80,8 @@ function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?
  // Hunnic mobile archers retain their wood cost; only gold falls with age.
  if(civs?.[team]===17&&kind==='cavarch'&&age>=2)
   return {...cost,g:Math.ceil(cost.g*(age>=3?.75:.8))};
- if(civs?.[team]===27){
-  if(kind==='gal')return {...cost,g:30};
-  if(kind==='demo')return {w:45,g:80};
- }
  if(kind==='trn'){
-  const price=civs?.[team]===27?BURMESE_TRANSPORT.cost:cost;
+  const price=cohort?BURMESE_TRANSPORT.cost:cost;
   const factor=civilizationTeamBonusFactor(team,'transportCost',{civ:civs,dip});
   return factor===1?price:Object.fromEntries(Object.entries(price).map(([r,n])=>[r,Math.ceil(n*factor)]));
  }
@@ -82,7 +100,7 @@ function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?
   return Object.fromEntries(Object.entries(cost).map(([resource,amount])=>[resource,Math.ceil(amount*rate)]));
  }
  if(civs?.[team]===21&&cost.f&&Number.isInteger(age)&&age>=0&&age<=3&&
-    !['vil','fish','cart','trn','cog','mon'].includes(kind))
+    !['vil','fish','cart','trn','cog','mon','missionary'].includes(kind))
   return {...cost,f:Math.round(cost.f*(85-5*age)/100)};
  if(civs?.[team]===4&&techs?.[team]?.ut4&&(kind==='arc'||kind==='xbow'))return {w:50};
  if(civs?.[team]===15){
@@ -111,14 +129,16 @@ function unitTrainingCost(team,kind,civs=S?.civ,techs=S?.tech,ages=S?.age,dip=S?
 function queuedPopulation(t){
  let tenths=0;
  for(const b of S.bs)if(b&&b.t===t&&b.hp>0&&Array.isArray(b.q)){
-  for(const q of b.q)if(q)tenths+=unitPopulationTenths(t,q.k);
+  for(const q of b.q)if(q)tenths+=unitTrainingPopulationTenths(t,q.k);
  }
  return tenths/10;
 }
 // Queue work stays unscaled so changes to alliances and upgrades affect active orders.
 function unitTrainingWork(kind,t,world=S){
- if(kind==='hulk')return HULK_TIERS[burmeseWarshipTier(t,world)].trainTime;
- const ship=world.civ?.[t]===27?burmeseWarshipProfile(kind,t,world):null;
+ if(kind==='eagle'&&world.tech?.[t]?.eliteEagle)return 20;
+ if(kind==='champi')return CHAMPI_RANKS[champiTier(t,world)].trainTime;
+ if(kind==='hulk')return HULK_TIERS[hulkTier(t,world)].trainTime;
+ const ship=typeof burmeseWarshipProfile==='function'?burmeseWarshipProfile(kind,t,world):null;
  const elite=typeof eliteUniqueUnitUpgrade==='function'?eliteUniqueUnitUpgrade(kind,t,world):null;
  return ship?.trainTime??elite?.trainingTime??(
   kind==='camel'&&imperialCamelActive(t,world)?20:
@@ -138,7 +158,7 @@ function train(b,k){if(!b||b.hp<=0||!b.done||!Number.isInteger(b.t)||!S||!S.tech
     note('Population limit reached ('+population+'/'+popLimit+')');
    else{
     const room=populationSupportRoom(t),support=populationSupportKind(t);
-    const count=Math.ceil((Math.round(population*10)+unitPopulationTenths(t,kind)-capacity*10)/(room*10));
+    const count=Math.ceil((Math.round(population*10)+unitTrainingPopulationTenths(t,kind)-capacity*10)/(room*10));
     const name=support==='outpost'?'Camp Outpost':'House';
     note('Population full ('+population+'/'+capacity+'): build '+count+' '+name+(count===1?'':'s'));
    }
@@ -181,5 +201,5 @@ function productionQueueWait(b){
  const live=livePopulation(b.t);
  if(typeof popLimit==='number'&&Number.isFinite(popLimit)&&!unitFitsPopulation(b.t,q.k,live,popLimit))return {label:'Population limit',hint:'The match population limit has been reached.'};
  if(!unitFitsPopulation(b.t,q.k,live))return populationSupportKind(b.t)==='outpost'?{label:'Camp space needed',hint:'Build Camp Outposts to continue training.'}:{label:'Housing needed',hint:'Build Houses to continue training.'};
- return spawnPos(b)?null:{label:'Exit blocked',hint:'Clear space around this building to release trained units.'};
+ const pos=spawnPos(b);return pos&&(q.k!=='blackwood'||spawnPos(b,pos))?null:{label:'Exit blocked',hint:'Clear space around this building to release trained units.'};
 }

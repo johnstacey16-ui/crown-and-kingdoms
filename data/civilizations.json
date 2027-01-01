@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "inventoryVersion": "ck-current-medieval-roster-45-v1",
-  "description": "45 partial medieval civilizations (stable IDs 0–44), including Armenian and Georgian unique troops, research and combat mechanics. Mule Cart dedicated artwork and detailed automation balance, finished Fortified Church artwork, exact patch rules, original painted art and Xbox hardware acceptance remain incomplete.",
+  "inventoryVersion": "ck-current-medieval-roster-56-v1",
+  "description": "56 partial medieval civilizations (stable IDs 0–55), including Armenian and Georgian unique troops, research and combat mechanics. Mule Cart dedicated artwork and detailed automation balance, finished Fortified Church artwork, exact patch rules, original painted art and Xbox hardware acceptance remain incomplete.",
   "rulesets": [
     {
       "id": "medieval",
@@ -9,36 +9,120 @@
     },
     {
       "id": "return-of-rome",
-      "implementation": "missing"
+      "implementation": "partial"
     },
     {
       "id": "chronicles",
-      "implementation": "missing"
+      "implementation": "partial"
     }
   ],
   "regionalUnitAccess": {
     "implementation": "partial",
     "entries": [
       {
+        "unit": "missionary",
+        "civilizations": [14],
+        "buildings": ["monastery"],
+        "source": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-185872/",
+        "note": "Spanish mounted conversion and relic carrier, trained in Castle Age; not an Elite line."
+      },
+      {
         "unit": "fireLancer",
-        "civilizations": [10,24,28],
+        "civilizations": [10,24,28,51,52],
         "buildings": ["bar"],
         "source": "https://aoe2civs.com/unit/fire-lancer",
         "note": "Castle Age infantry with an Imperial Elite upgrade."
       },
       {
         "unit": "rocketCart",
-        "civilizations": [10,24],
+        "civilizations": [10,24,51,52],
         "buildings": ["siege"],
         "source": "https://aoe2civs.com/unit/rocket-cart",
         "note": "Castle Age siege weapon with an Imperial Heavy upgrade."
       },
       {
+        "unit": "heiGuang",
+        "civilizations": [53,54,55],
+        "buildings": ["stable"],
+        "source": "https://www.ageofempires.com/games/aoeiide/civilizations/shu/",
+        "note": "Regional Castle Age cavalry with Heavy rank."
+      },
+      {
+        "unit": "tractionTreb",
+        "civilizations": [53,54,55],
+        "buildings": ["castle"],
+        "source": "https://www.ageofempires.com/games/aoeiide/civilizations/shu/",
+        "note": "Imperial mobile anti-building siege unit."
+      },
+      {
+        "unit": "jian",
+        "civilizations": [55],
+        "buildings": ["bar"],
+        "source": "https://www.ageofempires.com/games/aoeiide/civilizations/wu/",
+        "note": "Castle Age shock infantry with health-dependent shield state."
+      },
+      {
+        "unit": "sunJian",
+        "civilizations": [55],
+        "buildings": ["castle"],
+        "source": "https://www.ageofempires.com/games/aoeiide/civilizations/wu/",
+        "note": "Imperial movement-support hero, limited to one alive or queued."
+      },
+      {
+        "unit": "xianbei",
+        "civilizations": [54],
+        "buildings": ["rng"],
+        "source": "https://www.ageofempires.com/games/aoeiide/civilizations/wei/",
+        "note": "Castle Age mounted archer with a charged volley."
+      },
+      {
+        "unit": "caoCao",
+        "civilizations": [54],
+        "buildings": ["castle"],
+        "source": "https://www.ageofempires.com/games/aoeiide/civilizations/wei/",
+        "note": "Imperial hero, limited to one alive or queued."
+      },
+      {
+        "unit": "warChariot",
+        "civilizations": [53],
+        "buildings": ["siege"],
+        "source": "https://www.ageofempires.com/games/aoeiide/civilizations/shu/",
+        "note": "Shu Castle Age repeating ranged siege cavalry."
+      },
+      {
+        "unit": "liuBei",
+        "civilizations": [53],
+        "buildings": ["castle"],
+        "source": "https://www.ageofempires.com/games/aoeiide/civilizations/shu/",
+        "note": "Shu Imperial Age hero; one living or queued at a time."
+      },
+      {
+        "unit": "mountedTreb",
+        "civilizations": [52],
+        "buildings": ["castle"],
+        "source": "https://www.ageofempires.com/games/aoeiide/civilizations/khitan/",
+        "note": "Imperial Age mobile siege cavalry with no Elite rank."
+      },
+      {
+        "unit": "grenadier",
+        "civilizations": [51],
+        "buildings": ["rng"],
+        "source": "https://www.ageofempires.com/games/aoeiide/civilizations/jurchens/",
+        "note": "Castle Age unique ranged infantry; no Elite rank."
+      },
+      {
+        "unit": "louChuan",
+        "civilizations": [10,51,53,54,55],
+        "buildings": ["dock"],
+        "source": "https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json",
+        "note": "Source unit 1948: Chinese, Jurchens, Shu, Wei and Wu receive the Imperial siege ship without an Elite rank."
+      },
+      {
         "unit": "varangian",
-        "civilizations": [3,7],
+        "civilizations": [3,7,48,49,50],
         "buildings": ["bar"],
         "source": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-185872/",
-        "note": "Castle Age infantry for Byzantines and Vikings, with an Imperial Elite upgrade."
+        "note": "Castle Age infantry for Byzantines, Vikings, Danes, Saxons and Varangians, with an Imperial Elite upgrade."
       },
       {
         "unit": "flamecamel",
@@ -49,17 +133,17 @@
       },
       {
         "unit": "hulk",
-        "civilizations": [27],
+        "civilizations": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55],
         "buildings": ["dock"],
         "source": "https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json",
-        "note": "Units 2626, 2627 and 2628 in Update 188329. First integration covers the Burmese Dock."
+        "note": "Units 2626, 2627 and 2628 in Update 188329. All 56 civilizations have the first two Hulk tiers; the source Imperial cohort has 48."
       },
       {
         "unit": "longship",
-        "civilizations": [7],
+        "civilizations": [7,48,49,50],
         "buildings": ["dock"],
         "source": "https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json",
-        "note": "Units 250 and 533 in Update 188329. Vikings are the only eligible civilization currently playable in Crown & Kingdoms."
+        "note": "Units 250 and 533 in Update 188329. Vikings, Danes, Saxons and Varangians have the eligible line."
       },
       {
         "unit": "dromon",
@@ -69,15 +153,22 @@
         "note": "Unit 1795 replaces the Cannon Galleon for the five eligible civilizations in Update 188329."
       },
       {
+        "unit": "catapultGalleon",
+        "civilizations": [7,19,20,21,31,45,46,47,48,49,50],
+        "buildings": ["dock"],
+        "source": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-169123/",
+        "note": "Imperial naval artillery replaces Cannon Galleons for eligible civilizations; no Chemistry prerequisite."
+      },
+      {
         "unit": "slinger",
-        "civilizations": [21],
+        "civilizations": [21,45,46,47],
         "buildings": ["rng"],
         "source": "https://github.com/SiegeEngineers/aoe2techtree/blob/e56728e76b7d08301fba7b18d5f16bc8554c109a/data/data.json",
-        "note": "Unit 185 is available to the Incas in the current C&K roster. Mapuche, Muisca and Tupi remain absent from this roster."
+        "note": "Unit 185 is available to Incas, Mapuche, Muisca and Tupi."
       },
       {
         "unit": "camel",
-        "civilizations": [2,3,4,8,9,13,22,23,39,43],
+        "civilizations": [2,3,4,8,9,13,22,23,39,43,52],
         "buildings": [
           "stable"
         ],
@@ -85,21 +176,55 @@
         "note": "Hindustanis retain civilization ID 13. Chinese lack Camel Riders."
       },
       {
+        "unit": "champi",
+        "civilizations": [21,45,46,47],
+        "buildings": ["bar"],
+        "source": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-169123/",
+        "note": "Inca, Mapuche, Muisca and Tupi Champi infantry line; starting scout, paid ranks and Outpost construction."
+      },
+      {
+        "unit": "ibirapema",
+        "civilizations": [47],
+        "buildings": ["bar"],
+        "source": "https://www.ageofempires.com/news/the-warriors-of-the-last-chieftains",
+        "note": "Tupi sweeping infantry and paid Elite rank at Barracks."
+      },
+      {
+        "unit": "templeGuard",
+        "civilizations": [46],
+        "buildings": ["bar","monastery"],
+        "source": "https://www.ageofempires.com/news/the-warriors-of-the-last-chieftains",
+        "note": "Muisca unique infantry and Elite rank at Barracks and Monastery."
+      },
+      {
+        "unit": "bolas",
+        "civilizations": [45],
+        "buildings": ["rng"],
+        "source": "https://www.ageofempires.com/news/the-warriors-of-the-last-chieftains",
+        "note": "Mapuche unique ranged cavalry with paid Elite upgrade and charged slowing shot."
+      },
+      {
+        "unit": "eagleScout",
+        "civilizations": [19,20],
+        "buildings": ["bar"],
+        "source": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-185872/",
+        "note": "Aztec/Mayan starting Eagle Scout; paid Feudal recruitment and Castle upgrade."
+      },
+      {
         "unit": "eagle",
         "civilizations": [
           19,
-          20,
-          21
+          20
         ],
         "buildings": [
           "bar"
         ],
         "source": "https://liquipedia.net/ageofempires/Eagle_Warrior",
-        "note": "Regional Eagle Warrior at Barracks, Castle Age; dedicated motion art pending"
+        "note": "Regional Eagle Warrior at Barracks after paid Castle-age promotion."
       },
       {
         "unit": "cavarch",
-        "civilizations": [2,3,4,8,9,10,11,12,13,16,17,18,22,23,24,25,27,28,29,30,31,32,43,44],
+        "civilizations": [2,3,4,8,9,10,11,12,13,16,17,18,22,23,24,25,27,28,29,30,31,32,43,44,51,52,53,55],
         "buildings": [
           "rng"
         ],
@@ -120,7 +245,10 @@
           33,
           34,
           35,
-          36
+          36,
+          48,
+          49,
+          50
         ],
         "buildings": [
           "rng"
@@ -165,7 +293,7 @@
           2,
           30,
           31
-        ],
+        ,51,52],
         "buildings": [
           "stable"
         ],
@@ -726,7 +854,7 @@
       "status": "partial",
       "researchFlags": {
         "archery": "xat",
-        "coreMilitary": "mltcphe",
+        "coreMilitary": "phe",
         "field": "r",
         "monastery": "dfhrsbitm",
         "university": "msgkfcbh",
@@ -1244,6 +1372,454 @@
         "cavalryArmor": "",
         "melee": "fib"
       }
+    },
+    {
+      "id": 45,
+      "name": "Mapuche",
+      "uniqueUnit": "kona",
+      "uniqueTechnology": "ut45",
+      "secondUniqueTechnology": "ut45p",
+      "eliteUpgrade": "eliteKona",
+      "rulepack": "medieval",
+      "status": "partial",
+      "researchFlags": {
+        "archery": "x",
+        "coreMilitary": "phe",
+        "field": "",
+        "monastery": "dfhastm",
+        "university": "mscbh",
+        "blacksmith": "ir",
+        "infantryArmor": "cp",
+        "archerArmor": "lr",
+        "cavalryArmor": "",
+        "melee": "fib"
+      }
+    },
+    {
+      "id": 46,
+      "name": "Muisca",
+      "uniqueUnit": "guecha",
+      "uniqueTechnology": "ut46",
+      "secondUniqueTechnology": "ut46p",
+      "eliteUpgrade": "eliteGuecha",
+      "rulepack": "medieval",
+      "status": "partial",
+      "researchFlags": {
+        "archery": "xat",
+        "coreMilitary": "pe",
+        "field": "r",
+        "monastery": "dfrhasvbitm",
+        "university": "mgkcbh",
+        "blacksmith": "ir",
+        "infantryArmor": "cp",
+        "archerArmor": "l",
+        "cavalryArmor": "",
+        "melee": "fi"
+      }
+    },
+    {
+      "id": 47,
+      "name": "Tupi",
+      "uniqueUnit": "blackwood",
+      "uniqueTechnology": "ut47",
+      "secondUniqueTechnology": "ut47p",
+      "eliteUpgrade": "eliteBlackwood",
+      "rulepack": "medieval",
+      "status": "partial",
+      "researchFlags": {
+        "archery": "xa",
+        "coreMilitary": "phe",
+        "field": "r",
+        "monastery": "dfrhsitm",
+        "university": "sgkcbh",
+        "blacksmith": "ir",
+        "infantryArmor": "cp",
+        "archerArmor": "lr",
+        "cavalryArmor": "",
+        "melee": "fi"
+      }
+    },
+    {
+      "id": 48,
+      "name": "Danes",
+      "uniqueUnit": "jomsviking",
+      "uniqueTechnology": "ut48",
+      "secondUniqueTechnology": "ut48p",
+      "eliteUpgrade": "eliteJomsviking",
+      "rulepack": "medieval",
+      "status": "partial",
+      "researchFlags": {
+        "archery": "xt",
+        "coreMilitary": "mltcphvesk",
+        "field": "rbh",
+        "monastery": "drsvbit",
+        "university": "msgkcbh",
+        "blacksmith": "irc",
+        "infantryArmor": "cp",
+        "archerArmor": "lr",
+        "cavalryArmor": "cp",
+        "melee": "fib"
+      }
+    },
+    {
+      "id": 49,
+      "name": "Saxons",
+      "uniqueUnit": "hearth",
+      "uniqueTechnology": "ut49",
+      "secondUniqueTechnology": "ut49p",
+      "eliteUpgrade": "eliteHearth",
+      "rulepack": "medieval",
+      "status": "partial",
+      "researchFlags": {
+        "archery": "xat",
+        "coreMilitary": "mltcphvaesku",
+        "field": "rbh",
+        "monastery": "dfhrasbitm",
+        "university": "msgkfcbh",
+        "blacksmith": "irc",
+        "infantryArmor": "cp",
+        "archerArmor": "lr",
+        "cavalryArmor": "c",
+        "melee": "fi"
+      }
+    },
+    {
+      "id": 50,
+      "name": "Varangians",
+      "uniqueUnit": "jarl",
+      "uniqueTechnology": "ut50",
+      "secondUniqueTechnology": "ut50p",
+      "eliteUpgrade": "eliteJarl",
+      "rulepack": "medieval",
+      "status": "partial",
+      "researchFlags": {
+        "archery": "x",
+        "coreMilitary": "mltphvaesku",
+        "field": "rbh",
+        "monastery": "dfavitm",
+        "university": "mgfcbh",
+        "blacksmith": "irc",
+        "infantryArmor": "cp",
+        "archerArmor": "lr",
+        "cavalryArmor": "cp",
+        "melee": "fib"
+      }
+    },
+    {
+      "id": 51,
+      "name": "Jurchens",
+      "uniqueUnit": "ironPagoda",
+      "uniqueTechnology": "ut51",
+      "secondUniqueTechnology": "ut51p",
+      "eliteUpgrade": "eliteIronPagoda",
+      "rulepack": "medieval",
+      "status": "partial",
+      "researchFlags": {
+        "archery": "x",
+        "coreMilitary": "mphvesu",
+        "field": "rbh",
+        "monastery": "dasvbitm",
+        "university": "msgkfcbh",
+        "blacksmith": "irc",
+        "infantryArmor": "c",
+        "archerArmor": "lr",
+        "cavalryArmor": "cp",
+        "melee": "fib"
+      }
+    },
+    {
+      "id": 52,
+      "name": "Khitans",
+      "uniqueUnit": "liaoDao",
+      "uniqueTechnology": "ut52",
+      "secondUniqueTechnology": "ut52p",
+      "eliteUpgrade": "eliteLiaoDao",
+      "rulepack": "medieval",
+      "status": "partial",
+      "researchFlags": {
+        "archery": "xt",
+        "coreMilitary": "mltcpvesu",
+        "field": "rh",
+        "monastery": "dfhasvit",
+        "university": "mgfcbh",
+        "blacksmith": "irc",
+        "infantryArmor": "cp",
+        "archerArmor": "lr",
+        "cavalryArmor": "cp",
+        "melee": "fi"
+      }
+    },
+    {
+      "id": 53,
+      "name": "Shu",
+      "uniqueUnit": "whiteFeather",
+      "uniqueTechnology": "ut53",
+      "secondUniqueTechnology": "ut53p",
+      "eliteUpgrade": "eliteWhiteFeather",
+      "rulepack": "medieval",
+      "status": "partial",
+      "researchFlags": {
+        "archery": "xat",
+        "coreMilitary": "mltcphves",
+        "field": "rh",
+        "monastery": "dfhavit",
+        "university": "msgfcbh",
+        "blacksmith": "irc",
+        "infantryArmor": "cp",
+        "archerArmor": "lr",
+        "cavalryArmor": "cp",
+        "melee": "f"
+      }
+    },
+    {
+      "id": 54,
+      "name": "Wei",
+      "uniqueUnit": "tigerCav",
+      "uniqueTechnology": "ut54",
+      "secondUniqueTechnology": "ut54p",
+      "eliteUpgrade": "eliteTigerCav",
+      "rulepack": "medieval",
+      "status": "partial",
+      "researchFlags": {
+        "archery": "xt",
+        "coreMilitary": "mltphvesu",
+        "field": "rbh",
+        "monastery": "dfsvbit",
+        "university": "mgkfcbh",
+        "blacksmith": "irc",
+        "infantryArmor": "c",
+        "archerArmor": "lr",
+        "cavalryArmor": "c",
+        "melee": "fib"
+      }
+    },
+    {
+      "id": 55,
+      "name": "Wu",
+      "uniqueUnit": "fireArcher",
+      "uniqueTechnology": "ut55",
+      "secondUniqueTechnology": "ut55p",
+      "eliteUpgrade": "eliteFireArcher",
+      "rulepack": "medieval",
+      "status": "partial",
+      "researchFlags": {
+        "archery": "xa",
+        "coreMilitary": "mltcphvesu",
+        "field": "rbh",
+        "monastery": "dfrasvitm",
+        "university": "mgkcbh",
+        "blacksmith": "irc",
+        "infantryArmor": "cp",
+        "archerArmor": "l",
+        "cavalryArmor": "cp",
+        "melee": "fib"
+      }
     }
+  ],
+  "classicalCivilizations": [
+      {
+          "id": 56,
+          "name": "Achaemenids",
+          "uniqueUnit": "immortal",
+          "uniqueTechnology": "chronSparabaras",
+          "secondUniqueTechnology": "chronScythed",
+          "eliteUpgrade": "eliteImmortal",
+          "rulepack": "chronicles",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/games/aoeiide/civilizations/achaemenids"
+      },
+      {
+          "id": 57,
+          "name": "Athenians",
+          "uniqueUnit": "strategos",
+          "uniqueTechnology": "chronTaxiarchs",
+          "secondUniqueTechnology": "chronEisphora",
+          "eliteUpgrade": "eliteStrategos",
+          "rulepack": "chronicles",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/games/aoeiide/civilizations/athenians/"
+      },
+      {
+          "id": 58,
+          "name": "Spartans",
+          "uniqueUnit": "hippeus",
+          "uniqueTechnology": "chronHelot",
+          "secondUniqueTechnology": "chronKrypteia",
+          "eliteUpgrade": "eliteHippeus",
+          "rulepack": "chronicles",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/games/aoeiide/civilizations/spartans/"
+      },
+      {
+          "id": 59,
+          "name": "Macedonians",
+          "uniqueUnit": "companion",
+          "uniqueTechnology": "chronVeteranChiliarchs",
+          "secondUniqueTechnology": "chronPezhetairoi",
+          "eliteUpgrade": "eliteCompanion",
+          "rulepack": "chronicles",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/games/aoeiide/chronicles-alexander-the-great/"
+      },
+      {
+          "id": 60,
+          "name": "Thracians",
+          "uniqueUnit": "rhomphaia",
+          "uniqueTechnology": "chronOdomantian",
+          "secondUniqueTechnology": "chronBessian",
+          "eliteUpgrade": "eliteRhomphaia",
+          "rulepack": "chronicles",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/games/aoeiide/chronicles-alexander-the-great/"
+      },
+      {
+          "id": 61,
+          "name": "Puru",
+          "uniqueUnit": "pattiyodha",
+          "uniqueTechnology": "chronVadhavadha",
+          "secondUniqueTechnology": "chronVedic",
+          "eliteUpgrade": "elitePattiyodha",
+          "rulepack": "chronicles",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/games/aoeiide/chronicles-alexander-the-great/"
+      }
+  ],
+  "romeCivilizations": [
+      {
+          "id": 62,
+          "name": "Assyrians",
+          "representativeUnit": "rorChariotArcher",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 63,
+          "name": "Babylonians",
+          "representativeUnit": "rorChariot",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 64,
+          "name": "Carthaginians",
+          "representativeUnit": "rorElephant",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 65,
+          "name": "Choson",
+          "representativeUnit": "rorClub",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 66,
+          "name": "Egyptians",
+          "representativeUnit": "rorChariot",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 67,
+          "name": "Greeks",
+          "representativeUnit": "rorHoplite",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 68,
+          "name": "Hittites",
+          "representativeUnit": "rorStoneThrower",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 69,
+          "name": "Lac Viet",
+          "representativeUnit": "rorBow",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 70,
+          "name": "Macedonians (Antiquity)",
+          "representativeUnit": "rorHoplite",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 71,
+          "name": "Minoans",
+          "representativeUnit": "rorBow",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 72,
+          "name": "Palmyrans",
+          "representativeUnit": "rorCamel",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 73,
+          "name": "Persians (Antiquity)",
+          "representativeUnit": "rorElephant",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 74,
+          "name": "Phoenicians",
+          "representativeUnit": "rorElephant",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 75,
+          "name": "Romans (Antiquity)",
+          "representativeUnit": "rorClub",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 76,
+          "name": "Shang",
+          "representativeUnit": "rorCavalry",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 77,
+          "name": "Sumerians",
+          "representativeUnit": "rorCamel",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      },
+      {
+          "id": 78,
+          "name": "Yamato",
+          "representativeUnit": "rorCavalry",
+          "rulepack": "return-of-rome",
+          "implementation": "partial",
+          "reference": "https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-83607/"
+      }
   ]
 }

@@ -19,7 +19,7 @@ const json=(run,expr)=>JSON.parse(run('JSON.stringify('+expr+')'));
 
 test('32 appended factions preserve old IDs, have independent paid Castle lines and Elite upgrades',()=>{
  const run=fixture();
- assert.equal(run('CIV.length'),45);
+ assert.equal(run('MEDIEVAL_CIV_COUNT'),56);
  assert.equal(run('CIV[28].n'),'Vietnamese');
  for(const [id,name,kind] of [[29,'Bulgarians','konnik'],[30,'Tatars','keshik'],[31,'Cumans','kipchak']]){
   assert.equal(run('CIV['+id+'].n'),name);
@@ -252,7 +252,7 @@ test('Konnik dismount reserves its population and survives save, replay and dupl
 test('Tatars get two herdable sheep from each completed Castle Age Town Centre',()=>{
  const run=fixture(30);
  run(`civ=30;aiCiv=0;seedOv=311126;startAge=2;start();globalThis.sheepCount=()=>S.nodes.filter(n=>n.herdable===1).length`);
- assert.equal(run('sheepCount()'),0,'starting centres do not award the construction bonus');
+ assert.equal(run('sheepCount()'),16,'ordinary owned and neutral sheep per kingdom, no Castle Age construction bonus for initial centres');
  run(`S.nodes=[];S.bs=[];S.us=[];S.nd.fill(null);S.g.fill(0);S.wt.fill(0);
   globalThis.worker=addU(0,'vil',29.5,31.5);
   globalThis.finish=(team,x,age)=>{
@@ -599,7 +599,7 @@ test('Cuman Mercenaries grants five free Elite Kipchaks per Castle with save-saf
  assert.equal(run("saveG(false,'cuman-mercenaries')&&loadG(false,'cuman-mercenaries')"),true);
  run("globalThis.restored=S.bs.find(b=>b.k==='castle'&&b.t===1&&b.x===10);upB(restored,20)");
  assert.equal(run('restored.mercKipchakClaims'),4);
- assert.equal(run("S.us.some(u=>u.k==='kipchak'&&u.t===1&&u.mercKipchak&&u.hp===45&&mhp(u)===45)"),true);
+ assert.equal(run("S.us.some(u=>u.k==='kipchak'&&u.t===1&&u.mercKipchak&&u.hp===54&&mhp(u)===54)"),true);
  run("globalThis.merc=S.us.find(u=>u.t===1&&u.mercKipchak);globalThis.enemy=addU(0,'mil',merc.x+3,merc.y);S.pj=[];launchProjectile(merc,enemy)");
  assert.equal(run('S.pj.length'),4);
  assert.equal(run('CK_UNIT_PROJECTION.project(S,1,W,H).units.find(u=>u.id===merc.netId).label'),'Elite Kipchak');
@@ -622,8 +622,8 @@ test('Stable research and host orders restrict Elite Steppe Lancers to their reg
  const run=fixture(30);
  run(`globalThis.rankOrder=()=>CK_GAME_COMMANDS.execute({type:'research',entities:[stable.netId],value:'eliteSteppe'},0,2);
   globalThis.rankOption=()=>CK_GAME_COMMANDS.buildingOptions(S,0,stable).find(o=>o.value==='eliteSteppe')`);
- for(let id=0;id<run('CIV.length');id++){
-  const allowed=[2,30,31].includes(id);
+ for(let id=0;id<run('MEDIEVAL_CIV_COUNT');id++){
+  const allowed=[2,30,31,51,52].includes(id);
   run('S.civ[0]='+id);
   assert.equal(run("rsOf(stable).includes('eliteSteppe')"),allowed,'Stable for civ '+id);
   assert.equal(run("!!rankOption()"),allowed,'host for civ '+id);

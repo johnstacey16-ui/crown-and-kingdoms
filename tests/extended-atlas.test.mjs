@@ -40,11 +40,12 @@ test('the gallery and tree use one compact sheet without loading combat poses',(
  const sheet=pack.atlases.find(a=>a.id==='menu-portraits');
  assert.ok(sheet&&sheet.meta.width<=2048&&sheet.meta.height<=2048);
  assert.ok(Object.keys(sheet.meta.anims).every(key=>key.startsWith('menu_')));
- const requests=[],portraits=[];
+ const requests=[],portraits=[],buildingPortraits=[];
  const ctx=vm.createContext({
   X:{drawImage(){},save(){},restore(){},translate(){},scale(){}},
   teamColor:()=> '#467ccd',
   paintUnit:(_,kind)=>portraits.push(kind),
+  paintBld:(_,kind)=>buildingPortraits.push(kind),
   drawEliteUniqueUnitMark:(_,kind)=>portraits.push(kind+'_elite'),
   SHIP_ART_FALLBACK:vm.runInContext('SHIP_ART_FALLBACK',sandbox),
   assetFrame(key){
@@ -56,7 +57,7 @@ test('the gallery and tree use one compact sheet without loading combat poses',(
  });
  vm.runInContext(readFileSync(new URL('../js/ui-civilizations.js',import.meta.url),'utf8'),ctx);
  for(const u of graphics.units)assert.ok(ctx.menuPortrait(u.kind,0,0,100,100),u.kind);
- assert.deepEqual(portraits.sort(),['camelArcher','fireLancer','genitour','karambit','mountedXbow','rocketCart','varangian']);
+ assert.deepEqual(portraits.sort(),['blackwood','bolas','camelArcher','caoCao','catapultGalleon','champi','companion','eagleScout','fireArcher','fireLancer','genitour','grenadier','guecha','hearth','heiGuang','hippeus','hoplite','ibirapema','immortal','immortalBow','ironPagoda','jarl','jian','jomsviking','karambit','kona','lembos','liaoDao','liuBei','louChuan','missionary','mountedTreb','mountedXbow','pattiyodha','persChariot','phalangite','polemarch','rhomphaia','rocketCart','rorBallista','rorBow','rorCamel','rorCatapultShip','rorCavalry','rorChariot','rorChariotArcher','rorClub','rorElephant','rorFireShip','rorHoplite','rorScout','rorScoutShip','rorSlinger','rorStoneThrower','sannahya','strategos','sunJian','templeGuard','tigerCav','tractionTreb','varangian','warChariot','whiteFeather','xianbei']);
  for(const u of graphics.eliteUnits){
   assert.ok(ctx.menuPortrait(u.kind,0,0,100,100,false,true),u.kind);
   assert.equal(requests.at(-1),'menu_'+u.kind+'_elite');
@@ -78,6 +79,7 @@ test('the gallery and tree use one compact sheet without loading combat poses',(
   assert.equal(portraits.at(-1),kind+'_elite');
  }
  for(const b of graphics.buildings)assert.ok(ctx.menuPortrait(b.kind,0,0,100,100,true),b.kind);
+ assert.deepEqual(buildingPortraits,['settlement','rorAcademy','rorGovernment'],'new procedural building is previewed without a full atlas load');
  for(const b of ['house','tc'])for(let age=0;age<4;age++){
   assert.ok(ctx.menuPortrait(b,0,0,100,100,true,false,age));
   assert.equal(requests.at(-1),'menu_bld_'+b+'_age_'+age);
@@ -195,7 +197,7 @@ test('roster preload covers every training menu before and after upgrades in all
  vm.runInNewContext(source+'\n'+readFileSync(new URL('../js/assets.js',import.meta.url),'utf8')+`
   const misses=new Set();
   // Include the alliance grants for Condottieri, Kipchaks and Genitours.
-  for(let id=0;id<CIV.length;id++)for(const ally of [0,15,31,43]){
+  for(let id=0;id<MEDIEVAL_CIV_COUNT;id++)for(const ally of [0,15,31,43]){
    const civs=[id,ally],kinds=matchArtKinds({civ:civs});
    for(const age of [0,1,2,3])for(const done of [0,1]){
     const tech=new Proxy({},{get(){return done}});

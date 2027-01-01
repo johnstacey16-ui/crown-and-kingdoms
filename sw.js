@@ -4,7 +4,7 @@
    Cross-origin Supabase traffic and non-GET requests are never intercepted. */
 'use strict';
 
-const ART_REVISION = 'fedeb3f67333b8803598c33e048584374f5a22afd1b7566c8589f1982d43d656';
+const ART_REVISION = '3d9cefc9aaa57ab2dba819ceba9654dab6e1fced0ca07eeca911b2e043432232';
 const CACHE_NAME = 'ck-shell-v367-battle-menu-' + ART_REVISION;
 const CORE_ASSETS = [
   './assets/menu-portraits.webp',
@@ -63,6 +63,7 @@ const CORE_ASSETS = [
   './assets/painted-building-mule.webp',
   './assets/painted-building-caravanserai.webp',
   './assets/painted-building-bombardtower.webp',
+  './assets/painted-building-settlement.webp',
   './assets/painted-building-feitoria.webp',
   './assets/painted-building-krepost.webp',
   './assets/painted-building-donjon.webp',

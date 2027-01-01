@@ -124,7 +124,7 @@ test('selected building training balances a total batch with stable ties and res
     const out=world(`
       const first=S.bs.find(b=>b.t===1&&b.k==='tc'&&b.done);
       const second=addB(1,'${scenario==='incompatible'?'bar':'tc'}',2,2,true);
-      addB(1,'house',6,2,true);popLimit=300;S.res[1].f=1000;
+      addB(1,'house',6,2,true);addB(1,'house',8,2,true);popLimit=300;S.res[1].f=1000;
       if(['single','uneven'].includes('${scenario}'))for(let i=0;i<2;i++)train(first,'vil');
       if('${scenario}'==='research')first.rs={k:'age',t:10};
       if('${scenario}'==='full')for(let i=0;i<5;i++)train(first,'vil');
@@ -347,7 +347,7 @@ test('both authenticated players research Paladin only at the host frame and pay
  assert.deepEqual(Array.from(out.accepted),[true,true]);assert.equal(out.deferred,true);assert.deepEqual(Array.from(out.results),[true,true]);
  assert.deepEqual(JSON.parse(JSON.stringify(out.paid)),[[700,250],[700,250]]);
  assert.deepEqual(Array.from(out.gold),[250,270],'only the Spanish guest receives gold on completion');
- assert.deepEqual(Array.from(out.hp),[160,160]);assert.deepEqual(Array.from(out.names),['Paladin','Paladin']);
+ assert.deepEqual(Array.from(out.hp),[192,160]);assert.deepEqual(Array.from(out.names),['Paladin','Paladin']);
 });
 
 for(const [civ,key,kind]of [[6,'ut6','ram'],[14,'ut14','vil']]){
@@ -472,7 +472,7 @@ test('both authenticated players research Hussar only at the host frame and pay 
 
 test('authenticated group resource rally stays deferred and newly trained guest Villager gathers at its live target',()=>{
  const out=world(`
-  S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.g.fill(0);S.wt.fill(0);S.ex.fill(0);S.res[1]={f:1000,w:1000,g:1000,s:1000};
+  S.us=[];S.bs=[];S.nodes=[];S.nd.fill(null);S.g.fill(0);S.wt.fill(0);S.ex.fill(0);S.civ[1]=0;S.res[1]={f:1000,w:1000,g:1000,s:1000};
   const a=addB(1,'tc',20,20,true),b=addB(1,'tc',28,20,true),node=addN('w',25,24,100);
   const command={type:'rally',entities:[a.netId,b.netId],point:{x:25.5,y:24.5},target:node.netId};
   const before=JSON.stringify(S.res),received=host.receive(packet('guest-session',1,1,6,command),'guest-session',2);

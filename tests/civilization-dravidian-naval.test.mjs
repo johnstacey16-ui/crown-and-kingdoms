@@ -15,7 +15,7 @@ const copy=(run,expr)=>JSON.parse(run('JSON.stringify('+expr+')'));
 
 test('Dravidian stable ID, Castle Urumi line and Imperial Dock warship',()=>{
  const run=game();
- assert.equal(run('CIV.length'),45);
+ assert.equal(run('MEDIEVAL_CIV_COUNT'),56);
  assert.equal(run('CIV[36].n'),'Bohemians');
  assert.equal(run('CIV[37].n'),'Dravidians');
  assert.equal(run("trOf(castle).includes('urumi')"),true);
@@ -278,7 +278,7 @@ test('Imperial Thirisadai uses the real paid Dock queue and shared naval upgrade
  run("upB(dock,1);globalThis.ship=S.us.find(u=>u.k==='thirisadai')");
  assert.deepEqual(copy(run,"[ship.hp,unitSpeed(ship),unitSight(ship),attackRange(ship),combatArmor(ship,'m'),combatArmor(ship,'p'),U.thirisadai.cd]"),[250,1.25,9,7,2,11,3.45]);
  run('S.tech[0].atkR2=1;S.tech[0].careening=1;S.tech[0].dryDock=1');
- assert.deepEqual(copy(run,"[attackRange(ship),combatArmor(ship,'p'),unitSpeed(ship)]"),[10,12,1.4375]);
+ assert.deepEqual(copy(run,"[attackRange(ship),combatArmor(ship,'p'),unitSpeed(ship)]"),[10,13,1.25]);
  run("globalThis.univ=addB(0,'univ',33,21,true)");
  assert.equal(run("research(univ,'chem')"),true);
  run('upB(univ,TE.chem.t)');

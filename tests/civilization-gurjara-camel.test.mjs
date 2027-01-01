@@ -20,7 +20,7 @@ const copy=(run,expr)=>JSON.parse(run('JSON.stringify('+expr+')'));
 
 test('Gurjaras are stable ID 39 with exclusive unique-unit and Castle technologies',()=>{
  const run=game();
- assert.equal(run('CIV.length'),43);
+ assert.equal(run('MEDIEVAL_CIV_COUNT'),56);
  assert.equal(run('CIV[38].n'),'Bengalis');
  assert.equal(run('CIV[39].uu'),'chakram');
  assert.equal(run("trOf(castle).includes('chakram')"),true);
@@ -158,8 +158,10 @@ test('Shrivamsha shields recharge during sustained fire and nearby splash skips 
  run("globalThis.victim=addU(0,'mil',22.2,28);shriv.hp=mhp(shriv);S.pj.push({a:{k:'mang',t:1},t:victim,x:22.2,y:28,tx:22.2,ty:28});pjs(1/30)");
  assert.ok(run('shriv.hp')<55,'nearby projectile splash still deals damage');
  assert.equal(run('shriv.dodgeCharges'),5);
- run('S.civ[0]=0;shriv.hp=mhp(shriv);dmgT(arch,shriv)');
- assert.ok(run('shriv.hp')<55,'other civilizations cannot gain a dodge shield');
+ run('S.civ[0]=0;shriv.hp=mhp(shriv)');
+ const unshieldedHP=run('shriv.hp');run('dmgT(arch,shriv)');
+ assert.ok(run('shriv.hp')<unshieldedHP,'other civilizations cannot gain a dodge shield, even with a larger maximum HP');
+ assert.equal(run('shriv.dodgeCharges'),5,'foreign damage does not consume the inactive shield');
 });
 
 test('The Imperial Stable researches the Elite Shrivamsha rank for existing and new riders',()=>{
@@ -264,7 +266,7 @@ test('starting Gurjara matches seed Camel Scout, forage and herdable livestock d
  assert.equal(run('S.civ[0]'),39);
  assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='camelscout').length"),1);
  assert.deepEqual(copy(run,"S.nodes.filter(n=>n.gurjaraForage===true).map(n=>n.amt)"),[175,175]);
- assert.equal(run("S.nodes.filter(n=>n.herdable===1).length"),3);
+ assert.equal(run("S.nodes.filter(n=>n.herdable===1&&n.herdTeam===0).length"),7);
  assert.equal(run("S.us.filter(u=>u.t===1&&u.k==='camelscout').length"),0);
  run('startAge=2;newGame()');
  assert.equal(run("S.us.filter(u=>u.t===0&&u.k==='camelscout').length"),0);

@@ -118,7 +118,7 @@ function treeRows(model){
  for(const entry of model.buildings){
   const tr=entry.units.map(u=>u.name);
   const research=entry.research.map(t=>t.name);
-  rows.push([entry.name+(entry.age?' ('+AG[entry.age].n+')':' (Founding Age)'),
+  rows.push([entry.name+' ('+(typeof rulesetAgeName==='function'?rulesetAgeName(model.civilizationId,entry.age):AG[entry.age].n)+')',
    (entry.reason?'Unlock: '+entry.reason+'. ':'')+
    (tr.length?'Units: '+tr.join(', ')+'. ':'')+
    (research.length?'Tech: '+research.join(', '):'')]);
@@ -174,6 +174,38 @@ function treeCtl(){
 }
 // Supplement command tooltips for effects applied by simulation rules.
 const TREE_EFFECTS={
+ rorWoodworking:'Wood gathering +10%, carry +2, missile attack +1.',rorArtisanship:'Another +10% wood work, +2 carry and +1 missile attack.',rorCraftsmanship:'Another +10% wood work, +2 carry and +1 missile attack.',rorStoneMining:'Stone work +15%, carry +3; Slingers +1 attack.',rorSiegecraft:'Stone work and carry increase again; stronger Slingers and stone throwers.',rorGoldMining:'Gold gathering +15% and carry +3.',rorCoinage:'Gold gathering and carry increase again; trade gold +15%.',rorDomestication:'Farms hold 50 additional food.',rorPlow:'Farms hold 75 additional food.',rorIrrigation:'Farms hold 100 additional food.',rorSmallWalls:'Unlocks stone Walls and Gates.',rorMediumWalls:'Walls and Gates gain 50% base health.',rorFortifiedWalls:'Walls and Gates have twice base health.',rorWatchTower:'Unlocks Watch Towers with 5 attack.',rorSentryTower:'6 attack; improved tower health and range.',rorGuardTower:'8 attack; improved tower health and range.',rorBallistaTower:'18 attack; improved tower health and range.',
+ chronVeteranChiliarchs:'Recruitment Doctrines give 33% more training speed.',chronEnds:'Fortified Outposts gain larger healing auras.',
+ chronPezhetairoi:'Phalangite minimum range is halved.',chronSarissophoroi:'Companion Cavalry gain a speed and damage charge.',
+ chronOdomantian:'Infantry and cavalry earn gold from hostile military kills.',chronDii:'Spearmen, infantry and Rhomphaia Warriors gain resources from building damage.',
+ chronBessian:'Melee infantry and cavalry strip armour from enemy troops.',chronPeltasts:'Skirmisher javelins pierce to a target behind the first.',
+ chronVadhavadha:'Sannahya elephant trample is stronger and wider.',chronLeafShafts:'Pattiyodha Longbowmen deal extra damage at close range.',
+ chronVedic:'Each paid Academy technology adds 2% villager work rate, up to 20%.',chronSkandhavaras:'Unlock Emplacements at individual Forts.',
+ macDoctrine:'This production building recruits military 15% faster.',macFortOutpost:'Upgrade this Outpost into a defensive healing position.',purEmplacement:'Upgrade this Fort to gain another arrow and extra range.',
+ elitePhalangite:'Phalangites gain health and attack.',eliteSannahya:'Sannahyas gain health and attack.',eliteCompanion:'Companions gain health and attack.',eliteRhomphaia:'Rhomphaia Warriors gain health and attack.',elitePattiyodha:'Pattiyodha Longbowmen gain health and attack.',chronBattleDrills:'Infantry move 10% faster.',
+ chronSparabaras:'Nearby Spearmen grant pierce armour. Excludes Reed Arrows.',
+ chronScythed:'Persian Chariots trample a wider radius. Excludes Karda.',
+ chronReed:'Bowmen, ranged Immortals and Galleys attack faster. Excludes Sparabaras.',
+ chronKarda:'Infantry and archers gain health. Excludes Scythed Chariots.',
+ chronTaxiarchs:'Larger, stronger Strategos aura. Excludes Iphicratean Tactics.',
+ chronEisphora:'Half of Hoplite gold cost moves to food. Excludes Delian League.',
+ chronIphicratean:'Skirmishers periodically fire a stronger shot. Excludes Taxiarchs.',
+ chronDelian:'Bowmen move faster. Excludes Eisphora.',
+ chronHelot:'Villagers, Spearmen and Skirmishers train faster. Excludes Xyphos.',
+ chronKrypteia:'Infantry receive less counter damage. Excludes Peloponnesian League.',
+ chronXyphos:'Hoplites and Monoremes gain attack near enemies. Excludes Helot Levies.',
+ chronPelLeague:'Warships recruit faster; Forts generate gold. Excludes Krypteia.',
+ athEconomicPolicy:'Villagers work 15% faster. Replaces the prior policy.',
+ athNavalPolicy:'Ships cost 15% less and train 20% faster. Replaces prior policy.',
+ athMilitaryPolicy:'Melee troops train faster and earn gold on military kills.',
+ persEconomicTown:'This Town Centre improves nearby villager gathering.',
+ persMilitaryTown:'This Town Centre accelerates nearby military production.',
+ persDefensiveTown:'This Town Centre gains 25% health and two arrows.',
+ eliteImmortal:'Both Immortal weapons gain health and attack.',
+ eliteStrategos:'Strategoi gain health and attack.',
+ eliteHippeus:'Hippeis gain health and attack.',
+ eliteHoplite:'Hoplites gain health and attack.',
+
  gambesons:'+1 pierce armour for the Militia line, Varangian Guards and Fire Lancers.',
  eliteTarkan:'+50 HP, +3 attack, +1 pierce armour, +2 sight and stronger building attacks.',
  eliteFireLancer:'+20 HP, +1 attack, +1 armour and stronger cavalry counters.',
@@ -185,7 +217,7 @@ const TREE_EFFECTS={
  eliteSteppe:'+15 base HP, +3 attack, +1 pierce armour. Trains in 20s before bonuses.',
  eliteLongbowman:'+5 HP, +1 attack, +1 range and +1 pierce armour.',
  sanctity:'Monks and Warrior Priests gain 15 HP.',gath:'Workers gather 25% faster.',carry:'Workers carry 5 more resources.',
- demolitionShip:'Demolition Ships gain HP.',ordonnanceCompanies:'Mounted Crossbowmen cost 40% less gold.',ut2p:'Siege Workshop units move 50% faster.',
+ demolitionShip:'Demolition Rafts become stronger Demolition Ships.',heavyDemolition:'Demolition Ships gain HP, attack, hull armour and blast radius.',ordonnanceCompanies:'Mounted Crossbowmen cost 40% less gold.',ut2p:'Siege Workshop units move 50% faster.',
  ut13p:'Reduces the market fee to 10%.',ut15p:'Hand Cannoneer shots hit units behind the target.',
  ut24:'Turtle Ships gain 1 range and fire extra rockets.',eliteKonnik:'Mounted and dismounted Konniks gain HP and attack.',
  ut38p:'Villagers and Monks use 10% less population.',eliteRatha:'Both Ratha modes gain HP and attack.',
@@ -199,11 +231,15 @@ const TREE_EFFECTS={
  crane:'Builders work 20% faster.',mas:'Increases building health and armour.',arch:'Increases building health and armour.',
  hoardings:'Castles gain '+HOARDINGS_HEALTH+' HP.',fw:'Walls and gates gain 80% more HP.',
  gtow:'Tower weapons gain 3 attack.',keep:'Tower weapons gain 3 attack.',slit:'Towers gain 2 attack.',
+ warHulk:'Upgrades Galleys, Fire Galleys and Hulks to their Castle Age hulls.',carrack:'Upgrades all available third-rank main warships together.',
+ townWatch:'Buildings gain 4 line of sight.',townPatrol:'Buildings gain 4 additional line of sight.',sappers:'Villagers gain 15 anti-building attack and 3 attack against Rams.',coinage:'Tribute fees fall from 30% to 20%.',banking:'Tribute fees are removed.',
+ spies:'Share rival line of sight. Gold cost scales with the foreign workforce.',treason:'Pay 400 gold to mark enemy Kings on your team’s minimap for five seconds.',
+ siphons:'Fire Ships discharge a short-range explosive volley when charged.',incendiaries:'Fire Ships produce a small blast when sunk.',shipwright:'Ships cost 20% less wood and build 50% faster.',
  heatedShot:'Tower weapons, castles and docks deal extra damage to ships.',
  murderHoles:'Towers, castles and bombard towers can fire at point-blank range.',ballistics:'Ranged attacks lead moving targets.',
  devotion:'Increases conversion resistance.',faith:'Further increases conversion resistance.',
  heresy:'Converted units die instead of joining the enemy.',redemption:'Monks can convert eligible buildings and siege.',
- atonement:'Monks can convert enemy monks.',fervor:'Monks and Warrior Priests move 15% faster.',
+ atonement:'Monks and Missionaries can convert enemy religious units.',fervor:'Monks, Missionaries and Warrior Priests move 15% faster.',
  blockPrinting:'Adds 3 conversion range.',illumination:'Monks recover faith faster.',
  theocracy:'Only one monk spends faith on a group conversion.',herbalMedicine:'Garrisoned units heal faster.',
  atkR:'Arrow weapons gain 1 attack and sight. Most also gain 1 range.',
@@ -228,12 +264,13 @@ const TREE_EFFECTS={
  blood:'Eligible mounted units gain 20 HP.',chem:'Unlocks gunpowder units and boosts attack.',
  ut3:'Fire Ships +1 range. Wider Dromon blast. Bombard Towers gain splash.',ut3p:'Cataphracts and Varangian Guards deal 5 damage to enemies near the target.',
  ut4p:'Castles +4 attack, +3 vs infantry and basic rams. Take 25% less bonus damage.',ut5:'Castles gain 3 range. Garrisoned infantry fire extra arrows.',ut5p:'Siege gains melee armour.',
- ut6p:'Castles and towers fire faster. Castles heal nearby allied infantry.',ut7p:'Archers, Crossbowmen and Longships gain 1 attack.',
+ ut6:'Siege units gain 40% of their current maximum health.',ut6p:'Castles and towers fire faster. Castles heal nearby allied infantry.',ut7p:'Archers, Crossbowmen and Longships gain 1 attack.',
  ut8:'Camels and Mamelukes gain 20 HP.',ut10:'Stone Walls, Gates and Watch Towers gain 50% HP.',ut10p:'Chu Ko Nu gain 2 attack and Scorpions gain 4.',
  ut11:'Watch Towers fire two extra arrows.',ut11p:'Trebuchets pack and deploy 4x faster. Reload time falls 25%.',ut12:'Battle Elephants gain 3 attack.',
- ut12p:'Ballista Elephants fire a second bolt.',ut14p:'Monks convert targets faster.',ut16p:'Infantry deal area damage.',
+ ut12p:'Ballista Elephants fire a second bolt.',ut14p:'Monks and Missionaries convert faster; Missionaries gain 1 conversion range.',ut16p:'Infantry deal area damage.',
  ut18:'Train Huskarls at Barracks.',ut18p:'Barracks work twice as fast.',ut19:'Infantry gain 4 attack.',
- ut19p:'Skirmishers gain 1 attack and 1 range.',ut20p:'Eagle Warriors gain 40 HP.',ut21p:'Kamayuks and Slingers gain armour.',
+ ut19p:'Skirmishers gain 1 attack and 1 range.',ut50:'Knight-line attacks trample adjacent enemies.',ut50p:'Varangian Guards periodically throw two axes.',ut51:'Completed fortifications regenerate 500 HP per minute.',ut51p:'Rocket Carts, Grenadiers and Lou Chuans deal extra hostile splash and explode when defeated.',ut52:'Infantry and Skirmishers return 25% of incoming melee damage.',ut52p:'Melee cavalry regenerate health while in close combat.',ut53:'Spearmen and White Feather Guards gain hit points in groups.',ut53p:'Archer-line, War Chariots and Lou Chuans fire more projectiles.',ut54:'Soldiers passively generate food.',ut54p:'Mounted units gain 4 melee armour.',ut55:'Demolition Ships and Fire Archers burn enemy ships and buildings.',ut55p:'Traction Trebuchets and Lou Chuan stone volleys fire two extra shots.',domestication:'New Pastures gain one animal; existing Pastures gain a smaller food supply.',pastoralism:'New Pastures gain two more animals; existing Pastures gain a smaller supply.',transhumance:'New Pastures gain three more animals; existing Pastures gain a smaller supply.',ut49:'Monks gain 1 conversion range and train 33% faster.',ut49p:'Infantry gain armour while massed with nearby infantry.',ut48:'Infantry attack rises as health falls.',ut48p:'Siege and Catapult Galleons attack buildings 40% harder; Mangonels and Catapult Galleons gain 1 range.',ut47:'Champi and Slingers attack 25% faster.',ut47p:'Foot archers and fortifications apply poison damage.',ut46:'Archers, Crossbowmen and Champi move 15% faster.',ut46p:'Slingers gain +1 range and train 50% faster.',ut45:'Bolas Riders, Slingers and Skirmishers deal 30% pass-through damage.',ut45p:'Allied Castle unique units and Bolas Riders cost 15% less.',ut20p:'Eagle Scouts and Warriors gain 40 HP.',ut21p:'Kamayuks, Slingers and Champi gain armour.',
+ eagleWarrior:'Promotes Eagle Scouts: +5 HP, +3 attack and +1 pierce armour.',eliteEagle:'Eagle Warriors gain +5 HP, +2 attack, +1 pierce armour and faster training.',
  ut22p:'Siege attacks cover a wider area.',ut23p:'Scouts, Knights and Camels gain 5 attack.',
  ut24p:'Towers gain 2 range.',ut25p:'Cavalry Archers gain 1 attack and 1 range.',ut26:'Chart terrain under fog. Ship training is 33% faster.',
  ut26p:'Gunpowder shots travel faster and lead moving targets.',
@@ -258,7 +295,7 @@ function treeEffect(item){
  }
  return DS[item.name]||item.name.match(/\(([^)]+)\)$/)?.[1]||'';
 }
-function treeDetail(b,slot){
+function treeDetail(b,slot,civId=typeof S!=='undefined'?S?.civ?.[0]:undefined){
  const count=1+b.units.length+b.research.length;
  if(slot<0||slot>=count)slot=0;
  const item=slot===0?b:slot<=b.units.length?b.units[slot-1]:b.research[slot-1-b.units.length];
@@ -267,7 +304,7 @@ function treeDetail(b,slot){
  const status=item.reason||(slot&&b.reason)||'Unlocked';
  return [
   (slot+1)+'/'+count+'  '+item.name,
-  kind+' · '+AG[item.age].n+' · '+treeCostLabel(item.cost)+timing,
+  kind+' · '+(typeof rulesetAgeName==='function'?rulesetAgeName(civId,item.age):AG[item.age].n)+' · '+treeCostLabel(item.cost)+timing,
   status,kind==='Research'?treeEffect(item):''
  ];
 }
@@ -318,7 +355,7 @@ function objectiveRows(){
  rows.push(
   ['Match status','#f5d27b'],
   ['You: '+CIV[civ[0]].n+'  ·  '+rival+'  ·  Difficulty: '+difficultyName(diff)],
-  ['Age: '+AG[age[0]].n+'  ·  Population '+popOf(0)+'/'+capOf(0)+'  ·  Time '+Math.floor(t/60)+' min'],
+  ['Age: '+(typeof rulesetAgeName==='function'?rulesetAgeName(S?.civ?.[0],age[0]):AG[age[0]].n)+'  ·  Population '+popOf(0)+'/'+capOf(0)+'  ·  Time '+Math.floor(t/60)+' min'],
   ['Units trained '+pl.tr+'  ·  Enemies defeated '+pl.kills+'  ·  Resources gathered '+Math.floor(pl.gath)]
  );
  if(teamN>2){
@@ -655,7 +692,7 @@ function topbar(r){
   idl?CK_HUD_THEME.idle:CK_HUD_THEME.secondary);
  statusChip(l.ageX,l.ageWidth);
  const ageIndex=Array.isArray(S.age)?S.age[0]:0;
- const ageName=(typeof AG!=='undefined'&&AG[ageIndex]?.n)||'Age unavailable';
+ const ageName=typeof rulesetAgeName==='function'?rulesetAgeName(S?.civ?.[0],ageIndex):(typeof AG!=='undefined'&&AG[ageIndex]?.n)||'Age unavailable';
  const ageSize=l.compact?Math.max(10,Math.min(14,(l.ageWidth-18)/(Math.max(1,ageName.length)*.73))):Math.min(19,Math.max(15,l.ageWidth/10));
  tx(hudTopFit(ageName,l.ageWidth-18,ageSize),
   l.ageX+10,l.summaryY,ageSize,CK_HUD_THEME.gold);
@@ -665,7 +702,7 @@ function topbar(r){
  const matchText=hudTopStatus(difficultyName(diff),gs,clock,l.statusWidth-18,matchFont);
  tx(matchText,CW-l.edge-9,l.summaryY,matchFont,CK_HUD_THEME.secondary,'right');
 }
-function researchNameForHud(rs){return rs?.k==='age'?'next age':(TE[rs?.k]?.n||'unknown technology')}
+function researchNameForHud(rs){return rs?.k==='age'?'next age':(typeof romeResearchName==='function'?romeResearchName(rs?.k,0):TE[rs?.k]?.n)||'unknown technology'}
 /* Narrow-view HUD docking: keep selected-unit text above the quick-select
  * row, not behind its buttons or the minimap. Wide Xbox presentation retains
  * the existing layout and exact informational strings. */
@@ -712,7 +749,7 @@ if(!s.length&&S.vp&&S.t<30&&!menu&&!place&&
 if(s.length){
  const a=s[0],building=a.q!=null,queue=Array.isArray(a.q)?a.q:[],def=building&&typeof B[a.k]?.n==='string'?B[a.k]:null;
  if(building){
-  l=`${def?.n||'Building'}  HP ${a.hp|0}/${a.mh||0}`;
+  l=`${def&&typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[a.t])?populationSupportLabel(a.k,a.t):def?.n||'Building'}  HP ${a.hp|0}/${a.mh||0}`;
   if(a.k==='dock'&&a.done)l+=`  Sheltered ${Array.isArray(a.cg)?a.cg.filter(u=>u?.hp>0&&u.ld===a).length:0}/${civilizationGarrisonCapacity(a)}`;
   if(a.done&&queue.length){
    const names=queue.map(q=>q&&U[q.k]?(unitName(q.k,a.t,S,q.mercKipchak)?.[0]||'?'):'?').join('');
@@ -839,7 +876,7 @@ function drawGameOverlays(dt){if(mode==='play'){const[wx,wy]=s2w(cur.x,cur.y);hu
 if(typeof desktopInput==='undefined'||!desktopInput.active){
 X.strokeStyle='#fff';X.lineWidth=3;X.beginPath();X.arc(cur.x,cur.y,12,0,7);X.moveTo(cur.x-20,cur.y);X.lineTo(cur.x+20,cur.y);X.moveTo(cur.x,cur.y-20);X.lineTo(cur.x,cur.y+20);X.stroke();X.lineWidth=1;}
 if(pat&&!(typeof desktopInput!=='undefined'&&desktopInput.active))tx(buttonHint(pat===2?'ATTACK MOVE: A set point, B cancel':pat===3?'FOLLOW: select a friendly target, B cancel':pat===4?'GUARD: select a friendly target, B cancel':pat===5?'WAYPOINT: A add next point, B finish':pat===7?'ATTACK GROUND: A fire, B cancel':pat===8?'GARRISON: A board siege carrier, B cancel':'PATROL: A set point, B cancel'),cur.x+22,cur.y+30,20,'#ffd24a');
-if(h&&!(menu&&menu.rad)&&!cgo&&!vpWheel)tx(h.rl?'Relic':h.q?(B[h.k]?.n||'Building')+(h.t?' (enemy)':'')+' '+(h.hp|0)+'/'+h.mh:h.k in NM&&!U[h.k]?(h.fi?'Fish':h.an?'Deer':h.fm?'Farm':NM[h.k])+' '+(h.amt|0):(h.t?'Enemy ':'')+unitName(h.k,h.t,S,h.mercKipchak)+' '+(h.hp|0)+'/'+mhp(h),cur.x+22,cur.y-14,20,h.t?'#f99':'#fff')}
+if(h&&!(menu&&menu.rad)&&!cgo&&!vpWheel)tx(h.rl?'Relic':h.q?(B[h.k]&&typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[h.t])?populationSupportLabel(h.k,h.t):B[h.k]?.n||'Building')+(h.t?' (enemy)':'')+' '+(h.hp|0)+'/'+h.mh:h.k in NM&&!U[h.k]?(h.whale===1?'Whale':h.fi?'Fish':h.huntKind==='boar'&&h.carcass!==1?'Wild Boar ('+h.huntHp+' HP)':h.huntKind==='deer'&&h.carcass!==1?'Deer ('+h.huntHp+' HP)':h.carcass===1?(S.civ?.[h.preservedBy]===51?'Preserved meat':'Carcass'):h.herdable===1?(h.herdTeam===0?'Your sheep':!S.vs[h.y*W+h.x]?'Sheep':Number.isInteger(h.herdTeam)?(diplomacyRelation(0,h.herdTeam)==='ally'?'Allied sheep':'Rival sheep'):'Wild sheep'):h.an?'Deer':h.pasture?'Pasture':h.fm?'Farm':NM[h.k])+' '+(h.amt|0):(h.t?'Enemy ':'')+unitActorName(h,S)+' '+(h.hp|0)+'/'+mhp(h),cur.x+22,cur.y-14,20,h.t?'#f99':'#fff')}
 else hud();
 if(mode==='pause')drawPause();if(perfHud)drawPerfOverlay(dt);
 if(mode==='end'){const p=S.pl;shade(S.over==='win'?(cmp?'MISSION COMPLETE':'VICTORY'):S.over==='draw'?'DRAW':'DEFEAT',[...(S.why?[S.why]:[]),`Time ${(S.t/60|0)}:${String(S.t%60|0).padStart(2,'0')}   Units trained ${p.tr}   Enemies defeated ${p.kills}`,`Buildings built ${p.bl}   Resources gathered ${p.gath|0}`],cmp?(S.over==='win'?(nextCampaignMission(cmp.i)!==null?'A Next mission    B Mission list':'A Mission list    B Main menu'):'A Retry mission    B Mission list'):(window.CK_NET&&window.CK_NET.snapshot().roomCode?'A or B: leave multiplayer and return to title':'A Play again    B Main menu'),S.over==='win'?'#9ae6b4':S.over==='draw'?'#f2d28a':'#f99')}if(window.CK_NET&&(mode==='play'||mode==='pause'))window.CK_NET.drawMatchStatus()}

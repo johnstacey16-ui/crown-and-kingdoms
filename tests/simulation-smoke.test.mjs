@@ -52,13 +52,19 @@ globalThis.__CK_TEST__ = {
     }
     const causewayRecon={waypoint:0,orders:0};
     // Budget a paid reserve for casualties during the final ford raid.
-    const plan = index === 0 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'lumber', count: 1 }, { kind: 'bar', count: 1 }], villagers: 10, soldiers: 4, ages: 1 } : index === 1 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 10, ages: 1 } : index === 2 ? { buildings: [{ kind: 'lumber', count: 1 }, { kind: 'mill', count: 1 }, { kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }], villagers: 0, soldiers: 4, ages: 2 } : index === 3 ? { buildings: [{ kind: 'monastery', count: 1 }], villagers: 0, soldiers: 0, ages: 2 } : index === 11 ? { buildings: [{ kind: 'monastery', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }], villagers: 8, soldiers: 0, ages: 2, units: { mon: 2, mil: 8, arc: 8 } } : index === 4 ? { buildings: [], villagers: 0, soldiers: 0, ages: 2, units: { ram: 1 }, attack: true } : index === 8 ? { buildings: [{ kind: 'house', count: 4 }, { kind: 'bar', count: 1 }, { kind: 'siege', count: 1 }], villagers: 0, soldiers: 0, ages: 2, units: { ram: 4 }, attack: true } : index === 9 ? { buildings: [{ kind: 'house', count: 5 }, { kind: 'bar', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'market', count: 1 }, { kind: 'stable', count: 1 }], villagers: 12, soldiers: 0, ages: 2, units: { ram: 4, xbow: 10, knight: 5 }, attack: true } : index === 5 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'house', count: 4 }], villagers: 10, soldiers: 0, ages: 2, units: { ram: 3, spear: 8, skirm: 6 }, attack: true } : index === 6 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'tower', count: 1 }, { kind: 'house', count: 3 }], villagers: 8, soldiers: 0, ages: 1, units: { spear: 6, skirm: 10 } } : index === 7 ? { buildings: [{ kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 4, ages: 1 } : index === 12 ? { buildings: [{ kind: 'dock', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }], villagers: 10, soldiers: 0, ages: 2, units: { fire: 2, gal: 4, ram: 2, spear: 8, skirm: 5 }, attack: true } : index === 10 ? { buildings: [{ kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 4, ages: 1 } : index === 13 ? { buildings: [{ kind: 'monastery', count: 1 }, { kind: 'siege', count: 1 }], villagers: 0, soldiers: 0, ages: 2, units: { ram: 2, gal: 3 }, attack: true } : index === 14 ? { buildings: [{ kind: 'siege', count: 1 }, { kind: 'univ', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'stable', count: 1 }], villagers: 8, soldiers: 0, ages: 3, units: { bomb: 2, ram: 2, knight: 5, xbow: 8, spear: 6 }, attack: true } : index === 15 ? { buildings: [{ kind: 'tower', count: 2 }, { kind: 'wall', count: 6 }], villagers: 0, soldiers: 0, ages: 2 } : index === 16 ? { buildings: [{ kind: 'dock', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }, { kind: 'market', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }], villagers: 10, soldiers: 0, ages: 2, units: { gal: 3, ram: 3, spear: 8, skirm: 5 }, attack: true } : index === 17 ? { buildings: [{ kind: 'castle', count: 2 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'stable', count: 1 }], villagers: 12, soldiers: 0, ages: 3, units: { treb: 3, bomb: 2, knight: 8, xbow: 12, spear: 10 }, attack: true } : index === 18 ? { buildings: [{ kind: 'house', count: 3 }, { kind: 'bar', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'house', count: 4 }], villagers: 0, soldiers: 24, ages: 1 } : null;
+    const plan = index === 0 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'lumber', count: 1 }, { kind: 'bar', count: 1 }], villagers: 10, soldiers: 4, ages: 1 } : index === 1 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 10, ages: 1 } : index === 2 ? { buildings: [{ kind: 'lumber', count: 1 }, { kind: 'mill', count: 1 }, { kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }], villagers: 0, soldiers: 4, ages: 2 } : index === 3 ? { buildings: [{ kind: 'monastery', count: 1 }], villagers: 0, soldiers: 0, ages: 2 } : index === 11 ? { buildings: [{ kind: 'monastery', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }], villagers: 8, soldiers: 0, ages: 2, units: { mon: 2, mil: 8, arc: 8 } } : index === 4 ? { buildings: [], villagers: 0, soldiers: 0, ages: 2, units: { ram: 1 }, attack: true } : index === 8 ? { buildings: [{ kind: 'house', count: 4 }, { kind: 'bar', count: 1 }, { kind: 'siege', count: 1 }], villagers: 0, soldiers: 0, ages: 2, units: { ram: 4 }, attack: true } : index === 9 ? { buildings: [{ kind: 'house', count: 5 }, { kind: 'bar', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'market', count: 1 }, { kind: 'stable', count: 1 }], villagers: 12, soldiers: 0, ages: 2, units: { ram: 4, xbow: 10, knight: 5 }, attack: true } : index === 5 ? { buildings: [{ kind: 'house', count: 2 }, { kind: 'bar', count: 1 }, { kind: 'stable', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'house', count: 5 }], villagers: 14, soldiers: 0, ages: 2, units: { knight: 6, ram: 3, spear: 5, xbow: 6 }, attack: true } : index === 6 ? { buildings: [{ kind: 'house', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'tower', count: 1 }, { kind: 'house', count: 3 }], villagers: 8, soldiers: 0, ages: 1, units: { spear: 6, skirm: 10 } } : index === 7 ? { buildings: [{ kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 4, ages: 1 } : index === 12 ? { buildings: [{ kind: 'dock', count: 1 }, { kind: 'bar', count: 1 }, { kind: 'market', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }], villagers: 14, soldiers: 0, ages: 2, units: { fire: 3, gal: 4, ram: 2, spear: 8, skirm: 5 }, attack: true } : index === 10 ? { buildings: [{ kind: 'market', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }], villagers: 0, soldiers: 4, ages: 1 } : index === 13 ? { buildings: [{ kind: 'monastery', count: 1 }, { kind: 'siege', count: 1 }], villagers: 0, soldiers: 0, ages: 2, units: { ram: 2, gal: 3 }, attack: true } : index === 14 ? { buildings: [{ kind: 'siege', count: 1 }, { kind: 'univ', count: 1 }, { kind: 'market', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'stable', count: 1 }], villagers: 14, soldiers: 0, ages: 3, units: { bomb: 2, treb: 3, ram: 2, knight: 6, xbow: 10, spear: 8 }, attack: true } : index === 15 ? { buildings: [{ kind: 'tower', count: 2 }, { kind: 'wall', count: 6 }], villagers: 0, soldiers: 0, ages: 2 } : index === 16 ? { buildings: [{ kind: 'dock', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'bar', count: 1 }, { kind: 'market', count: 1 }, { kind: 'siege', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'smith', count: 1 }], villagers: 18, soldiers: 0, ages: 2, units: { gal: 3, ram: 4, spear: 10, skirm: 6 }, attack: true } : index === 17 ? { buildings: [{ kind: 'castle', count: 2 }, { kind: 'siege', count: 1 }, { kind: 'market', count: 1 }, { kind: 'rng', count: 1 }, { kind: 'stable', count: 1 }], villagers: 16, soldiers: 0, ages: 3, units: { treb: 4, bomb: 2, knight: 10, xbow: 14, spear: 12 }, attack: true } : index === 18 ? { buildings: [{ kind: 'house', count: 3 }, { kind: 'bar', count: 1 }, { kind: 'tower', count: 2 }, { kind: 'house', count: 4 }], villagers: 0, soldiers: 24, ages: 1 } : index === 19 ? {buildings:[{kind:'settlement',count:1},{kind:'house',count:6},{kind:'bar',count:1},{kind:'rng',count:1}],villagers:8,soldiers:0,ages:2,units:{kona:5,bolas:5,champi:8,slinger:6}} : index === 20 ? {buildings:[{kind:'monastery',count:1},{kind:'house',count:6},{kind:'bar',count:1},{kind:'rng',count:1}],villagers:9,soldiers:0,ages:2,units:{mon:3,templeGuard:5,guecha:5,champi:8,slinger:7}} : index === 21 ? {buildings:[{kind:'bar',count:1},{kind:'siege',count:1},{kind:'bar',count:2},{kind:'siege',count:2},{kind:'settlement',count:1},{kind:'market',count:1},{kind:'house',count:12}],villagers:20,soldiers:0,ages:2,units:{ram:6,ibirapema:9,blackwood:11,champi:6,spear:6},attack:true} : index === 22 ? {buildings:[{kind:'dock',count:2},{kind:'house',count:9}],villagers:10,soldiers:0,ages:2,units:{longship:6,jomsviking:5,fish:3}} : index===23 ? {buildings:[{kind:'dock',count:1},{kind:'tower',count:2},{kind:'house',count:9}],villagers:12,soldiers:0,ages:2,units:{longship:6,hearth:5,fire:3}} : index===24 ? {buildings:[{kind:'bar',count:1},{kind:'stable',count:1},{kind:'siege',count:1},{kind:'house',count:12}],villagers:14,soldiers:0,ages:3,units:{treb:3,ram:4,jarl:5,varangian:9,knight:9,spear:6},attack:true} : index===25 ? {buildings:[{kind:'mill',count:1},{kind:'lumber',count:1},{kind:'bar',count:1},{kind:'rng',count:1},{kind:'house',count:10}],villagers:12,soldiers:0,ages:2,units:{tigerCav:5,xianbei:5,spear:7,arc:6}} : index===26 ? {buildings:[{kind:'bar',count:1},{kind:'siege',count:1},{kind:'house',count:12}],villagers:14,soldiers:0,ages:3,units:{whiteFeather:5,liuBei:1,tractionTreb:3,warChariot:5,jian:6,spear:8},attack:true} : index===27 ? {buildings:[{kind:'dock',count:2},{kind:'house',count:10}],villagers:13,soldiers:0,ages:3,units:{louChuan:4,fireArcher:5,sunJian:1,gal:5,fire:4}} : null;
     if (!plan) throw new Error('No scripted-player plan exists for campaign mission ' + (index + 1));
     const tc = S.bs.find(building => building.t === 0 && building.k === 'tc' && building.done && building.hp > 0);
     if (!tc) throw new Error('Campaign bot requires a live Town Centre');
     // Reissuing a bot decision must not erase harvested cargo, a return trip
     // or a working route. Resource switching follows ordinary manual semantics.
     const assignResource = (unit, kind) => {
+      if(index===16||index===21){
+        if(unit.o==='g'&&unit.ct===kind&&unit.tg?.amt>0&&Math.hypot(unit.tg.x-tc.x,unit.tg.y-tc.y)<28)return true;
+        const nodes=S.nodes.filter(n=>n&&n.k===kind&&n.amt>0&&canGatherResource(unit.k,n)&&Math.hypot(n.x-tc.x,n.y-tc.y)<28&&S.ex[n.y*W+n.x]&&resourceHasWorksite(unit,n)).sort((a,b)=>Math.hypot(a.x-unit.x,a.y-unit.y)-Math.hypot(b.x-unit.x,b.y-unit.y));
+        for(const node of nodes.slice(0,18)){const route=path(unit,goalNear(node,1));if(route){orderResourceWork(unit,node,route);return true}}
+        return false;
+      }
       if (unit.o === 'g' && unit.ct === kind && unit.tg?.amt > 0) return true;
       const node = S.nodes.filter(n => n && n.k === kind && n.amt > 0)
         .sort((a, b) => Math.hypot(a.x - unit.x, a.y - unit.y) - Math.hypot(b.x - unit.x, b.y - unit.y))[0];
@@ -94,7 +100,7 @@ globalThis.__CK_TEST__ = {
     const goldenCoastProgress=[];
     const redwaterProgress=[];
     const ironPassProgress=[];
-    let ironEscortIssued=false;
+    let riverAssault=false,riverSiegeOrders=0;const riverProgress=[];const arsenalProgress=[];let arsenalAssault=false;const arsenalReserve=new Set();let arsenalBarrageOrders=0;let oathAssault=false;const oathHomeGuard=new Set();let oathGuardAssigned=false;let northFishingWorked=false,northNavalOrders=0;let ironEscortIssued=false;let forestAssaultStarted=false,forestGuardAssigned=false,forestTradeAt=-100,forestStaging=null;const forestHomeGuards=new Set(),forestProgress=[];
     const frontierProgress=[];
     const reliquaryProgress=[];
     const relicRoadProgress=[];
@@ -108,11 +114,11 @@ globalThis.__CK_TEST__ = {
     const crownHomeGuardIds=new Set();
     let trainingGate = null;
     let peakRanged=0,peakVillagers=0;
-    let goldenCoastAssaultStarted=false,causewayAssaultStarted=false,ashfordAssaultStarted=false;
+    let goldenCoastNavalSortie=false,goldenCoastAssaultStarted=false,causewayAssaultStarted=false,ashfordAssaultStarted=false;
     let goldenCoastHomeReserveAssigned=false,goldenCoastStaging=null,goldenCoastCapitalBreach=false;const goldenCoastHomeGuardIds=new Set();
     let causewayHomeReserveAssigned=false;const causewayHomeGuardIds=new Set();
     let tidewatchAssaultStarted=false,straitAssaultStarted=false,tidewatchHomeAssigned=false;
-    const tidewatchHomeGuards=new Set();let greywatchLastTrade=-100,causewayLastTrade=-100;
+    const tidewatchHomeGuards=new Set();let greywatchLastTrade=-100,causewayLastTrade=-100,coastLastTrade=-100,tidewatchLastTrade=-100,crownLastTrade=-100;
     let greywatchAssaultStarted=false,greywatchOrders=0,greywatchOrdersAfterRamLoss=0,greywatchPeakRams=0,greywatchWorkshopCompleted=false,greywatchGuardOrders=0,greywatchAssaultTime=null;
 
 
@@ -120,6 +126,103 @@ globalThis.__CK_TEST__ = {
       // Bot decisions run once per simulated second; simulation still runs at 30 Hz.
       if(tick%30===0){
       if(index===16)campaignScoutCauseway(causewayRecon);
+      if(index===27){
+        assignMiners('w',5,1400);assignMiners('g',4,1200);
+        const castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done&&b.hp>0&&!b.rs&&!b.q.length);if(castle&&!S.tech[0].ut55)research(castle,'ut55');
+        const dock=S.bs.find(b=>b.t===0&&b.k==='dock'&&b.done&&b.hp>0)||tc,blockade=S.bs.find(b=>b.netId===cmp.d.riverDockId&&b.hp>0);
+        const fleet=aliveUnits(0).filter(u=>U[u.k]?.sh&&U[u.k]?.dmg>0&&!u.ld),enemies=aliveUnits(1).filter(u=>U[u.k]?.sh&&U[u.k]?.dmg>0&&!u.ld);
+        if(aliveUnits(0,'louChuan').length>=2&&fleet.length>=6&&cb('dock'))riverAssault=true;
+        for(const ship of fleet){
+          const local=enemies.filter(e=>riverAssault||Math.hypot(e.x-dock.x-dock.s/2,e.y-dock.y-dock.s/2)<24||Math.hypot(e.x-ship.x,e.y-ship.y)<12);
+          const target=riverAssault&&ship.k==='louChuan'&&blockade?blockade:local.sort((a,b)=>d2(ship.x,ship.y,a)-d2(ship.x,ship.y,b)).find(e=>path(ship,goalNear(e,U[ship.k].rng||1)));
+          if(target&&(ship.o!=='a'||ship.tg!==target)){ship.o='a';ship.tg=target;ship.p=[];ship.rp=0;if(target===blockade)riverSiegeOrders++}
+          else if(!target&&!riverAssault&&dock.k==='dock'&&ship.o!=='G'){ship.o='G';ship.tg=dock;ship.guardTarget=null;ship.p=[];ship.rp=0}
+        }
+        for(const u of aliveUnits(0).filter(u=>['spear','jian','fireArcher','sunJian'].includes(u.k)&&!u.ld))if(u.o==='i'){u.o='G';u.tg=dock;u.guardTarget=null;u.p=[];u.rp=0}
+      }
+      if(index===26){
+        assignMiners('w',5,1300);assignMiners('g',5,1400);
+        const castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done&&b.hp>0&&!b.rs&&!b.q.length);if(castle&&!S.tech[0].ut53p)research(castle,'ut53p');
+        const chariots=aliveUnits(0,'warChariot').filter(u=>u.chariotMode!=='barrage'&&!u.ld);if(chariots.length&&orderChariotMode(chariots,'barrage',0))arsenalBarrageOrders+=chariots.length;
+        for(const kind of ['whiteFeather','warChariot','liuBei']){const target=kind==='whiteFeather'?3:kind==='warChariot'?2:1,count=aliveUnits(0,kind).filter(u=>arsenalReserve.has(u.netId)).length;for(const u of aliveUnits(0,kind).filter(u=>!arsenalReserve.has(u.netId)).slice(0,Math.max(0,target-count))){arsenalReserve.add(u.netId);u.o='G';u.tg=tc;u.guardTarget=null;u.p=[];u.rp=0}}
+        if(S.tech[0].ut53p&&aliveUnits(0,'liuBei').length&&aliveUnits(0,'tractionTreb').length>=2&&aliveUnits(0,'warChariot').length>=3&&cmil(0)>=20)arsenalAssault=true;
+      }
+      if(index===25){
+        assignMiners('w',4,1000);assignMiners('g',3,800);
+        for(const [kind,key] of [['castle','ut54'],['mill','coll'],['lumber','axe']]){const b=S.bs.find(b=>b.t===0&&b.k===kind&&b.done&&b.hp>0&&!b.rs&&!b.q.length);if(b&&!S.tech[0][key])research(b,key)}
+        const granary=S.bs.find(b=>b.t===0&&b.k==='mill'&&b.done&&b.hp>0)||tc;
+        for(const u of aliveUnits(0).filter(u=>['tigerCav','xianbei','spear','arc','knight'].includes(u.k)&&!u.ld))if(u.o==='i'){u.o='G';u.tg=granary;u.guardTarget=null;u.p=[];u.rp=0}
+      }
+      if(index===24){
+        assignMiners('w',5,1400);assignMiners('g',4,1400);
+        const castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done&&b.hp>0&&!b.rs&&!b.q.length);
+        if(castle){if(!S.tech[0].ut50)research(castle,'ut50');else if(!S.tech[0].ut50p)research(castle,'ut50p')}
+        if(!oathGuardAssigned){for(const u of [...aliveUnits(0,'spear').slice(0,3),...aliveUnits(0,'xbow').slice(0,3)]){oathHomeGuard.add(u.netId);u.o='G';u.tg=tc;u.guardTarget=null;u.p=[];u.rp=0}oathGuardAssigned=true}
+        for(const kind of ['jarl','varangian']){const count=aliveUnits(0,kind).filter(u=>oathHomeGuard.has(u.netId)).length;for(const u of aliveUnits(0,kind).filter(u=>!oathHomeGuard.has(u.netId)).slice(0,Math.max(0,3-count))){oathHomeGuard.add(u.netId);u.o='G';u.tg=tc;u.guardTarget=null;u.p=[];u.rp=0}}
+        if(S.tech[0].ut50&&S.tech[0].ut50p&&aliveUnits(0,'treb').length>=2&&aliveUnits(0,'ram').length>=2&&cmil(0)>=23)oathAssault=true;
+      }
+      if(index===23){
+        assignMiners('w',5,1300);assignMiners('g',3,900);
+        const dock=campaignBeaconHarbour()||tc,cogs=aliveUnits(0,'cog').filter(u=>u.campaignConvoy==='beacon-passage'&&!cmp.d.beaconDelivered?.includes(u.netId));
+        const fleet=aliveUnits(0).filter(u=>U[u.k]?.sh&&U[u.k]?.dmg>0&&!u.ld),enemies=aliveUnits(1).filter(u=>U[u.k]?.sh&&U[u.k]?.dmg>0&&!u.ld);
+        for(const ship of fleet){
+          const target=enemies.slice().sort((a,b)=>{const dist=e=>cogs.length?Math.min(...cogs.map(c=>d2(c.x,c.y,e))):d2(ship.x,ship.y,e);return dist(a)-dist(b)}).find(e=>path(ship,goalNear(e,U[ship.k].rng||1)));
+          if(target){if(ship.o!=='a'||ship.tg!==target){ship.o='a';ship.tg=target;ship.p=[];ship.rp=0}}
+          else if(cogs.length&&ship.o!=='G'){ship.o='G';ship.tg=cogs[0];ship.guardTarget=null;ship.p=[];ship.rp=0}
+        }
+        for(const u of aliveUnits(0).filter(u=>['spear','arc','hearth'].includes(u.k)&&!u.ld))if(u.o==='i'){u.o='G';u.tg=dock;u.guardTarget=null;u.p=[];u.rp=0}
+      }
+      if(index===22){
+        assignMiners('w',4,1300);assignMiners('g',3,850);
+        const dock=S.bs.find(b=>b.t===0&&b.k==='dock'&&b.done&&b.hp>0)||tc;
+        const enemyShips=aliveUnits(1).filter(u=>U[u.k]?.sh&&U[u.k]?.dmg>0&&!u.ld);
+        const fleet=aliveUnits(0).filter(u=>U[u.k]?.sh&&U[u.k]?.dmg>0&&!u.ld);
+        for(const ship of fleet){
+          const hostile=enemyShips.filter(e=>path(ship,goalNear(e,U[ship.k].rng||1))).sort((a,b)=>d2(ship.x,ship.y,a)-d2(ship.x,ship.y,b))[0];
+          if(hostile&&(ship.o!=='a'||ship.tg!==hostile)){ship.o='a';ship.tg=hostile;ship.p=[];ship.rp=0;northNavalOrders++}
+        }
+        for(const f of aliveUnits(0,'fish')){
+          if(f.car>0&&f.ct==='f')northFishingWorked=true;
+          if(f.o!=='i')continue;
+          const fish=S.nodes.filter(n=>n.fi&&n.k==='f'&&n.amt>0&&S.ex[n.y*W+n.x]&&(!n.trap||n.t===0)).sort((a,b)=>d2(f.x,f.y,a)-d2(f.x,f.y,b));
+          for(const n of fish.slice(0,12)){const route=path(f,goalNear(n,1));if(route){orderResourceWork(f,n,route);break}}
+        }
+        for(const u of aliveUnits(0).filter(u=>['spear','arc','jomsviking'].includes(u.k)&&!u.ld))if(u.o==='i'){u.o='G';u.tg=dock;u.guardTarget=null;u.p=[];u.rp=0}
+      }
+      if(index===21){
+        assignMiners('w',5,1100);assignMiners('g',6,1000);
+        if(S.res[0].f<500){const worker=aliveUnits(0,'vil').find(u=>u.o==='g'&&u.ct!=='f'&&!u.car&&!u.ret);if(worker&&aliveUnits(0,'vil').filter(u=>u.o==='g'&&u.ct==='f').length<8)assignFood(worker)}
+        for(const kind of ['blackwood','ibirapema']){const reserves=aliveUnits(0,kind).filter(u=>forestHomeGuards.has(u.netId));for(const u of aliveUnits(0,kind).filter(u=>!forestHomeGuards.has(u.netId)).slice(0,Math.max(0,3-reserves.length))){forestHomeGuards.add(u.netId);u.o='G';u.tg=tc;u.guardTarget=null;u.p=[];u.rp=0}}
+        if(cb('market')&&S.t-forestTradeAt>=16){
+          if(S.res[0].g<350&&S.res[0].s>=180&&trade(0,'s','sell'))forestTradeAt=S.t;
+          else if(S.res[0].g<350&&S.res[0].w>=500&&trade(0,'w','sell'))forestTradeAt=S.t;
+          else if(S.res[0].g<350&&S.res[0].f>=180&&trade(0,'f','sell'))forestTradeAt=S.t;
+          else if(S.res[0].w<300&&S.res[0].g>=260&&trade(0,'w','buy'))forestTradeAt=S.t;
+        }
+        if(!forestGuardAssigned){
+          const guard=[...aliveUnits(0,'champi').slice(0,2),...aliveUnits(0,'slinger').slice(0,2),...aliveUnits(0,'spear').slice(0,2)];
+          for(const u of guard){forestHomeGuards.add(u.netId);u.o='G';u.tg=tc;u.guardTarget=null;u.p=[];u.rp=0}
+          forestGuardAssigned=true;
+        }
+      }
+      if(index===20){
+        assignMiners('w',3,700);assignMiners('g',3,700);
+        const sanctuary=S.bs.find(b=>b.t===0&&b.k==='monastery'&&b.done&&b.hp>0)||tc;
+        const monks=aliveUnits(0,'mon').filter(u=>!u.ld);
+        const escort=aliveUnits(0).filter(u=>['champi','slinger','templeGuard','guecha'].includes(u.k)&&!u.ld);
+        escort.forEach((u,i)=>{
+          if(u.o!=='i')return;
+          const target=i<Math.floor(escort.length/2)&&monks.length?monks[i%monks.length]:sanctuary;
+          u.o='G';u.tg=target;u.guardTarget=null;u.p=[];u.rp=0;
+        });
+      }
+      if(index===19){
+        assignMiners('w',3,650);assignMiners('g',3,550);
+        const shelter=S.bs.find(b=>b.t===0&&b.k==='settlement'&&b.done&&b.hp>0)||tc;
+        for(const u of aliveUnits(0).filter(u=>['kona','bolas','champi','slinger'].includes(u.k)&&!u.ld&&u.o==='i')){
+          u.o='G';u.tg=shelter;u.guardTarget=null;u.p=[];u.rp=0;
+        }
+      }
       if(index===14&&!tidewatchHomeAssigned){
         // A real garrison must defend Tidewatch's Town Centre while the
         // Bombards and Rams attack the hostile Castle across the road.
@@ -161,6 +264,7 @@ globalThis.__CK_TEST__ = {
       const causewayFleetSecure=index===16&&!!cmp.d.dock&&aliveUnits(0,'gal').length>=3;
       if(index===12&&!cb('dock')&&!coastFleetSecure)placeBuilding('dock',1);
       else if(index===12&&cb('dock')&&!cb('bar'))placeBuilding('bar',1);
+      else if(index===12&&cb('bar')&&!cb('market'))placeBuilding('market',1);
       else if(index===12&&cb('bar')&&!cb('siege'))placeBuilding('siege',1);
       else if(index===16&&!cb('dock')&&!causewayFleetSecure)placeBuilding('dock',1);
       else for (const entry of plan.buildings) {
@@ -169,7 +273,7 @@ globalThis.__CK_TEST__ = {
         if (existing < entry.count) placeBuilding(entry.kind, entry.count);
       }
       if (S.age[0] < plan.ages && !tc.rs) research(tc, 'age');
-      if (index === 3 || index === 11 || index === 13) {
+      if (index === 3 || index === 11 || index === 13 || index === 20) {
         const monks = S.us.filter(unit => unit && unit.t === 0 && unit.k === 'mon' && unit.hp > 0 && !unit.ld);
         const reserved = new Set(monks.filter(unit => unit.o === 'r' && unit.tg && !unit.rel && !unit.tg.c && !unit.tg.m).map(unit => unit.tg));
         for (const monk of monks) {
@@ -292,24 +396,35 @@ globalThis.__CK_TEST__ = {
       // Regicide's final assault must pay for Castle Age, a Siege Workshop,
       // rams and escort. Train the economy through ordinary worker gathering.
       if(index===5){
-        assignMiners('w',3,500);
-        assignMiners('g',2,300);
+        assignMiners('w',4,700);
+        assignMiners('g',4,900);
       }
       // Greywatch must fund its replacements and muster a paid escort, rather
       // than send the fast cavalry ahead of two unsupported starting rams.
       if(index===12){
         // Keep an actual ten-worker economy supporting navy and land siege.
-        assignMiners('w',4,1400);assignMiners('g',2,850);
+        assignMiners('w',6,1600);assignMiners('g',3,1000);
+        if(cb('market')&&S.t-coastLastTrade>=16){
+          if(S.res[0].w<250&&S.res[0].g>=170&&trade(0,'w','buy'))coastLastTrade=S.t;
+          else if(S.res[0].g<150&&S.res[0].f>=250&&trade(0,'f','sell'))coastLastTrade=S.t;
+        }
+        const dock=S.bs.find(b=>b.t===0&&b.k==='dock'&&b.done&&b.hp>0);
+        if(dock&&!S.tech[0].warHulk&&!dock.rs&&!dock.q.length&&aliveUnits(0,'fire').length>=1)research(dock,'warHulk');
       }
       if(index===17){assignMiners('w',4,2000);assignMiners('g',2,1800)}
       if(index===16){
         // Gold is plentiful but timber becomes scarce once the Dock and
         // stone defences are funded. Buy wood from a real completed Market.
-        assignMiners('w',5,1500);assignMiners('g',2,950);
+        assignMiners('w',6,1500);assignMiners('g',4,950);
+        const smith=S.bs.find(b=>b.t===0&&b.k==='smith'&&b.done&&b.hp>0);
+        if(smith&&!smith.rs){for(const k of ['armI','armR','forging','atkR','armI2','bodkin'])if(!S.tech[0][k]&&rsOf(smith).includes(k)&&research(smith,k))break;}
+
         if(cb('market')&&S.t-causewayLastTrade>=16){
           // Supply successive genuine Rams by converting food to gold and
           // gold to timber through the same paid Market trade as a human.
-          if(S.res[0].g<320&&S.res[0].f>=180){
+          if(S.res[0].g<320&&S.res[0].s>=180){
+            if(trade(0,'s','sell'))causewayLastTrade=S.t;
+          }else if(S.res[0].g<320&&S.res[0].f>=180){
             if(trade(0,'f','sell'))causewayLastTrade=S.t;
           }else if(S.res[0].w<270&&S.res[0].g>=Math.round(S.px[0].w*1.3)+100){
             if(trade(0,'w','buy'))causewayLastTrade=S.t;
@@ -323,7 +438,12 @@ globalThis.__CK_TEST__ = {
           const labour=aliveUnits(0,'vil').filter(v=>!v.ld&&v.o!=='b'&&v.o!=='B'&&v.car===0).slice(0,2);
           for(const v of labour){v.o='b';v.tg=tc;v.p=[];v.rp=0}
         }
-        assignMiners('w',4,650);assignMiners('g',3,500);
+        assignMiners('w',6,1000);assignMiners('g',4,1000);
+        if(cb('market')&&S.t-tidewatchLastTrade>=16){
+          if(S.res[0].g<350&&S.res[0].s>=180&&trade(0,'s','sell'))tidewatchLastTrade=S.t;
+          else if(S.res[0].w<250&&S.res[0].g>=220&&trade(0,'w','buy'))tidewatchLastTrade=S.t;
+          else if(S.res[0].g<200&&S.res[0].f>=350&&trade(0,'f','sell'))tidewatchLastTrade=S.t;
+        }
         // Bombard Cannons require completed Chemistry, not merely Imperial
         // Age. Build the real Blacksmith/University prerequisites and pay
         // for the technology before queueing the two mandatory Bombards.
@@ -335,8 +455,13 @@ globalThis.__CK_TEST__ = {
         if(range&&!range.rs&&!S.tech[0].xbow)research(range,'xbow');
         // Replace destroyed siege using gathered resources, not free grants.
         // The assault exhausts its starting wood/gold after enemy waves.
-        assignMiners('g',4,650);
-        assignMiners('w',4,550);
+        assignMiners('g',5,1050);
+        assignMiners('w',6,1100);
+        if(cb('market')&&S.t-crownLastTrade>=16){
+          if(S.res[0].g<350&&S.res[0].s>=180&&trade(0,'s','sell'))crownLastTrade=S.t;
+          else if(S.res[0].w<250&&S.res[0].g>=220&&trade(0,'w','buy'))crownLastTrade=S.t;
+          else if(S.res[0].g<200&&S.res[0].f>=350&&trade(0,'f','sell'))crownLastTrade=S.t;
+        }
       }
       if(index===10&&cb('market')>=1&&cb('tower')>=2&&S.t>=300&&!cmp.d.roadsupply){
         // Pay through the game's actual market when late mining cannot
@@ -373,16 +498,21 @@ globalThis.__CK_TEST__ = {
         }
       }
       for (const [unitKind, targetCount] of Object.entries(plan.units || {})) {
-        if(index===12&&cmp.d.blockade&&aliveUnits(1,'gal').length===0&&['gal','fire'].includes(unitKind))continue;
+        if(index===12&&cmp.d.blockade&&aliveUnits(1,'gal').length===0&&unitKind==='fire')continue;
+        if(index===12&&!S.tech[0].warHulk&&aliveUnits(0,'fire').length>=1&&['fire','gal'].includes(unitKind))continue;
         // The completed blockade stops sea reinforcements; conserve actual
         // player resources for the Siege Workshop and land replacements.
         if(index===5&&S.age[0]<2)continue; // Save the real 800 food and 200 gold for Castle Age before siege training.
+        if(index===27&&['sunJian','fireArcher'].includes(unitKind)&&!S.tech[0].ut55)continue;
+        if(index===26&&['liuBei','tractionTreb','whiteFeather'].includes(unitKind)&&!S.tech[0].ut53p)continue;
+        if(index===25&&unitKind==='tigerCav'&&!S.tech[0].ut54)continue;
+        if(index===24&&['treb','jarl'].includes(unitKind)&&!(S.tech[0].ut50&&S.tech[0].ut50p))continue;
         if (U[unitKind] && U[unitKind].age > S.age[0]) { trainingGate = unitKind + ' requires age ' + U[unitKind].age; continue; }
         if(index===16&&['spear','skirm'].includes(unitKind)&&S.res[0].w<300&&
           cmp.d.castle===1)continue; // Final assault saves its real wood for Ram replacements.
         const live = S.us.filter(unit => unit && unit.t === 0 && unit.k === unitKind && unit.hp > 0).length;
-        const producer = S.bs.find(building => building.t === 0 && building.done && building.hp > 0 && Array.isArray(B[building.k].tr) && B[building.k].tr.includes(unitKind));
-        const queued = producer ? producer.q.filter(queue => queue.k === unitKind).length : 0;
+        const producer = (index>=21?S.bs.slice().sort((a,b)=>a.q.length-b.q.length):S.bs).find(building => building.t === 0 && building.done && building.hp > 0 && (index>=19?trOf(building).includes(unitKind):Array.isArray(B[building.k].tr)&&B[building.k].tr.includes(unitKind)));
+        const queued = index>=21?S.bs.filter(b=>b.t===0&&b.hp>0).reduce((n,b)=>n+b.q.filter(q=>q.k===unitKind).length,0):producer ? producer.q.filter(queue => queue.k === unitKind).length : 0;
         if (producer && live + queued < targetCount && producer.q.length < 5) train(producer, unitKind);
       }
       // The mainland army must reach a legal coastal staging cell while
@@ -410,21 +540,55 @@ globalThis.__CK_TEST__ = {
           }
         }
       }
-      // Give real attack orders to the starting navy immediately. Waiting for
-      // the land Workshop previously left three War Galleys motionless.
+      // The first two galleys are an escort, not a scouting suicide squad.
+      // Defend the home harbour until the real Fire Ships and paid medium
+      // hull upgrade arrive, then concentrate on one reachable enemy ship.
       if(index===12){
+        const ships=aliveUnits(0).filter(u=>U[u.k].sh&&U[u.k].dmg>0&&!u.ld);
         const hostileShips=aliveUnits(1,'gal').filter(u=>!u.ld);
         const hostileDock=S.bs.find(b=>b&&b.t===1&&b.k==='dock'&&b.hp>0);
-        for(const ship of aliveUnits(0).filter(u=>U[u.k].sh&&U[u.k].dmg>0&&!u.ld)){
-          const target=hostileShips.slice().sort((a,b)=>
-            Math.hypot(a.x-ship.x,a.y-ship.y)-Math.hypot(b.x-ship.x,b.y-ship.y))[0]||hostileDock;
-          if(target&&(ship.o!=='a'||ship.tg!==target)){
-            ship.o='a';ship.tg=target;ship.p=[];ship.rp=0;
+        const homeDock=S.bs.find(b=>b.t===0&&b.k==='dock'&&b.hp>0);
+        goldenCoastNavalSortie ||= !!S.tech[0].warHulk&&aliveUnits(0,'gal').length>=3&&aliveUnits(0,'fire').length>=2;
+        if(!goldenCoastNavalSortie){
+          for(const ship of ships){
+            ship.st=2;
+            if(homeDock&&d2(ship.x,ship.y,homeDock)>5&&ship.o!=='m'){
+              const route=path(ship,goalNear(homeDock,2));
+              if(route?.length){ship.o='m';ship.tg=null;ship.p=route;ship.rp=1;}
+            }else if(!homeDock&&ship.o==='a'){ship.o='i';ship.tg=null;ship.p=[];}
+          }
+        }else if(ships.length){
+          const lead=ships.find(u=>u.k==='fire')||ships[0];
+          const target=hostileShips.slice().sort((a,b)=>Math.hypot(a.x-lead.x,a.y-lead.y)-Math.hypot(b.x-lead.x,b.y-lead.y))[0]||hostileDock;
+          for(const ship of ships){
+            ship.st=0;
+            if(target&&(ship.o!=='a'||ship.tg!==target)){ship.o='a';ship.tg=target;ship.p=[];ship.rp=0;}
           }
         }
       }
       // Keep the Causeway rams together until the paid third ram arrives. The Dock may already have fallen.
-      if (plan.attack && (index===5&&regicideAssault||index===8&&ashfordAssaultStarted||index===12&&(goldenCoastAssaultStarted||cb('dock')>=1&&cmil(0)>=12&&(aliveUnits(0,'ram').length>=2||cmp.d.blockade&&aliveUnits(0,'ram').length>=1)&&(aliveUnits(0,'gal').length>=3||S.t>=270))||index===9&&(greywatchAssaultStarted||S.t>=25&&aliveUnits(0,'ram').length>=2)||index===16&&(causewayAssaultStarted||cb('tower')>=2&&aliveUnits(0,'ram').length>=3)||index===14&&(tidewatchAssaultStarted||cb('siege')>=1&&aliveUnits(0,'bomb').length>=1&&aliveUnits(0,'ram').length>=1)||index===13&&(straitAssaultStarted||!!cmp.d.relics&&S.us.some(u=>u&&u.t===0&&u.k==='ram'&&u.hp>0))||index===17&&(crownAssaultStarted||cb('castle')>=2&&cb('siege')>=1&&aliveUnits(0,'bomb').length>=2&&aliveUnits(0,'treb').length>=2)||index!==12&&index!==17&&Object.entries(plan.units || {}).every(([unitKind, targetCount]) => S.us.filter(unit => unit && unit.t === 0 && unit.k === unitKind && unit.hp > 0).length >= targetCount))) {
+      if(index===21&&!forestAssaultStarted&&cb('siege')>=1&&(forestStaging||aliveUnits(0,'ram').length>=3&&aliveUnits(0,'blackwood').length>=3&&aliveUnits(0,'ibirapema').length>=3&&cmil(0)>=22)){
+        const castle=S.bs.find(b=>b.t===1&&b.k==='castle'&&b.hp>0)||tcOf(1);
+        const army=aliveUnits(0).filter(u=>!u.ld&&U[u.k]?.dmg>0&&!U[u.k].sh&&!['vil','mon','king','cart','cog'].includes(u.k)&&!forestHomeGuards.has(u.netId));
+        if(castle&&!forestStaging){
+          const tx=castle.x+castle.s/2,ty=castle.y+castle.s/2,dx=tc.x+tc.s/2-tx,dy=tc.y+tc.s/2-ty,dist=Math.hypot(dx,dy),probe=army.find(u=>u.k==='ram');
+          for(let radius=0;radius<=5&&!forestStaging;radius++)for(let y=-radius;y<=radius&&!forestStaging;y++)for(let x=-radius;x<=radius;x++){
+            const sx=Math.floor(tx+dx/dist*22+x),sy=Math.floor(ty+dy/dist*22+y);
+            if(sx<2||sy<2||sx>=W-2||sy>=H-2||S.g[sy*W+sx]||S.wt[sy*W+sx]||!path(probe,gp(sx+.5,sy+.5,1)))continue;
+            forestStaging={x:sx+.5,y:sy+.5};break;
+          }
+        }
+        if(forestStaging){
+          const near=u=>Math.hypot(u.x-forestStaging.x,u.y-forestStaging.y)<9;
+          if(army.filter(u=>u.k==='ram'&&near(u)).length>=2&&army.filter(u=>u.k!=='ram'&&near(u)).length>=10)forestAssaultStarted=true;
+          else for(const u of army){
+            if(near(u)||u.o==='a'&&u.tg?.hp>0||u.o==='m'&&u.p?.length)continue;
+            const route=path(u,gp(forestStaging.x,forestStaging.y,3));
+            if(route){u.o='m';u.tg=null;u.p=route;u.rp=1}
+          }
+        }
+      }
+      if (plan.attack && (index===5&&(regicideAssault||aliveUnits(0,'ram').length>=2&&aliveUnits(0,'knight').length>=3&&cmil(0)>=10)||index===8&&ashfordAssaultStarted||index===12&&(goldenCoastAssaultStarted||cb('dock')>=1&&cmil(0)>=12&&(aliveUnits(0,'ram').length>=2||cmp.d.blockade&&aliveUnits(0,'ram').length>=1)&&(aliveUnits(0,'gal').length>=3||S.t>=270))||index===9&&(greywatchAssaultStarted||S.t>=25&&aliveUnits(0,'ram').length>=2)||index===16&&(causewayAssaultStarted||cb('tower')>=2&&aliveUnits(0,'ram').length>=3&&cmil(0)>=16&&aliveUnits(0,'gal').length>=3)||index===14&&(tidewatchAssaultStarted||cb('siege')>=1&&aliveUnits(0,'treb').length>=2&&cmil(0)>=18||cb('siege')>=1&&aliveUnits(0,'bomb').length>=2&&aliveUnits(0,'ram').length>=1)||index===13&&(straitAssaultStarted||!!cmp.d.relics&&S.us.some(u=>u&&u.t===0&&u.k==='ram'&&u.hp>0))||index===17&&(crownAssaultStarted||cb('castle')>=2&&cb('siege')>=1&&aliveUnits(0,'bomb').length>=2&&aliveUnits(0,'treb').length>=2)||index===21&&forestAssaultStarted||index===24&&oathAssault||index===26&&arsenalAssault||index!==12&&index!==17&&index!==21&&index!==24&&index!==26&&Object.entries(plan.units || {}).every(([unitKind, targetCount]) => S.us.filter(unit => unit && unit.t === 0 && unit.k === unitKind && unit.hp > 0).length >= targetCount))) {
         if(index===5)regicideAssault=true;
         if(index===8)ashfordAssaultStarted=true;
         if(index===12){
@@ -459,6 +623,7 @@ globalThis.__CK_TEST__ = {
           }
         }
         if(index===14)tidewatchAssaultStarted=true;
+        if(index===21)forestAssaultStarted=true;
         if(index===13)straitAssaultStarted=true; // Secure relics, then keep the land siege active even if the opening fleet sinks. // Paid replacements and survivors continue the Tidewatch siege.
         if(index===9){if(!greywatchAssaultStarted)greywatchAssaultTime=S.t;greywatchAssaultStarted=true} // Persist after siege casualties.
         const enemyCastle = S.bs.find(building => building.t === 1 && building.k === 'castle' && building.hp > 0);
@@ -471,7 +636,13 @@ globalThis.__CK_TEST__ = {
            // Rams exist to demolish the real enemy capital. Do not recycle
            // infantry target selection to chase enemy Knights or hostile Rams;
            // that stalled the Golden Coast siege while the Town Centre survived.
-           if((index===8||index===9||index===16)&&unit.k==='ram'&&(enemyCastle||enemyTC)){
+           if(index===26&&arsenalReserve.has(unit.netId))continue;
+           if(index===26&&unit.k==='tractionTreb'&&(enemyCastle||enemyTC)){const target=enemyCastle||enemyTC;if(unit.o!=='a'||unit.tg!==target){unit.o='a';unit.tg=target;unit.p=[];unit.rp=0}continue}
+           if(index===26&&!U[unit.k].sh&&unit.k!=='tractionTreb'){const siege=aliveUnits(0,'tractionTreb').sort((a,b)=>d2(unit.x,unit.y,a)-d2(unit.x,unit.y,b))[0];if(siege){const threat=aliveUnits(1).filter(e=>U[e.k]?.dmg>0&&!U[e.k]?.sh&&Math.hypot(e.x-siege.x,e.y-siege.y)<10).sort((a,b)=>d2(unit.x,unit.y,a)-d2(unit.x,unit.y,b))[0];if(threat){if(unit.o!=='a'||unit.tg!==threat){unit.o='a';unit.tg=threat;unit.p=[];unit.rp=0}}else if(unit.o!=='G'||unit.tg!==siege){unit.o='G';unit.tg=siege;unit.p=[];unit.rp=0}continue}}
+           if(index===24&&oathHomeGuard.has(unit.netId))continue;
+           if(index===24&&['treb','ram'].includes(unit.k)&&(enemyCastle||enemyTC)){const target=enemyCastle||enemyTC;if(unit.o!=='a'||unit.tg!==target){unit.o='a';unit.tg=target;unit.p=[];unit.rp=0}continue}
+           if(index===24&&!U[unit.k].sh&&!['treb','ram'].includes(unit.k)){const siege=aliveUnits(0).filter(u=>['treb','ram'].includes(u.k)).sort((a,b)=>d2(unit.x,unit.y,a)-d2(unit.x,unit.y,b))[0];if(siege){const threat=aliveUnits(1).filter(e=>U[e.k]?.dmg>0&&!U[e.k]?.sh&&Math.hypot(e.x-siege.x,e.y-siege.y)<10).sort((a,b)=>d2(unit.x,unit.y,a)-d2(unit.x,unit.y,b))[0];if(threat){if(unit.o!=='a'||unit.tg!==threat){unit.o='a';unit.tg=threat;unit.p=[];unit.rp=0}}else if(unit.o!=='G'||unit.tg!==siege){unit.o='G';unit.tg=siege;unit.p=[];unit.rp=0}continue}}
+           if((index===8||index===9||index===16||index===21)&&unit.k==='ram'&&(enemyCastle||enemyTC)){
              // Massed Rams must keep targeting enemy fortifications, rather
              // than repeatedly acquiring distant foot soldiers and stalling.
              const relay=index===9&&cmp.t<240?S.bs.find(b=>b&&b.t===1&&b.hp>0&&b.campaignRelay==='greywatch'):null;
@@ -486,7 +657,7 @@ globalThis.__CK_TEST__ = {
            if(index===14&&!tidewatchHomeGuards.has(unit.netId)&&!U[unit.k].sh&&!['ram','treb','bomb'].includes(unit.k)){
              // Infantry screens the emerging artillery while it is stationary
              // during setup. Keep the siege focused on the enemy Castle.
-             const gun=aliveUnits(0,'treb').sort((a,b)=>d2(unit.x,unit.y,a)-d2(unit.x,unit.y,b))[0];
+             const gun=aliveUnits(0).filter(v=>['treb','bomb','ram'].includes(v.k)).sort((a,b)=>d2(unit.x,unit.y,a)-d2(unit.x,unit.y,b))[0];
              if(gun){
                const threat=S.us.filter(e=>e.t===1&&e.hp>0&&!e.ld&&!U[e.k]?.sh&&U[e.k]?.dmg>0&&
                  e.k!=='vil'&&d2(gun.x,gun.y,e)<11).sort((a,b)=>d2(unit.x,unit.y,a)-d2(unit.x,unit.y,b))[0];
@@ -501,23 +672,24 @@ globalThis.__CK_TEST__ = {
            if(index===12&&goldenCoastHomeGuardIds.has(unit.netId))continue; // Defend the home settlement against the land raids.
            if(index===17&&crownHomeGuardIds.has(unit.netId))continue; // Protect the real home Town Centre.
            if(index===16&&causewayHomeGuardIds.has(unit.netId))continue; // Guard the player Town Centre throughout the assault.
-           if(index===14&&tidewatchHomeGuards.has(unit.netId))continue; // Preserve real capital defence.
+           if(index===14&&tidewatchHomeGuards.has(unit.netId))continue;
+           if(index===21&&forestHomeGuards.has(unit.netId))continue; // Preserve real capital defence.
            if(index===16&&unit.o==='G'&&unit.tg?.k==='ram'&&unit.tg.hp>0)continue; // Preserve the earned Causeway ram escort. // Keep the actual Royal siege escort guarding the weapons.
           // Kronburg's rams siege structures while the escort clears hostile
           // troops. All targets are real living enemies, never artificial kills.
-          const defender=(index===4||index===5||index===8||index===9||index===12||index===13||index===16)&&unit.k!=='ram'
+          const defender=(index===4||index===5||index===8||index===9||index===12||index===13||index===16||index===21)&&unit.k!=='ram'
             ? S.us.filter(other=>other&&other.t===1&&other.hp>0&&!other.ld&&U[other.k]?.dmg>0&&!U[other.k].sh&&other.k!=='vil')
               .sort((a,b)=>{
                 const priority=other=>(unit.k==='knight'&&other.k==='arc'||unit.k==='arc'&&other.k==='spear'?0:6);
                 return priority(a)-priority(b)+Math.hypot(a.x-unit.x,a.y-unit.y)*.12-Math.hypot(b.x-unit.x,b.y-unit.y)*.12;
               })[0]:null;
-          if((index===9||index===16||index===12)&&!U[unit.k].sh&&unit.k!=='ram'){
+          if((index===9||index===16||index===12||index===21)&&!U[unit.k].sh&&unit.k!=='ram'){
             const ram=S.us.filter(u=>u.t===0&&u.k==='ram'&&u.hp>0)
               .sort((a,b)=>Math.hypot(a.x-unit.x,a.y-unit.y)-Math.hypot(b.x-unit.x,b.y-unit.y))[0];
             if(ram&&(index!==12||!enemyTC||Math.hypot(ram.x-enemyTC.x,ram.y-enemyTC.y)>14||Math.hypot(unit.x-enemyTC.x,unit.y-enemyTC.y)>16)){
               // Greywatch/Causeway escorts must attack nearby raiders instead
               // of passively walking behind siege while cavalry kill it.
-              const raider=(index===9||index===16)?S.us.filter(e=>e&&e.t===1&&e.hp>0&&!e.ld&&U[e.k]?.dmg>0&&
+              const raider=(index===9||index===16||index===21)?S.us.filter(e=>e&&e.t===1&&e.hp>0&&!e.ld&&U[e.k]?.dmg>0&&
                 Math.hypot(e.x-ram.x,e.y-ram.y)<10).sort((a,b)=>
                 Math.hypot(a.x-unit.x,a.y-unit.y)-Math.hypot(b.x-unit.x,b.y-unit.y))[0]:null;
               if(raider){if(unit.o!=='a'||unit.tg!==raider){unit.o='a';unit.tg=raider;unit.p=[];unit.rp=0}continue}
@@ -670,6 +842,9 @@ globalThis.__CK_TEST__ = {
         workers:S.us.filter(u=>u.t===0&&u.k==='vil'&&u.hp>0&&!u.ld).map(u=>({o:u.o,target:u.tg?.k||null,ct:u.ct||null})),
         bombsOrders:aliveUnits(0,'bomb').map(u=>({o:u.o,t:u.tg?.k||null,x:Math.round(u.x),y:Math.round(u.y),hp:Math.round(u.hp)})),trebOrders:aliveUnits(0,'treb').map(u=>({o:u.o,t:u.tg?.k||null,x:Math.round(u.x),y:Math.round(u.y),hp:Math.round(u.hp)}))
        });
+       if(index===27&&tick%(30*60)===0)riverProgress.push({time:Math.round(S.t),attack:riverAssault,blockade:S.bs.find(b=>b.netId===cmp.d.riverDockId&&b.hp>0)?.hp||0,lou:aliveUnits(0,'louChuan').map(u=>({x:Math.round(u.x),y:Math.round(u.y),hp:u.hp,o:u.o})),fleet:aliveUnits(0).filter(u=>U[u.k]?.sh&&U[u.k]?.dmg>0).length,hero:aliveUnits(0,'sunJian').length,archers:aliveUnits(0,'fireArcher').length,stock:{...S.res[0]}});
+       if(index===26&&tick%(30*60)===0)arsenalProgress.push({time:Math.round(S.t),attack:arsenalAssault,castle:S.bs.find(b=>b.t===1&&b.k==='castle'&&b.hp>0)?.hp||0,hero:aliveUnits(0,'liuBei').length,guards:aliveUnits(0,'whiteFeather').length,chariots:aliveUnits(0,'warChariot').length,trebs:aliveUnits(0,'tractionTreb').map(u=>({x:Math.round(u.x),y:Math.round(u.y),hp:u.hp,o:u.o})),army:cmil(0),stock:{...S.res[0]}});
+       if(index===21&&tick%(30*60)===0)forestProgress.push({time:Math.round(S.t),assault:forestAssaultStarted,staging:forestStaging,home:tcOf(0)?.hp||0,enemy:tcOf(1)?.hp||0,castle:S.bs.filter(b=>b.t===1&&b.k==='castle'&&b.hp>0).reduce((v,b)=>v+b.hp,0),army:cmil(0),villagers:aliveUnits(0,'vil').length,ram:aliveUnits(0,'ram').map(u=>({x:Math.round(u.x),y:Math.round(u.y),hp:u.hp,o:u.o,tg:u.tg?.k})),blackwood:aliveUnits(0,'blackwood').length,ibirapema:aliveUnits(0,'ibirapema').length,stock:{...S.res[0]}});
        if(index===13&&tick%(30*45)===0)straitProgress.push({time:Math.round(S.t),homeHp:tcOf(0)?.hp||0,enemyHp:tcOf(1)?.hp||0,castleHp:S.bs.find(b=>b.t===1&&b.k==='castle'&&b.hp>0)?.hp||0,relics:S.rel.filter(q=>q.m&&q.m.t===0&&q.m.hp>0).length,guards:!!cmp.e[CAMP[13].ev.length-1],rams:S.us.filter(u=>u&&u.t===0&&u.k==='ram'&&u.hp>0).map(u=>({o:u.o,target:u.tg?.k,x:Math.round(u.x),y:Math.round(u.y)})),landArmy:S.us.filter(u=>u&&u.t===0&&u.hp>0&&!u.ld&&!U[u.k]?.sh&&U[u.k]?.dmg>0).length,ships:S.us.filter(u=>u&&u.t===0&&u.k==='gal'&&u.hp>0).length});
        if(index===14&&tick%(30*45)===0)tidewatchProgress.push({second:Math.round(S.t),homeTcHp:tcOf(0)?.hp||0,enemyTcHp:tcOf(1)?.hp||0,originalCapitalHp:S.bs.find(b=>b.netId===tidewatchOriginalCapitalId)?.hp??0,allEnemyCapitals:S.bs.filter(b=>b.t===1&&b.k==='tc'&&b.hp>0).map(b=>({netId:b.netId,hp:b.hp,done:b.done})),breachEvent:!!cmp.e[7],enemyCastleHp:S.bs.find(b=>b.t===1&&b.k==='castle'&&b.hp>0)?.hp||0,
         playerRams:S.us.filter(u=>u.t===0&&u.k==='ram'&&u.hp>0).length,playerBombards:S.us.filter(u=>u.t===0&&u.k==='bomb'&&u.hp>0).length,playerTrebuchets:S.us.filter(u=>u.t===0&&u.k==='treb'&&u.hp>0).length,
@@ -681,6 +856,15 @@ globalThis.__CK_TEST__ = {
     return {
       over: S.over, reason:S.why||null, time: S.t, campaignTime: cmp.t, mode,
       missionTitle:CAMP[index].t,missionSeed:CAMP[index].seed,
+      riverFlames:index===27?{recorded:campDone()[27]===1,cliffs:!!S.tech[0].ut55,hero:aliveUnits(0,'sunJian').length,archers:aliveUnits(0,'fireArcher').length,lou:aliveUnits(0,'louChuan').length,blockade:S.bs.some(b=>b.netId===cmp.d.riverDockId&&b.hp>0),siegeOrders:riverSiegeOrders,progress:riverProgress}:null,
+      arsenal:index===26?{progress:arsenalProgress,recorded:campDone()[26]===1,magazine:!!S.tech[0].ut53p,hero:aliveUnits(0,'liuBei').length,guards:aliveUnits(0,'whiteFeather').length,barrage:aliveUnits(0,'warChariot').filter(u=>u.chariotMode==='barrage').length,barrageOrders:arsenalBarrageOrders,castle:S.bs.some(b=>b.t===1&&b.k==='castle'&&b.hp>0)}:null,
+      granaries:index===25?{recorded:campDone()[25]===1,tuntian:!!S.tech[0].ut54,collar:!!S.tech[0].coll,axe:!!S.tech[0].axe,workers:aliveUnits(0,'vil').length,raids:[1,2,3].every(i=>cmp.e[i]===1)}:null,
+      varangianOath:index===24?{recorded:campDone()[24]===1,vendel:!!S.tech[0].ut50,gothikon:!!S.tech[0].ut50p,castle:S.bs.some(b=>b.t===1&&b.k==='castle'&&b.hp>0),jarls:aliveUnits(0,'jarl').length,guards:aliveUnits(0,'varangian').length}:null,
+      beaconPassage:index===23?{recorded:campDone()[23]===1,delivered:cmp.d.beaconDelivered?.length||0,dispatched:cmp.d.beaconShips?.length||0,pursuit:cmp.e[3]===1,alive:aliveUnits(0,'cog').length}:null,
+      winterSound:index===22?{recorded:campDone()[22]===1,fishingWorked:northFishingWorked,navalOrders:northNavalOrders,raids:[1,2,3].every(i=>cmp.e[i]===1),docks:cb('dock')}:null,
+      forestGate:index===21?{recorded:campDone()[21]===1,enemyTownAlive:!!tcOf(1),enemyCastleAlive:S.bs.some(b=>b.t===1&&b.k==='castle'&&b.hp>0),blackwood:aliveUnits(0,'blackwood').length,ibirapema:aliveUnits(0,'ibirapema').length,ramPeak:productionPeak.ram,progress:forestProgress}:null,
+      sunRoad:index===20?{recorded:campDone()[20]===1,raids:CAMP[20].ev.filter((e,i)=>e.at>=70&&cmp.e[i]).length,monasteries:cb('monastery'),relics:S.rel.filter(q=>q.m&&q.m.t===0&&q.m.done&&q.m.hp>0).length,guards:aliveUnits(0,'templeGuard').length,guecha:aliveUnits(0,'guecha').length}:null,
+      southern:index===19?{recorded:campDone()[19]===1,raids:CAMP[19].ev.filter((e,i)=>e.at>=65&&cmp.e[i]).length,settlements:cb('settlement'),kona:aliveUnits(0,'kona').length,bolas:aliveUnits(0,'bolas').length}:null,
       constructionOrders: builder.orders, productionPeak,
       frontierProgress:index===2?frontierProgress:null,
       reliquaryProgress:index===11?reliquaryProgress:null,
@@ -786,6 +970,20 @@ globalThis.__CK_TEST__ = {
       this.startCampaign(index);
       const scenario = CAMP[index];
       const initialTrue = scenario.goals.filter(goal => goal.ok()).map(goal => goal.t);
+      if(scenario.plan){
+       const p=scenario.plan;
+       if(p.age!==undefined)S.age[0]=p.age;
+       for(const [kind,count] of p.build||[])addBuilding(kind,count);
+       for(const [kind,key] of p.research||[]){const site=S.bs.find(b=>b.t===0&&b.k===kind&&b.done&&b.hp>0);if(!site||!research(site,key))throw Error('Ancient paid technology '+key);upB(site,TE[key].t+1);}
+       for(const [kind,count] of p.units||[])addUnits(kind,count);
+       if(p.target){const target=S.bs.find(b=>b.netId===cmp.d.ancientTargetId&&b.hp>0);if(!target)throw Error('Ancient marked target missing');target.hp=0;}
+       if(p.harvest)S.pl.gath=p.harvest;
+       cmp.t=Math.max(cmp.t,p.hold||0,4);
+       const failedPredicates=scenario.goals.filter(g=>!g.ok()).map(g=>g.t);
+       for(let tick=0;tick<15;tick++)cmpTick(.05);
+       results.push({index,initialTrue,failedPredicates,won:S.over==='win',goals:scenario.goals.length});
+       continue;
+      }
       const observed=new Set();
       const observe=()=>{for(const goal of scenario.goals)if(goal.ok()===true)observed.add(goal.id)};
       // Stage temporal optional goals first: for example, Kronburg flank
@@ -909,14 +1107,40 @@ globalThis.__CK_TEST__ = {
         if (/Lumber Camp/.test(title)) addBuilding('lumber', 1);
         if (/Barracks/.test(title)) addBuilding('bar', 1);
         if (/Market/.test(title)) addBuilding('market', 1);
+        if (/completed Settlement/.test(title)) addBuilding('settlement', 1);
+        if (/living Kona/.test(title)) addUnits('kona', 3);
+        if (/living Bolas Riders/.test(title)) addUnits('bolas', 3);
+        if (/living Temple Guards/.test(title)) addUnits('templeGuard', 3);
+        if (/living Guecha Warriors/.test(title)) addUnits('guecha', 3);
+        if (/living Blackwood Archers/.test(title)) addUnits('blackwood', 3);
+        if (/living Ibirapema Warriors/.test(title)) addUnits('ibirapema', 3);
+        if (/living Longships/.test(title)) addUnits('longship', 3);
+        if (/living Jomsvikings/.test(title)) addUnits('jomsviking', 3);
+        if (/living Hearth Troops/.test(title)) addUnits('hearth', 3);
+        if (/living Jarls/.test(title)) addUnits('jarl', 3);
+        if (/living Varangian Guards/.test(title)) addUnits('varangian', 3);
+        if (/living Tiger Cavalry/.test(title)) addUnits('tigerCav', 3);
+        if (/Keep Liu Bei alive/.test(title)) addUnits('liuBei',1);
+        if (/Keep Sun Jian alive/.test(title)) addUnits('sunJian',1);
+        if (/living Fire Archers/.test(title)) addUnits('fireArcher',3);
+        if (/living Lou Chuan/.test(title)) addUnits('louChuan',2);
+        if (/Research Red Cliffs Tactics/.test(title)){const b=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done&&b.hp>0);if(!research(b,'ut55'))throw Error('Red Cliffs Tactics must be paid');upB(b,TE.ut55.t+1)}
+        if (/living White Feather Guards/.test(title)) addUnits('whiteFeather',3);
+        if (/War Chariots in Barrage mode/.test(title)){addUnits('warChariot',2);if(!orderChariotMode(aliveUnits(0,'warChariot'),'barrage',0))throw Error('Real chariot barrage order required')}
+        if (/Research Bolt Magazine/.test(title)){const b=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done&&b.hp>0);if(!research(b,'ut53p'))throw Error('Bolt Magazine must be paid');upB(b,TE.ut53p.t+1)}
+        if (/living Xianbei Raiders/.test(title)) addUnits('xianbei', 3);
+        if (/Research Tuntian/.test(title)){const castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done&&b.hp>0);if(!research(castle,'ut54'))throw Error('Tuntian must be paid');upB(castle,TE.ut54.t+1)}
+        if (/Research Horse Collar and Double-Bit Axe/.test(title)){addBuilding('mill',1);addBuilding('lumber',1);for(const [kind,key] of [['mill','coll'],['lumber','axe']]){const b=S.bs.find(b=>b.t===0&&b.k===kind&&b.done&&b.hp>0);if(!research(b,key))throw Error('Wei economic research must be paid');upB(b,TE[key].t+1)}}
+        if (/Research Vendel Legacy|Research Gothikon/.test(title)){const castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done&&b.hp>0),key=/Vendel/.test(title)?'ut50':'ut50p';if(!research(castle,key))throw Error('Oath technology must be paid');upB(castle,TE[key].t+1);}
+        if (/living Fishing Ships/.test(title)) addUnits('fish', 2);
         if (/Monastery/.test(title)) addBuilding('monastery', 1);
-        if (/Dock/.test(title)) addBuilding('dock', 1);
+        if (/Dock/.test(title)){if(index===23){S.ex.fill(1);const home=tcOf(0);if(!put(0,'dock',home.x+8,home.y))throw Error('Beacon Passage needs a valid harbour');}else addBuilding('dock', /2 completed Docks/.test(title)?2:1);}
         if (/Siege Workshop/.test(title)) addBuilding('siege', 1);
         if (/Wall sections/.test(title)) addBuilding('wall', 6);
         if (/2 completed Castles/.test(title)) addBuilding('castle', 2);
         if (/2 (?:completed )?Towers/.test(title)) addBuilding('tower', 2);
         if (/Watch Tower/.test(title)) addBuilding('tower', 1);
-        if (/villagers/.test(title)) addUnits('vil', 10);
+        if (/villagers/.test(title)) addUnits('vil',index===25?12:10);
         if (/Train 4 soldiers/.test(title)) addUnits('mil', 4);
         if (/Train 8 soldiers|Muster 8 soldiers/.test(title)) addUnits('mil', 8);
         if (/Guard the real river ford with 3 soldiers/.test(title)) {
@@ -935,6 +1159,11 @@ globalThis.__CK_TEST__ = {
           const cart=addU(0,'cart',market.x+market.s/2,market.y+market.s/2);
           cart.campaignConvoy='redwater';
         }
+        if (/Escort both merchant cogs/.test(title)){
+          const dock=campaignBeaconHarbour();if(!dock||campaignBeaconDispatch()!==2)throw Error('Beacon Passage needs two real cogs');
+          const spots=raidShipPositions(dock,2,0);for(let i=0;i<2;i++){const boat=aliveUnits(0,'cog').find(u=>u.netId===cmp.d.beaconShips[i]);boat.x=spots[i][0];boat.y=spots[i][1];boat.p=[];}
+          campaignBeaconFleetAdvance();
+        }
         if (/Escort a royal supply wagon/.test(title)) {
           const home=tcOf(0);
           if(!home)throw Error('Royal supply wagon requires the player capital');
@@ -945,6 +1174,8 @@ globalThis.__CK_TEST__ = {
         if (/8 land soldiers/.test(title)) addUnits('spear', 8);
         if (/15 land soldiers/.test(title)) addUnits('spear', 15);
         if (/Reach the (?:Feudal|Castle) Age/.test(title)) S.age[0] = 3;
+        if (/5:00/.test(title)) cmp.t = Math.max(cmp.t, 300);
+        if (/6:00/.test(title)) cmp.t = Math.max(cmp.t, 360);
         if (/8:00/.test(title)) cmp.t = Math.max(cmp.t, 480);
         if (/10:00/.test(title)) cmp.t = Math.max(cmp.t, 600);
         if (/9:00/.test(title)) cmp.t = Math.max(cmp.t, 540);
@@ -971,8 +1202,10 @@ globalThis.__CK_TEST__ = {
           if (index === 4) cmp.d.cas = 1;
           S.bs.filter(building => building.t === 1 && building.k === 'castle').forEach(building => { building.hp = 0; });
         }
-        if (/Destroy the enemy Dock/.test(title))
+        if (/Destroy the enemy (?:blockade )?Dock/.test(title)){
+          if(index===27)cmp.t=Math.max(cmp.t,4);
           S.bs.filter(b=>b.t===1&&b.k==='dock').forEach(b=>{b.hp=0});
+        }
         if (/Destroy .*Town Centre/.test(title)) {
           cmp.t = Math.max(cmp.t, 4);
           S.bs.filter(building => building.t === 1 && building.k === 'tc').forEach(building => { building.hp = 0; });
@@ -1232,12 +1465,14 @@ globalThis.__CK_TEST__ = {
   auditHusbandrySpeeds() {
     const previous = S.tech[0].husb;
     try {
+      delete S.tech[0].husb;
+      const transportBase = unitSpeed({ t: 0, k: 'trn' });
       S.tech[0].husb = 1;
       return {
         knight: unitSpeed({ t: 0, k: 'knight' }),
         infantry: unitSpeed({ t: 0, k: 'mil' }),
         transport: unitSpeed({ t: 0, k: 'trn' }),
-        transportBase: U.trn.sp,
+        transportBase,
         conqMounted: CAVARM.has('conq'),
       };
     } finally {
@@ -1990,6 +2225,15 @@ const playCampaignScenarioTimed = (index, maxSeconds) => {
     ...(index===8?{ashford:result.ashford}:{}),
     ...(index===15?{blackwood:result.blackwood}:{}),
     ...(index===18?{ironPass:result.ironPass,ironPassProgress:result.ironPassProgress}:{}),
+    ...(index===19?{southern:result.southern}:{}),
+    ...(index===20?{sunRoad:result.sunRoad}:{}),
+    ...(index===21?{forestGate:result.forestGate}:{}),
+    ...(index===22?{winterSound:result.winterSound}:{}),
+    ...(index===23?{beaconPassage:result.beaconPassage}:{}),
+    ...(index===24?{varangianOath:result.varangianOath}:{}),
+    ...(index===25?{granaries:result.granaries}:{}),
+    ...(index===26?{arsenal:result.arsenal}:{}),
+    ...(index===27?{riverFlames:result.riverFlames}:{}),
     ...(index===9?{greywatch:result.greywatch}:{}),
     ...(index===1?{raidersFord:result.raidersFord}:{}),
     ...(index===4?{kronburg:result.kronburg}:{}),
@@ -2009,7 +2253,7 @@ const playCampaignScenarioTimed = (index, maxSeconds) => {
   return result;
 };
 const requestedMission = process.env.CK_MISSION === undefined ? null : Number(process.env.CK_MISSION);
-if (requestedMission !== null) assert.ok(Number.isInteger(requestedMission) && requestedMission >= 0 && requestedMission < 19, 'CK_MISSION must be an integer from 0 to 18');
+if (requestedMission !== null) assert.ok(Number.isInteger(requestedMission) && requestedMission >= 0 && requestedMission < 28, 'CK_MISSION must be an integer from 0 to 27');
 const selectedGroup = process.env.CK_SMOKE_GROUP;
 if (selectedGroup !== undefined) {
   assert.ok(simulationGroups.includes(selectedGroup), 'Unknown CK_SMOKE_GROUP: ' + selectedGroup);
@@ -2025,7 +2269,7 @@ const skipCampaignPlaythroughs = selectedGroup !== undefined || process.env.CK_S
 assert.ok(!(skipCampaignPlaythroughs && requestedMission !== null), 'CK_MISSION cannot be combined with CK_SKIP_CAMPAIGN=1');
 const shouldRunCampaignMission = index => !skipCampaignPlaythroughs && (requestedMission === null || requestedMission === index);
 if (selectedGroup) console.log('simulation-smoke group: ' + selectedGroup);
-else if (skipCampaignPlaythroughs) console.log('campaign-playthrough-mode: skipped all 19 scripted playthroughs (CK_SKIP_CAMPAIGN=1)');
+else if (skipCampaignPlaythroughs) console.log('campaign-playthrough-mode: skipped all 28 scripted playthroughs (CK_SKIP_CAMPAIGN=1)');
 else if (requestedMission !== null) console.log('campaign-playthrough-mode: running mission '+(requestedMission+1)+' only (CK_MISSION='+requestedMission+')');
 
 if (runGroup('rules')) {
@@ -2390,7 +2634,7 @@ console.log('causeway-campaign-smoke: mission 17 loaded on layout 12 with connec
 // for one simulated second. This catches mission-specific setup/runtime crashes
 // without pretending that a startup smoke test is a completed playthrough.
 const campaignBoots = [];
-for (let mission = 0; mission < 19; mission += 1) {
+for (let mission = 0; mission < 40; mission += 1) {
   const before = game.startCampaign(mission);
   assert.equal(before.campaign?.index, mission, `Campaign mission ${mission + 1} should initialise the requested scenario`);
   const objectiveAudit = game.auditCurrentCampaignObjectives();
@@ -2416,13 +2660,13 @@ for (let mission = 0; mission < 19; mission += 1) {
   assert.ok(Number.isFinite(after.time), `Campaign mission ${mission + 1} should retain finite simulation time`);
   campaignBoots.push({ mission: mission + 1, units: after.units, buildings: after.buildings });
 }
-console.log('campaign-matrix-smoke: all 19 campaign missions started and survived 40 simulated seconds: ' +
+console.log('campaign-matrix-smoke: all 40 campaign missions started and survived 40 simulated seconds: ' +
   campaignBoots.map((m) => `M${m.mission}=${m.units}u/${m.buildings}b`).join(', '));
 
 // Directly exercise every campaign goal predicate, mission victory, and both defeat routes.
 
-const campaignGoalAudit = timed('campaign-goal-reachability-19-missions', () => game.auditCampaignGoalReachability());
-assert.equal(campaignGoalAudit.results.length, 19, 'All 19 campaign missions must be audited');
+const campaignGoalAudit = timed('campaign-goal-reachability-40-missions', () => game.auditCampaignGoalReachability());
+assert.equal(campaignGoalAudit.results.length, 40, 'All 40 campaign missions must be audited');
 const incompleteCampaignGoals=campaignGoalAudit.results.filter(m=>
   m.initialTrue.length||m.failedPredicates.length||!m.won);
 if(incompleteCampaignGoals.length)
@@ -2432,10 +2676,10 @@ for (const mission of campaignGoalAudit.results) {
   assert.equal(mission.failedPredicates.length, 0, `Mission ${mission.index + 1} goals must be satisfiable through direct game-state changes: ${mission.failedPredicates.join(', ')}`);
   assert.equal(mission.won, true, `Mission ${mission.index + 1} must reach victory when every goal condition is satisfied`);
 }
-assert.equal(campaignGoalAudit.defeats.length, 19, 'Every mission must have its Town Centre defeat route checked');
+assert.equal(campaignGoalAudit.defeats.length, 40, 'Every mission must have its Town Centre defeat route checked');
 for (const mission of campaignGoalAudit.defeats) assert.equal(mission.lost, true, `Mission ${mission.index + 1} must reach defeat when its Town Centre is destroyed`);
 assert.equal(campaignGoalAudit.kingDefeat, true, 'The Last Crown must also defeat when the player King is killed');
-console.log('campaign-goal-reachability: 19 missions; every goal predicate satisfied directly; all Town Centre defeat routes and the Last Crown King defeat route passed');
+console.log('campaign-goal-reachability: 40 missions; every goal predicate satisfied directly; all Town Centre defeat routes and the Last Crown King defeat route passed');
 }
 
 // Mission runs must remain outside the general standalone-only checks.
@@ -2574,6 +2818,15 @@ for (const [index, label, limit] of [
   [16, 'The Causeway Muster', 1800],
   [17, 'The Crown Holds the Crossing', 1200],
   [18, 'The Iron Pass', 700],
+  [19, 'The Southern Watch', 720],
+  [20, 'Guardians of the Sun Road', 900],
+  [21, 'The Forest Gate', 1500],
+  [22, 'The Winter Sound', 600],
+  [23, 'The Beacon Passage', 700],
+  [24, 'The Varangian Oath', 1000],
+  [25, 'The Northern Granaries', 650],
+  [26, 'The Mountain Arsenal', 1000],
+  [27, 'The River Flames', 850],
 ]) {
   if (!shouldRunCampaignMission(index)) continue;
   const result = playCampaignScenarioTimed(index, limit);
@@ -2661,6 +2914,70 @@ for (const [index, label, limit] of [
     assert.ok(result.objectives.filter(o=>!o.title.startsWith('Optional:')).every(o=>o.complete&&o.predicate),
       'optional bridge placement cannot replace sustained fortifications or actual timed survival');
     assert.ok(result.townCentreHp>0,'the home Town Centre must remain alive at the forest relief signal');
+  }
+  if(index===27){
+    assert.equal(result.over,'win','River Flames must win naturally: '+JSON.stringify(result));
+    assert.ok(result.objectives.every(g=>g.complete&&g.predicate));
+    assert.ok(result.riverFlames.recorded&&result.riverFlames.cliffs&&result.riverFlames.hero&&result.riverFlames.archers>=3&&result.riverFlames.lou>=2&&!result.riverFlames.blockade&&result.riverFlames.siegeOrders>0);
+    assert.ok(result.constructionOrders.some(b=>b.kind==='dock'));
+  }
+  if(index===26){
+    assert.equal(result.over,'win','Mountain Arsenal must win naturally: '+JSON.stringify(result));
+    assert.ok(result.objectives.every(g=>g.complete&&g.predicate));
+    assert.ok(result.arsenal.recorded&&result.arsenal.magazine&&result.arsenal.hero&&result.arsenal.guards>=3&&result.arsenal.barrage>=2&&result.arsenal.barrageOrders>=2&&!result.arsenal.castle);
+    assert.ok(result.productionPeak.tractionTreb>=2&&result.constructionOrders.some(b=>b.kind==='siege'));
+  }
+  if(index===25){
+    assert.equal(result.over,'win','Northern Granaries must win naturally: '+JSON.stringify(result));
+    assert.ok(result.objectives.every(g=>g.complete&&g.predicate));
+    assert.ok(result.granaries.recorded&&result.granaries.tuntian&&result.granaries.collar&&result.granaries.axe&&result.granaries.raids&&result.granaries.workers>=12);
+    assert.ok(result.productionPeak.tigerCav>=3&&result.productionPeak.xianbei>=3);
+  }
+  if(index===24){
+    assert.equal(result.over,'win','Varangian Oath must win naturally: '+JSON.stringify(result));
+    assert.ok(result.objectives.every(g=>g.complete&&g.predicate));
+    assert.ok(result.varangianOath.vendel&&result.varangianOath.gothikon&&result.varangianOath.recorded&&!result.varangianOath.castle);
+    assert.ok(result.productionPeak.treb>=2&&result.varangianOath.jarls>=3&&result.varangianOath.guards>=3);
+  }
+  if(index===23){
+    assert.equal(result.over,'win','Beacon Passage must win naturally: '+JSON.stringify(result));
+    assert.ok(result.objectives.every(g=>g.complete&&g.predicate));
+    assert.equal(result.beaconPassage.dispatched,2);assert.equal(result.beaconPassage.delivered,2);assert.equal(result.beaconPassage.recorded,true);assert.equal(result.beaconPassage.pursuit,true);
+    assert.ok(result.constructionOrders.some(b=>b.kind==='dock'));
+  }
+  if(index===22){
+    assert.equal(result.over,'win','The Winter Sound must win naturally: '+JSON.stringify(result));
+    assert.ok(result.objectives.every(g=>g.complete&&g.predicate));
+    assert.ok(result.productionPeak.longship>=3&&result.productionPeak.jomsviking>=3&&result.productionPeak.fish>=2);
+    assert.ok(result.constructionOrders.some(b=>b.kind==='dock'));
+    assert.equal(result.winterSound.recorded,true);assert.equal(result.winterSound.raids,true);
+    assert.ok(result.winterSound.navalOrders>0&&result.winterSound.docks>=2&&result.winterSound.fishingWorked,'the paid fleet fights while actual fishers gather');
+  }
+  if(index===21){
+    assert.equal(result.over,'win','The Forest Gate must win naturally: '+JSON.stringify(result));
+    assert.ok(result.objectives.every(g=>g.complete&&g.predicate),'all five real siege and regional goals must hold');
+    assert.ok(result.productionPeak.ram>=2&&result.productionPeak.blackwood>=3&&result.productionPeak.ibirapema>=3);
+    assert.ok(result.constructionOrders.some(b=>b.kind==='siege'),'the workshop must be constructed through paid orders');
+    assert.equal(result.forestGate.recorded,true);
+    assert.ok(result.campaignTime>=360,'the last counterattack must have occurred');
+    assert.equal(result.forestGate.enemyCastleAlive,false);
+  }
+  if(index===20){
+    assert.equal(result.over,'win','Guardians of the Sun Road must win naturally: '+JSON.stringify(result));
+    assert.ok(result.objectives.every(g=>g.complete&&g.predicate),'all five regional and relic objectives must hold');
+    assert.ok(result.productionPeak.templeGuard>=3&&result.productionPeak.guecha>=3);
+    assert.ok(result.constructionOrders.some(b=>b.kind==='monastery'));
+    assert.equal(result.sunRoad.recorded,true,'real win persists through campMark');
+    assert.equal(result.sunRoad.raids,3,'all three Tupi raids must occur');
+    assert.ok(result.sunRoad.relics>=2,'actual two delivered relics required');
+  }
+  if(index===19){
+    assert.equal(result.over,'win','The Southern Watch must win naturally: '+JSON.stringify(result));
+    assert.ok(result.objectives.every(g=>g.complete&&g.predicate),'all four real regional objectives must hold');
+    assert.ok(result.productionPeak.kona>=3&&result.productionPeak.bolas>=3,'both unique units must actually be fielded');
+    assert.ok(result.constructionOrders.some(b=>b.kind==='settlement'),'the Settlement must be bought through normal orders');
+    assert.equal(result.southern.recorded,true,'real victory persists through campMark');
+    assert.equal(result.southern.raids,3,'all three actual rival raids must occur');
   }
   if(index===18){
     assert.equal(result.over,'win','The Iron Pass requires a legal scripted victory, not a tolerated timeout or defeat: '+JSON.stringify(result));
@@ -2932,7 +3249,7 @@ console.log('four-kingdom-mass-battle: '+massBattle.requestedTotal+' units, 500/
 assert.deepEqual([...executedGroups], requestedMission !== null ? [] : selectedGroup ? [selectedGroup] : simulationGroups,
   'Every requested simulation group must run');
 const expectedMissions = skipCampaignPlaythroughs ? [] : requestedMission === null
-  ? Array.from({length:19}, (_, index) => index) : [requestedMission];
+  ? Array.from({length:28}, (_, index) => index) : [requestedMission];
 assert.deepEqual(campaignPlaythroughResults.map(result => result.mission).sort((a,b) => a-b), expectedMissions,
   'Every requested campaign must execute exactly one real playthrough');
 console.log('campaign-suite-result: '+JSON.stringify({

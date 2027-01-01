@@ -72,7 +72,7 @@ test('new solo economy finishes nearby food before buying plots, then deposits f
  assert.equal(run('plots().length'),0);
  assert.equal(run("villagerAssignedCount(0,'f')"),2);
  // Accelerate depletion without removing nodes, changing orders or forcing a retry.
- run("for(const n of S.nodes)if(n.k==='f'&&!n.an)n.amt=.1");
+ run("for(const n of S.nodes)if(n.k==='f'&&(!n.an||n.herdable===1&&n.herdTeam===0))n.amt=.1");
  run('for(let i=0;i<1800;i++)step(1/30)');
  assert.equal(run('plots().length'),2);
  assert.ok(run('plots().every(n=>n.amt<farmFood(0))'));

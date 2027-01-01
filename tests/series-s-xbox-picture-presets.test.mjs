@@ -9,14 +9,31 @@ const gameStorage=storage=>JSON.stringify([...storage].filter(([key])=>!/^ck_gra
 const engine=readFileSync(new URL('../engine.js',import.meta.url),'utf8');
 const picture=readFileSync(new URL('../js/engine-picture.js',import.meta.url),'utf8');
 const ui=readFileSync(new URL('../js/ui.js',import.meta.url),'utf8');
-function game(sharpHud=false,userAgent,search){
+function game(sharpHud=false,userAgent,search,adapter){
  const {source,sandbox,storage,listeners}=headlessGame();
  if(userAgent)sandbox.navigator.userAgent=userAgent;
  if(search)Object.assign(sandbox,{location:{search},URLSearchParams});
+ const adapterStats={probes:0,releases:0};
  const events=new Map();sandbox.document.getElementById('c').addEventListener=(name,fn)=>events.set(name,fn);
  const create=sandbox.document.createElement;sandbox.document.createElement=tag=>{
   if(tag==='div')return {style:{},setAttribute(){},remove(){}};
-  const element=create(tag);if(tag==='canvas')element.addEventListener=()=>{};return element;
+  const element=create(tag);
+  if(tag==='canvas'){
+   element.addEventListener=()=>{};
+   if(adapter!==undefined){
+    const get=element.getContext.bind(element);
+    element.getContext=(type,options)=>{
+     if(type!=='webgl2'&&type!=='webgl')return get(type,options);
+     adapterStats.probes++;
+     if(adapter===null)return null;
+     return {getExtension(name){
+      if(name==='WEBGL_debug_renderer_info')return {UNMASKED_RENDERER_WEBGL:1};
+      if(name==='WEBGL_lose_context')return {loseContext(){adapterStats.releases++}};
+     },getParameter(){return adapter}};
+    };
+   }
+  }
+  return element;
  };
  const hud=sharpHud?sandbox.document.createElement('canvas'):null;
  if(hud){const get=sandbox.document.getElementById;sandbox.document.getElementById=id=>id==='ck-hud'?hud:get(id)}
@@ -28,7 +45,7 @@ function game(sharpHud=false,userAgent,search){
  vm.runInContext(readFileSync(new URL('../js/assets.js',import.meta.url),'utf8')+'\n'+source+'\n'+ui+'\nglobalThis.evalGame=code=>eval(code);',sandbox);
  // This synchronous fixture supplies its own scene before fetch microtasks run.
  vm.runInContext('artScope.fetching=false;ui=1;rs()',sandbox); // Measure pixel ratios at native UI scale.
- return {run:sandbox.evalGame,storage,events,hud,listeners};
+ return {run:sandbox.evalGame,storage,events,hud,listeners,adapterStats};
 }
 const snap=run=>JSON.parse(run('JSON.stringify({scale:perfRenderScale,sharp:perfSharpHud,dpr:DPR,canvas:[cv.width,cv.height],logical:[CW,CH],mode,selected:currentXboxPicturePreset()})'));
 function nativeRecoveryScene(run){
@@ -736,6 +753,56 @@ test('Xbox normal play and battle caches default to read with independent URL co
   assert.deepEqual([...run("mode='pause';perfTestMatch=1;startBattleReport('medium');checkHint()")],[battle,battle]);
   assert.deepEqual([...run("perfTestMatch=0;mode='play';checkHint()")],[ordinary,ordinary]);
  }
+});
+
+test('masked Xbox Edge selects read caches before normal play and respects diagnostic overrides',()=>{
+ const ua='Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edg/130';
+ const adapter='ANGLE (Microsoft, SraKmd_arden (0x0000D000) Direct3D11 vs_5_0 ps_5_0, D3D11)';
+ for(const [query,ordinary,battle] of [
+  ['',true,true],['?unitCache=default',false,false],
+  ['?battleCache=default',true,false],['?unitCache=read&battleCache=default',true,false]
+ ]){
+  const {run,adapterStats}=game(false,ua,query,adapter);
+  assert.deepEqual(adapterStats,{probes:1,releases:1});
+  assert.equal(run('unitCachePolicy.detection'),'adapter');
+  nativeRecoveryScene(run);
+  run(`globalThis.optionsSeen=[];
+   const make=document.createElement;
+   document.createElement=tag=>{
+    const c=make(tag);
+    if(tag==='canvas'){
+     const get=c.getContext.bind(c);
+     c.getContext=(type,opts)=>{if(opts?.willReadFrequently)optionsSeen.push(c);return get(type,opts)};
+    }
+    return c;
+   };
+   globalThis.checkHint=()=>{
+    const art=assetFrame('mil',0,0,0,0),crop=troopFrameTexture(art,false,.5);
+    return [optionsSeen.includes(art.img),optionsSeen.includes(crop)];
+   };`);
+  assert.deepEqual([...run("mode='play';perfTestMatch=0;checkHint()")],[ordinary,ordinary]);
+  assert.deepEqual([...run("mode='pause';perfTestMatch=1;startBattleReport('medium');checkHint()")],[battle,battle]);
+  assert.equal(run('currentBattleReport().cacheHints.xbox'),true);
+  assert.match(run('battleDetails(currentBattleReport())'),/Xbox detection evidence +adapter/);
+  assert.deepEqual([...run("perfTestMatch=0;mode='play';checkHint()")],[ordinary,ordinary]);
+ }
+});
+
+test('Xbox cache detection does not infer a console from a desktop or unavailable adapter',()=>{
+ const edge='Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edg/130';
+ for(const adapter of [null,'ANGLE (Microsoft, Microsoft Basic Render Driver)','ANGLE (AMD, Radeon RX 6600)','ANGLE (Microsoft, Direct3D11)']){
+  const {run,adapterStats}=game(false,edge,'',adapter);
+  assert.equal(run('unitCachePolicy.ordinary'),false);
+  assert.equal(run('unitCachePolicy.detection'),'none');
+  assert.deepEqual(adapterStats,adapter===null?{probes:2,releases:0}:{probes:1,releases:1});
+ }
+ const xbox=game(false,'Mozilla/5.0 (Xbox; Xbox One) Edg/130','',null);
+ assert.equal(xbox.run('unitCachePolicy.detection'),'user-agent');
+ assert.deepEqual(xbox.adapterStats,{probes:0,releases:0});
+ const chrome=game(false,'Mozilla/5.0 Chrome/130','',null);
+ assert.equal(chrome.run('unitCachePolicy.ordinary'),false);
+ assert.deepEqual(chrome.adapterStats,{probes:0,releases:0});
+ assert.equal(chrome.run("xboxCacheDetection({userAgentData:{brands:[{brand:'Microsoft Edge'}]}},()=> 'hardware · ANGLE (Microsoft, SraKmd_arden)')"),'adapter');
 });
 
 test('battle source read counts distinguish repeated atlas rectangles across stages and reset per match',()=>{

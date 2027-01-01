@@ -8,7 +8,7 @@ assert.ok(start >= 0 && end > start, 'Patrol command must remain isolated');
 const patrol = simulation.slice(start, end);
 
 assert.match(patrol, /u\.hp>0&&!u\.ld/, 'Patrol must ignore defeated and garrisoned units');
-assert.match(patrol, /!\['vil','fish','cart','cog','trn','mon','king'\]\.includes\(u\.k\)/,
+assert.match(patrol, /!\['vil','fish','cart','cog','trn','mon','missionary','king'\]\.includes\(u\.k\)/,
   'Patrol must exclude worker, trade, transport, monk and King orders');
 assert.match(patrol, /u\.t===0&&S\.us\.includes\(u\)/,
   'Solo patrol must only control living owned military entities in the current world');

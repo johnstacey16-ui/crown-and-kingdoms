@@ -247,18 +247,28 @@ test('Greywatch spawns its full declared army and keeps the enemy stronghold int
  assert.equal(vm.runInContext("CAMP[9].goals.find(g=>g.id==='relay').optional",sandbox),true);
 });
 
-test('nineteen campaigns have unique playable mission names and deterministic mission seeds',()=>{
+test('forty campaigns have unique playable mission names and deterministic mission seeds',()=>{
  const {source,sandbox}=headlessGame();
  vm.createContext(sandbox);
  vm.runInContext(source,sandbox);
  const missions=Array.from(vm.runInContext('CAMP.map(m=>({title:m.t,seed:m.seed}))',sandbox),
   m=>({title:m.title,seed:m.seed}));
- assert.equal(missions.length,19);
+ assert.equal(missions.length,40);
  assert.ok(missions.every(m=>typeof m.title==='string'&&m.title.trim()===m.title&&m.title.length>0),'titles must not be blank or padded');
  assert.equal(new Set(missions.map(m=>m.title)).size,missions.length,'campaign menu must distinguish all missions by name');
  assert.ok(missions.every(m=>Number.isSafeInteger(m.seed)&&m.seed>0),'mission seeds are deterministic positive integers');
  assert.equal(missions[3].title,'The Relic Road','original relic mission keeps its title');
  assert.equal(missions[11].title,'The Reliquary Trail','the second relic mission is distinguishable');
+ assert.equal(missions[19].title,'The Southern Watch');
+ assert.equal(missions[20].title,'Guardians of the Sun Road');
+ assert.equal(missions[21].title,'The Forest Gate');
+ assert.equal(missions[22].title,'The Winter Sound');
+ assert.equal(missions[23].title,'The Beacon Passage');
+ assert.equal(missions[24].title,'The Varangian Oath');
+ assert.equal(missions[25].title,'The Northern Granaries');
+ assert.equal(missions[26].title,'The Mountain Arsenal');
+ assert.equal(missions[27].title,'The River Flames');
+ assert.deepEqual(missions.slice(28).map(m=>m.title),['The Bronze Road','The Chariot Road','The Purple Harbour','The Immortal Charter','The League’s Oath','The Far Rampart','The Bronze Shield','The Pine Hills Raiders','The Elephant Rampart','The Granary Wall','The Willow Market','The Legion Gate']);
 });
 
 test('coastal campaign maps retain legal land-reachable Dock sites after exploration',()=>{
@@ -512,7 +522,7 @@ test('a completed one-time objective stays recorded when its wording starts with
 test('campaign milestones stay one-shot except explicit Blackwood living fortifications and existing sustained goals',()=>{
  const {source,sandbox}=headlessGame();vm.createContext(sandbox);
  vm.runInContext(source+';globalThis.liveGoals=CAMP.flatMap((sc,i)=>sc.goals.filter(g=>g.sustained===true).map(g=>[i,g.id]));',sandbox);
- assert.deepEqual(JSON.parse(JSON.stringify(sandbox.liveGoals)),[[0,'v'],[3,'r'],[6,'t'],[6,'a'],[11,'relics'],[12,'fleet'],[12,'army'],[13,'relics'],[15,'tower'],[15,'wall'],[16,'fleet'],[18,'towers'],[18,'army']]);
+ assert.deepEqual(JSON.parse(JSON.stringify(sandbox.liveGoals)),[[0,'v'],[3,'r'],[6,'t'],[6,'a'],[11,'relics'],[12,'fleet'],[12,'army'],[13,'relics'],[15,'tower'],[15,'wall'],[16,'fleet'],[18,'towers'],[18,'army'],[19,'settlement'],[19,'kona'],[19,'bolas'],[20,'monastery'],[20,'relics'],[20,'temple'],[20,'guecha'],[21,'blackwood'],[21,'ibirapema'],[22,'dock'],[22,'fleet'],[22,'warriors'],[22,'fishers'],[23,'dock'],[23,'towers'],[23,'hearth'],[23,'fleet'],[24,'jarls'],[24,'guards'],[25,'workers'],[25,'tigers'],[25,'raiders'],[26,'commander'],[26,'guards'],[26,'barrage'],[27,'dock'],[27,'commander'],[27,'archers'],[27,'fleet'],[28,'build-bar'],[28,'build-lumber'],[28,'build-rng'],[28,'build-stable'],[28,'unit-rorClub'],[28,'unit-rorBow'],[29,'build-bar'],[29,'build-stable'],[29,'build-rng'],[29,'build-market'],[29,'build-rorGovernment'],[29,'unit-rorChariot'],[29,'unit-rorChariotArcher'],[30,'build-dock'],[30,'unit-rorScoutShip'],[30,'unit-rorCatapultShip'],[31,'build-bar'],[31,'build-stable'],[31,'unit-immortal'],[31,'unit-immortalBow'],[31,'unit-persChariot'],[32,'build-bar'],[32,'build-siege'],[32,'unit-hoplite'],[32,'unit-strategos'],[32,'unit-ram'],[33,'build-bar'],[33,'build-outpost'],[33,'build-siege'],[33,'unit-phalangite'],[33,'unit-companion'],[33,'unit-ram'],[34,'build-bar'],[34,'build-rng'],[34,'build-stable'],[34,'unit-hoplite'],[34,'unit-polemarch'],[35,'build-bar'],[35,'build-rng'],[35,'build-siege'],[35,'unit-rhomphaia'],[35,'unit-skirm'],[35,'unit-ram'],[36,'build-bar'],[36,'build-stable'],[36,'unit-sannahya'],[36,'unit-pattiyodha'],[37,'build-mill'],[37,'build-market'],[37,'build-bar'],[37,'build-tower'],[37,'build-wall'],[37,'unit-rorSlinger'],[38,'build-mill'],[38,'build-lumber'],[38,'build-market'],[38,'build-bar'],[38,'build-stable'],[38,'unit-vil'],[38,'unit-rorCamel'],[39,'build-bar'],[39,'build-siege'],[39,'unit-rorClub'],[39,'unit-rorBallista']]);
 });
 
 test('scripted construction resumes the same paid foundation after its builder is lost',()=>{
@@ -560,4 +570,222 @@ test('campaign counters follow living forces and round remaining seconds up with
   assert.equal(g.ok(),true);
  }
  assert.deepEqual(ctx.cmp.d,{});
+});
+
+test('The Southern Watch has genuine Mapuche training, living objectives, Muisca raids and a permanent capital defeat route',()=>{
+ const {source,sandbox}=headlessGame();vm.createContext(sandbox);vm.runInContext(source+';startScenario(19);globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ assert.equal(run('S.civ.join()'),'45,46');
+ assert.equal(run('S.age[0]'),2);
+ assert.equal(run('CAMP[19].goals.every(g=>!g.ok())'),true);
+ run("globalThis.castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done);globalThis.home=tcOf(0);globalThis.range=put(0,'rng',home.x-6,home.y+6);globalThis.stock=S.res[0].g");
+ assert.equal(run("trOf(castle).includes('kona')&&trOf(range).includes('bolas')"),true);
+ assert.equal(run("train(castle,'kona')&&train(range,'bolas')"),true);
+ assert.ok(run('S.res[0].g<stock'),'unique units pay actual gold');
+ run("globalThis.settle=put(0,'settlement',home.x+6,home.y+6);cmpTick(65);for(let i=0;i<14;i++)cmpTick(1/30)");
+ assert.equal(run('cmp.d.settlement'),1);
+ assert.ok(run("S.us.some(u=>u.t===1&&u.k==='guecha'&&u.o==='a')"),'first scripted raid creates living attacking Muisca units');
+ run("globalThis.settleId=settle.netId;globalThis.enemyCount=S.us.filter(u=>u.t===1&&u.k==='guecha').length");
+ assert.equal(run("saveG(false,'southern-watch')&&loadG(false,'southern-watch')"),true);
+ assert.equal(run('cmp.i'),19);assert.equal(run('cmp.d.settlement'),1);
+ run("globalThis.settle=S.bs.find(b=>b.netId===settleId);globalThis.home=tcOf(0);cmpTick(1/30)");
+ assert.equal(run("S.us.filter(u=>u.t===1&&u.k==='guecha').length"),run('enemyCount'),'restored event does not spawn another raid');
+ run('settle.hp=0;for(let i=0;i<15;i++)cmpTick(1/30)');
+ assert.equal(run('!!cmp.d.settlement'),false,'destroyed Settlement loses sustained objective credit');
+ assert.equal(run('S.over'),null);
+ run('home.hp=0;cmpTick(1)');
+ assert.equal(run('S.over'),'lose');
+});
+
+test('Guardians of the Sun Road requires actual Muisca units, living relic deposits and repeat-safe Tupi raids',()=>{
+ const {source,sandbox}=headlessGame();vm.createContext(sandbox);vm.runInContext(source+';startScenario(20);globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ assert.equal(run('S.civ.join()'),'46,47');
+ assert.equal(run('CAMP[20].goals.every(g=>!g.ok())'),true);
+ run("globalThis.home=tcOf(0);globalThis.castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done);globalThis.church=put(0,'monastery',home.x+6,home.y+6);globalThis.stock=S.res[0].g");
+ assert.equal(run("trOf(castle).includes('guecha')&&trOf(church).includes('templeGuard')"),true);
+ assert.equal(run("train(castle,'guecha')&&train(church,'templeGuard')"),true);
+ assert.ok(run('S.res[0].g<stock'));
+ run("for(const relic of S.rel.slice(0,2)){relic.m=church;relic.c=null}cmpTick(70);for(let i=0;i<14;i++)cmpTick(1/30)");
+ assert.equal(run('cmp.d.monastery'),1);assert.equal(run('cmp.d.relics'),1);
+ assert.ok(run("S.us.some(u=>u.t===1&&u.k==='blackwood'&&u.o==='a')"));
+ run("globalThis.churchId=church.netId;globalThis.raiderCount=S.us.filter(u=>u.t===1&&u.k==='blackwood').length");
+ assert.equal(run("saveG(false,'sun-road')&&loadG(false,'sun-road')"),true);
+ assert.equal(run('cmp.i'),20);assert.equal(run('cmp.d.relics'),1);
+ run("globalThis.church=S.bs.find(b=>b.netId===churchId);globalThis.home=tcOf(0);cmpTick(1/30)");
+ assert.equal(run("S.rel.filter(q=>q.m===church).length"),2);
+ assert.equal(run("S.us.filter(u=>u.t===1&&u.k==='blackwood').length"),run('raiderCount'));
+ run('church.hp=0;for(let i=0;i<15;i++)cmpTick(1/30)');
+ assert.equal(run('!!cmp.d.monastery||!!cmp.d.relics'),false);
+ assert.equal(run('S.over'),null);
+ run('home.hp=0;cmpTick(1)');assert.equal(run('S.over'),'lose');
+});
+
+test('The Forest Gate has paid Tupi production, living muster goals and repeat-safe Portuguese siege sorties',()=>{
+ const {source,sandbox}=headlessGame();vm.createContext(sandbox);vm.runInContext(source+';startScenario(21);globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ assert.equal(run('S.civ.join()'),'47,26');assert.equal(run('S.age[0]'),2);
+ assert.equal(run('CAMP[21].goals.length'),5);
+ assert.equal(run('CAMP[21].goals.every(g=>!g.ok())'),true);
+ run("globalThis.home=tcOf(0);globalThis.castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done);globalThis.bar=put(0,'bar',home.x-6,home.y+6);globalThis.gold=S.res[0].g");
+ assert.equal(run("trOf(castle).includes('blackwood')&&trOf(bar).includes('ibirapema')"),true);
+ assert.equal(run("train(castle,'blackwood')&&train(bar,'ibirapema')"),true);
+ assert.ok(run('S.res[0].g<gold'));
+ run("grp(0,'blackwood',3);grp(0,'ibirapema',3);cmpTick(210);for(let i=0;i<14;i++)cmpTick(1/30)");
+ assert.equal(run('cmp.d.blackwood'),1);assert.equal(run('cmp.d.ibirapema'),1);
+ assert.equal(run("aliveUnits(1,'orgun').length"),2);
+ assert.equal(run('!!cmp.d.castle||!!cmp.d.hold'),false);
+ run("globalThis.guns=aliveUnits(1,'orgun').length");
+ assert.equal(run("saveG(false,'forest-gate')&&loadG(false,'forest-gate')"),true);
+ assert.equal(run('cmp.i'),21);assert.equal(run('cmp.e[2]'),1);
+ run("cmpTick(1/30);for(const u of aliveUnits(0,'blackwood'))u.hp=0;for(let i=0;i<15;i++)cmpTick(1/30)");
+ assert.equal(run("aliveUnits(1,'orgun').length"),run('guns'));
+ assert.equal(run('!!cmp.d.blackwood'),false);assert.equal(run('S.over'),null);
+ run('tcOf(0).hp=0;cmpTick(1)');
+ assert.equal(run('S.over'),'lose');
+});
+
+test('The Winter Sound uses reachable Danish Longship production, living fishing and genuine Saxon naval sorties',()=>{
+ const {source,sandbox}=headlessGame();vm.createContext(sandbox);vm.runInContext(source+';startScenario(22);globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ assert.equal(run('S.civ.join()'),'48,49');
+ assert.equal(run('CAMP[22].goals.every(g=>!g.ok())'),true);
+ assert.equal(run("cb('dock')"),0,'both Docks must be earned');
+ run("globalThis.oldFog=S.ex;S.ex=new Uint8Array(W*H).fill(1);globalThis.testDock=put(0,'dock',tcOf(0).x+9,tcOf(0).y);S.ex=oldFog");
+ assert.equal(run('!!testDock'),true,'the map has a real accessible harbour site');
+ run("globalThis.harbour=S.bs.find(b=>b.t===0&&b.k==='dock'&&b.done);globalThis.castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done);globalThis.gold=S.res[0].g");
+ assert.equal(run("trOf(harbour).includes('longship')&&trOf(harbour).includes('fish')&&trOf(castle).includes('jomsviking')"),true);
+ assert.equal(run("train(harbour,'longship')&&train(harbour,'fish')&&train(castle,'jomsviking')"),true);
+ assert.ok(run('S.res[0].g<gold'));
+ run("globalThis.before=aliveUnits(1).filter(u=>U[u.k].sh).length;cmpTick(105);for(let i=0;i<14;i++)cmpTick(1/30)");
+ assert.equal(run("aliveUnits(1).filter(u=>U[u.k].sh).length-before"),3);
+ assert.equal(run("aliveUnits(1).filter(u=>U[u.k].sh).every(u=>S.wt[Math.floor(u.y)*W+Math.floor(u.x)]>0)"),true);
+ assert.equal(run("saveG(false,'winter-sound')&&loadG(false,'winter-sound')"),true);
+ assert.equal(run('cmp.i'),22);assert.equal(run('cmp.e[1]'),1);
+ run('cmpTick(1/30)');
+ assert.equal(run("aliveUnits(1).filter(u=>U[u.k].sh).length-before"),3);
+ run("globalThis.home=tcOf(0);globalThis.harbour=S.bs.find(b=>b.t===0&&b.k==='dock');grp(0,'fish',2);for(let i=0;i<15;i++)cmpTick(1/30)");
+ assert.equal(run('cmp.d.fishers'),1);
+ run("for(const u of aliveUnits(0,'fish'))u.hp=0;for(let i=0;i<15;i++)cmpTick(1/30)");
+ assert.equal(run('!!cmp.d.fishers'),false);
+ run('home.hp=0;cmpTick(1)');assert.equal(run('S.over'),'lose');
+});
+
+test('Beacon Passage dispatches two real saved merchant cogs, awards only physical arrivals, and loses a missing cargo',()=>{
+ const {source,sandbox}=headlessGame();vm.createContext(sandbox);vm.runInContext(source+';startScenario(23);globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ assert.equal(run('S.civ.join()'),'49,50');assert.equal(run('CAMP[23].goals.every(g=>!g.ok())'),true);
+ run("S.ex.fill(1);globalThis.dock=put(0,'dock',tcOf(0).x+8,tcOf(0).y);globalThis.castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done);globalThis.gold=S.res[0].g");
+ assert.equal(run("trOf(dock).includes('longship')&&trOf(castle).includes('hearth')"),true);
+ assert.equal(run("train(dock,'longship')&&train(castle,'hearth')"),true);assert.ok(run('S.res[0].g<gold'));
+ run("grp(0,'longship',3);cmp.t=119.9;cmp.k=29;cmpTick(.2)");
+ assert.equal(run('cmp.d.beaconShips.length'),2);assert.equal(run('cmp.d.beaconDelivered.length'),0);
+ assert.equal(run("aliveUnits(0,'cog').every(u=>S.wt[Math.floor(u.y)*W+Math.floor(u.x)]===1&&u.p.length>0)"),true);
+ assert.ok(run("aliveUnits(1).some(u=>U[u.k].sh&&u.tg?.campaignConvoy==='beacon-passage')"));
+ run("globalThis.ids=JSON.stringify(cmp.d.beaconShips);globalThis.enemyShips=aliveUnits(1).filter(u=>U[u.k].sh).length");
+ assert.equal(run("saveG(false,'beacon-passage')&&loadG(false,'beacon-passage')"),true);
+ assert.equal(run('JSON.stringify(cmp.d.beaconShips)'),run('ids'));
+ run('cmpTick(1/30)');
+ assert.equal(run("aliveUnits(1).filter(u=>U[u.k].sh).length"),run('enemyShips'));
+ run("globalThis.dock=campaignBeaconHarbour();globalThis.spot=raidShipPositions(dock,1,0)[0];globalThis.boat=aliveUnits(0,'cog').find(u=>u.netId===cmp.d.beaconShips[0]);boat.x=spot[0];boat.y=spot[1];boat.p=[];campaignBeaconFleetAdvance()");
+ assert.equal(run('cmp.d.beaconDelivered.length'),1);
+ assert.equal(run("CAMP[23].goals.find(g=>g.id==='delivery').ok()"),false);
+ run("aliveUnits(0,'cog').find(u=>u.netId===cmp.d.beaconShips[1]).hp=0;campaignBeaconFleetAdvance()");
+ assert.equal(run('S.over'),'lose');
+});
+
+test('The Varangian Oath requires both paid Imperial reforms and living Jarls and Varangian Guards',()=>{
+ const {source,sandbox}=headlessGame();vm.createContext(sandbox);vm.runInContext(source+';startScenario(24);globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ assert.equal(run('S.civ.join()'),'50,48');assert.equal(run('S.age[0]'),3);
+ assert.equal(run('CAMP[24].goals.every(g=>!g.ok())'),true);
+ run("globalThis.castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done);globalThis.home=tcOf(0);globalThis.bar=put(0,'bar',home.x+6,home.y+6);globalThis.gold=S.res[0].g");
+ assert.equal(run("trOf(castle).includes('jarl')&&trOf(bar).includes('varangian')&&rsOf(castle).includes('ut50')&&rsOf(castle).includes('ut50p')"),true);
+ assert.equal(run("research(castle,'ut50')"),true);assert.ok(run('S.res[0].g<gold'));
+ assert.equal(run("CAMP[24].goals.find(g=>g.id==='vendel').ok()"),false,'queued reform does not count');
+ run("globalThis.cid=castle.netId");
+ assert.equal(run("saveG(false,'varangian-oath')&&loadG(false,'varangian-oath')"),true);
+ run("globalThis.castle=S.bs.find(b=>b.netId===cid);globalThis.home=tcOf(0);globalThis.bar=S.bs.find(b=>b.t===0&&b.k==='bar');upB(castle,TE.ut50.t+1)");
+ assert.equal(run("CAMP[24].goals.find(g=>g.id==='vendel').ok()"),true);
+ assert.equal(run("research(castle,'ut50p')"),true);run('upB(castle,TE.ut50p.t+1)');
+ assert.equal(run("CAMP[24].goals.find(g=>g.id==='gothikon').ok()"),true);
+ assert.equal(run("train(castle,'jarl')&&train(bar,'varangian')"),true);
+ run("grp(0,'jarl',3);grp(0,'varangian',3);cmpTick(75);for(let i=0;i<14;i++)cmpTick(1/30)");
+ assert.equal(run('cmp.d.jarls'),1);assert.equal(run('cmp.d.guards'),1);
+ assert.ok(run("aliveUnits(1,'jomsviking').length>=5"));
+ run("for(const u of aliveUnits(0,'jarl'))u.hp=0;for(let i=0;i<15;i++)cmpTick(1/30)");
+ assert.equal(run('!!cmp.d.jarls'),false);assert.equal(run('S.over'),null);
+ run('home.hp=0;cmpTick(1)');assert.equal(run('S.over'),'lose');
+});
+
+test('Northern Granaries pays Wei economic research, grants real villagers, and uses living regional cavalry',()=>{
+ const {source,sandbox}=headlessGame();vm.createContext(sandbox);vm.runInContext(source+';startScenario(25);globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ assert.equal(run('S.civ.join()'),'54,53');assert.equal(run('CAMP[25].goals.every(g=>!g.ok())'),true);
+ run("globalThis.home=tcOf(0);globalThis.castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done);globalThis.mill=put(0,'mill',home.x+7,home.y+5);globalThis.lumber=put(0,'lumber',home.x-7,home.y-5);globalThis.range=put(0,'rng',home.x-6,home.y+6);globalThis.wood=S.res[0].w");
+ assert.equal(run("trOf(castle).includes('tigerCav')&&trOf(range).includes('xianbei')"),true);
+ assert.equal(run("research(castle,'ut54')&&research(mill,'coll')&&research(lumber,'axe')"),true);
+ assert.ok(run('S.res[0].w<wood'));assert.equal(run("CAMP[25].goals.find(g=>g.id==='economy').ok()"),false);
+ run("globalThis.before=aliveUnits(0,'vil').length;upB(castle,TE.ut54.t+1);upB(mill,TE.coll.t+1);upB(lumber,TE.axe.t+1)");
+ assert.equal(run("aliveUnits(0,'vil').length+(S.tech[0].weiVillagersDue||0)"),run('before')+2,'both paid upgrades earn real or deferred villagers');
+ run("for(const u of aliveUnits(0).filter(u=>u.k!=='vil')){u.o='G';u.tg=castle;u.guardTarget=null;u.p=[];u.rp=0}for(let i=0;i<1200;i++)step(1/30)");
+ assert.equal(run("aliveUnits(0,'vil').length"),run('before')+2,'both bonus villagers spawn after the crowded rally clears, without a TC train order');
+ assert.equal(run("CAMP[25].goals.find(g=>g.id==='economy').ok()"),true);
+ assert.equal(run("train(castle,'tigerCav')&&train(range,'xianbei')"),true);
+ run("grp(0,'tigerCav',3);grp(0,'xianbei',3);cmpTick(65);for(let i=0;i<14;i++)cmpTick(1/30)");
+ assert.equal(run('cmp.d.tigers'),1);assert.equal(run('cmp.d.raiders'),1);
+ assert.ok(run("aliveUnits(1,'whiteFeather').length>=4"));
+ assert.equal(run("saveG(false,'grain-frontier')&&loadG(false,'grain-frontier')"),true);
+ assert.equal(run('cmp.i'),25);assert.equal(run('cmp.d.tuntian'),1);
+ run("for(const u of aliveUnits(0,'xianbei'))u.hp=0;for(let i=0;i<15;i++)cmpTick(1/30)");
+ assert.equal(run('!!cmp.d.raiders'),false);
+ run('tcOf(0).hp=0;cmpTick(1)');assert.equal(run('S.over'),'lose');
+});
+
+test('Mountain Arsenal requires paid Bolt Magazine, real Liu Bei production and two living barrage-mode chariots',()=>{
+ const {source,sandbox}=headlessGame();vm.createContext(sandbox);vm.runInContext(source+';startScenario(26);globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ assert.equal(run('S.civ.join()'),'53,55');assert.equal(run('CAMP[26].goals.every(g=>!g.ok())'),true);
+ run("globalThis.home=tcOf(0);globalThis.castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done);globalThis.siege=put(0,'siege',home.x+6,home.y+6);globalThis.gold=S.res[0].g");
+ assert.equal(run("trOf(castle).includes('liuBei')&&trOf(castle).includes('whiteFeather')&&trOf(siege).includes('warChariot')"),true);
+ assert.equal(run("research(castle,'ut53p')"),true);assert.ok(run('S.res[0].g<gold'));
+ assert.equal(run("CAMP[26].goals.find(g=>g.id==='magazine').ok()"),false);
+ run('upB(castle,TE.ut53p.t+1)');
+ assert.equal(run("train(castle,'liuBei')&&train(siege,'warChariot')"),true);
+ assert.equal(run("train(castle,'liuBei')"),false,'hero is not duplicable in the same queue');
+ run("upB(castle,U.liuBei.t+1);upB(siege,U.warChariot.t+1);grp(0,'whiteFeather',3);grp(0,'warChariot',1)");
+ assert.equal(run("aliveUnits(0,'liuBei').length"),1);
+ assert.equal(run("CAMP[26].goals.find(g=>g.id==='barrage').ok()"),false);
+ assert.equal(run("orderChariotMode(aliveUnits(0,'warChariot'),'barrage',0)"),true);
+ run('cmpTick(75);for(let i=0;i<14;i++)cmpTick(1/30)');
+ assert.equal(run('cmp.d.barrage'),1);assert.equal(run('cmp.d.commander'),1);
+ assert.equal(run("saveG(false,'mountain-arsenal')&&loadG(false,'mountain-arsenal')"),true);
+ assert.equal(run("aliveUnits(0,'warChariot').every(u=>u.chariotMode==='barrage')"),true);
+ assert.equal(run("orderChariotMode([aliveUnits(0,'warChariot')[0]],'focus',0)"),true);
+ run('for(let i=0;i<15;i++)cmpTick(1/30)');
+ assert.equal(run('!!cmp.d.barrage'),false,'switching stance revokes the living objective');
+ run('tcOf(0).hp=0;cmpTick(1)');assert.equal(run('S.over'),'lose');
+});
+
+test('River Flames uses paid Wu research, actual Sun Jian and Lou Chuan production, and a specific living blockade Dock',()=>{
+ const {source,sandbox}=headlessGame();vm.createContext(sandbox);vm.runInContext(source+';startScenario(27);globalThis.run=code=>eval(code)',sandbox);
+ const run=sandbox.run;
+ assert.equal(run('S.civ.join()'),'55,54');assert.equal(run('CAMP[27].goals.every(g=>!g.ok())'),true);
+ run("globalThis.blockade=S.bs.find(b=>b.netId===cmp.d.riverDockId);globalThis.castle=S.bs.find(b=>b.t===0&&b.k==='castle'&&b.done);S.ex.fill(1);globalThis.dock=put(0,'dock',tcOf(0).x+9,tcOf(0).y);globalThis.gold=S.res[0].g");
+ assert.equal(run("blockade.t===1&&blockade.k==='dock'&&blockade.hp>0"),true);
+ assert.equal(run("trOf(dock).includes('louChuan')&&trOf(castle).includes('sunJian')&&trOf(castle).includes('fireArcher')"),true);
+ assert.equal(run("research(castle,'ut55')"),true);assert.ok(run('S.res[0].g<gold'));
+ run('upB(castle,TE.ut55.t+1)');
+ assert.equal(run("train(castle,'sunJian')&&train(dock,'louChuan')"),true);
+ assert.equal(run("train(castle,'sunJian')"),false);
+ run("upB(castle,U.sunJian.t+1);upB(dock,U.louChuan.t+1);grp(0,'louChuan',1);grp(0,'fireArcher',3);cmpTick(120);for(let i=0;i<14;i++)cmpTick(1/30)");
+ assert.equal(run('cmp.d.commander'),1);assert.equal(run('cmp.d.fleet'),1);
+ assert.equal(run('!!cmp.d.blockade'),false);
+ assert.equal(run("saveG(false,'river-flames')&&loadG(false,'river-flames')"),true);
+ assert.equal(run('cmp.i'),27);assert.equal(run('cmp.e[1]'),1);
+ run("for(const u of aliveUnits(0,'louChuan'))u.hp=0;for(let i=0;i<15;i++)cmpTick(1/30)");
+ assert.equal(run('!!cmp.d.fleet'),false);
+ run("S.bs.find(b=>b.netId===cmp.d.riverDockId).hp=0;for(let i=0;i<15;i++)cmpTick(1/30)");
+ assert.equal(run('cmp.d.blockade'),1);assert.equal(run('S.over'),null);
+ run('tcOf(0).hp=0;cmpTick(1)');assert.equal(run('S.over'),'lose');
 });

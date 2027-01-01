@@ -31,7 +31,7 @@ test('war galley cap scales from four to twelve with the hostile fleet',()=>{
 assert.match(ai, /const queuedUnits=k=>aiQueuedUnits\(bl,k\)/,
   'AI galley and other unit caps must use the shared malformed-queue-safe counter');
 assert.match(aiPolicy, /if\(!e\.ld&&e\.k!=='fish'&&e\.k!=='trn'&&e\.k!=='cog'&&U\[e\.k\]\.dmg>=4\)\{navalThreatCount\+\+;hostileFleet\.push\(e\)\}/, 'Garrisoned or otherwise loaded ships must not trigger enemy fleet threat responses');
-assert.match(ai, /if\(S\.age\[t\]>=1&&vil\.length>=9&&!cnt\('dock'\)&&\(arm\.length>=6\|\|navalThreatCount>0\)&&\(navalThreatCount>0\|\|S\.nodes\.some\(n=>n\.fi&&Math\.hypot\(n\.x-tc\.x,n\.y-tc\.y\)<24\)\)\)aiDock\(vil,tc,t\)/,
+assert.match(ai, /if\(\(navalThreatCount>0\|\|canSpareAgeWood\('dock'\)\)&&S\.age\[t\]>=1&&vil\.length>=9&&!cnt\('dock'\)&&\(arm\.length>=6\|\|navalThreatCount>0\)&&\(navalThreatCount>0\|\|S\.nodes\.some\(n=>n\.fi&&Math\.hypot\(n\.x-tc\.x,n\.y-tc\.y\)<24\)\)\)aiDock\(vil,tc,t\)/,
   'AI must attempt a dock when hostile combat ships threaten it, even without a nearby fish node');
 assert.match(aiDefence, /if\(u\.retreating\)\{const safe=u\.retreatTarget;if\(ratio>=\.65\|\|!safe\|\|safe\.hp<=0\|\|!safe\.done\)\{u\.retreating=false;u\.retreatTarget=null;/,
   'AI retreat releases recovered units at 65 percent HP and refuses destroyed or unfinished shelters');
@@ -207,15 +207,13 @@ test('enemy Cataphracts register as cavalry and only actual siege triggers Citad
  assert.equal(run('producer.rs?.k'),'ut4p');
 });
 
-test('Ironclad covers Siege Towers while Furor Celtica requires a health recipient',()=>{
+test('Ironclad and Furor Celtica value actual Siege Tower recipients',()=>{
  for(const [civ,key] of [[5,'ut5p'],[6,'ut6']]){
   const run=researchScenario('castle',[key],civ);
   run(`globalThis.shop=addB(1,'siege',22,18,true);
-   shop.q=[{k:'siegeTower',t:20}];addU(0,'treb',22,24);addU(1,'ram',22,21).hp=0;plan()`);
-  if(civ===6){
-   assert.equal(run('producer.rs?.k'),undefined);
-   run("addU(1,'treb',26,22);plan()");
-  }
+   addU(0,'treb',22,24);addU(1,'ram',22,21).hp=0;plan()`);
+  assert.equal(run('producer.rs?.k'),undefined,'no owned or queued recipient');
+  run("shop.q=[{k:'siegeTower',t:20}];plan()");
   assert.equal(run('producer.rs?.k'),key);
  }
 });
@@ -592,7 +590,7 @@ test('Romans can still counter siege with upgraded Legionaries',()=>{
 
 test('Every civilization Elite upgrade has a matching AI recipient',()=>{
  const run=researchScenario('castle',[],38);
- assert.equal(run('CIV.every(c=>AI_CASTLE_RECIPIENTS.get(c.elite.k)?.(c.uu,{}))'),true);
+ assert.equal(run('CIV.filter(c=>c.elite).every(c=>AI_CASTLE_RECIPIENTS.get(c.elite.k)?.(c.uu,{}))'),true);
 });
 
 test('Five late civilizations prioritize Castle technologies for relevant paid orders',()=>{

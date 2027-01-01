@@ -6,14 +6,22 @@ const mmc=document.createElement('canvas');mmc.width=W;mmc.height=H;const mmx=mm
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),note=s=>{uis('note');notes.push({s,t:3.5});if(notes.length>4)notes.shift()};
 const mk=s=>{s|=0;const next=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};next.state=()=>s>>>0;return next};
 
+function isWhalingShip(u){return u?.k==='fish'&&(u.tg?.whale===1||u.ct==='g'&&u.car>0)}
+function unitActorName(u,world=S){return isWhalingShip(u)?'Whaling Ship':unitName(u.k,u.t,world,u.mercKipchak)}
 /* Resolve the visible name of a researched unit in one shared presentation helper. */
 function unitName(k,t,world=S,mercenary=false){
  const tech=world?.tech?.[t]||{};
+ if(typeof isRomeCivilization==='function'&&isRomeCivilization(world?.civ?.[t])){
+  const names={rorClub:tech.rorLegion?'Legion':tech.rorLongSword?'Long Swordsman':tech.rorBroadSword?'Broad Swordsman':tech.rorAxeman?'Axeman':'Clubman',rorBow:tech.rorCompositeBow?'Composite Bowman':tech.rorImprovedBow?'Improved Bowman':'Bowman',rorCavalry:tech.rorCataphract?'Cataphract':tech.rorHeavyCavalry?'Heavy Cavalry':'Cavalry',rorChariot:tech.rorScythedChariot?'Scythed Chariot':'Chariot',rorHoplite:tech.rorCenturion?'Centurion':tech.rorPhalanx?'Phalanx':'Hoplite',rorElephant:tech.rorArmoredElephant?'Armored Elephant':'War Elephant',rorStoneThrower:tech.rorCatapult?'Catapult':'Stone Thrower',rorBallista:tech.rorHelepolis?'Helepolis':'Ballista',rorScoutShip:tech.rorTrireme?'Trireme':tech.rorWarGalley?'War Galley':'Scout Ship',rorCatapultShip:tech.rorJuggernaut?'Juggernaut':'Catapult Trireme',mon:'Priest',cart:'Trader',cog:'Trade Boat',fish:'Fishing Boat'};if(names[k])return names[k];
+ }
+ if(typeof isClassicalCivilization==='function'&&isClassicalCivilization(world?.civ?.[t])){const names={mil:tech.champ?'Elite Swordsman':tech.twohand?'Heavy Swordsman':'Swordsman',spear:tech.halb?'Elite Spearman':tech.pike?'Veteran Spearman':'Spearman',arc:'Bowman',xbow:tech.arb?'Elite Gastraphetes':'Gastraphetes',scout:tech.huss?'Elite Light Horseman':'Light Horseman',knight:tech.pala?'Elite Heavy Horseman':'Heavy Horseman',cavarch:'Mounted Bowman',mang:'Stone Thrower',scor:'Ballista',mon:'Priest',gal:tech.galleon?'Trireme':'Monoreme',fire:'Incendiary Ship',hulk:'Boarding Ship'};if(names[k])return names[k];}
+ if(k==='immortal'||k==='immortalBow')return (tech.eliteImmortal?'Elite Immortal':'Immortal')+' ('+(k==='immortal'?'Spear':'Bow')+')';
  if(k==='mercKipchak')return 'Elite Kipchak (free)';
  if(k==='kipchak'&&mercenary)return 'Elite Kipchak';
  const warship=burmeseWarshipProfile(k,t,world);
  if(warship)return warship.name;
- if(k==='hulk')return HULK_TIERS[burmeseWarshipTier(t,world)].name;
+ if(k==='champi')return CHAMPI_RANKS[champiTier(t,world)].name;
+ if(k==='hulk')return HULK_TIERS[hulkTier(t,world)].name;
  if(k==='caravel'&&eliteCaravelActive(t,world))return TE.eliteCaravel.n;
  if(k==='longship'&&eliteLongshipActive(t,world))return 'Elite Longship';
  if(k==='mil')return tech.champ?'Champion':tech.twohand?'Two-Handed Swordsman':tech.longs?'Long Swordsman':tech.man?'Man-at-Arms':U[k].n;

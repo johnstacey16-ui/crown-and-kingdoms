@@ -20,8 +20,9 @@ test('three regional units are real roster kinds with team-locked Barracks, Rang
   run('S.civ[0]='+civ);
   return run("trOf({k:"+JSON.stringify(building)+",t:0}).includes("+JSON.stringify(unit)+")");
  };
- for(const id of [19,20,21])assert.equal(sample(id,'bar','eagle'),true,'Meso Eagle '+id);
- for(const id of [0,1,24,25])assert.equal(sample(id,'bar','eagle'),false,'non-Meso Eagle '+id);
+ for(const id of [19,20]){assert.equal(sample(id,'bar','eagleScout'),true,'Meso Eagle Scout '+id);assert.equal(sample(id,'bar','eagle'),false);run('S.tech[0].eagleWarrior=1');assert.equal(sample(id,'bar','eagle'),true);run('delete S.tech[0].eagleWarrior');}
+ for(const id of [0,1,21,24,25])assert.equal(sample(id,'bar','eagle'),false,'no Eagle access '+id);
+ assert.equal(sample(21,'bar','champi'),true);
  for(const id of [20,19,21])assert.equal(sample(id,'rng','cavarch'),false,'Meso cannot field mounted archer');
  for(const id of [2,3,24,25])assert.equal(sample(id,'rng','cavarch'),true,'mounted archer '+id);
  assert.equal(sample(24,'dock','turtle'),true);
@@ -62,9 +63,10 @@ test('paid standard regional upgrades change existing troops and future troop st
   [24,'dock','eliteTurtle','turtle']
  ]){
   run('S.civ[0]='+id+';S.age[0]=2;S.tech[0]={};S.res[0]={f:10000,w:10000,g:10000,s:10000};S.us=[];bar.rs=null;range.rs=null;dock.rs=null');
+  if(kind==='eagle')run('S.tech[0].eagleWarrior=1');
   const tech=JSON.parse(run('JSON.stringify(TE['+JSON.stringify(key)+'])'));
   run("globalThis.hero=addU(0,"+JSON.stringify(kind)+",22,26)");
-  const prior=run('mhp(hero)');
+  const prior=run('mhp(hero)'),foreign=run('mhp({k:'+JSON.stringify(kind)+',t:1})');
   assert.equal(run('research('+building+','+JSON.stringify(key)+')'),false,'needs Imperial '+key);
   run('S.age[0]=3');
   assert.equal(run('research('+building+','+JSON.stringify(key)+')'),true,key+' paid');
@@ -73,7 +75,7 @@ test('paid standard regional upgrades change existing troops and future troop st
   run('upB('+building+','+(tech.t+.1)+')');
   assert.equal(run('hero.hp'),prior+tech.hpb[kind],key+' existing unit heals');
   assert.equal(run('mhp({k:'+JSON.stringify(kind)+',t:0})'),prior+tech.hpb[kind],key+' future unit');
-  assert.equal(run('mhp({k:'+JSON.stringify(kind)+',t:1})'),run('U['+JSON.stringify(kind)+'].hp'),key+' foreign HP');
+  assert.equal(run('mhp({k:'+JSON.stringify(kind)+',t:1})'),foreign,key+' foreign HP');
   assert.equal(run('research('+building+','+JSON.stringify(key)+')'),false,key+' no duplicate research');
  }
 });
@@ -207,11 +209,11 @@ function mountedRange(){
 
 test('Mounted Crossbowmen replace Cavalry Archers only at eligible Ranges, including host orders',()=>{
  const run=mountedRange();
- for(let id=0;id<run('CIV.length');id++){
+ for(let id=0;id<run('MEDIEVAL_CIV_COUNT');id++){
   run('S.civ[0]='+id);
-  const base=[0,1,5,6,7,14,15,26,33,34,35,36].includes(id);
-  const heavy=[0,1,5,6,14,34,35].includes(id);
-  const cranes=[0,1,34].includes(id);
+  const base=[0,1,5,6,7,14,15,26,33,34,35,36,48,49,50].includes(id);
+  const heavy=[0,1,5,6,14,34,35,48,49,50].includes(id);
+  const cranes=[0,1,34,48,49,50].includes(id);
   assert.equal(run("trOf(range).includes('mountedXbow')"),base,'base '+id);
   assert.equal(run("rsOf(range).includes('heavyMountedXbow')"),heavy,'heavy '+id);
   assert.equal(run("rsOf(range).includes('cranequins')"),cranes,'Cranequins '+id);
@@ -236,22 +238,22 @@ test('Paid Heavy Mounted Crossbowmen retain wounds and faster training through r
  assert.equal(run('range.q[0].t'),40);
  assert.deepEqual(read(run).resources,{f:10000,w:9960,g:9935,s:10000});
  run("upB(range,40);globalThis.rider=S.us.find(u=>u.k==='mountedXbow');S.age[0]=3");
- assert.equal(run('rider.hp'),45);
+ assert.equal(run('rider.hp'),54);
  assert.equal(run("combatArmor(rider,'m')"),2);
  assert.equal(run("combatArmor(rider,'p')"),0);
  run('rider.hp-=7');
  assert.equal(run("order('heavyMountedXbow')"),true);
  assert.deepEqual(read(run).resources,{f:9000,w:9960,g:9285,s:10000});
  run('upB(range,TE.heavyMountedXbow.t-1)');
- assert.equal(run('rider.hp'),38);
+ assert.equal(run('rider.hp'),47);
  run('upB(range,1)');
- assert.equal(run('rider.hp'),48);
+ assert.equal(run('rider.hp'),59);
  assert.equal(run("order('mountedXbow')"),true);
  assert.equal(run('range.q[0].t'),30);
  assert.equal(run("saveG(false,'mounted-rank')&&loadG(false,'mounted-rank')"),true);
  run("rider=S.us.find(u=>u.k==='mountedXbow');range=S.bs.find(b=>b.k==='rng');upB(range,30)");
- assert.equal(run('rider.hp'),48);
- assert.equal(run("S.us.find(u=>u!==rider&&u.k==='mountedXbow').hp"),55);
+ assert.equal(run('rider.hp'),59);
+ assert.equal(run("S.us.find(u=>u!==rider&&u.k==='mountedXbow').hp"),66);
  assert.equal(run("unitName(rider.k,0)"),'Heavy Mounted Crossbowman');
  assert.equal(run("CK_UNIT_PROJECTION.project(S,0,W,H).units.find(u=>u.id===rider.netId).label"),'Heavy Mounted Crossbowman');
  assert.equal(run('U.mountedXbow.dmg+researchedUnitAttackBonus(rider.k,0,S.tech[0])'),8);
@@ -331,9 +333,9 @@ function easternGame(civ=28){
 test('Eastern Barracks and Siege Workshops enforce faction and age rules on host orders',()=>{
  const run=easternGame();
  for(const [site,kind,rank,eligible] of [
-  ['bar','fireLancer','eliteFireLancer',[10,24,28]],['workshop','rocketCart','heavyRocketCart',[10,24]]
+  ['bar','fireLancer','eliteFireLancer',[10,24,28,51,52]],['workshop','rocketCart','heavyRocketCart',[10,24,51,52]]
  ]){
-  for(let id=0;id<run('CIV.length');id++){
+  for(let id=0;id<run('MEDIEVAL_CIV_COUNT');id++){
    run('S.civ[0]='+id);
    assert.equal(run(`trOf(${site}).includes('${kind}')`),eligible.includes(id),kind+' '+id);
    assert.equal(run(`rsOf(${site}).includes('${rank}')`),eligible.includes(id),rank+' '+id);

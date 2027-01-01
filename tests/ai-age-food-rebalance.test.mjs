@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
+const config=readFileSync(new URL('../js/config.js',import.meta.url),'utf8');
+const settlementCivilization=vm.runInNewContext(config+'\n;settlementCivilization');
 const research=readFileSync(new URL('../js/simulation-research.js',import.meta.url),'utf8');
 const policy=readFileSync(new URL('../js/ai-economy.js',import.meta.url),'utf8');
 const start=policy.indexOf('function aiRebal(vil,R,t=1){');
@@ -17,7 +19,7 @@ function scenario({civ=0,age=0,ready=true,food=100,wood=400,foragers=6,workers=1
  }));
  let attempted=0;
  const h=vm.runInNewContext(research+'\n'+policy.slice(start)+'\n;ageRequirements=()=>({ready});aiRebal;',{
-  S,AG:[{}, {cost:{f:500}},{cost:{f:800,g:200}},{cost:{f:1000,g:800}}],W:40,H:40,
+  S,settlementCivilization,AG:[{}, {cost:{f:500}},{cost:{f:800,g:200}},{cost:{f:1000,g:800}}],W:40,H:40,
   PERS:[{tw:0,wl:0}],aip:0,
   ready,
   resourceHasWorksite:()=>true,

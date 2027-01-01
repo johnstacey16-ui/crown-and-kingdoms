@@ -66,7 +66,7 @@ function rallyFixture(kind='fish',target={}){
   globalThis.base=addB(0,'${kind==='fish'?'dock':kind==='vil'?'tc':'bar'}',20,20,true);S.res[0]={f:1000,w:1000,g:1000,s:1000};
   globalThis.deposit={netId:nextNetworkEntityId('n'),k:'f',x:30,y:28,s:1,amt:100,fi:${kind==='fish'?1:0},...${JSON.stringify(target)}};
   S.nodes.push(deposit);S.nd[deposit.y*W+deposit.x]=deposit;S.sel=[base];orderSel(deposit,30.5,28.5);
-  globalThis.produce=()=>{if(!train(base,'${kind}'))throw Error('Training rejected');upB(base,U['${kind}'].t+1);globalThis.worker=S.us.at(-1);};
+  globalThis.produce=()=>{if(!train(base,'${kind}'))throw Error('Training rejected');upB(base,unitTrainingWork('${kind}',0)+1);globalThis.worker=S.us.at(-1);};
  `);
  return {run};
 }
@@ -74,7 +74,7 @@ function rallyFixture(kind='fish',target={}){
 test('Japanese fishing ships train with double HP and gather faster each age without extra armour',()=>{
  const {run}=rallyFixture();
  run('S.civ=[11,1];S.tech=[{},{}];CIV[11].fx(0);produce()');
- assert.equal(run('worker.hp'),2*U.fish.hp);
+ assert.equal(run('worker.hp'),100);
  assert.equal(run("combatArmor(worker,'p')"),run("combatArmor({...worker,t:1},'p')"));
  for(const [age,rate] of [1.05,1.10,1.15,1.20].entries()){
   run(`S.age[0]=${age}`);
@@ -88,14 +88,14 @@ test('Japanese fishing ships train with double HP and gather faster each age wit
 test('Japanese Galley sight applies once to current allies and stacks with arrow upgrades',()=>{
  const {run}=rallyFixture();
  run("S.civ=[11,1];S.tech=[{},{}];globalThis.galley={t:0,k:'gal'}");
- assert.equal(run('unitSight(galley)'),12);
- assert.equal(run("unitSight({t:0,k:'fish'})"),8);
- assert.equal(run("unitSight({t:0,k:'cgal'})"),8);
+ assert.equal(run('unitSight(galley)'),11);
+ assert.equal(run("unitSight({t:0,k:'fish'})"),5);
+ assert.equal(run("unitSight({t:0,k:'cgal'})"),15);
  run("globalThis.host={civ:[1,11,11],tech:[{atkR2:1},{},{}],dip:[['self','ally','ally']]}");
- assert.equal(run('unitSight(galley,host)'),15);
+ assert.equal(run('unitSight(galley,host)'),14);
  assert.ok(run('FOG_OFFSETS[unitSight(galley,host)]?.length>0'));
  run("host.dip[0]=['self','neutral','enemy']");
- assert.equal(run('unitSight(galley,host)'),11);
+ assert.equal(run('unitSight(galley,host)'),10);
 });
 
 test('a paid fishing ship follows its Dock resource rally, harvests and delivers to the Dock',()=>{

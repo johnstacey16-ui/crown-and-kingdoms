@@ -13,7 +13,7 @@ function fixture(){
 
 test('every implemented civilization can train its own castle unit and research its unique technology',()=>{
  const {run}=fixture();
- for(let c=0;c<run('CIV.length');c++){
+ for(let c=0;c<run('MEDIEVAL_CIV_COUNT');c++){
   run(`S.civ[0]=${c};S.tech[0]={};S.res[0]={f:10000,w:10000,g:10000,s:10000};castles[0].q=[];castles[0].rs=null;S.us=[]`);
   const budget=run('JSON.stringify(S.res[0])');
   assert.equal(run('train(castles[0],CIV[S.civ[0]].uu)'),true,'unit for civilization '+c);
@@ -26,7 +26,7 @@ test('every implemented civilization can train its own castle unit and research 
   assert.equal(run('S.tech[0][CIV[S.civ[0]].ut.k]'),1);
   assert.equal(run('train(castles[0],CIV[S.civ[0]].uu)'),true);
   run('upB(castles[0],U[CIV[S.civ[0]].uu].t)');
-  assert.equal(run('S.us.length'),1);assert.equal(run('S.us[0].k'),run('CIV[S.civ[0]].uu'));
+  assert.equal(run('S.us.length'),c===47?2:1);assert.equal(run('S.us[0].k'),run('CIV[S.civ[0]].uu'));
  }
 });
 
@@ -500,7 +500,7 @@ test('Yeomen adds range without archer damage, and adds real Tower damage withou
  for(const kind of ['arc','xbow','lbow','skirm'])
   assert.equal(run("attackRange({k:'"+kind+"',t:0})"),run('U.'+kind+'.rng')+(kind==='skirm'?1:2),kind);
  for(const kind of ['cavarch','hcan','jan','gal','tw','cs','tca'])
-  assert.equal(run("attackRange({k:'"+kind+"',t:0})"),run('U.'+kind+'.rng'),kind+' excluded');
+  assert.equal(run("attackRange({k:'"+kind+"',t:0})"),kind==='gal'?5:run('U.'+kind+'.rng'),kind+' excluded');
  assert.equal(run("attackRange({k:'lbow',t:1})"),beforeRange-1);
  assert.equal(damage('lbow'),archerDamage);
  assert.equal(damage('tw'),towerDamage+2);
@@ -793,7 +793,7 @@ test('Aztec and Mayan Castle research follows the troops receiving each upgrade'
 
 test('El Dorado waits for viable Eagles and counts a paid Barracks queue before the first spawn',()=>{
  const {run}=fixture();
- run(`S.civ[1]=20;S.age[1]=3;
+ run(`S.civ[1]=20;S.age[1]=3;S.tech[1].eagleWarrior=1;
  for(const k of rsOf(castles[1]))if(k!=='ut20p')S.tech[1][k]=1;
  globalThis.hall=addB(1,'bar',44,44,true);
  globalThis.plan=()=>aiPlanResearch(1,{my:[{k:'plumed',hp:20},{k:'eagle',hp:0},{k:'eagle',hp:20,ld:hall}],arm:[],vil:[],bl:[castles[1],hall],tc:castles[1],R:S.res[1],humanShips:[],composition:{}});
@@ -922,7 +922,7 @@ test('Briton range follows age and stacks with Elite, Yeomen and blacksmith rese
   run('S.age[0]='+age);
   for(const k of ['arc','xbow','lbow','skirm','cavarch','hcan','gal']){
    const extra=['arc','xbow','lbow'].includes(k)?Math.max(0,age-1):0;
-   assert.equal(run("attackRange({k:'"+k+"',t:0})-U."+k+".rng"),extra,k);
+   assert.equal(run("attackRange({k:'"+k+"',t:0})")-(k==='gal'?5:run('U.'+k+'.rng')),extra,k);
   }
  }
  assert.equal(run("unitSight(bow)-unitSight(bow,{...S,age:[1,3]})"),2);
@@ -956,9 +956,9 @@ test('Briton shepherds gather faster without adding food or moving resource tile
  const {run}=fixture();
  run("civ=0;aiCiv=3;seedOv=123456;startAge=0;newGame();globalThis.layout=()=>JSON.stringify(S.nodes.map(n=>[n.x,n.y,n.k,n.amt]))");
  const baseline=run('layout()');
- run("civ=1;newGame();globalThis.flock=S.nodes.filter(n=>n.herdable===1)");
+ run("civ=1;newGame();globalThis.flock=S.nodes.filter(n=>n.herdable===1&&n.herdTeam===0)");
  assert.equal(run('layout()'),baseline);
- assert.equal(run('flock.length'),2);
+ assert.equal(run('flock.length'),4);
  run("globalThis.v={k:'vil',t:0}");
  assert.equal(run('gm(v,flock[0])'),1.25);
  assert.equal(run("gm({...v,t:1},flock[0])"),1);
@@ -966,7 +966,7 @@ test('Briton shepherds gather faster without adding food or moving resource tile
   assert.equal(run("gm(v,{k:'f',..."+resource+"})"),1);
  assert.equal(run('saveG()'),true);
  assert.equal(run('loadG()'),true);
- assert.equal(run('S.nodes.filter(n=>n.herdable===1).length'),2);
+ assert.equal(run('S.nodes.filter(n=>n.herdable===1&&n.herdTeam===0).length'),4);
 });
 
 test('Byzantine counter prices agree across the tree, peer menu, payment and refunds after upgrades',()=>{
@@ -992,7 +992,7 @@ test('Byzantine counter prices agree across the tree, peer menu, payment and ref
 
 test('Byzantine AI can spend exactly the discounted spear price above its Castle Age reserve',()=>{
  const {run}=fixture();
- run(`S.civ[1]=3;S.age[1]=1;S.res[1]={f:825,w:19,g:200,s:0};
+ run(`S.civ[1]=3;S.age[1]=1;S.ai[1].wave=1;S.res[1]={f:825,w:19,g:200,s:0};
   addB(1,'rng',10,10,true);addB(1,'stable',16,10,true);
   globalThis.bar=addB(1,'bar',22,10,true);
   globalThis.plan=()=>aiPlanMilitaryTraining(1,{my:[],arm:Array(8).fill({k:'mil'}),vil:Array(22),bl:[bar],tc:castles[1],
@@ -1144,8 +1144,8 @@ test('Hunnic AI pays for a Stable raiding group against scouted enemy economy an
 test('Bloodlines covers the full mounted roster across training, wounds and saved games',()=>{
  const {run,storage}=fixture();
  run(`S.civ=[38,33];S.age=[1,1];globalThis.stable=addB(0,'stable',35,35,true);
- globalThis.riders=Object.keys(U).filter(isMountedUnit);
- globalThis.troops=riders.map((k,i)=>addU(0,k,12+i,40));
+ globalThis.riders=Object.keys(U).filter(k=>!k.startsWith('ror')&&isMountedUnit(k));
+ globalThis.troops=riders.filter(k=>!['persChariot','companion','sannahya'].includes(k)).map((k,i)=>addU(0,k,12+i,40));
  troops.forEach(u=>u.hp-=5);globalThis.original=troops.map(u=>u.hp);
  globalThis.footsoldier=addU(0,'footkonnik',18,42)`);
  assert.equal(run('JSON.stringify(riders.sort())===JSON.stringify(Object.keys(TE.blood.hpb).sort())'),true);
