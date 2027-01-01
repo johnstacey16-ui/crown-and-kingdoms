@@ -21,9 +21,9 @@ function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
  // Native menu portraits have priority now; keep the same original
  // procedural rendition available while the compact sheet loads or fails.
  const fallbackPortrait=()=>{
-  if(!building&&['rorElephant','sannahya'].includes(kind)&&typeof paintUnit==='function'){
-   const scale=Math.min(w/76,h/52);X.save();
-   try{X.translate(x+w/2,y+h/2+16*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);if(elite&&kind==='sannahya')drawEliteUniqueUnitMark(X,kind,0,0,0,1,true,false,true)}finally{X.restore()}
+  if(!building&&['rorElephant','sannahya','whiteFeather'].includes(kind)&&typeof paintUnit==='function'){
+   const foot=kind==='whiteFeather',scale=Math.min(w/(foot?38:76),h/(foot?48:52));X.save();
+   try{X.translate(x+w/2,y+h/2+(foot?21:16)*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);if(elite&&kind!=='rorElephant')drawEliteUniqueUnitMark(X,kind,0,0,0,1,true,false,true)}finally{X.restore()}
    return true;
   }
   if(!building||!['settlement','rorAcademy','rorGovernment'].includes(kind)||typeof paintBld!=='function')return false;
@@ -38,7 +38,7 @@ function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
   try{X.translate(x+w/2,y+h/2+16*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);if(elite)drawEliteUniqueUnitMark(X,kind,0,0,0,1,true,false,true)}finally{X.restore()}return true;
  }
  if(!building&&(kind==='catapultGalleon'||kind==='louChuan')){const scale=Math.min(w/78,h/50);X.save();try{X.translate(x+w/2,y+h/2+13*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0)}finally{X.restore()}return true;}
- if(!building&&(kind==='fireArcher'||kind==='jian'||kind==='sunJian'||kind==='tigerCav'||kind==='xianbei'||kind==='caoCao'||kind==='whiteFeather'||kind==='liuBei'||kind==='heiGuang'||kind==='warChariot'||kind==='tractionTreb'||kind==='liaoDao'||kind==='mountedTreb'||kind==='ironPagoda'||kind==='grenadier'||kind==='jarl'||kind==='hearth'||kind==='jomsviking'||kind==='blackwood'||kind==='ibirapema'||kind==='guecha'||kind==='templeGuard'||kind==='kona'||kind==='bolas'||kind==='eagleScout'||kind==='champi'||kind==='rocketCart'||kind==='fireLancer'||kind==='karambit'||kind==='varangian'||kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow')){
+ if(!building&&(kind==='fireArcher'||kind==='jian'||kind==='sunJian'||kind==='tigerCav'||kind==='xianbei'||kind==='caoCao'||kind==='liuBei'||kind==='heiGuang'||kind==='warChariot'||kind==='tractionTreb'||kind==='liaoDao'||kind==='mountedTreb'||kind==='ironPagoda'||kind==='grenadier'||kind==='jarl'||kind==='hearth'||kind==='jomsviking'||kind==='blackwood'||kind==='ibirapema'||kind==='guecha'||kind==='templeGuard'||kind==='kona'||kind==='bolas'||kind==='eagleScout'||kind==='champi'||kind==='rocketCart'||kind==='fireLancer'||kind==='karambit'||kind==='varangian'||kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow')){
   // Match the live equipment until a dedicated portrait is painted.
   const mounted=kind==='sunJian'||kind==='tigerCav'||kind==='xianbei'||kind==='caoCao'||kind==='heiGuang'||kind==='warChariot'||kind==='tractionTreb'||kind==='mountedTreb'||kind==='ironPagoda'||kind==='jarl'||kind==='kona'||kind==='bolas'||kind==='rocketCart'||kind==='genitour'||kind==='camelArcher'||kind==='mountedXbow',scale=mounted?Math.min(w/52,h/54):Math.min(w/38,h/48);
   X.save();
@@ -58,7 +58,7 @@ function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
   const key=building?'bld_'+kind+(aged?'_age_'+age:''):SHIP_ART_FALLBACK[kind]||kind;
   const icon=suffix=>assetFrame('menu_'+key+suffix,0,0,0,0);
   if(elite)frame=icon('_elite');
-  rankOverlay=elite&&!frame&&['ghulam','caravel','turtle','sannahya'].includes(kind);
+  rankOverlay=elite&&!frame&&['ghulam','caravel','turtle','sannahya','whiteFeather'].includes(kind);
   frame=frame||icon('');
   if(!frame)frame=building?paintedBuildingFrame(kind,0,0,age):
    (typeof unitAssetFrame==='function'?unitAssetFrame(kind,0,{state:0,time:0,phase:0},elite):null)||assetFrame(kind,0,2,0,0);
