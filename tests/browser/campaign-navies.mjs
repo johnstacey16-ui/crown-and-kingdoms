@@ -107,7 +107,7 @@ export async function checkCampaignNavies(browser,origin,output){
    for(let i=-1;i<=dock.s;i++)for(const [x,y]of [[dock.x+i,dock.y-1],[dock.x+i,dock.y+dock.s],[dock.x-1,dock.y+i],[dock.x+dock.s,dock.y+i]]){
     const key=y*W+x;if(!cells.has(key)&&S.wt[key]){cells.add(key);blocked.push(addU(0,'gal',x+.5,y+.5))}
    }
-   upB(dock,U.gal.t+1);S.sel=[dock];
+   upB(dock,dock.q[0].t/trainRate(dock,'gal')+1);S.sel=[dock];
    const before=CK_SIM_SYNC.worldCheckpoint(S,1).hash,old=productionQueueWait;
    const capture=()=>{const original=tx,text=[];tx=(s,...args)=>{text.push(String(s));return original(s,...args)};try{hud()}finally{tx=original}return text};
    let previous;
@@ -175,7 +175,7 @@ export async function checkCampaignNavies(browser,origin,output){
    E=[];RE=[];P=[];E[0]=P[0]=true;playCtl(1/30);
    E=[];P=[];RE[0]=true;playCtl(1/30);RE=[];
    const applied=[a,b].every(t=>t.rally?.x===point.x&&t.rally.y===point.y);
-   train(a,'vil');train(b,'vil');upB(a,U.vil.t+1);upB(b,U.vil.t+1);
+   if(!train(a,'vil')||!train(b,'vil'))throw Error('Villager rallies did not queue');for(const bld of [a,b])upB(bld,bld.q[0].t/trainRate(bld,'vil')+1);
    for(let i=0;i<1800;i++)for(const u of S.us)upU(u,1/30);
    const arrived=S.us.length===2&&S.us.every(u=>u.o==='i'&&!u.autoWorker&&Math.hypot(u.x-point.x,u.y-point.y)<2.2);
    const canvas=document.createElement('canvas');canvas.id='group-rally-map';canvas.width=680;canvas.height=500;document.body.append(canvas);
@@ -199,14 +199,15 @@ export async function checkCampaignNavies(browser,origin,output){
    S.sel=docks;cancelGameplayGestures();ctr(30.5,30.5);cur={x:CW/2,y:CH/2};
    E=[];RE=[];P=[];E[0]=P[0]=true;playCtl(1/30);E=[];P=[];RE[0]=true;playCtl(1/30);RE=[];
    const sharedResource=docks.every(b=>b.rally?.t===fish);
-   for(const b of docks){if(!train(b,'fish'))throw Error('Fishing ship training failed');upB(b,U.fish.t+1)}
+   const expectedCost=2*unitTrainingCost(0,'fish').w;
+   for(const b of docks){if(!train(b,'fish'))throw Error('Fishing ship training failed');upB(b,b.q[0].t/trainRate(b,'fish')+1)}
    const dispatched=S.us.length===2&&S.us.every(u=>u.o==='g'&&u.tg===fish),paid=1000-S.res[0].w;
    for(let i=0;i<2400;i++)for(const u of S.us)upU(u,1/30);
    const harvested=200-fish.amt,delivered=S.res[0].f-1000,saved=saveG(),loaded=saved&&loadG();mode='pause';
    const restored=S.bs.every(b=>b.rally.t===S.nodes[0])&&S.us.every(u=>u.tg===S.nodes[0]);
    S.sel=S.bs.slice();cmp=null;notes.length=0;ctr(30,26);mode='play';draw(0);
    const proof=document.createElement('canvas');proof.id='fishing-rally-proof';proof.width=CW;proof.height=CH;proof.getContext('2d').drawImage(document.getElementById('c'),0,0);document.body.append(proof);mode='pause';
-   return {sharedResource,dispatched,paid,expectedCost:2*U.fish.cost.w,harvested,delivered,saved,loaded,restored};
+   return {sharedResource,dispatched,paid,expectedCost,harvested,delivered,saved,loaded,restored};
   });
   for(const key of ['sharedResource','dispatched','saved','loaded','restored'])assert.equal(fishingRally[key],true,'fishing rally '+key);
   assert.equal(fishingRally.paid,fishingRally.expectedCost);assert.ok(fishingRally.harvested>0);assert.ok(fishingRally.delivered>0);
@@ -221,7 +222,8 @@ export async function checkCampaignNavies(browser,origin,output){
     S.res[0]={f:1000,w:1000,g:1000,s:1000};S.sel=homes;cancelGameplayGestures();ctr(45.5,27.5);cur={x:CW/2,y:CH/2};
     E=[];RE=[];P=[];E[0]=P[0]=true;playCtl(1/30);E=[];P=[];RE[0]=true;playCtl(1/30);RE=[];
     const assigned=homes.every(b=>b.rally?.t===partner);
-    for(const b of homes){if(!train(b,kind))throw Error('Merchant training failed');upB(b,U[kind].t+1)}
+    const quote=unitTrainingCost(0,kind);
+    for(const b of homes){if(!train(b,kind))throw Error('Merchant training failed');upB(b,b.q[0].t/trainRate(b,kind)+1)}
     const sources=S.us.every((u,i)=>u.tradeFromKey===[0,k,homes[i].x,homes[i].y].join(':'));
     const paidGold=1000-S.res[0].g,paidWood=1000-S.res[0].w,bank=S.res[0].g;
     const advance=()=>{for(const u of S.us)upU(u,1/30)};
@@ -229,7 +231,7 @@ export async function checkCampaignNavies(browser,origin,output){
     const outgoingUnpaid=S.res[0].g===bank,loaded=saveG()&&loadG();mode='pause';
     const restored=S.bs.filter(b=>b.t===0).every(b=>b.rally.t===S.bs.find(b=>b.t===1));
     for(let i=0;i<6000;i++)advance();
-    rows.push({kind,assigned,sources,spawned:S.us.length,paidGold,paidWood,expectedGold:2*(U[kind].cost.g||0),expectedWood:2*(U[kind].cost.w||0),outgoingUnpaid,loaded,restored,goldEarned:S.res[0].g-bank});
+    rows.push({kind,assigned,sources,spawned:S.us.length,paidGold,paidWood,expectedGold:2*(quote.g||0),expectedWood:2*(quote.w||0),outgoingUnpaid,loaded,restored,goldEarned:S.res[0].g-bank});
    }
    cmp=null;notes.length=0;S.sel=S.bs.filter(b=>b.t===0);setZoom(.8);ctr(32,27);mode='play';draw(0);
    const proof=document.createElement('canvas');proof.id='merchant-rally-proof';proof.width=CW;proof.height=CH;proof.getContext('2d').drawImage(document.getElementById('c'),0,0);document.body.append(proof);mode='pause';
@@ -264,7 +266,12 @@ export async function checkCampaignNavies(browser,origin,output){
      const enemy=addU(1,naval?'gal':'mil',target.x+1,target.y);actors[0].st=0;foeGridDirty=true;upU(actors[0],1/30);
      intercepted=actors[0].o==='a'&&actors[0].tg===enemy&&actors[0].guardTarget===target;
      enemy.x+=12;enemy.y+=12;foeGridDirty=true;upU(actors[0],1/30);resumed=actors[0].o==='G'&&actors[0].tg===target&&actors[0].guardTarget===null;
-     const shooter=addU(1,naval?'gal':'bomb',target.x+(naval?5.8:8.8),target.y);shooter.o='a';shooter.tg=target;
+     // A basic Galley now has only five range. Use an actual researched
+     // War Galley so this fixture still exercises a threat outside the guard boundary.
+     if(naval){S.age[1]=2;S.tech[1].warHulk=1}
+     const shooter=addU(1,naval?'gal':'bomb',target.x+1,target.y);
+     const reach=attackRange(shooter);if(reach<=5.2)throw Error('Ranged guard fixture needs a weapon exceeding the local boundary');
+     shooter.x=target.x+Math.min(reach-.2,8.8);shooter.o='a';shooter.tg=target;
      actors[0].x=target.x+3;actors[0].y=target.y;actors[0].o='G';actors[0].tg=target;actors[0].guardTarget=null;actors[0].p=[];foeGridDirty=true;
      upU(actors[0],1/30);rangedIntercepted=actors[0].o==='a'&&actors[0].tg===shooter&&actors[0].guardTarget===target;
      upU(actors[0],1/30);rangedHeld=actors[0].o==='a'&&actors[0].tg===shooter;
