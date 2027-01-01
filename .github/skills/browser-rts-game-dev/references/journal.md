@@ -142,3 +142,5 @@ Count incoming occupants. Recheck danger.
 2027-01-01 · d3429aa: owner preferred original rich painted game style; repaint elephant and Antiquity building prototypes against repository-owned art; visually compare before packing and verify all native poses, palettes and shared building states. Preserve historic prototypes separately.
 
 2027-01-01 · 3ab0b21 baseline: repaint Settlement to Folwark quality, add White Feather Guard native walk and attack action. Move a genuine delivered brief to completed queue, explicitly switch menu priority to painted with original fallback, and verify the observed contact, actual four-team pixels and 16 poses.
+
+2027-01-01 · 35defb8 baseline: paint distinct original Eagle Scout and Champi motion using the game-owned Eagle Warrior style. Reject opaque mockup backgrounds, repair alpha without changing costume or poses, inspect native frame 12 contact and four team colors before integration. Keep rank/fallback behavior and FPS work separate.

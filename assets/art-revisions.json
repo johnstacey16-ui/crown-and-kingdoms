@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "revision": "964ec1902b0a90ab55ca918f25a0431cbf02ed3929c806f1b4fa25ba73046740",
+  "revision": "afb877cf06583eedd6a250334732f9b9b2df49f48fbfee6d312c5866d26b6121",
   "files": {
-    "./assets/menu-portraits.webp": "42cc24f88aaa585a050c220e618594596ab31c5cc45e20157d58bf597deb23fb",
+    "./assets/menu-portraits.webp": "cf28e5852393e744d85bcfc3dc5cb67738a390567013a3403f6eeff23c6451ce",
     "./assets/painted-building-bombardtower.webp": "3f61f2951198947e26c5aaf0d4cad147527a2c1719cf93961ced221913600efa",
     "./assets/painted-building-caravanserai.webp": "87d2f5c42d90b12943f1aeb548d8aafba3914debe53d29deba4899bea264ab1b",
     "./assets/painted-building-donjon.webp": "5cf619683d1ea36a8a0e3770839a9879c4b12e1851c6bc113032242bb18b0d9d",
@@ -80,6 +80,7 @@
     "./assets/painted-motion-cavarch.webp": "42022c2b56525f75e18a73956d416b46b6b7afb4c99c7be07abbf3b67cf82de1",
     "./assets/painted-motion-centurion.webp": "62d8b4daa81ff239de6552b5eb461d5bd38663ed8189c79b9b64404197b6b2c7",
     "./assets/painted-motion-chakram.webp": "aefab7d67622a969d5924bb03a419ce7d7edb1b09a7bacd1b45a564ded2d9193",
+    "./assets/painted-motion-champi.webp": "05dffa8bb928c128629bcf98c1292c58127c167c951e165205e0b9b2d755fed1",
     "./assets/painted-motion-chuko.webp": "e3b4a5d97de881462499205c4be5583f2c0c3369593227854de27b3fba27ec77",
     "./assets/painted-motion-cog.webp": "f95488c9495f10779580f7617afb1cf8849a1fae21946ab4553188cb6d5ec910",
     "./assets/painted-motion-composite.webp": "0705a1acdf9d76b0e1eef4fc8ef70a6de6b461024afb530c6eaa52fcaf78c6f1",
@@ -87,6 +88,7 @@
     "./assets/painted-motion-conq.webp": "8b00ada2d9dc0b83da6cb9457946df9c5ead5156f1fbbcbddfc80d04bc2c5af2",
     "./assets/painted-motion-coust.webp": "877a6e6d3f4e48331c42b3caf24d1b186ba9d5300f6bdb3e90ee5cdc608d4e2c",
     "./assets/painted-motion-dromon.webp": "927d01056c983afe2ee1ef94a59f068ec26faf7a6fe6c47d79d7ca95a6bde6fd",
+    "./assets/painted-motion-eagle-scout.webp": "45c45d5e2d48fa74d433a50214cba3a5e709a1b3b3279728191b444abe01568b",
     "./assets/painted-motion-eagle.webp": "90e6f196d3e61b748e97d2f4d10a6ffa57fd1a3d8984377c462ab439c519dff4",
     "./assets/painted-motion-ele.webp": "c74d0d342ee68bef19abbde59ed2134ee17617d0a64a67d990026baea653400e",
     "./assets/painted-motion-eled.webp": "dd07cd83cc5e0826c15d961cd429ec7dc4df42cb7729d5049126dacc223f827b",

@@ -67,6 +67,26 @@
       "importSha256": "4438afb43639d5fc8120aafe988e09a64e4ca10cc350d9335bf1a01df8b79e66",
       "promptSuffix": "Distinct Han-style Shu White Feather infantryman; original painted spear soldier quality, layered iron lamellar armor over vivid royal-blue tunic, white plume helmet, feather-patterned cobalt kite shield and complete spear, fixed elevated southeast 3/4 view, natural body proportions. Native transparent 1536×1024 4×4 sheet, eight marching poses followed by eight spear attack poses, observed strike cell 12. Keep anatomy, shield/weapon, anchors, team cloth and lighting consistent. No background, labels, clipped equipment or duplicated poses.",
       "transparentBackgroundRequested": true
+    },
+    {
+      "kind": "eagleScout",
+      "reference": "assets/painted-motion-eagle.webp",
+      "generatedSha256": "8942ebbd43f814745ecab2158056bfe938cd333b5e4f3af75ed84df73ec80224",
+      "importSha256": "8942ebbd43f814745ecab2158056bfe938cd333b5e4f3af75ed84df73ec80224",
+      "promptSuffix": "Create a native TRANSPARENT 1536×1024 4×4 animation sheet for Crown & Kingdoms. The game-owned reference Eagle Warrior establishes original realistic richly textured hand-painted style, warm upper-left lighting, raised isometric 3/4 southeast view, natural anatomy, crisp silhouettes, tactile leather and woven fabric, and rich blue team cloth. Do NOT copy that Eagle Warrior, make a new historically inspired character. Exactly 16 equal cells 384×256, one complete isolated consistent soldier per cell, consistent camera, anatomy, costume and ground anchor. First 8 in reading order are distinct running/walk phases alternating both legs realistically. Next 8 are distinct attack windup, strike and recovery poses; full contact at cell 13 index 12. Keep all weapons within their individual cell, full feet/head/weapon/shield, generous transparent gaps, no effects; no duplicate poses, no labels, borders, grid, landscape, floor or backdrop. Actual alpha. Deep saturated royal blue shield/cloth in all poses, not slate/grey, visibly recolourable with existing game's blue mask. Natural human size, no toy-like 3D or vector. Character: light Mesoamerican Eagle Scout, younger alert realistic indigenous warrior wearing ochre woven sleeveless tunic with modest gold diamond patterns, slim cloth belt, warm leather sandal wraps, small modest reddish brown feather crest headband (not full eagle head helmet, distinct from heavy Eagle Warrior), short slender wooden spear with stone point and compact round wicker shield painted vivid cobalt-blue with original ochre geometric motif. Quick light running steps, then plant and thrust short spear forward, recover alert. No European armor.",
+      "transparentBackgroundRequested": true,
+      "observedImpactCell": 12
+    },
+    {
+      "kind": "champi",
+      "reference": "assets/painted-motion-eagle.webp",
+      "generatedSha256": "8953e589d8944d6c10036a4be692560e7111eca18eb11e57ba8fedbfb5d23b5a",
+      "importSha256": "8953e589d8944d6c10036a4be692560e7111eca18eb11e57ba8fedbfb5d23b5a",
+      "promptSuffix": "Create a native TRANSPARENT 1536×1024 4×4 animation sheet for Crown & Kingdoms. The game-owned reference Eagle Warrior establishes original realistic richly textured hand-painted style, warm upper-left lighting, raised isometric 3/4 southeast view, natural anatomy, crisp silhouettes, tactile leather and woven fabric, and rich blue team cloth. Do NOT copy that Eagle Warrior, make a new historically inspired character. Exactly 16 equal cells 384×256, one complete isolated consistent soldier per cell, consistent camera, anatomy, costume and ground anchor. First 8 in reading order are distinct running/walk phases alternating both legs realistically. Next 8 are distinct attack windup, strike and recovery poses; full contact at cell 13 index 12. Keep all weapons within their individual cell, full feet/head/weapon/shield, generous transparent gaps, no effects; no duplicate poses, no labels, borders, grid, landscape, floor or backdrop. Actual alpha. Deep saturated royal blue shield/cloth in all poses, not slate/grey, visibly recolourable with existing game's blue mask. Natural human size, no toy-like 3D or vector. Character: original Andean Champi foot scout warrior in textured red-brown woven tunic, earth ochre sash, cloth headband with small cloth knot, leather sandals, warm natural face, short compact bronze star-head or rounded stone mace, hand-carved small round shield painted vivid royal blue with woven ochre sun geometry, blue shoulder cloth for team colour. Light walk with shield forward, raise mace then descend into a forceful controlled strike in cell 13; recoil and recover. No eagle headdress, no spear, no European armor.",
+      "transparentBackgroundRequested": true,
+      "observedImpactCell": 12,
+      "firstPassGeneratedSha256": "1fa1140326a1db541ab1cad1462c9afa94f98c849ba2bb39ce6dd95015cfa2fd",
+      "alphaCorrectionReason": "First pass had an opaque textured grey background; built-in image edit removed only the background while preserving the character/equipment and 16 poses. Corrected native source passed transparency and pose gate."
     }
   ],
   "commonPrompts": {
