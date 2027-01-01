@@ -2,6 +2,10 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## White Feather Guard and Settlement repaint · 1 January 2027
+
+A native White Feather Guard sheet adds eight marching and eight spear-attack poses (observed impact cell 12), with Han-style lamellar armour, ivory plume and blue feather shield. The South American Settlement was repainted against the game-owned Folwark and Academy. Original fallback and shared building states remain; dedicated Elite, independent facings and death sheets remain open. [Source provenance](painted-style-repaint-prompts.json).
+
 ## Original Antiquity / Classical elephant motion · 1 January 2027
 
 The [initial offline 3D prototype](https://github.com/johnstacey16-ui/crown-and-kingdoms/tree/d3429aaff34625b7868bab993819bac8dc54664b) was replaced after owner review by original richly painted sprites matched to the existing War Elephant and Battle Elephant. The built-in image tool repainted the 16-pose prototypes; [reference prompts and provenance](painted-style-repaint-prompts.json) retain the distinct ancient identities. No runtime 3D dependency. War Elephant (`rorElephant`) has indigo diamond embroidery, a bronze brow guard and seated spearman; Sannahya (`sannahya`) adds overlapping bronze lamellae, gold cuffs and cheek plates. Each has eight independently posed heavy steps and eight trunk/tusk sweep poses (source cell 12 is the contact pose). Team cloth is recolourable across four palettes. Fixed perspective, native alpha, stable anchors, original fallback and offline digests are preserved. Dedicated reverse/independent facings and death frames remain open.

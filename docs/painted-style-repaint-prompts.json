@@ -49,6 +49,24 @@
       "promptSuffix": "Government Center: preserve the larger handsome civic hall with the classical triangular pediment and raised colonnade, broad stone stairs, warm clay-tile roof, distinctive pennant on roof and two indigo/gold civic flags, original amphorae. Historical architecture with richer relief carvings, dark wooden double entrance and weathered stone. Do not introduce medieval towers or Christian symbolism.",
       "transparentBackgroundRequested": true,
       "importNote": "Native result 1254×1254; accepted original pixel dimensions."
+    },
+    {
+      "kind": "settlement",
+      "reference": "assets/painted-building-folwark.webp; assets/painted-building-roracademy.webp",
+      "prototype": "assets/painted-building-settlement.webp @ 3ab0b21",
+      "generatedSha256": "8f6ed1b53e7213511051bc60fea0c7291abdbd08503335ba8afd37d620c37755",
+      "importSha256": "377b0f88828619a475d44457e1bdce07f01ae54d429ca2df3338d094f8311f58",
+      "promptSuffix": "Repaint existing South American Settlement food store; preserve broad rectangular stone adobe hall, golden thatched gable roof, left awning/baskets, right doorway, indigo gold-diamond banner and orientation. Rich individually painted straw, uneven weathered stone, wood grain, grain baskets, sacks and subtle vegetation; match Folwark and Academy lighting, footprint and transparent crisp silhouette. No toy geometry or backdrop. Native square transparent cutout.",
+      "transparentBackgroundRequested": true,
+      "importNote": "Native 1254×1254 source; added 16px transparent padding each side without resampling."
+    },
+    {
+      "kind": "whiteFeather",
+      "reference": "assets/painted-motion-spear.webp",
+      "generatedSha256": "4438afb43639d5fc8120aafe988e09a64e4ca10cc350d9335bf1a01df8b79e66",
+      "importSha256": "4438afb43639d5fc8120aafe988e09a64e4ca10cc350d9335bf1a01df8b79e66",
+      "promptSuffix": "Distinct Han-style Shu White Feather infantryman; original painted spear soldier quality, layered iron lamellar armor over vivid royal-blue tunic, white plume helmet, feather-patterned cobalt kite shield and complete spear, fixed elevated southeast 3/4 view, natural body proportions. Native transparent 1536×1024 4×4 sheet, eight marching poses followed by eight spear attack poses, observed strike cell 12. Keep anatomy, shield/weapon, anchors, team cloth and lighting consistent. No background, labels, clipped equipment or duplicated poses.",
+      "transparentBackgroundRequested": true
     }
   ],
   "commonPrompts": {

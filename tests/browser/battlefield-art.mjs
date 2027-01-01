@@ -22,6 +22,7 @@ import { checkHorseMotion } from './horse-motion.mjs';
 import { checkCamelMotion } from './camel-motion.mjs';
 import { checkGunMotion } from './gun-motion.mjs';
 import { checkLightMotion } from './light-motion.mjs';
+import { checkQueuedMotion } from './queued-motion.mjs';
 import { checkRangedMotion } from './ranged-motion.mjs';
 import { checkPaintedWildlife } from './painted-wildlife.mjs';
 import { checkPaintedFishtraps } from './painted-fishtraps.mjs';
@@ -136,6 +137,7 @@ try{
  const camelMotion=await checkCamelMotion(page,output);
  const gunMotion=await checkGunMotion(page,output);
  const lightMotion=await checkLightMotion(page,output);
+ const queuedMotion=await checkQueuedMotion(page,output);
  const rangedMotion=await checkRangedMotion(page,output);
  const townCentreAges=await checkTownCentreAges(page,output);
  const houseAges=await checkHouseAges(page,output);
@@ -514,7 +516,7 @@ try{
  assert.ok(colours>20,'procedural fallback remains visible when painted image requests fail');
  await fallback.locator('#battlefield-art').screenshot({path:output+'/fallback.png'});
  assert.deepEqual(errors,[]);
- await writeFile(output+'/metrics.json',JSON.stringify({spriteWarmup,musicScheduling,fogMask,graphicsRecovery,frameTints,townCentreAges,houseAges,artCacheUpgrade,navalTerrainCache,mapTerrainCache,siegeMotion,civicMotion,horseMotion,camelMotion,gunMotion,lightMotion,rangedMotion,paintedEnvironment,paintedWildlife,paintedFishtraps,paintedResources,scarceResources,terrainBlending,campaignNavies,terrainViewport,initial,diagnostics,motion,motionPixels,weaponEdge,rendering,teamOne,contact,militaryMenu,militaryOrders,ballisticsMenu,monkResearch,monkMenu,conversionTargeting,groups,camera,cacheUpgrade,timing,fallbackColours:colours},null,2));
+ await writeFile(output+'/metrics.json',JSON.stringify({spriteWarmup,musicScheduling,fogMask,graphicsRecovery,frameTints,townCentreAges,houseAges,artCacheUpgrade,navalTerrainCache,mapTerrainCache,siegeMotion,civicMotion,horseMotion,camelMotion,gunMotion,lightMotion,queuedMotion,rangedMotion,paintedEnvironment,paintedWildlife,paintedFishtraps,paintedResources,scarceResources,terrainBlending,campaignNavies,terrainViewport,initial,diagnostics,motion,motionPixels,weaponEdge,rendering,teamOne,contact,militaryMenu,militaryOrders,ballisticsMenu,monkResearch,monkMenu,conversionTargeting,groups,camera,cacheUpgrade,timing,fallbackColours:colours},null,2));
  console.log('Real Chromium: transparent painted WebP sprites, team heraldry, both teams, fog, checksum isolation, cache upgrades and external-asset failure passed');
  console.log(JSON.stringify(timing));
 }finally{

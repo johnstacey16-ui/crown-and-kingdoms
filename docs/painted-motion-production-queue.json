@@ -51,16 +51,6 @@
       "reference": "assets/painted-motion-knight.webp"
     },
     {
-      "kind": "whiteFeather",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural spear guard available.",
-      "identity": "Shu armored infantry in pale feathered helmet, light cloth and distinctive protective plated torso.",
-      "equipment": "Long spear, small kite shield, layered light cloth and broad contrasting feather trim.",
-      "motion": "Guarded marching steps, spear thrust, impact pose and recovery while maintaining footing.",
-      "reference": "assets/painted-motion-spear.webp"
-    },
-    {
       "kind": "warChariot",
       "batch": 5,
       "state": "pending-generation",
@@ -711,6 +701,15 @@
       "equipment": "Use elephant harness, padded cloth, crew with short spear; use restrained original team-color fabric or fittings.",
       "motion": "Independently animate eight walk phases; walk with heavy footfalls followed by a trunk and tusk sweep in eight attack phases.",
       "reference": "assets/painted-motion-batele.webp"
+    },
+    {
+      "kind": "whiteFeather",
+      "identity": "Shu armored infantry in pale feathered helmet, light cloth and distinctive protective plated torso.",
+      "equipment": "Long spear, small kite shield, layered light cloth and broad contrasting feather trim.",
+      "motion": "Guarded marching steps, spear thrust, impact pose and recovery while maintaining footing.",
+      "reference": "assets/painted-motion-spear.webp",
+      "batch": 5,
+      "sourceActionFrame": 12
     }
   ]
 }

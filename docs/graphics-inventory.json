@@ -1,7 +1,7 @@
 {
   "scope": "All currently implemented graphics categories; future gameplay/DLC additions require new art coverage",
   "complete": false,
-  "atlases": 160,
+  "atlases": 161,
   "units": [
     {
       "kind": "vil",
@@ -618,9 +618,9 @@
     {
       "kind": "whiteFeather",
       "name": "White Feather Guard",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
@@ -2134,8 +2134,8 @@
     {
       "category": "Unit animation",
       "state": "partial",
-      "evidence": "95 of 157 kinds have painted multi-frame movement/activity art",
-      "remaining": "62 kinds, independent directions, work variants and dedicated death sheets"
+      "evidence": "96 of 157 kinds have painted multi-frame movement/activity art",
+      "remaining": "61 kinds, independent directions, work variants and dedicated death sheets"
     },
     {
       "category": "Elite unit visuals",
