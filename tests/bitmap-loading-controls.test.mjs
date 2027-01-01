@@ -54,3 +54,91 @@ test('bitmap loading retains pause, resume, disconnect and network controls',()=
  net.frame2(10);
  assert.equal(net.calls,1);
 });
+
+function bitmapWorld(){
+ const S={us:[{k:'a'},{k:'b'}]},atl={},closed=[],requests=[];
+ for(const k of ['a','b'])atl['painted-motion-'+k]={ok:true,img:{naturalWidth:8,naturalHeight:4}};
+ const ctx={S,ASSET:{atl},mode:'play',perfTestMatch:true,UNIT_READ_MODE:'bitmap',
+  artScope:{pending:0,fetching:false},performance:{now:()=>0},
+  createImageBitmap:img=>new Promise(resolve=>requests.push(()=>resolve({
+   width:8,height:4,close:()=>closed.push(img)
+  })))};
+ vm.runInNewContext(section('js/assets.js','let battleBitmaps=null','function readTeamFrameSource(')+
+  section('js/assets.js','function releaseArt(','function publishArt('),ctx);
+ ctx.beginBattleBitmaps(S);
+ return {ctx,closed,requests,a:atl['painted-motion-a'],b:atl['painted-motion-b']};
+}
+const settle=()=>new Promise(resolve=>setImmediate(resolve));
+
+test('unloading an atlas retires only its bitmap and keeps the byte count accurate',async()=>{
+ const {ctx,closed,requests,a,b}=bitmapWorld(),first=a.img;
+ ctx.waitingForBattleBitmaps();
+ requests.forEach(resolve=>resolve());
+ await settle();
+ assert.equal(ctx.bitmapSummary().status,'ready');
+ ctx.releaseArt(a);
+ assert.deepEqual(closed,[first]);
+ assert.equal(ctx.bitmapSummary().bytes,128);
+ assert.equal(ctx.bitmapSummary().count,1);
+ assert.equal(ctx.bitmapSummary().status,'fallback');
+ ctx.closeBattleBitmaps();
+ assert.deepEqual(closed,[first,b.img]);
+});
+
+test('one shared sheet creates and closes one bitmap',async()=>{
+ const {ctx,closed,requests,a,b}=bitmapWorld();
+ b.img=a.img;
+ ctx.waitingForBattleBitmaps();
+ assert.equal(requests.length,1);
+ requests[0]();
+ await settle();
+ assert.equal(ctx.bitmapSummary().total,1);
+ assert.equal(ctx.bitmapSummary().status,'ready');
+ ctx.closeBattleBitmaps();
+ assert.deepEqual(closed,[a.img]);
+});
+
+test('unload during preparation rejects late images and retains unrelated results',async()=>{
+ const {ctx,closed,requests,a,b}=bitmapWorld(),first=a.img;
+ ctx.waitingForBattleBitmaps();
+ ctx.releaseArt(a);
+ requests.forEach(resolve=>resolve());
+ await settle();
+ assert.deepEqual(closed,[first]);
+ assert.equal(ctx.bitmapSummary().bytes,128);
+ assert.equal(ctx.bitmapSummary().status,'fallback');
+ ctx.closeBattleBitmaps();
+ assert.deepEqual(closed,[first,b.img]);
+});
+
+test('retiring an early result does not cancel another pending conversion',async()=>{
+ const {ctx,closed,requests,a,b}=bitmapWorld(),first=a.img;
+ ctx.waitingForBattleBitmaps();
+ requests[0]();
+ await settle();
+ ctx.releaseArt(a);
+ assert.equal(ctx.bitmapSummary().status,'loading');
+ assert.equal(ctx.bitmapSummary().bytes,0);
+ requests[1]();
+ await settle();
+ assert.equal(ctx.bitmapSummary().status,'fallback');
+ assert.equal(ctx.bitmapSummary().bytes,128);
+ ctx.closeBattleBitmaps();
+ assert.deepEqual(closed,[first,b.img]);
+});
+
+test('timeout and battle exit close late conversions exactly once',async()=>{
+ for(const timeout of [true,false]){
+  const {ctx,closed,requests,a,b}=bitmapWorld();
+  ctx.waitingForBattleBitmaps();
+  if(timeout){
+   ctx.performance.now=()=>15001;
+   assert.equal(ctx.waitingForBattleBitmaps(),false);
+   assert.equal(ctx.bitmapSummary().status,'fallback');
+  }else ctx.closeBattleBitmaps();
+  requests.forEach(resolve=>resolve());
+  await settle();
+  ctx.closeBattleBitmaps();
+  assert.deepEqual(closed,[a.img,b.img]);
+ }
+});
