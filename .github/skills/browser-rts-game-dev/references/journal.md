@@ -133,22 +133,8 @@ Count incoming occupants. Recheck danger.
 
 2026-12-31 · 54a00e0 artillery, 3fd2d87 civic, 16b3261 intelligence.
 
-2026-12-31 · f139770 wildlife.
+[Archived 31 December content and campaign checkpoints](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/b13fd7e327df184901dfb8664c848baaccfbf102/.github/skills/browser-rts-game-dev/references/journal.md): verify original wildlife, ancient rulesets, paid choices, missions and ranged/ship research separately.
 
-2026-12-31 · 60450c7/7977e20/d9bc35e/8ff41b7.
-2026-12-31 · Sheep 96298b8/d9049e4/b821630; scouts c61087b.
-2026-12-31 · Hunting 54add18/2e5d8c1/b27f133.
-2026-12-31 · M20 f409bd1; M21 d5b77d4.
-2026-12-31 · M22 38c822b / M23 195269c.
-2026-12-31 · M24 1f1d0e8 / M25 8fec88e.
-2026-12-31 · M26 04c5fa3 / M27 cea30b8.
-2026-12-31 · M28 River Flames d0c8517; 168.5s.
-2026-12-31 · d99efd8: Classical solo factions, paid choices and AI.
-2026-12-31 · b9c6341: 6 classical factions; tested reload.
-2026-12-31 · 09b889b: 17 Antiquity factions; 0d774a9: six campaigns.
-2026-12-31 · Ancient economy: storage, Market, wall/tower tiers.
-2026-12-31 · 33897aa: Antiquity economy/fortifications, 34 campaign wins; six further original missions tested.
-2026-12-31 · fc2bdb0: 40/40 campaigns; 298 regression files passed on 0d774a9. Spanish Missionary candidate.
-2026-12-31 · 736595f: Spanish Missionaries; 40 campaign wins, 2667 focused. Chinese Dragon Ship rank candidate.
-2026-12-31 · a43d802: Dragon Ship, 40 campaign wins; Spanish gunpowder source-profile candidate.
 2027-01-01 · Native Academy/Government Center, 33/33 building bases; preserve procedural failover.
+
+2027-01-01 · Development b13fd7e baseline: sculpt and supersample two original elephant models offline; compact 16-pose per-kind sheets, authored impact cell 12, preserve four palettes and procedural fallback.

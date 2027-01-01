@@ -471,16 +471,6 @@
       "reference": "assets/painted-motion-mil.webp"
     },
     {
-      "kind": "sannahya",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural classical preview available.",
-      "identity": "Indian war elephant with a bronze and woven protective harness and elevated crew.",
-      "equipment": "Complete elephant, rider and armour plates, tusks, team cloth and visible trunk.",
-      "motion": "Heavy elephant gait, sweeping close-combat attack, steady foot anchors and rider posture.",
-      "reference": "assets/painted-motion-batele.webp"
-    },
-    {
       "kind": "pattiyodha",
       "batch": 7,
       "state": "pending-generation",
@@ -579,16 +569,6 @@
       "equipment": "Use wooden club and hide shield set; use restrained original team-color fabric or fittings.",
       "motion": "Independently animate eight walk phases; swing the raised club with a shield-led recovery in eight attack phases.",
       "reference": "assets/painted-motion-mil.webp"
-    },
-    {
-      "kind": "rorElephant",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient War Elephant with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use elephant harness, padded cloth, crew with short spear; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; walk with heavy footfalls followed by a trunk and tusk sweep in eight attack phases.",
-      "reference": "assets/painted-motion-batele.webp"
     },
     {
       "kind": "rorFireShip",
@@ -717,6 +697,20 @@
       "equipment": "A timber throwing arm, paired oars, bronze hull detail, and team-colour shield panels.",
       "motion": "Oars and wake move together, then a springing deck arm releases a volley from a fixed hull anchor.",
       "reference": "assets/painted-motion-gal.webp"
+    },
+    {
+      "kind": "sannahya",
+      "identity": "Indian war elephant with a bronze and woven protective harness and elevated crew.",
+      "equipment": "Complete elephant, rider and armour plates, tusks, team cloth and visible trunk.",
+      "motion": "Heavy elephant gait, sweeping close-combat attack, steady foot anchors and rider posture.",
+      "reference": "assets/painted-motion-batele.webp"
+    },
+    {
+      "kind": "rorElephant",
+      "identity": "Original ancient War Elephant with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use elephant harness, padded cloth, crew with short spear; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; walk with heavy footfalls followed by a trunk and tusk sweep in eight attack phases.",
+      "reference": "assets/painted-motion-batele.webp"
     }
   ]
 }

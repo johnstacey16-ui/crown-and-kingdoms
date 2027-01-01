@@ -2,6 +2,24 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Original Antiquity / Classical elephant motion · 1 January 2027
+
+Original on-repository procedural 3D authoring, rendered as native painted-style sprites, not a runtime 3D dependency. War Elephant (`rorElephant`) has indigo diamond embroidery, a bronze brow guard and seated spearman; Sannahya (`sannahya`) adds overlapping bronze lamellae, gold cuffs and cheek plates. Each has eight independently posed heavy steps and eight trunk/tusk sweep poses (source cell 12 is the contact pose). Team cloth is recolourable across four palettes. Fixed perspective, native alpha, stable anchors, original fallback and offline digests are preserved. Dedicated reverse/independent facings and death frames remain open.
+
+Rebuild the original source entirely offline using Blender 4.x and Python/Pillow:
+
+```sh
+blender -b -t 4 --python scripts/author-elephant-motion.py -- /tmp/elephant-poses
+python scripts/assemble-elephant-motion.py /tmp/elephant-poses
+node scripts/check-motion-source.mjs /tmp/elephant-poses/rorElephant-source.png --vehicle
+node scripts/check-motion-source.mjs /tmp/elephant-poses/sannahya-source.png --vehicle
+node scripts/build-motion-atlas.mjs --source rorElephant /tmp/elephant-poses/rorElephant-source.png --source sannahya /tmp/elephant-poses/sannahya-source.png
+node scripts/build-menu-portraits.mjs
+node scripts/audit-graphics.mjs
+```
+
+No imported models, copyrighted commercial sprites, paid asset services or new game dependencies. The optional authoring tools are not required by runtime or CI. Verification is software-only; physical Xbox readability and performance remain open.
+
 # Core painted unit motion — 21 October 2026
 
 The [ranged and spear increment](PAINTED_ART.md#archived-checkpoint-painted-ranged) extends current coverage to
