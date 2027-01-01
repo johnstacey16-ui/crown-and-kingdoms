@@ -1,0 +1,54 @@
+{
+  "created": "2027-01-01",
+  "tool": "built-in image generation (style-transfer using only repository-owned original art)",
+  "ownerDirection": "Match the original rich painted art style and quality throughout Crown & Kingdoms, not different 3D toy/vector looks. Owner approved the side-by-side repainted elephant comparison.",
+  "prototypeRevision": "d3429aaff34625b7868bab993819bac8dc54664b",
+  "sources": [
+    {
+      "kind": "rorElephant",
+      "reference": "assets/painted-motion-ele.webp",
+      "prototype": "assets/painted-motion-ror-elephant.webp",
+      "generatedSha256": "ef53d40f2baa24ee5c092bd90103af74e6f548f58773838121c77038069e5bf2",
+      "importSha256": "ef53d40f2baa24ee5c092bd90103af74e6f548f58773838121c77038069e5bf2",
+      "commonPrompt": "unit",
+      "promptSuffix": "Ancient War Elephant: modest embroidered blue saddle drape with a restrained diamond-patterned border, carved low wooden seat, one realistically proportioned mahout wearing a wrapped blue headcloth and linen/leather holding a complete short spear, weathered bronze forehead guard. No medieval plate barding or tall canopy; this is an older period.",
+      "transparentBackgroundRequested": true
+    },
+    {
+      "kind": "sannahya",
+      "reference": "assets/painted-motion-batele.webp",
+      "prototype": "assets/painted-motion-sannahya.webp",
+      "generatedSha256": "b7b4aac3e5623d1598434abf54c3c75fefc5cb0376a1f791b039c728d764ba61",
+      "importSha256": "b7b4aac3e5623d1598434abf54c3c75fefc5cb0376a1f791b039c728d764ba61",
+      "commonPrompt": "unit",
+      "promptSuffix": "Sannahya Indian war elephant: more ornate protective layered hammered bronze scales, embroidered deep-blue drape and gilded anklet cuffs, bronze brow and cheek plates, carved raised riding platform with one realistically proportioned mahout and short complete spear. No roof canopy; retain a distinct ancient historical Indian armored profile.",
+      "transparentBackgroundRequested": true
+    },
+    {
+      "kind": "rorAcademy",
+      "reference": "assets/painted-buildings.webp#bld_univ",
+      "prototype": "assets/painted-building-roracademy.webp",
+      "generatedSha256": "a561eb492940f9ac76c3767b0910bca4001d77786063fee0830d96e405aa1bff",
+      "importSha256": "adffe79f95121ef961c7157a71658bd7fb0cdc3b8b0cd7efac93a0c5fe67b745",
+      "commonPrompt": "building",
+      "promptSuffix": "Academy: preserve the small ancient limestone training hall with terracotta roof, front open colonnade, wooden door, blue/gold banner, rack of upright spears, two original round blue/gold practice shields and amphorae in a compact paved training yard. Training hall is functional and distinct, not a palace.",
+      "transparentBackgroundRequested": true,
+      "importNote": "Native result 1254×1254; added 16px transparent padding on each side, no pixel resampling."
+    },
+    {
+      "kind": "rorGovernment",
+      "reference": "assets/painted-buildings.webp#bld_tc",
+      "prototype": "assets/painted-building-rorgovernment.webp",
+      "generatedSha256": "3cf37bd456b7a952d7897fb5f2bb4b030f201e4895678029c677121183496f98",
+      "importSha256": "65482db49e11077b299d12facc46505efad60375c5d72365d6e1e1001d92435f",
+      "commonPrompt": "building",
+      "promptSuffix": "Government Center: preserve the larger handsome civic hall with the classical triangular pediment and raised colonnade, broad stone stairs, warm clay-tile roof, distinctive pennant on roof and two indigo/gold civic flags, original amphorae. Historical architecture with richer relief carvings, dark wooden double entrance and weathered stone. Do not introduce medieval towers or Christian symbolism.",
+      "transparentBackgroundRequested": true,
+      "importNote": "Native result 1254×1254; accepted original pixel dimensions."
+    }
+  ],
+  "commonPrompts": {
+    "unit": "Use case: style-transfer. Asset type: native transparent in-game animated sprite sheet for John's original Crown & Kingdoms RTS. Image 1 is the EXISTING game-owned painted artwork, the absolute visual quality/style reference; image 2 is the current 16-pose prototype to REPAINT. Do not output a copy of image 1. Repaint image 2 to look as if made by exactly the same artist who painted image 1: richly textured hand-painted realistic historical strategy sprites, aged charcoal-brown elephant skin with deeply sculpted fine wrinkles and natural ear contours, individually detailed ivory, finely rendered muted gold/bronze embossing and worn leather tack, deep royal-blue fabric with fine decorative gold embroidery, accurate rider anatomy, expressive eye, warm directional upper-left light with rich dark crevices, crisp silhouette and carefully painted contact shadows. NOT simplified rounded plastic 3D toy, not vector, not low-poly, not glossy or cartoon. Keep recognizability as a distinct ancient elephant unit, matching the reference's camera angle, projected proportions, palette, material quality and level of finish. Output exactly 1536x1024 image, sixteen complete individual isolated poses in strict 4 columns x 4 rows. First 8 walking (different real foot positions, natural trunk sway), last 8 attack (wind-up, tusk and trunk contact strongest in frame 13, follow-through, recovery). Match each pose's action and same orientation from image 2, all same unit scale, same centred horizontal anchor and bottom baseline. Each equal cell 384 by 256; leave at least 8px clear alpha margin, no overlap and absolutely no clipping tusks, trunk, spear, rider, tail, feet. Full isolated characters, actual transparent alpha exactly zero around every sprite, no backdrop, grid, text, watermark, extra figures, dialogue, border, floating debris, or external art. This is a functional game sprite atlas, not a poster. Style cohesion is critical; natural shape and detailed rich painterly realism like image 1.",
+    "building": "Use case: style-transfer. Asset type: single standalone original native building cutout for John's Crown & Kingdoms historical RTS. Image 1 is the ORIGINAL game-owned isometric painted building style reference. Image 2 is the EXACT building design prototype to REPAINT. Repaint image 2 into the very same richly textured, realistic hand-painted historical strategy-game style of image 1, matching its warm upper-left lighting, hand chipped limestone, aged recessed mortar, varied individual terracotta tiles, hand carved architecture, warm highlights and dark recessed doorways, subtle weathering, realistic depth, earth and worn paving, and crisp miniature silhouette. It must look from the same game and artist as image 1, not simple vector, geometric low poly, toy-like flat colours, uniform computer tiles, hard Minecraft edges. Do not copy image 1 building design: preserve the ancient classical architectural identity, camera angle, proportions, base placement, roof shape, pillars, entry, equipment and blue team flags of image 2. Retain isometric elevated view with both front and left sides visible. A coherent, physically grounded ancient building, NOT a medieval cathedral or turret. Natural scuffed stone floor and restrained vegetation/grit close to the building, not a huge detached background or terrain island. Keep the building entire, no clipped roof, flagpole, columns, steps or yard props. Native SQUARE 1024x1024 with real transparent alpha around the entire silhouette, clear corner and edge margins at least 48 pixels, no painted background, no surrounding landscape, no text, no labels, no grid, no additional separate buildings, no duplicate art. Standalone useful game sprite cutout, matching reference at game scale. Warm dark detailed trim and blue recolourable cloth."
+  }
+}
