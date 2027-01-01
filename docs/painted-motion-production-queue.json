@@ -181,26 +181,6 @@
       "reference": "assets/painted-motion-arc.webp"
     },
     {
-      "kind": "ibirapema",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural club warrior available.",
-      "identity": "Tupi infantry with woven cloth and broad feathered shoulder accents.",
-      "equipment": "Long dark red-brown wooden club, decorated grip and cloth sandals.",
-      "motion": "Steady guarded walk, two-handed sweeping swing and balance recovery.",
-      "reference": "assets/painted-motion-tk.webp"
-    },
-    {
-      "kind": "guecha",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural javelin warrior available.",
-      "identity": "Muisca ranged warrior in a woven golden ochre tunic, dark hair band, cloak and small shield.",
-      "equipment": "Light throwing javelins, woven-pattern round shield and simple cloth sandals.",
-      "motion": "Alternate quick short steps, take a throwing stance, release a javelin and return to balance.",
-      "reference": "assets/painted-motion-skirm.webp"
-    },
-    {
       "kind": "templeGuard",
       "batch": 5,
       "state": "pending-generation",
@@ -707,6 +687,24 @@
       "equipment": "Compact mace, round team-coloured shield and woven shoulder cloth.",
       "motion": "Walk lightly with shield forward; raise the mace and descend into a controlled strike before recovering.",
       "reference": "assets/painted-motion-eagle.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "ibirapema",
+      "batch": 5,
+      "identity": "Tupi infantry with woven cloth and broad feathered shoulder accents.",
+      "equipment": "Long dark red-brown wooden club, decorated grip and cloth sandals.",
+      "motion": "Steady guarded walk, two-handed sweeping swing and balance recovery.",
+      "reference": "assets/painted-motion-tk.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "guecha",
+      "batch": 5,
+      "identity": "Muisca ranged warrior in a woven golden ochre tunic, dark hair band, cloak and small shield.",
+      "equipment": "Light throwing javelins, woven-pattern round shield and simple cloth sandals.",
+      "motion": "Alternate quick short steps, take a throwing stance, release a javelin and return to balance.",
+      "reference": "assets/painted-motion-skirm.webp",
       "sourceActionFrame": 12
     }
   ]

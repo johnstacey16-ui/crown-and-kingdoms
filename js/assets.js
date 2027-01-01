@@ -336,9 +336,12 @@ function waitingForBattleBitmaps(){
  q.total=kinds.size;
  if(typeof createImageBitmap!=='function'){q.status='fallback';return false}
  q.status='loading';q.start=performance.now();
+ const requested=new Set();
  Promise.all([...kinds].map(async kind=>{
   const atlas=ASSET.atl['painted-motion-'+kind],img=atlas?.img;
   if(!atlas?.ok||!img)return;
+  if(requested.has(img)){q.total--;return}
+  requested.add(img);
   let bitmap;
   try{
    bitmap=await createImageBitmap(img);
@@ -590,6 +593,15 @@ function matchArtKinds(world){
  return kinds;
 }
 function releaseArt(a){
+ // The bitmap map owns a strong reference to both the image and its GPU copy.
+ const q=battleBitmaps,bitmap=q?.images.get(a.img);
+ if(bitmap){
+  q.images.delete(a.img);
+  q.bytes-=bitmap.width*bitmap.height*4;
+  bitmap.close();
+  // Pending conversions for other sheets must still be allowed to finish.
+  if(q.status==='ready')q.status='fallback';
+ }
  if(a.loading){artScope.pending--;if(a.img)artScope.active--}
  if(a.img){a.img.onload=a.img.onerror=null;a.img.removeAttribute?.('src')}
  a.img=null;a.loading=a.ok=a.wanted=false;
