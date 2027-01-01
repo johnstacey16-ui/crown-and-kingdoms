@@ -33,7 +33,7 @@ Use [docs/PROFESSIONAL_QUALITY.md](docs/PROFESSIONAL_QUALITY.md) for real game-f
 
 ## Standing delivery instructions
 
-**Standing approval from John (1 January 2027).** The lead developer may continue work, including performance work, merge reviewed changes and deploy verified releases without asking again. This supersedes older per-PR pauses and separate release prompts until John changes it. Keep Dot’s artwork on separate branches. Check current heads, review the combined diff and rerun required checks on the exact candidate. Preserve rollback, free-only hosting and the controlled release process. Stop at usage, security or access limits. Only John can confirm physical Xbox acceptance.
+**Standing approval from John (1 Jan 2027).** Continue, merge reviewed work and deploy verified releases without further prompts, including performance work. Keep Dot’s branches separate. Stop at usage, security or access limits. John tests physical Xbox.
 
 The owner authorizes autonomous continuation and routine decisions on the roadmap. Work on `development`, make meaningful verified changes and continue without routine approval prompts. This is **not** authorization to spend money, activate paid tiers, change account billing, delete infrastructure, force-push, message others or break security boundaries.
 
