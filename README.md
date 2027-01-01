@@ -12,7 +12,7 @@ An original, controller-first medieval real-time strategy game built for **Micro
 
 **Project references.** The [roadmap](ROADMAP.md) owns priorities and acceptance. The [completion checklist](docs/FULL_GAME_COMPLETION_CHECKLIST.md) expands the civilization and system backlog. The [architecture inventory](docs/REFACTORING_INVENTORY.md) names runtime owners. The [graphics inventory](docs/graphics-inventory.json), [building and unit art checklist](docs/GRAPHICS_OVERHAUL_CHECKLIST.md) and [build journal](.github/skills/browser-rts-game-dev/references/journal.md) track original assets and implementation evidence.
 
-**Current tree inventory:** 300 standalone regression files, 71 production browser scripts, 55 core scripts, 49 headless scripts and 43 Markdown documents.
+**Current tree inventory:** 302 standalone regression files, 71 production browser scripts, 55 core scripts, 49 headless scripts and 43 Markdown documents.
 
 **Xbox Series S test scene:** From the title screen, highlight **Xbox FPS Test**, use **D-pad Left/Right** to choose **50, 100 or 200 total units**, and press **A**. The same two-settlement scene uses original painted artwork, displays unit count/FPS and supports the pause-menu pixel and layer benchmarks. Only a separate reserved test-save key is used; normal manual/autosaves are untouched. Record actual Series S Edge FPS and frame time for all three loads; desktop Chromium or simulated Node results are not console evidence.
 

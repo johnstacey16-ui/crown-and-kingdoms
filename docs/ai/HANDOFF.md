@@ -8,6 +8,14 @@ Masked Xbox Edge detection (#343) shipped in [New Year release #392](https://git
 
 Next physical baseline: fresh online Xbox Edge on the plain [live URL](https://crown-and-kingdoms.vercel.app/), without cache query overrides; Large Battle Test → Full → Resume, zoom 1.00 and steady camera if practical. Capture the full report (or photo) and whether the map stayed visible. Both `adapter` and `user-agent` detection are valid; record cache read mode, hint counts, losses and end adapter. If detection is none, save that report before trying `?unitCache=read` in a separately labelled run. Do not infer ordinary-play stability or higher FPS from one fixture.
 
+## Combined validation of #397 and #398
+
+Based on development `35defb8a`. Both branches passed individual quick and focused checks. The combined branch includes both test files (302 standalone files total). Use this candidate for combined review. Do not apply the two original PRs again. The offline bitmap fixture now blocks gameplay commands while preparing. Check Menu, disconnect and recovery after loading or fallback on Series S. Physical FPS and crash recovery remain unverified.
+
+## Terrain scan experiment on `perf/series-s-terrain-rows`
+
+Development base `35defb8a`. The row bounds preserve the original final visibility check. The standalone Node regression compared 90 synthetic views against the rectangular scan, with identical visible tile order and 112,824 vs 189,104 candidate visits. No hardware result yet. Check fog and terrain edges while panning at fractional zoom. Compare matched Large Battle reports on the same revision with and without the change before attributing any FPS difference. Production remains the baseline.
+
 ## Historical release blocker after #343 integration · 31 December 2026
 
 Owner authorized conditional release. PR #343 passed quick/focused on [53013760893](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/53013760893), merged safely into development at `f6093d0d976ea939653158b1aab9f133366809a3` with full acceptance markers. Main remains `361c61406a45932fce06700f3847843b0c109bb9`; rollback branch `rollback/pre-343-361c614` preserves it. No release PR or deployment triggered.
