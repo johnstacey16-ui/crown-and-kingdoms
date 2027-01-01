@@ -2,6 +2,10 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Eagle Scout and Champi · 1 January 2027
+
+The original game-owned Eagle Warrior provides the reference for these two distinct new historical infantry characters: a light spear-and-wicker-shield Eagle Scout and an Andean mace-and-round-shield Champi. Both have eight running/walking and eight attack poses (observed strike cell 12). A Champi background correction preserved its native source composition while producing true alpha. Four-team tint and original fallback remain; separate rank/Elite appearances, independent directions and death sheets remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
 ## White Feather Guard and Settlement repaint · 1 January 2027
 
 A native White Feather Guard sheet adds eight marching and eight spear-attack poses (observed impact cell 12), with Han-style lamellar armour, ivory plume and blue feather shield. The South American Settlement was repainted against the game-owned Folwark and Academy. Original fallback and shared building states remain; dedicated Elite, independent facings and death sheets remain open. [Source provenance](painted-style-repaint-prompts.json).

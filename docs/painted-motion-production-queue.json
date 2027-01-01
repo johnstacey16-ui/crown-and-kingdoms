@@ -241,26 +241,6 @@
       "reference": "assets/painted-motion-cavarch.webp"
     },
     {
-      "kind": "eagleScout",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural scout available.",
-      "identity": "Light Mesoamerican scout with woven ochre tunic, small feather crest and sandal wraps.",
-      "equipment": "Short spear, compact round shield and simple team-coloured woven cloth.",
-      "motion": "Fast light steps, shield braced on the near shoulder; thrust spear and withdraw to an alert stance.",
-      "reference": "assets/painted-motion-eagle.webp"
-    },
-    {
-      "kind": "champi",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Andean infantry available.",
-      "identity": "Andean foot scout with woven red tunic, ochre sash and cloth headband.",
-      "equipment": "Compact mace, round team-coloured shield and woven shoulder cloth.",
-      "motion": "Walk lightly with shield forward; raise the mace and descend into a controlled strike before recovering.",
-      "reference": "assets/painted-motion-eagle.webp"
-    },
-    {
       "kind": "camelArcher",
       "batch": 5,
       "state": "pending-generation",
@@ -709,6 +689,24 @@
       "motion": "Guarded marching steps, spear thrust, impact pose and recovery while maintaining footing.",
       "reference": "assets/painted-motion-spear.webp",
       "batch": 5,
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "eagleScout",
+      "batch": 5,
+      "identity": "Light Mesoamerican scout with woven ochre tunic, small feather crest and sandal wraps.",
+      "equipment": "Short spear, compact round shield and simple team-coloured woven cloth.",
+      "motion": "Fast light steps, shield braced on the near shoulder; thrust spear and withdraw to an alert stance.",
+      "reference": "assets/painted-motion-eagle.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "champi",
+      "batch": 5,
+      "identity": "Andean foot scout with woven red tunic, ochre sash and cloth headband.",
+      "equipment": "Compact mace, round team-coloured shield and woven shoulder cloth.",
+      "motion": "Walk lightly with shield forward; raise the mace and descend into a controlled strike before recovering.",
+      "reference": "assets/painted-motion-eagle.webp",
       "sourceActionFrame": 12
     }
   ]
