@@ -33,7 +33,7 @@ Use [docs/PROFESSIONAL_QUALITY.md](docs/PROFESSIONAL_QUALITY.md) for real game-f
 
 ## Standing delivery instructions
 
-**Performance work overrides autonomous continuation.** Stop after each approved PR to development. Wait for John’s approval before continuing, merging or deploying.
+**Standing approval from John (1 Jan 2027).** Continue, merge reviewed work and deploy verified releases without further prompts, including performance work. Keep Dot’s branches separate. Stop at usage, security or access limits. John tests physical Xbox.
 
 The owner authorizes autonomous continuation and routine decisions on the roadmap. Work on `development`, make meaningful verified changes and continue without routine approval prompts. This is **not** authorization to spend money, activate paid tiers, change account billing, delete infrastructure, force-push, message others or break security boundaries.
 

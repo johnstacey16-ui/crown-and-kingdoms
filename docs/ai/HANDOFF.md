@@ -2,11 +2,17 @@
 
 Read this from `development`. The owner resumed this handoff for the Xbox investigation. Keep it current as work proceeds. Check the actual GitHub heads and latest CI before continuing.
 
+Follow [standing approval](../../AGENTS.md) for continued work, reviewed merges and verified releases. Earlier requests to pause for approval below are historical. Physical testing stays with John.
+
 ## Current production · 1 January 2027
 
 [Release #401](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/401) is live at `0797245390c5272903f846c273822367b29f8fd8`. It includes #399 terrain clipping and offline bitmap controls, painted art through #400 and the earlier #343 detection fix. [Combined checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/53200777980) passed on f95751b with 2,672 focused passes, 302/302 standalone files, 40/40 campaign checks, seeded AI, Chromium and Xbox software checks. The production tree matched exactly. Vercel reported success. Seven public files matched Git blobs including the renderer, input and service worker. Both new unit sheets loaded and Chrome displayed the title menu. Rollback branch `rollback/pre-399-8b1db89`. Physical Series S stability, FPS and detection remain unverified.
 
 Next physical baseline: fresh online Xbox Edge on the plain [live URL](https://crown-and-kingdoms.vercel.app/), without cache query overrides; Large Battle Test → Full → Resume, zoom 1.00 and steady camera if practical. Capture the full report (or photo) and whether the map stayed visible. Both `adapter` and `user-agent` detection are valid; record cache read mode, hint counts, losses and end adapter. If detection is none, save that report before trying `?unitCache=read` in a separately labelled run. Do not infer ordinary-play stability or higher FPS from one fixture.
+
+## Pending bitmap lifetime checks
+
+The optional offline bitmap fixture can retain a released atlas until exit and can request duplicate bitmaps for a shared source. Synthetic image tests reproduced both cases. The fix retires the released copy, updates held bytes, and leaves other conversions running. Late results after timeout or exit are closed. These checks measure ownership, not physical GPU memory or FPS. No change to the plain production baseline.
 
 ## Combined validation of #397 and #398 (shipped in #401)
 
