@@ -2,6 +2,10 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Ibirapema and Guecha · 1 January 2027
+
+Original Tupi club warrior and Muisca javelin warrior match the game-owned Champi and Skirmisher style references. Each has eight walking and eight attack poses (source contact/release cell 12); Ibirapema alpha was corrected without substituting procedural artwork. Team tints and original fallback are retained. Separate Elite, independent directions and death sheets remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
 ## Eagle Scout and Champi · 1 January 2027
 
 The original game-owned Eagle Warrior provides the reference for these two distinct new historical infantry characters: a light spear-and-wicker-shield Eagle Scout and an Andean mace-and-round-shield Champi. Both have eight running/walking and eight attack poses (observed strike cell 12). A Champi background correction preserved its native source composition while producing true alpha. Four-team tint and original fallback remain; separate rank/Elite appearances, independent directions and death sheets remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).

@@ -137,4 +137,6 @@ Count incoming occupants. Recheck danger.
 
 [Archived 1 January art lessons through White Feather Guard](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/35defb8a73e46537f387f0247d868c95467c4780/.github/skills/browser-rts-game-dev/references/journal.md): match painted references, preserve rendered palette, distinct native poses, impact timing and procedural failover.
 
-2027-01-01 · 35defb8 baseline: paint distinct original Eagle Scout and Champi motion using the game-owned Eagle Warrior style. Reject opaque mockup backgrounds, repair alpha without changing costume or poses, inspect native frame 12 contact and four team colors before integration. Keep rank/fallback behavior and FPS work separate.
+2027-01-01 · [Eagle Scout and Champi art lesson](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/c218bd26200a9eed1c0a8967870555b9cf4e3825/.github/skills/browser-rts-game-dev/references/journal.md).
+
+2027-01-01 · c218bd2 baseline: distinguish Tupi club and Muisca javelin movement; clear faint alpha, retain readable blue fabric and contact/release frame 12. Preserve FPS branch and rank fallback.
