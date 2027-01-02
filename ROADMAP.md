@@ -176,7 +176,7 @@ IDs `AUD-###` are suggestions for the existing master register; **do not overwri
 | AUD-025 | P2 | Expand naval line and dock tech | Fire/demo/cannon etc, pathing, transport/shore, AI and controller-only victory |
 | AUD-026 | P2 | Siege, defensive structures and gates | Ram/siege tower/petard/upgrades, packed trebuchet, gate interaction; tests |
 | AUD-027 | P2 | Multiple TCs, boar/sheep, farming and civ economy exceptions | Costs, prerequisites, ownership, auto-economy, pathing and save/load tested |
-| AUD-028 | P2 | AI strategy and long-game reliability | AI ages, builds, scouts, spends and attacks; reproducible anti-stall benchmarks |
+| AUD-028 | P2 · PARTIAL | AI strategy and long-game reliability | After two waves, 16–21 Feudal workers can save for Castle. Reproduce with `CK_PLAYER=active CK_DIFFICULTY=3 CK_RELOAD_AT=900 CK_MAX_SECONDS=2700 node scripts/run-skirmish.mjs` (seed 123456, Britons). Use CK_MAP_TYPE for other maps. Keep checking scouting, spending and sustained pressure. Hard Black Forest seed 777, Mongols, timed out at 2700s on baseline. |
 | AUD-029 | P2 | Map sizes, cliff/elevation and complete fog semantics | Performance + map-validity tests at Xbox reference sizes |
 | AUD-030 | P2 | Advanced original scenario engine | Multi-faction triggers, cinematics/event categories, mission choices, controller presentation |
 | AUD-031 | P2 | Full controller-first tutorials and accessibility | Every reference control explained accurately; usability-tested TV distances |
