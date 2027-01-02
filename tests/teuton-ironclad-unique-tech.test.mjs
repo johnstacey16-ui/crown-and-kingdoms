@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import {headlessGame} from './helpers/headless-game.mjs';
+import {researchScenario} from './helpers/ai-research.mjs';
+import {blacksmithArmorFixture,headlessGame} from './helpers/headless-game.mjs';
 
 // Teuton Castle Age Ironclad: 400 wood, 350 gold, 60s; +4 melee armour
 // for siege weapons. Reference: https://liquipedia.net/ageofempires/Ironclad
@@ -93,4 +94,91 @@ test('current-build save/load retains the researched melee armour without changi
  assert.equal(run('S.tech[0].ironclad'),1);
  assert.equal(run("combatArmor({k:'mang',t:0},'m')"),before);
  assert.equal(run("combatArmor({k:'mang',t:1},'m')"),before-4);
+});
+
+const siege=['ram','mang','scor','bomb','treb','siegeTower','tractionTreb','warChariot',
+ 'mountedTreb','rocketCart','houfnice','ballistaEle','orgun','husswagon'];
+
+test('paid Ironclad follows medieval class 20 ownership, including future conversions',()=>{
+ const run=game();
+ assert.deepEqual(Array.from(run("[...LAND_SIEGE_WEAPONS].filter(k=>!k.startsWith('ror'))")).sort(),[...siege].sort());
+ const kinds=[...siege,'petard','cgal','batele','rorBallista','rorStoneThrower'];
+ run(`globalThis.kinds=${JSON.stringify(kinds)};
+  globalThis.castle=addB(0,'castle',12,12,true);
+  globalThis.live=kinds.map((k,i)=>addU(0,k,20+i,20));
+  globalThis.stats=u=>['m','p','s'].map(c=>combatArmor(u,c));
+  globalThis.snapshot=()=>JSON.stringify(live.map(stats))`);
+ const before=run('snapshot()');
+ assert.equal(run("research(castle,'ut5p')"),true);
+ run('upB(castle,59)');
+ assert.equal(run('snapshot()'),before);
+ run('upB(castle,1.1)');
+ const expected=JSON.parse(before).map(([m,p,s],i)=>i<siege.length?[m+4,p,s+4]:[m,p,s]);
+ assert.deepEqual(JSON.parse(run('snapshot()')),expected);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(kinds.map((k,i)=>stats(addU(0,k,20+i,25))))')),expected);
+ run("globalThis.cart=addU(1,'rocketCart',25,30);globalThis.monk=addU(0,'mon',24,30)");
+ const base=run("combatArmor(cart,'m')");
+ run("completeConversion(monk,cart)");
+ assert.equal(run("combatArmor(cart,'m')"),base+4);
+ run("completeConversion(addU(1,'mon',26,30),cart)");
+ assert.equal(run("combatArmor(cart,'m')"),base);
+});
+
+test('AI pays for Ironclad with a regional siege recipient',()=>{
+ const run=researchScenario('castle',['ut5p'],5);
+ run("addU(1,'petard',20,20);plan()");
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("addU(1,'rocketCart',21,20);plan()");
+ assert.equal(run('producer.rs?.k'),'ut5p');
+ assert.equal(run('S.res[1].w'),2600);
+ assert.equal(run('S.res[1].g'),2650);
+});
+
+test('peer orders charge once and preserve regional armour through save and reload',()=>{
+ const checkpoints=[];
+ for(let i=0;i<2;i++){
+  const run=blacksmithArmorFixture(1);
+  run(`S.civ[0]=5;globalThis.castle=addB(0,'castle',20,20,true);
+   globalThis.cart=addU(0,'rocketCart',25,25);
+   globalThis.order=t=>CK_GAME_COMMANDS.execute({type:'research',entities:[castle.netId],value:'ut5p'},t,1)`);
+  const base=run("combatArmor(cart,'m')");
+  assert.equal(run('order(1)'),false);
+  assert.equal(run('order(0)'),true);
+  assert.equal(run('order(0)'),false);
+  run('upB(castle,60.1)');
+  assert.equal(run('S.res[0].w'),9600);
+  assert.equal(run('S.res[0].g'),9650);
+  checkpoints.push(run('JSON.stringify(CK_SIM_SYNC.worldCheckpoint(S,2))'));
+  assert.equal(run("saveG(false,'iron_peer')"),true);
+  run('S.tech[0]={}');
+  assert.equal(run("loadG(false,'iron_peer')"),true);
+  assert.equal(run("combatArmor(S.us.find(u=>u.k==='rocketCart'),'m')"),base+4);
+ }
+ assert.equal(checkpoints[0],checkpoints[1]);
+});
+
+test('packed and deployed armour, paid Workshop production and Mangudai counters stay distinct',()=>{
+ const run=blacksmithArmorFixture(2);
+ run(`S.civ[0]=5;addB(0,'tc',45,45,true);
+  globalThis.shop=addB(0,'siege',20,20,true);
+  globalThis.castle=addB(0,'castle',30,30,true);
+  globalThis.cart=addU(0,'rocketCart',24,24);
+  globalThis.archer=addU(1,'mgd',25,24);
+  globalThis.cartDamage=()=>{cart.hp=100;dmgT(archer,cart);return 100-cart.hp};
+  globalThis.ram=()=>{if(!train(shop,'ram'))return false;upB(shop,100);return S.us.filter(u=>u.k==='ram').length}`);
+ assert.equal(run("train(shop,'rocketCart')"),false);
+ assert.equal(run('ram()'),1);
+ const damage=run('cartDamage()');
+ assert.ok(damage>0);
+ assert.equal(run("research(castle,'ut5p')"),true);
+ run('upB(castle,61)');
+ assert.equal(run('ram()'),2);
+ assert.equal(run("S.us.filter(u=>u.k==='ram').every(u=>combatArmor(u,'m')===combatArmor({t:1,k:'ram'},'m')+4)"),true);
+ assert.equal(run('cartDamage()'),damage);
+ for(const k of siege)assert.equal(run(`civilizationUniqueUnitTargetBonus(archer,{k:'${k}',t:0})`),3,k);
+ for(const packed of [true,false]){
+  const target=`{k:'treb',t:0,trebPacked:${packed}}`;
+  assert.equal(run(`combatArmor(${target},'m')`),packed?6:5);
+  assert.equal(run(`combatArmor(${target},'p')`),packed?8:150);
+ }
 });
