@@ -140,3 +140,5 @@ Count incoming occupants. Recheck danger.
 2027-01-01 · [Eagle Scout and Champi art lesson](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/c218bd26200a9eed1c0a8967870555b9cf4e3825/.github/skills/browser-rts-game-dev/references/journal.md).
 
 2027-01-01 · c218bd2 baseline: distinguish Tupi club and Muisca javelin movement; clear faint alpha, retain readable blue fabric and contact/release frame 12. Preserve FPS branch and rank fallback.
+
+2027-01-02 · 6be387e baseline: match original painted Liao Dao armour and Muisca Temple Guard war pick. Check full weapon silhouettes, saturated team fields, contact cell 12 and fallback.

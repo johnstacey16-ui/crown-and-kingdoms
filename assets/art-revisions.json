@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "revision": "f2f57fa329377514e5946a6a11561cbc951ddec32e5d46c01c4691361e95416f",
+  "revision": "7f542fa1c7124b852bf3412a49e60ab2dfded0ba06cee8ee1c70f7c33d6e3362",
   "files": {
-    "./assets/menu-portraits.webp": "4bcf0c247ee54879ff5e9562d20c267859aa877e25d9fe42c38182c24e5455af",
+    "./assets/menu-portraits.webp": "18402002c3eb8549d8caa31eeab8bcb9f1c91f57260a36fd486a41584f587439",
     "./assets/painted-building-bombardtower.webp": "3f61f2951198947e26c5aaf0d4cad147527a2c1719cf93961ced221913600efa",
     "./assets/painted-building-caravanserai.webp": "87d2f5c42d90b12943f1aeb548d8aafba3914debe53d29deba4899bea264ab1b",
     "./assets/painted-building-donjon.webp": "5cf619683d1ea36a8a0e3770839a9879c4b12e1851c6bc113032242bb18b0d9d",
@@ -119,6 +119,7 @@
     "./assets/painted-motion-lbow.webp": "3a52b972aeefd014b51d24847ec15e6970215eb15798073b020ed40f55605f81",
     "./assets/painted-motion-legionary.webp": "e334961371673f85ddcb2354045fc690ce4b43a1c201143f5d0f102a17534172",
     "./assets/painted-motion-leitis.webp": "7f83fc827af61f019c4f92fe93aad88d592e0de176f20f8750f921d195f05411",
+    "./assets/painted-motion-liao-dao.webp": "b1275b548266026871ecfc4235ff21a0fe4dfba388644856ac13303f41345ee6",
     "./assets/painted-motion-longship.webp": "34812d08012c087bef4a84f0163ce471f121954fb5588396325772f9ce2e4884",
     "./assets/painted-motion-mamel.webp": "99d9309a864e3867422b6adda833560f9c96c4874f8357907ca72dbaf523da08",
     "./assets/painted-motion-mang.webp": "f24dce95b9b0c61422ebd972076a850f1bebfc84df1074818165b5a4da080738",
@@ -148,6 +149,7 @@
     "./assets/painted-motion-spear.webp": "5bc0d263288d66c008de45b6d50f41bdf3c8104b6e5d5460869f741786eb2062",
     "./assets/painted-motion-steppe.webp": "a037ddcb4a1a226423567d6c8e596539833bc7b2863a3234486d5268f3ec0dad",
     "./assets/painted-motion-tarkan.webp": "dc3354e02382703293a3195b570f1e6da89bb2123081250473e5ed421a868756",
+    "./assets/painted-motion-temple-guard.webp": "3faf671bac7cc8b3073f31b0c2a7abe897702bf786ee505804b6bd8220013f06",
     "./assets/painted-motion-thirisadai.webp": "645c10c3b3dca42fcece0c812d35e83869c4372f91ed9068bc7a430728e771a0",
     "./assets/painted-motion-tk.webp": "d4f167c73f1d3cc015ce01d959b9bc8dd8a9fb2cbcec6bc40def3223800ed1da",
     "./assets/painted-motion-treb.webp": "1029596c466705889deecae165c40886ecdb930618d796806478adcb71d4f351",
