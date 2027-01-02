@@ -8,7 +8,7 @@
  *   --skirmishes | --campaigns | --stability | --browser | --browser-profile | --xbox-contracts | --full]
  */
 import {readdirSync,appendFileSync} from 'node:fs';
-import {spawnSync} from 'node:child_process';
+import {spawn,spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {dirname,resolve} from 'node:path';
 
@@ -483,6 +483,42 @@ export function runChecks({mode='quick',root=ROOT,log=console,spawn=spawnSync,
  return summary;
 }
 
+
+// Bound concurrency on the same hosted runner. Every file still gets a fresh
+// Node process. The smoke helper already owns two workers, so run it alone.
+function launchStandalone(job){
+ return new Promise((resolveJob,reject)=>{
+  const child=spawn(process.execPath,[job.file,...job.args],{
+   cwd:ROOT,env:{...process.env,...job.env},stdio:'inherit'
+  });
+  child.once('error',reject);
+  child.once('close',(code,signal)=>code===0?resolveJob():reject(Error(signal||'exit '+code)));
+ });
+}
+export async function runIsolated(files,launch=launchStandalone,log=console){
+ const jobs=checkPlan('regression-files',files);
+ const slow=['network-battlefield-live','network-live-session','campaign-tidewatch-harbour','network-battlefield']
+  .map(name=>'tests/'+name+'.test.mjs');
+ const priority=j=>slow.includes(j.label)?slow.indexOf(j.label):slow.length;
+ const queue=jobs.filter(j=>j.file===j.label).sort((a,b)=>priority(a)-priority(b));
+ const failed=[];
+ let cursor=0,started=0;
+ async function run(job){
+  const start=Date.now();
+  log.log('['+(++started)+'/'+jobs.length+'] '+job.label);
+  try{await launch(job)}
+  catch(e){failed.push(job.label);log.error('FAIL: '+job.label+' '+e.message)}
+  log.log('Finished '+job.label+' in '+(Date.now()-start)+' ms');
+ }
+ async function worker(){
+  while(cursor<queue.length)await run(queue[cursor++]);
+ }
+ await Promise.all([worker(),worker()]);
+ for(const job of jobs)if(job.file!==job.label)await run(job);
+ log.log('Completed '+(jobs.length-failed.length)+'/'+jobs.length+' checks.');
+ return {mode:'regression-files',total:jobs.length,failed};
+}
+
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const args=process.argv.slice(2);
  const requested=args.length===0?'quick':args.length===1&&args[0].startsWith('--')
@@ -492,7 +528,14 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   console.error('Usage: node scripts/run-checks.mjs [--focused | --regressions | --regression-files | --skirmishes | --campaigns | --stability | --browser | --browser-profile | --xbox-contracts | --full]');
   process.exitCode=2;
  }else{
-  try{const result=runChecks({mode});if(result.failed.length)process.exitCode=1}
+  try{
+   const parallel=mode==='regression-files'&&process.env.CK_ISOLATED_WORKERS==='2';
+   const result=parallel?await runIsolated(readdirSync(resolve(ROOT,'tests'))
+    .filter(name=>name.endsWith('.test.mjs')).map(name=>'tests/'+name)):runChecks({mode});
+   if(parallel&&process.env.GITHUB_STEP_SUMMARY)
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY,checkSummary(result),'utf8');
+   if(result.failed.length)process.exitCode=1;
+  }
   catch(error){console.error('Checks failed to start:',error.message);process.exitCode=1}
  }
 }

@@ -139,7 +139,7 @@ test('GitHub keeps opt-in campaign diagnostics separate from fast and full gates
  assert.doesNotMatch(workflow,/CK_MISSION: '[0-9]+'/);
 });
 
-import {changedSelection,changedPaths,scopedJobs,checkPlan} from '../scripts/run-checks.mjs';
+import {runIsolated,changedSelection,changedPaths,scopedJobs,checkPlan} from '../scripts/run-checks.mjs';
 test('CI scope keeps core, unions areas, includes new tests and fails closed on uncertainty',()=>{
  const files=readdirSync(new URL('../tests/',import.meta.url)).filter(f=>f.endsWith('.test.mjs')).map(f=>'tests/'+f).sort();
  const core=changedSelection(['README.md'],files);
@@ -176,4 +176,26 @@ test('release gates are independent and standalone coverage replaces duplicate N
   assert.ok(job&&!job.includes('needs:'),name);
  }
  assert.ok(source.includes('github.event.pull_request.base.sha || github.event.before'));
+});
+
+test('isolated queue caps concurrency, drains failures and reserves smoke workers',async()=>{
+ const files=['a','b','c','d','simulation-smoke'].map(n=>'tests/'+n+'.test.mjs');
+ let active=0,peak=0;
+ const started=[];
+ const result=await runIsolated(files,async job=>{
+  if(job.file!==job.label){
+   assert.equal(active,0);
+   assert.equal(job.file,'tests/helpers/simulation-groups.mjs');
+  }
+  started.push(job.label);
+  peak=Math.max(peak,++active);
+  await new Promise(resolve=>setImmediate(resolve));
+  active--;
+  if(job.label===files[1])throw Error('fixture failure');
+ },{log(){},error(){}});
+ assert.equal(peak,2);
+ assert.deepEqual(started.sort(),files);
+ assert.equal(result.total,files.length);
+ assert.deepEqual(result.failed,[files[1]]);
+ await assert.rejects(runIsolated([]),/No standalone/);
 });
