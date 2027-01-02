@@ -193,7 +193,7 @@ IDs `AUD-###` are suggestions for the existing master register; **do not overwri
 | AUD-042 | P2 | Finish faction/age architecture and building impact/destroy states | Source catalogue, full art and native fallback tests; preserve current resource art |
 | AUD-043 | P2 | TV HUD, icons, contrast, graphics preset/performance acceptance | Physical 1080p/TV checks, UI not blurred at 50% field preset |
 | AUD-044 | P2 | Original full audio/music production and accessibility | Event matrix completed, bus mixing, no duplicated/late sounds on resume |
-| AUD-045 | P2 · PARTIAL | Service-worker, actual-origin and offline-upgrade validation | #406 tested runtime storage failures, navigation fallback and private request bypasses. Verify interrupted installs and version integrity on the actual origin. |
+| AUD-045 | P2 · PARTIAL | Service-worker, actual-origin and offline-upgrade validation | #406 runtime failures and #408 simulated interruption, integrity rejection, offline fallback and retry passed. Actual-origin interrupted upgrade remains open. |
 | AUD-046 | P2 | Final security/operational/asset-provenance review | No credentials in logs, free quotas respected, licenses for original assets, no paid dependencies |
 | AUD-047 | P3 | Physical Series S whole-game acceptance | Complete solo/skirmish/campaign and MP tests, no keyboard/mouse, long soak |
 | AUD-048 | P3 | Whole-product parity sign-off | All official Xbox gameplay categories and DLC rows verified or specifically identified as true platform impossibilities |
