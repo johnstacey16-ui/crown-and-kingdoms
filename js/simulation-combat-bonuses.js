@@ -879,8 +879,10 @@ function britonArcherRange(u,world){
  return age===3?2:age===2?1:0;
 }
 function unitSight(u,world=S){
- if(u.k==='rocketCart')return (eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.rocketCart.sight)+(typeof civilizationTeamBonusAdd==='function'?(civilizationTeamBonusAdd(u.t,'siegeSight',world)+civilizationTeamBonusAdd(u.t,'gunpowderSight',world)):0);
- if(u.k==='centurion'||u.k==='conq')return eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U[u.k].sight;
+ const powderSight=GUNPOWDER_UNITS.has(u.k)&&typeof civilizationTeamBonusAdd==='function'?
+  civilizationTeamBonusAdd(u.t,'gunpowderSight',world):0;
+ if(u.k==='rocketCart')return powderSight+(eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.rocketCart.sight)+(typeof civilizationTeamBonusAdd==='function'?civilizationTeamBonusAdd(u.t,'siegeSight',world):0);
+ if(u.k==='centurion'||u.k==='conq')return powderSight+(eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U[u.k].sight);
  if(u.k==='shrivamsha')return eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.shrivamsha.sight;
  const base=u.k==='kona'?(eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.kona.sight):u.k==='champi'?CHAMPI_RANKS[champiTier(u.t,world)].sight:u.k==='hulk'?HULK_TIERS[hulkTier(u.t,world)].sight:u.k==='vil'?4:u.k==='scout'?4+2*Math.max(0,Math.min(3,world?.age?.[u.t]??2)):u.k==='wagon'?(eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight??U.wagon.sight)+arrowSightBonus(u,world):u.k==='skirm'&&world?.tech?.[u.t]?.imperialSkirmisher?7+arrowSightBonus(u,world):u.k==='mon'?11+(world?.tech?.[u.t]?.blockPrinting?3:0):(burmeseWarshipProfile(u.k,u.t,world)?.sight??(u.k==='camelscout'?camelScoutFeudalProfile(u.k,u.t,world)?.sight:undefined)??(['fireArcher','whiteFeather','hearth','guecha','templeGuard','tarkan','fireLancer','varangian','genitour'].includes(u.k)?eliteUniqueUnitUpgrade(u.k,u.t,world)?.sight:undefined)??U[u.k]?.sight??8)+arrowSightBonus(u,world);
  // Read the supplied host world so diplomacy also applies to peer visibility.
@@ -889,7 +891,7 @@ function unitSight(u,world=S){
   INFARM.has(u.k)?'infantrySight':MOUNTED_ARCHER_KINDS.has(u.k)?'mountedArcherSight':typeof LAND_SIEGE_WEAPONS!=='undefined'&&LAND_SIEGE_WEAPONS.has(u.k)?'siegeSight':null;
  const team=sightBonus&&typeof civilizationTeamBonusAdd==='function'?
   civilizationTeamBonusAdd(u.t,sightBonus,world):0;
- return base+team+(typeof romeIsArcher==='function'&&romeIsArcher(u.k)?civilizationTeamBonusAdd(u.t,'romeArcherSight',world):0)+((SKIRM_ARCHER_KINDS.has(u.k)||u.k==='skirm')&&typeof civilizationTeamBonusAdd==='function'?civilizationTeamBonusAdd(u.t,'footArcherSight',world):0)+(GUNPOWDER_UNITS.has(u.k)&&typeof civilizationTeamBonusAdd==='function'?civilizationTeamBonusAdd(u.t,'gunpowderSight',world):0)+(['spear','skirm'].includes(u.k)&&typeof civilizationTeamBonusAdd==='function'?civilizationTeamBonusAdd(u.t,'counterSight',world):0)+britonArcherRange(u,world)+(u.k==='longship'&&eliteLongshipActive(u.t,world)?1:0)+(u.k==='orgun'&&eliteUniqueUnitUpgrade(u.k,u.t,world)?1:0)+(u.k==='batele'&&world?.tech?.[u.t]?.heavyBatele?1:0);
+ return base+team+(typeof romeIsArcher==='function'&&romeIsArcher(u.k)?civilizationTeamBonusAdd(u.t,'romeArcherSight',world):0)+((SKIRM_ARCHER_KINDS.has(u.k)||u.k==='skirm')&&typeof civilizationTeamBonusAdd==='function'?civilizationTeamBonusAdd(u.t,'footArcherSight',world):0)+powderSight+(['spear','skirm'].includes(u.k)&&typeof civilizationTeamBonusAdd==='function'?civilizationTeamBonusAdd(u.t,'counterSight',world):0)+britonArcherRange(u,world)+(u.k==='longship'&&eliteLongshipActive(u.t,world)?1:0)+(u.k==='orgun'&&eliteUniqueUnitUpgrade(u.k,u.t,world)?1:0)+(u.k==='batele'&&world?.tech?.[u.t]?.heavyBatele?1:0);
 }
 const CONVERSION_SIEGE=new Set(['warChariot','rocketCart','ram','mang','scor','treb','bomb','husswagon','houfnice']);
 function canConvert(u,target){
