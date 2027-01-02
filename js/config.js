@@ -360,7 +360,7 @@ function mapucheInfantryHealthBonus(kind,team,world=S,age=world?.age?.[team]){
 }
 // Source Furor Celtica applies a percentage to the current siege rank, including
 // Siege Towers and Trebuchets. Its derived amount never pollutes paid HP ledgers.
-const CELTIC_SIEGE_KINDS=Object.freeze(['ram','mang','scor','bomb','treb','siegeTower','houfnice','rocketCart','tractionTreb','mountedTreb','warChariot','ballistaEle','orgun','husswagon','batele']);
+const CELTIC_SIEGE_KINDS=Object.freeze(['ram','mang','scor','bomb','treb','siegeTower','houfnice','rocketCart','tractionTreb','mountedTreb','warChariot','ballistaEle','orgun','husswagon']);
 function celticSiegeHealthBonus(kind,team,world=S){
  return world?.civ?.[team]===6&&world.tech?.[team]?.ut6&&CELTIC_SIEGE_KINDS.includes(kind)?
   Math.round(((U[kind]?.hp||0)+(world.tech?.[team]?.hpb?.[kind]||0))*.4):0;
