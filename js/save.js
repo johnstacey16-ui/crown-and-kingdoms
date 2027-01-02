@@ -583,6 +583,9 @@ if(j.caravelBalance===undefined&&S.civ.includes(26))migrateCaravelBalance(S);
 if(j.portugueseShipRanks===undefined&&S.civ.includes(26))migratePortugueseShipRanks(S);
 if(j.saracenCamelHealth===undefined&&S.civ.includes(8))migrateSaracenCamelHealth(S);
 if(j.regionalNavalRanks===undefined)migrateRegionalNavalRanks(S);
+// Older saves granted Furor Celtica to Battle Elephants. Preserve wounds and legitimate HP upgrades.
+if(S.civ.includes(6))for(const u of S.us)if(u.k==='batele'&&S.civ[u.t]===6&&S.tech[u.t]?.ut6)
+ u.hp=Math.min(u.hp,unitMaxHealth(u.k,u.t,S));
 // Preserve immutable unit/building IDs across save/load and never reuse a
 // previously assigned ID, even if its former entity has been destroyed.
 for(const e of [...S.us,...S.bs,...S.nodes])if(e.netId)S.netNext=Math.max(S.netNext,Number(e.netId.slice(1))+1);

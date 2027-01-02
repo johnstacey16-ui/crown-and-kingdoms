@@ -1063,13 +1063,14 @@ function attackReload(u){
 }
 function baseAttackReload(u){
  if(u.k==='hulk')return HULK_TIERS[hulkTier(u.t)].reload;
- if(u.k==='rocketCart')return eliteUniqueUnitUpgrade(u.k,u.t)?.cd??U.rocketCart.cd;
  if(u.k==='shrivamsha')return eliteUniqueUnitUpgrade(u.k,u.t)?.reload??U.shrivamsha.cd;
  const warship=typeof burmeseWarshipProfile==='function'?burmeseWarshipProfile(u.k,u.t):null;if(warship?.reload!==undefined)return warship.reload/((u.k==='gal'&&S.civ?.[u.t]===8||u.k==='fire'&&S.civ?.[u.t]===3)?1.25:1)/(S.civ?.[u.t]===14&&GUNPOWDER_UNITS.has(u.k)?1.18:1);
  if(u.k==='camel'&&S.civ?.[u.t]===13)return U.camel.cd/1.2;
- const base=u.k==='skirm'&&S.tech[u.t]?.imperialSkirmisher?3.05:(u.k==='knight'&&S.tech[u.t]?.pala)||(u.k==='scout'&&S.tech[u.t]?.huss)?1.9:u.k==='fire'&&S.tech[u.t]?.fastFire?.25:U[u.k]?.cd||2;
+ const base=u.k==='rocketCart'?(eliteUniqueUnitUpgrade(u.k,u.t)?.cd??U.rocketCart.cd):
+  u.k==='skirm'&&S.tech[u.t]?.imperialSkirmisher?3.05:(u.k==='knight'&&S.tech[u.t]?.pala)||(u.k==='scout'&&S.tech[u.t]?.huss)?1.9:u.k==='fire'&&S.tech[u.t]?.fastFire?.25:U[u.k]?.cd||2;
  // Celtic cadence is inherent and independent from the paid health technology.
  if(S.civ?.[u.t]===6&&CELTIC_SIEGE_KINDS.includes(u.k))return base/1.25;
+ if(u.k==='rocketCart')return base;
  if(u.k==='gal'&&S.civ?.[u.t]===8)return base/1.25;
  if(u.k==='scor'&&S.civ?.[u.t]===40&&S.tech?.[u.t]?.ut40)return base/TE.ut40.attackRate.scor;
  const aura=romanCenturionAura(u);

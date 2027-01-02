@@ -144,3 +144,5 @@ Count incoming occupants. Recheck danger.
 [January lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/b819cf9b9f02aecb9b830615fb2282891637e92d/.github/skills/browser-rts-game-dev/references/journal.md).
 
 2027-01-02 · 3b46878: Shared siege eligibility, converted units; 040f75e: true alpha, siege scale budgets.
+
+2027-01-02 · 98828eb — Test class bonuses against lookalikes and reload overrides.

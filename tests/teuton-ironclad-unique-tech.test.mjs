@@ -182,3 +182,40 @@ test('packed and deployed armour, paid Workshop production and Mangudai counters
   assert.equal(run(`combatArmor(${target},'p')`),packed?8:150);
  }
 });
+
+// The same medieval class applies to Celtic cadence and paid Furor Celtica.
+test('Celtic siege cadence includes Rocket Carts but excludes ordinary Battle Elephants',()=>{
+ const run=game();
+ run('S.civ=[6,1]');
+ for(const k of [...siege,'batele','petard']){
+  const reload=t=>run(`baseAttackReload({k:'${k}',t:${t}})`);
+  assert.equal(reload(0),reload(1)/(siege.includes(k)?1.25:1),k);
+ }
+});
+
+test('Celtic Furor applies to Ballista Elephants and carts only among these acquired units',()=>{
+ const run=game();
+ run(`S.civ[0]=6;S.age[0]=3;globalThis.castle=addB(0,'castle',10,10,true);
+  globalThis.kinds=['batele','ballistaEle','rocketCart'];
+  globalThis.units=kinds.map((k,i)=>addU(0,k,20+i,20));
+  globalThis.health=()=>units.map(u=>u.hp)`);
+ const expected=Array.from(run('health()'),(hp,i)=>i?hp+Math.round(hp*.4):hp);
+ assert.equal(run("research(castle,'ut6')"),true);
+ assert.equal(run('S.res[0].f'),9250);
+ assert.equal(run('S.res[0].g'),9550);
+ run('upB(castle,51)');
+ assert.deepEqual(Array.from(run('health()')),expected);
+ assert.deepEqual(Array.from(run('kinds.map((k,i)=>addU(0,k,20+i,24).hp)')),expected);
+ run('units[0].hp=350;S.us[3].hp=120');
+ assert.equal(run("saveG(false,'celt_hp')"),true);
+ assert.equal(run("loadG(false,'celt_hp')"),true);
+ assert.deepEqual(Array.from(run("S.us.filter(u=>u.k==='batele').map(u=>u.hp)")),[250,120]);
+});
+
+test('Celtic AI distinguishes acquired Battle and Ballista Elephants',()=>{
+ const run=researchScenario('castle',['ut6'],6);
+ run("addU(1,'batele',20,20);plan()");
+ assert.equal(run('producer.rs?.k'),undefined);
+ run("addU(1,'ballistaEle',21,20);plan()");
+ assert.equal(run('producer.rs?.k'),'ut6');
+});
