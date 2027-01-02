@@ -144,3 +144,5 @@ Count incoming occupants. Recheck danger.
 [January lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/b91f4f4ac3f3347cd25ce0d7194c79e3f9b12473/.github/skills/browser-rts-game-dev/references/journal.md).
 
 2027-01-02 · b91f4f4: Owned gate unloading; keep ship hull, oars, sail and scale.
+
+2027-01-02 · efd0f0c — Test empty armour tiers separately from missing overrides and old paid orders.
