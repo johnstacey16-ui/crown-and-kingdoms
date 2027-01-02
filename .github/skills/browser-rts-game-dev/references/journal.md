@@ -141,6 +141,6 @@ Count incoming occupants. Recheck danger.
 
 [Archived 1 January art lessons through White Feather Guard](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/35defb8a73e46537f387f0247d868c95467c4780/.github/skills/browser-rts-game-dev/references/journal.md): match painted references, preserve rendered palette, distinct native poses, impact timing and procedural failover.
 
-[Archived January art lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/040f75ec3b2962a48a95a9e70d130ca6ec7f3a80/.github/skills/browser-rts-game-dev/references/journal.md).
+[January lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/b819cf9b9f02aecb9b830615fb2282891637e92d/.github/skills/browser-rts-game-dev/references/journal.md).
 
-2027-01-02 · 040f75e: Verify actual alpha and separate mobile siege scale budgets.
+2027-01-02 · 3b46878: Shared siege eligibility, converted units; 040f75e: true alpha, siege scale budgets.
