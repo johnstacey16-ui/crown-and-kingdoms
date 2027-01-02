@@ -34,10 +34,10 @@ test('relic projection uses carrier coordinates, excludes hidden/garrisoned reli
 test('all graphics categories remain explicitly tracked with complete unit/building coverage',()=>{
  const inventory=JSON.parse(read('docs/graphics-inventory.json'));
  assert.equal(inventory.complete,false);assert.equal(inventory.units.length,157);assert.equal(inventory.buildings.length,33);
- assert.equal(inventory.units.filter(x=>x.paintedBase).length,100,'only integrated painted units count toward coverage');
- assert.deepEqual(inventory.units.filter(x=>!x.paintedBase).map(x=>x.kind).sort(),['blackwood','bolas','camelArcher','caoCao','catapultGalleon','companion','fireArcher','fireLancer','genitour','grenadier','hearth','heiGuang','hippeus','hoplite','immortal','immortalBow','ironPagoda','jarl','jian','jomsviking','karambit','kona','lembos','liaoDao','liuBei','louChuan','missionary','mountedTreb','mountedXbow','pattiyodha','persChariot','phalangite','polemarch','rhomphaia','rocketCart','rorBallista','rorBow','rorCamel','rorCatapultShip','rorCavalry','rorChariot','rorChariotArcher','rorClub','rorFireShip','rorHoplite','rorScout','rorScoutShip','rorSlinger','rorStoneThrower','strategos','sunJian','templeGuard','tigerCav','tractionTreb','varangian','warChariot','xianbei']);
+ assert.equal(inventory.units.filter(x=>x.paintedBase).length,109,'only integrated painted units count toward coverage');
+ assert.deepEqual(inventory.units.filter(x=>!x.paintedBase).map(x=>x.kind).sort(),['bolas','camelArcher','caoCao','catapultGalleon','companion','fireLancer','genitour','grenadier','heiGuang','hippeus','hoplite','immortal','immortalBow','ironPagoda','jarl','karambit','kona','lembos','louChuan','missionary','mountedTreb','mountedXbow','pattiyodha','persChariot','phalangite','polemarch','rhomphaia','rocketCart','rorBallista','rorBow','rorCamel','rorCatapultShip','rorCavalry','rorChariot','rorChariotArcher','rorClub','rorFireShip','rorHoplite','rorScout','rorScoutShip','rorSlinger','rorStoneThrower','strategos','sunJian','tigerCav','tractionTreb','warChariot','xianbei']);
  assert.ok(inventory.units.filter(u=>u.paintedBase).every(u=>u.walkFrames===8&&u.attackFrames===8),'base motion coverage never implies independent direction/death coverage');
- assert.equal(inventory.units.filter(x=>x.walkFrames>1&&x.attackFrames>1).length,100);assert.ok(inventory.checklist.length>=11);
+ assert.equal(inventory.units.filter(x=>x.walkFrames>1&&x.attackFrames>1).length,109);assert.ok(inventory.checklist.length>=11);
 });
 
 

@@ -1,3 +1,5 @@
+import {createHash,webcrypto} from 'node:crypto';
+import {runInNewContext} from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -199,13 +201,53 @@ test('offline shell caching stays same-origin and keeps online code updates fres
 });
 
 
-test('offline cache can survive temporary hosting errors as well as network loss', () => {
-  const serviceWorker = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(serviceWorker, /return await cache\.match\(request\) \|\| response/);
-  assert.match(serviceWorker, /const cached = await cache\.match\(request\);\s*if \(cached\) return cached/);
+function shellRequest(cache,network,path='/engine.js',options={}){
+  const origin='https://game.example', self={location:{origin,href:origin+'/sw.js'},addEventListener(name,fn){if(name==='fetch')this.handle=fn}};
+  runInNewContext(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),{
+    self,URL,Response,fetch:network,caches:{open:async()=>cache()}
+  });
+  let result;
+  self.handle({request:{method:'GET',mode:'cors',headers:new Headers(),url:new URL(path,origin).href,...options},
+    respondWith(value){result=value}});
+  return result;
+}
+
+test('cache failure cannot replace a successful network response with stale code or missing art',async()=>{
+  const fail=async()=>{throw new Error('storage unavailable')};
+  for(const path of ['/engine.js','/assets/sample.webp']){
+    for(const open of [fail,()=>({match:fail,put:fail}),()=>({match:async()=>path.endsWith('.js')?new Response('stale'):undefined,put:fail})]){
+      const fresh=new Response('fresh');
+      Object.defineProperty(fresh,'type',{value:'basic'});
+      let calls=0;
+      const response=await shellRequest(open,async()=>{calls++;return fresh},path);
+      assert.equal(response,fresh);
+      assert.equal(calls,1);
+      assert.equal(await response.text(),'fresh');
+    }
+  }
 });
 
+test('offline shell recovers navigation, preserves hosting errors and bypasses private requests',async()=>{
+  const offline=async()=>{throw new Error('offline')};
+  const shell=new Response('shell'),unavailable=new Response('down',{status:503});
+  const cache=()=>({match:async key=>key==='./index.html'?shell:undefined});
+  assert.equal(await shellRequest(cache,offline,'/?resume',{mode:'navigate'}),shell);
+  assert.equal(await shellRequest(()=>({match:async()=>shell}),async()=>unavailable),shell);
+  assert.equal(await shellRequest(()=>({match:offline}),async()=>unavailable),unavailable);
+  assert.equal((await shellRequest(offline,offline)).type,'error');
+  for(const [path,options] of [['/api/multiplayer/room',{}],['/private',{headers:new Headers({Authorization:'test'})}],['/private',{cache:'no-store'}],['/assets/music/song.mp3',{}],['https://remote.example/file',{}],['/save',{method:'POST'}]])
+    assert.equal(shellRequest(offline,offline,path,options),undefined);
+});
 
+test('cached art avoids the network and a fresh script updates the offline copy',async()=>{
+  const old=new Response('old'),fresh=new Response('new');
+  let saved;
+  const cache=()=>({match:async()=>old,put:async(_,value)=>{saved=value}});
+  assert.equal(await shellRequest(cache,async()=>{throw Error('unexpected network')},'/tile.webp'),old);
+  assert.equal(await shellRequest(cache,async()=>fresh),fresh);
+  assert.equal(await saved.text(),'new');
+  assert.equal(await fresh.text(),'new');
+});
 test('in-game About copy describes the real asset, audio and verification boundaries', () => {
   assert.match(engine, /Painted medieval raster sprites, textured terrain and team-colour heraldry/);
   assert.match(ui, /Spatial effects and environmental ambience accompany the streamed album/);
@@ -260,4 +302,162 @@ test('browser foundation source comes from index.html in actual classic-script o
   assert.equal(paths.indexOf('./js/simulation-unit-behaviour.js')+1,paths.indexOf('./js/simulation-separation.js'));
  assert.ok(paths.indexOf('./js/pathfinding.js')<paths.indexOf('./js/kingdom.js'));
  assert.equal(engine,paths.map(p=>readFileSync(new URL('../'+p.slice(2),import.meta.url),'utf8')).join('\n'));
+});
+
+// Run the actual install, activate and fetch handlers with a small digest-verified
+// fixture. A second worker shares storage with the active offline worker.
+test('interrupted shell updates preserve offline play and retry only unusable art',async()=>{
+ const origin='https://game.example/',source=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
+ const key=req=>new URL(req.url||req,origin).href;
+ const stores=new Map(),downloads=[];
+ let fault='',skips=0,claims=0;
+ const caches={
+  keys:async()=>[...stores.keys()],has:async name=>stores.has(name),delete:async name=>stores.delete(name),
+  async open(name){
+   if(!stores.has(name))stores.set(name,new Map());
+   const data=stores.get(name);
+   return {
+    async addAll(requests){for(const req of requests)data.set(key(req),new Response('code '+fault))},
+    async put(req,res){
+     if(fault==='quota'&&key(req).endsWith('.json'))throw Error('quota');
+     data.set(key(req),res);
+    },
+    async match(req){
+     if(fault.startsWith('read')&&key(req).endsWith('same.webp'))throw Error('cache read');
+     return data.get(key(req))?.clone();
+    }
+   };
+  }
+ };
+ const hash=value=>createHash('sha256').update(value).digest('hex');
+ function worker(version){
+  const files={'./change.webp':hash(version),'./keep.webp':hash('keep'),'./same.webp':hash('same')};
+  const revision=hash(JSON.stringify({version:1,files}));
+  const events={},self={location:new URL(origin+'sw.js'),addEventListener:(n,fn)=>events[n]=fn,
+   skipWaiting(){skips++},clients:{claim(){claims++}}};
+  const fetch=async req=>{
+   if(fault==='offline')throw Error('offline');
+   const path=new URL(key(req)).pathname;
+   if(path.endsWith('.json'))return Response.json({version:1,files,revision});
+   downloads.push(path);
+   if(path==='/change.webp'&&fault==='interrupt')throw Error('connection lost');
+   if(path==='/keep.webp')return new Response('keep');
+   return new Response(path==='/same.webp'?(fault==='read-corrupt'?'bad':'same'):fault==='corrupt'?'bad':version);
+  };
+  const script=source.replace(/const ART_REVISION = '[a-f0-9]+';/,"const ART_REVISION = '"+revision+"';")
+   .replace(/const CORE_ASSETS = \[[\s\S]*?\];/,"const CORE_ASSETS = ['./index.html','./engine.js','./change.webp','./keep.webp','./same.webp'];");
+  runInNewContext(script,{self,caches,fetch,URL,Request,Response,crypto:webcrypto,TextEncoder});
+  return (event,path)=>{
+   let result;
+   events[event]({waitUntil:p=>result=p,respondWith:p=>result=p,
+    request:path&&{method:'GET',mode:path.startsWith('/?')?'navigate':'cors',headers:new Headers(),url:key(path)}});
+   return result;
+  };
+ }
+ fault='original';
+ const active=worker('old');
+ await active('install');await active('activate');
+ const previous=await caches.keys();
+ const candidate=worker('new');
+ assert.equal(previous.length,1);
+ for(const [failure,reason] of [['interrupt',/connection lost/],['corrupt',/integrity failure/],['quota',/quota/]]){
+  fault=failure;downloads.length=0;
+  await assert.rejects(candidate('install'),reason);
+  assert.deepEqual(downloads,['/change.webp']);
+  assert.deepEqual(await caches.keys(),previous);
+  assert.deepEqual([skips,claims],[1,1]);
+  fault='offline';
+  for(const [path,body] of [['/?resume','code original'],['/engine.js','code original'],['/change.webp','old']])
+   assert.equal(await (await active('fetch',path)).text(),body);
+ }
+ fault='read-corrupt';
+ await assert.rejects(candidate('install'),/integrity failure/);
+ assert.deepEqual(await caches.keys(),previous);
+ assert.deepEqual([skips,claims],[1,1]);
+ fault='read';downloads.length=0;
+ await candidate('install');
+ assert.deepEqual(downloads.sort(),['/change.webp','/same.webp']);
+ assert.equal(await caches.has(previous[0]),true);
+ await candidate('activate');
+ assert.deepEqual([skips,claims],[2,2]);
+ assert.equal(await caches.has(previous[0]),false);
+ fault='offline';
+ for(const [path,body] of [['/?resume','code read'],['/engine.js','code read'],['/change.webp','new'],['/same.webp','same'],['/keep.webp','keep']])
+  assert.equal(await (await candidate('fetch',path)).text(),body);
+});
+
+test('Xbox Edge setup requires direct, fresh input and consumes the confirmation',()=>{
+ for(const detection of ['none','adapter','user-agent']){
+  for(const hardware of [false,true]){
+   const nodes={},dialog={
+    querySelector(key){return nodes[key]??={}},
+    addEventListener(name,fn){this[name]=fn},
+    showModal(){this.open=true},close(){this.open=false}
+   };
+   const buttons=[{},{},{}],controller={connected:true,index:0,id:'test',buttons};
+   let connected=false,focused=true,frames=0,probes=0;
+   const ctx={unitCachePolicy:{xbox:detection!=='none',detection},cv:{focus(){}},
+    document:{getElementById:()=>dialog,hasFocus:()=>focused},
+    navigator:{getGamepads:()=>connected?[controller]:[]},
+    battleRenderer(){probes++;return hardware?'hardware · Xbox':'unconfirmed'},
+    mode:'title',recordGameFailure(e){throw e},prev:[],BM:{},pad:null,requestAnimationFrame(){},advance(){frames++}};
+   runInNewContext([
+    input.slice(input.indexOf('let padNeedsNeutral='),input.indexOf('const ax=')),
+    input.slice(input.indexOf('function quarantineGamepadInput()'),input.indexOf('// Edge may hide')),
+    engineSource.slice(engineSource.indexOf('function frame2(now)'),engineSource.indexOf("if(typeof battleReportView==='function'",engineSource.indexOf('function frame2(now)')))+'advance();}',
+    engineSource.slice(engineSource.indexOf('function frame(now)'),engineSource.indexOf('let lastAutoSaveAt=')),
+    engineSource.slice(engineSource.indexOf('function openXboxSetup()'),engineSource.indexOf('let xboxSetup=openXboxSetup();')+'let xboxSetup=openXboxSetup();'.length)
+   ].join('\n'),ctx);
+   ctx.frame(0);
+   assert.equal(probes,detection==='user-agent'?1:0);
+   if(detection==='none'){assert.equal(frames,1);assert.ok(!dialog.open);continue}
+   const auto=detection==='adapter'||hardware;
+   assert.equal(!!nodes['#ck-setup-graphics']?.hidden,auto);
+   let prevented=false;
+   dialog.cancel({preventDefault(){prevented=true}});
+   assert.ok(prevented);
+   connected=true;
+   buttons[0].pressed=true;
+   ctx.frame(1);
+   buttons[0].pressed=false;
+   ctx.frame(2);
+   connected=false;
+   ctx.frame(3);
+   connected=true;
+   ctx.frame(4);
+   focused=false;
+   buttons[0].pressed=true;
+   ctx.frame(5);
+   assert.equal(frames,0);
+   assert.ok(dialog.open);
+   focused=true;
+   ctx.document.hidden=true;
+   buttons[2].pressed=true;
+   ctx.frame(5.5);
+   assert.ok(dialog.open);
+   assert.equal(frames,0);
+   ctx.document.hidden=false;
+   buttons[2].pressed=false;
+   buttons[0].pressed=false;
+   ctx.frame(6);
+   buttons[0].pressed=true;
+   ctx.frame(7);
+   if(!auto){
+    assert.ok(dialog.open);
+    assert.match(nodes['#ck-setup-help'].textContent,/Controller input received/);
+    buttons[0].pressed=false;
+    buttons[2].pressed=true;
+    ctx.frame(8);
+   }
+   assert.equal(dialog.open,false);
+   assert.equal(frames,0);
+   ctx.readPad();
+   assert.ok(!ctx.E.some(Boolean));
+   ctx.frame(9);
+   assert.equal(frames,1);
+  }
+ }
+ assert.match(engineSource,/addEventListener\('keydown',e=>\{\s*if\(xboxSetup\)return/);
+ for(const label of ['Use game controls','Hardware Acceleration','Use graphics acceleration when available','System and performance','Most searched'])
+  assert.ok(html.includes(label));
 });

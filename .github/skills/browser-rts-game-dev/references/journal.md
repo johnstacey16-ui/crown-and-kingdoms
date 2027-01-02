@@ -137,6 +137,8 @@ Count incoming occupants. Recheck danger.
 
 [Archived 1 January art lessons through White Feather Guard](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/35defb8a73e46537f387f0247d868c95467c4780/.github/skills/browser-rts-game-dev/references/journal.md): match painted references, preserve rendered palette, distinct native poses, impact timing and procedural failover.
 
-2027-01-01 · [Eagle Scout and Champi art lesson](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/c218bd26200a9eed1c0a8967870555b9cf4e3825/.github/skills/browser-rts-game-dev/references/journal.md).
+[Archived earlier art lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/18fc2c6cea62657db5679cd01968a1c82b5b4e24/.github/skills/browser-rts-game-dev/references/journal.md).
 
-2027-01-01 · c218bd2 baseline: distinguish Tupi club and Muisca javelin movement; clear faint alpha, retain readable blue fabric and contact/release frame 12. Preserve FPS branch and rank fallback.
+[Archived Jian, Liu Bei, Hearth and Blackwood lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/c931dd354c4eaee59f54f2833fa005edda123581/.github/skills/browser-rts-game-dev/references/journal.md).
+
+2027-01-02 · c931dd3 baseline: distinguish spear thrust, axe cut and bow release; keep actual projectile effects separate and protect full in-cell weapon silhouettes. Verify four-team tint and fallbacks.

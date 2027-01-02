@@ -2,6 +2,22 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Jomsviking, Varangian Guard and Fire Archer · 2 January 2027
+
+Three distinct original base motion sheets: Danish mail-clad spear and shield, Varangian axe and shield, southern Chinese compact bow archer. Native alpha, eight movement and eight attack poses, observed contact/release 12. Separate torch/axe alternate throwing stances and volley effects, independent directions, Elite and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
+## Liu Bei, Hearth Troop and Blackwood Archer · 2 January 2027
+
+Three original native 16-pose sheets in the approved painted style: Shu noble with embroidered robes and straight sword, Saxon mail-and-round-shield defender, Tupi archer in forest-green feathers with a woven blue sash. True transparent source, contact/release cell 12. Dedicated healing, javelin throwing, Elite, independent directions and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
+## Jian · 2 January 2027
+
+Original Chinese shielded swordsman, native 16 poses, intact shield and full straight sword, cobalt team field. Separate broken-shield sheet remains pending; no hardware claim.
+
+## Liao Dao and Temple Guard · 2 January 2027
+
+Distinct Khitan lamellar swordsman and Muisca temple defender use native painted sheets based on the existing White Feather and Guecha style references: eight walking and eight attack poses each, observed contact cell 12. Native alpha, compact menu portraits, team tint and original rank/fallback are retained. Independent directions, dedicated Elite and death sheets remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
 ## Ibirapema and Guecha · 1 January 2027
 
 Original Tupi club warrior and Muisca javelin warrior match the game-owned Champi and Skirmisher style references. Each has eight walking and eight attack poses (source contact/release cell 12); Ibirapema alpha was corrected without substituting procedural artwork. Team tints and original fallback are retained. Separate Elite, independent directions and death sheets remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).

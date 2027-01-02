@@ -4,8 +4,8 @@
    Cross-origin Supabase traffic and non-GET requests are never intercepted. */
 'use strict';
 
-const ART_REVISION = 'f2f57fa329377514e5946a6a11561cbc951ddec32e5d46c01c4691361e95416f';
-const CACHE_NAME = 'ck-shell-v372-painted-style-' + ART_REVISION;
+const ART_REVISION = '8a6633f59f39f26408e1cf97f9131eda6694d5f1ed9e871d33de27c5e443c95c';
+const CACHE_NAME = 'ck-shell-v376-painted-style-' + ART_REVISION;
 const CORE_ASSETS = [
   './assets/menu-portraits.webp',
   './assets/painted-motion-hulk.webp',
@@ -23,6 +23,15 @@ const CORE_ASSETS = [
   './assets/painted-motion-champi.webp',
   './assets/painted-motion-ibirapema.webp',
   './assets/painted-motion-guecha.webp',
+  './assets/painted-motion-jomsviking.webp',
+  './assets/painted-motion-varangian.webp',
+  './assets/painted-motion-fire-archer.webp',
+  './assets/painted-motion-liu-bei.webp',
+  './assets/painted-motion-hearth.webp',
+  './assets/painted-motion-blackwood.webp',
+  './assets/painted-motion-jian.webp',
+  './assets/painted-motion-liao-dao.webp',
+  './assets/painted-motion-temple-guard.webp',
   './assets/painted-elite-footkonnik.webp',
   './assets/painted-elite-orgun.webp',
   './assets/painted-elite-husswagon.webp',
@@ -261,7 +270,12 @@ async function installVerifiedShell(){
    while(next<images.length){
     const path=images[next++],request=new Request(absolute(path),{cache:'reload'}),expected=files[path];let image=null;
     // Verify actual cached bytes; stale names or a damaged cache are not trusted.
-    for(const old of previous){const candidate=await old.match(request);if(await verifyArtResponse(candidate,expected)){image=candidate;break}}
+    for(const old of previous){
+     try{
+      const candidate=await old.match(request);
+      if(await verifyArtResponse(candidate,expected)){image=candidate;break}
+     }catch(_){/* Unreadable cached bytes are a miss. Verify the replacement below. */}
+    }
     if(!image){image=await fetch(request);if(!await verifyArtResponse(image,expected))throw Error('Artwork integrity failure: '+path)}
     await cache.put(request,image);
    }
@@ -300,33 +314,37 @@ self.addEventListener('fetch', (event) => {
     /\.(?:html|js|css|json)$/i.test(url.pathname);
 
   event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    if (networkFirst) {
-      try {
-        const response = await fetch(request);
-        if (response && response.ok) {
-          await cache.put(request, response.clone());
-          return response;
-        }
-        return await cache.match(request) || response;
-      } catch (_) {
-        const cached = await cache.match(request);
-        if (cached) return cached;
-        if (request.mode === 'navigate') {
-          const shell = await cache.match('./index.html') || await cache.match('./');
-          if (shell) return shell;
-        }
-        return Response.error();
-      }
+    // Runtime caching is best effort. Installation still requires verified assets.
+    let cache;
+    try { cache = await caches.open(CACHE_NAME); } catch (_) {}
+    const match = async key => {
+      try { return await cache?.match(key); } catch (_) { return undefined; }
+    };
+    if (!networkFirst) {
+      const cached = await match(request);
+      if (cached) return cached;
     }
 
-    const cached = await cache.match(request);
-    if (cached) return cached;
-    const response = await fetch(request);
-    if (response && response.ok && response.type === 'basic') {
-      await cache.put(request, response.clone());
+    let response;
+    try {
+      response = await fetch(request);
+    } catch (_) {
+      if (networkFirst) {
+        const cached = await match(request);
+        if (cached) return cached;
+        if (request.mode === 'navigate') {
+          const shell = await match('./index.html') || await match('./');
+          if (shell) return shell;
+        }
+      }
+      return Response.error();
+    }
+    if (!response.ok) return networkFirst ? await match(request) || response : response;
+    if (cache && (networkFirst || response.type === 'basic')) {
+      try { await cache.put(request, response.clone()); } catch (_) {
+        // A quota or storage error must not discard a valid network response.
+      }
     }
     return response;
   })());
 });
-
