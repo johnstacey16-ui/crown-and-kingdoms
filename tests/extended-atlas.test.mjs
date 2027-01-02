@@ -58,8 +58,8 @@ test('the gallery and tree use one compact sheet without loading combat poses',(
  });
  vm.runInContext(readFileSync(new URL('../js/ui-civilizations.js',import.meta.url),'utf8'),ctx);
  for(const u of graphics.units)assert.ok(ctx.menuPortrait(u.kind,0,0,100,100),u.kind);
- assert.deepEqual(portraits.sort(),['caoCao','catapultGalleon','companion','hippeus','ironPagoda','lembos','louChuan','missionary','mountedTreb','persChariot','rocketCart','rorBallista','rorCamel','rorCatapultShip','rorCavalry','rorChariot','rorChariotArcher','rorFireShip','rorScout','rorScoutShip','rorStoneThrower','sunJian','tractionTreb','warChariot']);
- for(const kind of ['rorElephant','sannahya','whiteFeather','eagleScout','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal','immortalBow','phalangite','rhomphaia','rorClub','rorBow','rorHoplite','rorSlinger','strategos','pattiyodha','polemarch','fireLancer','grenadier','camelArcher','genitour','mountedXbow','tigerCav','xianbei','heiGuang','jarl','kona','bolas'])assert.ok(requests.includes('menu_'+kind),'dedicated painted portrait '+kind);
+ assert.deepEqual(portraits.sort(),['catapultGalleon','companion','hippeus','lembos','louChuan','missionary','mountedTreb','persChariot','rocketCart','rorBallista','rorCamel','rorCatapultShip','rorCavalry','rorChariot','rorChariotArcher','rorFireShip','rorScout','rorScoutShip','rorStoneThrower','tractionTreb','warChariot']);
+ for(const kind of ['rorElephant','sannahya','whiteFeather','eagleScout','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal','immortalBow','phalangite','rhomphaia','rorClub','rorBow','rorHoplite','rorSlinger','strategos','pattiyodha','polemarch','fireLancer','grenadier','camelArcher','genitour','mountedXbow','tigerCav','xianbei','heiGuang','jarl','kona','bolas','caoCao','sunJian','ironPagoda'])assert.ok(requests.includes('menu_'+kind),'dedicated painted portrait '+kind);
  for(const u of graphics.eliteUnits){
   assert.ok(ctx.menuPortrait(u.kind,0,0,100,100,false,true),u.kind);
   assert.equal(requests.at(-1),'menu_'+u.kind+'_elite');
@@ -67,7 +67,7 @@ test('the gallery and tree use one compact sheet without loading combat poses',(
  assert.ok(ctx.menuPortrait('varangian',0,0,100,100,false,true));
  assert.equal(requests.at(-1),'menu_varangian');
  assert.equal(portraits.at(-1),'varangian_elite');
- for(const kind of ['ghulam','caravel','turtle','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal','immortalBow','phalangite','rhomphaia','strategos','pattiyodha','polemarch','fireLancer','grenadier','camelArcher','genitour','mountedXbow','tigerCav','xianbei','heiGuang','jarl','kona','bolas']){
+ for(const kind of ['ghulam','caravel','turtle','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal','immortalBow','phalangite','rhomphaia','strategos','pattiyodha','polemarch','fireLancer','grenadier','camelArcher','genitour','mountedXbow','tigerCav','xianbei','heiGuang','jarl','kona','bolas','caoCao','sunJian','ironPagoda']){
   const before=portraits.length;
   assert.ok(ctx.menuPortrait(kind,0,0,64,64));
   assert.equal(portraits.length,before);
@@ -78,9 +78,20 @@ test('the gallery and tree use one compact sheet without loading combat poses',(
  for(const b of graphics.buildings)assert.ok(ctx.menuPortrait(b.kind,0,0,100,100,true),b.kind);
  assert.deepEqual(buildingPortraits,[],'all building portraits resolve from the compact painted sheet without full atlas loading');
  for(const kind of ['settlement','rorAcademy','rorGovernment'])assert.ok(requests.includes('menu_bld_'+kind));
+ // Newly imported art must supersede the special procedural equipment branches.
+ for(const kind of procedural){
+  const before=portraits.length, loadedAsset=ctx.assetFrame;
+  ctx.assetFrame=key=>key==='menu_'+kind?{img:{},f:{x:0,y:0,w:80,h:80}}:null;
+  assert.ok(ctx.menuPortrait(kind,0,0,100,100),kind);
+  assert.equal(portraits.length,before,'loaded portrait wins '+kind);
+  ctx.assetFrame=()=>null;
+  assert.ok(ctx.menuPortrait(kind,0,0,100,100),kind);
+  assert.equal(portraits.at(-1),kind,'missing portrait keeps original art '+kind);
+  ctx.assetFrame=loadedAsset;
+ }
  const originalAsset=ctx.assetFrame;ctx.assetFrame=()=>null;
- for(const kind of ['rorElephant','sannahya','whiteFeather','eagleScout','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal','immortalBow','phalangite','rhomphaia','rorClub','rorBow','rorHoplite','rorSlinger','strategos','pattiyodha','polemarch','fireLancer','grenadier','camelArcher','genitour','mountedXbow','tigerCav','xianbei','heiGuang','jarl','kona','bolas'])assert.equal(ctx.menuPortrait(kind,0,0,100,100),true);
- assert.deepEqual(portraits.slice(-40),['rorElephant','sannahya','whiteFeather','eagleScout','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal','immortalBow','phalangite','rhomphaia','rorClub','rorBow','rorHoplite','rorSlinger','strategos','pattiyodha','polemarch','fireLancer','grenadier','camelArcher','genitour','mountedXbow','tigerCav','xianbei','heiGuang','jarl','kona','bolas'],'native portraits retain original procedural failure fallback');
+ for(const kind of ['rorElephant','sannahya','whiteFeather','eagleScout','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal','immortalBow','phalangite','rhomphaia','rorClub','rorBow','rorHoplite','rorSlinger','strategos','pattiyodha','polemarch','fireLancer','grenadier','camelArcher','genitour','mountedXbow','tigerCav','xianbei','heiGuang','jarl','kona','bolas','caoCao','sunJian','ironPagoda'])assert.equal(ctx.menuPortrait(kind,0,0,100,100),true);
+ assert.deepEqual(portraits.slice(-43),['rorElephant','sannahya','whiteFeather','eagleScout','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal','immortalBow','phalangite','rhomphaia','rorClub','rorBow','rorHoplite','rorSlinger','strategos','pattiyodha','polemarch','fireLancer','grenadier','camelArcher','genitour','mountedXbow','tigerCav','xianbei','heiGuang','jarl','kona','bolas','caoCao','sunJian','ironPagoda'],'native portraits retain original procedural failure fallback');
  for(const kind of ['settlement','rorAcademy','rorGovernment'])assert.equal(ctx.menuPortrait(kind,0,0,100,100,true),true);
  assert.deepEqual(buildingPortraits,['settlement','rorAcademy','rorGovernment'],'the original fallback remains available while the native sheets are missing');ctx.assetFrame=originalAsset;
  for(const b of ['house','tc'])for(let age=0;age<4;age++){

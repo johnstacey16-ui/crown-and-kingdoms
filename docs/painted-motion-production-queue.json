@@ -21,16 +21,6 @@
   },
   "items": [
     {
-      "kind": "caoCao",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural cavalry hero available.",
-      "identity": "A stately northern Chinese commander with deep slate-blue cloth, ornate headpiece and decorated riding armor.",
-      "equipment": "Ceremonial sword, decorated shield and distinct horse blanket with contrasting royal color.",
-      "motion": "Measured mounted gait, confident sword action, and return to a clear commanding stance.",
-      "reference": "assets/painted-motion-knight.webp"
-    },
-    {
       "kind": "warChariot",
       "batch": 5,
       "state": "pending-generation",
@@ -61,16 +51,6 @@
       "reference": "assets/painted-motion-camel.webp"
     },
     {
-      "kind": "ironPagoda",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural armored cavalry with spear and shield available.",
-      "identity": "Jurchen heavy cavalry with textured iron lamellar armour, skirt guards and disciplined mounted posture.",
-      "equipment": "A long spear with two-tone grip, rounded shield, thick horse tack and protective cloth.",
-      "motion": "Weighted walking poses, a spear thrust, guard activation and steady return to the normal mounted stance.",
-      "reference": "assets/painted-motion-knight.webp"
-    },
-    {
       "kind": "louChuan",
       "batch": 5,
       "state": "pending-generation",
@@ -99,16 +79,6 @@
       "equipment": "Brass braces, iron wheels and vermilion projectile tips.",
       "motion": "Turn the wheels on the march and rock the frame back as the rack fires.",
       "reference": "assets/painted-motion-scor.webp"
-    },
-    {
-      "kind": "sunJian",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural fallback available.",
-      "identity": "An armored southern Chinese mounted commander, with a distinguished peaked helmet and cloth standard.",
-      "equipment": "A short sword, lamellar armor, fitted horse tack and a large visible kingdom standard.",
-      "motion": "Keep the mounted footpoint fixed; use a decisive sweeping attack and restrained idle command pose.",
-      "reference": "assets/painted-motion-knight.webp"
     },
     {
       "kind": "persChariot",
@@ -672,6 +642,33 @@
       "equipment": "Three weighted stones on fibre cords, leather reins and a woven saddle blanket.",
       "motion": "Perform a mounted swing, release the linked stone weights and recover the throwing arm to the riding stance.",
       "reference": "assets/painted-motion-cavarch.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "caoCao",
+      "batch": 5,
+      "identity": "A stately northern Chinese commander with deep slate-blue cloth, ornate headpiece and decorated riding armor.",
+      "equipment": "Ceremonial sword, decorated shield and distinct horse blanket with contrasting royal color.",
+      "motion": "Measured mounted gait, confident sword action, and return to a clear commanding stance.",
+      "reference": "assets/painted-motion-knight.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "ironPagoda",
+      "batch": 5,
+      "identity": "Jurchen heavy cavalry with textured iron lamellar armour, skirt guards and disciplined mounted posture.",
+      "equipment": "A long spear with two-tone grip, rounded shield, thick horse tack and protective cloth.",
+      "motion": "Weighted walking poses, a spear thrust, guard activation and steady return to the normal mounted stance.",
+      "reference": "assets/painted-motion-knight.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "sunJian",
+      "batch": 5,
+      "identity": "An armored southern Chinese mounted commander, with a distinguished peaked helmet and cloth standard.",
+      "equipment": "A short sword, lamellar armor, fitted horse tack and a large visible kingdom standard.",
+      "motion": "Keep the mounted footpoint fixed; use a decisive sweeping attack and restrained idle command pose.",
+      "reference": "assets/painted-motion-knight.webp",
       "sourceActionFrame": 12
     }
   ]
