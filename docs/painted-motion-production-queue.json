@@ -21,36 +21,6 @@
   },
   "items": [
     {
-      "kind": "louChuan",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural tiered vessel available.",
-      "identity": "A tall tiered timber ship with multiple fighting decks and distinctive East Asian sail trim.",
-      "equipment": "Broad wooden hull, raised platforms, railings, team flags and a compact deck throwing arm.",
-      "motion": "Gentle wake and wave motion, arc of the deck thrower and distinct arrow-release pose.",
-      "reference": "assets/painted-motion-dromon.webp"
-    },
-    {
-      "kind": "catapultGalleon",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing; original procedural ship and throwing arm available.",
-      "identity": "Wide oared wooden siege vessel with reinforced deck, squared stern and a compact stone-throwing engine.",
-      "equipment": "Rope-tension catapult, wooden triangular braces, woven team-coloured banners and deck shields.",
-      "motion": "Rock with the swell, draw the throwing beam back and release a stone while retaining the complete hull.",
-      "reference": "assets/painted-motion-dromon.webp"
-    },
-    {
-      "kind": "lembos",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural classical preview available.",
-      "identity": "Low ancient light warship with oars, slim hull and original painted team markings.",
-      "equipment": "Full hull and pointed bow, oars in sync, flag and horizontal waterline anchor.",
-      "motion": "Smooth rocking travel and close-quarters ram attack, with hull and oars intact.",
-      "reference": "assets/painted-motion-gal.webp"
-    },
-    {
       "kind": "rorCatapultShip",
       "batch": 7,
       "state": "pending-generation",
@@ -655,6 +625,33 @@
       "motion": "Independently animate eight walk phases; roll forward then release a swinging stone arm with visible recovery in eight attack phases.",
       "reference": "assets/painted-motion-mang.webp",
       "sourceActionFrame": 11
+    },
+    {
+      "kind": "louChuan",
+      "batch": 5,
+      "identity": "A tall tiered timber ship with multiple fighting decks and distinctive East Asian sail trim.",
+      "equipment": "Broad wooden hull, raised platforms, railings, team flags and a compact deck throwing arm.",
+      "motion": "Gentle wake and wave motion, arc of the deck thrower and distinct arrow-release pose.",
+      "reference": "assets/painted-motion-dromon.webp",
+      "sourceActionFrame": 11
+    },
+    {
+      "kind": "catapultGalleon",
+      "batch": 5,
+      "identity": "Wide oared wooden siege vessel with reinforced deck, squared stern and a compact stone-throwing engine.",
+      "equipment": "Rope-tension catapult, wooden triangular braces, woven team-coloured banners and deck shields.",
+      "motion": "Rock with the swell, draw the throwing beam back and release a stone while retaining the complete hull.",
+      "reference": "assets/painted-motion-dromon.webp",
+      "sourceActionFrame": 11
+    },
+    {
+      "kind": "lembos",
+      "batch": 7,
+      "identity": "Low ancient light warship with oars, slim hull and original painted team markings.",
+      "equipment": "Full hull and pointed bow, oars in sync, flag and horizontal waterline anchor.",
+      "motion": "Smooth rocking travel and close-quarters ram attack, with hull and oars intact.",
+      "reference": "assets/painted-motion-gal.webp",
+      "sourceActionFrame": 12
     }
   ]
 }

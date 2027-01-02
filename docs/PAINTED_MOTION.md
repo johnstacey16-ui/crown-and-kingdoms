@@ -2,6 +2,10 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Lou Chuan, Catapult Galleon and Lembos · 2 January 2027
+
+Three original distinct painted naval sheets: tiered Chinese tower ship, broad medieval siege galleon and slim ancient ram galley. Eight travel and eight attack poses each; preserve oars, complete sails, crew and hull. Two transparency corrections preceded source validation. Ship-specific rendered size, timing, decoded budget and procedural fallback stay covered. Combat and projectile effects remain simulation-owned; rank, independent directions and death states remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
 ## Rocket Cart, Antiquity Ballista and Stone Thrower · 2 January 2027
 
 Three original painterly siege vehicles, each with eight rolling and eight attack poses, readable crew, team cloth and differentiated ancient or East Asian silhouettes. Verified source transparency, release cells and separately bounded large-siege scale; combat, projectile effects and existing fallback remain unchanged. Rank, independent directions and death states remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
