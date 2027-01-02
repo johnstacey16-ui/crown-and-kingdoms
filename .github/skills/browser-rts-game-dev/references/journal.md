@@ -137,6 +137,6 @@ Count incoming occupants. Recheck danger.
 
 [Archived 1 January art lessons through White Feather Guard](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/35defb8a73e46537f387f0247d868c95467c4780/.github/skills/browser-rts-game-dev/references/journal.md): match painted references, preserve rendered palette, distinct native poses, impact timing and procedural failover.
 
-[Archived January artwork lessons through Immortal Archer, Phalangite and Rhomphaia](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/6acd068ed14cd5c84133ad1f03f1ab320cb971aa/.github/skills/browser-rts-game-dev/references/journal.md).
+[Archived January artwork lessons through Antiquity Clubman, Bowman and Hoplite](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/1d41dcc460e4ffd58e914e3e9ee811d27a31d2c2/.github/skills/browser-rts-game-dev/references/journal.md).
 
-2027-01-02 · 6acd068 baseline: generic ancient Clubman, Bowman and linen-armoured Hoplite. Keep original technology rank visuals separate from base poses, native portraits and four-team recolour; preserve procedural fallback.
+2027-01-02 · 1d41dcc baseline: painted ancient Slinger, Greek sword commander and Indian longbowman. Detached flying arrow on release was corrected via image edit; retain original projectile simulation, source and palette gates.

@@ -4,8 +4,8 @@
    Cross-origin Supabase traffic and non-GET requests are never intercepted. */
 'use strict';
 
-const ART_REVISION = '251660375d3be39004aac46861ad9da797b84eff844dc8c8484d8eefd1842487';
-const CACHE_NAME = 'ck-shell-v379-painted-style-' + ART_REVISION;
+const ART_REVISION = 'e3463ab95e0f1489fed0f1a0e5ff5a45705cfcb557eb29c08b5f90bc01b92ed7';
+const CACHE_NAME = 'ck-shell-v380-painted-style-' + ART_REVISION;
 const CORE_ASSETS = [
   './assets/menu-portraits.webp',
   './assets/painted-motion-hulk.webp',
@@ -29,6 +29,9 @@ const CORE_ASSETS = [
   './assets/painted-motion-ror-club.webp',
   './assets/painted-motion-ror-bow.webp',
   './assets/painted-motion-ror-hoplite.webp',
+  './assets/painted-motion-ror-slinger.webp',
+  './assets/painted-motion-strategos.webp',
+  './assets/painted-motion-pattiyodha.webp',
   './assets/painted-motion-karambit.webp',
   './assets/painted-motion-hoplite.webp',
   './assets/painted-motion-immortal.webp',
