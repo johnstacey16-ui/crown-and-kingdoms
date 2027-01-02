@@ -993,7 +993,7 @@
         "monastery": "dfrsvitm",
         "university": "mgkfcbh",
         "blacksmith": "irc",
-        "infantryArmor": "c",
+        "infantryArmor": "cp",
         "archerArmor": "lr",
         "cavalryArmor": "cp",
         "melee": "fib"
@@ -1059,7 +1059,7 @@
         "monastery": "dfrasvbitm",
         "university": "msgkfcbh",
         "blacksmith": "irc",
-        "infantryArmor": "cp",
+        "infantryArmor": "",
         "archerArmor": "lr",
         "cavalryArmor": "c",
         "melee": "fib"
@@ -1081,7 +1081,7 @@
         "monastery": "dfrsvitm",
         "university": "msgkfcbh",
         "blacksmith": "irc",
-        "infantryArmor": "c",
+        "infantryArmor": "cp",
         "archerArmor": "lr",
         "cavalryArmor": "cp",
         "melee": "fib"
@@ -1103,7 +1103,7 @@
         "monastery": "dfrasvbitm",
         "university": "msgkfcbh",
         "blacksmith": "irc",
-        "infantryArmor": "cp",
+        "infantryArmor": "c",
         "archerArmor": "lr",
         "cavalryArmor": "cp",
         "melee": "fib"
@@ -1235,7 +1235,7 @@
         "monastery": "dfrasvbitm",
         "university": "msgkfcbh",
         "blacksmith": "irc",
-        "infantryArmor": "cp",
+        "infantryArmor": "c",
         "archerArmor": "lr",
         "cavalryArmor": "cp",
         "melee": "fib"
@@ -1279,7 +1279,7 @@
         "monastery": "dfrsvbitm",
         "university": "msgkfcbh",
         "blacksmith": "irc",
-        "infantryArmor": "cp",
+        "infantryArmor": "c",
         "archerArmor": "lr",
         "cavalryArmor": "cp",
         "melee": "fib"
