@@ -21,16 +21,6 @@
   },
   "items": [
     {
-      "kind": "warChariot",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural ranged siege vehicle available.",
-      "identity": "A mobile Shu timber turret with reinforced sides and a low team-marked shielded crossbow platform.",
-      "equipment": "Sturdy broad wheels, decorated armoured housing and a stylized repeating bow assembly.",
-      "motion": "Rolling movement, repeated bow action in focus and broad barrage visual poses, then recovery.",
-      "reference": "assets/painted-motion-wagon.webp"
-    },
-    {
       "kind": "tractionTreb",
       "batch": 5,
       "state": "pending-generation",
@@ -81,16 +71,6 @@
       "reference": "assets/painted-motion-scor.webp"
     },
     {
-      "kind": "persChariot",
-      "batch": 6,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Classical preview available.",
-      "identity": "Light horse-drawn chariot with bronze-toned wheels and scythed hubs. Distinct Classical-era silhouette distinguishable from the medieval roster.",
-      "equipment": "Complete horse, reins, open wooden vehicle and protective team cloth. Preserve full equipment and original team-colour cloth in every pose.",
-      "motion": "Horse gait, rolling wheels and contact sweep, all equipment retained. Keep the footfall or vehicle anchor identical across all sixteen frames.",
-      "reference": "assets/painted-motion-knight.webp"
-    },
-    {
       "kind": "lembos",
       "batch": 7,
       "state": "pending-generation",
@@ -119,16 +99,6 @@
       "equipment": "Use timber hull, oars, torsion stone-thrower and bronze rail; use restrained original team-color fabric or fittings.",
       "motion": "Independently animate eight walk phases; row with synchronized oars before releasing a catapult shot in eight attack phases.",
       "reference": "assets/painted-motion-gal.webp"
-    },
-    {
-      "kind": "rorChariot",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient Chariot with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use two spoked wheels, open wooden cart, horse and spear; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; roll on indexed wheel phases before a forward spear thrust in eight attack phases.",
-      "reference": "assets/painted-motion-knight.webp"
     },
     {
       "kind": "rorChariotArcher",
@@ -663,6 +633,33 @@
       "equipment": "Simple clerical robes, neutral leather harness, staff and small original team-colour cloth.",
       "motion": "Eight distinct riding strides followed by eight casting and healing gestures with stable staff and mount.",
       "reference": "assets/painted-motion-scout.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "warChariot",
+      "batch": 5,
+      "identity": "A mobile Shu timber turret with reinforced sides and a low team-marked shielded crossbow platform.",
+      "equipment": "Sturdy broad wheels, decorated armoured housing and a stylized repeating bow assembly.",
+      "motion": "Rolling movement, repeated bow action in focus and broad barrage visual poses, then recovery.",
+      "reference": "assets/painted-motion-wagon.webp",
+      "sourceActionFrame": 11
+    },
+    {
+      "kind": "persChariot",
+      "batch": 6,
+      "identity": "Light horse-drawn chariot with bronze-toned wheels and scythed hubs. Distinct Classical-era silhouette distinguishable from the medieval roster.",
+      "equipment": "Complete horse, reins, open wooden vehicle and protective team cloth. Preserve full equipment and original team-colour cloth in every pose.",
+      "motion": "Horse gait, rolling wheels and contact sweep, all equipment retained. Keep the footfall or vehicle anchor identical across all sixteen frames.",
+      "reference": "assets/painted-motion-knight.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "rorChariot",
+      "batch": 7,
+      "identity": "Original ancient Chariot with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use two spoked wheels, open wooden cart, horse and spear; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; roll on indexed wheel phases before a forward spear thrust in eight attack phases.",
+      "reference": "assets/painted-motion-knight.webp",
       "sourceActionFrame": 12
     }
   ]

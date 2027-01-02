@@ -568,6 +568,33 @@
       "firstPassGeneratedSha256": "a0bb565dc5437b2b2b870c381c854ab0b76024dd47f84c9a10d843d6131d4be1",
       "correctionPrompt": "Edit this EXACT 16-pose sheet to clearly distinguish the ANTIQUITY Camel Rider from the existing medieval camel reference. Keep the realistic painted camel anatomy, native 1536x1024 transparent 4x4 grid, 16 complete positions, all feet, tails, and spear poses. Change rider's medieval equipment to Early Iron Age desert attire: simple bronze bowl cap with short cloth neck flap, sleeveless woven sand-colored linen vest over short ochre tunic, plain leather forearm bracelets, no mail coat, broad vivid saturated cobalt-blue woven sash across chest and richly striped cobalt saddle blanket with pale geometric edges rather than red saddle sections. Shorten blue cape to draped shoulder cloth, keep team-color coverage clearly visible. Keep exact gesture sequence and all spears inside cells. Neutral golden tan camel and fine painted texture, actual clear alpha zero in gutters, no extra figures/background. Exact 1536x1024 landscape.",
       "correctionReason": "First pass was too close to medieval reference equipment; original image edit distinguished Early Iron Age attire and cobalt woven saddle blanket."
+    },
+    {
+      "kind": "warChariot",
+      "reference": "assets/painted-motion-wagon.webp",
+      "generatedSha256": "805d4ddc022de6c9fddb477e33903102588a3dccf4f33f87cb9697833dbee101",
+      "importSha256": "805d4ddc022de6c9fddb477e33903102588a3dccf4f33f87cb9697833dbee101",
+      "promptSuffix": "Create an original game-ready 1536 x 1024 pixel landscape PNG with real transparent alpha, a 4 columns by 4 rows atlas of 16 equally spaced complete sprites. Each cell 384x256 with 12px absolute clear margins, subjects about 320x190 to 210; same size, three-quarter right-facing view from above, same anchor, full unit in EVERY cell, no grid lines, text or background. Match the provided own-game sprite reference's richly textured historically inspired realistic hand-painted material, warm upper-left light, deep subtle shadows and vivid cobalt team cloth (ample blue pixels). No 3D toy or vector graphic, no detached projectiles or effects. Top eight poses articulate distinct gait or rolling wheel phases; lower eight visibly animate ready, preparation, contact/release around cell 12 (0-indexed), recovery. One consistent design throughout. A distinct Shu Three Kingdoms Chinese mobile War Chariot: compact broad-wheeled timber war turret, lacquered wood, riveted bronze armored shielded crossbow platform with three repeating crossbow channels, one visible Chinese crewman in historical lamellar and cloth, blue shield panels. No medieval gun barrels or horses. In action crew works the crossbow, draws and releases broad bow assembly then recovers; no arrows outside unit.",
+      "transparentBackgroundRequested": true,
+      "observedImpactCell": 11
+    },
+    {
+      "kind": "persChariot",
+      "reference": "assets/painted-motion-ratha-melee.webp",
+      "generatedSha256": "900283ad6a6074c42ed63db289a0aea04e52ce0fdd1d67fb3b4b5d8fe587ddc4",
+      "importSha256": "900283ad6a6074c42ed63db289a0aea04e52ce0fdd1d67fb3b4b5d8fe587ddc4",
+      "promptSuffix": "Create an original game-ready 1536 x 1024 pixel landscape PNG with real transparent alpha, a 4 columns by 4 rows atlas of 16 equally spaced complete sprites. Each cell 384x256 with 12px absolute clear margins, subjects about 320x190 to 210; same size, three-quarter right-facing view from above, same anchor, full unit in EVERY cell, no grid lines, text or background. Match the provided own-game sprite reference's richly textured historically inspired realistic hand-painted material, warm upper-left light, deep subtle shadows and vivid cobalt team cloth (ample blue pixels). No 3D toy or vector graphic, no detached projectiles or effects. Top eight poses articulate distinct gait or rolling wheel phases; lower eight visibly animate ready, preparation, contact/release around cell 12 (0-indexed), recovery. One consistent design throughout. Achaemenid Persian Classical scythed chariot, distinctly Persian rather than Indian: two sturdy horses with cobalt harness and fabric, open bronze-rimmed timber cart with distinctive scythed hubs and visible metal swept blades, Persian bearded charioteer with patterned sleeves, blue tunic, bronze scale vest and soft Persian cap. No mounted rider: stand in cart, reins held. Horse gait, wheel rolling, scythed sweeping charge and rider leaning forward; blades always attached to hubs.",
+      "transparentBackgroundRequested": true,
+      "observedImpactCell": 12
+    },
+    {
+      "kind": "rorChariot",
+      "reference": "assets/painted-motion-ratha-melee.webp",
+      "generatedSha256": "4a2940e3bb14efdd2039009b39b931a318188e0c75a0fee18cb11b7487c74361",
+      "importSha256": "4a2940e3bb14efdd2039009b39b931a318188e0c75a0fee18cb11b7487c74361",
+      "promptSuffix": "Create an original game-ready 1536 x 1024 pixel landscape PNG with real transparent alpha, a 4 columns by 4 rows atlas of 16 equally spaced complete sprites. Each cell 384x256 with 12px absolute clear margins, subjects about 320x190 to 210; same size, three-quarter right-facing view from above, same anchor, full unit in EVERY cell, no grid lines, text or background. Match the provided own-game sprite reference's richly textured historically inspired realistic hand-painted material, warm upper-left light, deep subtle shadows and vivid cobalt team cloth (ample blue pixels). No 3D toy or vector graphic, no detached projectiles or effects. Top eight poses articulate distinct gait or rolling wheel phases; lower eight visibly animate ready, preparation, contact/release around cell 12 (0-indexed), recovery. One consistent design throughout. Bronze Age Antiquity light spear chariot, simple deep tan open wicker and wooden vehicle with two bronze-rimmed spoked wheels, pair of horses harnessed to cart, a bronze age charioteer and spearman in cobalt linen kilt/tunic, bronze simple helmet; visibly distinct from Asian or medieval chariot. No scythed blades, no bow. Horse gait and rotating spokes, spearman holds short spear then raises, thrusts forward at contact and recovers; full reins, horses, wheels and spear in every frame.",
+      "transparentBackgroundRequested": true,
+      "observedImpactCell": 12
     }
   ],
   "commonPrompts": {
