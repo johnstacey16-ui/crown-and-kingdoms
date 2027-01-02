@@ -7,8 +7,8 @@ export async function checkQueuedMotion(page,output){
  const queue=JSON.parse(await readFile(new URL('../../docs/painted-motion-production-queue.json',import.meta.url),'utf8'));
  const kinds=queue.completedBaseSheets.filter(e=>Number.isInteger(e.batch));
  const results=[];
- for(const {kind,sourceActionFrame} of kinds){
-  const r=await page.evaluate(({kind,sourceActionFrame})=>{
+ for(const {kind,sourceActionFrame,batch} of kinds){
+  const r=await page.evaluate(({kind,sourceActionFrame,batch})=>{
    const before=CK_SIM_SYNC.worldCheckpoint(S,1).hash,atlas=ASSET.atl['painted-motion-'+kind];
    const canvas=document.createElement('canvas');canvas.width=1536;canvas.height=1280;
    const g=canvas.getContext('2d');g.fillStyle='#263d32';g.fillRect(0,0,canvas.width,canvas.height);
@@ -34,18 +34,32 @@ export async function checkQueuedMotion(page,output){
     }
     poses.push({team,state,distinct:hashes.size,minimum});
    }
+   // The same compact portrait entry point powers the gallery and tech tree.
+   let menuReady=false,menuFallback=false;
+   if(batch>=5){
+   const menuAtlas=ASSET.atl['menu-portraits'],menuFrame=assetFrame('menu_'+kind,0,0,0,0);
+   const originalDraw=X.drawImage, ownDraw=Object.hasOwn(X,'drawImage'),menuOk=menuAtlas.ok, motionOk=atlas.ok;
+   let drawnCompact=false;
+   X.drawImage=function(img,...args){if(img===menuFrame?.img)drawnCompact=true;return originalDraw.call(this,img,...args)};
+   try{
+    menuReady=menuPortrait(kind,0,0,96,96)&&drawnCompact;
+    menuAtlas.ok=false;atlas.ok=false;drawnCompact=false;
+    menuFallback=menuPortrait(kind,0,0,96,96)&&!drawnCompact;
+   }finally{menuAtlas.ok=menuOk;atlas.ok=motionOk;if(ownDraw)X.drawImage=originalDraw;else delete X.drawImage}
+   }
    let fallback=0,missing=false;const ok=atlas.ok;atlas.ok=false;
    try{
     missing=assetFrame(kind,1,1,0,.3)===null;
     ctx.clearRect(0,0,192,192);ctx.save();ctx.translate(96,150);paintUnit(ctx,kind,teamColor(1),1,2);ctx.restore();
     const px=ctx.getImageData(0,0,192,192).data;for(let i=3;i<px.length;i+=4)if(px[i]>32)fallback++;
    }finally{atlas.ok=ok}
-   return {kind,contact,sourceActionFrame,poses,palettes,fallback,missing,paused:JSON.stringify(pose)===JSON.stringify(unitVisualPose(actor,5)),actorUnchanged:saved===JSON.stringify(actor),before,after:CK_SIM_SYNC.worldCheckpoint(S,1).hash,data:canvas.toDataURL()};
-  },{kind,sourceActionFrame});
+   return {kind,contact,sourceActionFrame,poses,palettes,fallback,missing,menuReady,menuFallback,paused:JSON.stringify(pose)===JSON.stringify(unitVisualPose(actor,5)),actorUnchanged:saved===JSON.stringify(actor),before,after:CK_SIM_SYNC.worldCheckpoint(S,1).hash,data:canvas.toDataURL()};
+  },{kind,sourceActionFrame,batch});
   assert.equal(r.before,r.after,kind);assert.ok(r.paused&&r.actorUnchanged,kind);assert.equal(r.contact,sourceActionFrame,kind);
   assert.equal(r.poses.length,8);assert.ok(r.poses.every(p=>p.distinct===8&&p.minimum>400),kind);
   assert.equal(r.palettes.length,48);assert.ok(r.palettes.every(p=>p>=100),'visible four-team palette '+kind);
   assert.ok(r.missing&&r.fallback>100,'original fallback '+kind);
+  if(batch>=5)assert.ok(r.menuReady&&r.menuFallback,'compact portrait and missing-sheet menu fallback '+kind);
   await writeFile(output+'/queued-motion-'+kind+'.png',Buffer.from(r.data.split(',')[1],'base64'));
   delete r.data;results.push(r);
  }

@@ -481,6 +481,33 @@
       "firstPassGeneratedSha256": "4ae0b5c6d0f08759a000ce641cc136193138a782f2012fe6ff7a973873439248",
       "correctionPrompt": "Remove all white/gray patterned opaque background in this exact original Mapuche Bolas Rider 16-pose atlas. Keep original realistic cutouts, positions, all 4 hooves, tail, rider and compact stone bundle before release, empty hand at release. True transparent RGBA 1536x1024, exact 4x4; every background pixel fully alpha zero, no fake checkerboard or ground shadows. Keep broad vividly saturated cobalt team cloth and saddle blanket, enhance saturated mid-blue slightly for play-scale visibility while retaining warm natural painted texture. No other changes.",
       "correctionReason": "Opaque background failed source gate; original image edit corrected alpha and cloth saturation."
+    },
+    {
+      "kind": "caoCao",
+      "reference": "assets/painted-motion-hei-guang.webp",
+      "generatedSha256": "14665f41e8d1165dae6ed5ddd526e15f3c68a065ad70a76bbd10f047a4b6a6c6",
+      "importSha256": "14665f41e8d1165dae6ed5ddd526e15f3c68a065ad70a76bbd10f047a4b6a6c6",
+      "promptSuffix": "Create a NEW ORIGINAL native game spritesheet matching the supplied Crown & Kingdoms existing mounted reference richly textured realistic historical hand-painted sprite look, warm upper-left lighting, finely painted metal and fabric; not 3D toy, not vector, no labels. True transparent alpha background, no checkerboard, ground, external shadows, haze or detached particles. Exact 1536x1024 canvas, 4 columns x 4 rows equal 384x256 cells, all 16 full right-facing three-quarter identical horse/rider design occupying about 190px tall, consistent height and feet anchor and 25px clear margin, no cropped hooves/tail/weapons, all 16 distinct poses. Rows 1&2 eight sequential horse walking stride phases with leg/hoof positions visibly alternating, rider weapon held steady. Rows 3&4 eight attack phases: ready, draw back, windup, raise, full contact at first cell of bottom row, follow through, recovery, ready. Broad saturated cobalt blue cloth, horse blanket and plume, visibly painted blue in all cells for existing team-color logic, neutral armor untouched. Maintain character and camera angle throughout. Cao Cao, dignified Han Wei general on dark chestnut horse; pale weathered face and trimmed beard, tall black folded Chinese commander cap with gold trim, dark bronze lamellar cuirass, large flowing saturated cobalt-blue robe and blue saddle blanket, a straight jian sword swung forward.",
+      "transparentBackgroundRequested": true,
+      "observedImpactCell": 12
+    },
+    {
+      "kind": "sunJian",
+      "reference": "assets/painted-motion-hei-guang.webp",
+      "generatedSha256": "3672631c1cdf81eac6d74f49b846bcaa9326702cdb7f62eeb43c781f283b8900",
+      "importSha256": "3672631c1cdf81eac6d74f49b846bcaa9326702cdb7f62eeb43c781f283b8900",
+      "promptSuffix": "Create a NEW ORIGINAL native game spritesheet matching the supplied Crown & Kingdoms existing mounted reference richly textured realistic historical hand-painted sprite look, warm upper-left lighting, finely painted metal and fabric; not 3D toy, not vector, no labels. True transparent alpha background, no checkerboard, ground, external shadows, haze or detached particles. Exact 1536x1024 canvas, 4 columns x 4 rows equal 384x256 cells, all 16 full right-facing three-quarter identical horse/rider design occupying about 190px tall, consistent height and feet anchor and 25px clear margin, no cropped hooves/tail/weapons, all 16 distinct poses. Rows 1&2 eight sequential horse walking stride phases with leg/hoof positions visibly alternating, rider weapon held steady. Rows 3&4 eight attack phases: ready, draw back, windup, raise, full contact at first cell of bottom row, follow through, recovery, ready. Broad saturated cobalt blue cloth, horse blanket and plume, visibly painted blue in all cells for existing team-color logic, neutral armor untouched. Maintain character and camera angle throughout. Sun Jian, fierce Eastern Han Wu commander on light bay horse; short dark beard, crested bronze helmet with blue cloth tassel, polished bronze lamellar chest armor, tiger-stripe patterned ochre shoulder mantle as small accent, broad cobalt blue robe and saddlecloth, historical single curved dao saber held low and then swung forward.",
+      "transparentBackgroundRequested": true,
+      "observedImpactCell": 12
+    },
+    {
+      "kind": "ironPagoda",
+      "reference": "assets/painted-motion-hei-guang.webp",
+      "generatedSha256": "cb787e718bc8b4b47006bd802227e102acd87f6f94d0abb3f90e9f68d332d4ef",
+      "importSha256": "cb787e718bc8b4b47006bd802227e102acd87f6f94d0abb3f90e9f68d332d4ef",
+      "promptSuffix": "Create a NEW ORIGINAL native game spritesheet matching the supplied Crown & Kingdoms existing mounted reference richly textured realistic historical hand-painted sprite look, warm upper-left lighting, finely painted metal and fabric; not 3D toy, not vector, no labels. True transparent alpha background, no checkerboard, ground, external shadows, haze or detached particles. Exact 1536x1024 canvas, 4 columns x 4 rows equal 384x256 cells, all 16 full right-facing three-quarter identical horse/rider design occupying about 190px tall, consistent height and feet anchor and 25px clear margin, no cropped hooves/tail/weapons, all 16 distinct poses. Rows 1&2 eight sequential horse walking stride phases with leg/hoof positions visibly alternating, rider weapon held steady. Rows 3&4 eight attack phases: ready, draw back, windup, raise, full contact at first cell of bottom row, follow through, recovery, ready. Broad saturated cobalt blue cloth, horse blanket and plume, visibly painted blue in all cells for existing team-color logic, neutral armor untouched. Maintain character and camera angle throughout. Jurchen Jin Iron Pagoda heavy shock cavalry on large black horse encased in articulated dark iron lamellar horse barding. A distinctive armored conical helmet and riveted iron scales, large saturated cobalt blue skirt panels, broad blue fabric horse barding panel beneath metal strips, stout dark iron lance aimed forward and thrust in bottom attack sequence.",
+      "transparentBackgroundRequested": true,
+      "observedImpactCell": 12
     }
   ],
   "commonPrompts": {

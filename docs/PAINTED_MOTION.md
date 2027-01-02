@@ -2,6 +2,10 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Cao Cao, Sun Jian, Iron Pagoda · 2 January 2027
+
+Original Wei and Wu mounted commanders and Jurchen heavy cavalry, eight walk and eight attack poses each. Compact menu portraits take precedence over procedural art, including special regional fallback branches; missing sheets retain original appearances. Separate rank/Elite, independent directions and death states remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
 ## Jarl, Kona, Bolas Rider · 2 January 2027
 
 Original northern and Mapuche mounted warriors, 8+8 native poses, observed contact/release recorded. Throwing projectiles drawn by existing simulation; the original procedural fallback stays available. Separate Elite, directions, death and work remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
