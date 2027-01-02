@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "revision": "7f542fa1c7124b852bf3412a49e60ab2dfded0ba06cee8ee1c70f7c33d6e3362",
+  "revision": "0fcbaa25c3d3f0ba855e740064e236ae54e77f7cd00285d9d91e276ec5bb5ebf",
   "files": {
-    "./assets/menu-portraits.webp": "18402002c3eb8549d8caa31eeab8bcb9f1c91f57260a36fd486a41584f587439",
+    "./assets/menu-portraits.webp": "b04be7afaa667dbe869e9f6f12e1ea5561b99173e7e80aadc5252d8666fa7214",
     "./assets/painted-building-bombardtower.webp": "3f61f2951198947e26c5aaf0d4cad147527a2c1719cf93961ced221913600efa",
     "./assets/painted-building-caravanserai.webp": "87d2f5c42d90b12943f1aeb548d8aafba3914debe53d29deba4899bea264ab1b",
     "./assets/painted-building-donjon.webp": "5cf619683d1ea36a8a0e3770839a9879c4b12e1851c6bc113032242bb18b0d9d",
@@ -110,6 +110,7 @@
     "./assets/painted-motion-ibirapema.webp": "8dc0575c46d8b94d44a53cf9600bd3242c94439d1ff7b6e2f5f9f72b522184d1",
     "./assets/painted-motion-jaguar.webp": "de1ec56b5e48207e00e46966bda9884deb14f7f8a6d9312a40e92fa2fd69da0d",
     "./assets/painted-motion-jan.webp": "c005f15f9cf7a0f0add992b37ffbeae24fdf49635157edf13bef0ea898c55b20",
+    "./assets/painted-motion-jian.webp": "12d613ae2cb2198d6d763ac0aa0c7ba11e728447702a974dc5edb91242906079",
     "./assets/painted-motion-kamayuk.webp": "2398e5398517148b5fa717368fd64625e2929400f893eb860d7bf528805e2d43",
     "./assets/painted-motion-keshik.webp": "409b847407f428868747afc87ba2359c31a7919b91916ef0052a9301913e62a1",
     "./assets/painted-motion-king.webp": "d0fa4b34d8889843b78f6c2732caf2ce0b7deee565de51d9c58dd5144156369c",

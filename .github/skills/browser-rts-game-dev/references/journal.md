@@ -137,8 +137,6 @@ Count incoming occupants. Recheck danger.
 
 [Archived 1 January art lessons through White Feather Guard](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/35defb8a73e46537f387f0247d868c95467c4780/.github/skills/browser-rts-game-dev/references/journal.md): match painted references, preserve rendered palette, distinct native poses, impact timing and procedural failover.
 
-2027-01-01 · [Eagle Scout and Champi art lesson](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/c218bd26200a9eed1c0a8967870555b9cf4e3825/.github/skills/browser-rts-game-dev/references/journal.md).
+[Archived earlier art lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/18fc2c6cea62657db5679cd01968a1c82b5b4e24/.github/skills/browser-rts-game-dev/references/journal.md).
 
-2027-01-01 · c218bd2 baseline: distinguish Tupi club and Muisca javelin movement; clear faint alpha, retain readable blue fabric and contact/release frame 12. Preserve FPS branch and rank fallback.
-
-2027-01-02 · 6be387e baseline: match original painted Liao Dao armour and Muisca Temple Guard war pick. Check full weapon silhouettes, saturated team fields, contact cell 12 and fallback.
+2027-01-02 · 4620754 baseline: Jian intact shield and straight sword distinct from Liao Dao; keep broken-shield fallback separate. Reject Liu Bei translucent backgrounds until a native source passes.

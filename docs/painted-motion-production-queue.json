@@ -281,16 +281,6 @@
       "reference": "assets/painted-motion-arc.webp"
     },
     {
-      "kind": "jian",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural fallback available.",
-      "identity": "A Chinese infantry swordsman with a broad oblong shield, layered armor, and a clear alternate broken-shield silhouette.",
-      "equipment": "A straight sword, iron helmet, long shield, and a contrasting kingdom-colored coat.",
-      "motion": "Walk shield-first; after damage lower the fractured shield and deliver a faster sweeping cut.",
-      "reference": "assets/painted-motion-mil.webp"
-    },
-    {
       "kind": "sunJian",
       "batch": 5,
       "state": "pending-generation",
@@ -703,6 +693,15 @@
       "equipment": "Long wooden war pick with bronze-coloured hammer head, shield and reinforced textile panels.",
       "motion": "Firm guarded steps, raise and swing the long pick into a decisive strike, then regain guard.",
       "reference": "assets/painted-motion-tk.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "jian",
+      "batch": 5,
+      "identity": "A Chinese infantry swordsman with a broad oblong shield, layered armor, and a clear alternate broken-shield silhouette.",
+      "equipment": "A straight sword, iron helmet, long shield, and a contrasting kingdom-colored coat.",
+      "motion": "Walk shield-first; after damage lower the fractured shield and deliver a faster sweeping cut.",
+      "reference": "assets/painted-motion-mil.webp",
       "sourceActionFrame": 12
     }
   ]
