@@ -1,3 +1,4 @@
+import {runInNewContext} from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -199,13 +200,53 @@ test('offline shell caching stays same-origin and keeps online code updates fres
 });
 
 
-test('offline cache can survive temporary hosting errors as well as network loss', () => {
-  const serviceWorker = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(serviceWorker, /return await cache\.match\(request\) \|\| response/);
-  assert.match(serviceWorker, /const cached = await cache\.match\(request\);\s*if \(cached\) return cached/);
+function shellRequest(cache,network,path='/engine.js',options={}){
+  const origin='https://game.example', self={location:{origin,href:origin+'/sw.js'},addEventListener(name,fn){if(name==='fetch')this.handle=fn}};
+  runInNewContext(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),{
+    self,URL,Response,fetch:network,caches:{open:async()=>cache()}
+  });
+  let result;
+  self.handle({request:{method:'GET',mode:'cors',headers:new Headers(),url:new URL(path,origin).href,...options},
+    respondWith(value){result=value}});
+  return result;
+}
+
+test('cache failure cannot replace a successful network response with stale code or missing art',async()=>{
+  const fail=async()=>{throw new Error('storage unavailable')};
+  for(const path of ['/engine.js','/assets/sample.webp']){
+    for(const open of [fail,()=>({match:fail,put:fail}),()=>({match:async()=>path.endsWith('.js')?new Response('stale'):undefined,put:fail})]){
+      const fresh=new Response('fresh');
+      Object.defineProperty(fresh,'type',{value:'basic'});
+      let calls=0;
+      const response=await shellRequest(open,async()=>{calls++;return fresh},path);
+      assert.equal(response,fresh);
+      assert.equal(calls,1);
+      assert.equal(await response.text(),'fresh');
+    }
+  }
 });
 
+test('offline shell recovers navigation, preserves hosting errors and bypasses private requests',async()=>{
+  const offline=async()=>{throw new Error('offline')};
+  const shell=new Response('shell'),unavailable=new Response('down',{status:503});
+  const cache=()=>({match:async key=>key==='./index.html'?shell:undefined});
+  assert.equal(await shellRequest(cache,offline,'/?resume',{mode:'navigate'}),shell);
+  assert.equal(await shellRequest(()=>({match:async()=>shell}),async()=>unavailable),shell);
+  assert.equal(await shellRequest(()=>({match:offline}),async()=>unavailable),unavailable);
+  assert.equal((await shellRequest(offline,offline)).type,'error');
+  for(const [path,options] of [['/api/multiplayer/room',{}],['/private',{headers:new Headers({Authorization:'test'})}],['/private',{cache:'no-store'}],['/assets/music/song.mp3',{}],['https://remote.example/file',{}],['/save',{method:'POST'}]])
+    assert.equal(shellRequest(offline,offline,path,options),undefined);
+});
 
+test('cached art avoids the network and a fresh script updates the offline copy',async()=>{
+  const old=new Response('old'),fresh=new Response('new');
+  let saved;
+  const cache=()=>({match:async()=>old,put:async(_,value)=>{saved=value}});
+  assert.equal(await shellRequest(cache,async()=>{throw Error('unexpected network')},'/tile.webp'),old);
+  assert.equal(await shellRequest(cache,async()=>fresh),fresh);
+  assert.equal(await saved.text(),'new');
+  assert.equal(await fresh.text(),'new');
+});
 test('in-game About copy describes the real asset, audio and verification boundaries', () => {
   assert.match(engine, /Painted medieval raster sprites, textured terrain and team-colour heraldry/);
   assert.match(ui, /Spatial effects and environmental ambience accompany the streamed album/);

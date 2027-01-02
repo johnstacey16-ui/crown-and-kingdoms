@@ -302,33 +302,37 @@ self.addEventListener('fetch', (event) => {
     /\.(?:html|js|css|json)$/i.test(url.pathname);
 
   event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    if (networkFirst) {
-      try {
-        const response = await fetch(request);
-        if (response && response.ok) {
-          await cache.put(request, response.clone());
-          return response;
-        }
-        return await cache.match(request) || response;
-      } catch (_) {
-        const cached = await cache.match(request);
-        if (cached) return cached;
-        if (request.mode === 'navigate') {
-          const shell = await cache.match('./index.html') || await cache.match('./');
-          if (shell) return shell;
-        }
-        return Response.error();
-      }
+    // Runtime caching is best effort. Installation still requires verified assets.
+    let cache;
+    try { cache = await caches.open(CACHE_NAME); } catch (_) {}
+    const match = async key => {
+      try { return await cache?.match(key); } catch (_) { return undefined; }
+    };
+    if (!networkFirst) {
+      const cached = await match(request);
+      if (cached) return cached;
     }
 
-    const cached = await cache.match(request);
-    if (cached) return cached;
-    const response = await fetch(request);
-    if (response && response.ok && response.type === 'basic') {
-      await cache.put(request, response.clone());
+    let response;
+    try {
+      response = await fetch(request);
+    } catch (_) {
+      if (networkFirst) {
+        const cached = await match(request);
+        if (cached) return cached;
+        if (request.mode === 'navigate') {
+          const shell = await match('./index.html') || await match('./');
+          if (shell) return shell;
+        }
+      }
+      return Response.error();
+    }
+    if (!response.ok) return networkFirst ? await match(request) || response : response;
+    if (cache && (networkFirst || response.type === 'basic')) {
+      try { await cache.put(request, response.clone()); } catch (_) {
+        // A quota or storage error must not discard a valid network response.
+      }
     }
     return response;
   })());
 });
-
