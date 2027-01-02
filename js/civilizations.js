@@ -462,6 +462,7 @@ function eliteUniqueUnitAppearance(k,t,world=S){
 }
 // Modeled land units whose pinned armour data includes Siege Weapon (20).
 const LAND_SIEGE_WEAPONS=new Set(['rorStoneThrower','rorBallista','tractionTreb','warChariot','mountedTreb','rocketCart','siegeTower','ram','mang','scor','treb','bomb','houfnice','ballistaEle','orgun','husswagon']);
+function ironcladRecipient(kind){return LAND_SIEGE_WEAPONS.has(kind)&&!kind.startsWith('ror')}
 function civilizationUniqueUnitTargetBonus(a,target){
  if(a?.k==='mgd'&&!target.s){
   if(!LAND_SIEGE_WEAPONS.has(target.k))return 0;

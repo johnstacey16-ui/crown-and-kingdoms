@@ -125,8 +125,7 @@ function combatArmor(t,cls){
   (S.civ?.[t.t]===27&&t.k==='batele'?(ta.ut27p?2:1):0);
  const lithShields=S.civ?.[t.t]===32&&ta.ut32p&&(t.k==='spear'||t.k==='skirm')&&cls==='p'?2:0;
  const sicilianHauberk=S.civ?.[t.t]===34&&ta.ut34p&&t.k==='knight'?(cls==='p'?2:1):0;
- const ironclad=cls!=='p'&&S.civ?.[t.t]===5&&ta.ut5p&&
-  (t.k==='siegeTower'||t.k==='ram'||t.k==='mang'||t.k==='scor'||t.k==='bomb'||t.k==='treb')?4:0;
+ const ironclad=cls!=='p'&&S.civ?.[t.t]===5&&ta.ut5p&&ironcladRecipient(t.k)?4:0;
  // The former Pavise effect is now an Italian passive, excluding Skirmishers.
  const italianArmor=S.civ?.[t.t]===15&&(t.k==='condottiero'||SKIRM_ARCHER_KINDS.has(t.k)&&t.k!=='skirm')?1:0;
  const romanInfantryArmor=S.civ?.[t.t]===40&&INFARM.has(t.k)?ib:0;

@@ -233,7 +233,7 @@ const AI_CASTLE_RECIPIENTS=new Map([
  ['eliteCataphract',kind=>kind==='cata'],
  ['ut4',kind=>kind==='arc'||kind==='xbow'],
  ['eliteWarElephant',kind=>kind==='ele'],
- ['ut5p',kind=>['siegeTower','ram','mang','scor','bomb','treb'].includes(kind)],
+ ['ut5p',kind=>ironcladRecipient(kind)],
  ['eliteTeutonicKnight',kind=>kind==='tk'],
  ['ut6',kind=>CELTIC_SIEGE_KINDS.includes(kind)],
  ['eliteWoadRaider',kind=>kind==='woad'],
