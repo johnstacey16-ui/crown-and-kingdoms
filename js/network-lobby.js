@@ -232,9 +232,20 @@
       if (closed) return;
       stopped = true; root.clearTimeout(timer); root.clearTimeout(progressTimer);
       previewRunning=false;closeMenu(false);
+      const ended = live?.snapshot();
       if (live) live.close(); else if (connection) connection.close();
       const failure = connection?.diagnostics?.().failure;
-      status.textContent = failure === 'connection-timeout' ?
+      if (ended) {
+        const reason = /hash mismatch/i.test(ended.failure) ? 'The worlds did not match.' :
+          ended.failure === 'Peer response timed out' ? 'The other player stopped responding.' :
+          'The session ended or could not be verified.';
+        input.value = '';
+        grid.style.display = 'none';
+        status.id = 'ck-ended-match';
+        leave.setAttribute('aria-describedby',status.id);
+        status.textContent = 'Match ended. Room setup stopped. ' + reason +
+          ' This match cannot resume. Leave setup and create a new room with a fresh invitation.';
+      } else status.textContent = failure === 'connection-timeout' ?
         'The players could not connect directly. Leave setup and create a new room to retry. Some mobile, work or school networks may block this connection; try another network.' :
         ['connection-lost','channel-closed','channel-error','room-unavailable'].includes(failure) ?
         'The connection to the other player ended. Leave setup and create a new room to play again.' :

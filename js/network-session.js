@@ -41,12 +41,16 @@
     const replica = sync.createFrameReplica({roster,mapSize,execute:apply});
     const receiver = delivery.createReceiver({roster,mapSize,replica,advance:step,maxBytes:900});
     function stop(reason = 'closed') {
+      // Preserve the first terminal cause through UI cleanup and late polls.
+      if (phase === 'failed' || phase === 'closed') return;
       phase = reason === 'closed' ? 'closed' : 'failed'; failure = reason;
       transport.close();
     }
     function current() {
       const live = transport.snapshot();
-      if (['closed','failed'].includes(phase) || live.phase !== 'ready' || live.matchId !== room.matchId)
+      if (['closed','failed'].includes(phase) || live.phase !== 'ready' || live.matchId !== room.matchId ||
+          live.team !== room.team || live.sid !== room.sid || live.members?.length !== 2 ||
+          roster.slots.some((slot,index)=>live.members[index]?.sid !== slot.sid))
         throw Error('Live room ended');
       if(deadline!==null&&now()>=deadline)throw Error('Peer response timed out');
     }
