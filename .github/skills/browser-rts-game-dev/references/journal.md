@@ -139,6 +139,6 @@ Count incoming occupants. Recheck danger.
 
 [Archived 1 January art lessons through White Feather Guard](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/35defb8a73e46537f387f0247d868c95467c4780/.github/skills/browser-rts-game-dev/references/journal.md): match painted references, preserve rendered palette, distinct native poses, impact timing and procedural failover.
 
-[Archived January artwork lessons through Antiquity Slinger, Strategos and Pattiyodha](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/12d8f2e68677ff41d1025807dbd461b353d09fe4/.github/skills/browser-rts-game-dev/references/journal.md).
+[Archived January art lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/8e29fee1e4e8c3cf8818e09fbf0102e926208ff4/.github/skills/browser-rts-game-dev/references/journal.md).
 
-2027-01-02 · 12d8f2e baseline: painted Polemarch, Fire Lancer, Grenadier. Keep native alpha, full connected equipment, distinct 8+8 poses, compact decode and recolour gates; independent rank/direction/death pending.
+2027-01-02 · 8e29fee: mounted ranged sheets; retain multipart alpha, scale 60 and .075 gait, decoded budget and all-team tint.
