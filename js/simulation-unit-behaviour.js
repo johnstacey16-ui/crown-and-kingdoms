@@ -292,7 +292,10 @@ if(d2(u.x,u.y,tg)<=1.1){
  // Scale depletion per gatherer. Shared sources keep their original stock
  // and other kingdoms still harvest their own share at normal efficiency.
  const yieldFactor=(S.civ?.[u.t]===20?1.15:gothHunter(u,tg)?1.2:1)*(S.civ?.[u.t]===61&&tg.k==='s'?1.3:1)*(tg.k==='g'&&typeof civilizationTeamBonusFactor==='function'?civilizationTeamBonusFactor(u.t,'goldSourceYield'):1);
- const consumed=Math.min(tg.amt,rate*(directFarm&&!tg.pasture?.95:1)*dt/yieldFactor);
+ // Leave the unused fraction of the final fishing tick in the source.
+ const fishing=tg.k==='f'&&(u.k==='fish'||u.k==='vil'&&tg.shoreFish===1);
+ const available=fishing?Math.max(0,gatherCapacity(u)-u.car)/yieldFactor:Infinity;
+ const consumed=Math.min(tg.amt,rate*(directFarm&&!tg.pasture?.95:1)*dt/yieldFactor,available);
  const gathered=consumed*yieldFactor;
  if(consumed>0)beginMeatHarvest(u,tg);
  tg.amt-=consumed;

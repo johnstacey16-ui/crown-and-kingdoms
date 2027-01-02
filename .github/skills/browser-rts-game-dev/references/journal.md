@@ -144,3 +144,5 @@ Count incoming occupants. Recheck danger.
 [January lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/204b9b7f2c8bb726cc380dc354e375f25f908663/.github/skills/browser-rts-game-dev/references/journal.md).
 
 2027-01-02 · 204b9b7: Preserve paid infantry research; force fallback after full base coverage.
+
+2027-01-02 · 2a04369 — Limit harvest before depletion so partial loads conserve stock.
