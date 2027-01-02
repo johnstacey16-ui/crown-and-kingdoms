@@ -21,56 +21,6 @@
   },
   "items": [
     {
-      "kind": "tigerCav",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural striped saddle-cloth heavy cavalry available.",
-      "identity": "Wei heavy cavalry in ochre and dark patterned tiger-inspired cloth with protective lamellar armor.",
-      "equipment": "Sword, round shield and strong saddle cloth with team heraldry; veteran markers need a separate future review.",
-      "motion": "Mounted steps, sword impact and guard recovery; visual veterancy marks remain to be authored.",
-      "reference": "assets/painted-motion-knight.webp"
-    },
-    {
-      "kind": "xianbei",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural mounted archer available.",
-      "identity": "Steppe cavalry bowman with layered woven cloth, leather belt, compact headwear and thick horse tack.",
-      "equipment": "A recurved bow and quiver with contrasting team saddle blanket and sturdy bridle.",
-      "motion": "Fast mounted gait, repeated bow draw and release, then return to the ready pose.",
-      "reference": "assets/painted-motion-cavarch.webp"
-    },
-    {
-      "kind": "caoCao",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural cavalry hero available.",
-      "identity": "A stately northern Chinese commander with deep slate-blue cloth, ornate headpiece and decorated riding armor.",
-      "equipment": "Ceremonial sword, decorated shield and distinct horse blanket with contrasting royal color.",
-      "motion": "Measured mounted gait, confident sword action, and return to a clear commanding stance.",
-      "reference": "assets/painted-motion-knight.webp"
-    },
-    {
-      "kind": "warChariot",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural ranged siege vehicle available.",
-      "identity": "A mobile Shu timber turret with reinforced sides and a low team-marked shielded crossbow platform.",
-      "equipment": "Sturdy broad wheels, decorated armoured housing and a stylized repeating bow assembly.",
-      "motion": "Rolling movement, repeated bow action in focus and broad barrage visual poses, then recovery.",
-      "reference": "assets/painted-motion-wagon.webp"
-    },
-    {
-      "kind": "heiGuang",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural armored cavalry available.",
-      "identity": "East Asian heavily armored rider in dark iron lamellar plate, balanced posture and painted team details.",
-      "equipment": "Riding horse, dark protective horse tack, long sword, layered steel shoulder guards and small shield.",
-      "motion": "Strong mounted gait, sweeping sword strike and return to guard; readable horse anatomy and anchors.",
-      "reference": "assets/painted-motion-knight.webp"
-    },
-    {
       "kind": "tractionTreb",
       "batch": 5,
       "state": "pending-generation",
@@ -91,26 +41,6 @@
       "reference": "assets/painted-motion-camel.webp"
     },
     {
-      "kind": "ironPagoda",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural armored cavalry with spear and shield available.",
-      "identity": "Jurchen heavy cavalry with textured iron lamellar armour, skirt guards and disciplined mounted posture.",
-      "equipment": "A long spear with two-tone grip, rounded shield, thick horse tack and protective cloth.",
-      "motion": "Weighted walking poses, a spear thrust, guard activation and steady return to the normal mounted stance.",
-      "reference": "assets/painted-motion-knight.webp"
-    },
-    {
-      "kind": "grenadier",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural range infantry and satchel available.",
-      "identity": "Jurchen ranged infantry in brown woven coat, bright team sash and protective cloth helmet.",
-      "equipment": "A cloth carrying satchel, rounded throwing prop and leather belt with a distinct patterned shirt.",
-      "motion": "Short measured walking poses, arm raised for a throwing action, forward release, and recovery.",
-      "reference": "assets/painted-motion-skirm.webp"
-    },
-    {
       "kind": "louChuan",
       "batch": 5,
       "state": "pending-generation",
@@ -119,16 +49,6 @@
       "equipment": "Broad wooden hull, raised platforms, railings, team flags and a compact deck throwing arm.",
       "motion": "Gentle wake and wave motion, arc of the deck thrower and distinct arrow-release pose.",
       "reference": "assets/painted-motion-dromon.webp"
-    },
-    {
-      "kind": "jarl",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural mounted axe thrower and projectile available.",
-      "identity": "Northern mounted Jarl with a slate-blue mail hauberk, weathered red cloak and round shield.",
-      "equipment": "Bearded throwing axe and round wooden shield; horse with cloth saddle blanket and bridle.",
-      "motion": "Mounted walk with steady saddle posture, draw, hurl axe and recover to guard; distinct ranged attack pose.",
-      "reference": "assets/painted-motion-knight.webp"
     },
     {
       "kind": "catapultGalleon",
@@ -141,76 +61,6 @@
       "reference": "assets/painted-motion-dromon.webp"
     },
     {
-      "kind": "kona",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural mounted warrior available.",
-      "identity": "Mapuche rider in a woven earth-tone poncho with protective headband and compact shield.",
-      "equipment": "Long thrusting spear, round shield, woven blanket and leather horse tack.",
-      "motion": "Fast galloping poses with the spear braced, then a decisive forward thrust and a return to guard.",
-      "reference": "assets/painted-motion-knight.webp"
-    },
-    {
-      "kind": "bolas",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural mounted rider with rope weights available.",
-      "identity": "Mapuche light rider in a sage-coloured woven cloak, earth-toned trousers and simple headband.",
-      "equipment": "Three weighted stones on fibre cords, leather reins and a woven saddle blanket.",
-      "motion": "Perform a mounted swing, release the linked stone weights and recover the throwing arm to the riding stance.",
-      "reference": "assets/painted-motion-cavarch.webp"
-    },
-    {
-      "kind": "camelArcher",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Procedural camel and rider available.",
-      "identity": "Hooded archer in a teal tunic and sand-coloured cape atop a tawny dromedary.",
-      "equipment": "Recurved bow, back quiver and team-coloured saddle blanket with gold edging.",
-      "motion": "Alternate pacing strides and gentle neck sway. Turn the torso to draw, loose and return the bow to rest.",
-      "reference": "assets/painted-motion-camel.webp"
-    },
-    {
-      "kind": "genitour",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Procedural horse and rider available.",
-      "identity": "Russet-clad mounted skirmisher in an indigo cloak riding a lean bay horse.",
-      "equipment": "Long iron-tipped javelin, spare shafts and a round shield in team colours.",
-      "motion": "Rise with the gait, brace heels and rotate the upper body to cast the javelin over the shoulder.",
-      "reference": "assets/painted-motion-cavarch.webp"
-    },
-    {
-      "kind": "karambit",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Procedural blade and warrior available.",
-      "identity": "Bare-armed Malay fighter with a vermilion sash, dark trousers and a woven headband.",
-      "equipment": "Short inward-curving blade with a brass grip and a folded belt.",
-      "motion": "Use short steps, lower the shoulders and sweep the blade in a tight arc before withdrawing.",
-      "reference": "assets/painted-motion-woad.webp"
-    },
-    {
-      "kind": "mountedXbow",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural mounted crossbow rider available.",
-      "identity": "Teal-coated horseman in a kettle helmet, with a short dark mantle and visible team trim.",
-      "equipment": "Stocked crossbow with rigid horizontal limbs, stirrup, bolt case and leather saddle.",
-      "motion": "Keep the weapon level through the gait. Brace, raise the stock, release the bolt and lower it to reload.",
-      "reference": "assets/painted-motion-cavarch.webp"
-    },
-    {
-      "kind": "fireLancer",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural fallback available.",
-      "identity": "Red armoured infantryman with a low conical helmet and indigo gaiters.",
-      "equipment": "Long ash spear with brass-bound powder tube and steel tip.",
-      "motion": "Level the lance and brace the feet before a short forward thrust.",
-      "reference": "assets/painted-motion-spear.webp"
-    },
-    {
       "kind": "rocketCart",
       "batch": 5,
       "state": "pending-generation",
@@ -219,126 +69,6 @@
       "equipment": "Brass braces, iron wheels and vermilion projectile tips.",
       "motion": "Turn the wheels on the march and rock the frame back as the rack fires.",
       "reference": "assets/painted-motion-scor.webp"
-    },
-    {
-      "kind": "sunJian",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural fallback available.",
-      "identity": "An armored southern Chinese mounted commander, with a distinguished peaked helmet and cloth standard.",
-      "equipment": "A short sword, lamellar armor, fitted horse tack and a large visible kingdom standard.",
-      "motion": "Keep the mounted footpoint fixed; use a decisive sweeping attack and restrained idle command pose.",
-      "reference": "assets/painted-motion-knight.webp"
-    },
-    {
-      "kind": "hoplite",
-      "batch": 6,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Classical preview available.",
-      "identity": "Bronze Greek infantry with broad circular aspis and long spear. Distinct Classical-era silhouette distinguishable from the medieval roster.",
-      "equipment": "Round shield with original geometric team motif, bronze helmet and long ash spear. Preserve full equipment and original team-colour cloth in every pose.",
-      "motion": "Stable shield-front footfall, spear thrust and return. Keep the footfall or vehicle anchor identical across all sixteen frames.",
-      "reference": "assets/painted-motion-spear.webp"
-    },
-    {
-      "kind": "immortal",
-      "batch": 6,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Classical preview available.",
-      "identity": "Persian guard in layered woven tunic and scale armour. Distinct Classical-era silhouette distinguishable from the medieval roster.",
-      "equipment": "Tall spear, wicker-faced shield, cloth cap and team sash. Preserve full equipment and original team-colour cloth in every pose.",
-      "motion": "Measured step, thrust, recover shield. Keep the footfall or vehicle anchor identical across all sixteen frames.",
-      "reference": "assets/painted-motion-spear.webp"
-    },
-    {
-      "kind": "immortalBow",
-      "batch": 6,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Classical preview available.",
-      "identity": "Persian guard with same equipment and distinct bow stance. Distinct Classical-era silhouette distinguishable from the medieval roster.",
-      "equipment": "Composite bow, quiver, layered cloth and team sash. Preserve full equipment and original team-colour cloth in every pose.",
-      "motion": "Walking and drawn-bow release, recover to ready. Keep the footfall or vehicle anchor identical across all sixteen frames.",
-      "reference": "assets/painted-motion-arc.webp"
-    },
-    {
-      "kind": "persChariot",
-      "batch": 6,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Classical preview available.",
-      "identity": "Light horse-drawn chariot with bronze-toned wheels and scythed hubs. Distinct Classical-era silhouette distinguishable from the medieval roster.",
-      "equipment": "Complete horse, reins, open wooden vehicle and protective team cloth. Preserve full equipment and original team-colour cloth in every pose.",
-      "motion": "Horse gait, rolling wheels and contact sweep, all equipment retained. Keep the footfall or vehicle anchor identical across all sixteen frames.",
-      "reference": "assets/painted-motion-knight.webp"
-    },
-    {
-      "kind": "strategos",
-      "batch": 6,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Classical preview available.",
-      "identity": "Greek general with bronze cuirass, blue team cloak and crested helm. Distinct Classical-era silhouette distinguishable from the medieval roster.",
-      "equipment": "Sword, circular shield and readable commander crest. Preserve full equipment and original team-colour cloth in every pose.",
-      "motion": "Commanding stride and sword attack. Keep the footfall or vehicle anchor identical across all sixteen frames.",
-      "reference": "assets/painted-motion-mil.webp"
-    },
-    {
-      "kind": "hippeus",
-      "batch": 6,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Classical preview available.",
-      "identity": "High-health Spartan elite infantry with red cloak and bronze aspis. Distinct Classical-era silhouette distinguishable from the medieval roster.",
-      "equipment": "Long spear, deep shield and layered armour. Preserve full equipment and original team-colour cloth in every pose.",
-      "motion": "Heavy deliberate footfall and braced spear stroke. Keep the footfall or vehicle anchor identical across all sixteen frames.",
-      "reference": "assets/painted-motion-spear.webp"
-    },
-    {
-      "kind": "polemarch",
-      "batch": 6,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Classical preview available.",
-      "identity": "Spartan battlefield commander with distinctive high crest and cloak. Distinct Classical-era silhouette distinguishable from the medieval roster.",
-      "equipment": "Sword, circular shield, team sash and bronze armour. Preserve full equipment and original team-colour cloth in every pose.",
-      "motion": "Commanding march and guarded sword swing. Keep the footfall or vehicle anchor identical across all sixteen frames.",
-      "reference": "assets/painted-motion-mil.webp"
-    },
-    {
-      "kind": "phalangite",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural classical preview available.",
-      "identity": "Macedonian pike infantry with long sarissa and small round shield, visually distinct from Hoplite.",
-      "equipment": "Long two-handed pike, layered bronze armour, helmet and original team-coloured cloth.",
-      "motion": "Measured advance, lowered pike thrust and precise recovery; keep entire pike in frame.",
-      "reference": "assets/painted-motion-spear.webp"
-    },
-    {
-      "kind": "companion",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural classical preview available.",
-      "identity": "Macedonian heavy cavalry with a decorated horse and officer-quality bronze armour.",
-      "equipment": "Long cavalry lance, decorated cloak and shield, original team saddle cloth and reins.",
-      "motion": "Controlled mounted stride, powerful forward charge impact and balanced recovery.",
-      "reference": "assets/painted-motion-knight.webp"
-    },
-    {
-      "kind": "rhomphaia",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural classical preview available.",
-      "identity": "Thracian raider with light cloak and distinctive curved long-handled blade.",
-      "equipment": "Curved rhomphaia with full blade silhouette, leather belt, woven cloak and small shield.",
-      "motion": "Fast lightweight footsteps and broad two-handed attack swing, then recover.",
-      "reference": "assets/painted-motion-mil.webp"
-    },
-    {
-      "kind": "pattiyodha",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural classical preview available.",
-      "identity": "Indian longbowman with woven clothes and original regional team-colour cloth.",
-      "equipment": "Long bamboo bow, full-length arrows, quiver, secure belt and distinctive headwear.",
-      "motion": "Footstep, measured longbow draw, close-range release and relaxed recovery.",
-      "reference": "assets/painted-motion-lbow.webp"
     },
     {
       "kind": "lembos",
@@ -361,26 +91,6 @@
       "reference": "assets/painted-motion-scor.webp"
     },
     {
-      "kind": "rorBow",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient Bowman with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use simple wooden bow, cloth tunic, wooden quiver; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; draw and release an arrow before returning to the walking pose in eight attack phases.",
-      "reference": "assets/painted-motion-arc.webp"
-    },
-    {
-      "kind": "rorCamel",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient Camel Rider with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use camel tack, leather harness and bronze-tipped spear; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; stride on the long legs and thrust the spear from the saddle in eight attack phases.",
-      "reference": "assets/painted-motion-camel.webp"
-    },
-    {
       "kind": "rorCatapultShip",
       "batch": 7,
       "state": "pending-generation",
@@ -389,26 +99,6 @@
       "equipment": "Use timber hull, oars, torsion stone-thrower and bronze rail; use restrained original team-color fabric or fittings.",
       "motion": "Independently animate eight walk phases; row with synchronized oars before releasing a catapult shot in eight attack phases.",
       "reference": "assets/painted-motion-gal.webp"
-    },
-    {
-      "kind": "rorCavalry",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient Cavalry with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use bronze helmet, spear, wicker shield and cavalry harness; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; gallop and follow through a low stabbing spear motion in eight attack phases.",
-      "reference": "assets/painted-motion-knight.webp"
-    },
-    {
-      "kind": "rorChariot",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient Chariot with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use two spoked wheels, open wooden cart, horse and spear; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; roll on indexed wheel phases before a forward spear thrust in eight attack phases.",
-      "reference": "assets/painted-motion-knight.webp"
     },
     {
       "kind": "rorChariotArcher",
@@ -421,16 +111,6 @@
       "reference": "assets/painted-motion-knight.webp"
     },
     {
-      "kind": "rorClub",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient Clubman with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use wooden club and hide shield set; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; swing the raised club with a shield-led recovery in eight attack phases.",
-      "reference": "assets/painted-motion-mil.webp"
-    },
-    {
       "kind": "rorFireShip",
       "batch": 7,
       "state": "pending-generation",
@@ -439,26 +119,6 @@
       "equipment": "Use oared galley with bronze fittings and an incendiary thrower; use restrained original team-color fabric or fittings.",
       "motion": "Independently animate eight walk phases; row in deliberate rhythm before a short forward deck attack in eight attack phases.",
       "reference": "assets/painted-motion-gal.webp"
-    },
-    {
-      "kind": "rorHoplite",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient Hoplite with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use bronze helmet, round aspis, linen armour and long spear; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; walk with shield forward, plant feet and thrust the spear in eight attack phases.",
-      "reference": "assets/painted-motion-spear.webp"
-    },
-    {
-      "kind": "rorScout",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient Scout with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use light rider with short spear, cloth and horse harness; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; gallop lightly before a quick spear jab and withdrawal in eight attack phases.",
-      "reference": "assets/painted-motion-scout.webp"
     },
     {
       "kind": "rorScoutShip",
@@ -479,26 +139,6 @@
       "equipment": "Use timber frame, twisted rope tension and stone throwing arm; use restrained original team-color fabric or fittings.",
       "motion": "Independently animate eight walk phases; roll forward then release a swinging stone arm with visible recovery in eight attack phases.",
       "reference": "assets/painted-motion-mang.webp"
-    },
-    {
-      "kind": "rorSlinger",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient foot skirmisher with a recognisable leather sling and compact historical silhouette.",
-      "equipment": "Wool tunic, leather sling and small round stone pouch with original team-colour bands.",
-      "motion": "Eight light running phases, followed by eight independent overhead sling windup and release poses.",
-      "reference": "assets/painted-motion-slinger.webp"
-    },
-    {
-      "kind": "missionary",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original mounted procedural fallback implemented.",
-      "identity": "Original mounted Spanish religious support figure with a long robe, simple staff and modest donkey-like mount.",
-      "equipment": "Simple clerical robes, neutral leather harness, staff and small original team-colour cloth.",
-      "motion": "Eight distinct riding strides followed by eight casting and healing gestures with stable staff and mount.",
-      "reference": "assets/painted-motion-scout.webp"
     }
   ],
   "completedBaseSheets": [
@@ -696,6 +336,330 @@
       "equipment": "A lacquered bow, a cloth shoulder guard, wrapped boots and a team-colour sash.",
       "motion": "Release a staggered three-arrow volley; show one elevated arc for distant structural targets.",
       "reference": "assets/painted-motion-arc.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "karambit",
+      "batch": 5,
+      "identity": "Bare-armed Malay fighter with a vermilion sash, dark trousers and a woven headband.",
+      "equipment": "Short inward-curving blade with a brass grip and a folded belt.",
+      "motion": "Use short steps, lower the shoulders and sweep the blade in a tight arc before withdrawing.",
+      "reference": "assets/painted-motion-woad.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "hoplite",
+      "batch": 6,
+      "identity": "Bronze Greek infantry with broad circular aspis and long spear. Distinct Classical-era silhouette distinguishable from the medieval roster.",
+      "equipment": "Round shield with original geometric team motif, bronze helmet and long ash spear. Preserve full equipment and original team-colour cloth in every pose.",
+      "motion": "Stable shield-front footfall, spear thrust and return. Keep the footfall or vehicle anchor identical across all sixteen frames.",
+      "reference": "assets/painted-motion-spear.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "immortal",
+      "batch": 6,
+      "identity": "Persian guard in layered woven tunic and scale armour. Distinct Classical-era silhouette distinguishable from the medieval roster.",
+      "equipment": "Tall spear, wicker-faced shield, cloth cap and team sash. Preserve full equipment and original team-colour cloth in every pose.",
+      "motion": "Measured step, thrust, recover shield. Keep the footfall or vehicle anchor identical across all sixteen frames.",
+      "reference": "assets/painted-motion-spear.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "immortalBow",
+      "batch": 6,
+      "identity": "Persian guard with same equipment and distinct bow stance. Distinct Classical-era silhouette distinguishable from the medieval roster.",
+      "equipment": "Composite bow, quiver, layered cloth and team sash. Preserve full equipment and original team-colour cloth in every pose.",
+      "motion": "Walking and drawn-bow release, recover to ready. Keep the footfall or vehicle anchor identical across all sixteen frames.",
+      "reference": "assets/painted-motion-arc.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "phalangite",
+      "batch": 7,
+      "identity": "Macedonian pike infantry with long sarissa and small round shield, visually distinct from Hoplite.",
+      "equipment": "Long two-handed pike, layered bronze armour, helmet and original team-coloured cloth.",
+      "motion": "Measured advance, lowered pike thrust and precise recovery; keep entire pike in frame.",
+      "reference": "assets/painted-motion-spear.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "rhomphaia",
+      "batch": 7,
+      "identity": "Thracian raider with light cloak and distinctive curved long-handled blade.",
+      "equipment": "Curved rhomphaia with full blade silhouette, leather belt, woven cloak and small shield.",
+      "motion": "Fast lightweight footsteps and broad two-handed attack swing, then recover.",
+      "reference": "assets/painted-motion-mil.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "rorClub",
+      "batch": 7,
+      "identity": "Original ancient Clubman with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use wooden club and hide shield set; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; swing the raised club with a shield-led recovery in eight attack phases.",
+      "reference": "assets/painted-motion-mil.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "rorBow",
+      "batch": 7,
+      "identity": "Original ancient Bowman with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use simple wooden bow, cloth tunic, wooden quiver; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; draw and release an arrow before returning to the walking pose in eight attack phases.",
+      "reference": "assets/painted-motion-arc.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "rorHoplite",
+      "batch": 7,
+      "identity": "Original ancient Hoplite with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use bronze helmet, round aspis, linen armour and long spear; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; walk with shield forward, plant feet and thrust the spear in eight attack phases.",
+      "reference": "assets/painted-motion-spear.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "rorSlinger",
+      "batch": 7,
+      "identity": "Original ancient foot skirmisher with a recognisable leather sling and compact historical silhouette.",
+      "equipment": "Wool tunic, leather sling and small round stone pouch with original team-colour bands.",
+      "motion": "Eight light running phases, followed by eight independent overhead sling windup and release poses.",
+      "reference": "assets/painted-motion-slinger.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "strategos",
+      "batch": 6,
+      "identity": "Greek general with bronze cuirass, blue team cloak and crested helm. Distinct Classical-era silhouette distinguishable from the medieval roster.",
+      "equipment": "Sword, circular shield and readable commander crest. Preserve full equipment and original team-colour cloth in every pose.",
+      "motion": "Commanding stride and sword attack. Keep the footfall or vehicle anchor identical across all sixteen frames.",
+      "reference": "assets/painted-motion-mil.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "pattiyodha",
+      "batch": 7,
+      "identity": "Indian longbowman with woven clothes and original regional team-colour cloth.",
+      "equipment": "Long bamboo bow, full-length arrows, quiver, secure belt and distinctive headwear.",
+      "motion": "Footstep, measured longbow draw, close-range release and relaxed recovery.",
+      "reference": "assets/painted-motion-lbow.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "polemarch",
+      "batch": 6,
+      "identity": "Spartan battlefield commander with distinctive high crest and cloak. Distinct Classical-era silhouette distinguishable from the medieval roster.",
+      "equipment": "Sword, circular shield, team sash and bronze armour. Preserve full equipment and original team-colour cloth in every pose.",
+      "motion": "Commanding march and guarded sword swing. Keep the footfall or vehicle anchor identical across all sixteen frames.",
+      "reference": "assets/painted-motion-mil.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "fireLancer",
+      "batch": 5,
+      "identity": "Red armoured infantryman with a low conical helmet and indigo gaiters.",
+      "equipment": "Long ash spear with brass-bound powder tube and steel tip.",
+      "motion": "Level the lance and brace the feet before a short forward thrust.",
+      "reference": "assets/painted-motion-spear.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "grenadier",
+      "batch": 5,
+      "identity": "Jurchen ranged infantry in brown woven coat, bright team sash and protective cloth helmet.",
+      "equipment": "A cloth carrying satchel, rounded throwing prop and leather belt with a distinct patterned shirt.",
+      "motion": "Short measured walking poses, arm raised for a throwing action, forward release, and recovery.",
+      "reference": "assets/painted-motion-skirm.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "camelArcher",
+      "batch": 5,
+      "identity": "Hooded archer in a teal tunic and sand-coloured cape atop a tawny dromedary.",
+      "equipment": "Recurved bow, back quiver and team-coloured saddle blanket with gold edging.",
+      "motion": "Alternate pacing strides and gentle neck sway. Turn the torso to draw, loose and return the bow to rest.",
+      "reference": "assets/painted-motion-camel.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "genitour",
+      "batch": 5,
+      "identity": "Russet-clad mounted skirmisher in an indigo cloak riding a lean bay horse.",
+      "equipment": "Long iron-tipped javelin, spare shafts and a round shield in team colours.",
+      "motion": "Rise with the gait, brace heels and rotate the upper body to cast the javelin over the shoulder.",
+      "reference": "assets/painted-motion-cavarch.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "mountedXbow",
+      "batch": 5,
+      "identity": "Teal-coated horseman in a kettle helmet, with a short dark mantle and visible team trim.",
+      "equipment": "Stocked crossbow with rigid horizontal limbs, stirrup, bolt case and leather saddle.",
+      "motion": "Keep the weapon level through the gait. Brace, raise the stock, release the bolt and lower it to reload.",
+      "reference": "assets/painted-motion-cavarch.webp",
+      "sourceActionFrame": 13
+    },
+    {
+      "kind": "tigerCav",
+      "batch": 5,
+      "identity": "Wei heavy cavalry in ochre and dark patterned tiger-inspired cloth with protective lamellar armor.",
+      "equipment": "Sword, round shield and strong saddle cloth with team heraldry; veteran markers need a separate future review.",
+      "motion": "Mounted steps, sword impact and guard recovery; visual veterancy marks remain to be authored.",
+      "reference": "assets/painted-motion-knight.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "xianbei",
+      "batch": 5,
+      "identity": "Steppe cavalry bowman with layered woven cloth, leather belt, compact headwear and thick horse tack.",
+      "equipment": "A recurved bow and quiver with contrasting team saddle blanket and sturdy bridle.",
+      "motion": "Fast mounted gait, repeated bow draw and release, then return to the ready pose.",
+      "reference": "assets/painted-motion-cavarch.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "heiGuang",
+      "batch": 5,
+      "identity": "East Asian heavily armored rider in dark iron lamellar plate, balanced posture and painted team details.",
+      "equipment": "Riding horse, dark protective horse tack, long sword, layered steel shoulder guards and small shield.",
+      "motion": "Strong mounted gait, sweeping sword strike and return to guard; readable horse anatomy and anchors.",
+      "reference": "assets/painted-motion-knight.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "jarl",
+      "batch": 5,
+      "identity": "Northern mounted Jarl with a slate-blue mail hauberk, weathered red cloak and round shield.",
+      "equipment": "Bearded throwing axe and round wooden shield; horse with cloth saddle blanket and bridle.",
+      "motion": "Mounted walk with steady saddle posture, draw, hurl axe and recover to guard; distinct ranged attack pose.",
+      "reference": "assets/painted-motion-knight.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "kona",
+      "batch": 5,
+      "identity": "Mapuche rider in a woven earth-tone poncho with protective headband and compact shield.",
+      "equipment": "Long thrusting spear, round shield, woven blanket and leather horse tack.",
+      "motion": "Fast galloping poses with the spear braced, then a decisive forward thrust and a return to guard.",
+      "reference": "assets/painted-motion-knight.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "bolas",
+      "batch": 5,
+      "identity": "Mapuche light rider in a sage-coloured woven cloak, earth-toned trousers and simple headband.",
+      "equipment": "Three weighted stones on fibre cords, leather reins and a woven saddle blanket.",
+      "motion": "Perform a mounted swing, release the linked stone weights and recover the throwing arm to the riding stance.",
+      "reference": "assets/painted-motion-cavarch.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "caoCao",
+      "batch": 5,
+      "identity": "A stately northern Chinese commander with deep slate-blue cloth, ornate headpiece and decorated riding armor.",
+      "equipment": "Ceremonial sword, decorated shield and distinct horse blanket with contrasting royal color.",
+      "motion": "Measured mounted gait, confident sword action, and return to a clear commanding stance.",
+      "reference": "assets/painted-motion-knight.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "ironPagoda",
+      "batch": 5,
+      "identity": "Jurchen heavy cavalry with textured iron lamellar armour, skirt guards and disciplined mounted posture.",
+      "equipment": "A long spear with two-tone grip, rounded shield, thick horse tack and protective cloth.",
+      "motion": "Weighted walking poses, a spear thrust, guard activation and steady return to the normal mounted stance.",
+      "reference": "assets/painted-motion-knight.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "sunJian",
+      "batch": 5,
+      "identity": "An armored southern Chinese mounted commander, with a distinguished peaked helmet and cloth standard.",
+      "equipment": "A short sword, lamellar armor, fitted horse tack and a large visible kingdom standard.",
+      "motion": "Keep the mounted footpoint fixed; use a decisive sweeping attack and restrained idle command pose.",
+      "reference": "assets/painted-motion-knight.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "hippeus",
+      "batch": 6,
+      "identity": "High-health Spartan elite infantry with red cloak and bronze aspis. Distinct Classical-era silhouette distinguishable from the medieval roster.",
+      "equipment": "Long spear, deep shield and layered armour. Preserve full equipment and original team-colour cloth in every pose.",
+      "motion": "Heavy deliberate footfall and braced spear stroke. Keep the footfall or vehicle anchor identical across all sixteen frames.",
+      "reference": "assets/painted-motion-spear.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "companion",
+      "batch": 7,
+      "identity": "Macedonian heavy cavalry with a decorated horse and officer-quality bronze armour.",
+      "equipment": "Long cavalry lance, decorated cloak and shield, original team saddle cloth and reins.",
+      "motion": "Controlled mounted stride, powerful forward charge impact and balanced recovery.",
+      "reference": "assets/painted-motion-knight.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "rorCavalry",
+      "batch": 7,
+      "identity": "Original ancient Cavalry with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use bronze helmet, spear, wicker shield and cavalry harness; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; gallop and follow through a low stabbing spear motion in eight attack phases.",
+      "reference": "assets/painted-motion-knight.webp",
+      "sourceActionFrame": 11
+    },
+    {
+      "kind": "rorCamel",
+      "batch": 7,
+      "identity": "Original ancient Camel Rider with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use camel tack, leather harness and bronze-tipped spear; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; stride on the long legs and thrust the spear from the saddle in eight attack phases.",
+      "reference": "assets/painted-motion-camel.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "rorScout",
+      "batch": 7,
+      "identity": "Original ancient Scout with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use light rider with short spear, cloth and horse harness; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; gallop lightly before a quick spear jab and withdrawal in eight attack phases.",
+      "reference": "assets/painted-motion-scout.webp",
+      "sourceActionFrame": 11
+    },
+    {
+      "kind": "missionary",
+      "batch": 7,
+      "identity": "Original mounted Spanish religious support figure with a long robe, simple staff and modest donkey-like mount.",
+      "equipment": "Simple clerical robes, neutral leather harness, staff and small original team-colour cloth.",
+      "motion": "Eight distinct riding strides followed by eight casting and healing gestures with stable staff and mount.",
+      "reference": "assets/painted-motion-scout.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "warChariot",
+      "batch": 5,
+      "identity": "A mobile Shu timber turret with reinforced sides and a low team-marked shielded crossbow platform.",
+      "equipment": "Sturdy broad wheels, decorated armoured housing and a stylized repeating bow assembly.",
+      "motion": "Rolling movement, repeated bow action in focus and broad barrage visual poses, then recovery.",
+      "reference": "assets/painted-motion-wagon.webp",
+      "sourceActionFrame": 11
+    },
+    {
+      "kind": "persChariot",
+      "batch": 6,
+      "identity": "Light horse-drawn chariot with bronze-toned wheels and scythed hubs. Distinct Classical-era silhouette distinguishable from the medieval roster.",
+      "equipment": "Complete horse, reins, open wooden vehicle and protective team cloth. Preserve full equipment and original team-colour cloth in every pose.",
+      "motion": "Horse gait, rolling wheels and contact sweep, all equipment retained. Keep the footfall or vehicle anchor identical across all sixteen frames.",
+      "reference": "assets/painted-motion-knight.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "rorChariot",
+      "batch": 7,
+      "identity": "Original ancient Chariot with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use two spoked wheels, open wooden cart, horse and spear; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; roll on indexed wheel phases before a forward spear thrust in eight attack phases.",
+      "reference": "assets/painted-motion-knight.webp",
       "sourceActionFrame": 12
     }
   ]

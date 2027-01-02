@@ -402,8 +402,8 @@ test('live driver shares concurrent polls and closing prevents further simulatio
   assert.equal(p.hostLive.snapshot().phase,'closed');
 });
 
-test('DOM preview runs after verification and routes the guest training button to team one', async t=>{
-  const {host,guest,hostGame,guestGame}=await pair(t);host.close();guest.close();
+async function paidRoom(t,options){
+  const {host,guest,hostGame,guestGame}=await pair(t,options);host.close();guest.close();
   hostGame.testPreviewDefaults();
   vm.runInContext('aiCiv=35',hostGame);
   const hd=attachDOM(hostGame),gd=attachDOM(guestGame);
@@ -424,6 +424,31 @@ test('DOM preview runs after verification and routes the guest training button t
   await eventually(()=>!gd.button('Train villager').disabled);
   gd.button('Train villager').click();
   await eventually(()=>hostGame.testTeam(1).queue===1&&guestGame.testTeam(1).queue===1);
+  return {hd,gd,hostGame,guestGame};
+}
+
+for(const fault of ['expiry','mismatch'])test('both seats visibly stop after '+fault,async t=>{
+  let now=Date.now();
+  const {hd,gd,hostGame,guestGame}=await paidRoom(t,{now:()=>now});
+  if(fault==='expiry')now+=3600000;
+  else guestGame.testChangeFood();
+  await eventually(()=>[hd,gd].every(d=>/Match ended/.test(d.status().textContent)));
+  if(fault==='mismatch')assert.match(gd.status().textContent,/worlds did not match/);
+  for(const [d,game] of [[hd,hostGame],[gd,guestGame]]){
+    assert.match(d.status().textContent,/cannot resume.*fresh invitation/);
+    assert.equal(d.input().value,'');
+    assert.equal(d.active(),d.button('Leave setup'));
+    assert.equal(d.button('Train villager').disabled,true);
+    const hash=game.testHash();
+    d.button('Train villager').click();
+    await new Promise(resolve=>setTimeout(resolve,75));
+    assert.equal(game.testHash(),hash);
+    assert.equal(game.testTeam(1).queue,1);
+  }
+});
+
+test('DOM preview runs after verification and routes the guest training button to team one', async t=>{
+  const {hd,gd,hostGame,guestGame}=await paidRoom(t);
   assert.equal(hostGame.testTeam(0).queue,0);assert.equal(guestGame.testTeam(0).queue,0);
   assert.ok(hostGame.testWorld().time>0);
   assert.equal(hostGame.testWorld().mode,'multiplayer');
@@ -591,4 +616,54 @@ test('Byzantine guest trains one affordable Skirmisher in a batch and gets the e
   for(let i=0;i<8;i++)await p.cycle();
   for(const game of [p.hostGame,p.guestGame])assert.deepEqual([...game.rangeState()],expected);
  }
+});
+
+test('a valid repeated frame gets an ACK but cannot extend a stalled guest session',async t=>{
+  const p=await livePair(t);
+  await p.hostLive.begin();await p.cycle();await p.cycle();
+  const first=p.lastFrame(),hash=p.guestGame.testHash();
+  p.elapse(7999);
+  await p.host.send('frame',first);
+  await p.guestLive.pump();
+  assert.equal(p.guestLive.snapshot().phase,'running');
+  assert.equal(p.guestLive.snapshot().frame,1);
+  assert.equal(p.guestGame.testHash(),hash);
+  p.elapse(1);
+  await assert.rejects(p.guestLive.pump(),/Peer response timed out/);
+  assert.equal(p.guestLive.snapshot().phase,'failed');
+  assert.equal(p.guestLive.snapshot().failure,'Peer response timed out');
+  assert.equal(p.guestGame.testHash(),hash);
+});
+
+test('lost HTTP inbox response recovers a paid order once and stops on persistent loss',async t=>{
+  const p=await livePair(t);
+  await p.hostLive.begin();await p.cycle();await p.cycle();
+  const game=p.guestGame,original=game.fetch,room=p.guest.snapshot();
+  assert.equal(p.guestLive.submit({type:'train',entities:[game.testTeam(1).tc],value:'vil'}).ok,true);
+  await p.cycle();
+  let reads=0;
+  game.fetch=async(url,init)=>{
+    const response=await original(url,init);
+    if(url.endsWith('/messages')&&init.method==='GET'&&++reads===1){
+      await response.arrayBuffer(); // Server delivered the batch, client never saw it.
+      return {ok:true,status:200,json:async()=>{throw new TypeError('body reset')}};
+    }
+    return response;
+  };
+  await p.cycle();
+  assert.equal(reads,2);
+  for(let i=0;i<6;i++)await p.cycle();
+  assert.deepEqual(p.guest.snapshot(),room);
+  assert.equal(game.testTeam(1).queue,1);
+  assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+  const hash=game.testHash();
+  reads=0;
+  game.fetch=async(url,init)=>{
+    if(url.endsWith('/messages')&&init.method==='GET'){reads++;throw new TypeError('offline')}
+    return original(url,init);
+  };
+  await assert.rejects(p.guestLive.pump(),/offline/);
+  assert.equal(reads,3);
+  assert.equal(p.guestLive.snapshot().phase,'failed');
+  assert.equal(game.testHash(),hash);
 });

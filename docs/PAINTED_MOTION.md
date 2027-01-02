@@ -2,6 +2,54 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## War Chariot, Persian Chariot and Antiquity Chariot · 2 January 2027
+
+Three distinct original historical vehicles: Shu repeating crossbow turret, Persian scythed chariot and Antiquity spear chariot. Eight rolling and eight attack poses each, complete vehicles, crew and mounts; separate vehicle scale and timing contracts. Existing projectiles, combat rules and procedural fallback remain unchanged. Distinct alternate stances, ranks, independent directions and death states remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
+## Missionary, Antiquity Scout and Camel Rider · 2 January 2027
+
+Original Spanish donkey-mounted monk, early light horse scout and desert camel cavalry. Eight native walking and eight action poses each; healing and conversion remain simulation-owned, without detached effects. Existing procedural menu fallback geometry remains available if art is missing. Rank upgrades, independent directions and death states remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
+## Companion Cavalry, Hippeus and Antiquity Cavalry · 2 January 2027
+
+Original Macedonian lance cavalry, Spartan elite infantry with aspis and spear, and Antiquity light-armoured cavalry. Eight distinct walking and eight attack poses each. Mounted and infantry heights retain corresponding animation contracts; compact loaded and missing-sheet menu portraits verified. Dedicated rank upgrades, independent directions and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
+## Cao Cao, Sun Jian, Iron Pagoda · 2 January 2027
+
+Original Wei and Wu mounted commanders and Jurchen heavy cavalry, eight walk and eight attack poses each. Compact menu portraits take precedence over procedural art, including special regional fallback branches; missing sheets retain original appearances. Separate rank/Elite, independent directions and death states remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
+## Jarl, Kona, Bolas Rider · 2 January 2027
+
+Original northern and Mapuche mounted warriors, 8+8 native poses, observed contact/release recorded. Throwing projectiles drawn by existing simulation; the original procedural fallback stays available. Separate Elite, directions, death and work remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
+## Tiger Cavalry, Xianbei Raider, Hei Guang Cavalry · 2 January 2027
+
+Distinct original Chinese and steppe mounted warriors, native 8+8 poses, contact/release frame recorded, consistent mounted height and movement timing. Dedicated Elite, veterancy, separate directions and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
+## Camel Archer, Genitour, Mounted Crossbowman · 2 January 2027
+
+Native mounted ranged poses, realistic original mount and rider; 8 walk and 8 attack poses each, observed release frame recorded, nominal mounted height 60 and original mounted timing. Separate Elite, direction and death states remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
+## Polemarch, Fire Lancer, Grenadier · 2 January 2027
+
+Original Spartan crested commander, East Asian lance infantry and Jurchen throwing infantry. Sixteen native poses each, observed contact/release cell 12; translucent Fire Lancer background corrected through original image edit before source acceptance, and Grenadier cloth repainted for the existing four-team palette gate; separate rank/Elite, directions and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
+## Antiquity Slinger, Strategos and Pattiyodha · 2 January 2027
+
+Original ancient cloth-and-sling skirmisher, Greek bronze sword-and-shield commander, and Indian bamboo longbowman. Sixteen native poses each, observed contact/release cell 12; detached Pattiyodha arrow removed using original image edit before source acceptance. Dedicated rank/Elite, directions and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
+## Antiquity Clubman, Bowman and Hoplite · 2 January 2027
+
+Original generic Bronze/Iron Age infantry: hide-shield Clubman, simple cloth-and-wood Bowman, older linen-armoured Hoplite. Sixteen distinct native poses each, observed cell 12 contact/release. Original procedural fallback and compact painted menu portraits retained. Separate technology rank artwork, directions and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
+## Immortal Archer, Phalangite and Rhomphaia · 2 January 2027
+
+Original ancient Persian bow guard with faction-consistent attire, Macedonian small-shield long-pike infantry and Thracian raider with distinctive curved long-handled blade. Native 16 poses each; full weapon within cell, observed contact/release index 12, original procedural fallback. Individual Elite, independent direction and death states remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
+## Karambit, Hoplite and Immortal · 2 January 2027
+
+Original Malay light hooked-blade infantry, Classical Greek bronze aspis-and-spear infantry and Persian woven shield and spear guard. Native 16 poses each, full weapon contact cell 12. Immortal first source had inconsistent weapons, then translucent alpha; corrected with original image generation and kept the original source checks. Distinct Elite, independent direction and death remain unpainted. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
 ## Jomsviking, Varangian Guard and Fire Archer · 2 January 2027
 
 Three distinct original base motion sheets: Danish mail-clad spear and shield, Varangian axe and shield, southern Chinese compact bow archer. Native alpha, eight movement and eight attack poses, observed contact/release 12. Separate torch/axe alternate throwing stances and volley effects, independent directions, Elite and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).

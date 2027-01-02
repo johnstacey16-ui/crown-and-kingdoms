@@ -138,3 +138,64 @@ test('GitHub keeps opt-in campaign diagnostics separate from fast and full gates
  assert.ok(workflow.includes("contains(github.event.head_commit.message, '[verify-campaign-matrix]')"));
  assert.doesNotMatch(workflow,/CK_MISSION: '[0-9]+'/);
 });
+
+import {runIsolated,changedSelection,changedPaths,scopedJobs,checkPlan} from '../scripts/run-checks.mjs';
+test('CI scope keeps core, unions areas, includes new tests and fails closed on uncertainty',()=>{
+ const files=readdirSync(new URL('../tests/',import.meta.url)).filter(f=>f.endsWith('.test.mjs')).map(f=>'tests/'+f).sort();
+ const core=changedSelection(['README.md'],files);
+ assert.ok(core.length>=30&&core.length<files.length/2);
+ for(const {file} of checkPlan('xbox-contracts'))assert.ok(core.includes(file));
+ for(const file of checkPlan('focused')[0].args)assert.ok(files.includes(file));
+ const added='tests/new-feature.test.mjs';
+ const subset=changedSelection(['js/audio.js','js/network-sync.js',added],[...files,added]);
+ for(const f of [...core,added,'tests/audio-suspension.test.mjs','tests/network-frame-replay.test.mjs'])
+  assert.ok(subset.includes(f),f);
+ assert.ok(subset.length<files.length);
+ for(const paths of [[],['engine.js'],['tests/deleted.test.mjs'],['js/input.js','unknown'],['tests/helpers/shared.mjs'],['sw.js'],['scripts/run-checks.mjs']])
+  assert.deepEqual(changedSelection(paths,files),files);
+ const jobs=scopedJobs([],files);
+ assert.deepEqual(jobs.flatMap(j=>j.file==='--test'?j.args:[j.label]).sort(),files);
+ assert.equal(jobs.filter(j=>j.file==='tests/helpers/simulation-groups.mjs').length,1);
+ assert.ok(jobs.every(j=>j.env.CK_SKIP_CAMPAIGN==='1'));
+ const base='a'.repeat(40);
+ assert.deepEqual(changedPaths('.',base,()=>({status:1,stdout:'partial'})),[]);
+ assert.deepEqual(changedPaths('.',base,()=>({status:0,stdout:'truncated'})),[]);
+ assert.deepEqual(changedPaths('.','unknown'),[]);
+ assert.deepEqual(changedPaths('.',base,(_,args)=>{
+  assert.ok(args.includes('--no-renames'));
+  return {status:0,stdout:'old.js\0new.js\0'};
+ }),['old.js','new.js']);
+});
+test('release gates are independent and standalone coverage replaces duplicate Node batches',()=>{
+ const source=read('game-validation');
+ const gate=source.match(/  full-standalone-regressions:\n    if: ([^\n]+)/)[1];
+ assert.equal(source.split('if: ${{ !('+gate+') }}').length-1,2);
+ assert.equal(source.match(/run: node scripts\/run-checks.mjs --regression-files/g).length,1);
+ for(const name of ['campaign-acceptance','full-standalone-regressions','seeded-ai-acceptance','release-browser-xbox']){
+  const job=source.split('\n  '+name+':\n')[1]?.split(/\n  [a-z-]+:\n/)[0];
+  assert.ok(job&&!job.includes('needs:'),name);
+ }
+ assert.ok(source.includes('github.event.pull_request.base.sha || github.event.before'));
+});
+
+test('isolated queue caps concurrency, drains failures and reserves smoke workers',async()=>{
+ const files=['a','b','c','d','simulation-smoke'].map(n=>'tests/'+n+'.test.mjs');
+ let active=0,peak=0;
+ const started=[];
+ const result=await runIsolated(files,async job=>{
+  if(job.file!==job.label){
+   assert.equal(active,0);
+   assert.equal(job.file,'tests/helpers/simulation-groups.mjs');
+  }
+  started.push(job.label);
+  peak=Math.max(peak,++active);
+  await new Promise(resolve=>setImmediate(resolve));
+  active--;
+  if(job.label===files[1])throw Error('fixture failure');
+ },{log(){},error(){}});
+ assert.equal(peak,2);
+ assert.deepEqual(started.sort(),files);
+ assert.equal(result.total,files.length);
+ assert.deepEqual(result.failed,[files[1]]);
+ await assert.rejects(runIsolated([]),/No standalone/);
+});

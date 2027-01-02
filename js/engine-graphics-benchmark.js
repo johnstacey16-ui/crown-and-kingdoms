@@ -390,11 +390,17 @@ function xboxCacheDetection(nav,probe){
 }
 const unitCachePolicy=(()=>{
  const q=typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'?new URLSearchParams(location.search):null;
- const detection=xboxCacheDetection(typeof navigator==='undefined'?null:navigator,battleRenderer);
+ // Reuse the Edge probe. Missing hardware evidence warrants help, not console cache settings.
+ let offerSetup=false;
+ const detection=xboxCacheDetection(typeof navigator==='undefined'?null:navigator,()=>{
+  const renderer=battleRenderer();
+  offerSetup=renderer.startsWith('software · ')||renderer==='unconfirmed · adapter unavailable';
+  return renderer;
+ });
  const xbox=detection!=='none';
  const override=q?.get('unitCache'),battle=q?.get('battleCache');
  const ordinary=override==='read'||(override!=='default'&&xbox);
- return {ordinary,battle:battle==='read'||(battle!=='default'&&ordinary),xbox,detection};
+ return {ordinary,battle:battle==='read'||(battle!=='default'&&ordinary),xbox,detection,offerSetup:offerSetup||q?.get('xboxSetup')==='1'};
 })();
 const separateBattleCachePolicy=unitCachePolicy.ordinary!==unitCachePolicy.battle;
 const hintedBattleCaches=separateBattleCachePolicy?new WeakSet():null;

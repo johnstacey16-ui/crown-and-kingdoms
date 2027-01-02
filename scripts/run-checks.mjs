@@ -1,4 +1,4 @@
-/* Release-candidate check: same source tree; trigger opt-in test gates on this push.
+/* Release-candidate check: completed #433 snapshot, 40 campaigns and opt-in acceptance gates.
  * No expensive campaign, browser, or seeded checks run for ordinary commits.
  */
 /* Single cross-platform acceptance plan for local and GitHub-hosted checks.
@@ -8,7 +8,7 @@
  *   --skirmishes | --campaigns | --stability | --browser | --browser-profile | --xbox-contracts | --full]
  */
 import {readdirSync,appendFileSync} from 'node:fs';
-import {spawnSync} from 'node:child_process';
+import {spawn,spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {dirname,resolve} from 'node:path';
 
@@ -389,6 +389,64 @@ export function checkPlan(mode='quick',testFiles=[]){
  return jobs;
 }
 
+// Keep the established critical contracts on every narrow CI run. Unrecognised
+// paths, deleted tests and incomplete Git history require the entire inventory.
+const CORE=['tests/local-check-runner.test.mjs',
+  'tests/ci-free-runner-policy.test.mjs','tests/runtime-script-order.test.mjs',
+  'tests/ai-siege-target-runtime.test.mjs','tests/technology-catalogue.test.mjs',
+  'tests/town-bell.test.mjs','tests/map-generation-static.test.mjs',
+  'tests/ai-enemy-composition-guards.test.mjs',
+  'tests/training-cap-drop.test.mjs','tests/ai-save-for-age.test.mjs',
+  'tests/repository-evidence-inventory.test.mjs','tests/figma-ui-tokens.test.mjs',
+  'tests/network-sync-protocol.test.mjs',
+  'tests/network-frame-replay.test.mjs','tests/seeded-world-continuation.test.mjs',
+  'tests/economy-invariants.test.mjs',
+  'tests/simulation-production-queues-ownership.test.mjs','tests/simulation-research-ownership.test.mjs','tests/large-army-chokepoint.test.mjs',
+  'tests/waypoint-collision-safety.test.mjs',
+  'tests/network-command-uplink.test.mjs',
+  'tests/network-sync-authority.test.mjs'];
+const AREAS=[
+ [/^js\/audio\.js$/, /audio|sound|music/],
+ [/^js\/network-[\w-]+\.js$/, /network|multiplayer|room|webrtc|relay|replay|auth|transport/],
+ [/^js\/input(?:-[\w-]+)?\.js$/, /input|controller|gamepad|desktop|xbox|menu|radial|shortcut|selection|waypoint|network|browser/],
+ [/^styles\.css$/, /browser|ui-|layout|hud|menu|accessib|desktop|room/],
+ [/^assets\/(?:painted-motion-[\w-]+\.webp|menu-portraits\.webp|(?:motion-manifest|atlas-manifest|art-revisions)\.json)$/, /painted|atlas|art-|graphics|motion|sprite|cache|render|browser/]
+];
+export function changedSelection(paths,files){
+ const all=[...new Set(files)].sort();
+ const selected=new Set([...CORE,...XBOX,'tests/browser-foundation.test.mjs']);
+ if(!paths?.length||[...selected].some(f=>!all.includes(f)))return all;
+ for(const path of paths){
+  if(all.includes(path)){selected.add(path);continue}
+  if(/^(?:README|ROADMAP|AGENTS|docs\/[\w./-]+)\.md$/.test(path))continue;
+  const area=AREAS.find(([source])=>source.test(path));
+  if(!area)return all;
+  const matches=all.filter(f=>area[1].test(f));
+  if(!matches.length)return all;
+  for(const file of matches)selected.add(file);
+ }
+ return [...selected].sort();
+}
+
+export function changedPaths(root,base,git=spawnSync){
+ if(!/^[0-9a-f]{40}$/.test(base)||/^0+$/.test(base))return [];
+ const result=git('git',['diff','--no-renames','--name-only','-z',base,'HEAD','--'],{cwd:root,encoding:'utf8'});
+ if(result.error||result.status!==0||!result.stdout?.endsWith('\0'))return [];
+ return result.stdout.slice(0,-1).split('\0');
+}
+
+export function scopedJobs(paths,files){
+ const selection=changedSelection(paths,files);
+ // Validate names and keep the simulation smoke groups in their own processes.
+ const isolated=checkPlan('regression-files',selection);
+ const batch=isolated.filter(j=>j.label===j.file).map(j=>j.file);
+ const core=new Set(changedSelection(['README.md'],files));
+ const groups=[batch.filter(f=>core.has(f)),batch.filter(f=>!core.has(f))];
+ return [...groups.filter(args=>args.length).map(args=>({
+  label:'CI scope '+selection.length+'/'+files.length+' files, batch of '+args.length,file:'--test',
+  args,env:{CK_SKIP_CAMPAIGN:'1'}})),...isolated.filter(j=>j.label!==j.file)];
+}
+
 export function checkSummary({mode,total,failed}){
  const rows=['## '+mode+' acceptance','Passed: '+(total-failed.length)+' / '+total,
   'Failed: '+failed.length];
@@ -399,10 +457,11 @@ export function checkSummary({mode,total,failed}){
 export function runChecks({mode='quick',root=ROOT,log=console,spawn=spawnSync,
  summaryPath=process.env.GITHUB_STEP_SUMMARY,appendSummary=appendFileSync,
  grouped=Boolean(process.env.GITHUB_ACTIONS)}={}){
- const scan=['regressions','regression-files','full'].includes(mode);
+ const scoped=mode==='focused'&&process.env.CK_DIFF_BASE!==undefined;
+ const scan=scoped||['regressions','regression-files','full'].includes(mode);
  const names=scan?readdirSync(resolve(root,'tests'))
   .filter(name=>name.endsWith('.test.mjs')).map(name=>'tests/'+name):[];
- const jobs=checkPlan(mode,names),failures=[];
+ const jobs=scoped?scopedJobs(changedPaths(root,process.env.CK_DIFF_BASE),names):checkPlan(mode,names),failures=[];
  for(let i=0;i<jobs.length;i++){
   const job=jobs[i];
   if(grouped)log.log('::group::'+job.label);
@@ -424,6 +483,42 @@ export function runChecks({mode='quick',root=ROOT,log=console,spawn=spawnSync,
  return summary;
 }
 
+
+// Bound concurrency on the same hosted runner. Every file still gets a fresh
+// Node process. The smoke helper already owns two workers, so run it alone.
+function launchStandalone(job){
+ return new Promise((resolveJob,reject)=>{
+  const child=spawn(process.execPath,[job.file,...job.args],{
+   cwd:ROOT,env:{...process.env,...job.env},stdio:'inherit'
+  });
+  child.once('error',reject);
+  child.once('close',(code,signal)=>code===0?resolveJob():reject(Error(signal||'exit '+code)));
+ });
+}
+export async function runIsolated(files,launch=launchStandalone,log=console){
+ const jobs=checkPlan('regression-files',files);
+ const slow=['network-battlefield-live','network-live-session','campaign-tidewatch-harbour','network-battlefield']
+  .map(name=>'tests/'+name+'.test.mjs');
+ const priority=j=>slow.includes(j.label)?slow.indexOf(j.label):slow.length;
+ const queue=jobs.filter(j=>j.file===j.label).sort((a,b)=>priority(a)-priority(b));
+ const failed=[];
+ let cursor=0,started=0;
+ async function run(job){
+  const start=Date.now();
+  log.log('['+(++started)+'/'+jobs.length+'] '+job.label);
+  try{await launch(job)}
+  catch(e){failed.push(job.label);log.error('FAIL: '+job.label+' '+e.message)}
+  log.log('Finished '+job.label+' in '+(Date.now()-start)+' ms');
+ }
+ async function worker(){
+  while(cursor<queue.length)await run(queue[cursor++]);
+ }
+ await Promise.all([worker(),worker()]);
+ for(const job of jobs)if(job.file!==job.label)await run(job);
+ log.log('Completed '+(jobs.length-failed.length)+'/'+jobs.length+' checks.');
+ return {mode:'regression-files',total:jobs.length,failed};
+}
+
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const args=process.argv.slice(2);
  const requested=args.length===0?'quick':args.length===1&&args[0].startsWith('--')
@@ -433,7 +528,14 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   console.error('Usage: node scripts/run-checks.mjs [--focused | --regressions | --regression-files | --skirmishes | --campaigns | --stability | --browser | --browser-profile | --xbox-contracts | --full]');
   process.exitCode=2;
  }else{
-  try{const result=runChecks({mode});if(result.failed.length)process.exitCode=1}
+  try{
+   const parallel=mode==='regression-files'&&process.env.CK_ISOLATED_WORKERS==='2';
+   const result=parallel?await runIsolated(readdirSync(resolve(ROOT,'tests'))
+    .filter(name=>name.endsWith('.test.mjs')).map(name=>'tests/'+name)):runChecks({mode});
+   if(parallel&&process.env.GITHUB_STEP_SUMMARY)
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY,checkSummary(result),'utf8');
+   if(result.failed.length)process.exitCode=1;
+  }
   catch(error){console.error('Checks failed to start:',error.message);process.exitCode=1}
  }
 }

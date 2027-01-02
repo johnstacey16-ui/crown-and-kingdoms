@@ -275,22 +275,27 @@ function tryAutomaticFarm(u){
 }
 function retryAutomaticFarmWorkers(){
  if(!automaticFarmAllowed()||!S.res?.[0]||!can(0,civilizationBuildingCost('farm',0)))return false;
- for(const u of S.us)if(u&&u.t===0&&u.k==='vil'&&u.hp>0&&!u.ld&&!u.retreating&&
-  u.autoFarmWaiting&&u.autoWorker&&u.o==='g'&&u.ct==='w'&&!(u.car>0)){
-  u.autoFarmWaiting=0;
-  // Orders and explored food may have changed while saving up for a plot.
-  if(villagerAssignedCount(0,'f')>=villagerPriorityTargets(0).f)continue;
-  const food=findReachableAutoNode(u,'f',30);
-  if(food){
-   u.tg=food.n;u.ct='f';u.p=food.route;u.pt=null;u.rp=1;u.ret=0;
-   return true;
-  }
-  // Keep the existing assignment unless a fresh farm placement actually works.
-  const order=u.o,target=u.tg,route=u.p;
-  if(tryAutomaticFarm(u))return true;
-  u.o=order;u.tg=target;u.p=route;u.autoFarmWaiting=1;
+ // One placement search per second. Rotate eligible workers in stable unit
+ // order so an isolated woodcutter cannot block every reachable farm.
+ const waiting=S.us.filter(u=>u&&u.t===0&&u.k==='vil'&&u.hp>0&&!u.ld&&!u.retreating&&
+  u.autoFarmWaiting&&u.autoWorker&&u.o==='g'&&u.ct==='w'&&!(u.car>0));
+ if(!waiting.length)return false;
+ if(villagerAssignedCount(0,'f')>=villagerPriorityTargets(0).f){
+  for(const u of waiting)u.autoFarmWaiting=0;
   return false;
  }
+ const u=waiting[Math.floor((S.vt||0)/30)%waiting.length];
+ u.autoFarmWaiting=0;
+ // Orders and explored food may have changed while saving up for a plot.
+ const food=findReachableAutoNode(u,'f',30);
+ if(food){
+  u.tg=food.n;u.ct='f';u.p=food.route;u.pt=null;u.rp=1;u.ret=0;
+  return true;
+ }
+ // Keep the existing assignment unless a fresh farm placement actually works.
+ const order=u.o,target=u.tg,route=u.p;
+ if(tryAutomaticFarm(u))return true;
+ u.o=order;u.tg=target;u.p=route;u.autoFarmWaiting=1;
  return false;
 }
 

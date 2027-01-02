@@ -38,17 +38,30 @@
         const retrySafe = !cleanup && (method === 'GET' || path === '/messages/ack' && method === 'POST');
         for (let attempt = 0; ; attempt++) {
           if (!cleanup && !active()) throw Error('Session ended');
-          const response = relayRequest ? await relayRequest({ path, method, data, credential, signal: controller.signal }) : await root.fetch(base + path, {
-            method, redirect: 'error', credentials: 'omit', cache: 'no-store',
-            headers: { 'Content-Type': 'application/json', ...(credential ? { Authorization: 'Bearer ' + credential } : {}) },
-            ...(data === undefined ? {} : { body: JSON.stringify(data) }), signal: controller.signal
-          });
+          const inbox = !relayRequest && method === 'GET' && path === '/messages';
+          let response, result;
+          try {
+            response = relayRequest ? await relayRequest({ path, method, data, credential, signal: controller.signal }) : await root.fetch(base + path, {
+              method, redirect: 'error', credentials: 'omit', cache: 'no-store',
+              headers: { 'Content-Type': 'application/json', ...(credential ? { Authorization: 'Bearer ' + credential } : {}) },
+              ...(data === undefined ? {} : { body: JSON.stringify(data) }), signal: controller.signal
+            });
+            if (inbox && response.ok) result = await response.json();
+          } catch (error) {
+            // The relay retains unread envelopes until ACK. Retry only native
+            // inbox reads within the original deadline, never ambiguous writes.
+            if (!inbox ||
+                error?.name !== 'TypeError' || attempt >= 2 || !active() || controller.signal.aborted) throw error;
+            await new Promise(resolve => root.setTimeout(resolve, 100 * (attempt + 1)));
+            if (controller.signal.aborted) throw error;
+            continue;
+          }
           if (retrySafe && attempt < 2 && [502, 503, 504].includes(response.status)) {
             if (response.body) await response.body.cancel();
             continue;
           }
           if (!response.ok) throw Error('Relay request failed (' + response.status + ')');
-          const result = await response.json();
+          if (!inbox) result = await response.json();
           if (!cleanup && !active()) throw Error('Session ended');
           return result;
         }

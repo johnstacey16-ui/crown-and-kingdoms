@@ -387,17 +387,18 @@ test('interrupted shell updates preserve offline play and retry only unusable ar
 });
 
 test('Xbox Edge setup requires direct, fresh input and consumes the confirmation',()=>{
- for(const detection of ['none','adapter','user-agent']){
+ for(const detection of ['none','adapter','user-agent','uncertain']){
   for(const hardware of [false,true]){
    const nodes={},dialog={
+    appendChild(button){this.desktop=button},
     querySelector(key){return nodes[key]??={}},
     addEventListener(name,fn){this[name]=fn},
     showModal(){this.open=true},close(){this.open=false}
    };
    const buttons=[{},{},{}],controller={connected:true,index:0,id:'test',buttons};
    let connected=false,focused=true,frames=0,probes=0;
-   const ctx={unitCachePolicy:{xbox:detection!=='none',detection},cv:{focus(){}},
-    document:{getElementById:()=>dialog,hasFocus:()=>focused},
+   const ctx={unitCachePolicy:{xbox:['adapter','user-agent'].includes(detection),detection,offerSetup:detection==='uncertain'},cv:{focus(){}},
+    document:{getElementById:()=>dialog,hasFocus:()=>focused,createElement:()=>({addEventListener(name,fn){this[name]=fn}})},
     navigator:{getGamepads:()=>connected?[controller]:[]},
     battleRenderer(){probes++;return hardware?'hardware · Xbox':'unconfirmed'},
     mode:'title',recordGameFailure(e){throw e},prev:[],BM:{},pad:null,requestAnimationFrame(){},advance(){frames++}};
@@ -411,6 +412,15 @@ test('Xbox Edge setup requires direct, fresh input and consumes the confirmation
    ctx.frame(0);
    assert.equal(probes,detection==='user-agent'?1:0);
    if(detection==='none'){assert.equal(frames,1);assert.ok(!dialog.open);continue}
+   assert.equal(!!dialog.desktop,detection==='uncertain');
+   if(detection==='uncertain'&&hardware){
+    assert.equal(dialog.desktop.textContent,'Continue on PC');
+    dialog.desktop.click();
+    ctx.frame(1);
+    assert.equal(dialog.open,false);
+    assert.equal(frames,1);
+    continue;
+   }
    const auto=detection==='adapter'||hardware;
    assert.equal(!!nodes['#ck-setup-graphics']?.hidden,auto);
    let prevented=false;

@@ -4,6 +4,10 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 ## Lessons retained
 
+- 2027-01-02 `bdabdf6` — Test team sight on ranked units before and after promotion. Special sight paths can bypass allied bonuses.
+
+- 2027-01-02 `c76d72e` HTTP/Chromium — ACK duplicate frames after packet loss without stepping twice or resetting the progress deadline.
+
 - Share rules across simulation, UI, saves and AI. Use focused batch checks and reserve broader runs for risks and milestones. Verify all release gates on the release revision, including Chromium and Series S.
 
 - Verify original art, animation, offline fallback and multiplayer separately.
@@ -137,8 +141,6 @@ Count incoming occupants. Recheck danger.
 
 [Archived 1 January art lessons through White Feather Guard](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/35defb8a73e46537f387f0247d868c95467c4780/.github/skills/browser-rts-game-dev/references/journal.md): match painted references, preserve rendered palette, distinct native poses, impact timing and procedural failover.
 
-[Archived earlier art lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/18fc2c6cea62657db5679cd01968a1c82b5b4e24/.github/skills/browser-rts-game-dev/references/journal.md).
+[Archived January art lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/0b0e2daf7dbe1b7c6355a4dbebce56beeba985da/.github/skills/browser-rts-game-dev/references/journal.md).
 
-[Archived Jian, Liu Bei, Hearth and Blackwood lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/c931dd354c4eaee59f54f2833fa005edda123581/.github/skills/browser-rts-game-dev/references/journal.md).
-
-2027-01-02 · c931dd3 baseline: distinguish spear thrust, axe cut and bow release; keep actual projectile effects separate and protect full in-cell weapon silhouettes. Verify four-team tint and fallbacks.
+2027-01-02 · 0b0e2da: Preserve crew, horses and wheels; use vehicle scale limits.

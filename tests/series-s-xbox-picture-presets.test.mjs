@@ -794,6 +794,7 @@ test('Xbox cache detection does not infer a console from a desktop or unavailabl
   const {run,adapterStats}=game(false,edge,'',adapter);
   assert.equal(run('unitCachePolicy.ordinary'),false);
   assert.equal(run('unitCachePolicy.detection'),'none');
+  assert.equal(run('unitCachePolicy.offerSetup'),adapter===null||adapter.includes('Basic Render Driver'));
   assert.deepEqual(adapterStats,adapter===null?{probes:2,releases:0}:{probes:1,releases:1});
  }
  const xbox=game(false,'Mozilla/5.0 (Xbox; Xbox One) Edg/130','',null);
@@ -801,6 +802,8 @@ test('Xbox cache detection does not infer a console from a desktop or unavailabl
  assert.deepEqual(xbox.adapterStats,{probes:0,releases:0});
  const chrome=game(false,'Mozilla/5.0 Chrome/130','',null);
  assert.equal(chrome.run('unitCachePolicy.ordinary'),false);
+ assert.equal(chrome.run('unitCachePolicy.offerSetup'),false);
+ assert.equal(game(false,edge,'?xboxSetup=1','ANGLE (AMD, Radeon RX 6600)').run('unitCachePolicy.offerSetup'),true);
  assert.deepEqual(chrome.adapterStats,{probes:0,releases:0});
  assert.equal(chrome.run("xboxCacheDetection({userAgentData:{brands:[{brand:'Microsoft Edge'}]}},()=> 'hardware · ANGLE (Microsoft, SraKmd_arden)')"),'adapter');
 });

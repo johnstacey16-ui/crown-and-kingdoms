@@ -4,8 +4,8 @@
    Cross-origin Supabase traffic and non-GET requests are never intercepted. */
 'use strict';
 
-const ART_REVISION = '8a6633f59f39f26408e1cf97f9131eda6694d5f1ed9e871d33de27c5e443c95c';
-const CACHE_NAME = 'ck-shell-v376-painted-style-' + ART_REVISION;
+const ART_REVISION = '4bfffeb47e0c512cedb3529f6854dccac067fa5a826b0e5546cf7a344c364672';
+const CACHE_NAME = 'ck-shell-v388-painted-style-' + ART_REVISION;
 const CORE_ASSETS = [
   './assets/menu-portraits.webp',
   './assets/painted-motion-hulk.webp',
@@ -23,6 +23,42 @@ const CORE_ASSETS = [
   './assets/painted-motion-champi.webp',
   './assets/painted-motion-ibirapema.webp',
   './assets/painted-motion-guecha.webp',
+  './assets/painted-motion-immortal-bow.webp',
+  './assets/painted-motion-phalangite.webp',
+  './assets/painted-motion-rhomphaia.webp',
+  './assets/painted-motion-ror-club.webp',
+  './assets/painted-motion-ror-bow.webp',
+  './assets/painted-motion-ror-hoplite.webp',
+  './assets/painted-motion-ror-slinger.webp',
+  './assets/painted-motion-strategos.webp',
+  './assets/painted-motion-pattiyodha.webp',
+  './assets/painted-motion-polemarch.webp',
+  './assets/painted-motion-fire-lancer.webp',
+  './assets/painted-motion-grenadier.webp',
+  './assets/painted-motion-camel-archer.webp',
+  './assets/painted-motion-genitour.webp',
+  './assets/painted-motion-mounted-xbow.webp',
+  './assets/painted-motion-tiger-cav.webp',
+  './assets/painted-motion-xianbei.webp',
+  './assets/painted-motion-hei-guang.webp',
+  './assets/painted-motion-jarl.webp',
+  './assets/painted-motion-cao-cao.webp',
+  './assets/painted-motion-companion.webp',
+  './assets/painted-motion-missionary.webp',
+  './assets/painted-motion-ror-scout.webp',
+  './assets/painted-motion-ror-camel.webp',
+  './assets/painted-motion-war-chariot.webp',
+  './assets/painted-motion-pers-chariot.webp',
+  './assets/painted-motion-ror-chariot.webp',
+  './assets/painted-motion-hippeus.webp',
+  './assets/painted-motion-ror-cavalry.webp',
+  './assets/painted-motion-sun-jian.webp',
+  './assets/painted-motion-iron-pagoda.webp',
+  './assets/painted-motion-kona.webp',
+  './assets/painted-motion-bolas.webp',
+  './assets/painted-motion-karambit.webp',
+  './assets/painted-motion-hoplite.webp',
+  './assets/painted-motion-immortal.webp',
   './assets/painted-motion-jomsviking.webp',
   './assets/painted-motion-varangian.webp',
   './assets/painted-motion-fire-archer.webp',

@@ -18,7 +18,7 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 30 # Covers explicit one-off 28-mission verification; normal pushes remain quick.
+    timeout-minutes: 30
     steps:
       # A merged PR from the permanent development branch can be auto-deleted
       # by GitHub. Production PRs must use disposable release/* branches.
@@ -33,6 +33,8 @@ jobs:
           fi
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # PR merge parents or previous single push. Missing base selects all.
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -42,6 +44,10 @@ jobs:
       - name: Validate source, offline graph, civilizations, atlas and graphics
         run: node scripts/run-checks.mjs --quick
       - name: Check focused gameplay, controller and graphics regression contracts
+        # The isolated standalone gate already includes every focused file.
+        if: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/development' && contains(github.event.head_commit.message, '[verify-regression-files]')) }}
+        env:
+          CK_DIFF_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'unknown' }}
         run: node scripts/run-checks.mjs --focused
       # Mission-specific real simulations are opt-in, never a normal push cost.
       # Map each marker to one exact mission in the tested runner rather than duplicated CI steps.
@@ -50,9 +56,17 @@ jobs:
         env:
           CK_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: node scripts/verify-campaign-opt-ins.mjs
-      # Full campaign acceptance remains a separate, explicitly requested 28-mission gate.
-      - name: Verify all forty complete scripted campaign playthroughs (explicit opt-in only)
-        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[verify-campaign-matrix]')
+
+  campaign-acceptance:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[verify-campaign-matrix]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify all scripted campaign playthroughs
         run: node scripts/run-checks.mjs --campaigns
 
   # Explicit per-commit acceptance gates. They never run on routine pushes,
@@ -67,6 +81,8 @@ jobs:
         with:
           node-version: 22
       - name: Run every current standalone test in its own Node process
+        env:
+          CK_ISOLATED_WORKERS: 2
         run: node scripts/run-checks.mjs --regression-files
 
   seeded-ai-acceptance:
@@ -151,6 +167,7 @@ jobs:
       - name: Run complete battlefield and multiplayer-room browser checks
         run: node scripts/run-checks.mjs --browser
       - name: Verify Xbox controller and performance software contracts
+        if: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/development' && contains(github.event.head_commit.message, '[verify-regression-files]')) }}
         run: node scripts/run-checks.mjs --xbox-contracts
       - name: Save opted-in graphics review evidence
         if: always()

@@ -6,6 +6,8 @@ import {headlessGame} from '../tests/helpers/headless-game.mjs';
 const activePlayer=process.env.CK_PLAYER==='active';
 const seed=Number(process.env.CK_SEED??123456);
 const difficulty=Number(process.env.CK_DIFFICULTY??2);
+const mapType=Number(process.env.CK_MAP_TYPE??3);
+assert.ok(Number.isInteger(mapType)&&mapType>=0,'CK_MAP_TYPE must be a nonnegative map index');
 const reloadAt=Number(process.env.CK_RELOAD_AT??0);
 const maxSeconds=Number(process.env.CK_MAX_SECONDS??1800);
 const playerCiv=Number(process.env.CK_CIV??0),rivalCiv=Number(process.env.CK_RIVAL_CIV??1);
@@ -17,14 +19,16 @@ const {source,sandbox}=headlessGame();
 const context=vm.createContext(sandbox);
 vm.runInContext(source,context,{timeout:15000});
 assert.ok(Number.isInteger(playerCiv)&&Number.isInteger(rivalCiv)&&playerCiv>=0&&rivalCiv>=0&&playerCiv!==rivalCiv,'Distinct nonnegative civilization IDs required');
-sandbox.options={seed,difficulty,activePlayer,playerCiv,rivalCiv};
+sandbox.options={mapType,seed,difficulty,activePlayer,playerCiv,rivalCiv};
 vm.runInContext(`
 ${scriptedPlayer}
-restoreCampaignPrefs();cmp=null;seedOv=options.seed;kingdoms=2;msz=0;mt=3;mapLayout=0;
+restoreCampaignPrefs();cmp=null;seedOv=options.seed;kingdoms=2;msz=0;mt=options.mapType;mapLayout=0;
+if(!MT[mt])throw Error('Unknown skirmish map');
+globalThis.mapName=MT[mt].n;
 gameMode=0;startAge=0;startArmy=0;startRes=0;startVillagers=1;popLimit=200;
 diff=options.difficulty;aip=0;vm=0;civ=options.playerCiv;aiCiv=options.rivalCiv;if(isRomeCivilization(civ))startVillagers=0;if(!CIV[civ]||!CIV[aiCiv]||!sameCivilizationRuleset(civ,aiCiv))throw Error('Unknown or mixed ruleset civilizations');start();seedOv=null;aiCiv=-1;
 globalThis.snapshot=()=>({seconds:S.t,result:S.over,mode,reason:S.why||null,
- playerOrders:{...playerStats},projectiles:S.pj.length,age:[...S.age],teams:[0,1].map(t=>({team:t,resources:{...S.res[t]},
+ playerOrders:{...playerStats},projectiles:S.pj.length,age:[...S.age],rivalAgeSitesReady:S.age[1]<3&&ageRequirements(1).ready,teams:[0,1].map(t=>({team:t,resources:{...S.res[t]},
  units:S.us.filter(u=>u.t===t&&u.hp>0).length,
  villagers:S.us.filter(u=>u.t===t&&u.k==='vil'&&u.hp>0).length,
  buildings:S.bs.filter(b=>b.t===t&&b.hp>0).length,
@@ -38,7 +42,7 @@ globalThis.advance=seconds=>{for(let i=0;i<Math.round(seconds*30)&&!S.over;i++){
 globalThis.checkpoint=()=>{if(!saveG())throw Error('Save failed');return localStorage.getItem(skey(slot))};
 globalThis.restore=()=>loadG();
 `,context);
-console.log(JSON.stringify({type:'configuration',seed,difficulty,playerCiv,rivalCiv,opponent:'production AI, balanced personality',player:activePlayer?'scripted economy, production and combat orders':'passive; default starting gather orders only',map:'Open Plains (mt=3), smallest size',stepSeconds:1/30,reloadAt,node:process.version}));
+console.log(JSON.stringify({type:'configuration',seed,difficulty,playerCiv,rivalCiv,opponent:'production AI, balanced personality',player:activePlayer?'scripted economy, production and combat orders':'passive; default starting gather orders only',map:sandbox.mapName+' (mt='+mapType+'), smallest size',stepSeconds:1/30,reloadAt,node:process.version}));
 let state=sandbox.snapshot(),reloaded=false;
 console.log(JSON.stringify({type:'start',...state}));
 while(!state.result&&state.seconds<maxSeconds-1/60){
@@ -61,6 +65,6 @@ assert.equal(state.teams[state.result==='win'?1:0].townCentreHP,0,'Defeat follow
 assert.ok(state.age[1]>=1,'AI develops beyond the starting age');
 // In the active-player scenario the scripted player can win before the AI's
 // first coordinated raid. The passive scenario independently verifies AI waves.
-if(!activePlayer)assert.ok(state.teams[1].wave>0,'AI launches an attack against the passive kingdom');
+if(!activePlayer||state.result==='lose')assert.ok(state.teams[1].wave>0,'AI launches an attack before defeating the player');
 assert.ok(!reloadAt||reloaded,'Requested checkpoint was reached');
 console.log(JSON.stringify({type:'complete',seed,difficulty,reloaded,...state}));

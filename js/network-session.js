@@ -41,12 +41,16 @@
     const replica = sync.createFrameReplica({roster,mapSize,execute:apply});
     const receiver = delivery.createReceiver({roster,mapSize,replica,advance:step,maxBytes:900});
     function stop(reason = 'closed') {
+      // Preserve the first terminal cause through UI cleanup and late polls.
+      if (phase === 'failed' || phase === 'closed') return;
       phase = reason === 'closed' ? 'closed' : 'failed'; failure = reason;
       transport.close();
     }
     function current() {
       const live = transport.snapshot();
-      if (['closed','failed'].includes(phase) || live.phase !== 'ready' || live.matchId !== room.matchId)
+      if (['closed','failed'].includes(phase) || live.phase !== 'ready' || live.matchId !== room.matchId ||
+          live.team !== room.team || live.sid !== room.sid || live.members?.length !== 2 ||
+          roster.slots.some((slot,index)=>live.members[index]?.sid !== slot.sid))
         throw Error('Live room ended');
       if(deadline!==null&&now()>=deadline)throw Error('Peer response timed out');
     }
@@ -97,7 +101,11 @@
         const result=receiver.receive(payload.message,sid);
         if(!result.ok||hashes.get(payload.message.frame)!==payload.hash)throw Error('Frame replay or world hash mismatch');
         await transport.send('ack',{ack:result.ack,hash:payload.hash});
-        current();deadline=now()+timeoutMs;if(terminal)phase='finishing';return true;
+        current();
+        // Retry ACKs repair packet loss, but only a new verified frame is progress.
+        if(!result.duplicate)deadline=now()+timeoutMs;
+        if(terminal)phase='finishing';
+        return true;
       }
       if(room.team===0&&kind==='ack') {
         if(!exact(payload,['ack','hash'])||!exact(payload.ack,['v','frame','digest']))throw Error('Invalid frame receipt');
