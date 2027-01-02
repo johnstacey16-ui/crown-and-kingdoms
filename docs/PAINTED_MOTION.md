@@ -2,6 +2,10 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Karambit, Hoplite and Immortal · 2 January 2027
+
+Original Malay light hooked-blade infantry, Classical Greek bronze aspis-and-spear infantry and Persian woven shield and spear guard. Native 16 poses each, full weapon contact cell 12. Immortal first source had inconsistent weapons, then translucent alpha; corrected with original image generation and kept the original source checks. Distinct Elite, independent direction and death remain unpainted. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
 ## Jomsviking, Varangian Guard and Fire Archer · 2 January 2027
 
 Three distinct original base motion sheets: Danish mail-clad spear and shield, Varangian axe and shield, southern Chinese compact bow archer. Native alpha, eight movement and eight attack poses, observed contact/release 12. Separate torch/axe alternate throwing stances and volley effects, independent directions, Elite and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
