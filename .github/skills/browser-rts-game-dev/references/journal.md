@@ -144,3 +144,5 @@ Count incoming occupants. Recheck danger.
 [Archived January art lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/0b0e2daf7dbe1b7c6355a4dbebce56beeba985da/.github/skills/browser-rts-game-dev/references/journal.md).
 
 2027-01-02 · 0b0e2da: Preserve crew, horses and wheels; use vehicle scale limits.
+
+2027-01-02 · 3b46878 — Share siege eligibility across AI and combat. Test converted units.
