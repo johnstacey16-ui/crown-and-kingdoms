@@ -1,4 +1,4 @@
-/* Release-candidate check: same source tree; trigger opt-in test gates on this push.
+/* Release-candidate check: completed #433 snapshot, 40 campaigns and opt-in acceptance gates.
  * No expensive campaign, browser, or seeded checks run for ordinary commits.
  */
 /* Single cross-platform acceptance plan for local and GitHub-hosted checks.
