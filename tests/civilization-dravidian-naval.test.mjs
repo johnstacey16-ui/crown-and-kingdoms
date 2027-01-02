@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import {headlessGame} from './helpers/headless-game.mjs';
+import {researchScenario} from './helpers/ai-research.mjs';
+import {blacksmithArmorFixture,headlessGame} from './helpers/headless-game.mjs';
 
 function game(){
  const {source,sandbox}=headlessGame();
@@ -277,7 +278,9 @@ test('Imperial Thirisadai uses the real paid Dock queue and shared naval upgrade
  assert.equal(run('S.us.length'),0);
  run("upB(dock,1);globalThis.ship=S.us.find(u=>u.k==='thirisadai')");
  assert.deepEqual(copy(run,"[ship.hp,unitSpeed(ship),unitSight(ship),attackRange(ship),combatArmor(ship,'m'),combatArmor(ship,'p'),U.thirisadai.cd]"),[250,1.25,9,7,2,11,3.45]);
+ assert.equal(run('attackReload(ship)'),3.45,'pinned Thirisadai 1750 reload');
  run('S.tech[0].atkR2=1;S.tech[0].careening=1;S.tech[0].dryDock=1');
+ assert.equal(run('attackReload(ship)'),3.45);
  assert.deepEqual(copy(run,"[attackRange(ship),combatArmor(ship,'p'),unitSpeed(ship)]"),[10,13,1.25]);
  run("globalThis.univ=addB(0,'univ',33,21,true)");
  assert.equal(run("research(univ,'chem')"),true);
@@ -325,4 +328,61 @@ test('current-build saves retain Dravidian ships, charged Urumi state and resear
  assert.equal(run("S.us.some(u=>u.k==='urumi'&&u.urumiReadyAt===35)"),true);
  assert.deepEqual(copy(run,'[S.vs[30*W+27],S.vs[30*W+28]]'),[1,0]);
  assert.equal(run('S.tech[0].ut37p'),1);
+});
+
+test('fishing stops at exact capacity and leaves the excess in the shoal',()=>{
+ for(const [team,kind,limit] of [[0,'vil',25],[0,'fish',25],[1,'vil',10],[1,'fish',10]]){
+  const run=game();
+  run(`S.wt[21*W+50]=1;S.wt[21*W+49]=${kind==='fish'?1:0};
+   globalThis.node={netId:nextNetworkEntityId('n'),k:'f',x:50,y:21,s:1,amt:200,fi:1,shoreFish:1};
+   S.nodes.push(node);S.nd[21*W+50]=node;
+   globalThis.worker=addU(${team},'${kind}',49.5,21.5);
+   worker.o='g';worker.tg=node;worker.ct='f';worker.car=${limit}-.001;upU(worker,1/30)`);
+  assert.equal(run('worker.car'),limit,kind+' team '+team);
+  assert.equal(run('worker.ret'),1);
+  assert.ok(Math.abs(run('node.amt')-199.999)<1e-9);
+ }
+});
+
+test('peer Dock orders pay for a fishing ship and both capacity tiers without sharing personal bonuses',()=>{
+ const run=blacksmithArmorFixture(37);
+ run(`S.civ=[0,37];setDiplomacy(0,1,'ally');
+  globalThis.dock=addB(1,'dock',25,25,true);addB(0,'dock',40,25,true);
+  for(let y=20;y<33;y++)for(let x=19;x<25;x++)S.wt[y*W+x]=1;
+  globalThis.issue=(type,value,t=1)=>CK_GAME_COMMANDS.execute({type,value,entities:[dock.netId]},t,1)`);
+ assert.equal(run('capOf(0)'),15);
+ assert.equal(run("issue('train','fish',0)"),false);
+ assert.equal(run("issue('train','fish')"),true);
+ run("upB(dock,dock.q[0].t);globalThis.boat=S.us.find(u=>u.k==='fish')");
+ assert.equal(run('gatherCapacity(boat)'),25);
+ for(const [key,time,cap] of [['fishingLines',20,30],['gillnets',30,35]]){
+  assert.equal(run(`issue('research','${key}',0)`),false);
+  assert.equal(run(`issue('research','${key}')`),true);
+  assert.equal(run('gatherCapacity(boat)'),cap-5);
+  run(`upB(dock,${time})`);
+  assert.equal(run('gatherCapacity(boat)'),cap);
+ }
+ run(`globalThis.deep={netId:nextNetworkEntityId('n'),k:'f',x:22,y:21,s:1,amt:200,fi:1};
+  S.nodes.push(deep);S.nd[21*W+22]=deep;boat.x=21.5;boat.y=21.5;
+  globalThis.fishOrder=t=>CK_GAME_COMMANDS.execute({type:'gather',entities:[boat.netId],target:deep.netId},t,2)`);
+ assert.equal(run('fishOrder(0)'),false);
+ assert.equal(run('fishOrder(1)'),true);
+ run('boat.ct="f";boat.car=34.999;upU(boat,1/30)');
+ assert.equal(run('boat.car'),35);
+ assert.ok(Math.abs(run('deep.amt')-199.999)<1e-9);
+ assert.equal(run('S.res[1].w'),9700);
+ assert.equal(run('S.res[1].f'),9850);
+ assert.equal(run("gatherCapacity(addU(0,'fish',22,23))"),10);
+ run("setDiplomacy(0,1,'enemy')");
+ assert.equal(run('capOf(0)'),10);
+ assert.ok(run("saveG(false,'netfish')&&loadG(false,'netfish')"));
+ assert.equal(run("gatherCapacity(S.us.find(u=>u.t===1&&u.k==='fish'))"),35);
+ assert.equal(run('capOf(1)'),15);
+ assert.equal(run("S.us.find(u=>u.t===1&&u.k==='fish').car"),35);
+});
+
+test('Dravidian AI researches Fishing Lines with working boats',()=>{
+ const run=researchScenario('dock',['fishingLines','gillnets'],37);
+ run("for(let i=0;i<3;i++)addU(1,'fish',20+i,20);plan()");
+ assert.equal(run('producer.rs?.k'),'fishingLines');
 });
