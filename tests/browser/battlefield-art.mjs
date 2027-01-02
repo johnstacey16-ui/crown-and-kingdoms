@@ -412,6 +412,8 @@ try{
  assert.equal(contact.fallbacks,expected.length);
  // Exercise every audited fallback in both facings, all four teams, states,
  // and four poses. Isolated transparent layers rule out background pixels.
+ // Keep a meaningful forced procedural check even after every base is painted.
+ const fallbackKinds=[...new Set([...missing,'rorCatapultShip','rorFireShip','rorScoutShip'])];
  const fallbackAudit=await page.evaluate(kinds=>{
   const c=document.createElement('canvas');c.width=256;c.height=192;
   const g=c.getContext('2d'),before=CK_SIM_SYNC.worldCheckpoint(S,1).hash;
@@ -425,10 +427,10 @@ try{
    count++;
   }
   return {count,unchanged:before===CK_SIM_SYNC.worldCheckpoint(S,1).hash};
- },missing);
- assert.equal(fallbackAudit.count,missing.length*4*4*4*2);
+ },fallbackKinds);
+ assert.equal(fallbackAudit.count,fallbackKinds.length*4*4*4*2);
  assert.equal(fallbackAudit.unchanged,true);
- console.log('Original procedural fallback audit (native painted sheets still pending):',JSON.stringify({kinds:missing,...fallbackAudit}));
+ console.log('Original procedural fallback audit (including final ships):',JSON.stringify({kinds:fallbackKinds,...fallbackAudit}));
  assert.equal(contact.unchanged,true);
  await page.setViewportSize({width:1320,height:1450});
  await page.locator('#extended-art').screenshot({path:output+'/extended-art.png'});
