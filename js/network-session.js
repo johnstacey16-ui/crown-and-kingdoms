@@ -97,7 +97,11 @@
         const result=receiver.receive(payload.message,sid);
         if(!result.ok||hashes.get(payload.message.frame)!==payload.hash)throw Error('Frame replay or world hash mismatch');
         await transport.send('ack',{ack:result.ack,hash:payload.hash});
-        current();deadline=now()+timeoutMs;if(terminal)phase='finishing';return true;
+        current();
+        // Retry ACKs repair packet loss, but only a new verified frame is progress.
+        if(!result.duplicate)deadline=now()+timeoutMs;
+        if(terminal)phase='finishing';
+        return true;
       }
       if(room.team===0&&kind==='ack') {
         if(!exact(payload,['ack','hash'])||!exact(payload.ack,['v','frame','digest']))throw Error('Invalid frame receipt');
