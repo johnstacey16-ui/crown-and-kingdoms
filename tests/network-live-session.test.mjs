@@ -609,3 +609,36 @@ test('a valid repeated frame gets an ACK but cannot extend a stalled guest sessi
   assert.equal(p.guestLive.snapshot().failure,'Peer response timed out');
   assert.equal(p.guestGame.testHash(),hash);
 });
+
+test('lost HTTP inbox response recovers a paid order once and stops on persistent loss',async t=>{
+  const p=await livePair(t);
+  await p.hostLive.begin();await p.cycle();await p.cycle();
+  const game=p.guestGame,original=game.fetch,room=p.guest.snapshot();
+  assert.equal(p.guestLive.submit({type:'train',entities:[game.testTeam(1).tc],value:'vil'}).ok,true);
+  await p.cycle();
+  let reads=0;
+  game.fetch=async(url,init)=>{
+    const response=await original(url,init);
+    if(url.endsWith('/messages')&&init.method==='GET'&&++reads===1){
+      await response.arrayBuffer(); // Server delivered the batch, client never saw it.
+      return {ok:true,status:200,json:async()=>{throw new TypeError('body reset')}};
+    }
+    return response;
+  };
+  await p.cycle();
+  assert.equal(reads,2);
+  for(let i=0;i<6;i++)await p.cycle();
+  assert.deepEqual(p.guest.snapshot(),room);
+  assert.equal(game.testTeam(1).queue,1);
+  assert.equal(p.guestLive.snapshot().lastResult.ok,true);
+  const hash=game.testHash();
+  reads=0;
+  game.fetch=async(url,init)=>{
+    if(url.endsWith('/messages')&&init.method==='GET'){reads++;throw new TypeError('offline')}
+    return original(url,init);
+  };
+  await assert.rejects(p.guestLive.pump(),/offline/);
+  assert.equal(reads,3);
+  assert.equal(p.guestLive.snapshot().phase,'failed');
+  assert.equal(game.testHash(),hash);
+});
