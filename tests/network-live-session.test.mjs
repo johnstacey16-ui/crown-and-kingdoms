@@ -402,8 +402,8 @@ test('live driver shares concurrent polls and closing prevents further simulatio
   assert.equal(p.hostLive.snapshot().phase,'closed');
 });
 
-test('DOM preview runs after verification and routes the guest training button to team one', async t=>{
-  const {host,guest,hostGame,guestGame}=await pair(t);host.close();guest.close();
+async function paidRoom(t,options){
+  const {host,guest,hostGame,guestGame}=await pair(t,options);host.close();guest.close();
   hostGame.testPreviewDefaults();
   vm.runInContext('aiCiv=35',hostGame);
   const hd=attachDOM(hostGame),gd=attachDOM(guestGame);
@@ -424,6 +424,31 @@ test('DOM preview runs after verification and routes the guest training button t
   await eventually(()=>!gd.button('Train villager').disabled);
   gd.button('Train villager').click();
   await eventually(()=>hostGame.testTeam(1).queue===1&&guestGame.testTeam(1).queue===1);
+  return {hd,gd,hostGame,guestGame};
+}
+
+for(const fault of ['expiry','mismatch'])test('both seats visibly stop after '+fault,async t=>{
+  let now=Date.now();
+  const {hd,gd,hostGame,guestGame}=await paidRoom(t,{now:()=>now});
+  if(fault==='expiry')now+=3600000;
+  else guestGame.testChangeFood();
+  await eventually(()=>[hd,gd].every(d=>/Match ended/.test(d.status().textContent)));
+  if(fault==='mismatch')assert.match(gd.status().textContent,/worlds did not match/);
+  for(const [d,game] of [[hd,hostGame],[gd,guestGame]]){
+    assert.match(d.status().textContent,/cannot resume.*fresh invitation/);
+    assert.equal(d.input().value,'');
+    assert.equal(d.active(),d.button('Leave setup'));
+    assert.equal(d.button('Train villager').disabled,true);
+    const hash=game.testHash();
+    d.button('Train villager').click();
+    await new Promise(resolve=>setTimeout(resolve,75));
+    assert.equal(game.testHash(),hash);
+    assert.equal(game.testTeam(1).queue,1);
+  }
+});
+
+test('DOM preview runs after verification and routes the guest training button to team one', async t=>{
+  const {hd,gd,hostGame,guestGame}=await paidRoom(t);
   assert.equal(hostGame.testTeam(0).queue,0);assert.equal(guestGame.testTeam(0).queue,0);
   assert.ok(hostGame.testWorld().time>0);
   assert.equal(hostGame.testWorld().mode,'multiplayer');
