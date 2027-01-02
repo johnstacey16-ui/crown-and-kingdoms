@@ -385,3 +385,72 @@ test('interrupted shell updates preserve offline play and retry only unusable ar
  for(const [path,body] of [['/?resume','code read'],['/engine.js','code read'],['/change.webp','new'],['/same.webp','same'],['/keep.webp','keep']])
   assert.equal(await (await candidate('fetch',path)).text(),body);
 });
+
+test('Xbox Edge setup requires direct, fresh input and consumes the confirmation',()=>{
+ for(const detection of ['none','adapter','user-agent']){
+  for(const hardware of [false,true]){
+   const nodes={},dialog={
+    querySelector(key){return nodes[key]??={}},
+    addEventListener(name,fn){this[name]=fn},
+    showModal(){this.open=true},close(){this.open=false}
+   };
+   const buttons=[{},{},{}],controller={connected:true,index:0,id:'test',buttons};
+   let connected=false,focused=true,frames=0,probes=0;
+   const ctx={unitCachePolicy:{xbox:detection!=='none',detection},cv:{focus(){}},
+    document:{getElementById:()=>dialog,hasFocus:()=>focused},
+    navigator:{getGamepads:()=>connected?[controller]:[]},
+    battleRenderer(){probes++;return hardware?'hardware · Xbox':'unconfirmed'},
+    mode:'title',recordGameFailure(e){throw e},prev:[],BM:{},pad:null,requestAnimationFrame(){},advance(){frames++}};
+   runInNewContext([
+    input.slice(input.indexOf('let padNeedsNeutral='),input.indexOf('const ax=')),
+    input.slice(input.indexOf('function quarantineGamepadInput()'),input.indexOf('// Edge may hide')),
+    engineSource.slice(engineSource.indexOf('function frame2(now)'),engineSource.indexOf("if(typeof battleReportView==='function'",engineSource.indexOf('function frame2(now)')))+'advance();}',
+    engineSource.slice(engineSource.indexOf('function frame(now)'),engineSource.indexOf('let lastAutoSaveAt=')),
+    engineSource.slice(engineSource.indexOf('function openXboxSetup()'),engineSource.indexOf('let xboxSetup=openXboxSetup();')+'let xboxSetup=openXboxSetup();'.length)
+   ].join('\n'),ctx);
+   ctx.frame(0);
+   assert.equal(probes,detection==='user-agent'?1:0);
+   if(detection==='none'){assert.equal(frames,1);assert.ok(!dialog.open);continue}
+   const auto=detection==='adapter'||hardware;
+   assert.equal(!!nodes['#ck-setup-graphics']?.hidden,auto);
+   let prevented=false;
+   dialog.cancel({preventDefault(){prevented=true}});
+   assert.ok(prevented);
+   connected=true;
+   buttons[0].pressed=true;
+   ctx.frame(1);
+   buttons[0].pressed=false;
+   ctx.frame(2);
+   connected=false;
+   ctx.frame(3);
+   connected=true;
+   ctx.frame(4);
+   focused=false;
+   buttons[0].pressed=true;
+   ctx.frame(5);
+   assert.equal(frames,0);
+   assert.ok(dialog.open);
+   focused=true;
+   buttons[0].pressed=false;
+   ctx.frame(6);
+   buttons[0].pressed=true;
+   ctx.frame(7);
+   if(!auto){
+    assert.ok(dialog.open);
+    assert.match(nodes['#ck-setup-help'].textContent,/Controller input received/);
+    buttons[0].pressed=false;
+    buttons[2].pressed=true;
+    ctx.frame(8);
+   }
+   assert.equal(dialog.open,false);
+   assert.equal(frames,0);
+   ctx.readPad();
+   assert.ok(!ctx.E.some(Boolean));
+   ctx.frame(9);
+   assert.equal(frames,1);
+  }
+ }
+ assert.match(engineSource,/addEventListener\('keydown',e=>\{\s*if\(xboxSetup\)return/);
+ for(const label of ['Use game controls','Hardware Acceleration','Use graphics acceleration when available','System and performance','Most searched'])
+  assert.ok(html.includes(label));
+});

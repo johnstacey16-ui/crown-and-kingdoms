@@ -134,6 +134,7 @@ function exitGameError(){
  menu=place=null;CK_ERR=null;acc=0;
 }
 function frame2(now){
+ if(typeof xboxSetup==='function'&&mode!=='error'){last=now;xboxSetup();return}
  if(typeof battleReportView==='function'){battleReportView(now);last=now;return}
  const timing=!!perfHud,loopStart=timing?performance.now():0,rafMs=Math.max(0,now-last);
  if(typeof finishBattleSample==='function'&&(battleTiming.pending||battleTiming.last))
@@ -255,6 +256,7 @@ fetch('./assets/atlas-manifest.json',{cache:'no-cache'})
 document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause()});addEventListener('blur',autoPause);
 desktopInput.install();
 addEventListener('keydown',e=>{
+ if(xboxSetup)return;
  if(e.target?.closest?.('.ck-room-overlay,input,textarea,select,[contenteditable]')||e.isComposing)return;
  if(mode==='play'){desktopInput.keydown(e);return}
  if(mode==='multiplayer')return;
@@ -279,6 +281,41 @@ addEventListener('error',e=>{recordAsyncGameFailure(e?.error||new Error(e?.messa
 addEventListener('unhandledrejection',e=>{if(recordAsyncGameFailure(e?.reason||new Error('Unhandled promise rejection')))e.preventDefault?.()});
 setInterval(()=>{try{aTick()}catch(e){if(!recordAsyncGameFailure(e))console.error('[Crown & Kingdoms] Audio tick error',e)}},120);
 ['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,()=>{if(aInit()&&AC.state==='suspended')AC.resume().catch(()=>{})},{passive:true}));
+// Edge exposes controller events and renderer evidence, not its settings UI.
+function openXboxSetup(){
+ if(typeof unitCachePolicy==='undefined'||!unitCachePolicy.xbox)return null;
+ const dialog=document.getElementById('ck-xbox-setup');
+ if(!dialog?.showModal)return null;
+ const help=dialog.querySelector('#ck-setup-help');
+ const hardware=unitCachePolicy.detection==='adapter'||battleRenderer().startsWith('hardware · ');
+ if(hardware){
+  dialog.querySelector('#ck-setup-graphics').hidden=true;
+  dialog.querySelector('#ck-setup-pad').textContent='Game controls';
+ }
+ const confirm='Edge hides the graphics switch. Once it’s green, press X on your controller to confirm and play.';
+ help.textContent=hardware?'Xbox graphics detected. Press A on your controller to play.':confirm;
+ dialog.addEventListener('cancel',event=>event.preventDefault());
+ dialog.showModal();
+ return ()=>{
+  if(document.hidden||!document.hasFocus())return;
+  readPad();
+  if(!pad||gpErr)return;
+  if(padNeedsNeutral){
+   const hint=hardware?'Release the button, then press A to play.':'Release the button. '+confirm;
+   if(help.textContent!==hint)help.textContent=hint;
+   return;
+  }
+  if(!(hardware?ER[0]:ER[2])){
+   if(!hardware&&ER[0])help.textContent='Controller input received. '+confirm;
+   return;
+  }
+  quarantineGamepadInput();
+  xboxSetup=null;
+  dialog.close();
+  cv.focus();
+ };
+}
+let xboxSetup=openXboxSetup();
 requestAnimationFrame(frame);
 
 installCanvasRecovery(cv);installCanvasRecovery(hudCanvas);

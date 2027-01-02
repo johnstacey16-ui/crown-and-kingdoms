@@ -123,3 +123,25 @@ canvas:focus-visible {
 
 .ck-room-tree { max-width: 680px; }
 .ck-room-tree p { white-space: pre-line; line-height: 1.6; }
+
+/* Xbox Edge preflight. The native modal keeps the game canvas inert. */
+#ck-xbox-setup {
+  box-sizing: border-box;
+  width: min(92vw, 54em);
+  max-height: 92vh;
+  margin: auto;
+  padding: 1.2em 1.6em;
+  border: 2px solid var(--ck-brand-brass);
+  border-radius: .65em;
+  background: linear-gradient(140deg, #1d3040, #0e1722 72%);
+  color: var(--ck-text-primary);
+  font: clamp(15px, min(2vw, 2.8vh), 32px)/1.35 system-ui, sans-serif;
+  box-shadow: 0 1em 4em #0009;
+}
+#ck-xbox-setup::backdrop { background: #070e19ed; }
+#ck-xbox-setup .ck-setup-kicker { color: var(--ck-brand-brass); font-size: .8em; letter-spacing: .12em; text-transform: uppercase; }
+#ck-xbox-setup h1 { margin: .12em 0 .35em; font: bold 1.8em Georgia, serif; color: var(--ck-brand-cream); }
+#ck-xbox-setup h2 { margin: 0; font-size: 1.08em; color: var(--ck-brand-gold); }
+#ck-xbox-setup section { border-top: 1px solid #ffffff38; padding: .65em 0; }
+#ck-xbox-setup p { margin: .32em 0; }
+#ck-setup-help { padding: .65em .9em; background: #203e38; border-left: .22em solid #87deae; font-weight: 600; }
