@@ -283,11 +283,28 @@ setInterval(()=>{try{aTick()}catch(e){if(!recordAsyncGameFailure(e))console.erro
 ['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,()=>{if(aInit()&&AC.state==='suspended')AC.resume().catch(()=>{})},{passive:true}));
 // Edge exposes controller events and renderer evidence, not its settings UI.
 function openXboxSetup(){
- if(typeof unitCachePolicy==='undefined'||!unitCachePolicy.xbox)return null;
+ if(typeof unitCachePolicy==='undefined'||(!unitCachePolicy.xbox&&!unitCachePolicy.offerSetup))return null;
  const dialog=document.getElementById('ck-xbox-setup');
  if(!dialog?.showModal)return null;
  const help=dialog.querySelector('#ck-setup-help');
- const hardware=unitCachePolicy.detection==='adapter'||battleRenderer().startsWith('hardware · ');
+ const hardware=unitCachePolicy.detection==='adapter'||(unitCachePolicy.xbox&&battleRenderer().startsWith('hardware · '));
+ function finish(){
+  quarantineGamepadInput();
+  xboxSetup=null;
+  dialog.close();
+  cv.focus();
+ }
+ if(!unitCachePolicy.xbox){
+  dialog.querySelector('#ck-setup-title').textContent='Playing on Xbox?';
+  const desktop=document.createElement('button');
+  desktop.type='button';
+  desktop.textContent='Continue on PC';
+  desktop.addEventListener('click',finish);
+  dialog.appendChild(desktop);
+  // Avoid mapping a browsing-mode Enter directly to the PC button.
+  dialog.querySelector('#ck-setup-title').tabIndex=-1;
+  dialog.querySelector('#ck-setup-title').autofocus=true;
+ }
  if(hardware){
   dialog.querySelector('#ck-setup-graphics').hidden=true;
   dialog.querySelector('#ck-setup-pad').textContent='Game controls';
@@ -309,10 +326,7 @@ function openXboxSetup(){
    if(!hardware&&ER[0])help.textContent='Controller input received. '+confirm;
    return;
   }
-  quarantineGamepadInput();
-  xboxSetup=null;
-  dialog.close();
-  cv.focus();
+  finish();
  };
 }
 let xboxSetup=openXboxSetup();
