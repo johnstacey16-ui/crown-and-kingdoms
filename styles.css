@@ -145,3 +145,15 @@ canvas:focus-visible {
 #ck-xbox-setup section { border-top: 1px solid #ffffff38; padding: .65em 0; }
 #ck-xbox-setup p { margin: .32em 0; }
 #ck-setup-help { padding: .65em .9em; background: #203e38; border-left: .22em solid #87deae; font-weight: 600; }
+
+#ck-xbox-setup button {
+  margin-top: .65em;
+  padding: .4em 1em;
+  color: var(--ck-text-primary);
+  background: var(--ck-surface-elevated);
+  border: 1px solid var(--ck-brand-brass);
+  border-radius: .35em;
+  font: inherit;
+  cursor: pointer;
+}
+#ck-xbox-setup button:focus-visible { outline: 3px solid var(--ck-brand-gold); }
