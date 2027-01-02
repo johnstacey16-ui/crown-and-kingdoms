@@ -648,6 +648,33 @@
       "motion": "Independently animate eight walk phases; row smoothly then release a clearly readable deck arrow in eight attack phases.",
       "reference": "assets/painted-motion-gal.webp",
       "sourceActionFrame": 11
+    },
+    {
+      "kind": "fire",
+      "batch": 7,
+      "identity": "Broad timber galley with bronze animal-head prow and a decorative fire emblem.",
+      "equipment": "Cream and deep cobalt sail, visible crew, synchronized oars and ornamental bronze fittings.",
+      "motion": "Eight rowing poses; crew leans and settles through eight action poses. Effects remain separate.",
+      "reference": "assets/painted-motion-ror-fire-ship.webp",
+      "sourceActionFrame": 11
+    },
+    {
+      "kind": "demo",
+      "batch": 7,
+      "identity": "Compact shallow-water boat, distinct from the broad warship silhouettes.",
+      "equipment": "Triangular cream-and-blue sail, sealed decorative barrels, oars and cobalt pennants.",
+      "motion": "Eight rowing poses; crew shifts into a forward gesture and recovers. Effects remain separate.",
+      "reference": "assets/painted-motion-caravel.webp",
+      "sourceActionFrame": 10
+    },
+    {
+      "kind": "cgal",
+      "batch": 7,
+      "identity": "Broad medieval sailing hull with tall timber fighting decks and decorated bronze fittings.",
+      "equipment": "Striped cream-and-cobalt sail, blue crew and carved wooden rail. Fictional cannon silhouettes only.",
+      "motion": "Eight rocking travel and eight crew action/recovery poses. Detached effects remain separate.",
+      "reference": "assets/painted-motion-hulk.webp",
+      "sourceActionFrame": 11
     }
   ]
 }

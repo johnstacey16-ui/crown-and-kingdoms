@@ -134,7 +134,7 @@ test('missing motion sheets fall through to the original painted poses',()=>{
  const run=fixture(),base=pack.atlases.find(a=>a.id==='painted-forces');run(`regAtlas('base',{},${JSON.stringify(base.meta)})`);
  assert.equal(run("assetFrame('knight',1,1,0,0).animated"),false);
  assert.equal(run("assetFrame('knight',1,1,0,0).painted"),true);
- for(const kind of ['jan','genoa','plumed','gbeto','chuko','hcan','camel','mamel','mgd','cata','conq','boyar','tarkan','huszar','fish','gal','fire','demo','cgal','trn','cog','cart','king','eled','ele','ram','bomb','treb','mang','scor','wagon'])assert.equal(run(`assetFrame('${kind}',0,1,0,0).animated`),false);
+ for(const kind of ['jan','genoa','plumed','gbeto','chuko','hcan','camel','mamel','mgd','cata','conq','boyar','tarkan','huszar','fish','gal','trn','cog','cart','king','eled','ele','ram','bomb','treb','mang','scor','wagon'])assert.equal(run(`assetFrame('${kind}',0,1,0,0).animated`),false);
 });
 
 test('stopping retains visual facing while solo rendering leaves the entity untouched',()=>{
@@ -145,7 +145,7 @@ test('stopping retains visual facing while solo rendering leaves the entity unto
 });
 
 test('every motion kind has a single ready pose at the same body scale as its walk cycle',()=>{
- const kinds=['mil','knight','vil','arc','xbow','spear','scout','skirm','mon','axe','lbow','woad','bers','saml','tk','huskarl','jaguar','kamayuk','shotel','jan','genoa','plumed','gbeto','chuko','hcan','camel','mamel','mgd','cata','conq','boyar','tarkan','huszar','fish','gal','trn','cog','cart','king','eled','ele','ram','bomb','treb','mang','scor','wagon','eagle','cavarch','rattan','composite','serjeant','obuch','legionary','footkonnik','flemish','warpriest','konnik','keshik','leitis','urumi','chakram','centurion','monaspa','coust','winged','kipchak','steppe','arambai','shrivamsha','camelscout','flamecamel','ratha','rathaM','batele','orgun','husswagon','houfnice','turtle','caravel','thirisadai','ballistaEle','hulk','petard','siegeTower','slinger','ghulam','condottiero','longship','dromon','rorElephant','sannahya','whiteFeather','eagleScout','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal','immortalBow','phalangite','rhomphaia','rorClub','rorBow','rorHoplite','rorSlinger','strategos','pattiyodha','polemarch','fireLancer','grenadier','camelArcher','genitour','mountedXbow','tigerCav','xianbei','heiGuang','jarl','kona','bolas','caoCao','sunJian','ironPagoda','companion','hippeus','rorCavalry','missionary','rorScout','rorCamel','warChariot','persChariot','rorChariot','rorChariotArcher','mountedTreb','tractionTreb','rocketCart','rorBallista','rorStoneThrower','louChuan','catapultGalleon','lembos','rorCatapultShip','rorFireShip','rorScoutShip'];
+ const kinds=['mil','knight','vil','arc','xbow','spear','scout','skirm','mon','axe','lbow','woad','bers','saml','tk','huskarl','jaguar','kamayuk','shotel','jan','genoa','plumed','gbeto','chuko','hcan','camel','mamel','mgd','cata','conq','boyar','tarkan','huszar','fish','gal','trn','cog','cart','king','eled','ele','ram','bomb','treb','mang','scor','wagon','eagle','cavarch','rattan','composite','serjeant','obuch','legionary','footkonnik','flemish','warpriest','konnik','keshik','leitis','urumi','chakram','centurion','monaspa','coust','winged','kipchak','steppe','arambai','shrivamsha','camelscout','flamecamel','ratha','rathaM','batele','orgun','husswagon','houfnice','turtle','caravel','thirisadai','ballistaEle','hulk','petard','siegeTower','slinger','ghulam','condottiero','longship','dromon','rorElephant','sannahya','whiteFeather','eagleScout','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal','immortalBow','phalangite','rhomphaia','rorClub','rorBow','rorHoplite','rorSlinger','strategos','pattiyodha','polemarch','fireLancer','grenadier','camelArcher','genitour','mountedXbow','tigerCav','xianbei','heiGuang','jarl','kona','bolas','caoCao','sunJian','ironPagoda','companion','hippeus','rorCavalry','missionary','rorScout','rorCamel','warChariot','persChariot','rorChariot','rorChariotArcher','mountedTreb','tractionTreb','rocketCart','rorBallista','rorStoneThrower','louChuan','catapultGalleon','lembos','rorCatapultShip','rorFireShip','rorScoutShip','fire','demo','cgal'];
  assert.equal(pack.atlases.filter(a=>a.meta.motion&&!a.meta.elite).length,kinds.length);
  assert.equal(pack.atlases.filter(a=>a.meta.elite).length,45,'Elite sheets are inventoried separately from base units');
  for(const kind of kinds){const a=pack.atlases.find(a=>a.id==='painted-motion-'+kind);
@@ -216,7 +216,7 @@ test('ship and trade cart sheets fit the existing vehicle envelopes without chan
  const run=fixture();
  for(const atlas of pack.atlases)run(`regAtlas(${JSON.stringify(atlas.id)}, {}, ${JSON.stringify(atlas.meta)})`);
  for(const kind of ['fish','gal','fire','demo','cgal','trn','cog','cart','turtle','caravel','thirisadai']){
-  const base=['fire','demo','cgal'].includes(kind)?'gal':kind;
+  const base=kind;
    const a=pack.atlases.find(a=>a.id==='painted-motion-'+base).meta.anims[base+'/walk/0'];
   const width=kind==='cart'?86:104,height=kind==='cart'?60:48;
   assert.ok(a.frames.every(f=>f.w*a.scale<=width+1e-8));

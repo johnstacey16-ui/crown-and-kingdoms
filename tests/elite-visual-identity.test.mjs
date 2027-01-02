@@ -306,3 +306,21 @@ test('Chinese Dragon Ship rank is visible to host and peer with original procedu
  run("S.tech[0]={warHulk:1};globalThis.unranked=getMap().units.find(e=>e.kind==='fire')");
  assert.equal(run('unranked.pose.dragonShip'),undefined);assert.equal(run('unranked.label'),'Fire Ship');
 });
+
+test('distinct naval base sheets render on host and peer, preserving researched and missing-art fallback',()=>{
+ const run=rankFixture(),pack=JSON.parse(readFileSync(new URL('../assets/atlas-manifest.json',import.meta.url)));
+ run("globalThis.painted=[];globalThis.hulls=[];globalThis.marks=[];const drawShip=paintUnit;paintUnit=(...args)=>{hulls.push([args[1],args[5]]);return drawShip(...args)};drawPaintedTroop=(...args)=>painted.push(args[8]);drawNavalClassMark=(...args)=>marks.push(args[1]);");
+ for(const [kind,civ,tech,rank] of [['fire',10,{warHulk:1,carrack:1},3],['demo',4,{demolitionShip:1},2],['cgal',4,{eliteCgal:1},2]]){
+  const atlas=pack.atlases.find(a=>a.id==='painted-motion-'+kind);
+  run(`regAtlas(${JSON.stringify(atlas.id)},{},${JSON.stringify(atlas.meta)});S.civ[0]=${civ};S.tech[0]={};globalThis.ship=addU(0,'${kind}',20,20);globalThis.drawBoth=()=>{drawUnit(ship,new Set());renderPeer.drawEntity(getMap().units.find(e=>e.id===ship.netId),10,10,'#246',false)};painted=[];hulls=[];marks=[];drawBoth()`);
+  assert.deepEqual(JSON.parse(run('JSON.stringify(painted)')),[kind,kind],kind+' native base host and peer');
+  assert.equal(run('hulls.length'),0);
+  assert.equal(run('marks.length'),0,'native silhouette needs no duplicate class marker');
+  run(`S.tech[0]=${JSON.stringify(tech)};painted=[];hulls=[];drawBoth()`);
+  assert.equal(run('painted.length'),0,kind+' upgraded hull retains separate fallback');
+  assert.deepEqual(JSON.parse(run('JSON.stringify(hulls)')),[[kind,rank],[kind,rank]]);
+  run(`S.tech[0]={};ASSET.atl['painted-motion-${kind}'].ok=false;painted=[];hulls=[];drawBoth()`);
+  assert.equal(run('painted.length'),0);
+  assert.equal(run('hulls.length'),2,kind+' missing artwork retains procedural hull');
+ }
+});

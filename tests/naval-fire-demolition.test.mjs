@@ -107,17 +107,24 @@ test('AI classifies new combat ships and uses capped Fire/Demolition naval count
  assert.deepEqual(planTraining({...dock,options:['demo'],queued:Array(3).fill('demo')}).orders,[]);
 });
 
-test('both new ships resolve all four team-state painted poses through explicit Galley aliases',()=>{
+test('Fire and Demolition Ships resolve their own four-team painted poses',()=>{
  const assets=readFileSync(new URL('../js/assets.js',import.meta.url),'utf8');
- assert.match(assets,/SHIP_ART_FALLBACK=Object.freeze\(\{fire:'gal',demo:'gal',cgal:'gal'\}\)/);
  const {source,sandbox}=headlessGame();
  vm.runInNewContext(source+'\n'+assets+'\n'+'globalThis.testAlias=code=>eval(code);',sandbox,{timeout:15000});
  const run=code=>sandbox.testAlias(code);
  const pack=JSON.parse(readFileSync(new URL('../assets/atlas-manifest.json',import.meta.url),'utf8'));
  for(const a of pack.atlases)run(`regAtlas(${JSON.stringify(a.id)},{},${JSON.stringify(a.meta)})`);
- for(const kind of ['fire','demo'])for(let team=0;team<4;team++)for(let state=0;state<4;state++){
-  assert.equal(run(`hasReadyAssetPose('${kind}',${team},${state})`),true);
-  assert.ok(run(`assetFrame('${kind}',${team},${state},0,.1)`));
+ for(const kind of ['fire', 'demo']){
+  const atlas=pack.atlases.find(a=>a.id==='painted-motion-'+kind);
+  assert.ok(atlas,kind+' owns a dedicated atlas');
+  for(let team=0;team<4;team++)for(let state=0;state<4;state++){
+   assert.equal(run(`hasReadyAssetPose('${kind}',${team},${state})`),true);
+   const action=['idle','walk','attack','work'][state];
+   assert.equal(run(`JSON.stringify(assetFrame('${kind}',${team},${state},0,0,0,0).sourceFrame)`),JSON.stringify(atlas.meta.anims[kind+'/'+action+'/'+team].frames[0]));
+  }
+  run(`ASSET.atl['painted-motion-${kind}'].ok=false`);
+  assert.equal(run(`hasReadyAssetPose('${kind}',0,1)`),false,'missing native asset cannot resolve the Galley');
+  assert.equal(run(`assetFrame('${kind}',0,1,0,0)`),null);
  }
 });
 
