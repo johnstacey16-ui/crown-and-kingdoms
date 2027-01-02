@@ -2,6 +2,10 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Antiquity Clubman, Bowman and Hoplite · 2 January 2027
+
+Original generic Bronze/Iron Age infantry: hide-shield Clubman, simple cloth-and-wood Bowman, older linen-armoured Hoplite. Sixteen distinct native poses each, observed cell 12 contact/release. Original procedural fallback and compact painted menu portraits retained. Separate technology rank artwork, directions and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
 ## Immortal Archer, Phalangite and Rhomphaia · 2 January 2027
 
 Original ancient Persian bow guard with faction-consistent attire, Macedonian small-shield long-pike infantry and Thracian raider with distinctive curved long-handled blade. Native 16 poses each; full weapon within cell, observed contact/release index 12, original procedural fallback. Individual Elite, independent direction and death states remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).

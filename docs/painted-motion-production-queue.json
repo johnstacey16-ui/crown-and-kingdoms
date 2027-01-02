@@ -301,16 +301,6 @@
       "reference": "assets/painted-motion-scor.webp"
     },
     {
-      "kind": "rorBow",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient Bowman with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use simple wooden bow, cloth tunic, wooden quiver; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; draw and release an arrow before returning to the walking pose in eight attack phases.",
-      "reference": "assets/painted-motion-arc.webp"
-    },
-    {
       "kind": "rorCamel",
       "batch": 7,
       "state": "pending-generation",
@@ -361,16 +351,6 @@
       "reference": "assets/painted-motion-knight.webp"
     },
     {
-      "kind": "rorClub",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient Clubman with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use wooden club and hide shield set; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; swing the raised club with a shield-led recovery in eight attack phases.",
-      "reference": "assets/painted-motion-mil.webp"
-    },
-    {
       "kind": "rorFireShip",
       "batch": 7,
       "state": "pending-generation",
@@ -379,16 +359,6 @@
       "equipment": "Use oared galley with bronze fittings and an incendiary thrower; use restrained original team-color fabric or fittings.",
       "motion": "Independently animate eight walk phases; row in deliberate rhythm before a short forward deck attack in eight attack phases.",
       "reference": "assets/painted-motion-gal.webp"
-    },
-    {
-      "kind": "rorHoplite",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient Hoplite with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use bronze helmet, round aspis, linen armour and long spear; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; walk with shield forward, plant feet and thrust the spear in eight attack phases.",
-      "reference": "assets/painted-motion-spear.webp"
     },
     {
       "kind": "rorScout",
@@ -690,6 +660,33 @@
       "equipment": "Curved rhomphaia with full blade silhouette, leather belt, woven cloak and small shield.",
       "motion": "Fast lightweight footsteps and broad two-handed attack swing, then recover.",
       "reference": "assets/painted-motion-mil.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "rorClub",
+      "batch": 7,
+      "identity": "Original ancient Clubman with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use wooden club and hide shield set; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; swing the raised club with a shield-led recovery in eight attack phases.",
+      "reference": "assets/painted-motion-mil.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "rorBow",
+      "batch": 7,
+      "identity": "Original ancient Bowman with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use simple wooden bow, cloth tunic, wooden quiver; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; draw and release an arrow before returning to the walking pose in eight attack phases.",
+      "reference": "assets/painted-motion-arc.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "rorHoplite",
+      "batch": 7,
+      "identity": "Original ancient Hoplite with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use bronze helmet, round aspis, linen armour and long spear; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; walk with shield forward, plant feet and thrust the spear in eight attack phases.",
+      "reference": "assets/painted-motion-spear.webp",
       "sourceActionFrame": 12
     }
   ]
