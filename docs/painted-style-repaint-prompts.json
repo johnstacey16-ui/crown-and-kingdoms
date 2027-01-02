@@ -130,6 +130,16 @@
       "observedImpactCell": 12,
       "firstPassGeneratedSha256": "09bd2329c956797415a7810fc71436707b53fa3da8980415bb87f51783cab87b",
       "paletteCorrectionReason": "Initial native alpha and pose source passed but the actual four-team canvas failed the visible-pixel floor. Built-in edit increased cobalt shield field, patterned waist panel and shoulder cloth while preserving the war pick, costume and contact timing. Existing tint floor unchanged."
+    },
+    {
+      "kind": "jian",
+      "reference": "assets/painted-motion-mil.webp",
+      "additionalReference": "assets/painted-motion-liao-dao.webp",
+      "generatedSha256": "6f2a5601f28090ddbeefda77cb22189e3ca70663d4a5506b9805e825bda69057",
+      "importSha256": "6f2a5601f28090ddbeefda77cb22189e3ca70663d4a5506b9805e825bda69057",
+      "promptSuffix": "Create a production-ready original hand-painted medieval historical RTS sprite sheet, matching the attached game-owned reference art closely: detailed painterly texture, natural realistic anatomy, warm upper-left light, three-quarter isometric raised viewpoint, brown leather and aged metal, rich non-neon cobalt blue team-colour field. Native 1536x1024 landscape true transparent alpha background, exactly 4 columns x 4 rows of 384x256 cells, all 16 figures completely isolated with generous safety margin, full body and weapon, consistent body size and feet anchor on each cell. No borders, text, checkerboard, terrain, effects, or detached elements. Same character and equipment always facing right and slightly toward camera. First 8 figures sequential distinct alternating walk cycle; bottom 8 figures sword attack (ready, windup, raised, descending, clear strike contact in row 4 column 1, follow through, recovery, guarded). Each pose unique and visibly different. Strong saturated cobalt blue panels throughout every pose for actual four-team recolour. No copied commercial art or cartoony 3D. Subject: Chinese Jian infantry swordsman, a practical dark iron helmet, layered bronze/iron lamellar armor, broad tall oblong wooden shield with prominent cobalt blue painted face and plain brass edging, straight double-edged sword, strongly cobalt coat beneath the armor. Shield remains intact through this base animation; separate broken-shield variant future. Distinguish plainly from Liao Dao's curved saber, round shield and plume. The militia and Liao Dao references establish painted scale and motion.",
+      "transparentBackgroundRequested": true,
+      "observedImpactCell": 12
     }
   ],
   "commonPrompts": {

@@ -2,6 +2,10 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Jian · 2 January 2027
+
+Original Chinese shielded swordsman, native 16 poses, intact shield and full straight sword, cobalt team field. Separate broken-shield and Liu Bei sheets remain pending; no hardware claim.
+
 ## Liao Dao and Temple Guard · 2 January 2027
 
 Distinct Khitan lamellar swordsman and Muisca temple defender use native painted sheets based on the existing White Feather and Guecha style references: eight walking and eight attack poses each, observed contact cell 12. Native alpha, compact menu portraits, team tint and original rank/fallback are retained. Independent directions, dedicated Elite and death sheets remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
