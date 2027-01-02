@@ -1,7 +1,7 @@
 {
   "scope": "All currently implemented graphics categories; future gameplay/DLC additions require new art coverage",
   "complete": false,
-  "atlases": 207,
+  "atlases": 210,
   "units": [
     {
       "kind": "vil",
@@ -627,9 +627,9 @@
     {
       "kind": "warChariot",
       "name": "War Chariot",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
@@ -1212,9 +1212,9 @@
     {
       "kind": "rorChariot",
       "name": "Chariot",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
@@ -1329,9 +1329,9 @@
     {
       "kind": "persChariot",
       "name": "Persian War Chariot",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
@@ -2134,8 +2134,8 @@
     {
       "category": "Unit animation",
       "state": "partial",
-      "evidence": "142 of 157 kinds have painted multi-frame movement/activity art",
-      "remaining": "15 kinds, independent directions, work variants and dedicated death sheets"
+      "evidence": "145 of 157 kinds have painted multi-frame movement/activity art",
+      "remaining": "12 kinds, independent directions, work variants and dedicated death sheets"
     },
     {
       "category": "Elite unit visuals",

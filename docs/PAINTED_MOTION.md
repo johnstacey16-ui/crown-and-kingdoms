@@ -2,6 +2,10 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## War Chariot, Persian Chariot and Antiquity Chariot · 2 January 2027
+
+Three distinct original historical vehicles: Shu repeating crossbow turret, Persian scythed chariot and Antiquity spear chariot. Eight rolling and eight attack poses each, complete vehicles, crew and mounts; separate vehicle scale and timing contracts. Existing projectiles, combat rules and procedural fallback remain unchanged. Distinct alternate stances, ranks, independent directions and death states remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
 ## Missionary, Antiquity Scout and Camel Rider · 2 January 2027
 
 Original Spanish donkey-mounted monk, early light horse scout and desert camel cavalry. Eight native walking and eight action poses each; healing and conversion remain simulation-owned, without detached effects. Existing procedural menu fallback geometry remains available if art is missing. Rank upgrades, independent directions and death states remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
