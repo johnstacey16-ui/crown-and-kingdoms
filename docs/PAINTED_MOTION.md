@@ -2,6 +2,10 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Jarl, Kona, Bolas Rider · 2 January 2027
+
+Original northern and Mapuche mounted warriors, 8+8 native poses, observed contact/release recorded. Throwing projectiles drawn by existing simulation; the original procedural fallback stays available. Separate Elite, directions, death and work remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
 ## Tiger Cavalry, Xianbei Raider, Hei Guang Cavalry · 2 January 2027
 
 Distinct original Chinese and steppe mounted warriors, native 8+8 poses, contact/release frame recorded, consistent mounted height and movement timing. Dedicated Elite, veterancy, separate directions and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).

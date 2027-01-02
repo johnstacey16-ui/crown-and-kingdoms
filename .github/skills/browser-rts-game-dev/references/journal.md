@@ -139,6 +139,6 @@ Count incoming occupants. Recheck danger.
 
 [Archived 1 January art lessons through White Feather Guard](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/35defb8a73e46537f387f0247d868c95467c4780/.github/skills/browser-rts-game-dev/references/journal.md): match painted references, preserve rendered palette, distinct native poses, impact timing and procedural failover.
 
-[Archived January art lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/5d7612d3b715ed2e973c57dbd9c5afb36f31e353/.github/skills/browser-rts-game-dev/references/journal.md).
+[Archived January art lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/611688bf9c4de3bbf542bfc45024572209e5b5fd/.github/skills/browser-rts-game-dev/references/journal.md).
 
-2027-01-02 · 5d7612d: East Asian cavalry, distinct design and observed contact; preserve multipart alpha, mounted scale, four team hues.
+2027-01-02 · 611688b: Jarl and Mapuche cavalry; projectiles remain separate from painted mounted release; retain complete silhouette and palette.
