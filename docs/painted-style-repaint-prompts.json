@@ -173,6 +173,44 @@
       "promptSuffix": "Native 1536 x 1024 RGBA game asset: exactly sixteen separate original realistic historical hand-painted RTS character cutouts arranged in 4 columns x 4 rows, cell 384 x 256, same raised isometric three-quarter view facing right, matching attached game-owned transparent sprites, realistic anatomy, rich aged material texture, warm upper-left light. Real fully transparent background with alpha=0 around every figure, not a painted checkerboard or translucent haze, no shadows or backdrops. The figures must have complete heads, feet and weapons with margin within their own cells. 8 DISTINCT alternating left-right walk phases in first 2 rows; 8 distinct ready, windup, attack contact at index 12 (first cell of last row), follow-through and recovery poses in last 2 rows. Strong saturated royal cobalt-blue cloth or shield panels in ALL 16 figures for team recolour. Preserve costume identity and realistic scale, no toy 3D or cartoon, no labels or effects. TUPI Blackwood Archer: Indigenous South American warrior, forest-green feathered cloth, golden ochre headband and small feathers, large cobalt blue woven shoulder sash and waist wrap visible from this angle in every pose, warm natural skin, dark wooden long bow, woven quiver, bare lower legs and cloth sandals. No European metal armor. Eight nimble clear steps; draw, nock, full tension in row 3 col 4, release at row 4 col 1 with empty hand open, follow through and recover. Keep bow completely in cell, no detached projectile. Match attached indigenous painted Guecha surface and archer motion structure.",
       "transparentBackgroundRequested": true,
       "observedImpactCell": 12
+    },
+    {
+      "kind": "jomsviking",
+      "reference": "assets/painted-motion-jian.webp",
+      "additionalReferences": [
+        "assets/painted-motion-hearth.webp",
+        "assets/painted-motion-white-feather.webp"
+      ],
+      "generatedSha256": "3385fc0012483883e74d302c40ecdb2bcd7fb9a938a96be34a250fccac42826b",
+      "importSha256": "3385fc0012483883e74d302c40ecdb2bcd7fb9a938a96be34a250fccac42826b",
+      "promptSuffix": "Native 1536×1024 RGBA game asset, exactly 16 separate original realistic historical hand-painted RTS character cutouts arranged in 4 columns x 4 rows of 384×256 cells. Same raised isometric three-quarter right-facing viewpoint and full body scale as attached game-owned transparent sprites, natural anatomy, richly textured old material, warm upper-left light. Actual fully transparent alpha=0 surrounding all sprites, no painted background/haze/checkerboard or terrain. All heads, feet, entire weapons remain inside cells with margin. First 8 visibly DISTINCT alternating walk poses; last 8 attack preparation, full impact at index 12 (first in last row), follow-through and recovery. Large contiguous saturated deep royal cobalt blue shield or blue cloth fields in every pose, with restrained trim, not slate/desaturated blue, for team tint. Preserve design and equipment. No toy plastic, 3D, cartoon, labels or detached effects. Original Danish Jomsviking infantry in weathered iron mail hauberk, beard, open-faced iron nasal helmet with a narrow eye guard, dark slate wool tunic under armor, broad round wooden iron-rimmed shield with a dominant royal cobalt blue painted field and small ochre knot border, blue shoulder cloth. Long straight spear with small steel point, guard forward. Eight distinct shielded strides, then level spear thrust forward at index 12, recovery. Keep whole spear in cells by angling diagonally and reducing overall size if necessary. No sword, no torch in base motion; future separate stance. Different costume from Hearth Troop; same painterly style.",
+      "transparentBackgroundRequested": true,
+      "observedImpactCell": 12
+    },
+    {
+      "kind": "varangian",
+      "reference": "assets/painted-motion-hearth.webp",
+      "additionalReferences": [
+        "assets/painted-motion-bers.webp",
+        "assets/painted-motion-jian.webp"
+      ],
+      "generatedSha256": "c928c3d79cd4e68c6e2b5df42cf32043dbea6de7806fa45b7086291f1044e4fc",
+      "importSha256": "c928c3d79cd4e68c6e2b5df42cf32043dbea6de7806fa45b7086291f1044e4fc",
+      "promptSuffix": "Native 1536×1024 RGBA game asset, exactly 16 separate original realistic historical hand-painted RTS character cutouts arranged in 4 columns x 4 rows of 384×256 cells. Same raised isometric three-quarter right-facing viewpoint and full body scale as attached game-owned transparent sprites, natural anatomy, richly textured old material, warm upper-left light. Actual fully transparent alpha=0 surrounding all sprites, no painted background/haze/checkerboard or terrain. All heads, feet, entire weapons remain inside cells with margin. First 8 visibly DISTINCT alternating walk poses; last 8 attack preparation, full impact at index 12 (first in last row), follow-through and recovery. Large contiguous saturated deep royal cobalt blue shield or blue cloth fields in every pose, with restrained trim, not slate/desaturated blue, for team tint. Preserve design and equipment. No toy plastic, 3D, cartoon, labels or detached effects. Original Varangian guard: tall broad mail-clad soldier in iron lamellar/mail coat, tapered conical helmet with nose guard, dark teal tunic and russet cloak, broad round aged iron-rimmed wooden shield with saturated cobalt blue field and cobalt tabard. A sturdy long hafted crescent-blade axe, not spear or sword, securely held in one hand with shield in other. Axe head and handle entire in each pose. Measured alternating steps, axe raised above shoulder then low diagonal axe strike at index 12 and guarded recovery. Match Hearth Troop and Berserker surface but design distinct noble northern guard.",
+      "transparentBackgroundRequested": true,
+      "observedImpactCell": 12
+    },
+    {
+      "kind": "fireArcher",
+      "reference": "assets/painted-motion-blackwood.webp",
+      "additionalReferences": [
+        "assets/painted-motion-jian.webp"
+      ],
+      "generatedSha256": "67e127f0e01e29d8fbdfbb69c0c8faf3ea8f4acacb4c08196c978347cf26ba3e",
+      "importSha256": "67e127f0e01e29d8fbdfbb69c0c8faf3ea8f4acacb4c08196c978347cf26ba3e",
+      "promptSuffix": "Native 1536×1024 RGBA game asset, exactly 16 separate original realistic historical hand-painted RTS character cutouts arranged in 4 columns x 4 rows of 384×256 cells. Same raised isometric three-quarter right-facing viewpoint and full body scale as attached game-owned transparent sprites, natural anatomy, richly textured old material, warm upper-left light. Actual fully transparent alpha=0 surrounding all sprites, no painted background/haze/checkerboard or terrain. All heads, feet, entire weapons remain inside cells with margin. First 8 visibly DISTINCT alternating walk poses; last 8 attack preparation, full impact at index 12 (first in last row), follow-through and recovery. Large contiguous saturated deep royal cobalt blue shield or blue cloth fields in every pose, with restrained trim, not slate/desaturated blue, for team tint. Preserve design and equipment. No toy plastic, 3D, cartoon, labels or detached effects. Original Wu southern Chinese light fire archer. Narrow dark tied-up hair under simple cloth headband, pale tan and russet layered tunic, short quilted shoulder guard, large saturated cobalt blue sash and skirt panels in EVERY pose, wrapped charcoal leggings and cloth boots. Compact lacquered recurved painted wooden bow, quiver tied at back, thin bronze head arrow. Eight light alternating walk phases, then nock, draw, raised bow, release at index 12 with open hand and bow still held, recover. A tiny bright amber ember only on a nocked arrow tip if connected; no flying arrows, flames, explosion or detached particles, projectile rendered separately. Match the Blackwood bow sequence but historically distinct Chinese equipment, face and cloth.",
+      "transparentBackgroundRequested": true,
+      "observedImpactCell": 12
     }
   ],
   "commonPrompts": {

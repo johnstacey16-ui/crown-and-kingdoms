@@ -2,6 +2,10 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Jomsviking, Varangian Guard and Fire Archer · 2 January 2027
+
+Three distinct original base motion sheets: Danish mail-clad spear and shield, Varangian axe and shield, southern Chinese compact bow archer. Native alpha, eight movement and eight attack poses, observed contact/release 12. Separate torch/axe alternate throwing stances and volley effects, independent directions, Elite and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
 ## Liu Bei, Hearth Troop and Blackwood Archer · 2 January 2027
 
 Three original native 16-pose sheets in the approved painted style: Shu noble with embroidered robes and straight sword, Saxon mail-and-round-shield defender, Tupi archer in forest-green feathers with a woven blue sash. True transparent source, contact/release cell 12. Dedicated healing, javelin throwing, Elite, independent directions and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
