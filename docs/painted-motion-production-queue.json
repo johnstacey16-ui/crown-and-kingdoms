@@ -41,16 +41,6 @@
       "reference": "assets/painted-motion-dromon.webp"
     },
     {
-      "kind": "rocketCart",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural fallback available.",
-      "identity": "Compact timber cart with a sloping bank of lacquered rocket tubes.",
-      "equipment": "Brass braces, iron wheels and vermilion projectile tips.",
-      "motion": "Turn the wheels on the march and rock the frame back as the rack fires.",
-      "reference": "assets/painted-motion-scor.webp"
-    },
-    {
       "kind": "lembos",
       "batch": 7,
       "state": "pending-generation",
@@ -59,16 +49,6 @@
       "equipment": "Full hull and pointed bow, oars in sync, flag and horizontal waterline anchor.",
       "motion": "Smooth rocking travel and close-quarters ram attack, with hull and oars intact.",
       "reference": "assets/painted-motion-gal.webp"
-    },
-    {
-      "kind": "rorBallista",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient Ballista with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use timber torsion frame, spoked wheels and bronze-tipped bolt; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; roll forward then release a horizontal bolt from the drawstring in eight attack phases.",
-      "reference": "assets/painted-motion-scor.webp"
     },
     {
       "kind": "rorCatapultShip",
@@ -99,16 +79,6 @@
       "equipment": "Use light oared wooden galley with forward bow and archer; use restrained original team-color fabric or fittings.",
       "motion": "Independently animate eight walk phases; row smoothly then release a clearly readable deck arrow in eight attack phases.",
       "reference": "assets/painted-motion-gal.webp"
-    },
-    {
-      "kind": "rorStoneThrower",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient Stone Thrower with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use timber frame, twisted rope tension and stone throwing arm; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; roll forward then release a swinging stone arm with visible recovery in eight attack phases.",
-      "reference": "assets/painted-motion-mang.webp"
     }
   ],
   "completedBaseSheets": [
@@ -657,6 +627,33 @@
       "equipment": "Broad timber chassis, wheels, rope accents and a stylized deck-mounted arm with game-safe silhouette.",
       "motion": "Move with visible wheel rotation, arm draws and releases, then settles; retain consistent wheel anchor.",
       "reference": "assets/painted-motion-treb.webp",
+      "sourceActionFrame": 11
+    },
+    {
+      "kind": "rocketCart",
+      "batch": 5,
+      "identity": "Compact timber cart with a sloping bank of lacquered rocket tubes.",
+      "equipment": "Brass braces, iron wheels and vermilion projectile tips.",
+      "motion": "Turn the wheels on the march and rock the frame back as the rack fires.",
+      "reference": "assets/painted-motion-scor.webp",
+      "sourceActionFrame": 10
+    },
+    {
+      "kind": "rorBallista",
+      "batch": 7,
+      "identity": "Original ancient Ballista with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use timber torsion frame, spoked wheels and bronze-tipped bolt; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; roll forward then release a horizontal bolt from the drawstring in eight attack phases.",
+      "reference": "assets/painted-motion-scor.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "rorStoneThrower",
+      "batch": 7,
+      "identity": "Original ancient Stone Thrower with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use timber frame, twisted rope tension and stone throwing arm; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; roll forward then release a swinging stone arm with visible recovery in eight attack phases.",
+      "reference": "assets/painted-motion-mang.webp",
       "sourceActionFrame": 11
     }
   ]
