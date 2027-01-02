@@ -2,6 +2,10 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Liao Dao and Temple Guard · 2 January 2027
+
+Distinct Khitan lamellar swordsman and Muisca temple defender use native painted sheets based on the existing White Feather and Guecha style references: eight walking and eight attack poses each, observed contact cell 12. Native alpha, compact menu portraits, team tint and original rank/fallback are retained. Independent directions, dedicated Elite and death sheets remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
 ## Ibirapema and Guecha · 1 January 2027
 
 Original Tupi club warrior and Muisca javelin warrior match the game-owned Champi and Skirmisher style references. Each has eight walking and eight attack poses (source contact/release cell 12); Ibirapema alpha was corrected without substituting procedural artwork. Team tints and original fallback are retained. Separate Elite, independent directions and death sheets remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).

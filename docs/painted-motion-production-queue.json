@@ -91,16 +91,6 @@
       "reference": "assets/painted-motion-treb.webp"
     },
     {
-      "kind": "liaoDao",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural heavy infantry available.",
-      "identity": "Liao infantry in layered lamellar armor, warm russet cloth and distinctive long curved sword.",
-      "equipment": "A broad iron sword, sturdy lamellar armor, small shield and fabric belt with woven edging.",
-      "motion": "A deliberate weighted walk, a substantial sideward sword cut, guarded stance and return to balance.",
-      "reference": "assets/painted-motion-tk.webp"
-    },
-    {
       "kind": "mountedTreb",
       "batch": 5,
       "state": "pending-generation",
@@ -179,16 +169,6 @@
       "equipment": "Long dark wooden bow, woven light quiver and cloth sandals.",
       "motion": "Short nimble steps and rapid bow draw, release the arrow and recover to a guarded stance.",
       "reference": "assets/painted-motion-arc.webp"
-    },
-    {
-      "kind": "templeGuard",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural temple guard and war pick available.",
-      "identity": "Muisca temple defender in a green-grey tunic, woven gold shoulder cloth and protective headband.",
-      "equipment": "Long wooden war pick with bronze-coloured hammer head, shield and reinforced textile panels.",
-      "motion": "Firm guarded steps, raise and swing the long pick into a decisive strike, then regain guard.",
-      "reference": "assets/painted-motion-tk.webp"
     },
     {
       "kind": "catapultGalleon",
@@ -705,6 +685,24 @@
       "equipment": "Light throwing javelins, woven-pattern round shield and simple cloth sandals.",
       "motion": "Alternate quick short steps, take a throwing stance, release a javelin and return to balance.",
       "reference": "assets/painted-motion-skirm.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "liaoDao",
+      "batch": 5,
+      "identity": "Liao infantry in layered lamellar armor, warm russet cloth and distinctive long curved sword.",
+      "equipment": "A broad iron sword, sturdy lamellar armor, small shield and fabric belt with woven edging.",
+      "motion": "A deliberate weighted walk, a substantial sideward sword cut, guarded stance and return to balance.",
+      "reference": "assets/painted-motion-tk.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "templeGuard",
+      "batch": 5,
+      "identity": "Muisca temple defender in a green-grey tunic, woven gold shoulder cloth and protective headband.",
+      "equipment": "Long wooden war pick with bronze-coloured hammer head, shield and reinforced textile panels.",
+      "motion": "Firm guarded steps, raise and swing the long pick into a decisive strike, then regain guard.",
+      "reference": "assets/painted-motion-tk.webp",
       "sourceActionFrame": 12
     }
   ]
