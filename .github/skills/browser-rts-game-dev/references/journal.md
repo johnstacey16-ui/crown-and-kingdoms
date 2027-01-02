@@ -137,6 +137,6 @@ Count incoming occupants. Recheck danger.
 
 [Archived 1 January art lessons through White Feather Guard](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/35defb8a73e46537f387f0247d868c95467c4780/.github/skills/browser-rts-game-dev/references/journal.md): match painted references, preserve rendered palette, distinct native poses, impact timing and procedural failover.
 
-[Archived January artwork lessons through Jomsviking, Varangian and Fire Archer](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/61997556344b7945672bd593024c0f6503b54a97/.github/skills/browser-rts-game-dev/references/journal.md).
+[Archived January artwork lessons through Karambit, Hoplite and Immortal](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/94d3160762964d5021442930516271fedd08f183/.github/skills/browser-rts-game-dev/references/journal.md).
 
-2027-01-02 · adaeaf6 baseline: compare original Classical armour versus medieval and distinguish small Malay blade. Check spear consistency in every walking pose, reject art with faint alpha; use corrected approved native source.
+2027-01-02 · b6356ed baseline: coordinated ancient Persian bow guard, Macedonian pike and Thracian curved blade; preserve complete long weapons and original team fields. Use change-aware test selection while retaining actual browser and art integrity gates.

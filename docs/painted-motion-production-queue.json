@@ -221,16 +221,6 @@
       "reference": "assets/painted-motion-knight.webp"
     },
     {
-      "kind": "immortalBow",
-      "batch": 6,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Classical preview available.",
-      "identity": "Persian guard with same equipment and distinct bow stance. Distinct Classical-era silhouette distinguishable from the medieval roster.",
-      "equipment": "Composite bow, quiver, layered cloth and team sash. Preserve full equipment and original team-colour cloth in every pose.",
-      "motion": "Walking and drawn-bow release, recover to ready. Keep the footfall or vehicle anchor identical across all sixteen frames.",
-      "reference": "assets/painted-motion-arc.webp"
-    },
-    {
       "kind": "persChariot",
       "batch": 6,
       "state": "pending-generation",
@@ -271,16 +261,6 @@
       "reference": "assets/painted-motion-mil.webp"
     },
     {
-      "kind": "phalangite",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural classical preview available.",
-      "identity": "Macedonian pike infantry with long sarissa and small round shield, visually distinct from Hoplite.",
-      "equipment": "Long two-handed pike, layered bronze armour, helmet and original team-coloured cloth.",
-      "motion": "Measured advance, lowered pike thrust and precise recovery; keep entire pike in frame.",
-      "reference": "assets/painted-motion-spear.webp"
-    },
-    {
       "kind": "companion",
       "batch": 7,
       "state": "pending-generation",
@@ -289,16 +269,6 @@
       "equipment": "Long cavalry lance, decorated cloak and shield, original team saddle cloth and reins.",
       "motion": "Controlled mounted stride, powerful forward charge impact and balanced recovery.",
       "reference": "assets/painted-motion-knight.webp"
-    },
-    {
-      "kind": "rhomphaia",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural classical preview available.",
-      "identity": "Thracian raider with light cloak and distinctive curved long-handled blade.",
-      "equipment": "Curved rhomphaia with full blade silhouette, leather belt, woven cloak and small shield.",
-      "motion": "Fast lightweight footsteps and broad two-handed attack swing, then recover.",
-      "reference": "assets/painted-motion-mil.webp"
     },
     {
       "kind": "pattiyodha",
@@ -693,6 +663,33 @@
       "equipment": "Tall spear, wicker-faced shield, cloth cap and team sash. Preserve full equipment and original team-colour cloth in every pose.",
       "motion": "Measured step, thrust, recover shield. Keep the footfall or vehicle anchor identical across all sixteen frames.",
       "reference": "assets/painted-motion-spear.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "immortalBow",
+      "batch": 6,
+      "identity": "Persian guard with same equipment and distinct bow stance. Distinct Classical-era silhouette distinguishable from the medieval roster.",
+      "equipment": "Composite bow, quiver, layered cloth and team sash. Preserve full equipment and original team-colour cloth in every pose.",
+      "motion": "Walking and drawn-bow release, recover to ready. Keep the footfall or vehicle anchor identical across all sixteen frames.",
+      "reference": "assets/painted-motion-arc.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "phalangite",
+      "batch": 7,
+      "identity": "Macedonian pike infantry with long sarissa and small round shield, visually distinct from Hoplite.",
+      "equipment": "Long two-handed pike, layered bronze armour, helmet and original team-coloured cloth.",
+      "motion": "Measured advance, lowered pike thrust and precise recovery; keep entire pike in frame.",
+      "reference": "assets/painted-motion-spear.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "rhomphaia",
+      "batch": 7,
+      "identity": "Thracian raider with light cloak and distinctive curved long-handled blade.",
+      "equipment": "Curved rhomphaia with full blade silhouette, leather belt, woven cloak and small shield.",
+      "motion": "Fast lightweight footsteps and broad two-handed attack swing, then recover.",
+      "reference": "assets/painted-motion-mil.webp",
       "sourceActionFrame": 12
     }
   ]

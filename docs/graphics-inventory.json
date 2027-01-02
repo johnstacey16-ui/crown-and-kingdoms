@@ -1,7 +1,7 @@
 {
   "scope": "All currently implemented graphics categories; future gameplay/DLC additions require new art coverage",
   "complete": false,
-  "atlases": 177,
+  "atlases": 180,
   "units": [
     {
       "kind": "vil",
@@ -1320,9 +1320,9 @@
     {
       "kind": "immortalBow",
       "name": "Immortal (Bow)",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
@@ -1365,9 +1365,9 @@
     {
       "kind": "phalangite",
       "name": "Phalangite",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
@@ -1383,9 +1383,9 @@
     {
       "kind": "rhomphaia",
       "name": "Rhomphaia Warrior",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
@@ -2134,8 +2134,8 @@
     {
       "category": "Unit animation",
       "state": "partial",
-      "evidence": "112 of 157 kinds have painted multi-frame movement/activity art",
-      "remaining": "45 kinds, independent directions, work variants and dedicated death sheets"
+      "evidence": "115 of 157 kinds have painted multi-frame movement/activity art",
+      "remaining": "42 kinds, independent directions, work variants and dedicated death sheets"
     },
     {
       "category": "Elite unit visuals",
