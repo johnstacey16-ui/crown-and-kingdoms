@@ -4,6 +4,8 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 ## Lessons retained
 
+- 2027-01-02 `c76d72e` HTTP/Chromium — ACK duplicate frames after packet loss without stepping twice or resetting the progress deadline.
+
 - Share rules across simulation, UI, saves and AI. Use focused batch checks and reserve broader runs for risks and milestones. Verify all release gates on the release revision, including Chromium and Series S.
 
 - Verify original art, animation, offline fallback and multiplayer separately.
