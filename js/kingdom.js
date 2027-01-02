@@ -996,8 +996,8 @@ const CIV_BLACKSMITH_RESEARCH=Object.freeze({
 const BLACKSMITH_RESEARCH_KEYS=Object.freeze({armI:'i',armR:'r',armC:'c'});
 /* Infantry armour Tier II/III: SiegeEngineers aoe2techtree build 185872,
  * data/data.json blob c4f7da961e82a8231b1ba49459949c4d6e479bc8.
- * Chain Mail 76 (c), Plate Mail 77 (p). Each represented civ has Chain,
- * but Khmer, Hindustanis, Huns, Goths and Magyars lack Plate Mail.
+ * Chain Mail 76 (c), Plate Mail 77 (p). Tatars lack both tiers.
+ * An empty string denies both, while an absent entry has no override.
  * This is independent of existing Scale Mail 74 in CIV_BLACKSMITH_RESEARCH.
  * Keep old paid/finished saves loadable; only new requests are gated.
  */
@@ -1039,14 +1039,14 @@ const CIV_INFANTRY_ARMOR_RESEARCH=Object.freeze({
  'Malians':'cp',
  'Koreans':'cp',
  'Magyars':'c',
- 'Portuguese':'cp','Burmese':'c','Vietnamese':'cp','Bulgarians':'cp','Tatars':'cp','Cumans':'c','Lithuanians':'cp','Burgundians':'cp',
+ 'Portuguese':'cp','Burmese':'cp','Vietnamese':'cp','Bulgarians':'cp','Tatars':'','Cumans':'cp','Lithuanians':'c','Burgundians':'cp',
  'Sicilians':'cp',
  'Poles':'cp',
  'Bohemians':'cp',
  'Dravidians':'cp',
- 'Bengalis':'cp',
+ 'Bengalis':'c',
  'Gurjaras':'cp',
- 'Romans':'cp',
+ 'Romans':'c',
  'Armenians':'cp',
  'Georgians':'cp',
  'Berbers':'cp',

@@ -141,6 +141,6 @@ Count incoming occupants. Recheck danger.
 
 [Archived 1 January art lessons through White Feather Guard](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/35defb8a73e46537f387f0247d868c95467c4780/.github/skills/browser-rts-game-dev/references/journal.md): match painted references, preserve rendered palette, distinct native poses, impact timing and procedural failover.
 
-[January lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/1c7b24e434d815a6aae36f7721ba91a2e6b9db16/.github/skills/browser-rts-game-dev/references/journal.md).
+[January lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/204b9b7f2c8bb726cc380dc354e375f25f908663/.github/skills/browser-rts-game-dev/references/journal.md).
 
-2027-01-02 · 1c7b24e: Full base coverage still requires forced fallback checks and distinct rank art.
+2027-01-02 · 204b9b7: Preserve paid infantry research; force fallback after full base coverage.

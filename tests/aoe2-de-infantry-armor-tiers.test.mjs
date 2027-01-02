@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {researchScenario} from './helpers/ai-research.mjs';
 import {blacksmithArmorFixture} from './helpers/headless-game.mjs';
 
 // AoE2: DE 185872, SiegeEngineers/aoe2techtree data/data.json
@@ -159,4 +160,85 @@ test('save/load retains all completed tiers and previously paid forbidden resear
  assert.equal(c('saveG()'),true);
  assert.equal(c('loadG()'),true);
  assert.equal(c('S.tech[0].armI3'),1,'completed historical tier persists');
+});
+
+// Independent name sets from the pinned blob above, Tech 74/76/77/875.
+test('all medieval smith and Barracks menus match the pinned armour trees',()=>{
+ const run=fixture();
+ const noPlate=["Bengalis","Goths","Hindustanis","Huns","Jurchens","Khmer","Lithuanians","Magyars","Romans","Tatars","Wei"];
+ const padded=["Armenians","Aztecs","Bengalis","Britons","Bulgarians","Burmese","Byzantines","Celts","Danes","Dravidians","Franks","Georgians","Japanese","Jurchens","Khitans","Persians","Portuguese","Saracens","Saxons","Shu","Sicilians","Slavs","Spanish","Teutons","Varangians"];
+ assert.equal(run('MEDIEVAL_CIV_COUNT'),56);
+ run("globalThis.bar=addB(0,'bar',24,24,true)");
+ const mismatches=[];
+ for(let id=0;id<56;id++){
+  const name=run(`S.civ[0]=${id};CIV[${id}].n`);
+  for(const [site,key,expected] of [['smiths[0]','armI',true],['smiths[0]','armI2',name!=='Tatars'],
+   ['smiths[0]','armI3',!noPlate.includes(name)],['bar','gambesons',padded.includes(name)]]){
+   if(run(`rsOf(${site}).includes('${key}')`)!==expected)mismatches.push(name+' '+key);
+   if(run(`CK_GAME_COMMANDS.buildingOptions(S,0,${site}).some(o=>o.value==='${key}')`)!==expected)mismatches.push(name+' peer '+key);
+  }
+ }
+ assert.deepEqual(mismatches,[]);
+});
+
+test('paid infantry armour checks both peer seats, current and future infantry and reload',()=>{
+ for(const [team,id,key,allowed] of [[0,27,'armI3',true],[1,31,'armI3',true],[0,30,'armI2',false],
+  [1,32,'armI3',false],[0,38,'armI3',false],[1,40,'armI3',false],[0,3,'gambesons',true],[1,2,'gambesons',false]]){
+  const run=fixture(),padding=key==='gambesons';
+  run(`globalThis.side=${team};S.civ[side]=${id};S.tech[side]=${padding?'{}':key==='armI2'?'{armI:1}':'{armI:1,armI2:1}'};
+   globalThis.site=${padding?"addB(side,'bar',20,25,true)":"smiths[side]"};
+   globalThis.order=t=>CK_GAME_COMMANDS.execute({type:'research',entities:[site.netId],value:'${key}'},t,1);
+   globalThis.stats=u=>[combatArmor(u,'m'),combatArmor(u,'p')];
+   globalThis.live=addU(side,'mil',25,26)`);
+  const before=Array.from(run('stats(live)')),stock=run('JSON.stringify(S.res[side])');
+  assert.equal(run('order(1-side)'),false);
+  assert.equal(run('order(side)'),allowed,id+' '+key);
+  assert.deepEqual(Array.from(run('stats(live)')),before);
+  if(!allowed){assert.equal(run('JSON.stringify(S.res[side])'),stock);continue}
+  assert.equal(run('order(side)'),false);
+  assert.equal(run('S.res[side].f'),10000-(padding?50:300));
+  assert.equal(run('S.res[side].g'),10000-(padding?100:150));
+  run(`upB(site,${padding?25:70})`);
+  const expected=[before[0]+(padding?0:1),before[1]+(padding?1:2)];
+  assert.deepEqual(Array.from(run('stats(live)')),expected);
+  assert.deepEqual(Array.from(run("stats(addU(side,'mil',26,26))")),expected);
+  assert.ok(run("saveG(false,'infantry')&&loadG(false,'infantry')"));
+  assert.deepEqual(Array.from(run("stats(S.us.find(u=>u.k==='mil'))")),expected);
+ }
+});
+
+test('AI spends on available infantry armour only',()=>{
+ for(const [id,key,eligible] of [[27,'armI3',true],[31,'armI3',true],[30,'armI2',false],[40,'armI3',false],[3,'gambesons',true],[2,'gambesons',false]]){
+  const run=researchScenario(key==='gambesons'?'bar':'smith',[key],id);
+  run("for(let i=0;i<5;i++)addU(1,'mil',20+i,22);plan({humanRanged:4})");
+  assert.equal(run('producer.rs?.k'),eligible?key:undefined,id+' '+key);
+ }
+});
+
+test('paid Gambesons protects existing and future recipients only against pierce',()=>{
+ const run=fixture();
+ run(`S.civ[0]=3;S.age[0]=2;globalThis.hall=addB(0,'bar',20,25,true);
+  globalThis.kinds=['mil','fireLancer','varangian','spear','tk','arc','knight'];
+  globalThis.spawnLine=y=>kinds.map((k,i)=>addU(0,k,21+i,y));
+  globalThis.line=spawnLine(27);
+  globalThis.armours=units=>JSON.stringify(units.map(u=>[combatArmor(u,'m'),combatArmor(u,'p')]))`);
+ const initial=run('armours(line)');
+ assert.equal(run("research(hall,'gambesons')"),true);
+ run('upB(hall,24)');
+ assert.equal(run('armours(line)'),initial);
+ run('upB(hall,1)');
+ const expected=JSON.parse(initial).map(([m,p],i)=>[m,p+Number(i<3)]);
+ assert.deepEqual(JSON.parse(run('armours(line)')),expected);
+ assert.deepEqual(JSON.parse(run('armours(spawnLine(28))')),expected);
+});
+
+test('a previously paid Tatar Chain Mail order survives reload without reopening purchases',()=>{
+ const run=fixture();
+ run("S.civ[0]=30;S.tech[0]={armI:1};smiths[0].rs={k:'armI2',t:10}");
+ const stock=run('JSON.stringify(S.res[0])');
+ assert.ok(run("saveG(false,'oldmail')&&loadG(false,'oldmail')"));
+ run("globalThis.smith=S.bs.find(b=>b.t===0&&b.k==='smith');upB(smith,11)");
+ assert.equal(run('S.tech[0].armI2'),1);
+ assert.equal(run("research(smith,'armI3')"),false);
+ assert.equal(run('JSON.stringify(S.res[0])'),stock);
 });
