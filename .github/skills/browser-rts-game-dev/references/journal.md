@@ -8,7 +8,7 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 - 2027-01-02 `c76d72e` HTTP/Chromium — ACK duplicate frames after packet loss without stepping twice or resetting the progress deadline.
 
-- Share rules across simulation, UI, saves and AI. Use focused batch checks and reserve broader runs for risks and milestones. Verify all release gates on the release revision, including Chromium and Series S.
+- Share simulation, UI, save and AI rules. Focus batch checks. Verify every release gate including Chromium and Series S.
 
 - Verify original art, animation, offline fallback and multiplayer separately.
 - Check default mappings in software and responsiveness on hardware.
@@ -141,6 +141,6 @@ Count incoming occupants. Recheck danger.
 
 [Archived 1 January art lessons through White Feather Guard](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/35defb8a73e46537f387f0247d868c95467c4780/.github/skills/browser-rts-game-dev/references/journal.md): match painted references, preserve rendered palette, distinct native poses, impact timing and procedural failover.
 
-[January lessons through b0d5551](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/b0d5551db1b786a94c30f530c2587e0937315584/.github/skills/browser-rts-game-dev/references/journal.md).
+[January lessons through 5612db0](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/5612db01bc2f12b79f09321de577a9cdbe940c96/.github/skills/browser-rts-game-dev/references/journal.md).
 
-2027-01-02 · b0d5551: Conserve harvest; test dedicated hulls, ranks and peer poses.
+2027-01-02 · 5612db0: Train real fleets; test dedicated hulls, ranks and peer poses.

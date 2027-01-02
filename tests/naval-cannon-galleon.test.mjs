@@ -833,3 +833,22 @@ test('Chinese Heavy Warships pays for a real Dragon Ship rank, without granting 
  assert.equal(c("unitName('fire',0)"),'Dragon Ship');
  assert.ok(c("S.us.some(u=>u.k==='fire'&&u.t===0&&u.hp===128)"));
 });
+
+for(const [id,kind] of [[10,'louChuan'],[7,'catapultGalleon'],[61,'lembos']]){
+ test('AI assigns a trained '+kind+' to the active fleet and issues a reachable order',()=>{
+  const run=fixture();
+  run(`S.civ[1]=${id};S.tech[1].chem=1`);
+  assert.equal(run(`train(enemyDock,'${kind}')`),true);
+  run(`upB(enemyDock,enemyDock.q[0].t);
+   globalThis.ship=S.us.find(u=>u.t===1&&u.k==='${kind}');
+   globalThis.foe=addU(0,'gal',18.5,19.5);
+   addU(1,'${kind}',20,19).hp=0;
+   addU(1,'${kind}',21,19).ld=enemyDock;
+   for(const k of ['fish','trn','cog'])addU(1,k,20,20);
+   globalThis.fleet=aiTeamRoster(1).galleys`);
+  assert.equal(run('!!ship&&fleet.length===1&&fleet[0]===ship'),true);
+  run('aiAssignCannonTargets(1,fleet);aiAssignWarshipTargets(1,enemyDock,fleet,[foe])');
+  assert.equal(run("ship.o==='a'"),true);
+  assert.equal(run(kind==='lembos'?'ship.tg===foe':'ship.tg===dock||ship.tg===otherDock'),true);
+ });
+}
