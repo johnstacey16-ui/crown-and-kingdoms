@@ -2,9 +2,13 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Liu Bei, Hearth Troop and Blackwood Archer · 2 January 2027
+
+Three original native 16-pose sheets in the approved painted style: Shu noble with embroidered robes and straight sword, Saxon mail-and-round-shield defender, Tupi archer in forest-green feathers with a woven blue sash. True transparent source, contact/release cell 12. Dedicated healing, javelin throwing, Elite, independent directions and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
 ## Jian · 2 January 2027
 
-Original Chinese shielded swordsman, native 16 poses, intact shield and full straight sword, cobalt team field. Separate broken-shield and Liu Bei sheets remain pending; no hardware claim.
+Original Chinese shielded swordsman, native 16 poses, intact shield and full straight sword, cobalt team field. Separate broken-shield sheet remains pending; no hardware claim.
 
 ## Liao Dao and Temple Guard · 2 January 2027
 

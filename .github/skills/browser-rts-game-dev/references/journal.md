@@ -139,4 +139,4 @@ Count incoming occupants. Recheck danger.
 
 [Archived earlier art lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/18fc2c6cea62657db5679cd01968a1c82b5b4e24/.github/skills/browser-rts-game-dev/references/journal.md).
 
-2027-01-02 · 4620754 baseline: Jian intact shield and straight sword distinct from Liao Dao; keep broken-shield fallback separate. Reject Liu Bei translucent backgrounds until a native source passes.
+2027-01-02 · 43f69f9 baseline: transparent game-owned source references instead of neutral composite backdrops for Liu Bei, Hearth Troop and Blackwood Archer. Verify actual contact/release, preserve alternate states and all tint gates. [Jian lesson](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/63c56cb3c9609849d23699381ca68a8c90bc0a86/.github/skills/browser-rts-game-dev/references/journal.md).
