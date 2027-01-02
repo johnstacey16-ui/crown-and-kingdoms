@@ -21,26 +21,6 @@
   },
   "items": [
     {
-      "kind": "tractionTreb",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural mobile siege frame available.",
-      "identity": "Shu mobile timber siege frame with raised throwing arm, braced base and team heraldry.",
-      "equipment": "Broad timber chassis, wheels, rope accents and a stylized deck-mounted arm with game-safe silhouette.",
-      "motion": "Move with visible wheel rotation, arm draws and releases, then settles; retain consistent wheel anchor.",
-      "reference": "assets/painted-motion-treb.webp"
-    },
-    {
-      "kind": "mountedTreb",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural mounted siege unit available.",
-      "identity": "A compact Khitan camel-borne siege unit with sturdy saddle cloth, timber throwing frame and steppe motifs.",
-      "equipment": "Camel tack, a wooden deck and animated throwing arm, tied-down supplies and team heraldry.",
-      "motion": "Camel walking poses, a rising throwing arm, firing pose and settling recovery with coherent saddle anchors.",
-      "reference": "assets/painted-motion-camel.webp"
-    },
-    {
       "kind": "louChuan",
       "batch": 5,
       "state": "pending-generation",
@@ -99,16 +79,6 @@
       "equipment": "Use timber hull, oars, torsion stone-thrower and bronze rail; use restrained original team-color fabric or fittings.",
       "motion": "Independently animate eight walk phases; row with synchronized oars before releasing a catapult shot in eight attack phases.",
       "reference": "assets/painted-motion-gal.webp"
-    },
-    {
-      "kind": "rorChariotArcher",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient Chariot Archer with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use two spoked wheels, horse tack and archer with bow; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; roll steadily with synchronized horse movement before releasing a bow shot in eight attack phases.",
-      "reference": "assets/painted-motion-knight.webp"
     },
     {
       "kind": "rorFireShip",
@@ -661,6 +631,33 @@
       "motion": "Independently animate eight walk phases; roll on indexed wheel phases before a forward spear thrust in eight attack phases.",
       "reference": "assets/painted-motion-knight.webp",
       "sourceActionFrame": 12
+    },
+    {
+      "kind": "rorChariotArcher",
+      "batch": 7,
+      "identity": "Original ancient Chariot Archer with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use two spoked wheels, horse tack and archer with bow; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; roll steadily with synchronized horse movement before releasing a bow shot in eight attack phases.",
+      "reference": "assets/painted-motion-knight.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "mountedTreb",
+      "batch": 5,
+      "identity": "A compact Khitan camel-borne siege unit with sturdy saddle cloth, timber throwing frame and steppe motifs.",
+      "equipment": "Camel tack, a wooden deck and animated throwing arm, tied-down supplies and team heraldry.",
+      "motion": "Camel walking poses, a rising throwing arm, firing pose and settling recovery with coherent saddle anchors.",
+      "reference": "assets/painted-motion-camel.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "tractionTreb",
+      "batch": 5,
+      "identity": "Shu mobile timber siege frame with raised throwing arm, braced base and team heraldry.",
+      "equipment": "Broad timber chassis, wheels, rope accents and a stylized deck-mounted arm with game-safe silhouette.",
+      "motion": "Move with visible wheel rotation, arm draws and releases, then settles; retain consistent wheel anchor.",
+      "reference": "assets/painted-motion-treb.webp",
+      "sourceActionFrame": 11
     }
   ]
 }

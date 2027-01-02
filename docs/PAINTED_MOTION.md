@@ -2,6 +2,10 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Antiquity Chariot Archer, Mounted Trebuchet and Traction Trebuchet · 2 January 2027
+
+Three new native original sheets with eight movement and eight activity poses each: bow-equipped ancient chariot, Khitan camel-borne timber frame and Shu wheeled siege frame. Transparent source corrections preserve the established painted style, complete crew and animals. Observed release cells, vehicle/large siege scale limits, separate decoded budgets, four team colours and procedural fallback remain covered. Combat and projectiles remain simulation-owned; independent directions, death and rank states remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
 ## War Chariot, Persian Chariot and Antiquity Chariot · 2 January 2027
 
 Three distinct original historical vehicles: Shu repeating crossbow turret, Persian scythed chariot and Antiquity spear chariot. Eight rolling and eight attack poses each, complete vehicles, crew and mounts; separate vehicle scale and timing contracts. Existing projectiles, combat rules and procedural fallback remain unchanged. Distinct alternate stances, ranks, independent directions and death states remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
