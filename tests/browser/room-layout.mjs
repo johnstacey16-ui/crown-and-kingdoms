@@ -106,6 +106,39 @@ try{
   assert.deepEqual(errors,[]);assert.deepEqual(requests,[],'opening the room screen must not sign up or connect');
   results.push({viewport,...layout,networkRequests:requests.length,controllerMenuPath:true,peerProviderSelected:true});await page.close();
  }
+ // Separate page keeps the passive lobby assertion independent of fault injection.
+ const probe=await browser.newPage({serviceWorkers:'block'});
+ const sid='h'.repeat(43),matchId='m'.repeat(43),team=0;
+ let reads=0,writes=0;
+ await probe.route('**/api/multiplayer/**',route=>{
+   const request=route.request(),path=new URL(request.url()).pathname.split('/').pop();
+   if(path==='messages'){
+     if(request.method()==='POST'){writes++;return route.abort('connectionreset')}
+     if(++reads===1)return route.abort('connectionreset');
+     return route.fulfill({json:{messages:[]}});
+   }
+   const fixtures={
+     sessions:{token:'t'.repeat(43),sid,expires:Date.now()+60000},
+     rooms:{roomId:'r'.repeat(43),matchId,team},
+     room:{matchId,team,members:[{sid,team},{sid:'g'.repeat(43),team:1}]},
+     session:{}
+   };
+   return route.fulfill({json:fixtures[path]});
+ });
+ await probe.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'networkidle'});
+ const result=await probe.evaluate(async()=>{
+   const client=CK_AUTH_TRANSPORT.createClient();
+   await client.connect();
+   const count=await client.poll(()=>false),phase=client.snapshot().phase;
+   try{await client.send('frame',{})}catch{}
+   const final=client.snapshot().phase;
+   await client.close();
+   return {count,phase,final};
+ });
+ assert.deepEqual(result,{count:0,phase:'ready',final:'failed'});
+ assert.equal(reads,2);assert.equal(writes,1);
+ await probe.close();
+ console.log('Chromium inbox reset recovered and ambiguous write stopped once');
  await writeFile(output+'/room-layout.json',JSON.stringify(results,null,2));
  console.log('Room layout checks passed: '+results.length+' viewports; no multiplayer requests.');
 }finally{await browser.close();await new Promise(r=>server.close(r));}
