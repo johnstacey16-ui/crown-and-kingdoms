@@ -8,9 +8,9 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 - 2027-01-02 `c76d72e` HTTP/Chromium — ACK duplicate frames after packet loss without stepping twice or resetting the progress deadline.
 
-- Share simulation, UI, save and AI rules. Focus batch tests. Run all gates on releases, including Chromium and Series S.
+- Share rules across simulation, UI, saves and AI. Use focused batch checks and reserve broader runs for risks and milestones. Verify all release gates on the release revision, including Chromium and Series S.
 
-- Check art, motion, offline fallback and multiplayer separately.
+- Verify original art, animation, offline fallback and multiplayer separately.
 - Check default mappings in software and responsiveness on hardware.
 - Validate host commands and preserve deterministic saves.
 
@@ -141,10 +141,8 @@ Count incoming occupants. Recheck danger.
 
 [Archived 1 January art lessons through White Feather Guard](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/35defb8a73e46537f387f0247d868c95467c4780/.github/skills/browser-rts-game-dev/references/journal.md): match painted references, preserve rendered palette, distinct native poses, impact timing and procedural failover.
 
-[January lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/b819cf9b9f02aecb9b830615fb2282891637e92d/.github/skills/browser-rts-game-dev/references/journal.md).
+[January lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/588c94a5087388741f4f1ad2c8c8aa8c1ad00f5a/.github/skills/browser-rts-game-dev/references/journal.md).
 
-2027-01-02 · 3b46878: Shared siege eligibility, converted units; 040f75e: true alpha, siege scale budgets.
-
-2027-01-02 · 98828eb — Test class bonuses against lookalikes and reload overrides.
+2027-01-02 · 588c94a: Test siege lookalikes and reloads; verify art alpha, crew and scale.
 
 2027-01-02 · 2283a3d — Separate gate origins from valid passenger landing tiles.

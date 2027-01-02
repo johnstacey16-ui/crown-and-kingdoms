@@ -18,7 +18,7 @@ test('art inventory covers every playable unit and building without phantom comp
  assert.deepEqual(built,buildings,'new buildings must be explicitly inventoried');
 });
 test('painted units retain full frames and original procedural fallback',()=>{
- assert.deepEqual(graphics.units.filter(entry=>!entry.paintedBase).map(entry=>entry.kind).sort(),['catapultGalleon','lembos','louChuan','rocketCart','rorBallista','rorCatapultShip','rorFireShip','rorScoutShip','rorStoneThrower']);
+ assert.deepEqual(graphics.units.filter(entry=>!entry.paintedBase).map(entry=>entry.kind).sort(),['catapultGalleon','lembos','louChuan','rorCatapultShip','rorFireShip','rorScoutShip']);
  const source=readFileSync(new URL('../js/render-procedural-units.js',import.meta.url),'utf8');
  assert.match(source,/mountedXbow:\{[^}]*wpn:'mountedXbow'/);
  assert.match(source,/varangian:\{[^}]*wpn:'axe'[^}]*shield:'round'/);
@@ -39,7 +39,7 @@ test('original painted art production queue tracks only the remaining genuinely 
  assert.deepEqual(promised,missing,'art briefs must not claim or omit an already painted sheet');
  assert.equal(new Set(promised).size,promised.length,'one authored brief per distinct unit kind');
  assert.deepEqual(queue.shared.sourceDimensions,[1536,1024]);
- assert.deepEqual(queue.completedBaseSheets.map(a=>a.kind).sort(),['blackwood','bolas','camelArcher','caoCao','champi','companion','condottiero','dromon','eagleScout','fireArcher','fireLancer','genitour','ghulam','grenadier','guecha','hearth','heiGuang','hippeus','hoplite','hulk','ibirapema','immortal','immortalBow','ironPagoda','jarl','jian','jomsviking','karambit','kona','liaoDao','liuBei','longship','missionary','mountedTreb','mountedXbow','pattiyodha','persChariot','petard','phalangite','polemarch','rhomphaia','rorBow','rorCamel','rorCavalry','rorChariot','rorChariotArcher','rorClub','rorElephant','rorHoplite','rorScout','rorSlinger','sannahya','siegeTower','slinger','strategos','sunJian','templeGuard','tigerCav','tractionTreb','varangian','warChariot','whiteFeather','xianbei'],'preserve original briefs for all 63 delivered sheets');
+ assert.deepEqual(queue.completedBaseSheets.map(a=>a.kind).sort(),['blackwood','bolas','camelArcher','caoCao','champi','companion','condottiero','dromon','eagleScout','fireArcher','fireLancer','genitour','ghulam','grenadier','guecha','hearth','heiGuang','hippeus','hoplite','hulk','ibirapema','immortal','immortalBow','ironPagoda','jarl','jian','jomsviking','karambit','kona','liaoDao','liuBei','longship','missionary','mountedTreb','mountedXbow','pattiyodha','persChariot','petard','phalangite','polemarch','rhomphaia','rocketCart','rorBallista','rorBow','rorCamel','rorCavalry','rorChariot','rorChariotArcher','rorClub','rorElephant','rorHoplite','rorScout','rorSlinger','rorStoneThrower','sannahya','siegeTower','slinger','strategos','sunJian','templeGuard','tigerCav','tractionTreb','varangian','warChariot','whiteFeather','xianbei'],'preserve original briefs for all 66 delivered sheets');
  assert.ok(queue.items.every(item=>item.state==='pending-generation'&&item.artStatus.includes('missing')));
  assert.ok(queue.items.every(item=>item.identity.length>55&&item.equipment.length>45&&item.motion.length>48));
  assert.ok(queue.items.every(item=>item.reference.startsWith('assets/painted-motion-')&&item.reference.endsWith('.webp')));
@@ -103,7 +103,7 @@ test('new sheets retain full poses within separate decoded RGBA budgets',()=>{
    assert.ok(height<=60+1e-8&&width<=86+1e-8,kind+' vehicle bounds');
    assert.ok(Math.abs(height-60)<1e-8||Math.abs(width-86)<1e-8,kind+' fills a vehicle limit');
   }
-  else if(['mountedTreb','tractionTreb'].includes(kind)){
+  else if(['mountedTreb','tractionTreb','rocketCart','rorBallista','rorStoneThrower'].includes(kind)){
    const size=meta.width*meta.height*4;
    assert.ok(size<=7*1024*1024,kind+' siege decoded size '+size);
    siegeBytes+=size;
@@ -124,6 +124,6 @@ test('new sheets retain full poses within separate decoded RGBA budgets',()=>{
  assert.ok(queuedBytes<=210*1024*1024,'30 queued infantry sheets decoded size '+queuedBytes);
  assert.ok(mountedBytes<=119*1024*1024,'new mounted sheet decoded size '+mountedBytes);
  assert.ok(vehicleBytes<=28*1024*1024,'four queued chariot sheets decoded size '+vehicleBytes);
- assert.ok(siegeBytes<=14*1024*1024,'two new large siege sheets decoded size '+siegeBytes);
+ assert.ok(siegeBytes<=35*1024*1024,'five new large siege sheets decoded size '+siegeBytes);
  assert.ok(elephantBytes<=10*1024*1024,'two new elephant sheets decoded size '+elephantBytes);
 });
