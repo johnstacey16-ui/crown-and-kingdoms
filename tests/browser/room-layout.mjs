@@ -5,26 +5,40 @@ import {chromium} from 'playwright';
 import {createApplication} from '../../server/app.mjs';
 // Two independent session clocks over a deterministic in-page transport.
 // This exercises retry and stall behavior without provisioning accounts.
-async function checkFrameRecovery(){
+async function checkFrameRecovery(fault){
+  let disconnected=false,replaced=false;
   const matchId='offline-recovery-fixture',members=[{sid:'host'},{sid:'guest'}];
   const inbox=[[],[]],steps=[0,0];
   let clock=0,dropAck=true,acks=0;
   const [host,guest]=members.map(({sid},team)=>CK_LIVE_SESSION.create({
     transport:{
-      snapshot:()=>({phase:'ready',matchId,members,team,sid}),
+      snapshot:()=>({phase:disconnected?'closed':'ready',matchId,members:replaced?[{sid:'replacement'},members[1]]:members,team,sid}),
       async send(kind,payload){
         if(kind==='ack'){acks++;if(dropAck){dropAck=false;return}}
         inbox[1-team].push([kind,structuredClone(payload),sid]);
       },
       async poll(receive){for(const args of inbox[team].splice(0))await receive(...args)},
-      close(){}
+      close(){if(!replaced)disconnected=true}
     },
     startup:{phase:'verified',matchId,team,hash:'initial_hash'},mapSize:128,
     lookupEntity:()=>null,execute:()=>false,advance:at=>++steps[team]===at,
-    hash:at=>'checkpoint_'+at,now:()=>clock,timeoutMs:8000
+    hash:at=>fault==='mismatch'&&team===1?'diverged_'+at:'checkpoint_'+at,now:()=>clock,timeoutMs:8000
   }));
   try{
-    await host.begin();await guest.pump();await host.pump();await guest.pump();
+    await host.begin();await guest.pump();await host.pump();
+    if(fault){
+      disconnected=fault==='disconnect';replaced=fault==='replacement';
+      const causes=[];
+      for(const seat of [guest,host]){
+        try{await seat.pump()}catch(error){causes.push(error.message)}
+        seat.close();
+        if(seat.submit({type:'train'}).ok)throw Error('Late command accepted');
+        try{await seat.pump()}catch{}
+        if(seat.snapshot().failure!==causes.at(-1)||seat.snapshot().phase!=='failed')throw Error('Lost failure');
+      }
+      return {causes,steps,acks};
+    }
+    await guest.pump();
     // The host must wait for a retry ACK before advancing the world.
     clock=2000;
     for(let i=0;i<60;i++)await host.pump();
@@ -56,6 +70,12 @@ try{
   page.on('request',r=>{if(r.url().includes('supabase.co')||r.url().includes('/api/multiplayer/'))requests.push(r.url());});
   await page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'networkidle'});
   if(!results.length){
+   for(const fault of ['disconnect','replacement','mismatch']){
+    const mismatch=fault==='mismatch';
+    assert.deepEqual(await page.evaluate(checkFrameRecovery,fault),{acks:0,steps:[1,mismatch?1:0],
+      causes:[mismatch?'Frame replay or world hash mismatch':'Live room ended','Live room ended']});
+   }
+   console.log('Chromium both seats terminated after disconnect and mismatch');
    const recovery=await page.evaluate(checkFrameRecovery);
    assert.deepEqual(recovery,{recovered:[1,1],acked:1,steps:[2,2],acks:4,
     before:'running',after:'failed',failure:'Peer response timed out'});
