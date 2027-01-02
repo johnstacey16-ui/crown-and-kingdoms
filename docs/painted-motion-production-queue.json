@@ -21,26 +21,6 @@
   },
   "items": [
     {
-      "kind": "tigerCav",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural striped saddle-cloth heavy cavalry available.",
-      "identity": "Wei heavy cavalry in ochre and dark patterned tiger-inspired cloth with protective lamellar armor.",
-      "equipment": "Sword, round shield and strong saddle cloth with team heraldry; veteran markers need a separate future review.",
-      "motion": "Mounted steps, sword impact and guard recovery; visual veterancy marks remain to be authored.",
-      "reference": "assets/painted-motion-knight.webp"
-    },
-    {
-      "kind": "xianbei",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural mounted archer available.",
-      "identity": "Steppe cavalry bowman with layered woven cloth, leather belt, compact headwear and thick horse tack.",
-      "equipment": "A recurved bow and quiver with contrasting team saddle blanket and sturdy bridle.",
-      "motion": "Fast mounted gait, repeated bow draw and release, then return to the ready pose.",
-      "reference": "assets/painted-motion-cavarch.webp"
-    },
-    {
       "kind": "caoCao",
       "batch": 5,
       "state": "pending-generation",
@@ -59,16 +39,6 @@
       "equipment": "Sturdy broad wheels, decorated armoured housing and a stylized repeating bow assembly.",
       "motion": "Rolling movement, repeated bow action in focus and broad barrage visual poses, then recovery.",
       "reference": "assets/painted-motion-wagon.webp"
-    },
-    {
-      "kind": "heiGuang",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural armored cavalry available.",
-      "identity": "East Asian heavily armored rider in dark iron lamellar plate, balanced posture and painted team details.",
-      "equipment": "Riding horse, dark protective horse tack, long sword, layered steel shoulder guards and small shield.",
-      "motion": "Strong mounted gait, sweeping sword strike and return to guard; readable horse anatomy and anchors.",
-      "reference": "assets/painted-motion-knight.webp"
     },
     {
       "kind": "tractionTreb",
@@ -679,6 +649,33 @@
       "motion": "Keep the weapon level through the gait. Brace, raise the stock, release the bolt and lower it to reload.",
       "reference": "assets/painted-motion-cavarch.webp",
       "sourceActionFrame": 13
+    },
+    {
+      "kind": "tigerCav",
+      "batch": 5,
+      "identity": "Wei heavy cavalry in ochre and dark patterned tiger-inspired cloth with protective lamellar armor.",
+      "equipment": "Sword, round shield and strong saddle cloth with team heraldry; veteran markers need a separate future review.",
+      "motion": "Mounted steps, sword impact and guard recovery; visual veterancy marks remain to be authored.",
+      "reference": "assets/painted-motion-knight.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "xianbei",
+      "batch": 5,
+      "identity": "Steppe cavalry bowman with layered woven cloth, leather belt, compact headwear and thick horse tack.",
+      "equipment": "A recurved bow and quiver with contrasting team saddle blanket and sturdy bridle.",
+      "motion": "Fast mounted gait, repeated bow draw and release, then return to the ready pose.",
+      "reference": "assets/painted-motion-cavarch.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "heiGuang",
+      "batch": 5,
+      "identity": "East Asian heavily armored rider in dark iron lamellar plate, balanced posture and painted team details.",
+      "equipment": "Riding horse, dark protective horse tack, long sword, layered steel shoulder guards and small shield.",
+      "motion": "Strong mounted gait, sweeping sword strike and return to guard; readable horse anatomy and anchors.",
+      "reference": "assets/painted-motion-knight.webp",
+      "sourceActionFrame": 12
     }
   ]
 }
