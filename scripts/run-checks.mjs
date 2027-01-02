@@ -389,6 +389,64 @@ export function checkPlan(mode='quick',testFiles=[]){
  return jobs;
 }
 
+// Keep the established critical contracts on every narrow CI run. Unrecognised
+// paths, deleted tests and incomplete Git history require the entire inventory.
+const CORE=['tests/local-check-runner.test.mjs',
+  'tests/ci-free-runner-policy.test.mjs','tests/runtime-script-order.test.mjs',
+  'tests/ai-siege-target-runtime.test.mjs','tests/technology-catalogue.test.mjs',
+  'tests/town-bell.test.mjs','tests/map-generation-static.test.mjs',
+  'tests/ai-enemy-composition-guards.test.mjs',
+  'tests/training-cap-drop.test.mjs','tests/ai-save-for-age.test.mjs',
+  'tests/repository-evidence-inventory.test.mjs','tests/figma-ui-tokens.test.mjs',
+  'tests/network-sync-protocol.test.mjs',
+  'tests/network-frame-replay.test.mjs','tests/seeded-world-continuation.test.mjs',
+  'tests/economy-invariants.test.mjs',
+  'tests/simulation-production-queues-ownership.test.mjs','tests/simulation-research-ownership.test.mjs','tests/large-army-chokepoint.test.mjs',
+  'tests/waypoint-collision-safety.test.mjs',
+  'tests/network-command-uplink.test.mjs',
+  'tests/network-sync-authority.test.mjs'];
+const AREAS=[
+ [/^js\/audio\.js$/, /audio|sound|music/],
+ [/^js\/network-[\w-]+\.js$/, /network|multiplayer|room|webrtc|relay|replay|auth|transport/],
+ [/^js\/input(?:-[\w-]+)?\.js$/, /input|controller|gamepad|desktop|xbox|menu|radial|shortcut|selection|waypoint|network|browser/],
+ [/^styles\.css$/, /browser|ui-|layout|hud|menu|accessib|desktop|room/],
+ [/^assets\/(?:painted-motion-[\w-]+\.webp|menu-portraits\.webp|(?:motion-manifest|atlas-manifest|art-revisions)\.json)$/, /painted|atlas|art-|graphics|motion|sprite|cache|render|browser/]
+];
+export function changedSelection(paths,files){
+ const all=[...new Set(files)].sort();
+ const selected=new Set([...CORE,...XBOX,'tests/browser-foundation.test.mjs']);
+ if(!paths?.length||[...selected].some(f=>!all.includes(f)))return all;
+ for(const path of paths){
+  if(all.includes(path)){selected.add(path);continue}
+  if(/^(?:README|ROADMAP|AGENTS|docs\/[\w./-]+)\.md$/.test(path))continue;
+  const area=AREAS.find(([source])=>source.test(path));
+  if(!area)return all;
+  const matches=all.filter(f=>area[1].test(f));
+  if(!matches.length)return all;
+  for(const file of matches)selected.add(file);
+ }
+ return [...selected].sort();
+}
+
+export function changedPaths(root,base,git=spawnSync){
+ if(!/^[0-9a-f]{40}$/.test(base)||/^0+$/.test(base))return [];
+ const result=git('git',['diff','--no-renames','--name-only','-z',base,'HEAD','--'],{cwd:root,encoding:'utf8'});
+ if(result.error||result.status!==0||!result.stdout?.endsWith('\0'))return [];
+ return result.stdout.slice(0,-1).split('\0');
+}
+
+export function scopedJobs(paths,files){
+ const selection=changedSelection(paths,files);
+ // Validate names and keep the simulation smoke groups in their own processes.
+ const isolated=checkPlan('regression-files',selection);
+ const batch=isolated.filter(j=>j.label===j.file).map(j=>j.file);
+ const core=new Set(changedSelection(['README.md'],files));
+ const groups=[batch.filter(f=>core.has(f)),batch.filter(f=>!core.has(f))];
+ return [...groups.filter(args=>args.length).map(args=>({
+  label:'CI scope '+selection.length+'/'+files.length+' files, batch of '+args.length,file:'--test',
+  args,env:{CK_SKIP_CAMPAIGN:'1'}})),...isolated.filter(j=>j.label!==j.file)];
+}
+
 export function checkSummary({mode,total,failed}){
  const rows=['## '+mode+' acceptance','Passed: '+(total-failed.length)+' / '+total,
   'Failed: '+failed.length];
@@ -399,10 +457,11 @@ export function checkSummary({mode,total,failed}){
 export function runChecks({mode='quick',root=ROOT,log=console,spawn=spawnSync,
  summaryPath=process.env.GITHUB_STEP_SUMMARY,appendSummary=appendFileSync,
  grouped=Boolean(process.env.GITHUB_ACTIONS)}={}){
- const scan=['regressions','regression-files','full'].includes(mode);
+ const scoped=mode==='focused'&&process.env.CK_DIFF_BASE!==undefined;
+ const scan=scoped||['regressions','regression-files','full'].includes(mode);
  const names=scan?readdirSync(resolve(root,'tests'))
   .filter(name=>name.endsWith('.test.mjs')).map(name=>'tests/'+name):[];
- const jobs=checkPlan(mode,names),failures=[];
+ const jobs=scoped?scopedJobs(changedPaths(root,process.env.CK_DIFF_BASE),names):checkPlan(mode,names),failures=[];
  for(let i=0;i<jobs.length;i++){
   const job=jobs[i];
   if(grouped)log.log('::group::'+job.label);

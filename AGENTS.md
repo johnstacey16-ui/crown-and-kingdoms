@@ -63,7 +63,7 @@ The end goal is an original browser RTS with full *Age of Empires II: Definitive
 Use the central `scripts/run-checks.mjs` rather than new handwritten workflow test lists:
 
 - `--quick`: five source, runtime/offline, civilization, atlas and graphics gates.
-- `--focused`: the canonical fast hosted selection; use `node scripts/report-repository-inventory.mjs` for current counts. Never call this the full suite.
+- `--focused` uses the broad local plan unless CI supplies `CK_DIFF_BASE`. Unknown/shared changes select all. Release standalone coverage replaces duplicate batches.
 - `--regression-files`: all isolated standalone regressions, including the expensive network/simulation fixtures.
 - `--skirmishes`: three seeded production-AI scenarios; `--campaigns`: 19 isolated campaign simulations.
 - `--browser`: Chromium game/room checks after Playwright installation; `--xbox-contracts`: software/controller tests, **not physical Xbox results**. `--full` is the expensive local combined plan.
