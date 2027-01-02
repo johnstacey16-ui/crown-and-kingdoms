@@ -231,16 +231,6 @@
       "reference": "assets/painted-motion-knight.webp"
     },
     {
-      "kind": "strategos",
-      "batch": 6,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Classical preview available.",
-      "identity": "Greek general with bronze cuirass, blue team cloak and crested helm. Distinct Classical-era silhouette distinguishable from the medieval roster.",
-      "equipment": "Sword, circular shield and readable commander crest. Preserve full equipment and original team-colour cloth in every pose.",
-      "motion": "Commanding stride and sword attack. Keep the footfall or vehicle anchor identical across all sixteen frames.",
-      "reference": "assets/painted-motion-mil.webp"
-    },
-    {
       "kind": "hippeus",
       "batch": 6,
       "state": "pending-generation",
@@ -269,16 +259,6 @@
       "equipment": "Long cavalry lance, decorated cloak and shield, original team saddle cloth and reins.",
       "motion": "Controlled mounted stride, powerful forward charge impact and balanced recovery.",
       "reference": "assets/painted-motion-knight.webp"
-    },
-    {
-      "kind": "pattiyodha",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural classical preview available.",
-      "identity": "Indian longbowman with woven clothes and original regional team-colour cloth.",
-      "equipment": "Long bamboo bow, full-length arrows, quiver, secure belt and distinctive headwear.",
-      "motion": "Footstep, measured longbow draw, close-range release and relaxed recovery.",
-      "reference": "assets/painted-motion-lbow.webp"
     },
     {
       "kind": "lembos",
@@ -389,16 +369,6 @@
       "equipment": "Use timber frame, twisted rope tension and stone throwing arm; use restrained original team-color fabric or fittings.",
       "motion": "Independently animate eight walk phases; roll forward then release a swinging stone arm with visible recovery in eight attack phases.",
       "reference": "assets/painted-motion-mang.webp"
-    },
-    {
-      "kind": "rorSlinger",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient foot skirmisher with a recognisable leather sling and compact historical silhouette.",
-      "equipment": "Wool tunic, leather sling and small round stone pouch with original team-colour bands.",
-      "motion": "Eight light running phases, followed by eight independent overhead sling windup and release poses.",
-      "reference": "assets/painted-motion-slinger.webp"
     },
     {
       "kind": "missionary",
@@ -687,6 +657,33 @@
       "equipment": "Use bronze helmet, round aspis, linen armour and long spear; use restrained original team-color fabric or fittings.",
       "motion": "Independently animate eight walk phases; walk with shield forward, plant feet and thrust the spear in eight attack phases.",
       "reference": "assets/painted-motion-spear.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "rorSlinger",
+      "batch": 7,
+      "identity": "Original ancient foot skirmisher with a recognisable leather sling and compact historical silhouette.",
+      "equipment": "Wool tunic, leather sling and small round stone pouch with original team-colour bands.",
+      "motion": "Eight light running phases, followed by eight independent overhead sling windup and release poses.",
+      "reference": "assets/painted-motion-slinger.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "strategos",
+      "batch": 6,
+      "identity": "Greek general with bronze cuirass, blue team cloak and crested helm. Distinct Classical-era silhouette distinguishable from the medieval roster.",
+      "equipment": "Sword, circular shield and readable commander crest. Preserve full equipment and original team-colour cloth in every pose.",
+      "motion": "Commanding stride and sword attack. Keep the footfall or vehicle anchor identical across all sixteen frames.",
+      "reference": "assets/painted-motion-mil.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "pattiyodha",
+      "batch": 7,
+      "identity": "Indian longbowman with woven clothes and original regional team-colour cloth.",
+      "equipment": "Long bamboo bow, full-length arrows, quiver, secure belt and distinctive headwear.",
+      "motion": "Footstep, measured longbow draw, close-range release and relaxed recovery.",
+      "reference": "assets/painted-motion-lbow.webp",
       "sourceActionFrame": 12
     }
   ]

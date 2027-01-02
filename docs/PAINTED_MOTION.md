@@ -2,6 +2,10 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Antiquity Slinger, Strategos and Pattiyodha · 2 January 2027
+
+Original ancient cloth-and-sling skirmisher, Greek bronze sword-and-shield commander, and Indian bamboo longbowman. Sixteen native poses each, observed contact/release cell 12; detached Pattiyodha arrow removed using original image edit before source acceptance. Dedicated rank/Elite, directions and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
 ## Antiquity Clubman, Bowman and Hoplite · 2 January 2027
 
 Original generic Bronze/Iron Age infantry: hide-shield Clubman, simple cloth-and-wood Bowman, older linen-armoured Hoplite. Sixteen distinct native poses each, observed cell 12 contact/release. Original procedural fallback and compact painted menu portraits retained. Separate technology rank artwork, directions and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
