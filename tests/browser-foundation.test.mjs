@@ -431,6 +431,13 @@ test('Xbox Edge setup requires direct, fresh input and consumes the confirmation
    assert.equal(frames,0);
    assert.ok(dialog.open);
    focused=true;
+   ctx.document.hidden=true;
+   buttons[2].pressed=true;
+   ctx.frame(5.5);
+   assert.ok(dialog.open);
+   assert.equal(frames,0);
+   ctx.document.hidden=false;
+   buttons[2].pressed=false;
    buttons[0].pressed=false;
    ctx.frame(6);
    buttons[0].pressed=true;
