@@ -119,7 +119,7 @@ function recordAsyncGameFailure(e){
  // Asset, lobby and platform errors outside a live game are not fatal.
  return (mode==='play'||mode==='pause')&&recordGameFailure(e)
 }
-function frame(now){requestAnimationFrame(frame);try{if(xboxSetup){last=now;xboxSetup();return}frame2(now)}catch(e){if(typeof handleGraphicsTintFailure==='function'&&handleGraphicsTintFailure(e))return;recordGameFailure(e);try{drawError()}catch(_){X.fillStyle='#400';X.fillRect(0,0,CW,CH);X.fillStyle='#fff';X.fillText('Runtime error — simulation stopped',20,40)}}}
+function frame(now){requestAnimationFrame(frame);try{frame2(now)}catch(e){if(typeof handleGraphicsTintFailure==='function'&&handleGraphicsTintFailure(e))return;recordGameFailure(e);try{drawError()}catch(_){X.fillStyle='#400';X.fillRect(0,0,CW,CH);X.fillStyle='#fff';X.fillText('Runtime error — simulation stopped',20,40)}}}
 let lastAutoSaveAt=-60000;
 /* Frame delta spans the *previous* game callback and browser time before this
  * callback. The residual is unattributed (vsync, compositor/GPU, throttling,
@@ -134,6 +134,7 @@ function exitGameError(){
  menu=place=null;CK_ERR=null;acc=0;
 }
 function frame2(now){
+ if(typeof xboxSetup==='function'&&mode!=='error'){last=now;xboxSetup();return}
  if(typeof battleReportView==='function'){battleReportView(now);last=now;return}
  const timing=!!perfHud,loopStart=timing?performance.now():0,rafMs=Math.max(0,now-last);
  if(typeof finishBattleSample==='function'&&(battleTiming.pending||battleTiming.last))

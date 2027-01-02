@@ -400,10 +400,11 @@ test('Xbox Edge setup requires direct, fresh input and consumes the confirmation
     document:{getElementById:()=>dialog,hasFocus:()=>focused},
     navigator:{getGamepads:()=>connected?[controller]:[]},
     battleRenderer(){probes++;return hardware?'hardware · Xbox':'unconfirmed'},
-    recordGameFailure(e){throw e},prev:[],BM:{},pad:null,requestAnimationFrame(){},frame2(){frames++}};
+    mode:'title',recordGameFailure(e){throw e},prev:[],BM:{},pad:null,requestAnimationFrame(){},advance(){frames++}};
    runInNewContext([
     input.slice(input.indexOf('let padNeedsNeutral='),input.indexOf('const ax=')),
     input.slice(input.indexOf('function quarantineGamepadInput()'),input.indexOf('// Edge may hide')),
+    engineSource.slice(engineSource.indexOf('function frame2(now)'),engineSource.indexOf("if(typeof battleReportView==='function'",engineSource.indexOf('function frame2(now)')))+'advance();}',
     engineSource.slice(engineSource.indexOf('function frame(now)'),engineSource.indexOf('let lastAutoSaveAt=')),
     engineSource.slice(engineSource.indexOf('function openXboxSetup()'),engineSource.indexOf('let xboxSetup=openXboxSetup();')+'let xboxSetup=openXboxSetup();'.length)
    ].join('\n'),ctx);
