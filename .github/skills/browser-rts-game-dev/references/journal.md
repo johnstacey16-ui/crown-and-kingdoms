@@ -8,9 +8,9 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 - 2027-01-02 `c76d72e` HTTP/Chromium — ACK duplicate frames after packet loss without stepping twice or resetting the progress deadline.
 
-- Share rules across simulation, UI, saves and AI. Use focused batch checks and reserve broader runs for risks and milestones. Verify all release gates on the release revision, including Chromium and Series S.
+- Share simulation, UI, save and AI rules. Focus batch tests. Run all gates on releases, including Chromium and Series S.
 
-- Verify original art, animation, offline fallback and multiplayer separately.
+- Check art, motion, offline fallback and multiplayer separately.
 - Check default mappings in software and responsiveness on hardware.
 - Validate host commands and preserve deterministic saves.
 
@@ -146,3 +146,5 @@ Count incoming occupants. Recheck danger.
 2027-01-02 · 3b46878: Shared siege eligibility, converted units; 040f75e: true alpha, siege scale budgets.
 
 2027-01-02 · 98828eb — Test class bonuses against lookalikes and reload overrides.
+
+2027-01-02 · 2283a3d — Separate gate origins from valid passenger landing tiles.
