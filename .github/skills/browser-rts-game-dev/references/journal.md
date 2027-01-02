@@ -141,6 +141,6 @@ Count incoming occupants. Recheck danger.
 
 [Archived 1 January art lessons through White Feather Guard](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/35defb8a73e46537f387f0247d868c95467c4780/.github/skills/browser-rts-game-dev/references/journal.md): match painted references, preserve rendered palette, distinct native poses, impact timing and procedural failover.
 
-[January lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/12aa481f09b95abeb178cb3c8b4f17f4287f354d/.github/skills/browser-rts-game-dev/references/journal.md).
+[January lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/588c94a5087388741f4f1ad2c8c8aa8c1ad00f5a/.github/skills/browser-rts-game-dev/references/journal.md).
 
-2027-01-02 · 12aa481: Original siege crew, distinct action poses, individual size and alpha gates.
+2027-01-02 · 588c94a: Test siege lookalikes and reloads; verify art alpha, crew and scale.
