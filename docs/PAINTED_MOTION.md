@@ -2,6 +2,10 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Camel Archer, Genitour, Mounted Crossbowman · 2 January 2027
+
+Native mounted ranged poses, realistic original mount and rider; 8 walk and 8 attack poses each, observed release frame recorded, nominal mounted height 60 and original mounted timing. Separate Elite, direction and death states remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
 ## Polemarch, Fire Lancer, Grenadier · 2 January 2027
 
 Original Spartan crested commander, East Asian lance infantry and Jurchen throwing infantry. Sixteen native poses each, observed contact/release cell 12; translucent Fire Lancer background corrected through original image edit before source acceptance, and Grenadier cloth repainted for the existing four-team palette gate; separate rank/Elite, directions and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).

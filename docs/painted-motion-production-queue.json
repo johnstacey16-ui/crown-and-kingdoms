@@ -151,36 +151,6 @@
       "reference": "assets/painted-motion-cavarch.webp"
     },
     {
-      "kind": "camelArcher",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Procedural camel and rider available.",
-      "identity": "Hooded archer in a teal tunic and sand-coloured cape atop a tawny dromedary.",
-      "equipment": "Recurved bow, back quiver and team-coloured saddle blanket with gold edging.",
-      "motion": "Alternate pacing strides and gentle neck sway. Turn the torso to draw, loose and return the bow to rest.",
-      "reference": "assets/painted-motion-camel.webp"
-    },
-    {
-      "kind": "genitour",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Procedural horse and rider available.",
-      "identity": "Russet-clad mounted skirmisher in an indigo cloak riding a lean bay horse.",
-      "equipment": "Long iron-tipped javelin, spare shafts and a round shield in team colours.",
-      "motion": "Rise with the gait, brace heels and rotate the upper body to cast the javelin over the shoulder.",
-      "reference": "assets/painted-motion-cavarch.webp"
-    },
-    {
-      "kind": "mountedXbow",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural mounted crossbow rider available.",
-      "identity": "Teal-coated horseman in a kettle helmet, with a short dark mantle and visible team trim.",
-      "equipment": "Stocked crossbow with rigid horizontal limbs, stirrup, bolt case and leather saddle.",
-      "motion": "Keep the weapon level through the gait. Brace, raise the stock, release the bolt and lower it to reload.",
-      "reference": "assets/painted-motion-cavarch.webp"
-    },
-    {
       "kind": "rocketCart",
       "batch": 5,
       "state": "pending-generation",
@@ -682,6 +652,33 @@
       "motion": "Short measured walking poses, arm raised for a throwing action, forward release, and recovery.",
       "reference": "assets/painted-motion-skirm.webp",
       "sourceActionFrame": 12
+    },
+    {
+      "kind": "camelArcher",
+      "batch": 5,
+      "identity": "Hooded archer in a teal tunic and sand-coloured cape atop a tawny dromedary.",
+      "equipment": "Recurved bow, back quiver and team-coloured saddle blanket with gold edging.",
+      "motion": "Alternate pacing strides and gentle neck sway. Turn the torso to draw, loose and return the bow to rest.",
+      "reference": "assets/painted-motion-camel.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "genitour",
+      "batch": 5,
+      "identity": "Russet-clad mounted skirmisher in an indigo cloak riding a lean bay horse.",
+      "equipment": "Long iron-tipped javelin, spare shafts and a round shield in team colours.",
+      "motion": "Rise with the gait, brace heels and rotate the upper body to cast the javelin over the shoulder.",
+      "reference": "assets/painted-motion-cavarch.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "mountedXbow",
+      "batch": 5,
+      "identity": "Teal-coated horseman in a kettle helmet, with a short dark mantle and visible team trim.",
+      "equipment": "Stocked crossbow with rigid horizontal limbs, stirrup, bolt case and leather saddle.",
+      "motion": "Keep the weapon level through the gait. Brace, raise the stock, release the bolt and lower it to reload.",
+      "reference": "assets/painted-motion-cavarch.webp",
+      "sourceActionFrame": 13
     }
   ]
 }
