@@ -8,7 +8,7 @@ See the [roadmap](../../../../ROADMAP.md) for current work and the [history inde
 
 - 2027-01-02 `c76d72e` HTTP/Chromium — ACK duplicate frames after packet loss without stepping twice or resetting the progress deadline.
 
-- Share rules across simulation, UI, saves and AI. Use focused batch checks and reserve broader runs for risks and milestones. Verify all release gates on the release revision, including Chromium and Series S.
+- Share simulation, UI, save and AI rules. Focus batch checks. Verify every release gate including Chromium and Series S.
 
 - Verify original art, animation, offline fallback and multiplayer separately.
 - Check default mappings in software and responsiveness on hardware.
@@ -146,3 +146,5 @@ Count incoming occupants. Recheck danger.
 2027-01-02 · 204b9b7: Preserve paid infantry research; force fallback after full base coverage.
 
 2027-01-02 · 2a04369 — Limit harvest before depletion so partial loads conserve stock.
+
+2027-01-02 · 39eea76 — Test AI targets with trained fleets, not hand-picked ships.

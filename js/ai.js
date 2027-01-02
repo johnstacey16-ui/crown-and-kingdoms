@@ -13,7 +13,7 @@ function aiTeamRoster(t){
   if(u.k==='fish'&&!u.ld)fish.push(u);
   if((['scout','camelscout','rorScout'].includes(u.k)||['champi','eagleScout'].includes(u.k)&&S.age[t]===0&&!scouts.length)&&!u.ld)scouts.push(u);
   if(['gal','fire','demo','cgal','turtle','caravel','thirisadai','dromon','longship','hulk'].includes(u.k)&&!u.ld)galleys.push(u);
-  else if(['rorScoutShip','rorFireShip','rorCatapultShip'].includes(u.k)&&!u.ld)galleys.push(u)
+  else if(['louChuan','catapultGalleon','lembos','rorScoutShip','rorFireShip','rorCatapultShip'].includes(u.k)&&!u.ld)galleys.push(u)
  }
  for(const b of S.bs)if(b&&b.t===t&&b.hp>0){
   bl.push(b);
