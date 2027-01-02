@@ -111,16 +111,6 @@
       "reference": "assets/painted-motion-scor.webp"
     },
     {
-      "kind": "rorCamel",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient Camel Rider with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use camel tack, leather harness and bronze-tipped spear; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; stride on the long legs and thrust the spear from the saddle in eight attack phases.",
-      "reference": "assets/painted-motion-camel.webp"
-    },
-    {
       "kind": "rorCatapultShip",
       "batch": 7,
       "state": "pending-generation",
@@ -161,16 +151,6 @@
       "reference": "assets/painted-motion-gal.webp"
     },
     {
-      "kind": "rorScout",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient Scout with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use light rider with short spear, cloth and horse harness; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; gallop lightly before a quick spear jab and withdrawal in eight attack phases.",
-      "reference": "assets/painted-motion-scout.webp"
-    },
-    {
       "kind": "rorScoutShip",
       "batch": 7,
       "state": "pending-generation",
@@ -189,16 +169,6 @@
       "equipment": "Use timber frame, twisted rope tension and stone throwing arm; use restrained original team-color fabric or fittings.",
       "motion": "Independently animate eight walk phases; roll forward then release a swinging stone arm with visible recovery in eight attack phases.",
       "reference": "assets/painted-motion-mang.webp"
-    },
-    {
-      "kind": "missionary",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original mounted procedural fallback implemented.",
-      "identity": "Original mounted Spanish religious support figure with a long robe, simple staff and modest donkey-like mount.",
-      "equipment": "Simple clerical robes, neutral leather harness, staff and small original team-colour cloth.",
-      "motion": "Eight distinct riding strides followed by eight casting and healing gestures with stable staff and mount.",
-      "reference": "assets/painted-motion-scout.webp"
     }
   ],
   "completedBaseSheets": [
@@ -667,6 +637,33 @@
       "motion": "Independently animate eight walk phases; gallop and follow through a low stabbing spear motion in eight attack phases.",
       "reference": "assets/painted-motion-knight.webp",
       "sourceActionFrame": 11
+    },
+    {
+      "kind": "rorCamel",
+      "batch": 7,
+      "identity": "Original ancient Camel Rider with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use camel tack, leather harness and bronze-tipped spear; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; stride on the long legs and thrust the spear from the saddle in eight attack phases.",
+      "reference": "assets/painted-motion-camel.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "rorScout",
+      "batch": 7,
+      "identity": "Original ancient Scout with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use light rider with short spear, cloth and horse harness; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; gallop lightly before a quick spear jab and withdrawal in eight attack phases.",
+      "reference": "assets/painted-motion-scout.webp",
+      "sourceActionFrame": 11
+    },
+    {
+      "kind": "missionary",
+      "batch": 7,
+      "identity": "Original mounted Spanish religious support figure with a long robe, simple staff and modest donkey-like mount.",
+      "equipment": "Simple clerical robes, neutral leather harness, staff and small original team-colour cloth.",
+      "motion": "Eight distinct riding strides followed by eight casting and healing gestures with stable staff and mount.",
+      "reference": "assets/painted-motion-scout.webp",
+      "sourceActionFrame": 12
     }
   ]
 }

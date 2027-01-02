@@ -538,6 +538,36 @@
       "firstPassGeneratedSha256": "0463597dbf05982f6b0b8448626ae2b64c096f577e88406728aef2b0286faf51",
       "correctionPrompt": "Preserve original 16 intact poses and true transparent alpha, reformat exact 1536x1024 canvas with equal 384x256 cells and full spear, shield, horse legs and tail; retain painted detail and broad saturated cobalt cloth.",
       "correctionReason": "First pass dimension 1619x972 failed native source gate; original image edit corrected format; observed thrust cell 11."
+    },
+    {
+      "kind": "missionary",
+      "reference": "assets/painted-motion-camel.webp",
+      "generatedSha256": "eab802313bede0d44072bf66f8d3328fe7bd86d8c9f47f57494231bc8b274d84",
+      "importSha256": "eab802313bede0d44072bf66f8d3328fe7bd86d8c9f47f57494231bc8b274d84",
+      "promptSuffix": "NEW ORIGINAL spritesheet in exact 1536x1024 transparent RGBA canvas, 4 columns by 4 rows equal 384x256 cells, sixteen full individual sprite poses; rich realistic hand painted historical strategy game art matching provided game-owned style reference, weathered fabrics and leather, fine warm upper-left detail, slightly elevated 3/4 RIGHT-facing perspective. NOT toy 3D or flat vector. Real alpha 0 in all empty space; no ground, no border, no text, no checkerboard/haze, no detached effects. Each figure fills ~190px height, same scale and bottom anchor each cell, 15px clear gutters, entire body, legs, hooves, tail and equipment intact. First two rows 8 distinct natural stride poses alternating actual feet; last two rows 8 sequential action poses with strongest gesture in first cell of bottom row index12, followed by recovery. Meaningful differences in poses. Broad saturated royal COBALT BLUE cloth and saddlecloth in every single cell for team recoloring, neutral tones otherwise. Spanish late medieval mounted Franciscan missionary on a modest gray-brown DONKEY, distinctive long ears, humble face with tonsured hair, draped ochre/brown wool habit and rope belt, crossed leather sandals, cobalt-blue mantle and blue saddle blanket. Holds a simple wooden clerical staff with rounded top, never sword/spear, empty free hand. Top 8 donkey walking, last 8 healing/prayer and blessing gesture: raises staff, free hand extended at index12, then return to calm position. No glowing magic or projectile. Full ears, tail, staff and legs stay in cell.",
+      "transparentBackgroundRequested": true,
+      "observedImpactCell": 12
+    },
+    {
+      "kind": "rorScout",
+      "reference": "assets/painted-motion-ror-cavalry.webp",
+      "generatedSha256": "5550bc7a4015ded6e79b9b3896a67fc58764f6e89da818c223c2ff95d8f4a235",
+      "importSha256": "5550bc7a4015ded6e79b9b3896a67fc58764f6e89da818c223c2ff95d8f4a235",
+      "promptSuffix": "NEW ORIGINAL spritesheet in exact 1536x1024 transparent RGBA canvas, 4 columns by 4 rows equal 384x256 cells, sixteen full individual sprite poses; rich realistic hand painted historical strategy game art matching provided game-owned style reference, weathered fabrics and leather, fine warm upper-left detail, slightly elevated 3/4 RIGHT-facing perspective. NOT toy 3D or flat vector. Real alpha 0 in all empty space; no ground, no border, no text, no checkerboard/haze, no detached effects. Each figure fills ~190px height, same scale and bottom anchor each cell, 15px clear gutters, entire body, legs, hooves, tail and equipment intact. First two rows 8 distinct natural stride poses alternating actual feet; last two rows 8 sequential action poses with strongest gesture in first cell of bottom row index12, followed by recovery. Meaningful differences in poses. Broad saturated royal COBALT BLUE cloth and saddlecloth in every single cell for team recoloring, neutral tones otherwise. Original ancient Iron Age light scout, unarmored young rider on lean dark bay horse with simple leather bridle, light tan short linen tunic, bold cobalt blue short cloak, cobalt cloth headband and saddle pad, bare arms and bronze clasp, compact wooden bronze-tipped short spear held by side, no shield and no modern or medieval plate. Trotting gait, swift forward spear jab at index12, recover.",
+      "transparentBackgroundRequested": true,
+      "observedImpactCell": 11
+    },
+    {
+      "kind": "rorCamel",
+      "reference": "assets/painted-motion-camel.webp",
+      "generatedSha256": "103b2f1ffc84110f05b1d1c50c5eb1703022b0b7bcab2507a03293ff787e58d9",
+      "importSha256": "103b2f1ffc84110f05b1d1c50c5eb1703022b0b7bcab2507a03293ff787e58d9",
+      "promptSuffix": "NEW ORIGINAL spritesheet in exact 1536x1024 transparent RGBA canvas, 4 columns by 4 rows equal 384x256 cells, sixteen full individual sprite poses; rich realistic hand painted historical strategy game art matching provided game-owned style reference, weathered fabrics and leather, fine warm upper-left detail, slightly elevated 3/4 RIGHT-facing perspective. NOT toy 3D or flat vector. Real alpha 0 in all empty space; no ground, no border, no text, no checkerboard/haze, no detached effects. Each figure fills ~190px height, same scale and bottom anchor each cell, 15px clear gutters, entire body, legs, hooves, tail and equipment intact. First two rows 8 distinct natural stride poses alternating actual feet; last two rows 8 sequential action poses with strongest gesture in first cell of bottom row index12, followed by recovery. Meaningful differences in poses. Broad saturated royal COBALT BLUE cloth and saddlecloth in every single cell for team recoloring, neutral tones otherwise. Original early Iron Age desert camel rider, weathered tan one-humped dromedary with all four long legs, lightweight leather tack, bold cobalt blue woven saddle blanket and rider sash/master head cloth, simple bronze cap and linen/leather armor. Compact bronze-tipped spear; eight independent camel stride phases, then poised thrust forward at index12 and recover. Preserve full snout, long neck, tail, spear and all legs. Not medieval plate or knight.",
+      "transparentBackgroundRequested": true,
+      "observedImpactCell": 12,
+      "firstPassGeneratedSha256": "a0bb565dc5437b2b2b870c381c854ab0b76024dd47f84c9a10d843d6131d4be1",
+      "correctionPrompt": "Edit this EXACT 16-pose sheet to clearly distinguish the ANTIQUITY Camel Rider from the existing medieval camel reference. Keep the realistic painted camel anatomy, native 1536x1024 transparent 4x4 grid, 16 complete positions, all feet, tails, and spear poses. Change rider's medieval equipment to Early Iron Age desert attire: simple bronze bowl cap with short cloth neck flap, sleeveless woven sand-colored linen vest over short ochre tunic, plain leather forearm bracelets, no mail coat, broad vivid saturated cobalt-blue woven sash across chest and richly striped cobalt saddle blanket with pale geometric edges rather than red saddle sections. Shorten blue cape to draped shoulder cloth, keep team-color coverage clearly visible. Keep exact gesture sequence and all spears inside cells. Neutral golden tan camel and fine painted texture, actual clear alpha zero in gutters, no extra figures/background. Exact 1536x1024 landscape.",
+      "correctionReason": "First pass was too close to medieval reference equipment; original image edit distinguished Early Iron Age attire and cobalt woven saddle blanket."
     }
   ],
   "commonPrompts": {

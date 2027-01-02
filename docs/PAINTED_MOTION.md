@@ -2,6 +2,10 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Missionary, Antiquity Scout and Camel Rider · 2 January 2027
+
+Original Spanish donkey-mounted monk, early light horse scout and desert camel cavalry. Eight native walking and eight action poses each; healing and conversion remain simulation-owned, without detached effects. Existing procedural menu fallback geometry remains available if art is missing. Rank upgrades, independent directions and death states remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
 ## Companion Cavalry, Hippeus and Antiquity Cavalry · 2 January 2027
 
 Original Macedonian lance cavalry, Spartan elite infantry with aspis and spear, and Antiquity light-armoured cavalry. Eight distinct walking and eight attack poses each. Mounted and infantry heights retain corresponding animation contracts; compact loaded and missing-sheet menu portraits verified. Dedicated rank upgrades, independent directions and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
