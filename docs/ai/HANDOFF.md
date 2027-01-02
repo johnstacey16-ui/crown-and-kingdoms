@@ -4,9 +4,9 @@ Read this from `development`. The owner resumed this handoff for the Xbox invest
 
 Follow [standing approval](../../AGENTS.md) for continued work, reviewed merges and verified releases. Earlier requests to pause for approval below are historical. Physical testing stays with John.
 
-## Current production · 1 January 2027
+## Current production · 2 January 2027
 
-[Release #404](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/404) is live at `6131e7d5cbe03942d767af5ba7086bddbd131e90` with #402 artwork and #403 bitmap cleanup. [Validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/53213999324) passed on d6b5719 with 2,672 focused passes, 302 standalone files, 40 campaigns, seeded AI, Chromium and Xbox software checks. The release tree matched. Vercel succeeded, eight public files matched Git, seven bitmap and control tests passed on public source, and Chrome rendered the title. Rollback branch `rollback/pre-403-0797245`. Physical FPS and stability remain unverified.
+[Release #412](https://github.com/johnstacey16-ui/crown-and-kingdoms/pull/412) is live at `ea66caeefe711d810a31c7fc9fd57358935fbb57`. Includes #410 setup, offline fixes and artwork through #411. [Checks](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/53248307910) passed. Vercel succeeded. Seven production files matched and the simulated input test passed against the live files. Physical Xbox results pending. Rollback branch `rollback/pre-410-6131e7d`.
 
 Xbox Edge startup guide. The game cannot inspect the Edge switches. On detected Xbox, verify the address-bar controller icon and Use game controls, then press A if the Xbox hardware renderer was identified. Otherwise check the green Use graphics acceleration when available switch in Edge settings and press X to confirm. A fresh controller press is required on each load. A masked console with no Xbox renderer evidence cannot be distinguished from desktop. Check startup with browsing controls, game controls, settings refocus and restart. Physical results pending.
 

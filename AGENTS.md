@@ -35,7 +35,9 @@ Use [docs/PROFESSIONAL_QUALITY.md](docs/PROFESSIONAL_QUALITY.md) for real game-f
 
 **Standing approval from John (1 Jan 2027).** Continue, merge reviewed work and deploy verified releases without further prompts, including performance work. Keep Dot’s branches separate. Stop at usage, security or access limits. John tests physical Xbox.
 
-The owner authorizes autonomous continuation and routine decisions on the roadmap. Work on `development`, make meaningful verified changes and continue without routine approval prompts. This is **not** authorization to spend money, activate paid tiers, change account billing, delete infrastructure, force-push, message others or break security boundaries.
+Continue verified roadmap work on development. No spending, billing changes, infrastructure deletion, force pushes, external messages or security bypasses.
+
+Wait for expected CI duration before checking once. Back off if pending. Fetch job details only for diagnosis. Never loop over runs and jobs together.
 
 The end goal is an original browser RTS with full *Age of Empires II: Definitive Edition* Xbox Series X functional-category parity including all Xbox-available gameplay DLC, operable on **physical Xbox Series S Edge** with the **same default controller actions and semantics**. Match established richly painted art using repository-owned references and play-scale comparisons (owner, 1 January 2027); no divergent toy/vector finish. Create original art/audio; never copy commercial protected assets. Do not mistake partial content coverage or a browser screenshot for complete parity.
 
