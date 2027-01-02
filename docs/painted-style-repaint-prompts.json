@@ -721,6 +721,36 @@
       "correctedSha256": "529abaa6d9f31919bc2ab40980c1a7899197a394e6cf4de982de199e9002079a",
       "correctionReason": "Source silhouette enlarged for native quality floor; final image generation corrected alpha.",
       "correctionPrompt": "Preserve exactly this 16-pose original ancient scout ship asset sheet, same realistic painted style, crew, archer bow action, diagonal blue sail stripes, full hull/oars and 4x4 grid. Only adjust the consistent within-cell scale of each ship slightly larger (each full pose about 205 px tall, no more than 295 px wide), retaining centered waterline, exact 1536x1024 canvas, 16 complete separate 384x256 cells with clear margins and true zero alpha behind them (>45% fully transparent). Do not change any pose or costume, geometry, palette, number of sprites or add detached arrows/effects.\nRemove the background only. Preserve exactly this existing 4x4 painted ancient ship sprite sheet, identical 16 poses and size, complete crew, sail, oars and bow, 1536x1024 canvas. Output actual RGBA transparent isolated ships with fully clear alpha=0 surrounding every sprite, over 55% total alpha=0, no colored background, haze, checkerboard, shadow or floor. Do not alter composition, pose, colors or size; solely background alpha."
+    },
+    {
+      "kind": "fire",
+      "reference": "assets/painted-motion-ror-fire-ship.webp",
+      "generatedSha256": "55342aa59edbaaccaa863fb93224f1cd30c94b9f9b0add7ad1bbcbc817f51b51",
+      "importSha256": "55342aa59edbaaccaa863fb93224f1cd30c94b9f9b0add7ad1bbcbc817f51b51",
+      "promptSummary": "Original painted historical RTS sprite, using the repository-owned reference. 1536×1024 transparent 4×4 grid, sixteen fully isolated same-scale complete silhouettes with strongly recolourable cobalt panels, warm upper-left light. Broad timber galley with bronze animal-head prow and a decorative fire emblem. Cream and deep cobalt sail, visible crew, synchronized oars and ornamental bronze fittings. Eight rowing poses; crew leans and settles through eight action poses. Effects remain separate.",
+      "transparentBackgroundRequested": true,
+      "observedImpactCell": 11
+    },
+    {
+      "kind": "demo",
+      "reference": "assets/painted-motion-caravel.webp",
+      "generatedSha256": "1822fe09efa3796a5f9a2c21811a94b243503c9081e2d446933d30a4073a2e6b",
+      "importSha256": "e6de58272f7346b7aa6ab10dedeab1f6039fe79a16e2b0e1cd9836fcb4ef714c",
+      "promptSummary": "Original painted historical RTS sprite, using the repository-owned reference. 1536×1024 transparent 4×4 grid, sixteen fully isolated same-scale complete silhouettes with strongly recolourable cobalt panels, warm upper-left light. Compact shallow-water boat, distinct from the broad warship silhouettes. Triangular cream-and-blue sail, sealed decorative barrels, oars and cobalt pennants. Eight rowing poses; crew shifts into a forward gesture and recovers. Effects remain separate.",
+      "transparentBackgroundRequested": true,
+      "observedImpactCell": 10,
+      "correctedSha256": "e6de58272f7346b7aa6ab10dedeab1f6039fe79a16e2b0e1cd9836fcb4ef714c",
+      "correctionReason": "Original median authored height 165px fell below the unchanged 175px native quality floor.",
+      "correctionPromptSummary": "Enlarge the existing exact 16-pose boat design within each cell, preserving complete hull, sails, crew, oars and the transparent 4×4 layout; retain the same painterly style and no detached effects."
+    },
+    {
+      "kind": "cgal",
+      "reference": "assets/painted-motion-hulk.webp",
+      "generatedSha256": "c4523edef73d83f5322985807fb73408397ebc27d09a91e86f988d62952a3893",
+      "importSha256": "c4523edef73d83f5322985807fb73408397ebc27d09a91e86f988d62952a3893",
+      "promptSummary": "Original painted historical RTS sprite, using the repository-owned reference. 1536×1024 transparent 4×4 grid, sixteen fully isolated same-scale complete silhouettes with strongly recolourable cobalt panels, warm upper-left light. Broad medieval sailing hull with tall timber fighting decks and decorated bronze fittings. Striped cream-and-cobalt sail, blue crew and carved wooden rail. Fictional cannon silhouettes only. Eight rocking travel and eight crew action/recovery poses. Detached effects remain separate.",
+      "transparentBackgroundRequested": true,
+      "observedImpactCell": 11
     }
   ],
   "commonPrompts": {

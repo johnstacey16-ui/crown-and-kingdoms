@@ -349,19 +349,26 @@ test('Coastal artillery AI acquires enemy Docks, but cannot target allied or des
  assert.equal(c('gun.tg'),null,'ruined Docks cannot be targeted');
 });
 
-test('Cannon Galleons share verified temporary ship poses and use dedicated cannonball effects',()=>{
+test('Cannon Galleons resolve dedicated painted ship poses and cannonball effects',()=>{
  const assets=readFileSync(new URL('../js/assets.js',import.meta.url),'utf8');
  const effects=readFileSync(new URL('../js/render-effects.js',import.meta.url),'utf8');
- assert.match(assets,/SHIP_ART_FALLBACK=Object.freeze\(\{fire:'gal',demo:'gal',cgal:'gal'\}\)/);
  assert.match(effects,/cgal:'cannon'/);
  const {source,sandbox}=headlessGame();
  vm.runInNewContext(source+'\n'+assets+'\n'+'globalThis.evalArt=code=>eval(code);',sandbox,{timeout:15000});
  const run=code=>sandbox.evalArt(code);
  const pack=JSON.parse(readFileSync(new URL('../assets/atlas-manifest.json',import.meta.url),'utf8'));
  for(const a of pack.atlases)run(`regAtlas(${JSON.stringify(a.id)},{},${JSON.stringify(a.meta)})`);
- for(let team=0;team<4;team++)for(let state=0;state<4;state++){
-  assert.equal(run(`hasReadyAssetPose('cgal',${team},${state})`),true);
-  assert.ok(run(`assetFrame('cgal',${team},${state},0,.1)`));
+ for(const kind of ['cgal']){
+  const atlas=pack.atlases.find(a=>a.id==='painted-motion-'+kind);
+  assert.ok(atlas,kind+' owns a dedicated atlas');
+  for(let team=0;team<4;team++)for(let state=0;state<4;state++){
+   assert.equal(run(`hasReadyAssetPose('${kind}',${team},${state})`),true);
+   const action=['idle','walk','attack','work'][state];
+   assert.equal(run(`JSON.stringify(assetFrame('${kind}',${team},${state},0,0,0,0).sourceFrame)`),JSON.stringify(atlas.meta.anims[kind+'/'+action+'/'+team].frames[0]));
+  }
+  run(`ASSET.atl['painted-motion-${kind}'].ok=false`);
+  assert.equal(run(`hasReadyAssetPose('${kind}',0,1)`),false,'missing native asset cannot resolve the Galley');
+  assert.equal(run(`assetFrame('${kind}',0,1,0,0)`),null);
  }
 });
 

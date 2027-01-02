@@ -1,5 +1,10 @@
 > **Historical production checkpoints.** For current motion coverage see [the graphics inventory](graphics-inventory.json) and [the graphics checklist](GRAPHICS_OVERHAUL_CHECKLIST.md).
 
+
+## 2 January 2027 — independent medieval ship silhouettes
+
+Fire Ship, Demolition Ship and Cannon Galleon each have their own sixteen native poses. The three temporary Galley aliases are retired; all 157 playable base unit kinds now have distinct sheets. Normal and peer renderers use the native base hull, while researched higher ranks keep their existing procedural variants and missing sheets keep their original procedural fallback. Remaining Elite and directional/work/death/architecture states are separate.
+
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
 ## Antiquity Catapult Trireme, Fire Galley and Scout Ship · 2 January 2027

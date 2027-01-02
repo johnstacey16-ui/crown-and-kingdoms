@@ -41,7 +41,7 @@ function traceAtlasDraw(ctx,img,...args){
  if(GRAPHICS_TRACE.atlasDraws.length>120)GRAPHICS_TRACE.atlasDraws.shift();
 }
 // Interim art aliases let new ship roles reuse all Galley poses and team tints.
-const SHIP_ART_FALLBACK=Object.freeze({fire:'gal',demo:'gal',cgal:'gal'});
+const SHIP_ART_FALLBACK=Object.freeze({});
 // Indexed on asset registration/replacement, not once for each rendered unit.
 // Preserve atlas registration order and allow multiple candidates for a key:
 // a malformed/empty animation may still fall through to the next sheet.

@@ -39,7 +39,7 @@ test('original painted art production queue tracks only the remaining genuinely 
  assert.deepEqual(promised,missing,'art briefs must not claim or omit an already painted sheet');
  assert.equal(new Set(promised).size,promised.length,'one authored brief per distinct unit kind');
  assert.deepEqual(queue.shared.sourceDimensions,[1536,1024]);
- assert.deepEqual(queue.completedBaseSheets.map(a=>a.kind).sort(),['blackwood','bolas','camelArcher','caoCao','catapultGalleon','champi','companion','condottiero','dromon','eagleScout','fireArcher','fireLancer','genitour','ghulam','grenadier','guecha','hearth','heiGuang','hippeus','hoplite','hulk','ibirapema','immortal','immortalBow','ironPagoda','jarl','jian','jomsviking','karambit','kona','lembos','liaoDao','liuBei','longship','louChuan','missionary','mountedTreb','mountedXbow','pattiyodha','persChariot','petard','phalangite','polemarch','rhomphaia','rocketCart','rorBallista','rorBow','rorCamel','rorCatapultShip','rorCavalry','rorChariot','rorChariotArcher','rorClub','rorElephant','rorFireShip','rorHoplite','rorScout','rorScoutShip','rorSlinger','rorStoneThrower','sannahya','siegeTower','slinger','strategos','sunJian','templeGuard','tigerCav','tractionTreb','varangian','warChariot','whiteFeather','xianbei'],'preserve original briefs for all 72 delivered sheets');
+ assert.deepEqual(queue.completedBaseSheets.map(a=>a.kind).sort(),['blackwood','bolas','camelArcher','caoCao','catapultGalleon','cgal','champi','companion','condottiero','demo','dromon','eagleScout','fire','fireArcher','fireLancer','genitour','ghulam','grenadier','guecha','hearth','heiGuang','hippeus','hoplite','hulk','ibirapema','immortal','immortalBow','ironPagoda','jarl','jian','jomsviking','karambit','kona','lembos','liaoDao','liuBei','longship','louChuan','missionary','mountedTreb','mountedXbow','pattiyodha','persChariot','petard','phalangite','polemarch','rhomphaia','rocketCart','rorBallista','rorBow','rorCamel','rorCatapultShip','rorCavalry','rorChariot','rorChariotArcher','rorClub','rorElephant','rorFireShip','rorHoplite','rorScout','rorScoutShip','rorSlinger','rorStoneThrower','sannahya','siegeTower','slinger','strategos','sunJian','templeGuard','tigerCav','tractionTreb','varangian','warChariot','whiteFeather','xianbei'],'preserve original briefs for all 75 delivered sheets');
  assert.ok(queue.items.every(item=>item.state==='pending-generation'&&item.artStatus.includes('missing')));
  assert.ok(queue.items.every(item=>item.identity.length>55&&item.equipment.length>45&&item.motion.length>48));
  assert.ok(queue.items.every(item=>item.reference.startsWith('assets/painted-motion-')&&item.reference.endsWith('.webp')));
@@ -113,7 +113,7 @@ test('new sheets retain full poses within separate decoded RGBA budgets',()=>{
    assert.ok(height<=60+1e-8&&width<=86+1e-8,kind+' siege bounds');
    assert.ok(Math.abs(height-60)<1e-8||Math.abs(width-86)<1e-8,kind+' fills a siege limit');
   }
-  else if(['louChuan','catapultGalleon','lembos','rorCatapultShip','rorFireShip','rorScoutShip'].includes(kind)){
+  else if(['louChuan','catapultGalleon','lembos','rorCatapultShip','rorFireShip','rorScoutShip','fire','demo','cgal'].includes(kind)){
    const size=meta.width*meta.height*4;
    assert.ok(size<=7*1024*1024,kind+' ship decoded size '+size);
    shipBytes+=size;
@@ -135,6 +135,6 @@ test('new sheets retain full poses within separate decoded RGBA budgets',()=>{
  assert.ok(mountedBytes<=119*1024*1024,'new mounted sheet decoded size '+mountedBytes);
  assert.ok(vehicleBytes<=28*1024*1024,'four queued chariot sheets decoded size '+vehicleBytes);
  assert.ok(siegeBytes<=35*1024*1024,'five new large siege sheets decoded size '+siegeBytes);
- assert.ok(shipBytes<=42*1024*1024,'six new ship sheets decoded size '+shipBytes);
+ assert.ok(shipBytes<=63*1024*1024,'nine new ship sheets decoded size '+shipBytes);
  assert.ok(elephantBytes<=10*1024*1024,'two new elephant sheets decoded size '+elephantBytes);
 });

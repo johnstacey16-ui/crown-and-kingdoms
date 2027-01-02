@@ -413,7 +413,7 @@ try{
  // Exercise every audited fallback in both facings, all four teams, states,
  // and four poses. Isolated transparent layers rule out background pixels.
  // Keep a meaningful forced procedural check even after every base is painted.
- const fallbackKinds=[...new Set([...missing,'rorCatapultShip','rorFireShip','rorScoutShip'])];
+ const fallbackKinds=[...new Set([...missing,'rorCatapultShip','rorFireShip','rorScoutShip','fire','demo','cgal'])];
  const fallbackAudit=await page.evaluate(kinds=>{
   const c=document.createElement('canvas');c.width=256;c.height=192;
   const g=c.getContext('2d'),before=CK_SIM_SYNC.worldCheckpoint(S,1).hash;

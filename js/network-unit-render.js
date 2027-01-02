@@ -108,7 +108,7 @@
       const scale=height/(sprite.referenceHeight||f.h)*(sprite.painted?1:sprite.sc||1),footX=x+size*sx/2,footY=y+(size?size*sy:2);
       context.save();
       if(size&&e.complete===false&&!sprite.painted)context.globalAlpha=.4+.45*(e.progress||0);
-      try{if(sprite.painted&&!size)drawPaintedTroop(context,sprite,footX,footY,scale,e.pose?.state||0,e.pose?.time??time,!sprite.cardinalVertical&&Math.cos(e.pose?.heading||0)<0,e.kind,e.pose?.phase);else if(size&&typeof drawBuildingArtwork==='function')drawBuildingArtwork(context,sprite,footX,footY,scale,e.complete!==false,e.progress,false,typeof buildingDamageStage==='function'?buildingDamageStage(e.complete!==false,e.hp,e.maxHp):0,time);else context.drawImage(sprite.img,f.x,f.y,f.w,f.h,footX-f.ax*scale,footY-f.ay*scale,f.w*scale,f.h*scale);if(!size&&typeof drawNavalClassMark==='function')drawNavalClassMark(context,e.kind,footX,footY,scale,e.pose?.time??time);}
+      try{if(sprite.painted&&!size)drawPaintedTroop(context,sprite,footX,footY,scale,e.pose?.state||0,e.pose?.time??time,!sprite.cardinalVertical&&Math.cos(e.pose?.heading||0)<0,e.kind,e.pose?.phase);else if(size&&typeof drawBuildingArtwork==='function')drawBuildingArtwork(context,sprite,footX,footY,scale,e.complete!==false,e.progress,false,typeof buildingDamageStage==='function'?buildingDamageStage(e.complete!==false,e.hp,e.maxHp):0,time);else context.drawImage(sprite.img,f.x,f.y,f.w,f.h,footX-f.ax*scale,footY-f.ay*scale,f.w*scale,f.h*scale);if(!size&&!sprite.painted&&typeof drawNavalClassMark==='function')drawNavalClassMark(context,e.kind,footX,footY,scale,e.pose?.time??time);}
       catch(_){context.restore();return false;}
       context.restore();
       if(!size&&sprite.elite)return 'elite-unit';
@@ -124,8 +124,8 @@
       const rankedRider=e.kind==='mamel'||e.kind==='steppe'||e.kind==='cata'||e.kind==='conq'||e.kind==='boyar'||e.kind==='tarkan'||e.kind==='huszar'||e.kind==='arambai';
       const rankedSiege=e.kind==='wagon'||e.kind==='orgun';
       const rankedShip=e.kind==='caravel'||e.kind==='turtle'||e.kind==='fire'&&e.pose?.dragonShip===true;
-      const procedural=(rankedShip||rankedFoot||rankedRider||rankedSiege||['missionary','petard','siegeTower','slinger','condottiero','dromon','longship','hulk','demo','cgal','fireArcher','jian','sunJian','ballistaEle','ele'].includes(e.kind))&&typeof paintUnit==='function';
-      const rankedHull=(e.kind==='fire'&&e.pose?.dragonShip===true)||(e.kind==='hulk'&&e.pose?.hulkTier>0)||(e.kind==='longship'&&e.pose?.elite)||(e.kind==='demo'&&Number.isInteger(e.pose?.demoTier))||(e.kind==='cgal'&&Number.isInteger(e.pose?.cannonTier))||(e.kind==='jian'&&e.pose?.broken);
+      const procedural=(rankedShip||rankedFoot||rankedRider||rankedSiege||['missionary','petard','siegeTower','slinger','condottiero','dromon','longship','hulk','fire','demo','cgal','fireArcher','jian','sunJian','ballistaEle','ele'].includes(e.kind))&&typeof paintUnit==='function';
+      const rankedHull=(e.kind==='fire'&&e.pose?.dragonShip===true)||(e.kind==='hulk'&&e.pose?.hulkTier>0)||(e.kind==='longship'&&e.pose?.elite)||(e.kind==='demo'&&e.pose?.demoTier>0)||(e.kind==='cgal'&&e.pose?.cannonTier>0)||(e.kind==='jian'&&e.pose?.broken);
       if(!packed&&!rankedHull)atlas=drawAtlas(e,x,y,sx,sy);
       if(!atlas&&(packed||procedural)){
         const scale=Math.max(20,Math.min(34,sx*3.4))/(packed||rankedSiege?49:rankedFoot?39:e.kind==='siegeTower'?53:(e.kind==='ele'||e.kind==='ballistaEle')?60:rankedRider?42:36);

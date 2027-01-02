@@ -32,7 +32,7 @@ function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
    const mounted=['persChariot','lembos'].includes(kind),scale=Math.min(w/(mounted?70:38),h/(mounted?52:46));X.save();
    try{X.translate(x+w/2,y+h/2+16*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);if(elite)drawEliteUniqueUnitMark(X,kind,0,0,0,1,true,false,true)}finally{X.restore()}return true;
   }
-  if(!building&&(kind==='catapultGalleon'||kind==='louChuan')){const scale=Math.min(w/78,h/50);X.save();try{X.translate(x+w/2,y+h/2+13*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0)}finally{X.restore()}return true;}
+  if(!building&&['catapultGalleon','louChuan','fire','demo','cgal'].includes(kind)){const scale=Math.min(w/78,h/50);X.save();try{X.translate(x+w/2,y+h/2+13*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0,kind==='demo'||kind==='cgal'?1:0)}finally{X.restore()}return true;}
   if(!building&&(kind==='warChariot'||kind==='tractionTreb'||kind==='mountedTreb'||kind==='rocketCart')){
    // Match the live equipment until a dedicated portrait is painted.
    const mounted=kind==='warChariot'||kind==='tractionTreb'||kind==='mountedTreb'||kind==='rocketCart',scale=mounted?Math.min(w/52,h/54):Math.min(w/38,h/48);
