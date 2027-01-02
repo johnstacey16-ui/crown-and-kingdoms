@@ -139,3 +139,32 @@ test('Teuton farm discount applies to planting and every reseed for the owner al
  assert.equal(g.readFarm().wood,4);
  assert.equal(run('S.res[1].w'),0);
 });
+
+test('a stranded farm worker cannot starve a second worker or spend twice',()=>{
+ const g=fixture(120);
+ vm.runInContext(`
+  S.vp.enabled=false;
+  globalThis.nearby=addU(0,'vil',21,17);
+  worker.x=60;worker.y=60;
+  globalThis.tree=addN('w',61,60,300);
+  const localTree=addN('w',22,17,300);
+  for(const u of [worker,nearby]){
+   u.autoWorker=1;u.autoFarmWaiting=1;u.o='g';u.ct='w';
+   u.tg=u===worker?tree:localTree;
+  }
+  S.vp.enabled=true;S.vt=0;
+ `,g);
+ assert.equal(g.retry(),false,'first retry respects the placement budget');
+ assert.equal(g.readFarm().wood,120);
+ vm.runInContext('S.vt=30',g);
+ assert.equal(g.retry(),true);
+ assert.equal(g.readFarm().count,1);
+ assert.ok(g.nearby.tg.fm);
+ assert.equal(g.worker.tg,g.tree);
+ assert.equal(g.readFarm().waiting,true);
+ assert.equal(g.readFarm().wood,60);
+ vm.runInContext('S.vt=60',g);
+ assert.equal(g.retry(),false);
+ assert.equal(g.readFarm().wood,60);
+ assert.equal(g.readFarm().count,1);
+});
