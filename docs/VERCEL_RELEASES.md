@@ -25,4 +25,10 @@ Under [standing approval](../AGENTS.md), the lead developer may publish tested b
 3. Check GitHub deployment evidence and the public production revision where accessible. Run a bounded smoke test for startup, offline assets and affected features. Report the release SHA, observed results and any outstanding live or physical Xbox verification.
 4. If publication fails, stop further deployments and report the observed failure. The owner manages Vercel quotas, billing, retention and rollback. Preserve rollback history and record a restored alias only after it has been verified.
 
+## Verify the release through GitHub
+
+Resolve main to its full merge SHA. Use GitHub’s combined commit status for that SHA and inspect the latest **Vercel** entry for this project. Record its state and deployment link. Check the GitHub Actions runs for the same SHA separately. A green test run alone cannot confirm deployment. If the entry is missing or pending, allow one delayed recheck and report any remaining uncertainty. Never redeploy to obtain a status.
+
+Where available, use the Vercel integration to confirm the linked deployment is READY for production with the same Git SHA and public alias. If unavailable, label the result as GitHub-reported. Record public startup and file comparisons separately. Neither status proves file contents or physical Xbox acceptance. Respect access limits and leave blocked checks open.
+
 [Earlier release and account notes](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/504e40b53ffcb266594b4cd8533ec9a63133933c/docs/VERCEL_RELEASES.md) preserve the dated retention settings, previous skipped builds and branch incident details.
