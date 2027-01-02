@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import {blacksmithArmorFixture} from './helpers/headless-game.mjs';
 
 const sim=readFileSync(new URL('../js/simulation-logistics.js',import.meta.url),'utf8');
 const begin=sim.indexOf('function siegeCarrierCapacity(');
@@ -75,4 +76,50 @@ test('ordinary siege unloading keeps passengers on the carrier side of blocked g
  assert.equal(h.unload(tower),true);
  assert.ok(crew.every(unit=>unit.x<16));
  assert.equal(tower.cg.length,0);
+});
+
+function gateCrew(){
+ const h=setup(),i=15*40+15,ram={k:'ram',t:0,x:15.5,y:15.5,hp:80};
+ const crew=Array.from({length:2},()=>({k:'mil',t:0,ld:ram,hp:30,x:ram.x,y:ram.y}));
+ ram.cg=crew;h.S.us.push(ram,...crew);h.S.g[i]=1;h.S.gt[i]=1;
+ return {...h,i,ram,crew};
+}
+
+test('destroyed ram prefers distinct free land to stacking crew on its own gate',()=>{
+ const {unload,ram,crew}=gateCrew();
+ ram.hp=0;
+ assert.equal(unload(ram,true,true),true);
+ assert.ok(crew.every(u=>!u.ld&&u.hp===30&&Math.hypot(u.x-ram.x,u.y-ram.y)===1));
+ assert.notEqual(crew[0].x+','+crew[0].y,crew[1].x+','+crew[1].y);
+});
+
+test('only a clear owned gate can seed unloading and another gate cannot extend the route',()=>{
+ const {S,i,ram,crew,unload}=gateCrew();
+ for(const [gate,water,node] of [[0,0,null],[2,0,null],[1,1,null],[1,0,{}]]){
+  S.gt[i]=gate;S.wt[i]=water;S.nd[i]=node;
+  assert.equal(unload(ram),false);
+  assert.ok(crew.every(u=>u.ld===ram));
+ }
+ S.nd[i]=null;S.g.fill(1);S.gt[i+1]=1;S.g[i+2]=0;
+ assert.equal(unload(ram),false);
+ ram.hp=0;
+ assert.equal(unload(ram,true,true),true);
+ assert.ok(crew.every(u=>!u.ld&&u.x===ram.x&&u.y===ram.y));
+});
+
+test('both seats can unload siege crews on their own gate after reload, never a foreign carrier',()=>{
+ for(const [team,kind] of [[0,'ram'],[1,'siegeTower']]){
+  const run=blacksmithArmorFixture();
+  run(`addB(${team},'gate',24,24,true);
+   globalThis.carrier=addU(${team},'${kind}',24.5,24.5);
+   globalThis.rider=addU(${team},'mil',24.5,24.5);
+   carrier.cg=[rider];rider.ld=carrier`);
+  assert.equal(run("saveG(false,'gate_crew')"),true);
+  assert.equal(run("loadG(false,'gate_crew')"),true);
+  run(`carrier=S.us.find(u=>u.k==='${kind}');rider=carrier.cg[0];
+   globalThis.releaseCrew=t=>CK_GAME_COMMANDS.execute({type:'unload',entities:[carrier.netId]},t,1)`);
+  assert.equal(run(`releaseCrew(${1-team})`),false);
+  assert.equal(run(`releaseCrew(${team})`),true);
+  assert.equal(run('!rider.ld&&!carrier.cg.length&&Math.hypot(rider.x-24.5,rider.y-24.5)===1'),true);
+ }
 });

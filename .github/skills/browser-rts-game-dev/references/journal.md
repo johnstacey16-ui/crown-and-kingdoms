@@ -144,3 +144,5 @@ Count incoming occupants. Recheck danger.
 [January lessons](https://github.com/johnstacey16-ui/crown-and-kingdoms/blob/588c94a5087388741f4f1ad2c8c8aa8c1ad00f5a/.github/skills/browser-rts-game-dev/references/journal.md).
 
 2027-01-02 · 588c94a: Test siege lookalikes and reloads; verify art alpha, crew and scale.
+
+2027-01-02 · 2283a3d — Separate gate origins from valid passenger landing tiles.

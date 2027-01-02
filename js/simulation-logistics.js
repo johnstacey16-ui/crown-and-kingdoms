@@ -257,7 +257,7 @@ function unload(b,quiet=false,carrierDestroyed=false){
  if(siege){
   // Regular release cannot place crew across a barrier. Only the dedicated
   // crossing order can move them to an isolated far side.
-  for(const [x,y] of connectedLandingTiles(baseX,baseY,6).slice(1))
+  for(const [x,y] of connectedLandingTiles(baseX,baseY,6,undefined,b.t).slice(1))
    if(!occupied.has(y*W+x))spots.push({x,y,score:(x-baseX)**2+(y-baseY)**2});
  }else for(let r=1;r<=(dock?1:6);r++){
   for(let dy=-r;dy<size+r;dy++)for(let dx=-r;dx<size+r;dx++){
@@ -295,12 +295,13 @@ function releasePassenger(unit,x,y){
  unit.as=0;unit.p=[];unit.rp=0;
 }
 
-function openLandingTile(x,y){
+function openLandingTile(x,y,gateTeam){
  const i=y*W+x;
- return x>=0&&x<W&&y>=0&&y<H&&!S.g[i]&&S.wt[i]!==1&&!S.nd[i];
+ return x>=0&&x<W&&y>=0&&y<H&&(!S.g[i]||(Number.isInteger(gateTeam)&&S.gt[i]===gateTeam+1))&&S.wt[i]!==1&&!S.nd[i];
 }
-function connectedLandingTiles(sx,sy,radius,allowed=()=>true){
- if(!openLandingTile(sx,sy))return [];
+function connectedLandingTiles(sx,sy,radius,allowed=()=>true,originTeam){
+ // A carrier may stand on its own gate. Only open ground can receive passengers or extend the search.
+ if(!openLandingTile(sx,sy,originTeam))return [];
  const queue=[[sx,sy]],seen=new Set([sy*W+sx]);
  for(let i=0;i<queue.length;i++){
   const [x,y]=queue[i];
