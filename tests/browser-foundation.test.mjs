@@ -1,3 +1,4 @@
+import {createHash,webcrypto} from 'node:crypto';
 import {runInNewContext} from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -301,4 +302,86 @@ test('browser foundation source comes from index.html in actual classic-script o
   assert.equal(paths.indexOf('./js/simulation-unit-behaviour.js')+1,paths.indexOf('./js/simulation-separation.js'));
  assert.ok(paths.indexOf('./js/pathfinding.js')<paths.indexOf('./js/kingdom.js'));
  assert.equal(engine,paths.map(p=>readFileSync(new URL('../'+p.slice(2),import.meta.url),'utf8')).join('\n'));
+});
+
+// Run the actual install, activate and fetch handlers with a small digest-verified
+// fixture. A second worker shares storage with the active offline worker.
+test('interrupted shell updates preserve offline play and retry only unusable art',async()=>{
+ const origin='https://game.example/',source=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
+ const key=req=>new URL(req.url||req,origin).href;
+ const stores=new Map(),downloads=[];
+ let fault='',skips=0,claims=0;
+ const caches={
+  keys:async()=>[...stores.keys()],has:async name=>stores.has(name),delete:async name=>stores.delete(name),
+  async open(name){
+   if(!stores.has(name))stores.set(name,new Map());
+   const data=stores.get(name);
+   return {
+    async addAll(requests){for(const req of requests)data.set(key(req),new Response('code '+fault))},
+    async put(req,res){
+     if(fault==='quota'&&key(req).endsWith('.json'))throw Error('quota');
+     data.set(key(req),res);
+    },
+    async match(req){
+     if(fault.startsWith('read')&&key(req).endsWith('same.webp'))throw Error('cache read');
+     return data.get(key(req))?.clone();
+    }
+   };
+  }
+ };
+ const hash=value=>createHash('sha256').update(value).digest('hex');
+ function worker(version){
+  const files={'./change.webp':hash(version),'./keep.webp':hash('keep'),'./same.webp':hash('same')};
+  const revision=hash(JSON.stringify({version:1,files}));
+  const events={},self={location:new URL(origin+'sw.js'),addEventListener:(n,fn)=>events[n]=fn,
+   skipWaiting(){skips++},clients:{claim(){claims++}}};
+  const fetch=async req=>{
+   if(fault==='offline')throw Error('offline');
+   const path=new URL(key(req)).pathname;
+   if(path.endsWith('.json'))return Response.json({version:1,files,revision});
+   downloads.push(path);
+   if(path==='/change.webp'&&fault==='interrupt')throw Error('connection lost');
+   if(path==='/keep.webp')return new Response('keep');
+   return new Response(path==='/same.webp'?(fault==='read-corrupt'?'bad':'same'):fault==='corrupt'?'bad':version);
+  };
+  const script=source.replace(/const ART_REVISION = '[a-f0-9]+';/,"const ART_REVISION = '"+revision+"';")
+   .replace(/const CORE_ASSETS = \[[\s\S]*?\];/,"const CORE_ASSETS = ['./index.html','./engine.js','./change.webp','./keep.webp','./same.webp'];");
+  runInNewContext(script,{self,caches,fetch,URL,Request,Response,crypto:webcrypto,TextEncoder});
+  return (event,path)=>{
+   let result;
+   events[event]({waitUntil:p=>result=p,respondWith:p=>result=p,
+    request:path&&{method:'GET',mode:path.startsWith('/?')?'navigate':'cors',headers:new Headers(),url:key(path)}});
+   return result;
+  };
+ }
+ fault='original';
+ const active=worker('old');
+ await active('install');await active('activate');
+ const previous=await caches.keys();
+ const candidate=worker('new');
+ assert.equal(previous.length,1);
+ for(const [failure,reason] of [['interrupt',/connection lost/],['corrupt',/integrity failure/],['quota',/quota/]]){
+  fault=failure;downloads.length=0;
+  await assert.rejects(candidate('install'),reason);
+  assert.deepEqual(downloads,['/change.webp']);
+  assert.deepEqual(await caches.keys(),previous);
+  assert.deepEqual([skips,claims],[1,1]);
+  fault='offline';
+  for(const [path,body] of [['/?resume','code original'],['/engine.js','code original'],['/change.webp','old']])
+   assert.equal(await (await active('fetch',path)).text(),body);
+ }
+ fault='read-corrupt';
+ await assert.rejects(candidate('install'),/integrity failure/);
+ assert.deepEqual(await caches.keys(),previous);
+ assert.deepEqual([skips,claims],[1,1]);
+ fault='read';downloads.length=0;
+ await candidate('install');
+ assert.deepEqual(downloads.sort(),['/change.webp','/same.webp']);
+ assert.equal(await caches.has(previous[0]),true);
+ await candidate('activate');
+ assert.deepEqual([skips,claims],[2,2]);
+ assert.equal(await caches.has(previous[0]),false);
+ fault='offline';
+ for(const [path,body] of [['/?resume','code read'],['/engine.js','code read'],['/change.webp','new'],['/same.webp','same'],['/keep.webp','keep']])
+  assert.equal(await (await candidate('fetch',path)).text(),body);
 });

@@ -264,7 +264,12 @@ async function installVerifiedShell(){
    while(next<images.length){
     const path=images[next++],request=new Request(absolute(path),{cache:'reload'}),expected=files[path];let image=null;
     // Verify actual cached bytes; stale names or a damaged cache are not trusted.
-    for(const old of previous){const candidate=await old.match(request);if(await verifyArtResponse(candidate,expected)){image=candidate;break}}
+    for(const old of previous){
+     try{
+      const candidate=await old.match(request);
+      if(await verifyArtResponse(candidate,expected)){image=candidate;break}
+     }catch(_){/* Unreadable cached bytes are a miss. Verify the replacement below. */}
+    }
     if(!image){image=await fetch(request);if(!await verifyArtResponse(image,expected))throw Error('Artwork integrity failure: '+path)}
     await cache.put(request,image);
    }
