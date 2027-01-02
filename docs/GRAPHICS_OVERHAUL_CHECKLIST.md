@@ -5,7 +5,7 @@ Tracks every current visual category, including unfinished art. Source catalogue
 | Category | Status | Remaining work |
 |---|---|---|
 | Unit base artwork | present | play-scale faction/direction review |
-| Unit animation | partial | 30 kinds, independent directions, work variants and dedicated death sheets |
+| Unit animation | partial | 27 kinds, independent directions, work variants and dedicated death sheets |
 | Elite unit visuals | partial | remaining Elite lines, independent directions, death sheets and Xbox acceptance; [production detail](ELITE_ART_PRODUCTION.md) |
 | Building artwork | partial | faction architecture and dedicated age/construction/damage sheets (shared age fittings, staged reveals/scaffolds and native damage overlays now implemented) |
 | Terrain and coasts | partial | biome-specific integration and repetition review |
@@ -19,6 +19,6 @@ Tracks every current visual category, including unfinished art. Source catalogue
 
 ## Painted movement/activity roster
 
-Lou Chuan, Catapult Galleon, Missionary, Sun Jian, Tiger Cavalry, Xianbei Raider, Cao Cao, War Chariot, Hei Guang Cavalry, Traction Trebuchet, Mounted Trebuchet, Iron Pagoda, Jarl, Kona, Bolas Rider, Rocket Cart, Scout, Cavalry, Chariot, Chariot Archer, Camel Rider, Stone Thrower, Ballista, Scout Ship, Fire Galley, Catapult Trireme, Persian War Chariot, Hippeus, Companion Cavalry, Lembos.
+Lou Chuan, Catapult Galleon, Missionary, Sun Jian, Cao Cao, War Chariot, Traction Trebuchet, Mounted Trebuchet, Iron Pagoda, Jarl, Kona, Bolas Rider, Rocket Cart, Scout, Cavalry, Chariot, Chariot Archer, Camel Rider, Stone Thrower, Ballista, Scout Ship, Fire Galley, Catapult Trireme, Persian War Chariot, Hippeus, Companion Cavalry, Lembos.
 
 All 157 playable kinds have native painted or original procedural fallback artwork. Dedicated directional/work/death art still requires review across the full roster; an eight-frame sheet is not eight independent directions. New gameplay/DLC catalogue entries must also receive art and acceptance coverage.

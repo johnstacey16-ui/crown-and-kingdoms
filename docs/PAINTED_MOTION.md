@@ -2,6 +2,10 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Tiger Cavalry, Xianbei Raider, Hei Guang Cavalry · 2 January 2027
+
+Distinct original Chinese and steppe mounted warriors, native 8+8 poses, contact/release frame recorded, consistent mounted height and movement timing. Dedicated Elite, veterancy, separate directions and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
 ## Camel Archer, Genitour, Mounted Crossbowman · 2 January 2027
 
 Native mounted ranged poses, realistic original mount and rider; 8 walk and 8 attack poses each, observed release frame recorded, nominal mounted height 60 and original mounted timing. Separate Elite, direction and death states remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).

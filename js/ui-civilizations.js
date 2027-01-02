@@ -21,8 +21,8 @@ function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
  // Native menu portraits have priority now; keep the same original
  // procedural rendition available while the compact sheet loads or fails.
  const fallbackPortrait=()=>{
-  if(!building&&['rorElephant','sannahya','whiteFeather','eagleScout','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal','immortalBow','phalangite','rhomphaia','rorClub','rorBow','rorHoplite','rorSlinger','strategos','pattiyodha','polemarch','fireLancer','grenadier','camelArcher','genitour','mountedXbow'].includes(kind)&&typeof paintUnit==='function'){
-   const foot=['whiteFeather','eagleScout','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal','immortalBow','phalangite','rhomphaia','rorClub','rorBow','rorHoplite','rorSlinger','strategos','pattiyodha','polemarch','fireLancer','grenadier'].includes(kind),rider=['camelArcher','genitour','mountedXbow'].includes(kind),scale=rider?Math.min(w/52,h/54):Math.min(w/(foot?38:76),h/(foot?48:52));X.save();
+  if(!building&&['rorElephant','sannahya','whiteFeather','eagleScout','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal','immortalBow','phalangite','rhomphaia','rorClub','rorBow','rorHoplite','rorSlinger','strategos','pattiyodha','polemarch','fireLancer','grenadier','camelArcher','genitour','mountedXbow','tigerCav','xianbei','heiGuang'].includes(kind)&&typeof paintUnit==='function'){
+   const foot=['whiteFeather','eagleScout','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal','immortalBow','phalangite','rhomphaia','rorClub','rorBow','rorHoplite','rorSlinger','strategos','pattiyodha','polemarch','fireLancer','grenadier'].includes(kind),rider=['camelArcher','genitour','mountedXbow','tigerCav','xianbei','heiGuang'].includes(kind),scale=rider?Math.min(w/52,h/54):Math.min(w/(foot?38:76),h/(foot?48:52));X.save();
    try{X.translate(x+w/2-(rider?3*scale:0),y+h/2+(rider?23:foot?21:16)*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);if(elite&&!kind.startsWith('ror'))drawEliteUniqueUnitMark(X,kind,0,0,0,1,true,false,true)}finally{X.restore()}
    return true;
   }
@@ -38,9 +38,9 @@ function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
   try{X.translate(x+w/2,y+h/2+16*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);if(elite)drawEliteUniqueUnitMark(X,kind,0,0,0,1,true,false,true)}finally{X.restore()}return true;
  }
  if(!building&&(kind==='catapultGalleon'||kind==='louChuan')){const scale=Math.min(w/78,h/50);X.save();try{X.translate(x+w/2,y+h/2+13*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0)}finally{X.restore()}return true;}
- if(!building&&(kind==='sunJian'||kind==='tigerCav'||kind==='xianbei'||kind==='caoCao'||kind==='heiGuang'||kind==='warChariot'||kind==='tractionTreb'||kind==='mountedTreb'||kind==='ironPagoda'||kind==='jarl'||kind==='kona'||kind==='bolas'||kind==='rocketCart')){
+ if(!building&&(kind==='sunJian'||kind==='caoCao'||kind==='warChariot'||kind==='tractionTreb'||kind==='mountedTreb'||kind==='ironPagoda'||kind==='jarl'||kind==='kona'||kind==='bolas'||kind==='rocketCart')){
   // Match the live equipment until a dedicated portrait is painted.
-  const mounted=kind==='sunJian'||kind==='tigerCav'||kind==='xianbei'||kind==='caoCao'||kind==='heiGuang'||kind==='warChariot'||kind==='tractionTreb'||kind==='mountedTreb'||kind==='ironPagoda'||kind==='jarl'||kind==='kona'||kind==='bolas'||kind==='rocketCart',scale=mounted?Math.min(w/52,h/54):Math.min(w/38,h/48);
+  const mounted=kind==='sunJian'||kind==='caoCao'||kind==='warChariot'||kind==='tractionTreb'||kind==='mountedTreb'||kind==='ironPagoda'||kind==='jarl'||kind==='kona'||kind==='bolas'||kind==='rocketCart',scale=mounted?Math.min(w/52,h/54):Math.min(w/38,h/48);
   X.save();
   try{
    X.translate(x+w/2-(mounted?3:4)*scale,y+h/2+(mounted?23:21)*scale);X.scale(scale,scale);
@@ -58,7 +58,7 @@ function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
   const key=building?'bld_'+kind+(aged?'_age_'+age:''):SHIP_ART_FALLBACK[kind]||kind;
   const icon=suffix=>assetFrame('menu_'+key+suffix,0,0,0,0);
   if(elite)frame=icon('_elite');
-  rankOverlay=elite&&!frame&&['ghulam','caravel','turtle','sannahya','whiteFeather','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal','immortalBow','phalangite','rhomphaia','strategos','pattiyodha','polemarch','fireLancer','grenadier','camelArcher','genitour','mountedXbow'].includes(kind);
+  rankOverlay=elite&&!frame&&['ghulam','caravel','turtle','sannahya','whiteFeather','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal','immortalBow','phalangite','rhomphaia','strategos','pattiyodha','polemarch','fireLancer','grenadier','camelArcher','genitour','mountedXbow','tigerCav','xianbei','heiGuang'].includes(kind);
   frame=frame||icon('');
   if(!frame)frame=building?paintedBuildingFrame(kind,0,0,age):
    (typeof unitAssetFrame==='function'?unitAssetFrame(kind,0,{state:0,time:0,phase:0},elite):null)||assetFrame(kind,0,2,0,0);
