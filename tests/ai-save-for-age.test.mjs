@@ -86,4 +86,25 @@ test('hard AI funds its first viable Feudal force before locking military gold a
  assert.ok(run('recruit()')>0,'hidden troops are not used as a scouting report');
  run("while(army.length<Math.round(26*PERS[aip].n))army.push(addU(1,'mil',23,39))");
  assert.equal(run('recruit()'),0,'the normal escalated force can then save for Castle Age');
+ // A smaller workforce already saving at its Town Centre used to keep
+ // draining the same food and gold through barracks indefinitely.
+ run('workers.length=18;S.ai[1].kn.clear();threats=[];army.length=25');
+ assert.equal(run('aiSavingAgeFood(1,workers.length)'),true);
+ assert.ok(run('recruit()')>0,'keep funding the full second wave');
+ run("army.push(addU(1,'mil',23,39))");
+ assert.ok(run('recruit()')>0,'wait for the second wave to actually launch');
+ run('S.ai[1].wave=2');
+ assert.equal(run('recruit()'),0,'protect Castle costs after two launches');
+ run("threats=[addU(0,'mil',30,31)]");
+ assert.ok(run('recruit()')>0,'immediate defence still takes precedence');
+ run('threats=[];army.length=12;S.ai[1].wave=2');
+ assert.equal(run('recruit()'),0,'after two waves save with the usual reserve force');
+ run('workers.length=16;army.length=8');
+ assert.equal(run('recruit()'),0,'sixteen villagers can protect the budget');
+ run('army[7].retreating=true');
+ assert.ok(run('recruit()')>0,'retreating troops cannot satisfy the reserve');
+ run('army[7].retreating=false;army.length=7');
+ assert.ok(run('recruit()')>0,'replace casualties below the reserve');
+ run('army.push(...S.us.filter(u=>u.k==="mil"&&!army.includes(u)).slice(0,3));workers.length=15');
+ assert.ok(run('recruit()')>0,'a small recovering village has no age reserve yet');
 });
