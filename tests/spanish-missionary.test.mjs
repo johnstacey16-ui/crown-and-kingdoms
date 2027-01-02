@@ -80,3 +80,67 @@ test('Spanish Cannon Galleons use paid Ballistics predictive aim rather than hom
  r("S.civ[0]=0");assert.equal(r('projectileAim(gun,target).ty'),20);
  r("S.civ[0]=14;target.p=[]");assert.equal(r('projectileAim(gun,target).ty'),20);
 });
+
+test('Jurchen allied sight follows paid Spanish Conquistadors through Elite, diplomacy and reload',()=>{
+ const {run:r,act}=fixture();
+ r(`S.civ[1]=51;S.dip[0][1]=S.dip[1][0]='ally';
+ globalThis.castleA=addB(0,'castle',21,49,true);
+ globalThis.castleB=addB(1,'castle',50,19,true);
+ addB(0,'house',26,49,true);addB(0,'house',30,49,true);
+ globalThis.orderFor=(b,type,value)=>({type,value,entities:[b.netId]});
+ globalThis.stockA={...S.res[0]};globalThis.stockB={...S.res[1]}`);
+ const recruit=b=>r("orderFor("+b+",'train','conq')");
+ const promote=b=>r("orderFor("+b+",'research','eliteConquistador')");
+ assert.equal(act(recruit('castleB'),1),false);
+ assert.equal(act(promote('castleB'),1),false);
+ assert.equal(act(promote('castleA'),1),false);
+ assert.equal(r('JSON.stringify(stockB)===JSON.stringify(S.res[1])'),true);
+ assert.equal(act(recruit('castleA')),true);
+ assert.equal(r('stockA.f-S.res[0].f'),75);
+ assert.equal(r('stockA.g-S.res[0].g'),60);
+ r("upB(castleA,27);globalThis.rider=aliveUnits(0,'conq')[0];rider.x=24.5;rider.y=24.5");
+ assert.equal(r('unitSight(rider)'),10);
+ assert.equal(r('attackRange(rider)'),6);
+ assert.equal(act(promote('castleA')),true);
+ assert.equal(r('unitSight(rider)'),10);
+ r('upB(castleA,61)');
+ assert.equal(r('unitSight(rider)'),11);
+ assert.equal(act(recruit('castleA')),true);
+ r('upB(castleA,25)');
+ assert.equal(r("aliveUnits(0,'conq').filter(u=>unitSight(u)===11).length"),2);
+ r(`globalThis.sees=(team,x,dip=S.dip)=>CK_GAME_COMMANDS.visibility({...S,us:[rider],bs:[],dip},team,W,H)[24*W+x]`);
+ assert.equal(r('sees(0,35)'),1);
+ assert.equal(r('sees(1,35)'),1);
+ assert.equal(r('sees(0,36)'),0);
+ assert.equal(r('sees(0,35,createDiplomacy(2))'),0,'peer world controls diplomacy');
+ assert.equal(r("saveG(false,'conq-vision')"),true);
+ r("S.dip[0][1]=S.dip[1][0]='enemy'");
+ assert.equal(r('unitSight(rider)'),9);
+ assert.equal(r('sees(1,24)'),0);
+ assert.equal(r("loadG(false,'conq-vision')"),true);
+ assert.equal(r("aliveUnits(0,'conq').filter(u=>unitSight(u)===11).length"),2);
+});
+
+test('Spanish AI buys Elite for its own Conquistadors and keeps allied sight',async()=>{
+ const {researchScenario}=await import('./helpers/ai-research.mjs');
+ const run=researchScenario('castle',['eliteConquistador'],14);
+ run("S.civ[0]=51;S.dip[0][1]=S.dip[1][0]='ally';plan()");
+ assert.ok(!run('producer.rs'));
+ run("for(let i=0;i<6;i++)addU(1,'conq',18+i,18);plan()");
+ assert.equal(run('producer.rs?.k'),'eliteConquistador');
+ assert.equal(run('S.res[1].f'),2100);
+ assert.equal(run('S.res[1].g'),2400);
+ run('upB(producer,61)');
+ assert.equal(run('unitSight(S.us[0])'),11);
+});
+
+test('gunpowder sight counts a Jurchen ally once across ordinary and special sight paths',()=>{
+ const r=fixture().run;
+ r(`globalThis.visionWorld={...S,civ:[14,51,51],dip:createDiplomacy(3)};
+ for(const ally of [1,2])visionWorld.dip[0][ally]=visionWorld.dip[ally][0]='ally';
+ globalThis.delta=k=>unitSight({k,t:0},visionWorld)-unitSight({k,t:0},S)`);
+ for(const k of ['hcan','conq','rocketCart','fireLancer','grenadier','bomb','cgal'])
+  assert.equal(r("delta('"+k+"')"),2,k);
+ for(const k of ['knight','arc','centurion','mil'])
+  assert.equal(r("delta('"+k+"')"),0,k);
+});
