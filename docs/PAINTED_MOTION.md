@@ -4,7 +4,7 @@ At this historical checkpoint, animation coverage was 19 playable kinds. See [th
 
 ## Polemarch, Fire Lancer, Grenadier · 2 January 2027
 
-Original Spartan crested commander, East Asian lance infantry and Jurchen throwing infantry. Sixteen native poses each, observed contact/release cell 12; translucent Fire Lancer background corrected through original image edit before source acceptance; separate rank/Elite, directions and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+Original Spartan crested commander, East Asian lance infantry and Jurchen throwing infantry. Sixteen native poses each, observed contact/release cell 12; translucent Fire Lancer background corrected through original image edit before source acceptance, and Grenadier cloth repainted for the existing four-team palette gate; separate rank/Elite, directions and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
 
 ## Antiquity Slinger, Strategos and Pattiyodha · 2 January 2027
 

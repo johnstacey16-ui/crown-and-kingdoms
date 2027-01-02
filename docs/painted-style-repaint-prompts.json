@@ -376,11 +376,14 @@
     {
       "kind": "grenadier",
       "reference": "assets/painted-motion-skirm.webp",
-      "generatedSha256": "6249243483300ef11952f3520c3e66efc91037de8950863d91e0118ecd39c063",
-      "importSha256": "6249243483300ef11952f3520c3e66efc91037de8950863d91e0118ecd39c063",
+      "generatedSha256": "4f872e81988b97fdd6e3a05ea6bf160ad0cf2fa9d7f8457fa1a4c96e1c0467d7",
+      "importSha256": "4f872e81988b97fdd6e3a05ea6bf160ad0cf2fa9d7f8457fa1a4c96e1c0467d7",
       "promptSuffix": "Create original game art matching reference's richly textured realistic historical painterly isometric sprites, warm upper-left lighting, brown leather, weathered bronze and strong saturated cobalt team cloth. TRANSPARENT RGBA canvas 1536x1024, regular 4x4 grid exactly, each cell 384x256. Full figure with 20px clearance all sides, consistent scale and foot anchor, no ground shadow, no backdrop or text or borders. Three-quarter view facing right, same camera every pose. Top two rows eight DISTINCT walk poses consecutive alternating feet. Bottom two rows eight distinct attack poses: ready, windup, further windup, prestrike, strongest contact/release (first cell fourth row), follow-through, recovery, ready. Every body/equipment connected, no detached particles, no floating props, no overlap. Match size, quality and realism, especially strong large saturated cobalt area in every pose for team recoloring. Original design, no copyrighted game assets. Jurchen ranged footman with weathered brown woven coat, broad saturated cobalt sash and cobalt patterned shirt, low cloth helmet, leather belt and satchel, holding a simple round fictional game throwing prop in hand. Short measured walking, raised arm, forward throwing gesture with empty hand at release, recovery, no airborne object, no weapon construction details.",
       "transparentBackgroundRequested": true,
-      "observedImpactCell": 12
+      "observedImpactCell": 12,
+      "firstPassGeneratedSha256": "6249243483300ef11952f3520c3e66efc91037de8950863d91e0118ecd39c063",
+      "correctionPrompt": "Edit this exact original 1536x1024 transparent 4x4 Jurchen Grenadier native game sprite sheet. Preserve all 16 existing poses, silhouette, the complete helmet, hands, satchel, throwing gesture and historical realistic painted style, warm upper-left lighting and transparency. Change ONLY textile team colour: currently dark muted blue fields are not strong enough in actual game-scale tint. Paint a LARGE saturated clear royal cobalt BLUE outer cloth garment across his upper chest, shoulder, sleeves, waist and broad short skirt panels, retaining natural rich cloth texture, stitching and lighting, leaving belt/helmet/satchel brown. Use vividly saturated mid-blue fabric lit at the upper left, not navy-black. Generously broad saturated cobalt on every pose, including release from behind. Keep original exact 4x4 cell positions and dimensions, no haze outside silhouettes, no detached flying prop. No other edits.",
+      "correctionReason": "Actual in-game Canvas2D four-team palette gate failed with muted blue cloth. Original image edit increased saturation while preserving poses and true alpha; no change to threshold."
     }
   ],
   "commonPrompts": {

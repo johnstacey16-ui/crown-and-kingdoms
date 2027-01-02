@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "revision": "ded32f45edb9e1af2b58762392611319b871c69470bc4407e939aca0c4a161bd",
+  "revision": "e58a7fb45e698bc385c6ad99a65a71ca245483aeff6eb8f7d45f0aad3274bfe9",
   "files": {
-    "./assets/menu-portraits.webp": "e3b8a0a8231f36405f16d4dae0cac9c4fb58c1fe8a73629d8cd4b45b9dcf528e",
+    "./assets/menu-portraits.webp": "6d37548f1fcf521cd14f0341d6c7745bb216a51a9ca366e7907186333319f460",
     "./assets/painted-building-bombardtower.webp": "3f61f2951198947e26c5aaf0d4cad147527a2c1719cf93961ced221913600efa",
     "./assets/painted-building-caravanserai.webp": "87d2f5c42d90b12943f1aeb548d8aafba3914debe53d29deba4899bea264ab1b",
     "./assets/painted-building-donjon.webp": "5cf619683d1ea36a8a0e3770839a9879c4b12e1851c6bc113032242bb18b0d9d",
@@ -103,7 +103,7 @@
     "./assets/painted-motion-gbeto.webp": "f20e9c334d7577743886840b4c338c0f844ecccf5ad2e94cb979e5f1427c8995",
     "./assets/painted-motion-genoa.webp": "15c0b8811fb3f549abfb80bd6f636763192a9e32929f47c30ec588e35dbe5eee",
     "./assets/painted-motion-ghulam.webp": "272ef57e373c477fc4464f9a8079082bb913f1e030bdaa8261f1f01ad049a934",
-    "./assets/painted-motion-grenadier.webp": "30e1c15079ba9492bac8794779e3274a9c0e329d0ba4b4b16f80ea2c5aca0ee4",
+    "./assets/painted-motion-grenadier.webp": "3837a798b0a8279db10b969ccbe2fa74eb6ce9288329041a47d41190aa5e625a",
     "./assets/painted-motion-guecha.webp": "44638022d33acb7b3b0cbb2e0ab5fc984fb0ea1092db36e1242d40744d7788b6",
     "./assets/painted-motion-hcan.webp": "5c6aa3454019b21546df2b33b095a7ee38dbdeb8f976fd6c4a173c25b2874b1f",
     "./assets/painted-motion-hearth.webp": "34aac063e5ebd4a3a601323750ca1f70972ba68c62b7f33fc81ed7be57b126e9",
