@@ -81,6 +81,8 @@ jobs:
         with:
           node-version: 22
       - name: Run every current standalone test in its own Node process
+        env:
+          CK_ISOLATED_WORKERS: 2
         run: node scripts/run-checks.mjs --regression-files
 
   seeded-ai-acceptance:
