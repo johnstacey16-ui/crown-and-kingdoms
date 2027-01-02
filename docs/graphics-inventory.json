@@ -1,7 +1,7 @@
 {
   "scope": "All currently implemented graphics categories; future gameplay/DLC additions require new art coverage",
   "complete": false,
-  "atlases": 201,
+  "atlases": 204,
   "units": [
     {
       "kind": "vil",
@@ -1203,9 +1203,9 @@
     {
       "kind": "rorCavalry",
       "name": "Cavalry",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
@@ -1347,9 +1347,9 @@
     {
       "kind": "hippeus",
       "name": "Hippeus",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
@@ -1374,9 +1374,9 @@
     {
       "kind": "companion",
       "name": "Companion Cavalry",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
@@ -2134,8 +2134,8 @@
     {
       "category": "Unit animation",
       "state": "partial",
-      "evidence": "136 of 157 kinds have painted multi-frame movement/activity art",
-      "remaining": "21 kinds, independent directions, work variants and dedicated death sheets"
+      "evidence": "139 of 157 kinds have painted multi-frame movement/activity art",
+      "remaining": "18 kinds, independent directions, work variants and dedicated death sheets"
     },
     {
       "category": "Elite unit visuals",

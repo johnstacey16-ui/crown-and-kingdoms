@@ -91,26 +91,6 @@
       "reference": "assets/painted-motion-knight.webp"
     },
     {
-      "kind": "hippeus",
-      "batch": 6,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Classical preview available.",
-      "identity": "High-health Spartan elite infantry with red cloak and bronze aspis. Distinct Classical-era silhouette distinguishable from the medieval roster.",
-      "equipment": "Long spear, deep shield and layered armour. Preserve full equipment and original team-colour cloth in every pose.",
-      "motion": "Heavy deliberate footfall and braced spear stroke. Keep the footfall or vehicle anchor identical across all sixteen frames.",
-      "reference": "assets/painted-motion-spear.webp"
-    },
-    {
-      "kind": "companion",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural classical preview available.",
-      "identity": "Macedonian heavy cavalry with a decorated horse and officer-quality bronze armour.",
-      "equipment": "Long cavalry lance, decorated cloak and shield, original team saddle cloth and reins.",
-      "motion": "Controlled mounted stride, powerful forward charge impact and balanced recovery.",
-      "reference": "assets/painted-motion-knight.webp"
-    },
-    {
       "kind": "lembos",
       "batch": 7,
       "state": "pending-generation",
@@ -149,16 +129,6 @@
       "equipment": "Use timber hull, oars, torsion stone-thrower and bronze rail; use restrained original team-color fabric or fittings.",
       "motion": "Independently animate eight walk phases; row with synchronized oars before releasing a catapult shot in eight attack phases.",
       "reference": "assets/painted-motion-gal.webp"
-    },
-    {
-      "kind": "rorCavalry",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient Cavalry with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use bronze helmet, spear, wicker shield and cavalry harness; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; gallop and follow through a low stabbing spear motion in eight attack phases.",
-      "reference": "assets/painted-motion-knight.webp"
     },
     {
       "kind": "rorChariot",
@@ -670,6 +640,33 @@
       "motion": "Keep the mounted footpoint fixed; use a decisive sweeping attack and restrained idle command pose.",
       "reference": "assets/painted-motion-knight.webp",
       "sourceActionFrame": 12
+    },
+    {
+      "kind": "hippeus",
+      "batch": 6,
+      "identity": "High-health Spartan elite infantry with red cloak and bronze aspis. Distinct Classical-era silhouette distinguishable from the medieval roster.",
+      "equipment": "Long spear, deep shield and layered armour. Preserve full equipment and original team-colour cloth in every pose.",
+      "motion": "Heavy deliberate footfall and braced spear stroke. Keep the footfall or vehicle anchor identical across all sixteen frames.",
+      "reference": "assets/painted-motion-spear.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "companion",
+      "batch": 7,
+      "identity": "Macedonian heavy cavalry with a decorated horse and officer-quality bronze armour.",
+      "equipment": "Long cavalry lance, decorated cloak and shield, original team saddle cloth and reins.",
+      "motion": "Controlled mounted stride, powerful forward charge impact and balanced recovery.",
+      "reference": "assets/painted-motion-knight.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "rorCavalry",
+      "batch": 7,
+      "identity": "Original ancient Cavalry with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use bronze helmet, spear, wicker shield and cavalry harness; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; gallop and follow through a low stabbing spear motion in eight attack phases.",
+      "reference": "assets/painted-motion-knight.webp",
+      "sourceActionFrame": 11
     }
   ]
 }

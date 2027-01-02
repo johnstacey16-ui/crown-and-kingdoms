@@ -2,6 +2,10 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Companion Cavalry, Hippeus and Antiquity Cavalry · 2 January 2027
+
+Original Macedonian lance cavalry, Spartan elite infantry with aspis and spear, and Antiquity light-armoured cavalry. Eight distinct walking and eight attack poses each. Mounted and infantry heights retain corresponding animation contracts; compact loaded and missing-sheet menu portraits verified. Dedicated rank upgrades, independent directions and death remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
 ## Cao Cao, Sun Jian, Iron Pagoda · 2 January 2027
 
 Original Wei and Wu mounted commanders and Jurchen heavy cavalry, eight walk and eight attack poses each. Compact menu portraits take precedence over procedural art, including special regional fallback branches; missing sheets retain original appearances. Separate rank/Elite, independent directions and death states remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
