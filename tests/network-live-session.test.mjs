@@ -592,3 +592,20 @@ test('Byzantine guest trains one affordable Skirmisher in a batch and gets the e
   for(const game of [p.hostGame,p.guestGame])assert.deepEqual([...game.rangeState()],expected);
  }
 });
+
+test('a valid repeated frame gets an ACK but cannot extend a stalled guest session',async t=>{
+  const p=await livePair(t);
+  await p.hostLive.begin();await p.cycle();await p.cycle();
+  const first=p.lastFrame(),hash=p.guestGame.testHash();
+  p.elapse(7999);
+  await p.host.send('frame',first);
+  await p.guestLive.pump();
+  assert.equal(p.guestLive.snapshot().phase,'running');
+  assert.equal(p.guestLive.snapshot().frame,1);
+  assert.equal(p.guestGame.testHash(),hash);
+  p.elapse(1);
+  await assert.rejects(p.guestLive.pump(),/Peer response timed out/);
+  assert.equal(p.guestLive.snapshot().phase,'failed');
+  assert.equal(p.guestLive.snapshot().failure,'Peer response timed out');
+  assert.equal(p.guestGame.testHash(),hash);
+});

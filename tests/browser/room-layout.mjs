@@ -3,6 +3,47 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {once} from 'node:events';
 import {chromium} from 'playwright';
 import {createApplication} from '../../server/app.mjs';
+// Two independent session clocks over a deterministic in-page transport.
+// This exercises retry and stall behavior without provisioning accounts.
+async function checkFrameRecovery(){
+  const matchId='offline-recovery-fixture',members=[{sid:'host'},{sid:'guest'}];
+  const inbox=[[],[]],steps=[0,0];
+  let clock=0,dropAck=true,acks=0;
+  const [host,guest]=members.map(({sid},team)=>CK_LIVE_SESSION.create({
+    transport:{
+      snapshot:()=>({phase:'ready',matchId,members,team,sid}),
+      async send(kind,payload){
+        if(kind==='ack'){acks++;if(dropAck){dropAck=false;return}}
+        inbox[1-team].push([kind,structuredClone(payload),sid]);
+      },
+      async poll(receive){for(const args of inbox[team].splice(0))await receive(...args)},
+      close(){}
+    },
+    startup:{phase:'verified',matchId,team,hash:'initial_hash'},mapSize:128,
+    lookupEntity:()=>null,execute:()=>false,advance:at=>++steps[team]===at,
+    hash:at=>'checkpoint_'+at,now:()=>clock,timeoutMs:8000
+  }));
+  try{
+    await host.begin();await guest.pump();await host.pump();await guest.pump();
+    // The host must wait for a retry ACK before advancing the world.
+    clock=2000;
+    for(let i=0;i<60;i++)await host.pump();
+    await guest.pump();
+    const recovered=steps.slice();
+    await host.pump();
+    const acked=host.snapshot().acknowledgedFrame;
+    const retry=structuredClone(inbox[1][0]);
+    await guest.pump();
+    clock=9999;
+    inbox[1].push(retry);
+    await guest.pump();
+    const before=guest.snapshot().phase;
+    clock=10000;
+    try{await guest.pump()}catch(error){if(error.message!=='Peer response timed out')throw error}
+    return {recovered,acked,steps,acks,before,after:guest.snapshot().phase,failure:guest.snapshot().failure};
+  }finally{host.close();guest.close()}
+}
+
 const output='artifacts/battlefield-art';
 await mkdir(output,{recursive:true});
 const server=createApplication();server.listen(0,'127.0.0.1');await once(server,'listening');
@@ -14,6 +55,12 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('request',r=>{if(r.url().includes('supabase.co')||r.url().includes('/api/multiplayer/'))requests.push(r.url());});
   await page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'networkidle'});
+  if(!results.length){
+   const recovery=await page.evaluate(checkFrameRecovery);
+   assert.deepEqual(recovery,{recovered:[1,1],acked:1,steps:[2,2],acks:4,
+    before:'running',after:'failed',failure:'Peer response timed out'});
+   console.log('Chromium session retry and stalled-peer deadline passed');
+  }
   await page.evaluate(()=>{
    window.openPeerPreviewFromMenu=()=>{
     CK_NET.openLobby();
