@@ -21,8 +21,8 @@ function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
  // Native menu portraits have priority now; keep the same original
  // procedural rendition available while the compact sheet loads or fails.
  const fallbackPortrait=()=>{
-  if(!building&&['rorElephant','sannahya','whiteFeather','eagleScout','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal'].includes(kind)&&typeof paintUnit==='function'){
-   const foot=['whiteFeather','eagleScout','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal'].includes(kind),scale=Math.min(w/(foot?38:76),h/(foot?48:52));X.save();
+  if(!building&&['rorElephant','sannahya','whiteFeather','eagleScout','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal','immortalBow','phalangite','rhomphaia'].includes(kind)&&typeof paintUnit==='function'){
+   const foot=['whiteFeather','eagleScout','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal','immortalBow','phalangite','rhomphaia'].includes(kind),scale=Math.min(w/(foot?38:76),h/(foot?48:52));X.save();
    try{X.translate(x+w/2,y+h/2+(foot?21:16)*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);if(elite&&kind!=='rorElephant')drawEliteUniqueUnitMark(X,kind,0,0,0,1,true,false,true)}finally{X.restore()}
    return true;
   }
@@ -33,7 +33,7 @@ function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
  };
  if(!building&&kind==='missionary'){const scale=Math.min(w/60,h/50);X.save();try{X.translate(x+w/2,y+h/2+16*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);}finally{X.restore()}return true;}
  if(!building&&kind.startsWith('ror')&&kind!=='rorElephant'){const wide=!['rorClub','rorBow','rorHoplite','rorSlinger'].includes(kind),scale=Math.min(w/(wide?76:38),h/(wide?52:46));X.save();try{X.translate(x+w/2,y+h/2+14*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);}finally{X.restore()}return true;}
- if(!building&&['immortalBow','persChariot','strategos','hippeus','polemarch','phalangite','companion','rhomphaia','pattiyodha','lembos'].includes(kind)){
+ if(!building&&['persChariot','strategos','hippeus','polemarch','companion','pattiyodha','lembos'].includes(kind)){
   const mounted=['persChariot','companion','lembos'].includes(kind),scale=Math.min(w/(mounted?70:38),h/(mounted?52:46));X.save();
   try{X.translate(x+w/2,y+h/2+16*scale);X.scale(scale,scale);paintUnit(X,kind,teamColor(0),0,0);if(elite)drawEliteUniqueUnitMark(X,kind,0,0,0,1,true,false,true)}finally{X.restore()}return true;
  }
@@ -58,7 +58,7 @@ function menuPortrait(kind,x,y,w,h,building=false,elite=false,age=2){
   const key=building?'bld_'+kind+(aged?'_age_'+age:''):SHIP_ART_FALLBACK[kind]||kind;
   const icon=suffix=>assetFrame('menu_'+key+suffix,0,0,0,0);
   if(elite)frame=icon('_elite');
-  rankOverlay=elite&&!frame&&['ghulam','caravel','turtle','sannahya','whiteFeather','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal'].includes(kind);
+  rankOverlay=elite&&!frame&&['ghulam','caravel','turtle','sannahya','whiteFeather','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal','immortalBow','phalangite','rhomphaia'].includes(kind);
   frame=frame||icon('');
   if(!frame)frame=building?paintedBuildingFrame(kind,0,0,age):
    (typeof unitAssetFrame==='function'?unitAssetFrame(kind,0,{state:0,time:0,phase:0},elite):null)||assetFrame(kind,0,2,0,0);

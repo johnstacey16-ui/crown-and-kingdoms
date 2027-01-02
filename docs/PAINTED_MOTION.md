@@ -2,6 +2,10 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Immortal Archer, Phalangite and Rhomphaia · 2 January 2027
+
+Original ancient Persian bow guard with faction-consistent attire, Macedonian small-shield long-pike infantry and Thracian raider with distinctive curved long-handled blade. Native 16 poses each; full weapon within cell, observed contact/release index 12, original procedural fallback. Individual Elite, independent direction and death states remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
 ## Karambit, Hoplite and Immortal · 2 January 2027
 
 Original Malay light hooked-blade infantry, Classical Greek bronze aspis-and-spear infantry and Persian woven shield and spear guard. Native 16 poses each, full weapon contact cell 12. Immortal first source had inconsistent weapons, then translucent alpha; corrected with original image generation and kept the original source checks. Distinct Elite, independent direction and death remain unpainted. [Source prompts and provenance](painted-style-repaint-prompts.json).
