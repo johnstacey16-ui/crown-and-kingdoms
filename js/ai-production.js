@@ -103,8 +103,12 @@ function aiPlanMilitaryTraining(t,{my,vil,arm,bl,tc,R,humanArmy,humanShips,naval
  const baseWave=firstPush||finishPush?Math.round([12,14,18,22,26,30][diff]*PERS[aip].n):8;
  const followupNeed=finishPush&&!critical?Math.min(60,Math.round(([12,14,18,22,26,30][diff]+Math.min(S.ai[t].wave,8)*[2,3,3,4,5,5][diff])*PERS[aip].n)):baseWave;
  const minimumReserveArmy=firstPush?aiOpeningWaveNeed(baseWave,1,0):finishPush?followupNeed:8;
- const fightingArmy=firstPush||finishPush?arm.filter(u=>U[u.k]?.dmg>0&&!u.ld&&!u.retreating).length:arm.length;
- const savingCastleAge=S.age[t]===1&&vil.length>=22&&fightingArmy>=minimumReserveArmy&&ageRequirements(t).ready&&
+ // The Town Centre reserves age food from 16 workers. Smaller economies
+ // can never reach 22 while saving. Fund two attacks first, then apply
+ // the usual reserve and keep the scouted-capital and defence exceptions.
+ const stalledEconomy=standardSkirmish&&vil.length>=16&&vil.length<22&&S.ai[t].wave>=2;
+ const fightingArmy=firstPush||finishPush||stalledEconomy?arm.filter(u=>U[u.k]?.dmg>0&&!u.ld&&!u.retreating).length:arm.length;
+ const savingCastleAge=S.age[t]===1&&(vil.length>=22||stalledEconomy)&&fightingArmy>=minimumReserveArmy&&ageRequirements(t).ready&&
   !humanArmy.some(u=>d2(u.x,u.y,tc)<15);
  const ancient=typeof isRomeCivilization==='function'&&isRomeCivilization(S.civ?.[t]);
  const ancientSaving=ancient&&S.age[t]<3&&vil.length>=(S.age[t]===0?12:16)&&(S.age[t]===0||arm.length>=8)&&ageRequirements(t).ready&&!humanArmy.some(u=>d2(u.x,u.y,tc)<15);
