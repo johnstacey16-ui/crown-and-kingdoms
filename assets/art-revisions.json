@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "revision": "f7a803252dd45e8926bfa24f4b3cc8df814e864c5e084c674d1e82c8c7fbb1a7",
+  "revision": "2b8511beb6c47bc43c0398e940e4943e207cef48d60bfe2d97a8cc998ccb8a65",
   "files": {
-    "./assets/menu-portraits.webp": "2ad6deca7302eb169b2e98e847f615177fa5551d2030d9a7eab998c4665ca0f7",
+    "./assets/menu-portraits.webp": "42eeae85da26ab4ddc309f252414178f067860fa888d6db4e17a44446ac0edaf",
     "./assets/painted-building-bombardtower.webp": "3f61f2951198947e26c5aaf0d4cad147527a2c1719cf93961ced221913600efa",
     "./assets/painted-building-caravanserai.webp": "87d2f5c42d90b12943f1aeb548d8aafba3914debe53d29deba4899bea264ab1b",
     "./assets/painted-building-donjon.webp": "5cf619683d1ea36a8a0e3770839a9879c4b12e1851c6bc113032242bb18b0d9d",
@@ -165,6 +165,8 @@
     "./assets/painted-motion-ratha.webp": "45ee3cb6e1684675079a4eacc7cb42b50b10a1c4068125357f58fbc56f5c80f6",
     "./assets/painted-motion-rattan.webp": "3d6a8f94f772d248a1db92c8e21d2966341bcb06ae782f8ebd1a19f0ad285647",
     "./assets/painted-motion-rhomphaia.webp": "cdfba77d7c0511dea09ba06f4ce351cc13719a226dc3855641f0712df84519e7",
+    "./assets/painted-motion-rocket-cart.webp": "a19285dd2bb3793eb81392949a33eb7498470b48475019d68497e02de5d88e68",
+    "./assets/painted-motion-ror-ballista.webp": "c7b372db065ec2a614b60fe95497293e98b3dfbaaf3b92442bbc9b921a7a2ca0",
     "./assets/painted-motion-ror-bow.webp": "1f8cb31c30181b94f900d7f9801818339f76fb34fa4bd2b318df3b3eba3fcd1a",
     "./assets/painted-motion-ror-camel.webp": "e27322d87ee2ca2c8e709d76844ff9686d016523d470afd9293050a0f601f48d",
     "./assets/painted-motion-ror-cavalry.webp": "b4f46f0e1849796385d1d5fbb0715bec67cb715f701ec78eec38ff200bd284d1",
@@ -175,6 +177,7 @@
     "./assets/painted-motion-ror-hoplite.webp": "b2b3db6d3ca5cc5eb385faeefcc675d633ec4c771289ea5dc2971fa56c9ea611",
     "./assets/painted-motion-ror-scout.webp": "8601037ccfa3e5e0c597f9e584bb7edffe2cd04cb12d1e93dc2a5775d47afcd3",
     "./assets/painted-motion-ror-slinger.webp": "c70bf172f10193de00e64543e6ae2ffcf5a93d009b363c4cd631beaabadbd1ab",
+    "./assets/painted-motion-ror-stone-thrower.webp": "eb94d89acf83bd295d3c93ee466557106f0985f3cbb0601b4ab2c3116ddaf9ca",
     "./assets/painted-motion-saml.webp": "56bb11a694ee47143558b2d472cf9921bda75c3edaadb8be7ba073ef1f163570",
     "./assets/painted-motion-sannahya.webp": "469a352f6d0614cb8c9aa8d1755985b500a9a406f70e751692df1706e4d658cf",
     "./assets/painted-motion-scor.webp": "969f26b2dce131bc51dc963ace6df6fa2d13783f02b7e8fb4d2aee81c9105191",
