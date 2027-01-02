@@ -34,10 +34,10 @@ test('relic projection uses carrier coordinates, excludes hidden/garrisoned reli
 test('all graphics categories remain explicitly tracked with complete unit/building coverage',()=>{
  const inventory=JSON.parse(read('docs/graphics-inventory.json'));
  assert.equal(inventory.complete,false);assert.equal(inventory.units.length,157);assert.equal(inventory.buildings.length,33);
- assert.equal(inventory.units.filter(x=>x.paintedBase).length,130,'only integrated painted units count toward coverage');
- assert.deepEqual(inventory.units.filter(x=>!x.paintedBase).map(x=>x.kind).sort(),['bolas','caoCao','catapultGalleon','companion','hippeus','ironPagoda','jarl','kona','lembos','louChuan','missionary','mountedTreb','persChariot','rocketCart','rorBallista','rorCamel','rorCatapultShip','rorCavalry','rorChariot','rorChariotArcher','rorFireShip','rorScout','rorScoutShip','rorStoneThrower','sunJian','tractionTreb','warChariot']);
+ assert.equal(inventory.units.filter(x=>x.paintedBase).length,133,'only integrated painted units count toward coverage');
+ assert.deepEqual(inventory.units.filter(x=>!x.paintedBase).map(x=>x.kind).sort(),['caoCao','catapultGalleon','companion','hippeus','ironPagoda','lembos','louChuan','missionary','mountedTreb','persChariot','rocketCart','rorBallista','rorCamel','rorCatapultShip','rorCavalry','rorChariot','rorChariotArcher','rorFireShip','rorScout','rorScoutShip','rorStoneThrower','sunJian','tractionTreb','warChariot']);
  assert.ok(inventory.units.filter(u=>u.paintedBase).every(u=>u.walkFrames===8&&u.attackFrames===8),'base motion coverage never implies independent direction/death coverage');
- assert.equal(inventory.units.filter(x=>x.walkFrames>1&&x.attackFrames>1).length,130);assert.ok(inventory.checklist.length>=11);
+ assert.equal(inventory.units.filter(x=>x.walkFrames>1&&x.attackFrames>1).length,133);assert.ok(inventory.checklist.length>=11);
 });
 
 

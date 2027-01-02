@@ -81,16 +81,6 @@
       "reference": "assets/painted-motion-dromon.webp"
     },
     {
-      "kind": "jarl",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural mounted axe thrower and projectile available.",
-      "identity": "Northern mounted Jarl with a slate-blue mail hauberk, weathered red cloak and round shield.",
-      "equipment": "Bearded throwing axe and round wooden shield; horse with cloth saddle blanket and bridle.",
-      "motion": "Mounted walk with steady saddle posture, draw, hurl axe and recover to guard; distinct ranged attack pose.",
-      "reference": "assets/painted-motion-knight.webp"
-    },
-    {
       "kind": "catapultGalleon",
       "batch": 5,
       "state": "pending-generation",
@@ -99,26 +89,6 @@
       "equipment": "Rope-tension catapult, wooden triangular braces, woven team-coloured banners and deck shields.",
       "motion": "Rock with the swell, draw the throwing beam back and release a stone while retaining the complete hull.",
       "reference": "assets/painted-motion-dromon.webp"
-    },
-    {
-      "kind": "kona",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural mounted warrior available.",
-      "identity": "Mapuche rider in a woven earth-tone poncho with protective headband and compact shield.",
-      "equipment": "Long thrusting spear, round shield, woven blanket and leather horse tack.",
-      "motion": "Fast galloping poses with the spear braced, then a decisive forward thrust and a return to guard.",
-      "reference": "assets/painted-motion-knight.webp"
-    },
-    {
-      "kind": "bolas",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural mounted rider with rope weights available.",
-      "identity": "Mapuche light rider in a sage-coloured woven cloak, earth-toned trousers and simple headband.",
-      "equipment": "Three weighted stones on fibre cords, leather reins and a woven saddle blanket.",
-      "motion": "Perform a mounted swing, release the linked stone weights and recover the throwing arm to the riding stance.",
-      "reference": "assets/painted-motion-cavarch.webp"
     },
     {
       "kind": "rocketCart",
@@ -675,6 +645,33 @@
       "equipment": "Riding horse, dark protective horse tack, long sword, layered steel shoulder guards and small shield.",
       "motion": "Strong mounted gait, sweeping sword strike and return to guard; readable horse anatomy and anchors.",
       "reference": "assets/painted-motion-knight.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "jarl",
+      "batch": 5,
+      "identity": "Northern mounted Jarl with a slate-blue mail hauberk, weathered red cloak and round shield.",
+      "equipment": "Bearded throwing axe and round wooden shield; horse with cloth saddle blanket and bridle.",
+      "motion": "Mounted walk with steady saddle posture, draw, hurl axe and recover to guard; distinct ranged attack pose.",
+      "reference": "assets/painted-motion-knight.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "kona",
+      "batch": 5,
+      "identity": "Mapuche rider in a woven earth-tone poncho with protective headband and compact shield.",
+      "equipment": "Long thrusting spear, round shield, woven blanket and leather horse tack.",
+      "motion": "Fast galloping poses with the spear braced, then a decisive forward thrust and a return to guard.",
+      "reference": "assets/painted-motion-knight.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "bolas",
+      "batch": 5,
+      "identity": "Mapuche light rider in a sage-coloured woven cloak, earth-toned trousers and simple headband.",
+      "equipment": "Three weighted stones on fibre cords, leather reins and a woven saddle blanket.",
+      "motion": "Perform a mounted swing, release the linked stone weights and recover the throwing arm to the riding stance.",
+      "reference": "assets/painted-motion-cavarch.webp",
       "sourceActionFrame": 12
     }
   ]
