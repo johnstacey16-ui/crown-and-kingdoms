@@ -293,9 +293,8 @@ if(d2(u.x,u.y,tg)<=1.1){
  // and other kingdoms still harvest their own share at normal efficiency.
  const yieldFactor=(S.civ?.[u.t]===20?1.15:gothHunter(u,tg)?1.2:1)*(S.civ?.[u.t]===61&&tg.k==='s'?1.3:1)*(tg.k==='g'&&typeof civilizationTeamBonusFactor==='function'?civilizationTeamBonusFactor(u.t,'goldSourceYield'):1);
  // Leave the unused fraction of the final fishing tick in the source.
- const capacity=gatherCapacity(u);
  const fishing=tg.k==='f'&&(u.k==='fish'||u.k==='vil'&&tg.shoreFish===1);
- const available=fishing?Math.max(0,capacity-u.car)/yieldFactor:Infinity;
+ const available=fishing?Math.max(0,gatherCapacity(u)-u.car)/yieldFactor:Infinity;
  const consumed=Math.min(tg.amt,rate*(directFarm&&!tg.pasture?.95:1)*dt/yieldFactor,available);
  const gathered=consumed*yieldFactor;
  if(consumed>0)beginMeatHarvest(u,tg);
@@ -338,7 +337,7 @@ if(d2(u.x,u.y,tg)<=1.1){
   else if(tg.fm){tg.amt=0;if(u.t===0)note((tg.pasture?'Pasture':'Farm')+' exhausted. Reseeding costs '+civilizationBuildingCost('farm',u.t).w+' wood.')}
   else{killNode(tg);if(u.t===0)note((tg.whale===1?'Whale':NM[tg.k])+' depleted')}
  }
- if(u.car>=capacity){u.ret=1;u.p=[]}
+ if(u.car>=gatherCapacity(u)){u.ret=1;u.p=[]}
 }
 else{if(!u.p.length||u.rp<=0){const p=path(u,goalNear(tg,1));u.rp=1;if(!p){if(u.t===0&&u.autoWorker)skipAutoNode(u,tg);u.o='i';if(u.t===0)note('No route to resource');return}u.p=p}walk(u,dt)}return}
 if(u.o==='b'){if(u.k!=='vil'&&!(u.k==='serjeant'&&tg?.k==='donjon'&&tg.t===u.t&&S.civ?.[u.t]===34)&&!(tg?.t===u.t&&champiCanBuildOutpost(u,tg.k))){u.o='i';u.tg=null;u.p=[];return}if(!tg||tg.hp<=0||(tg.t!==u.t&&diplomacyRelation(u.t,tg.t)!=='ally')||(tg.done&&tg.hp>=tg.mh)){u.o='i';u.tg=null;if(tg&&tg.done&&tg.hp>0){
