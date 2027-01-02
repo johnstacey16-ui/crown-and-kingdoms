@@ -18,7 +18,7 @@ test('art inventory covers every playable unit and building without phantom comp
  assert.deepEqual(built,buildings,'new buildings must be explicitly inventoried');
 });
 test('painted units retain full frames and original procedural fallback',()=>{
- assert.deepEqual(graphics.units.filter(entry=>!entry.paintedBase).map(entry=>entry.kind).sort(),['catapultGalleon','lembos','louChuan','missionary','mountedTreb','persChariot','rocketCart','rorBallista','rorCamel','rorCatapultShip','rorChariot','rorChariotArcher','rorFireShip','rorScout','rorScoutShip','rorStoneThrower','tractionTreb','warChariot']);
+ assert.deepEqual(graphics.units.filter(entry=>!entry.paintedBase).map(entry=>entry.kind).sort(),['catapultGalleon','lembos','louChuan','mountedTreb','persChariot','rocketCart','rorBallista','rorCatapultShip','rorChariot','rorChariotArcher','rorFireShip','rorScoutShip','rorStoneThrower','tractionTreb','warChariot']);
  const source=readFileSync(new URL('../js/render-procedural-units.js',import.meta.url),'utf8');
  assert.match(source,/mountedXbow:\{[^}]*wpn:'mountedXbow'/);
  assert.match(source,/varangian:\{[^}]*wpn:'axe'[^}]*shield:'round'/);
@@ -39,7 +39,7 @@ test('original painted art production queue tracks only the remaining genuinely 
  assert.deepEqual(promised,missing,'art briefs must not claim or omit an already painted sheet');
  assert.equal(new Set(promised).size,promised.length,'one authored brief per distinct unit kind');
  assert.deepEqual(queue.shared.sourceDimensions,[1536,1024]);
- assert.deepEqual(queue.completedBaseSheets.map(a=>a.kind).sort(),['blackwood','bolas','camelArcher','caoCao','champi','companion','condottiero','dromon','eagleScout','fireArcher','fireLancer','genitour','ghulam','grenadier','guecha','hearth','heiGuang','hippeus','hoplite','hulk','ibirapema','immortal','immortalBow','ironPagoda','jarl','jian','jomsviking','karambit','kona','liaoDao','liuBei','longship','mountedXbow','pattiyodha','petard','phalangite','polemarch','rhomphaia','rorBow','rorCavalry','rorClub','rorElephant','rorHoplite','rorSlinger','sannahya','siegeTower','slinger','strategos','sunJian','templeGuard','tigerCav','varangian','whiteFeather','xianbei'],'preserve original briefs for all 54 delivered sheets');
+ assert.deepEqual(queue.completedBaseSheets.map(a=>a.kind).sort(),['blackwood','bolas','camelArcher','caoCao','champi','companion','condottiero','dromon','eagleScout','fireArcher','fireLancer','genitour','ghulam','grenadier','guecha','hearth','heiGuang','hippeus','hoplite','hulk','ibirapema','immortal','immortalBow','ironPagoda','jarl','jian','jomsviking','karambit','kona','liaoDao','liuBei','longship','missionary','mountedXbow','pattiyodha','petard','phalangite','polemarch','rhomphaia','rorBow','rorCamel','rorCavalry','rorClub','rorElephant','rorHoplite','rorScout','rorSlinger','sannahya','siegeTower','slinger','strategos','sunJian','templeGuard','tigerCav','varangian','whiteFeather','xianbei'],'preserve original briefs for all 57 delivered sheets');
  assert.ok(queue.items.every(item=>item.state==='pending-generation'&&item.artStatus.includes('missing')));
  assert.ok(queue.items.every(item=>item.identity.length>55&&item.equipment.length>45&&item.motion.length>48));
  assert.ok(queue.items.every(item=>item.reference.startsWith('assets/painted-motion-')&&item.reference.endsWith('.webp')));
@@ -85,7 +85,7 @@ test('new sheets retain full poses within separate decoded RGBA budgets',()=>{
    queuedBytes+=size;
    if(kind==='hippeus'){const walk=meta.anims[kind+'/walk/0'];assert.equal(walk.dur,.095,kind);assert.ok(Math.abs(walk.scale*walk.referenceHeight-46)<1e-8,kind+' infantry height');}
   }
-  else if(['camelArcher','genitour','mountedXbow','tigerCav','xianbei','heiGuang','jarl','kona','bolas','caoCao','sunJian','ironPagoda','companion','rorCavalry'].includes(kind)){
+  else if(['camelArcher','genitour','mountedXbow','tigerCav','xianbei','heiGuang','jarl','kona','bolas','caoCao','sunJian','ironPagoda','companion','rorCavalry','missionary','rorScout','rorCamel'].includes(kind)){
    const size=meta.width*meta.height*4;
    assert.ok(size<=7*1024*1024,kind+' mounted decoded size '+size);
    mountedBytes+=size;
@@ -102,6 +102,6 @@ test('new sheets retain full poses within separate decoded RGBA budgets',()=>{
  }
  assert.ok(bytes<=40*1024*1024,'original eight decoded base sheet size '+bytes);
  assert.ok(queuedBytes<=210*1024*1024,'30 queued infantry sheets decoded size '+queuedBytes);
- assert.ok(mountedBytes<=98*1024*1024,'new mounted sheet decoded size '+mountedBytes);
+ assert.ok(mountedBytes<=119*1024*1024,'new mounted sheet decoded size '+mountedBytes);
  assert.ok(elephantBytes<=10*1024*1024,'two new elephant sheets decoded size '+elephantBytes);
 });

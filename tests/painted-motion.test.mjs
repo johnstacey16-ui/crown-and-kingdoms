@@ -145,7 +145,7 @@ test('stopping retains visual facing while solo rendering leaves the entity unto
 });
 
 test('every motion kind has a single ready pose at the same body scale as its walk cycle',()=>{
- const kinds=['mil','knight','vil','arc','xbow','spear','scout','skirm','mon','axe','lbow','woad','bers','saml','tk','huskarl','jaguar','kamayuk','shotel','jan','genoa','plumed','gbeto','chuko','hcan','camel','mamel','mgd','cata','conq','boyar','tarkan','huszar','fish','gal','trn','cog','cart','king','eled','ele','ram','bomb','treb','mang','scor','wagon','eagle','cavarch','rattan','composite','serjeant','obuch','legionary','footkonnik','flemish','warpriest','konnik','keshik','leitis','urumi','chakram','centurion','monaspa','coust','winged','kipchak','steppe','arambai','shrivamsha','camelscout','flamecamel','ratha','rathaM','batele','orgun','husswagon','houfnice','turtle','caravel','thirisadai','ballistaEle','hulk','petard','siegeTower','slinger','ghulam','condottiero','longship','dromon','rorElephant','sannahya','whiteFeather','eagleScout','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal','immortalBow','phalangite','rhomphaia','rorClub','rorBow','rorHoplite','rorSlinger','strategos','pattiyodha','polemarch','fireLancer','grenadier','camelArcher','genitour','mountedXbow','tigerCav','xianbei','heiGuang','jarl','kona','bolas','caoCao','sunJian','ironPagoda','companion','hippeus','rorCavalry'];
+ const kinds=['mil','knight','vil','arc','xbow','spear','scout','skirm','mon','axe','lbow','woad','bers','saml','tk','huskarl','jaguar','kamayuk','shotel','jan','genoa','plumed','gbeto','chuko','hcan','camel','mamel','mgd','cata','conq','boyar','tarkan','huszar','fish','gal','trn','cog','cart','king','eled','ele','ram','bomb','treb','mang','scor','wagon','eagle','cavarch','rattan','composite','serjeant','obuch','legionary','footkonnik','flemish','warpriest','konnik','keshik','leitis','urumi','chakram','centurion','monaspa','coust','winged','kipchak','steppe','arambai','shrivamsha','camelscout','flamecamel','ratha','rathaM','batele','orgun','husswagon','houfnice','turtle','caravel','thirisadai','ballistaEle','hulk','petard','siegeTower','slinger','ghulam','condottiero','longship','dromon','rorElephant','sannahya','whiteFeather','eagleScout','champi','ibirapema','guecha','liaoDao','templeGuard','jian','liuBei','hearth','blackwood','jomsviking','varangian','fireArcher','karambit','hoplite','immortal','immortalBow','phalangite','rhomphaia','rorClub','rorBow','rorHoplite','rorSlinger','strategos','pattiyodha','polemarch','fireLancer','grenadier','camelArcher','genitour','mountedXbow','tigerCav','xianbei','heiGuang','jarl','kona','bolas','caoCao','sunJian','ironPagoda','companion','hippeus','rorCavalry','missionary','rorScout','rorCamel'];
  assert.equal(pack.atlases.filter(a=>a.meta.motion&&!a.meta.elite).length,kinds.length);
  assert.equal(pack.atlases.filter(a=>a.meta.elite).length,45,'Elite sheets are inventoried separately from base units');
  for(const kind of kinds){const a=pack.atlases.find(a=>a.id==='painted-motion-'+kind);
@@ -172,6 +172,25 @@ test('monk conversion gestures follow active progress, yield to walking and neve
  assert.equal(run('CK_SIM_SYNC.worldCheckpoint(S,1).hash'),run('beforePose'),'multiplayer projection leaves conversion and simulation untouched');
 });
 
+
+test('painted Missionary uses native casting work frames without mutating real orders',()=>{
+ const run=fixture(),a=pack.atlases.find(a=>a.id==='painted-motion-missionary');
+ run(`regAtlas(${JSON.stringify(a.id)}, {}, ${JSON.stringify(a.meta)})`);
+ run("globalThis.actor={k:'missionary',netId:'u:missionary',x:12,y:15,p:[],o:'v',cd:0,cv:2,tg:{x:10,y:15}}");
+ const before=run('JSON.stringify(actor)');
+ for(let team=0;team<4;team++){
+  const work=a.meta.anims['missionary/work/'+team],frames=new Set();
+  assert.equal(work.frames.length,8);
+  for(let i=0;i<8;i++)frames.add(run(`JSON.stringify(unitAssetFrame('missionary',${team},{...unitVisualPose(actor,4),time:${(i+.1)*work.dur}}).sourceFrame)`));
+  assert.equal(frames.size,8);
+  assert.ok([...frames].every(f=>work.frames.some(v=>JSON.stringify(v)===f)));
+ }
+ assert.equal(run('unitVisualPose(actor,4).state'),3);
+ assert.equal(run('JSON.stringify(actor)'),before);
+ run('actor.cv=0');assert.equal(run('unitVisualPose(actor,4).state'),0);
+ run('ASSET.atl["painted-motion-missionary"].ok=false');
+ assert.equal(run("assetFrame('missionary',0,3,0,0,0)"),null);
+});
 
 test('camel and horse motion retain the shared cavalry body scale and one ready pose for all four teams',()=>{
  for(const kind of ['camel','mamel','mgd','cata','conq','boyar','tarkan','huszar'])for(let team=0;team<4;team++){
