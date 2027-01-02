@@ -351,6 +351,36 @@
       "firstPassGeneratedSha256": "91dd3431f59f0e0b6e507a0b755e8861856da17bd8abe1b232887d858c5788b6",
       "correctionPrompt": "Edit this exact original native Indian Pattiyodha sprite atlas. Preserve all 16 completed painted poses, rich original style, head wrap, bronze skin, broad saturated cobalt blue team fabric, tall bamboo bow, exact four-by-four cells 1536×1024 and completely true transparent RGBA. Fix ONLY the first cell of the fourth row (zero-based index 12): remove the detached flying arrow completely, leaving the already released bow string and his backward open hand, like the release pose in the second original game sprite reference. The engine draws the flying arrow separately. All other weapons, bow-string, feet, scale, composition and pose positions intact. No other floating elements, no shadow or haze, no background, no label. Make sure all characters and their equipment remain one connected silhouette in each cell.",
       "correctionReason": "Detached arrow in release frame failed the source connected-figure gate; image edit removed the projectile, preserving bow and pose. Runtime projectile remains separate."
+    },
+    {
+      "kind": "polemarch",
+      "reference": "assets/painted-motion-strategos.webp",
+      "generatedSha256": "7732f0331fb602bf583f21711a46ff1a78517130b2e9a4daf0b01ff302a0d167",
+      "importSha256": "7732f0331fb602bf583f21711a46ff1a78517130b2e9a4daf0b01ff302a0d167",
+      "promptSuffix": "Create original game art matching reference's richly textured realistic historical painterly isometric sprites, warm upper-left lighting, brown leather, weathered bronze and strong saturated cobalt team cloth. TRANSPARENT RGBA canvas 1536x1024, regular 4x4 grid exactly, each cell 384x256. Full figure with 20px clearance all sides, consistent scale and foot anchor, no ground shadow, no backdrop or text or borders. Three-quarter view facing right, same camera every pose. Top two rows eight DISTINCT walk poses consecutive alternating feet. Bottom two rows eight distinct attack poses: ready, windup, further windup, prestrike, strongest contact/release (first cell fourth row), follow-through, recovery, ready. Every body/equipment connected, no detached particles, no floating props, no overlap. Match size, quality and realism, especially strong large saturated cobalt area in every pose for team recoloring. Original design, no copyrighted game assets. Spartan battlefield commander, tall black-and-ivory transverse crest, dark bronze muscle cuirass with distinct engraved edging, substantial cobalt cloak and cobalt round shield with simple bronze concentric motif, short ancient sword. Commanding march then guarded sword swing, distinct from reference Strategos.",
+      "transparentBackgroundRequested": true,
+      "observedImpactCell": 12
+    },
+    {
+      "kind": "fireLancer",
+      "reference": "assets/painted-motion-spear.webp",
+      "generatedSha256": "50f802d68655b0e03b8fcf9bbce863dfcbdf64d2597e83aaf027a068bcdc5ba3",
+      "importSha256": "50f802d68655b0e03b8fcf9bbce863dfcbdf64d2597e83aaf027a068bcdc5ba3",
+      "promptSuffix": "Create original game art matching reference's richly textured realistic historical painterly isometric sprites, warm upper-left lighting, brown leather, weathered bronze and strong saturated cobalt team cloth. TRANSPARENT RGBA canvas 1536x1024, regular 4x4 grid exactly, each cell 384x256. Full figure with 20px clearance all sides, consistent scale and foot anchor, no ground shadow, no backdrop or text or borders. Three-quarter view facing right, same camera every pose. Top two rows eight DISTINCT walk poses consecutive alternating feet. Bottom two rows eight distinct attack poses: ready, windup, further windup, prestrike, strongest contact/release (first cell fourth row), follow-through, recovery, ready. Every body/equipment connected, no detached particles, no floating props, no overlap. Match size, quality and realism, especially strong large saturated cobalt area in every pose for team recoloring. Original design, no copyrighted game assets. East Asian medieval infantryman with deep burgundy lamellar armor over large cobalt-blue tunic and cobalt gaiters, low conical helmet, long spear-like stylized historical game prop with decorative brass collar. Both hands on spear, held diagonally in march and braced forward for thrust; use diagonal foreshortening so full prop never reaches cell edge. No shield, no flame or effects.",
+      "transparentBackgroundRequested": true,
+      "observedImpactCell": 12,
+      "firstPassGeneratedSha256": "56ccaac83b143e1cb244262e9e1469a2447316c52692dd74752ea5e26db2c190",
+      "correctionPrompt": "Edit exactly this original 16-pose Fire Lancer game sprite sheet, preservation of the complete character art, pose composition, strong cobalt cloth and spear-like decorative game prop. The image has faint translucent background pixels that fail the native true transparency alpha gate. Remove the entire faint background outside every sprite so all empty gutters and negative space are exactly zero alpha, no shadow or haze. Maintain 1536x1024 and exact 4x4 grid, full silhouette weapon and feet, every sprite comfortably inside its own cell. Keep original game painted style and colors. No other changes.",
+      "correctionReason": "First sheet failed exact-clear alpha background gate. Original image edit corrected transparency without modifying source validation."
+    },
+    {
+      "kind": "grenadier",
+      "reference": "assets/painted-motion-skirm.webp",
+      "generatedSha256": "6249243483300ef11952f3520c3e66efc91037de8950863d91e0118ecd39c063",
+      "importSha256": "6249243483300ef11952f3520c3e66efc91037de8950863d91e0118ecd39c063",
+      "promptSuffix": "Create original game art matching reference's richly textured realistic historical painterly isometric sprites, warm upper-left lighting, brown leather, weathered bronze and strong saturated cobalt team cloth. TRANSPARENT RGBA canvas 1536x1024, regular 4x4 grid exactly, each cell 384x256. Full figure with 20px clearance all sides, consistent scale and foot anchor, no ground shadow, no backdrop or text or borders. Three-quarter view facing right, same camera every pose. Top two rows eight DISTINCT walk poses consecutive alternating feet. Bottom two rows eight distinct attack poses: ready, windup, further windup, prestrike, strongest contact/release (first cell fourth row), follow-through, recovery, ready. Every body/equipment connected, no detached particles, no floating props, no overlap. Match size, quality and realism, especially strong large saturated cobalt area in every pose for team recoloring. Original design, no copyrighted game assets. Jurchen ranged footman with weathered brown woven coat, broad saturated cobalt sash and cobalt patterned shirt, low cloth helmet, leather belt and satchel, holding a simple round fictional game throwing prop in hand. Short measured walking, raised arm, forward throwing gesture with empty hand at release, recovery, no airborne object, no weapon construction details.",
+      "transparentBackgroundRequested": true,
+      "observedImpactCell": 12
     }
   ],
   "commonPrompts": {

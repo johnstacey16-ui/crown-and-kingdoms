@@ -1,7 +1,7 @@
 {
   "scope": "All currently implemented graphics categories; future gameplay/DLC additions require new art coverage",
   "complete": false,
-  "atlases": 186,
+  "atlases": 189,
   "units": [
     {
       "kind": "vil",
@@ -690,9 +690,9 @@
     {
       "kind": "grenadier",
       "name": "Grenadier",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
@@ -942,9 +942,9 @@
     {
       "kind": "fireLancer",
       "name": "Fire Lancer",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
@@ -1356,9 +1356,9 @@
     {
       "kind": "polemarch",
       "name": "Polemarch",
-      "paintedBase": false,
-      "walkFrames": 0,
-      "attackFrames": 0,
+      "paintedBase": true,
+      "walkFrames": 8,
+      "attackFrames": 8,
       "directionalArt": "unfinished",
       "deathArt": "base-art fall transform"
     },
@@ -2134,8 +2134,8 @@
     {
       "category": "Unit animation",
       "state": "partial",
-      "evidence": "121 of 157 kinds have painted multi-frame movement/activity art",
-      "remaining": "36 kinds, independent directions, work variants and dedicated death sheets"
+      "evidence": "124 of 157 kinds have painted multi-frame movement/activity art",
+      "remaining": "33 kinds, independent directions, work variants and dedicated death sheets"
     },
     {
       "category": "Elite unit visuals",

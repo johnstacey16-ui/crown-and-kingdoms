@@ -101,16 +101,6 @@
       "reference": "assets/painted-motion-knight.webp"
     },
     {
-      "kind": "grenadier",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural range infantry and satchel available.",
-      "identity": "Jurchen ranged infantry in brown woven coat, bright team sash and protective cloth helmet.",
-      "equipment": "A cloth carrying satchel, rounded throwing prop and leather belt with a distinct patterned shirt.",
-      "motion": "Short measured walking poses, arm raised for a throwing action, forward release, and recovery.",
-      "reference": "assets/painted-motion-skirm.webp"
-    },
-    {
       "kind": "louChuan",
       "batch": 5,
       "state": "pending-generation",
@@ -191,16 +181,6 @@
       "reference": "assets/painted-motion-cavarch.webp"
     },
     {
-      "kind": "fireLancer",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural fallback available.",
-      "identity": "Red armoured infantryman with a low conical helmet and indigo gaiters.",
-      "equipment": "Long ash spear with brass-bound powder tube and steel tip.",
-      "motion": "Level the lance and brace the feet before a short forward thrust.",
-      "reference": "assets/painted-motion-spear.webp"
-    },
-    {
       "kind": "rocketCart",
       "batch": 5,
       "state": "pending-generation",
@@ -239,16 +219,6 @@
       "equipment": "Long spear, deep shield and layered armour. Preserve full equipment and original team-colour cloth in every pose.",
       "motion": "Heavy deliberate footfall and braced spear stroke. Keep the footfall or vehicle anchor identical across all sixteen frames.",
       "reference": "assets/painted-motion-spear.webp"
-    },
-    {
-      "kind": "polemarch",
-      "batch": 6,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Classical preview available.",
-      "identity": "Spartan battlefield commander with distinctive high crest and cloak. Distinct Classical-era silhouette distinguishable from the medieval roster.",
-      "equipment": "Sword, circular shield, team sash and bronze armour. Preserve full equipment and original team-colour cloth in every pose.",
-      "motion": "Commanding march and guarded sword swing. Keep the footfall or vehicle anchor identical across all sixteen frames.",
-      "reference": "assets/painted-motion-mil.webp"
     },
     {
       "kind": "companion",
@@ -684,6 +654,33 @@
       "equipment": "Long bamboo bow, full-length arrows, quiver, secure belt and distinctive headwear.",
       "motion": "Footstep, measured longbow draw, close-range release and relaxed recovery.",
       "reference": "assets/painted-motion-lbow.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "polemarch",
+      "batch": 6,
+      "identity": "Spartan battlefield commander with distinctive high crest and cloak. Distinct Classical-era silhouette distinguishable from the medieval roster.",
+      "equipment": "Sword, circular shield, team sash and bronze armour. Preserve full equipment and original team-colour cloth in every pose.",
+      "motion": "Commanding march and guarded sword swing. Keep the footfall or vehicle anchor identical across all sixteen frames.",
+      "reference": "assets/painted-motion-mil.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "fireLancer",
+      "batch": 5,
+      "identity": "Red armoured infantryman with a low conical helmet and indigo gaiters.",
+      "equipment": "Long ash spear with brass-bound powder tube and steel tip.",
+      "motion": "Level the lance and brace the feet before a short forward thrust.",
+      "reference": "assets/painted-motion-spear.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "grenadier",
+      "batch": 5,
+      "identity": "Jurchen ranged infantry in brown woven coat, bright team sash and protective cloth helmet.",
+      "equipment": "A cloth carrying satchel, rounded throwing prop and leather belt with a distinct patterned shirt.",
+      "motion": "Short measured walking poses, arm raised for a throwing action, forward release, and recovery.",
+      "reference": "assets/painted-motion-skirm.webp",
       "sourceActionFrame": 12
     }
   ]
