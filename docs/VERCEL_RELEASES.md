@@ -8,6 +8,14 @@ Develop on `development` and use GitHub Actions for quick and focused checks. Th
 
 Use a short-lived `release/YYYY-MM-DD` branch for the reviewed development revision. GitHub can delete merged PR head branches. The release PR guard rejects using `development` directly as the head. Keep permanent branch protection and preserve the free-only hosting rules.
 
+## Validation scope
+
+Routine CI compares the checked-out revision with the PR base or previous push SHA. A missing base, unknown path or shared change selects the entire standalone inventory. Only mapped changes use the critical core plus affected files. Local `--focused` without `CK_DIFF_BASE` retains the broad plan.
+
+On a development push requesting all four acceptance gates, verify five successful jobs on the same SHA. The standalone job covers the focused and Xbox Node files once, each in a fresh process. It runs two at a time on one runner and reserves both slots for the simulation helper. Quick, campaign, seeded AI and Chromium run independently. Do not accept missing or cancelled jobs. Keep the release PR checks and hardware acceptance separate.
+
+The [2 January validation](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/53255819953) took 6m22s from first job start to last finish, versus 10m58s in [the previous release run](https://github.com/johnstacey16-ui/crown-and-kingdoms/actions/runs/53248307910). These are observed runner times, excluding queue and publication. Check status after the expected duration and inspect job logs only for verification or diagnosis.
+
 ## Owner-authorized release
 
 Under [standing approval](../AGENTS.md), the lead developer may publish tested batches without another owner prompt. Keep the same release gates and preserve a rollback reference before publication. The owner can also request a release with `https://github.com/johnstacey16-ui/crown-and-kingdoms deploy`. The normal cadence is about one tested release per week when ready.
