@@ -2,6 +2,10 @@
 
 At this historical checkpoint, animation coverage was 19 playable kinds. See [the latest artwork increment](PAINTED_ART.md#archived-checkpoint-painted-warriors). Coverage below records this document's earlier stage.
 
+## Antiquity Catapult Trireme, Fire Galley and Scout Ship · 2 January 2027
+
+Final three original ancient naval base sheets, eight travel and eight attack poses each. 157/157 playable base unit kinds now resolve to painted motion including three intentional existing shared hull aliases; 33/33 building bases. All remaining original procedural fallback persists; the browser still forces it for the final ships, even when the normal missing-art roster is empty. Dedicated Elite, independent directions, damage/death, work and regional architecture states and physical Xbox acceptance remain separate. [Source prompts and provenance](painted-style-repaint-prompts.json).
+
 ## Lou Chuan, Catapult Galleon and Lembos · 2 January 2027
 
 Three original distinct painted naval sheets: tiered Chinese tower ship, broad medieval siege galleon and slim ancient ram galley. Eight travel and eight attack poses each; preserve oars, complete sails, crew and hull. Two transparency corrections preceded source validation. Ship-specific rendered size, timing, decoded budget and procedural fallback stay covered. Combat and projectile effects remain simulation-owned; rank, independent directions and death states remain open. [Source prompts and provenance](painted-style-repaint-prompts.json).

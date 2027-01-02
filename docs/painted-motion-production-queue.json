@@ -19,38 +19,7 @@
       "Validate four team tints, all eight walk/attack frames, cold/warm/offline fallback, actual Chromium render and game simulation invariance; physical Xbox acceptance separately"
     ]
   },
-  "items": [
-    {
-      "kind": "rorCatapultShip",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient Catapult Trireme with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use timber hull, oars, torsion stone-thrower and bronze rail; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; row with synchronized oars before releasing a catapult shot in eight attack phases.",
-      "reference": "assets/painted-motion-gal.webp"
-    },
-    {
-      "kind": "rorFireShip",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient Fire Galley with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use oared galley with bronze fittings and an incendiary thrower; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; row in deliberate rhythm before a short forward deck attack in eight attack phases.",
-      "reference": "assets/painted-motion-gal.webp"
-    },
-    {
-      "kind": "rorScoutShip",
-      "batch": 7,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural Antiquity fallback implemented.",
-      "identity": "Original ancient Scout Ship with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
-      "equipment": "Use light oared wooden galley with forward bow and archer; use restrained original team-color fabric or fittings.",
-      "motion": "Independently animate eight walk phases; row smoothly then release a clearly readable deck arrow in eight attack phases.",
-      "reference": "assets/painted-motion-gal.webp"
-    }
-  ],
+  "items": [],
   "completedBaseSheets": [
     {
       "kind": "hulk",
@@ -652,6 +621,33 @@
       "motion": "Smooth rocking travel and close-quarters ram attack, with hull and oars intact.",
       "reference": "assets/painted-motion-gal.webp",
       "sourceActionFrame": 12
+    },
+    {
+      "kind": "rorCatapultShip",
+      "batch": 7,
+      "identity": "Original ancient Catapult Trireme with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use timber hull, oars, torsion stone-thrower and bronze rail; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; row with synchronized oars before releasing a catapult shot in eight attack phases.",
+      "reference": "assets/painted-motion-gal.webp",
+      "sourceActionFrame": 11
+    },
+    {
+      "kind": "rorFireShip",
+      "batch": 7,
+      "identity": "Original ancient Fire Galley with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use oared galley with bronze fittings and an incendiary thrower; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; row in deliberate rhythm before a short forward deck attack in eight attack phases.",
+      "reference": "assets/painted-motion-gal.webp",
+      "sourceActionFrame": 11
+    },
+    {
+      "kind": "rorScoutShip",
+      "batch": 7,
+      "identity": "Original ancient Scout Ship with a historically inspired, clearly readable Bronze or Iron Age silhouette.",
+      "equipment": "Use light oared wooden galley with forward bow and archer; use restrained original team-color fabric or fittings.",
+      "motion": "Independently animate eight walk phases; row smoothly then release a clearly readable deck arrow in eight attack phases.",
+      "reference": "assets/painted-motion-gal.webp",
+      "sourceActionFrame": 11
     }
   ]
 }
