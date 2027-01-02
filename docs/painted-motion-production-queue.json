@@ -61,16 +61,6 @@
       "reference": "assets/painted-motion-wagon.webp"
     },
     {
-      "kind": "liuBei",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural hero artwork available.",
-      "identity": "Shu leader in an embroidered gold-toned robe with jade accents, noble headpiece and red-brown cloak.",
-      "equipment": "A distinctive sword, formal layered textiles, ornamental belt and tiered headwear.",
-      "motion": "Measured walk, sword strike and return to poised stance; benign healing appearance separate from damage.",
-      "reference": "assets/painted-motion-king.webp"
-    },
-    {
       "kind": "heiGuang",
       "batch": 5,
       "state": "pending-generation",
@@ -141,16 +131,6 @@
       "reference": "assets/painted-motion-knight.webp"
     },
     {
-      "kind": "hearth",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural sword and shield warrior with javelin effect available.",
-      "identity": "Saxon Hearth Troop wearing a worn mail coat, brown-green tunic and gold woven cloak edging.",
-      "equipment": "Sword, broad round shield, and throwing javelin in the alternate ranged action state.",
-      "motion": "Shielded heavy walk, committed sword strike and guarded recovery; distinct long-range throwing stance remains to paint.",
-      "reference": "assets/painted-motion-tk.webp"
-    },
-    {
       "kind": "jomsviking",
       "batch": 5,
       "state": "pending-generation",
@@ -159,16 +139,6 @@
       "equipment": "Long spear, round wood and iron-rimmed shield, short throwing torch in the ranged stance.",
       "motion": "Measured shield-forward steps, spear thrust and recovery; alternate throwing stance needs dedicated future frames.",
       "reference": "assets/painted-motion-spear.webp"
-    },
-    {
-      "kind": "blackwood",
-      "batch": 5,
-      "state": "pending-generation",
-      "artStatus": "Painted motion missing. Original procedural bowman available.",
-      "identity": "Tupi archer wearing forest-green feathered cloth and a golden ochre band.",
-      "equipment": "Long dark wooden bow, woven light quiver and cloth sandals.",
-      "motion": "Short nimble steps and rapid bow draw, release the arrow and recover to a guarded stance.",
-      "reference": "assets/painted-motion-arc.webp"
     },
     {
       "kind": "catapultGalleon",
@@ -702,6 +672,33 @@
       "equipment": "A straight sword, iron helmet, long shield, and a contrasting kingdom-colored coat.",
       "motion": "Walk shield-first; after damage lower the fractured shield and deliver a faster sweeping cut.",
       "reference": "assets/painted-motion-mil.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "liuBei",
+      "batch": 5,
+      "identity": "Shu leader in an embroidered gold-toned robe with jade accents, noble headpiece and red-brown cloak.",
+      "equipment": "A distinctive sword, formal layered textiles, ornamental belt and tiered headwear.",
+      "motion": "Measured walk, sword strike and return to poised stance; benign healing appearance separate from damage.",
+      "reference": "assets/painted-motion-king.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "hearth",
+      "batch": 5,
+      "identity": "Saxon Hearth Troop wearing a worn mail coat, brown-green tunic and gold woven cloak edging.",
+      "equipment": "Sword, broad round shield, and throwing javelin in the alternate ranged action state.",
+      "motion": "Shielded heavy walk, committed sword strike and guarded recovery; distinct long-range throwing stance remains to paint.",
+      "reference": "assets/painted-motion-tk.webp",
+      "sourceActionFrame": 12
+    },
+    {
+      "kind": "blackwood",
+      "batch": 5,
+      "identity": "Tupi archer wearing forest-green feathered cloth and a golden ochre band.",
+      "equipment": "Long dark wooden bow, woven light quiver and cloth sandals.",
+      "motion": "Short nimble steps and rapid bow draw, release the arrow and recover to a guarded stance.",
+      "reference": "assets/painted-motion-arc.webp",
       "sourceActionFrame": 12
     }
   ]
